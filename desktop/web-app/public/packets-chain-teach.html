@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Teach Word Chaining &amp; Sound Swaps</title>
@@ -17,6 +17,8 @@
 <script src="packets_handoff.js" defer></script>
 <script src="packets_family_note.js" defer></script>
 <script src="packets_chain_teach_studio.js" defer></script>
+<script src="packets_di_audio_bank.js" defer></script>
+<script src="packets_di_audio_refresher.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -84,6 +86,7 @@
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="wc-start">Start live word chain</button>
+        <button type="button" class="btn" id="wc-export-student-refresher">Download student refresher + practice (.html)</button>
         <button type="button" class="btn" id="wc-print-sheet">Download printable chain script &amp; tiles (.html)</button>
         <button type="button" class="btn" id="wc-open-offline-quiz">Offline / paper exit ticket</button>
       </div>
@@ -110,6 +113,12 @@
         <div id="wc-bilingual-bar" class="wc-bilingual-bar" hidden></div>
         <div id="wc-diff-banner" class="wc-diff-banner" hidden></div>
         <div id="wc-tiles" class="wc-tiles" aria-label="Grapheme letter tiles"></div>
+        <div id="wc-audio-controls" class="wc-controls" role="group" aria-label="Optional click-to-play audio">
+          <button type="button" class="btn btn-small" id="wc-audio-directions">Hear directions</button>
+          <button type="button" class="btn btn-small" id="wc-audio-word">Hear full word</button>
+          <button type="button" class="btn btn-small" id="wc-audio-sounds">Hear each sound</button>
+          <button type="button" class="btn btn-small" id="wc-audio-slow" aria-pressed="false">Slow (0.75x)</button>
+        </div>
         <p id="wc-trail" class="wc-trail"></p>
 
         <div id="wc-group-marks" class="wc-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>

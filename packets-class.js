@@ -74,6 +74,8 @@
       if (i === step) li.setAttribute('aria-current', 'step');
       else li.removeAttribute('aria-current');
       li.classList.toggle('done', i < step);
+      const btn = li.querySelector('.step-btn');
+      if (btn) btn.disabled = !(i < step);
     });
     const title = $(name).querySelector('h2');
     // A file picker can replace the contents of the same busy panel. Wait
@@ -2492,5 +2494,14 @@
       const draft = w.AlloPacketClassDraft.practice(fromReview);
       task(() => drafts.resume(draft,{fresh:fromReview.fresh}));
     } catch (_) { problem('Open the practice draft again from Review progress or Class returns.'); }
+  }
+  const stepsNav = doc.querySelector('.steps');
+  if (stepsNav) {
+    stepsNav.addEventListener('click', e => {
+      const btn = e.target && e.target.closest ? e.target.closest('.step-btn') : null;
+      if (!btn || btn.disabled || busy) return;
+      const target = btn.getAttribute('data-step');
+      if (target && pages.includes(target) && target !== page) go(target);
+    });
   }
 })(window, document);

@@ -6566,7 +6566,16 @@ const _selectQuizFactCheckSource = (rawSource, qItem, maxChars = 60000) => {
       const ev = String(qItem?.sourceEvidence || '').trim().toLowerCase();
       const evFrag = ev.length >= 24 ? ev.slice(0, 80) : ev;
       const stop = new Set(['about','after','again','against','because','before','being','between','could','does','during','every','first','found','from','have','into','more','most','other','over','should','some','such','than','that','their','them','then','there','these','they','this','those','through','under','very','what','when','where','which','while','with','would','your']);
-      const queryText = [qItem?.question, qItem?.correctAnswer, ...(Array.isArray(qItem?.options) ? qItem.options : []), ev].filter(Boolean).join(' ');
+      const queryText = [
+          qItem?.question,
+          qItem?.correctAnswer,
+          ...(Array.isArray(qItem?.options) ? qItem.options : []),
+          ...(Array.isArray(qItem?.answerOptions) ? qItem.answerOptions : []),
+          qItem?.evidencePrompt,
+          qItem?.correctEvidence,
+          ...(Array.isArray(qItem?.evidenceOptions) ? qItem.evidenceOptions : []),
+          ev
+      ].filter(Boolean).join(' ');
       const tokens = Array.from(new Set((queryText.toLowerCase().match(/[a-z0-9][a-z0-9'-]{2,}/g) || []).filter(w => !stop.has(w))));
       const quotedPhrases = Array.from(new Set((queryText.match(/["“]([^"”]{3,50})["”]/g) || []).map(s => s.slice(1, -1).trim().toLowerCase()).filter(Boolean)));
       const scored = chunks.map((ch, i) => {
@@ -6587,10 +6596,12 @@ const _selectQuizFactCheckSource = (rawSource, qItem, maxChars = 60000) => {
           budgetUsed += cost;
           return true;
       };
+      const ranked = scored.slice().sort((a, b) => b.score - a.score);
+      if (ranked.length && ranked[0].score > 0) tryAdd(ranked[0].i);
       tryAdd(0);
       tryAdd(chunks.length - 1);
       tryAdd(1);
-      scored.slice().sort((a, b) => b.score - a.score).forEach(entry => {
+      ranked.forEach(entry => {
           if (entry.score <= 0) return;
           tryAdd(entry.i);
           tryAdd(entry.i - 1);
@@ -6664,9 +6675,13 @@ const handleFactCheck = async (qIndex) => {
       // teacher may open another quiz or edit this item while the call runs.
       const source = __d.generatedContent;
       const questionData = source && source.type === 'quiz' && source.data && Array.isArray(source.data.questions) ? source.data.questions[qIndex] : null;
-      if (!questionData || !Array.isArray(questionData.options)) return;
+      const isMcq = Boolean(questionData && (!questionData.type || questionData.type === 'mcq') && Array.isArray(questionData.options) && questionData.options.length > 0);
+      const isAe = Boolean(questionData && questionData.type === 'answer-evidence' && Array.isArray(questionData.answerOptions) && questionData.answerOptions.length > 0 && Array.isArray(questionData.evidenceOptions) && questionData.evidenceOptions.length > 0);
+      if (!isMcq && !isAe) return;
       const targetId = source.id;
-      const checkedShape = q => JSON.stringify([q && q.question, q && q.options, q && q.correctAnswer]);
+      const checkedShape = q => q && q.type === 'answer-evidence'
+          ? JSON.stringify([q.type, q.question, q.answerOptions, q.correctAnswer, q.evidencePrompt, q.evidenceOptions, q.correctEvidence])
+          : JSON.stringify([q && q.question, q && q.options, q && q.correctAnswer]);
       const checkedSignature = checkedShape(questionData);
       __d.setIsFactChecking(prev => ({ ...prev, [qIndex]: true }));
       try {
@@ -6679,10 +6694,44 @@ const handleFactCheck = async (qIndex) => {
             """
             ${verifySource.text.replace(/"""/g, '"\\""')}
             """${qEvidence ? `\n            Cited Source Evidence: "${qEvidence}"` : ''}` : '';
-          const verifyTask = verifySource.text
-              ? 'Determine if the indicated correct answer is the single option supported by the provided Source Text above. Treat the provided Source Text as the primary authority for source-specific facts, names, models, events, and claims — do NOT dispute a question solely because its details come from the provided Source Text rather than general knowledge. Only dispute if the indicated answer contradicts the Source Text, is unsupported by the Source Text, is ambiguous, or more than one option is supported by the Source Text. Then explain why it is correct using the Source Text and debunk the distractors.'
-              : 'Determine if the indicated correct answer is the single, factually correct option. Then explain the correct answer and debunk the distractors.';
-          const prompt = `
+          const verifyTask = isAe
+              ? (verifySource.text
+                  ? 'Verify BOTH parts against the provided Source Text above: (1) confirm the Indicated Correct Answer is the single answer option best supported by the Source Text, AND (2) confirm the Indicated Correct Evidence is the single evidence option that accurately reflects the Source Text and directly supports the Indicated Correct Answer. Treat the provided Source Text as the primary authority for source-specific facts, names, models, events, and claims — do NOT dispute an item solely because its details come from the provided Source Text rather than general knowledge. Dispute if EITHER Part 1 OR Part 2 contradicts the Source Text, is unsupported by the Source Text, is ambiguous, has multiple valid options, or if the indicated evidence does not support the indicated answer.'
+                  : 'Verify BOTH parts: (1) confirm the Indicated Correct Answer is the single factually correct answer option, AND (2) confirm the Indicated Correct Evidence is the single evidence option that is factually accurate and directly supports the Indicated Correct Answer.')
+              : (verifySource.text
+                  ? 'Determine if the indicated correct answer is the single option supported by the provided Source Text above. Treat the provided Source Text as the primary authority for source-specific facts, names, models, events, and claims — do NOT dispute a question solely because its details come from the provided Source Text rather than general knowledge. Only dispute if the indicated answer contradicts the Source Text, is unsupported by the Source Text, is ambiguous, or more than one option is supported by the Source Text. Then explain why it is correct using the Source Text and debunk the distractors.'
+                  : 'Determine if the indicated correct answer is the single, factually correct option. Then explain the correct answer and debunk the distractors.');
+          const xlateLine = (() => { const _p = __d.resolveTranslationPolicy(__d.translationMode, __d.leveledTextLanguage, __d.currentUiLanguage, __d.translationTargetChoices(__d.leveledTextLanguage, __d.currentUiLanguage, __d.selectedLanguages)); return _p.enabled ? `- After the explanation, add a new line "--- English Translation ---" (that marker text is fixed) and provide the explanation in ${_p.target}.` : ''; })();
+          const prompt = isAe ? `
+            Verify the factual accuracy and evidence alignment of this two-part Answer + Evidence question designed for a ${__d.gradeLevel} student.${sourceSection}
+            Part 1 — Question: "${questionData.question}"
+            Answer Options:
+            ${questionData.answerOptions.map((option, optionIdx) => (optionIdx + 1) + '. ' + option).join('\n            ')}
+            Indicated Correct Answer: "${questionData.correctAnswer}"
+
+            Part 2 — Evidence Prompt: "${questionData.evidencePrompt || 'Which evidence best supports your answer?'}"
+            Evidence Options:
+            ${questionData.evidenceOptions.map((option, optionIdx) => (optionIdx + 1) + '. ' + option).join('\n            ')}
+            Indicated Correct Evidence: "${questionData.correctEvidence}"
+
+            Task:
+            ${verifyTask}
+            Output Requirements:
+            0. The FIRST line must be exactly [[KEY:CONFIRMED]] ONLY when BOTH the Indicated Correct Answer (Part 1) AND the Indicated Correct Evidence (Part 2) are uniquely correct and aligned. Otherwise the FIRST line must be [[KEY:DISPUTED:0]].
+            1. If BOTH Part 1 AND Part 2 are CORRECT, UNIQUE, and ALIGNED:
+               Start immediately with: "${__d.t('prompts.verified_correct')} [Correct Answer] — Evidence: [Correct Evidence]".
+               Then follow with a concise explanation of why the answer is supported and how the cited evidence backs it up, and briefly note why the other options fall short.
+            2. If EITHER Part 1 OR Part 2 is INCORRECT, UNSUPPORTED, AMBIGUOUS, or MISALIGNED:
+               Start immediately with: "${__d.t('prompts.correction_warning')} [State clearly whether Part 1 (Answer), Part 2 (Evidence), or both are wrong, unsupported, or misaligned]".
+               Then state: "${__d.t('prompts.actual_correct')} [Correct Answer option and Correct Evidence option, or note if none are supported]".
+               Then explain the discrepancy or error concisely.
+            Format Guidelines:
+            - Do NOT repeat the full Question text.
+            - Use **bold** for the headers as specified.
+            - Keep the explanation concise.
+            - Write the explanation in ${__d.leveledTextLanguage}.
+            ${xlateLine}
+          ` : `
             Verify the factual accuracy of this multiple choice question designed for a ${__d.gradeLevel} student.${sourceSection}
             Question: "${questionData.question}"
             Options:
@@ -6705,7 +6754,7 @@ const handleFactCheck = async (qIndex) => {
             - Use **bold** for the headers as specified.
             - Keep the explanation concise.
             - Write the explanation in ${__d.leveledTextLanguage}.
-            ${(() => { const _p = __d.resolveTranslationPolicy(__d.translationMode, __d.leveledTextLanguage, __d.currentUiLanguage, __d.translationTargetChoices(__d.leveledTextLanguage, __d.currentUiLanguage, __d.selectedLanguages)); return _p.enabled ? `- After the explanation, add a new line "--- English Translation ---" (that marker text is fixed) and provide the explanation in ${_p.target}.` : ''; })()}
+            ${xlateLine}
           `;
           const result = await __d.callGemini(prompt);
           const keyQuality = window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.keyQuality;

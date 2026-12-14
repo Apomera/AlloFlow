@@ -526,6 +526,30 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
   // Literal t('…') calls keep new keys visible to the i18n scanner; a missing or echoed key falls back to English.
   const pick = (value, fallback) => (typeof value === 'string' && value && !/^[\w-]+(\.[\w-]+)+$/.test(value) ? value : fallback);
   const [customLength, setCustomLength] = useState(false);
+  const [showUrlHelp, setShowUrlHelp] = useState(false);
+  const qsUrlHelpId = 'qs-url-help-' + (React.useId ? React.useId().replace(/[^\w-]/g, '') : 'panel');
+  const canExtractYouTube = (() => {
+    try {
+      if (aiOff) return false;
+      if (typeof window !== 'undefined') {
+        if (window.ALLOFLOW_MANAGED_AI_POLICY != null) return false;
+        if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) return false;
+        const qr = window.__alloQrStudentMode;
+        if (qr === true || (qr && typeof qr === 'object' && qr.active === true && qr.allowAi === false)) return false;
+        if (Boolean(window._isCanvasEnv)) return true;
+        if (typeof window.__alloPastedAiKeyFenceActive === 'function' && window.__alloPastedAiKeyFenceActive() === true) return false;
+        if (window.apiKey) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        const hostRead = typeof window !== 'undefined' ? window.__alloReadStoredAiConfig : null;
+        const cfg = (typeof hostRead === 'function'
+          ? hostRead()
+          : JSON.parse(localStorage.getItem('alloflow_ai_config') || 'null', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v)) || {};
+        if (String(cfg.backend || 'gemini') === 'gemini' && Boolean(String(cfg.apiKey || '').trim())) return true;
+      }
+    } catch (_) {}
+    return false;
+  })();
   const handleClose = useCallback(() => {
     const close = () => {
       setIsHelpMode(false);
@@ -560,6 +584,9 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
       vocabulary: '',
       citationFormat: 'Links Only',
   });
+  useEffect(() => {
+    if (!isOpen || localData.sourceMode !== 'search') setShowUrlHelp(false);
+  }, [isOpen, localData.sourceMode]);
   const [wizLangInput, setWizLangInput] = useState('');
   const [wizInterestInput, setWizInterestInput] = useState('');
   const [isFetching, setIsFetching] = useState(false);
@@ -1504,7 +1531,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                           <div>
                               <label className="block text-lg font-bold text-slate-700 mb-2">{wt('input.find_online', 'Find online')}</label>
                               <p className="text-slate-600 mb-4 text-sm">{wt('wizard.find_web_helper', 'Paste a link to import that page, or describe what you need and AI will find options.')}</p>
-                              <div className="flex gap-2 mb-6">
+                              <div className="flex gap-2 mb-2">
                                   <input dir="auto" aria-label={t('common.enter_local_data')}
                                       type="text"
                                       value={localData.searchQuery}
@@ -1526,6 +1553,56 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                       {isFetching ? t('wizard.finding_button') : t('wizard.find_button')}
                                   </button>
                               </div>
+                              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-xs">
+                                <p className="m-0 text-slate-600">
+                                  {canExtractYouTube
+                                    ? wt('wizard.fetch_note_with_youtube', 'Note: Works best with public articles, blog posts, and YouTube videos.')
+                                    : wt('wizard.fetch_note', 'Note: Works best with news articles and blog posts.')}
+                                </p>
+                                <button
+                                  type="button"
+                                  data-qs-url-help-toggle="true"
+                                  aria-expanded={showUrlHelp}
+                                  aria-controls={qsUrlHelpId}
+                                  onClick={() => setShowUrlHelp(prev => !prev)}
+                                  className="inline-flex items-center gap-1 font-medium text-teal-800 underline decoration-teal-300 underline-offset-2 hover:text-teal-950 focus-visible:ring-2 focus-visible:ring-teal-600 rounded px-0.5 py-0.5 shrink-0"
+                                >
+                                  <span>{wt('wizard.fetch_help_toggle', 'What links work?')}</span>
+                                  <span aria-hidden="true">{showUrlHelp ? '▴' : '▾'}</span>
+                                </button>
+                              </div>
+                              {showUrlHelp && (
+                                <div
+                                  id={qsUrlHelpId}
+                                  data-qs-url-help-panel="true"
+                                  role="region"
+                                  aria-label={wt('wizard.fetch_help_toggle', 'What links work?')}
+                                  className="mb-6 rounded-xl border border-teal-200 bg-teal-50/40 p-3 text-xs text-slate-700 space-y-2"
+                                >
+                                  <div>
+                                    <p className="m-0 font-semibold text-teal-950">{wt('wizard.fetch_help_works_title', 'Works best with')}</p>
+                                    <ul className="mt-1 mb-0 list-disc ps-4 space-y-0.5">
+                                      <li>{wt('wizard.fetch_help_works_articles', 'Public news articles, blog posts, Wikipedia, and open educational pages.')}</li>
+                                      {canExtractYouTube && (
+                                        <li data-qs-url-help-youtube="true">{wt('wizard.fetch_help_works_youtube', 'Public YouTube videos (youtube.com, youtu.be, Shorts) — automatically extracts the spoken transcript.')}</li>
+                                      )}
+                                    </ul>
+                                  </div>
+                                  <div>
+                                    <p className="m-0 font-semibold text-slate-900">{wt('wizard.fetch_help_blockers_title', 'Common blockers & tips')}</p>
+                                    <ul className="mt-1 mb-0 list-disc ps-4 space-y-0.5">
+                                      <li>{wt('wizard.fetch_help_blocker_auth', 'Paywalls, logins, or private links (Google Docs, Classroom, Canvas LMS, or local/intranet URLs) cannot be fetched.')}</li>
+                                      <li>{wt('wizard.fetch_help_blocker_bot', 'Bot checks (Cloudflare, CAPTCHA, 403 errors) or heavy JavaScript web apps may block automatic import.')}</li>
+                                      <li>{wt('wizard.fetch_help_blocker_redirect', 'Google search redirect links (google.com/url) are blocked — open the page first and copy the final address bar URL.')}</li>
+                                      <li>{wt('wizard.fetch_help_blocker_pdf', 'For PDFs or files on your device, use Upload or Open PDF project instead.')}</li>
+                                      {!canExtractYouTube && (
+                                        <li data-qs-url-help-youtube-note="true">{wt('wizard.fetch_help_youtube_requires_gemini', 'YouTube video transcripts require Gemini Canvas or a connected Gemini API key.')}</li>
+                                      )}
+                                    </ul>
+                                    <p className="mt-1.5 mb-0 text-teal-900 font-medium">{wt('wizard.fetch_help_fallback', 'Blocked link? Copy the text from the page and use Paste or type your own text.')}</p>
+                                  </div>
+                                </div>
+                              )}
                               {!(typeof localData.fetchedContent === 'string' && localData.fetchedContent) && localData.searchOptions && localData.searchOptions.length > 0 && (
                                   <div className="space-y-3 mb-6 animate-in motion-reduce:animate-none slide-in-from-bottom-4">
                                       <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('wizard.select_resource')}</h4>

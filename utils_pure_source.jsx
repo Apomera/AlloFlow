@@ -1376,7 +1376,7 @@ const isYouTubeUrl = (url) => {
         const host = parsed.hostname.toLowerCase();
         if (host === 'youtu.be') return parsed.pathname.length > 1;
         if (host === 'youtube.com' || host.endsWith('.youtube.com')) {
-            return /^\/(?:watch|embed|shorts)(?:\/|$)/i.test(parsed.pathname);
+            return /^\/(?:watch|embed|shorts|live)(?:\/|$)/i.test(parsed.pathname);
         }
         return false;
     } catch (_) {
@@ -1511,7 +1511,14 @@ const fetchAndCleanUrl = async (url, geminiCaller, toastCallback) => {
         throw new Error("Cannot fetch Google Redirects directly. Please open the link, copy the final URL from the address bar, and paste it here.");
     }
     targetUrl = _normalizeSafeExternalHttpUrl(targetUrl);
-    if (isYouTubeUrl(targetUrl) && cloudAiOk && (resolvedApiKey || resolvedIsCanvasEnv)) {
+    if (isYouTubeUrl(targetUrl)) {
+        if (!cloudAiOk || (!resolvedApiKey && !resolvedIsCanvasEnv)) {
+            const error = new Error('YouTube video transcripts require Gemini Canvas or a connected Gemini API key. Open the video transcript on YouTube and paste the text directly.');
+            error.code = 'youtube-requires-gemini';
+            error.isFatal = true;
+            if (toastCallback) toastCallback(error.message, 'warning');
+            throw error;
+        }
         if (toastCallback) toastCallback("🎬 YouTube detected — extracting transcript via Gemini...", "info");
         try {
             const ytUrl = `https://generativelanguage.googleapis.com/v1beta/models/${resolvedGeminiModels.default}:generateContent`;
@@ -1682,7 +1689,7 @@ const fetchAndCleanUrl = async (url, geminiCaller, toastCallback) => {
         console.log(`[URL Fetch] ✅ Jina path success: ${text.trim().length} chars returned (usedRawSource=${usedRawSource})`);
         return `Source: ${targetUrl}\n\n${text.trim()}`;
     } catch (err) {
-        if (isManagedImportBlocked(err)) throw err;
+        if (isManagedImportBlocked(err) || err?.code === 'youtube-requires-gemini') throw err;
         // ── Tier-2 fallback: Gemini URL Context before giving up ──
         console.warn('[URL Fetch] Standard source import failed; trying URL Context:', failureCategory(err));
         if (toastCallback) toastCallback("Jina failed — trying Gemini URL Context...", "info");

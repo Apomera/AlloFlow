@@ -1,0 +1,297 @@
+{
+  "generatedAt": "2026-12-14T06:01:13.521Z",
+  "summary": {
+    "studiosScanned": 15,
+    "existingWordBankSize": 1094,
+    "existingPhonemeBankSize": 52,
+    "totalAuditItems": 51,
+    "alreadyCovered": 30,
+    "missingToGenerate": 21
+  },
+  "byStudio": [
+    {
+      "file": "packets_area_model_teach_studio.js",
+      "studio": "Area Model",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_balance_teach_studio.js",
+      "studio": "Balance",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_chain_teach_studio.js",
+      "studio": "Chain",
+      "wordsTotal": 38,
+      "wordsCovered": 30,
+      "wordsMissing": 8,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_fluency_teach_studio.js",
+      "studio": "Fluency",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_fraction_teach_studio.js",
+      "studio": "Fraction",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_math_teach_studio.js",
+      "studio": "Math",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_morphology_teach_studio.js",
+      "studio": "Morphology",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_number_line_teach_studio.js",
+      "studio": "Number Line",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_place_value_teach_studio.js",
+      "studio": "Place Value",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_sentence_teach_studio.js",
+      "studio": "Sentence",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_sound_teach_studio.js",
+      "studio": "Sound",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_spelling_teach_studio.js",
+      "studio": "Spelling",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_time_teach_studio.js",
+      "studio": "Time",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_vocab_teach_studio.js",
+      "studio": "Vocab",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 0,
+      "promptsMissing": 0
+    },
+    {
+      "file": "packets_word_problem_teach_studio.js",
+      "studio": "Word Problem",
+      "wordsTotal": 0,
+      "wordsCovered": 0,
+      "wordsMissing": 0,
+      "promptsTotal": 4,
+      "promptsMissing": 4
+    }
+  ],
+  "missingQueue": [
+    {
+      "studio": "All Direct Instruction Studios",
+      "kind": "direction",
+      "id": "di_model_intro",
+      "text": "Watch and listen to the model first before you try on your own.",
+      "covered": false
+    },
+    {
+      "studio": "Word Chaining",
+      "kind": "direction",
+      "id": "di_chain_swap",
+      "text": "Listen to the new word. Tap the sound tile that changes.",
+      "covered": false
+    },
+    {
+      "studio": "Word Chaining",
+      "kind": "direction",
+      "id": "di_chain_blend",
+      "text": "Touch each sound tile from left to right and blend the word smoothly.",
+      "covered": false
+    },
+    {
+      "studio": "Word Chaining",
+      "kind": "direction",
+      "id": "di_chain_retry",
+      "text": "Not quite. Listen to the target word again and try another sound.",
+      "covered": false
+    },
+    {
+      "studio": "Spelling & Dictation",
+      "kind": "direction",
+      "id": "di_spelling_listen",
+      "text": "Listen to the whole word, tap each sound box, and spell the word.",
+      "covered": false
+    },
+    {
+      "studio": "Academic Vocabulary",
+      "kind": "direction",
+      "id": "di_vocab_context",
+      "text": "Read or listen to the sentence clue, then choose the matching meaning.",
+      "covered": false
+    },
+    {
+      "studio": "Morphology & Word Parts",
+      "kind": "direction",
+      "id": "di_morph_parts",
+      "text": "Break the word into its prefix, base, and suffix to find the meaning.",
+      "covered": false
+    },
+    {
+      "studio": "Math Direct Instruction",
+      "kind": "direction",
+      "id": "di_math_model",
+      "text": "Study the worked visual model first, then try the next problem step by step.",
+      "covered": false
+    },
+    {
+      "studio": "Math Word-Problem Schema",
+      "kind": "direction",
+      "id": "di_math_schema",
+      "text": "Identify what the problem is asking, place the known amounts in the bar model, and solve.",
+      "covered": false
+    },
+    {
+      "studio": "Chain",
+      "kind": "word",
+      "id": "word_cape",
+      "text": "cape",
+      "covered": false
+    },
+    {
+      "studio": "Chain",
+      "kind": "word",
+      "id": "word_tape",
+      "text": "tape",
+      "covered": false
+    },
+    {
+      "studio": "Chain",
+      "kind": "word",
+      "id": "word_mad",
+      "text": "mad",
+      "covered": false
+    },
+    {
+      "studio": "Chain",
+      "kind": "word",
+      "id": "word_train",
+      "text": "train",
+      "covered": false
+    },
+    {
+      "studio": "Chain",
+      "kind": "word",
+      "id": "word_main",
+      "text": "main",
+      "covered": false
+    },
+    {
+      "studio": "Chain",
+      "kind": "word",
+      "id": "word_pain",
+      "text": "pain",
+      "covered": false
+    },
+    {
+      "studio": "Chain",
+      "kind": "word",
+      "id": "word_paid",
+      "text": "paid",
+      "covered": false
+    },
+    {
+      "studio": "Chain",
+      "kind": "word",
+      "id": "word_maid",
+      "text": "maid",
+      "covered": false
+    },
+    {
+      "studio": "Word Problem",
+      "kind": "direction",
+      "id": "word_problem_prompt_Two or more parts combine to make one total whole.1",
+      "text": "Two or more parts combine to make one total whole.",
+      "covered": false
+    },
+    {
+      "studio": "Word Problem",
+      "kind": "direction",
+      "id": "word_problem_prompt_Two quantities are compared side by side to find how many more or fewer.1",
+      "text": "Two quantities are compared side by side to find how many more or fewer.",
+      "covered": false
+    },
+    {
+      "studio": "Word Problem",
+      "kind": "direction",
+      "id": "word_problem_prompt_One starting amount increases or decreases to reach an ending amount.1",
+      "text": "One starting amount increases or decreases to reach an ending amount.",
+      "covered": false
+    },
+    {
+      "studio": "Word Problem",
+      "kind": "direction",
+      "id": "word_problem_prompt_Equal-sized groups repeat to build a total amount.1",
+      "text": "Equal-sized groups repeat to build a total amount.",
+      "covered": false
+    }
+  ]
+}
