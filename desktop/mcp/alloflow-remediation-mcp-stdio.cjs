@@ -3379,6 +3379,92 @@ function safeAuditCoverage(value) {
   };
 }
 
+// Guardrail (2026-12-14): catch semantic output-audit replies that _requireStrictOutputAudit would
+// silently discard (e.g. invalid JSON or issues:[] with <4 passes) BEFORE consuming the pending
+// agent-bridge request, so the calling AI can self-correct on the spot instead of shipping PENDING FINAL AI.
+function validateAgentSemanticAuditReply(prompt, replyText, requestId) {
+  if (typeof prompt !== 'string' || !/You are a WCAG 2\.2 AA accessibility auditor\.\s*Audit this HTML/i.test(prompt)) {
+    return null;
+  }
+  const raw = String(replyText || '').trim();
+  const stripped = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  let parsed = null;
+  try {
+    parsed = JSON.parse(stripped);
+  } catch (_) {
+    const start = stripped.indexOf('{');
+    const end = stripped.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      try { parsed = JSON.parse(stripped.slice(start, end + 1)); } catch (__) {}
+    }
+  }
+  const idLabel = requestId || 'request';
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return 'Semantic audit reply for ' + idLabel + ' is not valid JSON matching {score, summary, issues[], passes[]}. The request is STILL PENDING — re-submit valid JSON so this section is not dropped as partial/PENDING FINAL AI.';
+  }
+  if (typeof parsed.summary !== 'string' || !parsed.summary.trim()) {
+    return 'Semantic audit reply for ' + idLabel + ' is missing a non-empty summary string. The request is STILL PENDING — re-submit valid JSON with summary, issues[], and passes[].';
+  }
+  if (!Array.isArray(parsed.issues) || !Array.isArray(parsed.passes)) {
+    return 'Semantic audit reply for ' + idLabel + ' must include both issues[] and passes[] arrays. The request is STILL PENDING — re-submit valid JSON so this section is not dropped.';
+  }
+  if (parsed.issues.length === 0 && parsed.passes.length < 4) {
+    return 'Semantic audit reply for ' + idLabel + ' would be discarded by AlloFlow\'s honesty gate because issues[] is empty with only ' + parsed.passes.length + ' pass(es) (minimum 4 distinct verified checks required in passes[], e.g., language/title, tables/reading order, contrast, lists/forms). The request is STILL PENDING — re-submit with at least 4 concrete verified passes so this section is not dropped as partial/PENDING FINAL AI.';
+  }
+  return null;
+}
+
+// Guardrail (2026-12-14): whenever a remediation run or conformance report finishes with an
+// incomplete or skipped AI semantic audit, surface an explicit actionRequired payload so the host AI
+// is notified BEFORE declaring the task complete to the user.
+function buildSemanticAuditActionRequired(target) {
+  if (!target || typeof target !== 'object') return null;
+  const checkOne = (entry) => {
+    if (!entry || typeof entry !== 'object') return null;
+    const hasAuditSignals = ('aiVerificationIncomplete' in entry) || ('verification' in entry) || ('scoreSource' in entry);
+    if (!hasAuditSignals) return null;
+    const ai = entry.verification && typeof entry.verification === 'object' ? entry.verification.ai : null;
+    const req = ai && Number.isSafeInteger(Number(ai.chunksRequested)) ? Number(ai.chunksRequested) : null;
+    const aud = ai && Number.isSafeInteger(Number(ai.chunksAudited)) ? Number(ai.chunksAudited) : null;
+    const aiPartial = !!(ai && (ai.partial === true || ai._partialAudit === true || ai.scoreDegraded === true || ai._scoreDegraded === true));
+    const missingChunks = req !== null && req > 0 && (aud === null || aud < req);
+    const aiMissingScore = !ai || ai.score === null || ai.score === undefined || !Number.isFinite(Number(ai.score));
+    const incomplete = entry.aiVerificationIncomplete === true || aiPartial || missingChunks || aiMissingScore || entry.scoreSource === 'deterministic-only';
+    if (!incomplete) return null;
+    return {
+      file: entry.file || entry.input || entry.reportPath || null,
+      chunksAudited: aud,
+      chunksRequested: req,
+      scoreSource: entry.scoreSource || null,
+      partial: aiPartial || missingChunks,
+    };
+  };
+  const batchList = Array.isArray(target.results) ? target.results : (Array.isArray(target.files) ? target.files : null);
+  if (batchList) {
+    const incompleteItems = batchList.map(checkOne).filter(Boolean);
+    if (!incompleteItems.length) return null;
+    return {
+      code: 'INCOMPLETE_SEMANTIC_AI_AUDIT',
+      severity: 'action_required',
+      incompleteCount: incompleteItems.length,
+      incompleteFiles: incompleteItems.slice(0, 20),
+      message: 'ACTION REQUIRED — DO NOT DECLARE COMPLETE YET: AI semantic review did not finish on ' + incompleteItems.length + ' file(s), so their Accessibility Check Reports will show PENDING FINAL AI. Re-run pdf_remediate_agent_start (with file_path + edited_html_path) to finish semantic AI review on those file(s) before delivering results, or explicitly inform the user why semantic AI review could not run.',
+    };
+  }
+  const single = checkOne(target);
+  if (!single) return null;
+  const detail = (single.chunksRequested !== null && single.chunksAudited !== null)
+    ? (single.chunksAudited + '/' + single.chunksRequested + ' sections audited')
+    : (single.scoreSource === 'deterministic-only' ? 'AI semantic review was not run (deterministic-only)' : 'AI semantic review unavailable or partial');
+  return {
+    code: 'INCOMPLETE_SEMANTIC_AI_AUDIT',
+    severity: 'action_required',
+    chunksAudited: single.chunksAudited,
+    chunksRequested: single.chunksRequested,
+    message: 'ACTION REQUIRED — DO NOT DECLARE COMPLETE YET: AI semantic review did not complete (' + detail + '), so the post-remediation score is withheld as PENDING FINAL AI. Re-run pdf_remediate_agent_start (pass file_path + edited_html_path if HTML is already edited) and complete every semantic audit prompt (with at least 4 verified passes[] when issues[] is empty), then regenerate the report — or tell the user explicitly why semantic AI review could not finish.',
+  };
+}
+
 // An accessible HTML file for the outline and edit tools: UTF-8 text of at most 25 MB, and the sha-256 that ties the ids
 // an outline hands out to this exact file. The hash is taken over the decoded text, the same way pdf_finalize_edited_html does.
 const ACCESSIBLE_HTML_MAX_BYTES = 25 * 1024 * 1024;
@@ -3725,6 +3811,12 @@ async function writeRunArtifacts({ filePath, outDir, opts, out, compatibility, j
   } catch (_) {}
   // A tagged PDF built from a person-edited version says so in the report itself (pdf_finalize_edited_html).
   if (personEdit) summary.personEdit = personEdit;
+  const _semAction = buildSemanticAuditActionRequired(summary);
+  summary.semanticAuditComplete = !_semAction;
+  if (_semAction) {
+    summary.actionRequired = _semAction;
+    summary.note = _semAction.message + ' ' + summary.note;
+  }
   Verification.applyPdfDeliveryEvidence(summary, pdfEvidence);
   if (Verification.isPersonReleasableHold(out.taggedPdfError)) {
     if (heldTaggedPdf) summary.heldTaggedPdf = heldTaggedPdf;
@@ -5810,12 +5902,22 @@ const TOOL_HANDLERS = {
       taggedPdfBase64,
     }));
     authorizedWriteFileSync(outPath, html, 'utf8');
+    const _repAction = !_aiComplete ? buildSemanticAuditActionRequired({
+      aiVerificationIncomplete: true,
+      verification: { ai: aiAudit || _aiIn || null },
+      scoreSource: _aiNotRunDeterministic ? 'deterministic-only' : null,
+      reportPath: outPath,
+    }) : null;
     return {
       output: outPath, bytes: Buffer.byteLength(html),
       generator: "AlloFlow's own generateAccessibilityReportHtml",
       pdfUaIncluded: !!vera,
       ...(vera ? { pdfUaProfile: veraProfile } : {}),
-      note: 'Automated checks cover only machine-decidable criteria. The report states that; do not describe it as certifying WCAG compliance.',
+      semanticAuditComplete: _aiComplete,
+      ...(_repAction ? { actionRequired: _repAction } : {}),
+      note: _repAction
+        ? _repAction.message + ' Automated checks cover only machine-decidable criteria.'
+        : 'Automated checks cover only machine-decidable criteria. The report states that; do not describe it as certifying WCAG compliance.',
     };
   },
 
@@ -7372,6 +7474,9 @@ const TOOL_HANDLERS = {
       assertAllowedKeys(reply,['request_id','text'],'response');
       if(typeof reply.request_id!=='string'||seen.has(reply.request_id)||!run.pending.has(reply.request_id))throw invalidParams('Duplicate or unknown pending request id');
       if(typeof reply.text!=='string'||!reply.text.trim())throw invalidParams('Every response must contain non-empty text');
+      const entry = run.pending.get(reply.request_id);
+      const semanticErr = validateAgentSemanticAuditReply(entry && entry.prompt, reply.text, reply.request_id);
+      if (semanticErr) throw invalidParams(semanticErr);
       chars+=reply.text.length;seen.add(reply.request_id);
     }
     if(chars>3000000)throw invalidParams('Combined replies exceed the 3,000,000 character transport budget');
@@ -7477,11 +7582,14 @@ const TOOL_HANDLERS = {
     if (requestFilter && run.status === 'running' && pendingRequests.length === 0) {
       throw invalidParams('No pending request ' + requestFilter + ' on this run. Fetch without request_id for the current set.');
     }
+    const _terminalSemanticAction = run.status === 'completed' ? buildSemanticAuditActionRequired(run.result) : null;
     const out = Object.assign(agentRunView(run), {
       pendingRequests,
       imagesTruncated: imagesTruncated || undefined,
       omittedImages: omittedImages.length ? omittedImages : undefined,
       result: run.status === 'completed' ? run.result : undefined,
+      ...(run.status === 'completed' ? { semanticAuditComplete: !_terminalSemanticAction } : {}),
+      ...(_terminalSemanticAction ? { actionRequired: _terminalSemanticAction } : {}),
       error: run.error || undefined,
       note: run.status === 'running'
         ? (omittedImages.some((item) => item.reason === 'single-image-exceeds-response-cap')
@@ -7491,7 +7599,7 @@ const TOOL_HANDLERS = {
             : (pendingRequests.length
               ? 'Answer the pending requests with remediation_agent_respond_batch (or remediation_agent_respond for one), matching each prompt\'s format contract exactly. Follow promptNextOffset pages before answering when non-null.'
               : 'Nothing pending — the pipeline is working. Poll again.')))
-        : 'Run is ' + run.status + '.',
+        : (_terminalSemanticAction ? _terminalSemanticAction.message : ('Run is ' + run.status + '.')),
     });
     if (extraContent.length) out._mcpExtraContent = extraContent;
     return out;
@@ -7506,6 +7614,8 @@ const TOOL_HANDLERS = {
     if (!entry) {
       throw invalidParams('No pending request ' + args.request_id + ' on this run — it was already answered, or the run moved on. Fetch remediation_agent_requests for the current set.');
     }
+    const semanticErr = validateAgentSemanticAuditReply(entry.prompt, args.text, args.request_id);
+    if (semanticErr) throw invalidParams(semanticErr);
     run.pending.delete(args.request_id);
     run.updatedAt = Date.now();
     const latencyMs = Date.now() - entry.createdAt;
