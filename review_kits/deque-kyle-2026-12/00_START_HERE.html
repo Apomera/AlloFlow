@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:;">
-<title>AlloFlow 10-Document Accessibility Showcase — Prepared for Kyle Paciello, ADS (Deque)</title>
+<title>AlloFlow 11-Document Accessibility Showcase — Prepared for Kyle Paciello, ADS (Deque)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #f8fafc; margin: 0; padding: 0; line-height: 1.56; overflow-wrap: break-word; }
@@ -115,13 +115,13 @@
 
 <header class="hero">
   <div class="inner">
-    <p class="hero-kicker">Prepared for Kyle Paciello, ADS &middot; Deque Document Center of Excellence &middot; Dec 13, 2026</p>
-    <h1>AlloFlow 10-Document Accessibility Showcase &amp; Revised Sample Package</h1>
-    <p>Starts with the revised rebuilds of the exact two public PDFs sent on Dec 3, 2026 (<strong>CAST AEM / ERIC ED601771</strong> and <strong>USGS Fact Sheet 2015&ndash;3046</strong>) plus a candid <strong>Dec 3 &rarr; Dec 13 forensic audit</strong>, followed by <strong>8 curated real-world public school stress tests</strong> (100% publicly posted Portland Public Schools, Maine PDFs spanning infographics, multi-photo strategic plans, complex health enrollment forms, color-coded calendars, 15-page handbooks, 10-photo high school profiles, right-to-left Arabic RTL, and Spanish). Every output is verified with <strong>0-failure veraPDF 1.30.2 PDF/UA</strong>, <strong>100/100 keyless AI semantic audit</strong>, <strong>axe-core + IBM Equal Access pre-triage</strong>, and <strong>Multimodal Rendered-PDF Vision QA</strong>. Works in one click hosted online or offline from a folder; zero JSON clutter and zero JavaScript on this dashboard.</p>
+    <p class="hero-kicker">Prepared for Kyle Paciello, ADS &middot; Deque Document Center of Excellence &middot; Dec 14, 2026</p>
+    <h1>AlloFlow 11-Document Accessibility Showcase &amp; Revised Sample Package</h1>
+    <p>Starts with the revised rebuilds of the exact two public PDFs sent on Dec 3, 2026 (<strong>CAST AEM / ERIC ED601771</strong> and <strong>USGS Fact Sheet 2015&ndash;3046</strong>) plus a candid <strong>Dec 3 &rarr; Dec 14 forensic audit</strong>, followed by <strong>9 curated real-world public school stress tests</strong> (100% publicly posted Portland Public Schools, Maine PDFs spanning infographics, multi-photo strategic plans, clickable 71-field AcroForm PDF/UA-2 health enrollment forms, color-coded calendars, 15-page handbooks, 10-photo high school profiles, a 19-slide 16:9 widescreen PDF/UA-2 deck, right-to-left Arabic RTL, and Spanish). Every output is verified with <strong>0-failure veraPDF 1.30.2 PDF/UA</strong>, <strong>100/100 keyless AI semantic audit</strong>, <strong>axe-core + IBM Equal Access pre-triage</strong>, and <strong>Multimodal Rendered-PDF Vision QA</strong>. Works in one click hosted online or offline from a folder; zero JSON clutter and zero JavaScript on this dashboard.</p>
     <div class="hero-actions">
       <a class="btn hero-btn" href="#revised-pair">1. Revised Dec 3 Pair (CAST + USGS)</a>
       <a class="btn hero-btn-ghost" href="#dec3-vs-dec13">2. What Changed Since Dec 3</a>
-      <a class="btn hero-btn-secondary" href="#stress-tests">3. 8 Real-World Stress Tests</a>
+      <a class="btn hero-btn-secondary" href="#stress-tests">3. 9 Real-World Stress Tests</a>
       <a class="btn hero-btn-ghost" href="#architecture">4. Verification Architecture</a>
     </div>
   </div>
@@ -129,21 +129,21 @@
 
 <main id="main-content">
   <div class="notice">
-    <strong>Honest Verification Scope, Privacy &amp; Unsigned Draft Policy:</strong> Every file in this 10-document showcase is a 100% publicly posted education, federal, or Portland Public Schools (Maine) document &mdash; zero student records, IEPs, or confidential internal files. Every deliverable is intentionally <strong>unsigned</strong> (zero automated or premature &ldquo;Reviewed by a person&rdquo; sign-off stamps). Automated checks (<strong>axe-core</strong>, <strong>IBM Equal Access</strong>, <strong>veraPDF 1.30.2</strong> PDF/UA-1 &amp; PDF/UA-2) plus keyless host-agent semantic review and rendered-PDF Vision QA cover machine-verifiable structure and visual layout (~30&ndash;50% of WCAG 2.2 AA), never legal conformance certification. Where raw PDF text extraction produces mashed tokens or source-canvas order tradeoffs, AlloFlow&rsquo;s fail-closed honesty gates explicitly surface those checks for human confirmation instead of silently dropping content.
+    <strong>Honest Verification Scope, Privacy &amp; Unsigned Draft Policy:</strong> Every file in this 11-document showcase is a 100% publicly posted education, federal, or Portland Public Schools (Maine) document &mdash; zero student records, IEPs, or confidential internal files. Every deliverable is intentionally <strong>unsigned</strong> (zero automated or premature &ldquo;Reviewed by a person&rdquo; sign-off stamps). Automated checks (<strong>axe-core</strong>, <strong>IBM Equal Access</strong>, <strong>veraPDF 1.30.2</strong> PDF/UA-1 &amp; PDF/UA-2) plus keyless host-agent semantic review and rendered-PDF Vision QA cover machine-verifiable structure and visual layout (~30&ndash;50% of WCAG 2.2 AA), never legal conformance certification. Where raw PDF text extraction produces mashed tokens or source-canvas order tradeoffs, AlloFlow&rsquo;s fail-closed honesty gates explicitly surface those checks for human confirmation instead of silently dropping content.
   </div>
 
   <div class="kpi-row" aria-label="Showcase verification highlights">
     <div class="kpi">
-      <div class="kpi-val">9,970 &rarr; 0 Failed</div>
-      <div class="kpi-lbl">Baseline veraPDF failures eliminated across all 10 primary outputs (579,222 checks passed)</div>
+      <div class="kpi-val">10,926 &rarr; 0 Failed</div>
+      <div class="kpi-lbl">Baseline veraPDF failures eliminated across all 11 primary outputs (640,368 checks passed)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">10/10 AI + Vision QA</div>
+      <div class="kpi-val">11/11 AI + Vision QA</div>
       <div class="kpi-lbl">100/100 keyless AI semantic score, 0 axe/EA fails, and rendered-PDF Vision QA on every doc</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">4 Hard Archetypes</div>
-      <div class="kpi-lbl">Infographics, 10-photo plans &amp; profiles, health forms, color calendars, 15 pp handbook, Arabic RTL &amp; Spanish</div>
+      <div class="kpi-val">Interactive + 16:9 + RTL</div>
+      <div class="kpi-lbl">Clickable 71-field AcroForm PDF/UA-2, 16:9 widescreen slide deck PDF/UA-2, infographics, handbooks, Arabic RTL &amp; Spanish</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">0 Premature Stamps</div>
@@ -250,13 +250,13 @@
   </section>
 
   <section id="stress-tests" aria-labelledby="stress-heading">
-    <h2 id="stress-heading">3. 8 Curated Real-World Public School Stress Tests (By Document Archetype)</h2>
-    <p>To show how the same pipeline holds up on messy real-world ADA Title II public-sector PDFs, we selected <strong>8 publicly posted Portland Public Schools (Maine) documents</strong> spanning four hard document archetypes. Every bundle opens directly in one click with its Original PDF, Remediated PDF/UA, Accessible HTML, Unsigned Review Copy, and Before &rarr; After Report.</p>
+    <h2 id="stress-heading">3. 9 Curated Real-World Public School Stress Tests (By Document Archetype)</h2>
+    <p>To show how the same pipeline holds up on messy real-world ADA Title II public-sector PDFs, we selected <strong>9 publicly posted Portland Public Schools (Maine) documents</strong> spanning four hard document archetypes (including clickable AcroForm PDF/UA-2 forms, 16:9 widescreen slide decks, and automated Arabic RTL checks). Every bundle opens directly in one click with its Original PDF, Remediated PDF/UA, Accessible HTML, Unsigned Review Copy, and Before &rarr; After Report.</p>
 
     <nav class="cat-jump-nav" aria-label="Jump to document archetype">
       <a class="cat-jump-link" href="#arch-a"><span>A. Infographics &amp; Strategic Plans</span><span class="cat-count">2</span></a>
-      <a class="cat-jump-link" href="#arch-b"><span>B. Complex Forms &amp; Calendars</span><span class="cat-count">2</span></a>
-      <a class="cat-jump-link" href="#arch-c"><span>C. Handbooks &amp; School Profiles</span><span class="cat-count">2</span></a>
+      <a class="cat-jump-link" href="#arch-b"><span>B. Interactive AcroForm Forms &amp; Calendars</span><span class="cat-count">2</span></a>
+      <a class="cat-jump-link" href="#arch-c"><span>C. Handbooks, Profiles &amp; 16:9 Slides</span><span class="cat-count">3</span></a>
       <a class="cat-jump-link" href="#arch-d"><span>D. Arabic RTL &amp; Multilingual</span><span class="cat-count">2</span></a>
     </nav>
 
@@ -342,12 +342,12 @@
             <tr>
               <th scope="row">
                 <div class="doc-title">5. Greater Portland Health / PPS School-Based Health Center Enrollment Packet</div>
-                <div class="doc-cat">Complex Healthcare Form Packet &middot; 6 pp &rarr; 7 pp UA-2 &middot; AI 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 90 (5/5 triaged) &middot; Vision QA PASS (7/7 pp, 1/1 img)</div>
-                <div class="doc-hi">Untagged 6-page packet (welcome letter, HIPAA Notice, interactive enrollment &amp; consent form, disclosure authorization, FAQ) rebuilt with 30 headings, semantic <code>&lt;fieldset&gt;</code>/<code>&lt;legend&gt;</code> radio &amp; checkbox groups, and unique programmatic input labels. Vision QA refined the Greater Portland Health logo alt text and condensed multi-page spills into 7 balanced pages with zero orphan controls.</div>
+                <div class="doc-cat">Interactive Clickable AcroForm PDF/UA-2 &middot; 71 Tagged Form Controls &middot; 6 pp &rarr; 7 pp UA-2 &middot; AI 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 90 (5/5 triaged) &middot; Vision QA PASS (7/7 pp, 1/1 img)</div>
+                <div class="doc-hi">Untagged 6-page flat packet (welcome letter, HIPAA Notice, enrollment &amp; consent form, disclosure authorization, FAQ) rebuilt with 30 headings, semantic <code>&lt;fieldset&gt;</code>/<code>&lt;legend&gt;</code> groups, and <strong>71 live clickable AcroForm <code>/Widget</code> annotations</strong> tagged with <code>/S /Form</code> + <code>/OBJR</code> + <code>/TU</code> tooltips in the PDF/UA-2 tag tree (fillable directly in Acrobat, Edge, and Chrome).</div>
                 <div class="hold-tag">Honesty-gate token review noted: 2,998/3,046 (98.4%) &mdash; merged source-PDF form tokens flagged for human confirmation</div>
               </th>
               <td class="before-cell">3,778 failed checks (8 rules)</td>
-              <td class="after-cell">UA-2: 0 failed (79,777 passed)</td>
+              <td class="after-cell">UA-2 (71 AcroForm widgets): 0 failed (80,346 passed)</td>
               <td class="links-cell">
                 <a class="pill primary" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — SBHC Student Health Enrollment Packet</span></a>
                 <a class="pill" href="remediated_documents/05_pps_sbhc_student_health_enrollment_packet/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> — SBHC Student Health Enrollment Packet</span></a>
@@ -380,8 +380,8 @@
     <section id="arch-c" class="category-section" aria-labelledby="arch-c-heading">
       <div class="cat-header">
         <div>
-          <h3 id="arch-c-heading">Archetype C &mdash; Long Handbooks &amp; Photo-Rich School Profiles <span class="cat-badge">2 documents</span></h3>
-          <p class="cat-desc">Multi-thousand-word family policy handbooks alongside dense 10-photo high school profiles combining bar charts, SAT/demographics tables, and community photo galleries.</p>
+          <h3 id="arch-c-heading">Archetype C &mdash; Long Handbooks, Photo-Rich Profiles &amp; 16:9 Slide Decks <span class="cat-badge">3 documents</span></h3>
+          <p class="cat-desc">Multi-thousand-word family policy handbooks, 10-photo high school profiles, and a 19-slide widescreen presentation rebuilt using AlloFlow&rsquo;s 16:9 landscape slide-deck PDF/UA-2 preset.</p>
         </div>
         <a class="cat-top-link" href="#stress-tests">All archetypes &uarr;</a>
       </div>
@@ -430,6 +430,22 @@
                 <a class="pill accent" href="remediated_documents/08_deering_high_school_profile_2026_27/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> — Deering High School Profile 2026-27</span></a>
               </td>
             </tr>
+            <tr>
+              <th scope="row">
+                <div class="doc-title">11. PPS Pre-Kindergarten Program &amp; Application Process (19-Slide Deck)</div>
+                <div class="doc-cat">16:9 Widescreen Slide-Deck PDF/UA-2 (960&times;540 pt) &middot; 19 pp &rarr; 21 slides &middot; AI 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 94 &middot; Vision QA PASS (12/19 stratified + final slide verified)</div>
+                <div class="doc-hi">Google Slides presentation with 956 baseline failures and a dangling <code>/Outlines</code> xref rebuilt with AlloFlow&rsquo;s <strong>16:9 landscape slide-deck preset</strong> (widescreen framed slide cards, cover slide, 2-column navigable Presentation Contents slide, scoped daily schedule table, zero orphan footer page) while keeping the HTML companion 100% reflowable at 320 px.</div>
+              </th>
+              <td class="before-cell">956 failed checks (7 rules)</td>
+              <td class="after-cell">UA-2 (16:9 Slides): 0 failed (60,577 passed)</td>
+              <td class="links-cell">
+                <a class="pill primary" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/05_ACCESSIBILITY_REPORT_what_was_fixed_and_human_guide.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> — PPS Pre-K 19-Slide Deck</span></a>
+                <a class="pill" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/02_REMEDIATED_clean_rebuild_PDF_UA2.pdf">16:9 Slides PDF/UA-2<span class="sr-only"> — PPS Pre-K 19-Slide Deck</span></a>
+                <a class="pill" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/01_ORIGINAL_source.pdf">Original PDF<span class="sr-only"> — PPS Pre-K 19-Slide Deck</span></a>
+                <a class="pill" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/03_REMEDIATED_accessible.html">Accessible HTML<span class="sr-only"> — PPS Pre-K 19-Slide Deck</span></a>
+                <a class="pill accent" href="remediated_documents/11_pps_prek_parent_u_16x9_slides/04_INTERACTIVE_REVIEW_COPY.html">Unsigned Review Copy<span class="sr-only"> — PPS Pre-K 19-Slide Deck</span></a>
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -459,7 +475,7 @@
               <th scope="row">
                 <div class="doc-title">9. PPS Title IA Parent Brochure &mdash; Arabic RTL (<code>lang="ar" dir="rtl"</code>)</div>
                 <div class="doc-cat">Arabic RTL + BiDi English Footer &middot; 2 pp &rarr; 2 pp UA-2 &middot; 699/699 tokens (100%) &middot; AI 100 &middot; axe 100 (0 px @ 320 px) &middot; EA 92 (4/4 triaged) &middot; Vision QA PASS (2/2 pp, 4/4 img)</div>
-                <div class="doc-hi">Fixed malformed PDF <code>StructTreeRoot</code> (11 failing rules) into genuine mirrored right-to-left Arabic typography and a 7-school RTL directory table (restoring Riverton Community School&rsquo;s clipped address), with properly BiDi-isolated LTR URLs, phone numbers, contact name, and left-aligned English footer plus verified Arabic alt text for all 4 figures.</div>
+                <div class="doc-hi">Fixed malformed PDF <code>StructTreeRoot</code> (11 failing rules) into genuine mirrored right-to-left Arabic typography and a 7-school RTL directory table (restoring Riverton Community School&rsquo;s clipped address), verified by automated Arabic RTL checks (NFKC Presentation-Form shaping repair, <code>dir="rtl"</code>, BiDi-isolated LTR URLs/phone numbers, and native Arabic alt text for all 4 figures).</div>
               </th>
               <td class="before-cell">38 failed checks (11 rules)</td>
               <td class="after-cell">UA-2: 0 failed (21,482 passed)</td>
@@ -495,7 +511,7 @@
 
   <section id="architecture" aria-labelledby="arch-heading">
     <h2 id="arch-heading">4. Deque-Friendly Verification &amp; Honest-Claims Architecture</h2>
-    <p>Because your team at Deque&rsquo;s Document Center of Excellence knows the exact limits of automated checkers, here is how AlloFlow separates machine checks, semantic review, visual QA, and human attestation across all 10 documents:</p>
+    <p>Because your team at Deque&rsquo;s Document Center of Excellence knows the exact limits of automated checkers, here is how AlloFlow separates machine checks, semantic review, visual QA, and human attestation across all 11 documents:</p>
 
     <div class="steps-grid" aria-label="How to inspect any document in three steps">
       <div class="step-card">
@@ -535,7 +551,7 @@
 
 <footer>
   <div class="inner">
-    <p><strong>AlloFlow 10-Document Accessibility Showcase for Kyle Paciello, ADS (Deque Systems)</strong> &middot; Generated December 13, 2026 &middot; Strict zero-JS dashboard (<code>script-src 'none'</code>) &middot; Zero JSON files.</p>
+    <p><strong>AlloFlow 11-Document Accessibility Showcase for Kyle Paciello, ADS (Deque Systems)</strong> &middot; Updated December 14, 2026 &middot; Strict zero-JS dashboard (<code>script-src 'none'</code>) &middot; Zero JSON files.</p>
     <p><strong>Hosted Online or Local Folder:</strong> Both <code>index.html</code> (for clean static web hosting) and an identical <code>00_START_HERE.html</code> (for offline folder browsing) are included in the package root. All outputs are unsigned drafts prepared for practitioner inspection; automated validation verifies machine-checkable PDF/UA and WCAG 2.2 AA rules only and does not constitute formal conformance certification.</p>
   </div>
 </footer>
