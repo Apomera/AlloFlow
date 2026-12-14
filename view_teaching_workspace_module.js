@@ -230,6 +230,22 @@
       if (added) setActiveStepId(added.stepId);
     }
 
+    function handleDuplicateActiveStep() {
+      if (!activeStep) return;
+      var cloned = JSON.parse(JSON.stringify(activeStep));
+      cloned.stepId = 'step-copy-' + Date.now().toString(36) + '-' + (seq.steps.length + 1);
+      cloned.title = (cloned.title || 'Step') + ' (Copy)';
+      if (cloned.privateCue && cloned.privateCue.audioRef) {
+        delete cloned.privateCue.audioRef;
+      }
+      var nextSteps = seq.steps.slice();
+      var insertAt = activeIndex >= 0 ? activeIndex + 1 : nextSteps.length;
+      nextSteps.splice(insertAt, 0, cloned);
+      var saved = commitSequence(Object.assign({}, seq, { steps: nextSteps }));
+      var inserted = saved.steps[insertAt];
+      if (inserted) setActiveStepId(inserted.stepId);
+    }
+
     var bilingualDraftLangState = React.useState('es');
     var bilingualDraftLang = bilingualDraftLangState[0];
     var setBilingualDraftLang = bilingualDraftLangState[1];
@@ -323,6 +339,9 @@
     var projectorStatusState = React.useState('waiting');
     var projectorStatus = projectorStatusState[0];
     var setProjectorStatus = projectorStatusState[1];
+    var lastPublishedHtmlState = React.useState('');
+    var lastPublishedHtml = lastPublishedHtmlState[0];
+    var setLastPublishedHtml = lastPublishedHtmlState[1];
 
     var channelRef = React.useRef(null);
     var projectorWinRef = React.useRef(null);
@@ -374,30 +393,47 @@
     });
     var curation = curationState[0];
     var setCuration = curationState[1];
+    var workingExampleState = React.useState('');
+    var workingExample = workingExampleState[0];
+    var setWorkingExample = workingExampleState[1];
+    var lastSavedGlossaryState = React.useState(null);
+    var lastSavedGlossary = lastSavedGlossaryState[0];
+    var setLastSavedGlossary = lastSavedGlossaryState[1];
+    var confirmClearCurationState = React.useState(false);
+    var confirmClearCuration = confirmClearCurationState[0];
+    var setConfirmClearCuration = confirmClearCurationState[1];
 
-    // Sync curation session target metadata when step changes; also reset projector to neutral waiting screen.
+    // Sync curation session target metadata when step or targetTerm changes.
+    var activeTargetTerm = (activeStep && activeStep.activity && activeStep.activity.targetTerm) || '';
     React.useEffect(function () {
       setCuration(function (prev) {
         if (prev && prev.stepId === (activeStep ? activeStep.stepId : '')) {
           return Object.assign({}, prev, {
-            targetTerm: activeStep ? activeStep.activity.targetTerm : '',
+            targetTerm: activeTargetTerm,
             originalDefinition: originalTermDef,
           });
         }
         return Core.createCurationSession({
           stepId: activeStep ? activeStep.stepId : '',
-          targetTerm: activeStep ? activeStep.activity.targetTerm : '',
+          targetTerm: activeTargetTerm,
           originalDefinition: originalTermDef,
         });
       });
+    }, [activeStep ? activeStep.stepId : '', activeTargetTerm, originalTermDef]);
+
+    // Reset transient UI and projector to neutral waiting screen when switching steps.
+    React.useEffect(function () {
       setSavedBanner('');
       setConfirmRemoveStepId('');
+      setWorkingExample('');
+      setLastSavedGlossary(null);
+      setConfirmClearCuration(false);
       stopReadAloud();
       if (channelRef.current) {
         channelRef.current.resetToWaiting(seq.title);
         setProjectorStatus('waiting');
       }
-    }, [activeStep ? activeStep.stepId : '', originalTermDef]);
+    }, [activeStep ? activeStep.stepId : '']);
 
     // Merge incoming digital suggestions from live polling without duplicating IDs.
     var digitalSuggestions = Array.isArray(props.digitalSuggestions) ? props.digitalSuggestions : [];
@@ -449,6 +485,7 @@
       if (channelRef.current) {
         channelRef.current.publish(publicPayload);
         setProjectorStatus('live');
+        setLastPublishedHtml(publicStageHtml);
       }
       if (projectorWinRef.current && !projectorWinRef.current.closed && typeof projectorWinRef.current.postMessage === 'function') {
         try {
@@ -544,11 +581,28 @@
         originalResource: linkedGlossary || { id: null, type: 'glossary', title: seq.title + ' — Glossary', config: { language: seq.lessonLanguage }, data: { terms: [] } },
         targetTerm: activeStep.activity.targetTerm,
         approvedDefinition: approved,
+        approvedExample: String(workingExample || '').trim() || undefined,
       });
       if (typeof props.onSaveClassGlossary === 'function') {
         props.onSaveClassGlossary(version, linkedGlossary);
       }
+      setLastSavedGlossary(version);
       setSavedBanner('Saved "' + version.title + '" to Class & Materials (original preserved).');
+    }
+
+    function handleAcceptDrift() {
+      if (!audit || !Array.isArray(audit.steps)) return;
+      var byId = Object.create(null);
+      audit.steps.forEach(function (st) {
+        if (st && st.status === 'changed' && st.currentFingerprint) {
+          byId[st.stepId] = st.currentFingerprint;
+        }
+      });
+      var nextSteps = seq.steps.map(function (step) {
+        if (!byId[step.stepId]) return step;
+        return Object.assign({}, step, { resourceFingerprint: byId[step.stepId] });
+      });
+      commitSequence(Object.assign({}, seq, { steps: nextSteps }));
     }
 
     function handleAddPaper() {
@@ -800,6 +854,11 @@
         role: 'status',
         'data-tw-drift-banner': 'true',
         style: {
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
           padding: '0.65rem 1.1rem',
           background: '#fffbeb',
           borderBottom: '1px solid #fcd34d',
@@ -807,7 +866,15 @@
           fontSize: '0.82rem',
           fontWeight: 700,
         },
-      }, 'Heads up: ' + (audit.changedCount ? audit.changedCount + ' referenced resource(s) changed. ' : '') + (audit.missingCount ? audit.missingCount + ' referenced resource(s) missing.' : '')) : null,
+      },
+        h('span', null, 'Heads up: ' + (audit.changedCount ? audit.changedCount + ' referenced resource(s) changed. ' : '') + (audit.missingCount ? audit.missingCount + ' referenced resource(s) missing.' : '')),
+        audit.changedCount > 0 ? h('button', {
+          type: 'button',
+          'data-tw-accept-drift': 'true',
+          onClick: handleAcceptDrift,
+          style: Object.assign({}, btnBase, { padding: '0.3rem 0.75rem', background: '#ffffff', borderColor: '#f59e0b', color: '#78350f', fontSize: '0.78rem' }),
+        }, '✓ Mark reviewed') : null
+      ) : null,
 
       // ── Main Responsive Workspace (LESSON | NOW | PRIVATE TEACHER; 320px reflow-safe) ──
       h('div', {
@@ -869,7 +936,13 @@
             'data-tw-add-step': 'true',
             onClick: handleAddCustomStep,
             style: Object.assign({}, btnBase, { marginTop: 4, borderStyle: 'dashed', borderColor: '#94a3b8', color: '#334155', fontSize: '0.78rem' }),
-          }, '+ Add step')
+          }, '+ Add step'),
+          activeStep ? h('button', {
+            type: 'button',
+            'data-tw-duplicate-step': 'true',
+            onClick: handleDuplicateActiveStep,
+            style: Object.assign({}, btnBase, { borderColor: '#cbd5e1', color: '#334155', fontSize: '0.78rem' }),
+          }, '⧉ Duplicate step') : null
         ),
 
         // Center: NOW + Preview public screen
@@ -879,20 +952,72 @@
               'Now · Step ' + (activeIndex + 1) + ' of ' + seq.steps.length),
             h('span', {
               'data-tw-projector-status': projectorStatus,
+              'data-tw-projector-stale': (projectorStatus === 'live' && lastPublishedHtml && lastPublishedHtml !== publicStageHtml) ? 'true' : undefined,
               style: {
                 fontSize: '0.72rem',
                 fontWeight: 800,
                 padding: '0.2rem 0.55rem',
                 borderRadius: 999,
-                background: projectorStatus === 'live' ? '#dcfce7' : '#f1f5f9',
-                color: projectorStatus === 'live' ? '#166534' : '#475569',
+                background: projectorStatus === 'paused'
+                  ? '#fef3c7'
+                  : (projectorStatus === 'live'
+                    ? ((lastPublishedHtml && lastPublishedHtml !== publicStageHtml) ? '#eef2ff' : '#dcfce7')
+                    : '#f1f5f9'),
+                color: projectorStatus === 'paused'
+                  ? '#92400e'
+                  : (projectorStatus === 'live'
+                    ? ((lastPublishedHtml && lastPublishedHtml !== publicStageHtml) ? '#3730a3' : '#166534')
+                    : '#475569'),
               },
-            }, projectorStatus === 'live' ? 'Projector: Live' : 'Projector: Waiting screen')
+            }, projectorStatus === 'paused'
+              ? 'Projector: Paused (Eyes up)'
+              : (projectorStatus === 'live'
+                ? ((lastPublishedHtml && lastPublishedHtml !== publicStageHtml) ? 'Projector: Update ready' : 'Projector: Live')
+                : 'Projector: Waiting screen'))
           ),
           activeStep ? h('div', {
             style: { padding: '1rem', borderRadius: 12, border: '1px solid #cbd5e1', background: '#f8fafc' },
           },
             h('h3', { style: { margin: '0 0 0.5rem', fontSize: '1.15rem', fontWeight: 900 } }, activeStep.title),
+            (function () {
+              if (!activeStep || !activeStep.resourceId) return null;
+              var linkedRes = null;
+              for (var rIdx = 0; rIdx < resources.length; rIdx++) {
+                if (resources[rIdx] && String(resources[rIdx].id) === String(activeStep.resourceId)) {
+                  linkedRes = resources[rIdx];
+                  break;
+                }
+              }
+              var stepAudit = null;
+              if (audit && Array.isArray(audit.steps)) {
+                for (var aIdx = 0; aIdx < audit.steps.length; aIdx++) {
+                  if (audit.steps[aIdx] && audit.steps[aIdx].stepId === activeStep.stepId) {
+                    stepAudit = audit.steps[aIdx];
+                    break;
+                  }
+                }
+              }
+              if (!linkedRes && !(stepAudit && stepAudit.status === 'missing')) return null;
+              var statusBadge = stepAudit && stepAudit.status === 'changed'
+                ? '⚠️ Changed'
+                : (stepAudit && stepAudit.status === 'missing' ? '⚠️ Missing' : '');
+              return h('div', {
+                'data-tw-linked-resource': 'true',
+                style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '0 0 0.65rem', padding: '0.45rem 0.65rem', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0', fontSize: '0.8rem' },
+              },
+                h('span', { style: { fontWeight: 700, color: '#334155' } },
+                  '📎 ',
+                  linkedRes ? (linkedRes.title || linkedRes.type || 'Linked resource') : 'Referenced resource missing',
+                  statusBadge ? h('span', { style: { marginLeft: 8, padding: '0.1rem 0.45rem', borderRadius: 999, background: '#fef3c7', color: '#92400e', fontWeight: 800, fontSize: '0.72rem' } }, statusBadge) : null
+                ),
+                linkedRes && typeof props.onOpenResource === 'function' ? h('button', {
+                  type: 'button',
+                  'data-tw-open-linked-resource': 'true',
+                  onClick: function () { props.onOpenResource(linkedRes); },
+                  style: Object.assign({}, btnBase, { padding: '0.3rem 0.7rem', fontSize: '0.78rem' }),
+                }, '↗ Open material') : null
+              );
+            })(),
             activeStep.publicPrompt ? h('p', { style: { margin: '0 0 0.75rem', fontSize: '0.95rem', lineHeight: 1.5 } }, activeStep.publicPrompt) : null,
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
               h('button', {
@@ -900,7 +1025,7 @@
                 'data-tw-publish-stage': 'true',
                 onClick: publishToProjector,
                 style: Object.assign({}, btnBase, { background: '#1e3a8a', borderColor: '#1e3a8a', color: '#ffffff' }),
-              }, 'Publish to projector'),
+              }, (projectorStatus === 'live' && lastPublishedHtml && lastPublishedHtml !== publicStageHtml) ? 'Push update to projector' : 'Publish to projector'),
               h('button', {
                 type: 'button',
                 'data-tw-clear-stage': 'true',
@@ -965,6 +1090,130 @@
                   placeholder: 'Step title…',
                   style: { minHeight: 44, padding: '0.35rem 0.55rem', borderRadius: 8, border: '1px solid #fcd34d', background: '#ffffff', fontSize: '0.8rem' },
                 })
+              ),
+              resources.length > 0 ? h('label', { style: { display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.74rem', fontWeight: 700, color: '#78350f' } },
+                'Linked material (Class & Materials)',
+                h('select', {
+                  'data-tw-resource-select': 'true',
+                  value: activeStep.resourceId ? String(activeStep.resourceId) : '',
+                  onChange: function (e) {
+                    var pickedId = e.target.value || '';
+                    var picked = null;
+                    for (var ri = 0; ri < resources.length; ri++) {
+                      if (resources[ri] && String(resources[ri].id) === pickedId) { picked = resources[ri]; break; }
+                    }
+                    var fpMod = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.ResourceContentFingerprint;
+                    var fp = picked && fpMod && typeof fpMod.fingerprintResource === 'function' ? fpMod.fingerprintResource(picked) : null;
+                    updateActiveStep(function (st) {
+                      var nextAct = Object.assign({}, st.activity || {});
+                      if (picked && picked.type === 'glossary' && !nextAct.targetTerm && picked.data) {
+                        var list = Array.isArray(picked.data.terms) ? picked.data.terms
+                          : (Array.isArray(picked.data.glossary) ? picked.data.glossary
+                          : (Array.isArray(picked.data.items) ? picked.data.items : []));
+                        var firstTerm = list[0] && (list[0].term || list[0].word);
+                        if (firstTerm) nextAct.targetTerm = String(firstTerm).slice(0, 120);
+                      }
+                      return Object.assign({}, st, {
+                        resourceId: picked ? String(picked.id) : null,
+                        resourceFingerprint: fp,
+                        activity: nextAct,
+                      });
+                    });
+                  },
+                  style: { minHeight: 44, padding: '0.35rem 0.55rem', borderRadius: 8, border: '1px solid #fcd34d', background: '#ffffff', fontSize: '0.8rem' },
+                },
+                  h('option', { value: '' }, '(No linked material)'),
+                  resources.filter(function (r) { return r && r.id; }).map(function (r) {
+                    return h('option', { key: r.id, value: String(r.id) }, (r.title || r.type || r.id) + (r.type ? ' [' + r.type + ']' : ''));
+                  })
+                )
+              ) : null,
+              h('label', { style: { display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.74rem', fontWeight: 700, color: '#78350f' } },
+                'Key term for this step (optional)',
+                h('input', {
+                  type: 'text',
+                  list: linkedGlossary ? 'tw-glossary-terms-list' : undefined,
+                  'data-tw-target-term-input': 'true',
+                  value: (activeStep.activity && activeStep.activity.targetTerm) || '',
+                  onChange: function (e) {
+                    var v = e.target.value;
+                    updateActiveStep(function (st) {
+                      return Object.assign({}, st, {
+                        activity: Object.assign({}, st.activity || {}, { targetTerm: v }),
+                      });
+                    });
+                  },
+                  placeholder: linkedGlossary ? 'Pick or type a glossary term…' : 'Optional key term to define together…',
+                  style: { minHeight: 44, padding: '0.35rem 0.55rem', borderRadius: 8, border: '1px solid #fcd34d', background: '#ffffff', fontSize: '0.8rem' },
+                }),
+                linkedGlossary ? h('datalist', { id: 'tw-glossary-terms-list' },
+                  ((linkedGlossary.data && (linkedGlossary.data.terms || linkedGlossary.data.glossary || linkedGlossary.data.items)) || [])
+                    .map(function (entry, idx) {
+                      var termName = entry && (entry.term || entry.word);
+                      return termName ? h('option', { key: String(termName) + '-' + idx, value: String(termName) }) : null;
+                    })
+                ) : null
+              ),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 6 } },
+                h('label', { style: { display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.74rem', fontWeight: 700, color: '#78350f' } },
+                  'Step activity',
+                  h('select', {
+                    'data-tw-activity-kind-select': 'true',
+                    value: (activeStep.activity && activeStep.activity.kind) || 'observe',
+                    onChange: function (e) {
+                      var k = e.target.value;
+                      updateActiveStep(function (st) {
+                        return Object.assign({}, st, {
+                          activity: Object.assign({}, st.activity || {}, { kind: k }),
+                        });
+                      });
+                    },
+                    style: { minHeight: 44, padding: '0.35rem 0.5rem', borderRadius: 8, border: '1px solid #fcd34d', background: '#ffffff', fontSize: '0.78rem' },
+                  },
+                    h('option', { value: 'observe' }, 'Observe'),
+                    h('option', { value: 'predict' }, 'Predict'),
+                    h('option', { value: 'contribute-definition' }, 'Contribute definition'),
+                    h('option', { value: 'compare-revise' }, 'Compare & revise')
+                  )
+                ),
+                h('label', { style: { display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.74rem', fontWeight: 700, color: '#78350f' } },
+                  'Paper writing lines',
+                  h('select', {
+                    'data-tw-paper-lines-select': 'true',
+                    value: String((activeStep.paper && activeStep.paper.responseLines) || 5),
+                    onChange: function (e) {
+                      var n = Math.max(2, Math.min(16, Number(e.target.value) || 5));
+                      updateActiveStep(function (st) {
+                        return Object.assign({}, st, {
+                          paper: Object.assign({}, st.paper || {}, { responseLines: n }),
+                        });
+                      });
+                    },
+                    style: { minHeight: 44, padding: '0.35rem 0.5rem', borderRadius: 8, border: '1px solid #fcd34d', background: '#ffffff', fontSize: '0.78rem' },
+                  },
+                    h('option', { value: '3' }, '3 lines'),
+                    h('option', { value: '5' }, '5 lines'),
+                    h('option', { value: '8' }, '8 lines'),
+                    h('option', { value: '10' }, '10 lines')
+                  )
+                )
+              ),
+              h('label', { style: { display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, fontSize: '0.76rem', fontWeight: 700, color: '#78350f', cursor: 'pointer' } },
+                h('input', {
+                  type: 'checkbox',
+                  'data-tw-paper-diagram-toggle': 'true',
+                  checked: Boolean(activeStep.paper && activeStep.paper.includeDiagramSpace),
+                  onChange: function (e) {
+                    var checked = Boolean(e.target.checked);
+                    updateActiveStep(function (st) {
+                      return Object.assign({}, st, {
+                        paper: Object.assign({}, st.paper || {}, { includeDiagramSpace: checked }),
+                      });
+                    });
+                  },
+                  style: { width: 18, height: 18 },
+                }),
+                'Include sketch / observation box on paper activity'
               ),
               h('label', { style: { display: 'flex', flexDirection: 'column', gap: 2, fontSize: '0.74rem', fontWeight: 700, color: '#78350f' } },
                 'Public prompt (student-facing)',
@@ -1242,19 +1491,43 @@
         h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
           h('strong', { style: { fontSize: '0.88rem' } },
             'Private responses (' + curation.suggestions.length + ' received — private until you reveal)'),
-          originalTermDef ? h('button', {
-            type: 'button',
-            'data-tw-toggle-original': 'true',
-            'aria-pressed': curation.revealOriginal,
-            onClick: function () {
-              setCuration(function (prev) { return Object.assign({}, prev, { revealOriginal: !prev.revealOriginal }); });
-            },
-            style: Object.assign({}, btnBase, {
-              background: curation.revealOriginal ? '#eef2ff' : '#ffffff',
-              borderColor: '#818cf8',
-              color: '#3730a3',
-            }),
-          }, curation.revealOriginal ? 'Hide original definition on stage' : 'Compare with original definition') : null
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } },
+            (curation.suggestions.length > 0 || String(curation.workingDraft || '').trim() || String(workingExample || '').trim()) ? h('button', {
+              type: 'button',
+              'data-tw-clear-curation': 'true',
+              onClick: function () {
+                if (!confirmClearCuration) {
+                  setConfirmClearCuration(true);
+                  return;
+                }
+                setConfirmClearCuration(false);
+                setCuration(Core.createCurationSession({
+                  stepId: activeStep ? activeStep.stepId : '',
+                  targetTerm: activeTargetTerm,
+                  originalDefinition: originalTermDef,
+                }));
+                setWorkingExample('');
+                setSavedBanner('');
+                setLastSavedGlossary(null);
+              },
+              style: Object.assign({}, btnBase, confirmClearCuration
+                ? { background: '#fef2f2', borderColor: '#dc2626', color: '#991b1b' }
+                : { background: '#ffffff', borderColor: '#cbd5e1', color: '#475569' }),
+            }, confirmClearCuration ? 'Confirm clear?' : 'Clear tray') : null,
+            originalTermDef ? h('button', {
+              type: 'button',
+              'data-tw-toggle-original': 'true',
+              'aria-pressed': curation.revealOriginal,
+              onClick: function () {
+                setCuration(function (prev) { return Object.assign({}, prev, { revealOriginal: !prev.revealOriginal }); });
+              },
+              style: Object.assign({}, btnBase, {
+                background: curation.revealOriginal ? '#eef2ff' : '#ffffff',
+                borderColor: '#818cf8',
+                color: '#3730a3',
+              }),
+            }, curation.revealOriginal ? 'Hide original definition on stage' : 'Compare with original definition') : null
+          )
         ),
 
         // Paper suggestion entry (always available without a live session)
@@ -1339,6 +1612,17 @@
               style: { padding: '0.55rem 0.75rem', borderRadius: 8, border: '1px solid #a5b4fc', fontSize: '0.9rem', fontFamily: 'inherit' },
             })
           ),
+          h('label', { style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.78rem', fontWeight: 700, color: '#3730a3' } },
+            'Class example sentence (optional, stays private until saved)',
+            h('input', {
+              type: 'text',
+              'data-tw-working-example': 'true',
+              value: workingExample,
+              onChange: function (e) { setWorkingExample(e.target.value); },
+              placeholder: 'Optional class example sentence to include in the saved glossary…',
+              style: { minHeight: 44, padding: '0.45rem 0.75rem', borderRadius: 8, border: '1px solid #c7d2fe', background: '#ffffff', fontSize: '0.86rem', fontFamily: 'inherit' },
+            })
+          ),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
             h('button', {
               type: 'button',
@@ -1355,7 +1639,15 @@
               style: Object.assign({}, btnBase, { background: '#166534', borderColor: '#166534', color: '#ffffff', opacity: (String(curation.workingDraft || '').trim() && activeStep && activeStep.activity.targetTerm) ? 1 : 0.5 }),
             }, 'Save class version')
           ),
-          savedBanner ? h('p', { role: 'status', 'data-tw-saved-banner': 'true', style: { margin: 0, fontSize: '0.82rem', fontWeight: 800, color: '#166534' } }, savedBanner) : null
+          savedBanner ? h('div', { role: 'status', 'data-tw-saved-banner': 'true', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, fontSize: '0.82rem', fontWeight: 800, color: '#166534' } },
+            h('span', null, savedBanner),
+            lastSavedGlossary && typeof props.onOpenResource === 'function' ? h('button', {
+              type: 'button',
+              'data-tw-open-saved-glossary': 'true',
+              onClick: function () { props.onOpenResource(lastSavedGlossary); },
+              style: Object.assign({}, btnBase, { padding: '0.3rem 0.75rem', background: '#dcfce7', borderColor: '#16a34a', color: '#14532d', fontSize: '0.78rem' }),
+            }, '↗ Open saved class glossary') : null
+          ) : null
         )
       )
     );

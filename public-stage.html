@@ -230,6 +230,24 @@
           else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
         } catch (_) {}
       });
+      window.addEventListener('keydown', function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === '+' || e.key === '=') {
+          e.preventDefault();
+          scalePct = Math.min(160, scalePct + 15); applyScale(); saveStagePrefs();
+        } else if (e.key === '-' || e.key === '_') {
+          e.preventDefault();
+          scalePct = Math.max(85, scalePct - 15); applyScale(); saveStagePrefs();
+        } else if (e.key === 't' || e.key === 'T') {
+          e.preventDefault();
+          themeIdx = (themeIdx + 1) % themeModes.length; applyTheme(); saveStagePrefs();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          if (fsBtn) fsBtn.click();
+        }
+      });
 
       if (typeof BroadcastChannel === 'function') {
         try {

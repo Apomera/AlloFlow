@@ -184,12 +184,14 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(previewText).toContain('Land formed when a river slows down and drops sand and mud.');
     expect(publishedPayloads[publishedPayloads.length - 1].kind).toBe('stage');
 
-    // 5. Save class version — preserves original glossary untouched & keeps config
+    // 5. Save class version (with optional class example) — preserves original glossary untouched & keeps config
+    act(() => setInputValue(host.querySelector('[data-tw-working-example="true"]'), 'The Nile Delta spreads into the Mediterranean Sea.'));
     act(() => host.querySelector('[data-tw-save-class-version]').click());
     expect(savedVersion).toBeTruthy();
     expect(savedVersion.title).toBe('River Systems — Glossary · Class version');
     expect(savedVersion.parentResourceId).toBe(originalGlossary.id);
     expect(savedVersion.config).toEqual(originalGlossary.config);
+    expect(savedVersion.data.terms[0].example).toBe('The Nile Delta spreads into the Mediterranean Sea.');
     expect(originalGlossary.data.terms[0].definition).toBe('A landform created by sediment deposited where a river enters another body of water.');
     expect(host.querySelector('[data-tw-saved-banner]').textContent).toContain('original preserved');
 
@@ -322,6 +324,12 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(updates[updates.length - 1].steps).toHaveLength(3);
     act(() => host.querySelector('[data-tw-remove-step]').click());
     expect(updates[updates.length - 1].steps).toHaveLength(2);
+
+    // Duplicate active step preserves bilingual supports & inserts copy right after
+    act(() => host.querySelector('[data-tw-duplicate-step="true"]').click());
+    const afterDup = updates[updates.length - 1].steps;
+    expect(afterDup).toHaveLength(3);
+    expect(afterDup.some(s => String(s.title).includes('(Copy)'))).toBe(true);
 
     // Verify standalone public-stage.html always starts on waiting screen & checks origin
     const { readFileSync } = require('node:fs');
@@ -467,6 +475,7 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(published[published.length - 1].kind).toBe('waiting');
     expect(published[published.length - 1].prompt).toContain('Eyes up front');
     expect(pauseBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('[data-tw-projector-status]').textContent).toContain('Paused');
 
     // Pressing B inside an input must NOT resume the projector
     const paperInput = host.querySelector('[data-tw-paper-input]');
@@ -478,5 +487,96 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     act(() => { ws.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true })); });
     expect(published[published.length - 1].kind).toBe('stage');
     expect(pauseBtn.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('shows linked material pill, swaps linked resource inline, and opens linked resource via onOpenResource', () => {
+    let opened = null;
+    const updates = [];
+    const readingRes = { id: 'read-1', type: 'simplified', title: 'River Systems — Adapted Reading', data: { text: 'Rivers carry sediment.' } };
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: [originalGlossary, readingRes],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      onUpdateSequence: (next) => updates.push(next),
+      onOpenResource: (res) => { opened = res; },
+    }));
+
+    const pill = host.querySelector('[data-tw-linked-resource="true"]');
+    expect(pill).toBeTruthy();
+    expect(pill.textContent).toContain('River Systems — Glossary');
+    act(() => host.querySelector('[data-tw-open-linked-resource="true"]').click());
+    expect(opened && opened.id).toBe(originalGlossary.id);
+
+    // Swap linked resource via inline resource-linker select
+    const resSel = host.querySelector('[data-tw-resource-select="true"]');
+    expect(resSel).toBeTruthy();
+    act(() => {
+      resSel.value = 'read-1';
+      resSel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(updates[updates.length - 1].steps[1].resourceId).toBe('read-1');
+    expect(host.querySelector('[data-tw-linked-resource="true"]').textContent).toContain('River Systems — Adapted Reading');
+
+    // Edit Key Term inline and verify sequence activity.targetTerm updates
+    act(() => setInputValue(host.querySelector('[data-tw-target-term-input="true"]'), 'Watershed'));
+    expect(updates[updates.length - 1].steps[1].activity.targetTerm).toBe('Watershed');
+
+    // Configure step activity kind + paper worksheet lines & sketch box
+    const kindSel = host.querySelector('[data-tw-activity-kind-select="true"]');
+    const linesSel = host.querySelector('[data-tw-paper-lines-select="true"]');
+    const sketchChk = host.querySelector('[data-tw-paper-diagram-toggle="true"]');
+    act(() => { kindSel.value = 'predict'; kindSel.dispatchEvent(new Event('change', { bubbles: true })); });
+    act(() => { linesSel.value = '8'; linesSel.dispatchEvent(new Event('change', { bubbles: true })); });
+    const initialSketch = Boolean(sketchChk.checked);
+    act(() => sketchChk.click());
+    const lastStep = updates[updates.length - 1].steps[1];
+    expect(lastStep.activity.kind).toBe('predict');
+    expect(lastStep.paper.responseLines).toBe(8);
+    expect(lastStep.paper.includeDiagramSpace).toBe(!initialSketch);
+  });
+
+  it('dismisses resource drift via Mark reviewed and opens saved class glossary in 1 tap', () => {
+    let opened = null;
+    const updates = [];
+    const driftedSeq = makeSequence();
+    driftedSeq.steps[1].resourceFingerprint = 'stale-fingerprint-v0';
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: driftedSeq,
+      resources: [originalGlossary],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      onUpdateSequence: (next) => updates.push(next),
+      onOpenResource: (res) => { opened = res; },
+    }));
+
+    // Drift banner appears and Mark reviewed clears it by updating resourceFingerprint
+    expect(host.querySelector('[data-tw-drift-banner]')).toBeTruthy();
+    act(() => host.querySelector('[data-tw-accept-drift="true"]').click());
+    expect(host.querySelector('[data-tw-drift-banner]')).toBeNull();
+    expect(updates[updates.length - 1].steps[1].resourceFingerprint).not.toBe('stale-fingerprint-v0');
+
+    // Save class version and open it directly from the confirmation banner
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Land formed where a river slows and drops sediment.'));
+    act(() => host.querySelector('[data-tw-save-class-version]').click());
+    const openSavedBtn = host.querySelector('[data-tw-open-saved-glossary="true"]');
+    expect(openSavedBtn).toBeTruthy();
+    act(() => openSavedBtn.click());
+    expect(opened && opened.isClassVersion).toBe(true);
+    expect(opened.title).toContain('Class version');
+
+    // 2-tap Clear tray resets temporary suggestions & draft between periods without losing sequence
+    const clearBtn = host.querySelector('[data-tw-clear-curation="true"]');
+    expect(clearBtn).toBeTruthy();
+    act(() => clearBtn.click());
+    expect(clearBtn.textContent).toContain('Confirm clear?');
+    expect(host.querySelector('[data-tw-working-draft]').value).not.toBe('');
+    act(() => clearBtn.click());
+    expect(host.querySelector('[data-tw-working-draft]').value).toBe('');
+    expect(host.querySelector('[data-tw-saved-banner]')).toBeNull();
   });
 });

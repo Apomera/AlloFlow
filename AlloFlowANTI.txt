@@ -17999,7 +17999,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyEndSessionPreview = () => { loadModule('EndSessionPreview', 'https://alloflow-cdn.pages.dev/view_end_session_preview_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyAssignmentCenter = () => { loadModule('AssignmentCenter', 'https://alloflow-cdn.pages.dev/view_assignment_center_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyMailboxScriptSource = () => { loadModule('MailboxScriptSource', 'https://alloflow-cdn.pages.dev/mailbox_script_source_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
-    window.__alloLazyLiveSessionDockView = () => { loadModule('LiveSessionDockView', 'https://alloflow-cdn.pages.dev/view_live_session_dock_module.js?v=884eb9cd'); };
+    window.__alloLazyLiveSessionDockView = () => { loadModule('LiveSessionDockView', 'https://alloflow-cdn.pages.dev/view_live_session_dock_module.js?v=55392b95'); };
     window.__alloLazyFullPackRunView = () => { loadModule('FullPackRunView', 'https://alloflow-cdn.pages.dev/view_full_pack_run_module.js?v=18769d73'); };
     window.__alloLazyLessonMapView = () => { loadModule('LessonMapView', 'https://alloflow-cdn.pages.dev/view_lesson_map_module.js?v=f57ef015'); };
     window.__alloLazyLiveShareView = () => { loadModule('LiveShareView', 'https://alloflow-cdn.pages.dev/live_share_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
@@ -18012,7 +18012,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyDirectionsResult = () => { loadModule('DirectionsResult', 'https://alloflow-cdn.pages.dev/view_directions_result_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazySessionModal = () => { loadModule('SessionModal', 'https://alloflow-cdn.pages.dev/view_session_modal_module.js?v=6508e196'); try { window.__alloLazyEndSessionPreview(); } catch (_) {} };
     window.__alloLazyTeachingWorkspaceCore = () => { loadModule('TeachingWorkspaceCore', 'https://alloflow-cdn.pages.dev/teaching_workspace_core_module.js?v=a210e262'); };
-    window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=d7a8cea5'); };
+    window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=a21d875d'); };
 
     window.__alloLazySocraticChat = () => { loadModule('SocraticChat', 'https://alloflow-cdn.pages.dev/view_socratic_chat_module.js?v=dedee07a'); };
     window.__alloLazyGlobalLevelUpModal = () => { loadModule('GlobalLevelUpModal', 'https://alloflow-cdn.pages.dev/view_global_level_up_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
@@ -45950,7 +45950,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         retryMailboxImagesForStudent, getPreparedMailboxResource: item => mbPreparedImagesRef.current.get(item)?.resource || null, mailboxImageVersion: Number(mbConfig?.v || 0), rosterEntries, rosterKey, sessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId,
         setIsWordSoundsMode, setLivePollPreset, setLiveSessionQaEnabled, setOpenChecklistGoalId, setPictionaryInitialMode, setPictionaryPreparedInteraction, setRosterKey, setShowHavenRewardAudit,
         setShowLiveDock, setShowLivePollingPanel, setShowPictionaryHost, setShowSessionModal, setWordSoundsAutoReview, showHavenRewardAudit, signalMeta, studyTimeLeft,
-        t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession
+        t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession, onOpenTeachingWorkspace: () => openTeachingWorkspace()
         }}
       />
               </div>
@@ -45995,6 +45995,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 digitalSuggestions: teachingWorkspaceDigitalSuggestions,
                 initialMode: activeSessionCode ? 'live' : 'rehearse',
                 onClose: () => setShowTeachingWorkspace(false),
+                onOpenResource: (res) => { if (!res) return; setShowTeachingWorkspace(false); handleRestoreView(res); },
                 onUpdateSequence: saveTeachingSequence,
                 onLaunchOpenResponse: activeSessionCode ? (step) => {
                   setLivePollPreset({

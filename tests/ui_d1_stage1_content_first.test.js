@@ -225,6 +225,7 @@ describe('UI Complexity D1 Stage 1 — content-first resource screen', () => {
   it('keeps Live Session Dock cohesively integrated without redundant controls and preserves 44px / 320px reflow fixes', () => {
     const dock = readFileSync(resolve('view_live_session_dock_source.jsx'), 'utf8');
     expect(dock).toContain('data-live-dock-show-qr="true"');
+    expect(dock).toContain('data-live-dock-open-teaching-workspace="true"');
     expect(dock).toContain('data-live-dock-run-grid="true"');
     expect(dock).toContain('data-live-dock-guide-grid="true"');
     expect(dock).toContain('data-live-dock-culture-grid="true"');

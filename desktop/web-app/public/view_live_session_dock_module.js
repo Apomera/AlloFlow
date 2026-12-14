@@ -118,6 +118,7 @@ function LiveSessionDockView(props) {
     normalizeClassGoals,
     normalizeLiveOrganizerProgress,
     onOpenLiveShare,
+    onOpenTeachingWorkspace,
     openChecklistGoalId,
     openLiveActivityDashboard,
     recentHavenRecognition,
@@ -413,7 +414,30 @@ function LiveSessionDockView(props) {
     }
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "\uD83D\uDCFA"), /*#__PURE__*/React.createElement("span", null, (t('live_dock.code_label') || 'Code:') + ' ' + activeSessionCode))), /*#__PURE__*/React.createElement("div", {
+  }, "\uD83D\uDCFA"), /*#__PURE__*/React.createElement("span", null, (t('live_dock.code_label') || 'Code:') + ' ' + activeSessionCode)), typeof onOpenTeachingWorkspace === 'function' && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-live-dock-open-teaching-workspace": "true",
+    onClick: () => {
+      setShowLiveDock(false);
+      onOpenTeachingWorkspace();
+    },
+    style: {
+      minHeight: 44,
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 6,
+      background: '#f0fdfa',
+      color: '#115e59',
+      border: '1px solid #99f6e4',
+      borderRadius: 8,
+      padding: '0.3rem 0.75rem',
+      cursor: 'pointer',
+      fontWeight: 800,
+      fontSize: '0.8rem'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\uD83C\uDFAC"), /*#__PURE__*/React.createElement("span", null, t('lesson_map.teaching_workspace') || 'Teaching Workspace'))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       alignItems: 'center',
