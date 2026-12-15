@@ -23595,7 +23595,9 @@ var createDocPipeline = function(deps) {
           try {
             const _plFonts = _pdfLibPageFonts.get(p) || [];
             const _hasPlMathHint = _plFonts.some((fn) => /cmmi|cmsy|cmex|cmbsy|stix|cambria.*math|latinmodern.*math|lmmath|mtextra|euclid|symbol|standardsyml|txmi|pxmi|math/i.test(String(fn || '')));
-            if (!_pageOpList && p <= 250 && ((!_pdfLibPageFonts.has(p) && (tc.items || []).length > 0) || (_hasPlMathHint && p <= 50))) {
+            // A near-empty page also needs its op list: no image and almost no drawing means a blank page, not a scan (2026-12-15).
+            const _nearEmpty = String(pageText || '').trim().length < 25;
+            if (!_pageOpList && p <= 250 && (_nearEmpty || (!_pdfLibPageFonts.has(p) && (tc.items || []).length > 0) || (_hasPlMathHint && p <= 50))) {
               try {
                 _pageOpList = await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 15000, 'getOperatorList (math/vector scan) p' + p);
               } catch (_) { _pageOpList = null; }
@@ -23622,6 +23624,27 @@ var createDocPipeline = function(deps) {
                 } else if (_imgOpSet.has(_fn)) {
                   _pageImgOps++;
                 }
+              }
+              // Blank, not a scan: images cover under a quarter of the page (a repeated letterhead logo) and at most a few
+              // rules. Area = |det| of the transform each unit-square image is drawn under. Outlined text (many paths), a
+              // page-sized image, or grouped/repeated images (area unmeasured) stay scan candidates.
+              if (_nearEmpty && _pagePathOps <= 8) {
+                const _det = (m) => (m && m.length >= 4) ? Math.abs(m[0] * m[3] - m[1] * m[2]) : 1;
+                const _unmeasured = new Set([_pdfOps.paintImageXObjectRepeat, _pdfOps.paintImageMaskXObjectRepeat, _pdfOps.paintInlineImageXObjectGroup, _pdfOps.paintImageMaskXObjectGroup].filter((v) => typeof v === 'number'));
+                const _stk = []; let _d = 1, _imgArea = 0;
+                for (let _oi = 0; _oi < _fns.length; _oi++) {
+                  const _fn = _fns[_oi], _a = _args[_oi] || [];
+                  if (_fn === _pdfOps.save || _fn === _pdfOps.paintFormXObjectBegin || _fn === _pdfOps.beginGroup) {
+                    _stk.push(_d);
+                    if (_fn === _pdfOps.paintFormXObjectBegin) _d *= _det(_a[0]); else if (_fn === _pdfOps.beginGroup) _d *= _det(_a[0] && _a[0].matrix);
+                  } else if (_fn === _pdfOps.restore || _fn === _pdfOps.paintFormXObjectEnd || _fn === _pdfOps.endGroup) { if (_stk.length) _d = _stk.pop(); }
+                  else if (_fn === _pdfOps.transform) _d *= _det(_a);
+                  else if (_unmeasured.has(_fn)) _imgArea = Infinity;
+                  else if (_imgOpSet.has(_fn)) _imgArea += _d;
+                }
+                const _v = page.view || [0, 0, 0, 0];
+                const _pageArea = Math.abs((_v[2] - _v[0]) * (_v[3] - _v[1]));
+                if (_pageArea > 0 && _imgArea / _pageArea < 0.25) pages[pages.length - 1].blankPage = true;
               }
             }
             if (tc && tc.styles && page.commonObjs && typeof page.commonObjs.has === 'function') {
@@ -23783,9 +23806,12 @@ var createDocPipeline = function(deps) {
       } catch (_) {}
       const nonBlankPages = pages.filter(p => p.text && p.text.length > 0).length;
       const avgCharsPerPage = nonBlankPages > 0 ? fullText.length / nonBlankPages : 0;
-      const scannedPages = pages.filter(p => !p.text || p.text.trim().length < 25).map(p => p.pageNum);
-      const hasMixedScannedPages = nonBlankPages > 0 && scannedPages.length > 0 && scannedPages.length < pages.length;
-      const mostlyScanned = pages.length > 0 && (scannedPages.length / pages.length) >= 0.5;
+      // A blank page (no text, no image) is not a scanned page: a 2-page memo with an empty back page was read as a scan.
+      const blankPages = pages.filter(p => p.blankPage).map(p => p.pageNum);
+      const _contentPageCount = pages.length - blankPages.length;
+      const scannedPages = pages.filter(p => !p.blankPage && (!p.text || p.text.trim().length < 25)).map(p => p.pageNum);
+      const hasMixedScannedPages = nonBlankPages > 0 && scannedPages.length > 0 && scannedPages.length < _contentPageCount;
+      const mostlyScanned = _contentPageCount > 0 && (scannedPages.length / _contentPageCount) >= 0.5;
       return {
         fullText,
         pages,
@@ -23793,6 +23819,7 @@ var createDocPipeline = function(deps) {
         sourceCharCount: fullText.length,
         isScanned: avgCharsPerPage < 50 || mostlyScanned,
         scannedPages,
+        blankPages,
         hasMixedScannedPages,
         pageErrors,
         unreadablePages,

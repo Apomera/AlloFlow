@@ -16,6 +16,18 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.13.2
+
+- **A blank page no longer makes a document a "scan":** A page with almost no text counted as a
+  scanned page, and a document was treated as a scan when half its pages were. A two-page memo
+  whose back page holds only the repeated letterhead logo was therefore refused as a scan
+  (`finalize_scanned_needs_reading`) although its text layer is complete. A near-empty page whose
+  images cover under a quarter of the page, and that draws at most a few rules, is now reported in
+  `blankPages` and left out of that count. A page-sized image, outlined text with no text layer,
+  and grouped or repeated images whose area cannot be measured still count as scanned pages.
+- Checked against 150 real district PDFs: only the two affected memos changed; every genuine scan
+  is still detected.
+
 ## What's new in 0.13.1
 
 - **Batch Review Hub (`pdf_remediate_build_batch_index`):** After a folder of two or more documents
