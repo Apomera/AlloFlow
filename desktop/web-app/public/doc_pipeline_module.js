@@ -42785,7 +42785,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             } catch(e) { /* non-blocking */ }
           }
         } catch(styleErr) { warnLog('[PDF Fix] Style extraction failed (using defaults):', styleErr); }
-      } else {
+      } else if (_hasSpecificSeed) {
         // Preset theme selected — use its CSS vars directly, skip Vision call
         const _css = _selectedSeed.cssVars;
         docStyle = { ...docStyle, headingColor: _css.headingColor, accentColor: _css.accentColor, bgColor: _css.bgColor || '#ffffff', headerBg: _css.headerBg || _css.headingColor, headerText: _css.headerText || '#ffffff', bodyFont: _css.bodyFont || 'system-ui, sans-serif', tableBg: _css.cardBg || docStyle.tableBg, tableBorder: _css.cardBorder || docStyle.tableBorder };

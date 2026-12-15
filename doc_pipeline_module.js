@@ -77668,4 +77668,6 @@ if (typeof window.dispatchEvent === 'function' && typeof window.Event === 'funct
     }
     return out;
   }
-  return Object.freeze({ version: 1, guides: GUIDES, guideFor: guideFor, guideById: guideById, guidesForRun: guidesForRun, unsureOption: UNSURE, sourceContext: sourceContext, wcagRefs: w
+  return Object.freeze({ version: 1, guides: GUIDES, guideFor: guideFor, guideById: guideById, guidesForRun: guidesForRun, unsureOption: UNSURE, sourceContext: sourceContext, wcagRefs: wcagRefs });
+});
+})();

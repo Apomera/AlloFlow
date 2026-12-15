@@ -76482,4 +76482,5 @@ window.AlloModules.PdfRepairMonitor = {
   },
 };
 if (typeof window.dispatchEvent === 'function' && typeof window.Event === 'function') {
-  window.dispatchEvent(new window.Event('alloflow:pd
+  window.dispatchEvent(new window.Event('alloflow:pdf-monitor-ready'));
+}
