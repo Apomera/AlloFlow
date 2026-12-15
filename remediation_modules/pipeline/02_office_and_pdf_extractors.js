@@ -743,6 +743,8 @@
       let _csRepairedSpaces = 0;
       let _ligFixed = 0; // lam-alef ligatures put back in logical order (_alloRepairRtlLigatures)
       let _overlayDupDropped = 0; // artifact copies of text the page already prints as content (overlays)
+      let _hiddenTextChars = 0; // characters of text the page never shows (_alloPaintedGlyphs)
+      let _calibriLigFixed = 0; // ligatures Word's Calibri export maps to Latin capitals (_alloRepairMismappedLigatures)
       // M12 (audit 2026-07-26): the lost-hyperlink fidelity net counted markdown `[text](url)` in
       // the source, which this extractor NEVER produces — it joins raw pdf.js text items. So the
       // net read 0 source links on every born-digital PDF and could not fire, no matter how many
@@ -849,6 +851,18 @@
             }
           } catch (_) {
             tc = await _withTimeout(page.getTextContent(), 30000, 'getTextContent (text layer) p' + p);
+          }
+          // (2026-12-15) Text the page never shows: under a later opaque box (an Acrobat whiteout edit) or white on white.
+          // Read, it doubled a form's labels and a sentence of an agenda, so the coverage gate held both documents.
+          if (p <= 250 && typeof _alloPaintedGlyphs === 'function' && (tc.items || []).some((it) => it && /\S/.test(it.str || ''))) {
+            try {
+              _pageOpList = _pageOpList || await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 15000, 'getOperatorList (hidden text) p' + p);
+              const _hid = _alloDropHiddenTextItems(tc.items, _alloPaintedGlyphs(_pageOpList.fnArray, _pageOpList.argsArray, window.pdfjsLib.OPS));
+              if (_hid.hiddenChars > 0) {
+                tc.items = _hid.items; _hiddenTextChars += _hid.hiddenChars;
+                try { warnLog('[PDF Det] p' + p + ': ' + _hid.hiddenChars + ' character(s) of text the page does not show (covered or white on white) left out'); } catch (_) {}
+              }
+            } catch (_) { /* the text layer ships as read */ }
           }
           // Lam-alef order repair (2026-10-17): pdf.js reverses the two letters of a ligature glyph, so
           // ~10% of the words in a real Arabic school letter came out wrong (some as other real words).
@@ -1029,6 +1043,10 @@
               }
             }
           }
+          if (typeof _alloRepairMismappedLigatures === 'function' && /[ƯƟƩŌ]/.test(pageText)) {
+            const _lg = _alloRepairMismappedLigatures(pageText);
+            if (_lg.fixed > 0) { pageText = _lg.text; _calibriLigFixed += _lg.fixed; }
+          }
           // Flag, do not blank: the editor path shows this text so a person can see it is garbled and
           // re-scan (see ProceedTransform); the remediation intake blanks flagged pages and OCRs them.
           const _unread = _alloPageTextUnreadable(pageText);
@@ -1183,6 +1201,8 @@
       if (_csRepairedPages > 0) { try { warnLog('[PDF Det] content-stream spacing repair: removed ' + _csRepairedSpaces + ' spurious space(s) across ' + _csRepairedPages + ' page(s) — characters untouched'); } catch (_) {} }
       if (_ligFixed > 0) { try { warnLog('[PDF Det] Arabic ligature order repaired: ' + _ligFixed + ' lam-alef ligature(s) put back in reading order'); } catch (_) {} }
       if (_overlayDupDropped > 0) { try { warnLog('[PDF Det] read once: ' + _overlayDupDropped + ' text item(s) the source marks as page decoration that repeat text the page already prints (an overlay copy)'); } catch (_) {} }
+      if (_calibriLigFixed > 0) { try { warnLog('[PDF Det] read ' + _calibriLigFixed + ' ligature glyph(s) the source maps to the wrong letter (Calibri: "staƯ" is "staff")'); } catch (_) {} }
+      if (_hiddenTextChars > 0) { try { warnLog('[PDF Det] left out ' + _hiddenTextChars + ' character(s) of hidden text: covered by a later opaque box, or white on a white page'); } catch (_) {} }
       const fullText = pages.map(p => p.text).filter(Boolean).join('\n\n');
       let _mathMeta = { hasVectorMath: false, mathDensePages: [], mathFonts: [], vectorFigurePages: [], pageDetails: [] };
       try {

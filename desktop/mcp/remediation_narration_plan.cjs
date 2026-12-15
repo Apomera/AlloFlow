@@ -400,6 +400,21 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
       if(outWords.has((a+lig).toLowerCase()))return a+lig+(b?' '+b:'');
       return m;
     });
+    // A font whose en dash maps to "fi" ("2025fi2026": FPPS annual report, 2026-12-15): a dash only where the output prints that range.
+    {const ranges=new Set((String(outputHtml||'').replace(/<[^>]*>/g,' ').match(/\d{2,4}\s*[-‐-—]\s*\d{2,4}/g)||[]).map(r=>r.replace(/\s*[-‐-—]\s*/,'-')));
+      sourceText=sourceText.replace(/(?<![\p{L}\p{N}])(\d{2,4})fi(\d{2,4})(?![\p{L}\p{N}])/gu,(m,a,b)=>ranges.has(a+'-'+b)?a+'–'+b:m);}
+    // A ligature glyph with no Unicode reads as NUL, U+FFFD or a private-use code ("su\0ered"), and Word's Calibri
+    // export reads some as Latin capitals ("staƯ" = staff). Read it as the one ligature that makes a word the output
+    // has; none or several, and it stays (2026-12-15: held a budget amendment and a motion).
+    const ligOf={'Ư':'ff','Ɵ':'ti','Ʃ':'tt','Ō':'ft'};
+    sourceText=sourceText.replace(/(\p{L}*)([\u0000�-ƯƟƩŌ])(\p{L}*)/gu,(m,a,g,b)=>{
+      if(!a&&!b)return m;
+      // The Latin capitals spell real words in Vietnamese ("HƯỚNG") and romanized Japanese ("Ōsaka"): only after a lowercase letter.
+      if(ligOf[g]&&!/\p{Ll}$/u.test(a))return m;
+      const hit=['ff','fi','fl','ffi','ffl','ft','tt','ti','st'].filter(c=>outWords.has((a+c+b).toLowerCase()));
+      const pick=ligOf[g]&&hit.includes(ligOf[g])?ligOf[g]:hit.length===1?hit[0]:null;
+      return pick?a+pick+b:m;
+    });
     // A justified layout splits words at line ends ("plan- ning", "De- partment"); the newline is
     // often already a space by here (2026-10-25 notifications: 101 of 103 "missing" tokens). Rejoin
     // only when the joined word is in the output, so a real hyphenated pair is never merged away.
@@ -428,6 +443,8 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
         const pieces=at.map(x=>parts[x]);if(!pieces.every(x=>/^[\p{L}\p{N}]{1,12}$/u.test(x))||!/\p{L}/u.test(pieces[0]))continue;
         if(!outWords.has(pieces.join('').toLowerCase())||!pieces.slice(1).some(x=>/^\p{N}{1,3}$/u.test(x)||/^\p{Lu}{1,2}$/u.test(x)))continue;
         if(outSeq.includes(' '+pieces.join(' ').toLowerCase()+' '))continue;
+        // Single letters inside a longer tracked run ("O R G A N I Z A T I O N S": FPPS booklet, 2026-12-15) are left for the tracked-run check.
+        const one=x=>/^[\p{L}\p{N}]$/u.test(x||'');if(pieces.every(one)&&(one(parts[i-2])||one(parts[at[k-1]+2])))continue;
         parts[i]=pieces.join('');for(let j=1;j<k;j++){parts[at[j]]='';parts[at[j]-1]='';}break;}
       sourceText=parts.join('');}
     // A math font's text layer repeats each glyph ("VV mmmmmm", "ssssssssss", "mmmmssmmmmmmssss": NIST HB44
@@ -470,6 +487,8 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
     // only when the output has the joined word and neither piece is a word there (OSEP letter, 2026-10-26).
     // Lookahead: the second piece is not consumed, so it can still pair with what follows.
     sourceText=sourceText.replace(/(?<![\p{L}\p{N}])([\p{L}\p{N}]{3,})\s+(?=([\p{L}\p{N}]{2,})(?![\p{L}\p{N}]))/gu,(m,a,b)=>{const j=(a+b).toLowerCase();return outWords.has(j)&&!outWords.has(a.toLowerCase())&&!outWords.has(b.toLowerCase())?a:m;});
+    // A kerned word split after two letters ("Ar ts": FPPS annual report, 2026-12-15): the same test, letters only.
+    sourceText=sourceText.replace(/(?<![\p{L}\p{N}])(\p{Lu}\p{Ll})[ \t]+(\p{Ll}{2,})(?![\p{L}\p{N}])/gu,(m,a,b)=>{const j=(a+b).toLowerCase();return outWords.has(j)&&!outWords.has(a.toLowerCase())&&!outWords.has(b.toLowerCase())?a+b:m;});
     // The reverse: a text layer that glues two words where a cell's name wraps onto the next line
     // ("departmentscience", "csdscience": expenditures, 2026-10-27). A letters-only word missing from the
     // output splits into two output words of 3+ letters each: the first such split, left to right.
@@ -564,7 +583,8 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   // Never before a list marker: "Yea- Nay- 2. Election" gained tokens and shifted the marker credits (agenda5 held on 61 "words").
   // Fold Farsi Yeh (U+06CC) -> Arabic Yeh (U+064A) and Persian Keheh (U+06A9) -> Arabic Kaf (U+0643):
   // HarfBuzz/Tahoma/Arial/Adobe PDF ToUnicode CMaps emit U+06CC/U+06A9 for medial Arabic ي/ك glyphs.
-  const tokens=text=>{const normalized=String(text||'').normalize('NFKC').replace(/\u06CC/g,'\u064A').replace(/\u06A9/g,'\u0643').replace(apostrophes,"'").replace(/(\p{L})-\s*\n\s*(?=\p{L})/gu,'$1').replace(/([\p{L}\p{N}])-\s+(?=\p{N}+(?![\p{N}.)]))/gu,'$1-').replace(/(\p{L}\p{M}*)\s+(?=\p{M})/gu,'$1').toLowerCase(),out=[];for(const part of words.segment(normalized)){if(part.isWordLike){const word=/\p{N}/u.test(part.segment)?part.segment.replace(/^_+|_+$/g,''):part.segment.replace(/[^\p{L}\p{M}]/gu,'');if(word)out.push(word);}else{out.push(...(part.segment.match(/[\p{S}%/]/gu)||[]));if(/[-–—]/u.test(part.segment)&&/\p{N}/u.test(normalized.slice(Math.max(0,part.index-1),part.index+part.segment.length+1)))out.push('-');}}return out;};
+  // An empty check box is one symbol whichever glyph draws it: a Wingdings "❑" written "☐" held a parent letter (2026-12-15).
+  const tokens=text=>{const normalized=String(text||'').normalize('NFKC').replace(/[\u25A1\u25A2\u25FB\u274F-\u2752\u2B1C]/g,'\u2610').replace(/\u06CC/g,'\u064A').replace(/\u06A9/g,'\u0643').replace(apostrophes,"'").replace(/(\p{L})-\s*\n\s*(?=\p{L})/gu,'$1').replace(/([\p{L}\p{N}])-\s+(?=\p{N}+(?![\p{N}.)]))/gu,'$1-').replace(/(\p{L}\p{M}*)\s+(?=\p{M})/gu,'$1').toLowerCase(),out=[];for(const part of words.segment(normalized)){if(part.isWordLike){const word=/\p{N}/u.test(part.segment)?part.segment.replace(/^_+|_+$/g,''):part.segment.replace(/[^\p{L}\p{M}]/gu,'');if(word)out.push(word);}else{out.push(...(part.segment.match(/[\p{S}%/]/gu)||[]));if(/[-–—]/u.test(part.segment)&&/\p{N}/u.test(normalized.slice(Math.max(0,part.index-1),part.index+part.segment.length+1)))out.push('-');}}return out;};
   const doc=new DOMParser().parseFromString(outputHtml||'','text/html');
   // Synthetic labels may match only positively identified source list markers,
   // never ordinary numeric prose. Keep these credits outside the text token pool.
@@ -720,9 +740,9 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
       if(changed)sourceText=srcLines.join('\n');
     }
   }
-  // A printed checkbox glyph ("☐", "□", "▢", "☑", "☒") converted into an accessible <input type="checkbox">
+  // A printed checkbox glyph ("☐", "□", "▢", "❑", "☑", "☒") converted into an accessible <input type="checkbox">
   // is no longer literal text in the HTML. Credit at most one source checkbox glyph per checkbox control.
-  if(checkboxCount){let cb=checkboxCount;sourceText=String(sourceText||'').replace(/[\u2610\u2611\u2612\u25A1\u25A2]\uFE0F?/g,(m)=>cb-->0?' ':m);}
+  if(checkboxCount){let cb=checkboxCount;sourceText=String(sourceText||'').replace(/[\u2610\u2611\u2612\u25A1\u25A2\u25FB\u274F-\u2752\u2B1C]\uFE0F?/g,(m)=>cb-->0?' ':m);}
   // A printed bullet glyph ("▪", "●") is the marker the output's own <li> draws (civics: ~300 "missing"
   // ▪ symbols). Credit at most one per list item, and only a glyph standing alone as a word. Before the
   // numbered-marker credits below, which record token positions (agenda: crediting after shifted them).
@@ -1039,6 +1059,28 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
               for(let k=i;k<j;k++)miss[k]=0;
               matched=true;
             }
+          }
+          // A run the layout interleaves with other text ("t o o u r g u e s t" then a column's "2 0 2 2": FPPS
+          // fellowship booklet, 2026-12-15) may match as consecutive pieces, each a contiguous stretch of whole
+          // output words of 4+ characters, using every character of the run.
+          if(!matched){
+            const pieces=[];let pos=0;
+            while(pos<flatRun.length){
+              let best=null;
+              for(let p=0;p<output.length;p++){
+                if(!outFlat[p]||!flatRun.startsWith(outFlat[p],pos))continue;
+                let acc=outFlat[p],q=p+1;
+                while(pos+acc.length<flatRun.length&&q<output.length){
+                  if(!outFlat[q]){q++;continue;}
+                  if(!flatRun.startsWith(acc+outFlat[q],pos))break;
+                  acc+=outFlat[q];q++;
+                }
+                if(!best||acc.length>best.len)best={p,q,len:acc.length};
+              }
+              if(!best||best.len<4)break;
+              pieces.push(...output.slice(best.p,best.q));pos+=best.len;
+            }
+            if(pos===flatRun.length&&take(pieces)){for(let k=i;k<j;k++)miss[k]=0;matched=true;}
           }
           if(!matched){
             for(const tok of refunded)available.set(tok,(available.get(tok)||0)-1);

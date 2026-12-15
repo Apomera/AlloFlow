@@ -245,8 +245,15 @@ function _alloAutoFixPassHasCompleteEvidence(fixMeta, beforeAudit, afterAudit) {
 // "[text](url)" for links. Neither is printed text. Counted as source, image descriptions read as
 // "missing words" and URL fragments ("%202020") as "changed numbers" (2026-10-25 keyless runs:
 // 31 of 31 missing tokens were an image description). Mirrored in remediation_narration_plan.cjs.
+// Table cell pipes, divider rows and paired emphasis marks are layout too: left in, "| **$317,030** | | In Kind" read as
+// a plain amount while the HTML table reads "$317,030 In Kind" (PEF annual report scan, 2026-12-15). A lone
+// asterisk (a footnote mark) stays. Pipes and dividers: same rule as the coverage gate.
 function _alloStripOcrMarkup(text) {
   return String(text || '')
+    .replace(/^[ \t]*\|?[ \t]*:?-{3,}:?(?:[ \t]*\|[ \t]*:?-{3,}:?)*[ \t]*\|?[ \t]*$/gm, ' ')
+    .replace(/\|/g, ' ')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/(^|[^\p{L}\p{N}*])\*([^*\s][^*\n]*?)\*(?![\p{L}\p{N}*])/gu, '$1$2')
     .replace(/\[Image:[^\]\n]*\]/gi, ' ')
     .replace(/\[([^\]\n]*)\]\((?:[^()\s]|\([^()\s]*\))*\)/g, '$1');
 }
@@ -1377,6 +1384,36 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
         counts.otherActions++;
       }
     };
+    // A /Next chain of only /GoTo and http(s)/mailto/tel /URI actions is navigation, the same as a plain link
+    // (FPPS grant guidelines: "Link to final report form" = /GoTo page 1 + /Next /URI https://...). Else: other action.
+    var _isNavUri = function (act, resolveFn) {
+      var u = act.get(nm('URI'));
+      var t = _decodePdfUri(u ? resolveFn(u) : null);
+      return typeof t === 'string' && !/[\u0000-\u001F\u007F]/.test(t) && /^(https?|mailto|tel):/i.test(t.trim());
+    };
+    var _countNext = function (owner, resolveFn) {
+      var raw = owner.get(nm('Next'));
+      if (!raw) return;
+      var queue = [raw], seen = [], navUris = [];
+      for (var guard = 0; queue.length; guard++) {
+        var a = resolveFn(queue.shift());
+        if (guard > 16 || !a || seen.indexOf(a) >= 0) { counts.otherActions++; return; }
+        seen.push(a);
+        if (_isArrayObject(a)) {
+          var n;
+          try { n = _arraySize(a); } catch (_) { counts.otherActions++; return; }
+          if (n > 16) { counts.otherActions++; return; }
+          for (var qi = 0; qi < n; qi++) { try { queue.push(_arrayGet(a, qi)); } catch (_) { counts.otherActions++; return; } }
+          continue;
+        }
+        if (typeof a.get !== 'function') { counts.otherActions++; return; }
+        var s = String((a.get(nm('S')) ? resolveFn(a.get(nm('S'))) : '') || '');
+        if (s === '/URI' && _isNavUri(a, resolveFn)) navUris.push(a);
+        else if (s !== '/GoTo') { counts.otherActions++; return; }
+        if (a.get(nm('Next'))) queue.push(a.get(nm('Next')));
+      }
+      counts.externalLinks += navUris.length;
+    };
     var catalog = pdfDoc.catalog;
     if (catalog.get(nm('AA'))) counts.additionalActions++;
     // /OpenAction, /Outlines and /AcroForm are examined below, once the scoped
@@ -1526,7 +1563,7 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
       else if (sType === '/URI') _classifyUriAction(action, resolveFn, fail);
       else if (sType && sType !== '/GoTo') counts.otherActions++;
       else if (!sType && !allowStructureAttribute && !action.get(nm('Next'))) fail();
-      if (action.get(nm('Next'))) counts.otherActions++;
+      _countNext(action, resolveFn);
     };
     var _scanActionEntries = function (owner, resolveFn, fail, allowStructureAttribute) {
       var aaRaw = owner.get(nm('AA'));
@@ -1735,7 +1772,7 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
               else if (sType === '/Launch') counts.launch++;
               else if (sType === '/URI') _classifyUriAction(act, _resolveResource, _resourceFail);
               else if (sType && sType !== '/GoTo') counts.otherActions++;
-              if (act.get(nm('Next'))) counts.otherActions++;
+              _countNext(act, _resolveResource);
             }
           }
         }
@@ -6171,7 +6208,11 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
   var scan = function (text, sequence) {
     var s = _alloReadingNotation(text)
       .replace(/(?:https?:\/\/|www\.|mailto:|tel:)\S+/gi, ' ')
-      .replace(/([<>≤≥≠])\s+(?=[+±-]?\p{Sc}?\p{Nd})/gu, '$1');
+      .replace(/([<>≤≥≠])\s+(?=[+±-]?\p{Sc}?\p{Nd})/gu, '$1')
+      // A letter-spaced (tracked) axis label "$ 2 , 0 0 0 , 0 0 0" is one reading, $2,000,000, not "$2".
+      .replace(/(^|[^\p{L}\p{Nd},.])(\p{Sc}?) ?(\p{Nd}(?: \p{Nd}){0,2}(?: , \p{Nd} \p{Nd} \p{Nd})+)(?! ?[,.]? ?\p{Nd})(?!\p{L})/gu, function (full, pre, cur, num) {
+        return pre + cur + num.replace(/ /g, '');
+      });
     // For operands known to participate in subtraction (e.g. "5−3" vs "5 - 3"),
     // collapse spaces after '-' so spaced and unspaced subtraction agree without
     // turning ordinary spaced ranges ("Pages 1 - 5") into negative numbers.
@@ -8215,6 +8256,17 @@ function _alloOrderTextItems(items, opts) {
         LS.medianFill >= 0.8 && LS.itemsPerLine <= 2.5 && RS.itemsPerLine <= 4.5 &&
         LS.medianChars >= 18 && RS.medianChars >= 18;
     };
+    // A "gutter" that most right-side lines start within 3pt of the end of a left-side line on the same baseline is
+    // one line split into text objects at a clip edge (FPPS stock-gift letter, a Quartz export: "...Foundation for P" |
+    // "ortland Public Schools!"), not two columns. Read column-major, every line came out in halves.
+    var abutsAcross = function (lSide, rSide) {
+      var ends = Object.create(null), starts = Object.create(null), kA;
+      for (var iA = 0; iA < lSide.length; iA++) { kA = Math.round(_y(lSide[iA]) / 3); var e = _x(lSide[iA]) + _w(lSide[iA]); if (!(kA in ends) || e > ends[kA]) ends[kA] = e; }
+      for (var iB = 0; iB < rSide.length; iB++) { kA = Math.round(_y(rSide[iB]) / 3); var s0 = _x(rSide[iB]); if (!(kA in starts) || s0 < starts[kA]) starts[kA] = s0; }
+      var lines = 0, abut = 0;
+      for (kA in starts) { lines++; if (kA in ends && starts[kA] - ends[kA] < 3) abut++; }
+      return lines >= 3 && abut / lines >= 0.6;
+    };
     var accepted = null, left = null, right = null;
     // ORDER OF CANDIDATES. Widest-first over every eligible channel, which is
     // what this has always done. Two richer policies were measured against the
@@ -8249,6 +8301,7 @@ function _alloOrderTextItems(items, opts) {
       for (var i4 = 0; i4 < arr.length; i4++) { (( _x(arr[i4]) + _w(arr[i4]) / 2 ) < cand.xCut ? cl : cr2).push(arr[i4]); }
       // Balance guard: a stray margin note isn't a column.
       if (cl.length < 5 || cr2.length < 5 || cl.length / cr2.length > 8 || cr2.length / cl.length > 8) { _t('d' + depth + ' veto=balance l=' + cl.length + ' r=' + cr2.length); continue; }
+      if (abutsAcross(cl, cr2)) { _t('d' + depth + ' veto=abutting xCut=' + Math.round(cand.xCut)); continue; }
       if (!notATable(cl, cr2, cand.xCut)) { _t('d' + depth + ' veto=table xCut=' + Math.round(cand.xCut)); continue; }
       accepted = cand; left = cl; right = cr2;
       break;
@@ -10489,6 +10542,187 @@ function _alloRuledTablesOnPage(fnArray, argsArray, OPS, textItems, pageWidth, w
     out.push(entry);
   });
   return out;
+}
+// (2026-12-15) Text in a PDF's text layer that its page never shows. Two kinds held real documents: an Acrobat "whiteout"
+// edit paints an opaque box over a form's old label and types the new one on top (field-trip form: each label read twice),
+// and a Google Docs export leaves a stray copy filled white on the white page (agenda: a sentence and "sks" read twice).
+// Walks pdf.js's operator list in paint order and returns one record per glyph, { u, hidden }, or null for a shape it
+// does not read. Conservative: a glyph is hidden only when a later opaque rectangle (inside a rectangular clip) covers its
+// core, or when it is filled white with nothing but white painted under it before. Text render mode 3 (a scan's OCR layer) is
+// the page's real text and never counts.
+function _alloPaintedGlyphs(fnArray, argsArray, OPS) {
+  if (!Array.isArray(fnArray) || !argsArray || !OPS) return null;
+  var mul = function (a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; };
+  var at = function (m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; };
+  var boxOf = function (m, x0, y0, x1, y1) {
+    var p = [at(m, x0, y0), at(m, x1, y0), at(m, x0, y1), at(m, x1, y1)];
+    return [Math.min(p[0][0], p[1][0], p[2][0], p[3][0]), Math.min(p[0][1], p[1][1], p[2][1], p[3][1]), Math.max(p[0][0], p[1][0], p[2][0], p[3][0]), Math.max(p[0][1], p[1][1], p[2][1], p[3][1])];
+  };
+  var upright = function (m) { return Math.abs(m[1]) < 1e-6 && Math.abs(m[2]) < 1e-6; };
+  var meet = function (a, b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; };
+  var holds = function (a, b) { return a[0] <= b[0] && a[1] <= b[1] && a[2] >= b[2] && a[3] >= b[3]; };
+  var cut = function (a, b) { return b ? [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])] : a; };
+  var rgb = function (a) {
+    if (!a) return null;
+    if (typeof a[0] === 'string' && /^#[0-9a-f]{6}$/i.test(a[0])) { var h = parseInt(a[0].slice(1), 16); return [h >> 16 & 255, h >> 8 & 255, h & 255]; }
+    if (a.length >= 3 && typeof a[0] === 'number') return [a[0], a[1], a[2]];
+    return null;
+  };
+  var op = function (n) { return OPS[n] != null ? OPS[n] : -999; };
+  var FILLS = {}; ['fill', 'eoFill', 'fillStroke', 'eoFillStroke', 'closeFillStroke', 'closeEOFillStroke'].forEach(function (n) { if (OPS[n] != null) FILLS[OPS[n]] = true; });
+  var IMGS = {}; ['paintImageXObject', 'paintJpegXObject', 'paintInlineImageXObject', 'paintImageMaskXObject', 'paintImageXObjectRepeat', 'paintImageMaskXObjectRepeat', 'paintImageMaskXObjectGroup', 'paintSolidColorImageMask', 'paintInlineImageXObjectGroup', 'shadingFill'].forEach(function (n) { if (OPS[n] != null) IMGS[OPS[n]] = true; });
+  // gs: graphics state that save/restore carries, text state included (PDF keeps Tf, Tc, Tw, Tz, TL, Ts, Tr in it).
+  var gs = { ctm: [1, 0, 0, 1, 0, 0], fill: [0, 0, 0], known: true, alpha: 1, plain: true, clip: null, clipExact: true, size: 0, cs: 0, ws: 0, hs: 1, rise: 0, lead: 0, mode: 0 };
+  var stack = [], tm = [1, 0, 0, 1, 0, 0], tx = 0, ty = 0, lx = 0, ly = 0, group = 0;
+  var glyphs = [], paints = [], path = null;
+  for (var i = 0; i < fnArray.length; i++) {
+    var f = fnArray[i], a = argsArray[i] || [];
+    if (f === op('save')) stack.push(Object.assign({}, gs));
+    else if (f === op('restore')) { if (stack.length) gs = stack.pop(); }
+    else if (f === op('transform')) { if (a.length === 6) gs.ctm = mul(gs.ctm, a); }
+    else if (f === op('paintFormXObjectBegin')) { stack.push(Object.assign({}, gs)); if (Array.isArray(a[0]) && a[0].length === 6) gs.ctm = mul(gs.ctm, a[0]); }
+    else if (f === op('paintFormXObjectEnd')) { if (stack.length) gs = stack.pop(); }
+    else if (f === op('beginGroup')) group++;
+    else if (f === op('endGroup')) group = Math.max(0, group - 1);
+    else if (f === op('setFillRGBColor') || f === op('setFillGray') || f === op('setFillCMYKColor')) {
+      var c = rgb(a);
+      if (f === op('setFillGray') && typeof a[0] === 'number') c = [a[0] * 255, a[0] * 255, a[0] * 255];
+      if (f === op('setFillCMYKColor')) c = a.length === 4 ? [255 * (1 - a[0]) * (1 - a[3]), 255 * (1 - a[1]) * (1 - a[3]), 255 * (1 - a[2]) * (1 - a[3])] : null;
+      gs.fill = c; gs.known = !!c;
+    }
+    else if (f === op('setFillColor') || f === op('setFillColorN') || f === op('setFillColorSpace')) { gs.known = false; }
+    else if (f === op('setGState')) {
+      (a[0] || []).forEach(function (kv) {
+        if (!kv) return;
+        if (kv[0] === 'ca') gs.alpha = Number(kv[1]);
+        else if (kv[0] === 'BM') gs.plain = !kv[1] || kv[1] === 'source-over' || kv[1] === 'Normal';
+        else if (kv[0] === 'SMask') { if (kv[1]) gs.plain = false; }
+        else if (kv[0] === 'Font' && Array.isArray(kv[1])) gs.size = Number(kv[1][1]) || gs.size;
+      });
+    }
+    else if (f === op('beginText')) { tm = [1, 0, 0, 1, 0, 0]; tx = ty = lx = ly = 0; }
+    else if (f === op('setTextMatrix')) { var m6 = Array.isArray(a[0]) ? a[0] : a; if (m6.length === 6) { tm = m6.slice(); tx = ty = lx = ly = 0; } }
+    else if (f === op('moveText')) { lx += a[0] || 0; ly += a[1] || 0; tx = lx; ty = ly; }
+    else if (f === op('setLeadingMoveText')) { gs.lead = a[1] || 0; lx += a[0] || 0; ly += a[1] || 0; tx = lx; ty = ly; }
+    else if (f === op('nextLine')) { ly += gs.lead; tx = lx; ty = ly; }
+    else if (f === op('setLeading')) gs.lead = -(a[0] || 0);
+    else if (f === op('setFont')) gs.size = Number(a[1]) || 0;
+    else if (f === op('setCharSpacing')) gs.cs = Number(a[0]) || 0;
+    else if (f === op('setWordSpacing')) gs.ws = Number(a[0]) || 0;
+    else if (f === op('setHScale')) gs.hs = (Number(a[0]) || 100) / 100;
+    else if (f === op('setTextRise')) gs.rise = Number(a[0]) || 0;
+    else if (f === op('setTextRenderingMode')) gs.mode = Number(a[0]) || 0;
+    else if (f === op('showText')) {
+      var fs = Math.abs(gs.size), dir = gs.size < 0 ? -1 : 1, adv = 0, m = mul(gs.ctm, tm);
+      var shows = gs.mode !== 3 && gs.mode !== 7;
+      var white = (gs.mode === 0 || gs.mode === 4) && gs.known && gs.fill && gs.fill[0] >= 247 && gs.fill[1] >= 247 && gs.fill[2] >= 247 && gs.alpha >= 0.99 && gs.plain && !group;
+      var clear = (gs.mode === 0 || gs.mode === 4) && gs.alpha <= 0.02 && !group;
+      (a[0] || []).forEach(function (g) {
+        if (typeof g === 'number') { adv -= g * fs / 1000; return; }
+        if (!g) return;
+        var w = (Number(g.width) || 0) * fs / 1000 + (g.isSpace ? gs.ws : 0) + gs.cs;
+        var x0 = tx + adv * gs.hs * dir, x1 = tx + (adv + w) * gs.hs * dir, yb = ty + gs.rise;
+        // The core of the glyph: baseline to x-height, the middle 80% of its width. What must be covered to hide it.
+        var inset = Math.abs(x1 - x0) * 0.1;
+        glyphs.push({ i: i, u: String(g.unicode || ''), shows: shows, white: white, clear: clear, box: boxOf(m, Math.min(x0, x1) + inset, yb + fs * 0.05, Math.max(x0, x1) - inset, yb + fs * 0.5) });
+        adv += w;
+      });
+      tx += adv * gs.hs * dir;
+    }
+    else if (f === op('constructPath')) {
+      if (!Array.isArray(a[0]) || !a[1]) return null; // another pdf.js path format: not read
+      var cs = a[1], k = 0, rects = [], other = false, pts = [];
+      for (var j = 0; j < a[0].length; j++) {
+        var cmd = a[0][j];
+        if (cmd === op('rectangle')) { var r = [cs[k], cs[k + 1], cs[k] + cs[k + 2], cs[k + 1] + cs[k + 3]]; k += 4; rects.push(boxOf(gs.ctm, Math.min(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[0], r[2]), Math.max(r[1], r[3]))); }
+        else if (cmd === op('moveTo') || cmd === op('lineTo')) { pts.push(at(gs.ctm, cs[k], cs[k + 1])); k += 2; other = true; }
+        else if (cmd === op('curveTo')) { pts.push(at(gs.ctm, cs[k + 4], cs[k + 5])); k += 6; other = true; }
+        else if (cmd === op('curveTo2') || cmd === op('curveTo3')) { pts.push(at(gs.ctm, cs[k + 2], cs[k + 3])); k += 4; other = true; }
+        else if (cmd === op('closePath')) { /* no operands */ }
+        else return null;
+      }
+      var all = rects.slice();
+      if (pts.length) all.push([Math.min.apply(null, pts.map(function (q) { return q[0]; })), Math.min.apply(null, pts.map(function (q) { return q[1]; })), Math.max.apply(null, pts.map(function (q) { return q[0]; })), Math.max.apply(null, pts.map(function (q) { return q[1]; }))]);
+      path = { rects: rects, all: all, exact: !other && upright(gs.ctm) };
+    }
+    else if (f === op('clip') || f === op('eoClip')) {
+      if (path && path.all.length) {
+        var bb = path.all.reduce(function (u, b) { return [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])]; });
+        gs.clip = cut(bb, gs.clip);
+        if (!(path.exact && path.rects.length === 1)) gs.clipExact = false;
+      }
+    }
+    else if (FILLS[f]) {
+      if (path) path.all.forEach(function (b, n) {
+        var cover = path.exact && n < path.rects.length && gs.known && gs.alpha >= 0.99 && gs.plain && !group && gs.clipExact;
+        var isWhite = gs.known && gs.fill && gs.fill[0] >= 247 && gs.fill[1] >= 247 && gs.fill[2] >= 247;
+        paints.push({ i: i, box: cut(b, gs.clip), cover: cover, white: isWhite && gs.plain && gs.alpha >= 0.99 });
+      });
+      path = null;
+    }
+    else if (f === op('endPath') || f === op('stroke') || f === op('closeStroke')) path = null;
+    else if (IMGS[f]) { paints.push({ i: i, box: cut(boxOf(gs.ctm, 0, 0, 1, 1), gs.clip), cover: false, white: false }); }
+  }
+  return glyphs.map(function (g) {
+    var hidden = false;
+    if (g.shows && /\S/.test(g.u)) {
+      if (g.clear) hidden = true;
+      if (!hidden && g.white) hidden = !paints.some(function (p) { return p.i < g.i && !p.white && meet(p.box, g.box); });
+      if (!hidden) hidden = paints.some(function (p) { return p.i > g.i && p.cover && holds(p.box, g.box); });
+    }
+    return { u: g.u, hidden: hidden };
+  });
+}
+// Removes what _alloPaintedGlyphs found hidden from pdf.js text items (string items, in content order). pdf.js builds the
+// items from the same glyphs in the same order, so each item is found as the next run of glyph characters (whitespace
+// and compatibility forms aside); an item not found that way is kept whole. Returns { items, hiddenChars }.
+function _alloDropHiddenTextItems(items, glyphs) {
+  var list = items || [];
+  if (!Array.isArray(glyphs) || !glyphs.some(function (g) { return g.hidden; })) return { items: list, hiddenChars: 0 };
+  var gc = [], gh = [];
+  glyphs.forEach(function (g) {
+    var n = String(g.u).normalize('NFKC').replace(/\s+/g, '');
+    for (var ch of n) { gc.push(ch); gh.push(g.hidden); }
+  });
+  var gs = gc.join(''), offs = [], o = 0;
+  gc.forEach(function (ch) { offs.push(o); o += ch.length; });
+  var at = {}; offs.forEach(function (v, x) { at[v] = x; });
+  var p = 0, dropped = 0, out = [];
+  list.forEach(function (it) {
+    if (!it || typeof it.str !== 'string' || !/\S/.test(it.str)) { out.push(it); return; }
+    var owner = [], key = '';
+    var chars = Array.from(it.str);
+    chars.forEach(function (ch, x) { var n = ch.normalize('NFKC').replace(/\s+/g, ''); for (var c of n) { owner.push(x); key += c; } });
+    var from = offs[p] != null ? offs[p] : gs.length;
+    var found = key ? gs.indexOf(key, from) : -1;
+    // Near the last match, or it is some other copy of the words (an item an earlier filter took out is a short gap).
+    if (found < 0 || at[found] == null || found - from > 400 + key.length) { out.push(it); return; }
+    var g0 = at[found], hid = chars.map(function () { return true; });
+    var seen = chars.map(function () { return false; });
+    var gi = g0;
+    for (var c of key) { seen[owner[gi - g0]] = true; if (!gh[gi]) hid[owner[gi - g0]] = false; gi++; }
+    p = gi;
+    var kept = chars.filter(function (ch, x) { return !(seen[x] && hid[x]); }).join('');
+    var n = chars.length - Array.from(kept).length;
+    if (!n) { out.push(it); return; }
+    dropped += chars.filter(function (ch, x) { return seen[x] && hid[x] && /\S/.test(ch); }).length;
+    if (!/\S/.test(kept)) return;
+    out.push(Object.assign({}, it, { str: kept.replace(/ {2,}/g, ' ') }));
+  });
+  return { items: out, hiddenChars: dropped };
+}
+// (2026-12-15) Word's PDF export of Calibri maps some ligature glyphs to Latin capitals: "staƯ" (staff), "oƯset", and as
+// widely reported "informaƟon", "seƩings", "draŌ". A capital right after a lowercase letter is not real spelling in the
+// languages that use these letters (Vietnamese writes "HƯỚNG" or "hướng"), so only that position is read back.
+function _alloRepairMismappedLigatures(text) {
+  var map = { 'Ư': 'ff', 'Ɵ': 'ti', 'Ʃ': 'tt', 'Ō': 'ft' }, fixed = 0;
+  var out = String(text || ''), before = -1;
+  // Again while it finds more: a repaired glyph is lowercase, so the next one in "aƩƟ" qualifies only then.
+  for (var n = 0; n < 3 && fixed !== before; n++) {
+    before = fixed;
+    out = out.replace(/(\p{Ll})([ƯƟƩŌ])(?=\p{Ll}|[ƯƟƩŌ]|[^\p{L}]|$)/gu, function (m, a, g) { fixed++; return a + map[g]; });
+  }
+  return { text: out, fixed: fixed };
 }
 // Text per marked-content id, from getTextContent({ includeMarkedContent: true }).
 function _alloTextByMarkedId(items) {
