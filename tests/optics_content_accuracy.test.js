@@ -143,7 +143,9 @@ describe('Optics quiz — conceptual keys', () => {
     expect(keyOf(q), 'the keyed answer is the misconception').not.toMatch(/absor|re-emi/i);
     expect(keyOf(q)).toMatch(/oscillat/i);
     // The misconception stays as a distractor, and the explanation names it.
-    expect(q.choices.some((c) => /absorbs the light and re-emits/i.test(c)), 'the named distractor is gone').toBe(true);
+    // 2026-12-14: 311a3ff572 (12-13) reworded it to "each atom in the glass absorbs incoming photons and re-emits them
+    // after a delay" (was "absorbs the light and re-emits"); it is still the absorb-and-re-emit claim, and still wrong.
+    expect(q.choices.some((c) => /absorbs (the light|incoming photons) and re-emits/i.test(c) && c !== keyOf(q)), 'the named distractor is gone').toBe(true);
     expect(q.explain).toMatch(/NOT absorption and re-emission/);
   });
 

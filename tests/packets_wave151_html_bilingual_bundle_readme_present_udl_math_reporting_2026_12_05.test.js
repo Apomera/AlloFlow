@@ -413,11 +413,16 @@ describe('Wave 151: HTML Bilingual Banners, Bundle README, Present UDL & Timed M
       '03-Symbol-Runner-Editable.docx',
       '04-RAN-Matrix.html',
       '05-Cover-Copy-Compare.html',
+      // 2026-12-14: a Practice bundle also carries the Direct Instruction teacher script (fa4ff5a8f9,
+      // packets-symbol-runner.js `wantScript && scriptHtml`); the README names it as a teacher-only file.
+      '06-Teacher-Script.html',
     ]);
     const srReadme = dec.decode(srZip['00-README.txt']);
     expect(srReadme).toContain('ALLOFLOW PACKETS');
     expect(srReadme).toContain('04-RAN-Matrix.html');
     expect(srReadme).toContain('05-Cover-Copy-Compare.html');
+    expect(srReadme).toContain('06-Teacher-Script.html');
+    expect(dec.decode(srZip['06-Teacher-Script.html'])).toMatch(/^<!doctype html>/i);
     expect(dec.decode(srZip['04-RAN-Matrix.html'])).toContain('<!doctype html>');
     expect(dec.decode(srZip['05-Cover-Copy-Compare.html'])).toContain('<!doctype html>');
 

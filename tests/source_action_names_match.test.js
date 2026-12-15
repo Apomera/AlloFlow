@@ -27,12 +27,20 @@ describe('the five source actions share one name everywhere', () => {
   });
 
   it('Create screen, right-hand cards', () => {
-    expect(anti).toContain("label: t('input.find_online') || 'Find online'");
-    expect(anti).toContain("label: t('input.reading_catalog') || 'Reading catalog'");
-    expect(anti).toContain("label: t('input.actions.write_with_ai') || 'Write with AI'");
+    // 2026-12-14: cf737513fd (2026-12-12) moved the empty-workspace cards out of AlloFlowANTI.txt into
+    // view_sidebar_panels_source.jsx (data-help-key="empty_workspace_quickstart"); the host no longer has them.
+    const cards = panel.replace(/\r\n/g, '\n');
+    expect(cards).toContain('<div data-help-key="empty_workspace_quickstart"');
+    expect(cards).toContain("label: t('input.find_online') || 'Find online'");
+    expect(cards).toContain("label: t('input.reading_catalog') || 'Reading catalog'");
+    expect(cards).toContain("label: t('input.actions.write_with_ai') || 'Write with AI'");
     // The big button names its action; the panel title above it already says Source Material.
-    expect(anti).toContain("{t('sidebar.source_paste_or_type') || 'Paste or type your own text'}\n                    </button>");
-    for (const old of ["'Find a resource online'", "'Generate from a topic'", "'Open reading catalog'"]) expect(anti, old).not.toContain(`|| ${old},`);
+    expect(cards).toContain("{t('sidebar.source_paste_or_type') || 'Paste or type your own text'}\n          </button>");
+    for (const old of ["'Find a resource online'", "'Generate from a topic'", "'Open reading catalog'"]) {
+      expect(cards, old).not.toContain(`|| ${old},`);
+      expect(anti, old).not.toContain(`|| ${old},`);
+    }
+    expect(anti).not.toContain("label: t('input.find_online')");
   });
 
   it('Quick Start wizard, step 2 and the headings that follow', () => {

@@ -123,7 +123,8 @@ describe('the connector report', () => {
   it('the connector passes bounded notes through and declares the field; the driver takes them only for a delivered PDF', () => {
     const stdio = fs.readFileSync(path.resolve('desktop/mcp/alloflow-remediation-mcp-stdio.cjs'), 'utf8');
     expect(stdio.includes('taggedPdfReadingNotes: safeTaggedPdfReadingNotes(out.taggedPdfReadingNotes),'), 'summary').toBe(true);
-    expect(stdio.includes("taggedPdfReadingNotes: { type: 'array', items: S_STR,"), 'schema').toBe(true);
+    // 2026-12-14: 311a3ff572 dropped the one-word description from this output-schema entry; the field is still declared.
+    expect(stdio.includes("  taggedPdfReadingNotes: { type: 'array', items: S_STR },\n"), 'schema').toBe(true);
     const driver = fs.readFileSync(path.resolve('desktop/mcp/remediation_headless_driver.cjs'), 'utf8');
     const delivered = driver.indexOf('if (outBytes && outBytes.length && taggedPdfDelivery.ok) {'), took = driver.indexOf('tagged.postExportValidator.readingNotes;'), notDelivered = driver.indexOf("? 'tagged_pdf_delivery_unverified'");
     expect(delivered > 0 && took > delivered && took < notDelivered, 'inside the delivered branch').toBe(true);

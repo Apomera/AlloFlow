@@ -59,7 +59,11 @@ describe('recov-score-order — anti-drift on the gated re-audit block', () => {
     // The trigger widened to include _htmlChangedAfterFinalAiAudit: any html
     // mutation after the final AI audit invalidates that audit, not just the two
     // recovery paths originally enumerated. Strictly more conservative.
-    expect(src).toContain('if (_autoRestore || _imageRecoveryInjected || _htmlChangedAfterFinalAiAudit) {');
+    // 2026-12-14: 311a3ff572 widened it once more with _htmlChangedAfterDetAudit, so html that
+    // changed after the deterministic audit is re-scored too. Again strictly more conservative.
+    expect(src).toContain('if (_autoRestore || _imageRecoveryInjected || _htmlChangedAfterFinalAiAudit || _htmlChangedAfterDetAudit) {');
+    expect(src).toContain("const _htmlChangedAfterFinalAiAudit = typeof _finalAiAuditedHtml === 'string' && _finalAiAuditedHtml !== accessibleHtml;");
+    expect(src).toContain("const _htmlChangedAfterDetAudit = typeof _deterministicAuditedHtml === 'string' && _deterministicAuditedHtml !== accessibleHtml");
     expect(src).toContain('Re-scored after recovery mutations (weakest-layer)');
   });
   it('the triage vars it reassigns were promoted to let', () => {

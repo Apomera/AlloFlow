@@ -71,7 +71,9 @@ const HEX = {
   'green-600': '#16a34a', 'green-700': '#15803d', 'amber-50': '#fffbeb', 'amber-100': '#fef3c7', 'amber-200': '#fde68a', 'amber-300': '#fcd34d', 'amber-500': '#f59e0b', 'amber-600': '#d97706', 'amber-800': '#92400e',
   'emerald-50': '#ecfdf5', 'emerald-300': '#6ee7b7', 'indigo-300': '#a5b4fc', 'indigo-400': '#818cf8', 'rose-50': '#fff1f2', 'rose-100': '#ffe4e6', 'rose-800': '#9f1239', 'red-400': '#f87171',
   'blue-700': '#1d4ed8', 'indigo-50': '#eef2ff', 'indigo-100': '#e0e7ff', 'indigo-800': '#3730a3', 'purple-50': '#faf5ff', 'purple-600': '#9333ea', 'purple-800': '#6b21a8',
-  'red-50': '#fef2f2', 'red-800': '#991b1b', 'rose-600': '#e11d48', 'emerald-100': '#d1fae5'
+  'red-50': '#fef2f2', 'red-800': '#991b1b', 'rose-600': '#e11d48', 'emerald-100': '#d1fae5',
+  // 2026-12-12 (cf737513fd): the interval countdown pill (text-indigo-200) and the token board's quick-reward chips (text-emerald-900).
+  'indigo-200': '#c7d2fe', 'emerald-900': '#064e3b'
 };
 const luminance = hex => {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
@@ -378,7 +380,8 @@ describe('text on the recording screens and boards', () => {
       await click(byLabel('Start behavior episode'));
       await advance(5000);
       await click(byLabel('End behavior episode'));
-      expect(document.body.textContent).toContain('1 episodes');
+      // 2026-12-12 (cf737513fd): the count is pluralized correctly ("1 episodes" before).
+      expect(document.body.textContent).toContain('1 episode — Total:');
     }
     expect(unreadable(document.querySelector('[role="dialog"]'))).toEqual([]);   // slate-600 on slate-900 was 2.4:1
   });

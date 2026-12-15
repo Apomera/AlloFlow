@@ -66,7 +66,11 @@ describe('splitHtmlOnTagBoundary: never cut inside a table/list/figure (H-6)', (
 
 describe('anti-drift: the container-aware split ships', () => {
   it('source tracks container depth + has the safe-boundary + grow logic', () => {
-    expect(dp).toContain('var CONTAINER = /^(?:table|ul|ol|figure|dl)$/i;');
+    // 2026-12-13 (311a3ff572): more containers are kept whole (math, svg, form, fieldset, details, blockquote).
+    // The original five must stay in the set.
+    const containerRule = /var CONTAINER = \/\^\(\?:([a-z|]+)\)\$\/i;/.exec(dp);
+    expect(containerRule).not.toBeNull();
+    expect(containerRule[1].split('|')).toEqual(expect.arrayContaining(['table', 'ul', 'ol', 'figure', 'dl']));
     expect(dp).toContain('safe.push(m.index + m[0].length)');
     expect(dp).toContain('grow to finish a container whole');
   });

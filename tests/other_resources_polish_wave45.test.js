@@ -106,7 +106,9 @@ describe('Other resources polish wave 45 (SEL Hub Quartet: MAPS, PATH, SFBT, Sou
 
     expect(document.getElementById('allo-maps-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-maps')).toBeTruthy();
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     expect(host.querySelector('button[aria-label="Print my MAP"]').style.minHeight).toBe('44px');
 
     const progress = host.querySelector('[role="progressbar"][aria-label="MAP completion"]');
@@ -207,7 +209,9 @@ describe('Other resources polish wave 45 (SEL Hub Quartet: MAPS, PATH, SFBT, Sou
 
     expect(document.getElementById('allo-path-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-path')).toBeTruthy();
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     expect(host.querySelector('button[aria-label="Print my PATH"]').style.minHeight).toBe('44px');
 
     const progress = host.querySelector('[role="progressbar"][aria-label="PATH completion"]');
@@ -293,9 +297,9 @@ describe('Other resources polish wave 45 (SEL Hub Quartet: MAPS, PATH, SFBT, Sou
 
     expect(document.getElementById('allo-sfbt-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-sfbt')).toBeTruthy();
-    const backBtn = host.querySelector('button[aria-label="Back to SEL Hub"]');
-    expect(backBtn.getAttribute('type')).toBe('button');
-    expect(backBtn.style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
 
     // Every rendered button has explicit type="button"
     const untyped = Array.from(host.querySelectorAll('button')).filter((b) => b.getAttribute('type') !== 'button');
@@ -380,7 +384,9 @@ describe('Other resources polish wave 45 (SEL Hub Quartet: MAPS, PATH, SFBT, Sou
 
     expect(document.getElementById('allo-sos-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-sos')).toBeTruthy();
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     expect(host.querySelector('button[aria-label="Map my sources"]').style.minHeight).toBe('44px');
     expect(host.querySelector('button[aria-label="Build a source"]').style.minHeight).toBe('44px');
     await runAxe(host);

@@ -83,8 +83,12 @@ for (const file of files) describe(file + ' protected record host integration', 
       // changes whenever the bytes do; the sha384 integrity below is what guards them.
       const sha = digest('sha256', readFileSync(asset), 'hex');
       const releasePin = (source.match(/pluginCdnVersion\s*=\s*'([0-9a-f]{40})'/) || [])[1];
-      const pins = ['v=' + sha.slice(0, 10), 'v=' + sha.slice(0, 8)].concat(releasePin ? ['v=' + releasePin] : []);
-      if (!raw.startsWith('./') || raw.includes('?')) expect(pins, asset + ' cache identity').toContain(raw.split('?')[1]);
+      // 2026-12-14: hosts carry content pins of 8 to 64 hex digits (the clinical loaders use 12, as in
+      // dynamic_assessment_module.js?v=9ad724a06bfd). A pin counts only as a prefix of the module's sha256.
+      const pin = raw.split('?')[1] || '';
+      const contentPinned = /^v=[0-9a-f]{8,64}$/.test(pin) && sha.startsWith(pin.slice(2));
+      const releasePinned = !!releasePin && pin === 'v=' + releasePin;
+      if (!raw.startsWith('./') || raw.includes('?')) expect(contentPinned || releasePinned, asset + ' cache identity ' + pin).toBe(true);
       // The shared loader converts CDN URLs to bundled paths on Desktop;
       // the explicit protected-workspace bootstrap already uses ./ there.
       const url = desktop ? raw.replace(/^https:\/\/alloflow-cdn\.pages\.dev\//, './') : raw;

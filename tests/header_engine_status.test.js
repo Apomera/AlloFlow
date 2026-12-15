@@ -284,8 +284,13 @@ describe('host mic tracker (AlloFlowANTI.txt)', () => {
 
 describe('Recommended tools', () => {
   it('include the Visual Organizer next to Lesson Images', () => {
-    const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-    expect(anti).toContain("essentials: ['glossary', 'simplified', 'image', 'outline', 'quiz', 'lesson-plan', 'directions', 'package-deliver'],");
+    // 2026-12-14: cf737513fd moved TOOL_CATALOG_GROUPS out of AlloFlowANTI.txt into the Sidebar Panels
+    // module. Same list, read from the source and from the built module the app loads.
+    for (const file of ['view_sidebar_panels_source.jsx', 'view_sidebar_panels_module.js']) {
+      const list = /const TOOL_CATALOG_GROUPS = \{\s*essentials: \[([^\]]*)\]/.exec(readFileSync(file, 'utf8'));
+      expect(list, file).toBeTruthy();
+      expect(list[1].replace(/["'\s]/g, '').split(','), file).toEqual(['glossary', 'simplified', 'image', 'outline', 'quiz', 'lesson-plan', 'directions', 'package-deliver']);
+    }
   });
 });
 

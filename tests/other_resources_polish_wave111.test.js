@@ -135,8 +135,12 @@ describe('Wave 111 polish — SidebarTabsNav, GlobalLevelUpModal, UDLGuideButton
   it('polishes view_sidebar_tabs_nav_module.js with scoped a11y CSS, modifier-safe arrow/Home/End keys, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_sidebar_tabs_nav_module.js');
     const ast = auditModuleAst('view_sidebar_tabs_nav_module.js');
-    // Two tabs, two recovery actions, a checkpoint invitation and a return to Create.
-    expect(ast.reactBtnTotal).toBe(6);
+    // Two tabs, two recovery actions, a checkpoint invitation and a return to Create, plus the three
+    // WorkspacePaneTabs tabs (Create / Preview / Materials) that cf737513fd (2026-12-12) moved into this module.
+    expect(ast.reactBtnTotal).toBe(9);
+    for (const id of ['workspace-tab-create', 'workspace-tab-preview', 'workspace-tab-history']) {
+      expect(ast.code, id).toContain(`id:"${id}"`);
+    }
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

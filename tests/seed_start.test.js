@@ -137,7 +137,7 @@ describe('Concept Sort from a word list', () => {
   it('still refuses a word list for resources that cannot use one', async () => {
     const f = fixture();
     const error = await generate('quiz', f, words);
-    expect(error && error.message).toMatch(/Glossary, a Concept Sort, Writing Scaffolds or Memory Aids/);
+    expect(error && error.message).toMatch(/Glossary, a Concept Sort, Writing Supports or Memory Aids/);
     expect(f.callGemini).not.toHaveBeenCalled();
   });
 });

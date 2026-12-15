@@ -2890,6 +2890,8 @@ const CONTENT_HASH_PINNED = new Set([
     'view_full_pack_run_module.js',
     'view_share_session_surfaces_module.js',
     'video_studio_host_bridge_module.js',
+    // 2026-12-14: resource_wave_f/g_clarity assert a content pin; each deploy restamped it to the git hash.
+    'app_styles_module.js',
 ]);
 const _contentHashCache = {};
 function contentHashPin(filename) {

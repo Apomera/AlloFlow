@@ -64,7 +64,12 @@ describe('the reminder and the counts', () => {
     }
   });
   it('the audit runs the check on the same markup the engine audited, and hands it on', () => {
-    expect(SRC.includes('_ownFooter = _alloRemindersOnOwnFooter(_neutralizeForAuditFrame(htmlContent), potentials.concat(manuals));')).toBe(true);
+    // 2026-12-14: 15ca477574 lets the engine reuse a shared audit frame, so the neutralized markup is
+    // computed once as _safeHtml (the frame's own copy, or the same _neutralizeForAuditFrame call)
+    // and written into the frame; the check runs on that same _safeHtml.
+    expect(SRC.includes('const _safeHtml = _sharedFrame ? _sharedFrame.safeHtml : _neutralizeForAuditFrame(htmlContent);')).toBe(true);
+    expect(SRC.includes('doc.open(); doc.write(_safeHtml); doc.close();')).toBe(true);
+    expect(SRC.includes('_ownFooter = _alloRemindersOnOwnFooter(_safeHtml, potentials.concat(manuals));')).toBe(true);
     expect(SRC.includes('ownFooter: _ownFooter })')).toBe(true);
   });
   it('the report names the footer check', () => {

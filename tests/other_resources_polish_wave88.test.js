@@ -321,7 +321,10 @@ describe('Other Resources Polish — Wave 88 (MeetingDocs, DirectionsComposer, U
   it('4. quickstart_module.js: 4-way mirror, 48/48 typed buttons, scoped WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('quickstart_module.js');
     const audit = auditModuleAst('quickstart_module.js');
-    expect(audit.reactBtnTotal).toBe(48);
+    // 2026-12-14: 49, was 48. 9203fab891 (12-14, YouTube source assessment) added the typed "which links
+    // work?" help toggle under the URL field; pinned so the count stays anchored.
+    expect(audit.reactBtnTotal).toBe(49);
+    expect(audit.src).toMatch(/type: "button",\s*"data-qs-url-help-toggle": "true",\s*"aria-expanded": showUrlHelp,/);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
 

@@ -432,7 +432,8 @@ const getAssetManifest = (historyItems, options = {}) => {
             case 'persona': usage = "(Historical Interview Activity)"; break;
             default: usage = "(Supplementary Resource)";
         }
-        manifest += `- [${item.type.toUpperCase()}] "${title}" (ID: ${item.id}): ${usage}\n`;
+        const manifestTag = item.type === 'simplified' ? 'ADAPTED TEXT' : item.type.toUpperCase();
+        manifest += `- [${manifestTag}] "${title}" (ID: ${item.id}): ${usage}\n`;
         // The exit ticket is generated BEFORE the plan; its concept labels are
         // the ids the plan's success criteria must use, so class results roll up.
         if (item.type === 'quiz') {
@@ -1967,6 +1968,7 @@ const capturePlanningInputs = (options = {}) => {
   const consumed = local ? projected.slice(0, 6500).trim() : projected;
   let cursor = 0;
   const summaries = [];
+  let previewBudget = 6000;
   for (const segment of segments) {
     const text = normalize(segment.text).trim();
     if (!text) continue;
@@ -1975,11 +1977,17 @@ const capturePlanningInputs = (options = {}) => {
     cursor = start + text.length;
     const part = consumed.slice(start, Math.min(cursor, consumed.length));
     if (!part) continue;
+    const previewLimit = Math.min(1200, previewBudget);
+    const preview = previewLimit > 0
+      ? (part.length > previewLimit ? part.slice(0, previewLimit).trimEnd() + '…' : part)
+      : '';
+    if (preview) previewBudget = Math.max(0, previewBudget - preview.length);
     summaries.push({
       id: segment.id == null ? null : String(segment.id),
       title: String(segment.title || segment.kind || 'Planning input'),
       type: String(segment.type || 'source-input'), kind: String(segment.kind || 'context'),
-      characters: part.length, partial: part.length < text.length, fingerprint: fingerprint(part)
+      characters: part.length, partial: part.length < text.length, fingerprint: fingerprint(part),
+      ...(preview ? { preview } : {})
     });
   }
   return {
@@ -2058,7 +2066,12 @@ const getPlanningInputStatus = (record, history) => {
         text = text.trim();
         if (entry.partial) text = text.slice(0, entry.characters);
       }
-      return { status: hash(text) === entry.fingerprint ? 'same' : 'changed' };
+      const matched = hash(text) === entry.fingerprint
+        || (inventory && resource.type === 'simplified' && hash(text.replace('[ADAPTED TEXT]', '[SIMPLIFIED]')) === entry.fingerprint);
+      if (inventory) return { status: matched ? 'same' : 'changed' };
+      return matched
+        ? { status: 'same', resolvedText: text.length > 1200 ? text.slice(0, 1200).trimEnd() + '…' : text }
+        : { status: 'changed' };
     } catch (_) {
       // Imported/malformed resources must not break the saved plan view.
       return { status: 'unavailable' };

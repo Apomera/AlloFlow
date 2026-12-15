@@ -24,6 +24,8 @@ export function makeVisionExtraction(callGeminiVision, { pageCount = 2, range = 
   return new Function('_resolveVisionOcrChunk', 'callGeminiVision', '_pageRange', 'effectivePageCount', 'numChunks',
     'const _base64="test-pdf", _mimeType="application/pdf", PAGES_PER_CHUNK=2, _pageCountProbeDoc=null;\n' +
     'const warnLog=()=>{}, _safeStripJsonWrapper=text=>({text,stripped:false});\n' +
+    // 2026-12-14: the chunk loop now calls the run-ownership check; a test run is never cancelled.
+    'const _throwIfRunCancelled=()=>{}, _runGenStale=()=>false, _runAbortSignal=null;\n' +
     runtime + '\nreturn _visionChunkedExtract;'
   )(resolveChunk, callGeminiVision, range, pageCount, Math.ceil(pageCount / 2));
 }

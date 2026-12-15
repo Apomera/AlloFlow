@@ -35,324 +35,154 @@
     body {
       min-height: 100vh;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      background: radial-gradient(ellipse at top, #1e1b4b 0%, #0f172a 60%, #020617 100%);
-      color: #e2e8f0;
+      background: linear-gradient(180deg, #eef2ff 0%, #f7faf9 340px, #ffffff 100%);
+      color: #0f172a;
+      line-height: 1.55;
+    }
+    a { color: #3730a3; text-underline-offset: 3px; }
+    a:hover { color: #1e1b4b; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #3730a3; outline-offset: 3px; border-radius: 4px; }
+    .top {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 2rem 1rem;
-      line-height: 1.5;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
-    .card {
-      width: 100%;
-      max-width: 32rem;
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 1rem;
-      padding: 2.5rem 2rem;
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(8px);
-      text-align: center;
+    .logo { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; color: #0f172a; font-weight: 800; font-size: 1.3rem; text-decoration: none; letter-spacing: -0.01em; }
+    .logo svg { width: 28px; height: 28px; color: #3730a3; }
+    .top-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.9rem; font-weight: 600; }
+    .launch {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem;
     }
-    .brand {
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin: 0 0 0.25rem;
-    }
-    .tagline {
-      font-size: 0.875rem;
-      color: #cbd5e1;
-      margin: 0 0 2rem;
-    }
+    .launch:focus { outline: none; }
+    .intro { text-align: center; max-width: 42rem; margin: 0 auto 1.75rem; }
+    .eyebrow { margin: 0 0 0.5rem; color: #0f766e; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .brand { margin: 0; font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: #0f172a; }
+    .tagline { margin: 0.75rem 0 0; font-size: 1.1rem; color: #334155; }
     .status {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.75rem;
-      font-weight: 500;
-      padding: 0.375rem 0.875rem;
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.8rem;
       border-radius: 999px;
-      background: rgba(99, 102, 241, 0.15);
-      color: #c7d2fe;
-      border: 1px solid rgba(99, 102, 241, 0.35);
-      margin-bottom: 1.75rem;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
     }
-    .status[data-state="live"] { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
-    .status[data-state="fallback"] { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
-    .status .dot {
-      width: 0.5rem; height: 0.5rem; border-radius: 999px; background: currentColor;
-      box-shadow: 0 0 8px currentColor;
-    }
-    .launch-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.625rem;
-      width: 100%;
-      padding: 1rem 1.5rem;
-      font-size: 1.125rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-      border: none;
-      border-radius: 0.75rem;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
-      box-shadow: 0 10px 25px -10px rgba(79, 70, 229, 0.7);
-    }
-    .launch-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .launch-btn:active { transform: translateY(0); }
-    .launch-btn:focus-visible {
-      outline: 3px solid #c7d2fe;
-      outline-offset: 3px;
-    }
-    .actions {
-      display: flex;
-      gap: 0.75rem;
-      margin-top: 1.25rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    /* The nav landmark wrapping the secondary links preserves the row layout,
-       so it carries the same flex behaviour its children had as direct .actions items. */
-    .secondary-nav {
-      display: flex;
-      flex: 1 1 auto;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      justify-content: center;
-    }
-    .secondary-btn, .secondary-link {
-      flex: 1 1 auto;
-      min-width: 9rem;
-      min-height: 2.75rem;
-      padding: 0.625rem 1rem;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: #e2e8f0;
-      background: rgba(148, 163, 184, 0.08);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 0.5rem;
-      text-decoration: none;
-      cursor: pointer;
-      font-family: inherit;
-      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
-      display: inline-flex; align-items: center; justify-content: center;
-    }
-    .secondary-btn:hover, .secondary-link:hover {
-      background: rgba(148, 163, 184, 0.16);
-      color: #f1f5f9;
-      border-color: rgba(148, 163, 184, 0.45);
-    }
-    .secondary-btn:focus-visible, .secondary-link:focus-visible {
-      outline: 2px solid #c7d2fe;
-      outline-offset: 2px;
-    }
+    .status[data-state="live"] { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .status[data-state="fallback"] { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .status .dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: currentColor; }
     .tool-note {
-      font-size: 0.875rem;
-      color: #c7d2fe;
-      background: rgba(99, 102, 241, 0.12);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      border-radius: 0.5rem;
+      max-width: 42rem;
+      margin: 0 auto 1.5rem;
+      font-size: 0.95rem;
+      color: #1e1b4b;
+      background: #eef2ff;
+      border: 1px solid #a5b4fc;
+      border-radius: 0.75rem;
       padding: 0.75rem 1rem;
-      margin: 0 0 1rem;
-      text-align: left;
     }
-    .tool-note strong { color: #e0e7ff; }
-
-    .browser-access {
-      margin-top: 1.25rem;
-      padding-top: 1.25rem;
-      border-top: 1px solid rgba(148, 163, 184, 0.2);
-      text-align: left;
+    .paths {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+      gap: 1.25rem;
+      align-items: start;
     }
-    .browser-access h2 {
-      margin: 0;
-      color: #f8fafc;
-      font-size: 1rem;
-      line-height: 1.35;
+    .path {
+      background: #ffffff;
+      border: 1px solid #d7dee8;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 6px 20px -12px rgba(15, 23, 42, 0.25);
     }
-    .browser-access-intro {
-      margin: 0.4rem 0 0.85rem;
-      color: #cbd5e1;
-      font-size: 0.8125rem;
-      line-height: 1.55;
-    }
-    .browser-app-btn {
+    .path--primary { border: 2px solid #3730a3; box-shadow: 0 14px 34px -16px rgba(55, 48, 163, 0.45); }
+    .path-tag { margin: 0 0 0.4rem; color: #0f766e; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .path h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; color: #0f172a; }
+    .path-intro { margin: 0.5rem 0 1rem; color: #334155; font-size: 0.95rem; }
+    .launch-btn, .browser-app-btn, .path-btn {
       display: inline-flex;
-      min-height: 2.75rem;
-      width: 100%;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      padding: 0.7rem 1rem;
-      border: 1px solid rgba(56, 189, 248, 0.6);
-      border-radius: 0.625rem;
-      background: rgba(14, 165, 233, 0.16);
-      color: #e0f2fe;
-      font-size: 0.9rem;
+      width: 100%;
+      min-height: 3rem;
+      padding: 0.8rem 1.1rem;
+      border-radius: 0.65rem;
+      font-size: 1rem;
       font-weight: 700;
       text-decoration: none;
-      transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
     }
-    .browser-app-btn:hover {
-      background: rgba(14, 165, 233, 0.26);
-      border-color: #7dd3fc;
-      transform: translateY(-1px);
-    }
-    .browser-app-btn:active { transform: translateY(0); }
-    .browser-app-btn:focus-visible {
-      outline: 3px solid #bae6fd;
-      outline-offset: 3px;
-    }
-    .browser-ai-note {
-      margin: 0.7rem 0 0;
-      color: #cbd5e1;
-      font-size: 0.75rem;
-      line-height: 1.5;
-    }
-    .browser-ai-note strong { color: #f1f5f9; }
-    .browser-project-note a, .browser-paths-note a { color: #bae6fd; text-decoration: underline; }
-    .browser-project-note a:focus-visible, .browser-paths-note a:focus-visible { outline: 2px solid #bae6fd; outline-offset: 3px; }
-    .ai-access-details {
-      margin-top: 0.65rem;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 0.5rem;
-      background: rgba(148, 163, 184, 0.06);
-      color: #cbd5e1;
-      font-size: 0.75rem;
-    }
-    .ai-access-details summary {
+    .launch-btn { color: #ffffff; background: linear-gradient(135deg, #3730a3, #0f766e); box-shadow: 0 8px 22px -8px rgba(15, 118, 110, 0.5); }
+    .launch-btn:hover { color: #ffffff; background: linear-gradient(135deg, #312e81, #115e59); transform: translateY(-1px); }
+    .browser-app-btn, .path-btn { color: #3730a3; background: #ffffff; border: 2px solid #3730a3; }
+    .browser-app-btn:hover, .path-btn:hover { color: #1e1b4b; background: #eef2ff; transform: translateY(-1px); }
+    .launch-btn:active, .browser-app-btn:active, .path-btn:active { transform: translateY(0); }
+    .browser-ai-note { margin: 0.75rem 0 0; color: #475569; font-size: 0.85rem; }
+    .browser-ai-note strong { color: #0f172a; }
+    .secondary-btn {
+      margin-top: 0.75rem;
       min-height: 2.75rem;
-      padding: 0.72rem 0.75rem;
-      cursor: pointer;
-      color: #e2e8f0;
+      padding: 0.5rem 0.9rem;
+      font: inherit;
+      font-size: 0.875rem;
       font-weight: 600;
+      color: #3730a3;
+      background: transparent;
+      border: 1px solid #c7d2fe;
+      border-radius: 0.5rem;
+      cursor: pointer;
     }
-    .ai-access-details summary:hover { color: #ffffff; }
-    .ai-access-details summary:focus-visible {
-      outline: 3px solid #bae6fd;
-      outline-offset: 2px;
-      border-radius: 0.375rem;
-    }
-    .ai-access-details-content {
-      padding: 0 0.75rem 0.8rem;
-      color: #cbd5e1;
-      line-height: 1.55;
-    }
+    .secondary-btn:hover { background: #eef2ff; }
+    .copy-feedback { font-size: 0.8rem; color: #065f46; margin-top: 0.4rem; min-height: 1em; overflow-wrap: anywhere; }
+    .ai-access-details { margin-top: 0.9rem; border: 1px solid #d7dee8; border-radius: 0.5rem; background: #f8fafc; color: #334155; font-size: 0.85rem; }
+    .ai-access-details summary { min-height: 2.75rem; padding: 0.7rem 0.75rem; cursor: pointer; color: #0f172a; font-weight: 600; }
+    .ai-access-details-content { padding: 0 0.75rem 0.8rem; line-height: 1.55; }
     .ai-access-details-content p { margin: 0 0 0.55rem; }
     .ai-access-details-content p:last-child { margin-bottom: 0; }
-    .ai-access-details-content a {
-      color: #bae6fd;
-      font-weight: 600;
-      text-underline-offset: 2px;
+    .ai-access-details-content a { font-weight: 600; }
+    .more-paths { margin: 1.75rem auto 0; max-width: 46rem; text-align: center; color: #334155; font-size: 0.95rem; }
+    .secondary-nav {
+      margin: 2rem auto 0;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.25rem 1.25rem;
     }
-    .ai-access-details-content a:hover { color: #e0f2fe; }
-    .ai-access-details-content a:focus-visible {
-      outline: 2px solid #bae6fd;
-      outline-offset: 2px;
-      border-radius: 0.125rem;
-    }
-
-    .copy-feedback {
-      font-size: 0.75rem;
-      color: #6ee7b7;
-      margin-top: 0.75rem;
-      min-height: 1em;
-    }
-    footer {
-      margin-top: 1.5rem;
-      font-size: 0.75rem;
-      color: #cbd5e1;
-      text-align: center;
-    }
-    footer a { color: #cbd5e1; text-decoration: none; }
-    footer a:hover { color: #ffffff; text-decoration: underline; }
-    footer a:focus-visible { outline: 2px solid #bae6fd; outline-offset: 2px; border-radius: 0.125rem; }
-    /* Interstitial */
-    .interstitial-overlay {
-      position: fixed; inset: 0;
-      background: rgba(2, 6, 23, 0.85);
-      backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center;
-      padding: 1rem;
-      z-index: 1000;
-    }
-    .interstitial-card {
-      max-width: 28rem;
-      background: #0f172a;
-      border: 1px solid rgba(99, 102, 241, 0.4);
-      border-radius: 1rem;
-      padding: 2rem 1.75rem;
-      text-align: center;
-      box-shadow: 0 25px 60px -10px rgba(79, 70, 229, 0.4);
-    }
-    .interstitial-card h2 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin: 0 0 0.75rem;
-      color: #fcd34d;
-    }
-    .interstitial-card p {
-      font-size: 0.95rem;
-      color: #cbd5e1;
-      margin: 0 0 1.25rem;
-    }
-    .interstitial-card strong { color: #fde68a; }
-    .interstitial-countdown {
-      font-size: 0.8125rem;
-      color: #cbd5e1;
-      margin-bottom: 1rem;
-    }
-    .interstitial-actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-    .interstitial-actions button {
-      min-height: 2.75rem;
-      padding: 0.625rem 1rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border-radius: 0.5rem;
-      cursor: pointer;
-      font-family: inherit;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(148, 163, 184, 0.12);
-      color: #f1f5f9;
-    }
-    .interstitial-actions button:hover { background: rgba(148, 163, 184, 0.22); }
-    .interstitial-actions button:focus-visible { outline: 2px solid #c7d2fe; outline-offset: 2px; }
-    .interstitial-actions .primary {
-      background: #4f46e5; border-color: #4f46e5; color: #ffffff;
-    }
-    .interstitial-actions .primary:hover { background: #4338ca; }
-    .interstitial-overlay[hidden] { display: none; }
+    .secondary-link { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: 0.9rem; font-weight: 600; color: #334155; }
+    .secondary-link:hover { color: #0f172a; }
+    footer { margin: 0.5rem 0 2rem; font-size: 0.8rem; color: #475569; text-align: center; padding: 0 1.25rem; }
     /* Visually-hidden but screen-reader accessible */
     .sr-only {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
       overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
     }
     @media (max-width: 480px) {
-      .card { padding: 2rem 1.25rem; }
-      .brand { font-size: 1.75rem; }
+      .path { padding: 1.25rem; }
     }
     :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }
     @media (prefers-reduced-motion: reduce) {
-      .launch-btn, .browser-app-btn, .secondary-btn, .secondary-link { transition: none; }
+      .launch-btn, .browser-app-btn, .path-btn, .secondary-btn { transition: none; }
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
     .skip-link { position: absolute; inset-inline-start: 8px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; z-index: 999; background: #1e1b4b; color: #ffffff; padding: 10px 16px; border-radius: 8px; font-weight: 700; text-decoration: none; }
     .skip-link:focus { inset-inline-start: 12px; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; pointer-events: auto; outline: 3px solid #facc15; outline-offset: 2px; }
     @media (forced-colors: active) {
-      body, .card, .tagline, .status, .status[data-state="live"], .status[data-state="fallback"], .tool-note, .tool-note strong, .browser-access h2, .browser-access-intro, .browser-ai-note, .browser-ai-note strong, .ai-access-details, .ai-access-details summary, .ai-access-details-content, .copy-feedback, footer, .interstitial-card, .interstitial-card h2, .interstitial-card p, .interstitial-card strong, .interstitial-countdown { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; box-shadow: none !important; }
-      .brand { -webkit-text-fill-color: CanvasText; color: CanvasText; background: none; }
-      .secondary-btn, .secondary-link, .browser-app-btn, .interstitial-actions button { background: ButtonFace !important; color: ButtonText !important; border: 1px solid ButtonText !important; }
-      .launch-btn, .interstitial-actions .primary { background: Highlight !important; color: HighlightText !important; border: 1px solid Highlight !important; }
-      .browser-project-note a, .browser-paths-note a, .ai-access-details-content a, footer a { color: LinkText !important; }
+      body, .path, .status, .status[data-state="live"], .status[data-state="fallback"], .tool-note, .ai-access-details, .copy-feedback, footer { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; box-shadow: none !important; }
+      .secondary-btn, .browser-app-btn, .path-btn { background: ButtonFace !important; color: ButtonText !important; border: 1px solid ButtonText !important; }
+      .launch-btn { background: Highlight !important; color: HighlightText !important; border: 1px solid Highlight !important; }
+      a:not(.launch-btn):not(.browser-app-btn):not(.path-btn) { color: LinkText !important; }
       a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
     }
   </style>
@@ -361,100 +191,127 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
-  <main id="main" tabindex="-1" class="card" role="main" aria-labelledby="brand-heading">
-    <h1 id="brand-heading" class="brand">AlloFlow</h1>
-    <p class="tagline">Adaptive Levels, Layers, &amp; Outputs</p>
+  <header class="top">
+    <a class="logo" href="./">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+      AlloFlow
+    </a>
+    <a class="top-link" href="ways-to-use.html">Compare ways to use AlloFlow</a>
+  </header>
 
-    <div id="status-pill" class="status" data-state="loading" role="status" aria-live="polite">
-      <span class="dot" aria-hidden="true"></span>
-      <span id="status-text">Checking for latest release...</span>
+  <main id="main" tabindex="-1" class="launch" aria-labelledby="brand-heading">
+    <div class="intro">
+      <p class="eyebrow">Free and open source &middot; AI is optional</p>
+      <h1 id="brand-heading" class="brand">Open AlloFlow</h1>
+      <p class="tagline">Choose the option that matches your accounts and school policy.</p>
+      <div id="status-pill" class="status" data-state="loading" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="status-text">Checking for latest release...</span>
+      </div>
     </div>
 
     <p id="tool-note" class="tool-note" hidden></p>
-    <a id="launch-btn" class="launch-btn" href="https://share.gemini.google/nnbSK0YvG7jX"
-       target="_blank" rel="noopener noreferrer"
-       aria-label="Launch in Gemini Canvas (opens in a new tab)">
-      Launch in Gemini Canvas
-      <span aria-hidden="true">&rarr;</span>
-    </a>
-    <p class="browser-ai-note" style="margin:0.625rem 0 0;font-size:0.8125rem;color:#cbd5e1;">
-      Requires an eligible Google account. Check school approval, plan limits and student AI settings before use. <a href="for-districts.html#student-ai">Compare activities</a>.
-    </p>
-    <p id="bookmark-tip" class="bookmark-tip" style="margin:0.35rem 0 0;font-size:0.78rem;color:#cbd5e1;">
-      Tip: bookmark this page &mdash; it always points to the latest AlloFlow release.
-    </p>
 
-    <div class="actions">
-      <button id="copy-btn" type="button" class="secondary-btn"
-              aria-label="Copy Canvas link to clipboard">
-        Copy Canvas link
-      </button>
-      <nav class="secondary-nav" aria-label="AlloFlow pages">
-        <a class="secondary-link" href="./">AlloFlow home</a>
-        <a id="changelog-link" class="secondary-link" href="changelog.html"
-           aria-label="View changelog for AlloFlow">
-          View changelog
+    <div class="paths">
+      <section class="path path--primary" aria-labelledby="canvas-title">
+        <p class="path-tag">Create lessons with AI</p>
+        <h2 id="canvas-title">With Google Gemini</h2>
+        <p class="path-intro">Prepare and adapt lessons inside Gemini Canvas, using the AI access that comes with your Google account.</p>
+        <a id="launch-btn" class="launch-btn" href="https://share.gemini.google/GY66MpND8n7H"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="Launch in Gemini Canvas (opens in a new tab)">
+          Launch in Gemini Canvas
+          <span aria-hidden="true">&rarr;</span>
         </a>
-        <a class="secondary-link" href="about.html" aria-label="Learn about AlloFlow">About AlloFlow</a>
-        <a class="secondary-link" href="principles.html">Principles</a>
-        <a class="secondary-link" href="packets.html">Quick Practice &amp; Checks</a>
-        <a class="secondary-link" href="library.html">Ready-made lessons</a>
-      </nav>
+        <p class="browser-ai-note">
+          Requires an eligible Google account. Check school approval, plan limits and student AI settings before use. <a href="for-districts.html#student-ai">Compare student AI settings</a>.
+        </p>
+        <p id="bookmark-tip" class="browser-ai-note bookmark-tip">
+          Tip: bookmark this page &mdash; it always points to the latest AlloFlow release.
+        </p>
+        <button id="copy-btn" type="button" class="secondary-btn"
+                aria-label="Copy Canvas link to clipboard">
+          Copy Canvas link
+        </button>
+        <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="path browser-access" aria-labelledby="browser-access-title">
+        <p class="path-tag">Open shared lessons</p>
+        <h2 id="browser-access-title">Without Google Education or Gemini</h2>
+        <p class="path-intro browser-access-intro">
+          Open the browser app to join a session or open a shared AlloFlow file.
+          No Google account or AI key is required for these activities.
+        </p>
+        <a id="browser-app-btn" class="browser-app-btn" href="https://alloflow.dev/app/"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="Open browser app in a new tab">
+          Open browser app
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <p class="browser-ai-note">
+          <strong>AI is optional.</strong> Creating with AI in the browser app requires a provider key.
+        </p>
+        <p class="browser-ai-note browser-project-note">
+          Projects saved at the previous web address stay there.
+          <a href="https://alloflow-cdn.pages.dev/app/" target="_blank" rel="noopener noreferrer">Open the previous version</a>
+          to export them, then import them here.
+        </p>
+        <details class="ai-access-details">
+          <summary>About optional AI access for contributors</summary>
+          <div class="ai-access-details-content">
+            <p>
+              In the browser app, open <strong>AI Settings</strong> and choose Google Gemini.
+              The guided setup explains how to add an API key. <strong>The browser stores this key without encryption.</strong> Use only an approved private device, never a shared or student device. Remove the key after use.
+            </p>
+            <p>
+              Google currently offers a free developer tier for some models and regions;
+              availability and limits can change. Follow school or district policy, and avoid
+              personal keys on shared devices.
+            </p>
+            <p>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini API key</a>
+              <span aria-hidden="true"> &middot; </span>
+              <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Check current free-tier details</a>
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section class="path" aria-labelledby="offline-title">
+        <p class="path-tag">Quick practice files</p>
+        <h2 id="offline-title">Offline, without AI</h2>
+        <p class="path-intro">Make a vocabulary, math-facts or word-sounds practice file in your browser. Students open it without an account or AI.</p>
+        <a class="path-btn" href="packets.html">
+          Make a practice file
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+        <p class="browser-ai-note">
+          Want a finished lesson to start from? <a href="library.html">Browse ready-made lessons</a>.
+        </p>
+      </section>
     </div>
-    <div id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></div>
 
-    <section class="browser-access" aria-labelledby="browser-access-title">
-      <h2 id="browser-access-title">Don&rsquo;t have Google Education or Gemini access?</h2>
-      <p class="browser-access-intro">
-        Open the browser app to join a session or open a shared AlloFlow file.
-        No Google account or AI key is required for these activities.
-      </p>
-      <a id="browser-app-btn" class="browser-app-btn" href="https://alloflow.dev/app/"
-         target="_blank" rel="noopener noreferrer"
-         aria-label="Open browser app in a new tab">
-        Open browser app
-        <span aria-hidden="true">&rarr;</span>
+    <p class="more-paths browser-paths-note">
+      <strong>Prefer to run AlloFlow on your computer?</strong>
+      AlloFlow Desktop runs AI on your own computer. <a href="ways-to-use.html">Compare the access paths</a> to see what it needs.
+      Just looking? <a href="try.html">Try a 60-second demo first</a>, or <a href="https://alloflow.dev/app/?example=photosynthesis">see a finished lesson in the app</a>.
+    </p>
+
+    <nav class="secondary-nav" aria-label="AlloFlow pages">
+      <a class="secondary-link" href="./">AlloFlow home</a>
+      <a class="secondary-link" href="about.html" aria-label="Learn about AlloFlow">About AlloFlow</a>
+      <a class="secondary-link" href="principles.html">Principles</a>
+      <a id="changelog-link" class="secondary-link" href="changelog.html"
+         aria-label="View changelog for AlloFlow">
+        View changelog
       </a>
-      <p class="browser-ai-note browser-project-note">
-        Projects saved at the previous web address stay there.
-        <a href="https://alloflow-cdn.pages.dev/app/" target="_blank" rel="noopener noreferrer">Open the previous version</a>
-        to export them, then import them here.
-      </p>
-      <p class="browser-ai-note">
-        <strong>AI is optional.</strong> Creating with AI in the browser app requires a provider key.
-      </p>
-      <p class="browser-ai-note browser-paths-note">
-        <strong>Prefer to run AlloFlow on your computer?</strong>
-        <a href="download.html">Download AlloFlow Desktop</a>, or
-        <a href="ways-to-use.html">compare the access paths</a>.
-      </p>
-      <details class="ai-access-details">
-        <summary>About optional AI access for contributors</summary>
-        <div class="ai-access-details-content">
-          <p>
-            In the browser app, open <strong>AI Settings</strong> and choose Google Gemini.
-            The guided setup explains how to add an API key. <strong>The browser stores this key without encryption.</strong> Use only an approved private device, never a shared or student device. Remove the key after use.
-          </p>
-          <p>
-            Google currently offers a free developer tier for some models and regions;
-            availability and limits can change. Follow school or district policy, and avoid
-            personal keys on shared devices.
-          </p>
-          <p>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini API key</a>
-            <span aria-hidden="true"> &middot; </span>
-            <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Check current free-tier details</a>
-          </p>
-        </div>
-      </details>
-    </section>
-
-    <footer>
-      <span>AlloFlow <span id="version-label">v1.37</span></span>
-      <span aria-hidden="true"> &middot; </span>
-      <span>Bookmark this page &mdash; the launch link stays stable across releases.</span>
-    </footer>
+    </nav>
   </main>
+
+  <footer>
+    <span>AlloFlow <span id="version-label">v1.38</span></span>
+  </footer>
 
   <span id="sr-announcer" class="sr-only" role="status" aria-live="polite"></span>
 
@@ -490,8 +347,8 @@
         } catch (error) { /* the launcher must still work if this ever throws */ }
       }());
 
-      const FALLBACK_CANVAS_URL = "https://share.gemini.google/nnbSK0YvG7jX";
-      const FALLBACK_VERSION = "1.37";
+      const FALLBACK_CANVAS_URL = "https://share.gemini.google/GY66MpND8n7H";
+      const FALLBACK_VERSION = "1.38";
       const BROWSER_APP_URL = "https://alloflow.dev/app/";
 
       const launchBtn = document.getElementById('launch-btn');

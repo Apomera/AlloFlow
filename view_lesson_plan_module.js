@@ -222,33 +222,118 @@ function PlanningInputsSummary(props) {
     unavailable: 'Comparison unavailable'
   };
   const statusLabel = status => label('comparison_' + status + '_item', status && Object.prototype.hasOwnProperty.call(_statusLabels, status) ? _statusLabels[status] : 'Comparison unavailable');
-  const renderInput = (item, index, inventory = false) => {
-    if (!item || typeof item !== 'object' || typeof item.title !== 'string') return null;
-    const directInput = item.id === '__input__' || item.id == null && item.type === 'source-input' && item.kind === 'Source text excerpt';
-    const matches = item.id == null || directInput ? [] : history.filter(resource => resource && String(resource.id) === String(item.id));
-    const canOpen = !directInput && item.id != null && matches.length === 1 && matches[0].type === item.type && typeof props.onOpen === 'function';
-    const status = comparison?.[inventory ? 'inventory' : 'summaries']?.[index]?.status;
+  const statusRank = {
+    changed: 5,
+    missing: 4,
+    ambiguous: 3,
+    unavailable: 2,
+    same: 1
+  };
+  const pickStatus = (a, b) => {
+    if (!a) return b;
+    if (!b) return a;
+    return (statusRank[b] || 0) > (statusRank[a] || 0) ? b : a;
+  };
+  const isDirectEntry = item => Boolean(item && (item.id === '__input__' || item.id == null && item.type === 'source-input'));
+  // Merge summaries + inventory into one compact row per resource (deduplicating direct source entries and repeated library items).
+  const unifiedRows = [];
+  const rowByKey = new Map();
+  const addEntry = (item, index, fromInventory) => {
+    if (!item || typeof item !== 'object' || typeof item.title !== 'string') return;
+    const direct = isDirectEntry(item);
+    const key = direct ? '__direct__' : item.id != null ? 'id:' + String(item.id) + ':' + String(item.type || '') : 'anon:' + (fromInventory ? 'inv:' : 'sum:') + index;
+    const compItem = comparison?.[fromInventory ? 'inventory' : 'summaries']?.[index] || null;
+    const st = compItem?.status || null;
+    const previewText = !fromInventory ? typeof item.preview === 'string' && item.preview.trim() ? item.preview.trim() : typeof compItem?.resolvedText === 'string' && compItem.resolvedText.trim() ? compItem.resolvedText.trim() : '' : '';
+    let row = rowByKey.get(key);
+    if (!row) {
+      row = {
+        key,
+        id: direct ? '__input__' : item.id,
+        type: item.type,
+        title: item.title,
+        direct,
+        inSummary: false,
+        inInventory: false,
+        kinds: [],
+        partial: false,
+        status: null,
+        totalChars: 0,
+        previews: []
+      };
+      rowByKey.set(key, row);
+      unifiedRows.push(row);
+    }
+    if (fromInventory) {
+      row.inInventory = true;
+    } else {
+      row.inSummary = true;
+      if (typeof item.kind === 'string' && item.kind.trim() && !row.kinds.includes(item.kind.trim())) row.kinds.push(item.kind.trim());
+      if (item.partial) row.partial = true;
+      if (Number.isFinite(Number(item.characters))) row.totalChars += Number(item.characters);
+      if (previewText) {
+        const heading = typeof item.kind === 'string' && item.kind.trim() ? item.kind.trim() : '';
+        row.previews.push({
+          heading,
+          text: previewText,
+          partial: !!item.partial,
+          chars: Number(item.characters) || previewText.length
+        });
+      }
+    }
+    row.status = pickStatus(row.status, st);
+  };
+  record.summaries.forEach((item, index) => addEntry(item, index, false));
+  if (record.inventoryStatus === 'recorded') {
+    record.inventory.forEach((item, index) => addEntry(item, index, true));
+  }
+  const renderUnifiedRow = row => {
+    const matches = row.id == null || row.direct ? [] : history.filter(resource => resource && String(resource.id) === String(row.id));
+    const canOpen = !row.direct && row.id != null && matches.length === 1 && matches[0].type === row.type && typeof props.onOpen === 'function';
+    const inclusionBadge = row.inSummary && row.inInventory ? label('badge_summary_and_link', 'Summary + Linkable') : row.inSummary ? label('badge_summary_only', 'Summary supplied') : label('badge_inventory_only', 'Title & ID only');
+    const inclusionCls = row.inSummary && row.inInventory ? 'bg-indigo-50 text-indigo-800 border-indigo-200' : row.inSummary ? 'bg-sky-50 text-sky-800 border-sky-200' : 'bg-slate-100 text-slate-700 border-slate-200';
+    const statusCls = row.status === 'same' ? 'text-emerald-800' : row.status === 'unavailable' && row.direct ? 'text-slate-600' : 'text-amber-900';
     return /*#__PURE__*/React.createElement("li", {
-      key: String(item.id || 'source') + ':' + index,
-      className: "flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3"
+      key: row.key,
+      "data-planning-input-row": row.key,
+      className: "rounded-lg border border-slate-200 bg-white p-3"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex min-w-0 flex-wrap items-center justify-between gap-2"
     }, /*#__PURE__*/React.createElement("div", {
       className: "min-w-0 flex-1 basis-48 break-words"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap items-center gap-1.5"
     }, /*#__PURE__*/React.createElement("span", {
       className: "font-semibold text-slate-900"
-    }, item.title), typeof item.kind === 'string' && /*#__PURE__*/React.createElement("span", {
-      className: "block text-sm text-slate-700"
-    }, item.kind, item.partial ? ' · ' + label('partial', 'partial excerpt') : ''), status && /*#__PURE__*/React.createElement("span", {
-      className: 'mt-1 block text-sm font-semibold ' + (status === 'same' ? 'text-slate-700' : 'text-amber-900')
-    }, statusLabel(status)), directInput && /*#__PURE__*/React.createElement("span", {
-      className: "block text-sm text-slate-700"
-    }, label('direct_input', 'Source text was supplied directly; it is not a saved library resource.')), !directInput && item.id != null && matches.length !== 1 && /*#__PURE__*/React.createElement("span", {
-      className: "block text-sm text-amber-900"
+    }, row.title), /*#__PURE__*/React.createElement("span", {
+      className: 'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ' + inclusionCls
+    }, inclusionBadge)), (row.kinds.length > 0 || row.partial) && /*#__PURE__*/React.createElement("span", {
+      className: "block text-xs text-slate-600 mt-0.5"
+    }, row.kinds.join(' · '), row.partial ? (row.kinds.length ? ' · ' : '') + label('partial', 'partial excerpt') : ''), row.status && /*#__PURE__*/React.createElement("span", {
+      className: 'mt-1 block text-xs font-semibold ' + statusCls
+    }, statusLabel(row.status)), row.direct && /*#__PURE__*/React.createElement("span", {
+      className: "block text-xs text-slate-600 mt-0.5"
+    }, label('direct_input', 'Source text was supplied directly; it is not a saved library resource.')), !row.direct && row.id != null && matches.length !== 1 && /*#__PURE__*/React.createElement("span", {
+      className: "block text-xs text-amber-900 mt-0.5"
     }, matches.length ? label('ambiguous', 'More than one resource has this ID; opening is unavailable.') : label('missing', 'This resource is not in the current library.'))), canOpen && /*#__PURE__*/React.createElement("button", {
       type: "button",
-      onClick: () => props.onOpen(item.id),
-      "aria-label": label('open', 'Open current resource') + ': ' + item.title,
+      onClick: () => props.onOpen(row.id),
+      "aria-label": label('open', 'Open current resource') + ': ' + row.title,
       className: "min-h-11 rounded-lg border border-indigo-600 px-3 py-2 text-sm font-semibold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
-    }, label('open', 'Open current resource')));
+    }, label('open', 'Open current resource'))), row.previews.length > 0 && /*#__PURE__*/React.createElement("details", {
+      "data-planning-summary-preview": true,
+      className: "mt-2 rounded-md border border-slate-200 bg-slate-50/80 text-xs text-slate-700"
+    }, /*#__PURE__*/React.createElement("summary", {
+      className: "cursor-pointer select-none px-2.5 py-1.5 font-semibold text-indigo-800 hover:text-indigo-950 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    }, label('view_summary', 'View supplied summary'), row.totalChars > 0 ? ` (${row.totalChars.toLocaleString()} chars)` : ''), /*#__PURE__*/React.createElement("div", {
+      className: "space-y-2 border-t border-slate-200 px-2.5 py-2"
+    }, row.previews.map((pv, pIdx) => /*#__PURE__*/React.createElement("div", {
+      key: pIdx
+    }, row.previews.length > 1 && pv.heading && /*#__PURE__*/React.createElement("p", {
+      className: "mb-1 text-[11px] font-bold text-slate-600"
+    }, pv.heading), /*#__PURE__*/React.createElement("pre", {
+      className: "m-0 max-h-48 overflow-y-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-slate-800"
+    }, pv.text))))));
   };
   return /*#__PURE__*/React.createElement("details", {
     key: String(props.resource?.id),
@@ -257,7 +342,7 @@ function PlanningInputsSummary(props) {
   }, /*#__PURE__*/React.createElement("summary", {
     className: "min-h-11 cursor-pointer rounded-xl px-4 py-3 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, label('title', 'Inputs supplied at generation time')), /*#__PURE__*/React.createElement("div", {
-    className: "space-y-4 px-4 pb-4"
+    className: "space-y-3 px-4 pb-4"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-700"
   }, label(record.mode, record.mode === 'teacher' ? 'Teacher lesson plan' : record.mode === 'study' ? 'Student study guide' : 'Family guide'), ". ", label('scope', 'This records the summaries and inventory supplied to generation. It does not prove every resource was used or verify the plan’s accuracy.')), isExpanded && /*#__PURE__*/React.createElement("section", {
@@ -272,28 +357,20 @@ function PlanningInputsSummary(props) {
     "aria-atomic": "true",
     className: "mt-1 text-sm font-semibold"
   }, comparison ? label('comparison_' + comparison.status, comparison.status === 'attention' ? 'Some recorded inputs need review.' : comparison.status === 'same' ? 'The comparable recorded inputs match.' : 'Some inputs cannot be compared reliably.') : label('comparison_tools', 'Comparison tools are not available yet. Close and reopen this section to try again.')), /*#__PURE__*/React.createElement("p", {
-    className: "mt-2 text-sm text-slate-700"
+    className: "mt-1.5 text-xs text-slate-700"
   }, label('comparison_note', 'Checks the recorded summaries and inventory entries against the same resources in your current library. It does not check every teaching detail or change this guide.')), comparison?.status === 'unavailable' || comparison?.summaries.some(item => item.status === 'unavailable') || comparison?.inventory.some(item => item.status === 'unavailable') ? /*#__PURE__*/React.createElement("p", {
-    className: "mt-2 text-sm text-slate-700"
+    className: "mt-1.5 text-xs text-slate-600"
   }, label('comparison_limits', 'Reading selections and source-input settings are not reconstructed from older records. Missing versions, changed resource types, or incomplete tracking are shown as unavailable.')) : null, record.summaries.some(item => item?.partial) && /*#__PURE__*/React.createElement("p", {
-    className: "mt-2 text-sm text-slate-700"
+    className: "mt-1.5 text-xs text-slate-600"
   }, label('comparison_partial', 'Only the recorded excerpt length is compared.'))), !record.traceComplete && /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-amber-900"
-  }, label('untraced', 'Detailed input tracking was unavailable for this generation.')), record.summaries.length > 0 && /*#__PURE__*/React.createElement("section", {
-    "aria-label": label('summaries', 'Supplied summaries')
+  }, label('untraced', 'Detailed input tracking was unavailable for this generation.')), unifiedRows.length > 0 && /*#__PURE__*/React.createElement("section", {
+    "aria-label": label('supplied_resources', 'Supplied resources')
   }, /*#__PURE__*/React.createElement("h3", {
     className: "mb-2 text-sm font-bold"
-  }, label('summaries', 'Supplied summaries')), /*#__PURE__*/React.createElement("ul", {
+  }, label('supplied_resources', 'Supplied resources'), " (", unifiedRows.length, ")"), /*#__PURE__*/React.createElement("ul", {
     className: "space-y-2"
-  }, record.summaries.map((item, index) => renderInput(item, index)))), record.inventoryStatus === 'recorded' && record.inventory.length > 0 && /*#__PURE__*/React.createElement("section", {
-    "aria-label": label('inventory', 'Available assets')
-  }, /*#__PURE__*/React.createElement("h3", {
-    className: "mb-2 text-sm font-bold"
-  }, label('inventory', 'Available assets')), /*#__PURE__*/React.createElement("p", {
-    className: "mb-2 text-sm text-slate-700"
-  }, label('inventory_note', 'Titles and resource IDs were supplied as an inventory; this is separate from the summaries above.')), /*#__PURE__*/React.createElement("ul", {
-    className: "space-y-2"
-  }, record.inventory.map((item, index) => renderInput(item, index, true)))), record.inventoryStatus === 'untraced' && /*#__PURE__*/React.createElement("p", {
+  }, unifiedRows.map(renderUnifiedRow))), record.inventoryStatus === 'untraced' && /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-amber-900"
   }, label('custom_inventory', 'A custom inventory was supplied, but its resource identities were not recorded.')), record.projection === 'local-excerpt-v1' && /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-700"

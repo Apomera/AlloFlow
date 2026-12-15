@@ -77,7 +77,12 @@ describe('Phase R6 — PDF/UA-1/2 Tagging, Chromium Finalizer & Portable Core', 
     expect(src).toContain("if (tag === 'li' && pdfRole === 'Note' && _leafNearestKey > 0)");
     expect(src).toContain("NS: PDFString.of('http://iso.org/pdf/ssn')");
     expect(src).toContain("dict.set(PDFName.of('S'), PDFName.of('FENote'))");
-    expect(src).toContain('new XMLSerializer().serializeToString(el)');
+    // 2026-12-14: 47369aed58 (Round 13-14 STEM MathML) also attaches the MathML kept beside an equation
+    // image, so the node that is XML-serialized is mathNode: the <math> leaf itself, or the <math> inside the
+    // details.allo-math-source that follows an equation <img>.
+    expect(src).toContain("const mathNode = tag === 'math' ? el");
+    expect(src).toContain("el.nextElementSibling.matches('details.allo-math-source')");
+    expect(src).toContain('new XMLSerializer().serializeToString(mathNode)');
     expect(src).toContain(".replace(/&nbsp;/gi, '&#160;')");
     expect(src).toContain('<!(?:DOCTYPE|ENTITY)');
   });

@@ -81,7 +81,9 @@ describe('Typing Practice lesson curriculum', () => {
     }
     expect(bad).toEqual([]);
     expect(core.typingPracticeGenerateLessonText.safetyNetUses || 0).toBe(0);
-  });
+    // 2026-12-14: explicit budget. The 17,440 generator calls take 11.5 to 14.2 s in plain node on the tool
+    // as of 5248221f44, 674ad195a5, 395cee1899, 311a3ff572 and today alike, so the 5 s default never fit.
+  }, 120_000);
 
   it('keeps tier drills inside their tier and one-hand drills inside one hand', () => {
     const bad = [];

@@ -190,7 +190,14 @@ describe('Wave 6 — Track 2: DOCX, XLSX, Stage 4 PDF & Block Renderer Fidelity'
     expect(() => decoders._stage4_decodeStreamWithFilters(new Uint8Array([1, 2, 3]), ['LZWDecode'])).toThrow(/unsupported PDF stream filter: LZWDecode/);
 
     // Form XObject inliner wired into _stage4_tryWrapPage
-    expect(docSrc).toContain('const expanded = _stage4_tryInlineFormXObjects(page, bytes, PDFName, context);');
+    // 2026-12-14: 311a3ff572 passes a fifth argument (forms repeated on many pages are left alone) and runs
+    // the inliner on every page, so the call is pinned inside the wrap function with its result replacing bytes.
+    const wStart = docSrc.indexOf('const _stage4_tryWrapPage = async (page, pi, pdfjsDoc, outlineItems, context, libs, structRootRef, artifactHashSet, segmentProbe, s4opts) => {');
+    expect(wStart).toBeGreaterThan(-1);
+    const wEnd = docSrc.indexOf('\n  const _stage4_', wStart + 1);
+    const wrapBody = docSrc.slice(wStart, wEnd > wStart ? wEnd : wStart + 60000);
+    expect(wrapBody).toContain('const _expandedForms = _stage4_tryInlineFormXObjects(page, bytes, PDFName, context, s4opts && s4opts.repeatedTextForms);\n    if (_expandedForms) bytes = _expandedForms;');
+    expect(docSrc).toContain('const _stage4_tryInlineFormXObjects = (page, bytes, PDFName, context, skipFormRefs) => {');
   });
 
   it('W6-7: doc_builder_renderer preserves natural prose labels and renders math, code, footnote, and callout semantically', () => {

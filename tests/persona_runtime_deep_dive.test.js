@@ -159,7 +159,13 @@ describe('Persona runtime deep-dive fixes', () => {
     expect(gradingPrompt).toContain("'<': '\\\\u003c'");
     expect(gradingPrompt).toContain("'>': '\\\\u003e'");
     expect(gradingPrompt).toContain("'&': '\\\\u0026'");
-    expect(gradingPrompt).toContain('const feedbackLanguage = boundPromptValue(currentUiLanguage || \'English\', 80)');
+    // 2026-12-14: cf737513fd (2026-12-12) resolves the feedback language from the persona resource first,
+    // then the leveled-text language, the selected languages, the UI language and English, before bounding it.
+    expect(gradingPrompt).toContain("const _reflectionPersonaLang = (generatedContent?.type === 'persona' && _reflectionConcrete(generatedContent?.config?.language || generatedContent?.language))");
+    expect(gradingPrompt).toContain('|| _reflectionConcrete(leveledTextLanguage)');
+    expect(gradingPrompt).toContain("|| (Array.isArray(selectedLanguages) ? selectedLanguages.map(_reflectionConcrete).find(Boolean) : '')");
+    expect(gradingPrompt).toContain("|| _reflectionConcrete(currentUiLanguage)\n              || 'English';");
+    expect(gradingPrompt).toContain('const feedbackLanguage = boundPromptValue(_reflectionPersonaLang, 80)');
     expect(gradingPrompt).toContain(String.raw`.replace(/[^\p{L}\p{M}\s()_.-]/gu, '')`);
     expect(gradingPrompt).toContain("'<untrusted_persona_reflection_data_json>'");
     expect(gradingPrompt).toContain('escapedGradingPayload');

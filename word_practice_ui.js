@@ -392,6 +392,10 @@
 .awp-player .awp-choices button[data-awp-correct=true]::before{background:#15803d;border-color:#15803d;color:#fff}
 .awp-player .awp-stage[data-awp-card-theme=midnight] .awp-choices button[data-awp-correct=true]{border-color:#4ade80;background:color-mix(in srgb,#22c55e 22%,#0f172a);color:#dcfce7;box-shadow:0 3px 0 #22c55e}
 .awp-player .awp-stage[data-awp-card-theme=midnight] .awp-choices button[data-awp-correct=true]::before{background:#4ade80;border-color:#4ade80;color:#0f172a}
+.awp-player .awp-stage[data-awp-reading-theme=dark] .awp-choices button[data-awp-correct=true]{border-color:#4ade80;background:color-mix(in srgb,#22c55e 22%,#0f172a);color:#dcfce7;box-shadow:0 3px 0 #22c55e}
+.awp-player .awp-stage[data-awp-reading-theme=dark] .awp-choices button[data-awp-correct=true]::before{background:#4ade80;border-color:#4ade80;color:#0f172a}
+.awp-player .awp-stage[data-awp-reading-theme=highContrast] .awp-choices button[data-awp-correct=true]{background:#ff0;color:#000;border:2px solid #ff0;box-shadow:none}
+.awp-player .awp-stage[data-awp-reading-theme=highContrast] .awp-choices button[data-awp-correct=true]::before{background:#000;border-color:#000;color:#ff0}
 .awp-player .awp-feedback[data-awp-solved=true]{color:#15803d;font-weight:700}
 .awp-player .awp-stage[data-awp-card-theme=midnight] .awp-feedback[data-awp-solved=true]{color:#4ade80}
 @keyframes awpFadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}

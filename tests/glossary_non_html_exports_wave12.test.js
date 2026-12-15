@@ -46,7 +46,12 @@ beforeAll(() => {
 
   const docxStart = pdfAuditSrc.indexOf('function _htmlToDocxSpec(');
   const docxEnd = pdfAuditSrc.indexOf('// end _htmlToDocxSpec', docxStart);
-  docxSpec = new Function(pdfAuditSrc.slice(docxStart, docxEnd) + '\nreturn _htmlToDocxSpec;')();
+  // 2026-12-14: _htmlToDocxSpec numbers ordered lists through the module-level _alloListOrdinals (cf737513fd).
+  // Prepend the real helper, as tests/view_pdf_audit_docx_spec.test.js does.
+  const ordinalsStart = pdfAuditSrc.indexOf('function _alloListOrdinals(list, items) {');
+  const ordinalsEnd = pdfAuditSrc.indexOf('function _alloPrefixPlainListNumbers(', ordinalsStart);
+  if (ordinalsStart === -1 || ordinalsEnd < ordinalsStart) throw new Error('missing HTML list numbering helper');
+  docxSpec = new Function(pdfAuditSrc.slice(ordinalsStart, ordinalsEnd) + pdfAuditSrc.slice(docxStart, docxEnd) + '\nreturn _htmlToDocxSpec;')();
 
   const exportPreviewSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
   const builderSlice = exportPreviewSrc.slice(

@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -180,7 +181,7 @@ describe('Wave 42 — Literacy Teaching Studios Unicode learners & board keyboar
       'packets_morphology_teach_studio.js',
       'packets_fluency_teach_studio.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of files) {
       const rootHash = sha256(rel);
       for (const dir of mirrors) {

@@ -92,7 +92,10 @@ describe('Other Resources Polish — Wave 29', () => {
       const html = readFileSync(resolve(process.cwd(), file), 'utf8');
       expect(html, file).toContain('<main id="manual-main" tabindex="-1" class="manual-page">');
       expect(html, file).toContain('<script src="tool-manual.js" defer></script>');
-      expect(html, file).toContain('https://alloflow-cdn.pages.dev/' + slug);
+      // 2026-12-14: cf737513fd (12-12) moved every manual's lab address to the alloflow.dev domain
+      // (docs/manuals/catalog.json tryItHref); the slug and its _redirects route are unchanged.
+      expect(html, file).toContain('https://alloflow.dev/' + slug);
+      expect(html, file).not.toContain('https://alloflow-cdn.pages.dev/' + slug);
       expect(new RegExp('^/' + slug + '\\s', 'm').test(redirects), file + ' slug in _redirects').toBe(true);
     }
 
@@ -116,8 +119,8 @@ describe('Other Resources Polish — Wave 29', () => {
       expect(copyStatus?.getAttribute('role')).toBe('status');
       copyBtn.click();
       await new Promise((r) => setTimeout(r, 20));
-      expect(writeText).toHaveBeenCalledWith('https://alloflow-cdn.pages.dev/' + slug);
-      expect(copyStatus.textContent).toContain('https://alloflow-cdn.pages.dev/' + slug);
+      expect(writeText).toHaveBeenCalledWith('https://alloflow.dev/' + slug);
+      expect(copyStatus.textContent).toContain('https://alloflow.dev/' + slug);
 
       // Print button
       const printBtn = doc.querySelector('.manual-print-btn');
@@ -279,5 +282,7 @@ describe('Other Resources Polish — Wave 29', () => {
     }
 
     await runAxe(doc.body);
-  });
+    // 2026-12-14: parsing and axe-scanning the 574 KB portal takes about 6 s on a busy machine (same page size as
+    // when this was written), so it sat on the 5 s default. Explicit budget, as the wave 25 sibling already has.
+  }, 20000);
 });

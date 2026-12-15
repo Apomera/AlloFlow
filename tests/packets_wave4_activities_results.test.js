@@ -310,6 +310,8 @@ describe('Wave 4 Results Dashboard', () => {
       ['packets-playlist.html', 'Unit Playlists'],
       ['packets-compile.html', 'Bring In from AlloFlow'],
       ['packets-results.html', 'Add up results'],
+      // 2026-12-14: 22 links since cf737513fd (2026-12-12) put the RTI page in this page's own Results group.
+      ['packets-rti.html', 'RTI pilot studies'],
       ['packets-qr.html#scan', 'Collect results by QR code'],
     ]);
     const css = read('packets-results.css');
@@ -340,8 +342,18 @@ describe('Wave 4 Results Dashboard', () => {
     ]);
 
     // Group view: single merged & deduplicated Present & print button
-    const groupPresent = [...page.$('group-missed').querySelectorAll('a.nav-new-tab')]
-      .filter((a) => a.getAttribute('href').startsWith('packets-present-export.html#words='));
+    // 2026-12-14: since 311a3ff572 a "Teacher script" link sits beside it (the same address + '&script=1',
+    // packets-results.js grpWcScript / lrnWcScript; also in tests/packets_results_recs_2026_11_17.test.js). There is
+    // still one Present & print button per view; the script link carries the same merged words.
+    const presentLinks = (host) => {
+      const all = [...host.querySelectorAll('a.nav-new-tab')]
+        .filter((a) => a.getAttribute('href').startsWith('packets-present-export.html#words='));
+      const plain = all.filter((a) => !/&script=1$/.test(a.getAttribute('href')));
+      const script = all.filter((a) => /&script=1$/.test(a.getAttribute('href')));
+      expect(script.map((a) => a.getAttribute('href'))).toEqual(plain.map((a) => a.getAttribute('href') + '&script=1'));
+      return plain;
+    };
+    const groupPresent = presentLinks(page.$('group-missed'));
     expect(groupPresent).toHaveLength(1);
     const groupWords = decodeURIComponent(groupPresent[0].getAttribute('href').split('#words=')[1]).split(',');
     expect(groupWords.filter((w) => w.toLowerCase() === 'cat')).toHaveLength(1);
@@ -349,8 +361,7 @@ describe('Wave 4 Results Dashboard', () => {
 
     // One-student view: single merged Present & print button + check-missed-fold opens on beforeprint & closes on afterprint
     page.view('learner');
-    const learnerPresent = [...page.$('learner-body').querySelectorAll('a.nav-new-tab')]
-      .filter((a) => a.getAttribute('href').startsWith('packets-present-export.html#words='));
+    const learnerPresent = presentLinks(page.$('learner-body'));
     expect(learnerPresent).toHaveLength(1);
     const learnerWords = decodeURIComponent(learnerPresent[0].getAttribute('href').split('#words=')[1]).split(',');
     expect(learnerWords.filter((w) => w.toLowerCase() === 'cat')).toHaveLength(1);
@@ -786,7 +797,9 @@ describe('Wave 4 Specialized Adapters', () => {
     }).html;
     // Re-pinned 2026-11-26 (Wave K) from 232000 (248,346 B): Waves A–J added Switch auto-scan, Audio speed (0.75x), Keyboard shortcuts, and Read Aloud to the shared packet shell.
     // Re-pinned 2026-12-09 from 258000 (302,518 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
-    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(315000);
+    // Re-pinned 2026-12-14 from 315000 (324,706 B): the 12-12/13 releases (fa4ff5a8f9, 311a3ff572, 47369aed58) grew the shell every
+    // file carries; the loader went from 1,339,919 B on 12-10 to 1,461,032 B.
+    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(341000);
     expect(MP.lessonFromMathPractice({ loader, mode: 'ccc', factSet: 'mul-7' }).blocks[0].activity).toBe('math_ccc');
   });
 });

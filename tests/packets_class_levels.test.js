@@ -87,7 +87,10 @@ describe('Class downloads', () => {
 describe('Home language directions for a class passage', () => {
   const bridge = w.AlloPacketStationBilingual;
   it.each(Object.keys(kit.language).filter(code => code !== 'en'))('keeps reading separate from scored questions in %s', code => {
-    const before = bridge.LANGUAGES[code].strings.intro;
+    // 2026-12-12 (fa4ff5a8f9): the class page gained uk, ru, hi, bn, ur, ne, ko and tl. Their packs are the
+    // Word Sounds text packs, not LANGUAGES entries, and getLanguagePack() is the module's own lookup for both.
+    const source = () => bridge.getLanguagePack(code).strings.intro;
+    const before = source();
     const pack = (...activities) => bridge.bilingualBundle([code], null, activities).packs[code];
     const reading = pack('read_along');
     expect(reading.directions.read_along.length).toBeGreaterThan(8);
@@ -97,7 +100,7 @@ describe('Home language directions for a class passage', () => {
     expect(mixed.directions.read_along).toBe(reading.directions.read_along);
     expect(mixed.directions.blending).toBe(pack('blending').directions.blending);
     expect(pack('blending').directions).not.toHaveProperty('read_along');
-    expect(bridge.LANGUAGES[code].strings.intro).toBe(before);
+    expect(source()).toBe(before);
   });
 });
 const sha = text => createHash('sha256').update(text).digest('hex');

@@ -100,7 +100,7 @@ function renderDoc(config = {}, worksheet = false) {
 }
 
 describe('Wave 1: Glossary parity across Document Builder modes', () => {
-  it('renders pronunciation, syllables, IPA, POS, tier, examples, context, roots, related words, dict credit, and audio by default in table mode', () => {
+  it('renders pronunciation, syllables, IPA, POS, examples, context, roots, related words, dict credit, and audio by default in table mode', () => {
     const doc = renderDoc({ glossaryDisplayMode: 'table' });
     const text = doc.body.textContent;
     expect(text).toContain('pho·to·syn·the·sis');
@@ -108,7 +108,6 @@ describe('Wave 1: Glossary parity across Document Builder modes', () => {
     expect(text).toContain('/foh-toh-SIN-thuh-sis/');
     expect(text).toContain('/ˌfoʊtoʊˈsɪnθəsɪs/');
     expect(text).toContain('noun');
-    expect(text).toContain('Tier 3');
     expect(text).toContain('Leaves carry out photosynthesis during the day.');
     expect(text).toContain('Sunlight drives photosynthesis inside every green leaf.');
     expect(text).toContain('From Greek photos (light) + synthesis (putting together).');
@@ -116,6 +115,16 @@ describe('Wave 1: Glossary parity across Document Builder modes', () => {
     expect(text).toContain('photograph, photon, synchronize');
     expect(doc.querySelector('[data-dictionary-credits]')).toBeTruthy();
     expect(doc.querySelector('[data-gloss-audio]')).toBeTruthy();
+  });
+
+  it('leaves the teacher-facing tier badge out of every glossary layout unless it is turned on', () => {
+    for (const mode of ['table', 'bilingual', 'flash-cards', 'language-cards']) {
+      const off = renderDoc({ glossaryDisplayMode: mode });
+      expect(off.querySelector('[data-gloss-tier]')).toBeNull();
+      expect(off.body.textContent).not.toContain('Tier 3');
+      const on = renderDoc({ glossaryDisplayMode: mode, glossaryIncludeTier: true });
+      expect(on.querySelector('[data-gloss-tier]')?.textContent).toBe('Tier 3');
+    }
   });
 
   it('honors Document Builder opt-out checkboxes for each rich detail group', () => {
@@ -134,7 +143,7 @@ describe('Wave 1: Glossary parity across Document Builder modes', () => {
   });
 
   it('keeps bilingual <th scope="row"> term-only while placing rich details in Definition cell', () => {
-    const doc = renderDoc({ glossaryDisplayMode: 'bilingual' });
+    const doc = renderDoc({ glossaryDisplayMode: 'bilingual', glossaryIncludeTier: true });
     const row = doc.querySelector('table[data-gloss-bilingual] tbody tr');
     expect(row.querySelector('th[scope="row"]').textContent).toBe('Photosynthesis');
     const defCell = row.children[1].textContent;
@@ -146,7 +155,7 @@ describe('Wave 1: Glossary parity across Document Builder modes', () => {
 
   it('includes rich fields in flash-cards and language-cards while keeping worksheet and word-wall clean', () => {
     for (const mode of ['flash-cards', 'language-cards']) {
-      const doc = renderDoc({ glossaryDisplayMode: mode });
+      const doc = renderDoc({ glossaryDisplayMode: mode, glossaryIncludeTier: true });
       expect(doc.querySelector('.alloflow-glossary-card-front')?.textContent).toContain('Tier 3');
       expect(doc.querySelector('.alloflow-glossary-card-front')?.textContent).toContain('noun');
       expect(doc.querySelector('.alloflow-glossary-card-back')?.textContent).toContain('Leaves carry out photosynthesis');
@@ -170,7 +179,7 @@ describe('Wave 1: Glossary parity across Document Builder modes', () => {
 });
 
 describe('Wave 1: Glossary parity in Standalone Flashcards, CSV/Anki, Study Sheet, and H5P', () => {
-  it('exports tier, exampleSentence, and language-mode rich backs in Standalone Flashcards HTML', () => {
+  it('exports exampleSentence and language-mode rich backs in Standalone Flashcards HTML, without the teacher-facing tier', () => {
     const files = [];
     vi.stubGlobal('Blob', class { constructor(parts) { this.text = parts.join(''); files.push(this); } });
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fc');
@@ -181,7 +190,7 @@ describe('Wave 1: Glossary parity in Standalone Flashcards, CSV/Anki, Study Shee
     const api = exportFactory({ liveRef: { current: { generatedContent: res, t: k => k, addToast: vi.fn() } }, escapeXml: String });
     api.handleExportFlashcards('language', { includeAudio: false, useReadingSettings: false });
     const html = files.at(-1).text;
-    expect(html).toContain('Tier 3');
+    expect(html).not.toContain('Tier 3');
     expect(html).toContain('Example via exampleSentence.');
     expect(html).toContain('photo-');
   });
@@ -239,7 +248,7 @@ describe('Wave 1: Glossary parity in Standalone Flashcards, CSV/Anki, Study Shee
     const content = JSON.parse(zipFiles['content/content.json']);
     const d = content.dialogs[0];
     expect(d.tips.front).toContain('(noun)');
-    expect(d.tips.front).toContain('[Tier 3]');
+    expect(d.tips.front).not.toContain('Tier 3');
     expect(d.tips.front).toContain('/ˌfoʊtoʊˈsɪnθəsɪs/');
     expect(d.tips.back).toContain('Sunlight drives photosynthesis');
     expect(d.tips.back).toContain('photo-');

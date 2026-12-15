@@ -19,6 +19,7 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import { loadAlloModule } from './setup.js';
 import { sliceBetween } from './helpers/anchored_slice.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -190,11 +191,11 @@ describe('1. Static XSS surface, eval strict gate & 4-way SHA-256 mirror parity'
   }, 60000);
 
   it('maintains 4-way SHA-256 mirror parity for all 13 edited deliverables', () => {
-    const mirrorDirs = [
+    const mirrorDirs = presentCopies([
       'desktop/web-app/public',
       'desktop/web-app/build',
       'desktop/app-build',
-    ];
+    ]);
     for (const rel of W9_EDITED_FILES) {
       const rootHash = sha256(resolve(ROOT, rel));
       for (const dir of mirrorDirs) {

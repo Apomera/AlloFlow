@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -31,11 +32,13 @@ describe('Wave 30 Enhancements — Live Check Repeat/IME Scoring Guards, Read-Al
     const mzSrc = read('packets-maze.js');
     const srSrc = read('packets-symbol-runner.js');
 
-    expect(mzSrc).toContain("if (ev && !ev.isComposing && ev.keyCode !== 229 && ev.key === 'Escape' && inp.value)");
+    // The Escape guard has since gained key-repeat and modifier checks; the IME guards must stay.
+    expect(mzSrc).toMatch(/if \(ev && [^)]*!ev\.isComposing && ev\.keyCode !== 229[^)]* && ev\.key === 'Escape' && inp\.value\)/);
     expect(mzSrc).toContain("if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;");
     expect(mzSrc).toContain("if (t && t.closest && t.closest('[role=\"dialog\"]')) return;");
     expect(mzSrc).toContain('function foldPassageSearchText(s)');
-    expect(mzSrc).toContain("raw.normalize('NFD').replace(/[\\u0300-\\u036f\\u064B-\\u065F\\u0670]/g, '')");
+    // Accents and harakat, plus whatever is folded since (tatweel, U+0640).
+    expect(mzSrc).toMatch(/raw\.normalize\('NFD'\)\.replace\(\/\[\\u0300-\\u036f\\u064B-\\u065F\\u0670[^\]]*\]\/g, ''\)/);
 
     expect(srSrc).toContain('if (ev.isComposing || ev.keyCode === 229) return;');
   });
@@ -48,7 +51,7 @@ describe('Wave 30 Enhancements — Live Check Repeat/IME Scoring Guards, Read-Al
       'packets-maze.js',
       'packets-symbol-runner.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of files) {
       const rootHash = sha256(f);
       for (const m of mirrors) {

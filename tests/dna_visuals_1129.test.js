@@ -253,7 +253,9 @@ describe('Read one codon (live mount)', () => {
       expect(res.violations.map((v) => tab + ': ' + v.id + ' ' + v.nodes.slice(0, 2).map((n) => n.html.slice(0, 90)).join(' | '))).toEqual([]);
     }
     expect(errSpy).not.toHaveBeenCalled();
-  });
+  // 2026-12-14: five live mounts plus five axe-core runs in jsdom need about 16 s on a busy machine and pass when
+  // given it; the default 5 s limit cut the test off (CI at 6442 ms, the same with the 2026-11-30 tool). Not a hang.
+  }, 60000);
   it('subscribes to the reduced-motion setting and unsubscribes on unmount', async () => {
     await act(async () => { root.render(h(Host, { seed: { dnaLab: { tab: 'replicate', dnaSequence: SEQ } } })); });
     expect(listeners.length).toBeGreaterThan(0);

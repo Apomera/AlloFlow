@@ -337,6 +337,9 @@ describe('Wave 5: Read-Along Printable Student Worksheet (buildReadAlongWorkshee
       '05-Cornell-Notes.html',
       '06-Cornell-Notes.docx',
       '07-Worksheet-Audio-Player.html',
+      // Added by 311a3ff572 (2026-12-13, direct-instruction flow): the talk prompt with a listener tally, and the teacher script.
+      '08-Talk-About-It-and-Listener-Tally.html',
+      '09-Teacher-DI-Script.html',
       '00-README.txt',
     ]);
     expect(entries.every((e) => e.crcOk)).toBe(true);
@@ -382,6 +385,8 @@ describe('Wave 5: 1-Click Classroom Bundle (.zip) on Word Sounds and Vocabulary 
       '10-Frayer-Model.docx',
       '09-Frayer-Model.html',
       '11-Study-Flashcards-2Sided.html',
+      // Added with the 2026-12-13 direct-instruction flow: the teacher script that #print-vocab-di-script also prints.
+      '12-Teacher-Script.html',
       '00-README.txt',
     ]);
     expect(entries.every((e) => e.crcOk)).toBe(true);

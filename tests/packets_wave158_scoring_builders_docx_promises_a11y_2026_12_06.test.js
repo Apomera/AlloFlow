@@ -502,7 +502,13 @@ describe('Wave 158 — Workstream C: Word Sounds DOCX Choices, Read-Along Scramb
     expect(compSrc).toContain('selfReflection: isCheckMode ? false : selfReflection');
     expect(compSrc).toContain('if (opts.selfReflection && !isCheckDocx)');
     expect(compSrc).toMatch(/function downloadCompileDocx[\s\S]{0,1800}\.catch\(function/);
-    expect(compSrc).toMatch(/function downloadCompileClassroomBundle[\s\S]{0,4200}\.catch\(function/);
+    // 2026-12-14: the function grew past the 4,200-character window (its .catch was 3,467 characters in, and is 4,610
+    // since 311a3ff572 added 05-Teacher-DI-Script.html). The catch is now looked for inside the function itself.
+    const bundleAt = compSrc.indexOf('function downloadCompileClassroomBundle() {');
+    expect(bundleAt).toBeGreaterThan(-1);
+    const bundleFn = compSrc.slice(bundleAt, compSrc.indexOf('\n  function ', bundleAt + 1));
+    expect(bundleFn.length).toBeLessThan(8000);
+    expect(bundleFn).toMatch(/\}\)\.catch\(function \(\) \{\s*return finishBundle\(null\);\s*\}\)/);
 
     const makeSrc = read('packets-make.js');
     expect(makeSrc).toContain("return res && res.bytes ? { name: '05-Worksheet-Scaffolded' + docxExt, data: res.bytes } : null;\n              }).catch(function () { return null; })");

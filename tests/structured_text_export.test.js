@@ -6,7 +6,12 @@ const source = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'),
 const start = source.indexOf('function _htmlToStructuredText(html, markdown) {');
 const end = source.indexOf('function _htmlToDocxSpec(html) {', start);
 if (start === -1 || end === -1) throw new Error('structured-text exporter extraction markers missing');
-const slice = source.slice(start, end);
+// 2026-12-14: ordered lists are numbered through the module-level _alloListOrdinals (cf737513fd).
+// Prepend the real helper, as tests/view_pdf_audit_docx_spec.test.js does.
+const ordinalsStart = source.indexOf('function _alloListOrdinals(list, items) {');
+const ordinalsEnd = source.indexOf('function _alloPrefixPlainListNumbers(', ordinalsStart);
+if (ordinalsStart === -1 || ordinalsEnd < ordinalsStart) throw new Error('missing HTML list numbering helper');
+const slice = source.slice(ordinalsStart, ordinalsEnd) + source.slice(start, end);
 const { plain, markdown } = new Function(
   slice + '; return { plain: _htmlToPlainTextExport, markdown: _htmlToMarkdownExport };'
 )();

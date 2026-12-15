@@ -693,6 +693,88 @@ function ConceptSortView(props) {
   var _openRefineItemState = React.useState(null);
   var openRefineItemId = _openRefineItemState[0],
     setOpenRefineItemId = _openRefineItemState[1];
+  // Images for a whole category: one card at a time through the host's own image handler.
+  // It stops at the first card that fails, so a quota limit is not hit again and again.
+  var _csImgBatchState = React.useState(null);
+  var csImgBatch = _csImgBatchState[0],
+    setCsImgBatch = _csImgBatchState[1];
+  var _csImgNoteState = React.useState(null);
+  var csImgNote = _csImgNoteState[0],
+    setCsImgNote = _csImgNoteState[1];
+  var _csImgConfirmState = React.useState(null);
+  var csImgConfirmCat = _csImgConfirmState[0],
+    setCsImgConfirmCat = _csImgConfirmState[1];
+  var csImgBatchRef = React.useRef(null);
+  React.useEffect(function () {
+    return function () {
+      if (csImgBatchRef.current) {
+        csImgBatchRef.current.stop = true;
+        csImgBatchRef.current.gone = true;
+      }
+    };
+  }, []);
+  React.useEffect(function () {
+    // Another activity is open: a batch for the last one stops, and its note goes.
+    if (csImgBatchRef.current) csImgBatchRef.current.stop = true;
+    setCsImgNote(null);
+    setCsImgConfirmCat(null);
+  }, [generatedContent && generatedContent.id]);
+  var csFillText = function (key, fallback, vars) {
+    return _conceptSortText(t, key, fallback).replace(/\{(\w+)\}/g, function (m, name) {
+      return vars && vars[name] != null ? String(vars[name]) : m;
+    });
+  };
+  var csRunCategoryImages = async function (cat, cards) {
+    if (csImgBatchRef.current || !cards.length) return;
+    var token = {
+      stop: false,
+      gone: false
+    };
+    csImgBatchRef.current = token;
+    var done = 0,
+      failedOn = null;
+    setCsImgConfirmCat(null);
+    setCsImgNote(null);
+    setCsImgBatch({
+      catId: cat.id,
+      done: 0,
+      total: cards.length
+    });
+    for (var n = 0; n < cards.length; n++) {
+      var ok = false;
+      try {
+        ok = (await csRegenerateItemImage(cards[n], {
+          quiet: true
+        })) === true;
+      } catch (_) {
+        ok = false;
+      }
+      if (ok) done += 1;else if (!token.stop) failedOn = String(cards[n].content || '');
+      if (token.stop || !ok) break;
+      setCsImgBatch({
+        catId: cat.id,
+        done: done,
+        total: cards.length
+      });
+    }
+    csImgBatchRef.current = null;
+    if (token.gone) return;
+    setCsImgBatch(null);
+    setCsImgNote({
+      catId: cat.id,
+      warn: failedOn !== null,
+      text: failedOn !== null ? csFillText('concept_sort.cat_images_stopped_failed', 'Made {done} of {total} images, then stopped: the image for “{card}” could not be made. Wait a minute and try again.', {
+        done: done,
+        total: cards.length,
+        card: failedOn
+      }) : token.stop ? csFillText('concept_sort.cat_images_stopped', 'Stopped. Made {done} of {total} images.', {
+        done: done,
+        total: cards.length
+      }) : csFillText(done === 1 ? 'concept_sort.cat_images_done_one' : 'concept_sort.cat_images_done', done === 1 ? 'Made 1 image.' : 'Made {done} images.', {
+        done: done
+      })
+    });
+  };
   var _speakingCsState = React.useState(false);
   var isSpeakingCs = _speakingCsState[0],
     setIsSpeakingCs = _speakingCsState[1];
@@ -1560,14 +1642,67 @@ function ConceptSortView(props) {
       title: t('concept_sort.add_item_to_category') || 'Add item to this category',
       "aria-label": `${t('concept_sort.add_item_to') || 'Add item to'} ${cat.label}`,
       disabled: csBusyId === '__adding__'
-    }, "＋ ", t('common.add') || 'Add'), !cat.__orphans && typeof csDeleteCategory === 'function' && /*#__PURE__*/React.createElement("button", {
+    }, "＋ ", t('common.add') || 'Add'), !cat.__orphans && allCatItems.length > 0 && (() => {
+      const missing = allCatItems.filter(item => !item.image);
+      const running = !!csImgBatch && csImgBatch.catId === cat.id;
+      const confirming = !running && csImgConfirmCat === cat.id;
+      const targets = missing.length ? missing : allCatItems;
+      const blocked = !running && (!!csImgDoor?.disabled || !!csImgBatch || !!csBusyId);
+      const label = running ? csFillText('concept_sort.cat_images_stop', 'Stop ({done}/{total})', {
+        done: csImgBatch.done,
+        total: csImgBatch.total
+      }) : missing.length ? csFillText(missing.length === 1 ? 'concept_sort.cat_images_add_one' : 'concept_sort.cat_images_add', missing.length === 1 ? 'Add 1 image' : 'Add {count} images', {
+        count: missing.length
+      }) : confirming ? csFillText('concept_sort.cat_images_replace_confirm', 'Replace all {count}?', {
+        count: allCatItems.length
+      }) : _conceptSortText(t, 'concept_sort.cat_images_redo', 'New images');
+      const hint = running ? _conceptSortText(t, 'concept_sort.cat_images_stop_hint', 'Stop after the image being made now') : missing.length ? _conceptSortText(t, 'concept_sort.cat_images_add_hint', 'Make an AI image for each card in this category that has none') : _conceptSortText(t, 'concept_sort.cat_images_redo_hint', 'Make a new AI image for every card in this category. The images there now are replaced.');
+      return /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        "data-concept-sort-cat-images": cat.id,
+        "data-concept-sort-cat-images-state": running ? 'running' : confirming ? 'confirm' : missing.length ? 'add' : 'redo',
+        disabled: blocked,
+        onBlur: () => {
+          if (confirming) setCsImgConfirmCat(null);
+        },
+        onClick: () => {
+          if (running) {
+            if (csImgBatchRef.current) csImgBatchRef.current.stop = true;
+            return;
+          }
+          if (!missing.length && !confirming) {
+            setCsImgConfirmCat(cat.id);
+            return;
+          }
+          csRunCategoryImages(cat, targets);
+        },
+        className: `min-h-11 px-3 py-1 rounded-full text-xs font-bold border border-current/20 disabled:opacity-50 disabled:cursor-not-allowed ${confirming ? 'bg-amber-100 hover:bg-amber-200' : 'bg-white/70 hover:bg-white'}`,
+        title: !running && csImgDoor?.disabled && csImgDoor.title || hint,
+        "aria-label": `${label}: ${cat.label}. ${hint}`
+      }, /*#__PURE__*/React.createElement("span", {
+        "aria-hidden": "true"
+      }, running ? '⏹' : missing.length ? '🖼️' : '🔄'), " ", label);
+    })(), !cat.__orphans && typeof csDeleteCategory === 'function' && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-help-key": "concept_sort_delete_category",
       onClick: () => csDeleteCategory(cat.id),
       className: "min-h-11 px-3 py-1 rounded-full bg-white/70 text-xs font-bold hover:bg-white border border-current/20",
       title: t('concept_sort.delete_category_hint') || 'Delete this category. Its cards move to Uncategorized.',
       "aria-label": `${t('concept_sort.delete_category') || 'Delete category'} ${cat.label}`
-    }, t('common.delete') || 'Delete')), /*#__PURE__*/React.createElement("div", {
+    }, t('common.delete') || 'Delete'), !cat.__orphans && (() => {
+      const running = !!csImgBatch && csImgBatch.catId === cat.id;
+      const note = !running && csImgNote && csImgNote.catId === cat.id ? csImgNote : null;
+      const text = running ? csFillText('concept_sort.cat_images_progress', 'Making image {n} of {total}…', {
+        n: Math.min(csImgBatch.done + 1, csImgBatch.total),
+        total: csImgBatch.total
+      }) : note ? note.text : '';
+      return /*#__PURE__*/React.createElement("div", {
+        role: "status",
+        "aria-live": "polite",
+        "data-concept-sort-cat-images-status": cat.id,
+        className: text ? `basis-full text-xs font-semibold rounded p-2 border ${note && note.warn ? 'text-amber-900 bg-amber-50 border-amber-300' : 'text-indigo-900 bg-white border-indigo-200'}` : 'sr-only'
+      }, text);
+    })()), /*#__PURE__*/React.createElement("div", {
       "data-concept-sort-cat-body": "true",
       className: "p-2 space-y-1.5 bg-slate-50/50"
     }, cat.__orphans && /*#__PURE__*/React.createElement("p", {
@@ -1758,14 +1893,54 @@ function ConceptSortView(props) {
           minHeight: 44,
           flexShrink: 0
         },
-        className: "rounded px-2 gap-1 text-sm hover:bg-red-50 text-red-700 disabled:opacity-30 inline-flex items-center justify-center",
+        className: "rounded px-2 gap-1 text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 inline-flex items-center justify-center",
         title: csEditDoor?.title || t("a11y.auto_remove_text"),
         "aria-label": _conceptSortText(t, "a11y.auto_remove_text", "Auto-remove text from image") + ": " + item.content
+      }, /*#__PURE__*/React.createElement("svg", {
+        "aria-hidden": "true",
+        focusable: "false",
+        width: "16",
+        height: "16",
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth: "2.4",
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        style: {
+          flexShrink: 0
+        }
+      }, /*#__PURE__*/React.createElement("path", {
+        d: "M5 6h14M12 6v13"
+      }), /*#__PURE__*/React.createElement("path", {
+        d: "M4 21 20 3"
+      })), /*#__PURE__*/React.createElement("span", {
+        className: "hidden xl:inline text-xs font-semibold"
+      }, _conceptSortText(t, 'concept_sort.action_no_text', 'Remove text'))), typeof props.csSetItemAskReason === 'function' && /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        onClick: () => props.csSetItemAskReason(item.id, item.askReason !== true),
+        disabled: isBusy,
+        "data-concept-sort-action": true,
+        "data-concept-sort-ask-reason": item.id,
+        "aria-pressed": item.askReason === true,
+        style: {
+          minWidth: 44,
+          minHeight: 44,
+          flexShrink: 0,
+          boxShadow: item.askReason === true ? 'inset 0 0 0 2px currentColor' : undefined
+        },
+        className: "rounded px-2 gap-1 text-sm disabled:opacity-30 inline-flex items-center justify-center " + (item.askReason === true ? "bg-indigo-100 text-indigo-900 hover:bg-indigo-200" : "text-indigo-800 hover:bg-indigo-50"),
+        title: _conceptSortText(t, 'concept_sort.ask_reason', 'Ask students why this card fits'),
+        "aria-label": _conceptSortText(t, 'concept_sort.ask_reason', 'Ask students why this card fits') + ": " + item.content
       }, /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true"
-      }, "🔤⃠"), /*#__PURE__*/React.createElement("span", {
-        className: "hidden xl:inline text-xs font-semibold"
-      }, _conceptSortText(t, 'concept_sort.action_no_text', 'No text'))), /*#__PURE__*/React.createElement("button", {
+      }, "💬"), item.askReason === true && /*#__PURE__*/React.createElement("span", {
+        "aria-hidden": "true",
+        "data-concept-sort-ask-reason-on": "true",
+        className: "text-xs font-black"
+      }, "✓"), /*#__PURE__*/React.createElement("span", {
+        className: item.askReason === true ? "text-xs font-bold" : "hidden xl:inline text-xs font-semibold"
+      }, _conceptSortText(t, 'concept_sort.ask_reason_short', 'Ask why'))), /*#__PURE__*/React.createElement("button", {
         type: "button",
         onClick: () => csDeleteItem(item.id),
         disabled: isBusy,

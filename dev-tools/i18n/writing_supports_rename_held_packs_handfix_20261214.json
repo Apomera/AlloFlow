@@ -1,0 +1,27 @@
+{
+ "acholi": {
+  "sidebar.tool_sentence_frames": "Kony me coyo",
+  "glossary.dictionary_other_types_need_ai": "Poko Tam ki Kony me Coyo mito AI. Yer Bok me Nyig Lok me tic ki buk gonyo lok ma tye iye."
+ },
+ "chin_falam": {
+  "sidebar.tool_sentence_frames": "Caṭial bawmhnak",
+  "glossary.dictionary_other_types_need_ai": "Ruahnak Ṭhennak le Caṭial Bawmhnak in AI an ṭul. A sungah um ciami ṭongfang cabu hman dingah Ṭongfang Sullam Cazin hril aw."
+ },
+ "chin_hakha": {
+  "sidebar.tool_scaffolds": "Caṭial Bawmhnak",
+  "sidebar.tool_sentence_frames": "Caṭial bawmhnak"
+ },
+ "karen": {
+  "sidebar.tool_scaffolds": "တၢ်ကွဲးတၢ်မၤစၢၤ",
+  "sidebar.tool_sentence_frames": "တၢ်ကွဲးတၢ်မၤစၢၤ"
+ },
+ "lingala": {
+  "sidebar.tool_scaffolds": "Bisungi ya Kokoma",
+  "sidebar.tool_sentence_frames": "Bisungi ya kokoma",
+  "glossary.dictionary_other_types_need_ai": "Bokaboli ya Makanisi mpe Bisungi ya Kokoma ezali na mposa ya AI. Poná Mokanda ya maloba mpo na kosalela diksionere ya kati na esika na yango."
+ },
+ "marshallese": {
+  "sidebar.tool_sentence_frames": "Kein jipañ jeje",
+  "glossary.dictionary_other_types_need_ai": "Kōjāān Ḷōṃṇak im Kein Jipañ Jeje rej aikuji AI. Kāālōt Laajrak in Naan ñan kōjerbal tikjinede eo ilowaan ijelloḳin."
+ }
+}

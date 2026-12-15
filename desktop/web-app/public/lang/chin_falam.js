@@ -1082,7 +1082,7 @@
     "source_restored": "Na hram ca hlun a ra kir sal zo.",
     "ai_setup_name": "AI timlamnak",
     "allobot_welcome_no_ai": "Chibai! Kei cu AlloBot ka si. Na tuan laiah ruahnak ka lo pe ding.",
-    "tool_sentence_frames": "Catluan tuah dan",
+    "tool_sentence_frames": "Caṭial bawmhnak",
     "reading_current_pasted": "A tu ih na benmi ca",
     "reading_form_adapted": "Remmi ca",
     "reading_form_original": "A hram ca",
@@ -7390,7 +7390,7 @@
     "dictionary_no_meanings": "Ṭongfang cabu ah himi ṭongfang hrangah zohfel ciami sullam a um lo. A sullam kha nangmah in na rem thei.",
     "dictionary_no_terms": "Hram Zohfel feh ter hmaisa aw, asilole ṭongfang cazin ihsin thok aw.",
     "dictionary_no_terms_no_ai": "A sungah um ciami ṭongfang cabu hman dingah ṭongfang cazin ihsin thok aw.",
-    "dictionary_other_types_need_ai": "Ruahnak Ṭhennak le Cangan Bawmnak in AI an ṭul. A sungah um ciami ṭongfang cabu hman dingah Ṭongfang Sullam Cazin hril aw.",
+    "dictionary_other_types_need_ai": "Ruahnak Ṭhennak le Caṭial Bawmhnak in AI an ṭul. A sungah um ciami ṭongfang cabu hman dingah Ṭongfang Sullam Cazin hril aw.",
     "dictionary_unmatched": "Ṭongfang cabu sullam (himi zirnak thawn a kaih aw lo)",
     "dictionary_unmatched_note": "Himi cu ṭongfang cabu sullam pakhatnak a si. Himi zirnak sullam thawn a kaih aw lo ruangah ṭongfang sullam dang a si men ding.",
     "download_vocab_worksheet": "Ṭongfang Zirnak Cahmai Dawnglot",
@@ -19090,7 +19090,9 @@
     "open_xp_progress": "Open My XP and Level Progress",
     "open_xp_progress_hint": "Open your level, XP points, and recent activity history",
     "voice_last_heard": "Ziang saw na theih?",
-    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session"
+    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session",
+    "cancelled_short": "Stopped",
+    "preparing_tools": "Loading lesson generation tools..."
   },
   "palette": {
     "aria": "AlloFlow command palette",
@@ -19149,7 +19151,18 @@
     "pin_favorite": "Pin to favorites",
     "pin_selected_favorite": "Pin selected command to favorites",
     "remove_favorite": "Duhbikmi ihsin hlon",
-    "remove_selected_favorite": "Remove selected command from favorites"
+    "remove_selected_favorite": "Remove selected command from favorites",
+    "expand": "Details",
+    "expand_progress": "Expand progress details",
+    "minimize_progress": "Minimize progress to a compact tab",
+    "progress_failed": "failed",
+    "progress_left": "left",
+    "progress_paused": "Paused",
+    "progress_ready": "ready",
+    "row_failed": "failed",
+    "row_queued": "queued",
+    "row_ready": "ready",
+    "row_running": "in progress"
   },
   "voice_engine": {
     "preparing": "Aw engine timhtuah lio...",

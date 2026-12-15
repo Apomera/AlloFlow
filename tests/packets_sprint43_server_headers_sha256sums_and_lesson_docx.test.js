@@ -101,7 +101,8 @@ describe('Sprint 43: Server header microphone parity, SHA256SUMS.txt district ch
 
     const summary = fs.readFileSync(res.summaryPath, 'utf8');
     expect(summary).toContain('SHA256SUMS.txt');
-    expect(summary).toContain('Student Portal v5');
+    // 2026-12-13 (47369aed58): the portal is v6 (tests/packets_sprint51_quiz_open_bridge_csv_aiken_import_and_runbook_v6.test.js pins the same line).
+    expect(summary).toContain('Student Portal v6');
   }, 30000);
 
   it('exports editable Word DOCX Sub-Ready Plans and MTSS Intervention Log Receipts from packets-lesson-block.html', () => {

@@ -618,6 +618,10 @@ describe('word_sounds_module /y/ phoneme and shard handleAudio integration', () 
       wordSoundsVoiceRef: { current: voice },
       preloadedWords: [],
       ttsSpeed: 1,
+      // A fixed form (a probe, or a session that asks for one) pins the pace; ordinary practice here,
+      // at the learner's chosen speed, which the module keeps in a ref.
+      isFixedForm: false,
+      ttsSpeedRef: { current: 1 },
       wordSoundsAudioLibrary: {},
       wordSoundsAudioLibraryRef: { current: {} },
       feedbackPlaybackRef: { current: null },
@@ -659,7 +663,8 @@ describe('word_sounds_module /y/ phoneme and shard handleAudio integration', () 
     expect(mapBlock).toMatch(/\by:\s*["']ee["']/);
 
     // Check both runtime bankKey precedence in runAudioRequest and direct handleAudio("/y/")
-    const bankKeyBlock = sliceBetween(wsSource, '          const bankKey =', '          if (\n            englishPhonemeAudio && typeof window.__ALLO_PHONEME_AUDIO_BANK');
+    // The condition after the block has since gained `!explicitWordRequest`; the block ends where it starts.
+    const bankKeyBlock = sliceBetween(wsSource, '          const bankKey =', '          if (\n            englishPhonemeAudio && ');
     expect(bankKeyBlock).toContain('isPhoneme && lower.trim() === "y"');
     const resolved = new Function(
       'isPhoneme', 'lower', 'normalizedKey', 'window',

@@ -440,7 +440,11 @@ describe('Wave 157 — Workstream C: Follow-Up Aliases, Combined Hash Routing & 
     expect(resSrc).toContain("7: { name: 'Level 7: Sound swaps and vowel changes', acts: ['isolation', 'segmentation', 'blending'] }");
     expect(resSrc).toContain('studentCodes = studentCodes.slice(0, 40);');
 
-    expect(read('packets-sound-check.js')).toContain("if (resetLink) resetLink.href = 'packets-make.html'");
+    // 2026-12-14: with no level to teach, the link is still reset to the maker, and since 311a3ff572 it keeps the two
+    // parts the maker can use: the missed words (rehearse=) and the home language (l1=). Bare page when there are none.
+    expect(read('packets-sound-check.js')).toContain("if (resetLink) resetLink.href = scRehearsePrefix ? ('packets-make.html#' + scRehearsePrefix.slice(0, -1) + scL1Param) : (scL1Param ? ('packets-make.html#' + scL1Param.slice(1)) : 'packets-make.html');");
+    expect(read('packets-sound-check.js')).toContain("var scRehearsePrefix = scMissedWords.length ? ('rehearse=' + encodeURIComponent(scMissedWords.join(',')) + '&') : '';");
+    expect(read('packets-make.js')).toMatch(/if \(key === 'rehearse' \|\|[^;]*\|\| key === 'l1' [^;]*\) out\[key\] = val;/);
 
     const makeSrc = read('packets-make.js');
     expect(makeSrc).toContain('function normalizeActivityIds(rawList)');
@@ -582,12 +586,13 @@ describe('Wave 157 — Workstream D: Export, Pictures, Voice, Feedback, Contrast
     expect(read('packets-sel.css')).toContain('.print-preview-kicker, .paper-sel-title');
     expect(read('packets-sound-check.css')).toMatch(/@media print\s*\{[\s\S]*border-color:\s*#000000/);
 
+    // 2026-12-14: the loading lines were brought back to the real payloads (was 2.5, 3.4, 4.6, 3.5, 2.1).
     const mbChecks = [
-      ['packets-compile.html', 'about 2.5 MB.'],
-      ['packets-stem-lab.html', 'about 3.4 MB.'],
-      ['packets-vocab.html', 'about 4.6 MB.'],
-      ['packets-check.html', 'about 3.5 MB.'],
-      ['packets-math-practice.html', 'about 2.1 MB.'],
+      ['packets-compile.html', 'about 2.8 MB.'],
+      ['packets-stem-lab.html', 'about 2.7 MB.'],
+      ['packets-vocab.html', 'about 5.3 MB.'],
+      ['packets-check.html', 'about 3.9 MB.'],
+      ['packets-math-practice.html', 'about 2.5 MB.'],
     ];
     for (const [page, label] of mbChecks) {
       const html = read(page);

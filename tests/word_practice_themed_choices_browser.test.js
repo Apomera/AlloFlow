@@ -28,11 +28,18 @@ async function open(page, code, input, settings = {}, labels = {}) {
   }, { input, settings, labels });
 }
 async function colors(node) {
-  return node.evaluate(el => { const css = getComputedStyle(el); return { text: css.color, background: css.backgroundColor, border: css.borderColor, shadow: css.boxShadow }; });
+  return node.evaluate(el => { const css = getComputedStyle(el); return { text: css.color, background: css.backgroundColor, border: css.borderColor, shadow: css.boxShadow, transform: css.transform }; });
+}
+// 2026-12-14: a choice's edge and lift ease over .14s (311a3ff572, `.awp-player .awp-choices button{transition:…}`),
+// so a look that is compared with another one is read after its transitions have finished.
+async function settled(node) {
+  await node.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  return colors(node);
 }
 function contrast(a, b) {
+  // A color-mix() fill computes to `color(srgb r g b)` with channels from 0 to 1, not `rgb()` with 0 to 255.
   const luminance = value => value.match(/[\d.]+/g).slice(0, 3).map(Number).map(channel => {
-    const c = channel / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+    const c = /^color\(srgb /.test(value) ? channel : channel / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
   }).reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
   const first = luminance(a), second = luminance(b);
   return (Math.max(first, second) + .05) / (Math.min(first, second) + .05);
@@ -55,22 +62,39 @@ describe.each(lanes)('themed choices and multilingual origin preview (%s)', (lan
       await offline.setContent(html);
       await page.getByRole('button', { name: 'Present', exact: true }).click();
       for (const surface of [page, offline]) {
-        const stage = surface.locator('.awp-stage'), answer = stage.getByRole('button', { name: 'Leaf', exact: true });
-        await readableChoice(answer, stage);
-        await answer.hover(); const hovered = await readableChoice(answer, stage);
+        // 2026-12-14: each choice carries a number-key badge (311a3ff572: `[data-awp-choice-num]::before`, pinned by
+        // next_improvements_wave20_2026_12_13.test.js). Generated content is part of the accessible name: "1 Leaf", "2 Root".
+        const stage = surface.locator('.awp-stage'), answer = stage.getByRole('button', { name: '1 Leaf', exact: true });
+        expect(await answer.textContent()).toBe('Leaf');
+        await readableChoice(answer, stage); const unpointed = await settled(answer);
+        await answer.hover(); await settled(answer); const hovered = await readableChoice(answer, stage);
         expect(hovered.shadow).not.toBe('none');
+        // 2026-12-14: every choice now rests on a 3px bottom edge (311a3ff572), so the pointer must also change that edge.
+        expect(hovered.shadow).not.toBe(unpointed.shadow);
         await answer.click();
         expect(await stage.locator('.awp-feedback').textContent()).toBe('Yes. Leaf completes the sentence.');
         expect(await answer.getAttribute('aria-disabled')).toBe('true');
+        // 2026-12-14: since 311a3ff572 an answered choice keeps its bottom edge and the right answer is marked
+        // (`data-awp-correct`, pinned by next_improvements_wave16_2026_12_13.test.js), so "no shadow" and "same fill as
+        // the stage" no longer describe every answered choice. What must still hold: each one is readable at rest and
+        // under the pointer, only the marked one may leave the stage fill, and the pointer changes neither edge nor lift.
+        expect(await stage.locator('.awp-choices button[data-awp-correct=true]').allTextContents()).toEqual(['Leaf']);
         for (const choice of await stage.locator('.awp-choices button').all()) {
-          await choice.hover(); await readableChoice(choice, stage);
-          expect((await colors(choice)).shadow).toBe('none');
+          const marked = await choice.getAttribute('data-awp-correct') === 'true', word = await choice.textContent();
+          await surface.mouse.move(1, 1); const resting = await settled(choice);
+          await choice.hover(); const pointed = await settled(choice);
+          for (const [state, look] of [['at rest', resting], ['under the pointer', pointed]]) {
+            if (!marked) expect(look.background).toBe((await colors(stage)).background);
+            expect(contrast(look.text, look.background), `answered "${word}" ${state}: ${look.text} on ${look.background}`).toBeGreaterThanOrEqual(4.5);
+          }
+          expect(pointed.shadow).toBe(resting.shadow);
+          expect(pointed.transform).toBe('none');
         }
-        await stage.getByRole('button', { name: 'Root', exact: true }).focus(); await surface.keyboard.press('Enter');
+        await stage.getByRole('button', { name: '2 Root', exact: true }).focus(); await surface.keyboard.press('Enter');
         expect(await stage.locator('.awp-feedback').textContent()).toBe('Yes. Leaf completes the sentence.');
         await surface.setViewportSize({ width: 320, height: 900 });
         expect(await stage.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-        await stage.getByRole('button', { name: 'Root', exact: true }).scrollIntoViewIfNeeded();
+        await stage.getByRole('button', { name: '2 Root', exact: true }).scrollIntoViewIfNeeded();
         if (lane === 'bundle' && surface === offline) await stage.screenshot({ path: output + '/ui-sentence-' + theme + '-320.png' });
       }
     } finally { await offline.close(); await page.close(); }
@@ -88,13 +112,17 @@ describe.each(lanes)('themed choices and multilingual origin preview (%s)', (lan
       await open(page, code, input, { baseFontSize: 32, readingTheme: 'dark' }, { 'word_practice.word_origin': template });
       await page.locator('.awp-appearance').getByRole('button', { name: 'Show meaning', exact: true }).click();
       const preview = page.locator('.awp-preview-origin');
-      const inspect = node => node.evaluate(el => ({ text: el.textContent, lang: el.lang, dir: el.dir,
+      // 2026-12-14: the origin is a padded, dashed-border note now (311a3ff572: `.awp-preview-origin` and
+      // `.awp-card>.awp-origin` gained padding and a border), so "fills the line" is measured against the note's
+      // content box, the line the text can use, not its outer edge. The live card also plays a reveal transition that
+      // scales it to 98.5% for a moment, so the widths compared are layout widths (offsetWidth), which a transform leaves alone.
+      const inspect = node => node.evaluate(el => { const box = getComputedStyle(el), line = el.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight); return { text: el.textContent, lang: el.lang, dir: el.dir,
         align: getComputedStyle(el).textAlign, style: getComputedStyle(el).fontStyle,
         body: [...el.children].map(child => ({ text: child.textContent, lang: child.lang, dir: child.dir,
           direction: getComputedStyle(child).direction, align: getComputedStyle(child).textAlign, display: getComputedStyle(child).display,
-          fillsLine: Math.abs(child.getBoundingClientRect().width - el.getBoundingClientRect().width) <= 1,
+          fillsLine: line > 0 && Math.abs(child.offsetWidth - line) <= 1,
         })),
-      }));
+      }; });
       const expected = { text: template.replace('{origin}', origin), lang: uiTag, dir: uiDir, align: 'start', style: 'italic', body: [{ text: origin, lang: contentTag, dir: contentDir, direction: contentDir, align: 'start', display: 'block', fillsLine: true }] };
       expect(await inspect(preview)).toEqual(expected);
       expect(await page.locator('.awp-card-preview').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);

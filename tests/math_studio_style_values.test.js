@@ -38,7 +38,11 @@ describe('Math Studio style buttons', () => {
 
   it('use exactly the ids the sidebar select and the math prompt understand', () => {
     const vals = styleButtons(() => undefined).map((b) => b.val);
-    const sidebar = readFileSync(resolve(process.cwd(), 'view_sidebar_panels_module.js'), 'utf8');
+    // 2026-12-14: since cf737513fd (12-12) view_sidebar_panels_source.jsx is built into three modules and the Math
+    // select is emitted into view_sidebar_practice_module.js, so read all of the compiled sidebar.
+    const sidebar = ['view_sidebar_panels_module.js', 'view_sidebar_practice_module.js', 'view_sidebar_activities_module.js']
+      .map((file) => readFileSync(resolve(process.cwd(), file), 'utf8')).join('\n');
+    expect(sidebar).toContain('"data-help-key": "math_mode"');
     const prompt = readFileSync(resolve(process.cwd(), 'generation_helpers_module.js'), 'utf8');
     for (const val of vals) {
       expect(sidebar.includes('{ value: "' + val + '" }'), 'the sidebar Math select has no option "' + val + '"').toBe(true);

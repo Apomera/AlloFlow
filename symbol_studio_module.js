@@ -805,7 +805,7 @@
   }
 
   function parseCustomSymbolPackJson(rawText, fallbackName) {
-    var parsed = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+    var parsed = typeof rawText === 'string' ? _ssSafeJsonParse(rawText) : rawText;
     if (!parsed || typeof parsed !== 'object') throw new Error('Invalid symbol pack JSON.');
     var rawMap = (parsed.symbols && typeof parsed.symbols === 'object' && !Array.isArray(parsed.symbols))
       ? parsed.symbols
@@ -6396,7 +6396,7 @@
         return storeInst.get('pack::' + meta.id).then(function (raw) {
           if (cancelled || !raw) return;
           try {
-            var map = typeof raw === 'string' ? JSON.parse(raw) : raw;
+            var map = typeof raw === 'string' ? _ssSafeJsonParse(raw) : raw;
             if (map && typeof map === 'object') registerCustomSymbolPackInMemory(meta, map);
           } catch (_) {}
         }).catch(function () {});
@@ -11609,7 +11609,7 @@
                 style: { padding: '12px', background: '#fff', border: '2px solid #e5e7eb', borderRadius: '10px', fontSize: '14px', fontWeight: 700, color: '#374151', cursor: questFeedback ? 'default' : 'pointer', opacity: questFeedback ? 0.6 : 1, transition: 'all 0.15s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' },
                 onMouseOver: function (ev) { if (!questFeedback) ev.currentTarget.style.borderColor = PURPLE; },
                 onMouseOut: function (ev) { ev.currentTarget.style.borderColor = '#e5e7eb'; }
-              }, e('span', { 'aria-hidden': 'true', style: { fontSize: '10px', fontWeight: 800, color: '#64748b', background: '#f1f5f9', borderRadius: '4px', padding: '1px 5px' } }, String(oi + 1)), opt.label);
+              }, e('span', { 'aria-hidden': 'true', style: { fontSize: '10px', fontWeight: 800, color: '#475569', background: '#f1f5f9', borderRadius: '4px', padding: '1px 5px' } }, String(oi + 1)), opt.label);
             })
           )
         );
@@ -16278,7 +16278,7 @@
                 [1, 2, 5, 10].map(function (mins) {
                   return e('button', { key: mins, type: 'button', onClick: function () { startSchedTimer(mins); }, 'aria-label': 'Start ' + mins + ' minute countdown timer', style: { background: '#1e293b', color: '#e0f2fe', border: '1px solid #38bdf8', borderRadius: '8px', padding: '6px 10px', fontWeight: 700, fontSize: '12px', cursor: 'pointer' } }, mins + 'm');
                 }),
-                schedTimerTotal > 0 && e('button', { type: 'button', onClick: function () { setSchedTimerRunning(function (r) { return !r; }); }, 'aria-label': schedTimerRunning ? 'Pause countdown timer' : 'Resume countdown timer', style: { background: '#f59e0b', color: '#fff', border: 'none', borderRadius: '8px', padding: '6px 10px', fontWeight: 700, fontSize: '12px', cursor: 'pointer' } }, schedTimerRunning ? '⏸' : '▶'),
+                schedTimerTotal > 0 && e('button', { type: 'button', onClick: function () { setSchedTimerRunning(function (r) { return !r; }); }, 'aria-label': schedTimerRunning ? 'Pause countdown timer' : 'Resume countdown timer', style: { background: '#b45309', color: '#fff', border: 'none', borderRadius: '8px', padding: '6px 10px', fontWeight: 700, fontSize: '12px', cursor: 'pointer' } }, schedTimerRunning ? '⏸' : '▶'),
                 e('button', { type: 'button', onClick: function () { setSchedTimerRunning(false); setSchedPresentMode(false); }, 'aria-label': t('symbol_studio.exit_sequence_present', 'Exit visual sequence student display'), style: { background: '#b91c1c', color: '#fff', border: 'none', borderRadius: '8px', padding: '8px 16px', fontWeight: 800, fontSize: '14px', cursor: 'pointer' } }, '✕ Exit')
               )
             ),
@@ -16294,7 +16294,7 @@
             nowItem
               ? e('div', { style: { flex: 1, display: 'grid', gridTemplateColumns: nextItem ? 'minmax(280px, 1.4fr) minmax(220px, 1fr)' : '1fr', gap: '20px', alignItems: 'center', maxWidth: '920px', width: '100%', margin: '0 auto' } },
                   e('div', { style: { background: '#1e1b4b', border: '4px solid #818cf8', borderRadius: '22px', padding: '28px 22px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' } },
-                    e('span', { style: { fontSize: '16px', fontWeight: 900, letterSpacing: '1px', color: '#c7d2fe', background: '#4f46e5', padding: '4px 14px', borderRadius: '999px' } }, '▶ NOW'),
+                    e('span', { style: { fontSize: '16px', fontWeight: 900, letterSpacing: '1px', color: '#e0e7ff', background: '#4f46e5', padding: '4px 14px', borderRadius: '999px' } }, '▶ NOW'),
                     nowItem.image && e('img', { src: nowItem.image, alt: nowItem.label, style: { width: '190px', height: '190px', objectFit: 'contain', borderRadius: '14px', background: '#fff', padding: '8px' } }),
                     e('div', { style: { fontSize: '28px', fontWeight: 900, textAlign: 'center', color: '#fff' } }, nowItem.label),
                     e('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' } },
@@ -16305,7 +16305,7 @@
                           playResolvedBoardSpeech(null, { _speechPageId: 'sched', _speechCellId: 'now-' + nowItem.id }, nowItem.label, { priority: 'interactive', reason: 'sched-present' });
                         },
                         'aria-label': 'Speak current step: ' + nowItem.label,
-                        style: { background: '#0284c7', color: '#fff', border: 'none', borderRadius: '12px', padding: '12px 20px', fontWeight: 800, fontSize: '16px', cursor: 'pointer' }
+                        style: { background: '#0369a1', color: '#fff', border: 'none', borderRadius: '12px', padding: '12px 20px', fontWeight: 800, fontSize: '16px', cursor: 'pointer' }
                       }, nowItem.audioData ? '▶ Play Voice' : '🔊 Speak'),
                       e('button', {
                         type: 'button',
@@ -16316,7 +16316,7 @@
                           playResolvedBoardSpeech(null, { _speechPageId: 'sched', _speechCellId: 'adv-' + nowItem.id }, spoken, { priority: 'interactive', reason: 'sched-present-advance' });
                         },
                         'aria-label': __alloT('symbol_studio.mark_current_step_done_aria', 'Mark current step done and advance'),
-                        style: { background: '#16a34a', color: '#fff', border: 'none', borderRadius: '12px', padding: '12px 22px', fontWeight: 900, fontSize: '16px', cursor: 'pointer' }
+                        style: { background: '#15803d', color: '#fff', border: 'none', borderRadius: '12px', padding: '12px 22px', fontWeight: 900, fontSize: '16px', cursor: 'pointer' }
                       }, '✓ Done & Next')
                     )
                   ),

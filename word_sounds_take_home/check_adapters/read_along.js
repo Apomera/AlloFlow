@@ -45,6 +45,13 @@ module.exports = {
     read_along_preteach_heading: 'Key words to know before reading ({n})',
     read_along_preteach_hint: 'Preview these words before you read the passage.',
     read_along_preteach_hear: 'Hear',
+    read_along_fluency_heading: '3-step fluency routine',
+    read_along_fluency_step1: '1. Listen once while following the words.',
+    read_along_fluency_step2: '2. Read aloud with the voice (or echo one sentence at a time).',
+    read_along_fluency_step3: '3. Read aloud on your own to a partner or teacher.',
+    read_along_fluency_note: 'No microphone score. Ask a partner or teacher to listen to Step 3.',
+    read_along_gist_heading: 'Put it in your own words',
+    read_along_gist_placeholder: 'Write one or two sentences about what this part is mostly about.',
     read_along_with_supports: 'Read with supports',
     read_along_supports_heading: 'Notes & supports',
     read_along_support_hint: 'Tap a note below to read or listen to a teacher support.',
@@ -154,6 +161,24 @@ module.exports = {
     if (line(p.heading, 120)) item.heading = line(p.heading, 120);
     if (p.simpleBar === true) item.simpleBar = true;
     if (p.echoRead === true) item.echoRead = true;
+    if (p.fluencyPath === true) item.fluencyPath = true;
+    var gistP = line(p.gistPrompt, 180);
+    if (gistP) item.gistPrompt = gistP;
+    if (Array.isArray(p.previewWords) && p.previewWords.length) {
+      var pws = [];
+      for (var pwi = 0; pwi < p.previewWords.length && pws.length < 8; pwi++) {
+        var pw = p.previewWords[pwi];
+        if (!pw || typeof pw !== 'object') continue;
+        var pww = line(pw.w || pw.word, 60);
+        var pwd = line(pw.d || pw.meaning, 200);
+        if (!pww || !pwd) continue;
+        var pwObj = { w: pww, d: pwd };
+        var pwBg = line(pw.bg || pw.gloss, 160);
+        if (pwBg) pwObj.bg = pwBg;
+        pws.push(pwObj);
+      }
+      if (pws.length) item.previewWords = pws;
+    }
     if (/^(?:default|fitzgerald|montessori|okabe|mono|custom)$/.test(String(p.posScheme || ''))) item.posScheme = String(p.posScheme);
     if (/^(?:underline|pill|tags)$/.test(String(p.posStyle || ''))) item.posStyle = String(p.posStyle);
     if (p.posPalette && typeof p.posPalette === 'object' && !Array.isArray(p.posPalette)) {
@@ -216,9 +241,10 @@ module.exports = {
         var def = line(v.d, 240);
         if (!def) return;
         var entry = { w: line(v.w, 40) || k, d: def };
-        var vp = line(v.p, 24), ve = line(v.e, 200), vImg = clip(v.img), vAlt = line(v.alt, 60), vAudio = clip(v.a);
+        var vp = line(v.p, 24), ve = line(v.e, 200), vImg = clip(v.img), vAlt = line(v.alt, 60), vAudio = clip(v.a), vBg = line(v.bg, 160);
         if (vp) entry.p = vp;
         if (ve) entry.e = ve;
+        if (vBg) entry.bg = vBg;
         if (vImg) { entry.img = vImg; if (vAlt) entry.alt = vAlt; }
         if (vAudio) entry.a = vAudio;
         if (v.c === true) entry.c = true;
@@ -390,6 +416,7 @@ module.exports = {
         setActiveSentence(targetIdx, true);
       });
       progBar.addEventListener('keydown', function (ev) {
+        if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         if (guardMic() || !item.lines.length) return;
         var isRtl = win.getComputedStyle && win.getComputedStyle(progBar).direction === 'rtl';
         var fwd = isRtl ? 'ArrowLeft' : 'ArrowRight';
@@ -1224,32 +1251,38 @@ module.exports = {
     // Mirrors the Read-Along Teacher script's Before-reading key words list; never rendered in Check mode.
     if (pageIdx === 0 && !ctx.check) {
       var preSeen = Object.create(null), preList = [];
-      var addPre = function (word, meaning, audio, example) {
+      var hasExplicitPreview = Array.isArray(item.previewWords) && item.previewWords.length > 0;
+      var addPre = function (word, meaning, audio, example, bg) {
         var w = String(word || '').replace(/\s+/g, ' ').trim();
         var m = String(meaning || '').replace(/\s+/g, ' ').trim();
         var wk = w.toLowerCase();
         if (!w || !m || preSeen[wk] || preList.length >= 8) return;
         preSeen[wk] = true;
-        preList.push({ word: w, meaning: m, audio: audio || '', example: String(example || '').replace(/\s+/g, ' ').trim() });
+        preList.push({ word: w, meaning: m, audio: audio || '', example: String(example || '').replace(/\s+/g, ' ').trim(), bg: String(bg || '').replace(/\s+/g, ' ').trim() });
       };
+      if (hasExplicitPreview) {
+        item.previewWords.forEach(function (pw) {
+          if (pw && pw.w && pw.d) addPre(pw.w, pw.d, '', '', pw.bg || '');
+        });
+      }
       allPages.forEach(function (pg) {
         if (!pg || !Array.isArray(pg.supports)) return;
         pg.supports.forEach(function (s) {
-          if (s && s.quote && s.text) addPre(s.quote, s.text, s.audio || '', '');
+          if (s && s.quote && s.text) addPre(s.quote, s.text, s.audio || '', '', '');
         });
       });
       allPages.forEach(function (pg) {
         if (!pg || !pg.glossary || typeof pg.glossary !== 'object') return;
         Object.keys(pg.glossary).forEach(function (k) {
           var e = pg.glossary[k];
-          if (e && e.c === true && e.d) addPre(e.w || k, e.d, e.a || '', e.e || '');
+          if (e && e.c === true && e.d) addPre(e.w || k, e.d, e.a || '', e.e || '', e.bg || '');
         });
       });
       allPages.forEach(function (pg) {
         if (!pg || !pg.glossary || typeof pg.glossary !== 'object') return;
         Object.keys(pg.glossary).forEach(function (k) {
           var e = pg.glossary[k];
-          if (e && e.d) addPre(e.w || k, e.d, e.a || '', e.e || '');
+          if (e && e.d) addPre(e.w || k, e.d, e.a || '', e.e || '', e.bg || '');
         });
       });
       if (preList.length) {
@@ -1257,6 +1290,7 @@ module.exports = {
           var rowBits = [
             ctx.el('span', { class: 'ra-preteach-text' }, [
               ctx.el('strong', { text: entry.word }),
+              entry.bg ? ctx.el('span', { class: 'ra-preteach-gloss', style: 'font-weight:600', text: ' (' + entry.bg + ')' }) : null,
               doc.createTextNode(': ' + entry.meaning),
               entry.example ? ctx.el('span', { class: 'muted', text: ' ("' + entry.example + '")' }) : null,
             ]),
@@ -1272,7 +1306,9 @@ module.exports = {
           }
           return ctx.el('li', { class: 'ra-preteach-item', 'data-ra-preteach-word': entry.word.toLowerCase() }, rowBits);
         });
-        var preDetails = ctx.el('details', { class: 'ra-preteach', 'data-ra-preteach': '1' }, [
+        var preAttrs = { class: 'ra-preteach', 'data-ra-preteach': '1' };
+        if (hasExplicitPreview) preAttrs.open = '';
+        var preDetails = ctx.el('details', preAttrs, [
           ctx.el('summary', { class: 'ra-preteach-summary', text: ctx.fmt(L.read_along_preteach_heading || 'Key words to know before reading ({n})', { n: preList.length }) }),
           ctx.el('p', { class: 'muted', style: 'margin:6px 0 8px', text: L.read_along_preteach_hint || 'Preview these words before you read the passage.' }),
           ctx.el('ul', { class: 'ra-preteach-list' }, preItems),
@@ -1853,6 +1889,48 @@ module.exports = {
         keepNote ? ctx.el('p', { class: 'muted', style: 'margin:0 0 6px;font-size:.86rem', 'data-check-note': '', text: L.read_along_checks_open_note }) : null,
       ].concat(qNodes)));
     }
+    if (item.page >= item.pages && !ctx.check && item.gistPrompt) {
+      var gistNote = typeof ctx.checkNote === 'function';
+      var gistSaved = gistNote ? ctx.checkNote('gist') : null;
+      var gistBox = ctx.el('textarea', { class: 'ra-chk-open', rows: '3', maxlength: '240', 'aria-label': item.gistPrompt, placeholder: L.read_along_gist_placeholder || 'Write one or two sentences about what this part is mostly about.', 'data-check-open': 'gist' });
+      if (gistSaved && typeof gistSaved.t === 'string') gistBox.value = gistSaved.t;
+      gistBox.addEventListener('input', function () {
+        if (gistNote) ctx.checkNote('gist', { t: String(gistBox.value || '').slice(0, 240) });
+        if (String(gistBox.value || '').trim()) use('gistFrame');
+      });
+      ctx.root.appendChild(ctx.el('section', { class: 'ra-checks ra-gist', 'aria-label': L.read_along_gist_heading || 'Put it in your own words', 'data-read-along-gist': '1' }, [
+        ctx.el('h3', { text: L.read_along_gist_heading || 'Put it in your own words' }),
+        ctx.el('p', { style: 'margin:0 0 8px;font-weight:700', text: item.gistPrompt }),
+        gistBox,
+      ]));
+    }
+    if (item.page >= item.pages && !ctx.check && item.fluencyPath === true) {
+      var flNote = typeof ctx.checkNote === 'function';
+      var flSaved = (flNote && ctx.checkNote('fluency_steps')) || {};
+      var flState = { s1: !!flSaved.s1, s2: !!flSaved.s2, s3: !!flSaved.s3 };
+      var flSteps = [
+        { k: 's1', text: L.read_along_fluency_step1 || '1. Listen once while following the words.' },
+        { k: 's2', text: L.read_along_fluency_step2 || '2. Read aloud with the voice (or echo one sentence at a time).' },
+        { k: 's3', text: L.read_along_fluency_step3 || '3. Read aloud on your own to a partner or teacher.' },
+      ].map(function (st) {
+        var cb = ctx.el('input', { type: 'checkbox', 'data-fluency-step': st.k });
+        cb.checked = flState[st.k];
+        cb.addEventListener('change', function () {
+          flState[st.k] = cb.checked;
+          if (flNote) ctx.checkNote('fluency_steps', Object.assign({}, flState));
+          use('fluencyPath');
+        });
+        return ctx.el('label', { style: 'display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-weight:' + (st.k === 's3' ? '700' : '500') }, [
+          cb,
+          ctx.el('span', { text: st.text }),
+        ]);
+      });
+      ctx.root.appendChild(ctx.el('section', { class: 'ra-checks ra-fluency-path', 'aria-label': L.read_along_fluency_heading || '3-step fluency routine', 'data-read-along-fluency': '1', style: 'border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0' }, [
+        ctx.el('h3', { style: 'margin:0 0 6px', text: L.read_along_fluency_heading || '3-step fluency routine' }),
+      ].concat(flSteps).concat([
+        ctx.el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:.86rem', text: L.read_along_fluency_note || 'No microphone score. Ask a partner or teacher to listen to Step 3.' }),
+      ])));
+    }
     if (mic && mic.el) {
       if (typeof mic.setSentence === 'function') mic.setSentence(from, item.lines.length);
       ctx.root.appendChild(mic.el);
@@ -2162,8 +2240,8 @@ module.exports = {
       };
       var onKey = function (e) {
         if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
-        if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key === 'Escape' || e.key === 'Esc') { if (e.repeat) return; e.preventDefault(); close(true); return; }
+        if (e.target && (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
         if (e.target === rsvpProg) {
           var isRtlBar = win.getComputedStyle && win.getComputedStyle(rsvpProg).direction === 'rtl';
           var fwdKey = isRtlBar ? 'ArrowLeft' : 'ArrowRight';
@@ -2173,7 +2251,12 @@ module.exports = {
           if (e.key === 'PageDown') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx += 5; drawStage(); return; }
           if (e.key === 'PageUp') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx -= 5; drawStage(); return; }
         }
-        if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); toggle(); }
+        if (e.key === ' ' || e.key === 'Spacebar') {
+          var otherBtn = e.target && e.target !== playBtn && e.target !== stage && typeof e.target.closest === 'function' && e.target.closest('button,a[href],summary,[role="button"]');
+          if (otherBtn) return;
+          e.preventDefault();
+          if (!e.repeat) toggle();
+        }
         else if (e.key === 'ArrowRight') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx++; drawStage(); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx--; drawStage(); }
         else if (e.key === 'PageDown') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx += 5; drawStage(); }
@@ -2185,8 +2268,8 @@ module.exports = {
         else if (e.key === '0') { rsvpTextSize = 100; if (cache) cache.rsvpTextSize = 100; applyRsvpTextSize(); announceRsvp('Text size 100%'); }
         else if (e.key === '[') { setChunkSizeKeepWord(chunkSize - 1); announceRsvp(chunkSize === 1 ? '1 word' : chunkSize + ' words'); }
         else if (e.key === ']') { setChunkSizeKeepWord(chunkSize + 1); announceRsvp(chunkSize === 1 ? '1 word' : chunkSize + ' words'); }
-        else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx = 0; drawStage(); announceRsvp('Returned to start'); }
-        else if (e.key === 'p' || e.key === 'P') { punctPauses = !punctPauses; if (cache) cache.rsvpPunctPauses = punctPauses; punctBtn.setAttribute('aria-pressed', String(punctPauses)); announceRsvp(punctPauses ? 'Pause at punctuation on' : 'Pause at punctuation off'); }
+        else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) { rsvpPlaying = false; countdown = 0; clearT(); chunkIdx = 0; drawStage(); announceRsvp('Returned to start'); } }
+        else if (e.key === 'p' || e.key === 'P') { if (!e.repeat) { punctPauses = !punctPauses; if (cache) cache.rsvpPunctPauses = punctPauses; punctBtn.setAttribute('aria-pressed', String(punctPauses)); announceRsvp(punctPauses ? 'Pause at punctuation on' : 'Pause at punctuation off'); } }
       };
       var savedInert = [];
       var close = function (restoreFocus) {
@@ -2520,8 +2603,8 @@ module.exports = {
       };
       var onKey = function (e) {
         if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
-        if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+        if (e.key === 'Escape' || e.key === 'Esc') { if (e.repeat) return; e.preventDefault(); close(true); return; }
+        if (e.target && (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
         if (e.target === crawlProg) {
           var isRtlBar = win.getComputedStyle && win.getComputedStyle(crawlProg).direction === 'rtl';
           var fwdKey = isRtlBar ? 'ArrowLeft' : 'ArrowRight';
@@ -2538,10 +2621,15 @@ module.exports = {
           else if (e.key === 'End') nextRatio = 1;
           if (nextRatio !== null) { e.preventDefault(); seekCrawlRatio(nextRatio); return; }
         }
-        if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); setCrawlPlay(!crawlPlaying); announceCrawl(crawlPlaying ? 'Crawl playing' : 'Crawl paused'); }
-        else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); restartCrawl(); announceCrawl('Crawl restarted'); }
-        else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleAmbient(); announceCrawl(ambientOn ? 'Ambient sound on' : 'Ambient sound off'); }
-        else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleCrawlFlat(); }
+        if (e.key === ' ' || e.key === 'Spacebar') {
+          var otherBtn = e.target && e.target !== playBtn && e.target !== viewport && typeof e.target.closest === 'function' && e.target.closest('button,a[href],summary,[role="button"]');
+          if (otherBtn) return;
+          e.preventDefault();
+          if (!e.repeat) { setCrawlPlay(!crawlPlaying); announceCrawl(crawlPlaying ? 'Crawl playing' : 'Crawl paused'); }
+        }
+        else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) { restartCrawl(); announceCrawl('Crawl restarted'); } }
+        else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); if (!e.repeat) { toggleAmbient(); announceCrawl(ambientOn ? 'Ambient sound on' : 'Ambient sound off'); } }
+        else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); if (!e.repeat) toggleCrawlFlat(); }
         else if (e.key === '[') { e.preventDefault(); speed = Math.max(10, speed - 10); if (cache) cache.crawlSpeed = speed; speedInput.value = String(speed); speedOut.textContent = speed + ' px/s'; setCrawlProgressPct(crawlProg.getAttribute('aria-valuenow')); announceCrawl(speed + ' pixels per second'); }
         else if (e.key === ']') { e.preventDefault(); speed = Math.min(140, speed + 10); if (cache) cache.crawlSpeed = speed; speedInput.value = String(speed); speedOut.textContent = speed + ' px/s'; setCrawlProgressPct(crawlProg.getAttribute('aria-valuenow')); announceCrawl(speed + ' pixels per second'); }
         else if (e.key === '+' || e.key === '=') { e.preventDefault(); crawlSize = Math.min(180, crawlSize + 10); if (cache) cache.crawlSize = crawlSize; applyCrawlSize(); announceCrawl('Text size ' + crawlSize + '%'); }

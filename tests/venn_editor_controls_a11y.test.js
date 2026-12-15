@@ -11,12 +11,22 @@ describe('Venn editor control semantics', () => {
   });
 
   it('uses native, item-specific Add and Remove controls for all three regions', () => {
-    expect(source.match(/type="button" onClick=\{\(\) => handleAddVennItem/g)?.length).toBe(3);
-    expect(source.match(/type="button" onClick=\{\(\) => handleRemoveVennItem/g)?.length).toBe(3);
-    expect(source).toContain("aria-label={`${t('common.add')}: ${setA.title}`}");
-    expect(source).toContain("aria-label={`${t('common.add')}: ${shared.title || 'Shared'}`}");
-    expect(source).toContain("aria-label={`${t('common.add')}: ${setB.title}`}");
-    expect(source).toContain("aria-label={`${t('common.remove')}: ${typeof item === 'object' ? item.text : item}`}");
+    // 2026-12-14: 15ca477574 renders the three regions from one column list (vennSetupCols.map), so each
+    // control is written once and the region title comes from the column.
+    const setup = source.slice(source.indexOf('const vennSetupCols = ['), source.indexOf('{colItems.length === 0 &&'));
+    const columns = setup.slice(0, setup.indexOf('];'));
+    expect([...columns.matchAll(/key: '(\w+)',\s*title: ([^\n]+),\n/g)].map(m => [m[1], m[2]])).toEqual([
+      ['setA', 'setA.title'],
+      ['shared', 'shared.title || _alloW2T("renderers.ui.shared", "Shared")'],
+      ['setB', 'setB.title'],
+    ]);
+    expect(setup).toContain('{vennSetupCols.map((col) => {');
+    expect(setup.match(/<button type="button" onClick=\{\(\) => handleAddVennItem\(col\.key\)\}/g)?.length).toBe(1);
+    expect(setup.match(/<button type="button" onClick=\{\(\) => handleRemoveVennItem\(col\.key, i\)\}/g)?.length).toBe(1);
+    expect(setup).toContain("aria-label={`${t('common.add')}: ${col.title}`}");
+    expect(setup).toContain("const itemTextVal = typeof item === 'object' ? (item?.text || '') : String(item || '');");
+    expect(setup).toContain("aria-label={`${t('common.remove')}: ${itemTextVal}`}");
+    expect(setup).not.toMatch(/role="button"/);
   });
 
   it('provides 44px targets and strong focus indicators for all six actions', () => {

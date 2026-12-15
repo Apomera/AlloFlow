@@ -31,11 +31,19 @@ const isRegistered = (key) => new RegExp('"' + key + '":').test(ui);
 describe('Throw Lab banner titles show the accurate English', () => {
   const KEYS = ['free_throw_15_ft_from_line_to_hoop', 'free_kick_22m_a_4_defender_wall', 'golf_tee_shot_driver_to_wedge', 'server_s_line_over_a_2_43m_net_in_9_9m'];
 
-  it('every banner title uses an unregistered _v2 key, so its English is what students see', () => {
+  // 2026-12-14: was "the _v2 key is unregistered". 311a3ff572 (12-13) registered the four _v2 keys in
+  // ui_strings.js with the accurate titles. The reason for the rule still holds: a registered value wins over
+  // the code's English, so a registered _v2 value must be exactly the tool's title, never the older text.
+  it('every banner title uses a _v2 key whose English, registered or not, is what students see', () => {
+    const registered = JSON.parse(ui).stem.throwlab;
+    const english = (key) => JSON.parse('"' + titleOf(key).replace(/"/g, '\\"') + '"');
     for (const k of KEYS) {
       expect(titleOf(k), k + ' (old key still used)').toBeNull();
       expect(titleOf(k + '_v2'), k + '_v2').not.toBeNull();
-      expect(isRegistered(k + '_v2'), k + '_v2 must not be registered with other text').toBe(false);
+      expect(isRegistered(k + '_v2'), k + '_v2 registration is read from stem.throwlab').toBe(Object.hasOwn(registered, k + '_v2'));
+      expect([undefined, english(k + '_v2')], k + '_v2 must not be registered with other text').toContain(registered[k + '_v2']);
+      expect(typeof registered[k], k + ' still holds the older title').toBe('string');
+      expect(registered[k + '_v2'], k + '_v2 must not repeat the older title').not.toBe(registered[k]);
     }
   });
 

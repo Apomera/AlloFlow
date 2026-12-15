@@ -112,6 +112,9 @@
     let _currentLang = null;
     let _ready = false;
     let _lastError = null;
+    // Why the last voice download failed: { code, detail }. The header toast reads it.
+    let _lastFailure = null;
+    const _failed = (code, detail) => { _lastFailure = { code: code, detail: String(detail || '').slice(0, 160) }; return false; };
     let _loadProgress = 0;
     let _onProgress = null;
     let _generation = 0;
@@ -338,6 +341,7 @@
     // Nothing here ever hands the library an unvalidated id.
     let _pathMap = null;                 // filled once the library is loaded
     const _unavailableLangs = new Set(); // proven to have no usable voice
+    const _unavailableWhy = new Map();   // baseLang -> failure code that marked it
     const _resolvedIds = new Map();      // baseLang -> voiceId actually usable
 
     function _resolveVoiceId(baseLang) {
@@ -512,7 +516,7 @@
             _currentLang = baseLang;
             return true;
         }
-        if (_unavailableLangs.has(baseLang)) return false;
+        if (_unavailableLangs.has(baseLang)) return _failed(_unavailableWhy.get(baseLang) || 'voice-missing');
 
         const voiceInfo = Object.prototype.hasOwnProperty.call(PIPER_VOICE_MAP, baseLang) ? PIPER_VOICE_MAP[baseLang] : null;
         if (!voiceInfo) {
@@ -525,15 +529,18 @@
             const generation = _generation;
             promise = (async () => {
                 try {
+                    _lastFailure = null;
                     await _purgePoisonedEntries();
                     if (generation !== _generation) throw _abortError('Piper TTS was disposed while checking cache');
-                    const lib = await _ensureLibLoaded();
+                    let lib;
+                    try { lib = await _ensureLibLoaded(); }
+                    catch (libError) { if (!libError || libError.name !== 'AbortError') _failed('engine', libError && libError.message); throw libError; }
                     if (generation !== _generation) throw _abortError('Piper TTS was disposed while loading');
                     if (!_pathMap && lib && lib.PATH_MAP) _pathMap = lib.PATH_MAP;
                     const voiceId = _resolveVoiceId(baseLang);
                     if (!voiceId) {
-                        if (generation === _generation) _unavailableLangs.add(baseLang);
-                        return false;
+                        if (generation === _generation) { _unavailableLangs.add(baseLang); _unavailableWhy.set(baseLang, 'unsupported'); }
+                        return _failed('unsupported');
                     }
                     _fireProgress('Downloading ' + voiceInfo.name + ' voice', 0.2);
 
@@ -552,10 +559,10 @@
                         return false;
                     };
 
-                    if (_isTtsOffOrMuted()) return false;
+                    if (_isTtsOffOrMuted()) return _failed('muted');
                     if (_isRemoteBlocked() || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
                         if (await tryStoredVoice()) return true;
-                        return false;
+                        return _failed('offline');
                     }
 
                     const configStatus = await _configIsReal(lib, voiceId);
@@ -565,11 +572,11 @@
                             // Anything already sitting in OPFS for this voice came
                             // from the same bad response, so throw it out too.
                             await _evictVoice(lib, voiceId, baseLang);
-                            if (generation === _generation) _unavailableLangs.add(baseLang);
-                            return false;
+                            if (generation === _generation) { _unavailableLangs.add(baseLang); _unavailableWhy.set(baseLang, 'voice-missing'); }
+                            return _failed('voice-missing', voiceId);
                         }
                         // Transient network failure: reuse an already-downloaded OPFS voice if present.
-                        return tryStoredVoice();
+                        return (await tryStoredVoice()) || _failed('unreachable', voiceId);
                     }
 
                     // Pre-download the voice model into the OPFS cache with stall timeout watchdog.
@@ -587,7 +594,9 @@
                                 Promise.resolve(lib.download(voiceId, function (progress) {
                                     resetStall();
                                     if (generation !== _generation) return;
-                                    var pct = 0.2 + (progress && progress.progress ? progress.progress * 0.6 : 0);
+                                    // piper-tts-web reports { url, total, loaded }.
+                                    var part = progress && progress.total > 0 ? Math.min(1, progress.loaded / progress.total) : (progress && progress.progress) || 0;
+                                    var pct = 0.2 + part * 0.6;
                                     _fireProgress('Downloading ' + voiceInfo.name, pct);
                                 })).then(resolve, reject);
                             });
@@ -608,6 +617,7 @@
                 } catch (e) {
                     if (e && e.name === 'AbortError') throw e;
                     _error('[Piper TTS] Failed to load voice for ' + baseLang + ':', e);
+                    if (!_lastFailure) _failed('download', e && e.message);
                     return false;
                 }
             })();
@@ -873,6 +883,8 @@
         if (!baseLang) return false;
         if (!Object.prototype.hasOwnProperty.call(PIPER_VOICE_MAP, baseLang)) return false;
 
+        // A bad answer earlier this session (a captive page, a proxy error) must not block a download the user asks for.
+        if (_unavailableWhy.get(baseLang) === 'voice-missing') { _unavailableLangs.delete(baseLang); _unavailableWhy.delete(baseLang); }
         const prevProgress = _onProgress;
         if (options && typeof options.onProgress === 'function') _onProgress = options.onProgress;
         const request = _createRequest(options && options.signal);
@@ -932,11 +944,11 @@
         _purgePromise = null;
         _loadedVoices.clear();
         _voiceLoadPromises.clear();
-        _unavailableLangs.clear();
+        _unavailableLangs.clear(); _unavailableWhy.clear();
         _resolvedIds.clear();
         _pathMap = null;
         _sessionVoiceId = null;
-        _lastError = null;
+        _lastError = null; _lastFailure = null;
     }
 
     // Drop every cached voice model so the next request downloads fresh.
@@ -964,10 +976,10 @@
         }
         _loadedVoices.clear();
         _voiceLoadPromises.clear();
-        _unavailableLangs.clear();
+        _unavailableLangs.clear(); _unavailableWhy.clear();
         _resolvedIds.clear();
         _sessionVoiceId = null;
-        _lastError = null;
+        _lastError = null; _lastFailure = null;
         _ready = false;
         _currentLang = null;
         clearCache();
@@ -1000,6 +1012,7 @@
         // support conversation can find out WHY a language went quiet without
         // the learner ever seeing a parser error.
         get lastError() { return _lastError; },
+        get lastFailure() { return _lastFailure; },
         get ready() { return _ready; },
         get progress() { return _loadProgress; },
         get currentLang() { return _currentLang; },

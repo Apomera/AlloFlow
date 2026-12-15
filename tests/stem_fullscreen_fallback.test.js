@@ -26,6 +26,9 @@ const OWN_FALLBACK = {
   'stem_tool_coralreef.js': "if (!req) { setMode('fill'); return; }",
   // 05426f677a: the score keeps its window-filling layout when native fullscreen is refused.
   'stem_tool_singing.js': 'el.requestFullscreen().catch(function () { /* the window-filling layout still applies */ })',
+  // cf737513fd (12-12), registered 2026-12-14: Focus mode fills the window with CSS first, then asks for native
+  // fullscreen and ignores a refusal or a missing API. The dedicated test below pins the whole path.
+  'stem_tool_circuit.js': 'if(node.requestFullscreen)try{await node.requestFullscreen();}catch(_){}',
 };
 
 const toolFiles = readdirSync(STEM_DIR).filter((f) => /^stem_tool_.*\.js$/.test(f));
@@ -52,6 +55,17 @@ describe('STEM fullscreen never dead-ends in a sandboxed embed', () => {
       expect(ok, file + ' calls requestFullscreen with no fallback path: route it through '
         + 'window.__alloStemFS(el), or add its own fallback and register it in OWN_FALLBACK').toBe(true);
     });
+  });
+
+  it('circuit Focus mode fills the window before it asks for native fullscreen, and Escape leaves it', () => {
+    const src = readFileSync(resolve(STEM_DIR, 'stem_tool_circuit.js'), 'utf8');
+    // The CSS fill is switched on first, so a refused or missing native API still leaves a full-window lab.
+    expect(src).toMatch(/expand\(true\);\s*if\(node\.requestFullscreen\)try\{await node\.requestFullscreen\(\);\}catch\(_\)\{\}/);
+    expect(src).toMatch(/\(wide\?' cf-wide':''\)/);
+    expect(src).toMatch(/\.cf-lab\.cf-wide\{position:fixed;[^}]*inset:0;[^}]*height:100dvh;width:100vw\}/);
+    // Leaving: the same button toggles back, and Escape closes the CSS-only mode.
+    expect(src).toContain("'aria-label':wide?'Exit focus mode':'Focus mode'");
+    expect(src).toContain('else if(wide&&!document.fullscreenElement&&!targeted&&!chosen.length&&!line)expand(false);');
   });
 
   it('never blames the browser for a host policy', () => {

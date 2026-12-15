@@ -1371,7 +1371,9 @@ ${bulletText}`;
       const bcp = typeof window !== "undefined" && typeof window.languageToTTSCode === "function" ? window.languageToTTSCode(acAudioLang) : /^english$/i.test(String(acAudioLang || "")) ? "en" : "";
       const code = String(bcp || "").trim().split(/[-_]/)[0].toLowerCase();
       if (code && typeof localStorage !== "undefined") {
-        const cfg = JSON.parse(localStorage.getItem("alloflow_ai_config") || "{}") || {};
+        const cfg = JSON.parse(localStorage.getItem("alloflow_ai_config") || "{}", function(k, v) {
+          return k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+        }) || {};
         const explicit = cfg.piperOutputLanguages ? cfg.piperOutputLanguages[code] : void 0;
         if (typeof explicit === "boolean" ? explicit : code !== "en" && cfg.preferOfflineNonEnglishVoice === true) {
           voice = "piper:" + code;

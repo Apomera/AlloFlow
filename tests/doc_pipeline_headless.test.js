@@ -218,7 +218,11 @@ describe('batch Compliance Dashboard escapes user/AI fields (#9 XSS, anti-drift)
   const viewSrc = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
   it('the dashboard wraps filename, error, and violation strings in esc()', () => {
     expect(viewSrc).toContain('esc(f.fileName)');     // chart-bar title attr + table cell
-    expect(viewSrc).toContain("esc(f.error || '')");  // status error
+    // 2026-12-14: 311a3ff572 gave the failed row a visible fallback ('Failed') and also
+    // escapes the pending status; the error text still only reaches the page through esc().
+    expect(viewSrc).toContain("esc(f.error || 'Failed')");  // status error
+    expect(viewSrc).toContain("esc(f.status || 'pending')");
+    expect(viewSrc).not.toMatch(/'❌ ' \+ \(?f\.error/);
     expect(viewSrc).toContain('esc(v)');              // AI-derived violation string
     // and the raw (unescaped) sinks are gone
     expect(viewSrc).not.toContain("title=\"' + f.fileName");

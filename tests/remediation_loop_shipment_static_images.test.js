@@ -352,7 +352,16 @@ describe('OCR markup is not printed source text', () => {
     const agendaFlat = [1, 2, 3].map((n) => ({ text: 'Item ' + n + 'a Vote: Yea- Nay- Item ' + n + 'b Vote: Yea- Nay-' }));
     expect(drop(agendaFlat.map((p) => p.text).join('\n'), agendaFlat).match(/Vote: Yea- Nay-/g)).toHaveLength(6);
     expect(source.includes('const _srcRunning = _alloDropRunningLines(_srcOcrClean, typeof window !== \'undefined\' ? window.__lastGroundTruthPageMap : null);'), 'wired').toBe(true);
-    expect(source.includes("const _srcRaw = /<ol\\b/i.test(accessibleHtml || '') ? _srcRunning.replace(/^[ \\t]*\\(?\\d{1,3}[.)][ \\t]+/gm, '') : _srcRunning;"), 'list numbers not counted as values when the output has an <ol>').toBe(true);
+    // 2026-12-14: 311a3ff572 narrowed the list-number strip. It was one regex over every numbered line when
+    // the output had any <ol>; it now strips the number only from a source line whose text is an <ol> item in
+    // the output, so numbered problems and equations keep their numbers. The shipped block is run here.
+    const olCode = sliceBetween(source, 'let _srcRaw = _srcRunning;', '// recov-coverage (2026-06-15)', FILE);
+    expect(olCode.includes("if (/<ol\\b/i.test(accessibleHtml || '') && typeof DOMParser !== 'undefined') {"), 'only when the output has an <ol>').toBe(true);
+    const stripListNumbers = new Function('_srcRunning', 'accessibleHtml', olCode + '\nreturn _srcRaw;');
+    const numbered = '1. Bring a pencil\n  (2) Sign the form\n3) 12 students answered 45 questions\nRoom 7';
+    expect(stripListNumbers(numbered, '<ol><li>Bring a pencil</li><li>Sign the form</li></ol>'), 'list numbers not counted as values when the output has an <ol>')
+      .toBe('Bring a pencil\n  Sign the form\n3) 12 students answered 45 questions\nRoom 7');
+    expect(stripListNumbers(numbered, '<ul><li>Bring a pencil</li><li>Sign the form</li></ul>'), 'no <ol>: source untouched').toBe(numbered);
   });
   const Plan = require('../desktop/mcp/remediation_narration_plan.cjs');
   it('the connector gate does not count OCR image descriptions or link URLs as missing words', () => {

@@ -4,10 +4,11 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 import { spawnSync } from 'node:child_process';
-const DESKTOP_MIRRORS = ['.', 'desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+const DESKTOP_MIRRORS = presentCopies(['.', 'desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
 const windows = [];
 
 function expectAllExistingMirrorsMatch(relativePath) {

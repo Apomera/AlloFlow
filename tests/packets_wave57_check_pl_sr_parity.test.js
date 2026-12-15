@@ -139,7 +139,9 @@ function bootPage(htmlFile, extraScripts = [], opts = {}) {
     const ret = origAppend.call(this, child);
     if (child && child.tagName === 'SCRIPT') {
       const src = (child.getAttribute('src') || '').replace(/^https?:\/\/[^/]+\//, '');
-      if (src === 'packets_docx.js' || src === 'packets_zip.js') {
+      // 2026-12-14: packets-print-cards.js joins the two. Since fa4ff5a8f9 a Practice bundle asks for it on demand
+      // (ensurePrintCards) to write the teacher script; jsdom loads no script tag, so the bundle waited out 12 s.
+      if (src === 'packets_docx.js' || src === 'packets_zip.js' || src === 'packets-print-cards.js') {
         setTimeout(() => {
           try {
             w.eval(read(src));
@@ -346,9 +348,14 @@ describe('Wave 57 Task 2: Unit Playlist 3-File Classroom Bundle (.zip)', () => {
       '01-Unit-Playlist.html',
       '02-Student-Passport-Printable.html',
       '03-Student-Passport-Editable.docx',
+      // 2026-12-14: a Practice bundle also carries the unit's teacher script (311a3ff572, packets-playlist.js; also
+      // pinned by tests/packets_di_flow_wave4_2026_12_12.test.js).
+      '04-Unit-Teacher-Script.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
+    expect(dec.decode(entries['04-Unit-Teacher-Script.html'])).toMatch(/^<!doctype html>/i);
+    expect(dec.decode(entries['00-README.txt'])).toContain('04-Unit-Teacher-Script.html');
     const playlistHtml = dec.decode(entries['01-Unit-Playlist.html']);
     const passportHtml = dec.decode(entries['02-Student-Passport-Printable.html']);
 

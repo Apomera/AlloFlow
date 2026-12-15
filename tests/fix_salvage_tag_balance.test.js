@@ -49,6 +49,9 @@ describe('partial acceptance of a refused fix candidate keeps every container ba
     expect(balance(s.html).div).toBe(balance(odd).div);
   });
   it('is the same function the fix passes call', () => {
-    expect(PIPE.includes('s = _alloSalvageFixCandidate(candidate, input, (h) => acceptFixedHtmlDetailed(h, input, { fragment, mode: \'faithful\', strictContent: true }));')).toBe(true);
+    // 2026-12-14: 15ca477574 passes a per-salvage cache of the parsed original (_origCache) so the
+    // gate does not re-parse the same input for every kept run. Same function, same strict gate.
+    expect(PIPE.includes('s = _alloSalvageFixCandidate(candidate, input, (h) => acceptFixedHtmlDetailed(h, input, { fragment, mode: \'faithful\', strictContent: true, _origCache: _salvageOrigCache }));')).toBe(true);
+    expect(PIPE.includes('const _salvageOrigCache = {};')).toBe(true);
   });
 });

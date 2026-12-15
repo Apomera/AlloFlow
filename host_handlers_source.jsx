@@ -7260,6 +7260,23 @@ const handleOutlineChange = (branchIndex, field, value, itemIndex = null, isEn =
     __d.setGeneratedContent(updatedContent);
     __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
   };
+// A newly made image gets a drafted description with it, as at first generation: read from the
+// image when vision AI is usable, otherwise written from the term. Best effort; {} leaves it blank.
+const _draftNewImageAlt = async (dataUrl, context, signal) => {
+    try {
+        const svc = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.AltText;
+        if (!svc || typeof svc.draftAlts !== 'function' || typeof svc.hashImage !== 'function') return {};
+        const language = (__d.generatedContent && __d.generatedContent.config && __d.generatedContent.config.language) || __d.leveledTextLanguage || 'English';
+        const drafted = await svc.draftAlts([{ id: 0, dataUrl, context }], { language, callGeminiVision: typeof window.callGeminiVision === 'function' ? window.callGeminiVision : null, signal: signal || null });
+        const result = drafted && drafted[0];
+        if (!result) return {};
+        return { imageAlt: result.decorative ? '' : (result.alt || ''), imageAltSource: result.source || '', imageDecorative: result.decorative === true, imageAltHash: svc.hashImage(dataUrl) };
+    } catch (altErr) {
+        if (altErr && altErr.name === 'AbortError') throw altErr;
+        __d.warnLog('Image description draft skipped:', altErr);
+        return {};
+    }
+};
 // options.quiet (batch use): no per-term toasts and failures throw. options.signal cancels this term's task.
 const handleGenerateTermImage = async (index, term, options = null) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'glossary') return;
@@ -7289,7 +7306,9 @@ const handleGenerateTermImage = async (index, term, options = null) => {
              }
         }
         if (!imageUrl) throw new Error('No image returned');
-        if (!task.commit(() => ({ image: imageUrl, imageAlt: '', imageAltHash: '', imageAltSource: '', imageDecorative: false, imageSource: 'ai-generated', imageAttribution: null, imageCreditBand: 0 }))) return;
+        const altFields = await _draftNewImageAlt(imageUrl, [term, definition].filter(Boolean).join(': '), task.signal);
+        if (!task.isCurrent()) return;
+        if (!task.commit(() => Object.assign({ image: imageUrl, imageAlt: '', imageAltHash: '', imageAltSource: '', imageDecorative: false, imageSource: 'ai-generated', imageAttribution: null, imageCreditBand: 0 }, altFields))) return;
         if (quiet) return imageUrl;
         if (!task.visible()) return;
         __d.addToast(__d.t('glossary.actions.icon_generated', { term: term }), "success");
@@ -11959,6 +11978,18 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
         __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
         return;
     }
+    if (index === null && field === 'orderRule') {
+        // Either-order steps and named paths change several items in one write.
+        const create = window.AlloModules && window.AlloModules.createTimelineRevision;
+        if (typeof create !== 'function') return;
+        let ruledData = data;
+        try { ruledData = create({}).applyTimelineOrderRule(data, value); } catch (error) { __d.warnLog('[Timeline] order rule failed:', error); return; }
+        if (!ruledData || ruledData === data) return;
+        const updatedContent = { ...__d.generatedContent, data: ruledData };
+        __d.setGeneratedContent(updatedContent);
+        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        return;
+    }
     const currentItems = isArrayShape ? data : (data?.items || []);
     const newItems = [...currentItems];
     const updatedItem = { ...newItems[index] };
@@ -12104,6 +12135,31 @@ const handleQuizOptionClick = (e, option, onAdvance) => {
           }
       }, 1500);
   };
+// Concept Sort card images. "Auto" makes one whenever an image can be made at all.
+const _csImagesAvailable = () => {
+      try {
+          if (typeof __d.callImagen !== 'function') return false;
+          if (typeof window === 'undefined') return true;
+          if (window.AlloImageGeneration && window.AlloImageGeneration.isEnabled() === false) return false;
+          if (typeof window.__alloAiUsable === 'function' && !window.__alloAiUsable('images', __d.callImagen)) return false;
+          const route = typeof window.__alloImageRoute === 'function' ? window.__alloImageRoute() : null;
+          return !route || route.create !== 'off';
+      } catch (_) { return false; }
+  };
+// The image call makes one request. When it is refused for too many requests, wait and try once more.
+const _CS_IMAGE_RETRY_WAIT_MS = 8000;
+const _csCallImagenWithRetry = async (prompt, stillCurrent) => {
+      try {
+          return await __d.callImagen(prompt);
+      } catch (e) {
+          const limited = !!e && e.name !== 'AbortError' && (e.status === 429 || e.httpStatus === 429
+              || /\b429\b|quota|rate.?limit|resource_exhausted/i.test(String(e.message || '')));
+          if (!limited) throw e;
+          await new Promise(resolve => setTimeout(resolve, _CS_IMAGE_RETRY_WAIT_MS));
+          if (typeof stillCurrent === 'function' && !stillCurrent()) throw e;
+          return await __d.callImagen(prompt);
+      }
+  };
 const handleGenerateConceptItem = async (term, categories, targetCategoryId = null, runGuard = null) => {
       const rawTerm = String(term == null ? '' : term).replace(/[\u0000-\u001F\u007F]+/g, ' ').trim();
       if (!rawTerm || !categories || categories.length === 0) return null;
@@ -12193,10 +12249,10 @@ const handleGenerateConceptItem = async (term, categories, targetCategoryId = nu
                   if (!stillCurrent()) return null;
               content = (typeof classification.content === 'string' && classification.content.trim()) || term;
           }
-          const newWordCount = String(content || '').trim().split(/\s+/).filter(Boolean).length;
+          // "Auto" makes an image whenever image generation is available (2026-12-14: no word limit).
           const shouldGenerateImage =
               __d.conceptImageMode === 'always' ||
-              (__d.conceptImageMode === 'auto' && newWordCount <= 6);
+              (__d.conceptImageMode === 'auto' && _csImagesAvailable());
           let imageUrl = null;
                               if (!stillCurrent()) return null;
           if (shouldGenerateImage) {
@@ -12205,7 +12261,7 @@ const handleGenerateConceptItem = async (term, categories, targetCategoryId = nu
                   const styleInstruction = _csStyle ? `Style: ${_csStyle}.` : 'Educational style.';
                           if (!stillCurrent()) return null;
                   const imgPrompt = `Simple, clear vector icon or illustration of: "${content}". White background. ${styleInstruction} No text.`;
-                  imageUrl = await __d.callImagen(imgPrompt);
+                  imageUrl = await _csCallImagenWithRetry(imgPrompt, stillCurrent);
                   // Auto-strip pass: same chain as csRegenerateItemImage. Best-effort
                   // — if the strip fails the un-stripped image is still returned.
                   if (!stillCurrent()) return null;
@@ -12225,12 +12281,13 @@ const handleGenerateConceptItem = async (term, categories, targetCategoryId = nu
                   __d.warnLog("Added-item image gen failed", imgErr);
               }
           }
-          return {
+          const altFields = imageUrl ? await _draftNewImageAlt(imageUrl, String(content || ''), null) : {};
+          return Object.assign({
               id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
               content,
               categoryId,
               image: imageUrl
-          };
+          }, altFields);
       } catch (e) {
           __d.warnLog("Item generation failed", e);
           __d.addToast(__d.t('toasts.categorize_failed'), "error");
@@ -12281,18 +12338,22 @@ const csAddItem = async (categoryId, term, categories) => {
           }
       }
   };
-const csRegenerateItemImage = async (item) => {
-      if (!item || !item.id || typeof __d.callImagen !== 'function') return;
+// Resolves true only when a new image was saved. { quiet: true } is for a category batch,
+// which reports once itself instead of one toast per card.
+const csRegenerateItemImage = async (item, options) => {
+      const quiet = !!(options && options.quiet);
+      if (!item || !item.id || typeof __d.callImagen !== 'function') return false;
       const run = __d.csBeginAsyncRun();
-      if (!run) return;
+      if (!run) return false;
       __d.setCsBusyId(item.id);
       try {
           const _csStyle2 = (__d.universalImageStyle || '').trim();
           const styleInstruction = _csStyle2 ? `Style: ${_csStyle2}.` : 'Educational style.';
           const imgPrompt = `Simple, clear vector icon or illustration of: "${item.content}". White background. ${styleInstruction} No text.`;
-          let imageUrl = await __d.callImagen(imgPrompt);
+          let imageUrl = await _csCallImagenWithRetry(imgPrompt, () => __d.csAsyncRunIsCurrent(run));
           // Auto-strip pass: when toggle ON and we got an image back, run a single
-          if (!__d.csAsyncRunIsCurrent(run)) return;
+          if (!__d.csAsyncRunIsCurrent(run)) return false;
+          if (!imageUrl) throw new Error('No image returned');
           // image-to-image edit to remove any text Imagen ignored. Best-effort —
           // if the strip fails the un-stripped image is still saved.
           if (imageUrl && __d.conceptSortAutoRemoveWords && typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && window.__alloAiUsable('image', __d.callGeminiImageEdit)) {
@@ -12301,23 +12362,28 @@ const csRegenerateItemImage = async (item) => {
                   if (rawB64) {
                       const stripped = await __d.callGeminiImageEdit('Remove all text, labels, letters, and words from the image. Keep the illustration clean.', rawB64);
                       if (stripped) imageUrl = stripped;
-                      if (!__d.csAsyncRunIsCurrent(run)) return;
+                      if (!__d.csAsyncRunIsCurrent(run)) return false;
                   }
               } catch (stripErr) {
                   __d.warnLog('csRegenerateItemImage auto-strip failed (using un-stripped image)', stripErr);
-                  if (!__d.csAsyncRunIsCurrent(run)) return;
+                  if (!__d.csAsyncRunIsCurrent(run)) return false;
               }
           }
           // callImagen and callGeminiImageEdit both throw on failure; the catch
           // below handles that. No need for an unreachable else branch here.
+          // The old description was of the old image, so it goes; a new one is drafted when it can be.
+          const altFields = await _draftNewImageAlt(imageUrl, String(item.content || ''), null);
+          if (!__d.csAsyncRunIsCurrent(run)) return false;
           __d.csUpdateData((data) => Object.assign({}, data, {
-              items: (data.items || []).map(i => i.id === item.id ? Object.assign({}, i, { image: imageUrl }) : i)
+              items: (data.items || []).map(i => i.id === item.id ? Object.assign({}, i, { image: imageUrl, imageAlt: '', imageAltHash: '', imageAltSource: '', imageDecorative: false }, altFields) : i)
           }), run.identity);
-          if (typeof __d.addToast === 'function') __d.addToast(__d.t('concept_sort.actions.image_regenerated') || 'Image regenerated.', 'success');
+          if (!quiet && typeof __d.addToast === 'function') __d.addToast(__d.t('concept_sort.actions.image_regenerated') || 'Image regenerated.', 'success');
+          return true;
       } catch (e) {
-          if (!__d.csAsyncRunIsCurrent(run)) return;
+          if (!__d.csAsyncRunIsCurrent(run)) return false;
           __d.warnLog('csRegenerateItemImage failed', e);
-          if (typeof __d.addToast === 'function') __d.addToast(__d.t('concept_sort.actions.image_regen_failed') || 'Image regeneration failed. Try again or upload your own.', 'error');
+          if (!quiet && typeof __d.addToast === 'function') __d.addToast(__d.t('concept_sort.actions.image_regen_failed') || 'Image regeneration failed. Try again or upload your own.', 'error');
+          return false;
       } finally {
           if (__d.csAsyncRunIsCurrent(run)) __d.setCsBusyId(null);
       }
@@ -12828,7 +12894,7 @@ const submitGradingSession = async () => {
         const mastered = result.status === 'mastery' || result.status === 'supported_criteria_met';
         let xpAwarded = null;
         if (mastered && resourceId != null) {
-            const awarded = __d.handleScoreUpdate(100, "Mastery Writing", resourceId);
+            const awarded = __d.handleScoreUpdate(100, "Supported Draft", resourceId);
             xpAwarded = typeof awarded === 'number' ? awarded : null;
         }
         if (resourceId != null && typeof __d.setStudentResponses === 'function') {

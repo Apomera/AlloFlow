@@ -137,19 +137,19 @@ describe('sizes', () => {
     expect(css).not.toMatch(/font-size:\s*(?:[0-9]|1[01])(?:\.\d+)?px/);
   });
 
-  it('the quick level and language chips are 36px tall', () => {
+  // 2026-12-13: the 44px touch-target pass made these chips min-h-11; this test still asked for the earlier 36px.
+  it('the quick level and language chips are 44px tall', () => {
     open({ inputText: SOURCE });
     const chips = [...$$('[data-lesson-map-grade-chip]'), ...$$('[data-lesson-map-lang-chip]')];
     expect(chips.length).toBeGreaterThanOrEqual(5);
     for (const chip of chips) {
-      expect(chip.className, chip.textContent).toContain('min-h-9');
-      expect(chip.className, chip.textContent).not.toContain('min-h-7');
+      expect(chip.className, chip.textContent).toContain('min-h-11');
+      expect(chip.className, chip.textContent).not.toMatch(/min-h-(?:7|9)\b/);
     }
-    // In the source only the search field's own clear button keeps the small size.
+    // Nothing in the source is left at the old 28px height (the AlloBot length presets were the last).
     const source = readFileSync('view_lesson_map_source.jsx', 'utf8');
     const small = source.split('\n').filter((line) => /\bmin-h-7\b/.test(line));
-    expect(small).toHaveLength(1);
-    expect(small[0]).toContain('min-w-7');
+    expect(small).toHaveLength(0);
   });
 });
 

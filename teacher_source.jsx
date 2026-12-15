@@ -852,13 +852,16 @@ const teacherPacketChoices = {
   focus: {
     isolation: 'Find individual sounds', blending: 'Blend sounds', segmentation: 'Break words into sounds',
     rhyming: 'Find rhymes', syllable_counting: 'Count syllables', missing_letter: 'Fill in missing letters',
-    vocab_meaning: 'Match words to meanings', read_along: 'Read a passage', math_ccc: 'Practice math facts'
+    mapping: 'Map sounds to letters', spelling_bee: 'Spell words',
+    vocab_meaning: 'Match words to meanings', read_along: 'Read a passage',
+    math_ccc: 'Practice math facts', math_rehearsal: 'Rehearse math facts (IR)'
   },
   difficulty: { guided: 'Guided', easy: 'More support', medium: 'Standard', stretch: 'Stretch', all: 'Full challenge' },
   language: {
     en: 'English only', es: 'Spanish', fr: 'French', pt: 'Portuguese', zh: 'Chinese',
     ar: 'Arabic', vi: 'Vietnamese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili',
-    fa: 'Dari / Farsi', ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto'
+    fa: 'Dari / Farsi', ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto',
+    uk: 'Ukrainian', ru: 'Russian', hi: 'Hindi', bn: 'Bengali', ur: 'Urdu', ne: 'Nepali', ko: 'Korean', tl: 'Tagalog'
   }
 };
 const teacherPacketSupports = {
@@ -8134,7 +8137,7 @@ const _BUILTIN_METRIC_REGISTRY = [
     misconceptions: (dashboardData) => (_tdAggregateClassAdventureWriting(dashboardData)?.classMisconceptions || []),
   },
   { id: 'glossary',        label: 'Glossaries',         icon: '📖', color: 'sky',     count: (s) => (s.history || []).filter(h => h && h.type === 'glossary').length },
-  { id: 'simplified',      label: 'Leveled Texts',      icon: '📄', color: 'blue',    count: (s) => (s.history || []).filter(h => h && h.type === 'simplified').length },
+  { id: 'simplified',      label: 'Adapted Texts',      icon: '📄', color: 'blue',    count: (s) => (s.history || []).filter(h => h && h.type === 'simplified').length },
   { id: 'outline',         label: 'Visual Organizers',  icon: '📊', color: 'cyan',    count: (s) => (s.history || []).filter(h => h && h.type === 'outline').length },
   {
     id: 'concept-sort', label: 'Concept Sorts', icon: '🃏', color: 'rose',
@@ -8176,7 +8179,7 @@ const _BUILTIN_METRIC_REGISTRY = [
   },
   { id: 'timeline',        label: 'Timelines',          icon: '🕒', color: 'amber',   count: (s) => (s.history || []).filter(h => h && h.type === 'timeline').length },
   {
-    id: 'sentence-frames', label: 'Sentence Frames', icon: '✍️', color: 'teal',
+    id: 'sentence-frames', label: 'Writing Supports', icon: '✍️', color: 'teal',
     count: (s) => (s.history || []).filter(h => h && h.type === 'sentence-frames').length,
     // Class-wide sentence-frame response-rate detection: flag scaffolds where
     // students collectively left ≥30% of frames blank (signal of difficulty
@@ -8191,7 +8194,7 @@ const _BUILTIN_METRIC_REGISTRY = [
         const sfItems = hist.filter(h => h && h.type === 'sentence-frames');
         sfItems.forEach(item => {
           const gid = String(item.id);
-          sfTitles.set(gid, item.title || 'Sentence Frames');
+          sfTitles.set(gid, item.title || 'Writing Supports');
           const studentResps = (s.responses && s.responses[item.id]) || {};
           const items = (item.data && Array.isArray(item.data.items)) ? item.data.items : [];
           if (item.data && item.data.mode !== 'list' && typeof item.data.text === 'string' && !items.length) {
@@ -8232,7 +8235,7 @@ const _BUILTIN_METRIC_REGISTRY = [
         if (totalStudentFrames === 0 || studentsAttempted.size < 2) continue;
         const missingPct = Math.round(((totalStudentFrames - filledFrames) / totalStudentFrames) * 100);
         if (missingPct >= 30) {
-          results.push({ category: 'sentenceFrames', generationTitle: sfTitles.get(genId) || 'Sentence Frames', frameCount, studentsAttempted: studentsAttempted.size, missingPct });
+          results.push({ category: 'sentenceFrames', generationTitle: sfTitles.get(genId) || 'Writing Supports', frameCount, studentsAttempted: studentsAttempted.size, missingPct });
         }
       }
       return results.sort((a, b) => b.missingPct - a.missingPct);
@@ -10103,7 +10106,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
   };
   const handleExportPortfolio = () => {
     const sfHelpers = typeof window !== 'undefined' ? window.AlloModules?.SentenceFramesView?.helpers : null;
-    const title = item.title || 'Writing Scaffolds';
+    const title = item.title || 'Writing Supports';
     let html = '';
     if (sfHelpers && typeof sfHelpers.scaffoldBuildPortfolioHtml === 'function') {
       html = sfHelpers.scaffoldBuildPortfolioHtml({
@@ -10129,7 +10132,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast(tr('teacher_ui.writing_scaffolds_exported', 'Writing Scaffolds portfolio exported.'), 'success');
+      if (addToast) addToast(tr('teacher_ui.writing_scaffolds_exported', 'Writing Supports portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -10138,7 +10141,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300">
-            Writing Scaffolds
+            Writing Supports
           </span>
           <span className="text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200">
             Completed: {audit.answeredCount}/{audit.totalCount} ({audit.completionPct}%)
@@ -10215,7 +10218,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
               placeholder={gradeText('example', 'e.g. Proficient or 92/100', { score: '92/100' })}
-              aria-label={gradeText('override', 'Teacher writing scaffolds grade override')}
+              aria-label={gradeText('override', 'Teacher writing supports grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
@@ -10224,7 +10227,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
               placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
-              aria-label={gradeText('note', 'Teacher writing scaffolds grade override rationale')}
+              aria-label={gradeText('note', 'Teacher writing supports grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
@@ -11502,7 +11505,7 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
         sc.verbatimCopyWarning ? 'Verbatim copy flagged' : '',
         sc.masteryDraft && typeof sc.masteryDraft.finalScore === 'number' ? `Mastery draft ${sc.masteryDraft.finalScore}/100` : ''
       ].filter(Boolean);
-      return `Writing Scaffolds · Completed ${sc.answeredCount}/${sc.totalCount} (${sc.completionPct}%) · ${sc.wordCount || sc.totalWords || 0} words` + (scFlags.length ? ` · ${scFlags.join(', ')}` : '');
+      return `Writing Supports · Completed ${sc.answeredCount}/${sc.totalCount} (${sc.completionPct}%) · ${sc.wordCount || sc.totalWords || 0} words` + (scFlags.length ? ` · ${scFlags.join(', ')}` : '');
     }
     if (item.type === 'concept-sort') {
       const txt = String(responses[item.id]?.reasoning || '').trim();
@@ -16913,7 +16916,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         t('dashboard.csv.header_level'),
         t('dashboard.csv.header_quiz_avg'),
         t('dashboard.csv.header_total_xp'),
-        'Adventure Rubric Avg (1-4)', 'Adventure Optimal Choices', 'Adventure Revisions Improved', 'Adventure Teacher Grade', 'Adventure Needs Support', 'Persona Reflections', 'Persona Reflection Avg', 'Persona Role Swaps', 'Persona Teacher Grade', 'Socratic Check-Ins', 'Socratic Avg', 'Socratic Turns', 'DBQ Essay Avg', 'DBQ Docs Cited', 'DBQ Teacher Grade', 'Other Teacher Grade Overrides', 'Math Avg Score', 'Math Problems Checked', 'Sentence Frames Completion', 'Cross-Tool Support Flags', 'Integrity & Originality Flags', 'Probes', 'Avg WCPM', 'Surveys', 'Sessions', 'Cornell Notes', 'Lab Reports', 'Reading Responses', 'Double-Entry Journals', 'Guided Notes', 'Q&A Study Notes', 'Anchor Charts', 'Notebook Feedback Requests'
+        'Adventure Rubric Avg (1-4)', 'Adventure Optimal Choices', 'Adventure Revisions Improved', 'Adventure Teacher Grade', 'Adventure Needs Support', 'Persona Reflections', 'Persona Reflection Avg', 'Persona Role Swaps', 'Persona Teacher Grade', 'Socratic Check-Ins', 'Socratic Avg', 'Socratic Turns', 'DBQ Essay Avg', 'DBQ Docs Cited', 'DBQ Teacher Grade', 'Other Teacher Grade Overrides', 'Math Avg Score', 'Math Problems Checked', 'Writing Supports Completion', 'Cross-Tool Support Flags', 'Integrity & Originality Flags', 'Probes', 'Avg WCPM', 'Surveys', 'Sessions', 'Cornell Notes', 'Lab Reports', 'Reading Responses', 'Double-Entry Journals', 'Guided Notes', 'Q&A Study Notes', 'Anchor Charts', 'Notebook Feedback Requests'
     ];
     const fixedHeaderSet = new Set(fixedHeaders.map(h => String(h || '').trim().toLowerCase()));
     const dedupedRegistryEntries = getTeacherMetricRegistry().filter(e => e && !fixedHeaderSet.has(String(e.label || '').trim().toLowerCase()));

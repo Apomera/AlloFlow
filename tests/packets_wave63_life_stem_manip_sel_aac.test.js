@@ -412,9 +412,13 @@ describe('Wave 63 — Math Manipulatives P1 fixes', () => {
     // 2. Base-Ten workedExample toggle in Practice + round-trip formatItemsText/parseItemsText
     const b10Starter = manip.findStarter('b10_place_value_g2');
     const b10Text = manip.formatItemsText('manip_base_ten', b10Starter.items);
-    expect(b10Text).toContain('example=30 + 4 = 3 tens + 4 ones.');
+    // 2026-12-14: fa4ff5a8f9 made every starter example a parallel one that does not give the item's own answer
+    // (pinned by packets_math_di_refinements_2026_12_12.test.js); the 34 item now models 42.
+    const b10Example = 'Parallel example (build 42): 42 = 40 + 2 -> place 4 tens rods and 2 ones cubes.';
+    expect(b10Starter.items[0].targetValue).toBe(34);
+    expect(b10Text).toContain('example=' + b10Example);
     const b10Reparsed = manip.parseItemsText('manip_base_ten', b10Text);
-    expect(b10Reparsed[0].workedExample).toBe('30 + 4 = 3 tens + 4 ones.');
+    expect(b10Reparsed[0].workedExample).toBe(b10Example);
     const b10Built = manip.buildManipulativePacket({ loader, activity: 'manip_base_ten', items: b10Reparsed });
     const bApp = bootPacket(b10Built.html);
     bApp.start('Leo');
@@ -423,7 +427,7 @@ describe('Wave 63 — Math Manipulatives P1 fixes', () => {
     expect(bApp.q('[data-b10-example]').hidden).toBe(true);
     exBtn.click();
     expect(bApp.q('[data-b10-example]').hidden).toBe(false);
-    expect(bApp.q('[data-b10-example]').textContent).toContain('30 + 4 = 3 tens + 4 ones.');
+    expect(bApp.q('[data-b10-example]').textContent).toContain(b10Example);
 
     // 3. Balance Scale -5/+5 quick buttons + Check mode does not disable Divide as implicit hint
     const balBuilt = manip.buildManipulativePacket({

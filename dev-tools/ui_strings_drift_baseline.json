@@ -53,6 +53,9 @@
     "share_collect.link_copied_announce": "shared key: assignment center uses \"Assignment link copied to clipboard.\" while share surfaces uses \"Homework link copied to clipboard.\"",
     "help_mode.wizard_dok_select": "reviewed: ui_strings carries the full Help Mode explanation while view_sidebar_panels passes an abbreviated fallback",
     "input.dictate_or_record": "shared key: quickstart uses \"Dictate or record\" while sidebar uses \"Dictate\"",
-    "wizard.aria_length_label": "reviewed: ui_strings carries the full label (\"Approximate Length in Words\") while view_sidebar_panels passes an abbreviated fallback"
+    "wizard.aria_length_label": "reviewed: ui_strings carries the full label (\"Approximate Length in Words\") while view_sidebar_panels passes an abbreviated fallback",
+    "help_mode.activate": "reviewed: main Help Mode button shows the fuller description; PDF audit’s short fallback is only its own button title",
+    "help_mode.deactivate": "reviewed: main Help Mode button shows the fuller description; PDF audit’s short fallback is only its own button title",
+    "voice.control_start_failed": "reviewed: six other call sites use the fuller text with the microphone hint"
   }
 }

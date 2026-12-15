@@ -391,7 +391,7 @@ Occurrence choices: ${JSON.stringify(candidates.map(word => ({ id: word.id, quot
 const ADAPTED_CITATION_AUDIT_VERSION = 1;
 // Only generators that consume a reading participate in the interactive picker.
 const GENERATION_SOURCE_CHOICE_LABELS = Object.freeze({
-    simplified: 'leveled text', glossary: 'glossary', quiz: 'quiz',
+    simplified: 'adapted text', glossary: 'glossary', quiz: 'quiz',
     'sentence-frames': 'sentence frames', faq: 'FAQ', brainstorm: 'activity',
     outline: 'outline', timeline: 'timeline', 'concept-sort': 'concept sort',
     dbq: 'document-based questions', 'note-taking': 'note-taking guide',
@@ -1336,7 +1336,7 @@ function _auditTextAccessEvidence(artifacts, options = {}) {
       if (reading.id && !evidence.primaryWithCurrentComplexityEvidenceIds.includes(reading.id)) evidence.primaryWithCurrentComplexityEvidenceIds.push(reading.id);
       if (level.fit === 'fits') return;
       if (status === 'Aligned') status = 'Partially Aligned';
-      recommendations.push(`The main reading measures at about grade ${level.measured}, which looks too ${level.fit === 'above' ? 'hard' : 'easy'} for ${level.grade}. ${level.fit === 'above' ? 'Add supports such as a glossary and read-aloud, or use a simpler text.' : 'Check whether students need a more complex text.'}`);
+      recommendations.push(`The main reading measures at about grade ${level.measured}, which looks too ${level.fit === 'above' ? 'hard' : 'easy'} for ${level.grade}. ${level.fit === 'above' ? 'Use a simpler text, or make an adapted text the main reading. A glossary and read-aloud help students, but they do not change this result.' : 'Check whether students need a more complex text.'}`);
     });
   } else if (evidence.primaryWithCurrentComplexityEvidenceIds.length === 0) {
     if (status === 'Aligned') status = 'Partially Aligned';
@@ -2050,6 +2050,11 @@ function computeContentAccessibility(artifacts, harvest, gradeLevel) {
   const implicitImageExamples = [];
   let implicitImageCount = 0;
   let longestUnbrokenPassage = 0;
+  // Where each picture without a text alternative sits, so a fix can describe that exact picture.
+  const missingAlt = [];
+  const noteMissingAlt = function (item, at) {
+    if (missingAlt.length < 60) missingAlt.push(Object.assign({ id: item.id == null ? null : String(item.id), type: item.type }, at));
+  };
 
   // Image reference patterns
   const imgRefRe = /\b(see\s+(?:the\s+)?(?:image|figure|diagram|chart|picture|photo|illustration))\b|\b(as\s+shown\s+(?:in\s+)?(?:the\s+)?(?:image|figure|diagram))\b|\b((?:image|figure|diagram)\s+(?:\d+|above|below))\b/gi;
@@ -2078,61 +2083,60 @@ function computeContentAccessibility(artifacts, harvest, gradeLevel) {
 
     // Count images and alt coverage
     if (item.type === 'image') {
-      const panels = d && d.visualPlan && Array.isArray(d.visualPlan.panels)
-        ? d.visualPlan.panels.filter(function (p) { return p && p.imageUrl; })
-        : [];
-      if (panels.length > 0) {
-        panels.forEach(function (p) {
+      const allPanels = d && d.visualPlan && Array.isArray(d.visualPlan.panels) ? d.visualPlan.panels : [];
+      if (allPanels.some(function (p) { return p && p.imageUrl; })) {
+        allPanels.forEach(function (p, panel) {
+          if (!p || !p.imageUrl) return;
           totalImages++;
           if (String(p.alt || p.altText || '').trim() || p.decorative === true) {
             imagesWithAlt++;
-          }
+          } else noteMissingAlt(item, { panel: panel });
         });
       } else {
         totalImages++;
         // Captions and titles are not substitutes for a programmatic text alternative.
         if (d && (String(d.altText || d.alt || '').trim() || d.decorative === true)) {
           imagesWithAlt++;
-        }
+        } else noteMissingAlt(item, {});
       }
     } else if (item.type === 'concept-sort') {
       // Concept Sort cards only carry images when card visuals were generated;
       // text-only sorts must not be penalized as images missing alt text.
       const sortItems = d && Array.isArray(d.items) ? d.items : [];
-      sortItems.forEach(function (card) {
+      sortItems.forEach(function (card, index) {
         if (!card || !(card.image || card.imageUrl)) return;
         totalImages++;
         if (String(card.imageAlt || card.altText || card.alt || '').trim() || card.imageDecorative === true || card.decorative === true) {
           imagesWithAlt++;
-        }
+        } else noteMissingAlt(item, { item: index });
       });
     } else if (item.type === 'timeline') {
       const timelineItems = d && Array.isArray(d.items) ? d.items : [];
-      timelineItems.forEach(function (ev) {
+      timelineItems.forEach(function (ev, index) {
         if (!ev || !(ev.image || ev.imageUrl)) return;
         totalImages++;
         if (String(ev.alt || ev.altText || ev.imageAlt || '').trim() || ev.decorative === true || ev.imageDecorative === true) {
           imagesWithAlt++;
-        }
+        } else noteMissingAlt(item, { item: index });
       });
     } else if (item.type === 'glossary') {
       const glossaryItems = Array.isArray(d) ? d : (d && Array.isArray(d.terms) ? d.terms : []);
-      glossaryItems.forEach(function (entry) {
+      glossaryItems.forEach(function (entry, index) {
         if (!entry || !(entry.imageUrl || entry.image)) return;
         totalImages++;
         if (String(entry.imageAlt || entry.altText || entry.alt || '').trim() || entry.imageDecorative === true || entry.decorative === true) {
           imagesWithAlt++;
-        }
+        } else noteMissingAlt(item, { item: index });
       });
     } else if (item.type === 'quiz') {
       const quizQuestions = d && Array.isArray(d.questions) ? d.questions : [];
-      quizQuestions.forEach(function (q) {
+      quizQuestions.forEach(function (q, question) {
         if (!q) return;
         if (q.imageUrl) {
           totalImages++;
           if (String(q.imageAltText || q.imageAlt || q.altText || q.alt || '').trim() || q.imageDecorative === true || q.decorative === true) {
             imagesWithAlt++;
-          }
+          } else noteMissingAlt(item, { question: question });
         }
         const optImgs = Array.isArray(q.optionImageUrls) ? q.optionImageUrls : (Array.isArray(q.optionImages) ? q.optionImages : []);
         if (optImgs.length) {
@@ -2142,18 +2146,18 @@ function computeContentAccessibility(artifacts, harvest, gradeLevel) {
             const optAlt = Array.isArray(q.optionImageAltTexts) ? q.optionImageAltTexts[optIdx] : '';
             if (String(optAlt || '').trim()) {
               imagesWithAlt++;
-            }
+            } else noteMissingAlt(item, { question: question, option: optIdx });
           });
         }
       });
     } else if (item.type === 'memory-aid') {
       const maCards = d && Array.isArray(d.cards) ? d.cards : [];
-      maCards.forEach(function (card) {
+      maCards.forEach(function (card, index) {
         if (!card || !(card.visualImage || card.image || card.imageUrl)) return;
         totalImages++;
         if (String(card.visualAlt || card.imageAlt || card.altText || card.alt || '').trim() || card.visualDecorative === true || card.imageDecorative === true || card.decorative === true) {
           imagesWithAlt++;
-        }
+        } else noteMissingAlt(item, { card: index });
       });
     }
     // Also count inline images in HTML-like content
@@ -2163,7 +2167,7 @@ function computeContentAccessibility(artifacts, harvest, gradeLevel) {
         totalImages++;
         if (/alt\s*=\s*"[^"]*"/i.test(tag) || /alt\s*=\s*'[^']*'/i.test(tag)) {
           imagesWithAlt++;
-        }
+        } else noteMissingAlt(item, { inline: true });
       });
     }
   });
@@ -2212,6 +2216,7 @@ function computeContentAccessibility(artifacts, harvest, gradeLevel) {
     colorOnlyExamples: colorOnlyExamples.slice(0, 6),
     implicitImageExamples: implicitImageExamples.slice(0, 6),
     implicitImageCount,
+    missingAlt,
     recommendations,
     wcagConformanceAssessment: false,
     notes: 'Deterministic scan for selected accessibility indicators: explicit text alternatives, color-only language, and passage length. This is not a WCAG conformance assessment; manual and rendered-content testing are still required.',
@@ -4268,7 +4273,7 @@ async function attachOfflineGlossaryPictures(entries, signal) {
 
 function normalizeGenerationSeed(type, raw) {
     if (raw && raw.kind === 'word-list') {
-        if (type !== 'glossary' && type !== 'concept-sort' && type !== 'sentence-frames' && type !== 'memory-aid') throw _wordListError('Word lists currently create a Glossary, a Concept Sort, Writing Scaffolds or Memory Aids. Choose one of those.');
+        if (type !== 'glossary' && type !== 'concept-sort' && type !== 'sentence-frames' && type !== 'memory-aid') throw _wordListError('Word lists currently create a Glossary, a Concept Sort, Writing Supports or Memory Aids. Choose one of those.');
         const seed = normalizeWordListSeed(raw);
         // The built-in dictionary only makes glossaries; other word-list resources keep their AI path.
         if (seed.dictionary && type !== 'glossary') delete seed.dictionary;
@@ -4351,6 +4356,9 @@ const normalizeFaqItems = (raw) => _unwrapGeneratedList(raw, ['faqs', 'faq', 'qu
     if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
     const entry = { question: _generatedText(item.question) || _generatedText(item.q), answer: _generatedText(item.answer) || _generatedText(item.a) };
     ['question_en', 'answer_en'].forEach(key => { const text = _generatedText(item[key]); if (text) entry[key] = text; });
+    // The quote the model says supports the answer. The FAQ view checks it against the passage.
+    const evidence = _generatedText(item.evidence).slice(0, 400);
+    if (evidence) entry.evidence = evidence;
     return entry.question && entry.answer ? entry : null;
 }).filter(Boolean);
 
@@ -8197,7 +8205,7 @@ ${_itemsBlock}`;
             },
             "grammar": ["..."],
             "depthOfKnowledge": { "level": 2, "reason": "...", "ideas": ["..."] },
-            "learnerBarriers": { "backgroundKnowledge": ["..."], "figurativeLanguage": ["\"exact phrase\" (brief plain-language meaning)"], "textStructure": [], "biasRepresentation": [] },
+            "learnerBarriers": { "backgroundKnowledge": ["..."], "figurativeLanguage": ["\\"exact phrase\\" (brief plain-language meaning)"], "textStructure": [], "biasRepresentation": [] },
             "sourceLanguage": "English language name"
           }
           ${differentiationContext}
@@ -8475,8 +8483,9 @@ ${_itemsBlock}`;
             ${effCustomInstructions ? `Custom Instructions: ${effCustomInstructions}` : ''}
             ${_xlate.enabled ? `Provide ${glossLang} translations for every question and answer.` : 'Do NOT provide translations.'}
             ${dialectInstruction}
-            Format: Return ONLY a JSON array of objects with "question", "answer" ${_xlate.enabled ? ', "question_en", "answer_en"' : ''} keys.
-            Example: [{"question": "Why is the sky blue? ☁️", "answer": "...", "question_en": "...", "answer_en": "..."}]
+            ${_faqTopic ? '' : 'For each item also give "evidence": one short quote (25 words or fewer) copied word for word from the text, showing where the text supports the answer. Keep the quote in the language of the text: do not translate, shorten or reword it. If no single passage supports the answer, use an empty string.'}
+            Format: Return ONLY a JSON array of objects with "question", "answer"${_faqTopic ? '' : ', "evidence"'} ${_xlate.enabled ? ', "question_en", "answer_en"' : ''} keys.
+            Example: [{"question": "Why is the sky blue? ☁️", "answer": "..."${_faqTopic ? '' : ', "evidence": "exact words from the text"'}, "question_en": "...", "answer_en": "..."}]
             ${differentiationContext}
             ${_faqTopic ? `Topic: "${_faqTopic}"` : `Text: "${textToProcess}"`}
         `;
@@ -10112,21 +10121,37 @@ ${modeListForAuto}
              if (orphanCount) {
                  addToast(t('concept_sort.orphans_generated', { count: orphanCount }), 'warning');
              }
-             const wordCount = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
-             const itemsAreShort = content.items.length > 0 && content.items.every(it => wordCount(it.content) <= 6);
+             // "Auto" (the default) gives every card a visual whenever image generation is available.
+             // Until 2026-12-14 it also needed every card to be six words or fewer and a cloud text
+             // model, so a sort with sentence-length cards came with no visuals at all.
+             const conceptImagesAvailable = (() => {
+                 try {
+                     if (window.AlloImageGeneration?.isEnabled() === false) return false;
+                     if (!_gdAiUsable('images', callImagen)) return false;
+                     const route = typeof window.__alloImageRoute === 'function' ? window.__alloImageRoute() : null;
+                     return !route || route.create !== 'off';
+                 } catch (_) { return false; }
+             })();
              const shouldGenerateImages =
                  conceptImageMode === 'always' ||
-                 (!usesLocalTextBackend && conceptImageMode === 'auto' && itemsAreShort);
+                 (conceptImageMode === 'auto' && conceptImagesAvailable);
              if (window.AlloImageGeneration?.isEnabled() !== false && shouldGenerateImages && content.items.length > 0) {
                  setGenerationStep('Generating card visuals...');
                  addToast(t('toasts.generating_card_visuals'), "info");
-                 // POOL_SIZE was 5, dropped to 2 to reduce concurrent rate-limit
-                 // triggers on Imagen. callImagen has its own centralized 3-attempt exponential
-                 // backoff (1s/2s/4s, see AlloFlowANTI.txt:13021), but when 5
-                 // requests fire at once and the first hits a 429, the others
-                 // are already in flight and exhaust their retries within ~7s.
-                 // Smaller pool + a final-pass sweep recovers more cards.
+                 // Two at a time. The image call makes one request and does not retry, so a card
+                 // refused for too many requests is left for the sweep below.
                  const POOL_SIZE = 2;
+                 const RATE_LIMIT_WAIT_MS = 8000;
+                 const isRateLimit = (e) => !!e && (e.status === 429 || e.httpStatus === 429
+                     || /\b429\b|quota|rate.?limit|resource_exhausted/i.test(String(e.message || '')));
+                 const waitFor = async (ms) => {
+                     for (let waited = 0; waited < ms; waited += 250) {
+                         throwIfGenerationAborted();
+                         await new Promise(r => setTimeout(r, Math.min(250, ms - waited)));
+                     }
+                     throwIfGenerationAborted();
+                 };
+                 let rateLimited = false;
                  const generateOne = async (item) => {
                      try {
                          const _csDeckStyle = (conceptSortImageStyle || universalImageStyle || '').trim();
@@ -10136,26 +10161,34 @@ ${modeListForAuto}
                          return { ...item, image: imageUrl };
                      } catch (e) {
                          if ((e && e.name === 'AbortError') || (generationSignal && generationSignal.aborted)) throw e;
+                         if (isRateLimit(e)) rateLimited = true;
                          warnLog("Card image gen failed", e);
                          return item;
                      }
                  };
                  const output = new Array(content.items.length);
                  for (let i = 0; i < content.items.length; i += POOL_SIZE) {
+                     // After a refusal for too many requests, the rest wait for the sweep
+                     // instead of being refused one after another.
+                     if (rateLimited) { for (let k = i; k < content.items.length; k++) output[k] = content.items[k]; break; }
                      const batch = content.items.slice(i, i + POOL_SIZE);
                      const results = await Promise.all(batch.map(generateOne));
                      results.forEach((r, j) => { output[i + j] = r; });
                  }
-                 // Final-pass retry sweep: any items still without images get a
-                 // second chance with serialized calls + 750ms gap. Catches
-                 // stragglers that hit transient rate limits during the burst.
-                 // Doesn't retry items that came back without images for safety
-                 // reasons (those would fail again the same way).
+                 // Sweep: each card still without a visual gets one more try, one at a time.
+                 // After a rate limit it first waits, and it stops at a second rate limit
+                 // rather than spend requests that will be refused.
                  const stillMissingIdx = output
                      .map((it, idx) => (!it || !it.image) ? idx : -1)
                      .filter(idx => idx >= 0);
                  if (stillMissingIdx.length > 0) {
-                     setGenerationStep(`Retrying ${stillMissingIdx.length} card visual${stillMissingIdx.length === 1 ? '' : 's'}...`);
+                     const sweepLabel = `${stillMissingIdx.length} card visual${stillMissingIdx.length === 1 ? '' : 's'}`;
+                     if (rateLimited) {
+                         setGenerationStep(`Image limit reached. Waiting a moment before ${sweepLabel}...`);
+                         await waitFor(RATE_LIMIT_WAIT_MS);
+                     }
+                     setGenerationStep(rateLimited ? `Making ${sweepLabel}...` : `Retrying ${sweepLabel}...`);
+                     rateLimited = false;
                      for (const idx of stillMissingIdx) {
                          const item = output[idx];
                          if (!item) continue;
@@ -10163,11 +10196,8 @@ ${modeListForAuto}
                          if (refreshed && refreshed.image) {
                              output[idx] = refreshed;
                          }
-                         // 750ms gap so the rate-limit window has time to clear
-                         // between retries. Total worst case: N × (callImagen
-                         // retries up to ~7s + 750ms gap) = ~8s per missing card.
-                         // For typical 8-card decks with 2-3 stragglers, ~16-24s.
-                         await new Promise(r => setTimeout(r, 750));
+                         if (rateLimited) break;
+                         await waitFor(750);
                      }
                  }
                  // Recount AFTER the sweep so the warning toast reflects what

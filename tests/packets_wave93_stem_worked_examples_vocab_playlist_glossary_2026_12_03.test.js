@@ -300,11 +300,18 @@ describe('Wave 93 Task 3: 7/7 Starter Unit Arc Glossaries & 1-Click Loader in Un
       'packet_playlist_builder.js',
     ]);
     const PL = ctx.AlloPacketPlaylist;
-    expect(PL.STARTER_ARCS).toHaveLength(7);
+    // 2026-12-14: 12 arcs since 311a3ff572 added five K-8 Direct Instruction arcs (count pinned by
+    // packets_wave14_playlist_packs_2026_11_24.test.js). The Wave 93 seven keep their 6-term glossaries; each DI arc
+    // ships a 4-term ES+AR one (see packets_di_flow_breadth_all_2026_12_13.test.js). Every arc still has a glossary.
+    expect(PL.STARTER_ARCS).toHaveLength(12);
+    const isDiArc = (arc) => /_di_(?:g\d+|k\d)$/.test(arc.id);
+    expect(PL.STARTER_ARCS.filter(isDiArc).map((arc) => arc.id)).toEqual([
+      'arc_math_cra_di_g35', 'arc_lit_comp_di_g46', 'arc_foundations_di_k2', 'arc_stem_life_di_g58', 'arc_algebra_integers_di_g68',
+    ]);
     for (const arc of PL.STARTER_ARCS) {
       const sg = arc.suggestedGlossary || {};
       const keys = Object.keys(sg);
-      expect(keys.length, `${arc.id} suggestedGlossary`).toBe(6);
+      expect(keys.length, `${arc.id} suggestedGlossary`).toBe(isDiArc(arc) ? 4 : 6);
       for (const k of keys) {
         expect(typeof sg[k].es === 'string' && sg[k].es.trim().length > 0, `${arc.id}:${k}:es`).toBe(true);
         expect(typeof sg[k].ar === 'string' && sg[k].ar.trim().length > 0, `${arc.id}:${k}:ar`).toBe(true);
@@ -312,9 +319,11 @@ describe('Wave 93 Task 3: 7/7 Starter Unit Arc Glossaries & 1-Click Loader in Un
     }
 
     const page = mountPage('packets-playlist.html');
-    // Step 1 shows glossary cues on all 7 Starter Unit Arc cards
+    // Step 1 shows glossary cues on all Starter Unit Arc cards (2026-12-14: 12 cards, each cue with its arc's term count)
     const cues = page.d.querySelectorAll('[data-arc-glossary-cue]');
-    expect(cues).toHaveLength(7);
+    expect([...cues].map((cue) => cue.getAttribute('data-arc-glossary-cue'))).toEqual(
+      PL.STARTER_ARCS.map((arc) => String(Object.keys(arc.suggestedGlossary).length)),
+    );
 
     // Select Circuits, Levers & Angles arc -> Step 2
     page.d.querySelector('[data-arc-id="arc_stem_engineering_g58"]').click();

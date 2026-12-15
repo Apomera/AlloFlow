@@ -620,7 +620,7 @@ const InteractiveBlueprintCard = React.memo(({
       label: t('sidebar.tool_quiz') || 'Quiz'
     }, {
       value: 'sentence-frames',
-      label: t('sidebar.tool_scaffolds') || 'Sentence Frames'
+      label: t('sidebar.tool_scaffolds') || 'Writing Supports'
     }, {
       value: 'brainstorm',
       label: t('sidebar.tool_brainstorm') || 'Brainstorm'

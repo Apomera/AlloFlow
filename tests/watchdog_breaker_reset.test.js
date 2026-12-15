@@ -16,15 +16,21 @@ const pipe = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'ut
 describe('acl-1: the watchdog can actually stop the auto-continue loop', () => {
   it('fire() sets the stop ref BEFORE aborting the controller (mirrors the reset path)', () => {
     // The fire() body must contain the stop-ref set; the controller abort alone is insufficient.
-    const fireStart = host.indexOf('const fire = () => {');
-    expect(fireStart).toBeGreaterThan(0);
+    // 2026-12-14: cf737513fd moved the dead-man watchdog out of the host into
+    // PdfRepairMonitor.watchRepair (doc_pipeline_source.jsx). The host hands it the same two refs.
+    expect(host).toMatch(/monitor\.watchRepair\(\{[^}]*\bpdfAutoContinueAbortRef, pdfAutoContinueAbortCtrlRef,/);
+    const watchStart = pipe.indexOf('  watchRepair({');
+    expect(watchStart).toBeGreaterThan(0);
+    const fireStart = pipe.indexOf('const fire = () => {', watchStart);
+    expect(fireStart).toBeGreaterThan(watchStart);
+    expect(fireStart).toBeLessThan(pipe.indexOf('  watchAutoContinue({', watchStart));
     // Widened from 3200: fire() grew a set of ownership guards (it now bails
     // when another run owns the host or the abort controller has been replaced)
     // which pushed the stop-ref set past the old window. Both the set and the
     // ordering below are intact -- the slice was simply cutting before them.
     // Widened again (2026-08): the hidden-tab deferral + wake-grace comments
     // pushed the stop-ref set to ~7.6k into fire(); set + ordering unchanged.
-    const fireBody = host.slice(fireStart, fireStart + 9000);
+    const fireBody = pipe.slice(fireStart, fireStart + 9000);
     expect(fireBody).toMatch(/pdfAutoContinueAbortRef\.current = true;/);
     // ordering: the ref-set appears before the controller.abort() inside fire()
     expect(fireBody.indexOf('pdfAutoContinueAbortRef.current = true'))

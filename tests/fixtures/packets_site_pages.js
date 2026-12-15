@@ -10,6 +10,15 @@ export const PACKETS_SITE_PAGES = [
   'packets-qr.html', 'packets-read-along.html', 'packets-results.html', 'packets-rti.html', 'packets-sel.html',
   'packets-sound-check.html', 'packets-sound-skills-guide.html', 'packets-stem-lab.html',
   'packets-symbol-runner.html', 'packets-try.html', 'packets-verify.html',
-  'packets-vocab-lookup.html', 'packets-vocab.html', 'packets-voice.html'
+  'packets-vocab-lookup.html', 'packets-vocab.html', 'packets-voice.html',
+  // 2026-12-14: 21 pages added by the 2026-12-13 releases (311a3ff572, 47369aed58): the fourteen teaching studios,
+  // the two planners, Math Studio, Offline Quiz, Drive, District setup and Research. 36 -> 57.
+  'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
+  'packets-fluency-teach.html', 'packets-fraction-teach.html', 'packets-math-teach.html',
+  'packets-morphology-teach.html', 'packets-number-line-teach.html', 'packets-place-value-teach.html',
+  'packets-sentence-teach.html', 'packets-spelling-teach.html', 'packets-time-teach.html',
+  'packets-vocab-teach.html', 'packets-word-problem-teach.html',
+  'packets-lesson-block.html', 'packets-week-planner.html', 'packets-math-studio.html',
+  'packets-quiz-export.html', 'packets-drive.html', 'packets-district-setup.html', 'packets-research.html'
 ].sort();
 export const PACKETS_SITE_PLAN = 'Packets site plan OK (' + PACKETS_SITE_PAGES.length + ' pages)';

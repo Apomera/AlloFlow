@@ -1795,7 +1795,7 @@ function AdventureView(props) {
               var hasChoiceCite = choiceDraftCitations.validRefs.length > 0;
               var hasChoiceReason = hasAdventureReasoningCue(cTrim);
               return (
-                <div data-adventure-choice-readiness className="flex flex-wrap items-center gap-1.5 text-[11px]" aria-label="Live rationale check">
+                <div data-adventure-choice-readiness className="flex flex-wrap items-center gap-1.5 text-[11px]" role="group" aria-label="Live rationale check">
                   {hasSourceDrawer && (
                     <button
                       type="button"
@@ -2280,7 +2280,7 @@ function AdventureView(props) {
         var hasValidCite = draftCitations.validRefs.length > 0;
         var hasReasoning = hasAdventureReasoningCue(draftTrim);
         return (
-          <div data-adventure-draft-readiness className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]" aria-label="Live draft check">
+          <div data-adventure-draft-readiness className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]" role="group" aria-label="Live draft check">
             {targetMinWords && (
               <span data-adventure-ready-length={hasMinLen ? 'ok' : 'tip'} className={'rounded-full border px-2 py-0.5 font-semibold ' + (hasMinLen ? 'border-[var(--av-accent)] bg-[var(--av-wash)] text-[var(--av-accent)]' : 'border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-muted)]')}>
                 {hasMinLen ? ('✓ Length (' + wcNow + ' words)') : (wcNow + ' / ' + targetMinWords + '+ words')}

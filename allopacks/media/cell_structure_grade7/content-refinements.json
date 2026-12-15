@@ -309,13 +309,13 @@
     "resourceId": "cl-memory",
     "path": "data.cards.0.aiExample",
     "from": "A cell is a factory: the membrane is the security gate, the nucleus is the front office with the blueprints, the mitochondria are the power plant, the ribosomes are the assembly line, the ER is the hallway, and the Golgi is shipping and receiving.",
-    "to": "A cell is like a factory: a selective boundary, DNA library, ATP supply and protein assembly and processing areas. ER is a processing area, not just a hallway. No part thinks or chooses."
+    "to": "Think of a cell like a small factory. It has a gate, a DNA office, an ATP power source, and spots that build and sort proteins. The ER helps make and process items, not just move them. No cell part thinks or plans."
   },
   {
     "resourceId": "cl-memory",
     "path": "data.cards.0.mapping",
     "from": "Each department maps to one organelle by its job, so if you can say what a department does, you can say what the organelle does, and the reverse.",
-    "to": "Each comparison emphasizes a function. Explain one limitation: for example, not all proteins travel through ER and Golgi."
+    "to": "Each factory job matches a cell job. Also note one limit: not all proteins go through the ER and Golgi."
   },
   {
     "resourceId": "cl-memory",
@@ -351,13 +351,13 @@
     "resourceId": "cl-memory",
     "path": "data.cards.1.aiExample",
     "from": "W-C-V: Walls Catch Vapor? No: Wall, Chloroplast, Vacuole. Try 'Wilting Celery Vanishes' — a wall keeps celery crisp, a chloroplast keeps it green, an empty vacuole makes it wilt.",
-    "to": "W-C-V: Wall, Chloroplast, Vacuole. Picture a supported green cell with water storage. Then picture an onion bulb cell to remember that not every plant cell has chloroplasts."
+    "to": "W-C-V stands for Wall, Chloroplast, and Vacuole. Picture a firm green leaf cell holding water. Then picture a white onion bulb cell to recall that not every plant cell has chloroplasts."
   },
   {
     "resourceId": "cl-memory",
     "path": "data.cards.1.mapping",
     "from": "The three letters are the three plant-only parts, and the celery sentence hooks each letter to something you can see in a vegetable drawer.",
-    "to": "The letters name features of our photosynthetic plant model, not features exclusive to every plant cell."
+    "to": "These three letters list traits of our green leaf cell model, not traits found in every plant cell."
   },
   {
     "resourceId": "cl-memory",
@@ -399,7 +399,7 @@
     "resourceId": "cl-memory",
     "path": "data.cards.2.aiExample",
     "from": "Picture a mitochondrion as a crumpled sheet of paper stuffed in a bean. Crumpled means more surface in the same space, and more surface means more places to release energy. The shape IS the job.",
-    "to": "Picture a mitochondrion with a folded inner membrane. Folds provide area for proteins involved in ATP production; the model is not a literal crumpled paper ball."
+    "to": "Picture a mitochondrion with a deeply folded inner layer. The folds make more room for proteins that help make ATP. It is a tidy membrane, not a crumpled paper ball."
   },
   {
     "resourceId": "cl-sort",

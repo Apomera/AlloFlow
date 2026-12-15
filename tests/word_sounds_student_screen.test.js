@@ -117,7 +117,11 @@ describe('student header: one row', () => {
     // Everything else waits inside the closed More panel.
     expect(inClosedPanel(q('[data-ws-header-settings]'))).toBe(true);
     expect(inClosedPanel(q('[data-ws-activity-tabs]')), 'no fixed tab strip').toBe(true);
-    expect([...header.querySelectorAll('button')].filter((b) => !inClosedPanel(b))).toHaveLength(2);
+    // 2026-12-14: cf737513fd added a speech-speed shortcut beside More (pinned by word_sounds_support_rate_followup.test.js).
+    // It opens the More panel at the speed control, so the row now holds three buttons, named here so the count stays anchored.
+    const shown = [...header.querySelectorAll('button')].filter((b) => !inClosedPanel(b));
+    expect(shown.map((b) => (b.hasAttribute('data-ws-speed-shortcut') ? 'speed' : b === moreButton() ? 'more' : b.getAttribute('aria-label')))).toEqual(['speed', 'more', 'common.close']);
+    expect(shown[0].getAttribute('aria-controls')).toBe('ws-student-more-panel');
   });
 
   it('counts up as words are answered and shows a streak of three as a flame', async () => {

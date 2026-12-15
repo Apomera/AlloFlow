@@ -88,7 +88,8 @@
     const syllables = split ? { sentences: split,
       source: lesson.language === 'es' ? 'Spanish orthographic syllable rules (on-device)' : '' } : null;
     return { lesson, deviceVoice: true, sentences: lines.length, pages: items.length, recorded: recorded.length,
-      missing: lines.length - recorded.length, teacherClips, teacherRecorded, computerRecorded, voice, syllables };
+      missing: lines.length - recorded.length, teacherClips, teacherRecorded, computerRecorded, voice, syllables,
+      fluencyPath: items.some(item => item && item.fluencyPath === true) };
   }
   const api = { maxFile, tooLarge, clean, fromFile, match, forPlayer };
   if (typeof module === 'object' && module.exports) module.exports = api;

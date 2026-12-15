@@ -61,26 +61,40 @@ describe('PLT grade-band pack credential integrity', () => {
     const secondary = suites.find((entry) => entry.code === '5624').pack;
     const physicalAnswer = 'Provide safe movement, varied motor demands, accessible participation, appropriate breaks, and observation of individual needs while protecting instructional purpose.';
 
-    expect(middle.items.find((item) => item.id === 'plt5623-b1-015').prompt)
+    // 2026-12-14: 5f86c24e52 (2026-11-30) reworded two of the three prompts. Each still opens
+    // with its own band; the secondary one now asks about a "classroom and movement plan" (no
+    // recess in grades 7-12), and the band is no longer repeated after "learning".
+    const physicalPrompt = (pack, id) => pack.items.find((item) => item.id === id).prompt;
+    expect(physicalPrompt(middle, 'plt5623-b1-015'))
       .toContain('learning in grades 5\u20139');
-    expect(secondary.items.find((item) => item.id === 'plt5624-b1-015').prompt)
-      .toContain('learning in grades 7\u201312');
-    expect(early.items.find((item) => item.id === 'plt5621-b1-015').prompt)
-      .toContain('learning in preschool\u2013grade 3');
+    expect(physicalPrompt(middle, 'plt5623-b1-015'))
+      .toMatch(/^In a grades 5\u20139 setting, which recess and classroom plan .*physical development and learning/);
+    expect(physicalPrompt(secondary, 'plt5624-b1-015'))
+      .toBe('In a grades 7\u201312 setting, which classroom and movement plan best recognizes the relationship between physical development and learning?');
+    expect(physicalPrompt(early, 'plt5621-b1-015'))
+      .toBe('In a preschool\u2013grade 3 setting, which recess and classroom plan best recognizes the relationship between physical development and learning?');
     for (const [pack, id] of [
       [middle, 'plt5623-b1-015'], [secondary, 'plt5624-b1-015'],
       [early, 'plt5621-b1-015'],
     ]) expect(correctAnswer(pack, id)).toBe(physicalAnswer);
 
     const percentile = early.items.find((item) => item.id === 'plt5621-b1-073');
-    expect(percentile.choices.join('\n')).toContain('grade 2.5');
+    // 2026-12-14: 395cee1899 (2026-12-10) rewrote this item's three wrong choices, and the
+    // "grade 2.5" distractor went with them. What the recast protects still has to hold: no
+    // choice names a grade above the preschool-grade 3 band.
     expect(percentile.choices.join('\n')).not.toContain('grade 7.5');
-    expect(correctAnswer(early, percentile.id)).toBe('The score was as high as or higher than the scores of approximately 75 percent of the relevant norm group, not that 75 percent of items were correct.');
+    expect(percentile.choices.join('\n')).not.toMatch(/\bgrade\s+(?:[4-9]|1[0-2])(?:\.\d+)?\b/i);
+    expect(percentile.choices).toHaveLength(4);
+    // 2026-12-14: the two keys were reworded on 2026-11-21 (1f75aef80a / 3886848bbf) with the
+    // same meaning and in the same position.
+    expect(percentile.answerIndex).toBe(0);
+    expect(correctAnswer(early, percentile.id)).toBe('The score met or exceeded approximately 75 percent of the relevant reference group, not that 75 percent of items were answered correctly.');
 
     const gradeEquivalent = early.items.find((item) => item.id === 'plt5621-b1-074');
     expect(gradeEquivalent.prompt).toMatch(/second grader.*grade-equivalent score of 3\.2/i);
     expect(gradeEquivalent.prompt).not.toMatch(/fourth grader|6\.2/i);
-    expect(correctAnswer(early, gradeEquivalent.id)).toBe('On that test, the raw score matched the typical score of the referenced third-grade second-month group; it does not prove mastery of the third-grade curriculum or readiness for placement.');
+    expect(gradeEquivalent.answerIndex).toBe(1);
+    expect(correctAnswer(early, gradeEquivalent.id)).toBe('The raw score matched the typical performance of the referenced third-grade, month-2 group, not mastery of third-grade curriculum or placement readiness.');
 
     for (const { pack } of suites) {
       expect(JSON.stringify(pack.items)).not.toMatch(/\bgrades?\s+grades?\b|\bgrades?\s+(?:birth|preschool)\b/i);

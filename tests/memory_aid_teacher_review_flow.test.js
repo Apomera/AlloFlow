@@ -449,8 +449,13 @@ describe('fun-fact provenance and the student worksheet', () => {
 
   it('strips the teacher fact check at the live-session boundary but not from the teacher cloud history', () => {
     const sync = readFileSync(resolve(process.cwd(), 'firestore_sync_module.js'), 'utf8');
-    const session = sync.slice(sync.indexOf('function prepareSessionResourcesForWrite'), sync.indexOf('function prepareSessionResourcesForWrite') + 600);
+    // 2026-12-14: the function's first lines grew past the old 600-character window (blank-draft,
+    // student-artifact, word-help and quiz-key filters now run first), so read its whole body.
+    const sessionStart = sync.indexOf('function prepareSessionResourcesForWrite');
+    expect(sessionStart).toBeGreaterThan(-1);
+    const session = sync.slice(sessionStart, sync.indexOf('\n  function ', sessionStart + 1));
     expect(session).toContain('stripMemoryAidTeacherWorkingData(item)');
+    expect(session).toContain("sanitizeSessionValue(stripMemoryAidTeacherWorkingData(item), 'resource')");
     const cloud = sync.slice(sync.indexOf('function sanitizeHistoryForCloud'), sync.indexOf('function sanitizeHistoryForCloud') + 400);
     expect(cloud).not.toContain('stripMemoryAidTeacherWorkingData');
     expect(sync).toContain("const TEACHER_ONLY_MEMORY_AID_CARD_KEYS = ['factCheck', 'visualCheck'];");

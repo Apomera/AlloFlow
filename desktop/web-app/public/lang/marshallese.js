@@ -4203,7 +4203,7 @@
     "source_restored": "Jeje in jino eo aṃ ṃokta eṃōj an jeblak.",
     "ai_setup_name": "Kōpooj AI",
     "allobot_welcome_no_ai": "Iakwe! Ña AlloBot. Inaaj lewōj naan in jipañ ñe kwōj jerbal.",
-    "tool_sentence_frames": "Wāween jino jāntōj ko",
+    "tool_sentence_frames": "Kein jipañ jeje",
     "reading_current_pasted": "Jeje eo kar likūte kiō",
     "reading_form_adapted": "Jeje eo eṃōj ukōte ñan jipañ",
     "reading_form_original": "Jeje eo kein kajuṃaan",
@@ -6064,7 +6064,7 @@
     "dictionary_no_meanings": "Tikjinede eo ejjeḷọk an meḷeḷe eṃōj lale ñan naan in. Kwoṃaroñ ukot meḷeḷe eo ijelloḳin.",
     "dictionary_no_terms": "Kōjerbal Etale Jinoin Jeje mọkta, ak jino jān juon laajrak in naan.",
     "dictionary_no_terms_no_ai": "Jino jān juon laajrak in naan ñan kōjerbal tikjinede eo ilowaan.",
-    "dictionary_other_types_need_ai": "Kōjāān Ḷōṃṇak im Jipañ in Jeje rej aikuji AI. Kāālōt Laajrak in Naan ñan kōjerbal tikjinede eo ilowaan ijelloḳin.",
+    "dictionary_other_types_need_ai": "Kōjāān Ḷōṃṇak im Kein Jipañ Jeje rej aikuji AI. Kāālōt Laajrak in Naan ñan kōjerbal tikjinede eo ilowaan ijelloḳin.",
     "dictionary_unmatched": "Meḷeḷein tikjinede (ejjab ekkar ñan katak in)",
     "dictionary_unmatched_note": "Eñin ej meḷeḷe kajuon an tikjinede eo. Eaar jab ekkar ñan meḷeḷe in katak in, kōn menin eṃaroñ juon meḷeḷe eo juon an naan eo.",
     "download_vocab_worksheet": "Bōk Peij in Jerbal an Naan",
@@ -18994,7 +18994,9 @@
     "open_xp_progress": "Open My XP and Level Progress",
     "open_xp_progress_hint": "Open your level, XP points, and recent activity history",
     "voice_last_heard": "Ta kwōkar roñ?",
-    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session"
+    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session",
+    "cancelled_short": "Stopped",
+    "preparing_tools": "Loading lesson generation tools..."
   },
   "palette": {
     "aria": "AlloFlow command palette",
@@ -19053,7 +19055,18 @@
     "pin_favorite": "Pin to favorites",
     "pin_selected_favorite": "Pin selected command to favorites",
     "remove_favorite": "Kōṃakūt jān ko eṃṃan tata",
-    "remove_selected_favorite": "Remove selected command from favorites"
+    "remove_selected_favorite": "Remove selected command from favorites",
+    "expand": "Details",
+    "expand_progress": "Expand progress details",
+    "minimize_progress": "Minimize progress to a compact tab",
+    "progress_failed": "failed",
+    "progress_left": "left",
+    "progress_paused": "Paused",
+    "progress_ready": "ready",
+    "row_failed": "failed",
+    "row_queued": "queued",
+    "row_ready": "ready",
+    "row_running": "in progress"
   },
   "voice_engine": {
     "preparing": "Ej kōppojak engine in ainikien...",

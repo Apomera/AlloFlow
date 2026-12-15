@@ -91,7 +91,11 @@ function wordsOf(doc) {
     for (const name of ['aria-label', 'title', 'alt', 'placeholder']) if (node.hasAttribute(name)) shown.push(node.getAttribute(name));
     if (node.tagName === 'META' && node.getAttribute('name') === 'description') shown.push(node.getAttribute('content'));
   }
-  return squash(shown.join(' \n ')).split(WHAT_A_CHECK_IS).join(' ');
+  // 2026-12-14: the shared top menu links to "Offline Quiz & Paper Exit Ticket" (packets-quiz-export.html, added 12-13) and
+  // "RTI studies and local norms" (packets-rti.html, added 12-12): other tools in the nav, not this page's words for a check.
+  return squash(shown.join(' \n ')).split(WHAT_A_CHECK_IS).join(' ')
+    .split('Offline Quiz & Paper Exit Ticket').join(' ')
+    .split('RTI studies and local norms').join(' ');
 }
 // The words packets-check.js can put on the page: its quoted strings, comments left out.
 function stringsOf(source) {
@@ -381,7 +385,7 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-13 (release b) from about 0.6 MB: the engine carries two-tab, time-up-away and failed-sound handling.
     // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
     // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 3.5 MB.');
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 3.9 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
     // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
     // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
@@ -397,7 +401,8 @@ describe('the page as files', () => {
     // Re-pinned 2026-12-09 from 3.35: the paper-score form and classroom bundle (674ad195a5) and the Word Sounds loader's
     // 12-08/09 Packets work bring the scripts to ~3.37 MB; the page now says "about 3.4 MB".
     // 2026-12-11: 3.459 MB across the fourteen scripts. Match the visible estimate to one decimal place.
-    expect(megabytes.toFixed(1)).toBe('3.5');
+    // 2026-12-14: 3.936 MB after the 12-12 and 12-13 releases (3.82, 3.92, 3.94); the page now says "about 3.9 MB".
+    expect(megabytes.toFixed(1)).toBe('3.9');
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),

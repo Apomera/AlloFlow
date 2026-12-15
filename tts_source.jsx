@@ -53,6 +53,26 @@ const createTTS = (deps) => {
         }
         return id;
     };
+    // A retired Gemini TTS model answers 404. Its successor is tried once per session.
+    const TTS_MODEL_SUCCESSORS = { 'gemini-2.5-flash-preview-tts': 'gemini-3.8-flash-tts' };
+    const _liveTtsModel = (model) => {
+        const id = String(model == null ? '' : model).replace(/^models\//, '').trim();
+        const swap = state.ttsModelSwap;
+        return (swap && swap.from === id && swap.to) || model;
+    };
+    // True when a 404 on this model should be retried on its successor.
+    const _swapRetiredTtsModel = (failed) => {
+        const swap = state.ttsModelSwap;
+        if (swap && swap.to === failed) {
+            state.ttsModelSwap = { from: swap.from, to: '' };
+            console.warn('[TTS] ' + failed + ' also answered 404. Back to ' + swap.from + '.');
+            return false;
+        }
+        if (swap || !Object.prototype.hasOwnProperty.call(TTS_MODEL_SUCCESSORS, failed)) return false;
+        state.ttsModelSwap = { from: failed, to: TTS_MODEL_SUCCESSORS[failed] };
+        console.warn('[TTS] ' + failed + ' answered 404. Using ' + state.ttsModelSwap.to + ' for this session.');
+        return true;
+    };
 
     // The managed AI v1 contract permits reviewed text inference only. These
     // legacy speech routes bypass AIProvider, so enforce its media denial at
@@ -525,7 +545,7 @@ const createTTS = (deps) => {
             try {
                 // bare: the retry after Gemini read the word framing aloud (see the length check below).
                 const attempt = async (bare) => {
-            const safeRequestedModel = _validateTtsModelId(requestedModel);
+            const safeRequestedModel = _validateTtsModelId(_liveTtsModel(requestedModel));
             const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${safeRequestedModel}:generateContent`;
             const url = baseUrl;
             const decodeBase64 = (base64) => {
@@ -620,6 +640,11 @@ const createTTS = (deps) => {
                   console.warn(`[TTS] Transient error (${response.status}). Caller will retry...`);
                   throw new Error(`TTS Transient Error (${response.status})`);
                 }
+                if (response.status === 404 && _swapRetiredTtsModel(safeRequestedModel)) {
+                  const retired = new Error('TTS Transient Error (404 model retired)');
+                  retired.ttsModelRetired = true;
+                  throw retired;
+                }
                 const errorBody = await awaitTtsHardDeadline(response.text(), Math.max(1, fetchTimeoutMs - (Date.now() - fetchStartedAt)), () => {
                   watchdogFired = true;
                   try { watchdogController?.abort(); } catch (_) {}
@@ -671,13 +696,20 @@ const createTTS = (deps) => {
               throw err;
             }
                 };
+                // One immediate retry when the model was just swapped for its successor.
+                const attemptLive = async (bare) => {
+                    try { return await attempt(bare); } catch (retired) {
+                        if (!retired || !retired.ttsModelRetired) throw retired;
+                        return attempt(bare);
+                    }
+                };
                 let taskResult;
                 try {
-                    taskResult = await attempt(false);
+                    taskResult = await attemptLive(false);
                 } catch (framingError) {
                     if (!framingError || !framingError.wordFramingRead) throw framingError;
                     _ttsTrace('fetch:word-framing-retry', { chars: text.length });
-                    taskResult = await attempt(true);
+                    taskResult = await attemptLive(true);
                 }
                 _ttsTrace('fetch:ok', { ms: Date.now() - taskStartedAt, voice: safeVoice });
                 return taskResult;
@@ -2280,7 +2312,7 @@ let piperLoadPromise = null;
                     _assertCloudTtsAllowed();
                     _assertTtsNotOffOrMuted();
                     console.log("[TTS-Bot] 🔄 Queue slot acquired, making API call...");
-                    const safeDirectModel = _validateTtsModelId(_directModel);
+                    const safeDirectModel = _validateTtsModelId(_liveTtsModel(_directModel));
                     const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${safeDirectModel}:generateContent`;
                     const url = baseUrl;
                     const decodeBase64 = (base64) => {
@@ -2353,6 +2385,7 @@ let piperLoadPromise = null;
                         console.warn(`[TTS-Bot] ❌ Transient error (${response.status}). Will retry...`);
                         throw new Error(`TTS Transient Error (${response.status})`);
                       }
+                      if (response.status === 404 && _swapRetiredTtsModel(safeDirectModel)) throw new Error('TTS Transient Error (404 model retired)');
                       const errorBody = await awaitTtsHardDeadline(
                         response.text().catch(() => ''),
                         remainingBodyMs(),

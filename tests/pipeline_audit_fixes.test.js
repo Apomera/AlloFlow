@@ -108,7 +108,10 @@ describe('Canvas-test fixes (2026-06-23): conformance overclaim, re-scan save, r
     // current veraPDF pass is now labelled as automated checks only, never "Conformant".
     const block = sliceBetween(dp, "_pevSum.overall === 'FAIL' && _headlineTier === 'pass'", '// Reliability block', { file: 'doc_pipeline_source.jsx', label: 'headline floor block' });
     expect(block).toMatch(/_vera && _vera\.compliant === true && hasChecks && _headlineTier === 'pass'/);
-    expect(block).toMatch(/conformanceLabel = 'No failures in veraPDF automated checks \(ISO 14289-1\)'/);
+    // 2026-12-14: 47369aed58 (PDF/UA-2 export) names the standard from the validated profile, so the label
+    // is built from _isoStd: ISO 14289-1 unless the run or the veraPDF result says UA-2.
+    expect(block).toContain("const _isoStd = _isUa2 ? 'ISO 14289-2' : 'ISO 14289-1';");
+    expect(block).toContain("conformanceLabel = 'No failures in veraPDF automated checks (' + _isoStd + ')';");
     expect(block).not.toMatch(/'Conformant/);
   });
   it('the veraPDF section shows a STALE note (not "PASSES") when there is no current tagged PDF', () => {

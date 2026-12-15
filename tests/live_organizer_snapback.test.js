@@ -96,7 +96,8 @@ describe('organizer view mode is not a side effect of earning points', () => {
     const start = anti.indexOf('// Student organizer view mode in a live session.');
     const end = anti.indexOf('sessionData?.interactiveOrganizer?.type]);', start);
     const effect = anti.slice(start, end);
-    const bail = effect.indexOf("if (sessionData?.interactiveOrganizer?.type) return;");
+    // 2026-12-14: since 4f44d6326a the bail-out also leaves the map view (setIsInteractiveMap(false)) before returning.
+    const bail = effect.search(/if \(sessionData\?\.interactiveOrganizer\?\.type\) (?:return;|\{ setIsInteractiveMap\(false\); return; \})/);
     const force = effect.indexOf('setIsInteractiveMap(true);');
     expect(bail, 'an armed activity should stop the forced map view').toBeGreaterThan(-1);
     expect(force, 'the bail-out must come first').toBeGreaterThan(bail);

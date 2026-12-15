@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
@@ -253,7 +254,7 @@ describe('Wave 32 Presentation Mode Visuals & Transition Animations (2026-12-13)
       'packets-try.js',
       'packets.css',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of files) {
       const rootHash = sha256(f);
       for (const m of mirrors) {

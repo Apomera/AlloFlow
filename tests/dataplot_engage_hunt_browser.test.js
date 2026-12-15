@@ -82,7 +82,15 @@ describe('real touch on the 6-8 draw-your-line handles', () => {
   it('a finger just off the small handle still grabs it', async () => {
     const { page, context, cdp } = await open({ points: P }, { width: 320 });
     const a = await box(page, handle('yA'));
-    await finger(cdp, page, { x: a.x - 11, y: a.y - 9 }, { x: a.x - 11, y: a.y + 41 });
+    // 2026-12-14: the off-handle point is taken from the rendered sizes, not a fixed (-11, -9). The 11-21 stage card
+    // (1f75aef80a) pads the chart, so at 320 px the transparent hit circle is 27 px across (was 29) and the old point,
+    // 14.2 px out and 0.3 px inside the old circle, fell 0.7 px outside it. Same bearing, 1 px inside the circle's edge.
+    const hit = await box(page, '[data-dataplot-my-handle-hit="yA"]');
+    const reach = Math.min(hit.w, hit.h) / 2 - 1;
+    expect(Math.min(hit.w, hit.h), 'touch target (WCAG 2.5.8)').toBeGreaterThanOrEqual(24);
+    expect(reach, 'the finger starts off the visible handle').toBeGreaterThan(Math.max(a.w, a.h) / 2 + 3);
+    const off = { x: a.x - reach * 11 / Math.hypot(11, 9), y: a.y - reach * 9 / Math.hypot(11, 9) };
+    await finger(cdp, page, off, { x: off.x, y: off.y + 50 });
     const d = await live(page);
     expect(await cancels(page)).toBe(0);
     expect(d.myLine && d.myLine.moved).toBe(true);

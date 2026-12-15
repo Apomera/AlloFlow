@@ -260,22 +260,30 @@ describe('W3-C5: CSV/TSV RFC 4180 parity, XLSX truncation dedup & transcript HTM
   it('both misc_handlers_source and view_pdf_audit_source handle BOM, quoted newlines, "" escapes, jagged rows, and pipes', () => {
     for (const [label, src, startMarker, endMarker] of [
       ['misc_handlers', MISC_SRC, 'if (/\\.(csv|tsv)$/i.test(file.name)) {', 'if (text.trim().length < 5)'],
-      ['view_pdf_audit', VIEW_SRC, "if (/\\.(csv|tsv)$/i.test(file.name || '')) {", '          }\n          if (!textValue || !textValue.trim())'],
+      // 2026-12-14: 311a3ff572 moved the view's CSV lane out of the FileReader callback into
+      // _alloConvertBatchTextOrSheetPayload(fileName, base64, fileObj, session), which the batch reader
+      // calls with file.name. The same parser now reads the name from its `fileName` parameter.
+      ['view_pdf_audit', VIEW_SRC, "if (/\\.(csv|tsv)$/i.test(fileName || '')) {", '    }\n    if (!textValue || !textValue.trim())'],
     ]) {
       const snippet = sliceBetween(src, startMarker, endMarker);
       const isView = label === 'view_pdf_audit';
       const fn = new Function(
-        'file', isView ? 'textValue' : 'text',
+        isView ? 'fileName' : 'file', isView ? 'textValue' : 'text',
         snippet + '\nreturn ' + (isView ? 'textValue' : 'text') + ';'
       );
       const csv = '\uFEFF"Name","Notes","Score"\r\n"Ada ""Ace""","Line 1\nLine 2 | ok"\r\n"Ben","Solo",95\r\n';
-      const md = fn({ name: 'grades.csv' }, csv);
+      const md = fn(isView ? 'grades.csv' : { name: 'grades.csv' }, csv);
       expect(md, label).toContain('# grades');
       expect(md, label).toContain('| Name | Notes | Score |');
       expect(md, label).toContain('| --- | --- | --- |');
       expect(md, label).toContain('| Ada "Ace" | Line 1 Line 2 \\| ok |  |');
       expect(md, label).toContain('| Ben | Solo | 95 |');
     }
+    // The view lane tested above is the one the batch reader runs, with the picked file's own name.
+    const converterAt = VIEW_SRC.indexOf('const _alloConvertBatchTextOrSheetPayload = async (fileName, base64, fileObj, session) => {');
+    expect(converterAt).toBeGreaterThan(-1);
+    expect(VIEW_SRC.indexOf("if (/\\.(csv|tsv)$/i.test(fileName || '')) {")).toBeGreaterThan(converterAt);
+    expect(VIEW_SRC).toContain('base64 = await _alloConvertBatchTextOrSheetPayload(file.name, base64, file, session);');
   });
 
   it('neither misc_handlers nor view_pdf_audit appends a duplicate XLSX truncation note', () => {

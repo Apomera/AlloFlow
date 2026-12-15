@@ -258,11 +258,22 @@ describe('Wave 149: Critical Export Fixes, Check-Mode Integrity, OOXML RTL, & Re
     expect(mathCheckXml).not.toContain('Make 10 first');
 
     // 3. Sound Skills Check & Word Reading CAT hide all 5 teacher controls in Student mode
+    // 2026-12-14: both lists grew when teacher controls were added (674ad195a5, fa4ff5a8f9: teacher script, teach
+    // links, word cards, copy missed, live spelling / chaining). The list is now read from the statement that hides it
+    // in Student mode: it still starts with the five, and the newer teacher controls are in it too.
+    const hiddenInStudentMode = (src) => {
+      const m = src.match(/\[((?:'[a-z-]+'(?:, )?)+)\]\.forEach\(function \(id\) \{\s*if \(\$\(id\)\) \$\(id\)\.hidden = hideTeacher;\s*\}\);/);
+      return m ? m[1].split(', ').map((s) => s.slice(1, -1)) : [];
+    };
     const scSrc = read('packets-sound-check.js');
-    expect(scSrc).toContain("['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice']");
+    const scHidden = hiddenInStudentMode(scSrc);
+    expect(scHidden.slice(0, 5)).toEqual(['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice']);
+    expect(scHidden).toEqual(expect.arrayContaining(['sc-open-script', 'sc-open-teach', 'sc-word-cards', 'sc-copy-missed', 'sc-spelling-live', 'sc-chain-live']));
     expect(scSrc).toContain("alloflow-packets-packs-udl/1");
     const catSrc = read('packets-cat.js');
-    expect(catSrc).toContain("['cat-open-results', 'cat-download-docx', 'cat-copy-summary', 'cat-print-summary', 'cat-make-practice']");
+    const catHidden = hiddenInStudentMode(catSrc);
+    expect(catHidden.slice(0, 5)).toEqual(['cat-open-results', 'cat-download-docx', 'cat-copy-summary', 'cat-print-summary', 'cat-make-practice']);
+    expect(catHidden).toEqual(expect.arrayContaining(['cat-open-script', 'cat-teach-sounds']));
     expect(catSrc).toContain('loadedPool.label || loadedPool.poolId || loadedPool.id');
     expect(catSrc).toContain("alloflow-packets-packs-udl/1");
   });

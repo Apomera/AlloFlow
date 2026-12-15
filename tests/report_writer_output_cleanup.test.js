@@ -7,7 +7,10 @@ function between(first, last) {
   return source.slice(start, end);
 }
 const exportSource = between('        const exportJSON = async () => {', '        // The incoming JSON');
-const printSource = between('        const printReport = async () => {', '        const printHtmlArgs =');
+// 2026-12-14: since 47369aed58 printReport writes sanitizeHtml(html). The module declares that
+// sanitizer directly above printReport, so the slice starts there and the real one rides along.
+const printSource = between('        const sanitizeHtml = (rawDocHtml) => {', '        const printHtmlArgs =');
+if (!printSource.includes('        const printReport = async () => {') || !printSource.includes('w.document.write(sanitizeHtml(html));')) throw new Error('Report output anchors changed');
 // fec534c0da made exportJSON/printReport async behind allowReadableExportAsync (protected-workspace approval).
 const sentinel = 'SYNTHETIC CLINICAL EXPORT SENTINEL';
 afterEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); });

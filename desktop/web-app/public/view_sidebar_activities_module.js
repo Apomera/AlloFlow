@@ -511,7 +511,7 @@ function ConceptSortPanel(props) {
       onChange: (e) => setConceptImageMode(e.target.value),
       className: `${SIDEBAR_PANEL_UI.control} text-xs`
     },
-    /* @__PURE__ */ React.createElement("option", { value: "auto" }, t("concept_sort.card_visuals_auto") || "Auto (only on short items)"),
+    /* @__PURE__ */ React.createElement("option", { value: "auto" }, t("concept_sort.card_visuals_auto") || "Auto (when image generation is on)"),
     /* @__PURE__ */ React.createElement("option", { value: "always" }, t("concept_sort.card_visuals_always") || "Always generate images"),
     /* @__PURE__ */ React.createElement("option", { value: "never" }, t("concept_sort.card_visuals_never") || "Never (text-only cards)")
   )), /* @__PURE__ */ React.createElement(

@@ -1225,10 +1225,23 @@ describe('M8 — the returned audit describes the HTML that ships', () => {
     // fails (the common throttle-storm outcome), the last-pass audit survives and is published as
     // verificationAudit, "Remaining Issues (N)", and the resolved/introduced diff.
     expect(dp).toContain('bestVerification = reVerify || null;');
-    const iBestHtml = dp.indexOf('bestHtml = accessibleHtml;\n            bestAiScore');
-    const iBestVer = dp.indexOf('bestVerification = reVerify || null;');
-    expect(iBestHtml).toBeGreaterThan(0);
+    // 2026-12-14: 311a3ff572 gave the promotion a second way in (_detOnlyImproved: a deterministic-only
+    // or throttle-deferred pass that measurably reduced violations). Both ways replace the audit together
+    // with the bytes: the pass's own audit when its evidence is complete, null when it has none.
+    const iPromo = dp.indexOf('if (_passIsBest || _detOnlyImproved) {\n            bestHtml = accessibleHtml;\n            if (_passIsBest) {');
+    expect(iPromo).toBeGreaterThan(0);
+    const iPromoEnd = dp.indexOf('bestAxeViolations = newAxeViolations;', iPromo);
+    expect(iPromoEnd).toBeGreaterThan(iPromo);
+    const promo = dp.slice(iPromo, iPromoEnd);
+    const iBestHtml = promo.indexOf('bestHtml = accessibleHtml;');
+    const iBestVer = promo.indexOf('bestVerification = reVerify || null;');
+    const iElse = promo.indexOf('} else {');
+    const iNoAudit = promo.indexOf('bestVerification = null;');
     expect(iBestVer).toBeGreaterThan(iBestHtml);
+    expect(iElse).toBeGreaterThan(iBestVer);
+    expect(iNoAudit).toBeGreaterThan(iElse);
+    expect(promo.match(/bestHtml = /g)).toHaveLength(1);
+    expect(promo.match(/bestVerification = /g)).toHaveLength(2);
   });
 
   it('a promoted version with no audit of its own returns NULL, not a mismatched one', () => {

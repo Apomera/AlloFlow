@@ -419,9 +419,14 @@ function HeaderBar(props) {
     if (headerCollapsed || tourRevealHeader || typeof document === 'undefined') return undefined;
     const onEscapeExpandedHeader = (event) => {
       if (event.defaultPrevented || event.key !== 'Escape') return;
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (showTextSettings || showVoiceSettings || showExportMenu || showHelpMenu) return;
-      if (typeof document.querySelector === 'function' && document.querySelector('[aria-modal="true"]')) return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (isHelpMode || showTextSettings || showVoiceSettings || showExportMenu || showHelpMenu) return;
+      if (typeof document.querySelector !== 'function') return;
+      if (document.querySelector('[aria-modal="true"], [data-tour-close], [data-tour-loading-pill]')) return;
+      // Same stand-downs as collapseHeaderOnEscape below: a field, menu or dialog that owns the key, or an open header menu.
+      const target = event.target;
+      if (target && typeof target.closest === 'function' && target.closest('textarea, select, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]), [role=menu], [role=listbox], [role=dialog]')) return;
+      if (document.querySelector('header[data-header-expanded="true"] [aria-expanded="true"]:not([data-help-key="header_settings_toggle"])')) return;
       event.preventDefault();
       _toggleFocusHandoffRef.current = true;
       setHeaderCollapsed(true);
@@ -429,7 +434,7 @@ function HeaderBar(props) {
     };
     document.addEventListener('keydown', onEscapeExpandedHeader);
     return () => document.removeEventListener('keydown', onEscapeExpandedHeader);
-  }, [headerCollapsed, tourRevealHeader, showTextSettings, showVoiceSettings, showExportMenu, showHelpMenu]);
+  }, [headerCollapsed, tourRevealHeader, isHelpMode, showTextSettings, showVoiceSettings, showExportMenu, showHelpMenu]);
   const toggleHeaderCollapsed = React.useCallback((event) => {
     const button = event && event.currentTarget;
     _toggleFocusHandoffRef.current = !!button && typeof document !== 'undefined' && document.activeElement === button;
@@ -1028,11 +1033,30 @@ function HeaderBar(props) {
       try { const v = typeof t === 'function' ? t(k, p) : ''; if (typeof v === 'string' && v && v !== k) out = v; } catch (_) {}
       return p && typeof out === 'string' ? out.replace(/\{(\w+)\}/g, (m, n) => (Object.prototype.hasOwnProperty.call(p, n) ? String(p[n]) : m)) : out;
     };
+    // Says why the download failed: Canvas has no console to look in.
+    const failToast = (piper, error) => {
+      const f = piper ? piper.lastFailure : { code: 'loader' };
+      const code = f && f.code || (error ? 'download' : '');
+      const why = {
+        loader: tt('header.piper_fail_loader', 'The offline voice loader could not load on this page.'),
+        muted: tt('header.piper_fail_muted', 'Read aloud is muted or turned off, so nothing was downloaded.'),
+        offline: tt('header.piper_fail_offline', 'This device is offline, or downloads are turned off here.'),
+        unsupported: tt('header.piper_fail_unsupported', 'No offline voice exists for this language.'),
+        'voice-missing': tt('header.piper_fail_voice_missing', 'The voice file is no longer at its download address.'),
+        unreachable: tt('header.piper_fail_unreachable', 'The voice download site could not be reached from this page.'),
+        engine: tt('header.piper_fail_engine', 'The voice engine could not load on this page.'),
+        download: tt('header.piper_fail_download', 'The download stopped before it finished.'),
+      }[code] || '';
+      const detail = String((f && f.detail) || (error && error.message) || '').slice(0, 160);
+      const base = tt('header.piper_download_failed_toast', 'Could not download the offline {lang} voice. Cloud or device voices remain available.', { lang: langLabel || langCode });
+      addToast(base + (why ? ' ' + why : '') + (detail && (code === 'engine' || code === 'download') ? ' (' + detail + ')' : ''), 'error');
+    };
     setPiperDownloadingLang(langCode);
     setPiperDownloadPct(5);
     addToast(tt('header.piper_downloading_toast', 'Downloading offline {lang} voice (~30–60 MB, one time). You can keep working.', { lang: langLabel || langCode }), 'info');
+    let piper = null;
     try {
-      const piper = await loadPiper();
+      piper = await loadPiper();
       const ok = await piper?.preloadLanguage?.(langCode, {
         onProgress: p => setPiperDownloadPct(Math.max(5, Math.min(100, Math.round((Number(p?.pct) || 0) * 100)))),
       });
@@ -1041,10 +1065,10 @@ function HeaderBar(props) {
         addToast(tt('header.piper_ready_toast', 'Offline {lang} voice is ready and saved on this device.', { lang: langLabel || langCode }), 'success');
         return true;
       } else {
-        addToast(tt('header.piper_download_failed_toast', 'Could not download the offline {lang} voice. Cloud or device voices remain available.', { lang: langLabel || langCode }), 'error');
+        failToast(piper);
       }
-    } catch (_) {
-      addToast(tt('header.piper_download_failed_toast', 'Could not download the offline {lang} voice. Cloud or device voices remain available.', { lang: langLabel || langCode }), 'error');
+    } catch (error) {
+      failToast(piper, error);
     } finally {
       setPiperDownloadingLang('');
       setPiperDownloadPct(0);
@@ -2217,14 +2241,14 @@ function HeaderBar(props) {
                                       <h2 id="header-documents-dialog-title" className={`text-sm font-black flex items-center gap-1.5 ${_skin.label}`}>{"\ud83d\udcc4"} {t('export_menu.section_documents') || 'Documents'}</h2>
                                       <button type="button" onClick={handleSetShowExportMenuToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
                                     </div>
+                                    {/* The one door to PDF, worksheet, HTML and slides: the format is chosen in the Builder header. */}
                                     <button type="button"
-                                        aria-label={t('header.open_doc_builder_pdf_aria') || 'Open Document Builder for PDF'}
                                         onClick={() => openExportPreview('print')}
                                         data-help-key="export_pdf"
                                         className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none shadow-md hover:shadow-lg flex flex-col items-center justify-center gap-0.5 mb-1 ${theme === 'contrast' ? 'bg-yellow-400 text-black border-2 border-yellow-400 hover:bg-yellow-300' : 'bg-indigo-600 bg-gradient-to-r from-indigo-700 to-violet-700 hover:from-indigo-800 hover:to-violet-800 text-white'}`}
                                     >
                                         <span className="flex items-center gap-1.5 text-sm">{"\ud83d\udee0\ufe0f"} {t('export_menu.document_builder') || 'Document Builder'}</span>
-                                        <span className={`text-xs font-medium ${theme === 'contrast' ? 'text-black' : 'text-indigo-100'}`}>{t('export_menu.pdf_slash_print', { print: t('export_menu.print') }) || `PDF / ${t('export_menu.print')}`} · {t('export_menu.document_builder_subtitle') || 'Edit, style & preview all formats'}</span>
+                                        <span className={`text-xs font-medium ${theme === 'contrast' ? 'text-black' : 'text-indigo-100'}`}>{t('export_menu.document_builder_formats') || 'PDF · Worksheet · Interactive HTML · Slides'}</span>
                                     </button>
                                     {customExportCSS && <div className={`text-xs font-medium px-2 mb-1 ${theme === 'dark' ? 'text-emerald-300' : theme === 'contrast' ? 'text-yellow-400' : 'text-green-700'}`}>✓ {t('export_menu.custom_style_active') || 'Custom style active'}</div>}
                                     {!isIndependentMode && !isParentMode && (
@@ -2237,31 +2261,6 @@ function HeaderBar(props) {
                                         <Share2 size={14} aria-hidden="true" /> {t('export_menu.share_with_students') || 'Share with students'}
                                     </button>
                                     )}
-                                    <div className={`text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}`}>{"\ud83d\udcc4"} {t('export_menu.section_print') || 'Print & PDF'}</div>
-                                    <button type="button"
-                                        onClick={() => openExportPreview('worksheet')}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-slate-50 text-slate-700' : _skin.ghost}`}
-                                        data-help-key="export_worksheet"
-                                    >
-                                        <FileText size={14} aria-hidden="true" /> {t('export_menu.worksheet')}
-                                    </button>
-                                    <div className={`text-xs font-bold uppercase tracking-widest px-2 pt-2 pb-1 border-t mt-1 ${_skin.divider} ${_skin.muted}`}>{"\ud83d\udcbb"} {t('export_menu.section_digital') || 'Digital Formats'}</div>
-                                    <button type="button"
-                                        onClick={() => openExportPreview('html')}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-indigo-50 text-indigo-700' : _skin.ghost}`}
-                                        data-help-key="export_html"
-                                    >
-                                        <Code size={14} aria-hidden="true" /> {t('export_menu.html')}
-                                    </button>
-                                    <button type="button"
-                                        onClick={() => openExportPreview('slides')}
-                                        disabled={!pptxLoaded} title={t('header.export_slides_tooltip') || 'Opens Document Builder in Slides mode'}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed ${theme === 'light' ? 'hover:bg-orange-50 text-orange-700' : _skin.ghost}`}
-                                        data-help-key="export_slides"
-                                    >
-                                        {!pptxLoaded ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <MonitorPlay size={14} aria-hidden="true" />}
-                                        {t('export_menu.slides')}
-                                    </button>
                                     {/* Section label shares the buttons' gate \u2014 an excluded mode
                                         must not see an empty "LMS Integration" heading. */}
                                     {!isIndependentMode && !isParentMode && (

@@ -212,13 +212,15 @@ describe('glossary image picker flow', () => {
     await upload(view); await complete(readers[1], 'data:image/png;base64,next');
     expect(view.state.resource.data[0].imageAlt).toBe('');
   });
-  it('returns successful AI generation so the dialog can Undo it and clears stale image metadata', async () => {
+  // 2026-12-14: the new image is saved with a drafted description of its own (written from the term here,
+  // since this harness has no vision AI), so the description of the old image never survives.
+  it('returns successful AI generation so the dialog can Undo it and replaces stale image metadata', async () => {
     const view = mount(); const deps = { ...view.deps, callImagen: vi.fn(async () => 'data:image/png;base64,generated'), setIsGeneratingTermImage: vi.fn(), addToast: vi.fn(), t: key => key, warnLog: vi.fn(), glossaryImageStyle: '', universalImageStyle: '', autoRemoveWords: false };
     deps._alloBeginGlossaryTask = (index, fields, channel) => window.AlloModules.GlossaryHelpers.beginGlossaryTask(deps, index, fields, channel);
     let result;
     await act(async () => { result = await window.AlloModules.createHostHandlers(deps).handleGenerateTermImage(0, 'Leaf'); });
     expect(result).toBe('data:image/png;base64,generated');
-    expect(view.state.resource.data[0]).toMatchObject({ image: result, imageAlt: '', imageAttribution: null, imageSource: 'ai-generated' });
+    expect(view.state.resource.data[0]).toMatchObject({ image: result, imageAlt: 'Leaf: A plant part.', imageAltSource: 'planning', imageAltHash: window.AlloModules.AltText.hashImage(result), imageDecorative: false, imageAttribution: null, imageSource: 'ai-generated' });
   });
   it('supports Undo after using Generate image from the picker', async () => {
     let view;

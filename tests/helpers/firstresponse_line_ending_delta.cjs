@@ -7,13 +7,22 @@ const hash = source => createHash('sha256').update(source).digest('hex');
 // Exact inverse of the commits after 91652c2fe5 (hardening, i18n, catalog, Lesson Map),
 // the newest layer, undone first so the source reaches this delta's pinned bytes.
 const sinceRounds = require('../fixtures/firstresponse-since-91652c2fe5.json');
-function revertSinceRounds(source) {
-  for (const edit of [...sinceRounds].reverse()) {
+// 2026-12-14: the 2026-12-13 rounds are newer still (311a3ff572 put label, color and desc on registerTool;
+// 47369aed58 made seven silent storage catches log a warning). Their exact inverse to bc583d1bb6, the bytes
+// the layer above starts from, is undone first of all.
+const dec13Rounds = require('../fixtures/firstresponse-2026-12-13-rounds.json');
+const DEC13_MARKER = "console.warn('[FirstResponse] state hydration failed:'";
+function undoRounds(source, edits, name) {
+  for (const edit of [...edits].reverse()) {
     const at = source.indexOf(edit.new);
-    if (at < 0 || source.indexOf(edit.new, at + 1) >= 0) throw new Error('First Response since-91652c2fe5 inverse guard: ' + edit.label);
+    if (at < 0 || source.indexOf(edit.new, at + 1) >= 0) throw new Error('First Response ' + name + ' inverse guard: ' + edit.label);
     source = source.slice(0, at) + edit.old + source.slice(at + edit.new.length);
   }
   return source;
+}
+function revertSinceRounds(source) {
+  if (source.includes(DEC13_MARKER)) source = undoRounds(source, dec13Rounds, '2026-12-13');
+  return undoRounds(source, sinceRounds, 'since-91652c2fe5');
 }
 function revertLineEnding(source) {
   if (hash(source) !== delta.beforeSHA256 && hash(source) !== delta.afterSHA256) source = revertSinceRounds(source);

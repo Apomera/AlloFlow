@@ -136,7 +136,12 @@ describe('anti-drift: judge prompts are fence-hardened, transform prompts are NO
     // ZWSP cannot be confused with an introduced separator). So we assert BOTH
     // halves, and then prove losslessness rather than assuming it — the
     // exemption this test grants has to be earned by the round trip.
-    expect(src.includes('const _smallHtmlData = _neutralizePromptFence(currentHtml);')).toBe(true);
+    // 2026-12-14: since 311a3ff572 the fix prompt is built from currentHtml with large inline
+    // data:image sources swapped for tokens (restored after the reply). The neutraliser still
+    // wraps what goes in, and the raw html is never interpolated.
+    expect(src.includes("const _smallHtmlStripped = String(currentHtml || '').replace(")).toBe(true);
+    expect(src.includes('const _smallHtmlData = _neutralizePromptFence(_smallHtmlStripped);')).toBe(true);
+    expect(src).toMatch(/HTML TO FIX:\n"""\n\$\{_smallHtmlData\}\n"""/);
     expect(src).toMatch(/_restoreNeutralizedPromptFences\(await _callChunkGemini\(/);
     expect(src.includes('_neutralizePromptFence(chunkText)')).toBe(false);
 

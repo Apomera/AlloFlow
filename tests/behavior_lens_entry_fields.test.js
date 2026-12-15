@@ -113,7 +113,11 @@ describe('BCBA handoff packet', () => {
     const env = { abcEntryFunction: R.abcEntryFunction, abcEntriesNewestFirst: R.abcEntriesNewestFirst, abcEntryDay: R.abcEntryDay, aiAnalysisText: R.aiAnalysisText };
     const q = componentHarness('BCBAHandoff', props, env);
     q.button('Template').props.onClick(); q.render();
-    await q.button('Fill required fields').props.onClick();
+    // 2026-12-12 (cf737513fd): an offline Compile button with the same "Fill required fields" label now sits
+    // before the AI one. This test is about the AI request, so take the button that is not the offline one.
+    const aiButtons = q.all(n => n.type === 'button' && q.text(n).includes('Fill required fields') && !n.props['data-bl-bcba-compile-offline']);
+    expect(aiButtons).toHaveLength(1);
+    await aiButtons[0].props.onClick();
     expect(toasts, 'generation reported a failure').toEqual([]);
     expect(prompt).toContain('Escape-maintained pattern is likely.');
     expect(prompt).toContain('Hypothesized functions: Escape (2x), Attention (1x)');

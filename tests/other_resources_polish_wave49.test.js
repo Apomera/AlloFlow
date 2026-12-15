@@ -109,7 +109,9 @@ describe('Other resources polish wave 49 (SEL Hub Quartet: Quiet Questions, Anxi
     expect(document.getElementById('allo-quietquestions-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-quietquestions')).toBeTruthy();
     expect(Array.from(host.querySelectorAll('button')).filter((b) => b.getAttribute('type') !== 'button')).toEqual([]);
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     expect(host.querySelector('#qq-draft-q01').style.boxSizing).toBe('border-box');
     expect(host.querySelector('#qq-crew-version').style.boxSizing).toBe('border-box');
     expect(host.querySelector('button[aria-label="Save response"]').style.minHeight).toBe('44px');

@@ -4,6 +4,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -175,12 +176,12 @@ describe('Wave 50: Offline clipboard fallbacks & Escape UX across Class Dashboar
       'packets_class_returns_ui.js',
       'packets_district_setup.js'
     ];
-    const dirs = [
+    const dirs = presentCopies([
       ROOT,
       path.join(ROOT, 'desktop', 'web-app', 'public'),
       path.join(ROOT, 'desktop', 'web-app', 'build'),
       path.join(ROOT, 'desktop', 'app-build')
-    ];
+    ]);
     for (const f of files) {
       const expected = sha256(path.join(ROOT, f));
       for (const dir of dirs) {

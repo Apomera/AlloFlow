@@ -5579,7 +5579,7 @@
     "start_word_list": "Ki i cuk nyig lok (me atema)",
     "tool_analysis_sub": "Ngi dok iyub coc mukwongo mamegi",
     "new_item_available_prefix": "Gin manyen ma kigwoko tye i",
-    "tool_sentence_frames": "Acaki me sentens",
+    "tool_sentence_frames": "Kony me coyo",
     "reading_current_pasted": "Coc ma iketo kombedi",
     "reading_form_adapted": "Coc ma kiloko pi konyo lakwan",
     "reading_form_original": "Coc me acaki",
@@ -7686,7 +7686,7 @@
     "dictionary_no_meanings": "Buk gonyo lok pe tye ki teloke ma kingiyo pi nyig lok man. Itwero yubo teloke keni.",
     "dictionary_no_terms": "Tim Ngi Kama Oa kong, onyo cak ki i nying nyig lok.",
     "dictionary_no_terms_no_ai": "Cak ki i nying nyig lok me tic ki buk gonyo lok ma tye iye.",
-    "dictionary_other_types_need_ai": "Poko Tam ki Kony Coc mito AI. Yer Bok me Nyig Lok me tic ki buk gonyo lok ma tye iye.",
+    "dictionary_other_types_need_ai": "Poko Tam ki Kony me Coyo mito AI. Yer Bok me Nyig Lok me tic ki buk gonyo lok ma tye iye.",
     "download_vocab_worksheet": "Gwa Karatac Tic me Nyig Lok",
     "edit_context_aria": "Yub nyig lok mukwongo pi {term}",
     "edit_etymology_aria": "Yub lwit nyig lok pi {term}",
@@ -25362,7 +25362,9 @@
     "open_xp_progress": "Open My XP and Level Progress",
     "open_xp_progress_hint": "Open your level, XP points, and recent activity history",
     "voice_last_heard": "Ngo ma iwinyo?",
-    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session"
+    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session",
+    "cancelled_short": "Stopped",
+    "preparing_tools": "Loading lesson generation tools..."
   },
   "palette": {
     "aria": "Palette me cik me AlloFlow",
@@ -25421,7 +25423,18 @@
     "pin_favorite": "Mok i ma amaro",
     "pin_selected_favorite": "Mok cik ma kiyero i ma amaro",
     "remove_favorite": "Kwany ki i ma amaro",
-    "remove_selected_favorite": "Kwany cik ma kiyero ki i ma amaro"
+    "remove_selected_favorite": "Kwany cik ma kiyero ki i ma amaro",
+    "expand": "Details",
+    "expand_progress": "Expand progress details",
+    "minimize_progress": "Minimize progress to a compact tab",
+    "progress_failed": "failed",
+    "progress_left": "left",
+    "progress_paused": "Paused",
+    "progress_ready": "ready",
+    "row_failed": "failed",
+    "row_queued": "queued",
+    "row_ready": "ready",
+    "row_running": "in progress"
   },
   "voice_engine": {
     "preparing": "Tye ka yubo engine me dwan...",

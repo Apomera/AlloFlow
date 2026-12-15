@@ -355,7 +355,10 @@ describe('(e) pickWords', () => {
       expect(word, word).not.toMatch(/[lrx]$/);
     }
     expect(pick({ stage: 'G1 early', count: 2000, requireClip: false }).words).toEqual(expect.arrayContaining(['box', 'six', 'bell', 'frog', 'ship']));
-  });
+  // 2026-12-14: explicit budget. This body makes nine whole-list pickWords calls at about 0.5 s each: 4.3 to 4.6 s here
+  // outside vitest, and the same 4.1 to 5.5 s against the 11-17, 12-02, 12-11 and 12-13 releases. The work did not
+  // grow (the body is unchanged since 2026-11-11); it never had room under the default 5 s on a busy runner.
+  }, 30000);
 
   it('a spelling pattern is matched on the aligned spelling, at the place asked for', () => {
     const ck = pick({ spellingPattern: 'ck', position: 'last', count: 30 });

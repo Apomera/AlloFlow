@@ -244,26 +244,35 @@ describe('Wave 63 — Student Analytics direct CSV formula neutralization & RFC 
     localStorage.setItem('alloflow_fidelity_log', JSON.stringify([
       { date: '2026-11-10', student: '=A1', activity: 'Word, Sounds', duration: 15, researchStudy: '@Study' },
     ]));
+    // 2026-12-14: 47369aed58 localizes the two success toasts through tr(), the module's own
+    // translator (an alias of _acWsText). Prepend the real declaration, as
+    // tests/assessment_center_records_lifecycle.test.js:171 does.
+    const trFn = sliceBetween(src, '  function _acWsText(t, key, fallback, params) {', '  function _acCsvCell(value) {');
+    expect(trFn).toContain('var tr = _acWsText;');
+    const logToast = vi.fn();
     const exportSessionLogCSV = new Function(
       '_acLocalDate', 'Blob', 'URL', 'document', 'addToast', 't',
-      csvCellFn + '\n' + sliceBetween(src, '    const exportSessionLogCSV = () => {', '    // ── Survey responses CSV export') + '\nreturn exportSessionLogCSV;'
-    )(localDate, logEnv.MemBlob, logEnv.urlApi, logEnv.docStub, vi.fn(), (k) => k);
+      trFn + '\n' + csvCellFn + '\n' + sliceBetween(src, '    const exportSessionLogCSV = () => {', '    // ── Survey responses CSV export') + '\nreturn exportSessionLogCSV;'
+    )(localDate, logEnv.MemBlob, logEnv.urlApi, logEnv.docStub, logToast, (k) => k);
     exportSessionLogCSV();
+    expect(logToast).toHaveBeenCalledWith(expect.stringMatching(/^Session log exported \(1 /), 'success');
     expect(logEnv.captured[0].text.startsWith('\uFEFF')).toBe(true);
     expect(logEnv.captured[0].text).toContain('"\'=A1"');
     expect(logEnv.captured[0].text).toContain('"Word, Sounds"');
     expect(logEnv.captured[0].text).toContain('"\'@Study"');
 
     const survEnv = makeCsvCaptureEnv();
+    const survToast = vi.fn();
     const exportSurveyCSV = new Function(
       'surveyResponses', 'researchMode', '_acLocalDate', 'Blob', 'URL', 'document', 'addToast', 't',
-      csvCellFn + '\n' + sliceBetween(src, '    const exportSurveyCSV = () => {', '    // ── Full study bundle export/import') + '\nreturn exportSurveyCSV;'
+      trFn + '\n' + csvCellFn + '\n' + sliceBetween(src, '    const exportSurveyCSV = () => {', '    // ── Full study bundle export/import') + '\nreturn exportSurveyCSV;'
     )(
       { t1: [{ timestamp: '2026-11-10', type: 'post', respondent: '+Bob', timepoint: 'post', studyName: 'Pilot, 1', '=FORMULA': '=SUM(A1)', Q1: 'Good, "very" helpful\nYes' }] },
       { consentProvenance: '-None' },
-      localDate, survEnv.MemBlob, survEnv.urlApi, survEnv.docStub, vi.fn(), (k) => k
+      localDate, survEnv.MemBlob, survEnv.urlApi, survEnv.docStub, survToast, (k) => k
     );
     exportSurveyCSV();
+    expect(survToast).toHaveBeenCalledWith(expect.stringMatching(/^Survey responses exported \(1 /), 'success');
     const survCsv = survEnv.captured[0].text;
     expect(survCsv.startsWith('\uFEFF')).toBe(true);
     expect(survCsv).toContain('"\'=FORMULA"');

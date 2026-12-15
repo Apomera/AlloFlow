@@ -119,8 +119,12 @@ describe('anti-drift: DOCX export — per-<ol> numbering restart + document lang
   // abstractNum definitions (restart at 1), and docDefaults carries w:lang from spec.lang in both
   // the standard and academic style paths. These assertions pin the source shape that produced it.
   it('each ordered list gets its own numbering reference (no shared "allo-ol" counter)', () => {
-    expect(audit).toMatch(/'allo-ol-' \+ \(_olCount\+\+\)/);          // per-<ol> reference at use
-    expect(audit).toMatch(/'allo-ol-' \+ _i/);                        // one config entry per <ol>
+    // 2026-12-14: cf737513fd replaced the bare counter with _olStarts (one entry per list,
+    // nested sublist or explicit restart, holding its start value). The reference is still
+    // minted once per list at use, and the config still has one entry per reference.
+    expect(audit).toMatch(/_olRefs\[_lvl\] = 'allo-ol-' \+ _olStarts\.length;\s*\n\s*_olStarts\.push\(Number\.isSafeInteger\(it\.numberStart\) \? it\.numberStart : 1\);/); // per-<ol> reference at use
+    expect(audit).toMatch(/numbering: \{ reference: _olRefs\[_lvl\], level: /);
+    expect(audit).toMatch(/\(_olStarts\.length \? _olStarts : \[1\]\)\.map\(\(start, i\) => \(\{\s*\n\s*reference: 'allo-ol-' \+ i, levels: /); // one config entry per <ol>
     expect(audit).not.toMatch(/reference: 'allo-ol', level/);          // old single shared ref gone
     expect(audit).not.toMatch(/reference: 'allo-ol', levels/);
   });

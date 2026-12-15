@@ -7578,7 +7578,7 @@
         "output_4": "Bitando ya ngala moko na moko (XP, makasi, wolo, scène oyo elandi) eyaka na bangala ya sima"
       },
       "alignment": {
-        "example": "BOTALELI YA LITEYA — Matomba 78 / 100  ·  Elongi na banoti\nBiteni 8 kati na 9 bimekami (Boyokani ya bonkoko: Etali te)\n\nMabongisi ya liboso oyo epesami likanisi:\n  [Bomipesi ↓] DOK eleki mingi na kokanisa lisusu (80% L1); bakisá biloko 2 ya bosaleli.\n  [Bokɔti pɛtɛɛ ↓] Schema ya lokasa ezali na makomi ya ndimbola te — mosaleli ya motángi-ecran azangaka bankombo ya klorofile/stomates.\n  [Maloba ↓] Bakisá liloba ya Tier-2 \"kobongola\" mpo na kokangisa \"esangisaka ... mpo na kosala glukoze.\"\n\nBOYOKANI YA MIBEKÓ (NGSS MS-LS1-6) — Bongisá lisusu\n  Makomi · Eyokani: makomi oyo epɛtɛlisami elobi klorofile ekangaka nguya ya moi mpe nzete esangisaka CO₂ mpe mai mpo na kosala glukoze.\n  Misala · Eyokani na eteni: Bokaboli Makanisi emekaka bikɔti vs bibimi kasi esengaka te kolimbola MPO NA NINI nguya ebombamaka.\n  Botaleli · Eyokani na eteni: mituna ya nsuka etalaka kokanisa lisusu; moko te esengaka bayekoli batonga ndimbola ya bokoli ya nguya.\n  Toli: bakisá eloko ya eyano ya kotonga — \"Limbolá ndenge nzete ebongolaka pole ya moi na bilei oyo ebombami, na kosalelaka klorofile, glukoze, mpe oxygène.\"\n\nMIBEKÓ YA UDL (CAST v3.0)\n  Bomonisi · Eyokani na eteni — bakisá schema oyo ezali na bankombo mpe botángi na makasi.\n  Bomipesi · Eyokani na eteni — pesá liponi ya mosala.\n  Mosala & Bomonisi Makanisi · Eyokani te — kaka QCM ya kokanisa lisusu; tiká bayekoli bayema schema to babomba ndimbola ya koloba.\n\nBOKƆTI PƐTƐƐ · Eyokani na eteni\n  Elilingi 1, 0 na makomi ya ndimbola; botalisi 1 ya lángi kaka (\"pigment ya mai ya pondu\"); eteni eleki molai kozanga kokata maloba 96.\n\nBOYOKANI YA BONKOKO · Etali te (liteya ya siansi ya pɛto; elongolami na matomba).",
+        "example": "BOTALELI YA LITEYA — Matomba 78 / 100  ·  Elongi na banoti\nBiteni 8 kati na 9 bimekami (Boyokani ya bonkoko: Etali te)\n\nMabongisi ya liboso oyo epesami likanisi:\n  [Bomipesi ↓] DOK eleki mingi na kokanisa lisusu (80% L1); bakisá biloko 2 ya bosaleli.\n  [Bokɔti pɛtɛɛ ↓] Schema ya lokasa ezali na makomi ya ndimbola te — mosaleli ya motángi-ecran azangaka bankombo ya klorofile/stomates.\n  [Maloba ↓] Bakisá liloba ya Tier-2 \"kobongola\" mpo na kokangisa \"esangisaka ... mpo na kosala glukoze.\"\n\nBOYOKANI YA MIBEKÓ (NGSS MS-LS1-6) — Bongisá lisusu\n  Makomi · Eyokani: makomi oyo ebongisami elobi klorofile ekangaka nguya ya moi mpe nzete esangisaka CO₂ mpe mai mpo na kosala glukoze.\n  Misala · Eyokani na eteni: Bokaboli Makanisi emekaka bikɔti vs bibimi kasi esengaka te kolimbola MPO NA NINI nguya ebombamaka.\n  Botaleli · Eyokani na eteni: mituna ya nsuka etalaka kokanisa lisusu; moko te esengaka bayekoli batonga ndimbola ya bokoli ya nguya.\n  Toli: bakisá eloko ya eyano ya kotonga — \"Limbolá ndenge nzete ebongolaka pole ya moi na bilei oyo ebombami, na kosalelaka klorofile, glukoze, mpe oxygène.\"\n\nMIBEKÓ YA UDL (CAST v3.0)\n  Bomonisi · Eyokani na eteni — bakisá schema oyo ezali na bankombo mpe botángi na makasi.\n  Bomipesi · Eyokani na eteni — pesá liponi ya mosala.\n  Mosala & Bomonisi Makanisi · Eyokani te — kaka QCM ya kokanisa lisusu; tiká bayekoli bayema schema to babomba ndimbola ya koloba.\n\nBOKƆTI PƐTƐƐ · Eyokani na eteni\n  Elilingi 1, 0 na makomi ya ndimbola; botalisi 1 ya lángi kaka (\"pigment ya mai ya pondu\"); eteni eleki molai kozanga kokata maloba 96.\n\nBOYOKANI YA BONKOKO · Etali te (liteya ya siansi ya pɛto; elongolami na matomba).",
         "headline": "Talá liteya mobimba mpo na mibeko mpe UDL",
         "how": "Litambe oyo etalaka biloko oyo esili kosalema na esika ya kotánga lisusu eteni ya botángi. Ebengaka Gemini soki osengi mpo na mobeko moko na moko ya mokano, sima esalaka botali ya bosikisiki elongo na bataleli ya bato ya mayele na biteni libwa mpe esangisaka nyonso na matomba ya bobongi ya 0–100 esika eteni nyonso oyo 'Eyokani te' ekangaka Bolongi.",
         "input_1": "Biloko nyonso ya liboso na lisapo (te eteni ya botángi ya ebandeli)",
@@ -7715,7 +7715,7 @@
         "output_4": "Kombo moko na moko: { text, position, anchorX, anchorY }"
       },
       "lesson_plan": {
-        "example": "MOTUNA YA NTINA\nNdenge nini nzete ebongolaka pole ya moi, mopɛpɛ, mpe mai na bilei oyo esengeli na yango — mpe mpo na nini yango ezali na ntina mpo na biso?\n\nMIKANO\n• Moyekoli akokoka kolimbola ete banzete esalelaka pole ya moi mpo na kosala bilei na yango moko na nzela ya fotosɛntɛzɛ.\n• Moyekoli akokoka koyeba bikɔti (pole ya moi, dioxyde de carbone, mai) mpe bibimi (glukoze, oxygène).\n• Moyekoli akokoka kolimbola mikumba ya klorofile, ba stomates, mpe misisa.\n\nEBANDELI YA KOBENDA LIKEBI (min 2–3)\nLakisá [Schema ya Kati ya Lokasa](resource:img-9912). Molakisi alobi: \"Bilei nyonso oyo osilá kolya ebandaki na lokasa oyo ekangaki pole ya moi. Okanisi bilei ya nzete esalemaka wapi?\" Zwá mwa bakanisi ya liboso.\n\nBOTEYI YA MBALA MOKO (min 12–15)\nTángá [Makomi ya Banivo](resource:lt-3481). Litambe 1 — klorofile ekangaka nguya ya moi. Litambe 2 — nzete ekɔtisaka dioxyde de carbone na nzela ya ba stomates mpe mai na nzela ya misisa na yango (CFU: gaze nini EKƆTAKA, mpe mai eutaka wapi?). Litambe 3 — esangisaka yango na glukoze, \"bateri oyo etondi mpe nzete ebombaka.\" Litambe 4 — ebimisaka oxygène, kaka oxygène oyo topemaka (CFU: mpo na nini nyama esengeli kosepela ete nzete ezali kosala fotosɛntɛzɛ?).\n\nBOMEKI NA BOTAMBWISI (min 10)\nElongo na kelasi, bosala [Bokaboli Makanisi ya Bikɔti vs Bibimi](resource:cs-5530), kotelema mwa moke na 'klorofile' — esaleli, ezali ekɔti te.\n\nBOMEKI YA LIPANDA (min 8)\nBayekoli bayemaka lokasa oyo ezali na bankombo elongo na bambanzi mpo na CO₂, mai, pole ya moi, mpe oxygène, sima basilisaka: \"Nzete esalaka glukoze na nzela ya ______.\"\n\nBOSUKISI (min 5)\nPesá [Momekano ya Tike ya Kobima](resource:qz-7741), sima bosolola: \"Kozanga fotosɛntɛzɛ, bomoi mingi na Mabelé ekokaki kobika te — limbolá mpo na nini na fraze moko.\"\n\nBISALELI YA STEM LAB OYO ELENDISAMI\n• cellInterior — moná ba chloroplastes esika klorofile ekangaka pole.\n• moleculeBuilder — sangisá CO₂ mpe H₂O mpe talá glukoze mpe O₂ esalema.",
+        "example": "MOTUNA YA NTINA\nNdenge nini nzete ebongolaka pole ya moi, mopɛpɛ, mpe mai na bilei oyo esengeli na yango — mpe mpo na nini yango ezali na ntina mpo na biso?\n\nMIKANO\n• Moyekoli akokoka kolimbola ete banzete esalelaka pole ya moi mpo na kosala bilei na yango moko na nzela ya fotosɛntɛzɛ.\n• Moyekoli akokoka koyeba bikɔti (pole ya moi, dioxyde de carbone, mai) mpe bibimi (glukoze, oxygène).\n• Moyekoli akokoka kolimbola mikumba ya klorofile, ba stomates, mpe misisa.\n\nEBANDELI YA KOBENDA LIKEBI (min 2–3)\nLakisá [Schema ya Kati ya Lokasa](resource:img-9912). Molakisi alobi: \"Bilei nyonso oyo osilá kolya ebandaki na lokasa oyo ekangaki pole ya moi. Okanisi bilei ya nzete esalemaka wapi?\" Zwá mwa bakanisi ya liboso.\n\nBOTEYI YA MBALA MOKO (min 12–15)\nTángá [Makomi Ebongisami](resource:lt-3481). Litambe 1 — klorofile ekangaka nguya ya moi. Litambe 2 — nzete ekɔtisaka dioxyde de carbone na nzela ya ba stomates mpe mai na nzela ya misisa na yango (CFU: gaze nini EKƆTAKA, mpe mai eutaka wapi?). Litambe 3 — esangisaka yango na glukoze, \"bateri oyo etondi mpe nzete ebombaka.\" Litambe 4 — ebimisaka oxygène, kaka oxygène oyo topemaka (CFU: mpo na nini nyama esengeli kosepela ete nzete ezali kosala fotosɛntɛzɛ?).\n\nBOMEKI NA BOTAMBWISI (min 10)\nElongo na kelasi, bosala [Bokaboli Makanisi ya Bikɔti vs Bibimi](resource:cs-5530), kotelema mwa moke na 'klorofile' — esaleli, ezali ekɔti te.\n\nBOMEKI YA LIPANDA (min 8)\nBayekoli bayemaka lokasa oyo ezali na bankombo elongo na bambanzi mpo na CO₂, mai, pole ya moi, mpe oxygène, sima basilisaka: \"Nzete esalaka glukoze na nzela ya ______.\"\n\nBOSUKISI (min 5)\nPesá [Momekano ya Tike ya Kobima](resource:qz-7741), sima bosolola: \"Kozanga fotosɛntɛzɛ, bomoi mingi na Mabelé ekokaki kobika te — limbolá mpo na nini na fraze moko.\"\n\nBISALELI YA STEM LAB OYO ELENDISAMI\n• cellInterior — moná ba chloroplastes esika klorofile ekangaka pole.\n• moleculeBuilder — sangisá CO₂ mpe H₂O mpe talá glukoze mpe O₂ esalema.",
         "headline": "Sangisá mwango oyo ekomami mpe ekangisaka esaleli nyonso",
         "how": "Motambwisi atongaka EZALELI uta na lisapo ya mosala elongo na molɔngɔ ya bikangeli ya bozindo, sima asengaka 'Mobongisi Programɛ ya UDL ya Mayele' akoma mwango oyo etángaka mpe ekangisaka na [Title](resource:ID) bisaleli oyo esalemi liboso. Mwango etyamaka na nsuka mpo ekoka kotanga nyonso oyo esili kosalema.",
         "input_1": "Ezaleli ya liteya oyo esangisami uta na lisapo (getLessonContext)",
@@ -7841,7 +7841,7 @@
         "output_4": "Ntango nyonso grille ya matomba (tablo ya markdown, Bilembo × Banivo 1–5)"
       },
       "simplified": {
-        "example": "Makomi ya Banivo (Kelasi ya 5) — meta: \"Kelasi ya 5 - Lingɛlɛsa\"\n\nNdenge Banzete Esalaka Bilei na Yango Moko\n\nOsilá komituna ndenge nzete elyaka? Banzete elyaka bilei ndenge yo olyaka te. Na esika na yango, esalaka bilei na yango moko na kosalelaka pole ya moi. Nzela oyo ya kokamwa babengaka yango fotosɛntɛzɛ, mpe banzete, ba algues, mpe ata bakiteri mike nyonso esalelaka yango.\n\nMosala esalemaka na kati ya nkasa ya nzete, oyo etondi na lángi ya mai ya pondu babengaka klorofile. Klorofile esalaka lokola panɔ moke ya moi — ekangaka nguya uta na moi mpe ebatelaka yango mpo nzete esalela yango.\n\nMpo na kotonga bilei, nzete esengeli na biloko mibale ya ntina. Ya liboso, ebendaka gaze moko babengaka dioxyde de carbone uta na mopɛpɛ na madusu mike na nkasa babengaka ba stomates. Ya mibale, emɛlaka mai uta na mabele na misisa na yango, pene lokola komela na nsɛngɛ.\n\nSikoyo nzete esangisaka nyonso elongo. Na kosalelaka nguya ya moi oyo ekangami, esangisaka dioxyde de carbone mpe mai mpo na kosala glukoze — lolenge ya sukali oyo ebombaka nguya mpo na sima, lokola kokanga bilei ya midi mpo na mokolo.\n\nEzali mpe na mbano ya pembeni ya litomba. Ntango nzete ezali kosala glukoze, ebimisaka oxygène kozonga na mopɛpɛ — kaka oxygène oyo banyama mpe bato bapemaka!\n\nKozanga fotosɛntɛzɛ, banzete ekokaki kosala bilei te mpe mopɛpɛ elingaki kozanga oxygène. Bomoi mingi na Mabelé etalelaka nzela oyo ya kimia ya mai ya pondu oyo esalemaka na nkasa mokolo na mokolo.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Oyo Ekɔtaka mpe Oyo Ebimaka\", \"data\": [{\"label\": \"Carbon Dioxide (in)\", \"value\": 6}, {\"label\": \"Water (in)\", \"value\": 6}, {\"label\": \"Glucose (out)\", \"value\": 1}, {\"label\": \"Oxygen (out)\", \"value\": 6}] }]]",
+        "example": "Makomi Ebongisami (Kelasi ya 5) — meta: \"Kelasi ya 5 - Lingɛlɛsa\"\n\nNdenge Banzete Esalaka Bilei na Yango Moko\n\nOsilá komituna ndenge nzete elyaka? Banzete elyaka bilei ndenge yo olyaka te. Na esika na yango, esalaka bilei na yango moko na kosalelaka pole ya moi. Nzela oyo ya kokamwa babengaka yango fotosɛntɛzɛ, mpe banzete, ba algues, mpe ata bakiteri mike nyonso esalelaka yango.\n\nMosala esalemaka na kati ya nkasa ya nzete, oyo etondi na lángi ya mai ya pondu babengaka klorofile. Klorofile esalaka lokola panɔ moke ya moi — ekangaka nguya uta na moi mpe ebatelaka yango mpo nzete esalela yango.\n\nMpo na kotonga bilei, nzete esengeli na biloko mibale ya ntina. Ya liboso, ebendaka gaze moko babengaka dioxyde de carbone uta na mopɛpɛ na madusu mike na nkasa babengaka ba stomates. Ya mibale, emɛlaka mai uta na mabele na misisa na yango, pene lokola komela na nsɛngɛ.\n\nSikoyo nzete esangisaka nyonso elongo. Na kosalelaka nguya ya moi oyo ekangami, esangisaka dioxyde de carbone mpe mai mpo na kosala glukoze — lolenge ya sukali oyo ebombaka nguya mpo na sima, lokola kokanga bilei ya midi mpo na mokolo.\n\nEzali mpe na mbano ya pembeni ya litomba. Ntango nzete ezali kosala glukoze, ebimisaka oxygène kozonga na mopɛpɛ — kaka oxygène oyo banyama mpe bato bapemaka!\n\nKozanga fotosɛntɛzɛ, banzete ekokaki kosala bilei te mpe mopɛpɛ elingaki kozanga oxygène. Bomoi mingi na Mabelé etalelaka nzela oyo ya kimia ya mai ya pondu oyo esalemaka na nkasa mokolo na mokolo.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Oyo Ekɔtaka mpe Oyo Ebimaka\", \"data\": [{\"label\": \"Carbon Dioxide (in)\", \"value\": 6}, {\"label\": \"Water (in)\", \"value\": 6}, {\"label\": \"Glucose (out)\", \"value\": 1}, {\"label\": \"Oxygen (out)\", \"value\": 6}] }]]",
         "headline": "Komá lisusu eteni ya botángi na nivo ya botángi ya mokano",
         "how": "Mpo na eteni moko na moko ya ~balɛtrɛ 9000, esaleli eponaka litambwisi ya mpasi ya etuluku ya kelasi mpe ekomaka makomi lisusu, sima esalaka botaleli ya bosikisiki ya motango ya maloba mpe ekómisaka mokuse to molai (kotya elembo '(Ebongisami)') soki ebimi libanda ya ndelo. Mbano ebombamaka lokola molɔngɔ ya markdown ya pɛtɛɛ, te JSON oyo etángami.",
         "input_1": "Makomi ya eutelo (textToProcess, ekabolami na ~balɛtrɛ 9000)",
@@ -12824,7 +12824,7 @@
     "tool_outline": "elilingi Organizer",
     "tool_visual": "elilingi lisalisi",
     "tool_faq": "Esaleli ya FAQ",
-    "tool_scaffolds": "Kokoma Scaffolds",
+    "tool_scaffolds": "Bisungi ya Kokoma",
     "tool_scaffolds_parent": "Kokoma lisalisi",
     "tool_brainstorm": "Misala",
     "tool_persona": "Interview lolenge",
@@ -12928,7 +12928,7 @@
     "reading_role_main": "Botángi ya liboso",
     "reading_role_none": "Etiami elembo te",
     "reading_role_supporting": "Botángi ya lisungi",
-    "tool_sentence_frames": "Milongo ya bafrazɛ",
+    "tool_sentence_frames": "Bisungi ya kokoma",
     "transcript_action_anchor_chart": "Tablo ya moboko",
     "transcript_action_exit_ticket": "Tike ya kobima",
     "transcript_action_guided_notes": "Makomi ya bokambi",
@@ -15229,7 +15229,7 @@
     "dictionary_no_meanings": "Diksionere ezali na bandimbola ya botaleli mpo na liloba oyo te. Okoki kobongisa ndimbola na esika na yango.",
     "dictionary_no_terms": "Salá liboso Talelá Liziba, to bandá na molongo ya maloba.",
     "dictionary_no_terms_no_ai": "Bandá na molongo ya maloba mpo na kosalela diksionere ya kati.",
-    "dictionary_other_types_need_ai": "Bokaboli ya Makanisi mpe Lisungi ya Bokomi ezali na mposa ya AI. Poná Mokanda ya maloba mpo na kosalela diksionere ya kati na esika na yango.",
+    "dictionary_other_types_need_ai": "Bokaboli ya Makanisi mpe Bisungi ya Kokoma ezali na mposa ya AI. Poná Mokanda ya maloba mpo na kosalela diksionere ya kati na esika na yango.",
     "download_vocab_worksheet": "Bimisá Lokasa ya Mosala ya Maloba",
     "edit_context_aria": "Bongisá fraze ya liziba mpo na {term}",
     "edit_etymology_aria": "Bongisá misisa ya maloba mpo na {term}",
@@ -38673,7 +38673,9 @@
     "open_xp_progress": "Fungola XP na Ngai mpe Bokoli ya Niveau",
     "open_xp_progress_hint": "Fungola niveau na yo, bapwɛ ya XP, mpe lisolo ya misala ya sika",
     "voice_last_heard": "Oyoki nini?",
-    "voice_last_heard_hint": "Zongela maloba ya nsuka oyo ezali ya sekele te oyo eyokamaki na ngonga oyo ya mongongo"
+    "voice_last_heard_hint": "Zongela maloba ya nsuka oyo ezali ya sekele te oyo eyokamaki na ngonga oyo ya mongongo",
+    "cancelled_short": "Stopped",
+    "preparing_tools": "Loading lesson generation tools..."
   },
   "palette": {
     "aria": "Palette ya mitindo ya AlloFlow",
@@ -38732,7 +38734,18 @@
     "pin_favorite": "Tiá na balingami",
     "pin_selected_favorite": "Tiá motindo oyo eponami na balingami",
     "remove_favorite": "Longolá na balingami",
-    "remove_selected_favorite": "Longolá motindo oyo eponami na balingami"
+    "remove_selected_favorite": "Longolá motindo oyo eponami na balingami",
+    "expand": "Details",
+    "expand_progress": "Expand progress details",
+    "minimize_progress": "Minimize progress to a compact tab",
+    "progress_failed": "failed",
+    "progress_left": "left",
+    "progress_paused": "Paused",
+    "progress_ready": "ready",
+    "row_failed": "failed",
+    "row_queued": "queued",
+    "row_ready": "ready",
+    "row_running": "in progress"
   },
   "voice_engine": {
     "preparing": "Ebongisi motɛ ya mongongo...",

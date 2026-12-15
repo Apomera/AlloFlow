@@ -562,7 +562,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
       { value: 'outline', label: t('sidebar.tool_outline') || 'Outline' },
       { value: 'image', label: t('sidebar.tool_visual') || 'Visual' },
       { value: 'quiz', label: t('sidebar.tool_quiz') || 'Quiz' },
-      { value: 'sentence-frames', label: t('sidebar.tool_scaffolds') || 'Sentence Frames' },
+      { value: 'sentence-frames', label: t('sidebar.tool_scaffolds') || 'Writing Supports' },
       { value: 'brainstorm', label: t('sidebar.tool_brainstorm') || 'Brainstorm' },
       { value: 'timeline', label: t('sidebar.tool_timeline') || 'Timeline' },
       { value: 'concept-sort', label: t('sidebar.tool_concept') || 'Concept Sort' },

@@ -99,8 +99,11 @@ describe('AlloFlow Privacy Policy (privacy.html) — Rubric Coverage, Discoverab
 
     // Explicit rubric answers: zero accounts/DB, no sale/ads/profiling/AI training, children <13, breach notice, retention, rights, terms, contact
     for (const required of [
-      'Zero Student Accounts',
-      'Zero Central Student Database',
+      // 2026-12-14: cf737513fd replaced the two "Zero ..." headings with narrower claims
+      // (a school or outside service may need its own sign-in; optional services process some items).
+      'No AlloFlow student sign-in',
+      'Students can use practice files without an account.',
+      'AlloFlow operates no central student records database.',
       'No sale or rental of data',
       'No advertisements',
       'No behavioral profiling',

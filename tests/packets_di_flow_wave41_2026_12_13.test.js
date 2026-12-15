@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
@@ -223,7 +224,7 @@ describe('Wave 41 Whiteboard & Projector Ink Pro-Polish (2026-12-13)', () => {
     expect(read('packets.css')).toContain('.try-draw-layer.is-active[data-try-draw-tool="erase"]');
     for (const file of ['word_practice_ui.js', 'word_practice_module.js', 'packets-try.js', 'packets.css']) {
       const rootHash = sha256(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha256(`${dir}/${file}`)).toBe(rootHash);
       }
     }

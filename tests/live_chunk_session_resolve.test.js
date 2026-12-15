@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const host = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+const pipeline = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 
 // mirror of the onSessionComplete stream resolution
 const resolveOnComplete = (stream) => stream.map((c) => c.status === 'working'
@@ -54,11 +55,22 @@ describe('anti-drift: onSessionComplete resolves dangling working cards (not jus
     // The handler may accept the completion event so it can reject a stale
     // document epoch; pin the terminal transition without forbidding that
     // safety parameter.
-    expect(host).toMatch(/const onSessionComplete = \([^)]*\) => \{[\s\S]*?setLiveChunkSessionActive\(false\);/);
-    expect(host).toMatch(/setLiveChunkStream\(prev => prev\.map\(c => c\.status === 'working'/);
-    expect(host).toMatch(/status: 'deferred', usedOriginal: true, aiVerified: false, integrityPassed: false, incomplete: true/);
+    // 2026-12-14: cf737513fd moved the chunk event listeners out of the host into observeProgress() in
+    // doc_pipeline_source.jsx; the host hands it the two state setters through withPdfRepairMonitor.
+    const from = pipeline.indexOf('  observeProgress(deps) {');
+    expect(from).toBeGreaterThan(-1);
+    const observer = pipeline.slice(from, pipeline.indexOf("window.addEventListener('alloflow:chunk-session-complete', onSessionComplete);", from));
+    expect(observer).toMatch(/const onSessionComplete = \([^)]*\) => \{[\s\S]*?setLiveChunkSessionActive\(false\);/);
+    expect(observer).toMatch(/setLiveChunkStream\(prev => prev\.map\(c => c\.status === 'working'/);
+    expect(observer).toMatch(/status: 'deferred', usedOriginal: true, aiVerified: false, integrityPassed: false, incomplete: true/);
+    const call = host.indexOf('withPdfRepairMonitor(monitor => monitor.observeProgress({');
+    expect(call).toBeGreaterThan(-1);
+    const handed = host.slice(call, host.indexOf('}));', call));
+    expect(handed).toMatch(/[\s,{]setLiveChunkStream,/);
+    expect(handed).toMatch(/[\s,{]setLiveChunkSessionActive,/);
   });
   it('the OLD one-liner (only active=false) is gone', () => {
     expect(host).not.toMatch(/const onSessionComplete = \(\) => \{ setLiveChunkSessionActive\(false\); \};/);
+    expect(pipeline).not.toMatch(/const onSessionComplete = \(\) => \{ setLiveChunkSessionActive\(false\); \};/);
   });
 });

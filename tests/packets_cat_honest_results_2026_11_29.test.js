@@ -308,7 +308,9 @@ describe('Adaptive Word Reading Check: honest results (2026-11-29)', () => {
     // The live page does the same.
     const js = read('packets-cat.js');
     expect(js).toContain("endHook = currentMode === 'student' ? function () { itemStartedAt = Date.now(); firstEndAt = itemStartedAt; } : null;");
-    expect(js).toContain('activeAudio.onended = function () { if (gen !== playGen) return; audioPlaying = false; if (!endHook) return;');
+    // 2026-12-13 (311a3ff572): the same handler is now the named finishEnded, which the audio watchdog also calls.
+    expect(js).toContain('activeAudio.onended = finishEnded;');
+    expect(js).toMatch(/var finishEnded = function \(\) \{\s*if \(gen !== playGen\) return;\s*clearAudioWatchdog\(\);\s*audioPlaying = false;\s*if \(!endHook\) \{ renderTimerDisplay\(\); return; \}\s*var hook = endHook;\s*endHook = null;\s*hook\(\);\s*\};/);
   });
 
   it('says so on the live page too, and its wording follows the new stop rule', () => {

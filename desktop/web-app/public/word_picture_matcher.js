@@ -794,15 +794,18 @@
     if (!clean && !phrase) return null;
     if (skipHomographs && (isHomograph(clean) || isHomograph(phrase))) return null;
     var done = function (hit) { return finalizeMatch(hit, clean, phrase, skipHomographs); };
+    // A bank can list a word (has) before its picture is loaded (get has no svg). Then fall through to the later tiers.
 
     if (strictConcrete) {
       if (bank) {
         // Tier 1: Exact match in WordSoundsSymbols or ReadingSymbolsExt
         if (clean && hasSymbol(bank, clean)) {
-          return done(buildMatch(bank, rawWord, clean, 'exact', options));
+          var hit1 = buildMatch(bank, rawWord, clean, 'exact', options);
+          if (hit1) return done(hit1);
         }
         if (phrase && phrase !== clean && hasSymbol(bank, phrase)) {
-          return done(buildMatch(bank, rawWord, phrase, 'exact', options));
+          var hit2 = buildMatch(bank, rawWord, phrase, 'exact', options);
+          if (hit2) return done(hit2);
         }
       }
       // Optional exact CURRICULUM_DIAGRAMS key match ONLY when preferDiagrams === true (never DIAGRAM_ALIASES)
@@ -819,12 +822,14 @@
       if (bank) {
         // Tier 2: Safe inflectional lemma match only (skip CONCEPT_CUES, DIAGRAM_ALIASES, semantic bridge, compound)
         if (lemma && lemma !== clean && hasSymbol(bank, lemma)) {
-          return done(buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma)));
+          var hit3 = buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma));
+          if (hit3) return done(hit3);
         }
         var strictMorph = generateLemmaCandidates(clean || phrase, true);
         for (var sm = 0; sm < strictMorph.length; sm++) {
           if (hasSymbol(bank, strictMorph[sm])) {
-            return done(buildMatch(bank, rawWord, strictMorph[sm], 'lemma', options, String(rawWord || strictMorph[sm])));
+            var hit4 = buildMatch(bank, rawWord, strictMorph[sm], 'lemma', options, String(rawWord || strictMorph[sm]));
+            if (hit4) return done(hit4);
           }
         }
       }
@@ -834,10 +839,12 @@
     if (bank) {
       // Tier 1: Exact match (single token or exact phrase in symbol bank)
       if (clean && hasSymbol(bank, clean)) {
-        return done(buildMatch(bank, rawWord, clean, 'exact', options));
+        var hit5 = buildMatch(bank, rawWord, clean, 'exact', options);
+        if (hit5) return done(hit5);
       }
       if (phrase && phrase !== clean && hasSymbol(bank, phrase)) {
-        return done(buildMatch(bank, rawWord, phrase, 'exact', options));
+        var hit6 = buildMatch(bank, rawWord, phrase, 'exact', options);
+        if (hit6) return done(hit6);
       }
 
       // Exact curriculum diagram or diagram alias (when preferDiagrams) or curated concept cue
@@ -863,12 +870,14 @@
 
       // Tier 2: Explicit lemma + morphological inflections
       if (lemma && lemma !== clean && hasSymbol(bank, lemma)) {
-        return done(buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma)));
+        var hit7 = buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma));
+        if (hit7) return done(hit7);
       }
       var morphCands = generateLemmaCandidates(clean || phrase);
       for (var i = 0; i < morphCands.length; i++) {
         if (hasSymbol(bank, morphCands[i])) {
-          return done(buildMatch(bank, rawWord, morphCands[i], 'lemma', options, String(rawWord || morphCands[i])));
+          var hit8 = buildMatch(bank, rawWord, morphCands[i], 'lemma', options, String(rawWord || morphCands[i]));
+          if (hit8) return done(hit8);
         }
       }
     }

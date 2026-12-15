@@ -4,23 +4,32 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const ANTI = readFileSync('AlloFlowANTI.txt', 'utf8');
-const at = ANTI.indexOf("{t('input.quickstart_heading') || 'Or choose a starting point'}");
+// 2026-12-14: cf737513fd moved this screen out of AlloFlowANTI.txt into EmptyWorkspaceView
+// (view_sidebar_panels_source.jsx). The host still decides the width and hands isWide to the view.
+const HOST = readFileSync('AlloFlowANTI.txt', 'utf8');
+const SRC = readFileSync('view_sidebar_panels_source.jsx', 'utf8');
+const at = SRC.indexOf("{t('input.quickstart_heading') || 'Or choose a starting point'}");
 
 describe('the empty Create screen shows each way in once', () => {
   it('the starting-point cards sit inside an isWide-false branch', () => {
     expect(at).toBeGreaterThan(0);
-    const before = ANTI.slice(Math.max(0, at - 400), at);
+    const view = SRC.lastIndexOf('\nfunction ', at);
+    expect(SRC.slice(view, view + 40)).toContain('function EmptyWorkspaceView({');
+    expect(SRC.slice(view, SRC.indexOf('}) {', view))).toMatch(/[\s,]isWide,/);
+    const gate = HOST.indexOf('<CDNModuleGate moduleKey="SidebarPanels.EmptyWorkspaceView"');
+    expect(gate).toBeGreaterThan(0);
+    expect(HOST.slice(gate, HOST.indexOf('</CDNModuleGate>', gate))).toMatch(/[,{]\s*isWide,/);
+    const before = SRC.slice(Math.max(0, at - 400), at);
     expect(before).toContain('{!isWide && <>');
-    const after = ANTI.slice(at, at + 6000);
+    const after = SRC.slice(at, at + 6000);
     expect(after.indexOf('</>}')).toBeGreaterThan(after.indexOf("key: 'find'"));
     expect(after.indexOf('</>}')).toBeLessThan(after.indexOf('{history.length > 0 && !guidedMode && ('));
   });
   it('the paste button stays on every width', () => {
-    const paste = ANTI.lastIndexOf("{t('sidebar.source_paste_or_type') || 'Paste or type your own text'}", at);
+    const paste = SRC.lastIndexOf("{t('sidebar.source_paste_or_type') || 'Paste or type your own text'}", at);
     expect(paste).toBeGreaterThan(0);
     // The branch opens after the paste button, so the button is outside it.
-    expect(ANTI.lastIndexOf('{!isWide && <>', at)).toBeGreaterThan(paste);
-    expect(ANTI.slice(ANTI.lastIndexOf('{isTeacherMode && !guidedMode && (', paste), paste)).not.toContain('isWide');
+    expect(SRC.lastIndexOf('{!isWide && <>', at)).toBeGreaterThan(paste);
+    expect(SRC.slice(SRC.lastIndexOf('{isTeacherMode && !guidedMode && (', paste), paste)).not.toContain('isWide');
   });
 });

@@ -18,7 +18,6 @@ describe('Wave 6 — Track 3: Frontend Verification Binding, Unified Project Loa
       'tag-editor-modified-html',
       'image-classification-modified-html',
       'doc-mode-style-modified-html',
-      'manual-issue-edit-modified-html',
       'image-alt-edit-modified-html',
       'auto-restore-undone-modified-html',
       'recovery-word-insert-modified-html',
@@ -31,6 +30,21 @@ describe('Wave 6 — Track 3: Frontend Verification Binding, Unified Project Loa
       'fillable-forms-modified-html',
     ]) {
       expect(viewSrc).toContain(reason);
+    }
+    // 2026-12-14: 311a3ff572 moved the manual issue edit ('manual-issue-edit-modified-html') onto a
+    // remediation-operation ticket. Its commit goes through _commitHtmlPendingVerification, which drops the
+    // verification binding, the audits and the score outright until the re-audit lands.
+    const manualStart = viewSrc.indexOf('const _saveManualEdit = async (issue, key) => {');
+    expect(manualStart).toBeGreaterThan(-1);
+    const manualBody = viewSrc.slice(manualStart, viewSrc.indexOf('\n  };\n', manualStart));
+    expect(manualBody).toContain("const operationTicket = _beginRemediationOperation('manual-issue-edit', false, {");
+    expect(manualBody).toContain('if (!_commitHtmlPendingVerification(operationTicket, newHtml, { _preCmdHtml: html, _lastCmdDiff: null })) {');
+    expect(manualBody).not.toMatch(/setPdfFixResult\(/);
+    const pendingStart = viewSrc.indexOf('const _commitHtmlPendingVerification = (operationTicket, nextHtml, metadata) => {');
+    expect(pendingStart).toBeGreaterThan(-1);
+    const pendingBody = viewSrc.slice(pendingStart, viewSrc.indexOf('\n  };\n', pendingStart));
+    for (const cleared of ['accessibleHtml: nextHtml,', 'verificationHtmlBinding: null,', 'verificationAudit: null,', 'afterScore: null,', 'afterScoreVerified: false,']) {
+      expect(pendingBody).toContain(cleared);
     }
     // No bare unguarded setPdfFixResult(prev => ({ ...prev, accessibleHtml: ... })) left
     expect(viewSrc).not.toMatch(/setPdfFixResult\(\s*\(?prev\)?\s*=>\s*\(\{\s*\.\.\.prev,\s*accessibleHtml:/);

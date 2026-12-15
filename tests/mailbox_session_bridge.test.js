@@ -875,7 +875,13 @@ describe('three-copy sync pins (Phase C sections)', () => {
         });
         // The setup banner now lives in the extracted share-session view. Its
         // threshold must still track the shipped server VERSION.
-        expect(shareSessionSource).toContain(`Number(mbConfig.v) < ${serverVersion}`);
+        // 2026-12-14: since cf737513fd the banners compare against currentMailboxVersion: the host's
+        // ALLO_MB_SCRIPT_VERSION handed in as mailboxScriptVersion, with the same number as the view's fallback.
+        expect(anti).toContain(`const ALLO_MB_SCRIPT_VERSION = ${serverVersion};`);
+        expect(anti).toContain('mailboxScriptVersion={ALLO_MB_SCRIPT_VERSION}');
+        expect(shareSessionSource).toContain(`const currentMailboxVersion = props.mailboxScriptVersion || ${serverVersion};`);
+        expect(shareSessionSource.match(/Number\(mbConfig\.v\) > 0 && Number\(mbConfig\.v\) < currentMailboxVersion && \(/g)).toHaveLength(2);
+        expect(shareSessionSource).not.toMatch(/Number\(mbConfig\.v\) < \d+ && \(/);
     });
 });
 

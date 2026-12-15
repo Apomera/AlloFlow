@@ -43,11 +43,21 @@ describe('M16 — un-escape only after a REAL JSON unwrap (behavioral slice)', (
     expect(r.text).toBe(plain);
   });
   it('a real leading JSON header reports stripped:true with the extracted body', () => {
-    // the helper strips a LEADING metadata object (<50% of the chunk) — the b0d24ae3 shape
-    const trailing = 'The rest of the page continues here with plenty of plain prose after the header object.';
-    const r = wrapper('{"text": "Recovered page text."}\n' + trailing, 1);
+    // 2026-12-14: 311a3ff572 inverted the size rule (newer pin:
+    // tests/remediation_refinement_r2_fidelity_extraction.test.js:169). A wrapper is unwrapped
+    // only when it covers the whole payload (at most 20 trailing characters); the old
+    // "<50% of the chunk" rule deleted the rest of any page that opened with a JSON object.
+    const r = wrapper('{"text": "Recovered page text."}\n', 1);
     expect(r.stripped).toBe(true);
     expect(r.text).toBe('Recovered page text.');
+    const fenced = wrapper('{"text": "Recovered page text."}\n```', 1);
+    expect(fenced.stripped).toBe(true);
+    expect(fenced.text).toBe('Recovered page text.');
+    // A JSON object followed by real page prose is kept whole, byte for byte.
+    const trailing = 'The rest of the page continues here with plenty of plain prose after the header object.';
+    const kept = wrapper('{"text": "Recovered page text."}\n' + trailing, 1);
+    expect(kept.stripped).toBe(false);
+    expect(kept.text).toBe('{"text": "Recovered page text."}\n' + trailing);
   });
   it('a text-looking chunk that merely STARTS with { still refuses (b0d24ae3 posture preserved)', () => {
     const odd = '{not json at all — a brace-led paragraph';
@@ -145,9 +155,12 @@ describe('M13 — veraPDF popup transports are source-filtered and origin-pinned
 describe('M14 — the signed trail never claims withheld bytes were shipped', () => {
   it('a delivery ref records gate-withholding and real hand-overs', () => {
     expect(view).toContain('const _lastTaggedDeliveryRef = useRef(null);');
-    const withheld = view.match(/_lastTaggedDeliveryRef\.current = \{ withheld: true, reason:/g) || [];
+    // 2026-12-14: 311a3ff572 routes the writes through _setLastTaggedDelivery, which writes the
+    // ref and bumps a render revision. One "download anyway" button still writes the ref directly.
+    expect(view).toMatch(/const _setLastTaggedDelivery = \(val\) => \{\s*\n\s*_lastTaggedDeliveryRef\.current = val;/);
+    const withheld = view.match(/_setLastTaggedDelivery\(\{ withheld: true, reason:/g) || [];
     expect(withheld.length).toBeGreaterThanOrEqual(4); // fidelity gate, structure gate, typeset gate, baseline decline
-    const delivered = view.match(/_lastTaggedDeliveryRef\.current = \{ withheld: false \};/g) || [];
+    const delivered = view.match(/_setLastTaggedDelivery\(\{ withheld: false \}\);|_lastTaggedDeliveryRef\.current = \{ withheld: false \};/g) || [];
     expect(delivered.length).toBeGreaterThanOrEqual(4); // main download, both gate "download anyway" buttons, typeset, baseline
   });
   it('the trail payload and its HTML rendering disclose the withheld state', () => {

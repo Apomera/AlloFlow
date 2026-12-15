@@ -95,7 +95,9 @@ describe('all veraPDF transports fail fast without weakening message identity ch
       expect(block).toMatch(/if \(reportedError\) \{ done = true; cleanup\(\); try \{ win\.close\(\); \} catch \(e\) \{\} reject\(reportedError\); \}/);
       expect(block).toContain("window.removeEventListener('message', onMsg)");
     }
-    expect(validateIframe).toMatch(/if \(reportedError\) \{ done = true; cleanup\(\); reject\(reportedError\); \}/);
+    // 2026-12-14: 311a3ff572 serialized the shared warm iframe and correlates replies by requestId (pinned in
+    // remediation_refinement_r11_view_csp_verapdf.test.js); only another request's error is ignored before the fail-fast.
+    expect(validateIframe).toMatch(/if \(reportedError\) \{ if \(d\.requestId != null && d\.requestId !== _reqId\) return; done = true; cleanup\(\); reject\(reportedError\); \}/);
     expect(validateIframe).toContain("window.removeEventListener('message', onMsg)");
   });
 

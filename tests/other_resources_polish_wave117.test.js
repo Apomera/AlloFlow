@@ -93,9 +93,11 @@ afterEach(() => {
 });
 
 describe('Other resources polish wave 117 (Classroom Import, Storage Bridge, Molecule Shelf, Whiteboard, Access Lens, Circuit Shelf)', () => {
-  it('polishes classroom-import.html across 4-way mirrors with touch-action, 7 typed buttons, forced-colors, reduced-motion, and 0 axe violations', async () => {
+  it('polishes classroom-import.html across 4-way mirrors with touch-action, 8 typed buttons, forced-colors, reduced-motion, and 0 axe violations', async () => {
     const src = assertMirrorsMatch('classroom-import.html');
-    expect(assertZeroUntypedStaticButtons(src, 'classroom-import.html')).toBe(7);
+    // 2026-12-14: 311a3ff572 (12-13) added the typed "Load district OAuth config (.json)" button; 7 -> 8.
+    expect(assertZeroUntypedStaticButtons(src, 'classroom-import.html')).toBe(8);
+    expect(src).toContain('<button type="button" id="load-district-config" class="secondary">');
     expect(src).toContain(':where(button,a,summary,input,select,textarea,label){touch-action:manipulation}');
     expect(src).toContain('@media(forced-colors:active)');
     expect(src).toContain('@media(prefers-reduced-motion:reduce)');

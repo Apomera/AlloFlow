@@ -807,7 +807,10 @@ describe('existing activity owners emit the shared contract', () => {
       teacherSource.indexOf('const handleModeChange', teacherSource.indexOf('const handleEndQuiz = async () =>'))
     );
     expect(endHandler.indexOf('if (await writeQuiz(sessionRef, {')).toBeGreaterThan(-1);
-    expect(endHandler.indexOf('if (await writeQuiz(sessionRef, {')).toBeLessThan(endHandler.indexOf("addToast?.(t('quiz.session_ended_success')"));
+    // 2026-12-14: 47369aed58 gives the toast an English fallback through tr(key, fallback, params, t). Same key, same order.
+    const endedToast = endHandler.indexOf("addToast?.(tr('quiz.session_ended_success', 'Session ended successfully.', undefined, t), 'success')");
+    expect(endedToast).toBeGreaterThan(-1);
+    expect(endHandler.indexOf('if (await writeQuiz(sessionRef, {')).toBeLessThan(endedToast);
     const writeQuiz = teacherSource.slice(teacherSource.indexOf('const writeQuiz = async (sessionRef, patch) => {'), teacherSource.indexOf('const [showLocalStats'));
     expect(writeQuiz).toContain('try { await updateDoc(sessionRef, patch); completedWriteRef.current = key; return true; }');
     expect(writeQuiz).toContain("setQuizError('The live quiz could not be updated. Check the connection and try again.'); return false;");

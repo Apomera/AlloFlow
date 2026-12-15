@@ -26,6 +26,13 @@
 // Guarded namespaces (the same list check_lang_staleness.cjs hard-gates on) ALWAYS exit 1:
 // there a stale pack value overrides a product rename on a visible surface.
 //
+// A pack counts as up to date for a reworded key in two ways (base HEAD, core keys only):
+//   1. its translation changed in this commit and the key is blessed in the baseline; or
+//   2. lang_pack_review_baseline.json records a review of exactly that translation against
+//      exactly the new English (record_pack_translation_review.cjs). This is the pack that
+//      already said the right thing and was correctly left alone. The record must be in
+//      the commit, and the reviewed value must be the one being committed.
+//
 // Output: dev-tools/i18n/lang_staleness/_delta.json — { key: { english, packs: [slug,...] } },
 // the same shape merge_stale_translations.cjs consumes, so a re-translation pass can
 // read it directly instead of re-deriving the worklist.
@@ -49,6 +56,7 @@ const GUARDED = ['sidebar', 'tools', 'glossary', 'visuals', 'universal', 'launch
 const REL_UI = 'ui_strings.js';
 const REL_HELP = 'help_strings.js';
 const REL_BASELINE = 'dev-tools/i18n/lang_source_baseline.json';
+const REL_REVIEWS = 'dev-tools/i18n/lang_pack_review_baseline.json';
 
 function git(args) {
   return execFileSync('git', args, { cwd: L.ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -64,12 +72,15 @@ function showRef(ref, rel) {
 // The version being committed: the staged blob by default, the working tree with --worktree.
 // Falls back to the working tree when nothing is staged for that path, so the tool is still
 // useful when run ad hoc, mid-edit, against an empty index.
-function loadIncoming(rel) {
+function loadWorktree(rel) {
   const abs = path.join(L.ROOT, rel);
+  return fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
+}
+function loadIncoming(rel) {
   if (!WORKTREE) {
     try { return git(['show', ':0:' + rel]); } catch (_) { /* not staged - fall through */ }
   }
-  return fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
+  return loadWorktree(rel);
 }
 
 // ui_strings.js is bare JSON despite the .js extension; help_strings.js is a JS object
@@ -121,6 +132,17 @@ try {
   if (bTxt) incomingBaseline = JSON.parse(bTxt.replace(/^\uFEFF/, ''));
 } catch (_) { incomingBaseline = {}; }
 
+// Per-pack review ledger as committed: the staged blob in hook mode, so a record that is
+// only on disk cannot clear a commit that does not carry it.
+function parseReviews(text) {
+  try {
+    const parsed = text ? JSON.parse(text.replace(/^\uFEFF/, '')) : {};
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (_) { return {}; }
+}
+const incomingReviews = parseReviews(WORKTREE ? loadIncoming(REL_REVIEWS) : showRef(':0', REL_REVIEWS));
+let diskReviews = null; // loaded only to explain a hook-mode failure
+
 function loadCorePack(ref, slug) {
   const text = showRef(ref, 'lang/' + slug + '.js');
   if (!text) return null;
@@ -132,11 +154,14 @@ function loadCorePack(ref, slug) {
 
 const slugs = L.getLangSlugs();
 const delta = {};
-let resolvedInCommit = 0;
+let resolvedInCommit = 0, resolvedByReview = 0, reviewNotCommitted = 0;
 for (const slug of slugs) {
   const pack = L.loadPack(slug);
   if (!pack) continue; // check_lang_json owns parse errors
+  // Read from git only when a key needs it: each is a multi-megabyte blob per pack.
   let previous, incoming;
+  const previousPack = () => (previous === undefined ? (previous = loadCorePack(BASE, slug)) : previous);
+  const incomingPack = () => (incoming === undefined ? (incoming = WORKTREE ? pack : loadCorePack(':0', slug)) : incoming);
   for (const k of changed) {
     const pv = pack[k];
     if (pv === undefined) continue;                  // not translated yet -> gap report's job
@@ -144,14 +169,25 @@ for (const slug of slugs) {
     if (L.norm(pv) === L.norm(after[k])) continue;   // new English passthrough -> gap report's job
     // Count a first or revised translation only with the matching English baseline.
     // The hook must see the same translation in the index as on disk.
-    if (BASE === 'HEAD' && !k.startsWith('stem.') && incomingBaseline[k] === L.hashEn(after[k])) {
-      if (previous === undefined) {
-        previous = loadCorePack(BASE, slug);
-        incoming = WORKTREE ? pack : loadCorePack(':0', slug);
+    if (BASE === 'HEAD' && !k.startsWith('stem.')) {
+      if (incomingBaseline[k] === L.hashEn(after[k])) {
+        if (L.updatedCoreTranslation(previousPack(), incomingPack(), k, pv)) {
+          resolvedInCommit++;
+          continue;
+        }
       }
-      if (L.updatedCoreTranslation(previous, incoming, k, pv)) {
-        resolvedInCommit++;
-        continue;
+      // A review record for this pack, typically a translation that was already right and
+      // kept. It must match the new English and this translation, and the value being
+      // committed must be the value that was reviewed.
+      if (L.packReviewMatches(incomingReviews, slug, k, after[k], pv)) {
+        const committed = incomingPack();
+        if (committed && Object.hasOwn(committed, k) && L.norm(committed[k]) === L.norm(pv)) {
+          resolvedByReview++;
+          continue;
+        }
+      } else if (!WORKTREE) {
+        if (diskReviews === null) diskReviews = parseReviews(loadWorktree(REL_REVIEWS));
+        if (L.packReviewMatches(diskReviews, slug, k, after[k], pv)) reviewNotCommitted++;
       }
     }
     (delta[k] = delta[k] || { english: after[k], packs: [] }).packs.push(slug);
@@ -186,7 +222,15 @@ if (!QUIET) {
   }
   if (stranding.length > 25) console.log('  ...and ' + (stranding.length - 25) + ' more');
   const clean = changed.filter(k => !(k in delta));
-  if (clean.length) console.log('  (' + clean.length + ' reworded key(s) strand nothing - untranslated or passthrough everywhere.)');
+  if (clean.length) console.log('  (' + clean.length + ' reworded key(s) strand nothing - untranslated, passthrough or resolved everywhere.)');
+  if (resolvedInCommit || resolvedByReview) {
+    console.log('  (Counted as up to date: ' + resolvedInCommit + ' translation(s) updated in this commit, ' +
+      resolvedByReview + ' covered by a review record in ' + REL_REVIEWS + '.)');
+  }
+}
+if (reviewNotCommitted) {
+  console.log('  NOTE: ' + reviewNotCommitted + ' of these have a matching review record on disk that is not in this commit.');
+  console.log('        Include ' + REL_REVIEWS + ' in the commit.');
 }
 
 if (stranding.length) {
@@ -194,6 +238,8 @@ if (stranding.length) {
   console.log('  Re-translate:  npm run i18n:merge-stale        (dry run; -- --apply to write)');
   console.log('  Then clear:    node dev-tools/i18n/bless_lang_sources.cjs ' +
     stranding.slice(0, 3).map(k => '--key ' + k).join(' ') + (stranding.length > 3 ? ' ...' : ''));
+  console.log('  Already right: node dev-tools/i18n/record_pack_translation_review.cjs --lang=<slug> --key=<key> --apply');
+  console.log('                 (only for a translation you checked against the new English and kept)');
 }
 
 if (guarded.length) {

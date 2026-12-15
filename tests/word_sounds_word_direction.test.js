@@ -10,7 +10,11 @@ import { renderActivity, baseProps } from './helpers/word_sounds_harness.js';
 const MODULE = readFileSync('word_sounds_module.js', 'utf8');
 const MISC_SRC = readFileSync('misc_components_source.jsx', 'utf8');
 const MISC = readFileSync('misc_components_module.js', 'utf8');
-const dirs = (html) => (html.match(/ dir="(ltr|rtl)"/g) || []).map((m) => m.slice(6, -1));
+// 2026-12-14: cf737513fd added the header's speed shortcut (pinned by word_sounds_support_rate_followup.test.js). Its
+// number ("1×") is a `<span dir="ltr">` in every language. It is not a row of a word, so it is set aside here and
+// counted on its own below.
+const SPEED_LABEL = /<span dir="ltr">[\d.]+×<\/span>/g;
+const dirs = (html) => (html.replace(SPEED_LABEL, '').match(/ dir="(ltr|rtl)"/g) || []).map((m) => m.slice(6, -1));
 
 describe('Word Sounds word direction', () => {
   it('is the lesson language direction, not the interface direction', () => {
@@ -20,8 +24,10 @@ describe('Word Sounds word direction', () => {
   // Blending and Word Families draw their rows only after audio plays, so the first render has none to check.
   for (const activity of ['segmentation', 'mapping']) {
     it(activity + ': English rows read left to right, Arabic rows right to left', () => {
-      const en = dirs(renderActivity(activity));
-      const ar = dirs(renderActivity({ ...baseProps(activity), wordSoundsLanguage: 'ar' }));
+      const enHtml = renderActivity(activity), arHtml = renderActivity({ ...baseProps(activity), wordSoundsLanguage: 'ar' });
+      const en = dirs(enHtml);
+      const ar = dirs(arHtml);
+      for (const html of [enHtml, arHtml]) expect(html.match(SPEED_LABEL), 'one speed label, left to right in both').toHaveLength(1);
       expect(en.length).toBeGreaterThan(0);
       expect(en.every((d) => d === 'ltr')).toBe(true);
       expect(ar.length).toBe(en.length);

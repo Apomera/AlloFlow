@@ -3,17 +3,17 @@
   "counts": {
     "commands": 416,
     "panels": 34,
-    "resourceTypes": 25,
+    "resourceTypes": 26,
     "sidebarControls": 18,
     "stemTools": 152,
     "selTools": 72,
     "alloPacks": 101,
     "hubCards": 82,
-    "appsScripts": 6,
+    "appsScripts": 7,
     "modules": 246,
     "langPacks": 63,
-    "unitTestFiles": 10710,
-    "e2eSpecs": 1964
+    "unitTestFiles": 10943,
+    "e2eSpecs": 1965
   },
   "commands": [
     {
@@ -606,14 +606,14 @@
     },
     {
       "id": "generate_sentence_frames",
-      "label": "Make sentence frames",
+      "label": "Make writing supports",
       "roles": "",
       "opensPanel": "",
       "gated": false
     },
     {
       "id": "generate_simplified",
-      "label": "Simplify this text",
+      "label": "Adapt this text",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -3155,6 +3155,7 @@
     "alignment-report",
     "analysis",
     "anchor-chart",
+    "answer-evidence",
     "applied-challenge",
     "brainstorm",
     "concept-sort",
@@ -3967,8 +3968,8 @@
     },
     {
       "id": "platetectonics",
-      "name": "Plate Tectonics Earth Lab hero workbench, opaque starter chips & High-Contrast parity",
-      "nameSource": "first-line"
+      "name": "Plate Tectonics",
+      "nameSource": "registerTool"
     },
     {
       "id": "playlab",
@@ -5538,6 +5539,17 @@
       "manifest": true
     },
     {
+      "script": "packets_domain_portal",
+      "version": "",
+      "actions": [],
+      "scopes": [
+        "userinfo.email",
+        "drive.file"
+      ],
+      "access": "DOMAIN / USER_DEPLOYING",
+      "manifest": true
+    },
+    {
       "script": "school_rewards",
       "version": "",
       "actions": [],
@@ -5943,7 +5955,7 @@
     "yoruba"
   ],
   "tests": {
-    "unit": 10710,
-    "e2e": 1964
+    "unit": 10943,
+    "e2e": 1965
   }
 }

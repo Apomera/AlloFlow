@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { squash } from './helpers/compiled_text.js';
 
 const require = createRequire(import.meta.url);
 const React = require('../desktop/web-app/node_modules/react');
@@ -20,8 +21,14 @@ describe('AlloFlow Main Resources Wave 2 — AI Grounding, Keyless Parity & Auth
 
   it('DBQ grounds Vocab, Reliability, Doc Analysis, and Corroboration in full excerpts and fixes Evidence Tracker regex', () => {
     const mod = readMod('view_dbq_module.js');
-    // Prompt excerpt raised to 6000 chars across DBQ helpers
-    expect(mod).toContain('promptDocExcerpt: 6000');
+    // Prompt excerpt raised to 6000 chars across DBQ helpers.
+    // 2026-12-14: fa4ff5a8f9 raised it again to 12000 and gave the helpers one named budget
+    // (tests/review_backlog_trust_fixes.test.js pins DBQ_HELPER_EXCERPT_CHARS at 12000).
+    expect(mod).toContain('promptDocExcerpt: 12000');
+    expect(mod).toContain('const DBQ_HELPER_EXCERPT_CHARS = 12000;');
+    for (const helper of ['vocabExcerpt', 'relExcerpt', 'docFbExcerpt']) {
+      expect(mod).toContain(`const ${helper} = dbqSingleDocExcerpt(activeDoc, DBQ_HELPER_EXCERPT_CHARS);`);
+    }
     // Corroboration now uses dbqEssayGrounding(docs, null) to pass actual document excerpts
     expect(mod).toContain('const corrobGrounding = dbqEssayGrounding(docs, null)');
     expect(mod).toContain("dbqUntrustedBlock('DOCUMENT_EXCERPTS', corrobSourcesJson");
@@ -186,9 +193,11 @@ describe('AlloFlow Main Resources Wave 2 — AI Grounding, Keyless Parity & Auth
     const vrMod = readMod('view_renderers_module.js');
     expect(vrMod).toContain('isEditingOutline ? items : items.slice(0, 5)');
 
-    const advMod = readMod('view_adventure_module.js');
-    expect(advMod).toContain('renderDemocracyStatus(theme !== \'light\')');
-    expect(advMod).toContain('renderStrategyHintCard(theme !== \'light\')');
+    // 2026-12-14: 311a3ff572 pushed the Adventure source past 500 KB, so Babel prints this
+    // module compactly. Compare with whitespace removed on both sides.
+    const advMod = squash(readMod('view_adventure_module.js'));
+    expect(advMod).toContain(squash('renderDemocracyStatus(theme !== \'light\')'));
+    expect(advMod).toContain(squash('renderStrategyHintCard(theme !== \'light\')'));
     expect(advMod).toContain('whitespace-pre-line');
   });
 });

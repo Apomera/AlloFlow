@@ -77,6 +77,8 @@ function mountPage(htmlFile, opts = {}) {
   return { w, d: w.document, copied };
 }
 
+const chipsOf = (bar) => [...bar.querySelectorAll('.readiness-chip')].map((chip) => chip.textContent);
+
 afterEach(() => {
   while (openWindows.length) {
     try { openWindows.pop().close(); } catch (_) {}
@@ -100,10 +102,16 @@ describe('Wave 88 Task 1: Math Check & Symbol Runner Copy Activity Summary + Ric
     chk.d.getElementById('next-2').click();
     await until(() => !chk.d.getElementById('summary').hidden, 5000, 'math check summary');
 
+    // 2026-12-14: cf737513fd took the size, the count and the time out of this page's bar because the summary line
+    // above it already says them ("The summary above already names the mode, number of questions and file size",
+    // packets-vocab.js; #summary-facts is pinned by packets_check_page.test.js). The teacher still sees all three
+    // at Step 3: read them from the summary line, and pin what the bar keeps.
     const chkBar = chk.d.querySelector('#step-3 [data-readiness-bar="1"]');
     expect(chkBar).toBeTruthy();
-    expect(chkBar.textContent).toMatch(/Offline \.html · \d+ KB/);
-    expect(chkBar.textContent).toMatch(/\d+ problems · \d+ minutes?/);
+    expect(chkBar.hidden).toBe(false);
+    expect(chipsOf(chkBar)).toEqual(['Offline .html', 'English only']);
+    expect(chk.d.getElementById('summary-facts').textContent).toMatch(/^\d+ problems\. \d+ minutes?\. \d+ KB\.$/);
+    expect(chk.d.getElementById('summary-facts').compareDocumentPosition(chkBar) & chk.w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     const chkBtn = chk.d.getElementById('chk-copy-summary');
     expect(chkBtn).toBeTruthy();
@@ -148,7 +156,10 @@ describe('Wave 88 Task 2: Rich Step 3 Readiness Badges on Vocabulary, Math Pract
     voc.d.getElementById('next-1').click();
     voc.d.getElementById('next-2').click();
     await until(() => !voc.d.getElementById('summary').hidden, 5000, 'vocab summary');
-    expect(voc.d.querySelector('#step-3 [data-readiness-bar="1"]').textContent).toMatch(/\d+ questions? · Practice/);
+    // 2026-12-14: since cf737513fd the count and the mode (and the method, for Math Practice) are in the summary line
+    // above the bar, not repeated in it (see the note in the Math Check test above). Both places are read here.
+    expect(voc.d.getElementById('summary-facts').textContent).toMatch(/^\d+ questions\. Practice\. \d+ KB\.$/);
+    expect(chipsOf(voc.d.querySelector('#step-3 [data-readiness-bar="1"]'))).toEqual(['Offline .html', 'English only']);
 
     // 2. Math Practice
     const mp = mountPage('packets-math-practice.html');
@@ -163,7 +174,8 @@ describe('Wave 88 Task 2: Rich Step 3 Readiness Badges on Vocabulary, Math Pract
     mpPick('method', 'ccc');
     mp.d.getElementById('next-2').click();
     await until(() => !mp.d.getElementById('summary').hidden, 5000, 'math practice summary');
-    expect(mp.d.querySelector('#step-3 [data-readiness-bar="1"]').textContent).toMatch(/\d+ cards? · Cover, copy, compare/);
+    expect(mp.d.getElementById('summary-facts').textContent).toMatch(/^\d+ cards\. No clock\. \d+ KB\.$/);
+    expect(chipsOf(mp.d.querySelector('#step-3 [data-readiness-bar="1"]'))).toEqual(['Offline .html', 'Cover, copy, compare', 'English only']);
 
     // 3. Read-Along
     const ra = mountPage('packets-read-along.html');

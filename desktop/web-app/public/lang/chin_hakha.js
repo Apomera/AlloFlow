@@ -4187,7 +4187,7 @@
     "tool_outline": "Hmanthlak Remhtu",
     "tool_visual": "Cawnnak hmanthlak",
     "tool_faq": "FAQ Sertu",
-    "tool_scaffolds": "Tialnak Scaffolds",
+    "tool_scaffolds": "Caṭial Bawmhnak",
     "tool_scaffolds_parent": "Tialnak bawmh",
     "tool_brainstorm": "Activity pawl",
     "tool_persona": "Biahalnak Phun",
@@ -4298,7 +4298,7 @@
     "source_restored": "Na hram ca hmasa kha a kir ṭhan cang.",
     "ai_setup_name": "AI remhnak",
     "allobot_welcome_no_ai": "Ka in dawt! AlloBot ka si. Rian na ṭuan lioah bawmhnak ka in pek lai.",
-    "tool_sentence_frames": "Biatlang ṭialnak hmui",
+    "tool_sentence_frames": "Caṭial bawmhnak",
     "reading_current_pasted": "Tu i benhmi ca",
     "reading_form_adapted": "Remmi ca",
     "reading_form_original": "A hram ca",
@@ -19077,7 +19077,9 @@
     "open_xp_progress": "Open My XP and Level Progress",
     "open_xp_progress_hint": "Open your level, XP points, and recent activity history",
     "voice_last_heard": "Zei dah na theih?",
-    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session"
+    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session",
+    "cancelled_short": "Stopped",
+    "preparing_tools": "Loading lesson generation tools..."
   },
   "palette": {
     "aria": "AlloFlow command palette",
@@ -19136,7 +19138,18 @@
     "pin_favorite": "Pin to favorites",
     "pin_selected_favorite": "Pin selected command to favorites",
     "remove_favorite": "Duhbikmi in hlonh",
-    "remove_selected_favorite": "Remove selected command from favorites"
+    "remove_selected_favorite": "Remove selected command from favorites",
+    "expand": "Details",
+    "expand_progress": "Expand progress details",
+    "minimize_progress": "Minimize progress to a compact tab",
+    "progress_failed": "failed",
+    "progress_left": "left",
+    "progress_paused": "Paused",
+    "progress_ready": "ready",
+    "row_failed": "failed",
+    "row_queued": "queued",
+    "row_ready": "ready",
+    "row_running": "in progress"
   },
   "voice_engine": {
     "preparing": "Aw engine timhtuah lio...",

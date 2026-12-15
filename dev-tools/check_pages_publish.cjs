@@ -151,6 +151,9 @@ function requiredPublication(root = ROOT, config = loadConfig(root), onFile = ()
         try { target = localTarget(file, reference); }
         catch (error) { errors.push(error.message); return; }
         if (!target) return;
+        // math-studio/ is generated only into packaged Packets sites; on Pages, packets-math-studio.js hides
+        // these links and offers the download instead.
+        if (file === 'packets-math-studio.html' && target.startsWith('math-studio/')) return;
         const absolute = path.join(root, target);
         if (fs.existsSync(absolute) && fs.statSync(absolute).isDirectory()) target += '/index.html';
         required.add(target);

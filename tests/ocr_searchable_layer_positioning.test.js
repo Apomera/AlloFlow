@@ -63,7 +63,10 @@ describe('#H: per-leaf positioned draw wiring — source pins', () => {
     // (2026-11-09) when the word counts differ, the boxes are matched to the leaves by their words instead
     expect(src).toContain('if (_dist.mismatch || _dist.countsDiffer) {');
     // H1 (2026-07-09): words are pre-folded into _grps before any operator is committed
-    expect(src).toContain('try { _drawPositionedRunWord(_w.txt, _c); _pageDrewAny = true; }');
+    // 2026-12-14: 311a3ff572 made the word draw async (a word outside the font's charset goes
+    // through _drawTextMixed), so the call is awaited; the draw and its flag are unchanged.
+    expect(src).toContain('const _drawPositionedRunWord = async (_txt, _c) => {');
+    expect(src).toContain('try { await _drawPositionedRunWord(_w.txt, _c); _pageDrewAny = true; }');
     expect(src).toContain('_PLx.setTextMatrix(a * cs, a * sn, -sn, cs, _c.x, _c.y)');
     // still one BDC(role, mcid) + EMC per run — the validated tag structure is unchanged
     expect(src).toContain("[PDFName.of(g.run.role || 'P'), context.obj({ MCID: PDFNumber.of(g.run.mcid) })]");

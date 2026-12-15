@@ -115,8 +115,13 @@ describe('Wave 1 bug sweep (Studios & Submission Inbox)', () => {
 describe('Wave 2 bug sweep (Core Views)', () => {
   it('#14 bilingual SimplifiedView read-aloud does not pass primary readingLanguage as companion speechLanguageOverride', () => {
     const src = readFileSync('view_simplified_source.jsx', 'utf8');
-    expect(src).toContain("handleSpeak(simplifiedReadAloudText, 'simplified-main', currentGlobalIdx, true, parts ? undefined : readingLanguage)");
-    expect(src).toContain("handleSpeak(interactionMode === 'cloze' ? maskClozeTerms(simplifiedReadAloudText) : simplifiedReadAloudText, 'simplified-main', 0, false, parts ? undefined : readingLanguage)");
+    // 2026-12-11 (15ca477574): "hide translations" reads the source paragraphs only, so text and language are
+    // now picked once. With both languages showing, the rule is unchanged: no override for a bilingual text.
+    expect(src).toContain("var activeReadAloudText = effectiveHideTranslations ? parts.source.join('\\n\\n') : simplifiedReadAloudText;");
+    expect(src).toContain('var activeReadAloudLanguage = effectiveHideTranslations ? readingLanguage : (parts ? undefined : readingLanguage);');
+    expect(src).toContain("handleSpeak(activeReadAloudText, 'simplified-main', currentGlobalIdx, true, activeReadAloudLanguage)");
+    expect(src).toContain("handleSpeak(interactionMode === 'cloze' ? maskClozeTerms(activeReadAloudText) : activeReadAloudText, 'simplified-main', 0, false, activeReadAloudLanguage)");
+    expect(src).not.toMatch(/handleSpeak\([^;]*'simplified-main', (?:currentGlobalIdx, true|0, false), readingLanguage\)/);
   });
 
   it('#15 rigor regeneration accepts monolingual non-English rewrite with citations when translationMode is off', async () => {

@@ -124,7 +124,9 @@ describe('Fast Wins Batch (Fixes 1-6)', () => {
       expect(src.includes('grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]')).toBe(true);
       // The grid sits on a wrapper inside the nav: the phone rule for tab strips
       // (nav[aria-label] > button, min-width: max-content) made the titles overlap.
-      expect(src.includes("<nav aria-label={text('resource_nav.label', 'Resource navigation')}><div data-resource-nav-row className=\"grid grid-cols-2 ")).toBe(true);
+      // 2026-12-14: 4f44d6326a makes the row a centered flex line when Previous/Next are hidden (hideNavButtons);
+      // otherwise it is the same grid, still on the wrapper and never on the nav.
+      expect(/<nav aria-label=\{text\('resource_nav\.label', 'Resource navigation'\)\}><div data-resource-nav-row className=(?:"|\{hideNavButtons && !sync \? 'flex [^']*' : ')grid grid-cols-2 sm:grid-cols-\[minmax\(0,1fr\)_auto_minmax\(0,1fr\)\]/.test(src)).toBe(true);
       expect(/<nav aria-label=\{text\('resource_nav\.label'[^>]*className="grid/.test(src)).toBe(false);
     }
   });

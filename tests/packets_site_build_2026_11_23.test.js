@@ -62,15 +62,17 @@ describe('the built folder', () => {
   });
 
   it('has every file each copied page names in <script src> and <link href>', () => {
+    // 2026-12-14: since 12-13 (311a3ff572) the build also makes math-studio/ (dev-tools/math-di-studio/build.cjs; its Start.html is
+    // pinned by packets_sprint3_byo_google.test.js). Those pages are built, not copied: counted apart, each name looked up beside its page.
     const htmls = walk(out).filter((f) => f.endsWith('.html'));
-    expect(htmls.length).toBe(pages().length + 1);
+    expect(htmls.filter((f) => !f.startsWith('math-studio/')).length).toBe(pages().length + 1);
     let named = 0;
     for (const page of htmls) {
       const html = readFileSync(join(out, page), 'utf8');
       for (const m of html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"#?]+)"/gi)) {
         if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(m[1])) continue;
         named++;
-        expect(existsSync(join(out, m[1])), page + ' names ' + m[1]).toBe(true);
+        expect(existsSync(join(out, dirname(page), m[1])), page + ' names ' + m[1]).toBe(true);
       }
     }
     expect(named).toBeGreaterThan(150);

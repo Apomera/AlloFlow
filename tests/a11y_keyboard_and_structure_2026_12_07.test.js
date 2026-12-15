@@ -279,13 +279,45 @@ describe('header: "Settings & more" keeps keyboard focus', () => {
     expect(isExpanded()).toBe(true);
   });
 
-  it('Escape outside the header does nothing', () => {
+  // 2026-12-14: was "Escape outside the header does nothing". Browser Defect #7 (4f44d6326a, 2026-12-13, pinned by
+  // tests/ui_d1_stage1_content_first.test.js) added a document-level listener on purpose: Escape folds the expanded
+  // header from anywhere when nothing else owns the key. The cases below are the times it must still stand down.
+  it('Escape outside the header collapses it when nothing else owns the key', () => {
     mount({ collapsed: false });
     const elsewhere = document.createElement('button');
     elsewhere.setAttribute('data-test-outside', '');
     document.body.append(elsewhere);
-    escape(elsewhere);
+    const event = escape(elsewhere);
+    expect(isExpanded()).toBe(false);
+    expect(event.defaultPrevented).toBe(true);
+    expect(localStorage.getItem('allo_header_collapsed')).toBe('true');
+  });
+
+  it.each([
+    ['a text field', () => { const el = document.createElement('input'); el.type = 'text'; return el; }],
+    ['a drop-down', () => document.createElement('select')],
+    ['a dialog', () => { const dialog = document.createElement('div'); dialog.setAttribute('role', 'dialog'); const item = document.createElement('button'); dialog.append(item); return [dialog, item]; }],
+  ])('Escape outside the header, inside %s, is left alone', (_label, make) => {
+    mount({ collapsed: false });
+    const made = make();
+    const [node, target] = Array.isArray(made) ? made : [made, made];
+    node.setAttribute('data-test-outside', '');
+    document.body.append(node);
+    const event = escape(target);
     expect(isExpanded()).toBe(true);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('Escape outside the header is left alone while a modal is open', () => {
+    mount({ collapsed: false });
+    const modal = document.createElement('div');
+    modal.setAttribute('aria-modal', 'true'); modal.setAttribute('data-test-outside', '');
+    const elsewhere = document.createElement('button');
+    elsewhere.setAttribute('data-test-outside', '');
+    document.body.append(modal, elsewhere);
+    const event = escape(elsewhere);
+    expect(isExpanded()).toBe(true);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('Escape belongs to help mode while help mode is on', () => {
@@ -362,12 +394,18 @@ describe('structure fixes reach source and built module', () => {
 
   it('Lesson Map rail: Previous and Next are at least 24px wide', () => {
     const src = read('view_lesson_map_source.jsx');
+    // 2026-12-13 (4f44d6326a): the Teaching Workspace header added a second Previous/Next pair at min-w-8.
+    // Check every pair. Tailwind min-w-6 is 1.5rem = 24px, so 6 is the floor.
     for (const attr of ['data-lesson-map-rail-prev', 'data-lesson-map-rail-next']) {
-      const at = src.indexOf(attr);
-      expect(at, attr).toBeGreaterThan(-1);
-      const cls = src.slice(at, src.indexOf('>', src.indexOf('className="', at)));
-      expect(cls, attr).toContain('min-w-6');
-      expect(cls, attr).toContain('justify-center');
+      const hits = [...src.matchAll(new RegExp(attr + '\\s*\\n', 'g'))];
+      expect(hits.length, attr).toBeGreaterThan(0);
+      for (const hit of hits) {
+        const cls = src.slice(hit.index, src.indexOf('>', src.indexOf('className="', hit.index)));
+        const minWidth = /\bmin-w-(\d+)\b/.exec(cls);
+        expect(minWidth, attr).not.toBeNull();
+        expect(Number(minWidth[1]), attr).toBeGreaterThanOrEqual(6);
+        expect(cls, attr).toContain('justify-center');
+      }
     }
     expect(read('view_lesson_map_module.js').split('lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center').length - 1).toBe(2);
   });

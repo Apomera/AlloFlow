@@ -89,7 +89,9 @@ describe('Sprint 32: Morphology & Multisyllabic Studio (14th Studio) & District 
   it('mounts packets-morphology-teach.html with strict CSP, #learners=&words= scrubbing, RTL Arabic, V/R/A+/Board controls, and wires 14-studio Hub & 12-studio Radar', () => {
     const html = read('packets-morphology-teach.html');
     const css = read('packets-morphology-teach.css');
-    expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'");
+    // 2026-12-14 (9203fab891): the studio plays the recorded Direct Instruction lines of packets_di_audio_bank.js, which
+    // holds them as data: addresses, so the rule also names media-src data: blob:. Nothing else was loosened.
+    expect(html).toContain("content=\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'\"");
     expect(html).toContain('<meta name="referrer" content="no-referrer">');
     expect(html).toContain('<span id="product-name">AlloFlow Packets</span>');
     expect(html).not.toMatch(/\sstyle=/i);

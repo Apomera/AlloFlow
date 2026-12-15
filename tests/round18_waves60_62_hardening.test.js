@@ -225,7 +225,9 @@ describe('Round 18 (Waves 60–62) Security, FERPA, AI-Gating & Correctness Hard
     expect(readRepo('packets-symbol-runner.js')).toContain('function isAllowedPictureUri(uri)');
     expect(readRepo('packets-symbol-runner.js')).toContain("back.control === 'direct' || back.control === 'lockon'");
     // Re-pinned 2026-12-09 from 55000 (Aaron; same cap as packets_present tests): features, not builder copies.
-    expect(Buffer.byteLength(readRepo('packets-present-export.js'))).toBeLessThan(115000);
+    // Re-pinned 2026-12-14 from 115000 (131,705 B): 12-12/13 DI word-card script, Drive .docx handoff and studio live
+    // links (fa4ff5a8f9, 311a3ff572, 47369aed58); same cap as tests/packets_present_shared_setup_2026_11_16.test.js:109.
+    expect(Buffer.byteLength(readRepo('packets-present-export.js'))).toBeLessThan(138500);
     expect(readRepo('packets-present-export.js')).toContain('function isAudioUri(u)');
     expect(readRepo('packets-voice.js')).toContain('refreshRun');
     expect(readRepo('packets_voice_engine.js')).toContain('if (added[src]) return added[src];');

@@ -83,17 +83,30 @@ describe('Microbiology accuracy audit (2026-11-24)', () => {
   it('re-keys every corrected t() string so registered ui_strings text cannot override it', () => {
     const registered = registeredMicrobiologyKeys();
     expect(registered.size).toBeGreaterThan(1000);
+    const ui = JSON.parse(readFileSync(resolve(process.cwd(), 'ui_strings.js'), 'utf8')).stem.microbiology;
+    // The English the tool passes as the fallback of t('stem.microbiology.<key>', '<English>').
+    const correctedText = (k) => {
+      const m = CODE.match(new RegExp("'stem\\.microbiology\\." + k + "',\\s*('(?:[^'\\\\]|\\\\.)*')"));
+      // eslint-disable-next-line no-new-func
+      return m ? new Function('return ' + m[1] + ';')() : null;
+    };
     // The four antibiotic-advice keys whose registered text still said "finish the full course".
     for (const key of ['not_finishing_the_full_course_kills_th', 'take_antibiotics_only_when_prescribed_', 'antibiotics_never_for_viral_infections', 'finish_the_full_course_exactly_as_pres']) {
       expect(registered.has(key)).toBe(true);
       expect(CODE).not.toContain("'stem.microbiology." + key + "'");
       expect(CODE).toContain("'stem.microbiology." + key + "_v2'");
-      expect(registered.has(key + '_v2')).toBe(false);
+      // 2026-12-14: was "the _v2 key is unregistered". 311a3ff572 (12-13) registered every _v2 key, so the guard is
+      // now that its registered English is the tool's corrected text and not the old advice still under the old key.
+      expect(ui[key + '_v2'], key + '_v2').toBe(correctedText(key + '_v2'));
+      expect(ui[key + '_v2'], key + '_v2').not.toBe(ui[key]);
+      expect(ui[key + '_v2']).not.toMatch(/full course/i);
     }
-    // Every _v2 key used by the tool is new (unregistered), so its English fallback is what students see.
+    // Every _v2 key used by the tool shows the corrected English: unregistered (the fallback), or registered with
+    // exactly that fallback.
     const v2 = [...CODE.matchAll(/'stem\.microbiology\.([A-Za-z0-9_]+_v2)'/g)].map((m) => m[1]);
     expect(v2.length).toBeGreaterThan(40);
-    expect(v2.filter((k) => registered.has(k))).toEqual([]);
+    for (const k of v2) expect(typeof correctedText(k), k + ' has a literal English fallback').toBe('string');
+    expect(v2.filter((k) => registered.has(k) && ui[k] !== correctedText(k))).toEqual([]);
   });
 
   it('makes the overview (domains, origins timeline, Maine microbes) reachable from the topic library', () => {

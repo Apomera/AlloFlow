@@ -298,7 +298,25 @@ describe('Wave 59 STEM Lab Polish (GeometryWorld, BirdLab, Migration, WeatherSys
     const src = assertMirrorsMatch('stem_lab/stem_tool_birdlab.js');
     const scan = scanButtonsAndRanges(src);
     expect(scan.btnTotal).toBeGreaterThanOrEqual(659);
-    expect(scan.untypedButtons).toEqual([]);
+    // 2026-12-14: 311a3ff572 (12-13) grew BackBar (compact mode, contrast styles), so its
+    // `var backBtnProps = { type: 'button', ... }` now sits more than the scanner's 400-char look-back above
+    // the h('button', backBtnProps, ...) call. A scan miss is allowed only when the call passes a props
+    // variable whose declaration, at most 20 lines above, has a literal top-level type: 'button'.
+    const srcLines = src.split('\n');
+    const typedByDeclaredProps = (n) => {
+      const call = /\bh\('button',\s*([A-Za-z_$][\w$]*)\s*,/.exec(srcLines[n - 1]);
+      if (!call) return false;
+      const declText = 'var ' + call[1] + ' = ';
+      for (let i = n - 2; i >= Math.max(0, n - 21); i--) {
+        const at = srcLines[i].indexOf(declText + '{');
+        if (at === -1) continue;
+        const offset = srcLines.slice(0, i).join('\n').length + (i ? 1 : 0) + at + declText.length;
+        const { body, topKeys } = extractObjProps(src, offset);
+        return topKeys.includes('type') && /\btype:\s*'button'/.test(body);
+      }
+      return false;
+    };
+    expect(scan.untypedButtons.filter((n) => !typedByDeclaredProps(n))).toEqual([]);
     expect(scan.rangeTotal).toBeGreaterThanOrEqual(55);
     expect(scan.rangesMissingValuetext).toEqual([]);
     expect(src).toContain(".birdlab-3d-heading:focus-visible { outline:3px solid #fffbe8; outline-offset:3px; }");

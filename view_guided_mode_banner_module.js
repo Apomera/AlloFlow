@@ -106,7 +106,7 @@ Source Text References
       "Non-English runs append '--- ENGLISH TRANSLATION ---' + the English version"
     ],
     "how": "For each ~9000-char chunk the tool picks a grade-band complexity guide and rewrites the text, then runs a deterministic word-count check and condenses or expands (tagging '(Refined)') if it lands out of range. The result is stored as a plain markdown string, not parsed JSON.",
-    "example": `Leveled Text (5th Grade) \u2014 meta: "5th Grade - English"
+    "example": `Adapted Text (5th Grade) \u2014 meta: "5th Grade - English"
 
 How Plants Make Their Own Food
 

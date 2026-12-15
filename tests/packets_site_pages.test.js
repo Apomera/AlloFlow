@@ -1164,7 +1164,12 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     expect(policy).toMatch(/connect-src 'none'$/);
     const manifest = manifestOf(html), lesson = lessonOf(html);
     expect(manifest.network).toBe('none');
-    expect(manifest.builder).toMatchObject({ name: builder.VERSION, seed: 1, ai: 'none', words: used.length, items: used.length * 3 });
+    // 2026-12-12 (c241805296): the builder leaves out a board when an answer choice it made sounds like a blocked
+    // word, and the page names it under "Left out". Here that is Blend Sounds for "sham", and no other board.
+    const NEAR = 'Blend Sounds: sham (an answer choice sounds like a blocked word).';
+    const inBlock = (block, words) => (block.activity === 'blending' ? words.filter((word) => word !== 'sham') : words);
+    expect(used).toContain('sham');
+    expect(manifest.builder).toMatchObject({ name: builder.VERSION, seed: 1, ai: 'none', words: used.length, items: used.length * 3 - 1 });
     expect(manifest.title).toBe('Phonics practice: sh words, version A'); // 2026-12-09: plain wording (owner)
     // What the built file says about itself under "About this file" (the loader's and the builder's words, pinned
     // here so a change is seen): it runs no AI, and its credits name the machine-made recordings.
@@ -1174,14 +1179,14 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
       'Machine-made recordings: Kokoro-82M text-to-speech (voice af_heart)',
       'Machine-made recordings: Google Gemini text-to-speech, made ahead of time']);
     expect(lesson.blocks.map((block) => block.activity)).toEqual(['isolation', 'blending', 'segmentation']);
-    for (const block of lesson.blocks) expect(block.items.map((item) => item.word)).toEqual(used);
+    for (const block of lesson.blocks) expect(block.items.map((item) => item.word)).toEqual(inBlock(block, used));
     expect(Object.values(lesson.audio).every((uri) => /^data:audio\/wav;base64,/.test(uri))).toBe(true);
-    expect(page.$('summary-facts').textContent).toMatch(new RegExp('^' + used.length * 3 + ' questions\\. About ' + Math.ceil(used.length * 1.5) + ' minutes\\. \\d+(?:\\.\\d)? (?:KB|MB)\\.$'));
+    expect(page.$('summary-facts').textContent).toMatch(new RegExp('^' + (used.length * 3 - 1) + ' questions\\. About ' + Math.ceil(used.length * 1.5) + ' minutes\\. \\d+(?:\\.\\d)? (?:KB|MB)\\.$'));
     expect(page.$('sum-words').textContent).toBe(used.length + ' words: ' + used.join(', ') + '.');
     expect(page.$('sum-activities').textContent).toContain('Find Sounds: ' + used.length + ' questions.');
     expect(page.$('sum-out').textContent).toBe(few.length > used.length
-      ? (few.length - used.length === 1 ? '1 word' : few.length - used.length + ' words') + ' not needed for a Regular file: ' + few.slice(7).join(', ') + '. A longer file uses more.'
-      : 'Nothing. Every word is in every activity you chose.');
+      ? (few.length - used.length === 1 ? '1 word' : few.length - used.length + ' words') + ' not needed for a Regular file: ' + few.slice(7).join(', ') + '. A longer file uses more.' + NEAR
+      : NEAR);
     expect(page.$('making-said').textContent).toMatch(/^The file is ready: /);
 
     // Try it opens the preview page with the file's address after the #; Save hands over the same file.
@@ -1199,8 +1204,9 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     page.choose('length', 'short');
     await page.until(() => !page.seen('summary'), 'the old file to go');
     await ready(page);
-    for (const block of lessonOf(page.built()).blocks) expect(block.items.map((item) => item.word)).toEqual(few.slice(0, 4));
-    expect(page.$('sum-out').textContent).toBe(few.length - 4 + ' words not needed for a Short file: ' + few.slice(4).join(', ') + '. A longer file uses more.');
+    expect(few.slice(0, 4)).toContain('sham');
+    for (const block of lessonOf(page.built()).blocks) expect(block.items.map((item) => item.word)).toEqual(inBlock(block, few.slice(0, 4)));
+    expect(page.$('sum-out').textContent).toBe(few.length - 4 + ' words not needed for a Short file: ' + few.slice(4).join(', ') + '. A longer file uses more.' + NEAR);
     expect(page.asked).toEqual(askedOnce);
     page.dom.window.close();
   });
@@ -1600,7 +1606,10 @@ describe('the maker and the word store', { timeout: 25000 }, () => {
     // One more file. The index is not asked for a second time.
     expect(page.asked.slice(before).filter((address) => !PICTURE_URLS.includes(address))).toEqual([fileOf(W4)]);
     expect(page.asked.filter((address) => address === INDEX)).toHaveLength(1);
-    for (const block of lessonOf(page.built()).blocks) expect(block.items.map((item) => item.word), block.activity).toEqual([W1, W4]);
+    // 2026-12-12 (c241805296): the builder leaves out a board when an answer choice it made sounds like a blocked
+    // word. That is Blend Sounds for the second word here ("dared"), and the page says so. It is in Find Sounds as before.
+    expect(page.$('sum-out').textContent).toBe('Blend Sounds: ' + W4 + ' (an answer choice sounds like a blocked word).');
+    for (const block of lessonOf(page.built()).blocks) expect(block.items.map((item) => item.word), block.activity).toEqual(block.activity === 'blending' ? [W1] : [W1, W4]);
     // "Remove the saved sounds" forgets the store's files too: the next file gets them again.
     page.$('forget-sounds').click();
     await page.until(() => page.$('forget-said').textContent.startsWith('Done.'), 'the sounds to be forgotten');

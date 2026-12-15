@@ -83,7 +83,19 @@ function renderComparison(seed = {}) {
     const next = holder.querySelector('#solar-visual-comparison');
     // React preserves the originating Explore button when only the selected
     // detail changes. Keep that same connected DOM node for return-focus checks.
-    if (previous && next && previous.outerHTML === next.outerHTML) next.replaceWith(previous);
+    // 2026-12-14: the callback ids count every control the tool creates, in creation order. fa4ff5a8f9 and
+    // 311a3ff572 added per-world view and moon buttons ahead of the comparison (Mars 6, Earth 7, Jupiter 10),
+    // so the ids inside an unchanged comparison now shift with the selected world. Compare without the ids,
+    // then move the new ids onto the kept nodes: an attribute update on the same nodes, as React does.
+    const tagged = (root) => [root, ...root.querySelectorAll('*')].filter((node) => node.hasAttribute('data-comparison-test-callback'));
+    const untagged = (root) => root.outerHTML.replace(/ data-comparison-test-callback="\d+"/g, '');
+    if (previous && next && untagged(previous) === untagged(next) && tagged(previous).length === tagged(next).length) {
+      const fresh = tagged(next);
+      tagged(previous).forEach((node, index) => {
+        node.setAttribute('data-comparison-test-callback', fresh[index].getAttribute('data-comparison-test-callback'));
+      });
+      next.replaceWith(previous);
+    }
     document.body.replaceChildren(...holder.childNodes);
   }
   const outer = () => document.getElementById('solar-visual-comparison');

@@ -271,7 +271,10 @@ describe('Wave 55 Task 1 & 2: Maze Print Font, Bilingual Print Box (RTL Arabic) 
 
 describe('Wave 55 Task 1 & 2: Symbol Runner Print Font, Letter/A4 & Classroom Bundle (.zip)', () => {
   it('wires #f-ws-font and #f-ws-page-size into monochrome print HTML, DOCX, and 3-file classroom bundle .zip', async () => {
-    const { w, d, downloads } = bootPage('packets-symbol-runner.html', ['packets_docx.js']);
+    // 2026-12-14: packets-print-cards.js is loaded up front beside packets_docx.js. Since fa4ff5a8f9 a Practice bundle
+    // asks for it on demand (ensurePrintCards) to write the teacher script; jsdom loads no script tag, so the bundle
+    // did not arrive within this test's wait.
+    const { w, d, downloads } = bootPage('packets-symbol-runner.html', ['packets_docx.js', 'packets-print-cards.js']);
     const api = w.AlloPacketsSymbolRunner;
     expect(api).toBeDefined();
 
@@ -323,9 +326,13 @@ describe('Wave 55 Task 1 & 2: Symbol Runner Print Font, Letter/A4 & Classroom Bu
       '03-Symbol-Runner-Editable.docx',
       '04-RAN-Matrix.html',
       '05-Cover-Copy-Compare.html',
+      // 2026-12-14: the Direct Instruction teacher script of a Practice bundle (fa4ff5a8f9; also pinned by
+      // tests/packets_wave151_html_bilingual_bundle_readme_present_udl_math_reporting_2026_12_05.test.js).
+      '06-Teacher-Script.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
+    expect(dec.decode(entries['06-Teacher-Script.html'])).toMatch(/^<!doctype html>/i);
     const interactiveHtml = dec.decode(entries['01-Interactive-Packet.html']);
     const cardsHtml = dec.decode(entries['02-Symbol-Cards-Printable.html']);
     expect(interactiveHtml).toContain('<!doctype html>');
@@ -416,9 +423,13 @@ describe('Wave 55 Task 2: AAC & SEL 1-Click Classroom Bundle (.zip)', () => {
       '01-Interactive-AAC-Board.html',
       '02-AAC-Board-Printable.html',
       '03-AAC-Board-Editable.docx',
+      // 2026-12-14: the partner modeling guide of a Practice bundle (311a3ff572, packets-aac.js).
+      '04-Partner-Modeling-Script.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
+    expect(dec.decode(entries['04-Partner-Modeling-Script.html'])).toMatch(/^<!doctype html>/i);
+    expect(dec.decode(entries['00-README.txt'])).toContain('04-Partner-Modeling-Script.html');
     const interactiveHtml = dec.decode(entries['01-Interactive-AAC-Board.html']);
     const printableHtml = dec.decode(entries['02-AAC-Board-Printable.html']);
     expect(interactiveHtml).toContain('<!doctype html>');
@@ -461,9 +472,14 @@ describe('Wave 55 Task 2: AAC & SEL 1-Click Classroom Bundle (.zip)', () => {
       '01-Interactive-SEL-Packet.html',
       '02-SEL-Handout-Printable.html',
       '03-SEL-Handout-Editable.docx',
+      // 2026-12-14: the teach-when-calm coaching script of a Practice bundle (311a3ff572, packets-sel.js; also pinned
+      // by tests/packets_wave64_stem_forces_sel_chunks.test.js).
+      '04-Teacher-Coaching-Script.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
+    expect(dec.decode(entries['04-Teacher-Coaching-Script.html'])).toMatch(/^<!doctype html>/i);
+    expect(dec.decode(entries['00-README.txt'])).toContain('04-Teacher-Coaching-Script.html');
     const interactiveHtml = dec.decode(entries['01-Interactive-SEL-Packet.html']);
     const printableHtml = dec.decode(entries['02-SEL-Handout-Printable.html']);
     expect(interactiveHtml).toContain('<!doctype html>');

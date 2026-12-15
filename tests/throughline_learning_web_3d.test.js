@@ -73,7 +73,10 @@ describe('Throughline Learning Web spatial handoff', () => {
     Object.defineProperty(oversized, 'size', { value: 2 * 1024 * 1024 + 1 });
     Object.defineProperty(fileInput, 'files', { value: [oversized], configurable: true });
     await act(async () => { fileInput.dispatchEvent(new Event('change', { bubbles: true })); });
-    expect(toasts).toContainEqual(expect.objectContaining({ type: 'error', message: expect.stringContaining('too_large') }));
+    // 2026-12-14: 47369aed58 sends this toast through tr('alignment_graph.toast_too_large', fallback), and tr treats a
+    // translator that echoes the key (this harness) as untranslated, so the English fallback is what is shown.
+    expect(toasts).toEqual([{ type: 'error', message: 'That graph file is too large. Open an AlloFlow alignment export smaller than 2 MB.' }]);
+    expect(readFileSync(resolve(process.cwd(), 'mind_map_module.js'), 'utf8')).toContain("addToast(tr('alignment_graph.toast_too_large', 'That graph file is too large.");
 
     const graphButton = findButton(host, 'throughline.alignment_graph');
     await act(async () => { graphButton.click(); });

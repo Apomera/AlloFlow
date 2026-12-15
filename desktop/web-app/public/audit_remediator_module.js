@@ -20,6 +20,7 @@
  *   addToast: (msg, type) => void
  *   setHistory: (updater) => void
  *   t: (key) => string
+ *   callGeminiVision (optional): defaults to window.callGeminiVision; describes pictures
  */
 (function () {
   'use strict';
@@ -280,8 +281,10 @@
       var prior = found.configHints.auditFixInstructions || '';
       if (hint && prior.indexOf(hint) === -1) found.configHints.auditFixInstructions = prior ? prior + '\n\n' + hint : hint;
     });
-    var isPlan = function (a) { return a.target === 'lesson-plan'; };
-    return merged.filter(function (a) { return !isPlan(a); }).concat(merged.filter(isPlan));
+    // Picture descriptions come after the rewrites, so they describe the pictures that stay.
+    var is = function (target) { return function (a) { return a.target === target; }; };
+    return merged.filter(function (a) { return a.target !== 'lesson-plan' && a.target !== 'alt-text'; })
+      .concat(merged.filter(is('alt-text')), merged.filter(is('lesson-plan')));
   }
 
   // The score to show: the final one, or the provisional one when some checks could not run.
@@ -352,6 +355,154 @@
   function suggestionKey(text) {
     return _arSafeStr(text).toLowerCase().replace(/\s+/g, ' ').trim();
   }
+
+  // ---- Pictures with no description ----
+  // The app's describer (window.AlloModules.AltText) and the vision call it needs.
+  function altService() {
+    var svc = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.AltText;
+    return svc && typeof svc.draftAlts === 'function' && typeof svc.hashImage === 'function' ? svc : null;
+  }
+  function altVisionOf(props) {
+    var fn = props && typeof props.callGeminiVision === 'function' ? props.callGeminiVision
+      : typeof window !== 'undefined' && typeof window.callGeminiVision === 'function' ? window.callGeminiVision : null;
+    return fn && _arAiUsable('text', fn) ? fn : null;
+  }
+  var READABLE_PICTURE = /^(?:data:image\/|https:\/\/|blob:)/i;
+  function _hasText(value) { return !!_arSafeStr(value || '').trim(); }
+
+  // Every picture in a resource that has no description, by the audit's own rules
+  // (computeContentAccessibility in generate_dispatcher_source.jsx), with where it sits.
+  function altSpotsOf(item) {
+    var out = [];
+    var d = item && item.data;
+    if (!d || typeof d !== 'object') return out;
+    var list = function (value) { return Array.isArray(value) ? value : []; };
+    var str = function (value) { return typeof value === 'string' ? value : ''; };
+    var type = item.type;
+    if (type === 'image') {
+      var panels = d.visualPlan ? list(d.visualPlan.panels) : [];
+      if (panels.some(function (p) { return p && p.imageUrl; })) {
+        panels.forEach(function (p, i) {
+          if (!p || !p.imageUrl || _hasText(p.alt || p.altText) || p.decorative === true) return;
+          // An animation is described from its first and last frame, and its first frame is the one shown.
+          var animated = Array.isArray(p.frames) && p.frames.length > 1;
+          out.push({ key: 'panel:' + i, set: 'panel', path: ['visualPlan', 'panels', i], src: animated ? p.frames[0] : p.imageUrl,
+            frames: animated ? [p.frames[0], p.frames[p.frames.length - 1]] : null,
+            context: str(p.caption) || str(p.imagenPrompt) || str(p.motionPrompt) || str(d.prompt), where: 'Picture ' + (i + 1) });
+        });
+      } else if (!(_hasText(d.altText || d.alt) || d.decorative === true)) {
+        out.push({ key: 'image', set: 'image', path: [], src: d.imageUrl, context: str(d.prompt), where: 'Picture' });
+      }
+    } else if (type === 'concept-sort' || type === 'timeline') {
+      list(d.items).forEach(function (card, i) {
+        if (!card || !(card.image || card.imageUrl)) return;
+        var described = type === 'timeline' ? _hasText(card.alt || card.altText || card.imageAlt) : _hasText(card.imageAlt || card.altText || card.alt);
+        if (described || card.decorative === true || card.imageDecorative === true) return;
+        out.push({ key: 'item:' + i, set: type, path: ['items', i], src: card.image || card.imageUrl, context: str(card.content) || str(card.event),
+          where: (type === 'timeline' ? 'Event ' : 'Card ') + (i + 1) });
+      });
+    } else if (type === 'glossary') {
+      (Array.isArray(d) ? d : list(d.terms)).forEach(function (entry, i) {
+        if (!entry || !(entry.imageUrl || entry.image)) return;
+        if (_hasText(entry.imageAlt || entry.altText || entry.alt) || entry.imageDecorative === true || entry.decorative === true) return;
+        out.push({ key: 'item:' + i, set: 'glossary', path: Array.isArray(d) ? [i] : ['terms', i], src: entry.imageUrl || entry.image,
+          context: [str(entry.term), str(entry.def)].filter(Boolean).join(': '), where: str(entry.term) ? 'Word: ' + str(entry.term).slice(0, 60) : 'Word ' + (i + 1) });
+      });
+    } else if (type === 'quiz') {
+      list(d.questions).forEach(function (q, qi) {
+        if (!q) return;
+        if (q.imageUrl && !(_hasText(q.imageAltText || q.imageAlt || q.altText || q.alt) || q.imageDecorative === true || q.decorative === true)) {
+          out.push({ key: 'question:' + qi, set: 'question', path: ['questions', qi], src: q.imageUrl, context: str(q.question) || str(q.text) || str(q.prompt), where: 'Question ' + (qi + 1) });
+        }
+        (Array.isArray(q.optionImageUrls) ? q.optionImageUrls : list(q.optionImages)).forEach(function (src, oi) {
+          if (!src || _hasText(list(q.optionImageAltTexts)[oi])) return;
+          out.push({ key: 'option:' + qi + ':' + oi, set: 'option', option: oi, path: ['questions', qi], src: src, context: str(list(q.options)[oi]),
+            where: 'Question ' + (qi + 1) + ', answer ' + String.fromCharCode(65 + Math.min(oi, 25)) });
+        });
+      });
+    } else if (type === 'memory-aid') {
+      list(d.cards).forEach(function (card, i) {
+        if (!card || !(card.visualImage || card.image || card.imageUrl)) return;
+        if (_hasText(card.visualAlt || card.imageAlt || card.altText || card.alt) || card.visualDecorative === true || card.imageDecorative === true || card.decorative === true) return;
+        out.push({ key: 'card:' + i, set: 'card', path: ['cards', i], src: card.visualImage || card.image || card.imageUrl,
+          context: [str(card.target), str(card.visualPrompt)].filter(Boolean).join(': '), where: 'Card ' + (i + 1) });
+      });
+    }
+    return out;
+  }
+
+  // The picture a note is about, as the resource holds it now.
+  function altPictureAt(item, key) {
+    var d = item && item.data;
+    if (!d || typeof d !== 'object') return '';
+    var list = function (value) { return Array.isArray(value) ? value : []; };
+    var part = _arSafeStr(key).split(':');
+    var n = Number(part[1]);
+    var src = null;
+    if (part[0] === 'image') src = d.imageUrl;
+    else if (part[0] === 'panel') {
+      var panel = d.visualPlan ? list(d.visualPlan.panels)[n] : null;
+      src = panel && (Array.isArray(panel.frames) && panel.frames.length > 1 ? panel.frames[0] : panel.imageUrl);
+    } else if (part[0] === 'item') {
+      var entry = (item.type === 'glossary' ? (Array.isArray(d) ? d : list(d.terms)) : list(d.items))[n];
+      src = entry && (entry.imageUrl || entry.image);
+    } else if (part[0] === 'question' || part[0] === 'option') {
+      var q = list(d.questions)[n];
+      src = !q ? null : part[0] === 'question' ? q.imageUrl : (Array.isArray(q.optionImageUrls) ? q.optionImageUrls : list(q.optionImages))[Number(part[2])];
+    } else if (part[0] === 'card') {
+      var card = list(d.cards)[n];
+      src = card && (card.visualImage || card.image || card.imageUrl);
+    }
+    return typeof src === 'string' && READABLE_PICTURE.test(src) ? src : '';
+  }
+
+  // Which resources the audit found pictures with no description in, and how many the describer can read.
+  function altWorkOf(comprehensive, history) {
+    var ax = comprehensive && comprehensive.accessibility;
+    var work = { items: [], inline: [] };
+    if (!ax || typeof ax !== 'object' || ax.computeFailed) return work;
+    var all = Array.isArray(history) ? history : [];
+    var ids = [], inline = [];
+    var add = function (into, id) { if (id != null && into.indexOf(String(id)) === -1) into.push(String(id)); };
+    if (Array.isArray(ax.missingAlt)) {
+      ax.missingAlt.forEach(function (spot) { if (spot && typeof spot === 'object') add(spot.inline ? inline : ids, spot.id); });
+    } else if (ax.totalImages > ax.imagesWithAlt) {
+      // An audit from before audits named the pictures: look through what it checked.
+      var scope = comprehensive.auditScope && Array.isArray(comprehensive.auditScope.includedArtifactIds) ? comprehensive.auditScope.includedArtifactIds : null;
+      (scope || all.map(function (h) { return h && h.id; })).forEach(function (id) { add(ids, id); });
+    }
+    ids.forEach(function (id) {
+      var item = _byId(all, id);
+      if (!item || item.type === 'alignment-report') return;
+      var spots = altSpotsOf(item);
+      if (!spots.length) return;
+      var readable = spots.filter(function (s) { return typeof s.src === 'string' && READABLE_PICTURE.test(s.src); }).length;
+      work.items.push({ item: item, readable: readable, total: spots.length });
+    });
+    inline.forEach(function (id) {
+      var item = _byId(all, id);
+      if (item) work.inline.push({ item: item });
+    });
+    return work;
+  }
+
+  // An adapted text made from this reading, if the lesson has one.
+  function adaptedFrom(history, reading) {
+    var id = String(reading.id);
+    return (Array.isArray(history) ? history : []).filter(function (h) {
+      if (!h || h === reading || h.type !== 'simplified') return false;
+      var info = h.instructionalText || (h.config && h.config.instructionalText) || {};
+      try {
+        var context = window.AlloModules && window.AlloModules.InstructionalContext;
+        if (context && typeof context.getInstructionalText === 'function') info = context.getInstructionalText(h) || info;
+      } catch (_) {}
+      if (info.form !== 'adapted') return false;
+      var config = h.config || {};
+      var snapshot = h.sourceSnapshot || config.sourceSnapshot || {};
+      return [h.inputArtifactId, config.inputArtifactId, config.sourceArtifactId, snapshot.sourceArtifactId].some(function (v) { return v != null && String(v) === id; });
+    })[0] || null;
+  }
+  var ALT_SUGGESTION = /alt\s*-?\s*text|describe\s+(?:the\s+|each\s+|every\s+)?(?:image|picture)|(?:image|picture)\s+description/i;
 
   // options.plan: what the AI decided for each free-text suggestion (see planFixes). Without it,
   // keywords decide. options.collect: an array that receives those suggestions.
@@ -493,10 +644,45 @@
 
     // ---- Accessibility ----
     var ax = comprehensive.accessibility;
+    var quote = function (item) { return '"' + _arSafeHint(item.title || kindName(item.type), 80) + '"'; };
+    var pictures = function (n) { return n + ' picture' + (n === 1 ? '' : 's'); };
+    var teacherRow = function (key, dimension, icon, detail, why) {
+      actions.push({ id: nextStableId('mine', key), dimension: dimension, icon: icon, label: 'Your call', target: 'manual', status: 'teacher', detail: detail, why: why, source: detail });
+    };
+    // Pictures with no description: the app's describer looks at each one, or they stay with the teacher.
+    var altWork = altWorkOf(comprehensive, history);
+    var visionOn = !!altVisionOf(options);
+    var canDescribe = options && typeof options.canDescribe === 'boolean' ? options.canDescribe : !!(visionOn && altService());
+    var describable = canDescribe ? altWork.items.filter(function (w) { return w.readable > 0; }) : [];
+    if (describable.length) {
+      var count = describable.reduce(function (sum, w) { return sum + w.readable; }, 0);
+      actions.push({
+        id: nextStableId('alt', 'describe:' + describable.map(function (w) { return w.item.id; }).join(',')),
+        dimension: 'Accessibility',
+        icon: '♿',
+        label: 'Describe ' + pictures(count) + ' that ' + (count === 1 ? 'has' : 'have') + ' no description',
+        detail: 'In ' + describable.map(function (w) { return quote(w.item); }).join(', ') + '. AI looks at each picture and writes a short description. Read them before you share the lesson.',
+        target: 'alt-text',
+        altIds: describable.map(function (w) { return w.item.id; }),
+        configHints: {},
+        source: 'alt-text',
+      });
+    }
+    altWork.items.forEach(function (w) {
+      var left = canDescribe ? w.total - w.readable : w.total;
+      if (left > 0) teacherRow('alt:' + w.item.id, 'Accessibility', '♿', pictures(left) + ' in ' + quote(w.item) + (left === 1 ? ' has' : ' have') + ' no description.',
+        'Open it and add a description to each picture, or mark a picture decorative if it only decorates.' + (visionOn ? '' : ' With AI turned on, the fixer can write these for you.'));
+    });
+    altWork.inline.forEach(function (w) {
+      teacherRow('inline:' + w.item.id, 'Accessibility', '♿', 'Pictures inside the text of ' + quote(w.item) + ' have no description.',
+        'They sit inside the text, so the fixer cannot reach them. Edit the text and give each picture a description, or take the picture out.');
+    });
+    var altCovered = altWork.items.length > 0 || altWork.inline.length > 0;
     if (ax && ax.llmReview) {
       var fixes = Array.isArray(ax.llmReview.fixes) ? ax.llmReview.fixes.slice(0, 40) : [];
       fixes.forEach(function (fix) {
-        if (typeof fix === 'string') place('a11y', '', 'Accessibility', '♿', fix);
+        // The picture rows above already cover a reviewer's request for descriptions.
+        if (typeof fix === 'string' && !(altCovered && ALT_SUGGESTION.test(fix))) place('a11y', '', 'Accessibility', '♿', fix);
       });
     }
 
@@ -567,6 +753,20 @@
       });
       if (flags.sameTextSupport === false) place('diff', '', 'Differentiation', '🎚️', 'Add supports to the original reading, such as chunking, notes or guiding questions, so every student can read the same text.');
     }
+
+    // ---- Reading level ----
+    // The fixer never rewrites the main reading (isProtectedReading), so only the teacher can clear this.
+    var textAccess = comprehensive.textAccess || (diff && diff.textAccess) || null;
+    (textAccess && Array.isArray(textAccess.readingLevelChecks) ? textAccess.readingLevelChecks : []).slice(0, 5).forEach(function (check) {
+      if (!check || (check.fit !== 'above' && check.fit !== 'below')) return;
+      var reading = check.id != null ? _byId(history, check.id) : null;
+      var above = check.fit === 'above';
+      var adapted = above && reading ? adaptedFrom(history, reading) : null;
+      teacherRow('level:' + check.id + ':' + check.fit, 'Differentiation', '🎚️',
+        (reading ? quote(reading) : 'The main reading') + ' measures at about grade ' + _arSafeHint(check.measured, 10) + ', which looks too ' + (above ? 'hard' : 'easy') + ' for ' + _arSafeHint(check.grade, 40) + '.',
+        'The fixer never rewrites your main reading. ' + (!above ? 'If students need more challenge, choose a harder text.'
+          : 'To clear this, use a simpler text, or ' + (adapted ? 'open ' + quote(adapted) : 'make an adapted version, open it') + ' and set Use in this lesson to Main reading (the app asks you to confirm), then set the original reading to Supporting reading.'));
+    });
 
     // ---- Cultural responsiveness ----
     var culture = comprehensive.culturalResponsiveness;
@@ -1318,6 +1518,209 @@
   }
 
   // ------------------------------------------------------------------
+  // applyAltTextAction: describes the pictures the audit found with no description, with the
+  // same describer and fields the generators use. Only a description read from the picture is
+  // kept; the describer's fallback, written from nearby text, is not a description of it.
+  // ------------------------------------------------------------------
+  var ALT_FETCH_MS = 15000;
+  var ALT_MAX_BYTES = 8 * 1024 * 1024;
+  async function _altDataUrl(src) {
+    if (typeof src !== 'string' || !src) return '';
+    if (/^data:image\/[a-z0-9.+-]+;base64,/i.test(src)) return src;
+    if (!/^(?:https:\/\/|blob:)/i.test(src) || typeof fetch !== 'function' || typeof FileReader !== 'function') return '';
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, ALT_FETCH_MS);
+    try {
+      var res = await fetch(src, controller ? { credentials: 'omit', signal: controller.signal } : { credentials: 'omit' });
+      if (!res || !res.ok) return '';
+      var blob = await res.blob();
+      if (!blob || !/^image\//i.test(blob.type || '') || blob.size > ALT_MAX_BYTES) return '';
+      return await new Promise(function (resolve) {
+        var reader = new FileReader();
+        reader.onload = function () { resolve(typeof reader.result === 'string' ? reader.result : ''); };
+        reader.onerror = function () { resolve(''); };
+        reader.readAsDataURL(blob);
+      });
+    } catch (_) {
+      return '';
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function _getAt(root, path) {
+    return path.reduce(function (node, key) { return node == null ? node : node[key]; }, root);
+  }
+  function _setAt(root, path, patch) {
+    if (!path.length) return Object.assign({}, root, patch);
+    var copy = Array.isArray(root) ? root.slice() : Object.assign({}, root);
+    copy[path[0]] = _setAt(root[path[0]], path.slice(1), patch);
+    return copy;
+  }
+
+  // The fields each kind of picture keeps its description in.
+  function altFields(spot, alt, decorative, source, hash, question) {
+    if (spot.set === 'panel' || spot.set === 'timeline') return { alt: alt, altSource: source, decorative: decorative, altHash: hash };
+    if (spot.set === 'image') return { altText: alt, altSource: source, decorative: decorative, altHash: hash };
+    if (spot.set === 'glossary' || spot.set === 'concept-sort') return { imageAlt: alt, imageAltSource: source, imageDecorative: decorative, imageAltHash: hash };
+    if (spot.set === 'question') return { imageAltText: alt, imageAltSource: source, imageDecorative: decorative, imageAltHash: hash };
+    // An answer picture or a memory cue carries meaning, so it always needs words.
+    if (!alt) return null;
+    if (spot.set === 'card') return { visualAlt: alt, visualAltSource: source };
+    if (spot.set === 'option') {
+      var alts = question && Array.isArray(question.optionImageAltTexts) ? question.optionImageAltTexts.slice() : [];
+      while (alts.length < spot.option) alts.push('');
+      alts[spot.option] = alt;
+      return { optionImageAltTexts: alts };
+    }
+    return null;
+  }
+
+  // Writes drafted descriptions into one resource, where the picture is unchanged and still has none,
+  // and records the change on the audit so it can be undone.
+  function writeAlts(list, itemId, drafts, meta) {
+    var item = _byId(list, itemId);
+    if (!item) return { next: list, count: 0 };
+    var open = altSpotsOf(item);
+    var data = item.data;
+    var notes = [];
+    drafts.forEach(function (draft) {
+      var spot = open.filter(function (s) { return s.key === draft.key && s.src === draft.src; })[0];
+      if (!spot) return;
+      var decorative = draft.result.decorative === true;
+      var alt = decorative ? '' : _arSafeStr(draft.result.alt).replace(/\s+/g, ' ').trim();
+      if (!decorative && !alt) return;
+      var fields = altFields(spot, alt, decorative, draft.result.source, draft.hash, spot.set === 'option' ? _getAt(data, spot.path) : null);
+      if (!fields) return;
+      data = _setAt(data, spot.path, fields);
+      notes.push({ key: spot.key, where: spot.where, text: alt.slice(0, 300), decorative: decorative });
+    });
+    if (!notes.length) return { next: list, count: 0 };
+    var at = Date.now();
+    var changed = Object.assign({}, item, { data: data, lastRemediatedAt: at });
+    var auditItem = meta && meta.auditId != null && meta.runId != null ? _byId(list, meta.auditId) : null;
+    // Without an audit to keep the record on, the old version stays with the resource.
+    if (!auditItem) changed.previousVersions = (Array.isArray(item.previousVersions) ? item.previousVersions.slice() : []).concat([{
+      data: item.data, meta: item.meta, title: item.title, timestamp: item.timestamp || at, replacedAt: at,
+      remediationSource: 'Accessibility: ' + _arSafeStr(meta && meta.label),
+    }]);
+    var next = list.map(function (h) { return h === item ? changed : h; });
+    if (!auditItem) return { next: next, count: notes.length };
+    // A resource the same run already rewrote keeps that one record, so Undo goes back to before both.
+    var log = auditItem.auditChanges && auditItem.auditChanges.runId === meta.runId && Array.isArray(auditItem.auditChanges.changes) ? auditItem.auditChanges.changes : [];
+    var prior = log.filter(function (c) { return c && String(c.itemId) === String(item.id); })[0];
+    var plain = notes.filter(function (n) { return n.decorative; }).length;
+    var words = notes.length - plain;
+    var summary = [words ? words + ' picture description' + (words === 1 ? '' : 's') + ' added' : '', plain ? plain + ' picture' + (plain === 1 ? '' : 's') + ' marked decorative' : ''].filter(Boolean).join(', ');
+    next = recordChange(next, meta.auditId, meta.runId, prior ? Object.assign({}, prior, { hash: _dataHash(data) }) : {
+      type: item.type, label: meta.label, detail: meta.detail, undone: false, kind: 'changed', itemId: item.id, title: item.title,
+      before: _face(item), hash: _dataHash(data), summary: summary.charAt(0).toUpperCase() + summary.slice(1), alts: notes,
+    });
+    return { next: next, count: notes.length };
+  }
+
+  function _settleHistory(setHistory, updater) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var finish = function () { if (!done) { done = true; resolve(); } };
+      try {
+        setHistory(function (prev) { var next = updater(prev); finish(); return next; });
+      } catch (_) {
+        finish();
+      }
+      setTimeout(finish, 0);
+    });
+  }
+
+  async function applyAltTextAction(action, props) {
+    var p = props && typeof props === 'object' ? props : {};
+    var svc = altService();
+    var vision = altVisionOf(p);
+    if (!svc || !vision) return { ok: false, reason: 'ai-unavailable' };
+    if (typeof p.setHistory !== 'function') return { ok: false, reason: 'no-set-history' };
+    var rolling = Array.isArray(p.history) ? p.history : [];
+    var meta = { auditId: p.auditId, runId: p.runId, label: action && action.label, detail: action && action.detail };
+    var ids = Array.isArray(action && action.altIds) ? action.altIds : [];
+    var total = 0;
+    var described = 0;
+    for (var r = 0; r < ids.length; r++) {
+      var item = _byId(rolling, ids[r]);
+      var spots = item ? altSpotsOf(item) : [];
+      if (!spots.length) continue;
+      total += spots.length;
+      var images = [];
+      for (var s = 0; s < spots.length; s++) {
+        var still = await _altDataUrl(spots[s].src);
+        if (!still) continue;
+        var image = { id: s, dataUrl: still, context: spots[s].context };
+        if (spots[s].frames) {
+          var first = await _altDataUrl(spots[s].frames[0]);
+          var last = first ? await _altDataUrl(spots[s].frames[1]) : '';
+          if (first && last) { image.motion = true; image.frames = [first, last]; }
+        }
+        images.push(image);
+      }
+      if (!images.length) continue;
+      var language = item.config && typeof item.config.language === 'string' && item.config.language.trim() ? item.config.language.trim() : 'English';
+      var results = [];
+      try {
+        results = await svc.draftAlts(images, { language: language, callGeminiVision: vision });
+      } catch (err) {
+        if (typeof console !== 'undefined' && console && typeof console.warn === 'function') console.warn('[Remediator] Describing pictures failed:', _arScrubError(err));
+      }
+      var drafts = [];
+      (Array.isArray(results) ? results : []).forEach(function (result, n) {
+        var spot = images[n] ? spots[images[n].id] : null;
+        if (spot && result && result.source === 'vision') drafts.push({ key: spot.key, src: spot.src, result: result, hash: svc.hashImage(spot.src) });
+      });
+      if (!drafts.length) continue;
+      var made = writeAlts(rolling, item.id, drafts, meta);
+      if (!made.count) continue;
+      described += made.count;
+      rolling = made.next;
+      await _settleHistory(p.setHistory, (function (id, list) {
+        return function (prev) { return Array.isArray(prev) ? writeAlts(prev, id, list, meta).next : prev; };
+      })(item.id, drafts));
+    }
+    if (!described) return { ok: false, reason: total ? 'the pictures could not be read' : 'every picture already has a description', described: 0, total: total, nextHistory: rolling };
+    return { ok: true, described: described, total: total, nextHistory: rolling };
+  }
+
+  // ------------------------------------------------------------------
+  // openFindings: what the new audit still asks for, worst first, with how to clear the
+  // findings no fix can.
+  // ------------------------------------------------------------------
+  function howToClear(key, text, after, history) {
+    if (key === 'accessibility' && /alt text/i.test(text)) {
+      var names = [];
+      (after.accessibility && Array.isArray(after.accessibility.missingAlt) ? after.accessibility.missingAlt : []).forEach(function (spot) {
+        var item = spot && spot.id != null ? _byId(history, spot.id) : null;
+        var name = item ? '"' + _arSafeHint(item.title || kindName(item.type), 80) + '"' : '';
+        if (name && names.indexOf(name) === -1) names.push(name);
+      });
+      return (names.length ? 'Pictures with no description are in ' + names.slice(0, 4).join(', ') + (names.length > 4 ? ' and ' + (names.length - 4) + ' more' : '') + '. ' : '')
+        + 'Open each one and add a description, or mark a picture decorative if it only decorates.';
+    }
+    if (/main reading measures/i.test(text) && /too hard/i.test(text)) {
+      return 'The fixer never rewrites your main reading. To make an adapted text the main reading, open it and set Use in this lesson to Main reading, then set the original reading to Supporting reading.';
+    }
+    return '';
+  }
+  function openFindings(after, history) {
+    var out = [];
+    if (!after || typeof after !== 'object') return out;
+    Object.keys(AREA_NAMES).forEach(function (key) {
+      var area = after[key];
+      if (!area || typeof area !== 'object' || area.computeFailed || area.notApplicable || !area.status || area.status === 'Aligned') return;
+      (Array.isArray(area.recommendations) ? area.recommendations : []).forEach(function (rec) {
+        var text = _arSafeHint(typeof rec === 'string' ? rec : '', 400);
+        if (text) out.push({ key: key, rank: area.status === 'Not Aligned' ? 0 : 1, area: AREA_NAMES[key], text: text, how: howToClear(key, text, after, history) });
+      });
+    });
+    return out.sort(function (a, b) { return a.rank - b.rank; });
+  }
+
+  // ------------------------------------------------------------------
   // <AuditRemediator /> React component
   // ------------------------------------------------------------------
   var _planCache = Object.create(null);
@@ -1335,7 +1738,7 @@
       return _stableHash([generatedContent && generatedContent.id].concat(texts.map(function (s) { return s.text; }), (props.history || []).map(function (h) { return h && h.id; })).join('|'));
     }, [comprehensive, props.history]);
     var plan = planning.key === planKey ? planning.plan : null;
-    var initialActions = useMemo(function () { return parseRecommendations(comprehensive, props.history || [], { plan: plan }); }, [comprehensive, props.history, plan]);
+    var initialActions = useMemo(function () { return parseRecommendations(comprehensive, props.history || [], { plan: plan, callGeminiVision: props.callGeminiVision }); }, [comprehensive, props.history, plan]);
 
     var initialClaims = useMemo(function () {
       var acc = comprehensive && comprehensive.accuracy && comprehensive.accuracy.llmReview;
@@ -1672,15 +2075,17 @@
           setProgress({ current: step, total: totalSteps, label: 'Applying: ' + action.label });
           try {
             var actionProps = Object.assign({}, propsRef.current, { history: rollingHistory, auditId: auditId, runId: fixRunId });
-            var result = await applyArtifactAction(action, actionProps);
+            var result = action.target === 'alt-text' ? await applyAltTextAction(action, actionProps) : await applyArtifactAction(action, actionProps);
             if (Array.isArray(result && result.nextHistory)) {
               rollingHistory = result.nextHistory;
             } else if (Array.isArray(historyRef.current)) {
               rollingHistory = historyRef.current;
             }
             if (isStale()) return;
-            if (result.ok) applied++;
-            else if (props.addToast) props.addToast('Skipped: ' + action.label + ' (' + (result.reason || 'unknown') + ')', 'warning');
+            if (result.ok) {
+              applied++;
+              if (result.described < result.total && props.addToast) props.addToast(result.described + ' of ' + result.total + ' pictures were described. The rest still need a description.', 'warning');
+            } else if (props.addToast) props.addToast('Skipped: ' + action.label + ' (' + (result.reason || 'unknown') + ')', 'warning');
           } catch (err) {
             if (typeof console !== 'undefined' && console && typeof console.warn === 'function') console.warn('[Remediator] Action failed:', action && action.id, _arScrubError(err));
             if (!isStale() && props.addToast) props.addToast('Failed: ' + action.label, 'error');
@@ -1710,6 +2115,9 @@
     var planBusy = !!(planning.busy && planKey);
     var doneRun = outcome ? runs.filter(function (r) { return r.runId === outcome.runId; })[0] || null : null;
     var allBack = !!doneRun && doneRun.changes.every(function (c) { return c.undone; });
+    // Once a fix is undone the new audit no longer describes the lesson, so it is not listed.
+    var stillOpen = phase === 'done' && outcome && outcome.after && !(doneRun && doneRun.changes.some(function (c) { return c.undone; }))
+      ? openFindings(outcome.after, props.history) : [];
 
     function ActionRow(action) {
       return e('label', {
@@ -1760,7 +2168,24 @@
       );
     }
 
+    // A picture-description fix shows each description beside its picture, so the teacher can check it.
+    function AltNotes(change) {
+      var item = _byId(props.history, change.itemId);
+      return e('ul', { className: 'mt-3 space-y-2' }, change.alts.slice(0, 60).map(function (note, i) {
+        var src = item ? altPictureAt(item, note && note.key) : '';
+        return e('li', { key: i, className: 'flex items-start gap-3 p-2 rounded border border-slate-200 bg-white text-xs text-slate-800' },
+          src && e('img', { src: src, alt: '', className: 'rounded', style: { width: '72px', height: '72px', objectFit: 'contain', flex: 'none' } }),
+          e('div', { className: 'min-w-0' },
+            e('div', { className: 'font-bold mb-0.5' }, _arSafeStr(note && note.where)),
+            note && note.decorative
+              ? e('div', null, 'Marked decorative: it only decorates, so screen readers skip it.')
+              : e('div', { dir: 'auto' }, e('ins', { className: 'bg-emerald-50 text-emerald-900 underline' }, _arSafeStr(note && note.text))))
+        );
+      }));
+    }
+
     function DiffView(change) {
+      if (Array.isArray(change.alts) && change.alts.length) return AltNotes(change);
       var pair = changePair(props.history, change);
       if (!pair.before || !pair.after) return e('div', { className: 'mt-3' }, VersionPane(pair.after ? 'New' : 'Removed', pair.after || pair.before, imagesOf(pair.after || pair.before)));
       var cmp = compareVersions(change.type, pair.before, pair.after);
@@ -1800,6 +2225,7 @@
       var name = change.title || (_byId(props.history, change.itemId) || {}).title || kindName(change.type);
       var summary = state.gone ? 'You have since deleted this resource.'
         : change.kind === 'added' ? (change.undone ? 'New resource, taken out again' : 'New resource')
+        : change.summary ? _arSafeStr(change.summary)
         : pair.before && pair.after ? compareVersions(change.type, pair.before, pair.after).summary : '';
       var open = !!openDiffs[change.id];
       var act = function () {
@@ -1987,15 +2413,25 @@
           phase === 'done' && e('div', null,
             !allBack && e('div', { className: 'p-4 rounded-lg bg-emerald-50 border border-emerald-300 mb-4', role: 'status', 'aria-live': 'polite' },
               e('div', { className: 'text-base font-bold text-emerald-900 flex items-center gap-2' },
-                e('span', { 'aria-hidden': 'true' }, '✓'), outcome && outcome.total > 0 && outcome.applied < outcome.total
+                e('span', { 'aria-hidden': 'true' }, '✓'), (outcome && outcome.total > 0 && outcome.applied < outcome.total
                   ? ' ' + outcome.applied + ' of ' + outcome.total + ' changes made and audit re-run'
-                  : outcome && outcome.total === 0 ? ' Audit re-run' : ' Fixes applied and audit re-run')
+                  : outcome && outcome.total === 0 ? ' Audit re-run' : ' Fixes applied and audit re-run') + (stillOpen.length ? ' · ' + stillOpen.length + ' still open' : ''))
             ),
             doneRun && e('div', { className: 'mb-4' }, ScoreNote(doneRun, beforeReadiness, newReadiness)),
             !allBack && beforeReadiness && newReadiness && e('div', { className: 'flex items-center gap-3 mb-4' },
               ReadinessBlock('Before', beforeReadiness),
               e('div', { className: 'text-2xl text-slate-600', 'aria-hidden': 'true' }, '→'),
               ReadinessBlock('After', newReadiness)
+            ),
+            stillOpen.length > 0 && e('section', { className: 'mb-4 p-3 rounded-lg border border-amber-300 bg-amber-50', 'aria-labelledby': 'audit-remediator-open' },
+              e('h3', { id: 'audit-remediator-open', className: 'text-sm font-bold text-amber-900 mb-2' }, 'Still open in the new audit (' + stillOpen.length + ')'),
+              e('ul', { className: 'space-y-2' }, stillOpen.slice(0, 8).map(function (finding, i) {
+                return e('li', { key: i, className: 'text-xs text-amber-900' },
+                  e('div', { className: 'font-bold' }, finding.area),
+                  e('div', null, finding.text),
+                  finding.how && e('div', { className: 'mt-0.5 font-semibold' }, finding.how));
+              })),
+              e('p', { className: 'text-xs text-amber-900 mt-2' }, stillOpen.length > 8 ? (stillOpen.length - 8) + ' more are in the report.' : 'The report lists every suggestion.')
             ),
             doneRun && RunChanges(doneRun, 'What changed', !!(beforeReadiness && newReadiness && newReadiness.score !== null && newReadiness.score < beforeReadiness.score && doneRun.changes.every(function (c) { return !c.undone; }))),
             factNote && e('p', { className: 'mt-4 p-3 rounded-lg border border-amber-300 bg-amber-50 text-sm text-amber-900' }, factNote),
@@ -2068,6 +2504,11 @@
     parseEngagementGap: parseEngagementGap,
     parseRecommendations: parseRecommendations,
     applyArtifactAction: applyArtifactAction,
+    applyAltTextAction: applyAltTextAction,
+    altSpotsOf: altSpotsOf,
+    altWorkOf: altWorkOf,
+    writeAlts: writeAlts,
+    openFindings: openFindings,
     planFixes: planFixes,
     isProtectedReading: isProtectedReading,
     unitsOf: unitsOf,

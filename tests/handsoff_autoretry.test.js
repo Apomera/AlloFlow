@@ -61,7 +61,8 @@ describe('hands-off auto-retry — Make Accessible retries bounded, progress-gat
     expect(onclick).toContain('_res = await fixAndVerifyPdf(');
     expect(onclick).toContain('!(_res || pdfFixResultRef.current)'); // the poll condition
     expect(onclick).toContain('while (!_res && _fixTries < _HANDSOFF_MAX'); // gates the fix re-run on the captured result
-    expect(onclick).toContain('if (pdfFixResultRef.current && pdfAutoSaveProject) { saveProjectToFile(true); }');
+    // 2026-12-14: cf737513fd also skips the autosave in "this tab only" storage (pdfSessionOnly); it still needs a result and the setting.
+    expect(onclick).toContain('if (pdfFixResultRef.current && pdfAutoSaveProject && !pdfSessionOnly) { saveProjectToFile(true); }');
   });
   it('posts a visible "retrying" note for each attempt', () => {
     expect(onclick).toMatch(/🔁/);

@@ -222,6 +222,7 @@
       <details id="mailbox-lite-wizard">
         <summary>Need zero Google OAuth scopes (<code>"oauthScopes": []</code>) for E2EE live sessions? Mode B0 · Mailbox Lite setup</summary>
         <p class="sheet-intro"><strong>Mailbox Lite</strong> runs inside a school Apps Script project with <strong>zero OAuth scopes</strong> (no Google Drive, Forms, Gmail, or external request permissions). Live session traffic is end-to-end encrypted in the browser (the room key stays in the URL <code>#fragment</code>). Note: Mailbox Lite is for live classroom sessions only — use Full Class Mailbox or the <code>DOMAIN</code> School Portal above to save Packets to Drive or create Forms.</p>
+        <p class="sheet-intro"><strong>Teachers:</strong> the quicker way is on <a href="packets-class.html">the class page</a>, under “Collect finished work live during class”. It makes the script with your private token already in it and walks you through four steps. The buttons here are for school IT who want to review the files or set them up by hand.</p>
         <ol class="plain-list">
           <li>Open <code>script.new</code> under your school Google Workspace account and create a private project named <strong>AlloFlow Mailbox Lite</strong>.</li>
           <li>In <strong>Project Settings</strong>, turn on <strong>Show "appsscript.json" manifest file in editor</strong> and paste the zero-scope <code>appsscript.json</code> below.</li>

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T09:30:56.590Z",
+  "generated_at": "2026-12-15T00:05:58.708Z",
   "entries": [
     {
       "slug": "shapes_sorting_size_grade_k",
@@ -494,16 +494,16 @@
       "path": "allopacks/current/sel_asking_help_upstander_grade3_5.allopack.json",
       "standards": [
         {
-          "code": "CASEL Social Awareness",
-          "description": "identifying diverse social norms; showing concern for the feelings of others; recognizing situational demands and opportunities"
+          "code": "CASEL-SA",
+          "description": "Social Awareness: identifying diverse social norms, showing concern for others' feelings, and recognizing group needs"
         },
         {
-          "code": "CASEL Relationship Skills",
-          "description": "seeking or offering support and help when needed; standing up for the rights of others"
+          "code": "CASEL-RS",
+          "description": "Relationship Skills: seeking or offering support and help when needed, and standing up for the rights of others"
         },
         {
-          "code": "CASEL Responsible Decision-Making",
-          "description": "evaluating ethical and safety consequences of choices"
+          "code": "CASEL-RDM",
+          "description": "Responsible Decision-Making: weighing ethical and safety outcomes of choices"
         }
       ],
       "review_status": null,
@@ -696,12 +696,12 @@
       "path": "allopacks/current/sel_big_feelings_tools_grade_k_3.allopack.json",
       "standards": [
         {
-          "code": "CASEL Self-Awareness",
-          "description": "identifying one’s emotions; linking feelings, values, and thoughts"
+          "code": "CASEL-SA",
+          "description": "Self-Awareness: naming your own feelings and linking feelings, values, and thoughts"
         },
         {
-          "code": "CASEL Self-Management",
-          "description": "managing one’s emotions; identifying and using stress-management strategies; exhibiting self-discipline and self-motivation"
+          "code": "CASEL-SM",
+          "description": "Self-Management: handling big feelings and using calm-down and stress tools safely"
         }
       ],
       "review_status": null,
@@ -3414,16 +3414,20 @@
       "path": "allopacks/current/sel_executive_function_stress_grade9_12.allopack.json",
       "standards": [
         {
-          "code": "CASEL Self-Management",
-          "description": "managing stress, setting personal and collective goals, using planning and organizational skills"
+          "code": "CASEL-SM",
+          "description": "Self-Management: managing stress, setting personal and collective goals, using planning and organizational skills"
         },
         {
-          "code": "CASEL Self-Awareness",
-          "description": "identifying personal strengths, cognitive habits, and stress triggers"
+          "code": "CASEL-SA",
+          "description": "Self-Awareness: identifying personal strengths, cognitive habits, and stress triggers"
         },
         {
-          "code": "CASEL Responsible Decision-Making",
-          "description": "evaluating workload trade-offs and seeking timely support"
+          "code": "CASEL-RDM",
+          "description": "Responsible Decision-Making: evaluating workload trade-offs and seeking timely support"
+        },
+        {
+          "code": "NHES 7.12",
+          "description": "practicing stress-management and self-regulation behaviors"
         }
       ],
       "review_status": null,
@@ -4172,16 +4176,20 @@
       "path": "allopacks/current/sel_healthy_boundaries_conflict_grade9_12.allopack.json",
       "standards": [
         {
-          "code": "CASEL Relationship Skills",
-          "description": "communicating clearly, listening actively, resisting negative social pressure, and resolving conflicts constructively in high school"
+          "code": "CASEL-RS",
+          "description": "Relationship Skills: communicating clearly, listening actively, resisting negative social pressure, and resolving conflicts constructively in high school"
         },
         {
-          "code": "CASEL Self-Awareness",
-          "description": "recognizing personal values, limits, and emotional triggers"
+          "code": "CASEL-SA",
+          "description": "Self-Awareness: recognizing personal values, limits, and emotional triggers"
         },
         {
-          "code": "CASEL Responsible Decision-Making",
-          "description": "evaluating safety, digital ethics, and social consequences for self and others"
+          "code": "CASEL-RDM",
+          "description": "Responsible Decision-Making: evaluating safety, digital ethics, and social consequences for self and others"
+        },
+        {
+          "code": "NHES 4.12",
+          "description": "interpersonal communication skills to enhance health and resolve conflict"
         }
       ],
       "review_status": null,
@@ -6249,16 +6257,16 @@
       "path": "allopacks/current/sel_repair_mistakes_grade2_5.allopack.json",
       "standards": [
         {
-          "code": "CASEL Relationship Skills",
-          "description": "resolving conflicts constructively; communicating effectively; developing positive relationships"
+          "code": "CASEL-RS",
+          "description": "Relationship Skills: solving conflicts with care, speaking clearly, and building strong friendships"
         },
         {
-          "code": "CASEL Social Awareness",
-          "description": "taking others’ perspectives; demonstrating empathy and compassion"
+          "code": "CASEL-SA",
+          "description": "Social Awareness: seeing others' points of view and showing empathy and care"
         },
         {
-          "code": "CASEL Responsible Decision-Making",
-          "description": "evaluating personal and interpersonal consequences of actions"
+          "code": "CASEL-RDM",
+          "description": "Responsible Decision-Making: weighing how our choices affect ourselves and others"
         }
       ],
       "review_status": null,

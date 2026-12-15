@@ -16,7 +16,9 @@ describe('SEL FERPA export gate (SEL-PRIV-1)', () => {
   it('the built module gates SEL mental-health text, not just audio', () => {
     expect(SRC).toContain('_hasSelText');
     expect(SRC).toMatch(/selToolData|selProgress/);
-    expect(SRC).toMatch(/reflections, journal entries, or safety plan/i);
+    // 2026-12-14: cf737513fd (12-12) reworded the notice and made it translatable (save_dialog.privacy_activity).
+    // The warning must still be the one shown when SEL text is detected, and it must still name what is in the file.
+    expect(SRC).toMatch(/_hasSelText && saveLabel\(\s*["']save_dialog\.privacy_activity["'],\s*["'][^"']*reflections, journal entries or a safety plan/i);
     expect(SRC).toMatch(/CONFIDENTIAL/);
   });
 

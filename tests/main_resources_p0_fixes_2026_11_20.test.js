@@ -387,7 +387,12 @@ describe('AlloFlow Main Resources P0 Bug Fixes (2026-11-20)', () => {
     const mod = readMod('view_quiz_module.js');
     expect(mod).toContain('serializedCurrentQuestions.length > 60000');
     expect(mod).toContain('too large for automatic whole-quiz repair without truncating questions');
-    expect(mod).toContain('source context was truncated to the first 50,000');
+    // 2026-12-14: 9203fab891 replaced the first-50,000 cut with relevant excerpts; the budget and disclosure remain.
+    expect(mod).toContain('var repairSourcePick = _quizSelectSourceExcerpt(repairSourceRaw, repairQueryParts, 50000);');
+    expect(mod).toContain("repairSourcePick.truncated ? ' (Note: source context shows relevant excerpts from ' + repairSourceRaw.length + ' characters; do not remove valid items grounded in omitted text.)' : ''");
+    expect(mod).toContain("regenSourcePick.truncated ? ' (Note: source context shows relevant excerpts from ' + regenSourceRaw.length + ' characters.)' : ''");
+    expect(mod).toContain("addSourcePick.truncated ? '\\n(Note: source context shows key excerpts from ' + addSourceRaw.length + ' characters; base the new item only on the provided excerpt.)' : ''");
+    expect(mod).not.toContain('source context was truncated to the first');
   });
 
   it('#15 Lesson Plan summary and Applied Challenge print popups enforce CSP and trigger print()', () => {

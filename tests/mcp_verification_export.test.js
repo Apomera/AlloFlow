@@ -92,7 +92,8 @@ describe('compactVerificationEvidence', () => {
     expect(driver).toContain('verificationEvidenceFn: Verification.compactVerificationEvidence.toString(),');
     expect(driver).toContain("verification: (0,eval)('('+verificationEvidenceFn+')')(cur),");
     expect(server).toContain('verification: Verification.compactVerificationEvidence(out.verification),');
-    expect(server).toContain('verificationChecks: Verification.auditChecks(Verification.compactVerificationEvidence(out.verification) || {}),');
+    // 2026-12-15: 47369aed58 merges an includeAi:false flag when the AI audit was skipped deterministically.
+    expect(server).toContain('verificationChecks: Verification.auditChecks(Object.assign(\n      {},\n      Verification.compactVerificationEvidence(out.verification) || {},');
     expect(server).toContain('verificationChecks: {}, verification: {},');
   });
 });

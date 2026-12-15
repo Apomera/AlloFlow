@@ -114,7 +114,7 @@ describe('Mastery Check grading uses the session scaffold, counts drafts and rep
     const h = gradingHost({ session, active: B, history: [A, B], result: { status: 'mastery', rawScore: 91, gradingDetails: { rawScore: 91 } }, awarded: 0 });
     await h.submit();
     expect(h.scope.handleMasteryGrading).toHaveBeenCalledWith('Plants need carbon dioxide.', 'RUBRIC-A', 'Plants', { draftCount: 2, previousDraft: '' });
-    expect(h.scope.handleScoreUpdate).toHaveBeenCalledWith(100, 'Mastery Writing', 'A');
+    expect(h.scope.handleScoreUpdate).toHaveBeenCalledWith(100, 'Supported Draft', 'A');
     expect(h.state.session).toMatchObject({ status: 'mastery', draftCount: 2, finalScore: 91, xpAwarded: 0 });
     expect(h.scope.addToast.mock.calls.map(call => call[0]).join(' ')).not.toContain('+100 XP');
   });

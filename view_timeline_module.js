@@ -779,6 +779,179 @@ function TimelineView(props) {
   const rawTimelineItems = Array.isArray(generatedContent?.data) ? generatedContent.data : generatedContent?.data?.items || [];
   const timelineItems = rawTimelineItems.filter(it => it && typeof it === 'object');
   const timelinePositionLabel = index => _timelineReviewLabel(t, 'timeline.item_position_aria', 'Timeline item {position} of {total}').replace('{position}', String(index + 1)).replace('{total}', String(timelineItems.length));
+  // Order rules: steps that may go in either order, and named paths. The
+  // rules and their storage live in timeline_revision_source.jsx.
+  const timelineOrderApi = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.TimelineOrderRules : null;
+  const timelineOrderRules = timelineOrderApi && typeof timelineOrderApi.describe === 'function' ? timelineOrderApi.describe(timelineItems) : null;
+  const timelineOrderText = (key, fallback, params) => {
+    let text = _timelineReviewLabel(t, 'timeline.order_rules.' + key, fallback);
+    Object.keys(params || {}).forEach(k => {
+      text = text.split('{' + k + '}').join(String(params[k]));
+    });
+    return text;
+  };
+  const timelineOrderStepList = indexes => indexes.map(i => i + 1).join(', ');
+  // A path only branches when another path sits beside it in the same run of steps.
+  const timelinePathStandsAlone = idx => {
+    if (!timelineOrderRules) return false;
+    const steps = timelineOrderRules.steps;
+    const inRun = i => i >= 0 && i < steps.length && Boolean(steps[i].path) && steps[i].anyOrderWith.length === 0;
+    if (!inRun(idx)) return false;
+    let lo = idx,
+      hi = idx;
+    while (inRun(lo - 1)) lo--;
+    while (inRun(hi + 1)) hi++;
+    const names = new Set();
+    for (let i = lo; i <= hi; i++) names.add(steps[i].path);
+    return names.size < 2;
+  };
+  const renderTimelineOrderBadges = idx => {
+    const rule = timelineOrderRules && !timelineOrderRules.custom ? timelineOrderRules.steps[idx] : null;
+    if (!rule || !rule.anyOrderWith.length && !rule.path) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      "data-timeline-order-badges": idx,
+      className: "mt-1 flex flex-wrap gap-1.5"
+    }, rule.anyOrderWith.length > 0 && /*#__PURE__*/React.createElement("span", {
+      "data-timeline-either-order": idx,
+      className: "inline-flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-900"
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "⇅"), timelineOrderText('badge_either', 'Either order with step {steps}', {
+      steps: timelineOrderStepList(rule.anyOrderWith)
+    })), rule.path && /*#__PURE__*/React.createElement("span", {
+      "data-timeline-path-badge": idx,
+      className: "inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-950"
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "⑂"), timelineOrderText('path_option', 'Path {name}', {
+      name: rule.path
+    }), rule.condition ? ': ' + rule.condition : ''));
+  };
+  // The AI review may suggest that a step and the one above are valid in either order. The teacher accepts or declines.
+  const renderTimelineSwapSuggestion = (item, idx) => {
+    const suggestion = item && item.verification && typeof item.verification === 'object' ? item.verification.swapSuggestion : null;
+    const steps = timelineOrderRules && !timelineOrderRules.custom ? timelineOrderRules.steps : null;
+    if (!suggestion || !steps || idx === 0 || !steps[idx] || steps[idx].linkedWithPrev || steps[idx].path || steps[idx - 1] && steps[idx - 1].path || typeof handleTimelineChange !== 'function') return null;
+    const buttonClass = 'min-h-11 rounded-md px-3 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 ';
+    return /*#__PURE__*/React.createElement("div", {
+      "data-timeline-swap-suggestion": idx,
+      role: "note",
+      className: "mt-2 rounded-lg border border-indigo-200 bg-indigo-50 p-2 text-xs text-indigo-950"
+    }, /*#__PURE__*/React.createElement("p", {
+      className: "font-semibold"
+    }, timelineOrderText('swap_suggestion', 'AI suggestion: this step and step {step} may be valid in either order. Check before you accept.', {
+      step: idx
+    })), suggestion.reason ? /*#__PURE__*/React.createElement("p", {
+      "data-timeline-swap-reason": idx,
+      className: "mt-1"
+    }, String(suggestion.reason)) : null, /*#__PURE__*/React.createElement("div", {
+      className: "mt-1 flex flex-wrap gap-2"
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-timeline-swap-accept": idx,
+      onClick: () => handleTimelineChange(null, 'orderRule', {
+        index: idx,
+        action: 'link'
+      }),
+      className: buttonClass + 'bg-indigo-700 text-white hover:bg-indigo-800'
+    }, timelineOrderText('swap_accept', 'Allow either order')), /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-timeline-swap-dismiss": idx,
+      onClick: () => handleTimelineChange(null, 'orderRule', {
+        index: idx,
+        action: 'dismiss_swap'
+      }),
+      className: buttonClass + 'border border-indigo-300 bg-white text-indigo-900 hover:bg-indigo-100'
+    }, timelineOrderText('swap_dismiss', 'Keep this order'))));
+  };
+  const renderTimelineOrderRule = (item, idx) => {
+    if (!timelineOrderRules || typeof handleTimelineChange !== 'function') return null;
+    if (timelineOrderRules.custom) {
+      return idx === 0 ? /*#__PURE__*/React.createElement("p", {
+        "data-timeline-order-custom": true,
+        className: "text-xs text-slate-700"
+      }, timelineOrderText('custom_graph_note', 'This sequence has a custom branching map. Its order rules are kept and cannot be changed here.')) : null;
+    }
+    const rule = timelineOrderRules.steps[idx];
+    if (!rule) return null;
+    const above = idx > 0 ? timelineOrderRules.steps[idx - 1] : null;
+    const setRule = change => handleTimelineChange(null, 'orderRule', Object.assign({
+      index: idx
+    }, change));
+    const linkBlocked = !rule.linkedWithPrev && Boolean(rule.path || above && above.path);
+    const pathNames = ['A', 'B', 'C'];
+    if (rule.path && pathNames.indexOf(rule.path) === -1) pathNames.push(rule.path);
+    const position = timelinePositionLabel(idx);
+    const eitherLabel = timelineOrderText('either_order', 'Either order with the step above');
+    const pathLabel = timelineOrderText('path_label', 'Path');
+    const conditionLabel = timelineOrderText('condition_label', 'When this path happens');
+    return /*#__PURE__*/React.createElement("div", {
+      "data-timeline-order-rule": idx,
+      role: "group",
+      "aria-label": timelineOrderText('group_aria', 'Order rules') + ' — ' + position,
+      className: "flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1"
+    }, idx > 0 && /*#__PURE__*/React.createElement("label", {
+      className: `min-h-11 inline-flex items-center gap-2 text-xs font-semibold ${linkBlocked ? 'text-slate-600' : 'text-slate-800'}`,
+      title: linkBlocked ? timelineOrderText('either_order_blocked', 'A step on a named path cannot also be marked either order.') : undefined
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      "data-timeline-either-order-toggle": idx,
+      checked: rule.linkedWithPrev,
+      disabled: linkBlocked,
+      "aria-label": eitherLabel + ' — ' + position,
+      onChange: e => setRule({
+        action: e.target.checked ? 'link' : 'unlink'
+      }),
+      className: "h-4 w-4 accent-indigo-700"
+    }), /*#__PURE__*/React.createElement("span", null, eitherLabel)), /*#__PURE__*/React.createElement("label", {
+      className: "min-h-11 inline-flex items-center gap-2 text-xs font-semibold text-slate-800"
+    }, /*#__PURE__*/React.createElement("span", null, pathLabel), /*#__PURE__*/React.createElement("select", {
+      "data-timeline-path-select": idx,
+      value: rule.path,
+      "aria-label": pathLabel + ' — ' + position,
+      onChange: e => setRule({
+        action: 'path',
+        path: e.target.value,
+        condition: item.branchLabel || ''
+      }),
+      className: "min-h-11 rounded border border-slate-400 bg-white px-2 py-1 text-xs font-semibold text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+    }, /*#__PURE__*/React.createElement("option", {
+      value: ""
+    }, timelineOrderText('path_main', 'Main path')), pathNames.map(name => /*#__PURE__*/React.createElement("option", {
+      key: name,
+      value: name
+    }, timelineOrderText('path_option', 'Path {name}', {
+      name
+    }))))), rule.path && /*#__PURE__*/React.createElement("input", {
+      type: "text",
+      "data-timeline-path-condition": idx,
+      value: typeof item.branchLabel === 'string' ? item.branchLabel : '',
+      maxLength: timelineOrderApi && timelineOrderApi.CONDITION_MAX || 120,
+      "aria-label": conditionLabel + ' — ' + position,
+      placeholder: timelineOrderText('condition_placeholder', 'e.g., If the answer is yes'),
+      onChange: e => setRule({
+        action: 'path',
+        path: rule.path,
+        condition: e.target.value
+      }),
+      style: {
+        minHeight: 44
+      },
+      className: "flex-1 min-w-[10rem] rounded border border-slate-400 bg-white px-2 py-1 text-xs text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+    }), rule.anyOrderWith.length > 0 && /*#__PURE__*/React.createElement("p", {
+      "data-timeline-either-order-note": idx,
+      className: "w-full text-xs text-indigo-900"
+    }, timelineOrderText('either_order_note', 'Students may place this step before or after step {steps}.', {
+      steps: timelineOrderStepList(rule.anyOrderWith)
+    })), rule.path && (timelinePathStandsAlone(idx) ? /*#__PURE__*/React.createElement("p", {
+      "data-timeline-path-warning": idx,
+      role: "note",
+      className: "w-full text-xs font-semibold text-amber-900"
+    }, timelineOrderText('path_single_warning', 'Put a second path next to this one. With only one path here, students can place its steps in any order.')) : /*#__PURE__*/React.createElement("p", {
+      "data-timeline-path-help": idx,
+      className: "w-full text-xs text-slate-700"
+    }, timelineOrderText('path_help', 'Steps on different paths can be mixed together. Steps on the same path stay in order.'))));
+  };
   const timelineFieldLabel = (key, fallback, index, companion = false) => _timelineReviewLabel(t, key, fallback) + (companion ? ' — ' + _timelineReviewLabel(t, 'translate.companion_label', 'Companion translation') : '') + ' — ' + timelinePositionLabel(index);
   var handleTimelineMove = (from, to) => {
     if (from < 0 || to < 0 || from >= timelineItems.length || to >= timelineItems.length || from === to || typeof props.handleTimelineMove !== 'function') return;
@@ -1611,7 +1784,7 @@ function TimelineView(props) {
       },
       className: "w-2/3 min-w-0 text-xs text-slate-600 bg-white border border-slate-400 rounded px-2 py-1 outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus:ring-2 focus:ring-indigo-600",
       placeholder: _timelineReviewLabel(t, 'translate.companion_label', 'Companion translation')
-    })))), /*#__PURE__*/React.createElement("div", {
+    }))), renderTimelineOrderRule(item, idx)), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-col items-center gap-1 mt-1 shrink-0"
     }, safeImg ? /*#__PURE__*/React.createElement("div", {
       "data-timeline-image-box": true,
@@ -1848,7 +2021,7 @@ function TimelineView(props) {
       className: `text-sm font-medium text-slate-800 leading-relaxed${useTlKaraoke && tlAudioData.firstIndexByGroup['step:' + idx] !== undefined ? ' cursor-pointer hover:text-indigo-900' : ''}`
     }, bt(item.event)), !effectiveHideTimelineTranslations && item.event_en && /*#__PURE__*/React.createElement("p", _extends({}, _timelineTranslationAttributes(generatedContent), {
       className: "text-xs text-slate-600 italic mt-1"
-    }), bt(item.event_en))), (() => {
+    }), bt(item.event_en))), renderTimelineOrderBadges(idx), renderTimelineSwapSuggestion(item, idx), (() => {
       const _vKey = idx + ':' + (item.event || '');
       const _flagged = item.verification && (item.verification.factual === false || item.verification.position === false);
       if (!_flagged || dismissedVerifications.has(_vKey)) return null;

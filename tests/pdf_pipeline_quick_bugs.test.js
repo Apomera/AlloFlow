@@ -401,7 +401,9 @@ describe('B6: large-document page-slice audit (chunk-first router + reactive fal
     expect(dp).toMatch(/Begin every issue/);
   });
   it('does NOT cache a sliced (lower-fidelity) result', () => {
-    expect(dp).toMatch(/if \(_cacheKey && !_auditedViaSlices\)/);
+    // 2026-12-14: 311a3ff572 added two more conditions after the slice guard (no cache when the
+    // baseline axe pass failed or the score is not blended); the slice guard still gates the write.
+    expect(dp).toMatch(/if \(_cacheKey && !_auditedViaSlices && !triangulated\._baselineAxeFailed && triangulated\._scoreIsBlended\) \{\s*\n\s*try \{ _writeAuditCache\(_cacheKey, triangulated\); \}/);
   });
 
   // ── Pure-logic mirror: slice-range computation (per grows to cap total calls) ──

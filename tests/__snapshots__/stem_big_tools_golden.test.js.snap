@@ -28,18 +28,18 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
   "inputs": 13,
   "lengthBucket": 1824,
   "selects": 6,
-  "sha": "1b1689060a909b17",
+  "sha": "507bf0e119571815",
   "svgs": 115,
 }
 `;
 
 exports[`big STEM tool render goldens (default state) > renders + pins a digest for birdLab 1`] = `
 {
-  "buttons": 155,
+  "buttons": 108,
   "inputs": 1,
-  "lengthBucket": 5624,
+  "lengthBucket": 5330,
   "selects": 0,
-  "sha": "da32aebe30798040",
+  "sha": "33b6d6cc014d8eb1",
   "svgs": 16,
 }
 `;
@@ -103,10 +103,10 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 {
   "buttons": 63,
   "inputs": 1,
-  "lengthBucket": 232,
+  "lengthBucket": 227,
   "selects": 0,
-  "sha": "59716d841cd50687",
-  "svgs": 8,
+  "sha": "5c5a934ce154f4b0",
+  "svgs": 6,
 }
 `;
 
@@ -125,9 +125,9 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 {
   "buttons": 63,
   "inputs": 1,
-  "lengthBucket": 315,
-  "selects": 0,
-  "sha": "ee29fd5af5c41fd2",
-  "svgs": 2,
+  "lengthBucket": 323,
+  "selects": 1,
+  "sha": "4cee1631f6cf00da",
+  "svgs": 3,
 }
 `;

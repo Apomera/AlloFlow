@@ -218,18 +218,21 @@ describe('Wave 21 Unit Playlist Passport, Shareable Pack Filter Link, and Wave 2
     expect(groupMissed.textContent).toContain('Series Circuit Current');
     expect(groupMissed.textContent).toContain('Change $10 - $6.35');
     expect(groupMissed.textContent).toContain('States of Matter');
+    // 2026-12-14: since fa4ff5a8f9 a maker link opens on the activity that was missed, with the teacher script
+    // (packets-results.js groupManipHref / groupStemHref / groupLifeHref and the student view's own). The four makers
+    // are the same; three links now name the activity of the missed item in these two files.
     const gHrefs = [...groupMissed.querySelectorAll('a.nav-new-tab')].map((a) => a.getAttribute('href'));
-    expect(gHrefs).toContain('packets-manipulatives.html');
-    expect(gHrefs).toContain('packets-stem-lab.html');
-    expect(gHrefs).toContain('packets-life-skills.html');
+    expect(gHrefs).toContain('packets-manipulatives.html#activity=manip_fraction_bars&script=1');
+    expect(gHrefs).toContain('packets-stem-lab.html#activity=stem_circuit&script=1');
+    expect(gHrefs).toContain('packets-life-skills.html#activity=life_money&script=1');
     expect(gHrefs).toContain('packets-choice.html');
 
     // Switch to student view and verify individual maker links
     d.querySelector('#group-table button.name-link').click();
     const sHrefs = [...d.querySelectorAll('#learner-body .next-practice a.nav-new-tab')].map((a) => a.getAttribute('href'));
-    expect(sHrefs).toContain('packets-manipulatives.html');
-    expect(sHrefs).toContain('packets-stem-lab.html');
-    expect(sHrefs).toContain('packets-life-skills.html');
+    expect(sHrefs).toContain('packets-manipulatives.html#activity=manip_fraction_bars&script=1');
+    expect(sHrefs).toContain('packets-stem-lab.html#activity=stem_circuit&script=1');
+    expect(sHrefs).toContain('packets-life-skills.html#activity=life_money&script=1');
     expect(sHrefs).toContain('packets-choice.html');
 
     dom.window.close();

@@ -250,7 +250,7 @@
       mix: true, questionOrder: null, mixSeed: null,
       // 2026-12-09: splitWords: with two or more activities, each gets its own words (off: they share the same words).
       splitWords: false,
-      helpMode: 'standard', dynamicFormat: 'graduated', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, helpFade: false, soundWarmup: false, l1Bridge: false, phase: '',
+      helpMode: 'standard', dynamicFormat: 'graduated', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, helpFade: false, soundWarmup: false, warmupSounds: [], l1Bridge: false, phase: '',
       stationMode: false, includeAttribution: true, homeLanguages: [], bilingualGlossary: {},
       // The home language the spoken directions are in ('pt'), or '' for English (DIRECTION_BANKS).
       spokenDirections: '',
@@ -423,6 +423,7 @@
       $('f-sound-warmup').checked = !!state.soundWarmup;
       $('f-sound-warmup').disabled = mode === 'check';
     }
+    syncWarmupChosen(mode);
     show('sound-warmup-box', mode !== 'check');
     if ($('f-l1-bridge')) {
       var canBridge = mode === 'practice' || mode === 'dynamic' || (mode === 'custom' && state.helpAfterMiss !== false);
@@ -815,6 +816,7 @@
       if (state.helpShort) payload.helpShort = true;
       if (state.helpFade) payload.helpFade = true;
       if (state.soundWarmup) payload.soundWarmup = true;
+      if (cleanWarmupSounds(state.warmupSounds).length) payload.warmupSounds = cleanWarmupSounds(state.warmupSounds);
       if (state.l1Bridge) payload.l1Bridge = true;
       keepExtraOptions(payload);
       if (state.phase && String(state.phase).trim()) payload.phase = String(state.phase).trim().slice(0, 60);
@@ -899,6 +901,7 @@
     if (saved.helpShort === true) fresh.helpShort = true;
     if (saved.helpFade === true) fresh.helpFade = true;
     if (saved.soundWarmup === true) fresh.soundWarmup = true;
+    fresh.warmupSounds = cleanWarmupSounds(saved.warmupSounds);
     if (saved.l1Bridge === true) fresh.l1Bridge = true;
     if (typeof saved.phase === 'string' && saved.phase.trim()) fresh.phase = saved.phase.trim().slice(0, 60);
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
@@ -3078,6 +3081,33 @@
   // 2026-12-07: what a results link or a hand-off asked to teach next: the target sound, the sound picked instead, and
   // whether to open the Teacher script once the file is made. Not kept between visits.
   var teachFocus = { sound: '', confused: '', script: false, teach: false };
+  // The warm-up sounds a teacher chose in Teach sounds: sound names, no repeats, 4 at most (the builder's limit).
+  function cleanWarmupSounds(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (raw) {
+      var s = String(raw == null ? '' : raw).trim().replace(/^\/+|\/+$/g, '').trim();
+      if (!s || !/^[a-z_]{1,10}$/i.test(s) || out.indexOf(s) >= 0 || out.length >= 4) return;
+      out.push(s);
+    });
+    return out;
+  }
+  // Teach sounds hands over the sounds taught there: they become the warm-up of the student's practice file.
+  function useTaughtSounds(sounds) {
+    var chosen = cleanWarmupSounds(sounds);
+    if (!chosen.length || !state || state.helpMode === 'check') return;
+    state.soundWarmup = true;
+    state.warmupSounds = chosen;
+    syncHelpUi();
+    remember();
+    if (step === 3) makeSoon(0);
+  }
+  // Says which sounds were chosen, beside the warm-up check box, with a way back to the file's own sounds.
+  function syncWarmupChosen(mode) {
+    var chosen = cleanWarmupSounds(state && state.warmupSounds);
+    var on = !!(state && state.soundWarmup) && mode !== 'check' && chosen.length > 0;
+    show('sound-warmup-chosen', on);
+    if ($('sound-warmup-chosen-list')) $('sound-warmup-chosen-list').textContent = chosen.map(function (s) { return '/' + s + '/'; }).join(', ');
+  }
   // A sound name the page knows (one of the sounds of step 2), or ''.
   function knownSound(raw) {
     var clean = String(raw == null ? '' : raw).trim().replace(/^\/+|\/+$/g, '').trim();
@@ -4740,7 +4770,10 @@
     if (state.splitWords && plan.activities.length >= 2) options.splitWords = state.mode === 'pick' && !state.hand ? { perActivity: wordsFor(state.length), groups: splitGroupsOf(plan.picked) }
       : state.mode === 'own' && state.splitFor && state.splitFor.own === state.own ? { perActivity: state.splitFor.per, groups: state.splitFor.groups || {} } : true;
     if (state.repeatMissed && !(helpPlan && helpPlan.mode === 'check')) options.repeatMissed = true;
-    if (state.soundWarmup && !(helpPlan && helpPlan.mode === 'check')) options.soundWarmup = true;
+    if (state.soundWarmup && !(helpPlan && helpPlan.mode === 'check')) {
+      options.soundWarmup = true;
+      if (cleanWarmupSounds(state.warmupSounds).length) options.soundWarmupSounds = cleanWarmupSounds(state.warmupSounds);
+    }
     // 2026-12-07 (round 4): no score at the end, extra chips in Break it Down, matched second try: each only where offered.
     addExtraOptions(options, plan.activities);
     // The questions' order: the teacher's own, else a mix (another one after "Mix again"), else one activity at a time.
@@ -7639,7 +7672,8 @@
     if ($('f-help-after-item')) $('f-help-after-item').addEventListener('change', function () { state.helpAfterItem = this.checked; remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-short')) $('f-help-short').addEventListener('change', function () { state.helpShort = this.checked; remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-fade')) $('f-help-fade').addEventListener('change', function () { state.helpFade = this.checked; remember(); if (step === 3) makeSoon(0); });
-    if ($('f-sound-warmup')) $('f-sound-warmup').addEventListener('change', function () { state.soundWarmup = this.checked; remember(); if (step === 3) makeSoon(0); });
+    if ($('f-sound-warmup')) $('f-sound-warmup').addEventListener('change', function () { state.soundWarmup = this.checked; syncWarmupChosen(state.helpMode); remember(); if (step === 3) makeSoon(0); });
+    if ($('sound-warmup-clear')) $('sound-warmup-clear').addEventListener('click', function () { state.warmupSounds = []; syncWarmupChosen(state.helpMode); remember(); if (step === 3) makeSoon(0); });
     if ($('f-phase')) $('f-phase').addEventListener('input', function () { state.phase = this.value.slice(0, 60); remember(); if (step === 3) makeSoon(400); });
     if ($('make-second-form')) $('make-second-form').addEventListener('click', function () {
       var orderVer = ['A', 'B', 'C'];
@@ -7966,6 +8000,8 @@
         loadPhonemeClip: function (label) { return phonemeClip(label); },
         loadWordClip: function (word) { return bankClip(word); },
         canOpenScript: state.helpMode !== 'check',
+        // 2026-12-14: the sounds taught in the panel become the warm-up of the student's practice file.
+        onUseSounds: state.helpMode === 'check' ? null : useTaughtSounds,
         onOpenScript: function () {
           var btn = $('print-di-script');
           if (btn && !btn.hidden && typeof btn.click === 'function') btn.click();
@@ -8768,6 +8804,7 @@
           loadPhonemeClip: function (label) { return phonemeClip(label); },
           loadWordClip: function (word) { return bankClip(word); },
           canOpenScript: state.helpMode !== 'check',
+          onUseSounds: state.helpMode === 'check' ? null : useTaughtSounds,
           onOpenScript: function () {
             var btn = $('print-di-script');
             if (btn && !btn.hidden && typeof btn.click === 'function') btn.click();

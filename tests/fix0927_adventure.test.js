@@ -62,7 +62,9 @@ describe('AD1: dashboard adventure level uses data.snapshot.level', () => {
       + cut('const _tdSummarizeMathAndScaffolds = (student) => {', 'const SentenceFramesReviewCard = React.memo(')
       + cut('const _tdBuildCrossToolSupportTriage = (students) => {', 'const _tdBuildStudentMasterPortfolioHtml = ')
       + cut('  const _commentKey = (studentId, resourceId) => ', '  const getCommentsFor = React.useCallback(')
-      + cut('  const getAdventureOverride = React.useCallback((studentId, resourceId) => {', '  const saveAdventureOverride = ');
+      // 2026-12-14: cf737513fd put `const gradeText = useTeacherGradeText();` (card wording, unused by the CSV row)
+      // between the two callbacks, so the cut now ends with getAdventureOverride's own closing line.
+      + cut('  const getAdventureOverride = React.useCallback((studentId, resourceId) => {', '  }, [adventureOverrides]);') + '  }, [adventureOverrides]);\n';
     // The row's own student id, declared just above the adventure columns.
     const sidAt = src.indexOf('const sid = _notesStudentId(student);', rowsAt);
     if (sidAt < 0 || sidAt > a) throw new Error('CSV row sid line not found before the adventure columns in ' + TEACHER_SRC);

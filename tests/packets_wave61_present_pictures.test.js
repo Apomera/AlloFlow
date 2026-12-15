@@ -89,12 +89,34 @@ function bootPictures({ hash = '', udlSeed = null, withMatcher = true, withCanva
   return { dom, w, d: w.document, idb, downloads, store: w.AlloPacketMyWords };
 }
 
+// Every `@media print{...}` block (balanced braces) of a built file's <style> elements.
+function printBlocksOf(html) {
+  const css = (html.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || []).join('\n');
+  const blocks = [];
+  for (let at = css.indexOf('@media print'); at >= 0; at = css.indexOf('@media print', at + 1)) {
+    let depth = 0;
+    let end = css.indexOf('{', at);
+    for (; end >= 0 && end < css.length; end += 1) {
+      if (css[end] === '{') depth += 1;
+      else if (css[end] === '}' && --depth === 0) break;
+    }
+    blocks.push(css.slice(at, end + 1));
+  }
+  return blocks;
+}
+const sixDigitHex = (c) => {
+  const hex = c.toLowerCase();
+  return hex.length === 4 ? '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3] : hex;
+};
+
 describe('Wave 61 — 1. Classroom Projector / Presentation Export Upgrade', () => {
   it('enforces zero inline style="", zero raw URLs, strict byte budget, and seeds #f-present-font from UDL defaults', async () => {
     const html = read('packets-present-export.html');
     const js = read('packets-present-export.js');
     const doc = new JSDOM(html).window.document;
-    expect(Buffer.byteLength(js, 'utf8')).toBeLessThan(115000);
+    // Re-pinned 2026-12-14 from 115000 (131,705 B): 12-12/13 DI word-card script, Drive handoff and studio links; same cap as
+    // packets_present_shared_setup_2026_11_16.test.js, which holds the history and the "no builder copies" assertions.
+    expect(Buffer.byteLength(js, 'utf8')).toBeLessThan(138500);
     for (const node of doc.querySelectorAll('*')) {
       expect(node.hasAttribute('style'), node.tagName).toBe(false);
     }
@@ -148,10 +170,17 @@ describe('Wave 61 — 1. Classroom Projector / Presentation Export Upgrade', () 
       expect(out, id).toContain('data-present-font="' + id + '"');
       expect(out, id).toContain(cssStack);
       expect(out, id).toContain("connect-src 'none'");
-      expect(out, id).not.toMatch(/@font-face|https?:\/\//i);
-      const printCss = out.slice(out.indexOf('@media print'));
-      const printHex = [...new Set((printCss.match(/#[0-9a-f]{3,8}\b/gi) || []).map((c) => c.toLowerCase()))];
-      for (const hex of printHex) expect(['#000000', '#ffffff', '#808080']).toContain(hex);
+      // 2026-12-14: 47369aed58 inlined the player's whiteboard, whose script names the SVG namespace (an identifier
+      // for createElementNS, never fetched). Only that exact string is set aside; any other URL still fails.
+      expect(out.split('http://www.w3.org/2000/svg').join(''), id).not.toMatch(/@font-face|https?:\/\//i);
+      // 2026-12-14: since 47369aed58 the shared player CSS has a print block of its own ahead of this page's, and the
+      // inlined player script holds whiteboard pen colors, so "everything after the first @media print" is no longer
+      // print CSS. Read every @media print block of the <style> instead; #fff and #000 count as their 6-digit forms.
+      const printBlocks = printBlocksOf(out);
+      expect(printBlocks.some((block) => block.includes('.pe-curtain-mask')), id).toBe(true);
+      const printHex = [...new Set((printBlocks.join('\n').match(/#[0-9a-f]{3,8}\b/gi) || []).map(sixDigitHex))];
+      expect(printHex, id).toEqual(expect.arrayContaining(['#000000', '#ffffff']));
+      for (const hex of printHex) expect(['#000000', '#ffffff', '#808080'], id).toContain(hex);
     }
 
     // Clicking "Download HTML" in the presenter honors #f-present-font

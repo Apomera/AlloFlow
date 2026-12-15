@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 const { readFullLangPack } = require('./lang_pack_io.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -127,6 +128,39 @@ function loadPackReviewBaseline() {
   return JSON.parse(fs.readFileSync(PACK_REVIEW_BASELINE_PATH, 'utf8'));
 }
 
+// True when the ledger holds a review of exactly this translation against exactly this
+// English. computeStaleness (deploy-time) and check_staleness_delta.cjs (commit-time) both
+// use it, so a "reviewed and kept" translation means the same thing in both places.
+function packReviewMatches(ledger, slug, key, english, translation) {
+  const reviewed = ledger && ledger[slug] && ledger[slug][key];
+  if (!reviewed || typeof reviewed !== 'object') return false;
+  if (typeof translation !== 'string' && !Array.isArray(translation)) return false;
+  if (!norm(translation)) return false;
+  return reviewed.sourceHash === hashEn(english) && reviewed.translationHash === hashEn(translation);
+}
+
+// Canonical English as of a git ref (same key space as loadSourceStrings), or null when
+// that ref cannot be read or parsed. A missing help_strings.js at the ref is not an error.
+function loadSourceStringsAtRef(ref) {
+  const show = rel => {
+    try {
+      return execFileSync('git', ['show', ref + ':' + rel],
+        { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch (_) { return null; }
+  };
+  try {
+    const ui = show('ui_strings.js');
+    if (ui == null) return null;
+    const out = flatten(JSON.parse(ui.replace(/^\uFEFF/, '')));
+    const help = show('help_strings.js');
+    if (help != null) {
+      const H = new Function('return (' + help.slice(help.indexOf('{')) + ')')();
+      for (const [k, v] of Object.entries(H)) out['help_mode.' + k] = v;
+    }
+    return out;
+  } catch (_) { return null; }
+}
+
 // Single source of truth for "what is stale". Both check_lang_staleness.cjs and
 // merge_stale_translations.cjs use this so their notion of staleness can't drift.
 //   changedKeys : English keys whose wording changed since they were blessed
@@ -155,10 +189,7 @@ function computeStaleness(opts) {
       const pv = pack[k];
       if (pv === undefined) continue;                 // missing → gap report's job
       if (norm(pv) === norm(source[k])) continue;     // still English (passthrough) → gap report's job
-      const reviewed = packReviewBaseline[slug] && packReviewBaseline[slug][k];
-      if (reviewed && typeof reviewed === 'object' &&
-          reviewed.sourceHash === hashEn(source[k]) &&
-          reviewed.translationHash === hashEn(pv)) continue;
+      if (packReviewMatches(packReviewBaseline, slug, k, source[k], pv)) continue;
       stale[k] = source[k];                           // real translation against OLD English → STALE
       (byKey[k] = byKey[k] || []).push(slug);
     }
@@ -170,5 +201,5 @@ function computeStaleness(opts) {
 module.exports = {
   ROOT, UI_STRINGS, HELP_STRINGS, LANG_DIR, BASELINE_PATH, PACK_REVIEW_BASELINE_PATH, STALE_DIR, EXCLUDE,
   flatten, norm, updatedCoreTranslation, hashEn, loadUiStrings, loadHelpStrings, loadSourceStrings, getLangSlugs, loadPack,
-  loadBaseline, loadPackReviewBaseline, computeStaleness,
+  loadBaseline, loadPackReviewBaseline, packReviewMatches, loadSourceStringsAtRef, computeStaleness,
 };

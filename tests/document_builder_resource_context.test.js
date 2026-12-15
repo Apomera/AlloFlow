@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 
 const source = readFileSync('view_export_preview_source.jsx', 'utf8');
 const declarations = parse(source, { sourceType: 'script', plugins: ['jsx'] }).program.body;
-const names = ['_builderReadingHistory', '_builderIsOriginalReading', '_builderResourceOptions', '_builderResourceIncluded', '_builderBulkResourceUpdate', '_builderSelectedResourceItems', '_builderVisibleDocumentTitle', '_builderSaveStatusLabel'];
+const names = ['_builderReadingHistory', '_builderIsOriginalReading', '_builderResourceOptions', '_builderResourceIncluded', '_builderBulkResourceUpdate', '_builderSelectedResourceItems', '_builderLeftOutResources', '_builderVisibleDocumentTitle', '_builderSaveStatusLabel'];
 const context = vm.createContext({});
 vm.runInContext(names.map(name => {
   const declaration = declarations.find(node => node.type === 'FunctionDeclaration' && node.id.name === name);
@@ -47,6 +47,36 @@ describe('Document Builder mixed education resource selection', () => {
     expect(items.map(item => item.id)).toEqual(['challenge', 'reading', 'quiz']);
     expect(items.map(item => item.included)).toEqual([true, true, false]);
     expect(items[1].title).toBe('Pond ecosystems');
+  });
+
+  it('names the lesson resources a document leaves out and what brings each one back', () => {
+    const lesson = [
+      ...history,
+      { id: 'analysis', type: 'analysis' }, { id: 'udl', type: 'udl-advice' }, { id: 'audit', type: 'alignment-report' },
+      { id: 'ideas', type: 'brainstorm', data: [{ title: 'Pond walk' }] },
+    ];
+    const labels = group => group.map(entry => entry.key);
+    const defaults = { includeSimplified: true, includeQuiz: true, includeAnalysis: false, includeUdlAdvice: false, includeBrainstorm: false };
+    const out = context._builderLeftOutResources(lesson, defaults, null, ['Adventure', ' Adventure ', '', 'Persona']);
+    expect(labels(out.optional)).toEqual(['includeAnalysis', 'includeUdlAdvice', 'includeBrainstorm']);
+    expect(labels(out.teacherOnly)).toEqual(['includeAlignmentReport']);
+    expect([...out.interactive]).toEqual(['Adventure', 'Persona']);
+    expect(out.total).toBe(6);
+
+    // Ticking the planning resources still leaves an ideas-only brainstorm to the teacher copy.
+    const ticked = { ...defaults, includeAnalysis: true, includeUdlAdvice: true, includeBrainstorm: true };
+    const afterInclude = context._builderLeftOutResources(lesson, ticked, null, []);
+    expect(labels(afterInclude.optional)).toEqual([]);
+    expect(labels(afterInclude.teacherOnly)).toEqual(['includeBrainstorm', 'includeAlignmentReport']);
+    const withKit = lesson.concat({ id: 'talk', type: 'brainstorm', data: [{ kind: 'discussion', title: 'Pond talk' }] });
+    expect(labels(context._builderLeftOutResources(withKit, ticked, null, []).teacherOnly)).toEqual(['includeAlignmentReport']);
+
+    // The teacher copy carries all of them; a resource the teacher unticked stays listed.
+    expect(context._builderLeftOutResources(lesson, { ...defaults, includeTeacherKey: true }, null, []).total).toBe(0);
+    expect(labels(context._builderLeftOutResources(lesson, { ...defaults, includeTeacherKey: true, includeQuiz: false }, null, []).optional)).toEqual(['includeQuiz']);
+    // An assessment never carries a teacher copy, whatever the toggle says.
+    expect(labels(context._builderLeftOutResources(lesson, { ...ticked, includeTeacherKey: true, assessmentMode: true }, null, []).teacherOnly)).toEqual(['includeBrainstorm', 'includeAlignmentReport']);
+    expect(context._builderLeftOutResources(history, { includeSimplified: true, includeQuiz: true }, null, []).total).toBe(0);
   });
 
   it('reflects live document headings instead of an older export configuration title', () => {

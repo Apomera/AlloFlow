@@ -272,7 +272,9 @@ describe('a practice file', () => {
     // Re-pinned 2026-11-27 (Waves 63-64 + Item 2.1): Word Sounds shell UI polish + Go deeper end-screen box (~218.5 KB).
     // Re-pinned 2026-11-29: Packets Round 2/3 honest-results & a11y shell hardening (~235.5 KB).
     // Re-pinned 2026-12-09 from 245000 (273,056 B; same cap as packets_wave8_vocab_audio): 12-02 to 12-07 releases + 12-08/09 loader work.
-    expect(Buffer.byteLength(made.html)).toBeLessThan(285000);
+    // Re-pinned 2026-12-14 from 285000 (296,975 B): the 12-12/13 releases (fa4ff5a8f9, 311a3ff572, 47369aed58) grew the shell every
+    // file carries (word_sounds_take_home_loader.js 1.37 -> 1.46 MB: teach cards, resume, lite mailbox turn-in).
+    expect(Buffer.byteLength(made.html)).toBeLessThan(312000);
     // Every file carries the reading tools (2026-11-27: allow compacted function header whitespace).
     expect(made.html).toMatch(/\ntools:function takeHomeTools\(o\)\s*\{\n/);
   });

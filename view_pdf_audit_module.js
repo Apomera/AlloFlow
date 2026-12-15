@@ -19336,7 +19336,7 @@ Return ONLY JSON:
       }
       setInputText(extracted);
       _closePdfAuditModal();
-      addToast(t("toasts.reverse_door") || "\u2728 Document loaded as source material \u2014 generate a glossary, quiz, leveled text, or full lesson from it using the tools on the left.", "success");
+      addToast(t("toasts.reverse_door") || "\u2728 Document loaded as source material \u2014 generate a glossary, quiz, adapted text, or full lesson from it using the tools on the left.", "success");
     }, disabled: _modalDismissBusy, className: "px-2.5 py-1 bg-violet-600 text-white rounded-full text-[11px] font-bold shrink-0 " + (_remediationBusy || pdfAutoContinueRunning ? "opacity-40 cursor-not-allowed" : "hover:bg-violet-700"), title: _remediationBusy || pdfAutoContinueRunning ? t("pdf_audit.whatnow.materials_running_title") || "Remediation is still running \u2014 closing now would interrupt it. Click \u201CStop after this round\u201D first." : t("pdf_audit.whatnow.materials_title") || "Open the content tools with this document as the source \u2014 glossary, quiz, leveled text, lesson plan, games: everything generates from the same accessible text." }, "\u2728 ", t("pdf_audit.whatnow.materials") || "Make learning materials")), (() => {
       const _n = ((pdfFixResult.accessibleHtml || "").match(/data-allo-kind="/g) || []).length;
       if (_n === 0) return null;

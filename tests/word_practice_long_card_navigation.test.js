@@ -41,7 +41,9 @@ describe.each(['presenter', 'offline'])('long Word Sounds cards (%s)', surface =
       for (const position of ['top-left', 'center', 'bottom-right']) {
         await stage.evaluate((el, position) => { el.dataset.position = position; el.scrollTop = 0; }, position);
         const bounds = await stage.evaluate(el => ({ height: el.getBoundingClientRect().height, top: el.getBoundingClientRect().top, first: el.firstElementChild.getBoundingClientRect().top, fits: el.scrollWidth <= el.clientWidth + 1 }));
-        expect(bounds.height).toBeLessThanOrEqual(542);
+        // 2026-12-14: 576 + 2, not 540 + 2. 311a3ff572 restyled the player card and capped it at 64dvh
+        // (`.awp-player>.awp-stage{...max-height:64dvh...}` in word_practice_ui.js), up from the 60dvh base rule.
+        expect(bounds.height).toBeLessThanOrEqual(578);
         expect(bounds.first).toBeGreaterThanOrEqual(bounds.top);
         expect(bounds.fits).toBe(true);
       }
@@ -55,7 +57,7 @@ describe.each(['presenter', 'offline'])('long Word Sounds cards (%s)', surface =
       expect(await stage.evaluate(el => el === document.activeElement)).toBe(true);
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.keyboard.press('ArrowLeft'); await page.keyboard.press('r');
-      expect(await stage.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.clientHeight <= innerHeight * .6)).toBe(true);
+      expect(await stage.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.clientHeight <= innerHeight * .64)).toBe(true); // 64dvh cap, as above
     } finally { await page.close(); }
   }, 45_000);
 

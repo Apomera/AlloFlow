@@ -27,9 +27,16 @@ describe('palette state + handlers', () => {
     const fn = view.slice(view.indexOf('const _applyPalette = async'), view.indexOf('const _revertPalette = async'));
     // Reads the html the operation captured (sourceHtml) rather than whatever
     // pdfFixResult happens to hold when this line runs.
-    expect(fn).toMatch(/const origin = _paletteSnapshotRef\.current \|\| sourceHtml/);
+    // 2026-12-14: 311a3ff572 keeps edits made after a palette. With no edit since the last apply
+    // (the live html is still the html that apply produced) the next preset starts from the
+    // pre-palette snapshot, as before. After an edit it starts from the live html, where
+    // applyPaletteToHtml replaces its own marked block, and that html becomes the new snapshot.
+    expect(fn).toContain('const noInterveningEdits = !!(_paletteSnapshotRef.current && _paletteAppliedHtmlRef.current === sourceHtml);');
+    expect(fn).toContain('const origin = noInterveningEdits ? _paletteSnapshotRef.current : sourceHtml;');
     // first apply snapshots the pre-palette state; sets _preCmdHtml so the generic revert covers it too
-    expect(fn).toMatch(/if \(!_paletteSnapshotRef\.current\) _paletteSnapshotRef\.current = sourceHtml/);
+    expect(fn).toContain('if (!noInterveningEdits) _paletteSnapshotRef.current = sourceHtml;');
+    expect(fn).toContain('_paletteAppliedHtmlRef.current = newHtml;');
+    expect(view).toMatch(/const _paletteAppliedHtmlRef = useRef\(null\)/);
     // Same shared commit helper as the revert — the pre-palette snapshot rides
     // along as _preCmdHtml so the generic undo covers a palette apply too.
     expect(fn).toMatch(/_commitHtmlPendingVerification\(operationTicket, newHtml, \{ _preCmdHtml: _snap \}\)/);
@@ -44,9 +51,22 @@ describe('palette state + handlers', () => {
     // The revert commits through the shared _commitHtmlPendingVerification,
     // which performs the token-guarded swap and invalidates the stale audits —
     // so the snapshot html is no longer written as a bare accessibleHtml field.
-    expect(fn).toMatch(/_commitHtmlPendingVerification\(operationTicket, snap/);
+    // 2026-12-14: since 311a3ff572 the revert target is the snapshot only while nothing was
+    // edited after the palette; otherwise the palette block alone is taken out of the live html.
+    expect(fn).toMatch(/_commitHtmlPendingVerification\(operationTicket, targetHtml, \{ _preCmdHtml: sourceHtml \}\)/);
     expect(fn).toMatch(/_paletteSnapshotRef\.current = null/);
-    expect(fn).toMatch(/await _reauditAndScore\(snap, null, operationTicket\)/);
+    expect(fn).toMatch(/_paletteAppliedHtmlRef\.current = null/);
+    expect(fn).toMatch(/await _reauditAndScore\(targetHtml, null, operationTicket\)/);
+    const targetStart = fn.indexOf("const OPEN = '/*__ALLO_PALETTE__*/'");
+    const targetEnd = fn.indexOf('if (!_commitHtmlPendingVerification(', targetStart);
+    expect(targetStart).toBeGreaterThan(-1);
+    expect(targetEnd).toBeGreaterThan(targetStart);
+    const revertTarget = new Function('snap', '_paletteAppliedHtmlRef', 'sourceHtml', fn.slice(targetStart, targetEnd) + '\nreturn targetHtml;');
+    const block = '/*__ALLO_PALETTE__*/body{color:#111}/*__ALLO_PALETTE_END__*/';
+    const applied = '<style>' + block + '</style><p>original</p>';
+    expect(revertTarget('<p>original</p>', { current: applied }, applied)).toBe('<p>original</p>');
+    expect(revertTarget('<p>original</p>', { current: applied }, '<style>' + block + '</style><p>edited later</p>'))
+      .toBe('<style></style><p>edited later</p>');
   });
 });
 

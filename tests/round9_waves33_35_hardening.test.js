@@ -173,7 +173,13 @@ describe('Round 9 Wave 34 — Desktop Local Runtime Hardening', () => {
     expect(runtimeSrc).toContain('Model directory must be an absolute local directory path');
     expect(runtimeSrc).toContain('if (!Number.isInteger(port) || port < 1 || port > 65535) return false;');
     expect(runtimeSrc).toContain('server.headersTimeout = 15000;');
-    expect(runtimeSrc).toContain('if (decodedPath.includes(\'\\0\'))');
+    // 2026-12-14: 311a3ff572 widened the NUL-byte check to every C0 control character and DEL (400 Bad
+    // request). The shipped pattern is read back from the source and must still reject a NUL byte.
+    const ctlGuard = /if \(\/(\[[^\]\n]+\])\/\.test\(decodedPath\)\) \{\s*textResponse\(res, 400, 'Bad request'\);\s*return;/.exec(runtimeSrc);
+    expect(ctlGuard).not.toBeNull();
+    const ctlPattern = new RegExp(ctlGuard[1]);
+    for (const bad of ['a\0b', '/index.html\0.png', 'a\nb', 'a\x7fb']) expect(ctlPattern.test(bad), JSON.stringify(bad)).toBe(true);
+    expect(ctlPattern.test('/lang/español 1.js')).toBe(false);
     expect(runtimeSrc).toContain('location.protocol === \'http:\' || location.protocol === \'https:\'');
     expect(runtimeSrc).not.toContain('/^https?:\\/\\//i.test(location.origin)');
   });

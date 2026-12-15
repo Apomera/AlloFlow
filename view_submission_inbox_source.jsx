@@ -53,6 +53,54 @@ var STR_REG = {};
 var LL_CUR = { lang: 'English', cache: {} };
 function siSafeJsonReviver(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }
 function siSafeJsonParse(rawText) { return JSON.parse(rawText, siSafeJsonReviver); }
+// Order rules set in the Sequence editor: steps that may swap (parallelWith) and
+// named paths (branchGroup). Returns { lo, hi, lane } for each step in a block,
+// or null. Mirrors the regions the Sequence Builder game grades.
+function siTimelineOrderBlocks(items) {
+  var list = Array.isArray(items) ? items : [];
+  var n = list.length;
+  var blocks = list.map(function () { return null; });
+  var isObj = function (te) { return !!te && typeof te === 'object'; };
+  var edgeKeys = ['nextStepIds', 'nextSteps', 'dependsOn', 'prevStepIds'];
+  if (list.some(function (te) { return isObj(te) && edgeKeys.some(function (k) { return Array.isArray(te[k]) && te[k].length > 0; }); })) return blocks;
+  var rawId = function (te) { var raw = isObj(te) ? (te.id != null ? te.id : te.stepId) : null; return typeof raw === 'string' ? raw.trim() : ''; };
+  var idAt = Object.create(null);
+  list.forEach(function (te, i) { var id = rawId(te); if (id && !(id in idAt)) idAt[id] = i; });
+  var indexOf = function (ref) {
+    if (typeof ref === 'number') return (ref === Math.floor(ref) && ref >= 0 && ref < n) ? ref : -1;
+    var key = typeof ref === 'string' ? ref.trim() : '';
+    if (!key) return -1;
+    if (key in idAt) return idAt[key];
+    var evt = /^evt-(\d+)$/.exec(key);
+    if (evt) { var e = parseInt(evt[1], 10); return (e < n && !rawId(list[e])) ? e : -1; }
+    return /^\d+$/.test(key) && parseInt(key, 10) < n ? parseInt(key, 10) : -1;
+  };
+  var root = list.map(function (_, i) { return i; });
+  var find = function (x) { while (root[x] !== x) x = root[x]; return x; };
+  var linked = list.map(function () { return false; });
+  list.forEach(function (te, i) {
+    (isObj(te) && Array.isArray(te.parallelWith) ? te.parallelWith : []).forEach(function (ref) {
+      var j = indexOf(ref);
+      if (j >= 0 && j !== i && isObj(list[j])) { root[find(i)] = find(j); linked[i] = true; linked[j] = true; }
+    });
+  });
+  var pathOf = function (te) { return isObj(te) && typeof te.branchGroup === 'string' ? te.branchGroup.trim() : ''; };
+  for (var i = 0; i < n;) {
+    var j = i;
+    var k;
+    if (linked[i]) {
+      while (j + 1 < n && linked[j + 1] && find(j + 1) === find(i)) j++;
+      if (j > i) for (k = i; k <= j; k++) blocks[k] = { lo: i, hi: j, lane: 's' + k };
+    } else if (pathOf(list[i])) {
+      while (j + 1 < n && !linked[j + 1] && pathOf(list[j + 1])) j++;
+      var lanes = [];
+      for (k = i; k <= j; k++) if (lanes.indexOf(pathOf(list[k])) < 0) lanes.push(pathOf(list[k]));
+      if (j > i) for (k = i; k <= j; k++) blocks[k] = { lo: i, hi: j, lane: lanes.length > 1 ? 'p' + i + '.' + lanes.indexOf(pathOf(list[k])) : 's' + k };
+    }
+    i = j + 1;
+  }
+  return blocks;
+}
 function llLoad() { try { return siSafeJsonParse(localStorage.getItem(SI_I18N_KEY)) || {}; } catch (e) { return {}; } }
 function llStore(v) { try { localStorage.setItem(SI_I18N_KEY, JSON.stringify(v)); } catch (e) {} }
 function llInterp(s, params) { if (s == null || !params) return s; Object.keys(params).forEach(function (k) { s = s.split('{' + k + '}').join(String(params[k])); }); return s; }
@@ -390,6 +438,39 @@ function siFnv1aHash(value) {
     h = Math.imul(h, 16777619);
   }
   return h >>> 0;
+}
+
+// The cards of a T-Chart or Cause and Effect student sort with the group each belongs to, named
+// as the HTML export names them: 'c' + base-36 FNV-1a of the card text, '-2' on for a repeat.
+// Doc pipeline _organizerSortPlan; tests/organizer_sort_export.test.js holds the two equal.
+function siOrganizerSortPlan(structureType, branches) {
+  var list = Array.isArray(branches) ? branches : [];
+  var cardsOf = function (b, zone) {
+    return (b && Array.isArray(b.items) ? b.items : []).map(function (v) {
+      return { text: String(v && typeof v === 'object' ? (v.text || v.label || v.content || '') : (v == null ? '' : v)).trim(), zone: zone };
+    }).filter(function (c) { return c.text; });
+  };
+  var zones, cards = [];
+  if (structureType === 'T-Chart') {
+    zones = [{ id: 'columnA', title: String((list[0] && list[0].title) || 'Column A') }, { id: 'columnB', title: String((list[1] && list[1].title) || 'Column B') }];
+    cards = cardsOf(list[0], 'columnA').concat(cardsOf(list[1], 'columnB'));
+  } else if (structureType === 'Cause and Effect') {
+    var shared = window.AlloModules && window.AlloModules.UtilsPure && window.AlloModules.UtilsPure.organizerBranchRoles;
+    var roles = (typeof shared === 'function' && shared(structureType, list)) || list.map(function (_, i) { return i === 0 ? 'cause' : i === 1 ? 'effect' : 'chain'; });
+    zones = [{ id: 'cause', title: _alloS2T('organizer.labels.cause', 'Cause') }, { id: 'effect', title: _alloS2T('organizer.labels.effect', 'Effect') }];
+    list.forEach(function (b, i) { if (roles[i] === 'cause' || roles[i] === 'effect') cards = cards.concat(cardsOf(b, roles[i])); });
+  } else return null;
+  if (!zones.every(function (z) { return cards.some(function (c) { return c.zone === z.id; }); })) return null;
+  var seen = Object.create(null);
+  cards.forEach(function (c) {
+    var base = 'c' + siFnv1aHash(c.text).toString(36);
+    seen[base] = (seen[base] || 0) + 1;
+    c.cardId = seen[base] > 1 ? base + '-' + seen[base] : base;
+  });
+  return { zones: zones, cards: cards };
+}
+function siIsOrganizerSortResource(it) {
+  return !!(it && it.type === 'outline' && it.data && typeof it.data === 'object' && (it.data.structureType === 'T-Chart' || it.data.structureType === 'Cause and Effect'));
 }
 
 function siResolveVennBranches(branches) {
@@ -1001,6 +1082,32 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       return;
     }
 
+    // 2a. T-Chart / Cause and Effect sort: <resId>:organizer:<cardId>:placement. The card id
+    // hashes the card text, so a card edited after export no longer matches and stays ungraded.
+    var orgMatch = bare.match(/^(.+):organizer:(c[0-9a-z]+(?:-\d+)?):placement$/);
+    if (orgMatch) {
+      var orgItem = siIsOrganizerSortResource(resourceMap[orgMatch[1]]) ? resourceMap[orgMatch[1]] : null;
+      if (!orgItem && orgMatch[1] === 'organizer') {
+        var idlessOrgs = (idlessByType['outline'] || []).filter(siIsOrganizerSortResource);
+        orgItem = idlessOrgs.length === 1 ? idlessOrgs[0] : null;
+      }
+      var orgPlan = orgItem ? siOrganizerSortPlan(orgItem.data.structureType, orgItem.data.branches) : null;
+      var orgCard = orgPlan ? orgPlan.cards.find(function (c) { return c.cardId === orgMatch[2]; }) : null;
+      if (!orgCard) return;
+      var orgZone = orgPlan.zones.find(function (z) { return z.id === orgCard.zone; });
+      var orgRaw = raw.trim();
+      var orgOk = orgRaw === orgZone.id || normFillText(orgRaw, false) === normFillText(orgZone.title, false);
+      out[key] = {
+        score: orgOk ? 100 : 0,
+        status: orgOk ? 'correct' : 'incorrect',
+        feedback: orgOk
+          ? _alloS2T('submission_inbox.ui.auto_scored_against_organizer_key', 'Auto-scored against the organizer key ({zone}).', { zone: orgZone.title })
+          : _alloS2T('submission_inbox.ui.auto_scored_against_organizer_key_expected', 'Auto-scored against the organizer key (expected {zone}).', { zone: orgZone.title }),
+        origin: 'answer-key'
+      };
+      return;
+    }
+
     // 2b. Glossary matching worksheet: glossary-worksheet:<sid>:match:<i>
     var gwMatch = bare.match(/^glossary-worksheet:(.+):match:(\d+)$/);
     if (gwMatch) {
@@ -1102,9 +1209,24 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
       var submittedIds = null;
       if (/^\s*\[/.test(raw)) { try { submittedIds = siSafeJsonParse(raw); } catch (e) { submittedIds = null; } }
       if (!Array.isArray(submittedIds) || !submittedIds.length) return;
+      // Steps the teacher marked either-order, or put on parallel paths, may trade
+      // places inside their block (same rule as the export's Check Order).
+      var tlBlocks = siTimelineOrderBlocks(tlRawItems);
+      var tlPlaced = submittedIds.map(function (id) { return canonicalIds.indexOf(id); });
       var exactPositions = 0;
       for (var ti = 0; ti < canonicalIds.length; ti++) {
-        if (submittedIds[ti] === canonicalIds[ti]) exactPositions++;
+        var tlExpected = tlPlaced[ti];
+        var tlInPlace = tlExpected === ti;
+        var tlBlock = tlExpected >= 0 ? tlBlocks[tlExpected] : null;
+        if (!tlInPlace && tlBlock && ti >= tlBlock.lo && ti <= tlBlock.hi) {
+          tlInPlace = true;
+          for (var tk = tlBlock.lo; tk <= tlBlock.hi && tlInPlace; tk++) {
+            var tlPeer = tlPlaced[tk];
+            if (tk === ti || !(tlPeer >= 0) || !tlBlocks[tlPeer] || tlBlocks[tlPeer].lane !== tlBlock.lane) continue;
+            if ((tlPeer < tlExpected) !== (tk < ti)) tlInPlace = false;
+          }
+        }
+        if (tlInPlace) exactPositions++;
       }
       var tlScore = Math.round((exactPositions / canonicalIds.length) * 100);
       var tlStatus = exactPositions === canonicalIds.length ? 'correct' : (exactPositions > 0 ? 'partially-correct' : 'incorrect');
@@ -2180,6 +2302,17 @@ function siLookupTrustedHistoryPrompt(responseKey, history) {
     var vnTxt = vnItem && typeof vnItem === 'object' ? (vnItem.text || vnItem.label || vnItem.name || vnItem.content || vnItem.item || '') : (vnItem || '');
     if (vnTxt) return 'Venn diagram placement for: ' + siResponseText(vnTxt, 300);
   }
+  var orgPromptMatch = bare.match(/^(.+):organizer:(c[0-9a-z]+(?:-\d+)?):placement$/);
+  if (orgPromptMatch) {
+    var orgRes = history.find(function (item) { return siIsOrganizerSortResource(item) && item.id != null && String(item.id) === orgPromptMatch[1]; }) || null;
+    if (!orgRes && orgPromptMatch[1] === 'organizer') {
+      var orgIdless = history.filter(function (item) { return siIsOrganizerSortResource(item) && item.id == null; });
+      orgRes = orgIdless.length === 1 ? orgIdless[0] : null;
+    }
+    var orgPlanP = orgRes ? siOrganizerSortPlan(orgRes.data.structureType, orgRes.data.branches) : null;
+    var orgCardP = orgPlanP ? orgPlanP.cards.find(function (c) { return c.cardId === orgPromptMatch[2]; }) : null;
+    if (orgCardP) return 'Organizer placement for: ' + siResponseText(orgCardP.text, 300);
+  }
   var csPromptMatch = bare.match(/^(.+):concept-sort:(\d+):category$/);
   if (csPromptMatch) {
     var csRes = history.find(function (item) { return item && item.type === 'concept-sort' && String(item.id) === csPromptMatch[1]; })
@@ -2310,7 +2443,7 @@ function siResponseResourcePrefix(key) {
   if (!bare) return '';
   var gw = bare.match(/^(glossary-worksheet:[^:]+):/);
   if (gw && gw[1]) return gw[1];
-  var m = bare.match(/^(.+?):(?:q\d+:|dbq:|math:\d+:|timeline(?:-date)?:|note:|(?:\d+|paragraph-\d+):sentence-frame$|(?:kwl|outline|frayer|story|cer|stw):|disc:|jigsaw:|vp-label:|memory:|ac:|cloze:|reflection:|venn:|concept-sort:|card\d+:|applied:|directions:|match:|matching:|order:|ordering:)/);
+  var m = bare.match(/^(.+?):(?:q\d+:|dbq:|math:\d+:|timeline(?:-date)?:|note:|(?:\d+|paragraph-\d+):sentence-frame$|(?:kwl|outline|frayer|story|cer|stw):|disc:|jigsaw:|vp-label:|memory:|ac:|cloze:|reflection:|venn:|organizer:|concept-sort:|card\d+:|applied:|directions:|match:|matching:|order:|ordering:)/);
   if (m && m[1]) return m[1];
   var colon = bare.indexOf(':');
   return colon > 0 ? bare.slice(0, colon) : bare;

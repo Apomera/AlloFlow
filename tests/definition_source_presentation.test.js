@@ -34,12 +34,13 @@ describe('leveled-text definition source presentation', () => {
     expect(popupStart).toBeGreaterThan(-1);
 
     const popup = simplifiedView.slice(popupStart);
+    // Both renderers take a spoken-text renderer as a last argument since 15ca477574 (2026-12-11).
     const explanation = popup.indexOf(
-      'renderReadingLevelExplanation(definitionData, t, renderFormattedText)'
+      'renderReadingLevelExplanation(definitionData, t, renderFormattedText, renderSpokenExplanation(definitionData))'
     );
     // The panel also takes the help-audio renderer and lookup data now (b4d7ed714, 2026-09-13).
     const dictionary = popup.indexOf(
-      'renderDictionaryPanel(definitionData.dictionary, t, renderHelpAudioButton, definitionData)'
+      'renderDictionaryPanel(definitionData.dictionary, t, renderHelpAudioButton, definitionData, renderSpokenText)'
     );
 
     expect(explanation).toBeGreaterThan(-1);
@@ -49,7 +50,7 @@ describe('leveled-text definition source presentation', () => {
 
   it('keeps the linked dictionary-source presentation', () => {
     // The panel is JSX since b4d7ed714 (2026-09-13); the source link and its label are unchanged in substance.
-    const panel = sliceBetween(simplifiedView, 'function renderDictionaryPanel(dict, t, renderRecording, lookupData) {',
+    const panel = sliceBetween(simplifiedView, 'function renderDictionaryPanel(dict, t, renderRecording, lookupData, renderSpoken) {',
       'function renderReadingLevelExplanation(', { file: 'view_simplified_source.jsx', label: 'dictionary panel' });
     // 3886848bbf: a stored sourceUrl must be http(s) without credentials (safeDictUrl), else the Wiktionary link.
     expect(panel).toContain("return (u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password ? u.href : '';");

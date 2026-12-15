@@ -199,7 +199,9 @@ describe('Rip Escape: the model never rewards swimming against the current', () 
       if (s.outcome === 'spent') expect(M.ripIsSafe(s)).toBe(false);
       if (s.outcome === 'shore' && !foughtEver) expect(M.ripIsSafe(s)).toBe(true);
     }
-  });
+    // 2026-12-14: explicit budget. About 0.8 million expect() calls take 6.6 to 6.8 s here on the tool as of
+    // 6f07776b4d, 674ad195a5 and today alike (the model loop itself is 41 ms), so the 5 s default never fit.
+  }, 30_000);
 
   it('floating the whole time is carried only to the end of the rip, keeps all its energy, and ends as a safe run', () => {
     for (const sc of scenarios) {

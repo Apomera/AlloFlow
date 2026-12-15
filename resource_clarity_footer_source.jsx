@@ -1,4 +1,92 @@
-function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPrev, hasNext, onNavigate, hideNavButtons = false, t }) {
+// One scan for the check and for "Draft descriptions": same images, same rule.
+// Glossary, Word Sounds and Concept Sort keep the description in imageAlt, quiz questions in imageAltText.
+const _RCF_ALT_KEYS = ['altText', 'alt', 'imageAlt', 'imageAltText', 'iconAlt'];
+const _rcfHasAlt = item => _RCF_ALT_KEYS.some(key => typeof item[key] === 'string' && item[key].trim());
+const _rcfDecorative = item => item.decorative === true || item.iconDecorative === true || item.imageDecorative === true;
+const _rcfImageField = item => typeof item.imageUrl === 'string' ? 'imageUrl' : typeof item.image === 'string' ? 'image' : typeof item.iconUrl === 'string' ? 'iconUrl' : '';
+function _rcfScanImages(resource) {
+  const out = { images: 0, missing: [], stale: 0, partial: false };
+  const stack = [[resource?.data, ['data']]], seen = new Set();
+  let visited = 0;
+  while (stack.length && visited < 3000) {
+    const [item, path] = stack.pop();
+    if (!item || typeof item !== 'object' || seen.has(item)) continue;
+    seen.add(item); visited++;
+    const field = _rcfImageField(item), image = field ? item[field] : '';
+    if (image && !_rcfDecorative(item)) {
+      out.images++;
+      const altHash = item.altHash || item.imageAltHash;
+      if (!_rcfHasAlt(item)) out.missing.push({ path, field, image });
+      else if (altHash && typeof window.AlloModules?.AltText?.hashImage === 'function' && window.AlloModules.AltText.hashImage(image) !== altHash) out.stale++;
+    }
+    for (const key of Object.keys(item)) if (item[key] && typeof item[key] === 'object') stack.push([item[key], path.concat(Array.isArray(item) ? Number(key) : key)]);
+  }
+  out.partial = stack.length > 0;
+  return out;
+}
+const _rcfGet = (root, path) => path.reduce((node, key) => (node == null ? node : node[key]), root);
+const _rcfSet = (root, path, value) => {
+  if (!path.length) return value;
+  const [key, ...rest] = path;
+  const copy = Array.isArray(root) ? root.slice() : { ...root };
+  copy[key] = _rcfSet(root[key], rest, value);
+  return copy;
+};
+// The nearby words that say what the picture is for.
+function _rcfImageContext(owner, resource) {
+  const pick = keys => keys.map(key => owner[key]).find(value => typeof value === 'string' && value.trim()) || '';
+  const name = pick(['term', 'word', 'title', 'label', 'name', 'content', 'event', 'question', 'heading']);
+  const detail = pick(['caption', 'def', 'definition', 'description', 'text', 'imagePrompt', 'imagenPrompt', 'prompt']);
+  return ([name, detail].filter(Boolean).join(': ') || String(resource?.title || '')).slice(0, 600);
+}
+// Each schema keeps its description in its own fields.
+function _rcfAltFields(type, target, owner, result, hash) {
+  const decorative = result.decorative === true, alt = decorative ? '' : String(result.alt || '').trim();
+  if (target.field === 'iconUrl') return { iconAlt: alt, iconAltSource: result.source, iconDecorative: decorative };
+  if (['glossary', 'word-sounds', 'concept-sort'].includes(type)) return { imageAlt: alt, imageAltSource: result.source, imageDecorative: decorative, imageAltHash: hash };
+  if (type === 'quiz' && target.field === 'imageUrl') return { imageAltText: alt, imageAltSource: result.source, imageDecorative: decorative, imageAltHash: hash };
+  const key = type === 'timeline' || target.path.includes('panels') || 'alt' in owner ? 'alt' : 'altText';
+  return { [key]: alt, altSource: result.source, decorative, altHash: hash };
+}
+// Drafts a description for each image that has none. Never replaces one that exists.
+async function draftMissingImageDescriptions(resource, deps) {
+  const { onUpdateResource, instanceId, language, signal, onProgress } = deps || {};
+  const svc = typeof window !== 'undefined' ? window.AlloModules?.AltText : null;
+  const targets = _rcfScanImages(resource).missing;
+  const summary = { total: targets.length, drafted: 0, fromText: 0, decorative: 0, failed: 0, stopped: false };
+  if (!svc || typeof svc.draftAlts !== 'function' || typeof onUpdateResource !== 'function') { summary.failed = targets.length; return summary; }
+  for (let i = 0; i < targets.length; i++) {
+    if (signal?.aborted) { summary.stopped = true; break; }
+    onProgress?.(i, targets.length);
+    const target = targets[i], owner = _rcfGet(resource, target.path);
+    let result = null;
+    try {
+      [result] = await svc.draftAlts([{ id: 0, dataUrl: target.image, context: _rcfImageContext(owner || {}, resource) }],
+        { language, callGeminiVision: typeof window.callGeminiVision === 'function' ? window.callGeminiVision : null, signal });
+    } catch (_) {}
+    if (signal?.aborted) { summary.stopped = true; break; }
+    if (!result || (result.decorative !== true && !String(result.alt || '').trim())) { summary.failed++; continue; }
+    const hash = typeof svc.hashImage === 'function' ? svc.hashImage(target.image) : '';
+    const saved = onUpdateResource(resource.id, current => {
+      const live = _rcfGet(current, target.path);
+      // Skip when the image changed or someone described it while the draft was running.
+      if (!live || typeof live !== 'object' || live[target.field] !== target.image || _rcfHasAlt(live) || _rcfDecorative(live)) return current;
+      const fields = _rcfAltFields(current.type, target, live, result, hash);
+      let next = _rcfSet(current, target.path, { ...live, ...fields });
+      if (current.type === 'word-sounds' && Array.isArray(current.wsPreloadedWords)) {
+        next = { ...next, wsPreloadedWords: current.wsPreloadedWords.map(word => (word && word.image === target.image && !_rcfHasAlt(word) && !_rcfDecorative(word) ? { ...word, ...fields } : word)) };
+      }
+      return next;
+    }, instanceId ? { instanceId } : undefined);
+    if (!saved) summary.failed++;
+    else if (result.decorative === true) summary.decorative++;
+    else { summary.drafted++; if (result.source !== 'vision') summary.fromText++; }
+  }
+  onProgress?.(summary.stopped ? summary.drafted + summary.decorative + summary.failed : targets.length, targets.length);
+  return summary;
+}
+
+function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPrev, hasNext, onNavigate, hideNavButtons = false, t, onUpdateResource, instanceId = '', language }) {
   const text = (key, fallback, params) => {
     const value = typeof t === 'function' ? t(key, params) : '';
     let result = typeof value === 'string' && value.trim() && value !== key ? value : fallback;
@@ -13,24 +101,36 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
     requestAnimationFrame(() => requestAnimationFrame(() => { const heading=document.getElementById('alloflow-resource-heading'); const target=heading?.getClientRects().length ? heading : document.getElementById('allo-resource'); target?.focus(); }));
   };
   const issues = [];
-  let images = 0, missing = 0, stale = 0, visited = 0;
-  const stack = [resource?.data], seen = new Set();
-  while (stack.length && visited < 3000) {
-    const item = stack.pop();
-    if (!item || typeof item !== 'object' || seen.has(item)) continue;
-    seen.add(item); visited++;
-    const image = typeof item.imageUrl === 'string' ? item.imageUrl : typeof item.image === 'string' ? item.image : typeof item.iconUrl === 'string' ? item.iconUrl : '';
-    if (image && item.decorative !== true && item.iconDecorative !== true) {
-      images++;
-      const alt = typeof item.altText === 'string' ? item.altText : typeof item.alt === 'string' ? item.alt : typeof item.iconAlt === 'string' ? item.iconAlt : '';
-      if (!alt.trim()) missing++;
-      else if (item.altHash && typeof window.AlloModules?.AltText?.hashImage === 'function' && window.AlloModules.AltText.hashImage(image) !== item.altHash) stale++;
-    }
-    for (const key of Object.keys(item)) if (item[key] && typeof item[key] === 'object') stack.push(item[key]);
-  }
+  const scan = _rcfScanImages(resource), missing = scan.missing.length, stale = scan.stale;
+  // "Draft descriptions": one AI call per image, started only by the teacher.
+  const [draft, setDraft] = React.useState({ forId: null, busy: false, done: 0, total: 0, note: '' });
+  const draftRun = React.useRef(null);
+  React.useEffect(() => () => { try { draftRun.current?.abort(); } catch (_) {} }, []);
+  const draftHere = draft.forId === resource?.id ? draft : { busy: false, done: 0, total: 0, note: '' };
+  const canDraft = !!teacher && !sync && typeof onUpdateResource === 'function' && typeof window !== 'undefined' && typeof window.AlloModules?.AltText?.draftAlts === 'function';
+  const runDraft = async () => {
+    if (draftRun.current || !resource) return;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : { signal: null, abort() {} };
+    draftRun.current = controller;
+    const forId = resource.id;
+    setDraft({ forId, busy: true, done: 0, total: missing, note: '' });
+    let summary;
+    try {
+      summary = await draftMissingImageDescriptions(resource, { onUpdateResource, instanceId, language, signal: controller.signal,
+        onProgress: (done, total) => setDraft(previous => (previous.forId === forId ? { ...previous, done, total } : previous)) });
+    } catch (_) { summary = { total: missing, drafted: 0, fromText: 0, decorative: 0, failed: missing, stopped: false }; }
+    if (draftRun.current === controller) draftRun.current = null;
+    const parts = [];
+    if (summary.drafted) parts.push(text(summary.drafted === 1 ? 'resource_check.draft_done_one' : 'resource_check.draft_done', summary.drafted === 1 ? '1 description drafted by AI. Read it before sharing.' : '{count} descriptions drafted by AI. Read them before sharing.', { count: summary.drafted }));
+    if (summary.fromText) parts.push(text('resource_check.draft_from_text', '{count} written from the nearby text, because the picture could not be read.', { count: summary.fromText }));
+    if (summary.decorative) parts.push(text('resource_check.draft_decorative', '{count} marked decorative.', { count: summary.decorative }));
+    if (summary.failed) parts.push(text('resource_check.draft_failed', '{count} could not be drafted.', { count: summary.failed }));
+    if (summary.stopped) parts.push(text('resource_check.draft_stopped', 'Stopped.'));
+    setDraft(previous => (previous.forId === forId ? { forId, busy: false, done: 0, total: 0, note: parts.join(' ') } : previous));
+  };
   if (missing) issues.push(text(missing===1?'resource_check.missing_image':'resource_check.missing_images', missing===1?'1 informative image needs a description.':'{count} informative images need descriptions.', { count: missing }));
   if (stale) issues.push(text(stale===1?'resource_check.stale_image':'resource_check.stale_images', stale===1?'1 image description needs review after an image change.':'{count} image descriptions need review after an image change.', { count: stale }));
-  if (stack.length) issues.push(text('resource_check.partial_scan', 'This large resource was only partly checked. Review the remaining content.'));
+  if (scan.partial) issues.push(text('resource_check.partial_scan', 'This large resource was only partly checked. Review the remaining content.'));
   const scope = resource?.data?.feedback?.sourceScope;
   if (resource?.type === 'note-taking' && resource.data?.feedback && scope?.status !== 'full') issues.push(text('resource_check.notes_scope', 'Saved notes feedback did not record full-source coverage. Review its source scope.'));
   if (resource?.type === 'timeline') {
@@ -100,6 +200,13 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
           <div className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-[50vh] overflow-auto rounded-lg border border-slate-300 bg-white p-3 text-start text-sm shadow-lg">
             <p className="text-xs text-slate-700">{text('resource_check.scope', 'Checks cover detected image descriptions, partial checks, unreviewed edits, non-passage starts, and saved Notes/Timeline review states. This is not a complete accessibility or accuracy review.')}</p>
             {issues.length ? <ul data-resource-check-issues className="mt-2 list-disc space-y-1 ps-5">{issues.map((issue, i) => <li key={i}>{issue}</li>)}</ul> : <p className="mt-2">{text('resource_check.no_flags', 'No concerns were found by these limited checks.')}</p>}
+            {canDraft && (missing > 0 || draftHere.busy) && <div data-resource-draft-descriptions className="mt-2 flex flex-wrap items-center gap-2">
+              <button type="button" data-resource-draft-run disabled={draftHere.busy} aria-busy={draftHere.busy || undefined} onClick={runDraft} title={text('resource_check.draft_hint', 'AI writes a description for each image that has none. One AI call per image. Descriptions you wrote are not changed.')} className="min-h-11 rounded-lg border border-indigo-700 bg-indigo-700 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2">
+                {draftHere.busy ? text('resource_check.draft_running', 'Drafting {done} of {total}…', { done: Math.min(draftHere.done + 1, draftHere.total), total: draftHere.total }) : text(missing === 1 ? 'resource_check.draft_one' : 'resource_check.draft_many', missing === 1 ? 'Draft 1 description' : 'Draft {count} descriptions', { count: missing })}
+              </button>
+              {draftHere.busy && <button type="button" data-resource-draft-stop onClick={() => { try { draftRun.current?.abort(); } catch (_) {} }} className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{text('resource_check.draft_stop', 'Stop')}</button>}
+            </div>}
+            <p role="status" aria-live="polite" data-resource-draft-status className={draftHere.note ? 'mt-2 text-xs font-semibold text-slate-900' : 'sr-only'}>{draftHere.note}</p>
             <p className="mt-2 text-xs text-slate-700">{text('resource_check.manual', 'Preview the student view. Confirm that instructions, linked activities, audio, and sharing settings work for your learners.')}</p>
           </div>
         </details>}
@@ -221,7 +328,7 @@ function ResourceSeedNotice(props) {
                         <div className="mt-2 flex flex-wrap gap-2">
                         {!aiCapability.text && <AlloAiSetupNotice t={t} />}
                         <button type="button" data-seed-next="word-list" onClick={() => { setSourceVocabulary((generatedContent.lessonPath.seed.terms || []).join(', ')); if (generatedContent.lessonPath.seed.topic) setSourceTopic(generatedContent.lessonPath.seed.topic); setActiveSidebarTab('create'); setWorkspacePane('create'); setShowSourceGen(true); setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); addToast(t('common.seed_next_toast') || 'The Road goes ever on and on. Add any details, then write your passage.', 'info'); }} className="min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 text-xs font-bold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">{t('common.seed_next_passage_words') || 'Write a passage that uses these words'}</button>
-                        {[['glossary', t('common.seed_also_glossary_words') || 'Also make a Glossary of these words'], ['concept-sort', t('common.seed_also_concept_sort_words') || 'Also make a Concept Sort with these words'], ['sentence-frames', t('common.seed_also_scaffolds_words') || 'Also make Writing Scaffolds with these words'], ['memory-aid', t('common.seed_also_memory_aid_words') || 'Also make Memory Aids with these words']].filter(([type]) => type !== generatedContent.type).map(([type, label]) => (
+                        {[['glossary', t('common.seed_also_glossary_words') || 'Also make a Glossary of these words'], ['concept-sort', t('common.seed_also_concept_sort_words') || 'Also make a Concept Sort with these words'], ['sentence-frames', t('common.seed_also_scaffolds_words') || 'Also make Writing Supports with these words'], ['memory-aid', t('common.seed_also_memory_aid_words') || 'Also make Memory Aids with these words']].filter(([type]) => type !== generatedContent.type).map(([type, label]) => (
                             <button key={type} type="button" data-seed-sibling={'words-' + type} disabled={isProcessing || !aiCapability.text} title={_alloAiSetupDoorway('text', t).title || undefined} onClick={() => handleGenerate(type, null, false, null, { seed: generatedContent.lessonPath.seed })} className="min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 text-xs font-bold text-sky-900 hover:bg-sky-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">{label}</button>
                         ))}
                         </div>
@@ -230,4 +337,4 @@ function ResourceSeedNotice(props) {
   </>);
 }
 
-const ResourceContext = { ResourceClarityFooter, ResourceSeedNotice };
+const ResourceContext = { ResourceClarityFooter, ResourceSeedNotice, draftMissingImageDescriptions };

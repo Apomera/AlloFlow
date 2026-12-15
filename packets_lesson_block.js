@@ -10,7 +10,7 @@
   var MAX_STEPS = 12;
 
   var STUDIO_CATALOG = {
-    phonics: { label: 'Phonics & Sounds Studio', href: 'packets-make.html#teach=1', supportsWords: false, supportsLearners: false },
+    phonics: { label: 'Phonics & Sounds Studio', href: 'packets-make.html#teach=1', supportsWords: false, supportsLearners: false, wordsParam: 'rehearse' },
     chain: { label: 'Word-Chain Studio', href: 'packets-chain-teach.html', supportsWords: true, supportsLearners: true },
     spelling: { label: 'Spelling & Dictation Studio', href: 'packets-spelling-teach.html', supportsWords: true, supportsLearners: true },
     morphology: { label: 'Morphology & Multisyllabic Studio', href: 'packets-morphology-teach.html', supportsWords: true, supportsLearners: true },
@@ -314,6 +314,10 @@
     }
     if (entry.supportsWords && Array.isArray(words) && words.length) {
       hashParts.push('words=' + encodeURIComponent(words.join(',')));
+    }
+    // 2026-12-14: the maker takes focus words as rehearse= (its hand-off name), so Teach sounds opens on them.
+    if (entry.wordsParam && Array.isArray(words) && words.length) {
+      hashParts.push(entry.wordsParam + '=' + encodeURIComponent(words.slice(0, 12).join(',')));
     }
     var href = hashParts.length ? (base + (hasHash ? '&' : '#') + hashParts.join('&')) : base;
     return { label: entry.label, href: href };

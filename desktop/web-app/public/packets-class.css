@@ -8,12 +8,22 @@
 .steps li[aria-current], .steps .done { border-color: var(--accent); }
 .steps li[aria-current] { color: var(--accent); font-weight: 800; }
 .steps .step-btn { appearance: none; background: transparent; border: 0; padding: 0; font: inherit; color: inherit; cursor: default; text-align: start; width: 100%; }
+/* The step labels are disabled until reachable; keep them at full strength so the current step does not look greyed out. */
+.steps .step-btn:disabled { opacity: 1; cursor: default; }
 .steps .done .step-btn { cursor: pointer; color: var(--ink); }
 .steps .done .step-btn:hover { text-decoration: underline; text-underline-offset: .18em; color: var(--accent); }
 .steps .step-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: .2rem; }
 .sheet { border: 1px solid var(--line); background: var(--surface); border-radius: 1.2rem; padding: clamp(1rem, 4vw, 2rem); box-shadow: 0 .5rem 1.7rem rgba(30,40,80,.045); }
 .sheet h2 { font-size: clamp(1.3rem, 4vw, 1.55rem); letter-spacing: -.015em; }
 .sheet h3 { font-size: 1.1rem; }
+.start-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.start-choice { border: 1px solid var(--line); border-radius: .9rem; padding: 1rem; background: var(--bg); }
+.start-choice h3 { margin: 0 0 .4rem; }
+.start-choice .start-kicker { margin: 0; color: var(--muted); font-weight: 650; font-size: .9rem; }
+.start-choice label { margin-top: .4rem; font-weight: 400; }
+.start-choice textarea { width: 100%; box-sizing: border-box; }
+.start-choice .actions { margin-top: .8rem; }
+#offline > h3, #mailbox-choice > h3 { margin: 1.4rem 0 .2rem; }
 .sheet h2:focus { outline: none; }
 .sheet .brief { margin: 1rem 0; padding: .85rem 1rem; background: var(--accent-soft); color: var(--accent-dark); border-radius: .7rem; font-weight: 650; }
 .trial-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; margin-top: 1rem; padding: .9rem; border-radius: .7rem; background: var(--bg); }

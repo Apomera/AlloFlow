@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { openMaker } from './helpers/packets_maker_page.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const studio = require('../packets_sound_teach_studio.js');
@@ -247,7 +248,7 @@ describe('4. Four-copy desktop mirror parity', () => {
     'packets-sound-check.html',
     'packets-sound-check.js',
   ];
-  const mirrors = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+  const mirrors = presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
 
   it.each(deliverables)('matches SHA-256 across root and all 3 desktop mirrors for %s', (file) => {
     const rootHash = sha256(file);

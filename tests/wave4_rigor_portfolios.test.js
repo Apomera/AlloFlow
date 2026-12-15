@@ -630,7 +630,7 @@ describe('Wave 4D: Teacher Dashboard Review Cards & Additive CSV Columns', () =>
     expect(onSave).toHaveBeenCalledTimes(4);
   });
 
-  it('exports additive Math Avg Score, Math Problems Checked, and Sentence Frames Completion columns in Teacher Dashboard CSV', () => {
+  it('exports additive Math Avg Score, Math Problems Checked, and Writing Supports Completion columns in Teacher Dashboard CSV', () => {
     const container = mountEl(
       React.createElement(TeacherDashboard, {
         onClose: vi.fn(),
@@ -662,9 +662,9 @@ describe('Wave 4D: Teacher Dashboard Review Cards & Additive CSV Columns', () =>
 
     expect(headers).toContain('Math Avg Score');
     expect(headers).toContain('Math Problems Checked');
-    expect(headers).toContain('Sentence Frames Completion');
+    expect(headers).toContain('Writing Supports Completion');
     expect(cellFor('Math Avg Score')).toBe('80%');
     expect(cellFor('Math Problems Checked')).toBe('2');
-    expect(cellFor('Sentence Frames Completion')).toBe('1/2 (50%)');
+    expect(cellFor('Writing Supports Completion')).toBe('1/2 (50%)');
   });
 });

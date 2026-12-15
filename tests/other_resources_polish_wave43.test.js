@@ -119,9 +119,9 @@ describe('Other resources polish wave 43 (SEL Hub Quartet: Motivational Intervie
 
     expect(document.getElementById('allo-mi-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-mi')).toBeTruthy();
-    const backBtn = host.querySelector('button[aria-label="Back to SEL Hub"]');
-    expect(backBtn.getAttribute('type')).toBe('button');
-    expect(backBtn.style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
 
     const homeTab = host.querySelector('#moi-tab-home');
     expect(homeTab.style.minHeight).toBe('44px');
@@ -398,9 +398,9 @@ describe('Other resources polish wave 43 (SEL Hub Quartet: Motivational Intervie
 
     expect(document.getElementById('allo-tipp-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-tipp')).toBeTruthy();
-    const backBtn = host.querySelector('button[aria-label="Back to SEL Hub"]');
-    expect(backBtn.getAttribute('type')).toBe('button');
-    expect(backBtn.style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
 
     const homeTab = host.querySelector('#tipp-tab-home');
     expect(homeTab.style.minHeight).toBe('44px');

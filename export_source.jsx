@@ -34,6 +34,29 @@ function __t(key, fallback, params) { return _alloW2T(key, fallback, params); }
 // (parseMarkdownToHTML, generateResourceHTML, rehydrateHistoryWithImages) flow
 // through liveRef.current which is mirrored each render by the monolith at a
 // placement AFTER those helpers' declarations (avoids the TDZ trap).
+// Completed / activity / both for Venn, T-Chart and Cause and Effect exports: organizerExportMode,
+// else the older, Venn-only vennExportMode (doc pipeline _organizerExportMode).
+function _exportOrganizerMode(cfg) {
+    const ok = (v) => (v === 'completed' || v === 'activity' || v === 'both' ? v : '');
+    return ok(cfg && cfg.organizerExportMode) || ok(cfg && cfg.vennExportMode) || 'completed';
+}
+// The two headings and the cards of a T-Chart or Cause and Effect student sort, cards in source
+// order; null when the HTML export keeps the completed organizer (doc pipeline _organizerSortPlan,
+// held equal by tests/organizer_sort_export.test.js).
+function _exportOrganizerSortPlan(structureType, branches) {
+    const list = Array.isArray(branches) ? branches : [];
+    const itemsOf = (b) => (b && Array.isArray(b.items) ? b.items : []).map((v) => String(v && typeof v === 'object' ? (v.text || v.label || v.content || '') : (v == null ? '' : v)).trim()).filter(Boolean);
+    let zones;
+    if (structureType === 'T-Chart') {
+        zones = [0, 1].map((i) => ({ title: String((list[i] && list[i].title) || ('Column ' + 'AB'[i])), cards: itemsOf(list[i]) }));
+    } else if (structureType === 'Cause and Effect') {
+        const shared = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UtilsPure && window.AlloModules.UtilsPure.organizerBranchRoles;
+        const roles = (typeof shared === 'function' && shared(structureType, list)) || list.map((_, i) => (i === 0 ? 'cause' : i === 1 ? 'effect' : 'chain'));
+        zones = [['cause', 'Cause'], ['effect', 'Effect']].map(([role, en]) => ({ title: _alloW2T('organizer.labels.' + role, en), cards: list.flatMap((b, i) => (roles[i] === role ? itemsOf(b) : [])) }));
+    } else return null;
+    if (zones.some((z) => !z.cards.length)) return null;
+    return { zones: zones.map((z) => z.title), cards: zones.flatMap((z, zi) => z.cards.map((text) => ({ text, zone: zi }))) };
+}
 const createExport = (deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
     const {
         liveRef,
@@ -2495,8 +2518,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 let frontTip = '';
                 let backTip = '';
                 if (type === 'glossary') {
+                    // Tier labels (Academic, Domain-Specific) are teacher planning data: student exports leave them out.
                     const pos = plain(_glossaryPlainText(card?.partOfSpeech || card?.pos || ''));
-                    const tierTxt = plain(_glossaryPlainText(card?.tier || ''));
                     const sylParts = Array.isArray(card?.syllables) ? card.syllables.map(p => plain(typeof p === 'object' ? (p?.syllable || p?.text || '') : p)).filter(Boolean) : [];
                     const phon = plain(card?.phoneticSpelling || '');
                     const ipa = plain(card?.ipa || '');
@@ -2505,7 +2528,6 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const contextTxt = plain(_glossaryPlainText(card?.contextSentence || ''));
                     const hintParts = [];
                     if (pos) hintParts.push(`(${pos})`);
-                    if (tierTxt) hintParts.push(`[${tierTxt}]`);
                     if (pronBits.length) hintParts.push(pronBits.join(' · '));
                     if (exampleTxt) hintParts.push(exampleTxt);
                     else if (contextTxt) hintParts.push(contextTxt);
@@ -3648,11 +3670,10 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         translations.forEach(({ label }) => labels.set(label, (labels.get(label) || 0) + 1));
                         const cleanTerm = _glossaryPlainText(entry.term || entry.word || '').trim();
                         const cleanPos = _glossaryPlainText(entry.pos || entry.partOfSpeech || '').trim();
-                        const cleanTier = _glossaryPlainText(entry.tier || '').trim();
                         const sylParts = Array.isArray(entry.syllables) ? entry.syllables.map(p => _glossaryPlainText(typeof p === 'object' ? (p?.syllable || p?.text || '') : p).trim()).filter(Boolean) : [];
                         const cleanPhon = _glossaryPlainText(entry.phoneticSpelling || '').trim();
                         const cleanIpa = _glossaryPlainText(entry.ipa || '').trim();
-                        const termMeta = [cleanPos, cleanTier, sylParts.length ? sylParts.join('·') : '', cleanPhon ? '/' + cleanPhon.replace(/^\/+|\/+$/g, '') + '/' : '', cleanIpa].filter(Boolean).join(' · ');
+                        const termMeta = [cleanPos, sylParts.length ? sylParts.join('·') : '', cleanPhon ? '/' + cleanPhon.replace(/^\/+|\/+$/g, '') + '/' : '', cleanIpa].filter(Boolean).join(' · ');
                         const termDisplay = termMeta ? `${cleanTerm}\n${termMeta}` : cleanTerm;
                         const cleanDef = _glossaryPlainText(entry.def || entry.definition || entry.meaning || '').trim();
                         const cleanExample = _glossaryPlainText(entry.example || entry.exampleSentence || entry.sentence || '').trim();
@@ -4001,7 +4022,46 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             addA11yNotes(slide, outlineHeading, (rawStruct ? rawStruct + ': ' : '') + cols.map((c) => (c.title || '') + ': ' + (Array.isArray(c.items) ? c.items.map(_outlineEntryText).filter(Boolean).join(', ') : '')).join(' | '));
                         }
                     };
-                    if (/^venn(\s+diagram)?$/i.test(rawStruct) && branches.length >= 2) {
+                    // A student sort: the headings across the top and the cards dealt out below them.
+                    const renderSortSlides = (zoneTitles, styles, bank) => {
+                        const pageCount = Math.max(1, Math.ceil(bank.length / 12));
+                        const zGutter = 0.25;
+                        const zW = (9.0 - zGutter * (zoneTitles.length - 1)) / zoneTitles.length;
+                        for (let pIdx = 0; pIdx < pageCount; pIdx++) {
+                            const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
+                            addSlideTitle(slide, outlineHeading + (pIdx > 0 ? ' (Cont.)' : ''));
+                            zoneTitles.forEach((title, zIdx) => {
+                                const st = styles[zIdx % styles.length];
+                                const zx = 0.5 + zIdx * (zW + zGutter);
+                                slide.addShape(pptx.ShapeType.rect, { x: zx, y: 0.98, w: zW, h: 0.52, fill: { color: st.fill }, line: { color: st.border, width: 1 } });
+                                slide.addText(clip(title || ('Zone ' + (zIdx + 1)), 120), { x: zx + 0.08, y: 1.02, w: zW - 0.16, h: 0.44, fontSize: 13, bold: true, color: st.titleColor, align: 'center', valign: 'mid', fit: 'shrink', margin: 0.02 });
+                            });
+                            const bankSlice = bank.slice(pIdx * 12, (pIdx + 1) * 12);
+                            bankSlice.forEach((txt, idx) => {
+                                const col = idx % 3, row = Math.floor(idx / 3);
+                                slide.addText(clip(txt, 180), {
+                                    x: 0.5 + col * 3.07, y: 1.72 + row * 0.78, w: 2.86, h: 0.62,
+                                    fontSize: 11, color: darkText, align: 'center', valign: 'mid', fit: 'shrink', margin: 0.04,
+                                    shape: pptx.ShapeType.rect, fill: { color: "FFFFFF" }, line: { color: "CBD5E1", width: 0.75 },
+                                });
+                            });
+                            addA11yNotes(slide, outlineHeading, 'Sorting zones: ' + zoneTitles.filter(Boolean).join(', ') + ' | Items to sort: ' + bankSlice.join(', '));
+                        }
+                    };
+                    // A student or assessment deck gets the sort, not the answers, as in the HTML export.
+                    const _orgUnsorted = isAssessmentSlides || (_exportOrganizerMode(exportConfig) === 'activity' && !showSlideAnswerKey);
+                    const _orgSort = _orgUnsorted ? _exportOrganizerSortPlan(rawStruct, branches) : null;
+                    if (_orgSort) {
+                        // Deal again while each heading's cards would sit together.
+                        let bank = [];
+                        for (let salt = 0; salt < 8; salt++) {
+                            bank = _detShuffleList(_orgSort.cards, `${item.id || 'organizer'}:${isAssessmentSlides ? 'a' : 'w'}${salt ? ':' + salt : ''}`, (c) => c.text);
+                            if (bank.filter((c, i) => i === 0 || bank[i - 1].zone !== c.zone).length > 2) break;
+                        }
+                        renderSortSlides(_orgSort.zones, _isCauseEffect
+                            ? [{ fill: "DBEAFE", border: "93C5FD", titleColor: "1E40AF" }, { fill: "FEF3C7", border: "FCD34D", titleColor: "92400E" }]
+                            : [{ fill: "E0E7FF", border: "A5B4FC", titleColor: "3730A3" }, { fill: "F1F5F9", border: "CBD5E1", titleColor: "334155" }], bank.map((c) => c.text));
+                    } else if (/^venn(\s+diagram)?$/i.test(rawStruct) && branches.length >= 2) {
                         let orderedVenn = branches.slice(0, 3);
                         if (branches.length >= 3) {
                             const overlapIdx = branches.findIndex((b) => /\b(both|shared|overlap|common|similar(?:ities)?|alike)\b/i.test(String(b && b.title || '')));
@@ -4012,37 +4072,13 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         const vennStyles = orderedVenn.length === 3
                             ? [{ fill: "DBEAFE", border: "93C5FD", titleColor: "1E40AF" }, { fill: "F3E8FF", border: "D8B4FE", titleColor: "6B21A8" }, { fill: "DCFCE7", border: "86EFAC", titleColor: "166534" }]
                             : [{ fill: "DBEAFE", border: "93C5FD", titleColor: "1E40AF" }, { fill: "DCFCE7", border: "86EFAC", titleColor: "166534" }];
-                        const _vennUnsorted = isAssessmentSlides
-                            || (exportConfig?.vennExportMode === 'activity' && !showSlideAnswerKey);
-                        if (_vennUnsorted) {
+                        if (_orgUnsorted) {
                             const unsortedBank = _detShuffleList(
                                 orderedVenn.flatMap((b) => (Array.isArray(b && b.items) ? b.items : []).map(_outlineEntryText).map((s) => s.trim()).filter(Boolean)),
                                 `${item.id || 'venn'}:${isAssessmentSlides ? 'a' : 'w'}`,
                                 (v) => v
                             );
-                            const pageCount = Math.max(1, Math.ceil(unsortedBank.length / 12));
-                            const zGutter = 0.25;
-                            const zW = (9.0 - zGutter * (orderedVenn.length - 1)) / orderedVenn.length;
-                            for (let pIdx = 0; pIdx < pageCount; pIdx++) {
-                                const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
-                                addSlideTitle(slide, outlineHeading + (pIdx > 0 ? ' (Cont.)' : ''));
-                                orderedVenn.forEach((zone, zIdx) => {
-                                    const st = vennStyles[zIdx % vennStyles.length];
-                                    const zx = 0.5 + zIdx * (zW + zGutter);
-                                    slide.addShape(pptx.ShapeType.rect, { x: zx, y: 0.98, w: zW, h: 0.52, fill: { color: st.fill }, line: { color: st.border, width: 1 } });
-                                    slide.addText(clip(zone && zone.title || ('Zone ' + (zIdx + 1)), 120), { x: zx + 0.08, y: 1.02, w: zW - 0.16, h: 0.44, fontSize: 13, bold: true, color: st.titleColor, align: 'center', valign: 'mid', fit: 'shrink', margin: 0.02 });
-                                });
-                                const bankSlice = unsortedBank.slice(pIdx * 12, (pIdx + 1) * 12);
-                                bankSlice.forEach((txt, idx) => {
-                                    const col = idx % 3, row = Math.floor(idx / 3);
-                                    slide.addText(clip(txt, 180), {
-                                        x: 0.5 + col * 3.07, y: 1.72 + row * 0.78, w: 2.86, h: 0.62,
-                                        fontSize: 11, color: darkText, align: 'center', valign: 'mid', fit: 'shrink', margin: 0.04,
-                                        shape: pptx.ShapeType.rect, fill: { color: "FFFFFF" }, line: { color: "CBD5E1", width: 0.75 },
-                                    });
-                                });
-                                addA11yNotes(slide, outlineHeading, 'Sorting zones: ' + orderedVenn.map((z) => z && z.title).filter(Boolean).join(', ') + ' | Items to sort: ' + bankSlice.join(', '));
-                            }
+                            renderSortSlides(orderedVenn.map((z) => z && z.title), vennStyles, unsortedBank);
                         } else {
                             renderOutlineColumns(orderedVenn, vennStyles);
                         }
@@ -5988,8 +6024,6 @@ function flashcardExportImageAlt(item) {
             if (ipa) bits.push('<span class="card-ipa">' + cleanText(ipa) + '</span>');
             const pos = typeof item.pos === 'string' ? item.pos.trim() : (typeof item.partOfSpeech === 'string' ? item.partOfSpeech.trim() : '');
             if (pos) bits.push('<span class="card-pos">' + cleanText(pos) + '</span>');
-            const tier = typeof item.tier === 'string' ? item.tier.trim() : '';
-            if (tier) bits.push('<span class="card-tier fc-field-tier" data-fc-field="tier" style="display:inline-block;padding:1px 6px;border-radius:999px;font-weight:700;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;">' + cleanText(tier) + '</span>');
             return bits.length ? `<div class="card-details fc-field-details" data-fc-field="details">${bits.join(' <span aria-hidden="true">·</span> ')}</div>` : '';
         };
         const _fcExampleOf = c => [c && c.example, c && c.exampleSentence, c && c.sentence].find(v => typeof v === 'string' && v.trim()) || '';
@@ -7003,7 +7037,8 @@ function flashcardExportImageAlt(item) {
         const { t } = liveRef.current || {};
         let value = '';
         try { value = typeof t === 'function' ? t(key) : ''; } catch (_) { value = ''; }
-        let text = typeof value === 'string' && value && value !== key ? value : fallback;
+        // A blank or whitespace-only translation counts as missing, as in uiLabel above.
+        let text = typeof value === 'string' && value.trim() && value.trim() !== key ? value : fallback;
         Object.keys(params || {}).forEach(name => { text = String(text).split('{' + name + '}').join(String(params[name] == null ? '' : params[name])); });
         return text;
     };

@@ -26,7 +26,9 @@ describe('pdf.js extraction/OCR awaits are timeboxed (anti-hang)', () => {
   });
 
   it('the Tesseract OCR render path awaits are wrapped in _withTimeout (with a bounded lower-scale retry)', () => {
-    expect(src).toContain("await _withTimeout(window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise, 60000, 'pdf.js getDocument (OCR)')");
+    // 2026-12-14: 311a3ff572 hands pdf.js a copy (bytes.slice()) because its worker detaches the
+    // buffer the raster worker still needs; the 60 s timebox is unchanged.
+    expect(src).toContain("await _withTimeout(window.pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise, 60000, 'pdf.js getDocument (OCR)')");
     // The OCR render await must stay _withTimeout-wrapped — never a raw, unbounded await. That is the
     // hang-guard invariant this test exists to protect. The render retries across a few descending
     // scales (currently 2x → 1.25x → 1x, the cheap final rung getting the most generous budget) and

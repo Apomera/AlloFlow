@@ -567,14 +567,16 @@ describe('a paused check: its seconds paused, and problems set aside are never c
     await page.add([vocabMiss, wsMiss, wsMiss2, unknownMiss]);
     const groupHrefs = [...page.d.querySelectorAll('#group-missed a')].map((a) => a.getAttribute('href'));
     const groupPresentHrefs = groupHrefs.filter((h) => h.startsWith('packets-present-export.html#words='));
-    expect(groupPresentHrefs).toHaveLength(1);
-    expect(decodeURIComponent(groupPresentHrefs[0]).split('#words=')[1].split(',').sort()).toEqual(['habitat', 'ship']);
+    // 2026-12-13 (311a3ff572): beside the link there is its teacher script ("word-card drill", &script=1), with the same words.
+    const cardWords = (h) => decodeURIComponent(h).split('#words=')[1].replace(/&script=1$/, '').split(',').sort();
+    expect(groupPresentHrefs.map((h) => /&script=1$/.test(h))).toEqual([false, true]);
+    for (const h of groupPresentHrefs) expect(cardWords(h)).toEqual(['habitat', 'ship']);
     expect(groupHrefs.some((h) => /alpha/.test(h))).toBe(false);
     page.learner('BlueHeron7');
     const learnerHrefs = page.links().map((a) => a.getAttribute('href'));
     const learnerPresentHrefs = learnerHrefs.filter((h) => h.startsWith('packets-present-export.html#words='));
-    expect(learnerPresentHrefs).toHaveLength(1);
-    expect(decodeURIComponent(learnerPresentHrefs[0]).split('#words=')[1].split(',').sort()).toEqual(['habitat', 'ship']);
+    expect(learnerPresentHrefs.map((h) => /&script=1$/.test(h))).toEqual([false, true]);
+    for (const h of learnerPresentHrefs) expect(cardWords(h)).toEqual(['habitat', 'ship']);
     expect(learnerHrefs.some((h) => /rehearse=.*alpha/.test(h))).toBe(false);
   });
 });

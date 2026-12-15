@@ -10,6 +10,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -153,12 +154,12 @@ describe('Wave 35: Literacy CBM Live Scoring Safety, Class Dashboard Search/Scri
       'packets-class.js',
       'packets-rti.js',
     ];
-    const dirs = [
+    const dirs = presentCopies([
       '',
       path.join('desktop', 'web-app', 'public'),
       path.join('desktop', 'web-app', 'build'),
       path.join('desktop', 'app-build'),
-    ];
+    ]);
     for (const file of files) {
       const hashes = dirs.map((dir) => sha256(path.join(ROOT, dir, file)));
       expect(new Set(hashes).size, `Mirror hash mismatch for ${file}`).toBe(1);

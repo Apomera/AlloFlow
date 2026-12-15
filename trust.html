@@ -5,58 +5,108 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-    <meta name="description" content="Start with the activity your school wants to use. Follow the work from the first click to the last saved copy.">
+    <meta name="description" content="Privacy, evidence and project health in one place. Follow student work from the first click to the last saved copy, and check what AlloFlow has and has not tested.">
     <link rel="canonical" href="https://apomera.github.io/AlloFlow/trust.html">
-    <title>District trust center | AlloFlow</title>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AlloFlow">
+    <meta property="og:url" content="https://apomera.github.io/AlloFlow/trust.html">
+    <meta property="og:title" content="Trust center: privacy, evidence and project health | AlloFlow">
+    <meta property="og:description" content="Privacy, evidence and project health in one place. Follow student work from the first click to the last saved copy, and check what AlloFlow has and has not tested.">
+    <meta property="og:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="AlloFlow. Open tools for learning, access, and creation, illustrated with science, document, communication, and search symbols.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Trust center: privacy, evidence and project health | AlloFlow">
+    <meta name="twitter:description" content="Privacy, evidence and project health in one place. Follow student work from the first click to the last saved copy, and check what AlloFlow has and has not tested.">
+    <meta name="twitter:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
+    <meta name="twitter:image:alt" content="AlloFlow. Open tools for learning, access, and creation, illustrated with science, document, communication, and search symbols.">
+    <title>Trust center: privacy, evidence and project health | AlloFlow</title>
     <link rel="stylesheet" href="promo-guides.css">
     <script defer src="promo-print.js"></script>
+    <script defer src="promo-health.js"></script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to main content</a>
     <nav aria-label="Guide navigation">
         <a href="./">AlloFlow</a>
-        <a href="for-districts.html">For districts</a>
+        <a href="for-districts.html">For schools</a>
+        <a href="advocacy.html">Pilot kit</a>
         <button type="button" data-print>Print / Save PDF</button>
     </nav>
     <main id="main" tabindex="-1">
         <header>
-            <strong>AlloFlow &nbsp; / &nbsp; District trust center</strong>
+            <strong>AlloFlow &nbsp; / &nbsp; Trust center</strong>
             <h1>What happens when a student opens a lesson?</h1>
-            <p>Start with the activity your school wants to use. Follow the work from the first click to the last saved copy.</p>
+            <p>Privacy, evidence and project health in one place. Start with the activity your school wants to use and follow the work from the first click to the last saved copy.</p>
         </header>
         <section class="example">
-            <h2>Try tracing a vocabulary file</h2>
+            <h2>The short version</h2>
+            <ul class="points">
+                <li>AlloFlow does not operate a central student records database.</li>
+                <li>Offline practice files open without a student account or live AI.</li>
+                <li>Lessons a teacher prepares and shares start with student AI off.</li>
+                <li>The code, tests and accessibility audit are public, so your team can check them.</li>
+            </ul>
+            <p class="jump">On this page: <a href="#privacy">Privacy and data</a> <a href="#evidence">Evidence</a> <a href="#project-health">Who maintains AlloFlow</a></p>
+        </section>
+
+        <section class="part" id="privacy" aria-labelledby="privacy-title">
+            <h2 id="privacy-title">Privacy and data</h2>
+            <h3>Try tracing a vocabulary file</h3>
             <p>A teacher enters words and clues, then exports a <a href="packets-vocab.html">practice file</a>. A student opens it offline without an account or live AI. If the student returns results, check the handoff to the teacher, the destination and who can open the copy. <a href="packets-it.html">See the IT guide</a>.</p>
-        </section>
-        <section>
-            <h2>Can students receive new AI replies?</h2>
+            <h3>Can students receive new AI replies?</h3>
             <p>Prepared links start with student AI off. In a direct Gemini Canvas session or with a local model, a tutor can start on. A teacher should preview the actual student view, check provider approval and decide whether to hide student AI tools. <a href="for-districts.html#student-ai">Compare three activities</a>.</p>
-        </section>
-        <section>
-            <h2>Who holds the information?</h2>
+            <h3>Who holds the information?</h3>
             <p>Local files, school-managed systems, online AI providers and optional AlloFlow services have different responsibilities. The <a href="privacy.html#data-processed">data inventory</a> describes feedback, searches and connection details. Check <a href="privacy.html#third-parties">outside providers</a> separately. A nickname can still identify someone.</p>
-        </section>
-        <section>
-            <h2>How long do copies last?</h2>
+            <h3>How long do copies last?</h3>
             <p>Use the <a href="privacy.html#retention">retention schedule</a> for AlloFlow services. List school backups, downloaded work, shared files and provider records separately. Assign an owner to test deletion and recovery using a fictional lesson. <a href="guide/saving-and-storage.html">Review storage options</a>.</p>
-        </section>
-        <section>
-            <h2>What should IT verify?</h2>
+            <h3>What should IT verify?</h3>
             <p>Check the exact edition, network destinations, permissions and update process on a managed device. Review the <a href="privacy-architecture.html">architecture disclosure</a>, <a href="privacy.html#security">incident procedures</a> and <a href="https://github.com/Apomera/AlloFlow/blob/main/SECURITY.md">security policy</a>. Check browser key storage before enabling online AI.</p>
-        </section>
-        <section>
-            <h2>Can every learner participate?</h2>
-            <p>Test the intended activity with keyboard, assistive technology and preferred languages. Include learners in the review and offer another response format. See <a href="evidence.html">what the project has tested and what remains open</a>.</p>
-        </section>
-        <section>
-            <h2>Who makes professional decisions?</h2>
+            <h3>Can every learner participate?</h3>
+            <p>Test the intended activity with keyboard, assistive technology and preferred languages. Include learners in the review and offer another response format. See <a href="#accessibility-review">what the project has tested and what remains open</a>.</p>
+            <h3>Who makes professional decisions?</h3>
             <p>Teachers review materials and scores. Authorized teams interpret assessments and decide individual supports. <a href="for-districts.html#specialists">Specialist records</a> and <a href="school-leaders.html">staff evaluation</a> require their own review. Neither is needed to teach a lesson.</p>
         </section>
-        <section>
-            <h2>What if the project or our needs change?</h2>
-            <p>AlloFlow is independently maintained and <a href="about.html">open source</a>. Confirm support availability, hardware, training, hosting and provider costs. Ask who can maintain a copy. Reopen an exported lesson before deciding to expand. <a href="calculator.html">Plan costs</a>.</p>
+
+        <section class="part" id="evidence" aria-labelledby="evidence-title">
+            <h2 id="evidence-title">Evidence: what can we conclude so far?</h2>
+            <p>A teacher can try a lesson today. Claims about learning gains, time saved and long-term results need classroom evidence.</p>
+            <h3>Why offer a glossary and a drawing?</h3>
+            <p><a href="https://udlguidelines.cast.org/">CAST’s Universal Design for Learning guidelines</a> describe ways to clarify vocabulary and vary how learners communicate. The <a href="https://ies.ed.gov/ncee/wwc/PracticeGuide/19">What Works Clearinghouse practice guide for English learners</a> recommends revisiting a small group of academic words across several days and activities. These sources inform the teaching choices in our <a href="water-cycle-lesson.html">water-cycle lesson</a>. Neither evaluates AlloFlow.</p>
+            <h3>Software checks</h3>
+            <p>AlloFlow’s <a href="https://github.com/Apomera/AlloFlow/tree/main/tests">public tests</a> cover specific software behaviors. For example, a browser check can show whether a practice file opens or a control responds. Districts should repeat important tasks on the devices, networks and edition they plan to use.</p>
+            <h3 id="accessibility-review">Accessibility review</h3>
+            <p>The <a href="https://github.com/Apomera/AlloFlow/blob/main/a11y-audit/WCAG-2.2-current-audit.md">November 15, 2026 audit</a> describes code review and automated testing against the version identified in that report. It left release-level conformance open. That pass did not include manual assistive technology testing. Read the <a href="https://github.com/Apomera/AlloFlow/blob/main/VPAT-2.5-WCAG-AlloFlow.md">accessibility report</a> alongside local testing.</p>
+            <h3>Classroom outcomes</h3>
+            <p>The <a href="./#classroom-example">sample lesson</a> is illustrative. No verified classroom results are presented here. A useful pilot question is whether a student can explain evaporation more clearly with a picture while the teacher uses the same science criteria.</p>
+            <h3>How to collect useful evidence</h3>
+            <p>Record baseline preparation time and barriers. Try one change. Compare explanations and gather voluntary feedback. Include mixed results, participation, duration and limitations. A small pilot can guide a local choice without establishing cause and effect.</p>
+            <p>Share only authorized, de-identified summaries. Obtain permission before publishing quotes or classroom stories. <a href="feedback.html">Read the feedback guidance</a>.</p>
         </section>
-        <footer><a href="readiness.html">Choose a setup</a> · <a href="project-health.html">Project health</a> · <a href="pilot.html">Pilot checklist</a> · <a href="advocacy.html">Leadership kit</a> · <a href="families.html">Family guide</a></footer>
+
+        <section class="part" id="project-health" aria-labelledby="project-health-title">
+            <h2 id="project-health-title">Project health: who maintains AlloFlow?</h2>
+            <p>Aaron Pomeranz maintains AlloFlow as an independent <a href="about.html">open-source</a> project. Schools can inspect releases, check the work behind them and decide who would support their own setup.</p>
+            <h3>Release history</h3>
+            <p id="release" hidden></p>
+            <p>Compare the <a href="release.json">site release record</a>, <a href="changelog.html">change history</a> and <a href="https://github.com/Apomera/AlloFlow/commits/main/">published code changes</a> with the copy your school uses. A release date alone cannot tell you whether a service is available or supported.</p>
+            <h3>Testing and known limits</h3>
+            <p>Review the <a href="https://github.com/Apomera/AlloFlow/tree/main/tests">automated tests</a> and <a href="https://github.com/Apomera/AlloFlow/actions">build history</a> for the release under consideration.</p>
+            <p>Translation and device voices vary. Local work can disappear when a browser profile is cleared. AI can make errors. Test your specific setup and keep an approved backup. <a href="https://github.com/Apomera/AlloFlow/issues">Check reported issues</a>.</p>
+            <h3>Documentation and contributions</h3>
+            <p>Start with the <a href="guide/start-here.html">teacher quick start</a>, <a href="manuals.html">manuals by audience</a> or <a href="guide/for-your-it-department.html">IT guide</a>. Follow one task end to end and note any missing instructions.</p>
+            <p>Educators can <a href="feedback.html">report an access barrier</a>. Developers can read the <a href="https://github.com/Apomera/AlloFlow/blob/main/CONTRIBUTING.md">contribution guide</a>. Use fictional examples and leave student records, staff information and access keys out of reports. Follow the <a href="https://github.com/Apomera/AlloFlow/blob/main/SECURITY.md">security policy</a> for sensitive issues.</p>
+            <h3>If support or your needs change</h3>
+            <ol class="points">
+                <li>Confirm maintainer availability and response expectations. Name a school contact and a backup.</li>
+                <li>Record the approved version, software license, service providers and district-owned accounts. Decide who monitors updates and costs. <a href="calculator.html">Plan costs</a>.</li>
+                <li><a href="guide/saving-and-storage.html">Save and reopen a sample lesson</a> on a second managed device. Keep a paper alternative.</li>
+                <li>Before relying on self-hosting, confirm the team can maintain it. Otherwise, plan how to switch tools, retain needed materials and close access.</li>
+            </ol>
+        </section>
+        <footer><a href="advocacy.html">Pilot kit</a> · <a href="readiness.html">Choose a setup</a> · <a href="for-districts.html">For schools</a> · <a href="families.html">Family guide</a></footer>
     </main>
 </body>
 </html>

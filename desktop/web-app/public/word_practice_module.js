@@ -850,15 +850,18 @@ return assets;
     if (!clean && !phrase) return null;
     if (skipHomographs && (isHomograph(clean) || isHomograph(phrase))) return null;
     var done = function (hit) { return finalizeMatch(hit, clean, phrase, skipHomographs); };
+    // A bank can list a word (has) before its picture is loaded (get has no svg). Then fall through to the later tiers.
 
     if (strictConcrete) {
       if (bank) {
         // Tier 1: Exact match in WordSoundsSymbols or ReadingSymbolsExt
         if (clean && hasSymbol(bank, clean)) {
-          return done(buildMatch(bank, rawWord, clean, 'exact', options));
+          var hit1 = buildMatch(bank, rawWord, clean, 'exact', options);
+          if (hit1) return done(hit1);
         }
         if (phrase && phrase !== clean && hasSymbol(bank, phrase)) {
-          return done(buildMatch(bank, rawWord, phrase, 'exact', options));
+          var hit2 = buildMatch(bank, rawWord, phrase, 'exact', options);
+          if (hit2) return done(hit2);
         }
       }
       // Optional exact CURRICULUM_DIAGRAMS key match ONLY when preferDiagrams === true (never DIAGRAM_ALIASES)
@@ -875,12 +878,14 @@ return assets;
       if (bank) {
         // Tier 2: Safe inflectional lemma match only (skip CONCEPT_CUES, DIAGRAM_ALIASES, semantic bridge, compound)
         if (lemma && lemma !== clean && hasSymbol(bank, lemma)) {
-          return done(buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma)));
+          var hit3 = buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma));
+          if (hit3) return done(hit3);
         }
         var strictMorph = generateLemmaCandidates(clean || phrase, true);
         for (var sm = 0; sm < strictMorph.length; sm++) {
           if (hasSymbol(bank, strictMorph[sm])) {
-            return done(buildMatch(bank, rawWord, strictMorph[sm], 'lemma', options, String(rawWord || strictMorph[sm])));
+            var hit4 = buildMatch(bank, rawWord, strictMorph[sm], 'lemma', options, String(rawWord || strictMorph[sm]));
+            if (hit4) return done(hit4);
           }
         }
       }
@@ -890,10 +895,12 @@ return assets;
     if (bank) {
       // Tier 1: Exact match (single token or exact phrase in symbol bank)
       if (clean && hasSymbol(bank, clean)) {
-        return done(buildMatch(bank, rawWord, clean, 'exact', options));
+        var hit5 = buildMatch(bank, rawWord, clean, 'exact', options);
+        if (hit5) return done(hit5);
       }
       if (phrase && phrase !== clean && hasSymbol(bank, phrase)) {
-        return done(buildMatch(bank, rawWord, phrase, 'exact', options));
+        var hit6 = buildMatch(bank, rawWord, phrase, 'exact', options);
+        if (hit6) return done(hit6);
       }
 
       // Exact curriculum diagram or diagram alias (when preferDiagrams) or curated concept cue
@@ -919,12 +926,14 @@ return assets;
 
       // Tier 2: Explicit lemma + morphological inflections
       if (lemma && lemma !== clean && hasSymbol(bank, lemma)) {
-        return done(buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma)));
+        var hit7 = buildMatch(bank, rawWord, lemma, 'lemma', options, String(rawWord || lemma));
+        if (hit7) return done(hit7);
       }
       var morphCands = generateLemmaCandidates(clean || phrase);
       for (var i = 0; i < morphCands.length; i++) {
         if (hasSymbol(bank, morphCands[i])) {
-          return done(buildMatch(bank, rawWord, morphCands[i], 'lemma', options, String(rawWord || morphCands[i])));
+          var hit8 = buildMatch(bank, rawWord, morphCands[i], 'lemma', options, String(rawWord || morphCands[i]));
+          if (hit8) return done(hit8);
         }
       }
     }
@@ -8170,6 +8179,10 @@ const getCore = () => root.AlloWordPracticeCore;
 .awp-player .awp-choices button[data-awp-correct=true]::before{background:#15803d;border-color:#15803d;color:#fff}
 .awp-player .awp-stage[data-awp-card-theme=midnight] .awp-choices button[data-awp-correct=true]{border-color:#4ade80;background:color-mix(in srgb,#22c55e 22%,#0f172a);color:#dcfce7;box-shadow:0 3px 0 #22c55e}
 .awp-player .awp-stage[data-awp-card-theme=midnight] .awp-choices button[data-awp-correct=true]::before{background:#4ade80;border-color:#4ade80;color:#0f172a}
+.awp-player .awp-stage[data-awp-reading-theme=dark] .awp-choices button[data-awp-correct=true]{border-color:#4ade80;background:color-mix(in srgb,#22c55e 22%,#0f172a);color:#dcfce7;box-shadow:0 3px 0 #22c55e}
+.awp-player .awp-stage[data-awp-reading-theme=dark] .awp-choices button[data-awp-correct=true]::before{background:#4ade80;border-color:#4ade80;color:#0f172a}
+.awp-player .awp-stage[data-awp-reading-theme=highContrast] .awp-choices button[data-awp-correct=true]{background:#ff0;color:#000;border:2px solid #ff0;box-shadow:none}
+.awp-player .awp-stage[data-awp-reading-theme=highContrast] .awp-choices button[data-awp-correct=true]::before{background:#000;border-color:#000;color:#ff0}
 .awp-player .awp-feedback[data-awp-solved=true]{color:#15803d;font-weight:700}
 .awp-player .awp-stage[data-awp-card-theme=midnight] .awp-feedback[data-awp-solved=true]{color:#4ade80}
 @keyframes awpFadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}

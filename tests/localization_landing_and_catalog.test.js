@@ -96,7 +96,8 @@ describe('reading catalog is translatable', () => {
 describe('community catalog is translatable', () => {
   it('has a translator at all', () => {
     // It shipped with zero translator calls of any kind.
-    expect(catalog).toContain('function tr(key, fallback)');
+    // 2026-12-14: 47369aed58 added an optional params argument for {placeholder} strings.
+    expect(catalog).toMatch(/function tr\(key, fallback(?:, params)?\) \{/);
     expect(catalog).toContain('window.__alloT');
     expect((catalog.match(/\btr\(/g) || []).length).toBeGreaterThan(60);
   });

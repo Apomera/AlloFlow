@@ -387,8 +387,15 @@ describe('budget2 leftovers', () => {
     expect(out).toContain('data-img-idx="1" style="margin:1em 0"');
   });
   it('chart data keeps up to 16 rows (a 12-slice pie lost slices at 8)', () => {
-    expect(PIPE.includes('parsed.chartData.rows.slice(0, 16)')).toBe(true);
-    expect(PIPE.includes("AT MOST 16 rows (one per slice, bar or point)")).toBe(true);
+    // 2026-12-14: 47369aed58 (Round 13, scientific plots) raised the caps from 16 rows x 8 columns to
+    // 24 rows x 16 columns, in the table builder and in the vision prompt. The floor this test protects
+    // (a 12-slice pie keeps every slice) still holds; the prompt and the builder must name the same caps.
+    const rowCap = Number((/parsed\.chartData\.rows\.slice\(0, (\d+)\)/.exec(PIPE) || [])[1]);
+    const colCap = Number((/parsed\.chartData\.columns\.slice\(0, (\d+)\)/.exec(PIPE) || [])[1]);
+    expect(rowCap).toBe(24);
+    expect(colCap).toBe(16);
+    expect(rowCap).toBeGreaterThanOrEqual(16);
+    expect(PIPE.includes('AT MOST ' + rowCap + ' rows x ' + colCap + ' columns of APPROXIMATE values actually visible in the image.')).toBe(true);
   });
 });
 
@@ -825,7 +832,10 @@ describe('tagged PDF: repeated labels and link placement', () => {
     expect(PIPE.includes('const hit = _alloBetweenNeighboursRun(blockStream, _bnFree, tKey, lo, hi,')).toBe(true);
     expect(PIPE.includes('(_host = _alloLinkHostPlan(_alloLinkedLeafBlocks, String(page.ref), lk, _lnkHostUsed))')).toBe(true);
     // an unplaced link keeps the old document-level placement
-    expect(PIPE.includes('if (_host) _lnkPlaced.push({ host: _host, linkElemRef, linkElemDict, objrDict, uri, pi, parentAt: parentTreeNums.length + 1, more: [] });\n            else linkAnnotElemRefs.push(linkElemRef);')).toBe(true);
+    // 2026-12-14: 311a3ff572 made the parent-tree slot a list (parentAts), so when two pieces of one link
+    // merge, every piece's StructParent entry is re-pointed at the surviving Link element.
+    expect(PIPE.includes('if (_host) _lnkPlaced.push({ host: _host, linkElemRef, linkElemDict, objrDict, uri, pi, parentAts: [parentTreeNums.length + 1], more: [] });\n            else linkAnnotElemRefs.push(linkElemRef);')).toBe(true);
+    expect(PIPE.includes('for (const _pIdx of q.parentAts) parentTreeNums[_pIdx] = p.linkElemRef;')).toBe(true);
   });
 });
 

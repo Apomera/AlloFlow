@@ -941,7 +941,16 @@ describe('Universal Bionic Reading runtime and resource views', () => {
     expect(br).toContain('__alloUseBionic');
 
     // Item 5: Reading Ruler Alt+Arrow keyboard nudging + Vocab persisted 'syllables' toolPref
-    expect(app).toContain("event.key !== 'ArrowUp' && event.key !== 'ArrowDown'");
+    // 2026-12-14: cf737513fd moved the ruler's input handling out of the host into installReadingRulerInput
+    // (misc_components_source.jsx); the host installs it while the ruler is on.
+    const miscSrc = fs.readFileSync(path.join(ROOT, 'misc_components_source.jsx'), 'utf8');
+    const miscMod = fs.readFileSync(path.join(ROOT, 'misc_components_module.js'), 'utf8');
+    const rulerInput = miscSrc.slice(miscSrc.indexOf('function installReadingRulerInput(setRulerY, setRulerSuspended) {'));
+    expect(rulerInput).toMatch(/if \(!event\.altKey \|\| event\.ctrlKey \|\| event\.metaKey \|\| event\.shiftKey\) return;\s*if \(event\.key !== 'ArrowUp' && event\.key !== 'ArrowDown'\) return;/);
+    expect(miscMod).toMatch(/event\.key !== ["']ArrowUp["'] && event\.key !== ["']ArrowDown["']/);
+    expect(miscMod).toContain('window.AlloModules.installReadingRulerInput = installReadingRulerInput;');
+    expect(app).toContain('const install = window.AlloModules?.installReadingRulerInput;');
+    expect(app).toContain('cleanup = install(setRulerY, setRulerSuspended);');
     expect(ws).toContain("ctx.toolPref('syllables'");
   });
 

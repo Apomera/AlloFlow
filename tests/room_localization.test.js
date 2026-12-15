@@ -75,8 +75,20 @@ describe('Class Mailbox instructions', () => {
     expect(step).not.toContain('ancienne action');
   });
   it('keeps the actual editor link and project names where the language places them', async () => {
+    // 2026-12-14: 4f44d6326a (2026-12-13) made Mailbox Lite the default choice. The full-mailbox steps
+    // with the script.new editor link appear once the teacher chooses the full mailbox.
+    const setters = { setMbAdminInput: vi.fn(), setMbUrlInput: vi.fn(), setMbStatus: vi.fn() };
+    const choice = (ui, key) => Array.from(host.querySelectorAll('fieldset[data-help-key="class_mailbox_mode_choice"] button'))
+      .find(el => el.querySelector('b').textContent === ui.pack.mailbox[key]);
+    await setup(ar, { mbConfig: null, ...setters });
+    expect(choice(ar, 'lite_option').getAttribute('aria-pressed')).toBe('true');
+    expect(choice(ar, 'full_option').getAttribute('aria-pressed')).toBe('false');
+    expect(find('a[href="https://script.new"][dir="ltr"]')).toBeNull();
+    await click(choice(ar, 'full_option'));
+    expect(setters.setMbStatus).toHaveBeenCalledWith('');
     for (const ui of [ar, ja, fr]) {
-      await setup(ui, { mbConfig: null });
+      await setup(ui, { mbConfig: null, ...setters });
+      expect(choice(ui, 'full_option').getAttribute('aria-pressed')).toBe('true');
       const editor = find('a[href="https://script.new"]');
       expect(editor.dir).toBe('ltr');
       expect(editor.closest('li').textContent).toContain(ui.t('mailbox.open_script_editor', { link: 'script.new' }));

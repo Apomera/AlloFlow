@@ -133,7 +133,9 @@ describe('the host save of Coral Reef work', () => {
       const t = await mount(next.coralReef);
       expect(t.host.textContent.length, section).toBeGreaterThan(50);
     }
-  });
+  // 2026-12-14: eight real mounts of a 2.5 MB tool take 4.7-5.8 s (measured the same with the 2026-11-07 tool),
+  // which straddles the default 5 s limit; CI timed out at 5180 ms. Not a hang: it finishes, so give it room.
+  }, 30000);
 });
 
 describe('Survey done counts only full transects', () => {

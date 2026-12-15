@@ -927,5 +927,7 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
         expect(sha256(`${dir}/${f}`), `${dir}/${f} matches root ${f}`).toBe(rootHash);
       }
     }
-  });
+  // 2026-12-14: the site went from 36 to 57 pages, so this test now makes 56 subset plans, not 35 (about 4.1 s
+  // against 2.7 s here); alone it finished in 4.96 s of the default 5 s. Same margin as packets_make_batch.test.js.
+  }, 30000);
 });

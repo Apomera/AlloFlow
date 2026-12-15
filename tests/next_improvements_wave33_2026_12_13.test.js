@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -41,7 +42,7 @@ describe('Wave 33 Enhancements — Offline Math Manipulatives & STEM Lab IME/Rep
       'packet_maze_builder.js',
       'packet_life_skills_builder.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of files) {
       const rootHash = sha256(f);
       for (const m of mirrors) {

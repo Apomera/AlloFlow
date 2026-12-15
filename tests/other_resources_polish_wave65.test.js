@@ -362,9 +362,21 @@ describe('Wave 65 STEM Lab Polish (PetsLab, FisherLab, BridgeLab, Coordinate)', 
   it('polishes stem_lab/stem_tool_coordgrid.js across mirrors (96 typed buttons, 2/2 slider aria-valuetext, 1->0 static audit findings, forced-colors & touch-action, IME-safe tabs, 0 axe violations)', async () => {
     const src = assertMirrorsMatch('stem_lab/stem_tool_coordgrid.js');
     const scan = scanButtonsAndRanges(src);
-    expect(scan.btnTotal).toBeGreaterThanOrEqual(96);
+    // 2026-12-14: cf737513fd (12-12) moved the graph-access panel (14 buttons, 1 rate slider) out of this tool
+    // into the shared stem_lab/stem_graph_access.js (loaded first by the STEM dependency loader). The tool keeps
+    // 82 buttons and 1 slider of its own; the shared panel must still be there, typed and with
+    // aria-valuetext, so the 96 / 2 totals are still anchored.
+    expect(src).toContain('var graphAccess = window.StemLab._graphAccess || window.__alloGraphAccess;');
+    const sharedScan = scanButtonsAndRanges(assertMirrorsMatch('stem_lab/stem_graph_access.js'));
+    expect(sharedScan.btnTotal).toBeGreaterThanOrEqual(14);
+    expect(sharedScan.untypedButtons).toEqual([]);
+    expect(sharedScan.rangeTotal).toBeGreaterThanOrEqual(1);
+    expect(sharedScan.rangesMissingValuetext).toEqual([]);
+    expect(scan.btnTotal).toBeGreaterThanOrEqual(82);
+    expect(scan.btnTotal + sharedScan.btnTotal).toBeGreaterThanOrEqual(96);
     expect(scan.untypedButtons).toEqual([]);
-    expect(scan.rangeTotal).toBeGreaterThanOrEqual(2);
+    expect(scan.rangeTotal).toBeGreaterThanOrEqual(1);
+    expect(scan.rangeTotal + sharedScan.rangeTotal).toBeGreaterThanOrEqual(2);
     expect(scan.rangesMissingValuetext).toEqual([]);
     expect(src).toContain('allo-coordgrid-a11y-css');
     expect(src).toContain('forced-colors:active');

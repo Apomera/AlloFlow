@@ -67,10 +67,18 @@ const checkpointHelpers = makeCheckpointRuntime(
 describe('remediation deep-dive hardening', () => {
   it('sanitizes every imported remediation HTML lane before commit or Builder preview', () => {
     // The strip list grew on 2026-11-19 (frameset, noscript, MathML/SVG animation vectors); every original entry stays.
-    const stripAt = pipe.indexOf("querySelectorAll('script,iframe,frame,frameset,object,embed,base,link,meta,noscript,template,");
+    // 2026-12-14: 311a3ff572 put '[data-allo-review-chrome]' (preview-only review controls) at the head of
+    // the list, so the list is now found as the first removal inside _alloSanitizeRemediationHtml.
+    const sanitizerAt = pipe.indexOf('function _alloSanitizeRemediationHtml(rawHtml) {');
+    expect(sanitizerAt).toBeGreaterThan(-1);
+    const stripAt = pipe.indexOf("Array.prototype.slice.call(doc.querySelectorAll('", sanitizerAt);
     expect(stripAt).toBeGreaterThan(-1);
-    const stripList = pipe.slice(stripAt + "querySelectorAll('".length, pipe.indexOf("')", stripAt)).split(',');
-    for (const tag of ['script', 'iframe', 'frame', 'object', 'embed', 'base', 'link', 'meta', 'template', 'svg foreignObject']) expect(stripList).toContain(tag);
+    expect(stripAt).toBeLessThan(htmlSanitizerEnd);
+    const stripCall = pipe.slice(stripAt, pipe.indexOf('\n', stripAt));
+    expect(stripCall).toContain("')).forEach(function(node) { try { node.remove(); } catch (_) {} });");
+    const stripList = stripCall.slice(stripCall.indexOf("('") + 2, stripCall.indexOf("')")).split(',');
+    for (const tag of ['script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'base', 'link', 'meta', 'noscript', 'template', 'svg foreignObject']) expect(stripList).toContain(tag);
+    expect(stripList[0]).toBe('[data-allo-review-chrome]');
     expect(pipe).toContain("if (/^on/i.test(name)");
     expect(pipe).toContain("name === 'ping' || name === 'manifest'");
     expect(pipe).toContain("out._translation = Object.assign({}, out._translation, { html: sanitize(out._translation.html) })");

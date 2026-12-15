@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const manifestTool = require(resolve('dev-tools/build_browser_delivery_manifest.cjs'));
@@ -230,7 +231,7 @@ describe('Wave 45: Popup Isolation, Pin Freshness & 3-Host Manifest Parity', () 
     'view_faq_module.js',
     'view_lesson_map_module.js',
   ];
-  const mirrorDirs = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+  const mirrorDirs = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
 
   const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
 

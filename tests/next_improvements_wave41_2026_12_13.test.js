@@ -14,6 +14,7 @@ import { resolve } from 'node:path';
 import { TextDecoder, TextEncoder } from 'node:util';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -250,7 +251,7 @@ describe('Wave 41 — Lesson Block & Week Planner Unicode code names & board key
       'packets_class_returns_ui.js',
       'packets_class_personal.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of files) {
       const rootHash = sha256(rel);
       for (const dir of mirrors) {

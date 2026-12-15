@@ -42,6 +42,12 @@ function extractDecl(src, marker) {
   return src.slice(at, src.indexOf('{', at)) + braceBalanced(src, src.indexOf('{', at)) + ';';
 }
 
+// 2026-12-13 (47369aed58): the handlers' toasts are localized through tr(), the module's own translator.
+// Prepend the real one so a sliced handler resolves it the way the module does.
+function withTranslator(fnSrc) {
+  return extractDecl(ac, 'function _acWsText(t, key, fallback, params)') + ' var tr = _acWsText; ' + fnSrc;
+}
+
 describe('two-field codename resolution', () => {
   function loadResolver() {
     const helpers =
@@ -159,7 +165,7 @@ describe('module handleLinkImportedStudent', () => {
     'safeSessionSetItem', 'AC_LINK_UNDO_KEY', 'setLastLinkUndo'];
 
   async function runLink(student, codename, confirmAnswer, world = {}) {
-    const fnSrc = extractDecl(ac, 'const handleLinkImportedStudent = async (student, codename) => {');
+    const fnSrc = withTranslator(extractDecl(ac, 'const handleLinkImportedStudent = async (student, codename) => {'));
     const calls = { merges: [], toasts: [], repointed: [] };
     const fingerprint = 'sha256:' + 'a'.repeat(64);
     let cbm = world.cbm || { 'Marcus Reyes': [{ score: 88 }], 'Swift Falcon': [{ score: 91 }] };
@@ -304,7 +310,7 @@ describe('year boundary', () => {
   });
 
   it('the module clear keeps roster MEMBERSHIP while clearing snapshots, links, and undo data', async () => {
-    const fnSrc = extractDecl(ac, 'const handleClearAllStudentRecords = async () => {');
+    const fnSrc = withTranslator(extractDecl(ac, 'const handleClearAllStudentRecords = async () => {'));
     let roster = { students: { 'Swift Falcon': {} }, learnerIds: { 'Swift Falcon': 'LRN-1' }, progressHistory: { 'Swift Falcon': [{}] } };
     let cbm = { 'Swift Falcon': [{}] };
     let imported = [{ name: 'Swift Falcon', stats: {} }];
@@ -385,7 +391,7 @@ describe('one-step link undo', () => {
   }
 
   async function runUndo(snap, confirmAnswer) {
-    const fnSrc = extractDecl(ac, 'const handleUndoLastLink = async () => {');
+    const fnSrc = withTranslator(extractDecl(ac, 'const handleUndoLastLink = async () => {'));
     const backing = {
       alloflow_probe_history: JSON.stringify({ 'Swift Falcon': [{ wcpm: 38 }, { wcpm: 42 }] }),
       alloflow_intervention_logs: JSON.stringify({ 'Swift Falcon': [{ id: 'a' }] }),

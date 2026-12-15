@@ -2164,6 +2164,12 @@ function ModelDiagnosticsSection(props) {
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [catalogFetched, setCatalogFetched] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [compatRows, setCompatRows] = useState([]);
+  const [compatTotal, setCompatTotal] = useState(0);
+  const [compatRunning, setCompatRunning] = useState(false);
+  const [compatResult, setCompatResult] = useState(null);
+  const [compatError, setCompatError] = useState(null);
+  const [compatExtra, setCompatExtra] = useState("");
   const usage = typeof window !== "undefined" && window.__alloGeminiModelUsage || {};
   const usageEntries = Object.values(usage).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   const _sessionTotals = (() => {
@@ -2247,6 +2253,120 @@ function ModelDiagnosticsSection(props) {
     if (ago < 36e5) return Math.floor(ago / 6e4) + "m ago";
     return Math.floor(ago / 36e5) + "h ago";
   };
+  const runCompatChecks = async () => {
+    const fn = typeof window !== "undefined" ? window.probeGeminiModelCompat : null;
+    if (typeof fn !== "function") {
+      setCompatError(_alloS2T("model_diag.compat_unavailable", "The compatibility checks are not loaded yet. Try again in a moment."));
+      return;
+    }
+    setCompatRunning(true);
+    setCompatError(null);
+    setCompatResult(null);
+    setCompatRows([]);
+    setCompatTotal(0);
+    try {
+      const extraModels = String(compatExtra || "").split(/[\s,]+/).filter(Boolean).slice(0, 6);
+      const result = await fn({ extraModels, onRow: (rows, total) => {
+        setCompatRows(rows);
+        setCompatTotal(total || 0);
+      } });
+      setCompatResult(result || null);
+      if (result && Array.isArray(result.rows)) setCompatRows(result.rows);
+    } catch (e) {
+      const raw = String(e && e.message || "");
+      const safe = typeof window !== "undefined" && typeof window.__alloRedactSecrets === "function" ? String(window.__alloRedactSecrets(raw)) : raw.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[redacted-key]");
+      setCompatError(safe || _alloS2T("model_diag.compat_failed", "The checks could not run."));
+    }
+    setCompatRunning(false);
+  };
+  const compatCheckLabel = (row) => {
+    if (row.group === "thinking") {
+      return row.level === "default" ? _alloS2T("model_diag.compat_check_thinking_default", "Thinking: no setting sent") : _alloS2T("model_diag.compat_check_thinking", "Thinking: {level}", { level: row.level });
+    }
+    if (row.group === "speech") {
+      return row.control ? _alloS2T("model_diag.compat_check_voice_current", "Voice: current model") : _alloS2T("model_diag.compat_check_voice_candidate", "Voice: candidate");
+    }
+    return _alloS2T("model_diag.compat_check_model", "Model name");
+  };
+  const compatNote = (row) => {
+    let text;
+    switch (row.note) {
+      case "ok":
+        text = _alloS2T("model_diag.compat_note_ok", "Accepted");
+        break;
+      case "rerouted":
+        text = _alloS2T("model_diag.compat_note_rerouted", "Accepted, but served by a different model");
+        break;
+      case "wav":
+        text = _alloS2T("model_diag.compat_note_wav", "Audio came back as a complete WAV file ({mime}). Read-aloud must not add its own WAV header for this model.", { mime: row.audioMime || "?" });
+        break;
+      case "pcm":
+        text = _alloS2T("model_diag.compat_note_pcm", "Audio came back as raw PCM ({mime}), the format read-aloud handles today.", { mime: row.audioMime || "?" });
+        break;
+      case "no-audio":
+        text = _alloS2T("model_diag.compat_note_no_audio", "Accepted, but no audio came back");
+        break;
+      case "rejected":
+        text = _alloS2T("model_diag.compat_note_rejected", "Request rejected");
+        break;
+      case "unavailable":
+        text = _alloS2T("model_diag.compat_note_unavailable", "Not available on this connection");
+        break;
+      case "quota":
+        text = _alloS2T("model_diag.compat_note_quota", "Quota reached. The remaining checks were skipped.");
+        break;
+      case "auth":
+        text = _alloS2T("model_diag.compat_note_auth", "Connection rejected");
+        break;
+      case "blocked":
+        return row.error === "voice-off" ? _alloS2T("model_diag.compat_note_voice_off", "Skipped: voice is turned off") : _alloS2T("model_diag.compat_note_voice_blocked", "Skipped: cloud voice is not allowed on this connection");
+      case "invalid-name":
+        text = _alloS2T("model_diag.compat_note_invalid", "Not a valid model name");
+        break;
+      case "timeout":
+        text = _alloS2T("model_diag.compat_note_timeout", "Timed out");
+        break;
+      case "network":
+        text = _alloS2T("model_diag.compat_note_network", "Network error");
+        break;
+      default:
+        text = _alloS2T("model_diag.compat_note_failed", "Failed");
+    }
+    return row.error ? text + " \u2014 " + row.error : text;
+  };
+  const compatSeconds = (ms) => Number.isFinite(Number(ms)) && ms != null ? (Number(ms) / 1e3).toFixed(1) + "s" : "\u2014";
+  const compatVerdict = (() => {
+    if (!compatResult) return null;
+    if (compatResult.skipped === "no-api-key") return { tone: "warn", text: _alloS2T("model_diag.compat_skipped_no_key", "No Gemini API key is configured, so nothing was sent.") };
+    if (compatResult.skipped) return { tone: "warn", text: _alloS2T("model_diag.compat_skipped_offline", "Offline mode is on, so nothing was sent.") };
+    const tokens = (level) => {
+      const row = (compatResult.rows || []).find((r) => r.group === "thinking" && r.level === level);
+      return row && row.thoughtTokens != null ? row.thoughtTokens : 0;
+    };
+    switch (compatResult.thinking) {
+      case "honoured":
+        return { tone: "good", text: _alloS2T("model_diag.compat_verdict_honoured", "Thinking level is honoured here: \u201Chigh\u201D used {high} thinking tokens and \u201Cminimal\u201D used {low}.", { high: tokens("high"), low: tokens("minimal") }) };
+      case "no-difference":
+        return { tone: "warn", text: _alloS2T("model_diag.compat_verdict_ignored", "No real difference between \u201Cminimal\u201D ({low} thinking tokens) and \u201Chigh\u201D ({high}). This connection appears to ignore the thinking level.", { high: tokens("high"), low: tokens("minimal") }) };
+      case "rejected":
+        return { tone: "bad", text: _alloS2T("model_diag.compat_verdict_rejected", "The thinking level setting was rejected. Google\u2019s message is in the Result column.") };
+      case "unreported":
+        return { tone: "warn", text: _alloS2T("model_diag.compat_verdict_unreported", "Google did not report thinking tokens. Compare the Time column: a much slower \u201Chigh\u201D row suggests the level is honoured.") };
+      case "inconclusive":
+        return { tone: "warn", text: _alloS2T("model_diag.compat_verdict_inconclusive", "The thinking checks did not all complete, so there is no verdict. See the rows below.") };
+      default:
+        return null;
+    }
+  })();
+  const compatAsText = compatRows.map((row) => [
+    compatCheckLabel(row),
+    row.model,
+    row.status == null ? "-" : "HTTP " + row.status,
+    row.served || "-",
+    row.thoughtTokens == null ? "-" : row.thoughtTokens + " thinking tok",
+    compatSeconds(row.ms),
+    compatNote(row)
+  ].join(" | ")).join("\n");
   return /* @__PURE__ */ React.createElement("div", { className: "pt-3 border-t-2 border-violet-50" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-1.5 rounded-lg" }, /* @__PURE__ */ React.createElement(Cpu, { size: 14, className: "text-indigo-600" })), /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-black text-slate-700 uppercase tracking-wider" }, t("model_diag.header") || "AI Model Diagnostics")), /* @__PURE__ */ React.createElement("div", { className: "mb-3 bg-violet-50/60 border border-violet-200 rounded-lg p-2.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" }, "\u26FD ", t("model_diag.usage_header") || "Your Gemini usage (this session)"), _sessionCallTotal === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, t("model_diag.usage_none") || "No AI calls yet this session.") : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, _sessionCallTotal), " ", t("model_diag.usage_calls") || "AI call(s):", " ", _sessionTotals.map((pair, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "font-mono" }, pair[0], " \xD7", pair[1], i < _sessionTotals.length - 1 ? " \xB7 " : ""))), _quotaHits.length > 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-700 font-bold mt-1" }, "\u{1F6D1} ", t("model_diag.quota_hit") || "Quota limit (HTTP 429) hit this session", " \u2014 ", new Date(_quotaHits[_quotaHits.length - 1].at).toLocaleTimeString(), " (", _quotaHits[_quotaHits.length - 1].model, "). ", t("model_diag.quota_hit_advice") || "If retries keep failing, the daily quota is spent \u2014 free-tier quotas reset around midnight Pacific.") : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-green-700 mt-1" }, "\u2713 ", t("model_diag.quota_ok") || "No quota errors this session."), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1" }, t("model_diag.usage_caveat") || "Honest limits of this meter: Google does not let apps see your remaining balance, so this counts AlloFlow\u2019s own calls and resets when the page reloads. A 429 error is the only definitive \u201Cquota reached\u201D signal \u2014 when one happens, a red banner appears at the top of the app (dismissable) and it\u2019s recorded here.")), /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, t("model_diag.served_header") || "Models actually used this session"), usageEntries.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-2.5 rounded-lg border border-slate-100" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, t("model_diag.no_calls_yet") || "No AI calls completed yet this session. Run an audit, generate text, or use any AI feature to populate.")) : /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg border border-slate-100 overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { className: "text-xs w-full" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { className: "bg-slate-100 text-slate-700" }, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, t("model_diag.col_requested") || "Requested"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, t("model_diag.col_served") || "Served by Google"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1.5 font-bold" }, t("model_diag.col_count") || "Calls"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1.5 font-bold" }, t("model_diag.col_last") || "Last"))), /* @__PURE__ */ React.createElement("tbody", null, usageEntries.map((entry, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: entry.divergent ? "bg-amber-50 border-t border-amber-200" : "border-t border-slate-200" }, /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, entry.requested), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, entry.served || /* @__PURE__ */ React.createElement("span", { className: "italic text-slate-600" }, t("model_diag.unreported") || "(unreported)"), entry.divergent && /* @__PURE__ */ React.createElement("span", { className: "ml-1 text-amber-700 font-bold", title: t("model_diag.divergent_tooltip") || "Google routed this request to a different model" }, "\u21C4")), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-right text-slate-700 font-bold" }, entry.count), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-right text-slate-600" }, formatRelativeTime(entry.lastSeen))))))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1 italic" }, t("model_diag.served_hint") || "\u21C4 marks a row where Google served a different model than the one requested (silent reroute by the API).")), /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, t("model_diag.catalog_header") || "Available models for your API key"), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -2281,7 +2401,43 @@ function ModelDiagnosticsSection(props) {
       /* @__PURE__ */ React.createElement("option", { value: "" }, (t("model_diag.use_default_prefix") || "Use app default") + " (" + current + ")"),
       catalog.map((m, i) => /* @__PURE__ */ React.createElement("option", { key: i, value: m.id }, m.id))
     ) : /* @__PURE__ */ React.createElement("span", { className: "flex-1 font-mono text-slate-700" }, current), overridden && !inCatalog && catalog.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs text-amber-700 font-bold whitespace-nowrap", title: t("model_diag.not_in_catalog_tt") || "This override is not in your current model catalog \u2014 may 404 at request time" }, "\u26A0 ", t("model_diag.not_in_catalog") || "not in catalog"), overridden && (inCatalog || catalog.length === 0) && /* @__PURE__ */ React.createElement("span", { className: "text-xs text-indigo-700 font-bold", title: t("model_diag.overridden_tt") || "You have overridden this slot" }, "\u270E"));
-  })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1.5 italic" }, "\u26A1 ", t("model_diag.reload_hint") || "Reload the page after changing a model override for it to take effect."), _isCanvasEnv && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5 italic" }, t("model_diag.canvas_hint") || "In Gemini Canvas, available models are determined by Google and may be a narrower set than public GA.")));
+  })), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-1.5 italic" }, "\u26A1 ", t("model_diag.reload_hint") || "Reload the page after changing a model override for it to take effect."), _isCanvasEnv && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mt-0.5 italic" }, t("model_diag.canvas_hint") || "In Gemini Canvas, available models are determined by Google and may be a narrower set than public GA.")), /* @__PURE__ */ React.createElement("div", { className: "mt-3", id: "ai-model-compat-checks" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, _alloS2T("model_diag.compat_header", "Compatibility checks")), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: runCompatChecks,
+      disabled: compatRunning,
+      className: "text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded hover:bg-indigo-200 disabled:opacity-50 active:scale-95"
+    },
+    compatRunning ? _alloS2T("model_diag.compat_running", "\u23F3 Running...") : _alloS2T("model_diag.compat_run", "\u25B6 Run checks")
+  )), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-1.5" }, _alloS2T("model_diag.compat_intro", "Sends about nine short test requests to see whether this connection honours the thinking level, which model names it accepts, and whether newer voice models work. It uses fixed test text only (no lesson or student content) and counts toward your quota.")), /* @__PURE__ */ React.createElement("label", { className: "block text-xs text-slate-700 mb-1.5", htmlFor: "ai-model-compat-extra" }, _alloS2T("model_diag.compat_extra_label", "Other model names to test (optional, separated by commas)"), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      id: "ai-model-compat-extra",
+      type: "text",
+      value: compatExtra,
+      onChange: (e) => setCompatExtra(e.target.value),
+      disabled: compatRunning,
+      autoComplete: "off",
+      spellCheck: false,
+      className: "mt-0.5 w-full p-1 text-xs border border-slate-300 rounded bg-white font-mono text-slate-700"
+    }
+  )), /* @__PURE__ */ React.createElement("p", { role: "status", "aria-live": "polite", className: "text-xs font-medium " + (compatRunning || !compatVerdict ? "text-slate-700" : compatVerdict.tone === "good" ? "text-green-700" : compatVerdict.tone === "bad" ? "text-red-700" : "text-amber-800") }, compatRunning ? _alloS2T("model_diag.compat_progress", "Running check {current} of {total}...", { current: compatRows.length + 1, total: compatTotal || "\u2026" }) : compatVerdict ? compatVerdict.text : ""), compatError && /* @__PURE__ */ React.createElement("div", { className: "bg-red-50 p-2 rounded-lg border border-red-100 mt-1.5" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-red-700 font-medium" }, "\u26A0 ", compatError)), compatRows.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg border border-slate-100 overflow-x-auto mt-1.5" }, /* @__PURE__ */ React.createElement("table", { className: "text-xs w-full" }, /* @__PURE__ */ React.createElement("caption", { className: "sr-only" }, _alloS2T("model_diag.compat_caption", "Compatibility check results")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", { className: "bg-slate-100 text-slate-700" }, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_check", "Check")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_asked", "Model asked for")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_http", "HTTP")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, t("model_diag.col_served") || "Served by Google"), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_thinking", "Thinking tokens")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-right p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_time", "Time")), /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1.5 font-bold" }, _alloS2T("model_diag.compat_col_result", "Result")))), /* @__PURE__ */ React.createElement("tbody", null, compatRows.map((row, i) => /* @__PURE__ */ React.createElement("tr", { key: i, className: "border-t border-slate-200 align-top" }, /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700 whitespace-nowrap" }, compatCheckLabel(row)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, row.model), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-bold " + (row.status === 200 ? "text-green-700" : row.status == null ? "text-slate-600" : "text-red-700") }, row.status == null ? "\u2014" : row.status), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 font-mono text-slate-700" }, row.served || "\u2014"), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-right text-slate-700" }, row.thoughtTokens == null ? "\u2014" : row.thoughtTokens.toLocaleString()), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-right text-slate-600 whitespace-nowrap" }, compatSeconds(row.ms)), /* @__PURE__ */ React.createElement("td", { className: "p-1.5 text-slate-700" }, compatNote(row))))))), compatRows.length > 0 && !compatRunning && /* @__PURE__ */ React.createElement("label", { className: "block text-xs text-slate-700 mt-1.5", htmlFor: "ai-model-compat-text" }, _alloS2T("model_diag.compat_text_label", "Results as text, for copying"), /* @__PURE__ */ React.createElement(
+    "textarea",
+    {
+      id: "ai-model-compat-text",
+      readOnly: true,
+      rows: Math.min(8, compatRows.length + 1),
+      value: (compatVerdict ? compatVerdict.text + "\n" : "") + compatAsText,
+      onFocus: (e) => {
+        try {
+          e.target.select();
+        } catch (_) {
+        }
+      },
+      className: "mt-0.5 w-full p-1 text-xs border border-slate-300 rounded bg-white font-mono text-slate-700"
+    }
+  ))));
 }
 function AIBackendModal(props) {
   if (props && typeof props.t === "function") _alloS2PropT = props.t;

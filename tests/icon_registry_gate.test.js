@@ -59,7 +59,8 @@ describe('window.AlloIcons registry gate', () => {
 
   it('found the expected structures', () => {
     expect(used.size).toBeGreaterThan(80);
-    expect(copies.length).toBe(2);
+    // 2026-12-14: cf737513fd folded the sync block and the effect backstop into one registerAlloIcons(): one literal.
+    expect(copies.length).toBe(1);
     expect(imports.size).toBeGreaterThan(100);
   });
 
@@ -68,10 +69,17 @@ describe('window.AlloIcons registry gate', () => {
     expect(missing, `missing from AlloIcons: ${missing.join(', ')}`).toEqual([]);
   });
 
-  it('both registry copies are identical sets', () => {
-    const a = [...copies[0]].sort();
-    const b = [...copies[1]].sort();
-    expect(a).toEqual(b);
+  // 2026-12-14: was "both registry copies are identical sets". Rule 2 now holds by construction: the render-time
+  // setup and the effect backstop both call the one registerAlloIcons(), so they cannot register different sets.
+  it('one registry literal serves both the render-time setup and the effect backstop', () => {
+    const fnAt = anti.indexOf('function registerAlloIcons() {');
+    const literalAt = anti.indexOf('window.AlloIcons = {');
+    const renderCallAt = anti.indexOf("if (typeof window !== 'undefined' && !window.AlloIcons) registerAlloIcons();");
+    expect(fnAt).toBeGreaterThan(-1);
+    expect(literalAt).toBeGreaterThan(fnAt);
+    expect(renderCallAt).toBeGreaterThan(literalAt);
+    expect(anti.slice(fnAt, renderCallAt).match(/\bfunction\b/g)).toHaveLength(1);
+    expect(anti.slice(renderCallAt, renderCallAt + 400)).toContain('React.useEffect(registerAlloIcons, []);');
   });
 
   it('every registry identifier is imported from lucide-react (no ReferenceError)', () => {

@@ -20,7 +20,7 @@ beforeAll(() => {
   window.React = React;
   window.AlloModules = {};
   const registration = '  window.AlloModules.QuizView = QuizView;';
-  const runtime = readFileSync('view_quiz_module.js', 'utf8').replace(registration, registration + '\n window.AlloModules.__AuthoringTest = { create: _quizCreateAuthoringRequests, extract: _quizExtractJson, schema: _quizSchemaForType, matches: _quizAnswerMatches, hasChoice: _quizHasChoiceItems, answerCueRules: _QUIZ_ANSWER_CUE_RULES, authoringPayload: _quizAuthoringPayload, balanceReplacementKeys: _quizBalanceReplacementKeys, keepUnchangedKeyChecks: _quizKeepUnchangedKeyChecks, balanceChoiceKeys: _quizBalanceChoiceKeys, aiOn: _quizAiOn, gradedCopy: _quizGradedCopy, mcqCorrectAnswer: _quizMcqCorrectAnswer, sanitizeUntrusted: _quizSanitizeUntrusted, fenceUntrusted: _quizFenceUntrusted };');
+  const runtime = readFileSync('view_quiz_module.js', 'utf8').replace(registration, registration + '\n window.AlloModules.__AuthoringTest = { create: _quizCreateAuthoringRequests, extract: _quizExtractJson, schema: _quizSchemaForType, matches: _quizAnswerMatches, hasChoice: _quizHasChoiceItems, answerCueRules: _QUIZ_ANSWER_CUE_RULES, authoringPayload: _quizAuthoringPayload, balanceReplacementKeys: _quizBalanceReplacementKeys, keepUnchangedKeyChecks: _quizKeepUnchangedKeyChecks, balanceChoiceKeys: _quizBalanceChoiceKeys, aiOn: _quizAiOn, gradedCopy: _quizGradedCopy, mcqCorrectAnswer: _quizMcqCorrectAnswer, sanitizeUntrusted: _quizSanitizeUntrusted, fenceUntrusted: _quizFenceUntrusted, resolveBoundSource: _quizResolveBoundSource, selectSourceExcerpt: _quizSelectSourceExcerpt };');
   new Function('window', runtime)(window);
   api = window.AlloModules.__AuthoringTest;
 });
@@ -46,6 +46,8 @@ function fixture(spec) {
     _quizKeepUnchangedKeyChecks: api.keepUnchangedKeyChecks, _quizBalanceChoiceKeys: api.balanceChoiceKeys,
     _quizAiOn: api.aiOn, _quizGradedCopy: api.gradedCopy, _quizMcqCorrectAnswer: api.mcqCorrectAnswer,
     _quizSanitizeUntrusted: api.sanitizeUntrusted, _quizFenceUntrusted: api.fenceUntrusted,
+    // 2026-12-14: 9203fab891 made regenerate and repair pick their source excerpt with these two.
+    _quizResolveBoundSource: api.resolveBoundSource, _quizSelectSourceExcerpt: api.selectSourceExcerpt,
     addToast: props.addToast, t: key => key, isImprovingDistractor: {}, isBulkImproving: false,
     quizImageRefineInputs: {}, callGeminiImageEdit: vi.fn(() => request.promise),
     handleQuizChange: vi.fn(), handleQuizImageRefine: vi.fn(), handleQuizBulkOptionChange: vi.fn()

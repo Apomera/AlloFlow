@@ -215,7 +215,9 @@ describe('Other Resources Polish — Wave 32', () => {
       ],
     });
     const buttons = Array.from(doc.querySelectorAll('button'));
-    expect(buttons.length).toBe(7);
+    // 2026-12-14: 311a3ff572 (12-13) added the "Load district OAuth config (.json)" button; 7 -> 8.
+    expect(buttons.length).toBe(8);
+    expect(buttons.map((btn) => btn.id)).toContain('load-district-config');
     for (const btn of buttons) {
       expect(btn.getAttribute('type'), btn.id).toBe('button');
     }

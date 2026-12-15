@@ -221,7 +221,10 @@ describe('Wave 39A: Upgraded Letter Tracing coaching, Show how demo, and missed-
     ], { core, banks: { instructions: { fb_great_job: wavUri('gj'), fb_try_again_listen: wavUri('ta') }, isolation: { '1st': wavUri('q1') }, phonemes: { k: wavUri('k'), s: wavUri('s') } }, activities: ['isolation'] });
     const nonTraceHtml = TH.buildHtml(lesson, { core });
     // Re-pinned 2026-12-09 from 190000 (243,337 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
-    expect(nonTraceHtml.length).toBeLessThan(255000);
+    // Re-pinned 2026-12-14 from 255000 (269,078 B): the 12-12/13 releases (fa4ff5a8f9, 311a3ff572, 47369aed58) grew the shell every
+    // file carries; the loader went from 1,339,919 B on 12-10 to 1,461,032 B. Still no tracing demo in a non-tracing file.
+    expect(nonTraceHtml.length).toBeLessThan(282500);
+    expect(nonTraceHtml).not.toContain('letter_tracing_demo');
   });
 });
 

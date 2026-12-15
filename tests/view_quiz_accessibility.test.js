@@ -23,8 +23,13 @@ describe('Quiz accessibility', () => {
     const text = source();
     expect(text).toContain("var quizreducedMotionClass = 'motion-reduce:animate-none'");
     const animatedLines = text.split(/\r?\n/).filter((line) => /animate-(?:pulse|spin)/.test(line));
-    expect(animatedLines).toHaveLength(5);
+    // 2026-12-14: 9203fab891 added a second answer-key check card and verify button: 5 sites on 5 lines became
+    // 7 sites on 6 lines. Each site is now checked on its own, so two on one line cannot share one guard.
+    expect(animatedLines).toHaveLength(6);
     animatedLines.forEach((line) => expect(line).toContain('quizreducedMotionClass'));
+    const sites = [...text.matchAll(/animate-(pulse|spin)\b([^}]{0,80})/g)];
+    expect(sites.map((site) => site[1])).toEqual(['pulse', 'pulse', 'pulse', 'spin', 'spin', 'spin', 'spin']);
+    sites.forEach((site) => expect(site[2], site[0]).toMatch(/^[^'"]*['"] \+ quizreducedMotionClass/));
   });
 
   it('places accessible names at the opening of generated form controls', () => {

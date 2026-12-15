@@ -204,9 +204,9 @@ describe('Other resources polish wave 44 (SEL Hub Quartet: Transitions, Values &
 
     expect(document.getElementById('allo-vca-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-vca')).toBeTruthy();
-    const backBtn = host.querySelector('button[aria-label="Back to SEL Hub"]');
-    expect(backBtn.getAttribute('type')).toBe('button');
-    expect(backBtn.style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
 
     const homeTab = host.querySelector('#vca-tab-home');
     expect(homeTab.style.minHeight).toBe('44px');
@@ -293,7 +293,8 @@ describe('Other resources polish wave 44 (SEL Hub Quartet: Transitions, Values &
 
     expect(document.getElementById('allo-wol-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-wol')).toBeTruthy();
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a removed the per-tool back button (see the note in the first test of this file).
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     expect(host.querySelector('details summary').style.minHeight).toBe('44px');
 
     const wheelTab = host.querySelector('#wol-tab-wheel');
@@ -383,7 +384,8 @@ describe('Other resources polish wave 44 (SEL Hub Quartet: Transitions, Values &
 
     expect(document.getElementById('allo-wot-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-wot')).toBeTruthy();
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a removed the per-tool back button (see the note in the first test of this file).
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     const winTab = host.querySelector('#wot-tab-window');
     expect(winTab.style.minHeight).toBe('44px');
 

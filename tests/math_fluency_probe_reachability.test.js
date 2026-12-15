@@ -121,14 +121,17 @@ describe('the state of play, pinned so it is not re-argued from memory', () => {
     // Assessment Builder, add blocks, set EVERY one to "fluency", press
     // Generate. This pins the direct button beside Build Assessment.
     const stem = readFileSync('math_create_module.js', 'utf8');
-    const launcher = stem.slice(
-      stem.indexOf("t('stem.fluency.probe_button_aria')"),
-      stem.indexOf('"aria-label": "Open assessment builder"')
-    );
+    // 2026-12-14: the builder button's aria-label is translated since 0a7ad5f051 (11-26), and the toast goes through
+    // tr(key, fallback) since 47369aed58 (12-13). Both anchors must be found: a missing one used to slice to end of file.
+    const from = stem.indexOf("t('stem.fluency.probe_button_aria')");
+    const to = stem.indexOf('"aria-label": _alloE2T("math_create.ui.open_assessment_builder", "Open assessment builder")');
+    expect(from).toBeGreaterThan(-1);
+    expect(to).toBeGreaterThan(from);
+    const launcher = stem.slice(from, to);
     expect(launcher.length).toBeGreaterThan(0);
     expect(launcher).toContain("setMathMode('Fluency Probes')");
     expect(launcher).toContain("'math'");
-    expect(launcher).toContain("t('stem.fluency.panel_opened')");
+    expect(launcher).toContain("tr('stem.fluency.panel_opened', ");
   });
 
   it('every fallback-first string in the fluency paths has a real ui_strings key', () => {

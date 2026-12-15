@@ -148,7 +148,9 @@ describe('DAISY export — _htmlToDtbookXml', () => {
     const { wellFormed } = parseXml(xml);
     expect(wellFormed).toBe(true);
     expect(xml).toContain('<level1>');
-    expect(xml).toContain('<h1>Test Doc</h1>'); // injected title heading
+    // 2026-12-14: 311a3ff572 gives the injected heading the id the SMIL points at (newer pin:
+    // tests/remediation_refinement_r7_exporters_compliance.test.js:208-209).
+    expect(xml).toContain('<h1 id="h1">Test Doc</h1>'); // injected title heading
     expect(xml).toContain('leading body');
   });
   it('maps lists and tables into DTBook elements', () => {
@@ -240,7 +242,10 @@ describe('ODT / DAISY footnotes (2026-06-15 — were silently dropped)', () => {
   it('DAISY renders a noteref + a <note> with the footnote body (not dropped)', () => {
     const xml = _htmlToDtbookXml(fnHtml, 'en');
     expect(parseXml(xml).wellFormed).toBe(true);
-    expect(xml).toContain('<noteref idref="dtbfn1">');
+    // 2026-12-14: 311a3ff572 writes the DTBook noteref target as a URI fragment (newer pin:
+    // tests/remediation_refinement_r7_exporters_compliance.test.js:207). The note id is bare.
+    expect(xml).toContain('<noteref idref="#dtbfn1">');
+    expect(xml).not.toContain('idref="dtbfn1"');
     expect(xml).toContain('<note id="dtbfn1">');
     expect(xml).toContain('First note');
   });
@@ -308,7 +313,16 @@ describe('EPUB/DAISY well-formedness + navigation (2026-06-15 third-review fixes
     const xhtml = '<html xmlns="http://www.w3.org/1999/xhtml"><body>' + bodyHtml + '</body></html>';
     const { wellFormed, err } = parseXml(xhtml);
     expect(wellFormed, err).toBe(true);   // the whole point: parses as application/xml
-    expect(bodyHtml).toContain('input');  // the fillable field survives (just self-closed)
+    // 2026-12-14: 311a3ff572 staticizes form controls in the read-along body on purpose ("for
+    // EPUB3 XHTML conformance, matching the MCP read-along builder"). The field is no longer
+    // kept as an <input>; its place is held by a visible blank so the reader still sees it.
+    expect(bodyHtml).not.toMatch(/<input\b/i);
+    expect(bodyHtml).toMatch(/<span[^>]*class="allo-static-control"[^>]*>_____<\/span>/);
+    expect(bodyHtml).toContain('<col />');   // the other void element is still self-closed
+    // A field with a value or a placeholder shows that text instead of the blank.
+    const filled = _collectMoSegments(wrap('<p>Name</p><input value="Ada"><input placeholder="Date">')).bodyHtml;
+    expect(filled).toMatch(/class="allo-static-control"[^>]*>Ada<\/span>/);
+    expect(filled).toMatch(/class="allo-static-control"[^>]*>Date<\/span>/);
   });
 
   it('#2 every DAISY NCX target resolves through SMIL to a DTBook heading', () => {

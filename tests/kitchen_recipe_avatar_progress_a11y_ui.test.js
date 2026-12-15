@@ -11,6 +11,9 @@ const V = require('../stem_lab/kitchen_studio/recipe_lab_avatar_motion.js');
 const source = readFileSync('stem_lab/kitchen_studio/recipe_lab_avatar.js', 'utf8');
 const $ = id => document.getElementById(id);
 let ui;
+// 2026-12-14: every test here drives many real station actions in one mounted lab: 2-17 s each on a busy machine,
+// the same on the 2026-11-29 sources (timed side by side). The 5 s default timed out in CI, so the file sets one budget.
+vi.setConfig({testTimeout: 30000});
 
 const session = () => ui.getSession();
 const holdingFacts = () => M.holding(M.restoreRecord(session().record));

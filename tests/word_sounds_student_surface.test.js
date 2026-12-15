@@ -58,9 +58,16 @@ describe('the player cannot open without its words', () => {
   it('the routes that already hydrate still do', () => {
     // Three live-session push sites plus the resource card. The safety net is
     // a backstop, not a replacement.
-    expect((ANTI.match(/hydrateWordSoundsFromSync\(target\)/g) || []).length).toBe(3);
+    // 2026-12-14: cf737513fd moved the three live-push sites out of the host into
+    // live_session_routing_source.js (the app loads it as AlloModules.LiveSessionRouting).
+    // The host still defines the function and hands it to that module.
+    const ROUTING = read('live_session_routing_source.js');
+    expect((ROUTING.match(/hydrateWordSoundsFromSync\(target\)/g) || []).length).toBe(3);
+    expect(ROUTING, 'the routing module takes it from the host').toMatch(/setActiveView, hydrateWordSoundsFromSync, audioRef,/);
+    expect(ANTI, 'the host defines it').toMatch(/const hydrateWordSoundsFromSync = \(target, options = \{\}\) => \{/);
+    expect(ANTI, 'and passes it to the routing module').toMatch(/setActiveView, hydrateWordSoundsFromSync, audioRef,/);
     // The resource-card restore branch moved into misc_handlers (2026-08-22
-    // modularization); the three live-push sites above stayed in the host.
+    // modularization).
     expect(read('misc_handlers_source.jsx')).toMatch(/Restoring preloaded words from saved wsPreloadedWords/);
   });
 });

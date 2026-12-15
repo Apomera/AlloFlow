@@ -42,17 +42,28 @@ describe('Solar System SVG accessible names', () => {
       { tutorialDismissed: true, orreryMode: true, orr_tab: 0, orr_sel: 'mercury', orr_paused: true },
     ];
     let renderedSvgCount = 0;
+    let decorativeSvgCount = 0;
+    // 2026-12-14: same rule as the declaration check above (named, or explicitly decorative). 311a3ff572
+    // (12-13) added the phase dial to the 3D view: a drawing hidden with aria-hidden beside its visible
+    // "Phase angle" readout. A hidden drawing must sit in a container whose text carries its meaning.
+    const decorative = (svg) => svg.getAttribute('aria-hidden') === 'true' && !svg.hasAttribute('aria-label') && !svg.hasAttribute('aria-labelledby');
     for (const state of views) {
       document.body.innerHTML = renderTool('solarSystem', { solarSystem: state });
       const svgs = [...document.querySelectorAll('svg')];
       renderedSvgCount += svgs.length;
+      for (const svg of svgs.filter(decorative)) {
+        decorativeSvgCount++;
+        expect(svg.hasAttribute('role'), svg.outerHTML).toBe(false);
+        expect(svg.parentElement.textContent.trim(), svg.outerHTML).not.toBe('');
+      }
       expect(svgs.filter((svg) => {
         const direct = (svg.getAttribute('aria-label') || '').trim();
         const labels = (svg.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
         const referenced = labels.length > 0 && labels.every(id => document.getElementById(id)?.textContent?.trim());
-        return !direct && !referenced;
+        return !decorative(svg) && !direct && !referenced;
       }).map((svg) => svg.outerHTML)).toEqual([]);
     }
     expect(renderedSvgCount).toBeGreaterThan(0);
+    expect(renderedSvgCount - decorativeSvgCount, 'named SVGs still dominate').toBeGreaterThan(decorativeSvgCount);
   });
 });

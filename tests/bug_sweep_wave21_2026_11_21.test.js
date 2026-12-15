@@ -262,7 +262,10 @@ describe('Wave 21 Bug Sweep Regressions (18 files)', () => {
 
   it('9. pyodide_runtime_module.js handles null opts, acrostic length mismatch, detached method calls, and cleans Python globals', async () => {
     const src = readSrc('pyodide_runtime_module.js');
-    const { sandbox, win } = makeSandbox({ electronAPI: {} });
+    // The desktop marker the runtime reads is window._isDesktopBundledApp (_canLoadExternalPyodide), not
+    // electronAPI. Without it the null-opts call below waits out the 30 s pyodide.js script-load timeout
+    // (the sandbox never loads a script) before it falls back to JS, so this test timed out at 5 s.
+    const { sandbox, win } = makeSandbox({ electronAPI: {}, _isDesktopBundledApp: true });
     vm.runInNewContext(src, sandbox);
     const rt = win.AlloModules.PyodideRuntime;
     expect(rt).toBeTruthy();

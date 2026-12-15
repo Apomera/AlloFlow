@@ -50,7 +50,8 @@ describe('page-image codec', () => {
     // there, so it has to travel as an argument or the encode silently falls back
     // to the canvas default (PNG) with no error.
     expect(SRC).toContain('mimeType: RENDER_IMAGE_MIME');
-    expect(SRC).toContain('quality: RENDER_IMAGE_QUALITY');
+    // 2026-12-15: 47369aed58 lets a caller pass a checked o.quality; the constant is the fallback.
+    expect(SRC).toMatch(/quality: [^\n]*\? o\.quality : RENDER_IMAGE_QUALITY,/);
     expect(SRC).toContain('canvas.toDataURL(mimeType, quality)');
   });
 });

@@ -21,7 +21,7 @@ function extractPolicyHelpers(src, endMarker) {
   const start = src.indexOf('function _alloTaggedPdfDeliveryVerdict(result)');
   const end = src.indexOf(endMarker, start);
   if (start < 0 || end < 0) throw new Error('delivery policy helpers not found');
-  return new Function(src.slice(start, end) + '\nreturn { verdict: _alloTaggedPdfDeliveryVerdict, executable: _alloExecutableActiveContentFindings };')();
+  return new Function(src.slice(start, end) + '\nreturn { verdict: _alloTaggedPdfDeliveryVerdict, executable: _alloExecutableActiveContentFindings, decision: _alloActiveContentDecision };')();
 }
 
 const pipePolicy = extractPolicyHelpers(pipeSrc, 'function _alloDeriveVerificationState');
@@ -129,7 +129,21 @@ describe('tagged-PDF verified-delivery policy', () => {
   });
 
   it('anti-drift: executable sources default to a clean rebuild with an advanced override', () => {
-    expect(pipeSrc).toContain('const _execFindings = _alloExecutableActiveContentFindings(f.result);');
+    // 2026-12-14: 311a3ff572 (2026-12-13) routed the batch gate through the fail-closed active-content
+    // decision. The executable findings come from that decision, and a missing scan also rebuilds clean.
+    expect(pipeSrc).toContain('const _acDecision = _alloActiveContentDecision(f.result);');
+    expect(pipeSrc).toContain('const _execFindings = _acDecision.executableFindings;');
+    expect(pipeSrc).toContain('if (!_acDecision.ok) {');
+    const scanned = (findings) => ({ activeContent: {
+      schema: 1, complete: true, pageScanFailures: 0, unexaminedStructures: 0, externalLinks: 0, any: findings.length > 0, findings,
+    } });
+    for (const policy of policies) {
+      const flagged = policy.decision(scanned([{ type: 'javascript', count: 1, label: 'JavaScript' }]));
+      expect(flagged).toMatchObject({ ok: false, code: 'active_content_requires_review' });
+      expect(flagged.executableFindings.map((f) => f.type)).toEqual(['javascript']);
+      expect(policy.decision(scanned([]))).toMatchObject({ ok: true, code: 'clean', executableFindings: [] });
+      expect(policy.decision({})).toMatchObject({ ok: false, code: 'active_content_scan_unavailable' });
+    }
     expect(pipeSrc).toContain('executable source actions removed');
     expect(viewSrc).toContain('Clean tagged PDF (recommended)');
     expect(viewSrc).toContain('Preserve source actions (advanced)');

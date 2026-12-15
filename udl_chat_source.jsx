@@ -2117,9 +2117,9 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                              context.LastResult = `Glossary generated with ${resultItem?.data?.length || 0} terms.`;
                              if (studentInterests.length > 0) {
                                  context.Interests = studentInterests.join(', ');
-                                 context.Instruction = "The student has specific interests. Ask if the teacher wants to adapt the Leveled Text format (e.g. Sports Commentary, Social Media Thread) to match these interests.";
+                                 context.Instruction = "The student has specific interests. Ask if the teacher wants to adapt the Adapted Text format (e.g. Sports Commentary, Social Media Thread) to match these interests.";
                              }
-                             const bridgeMsg = await generateDynamicBridge('Glossary', 'Leveled Text', context);
+                             const bridgeMsg = await generateDynamicBridge('Glossary', 'Adapted Text', context);
                              askStage(bridgeMsg, 'simplified');
                              flyToElement(getStageElementId('simplified'));
                              advanceStage('simplified');
@@ -2144,14 +2144,14 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                          context.LastResult = `Glossary generated with ${resultItem?.data?.length || 0} terms.`;
                          if (studentInterests.length > 0) {
                              context.Interests = studentInterests.join(', ');
-                             context.Instruction = "The student has specific interests. Ask if the teacher wants to adapt the Leveled Text format (e.g. Sports Commentary, Social Media Thread) to match these interests.";
+                             context.Instruction = "The student has specific interests. Ask if the teacher wants to adapt the Adapted Text format (e.g. Sports Commentary, Social Media Thread) to match these interests.";
                          }
-                         const bridgeMsg = await generateDynamicBridge('Glossary', 'Leveled Text', context);
+                         const bridgeMsg = await generateDynamicBridge('Glossary', 'Adapted Text', context);
                          askStage(bridgeMsg, 'simplified');
                          flyToElement(getStageElementId('simplified'));
                          advanceStage('simplified');
                      } else if (isNegative) {
-                         askStage("Skipping glossary. Ready for **Leveled Text**?", 'simplified');
+                         askStage("Skipping glossary. Ready for **Adapted Text**?", 'simplified');
                          flyToElement(getStageElementId('simplified'));
                          advanceStage('simplified');
                      } else {
@@ -2177,13 +2177,13 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                                      if (isShowMeMode) performHighlight('ui-tool-simplified');
                                      const context = getWorkflowContext();
                                      context.LastResult = `Text adapted for ${gradeLevel}.`;
-                                     const bridgeMsg = await generateDynamicBridge('Leveled Text', 'Visual Organizer', context);
+                                     const bridgeMsg = await generateDynamicBridge('Adapted Text', 'Visual Organizer', context);
                                      askStage(bridgeMsg, 'outline', organizerChoices());
                                      flyToElement(getStageElementId('outline'));
                                      setGuidedFlowState(prev => ({ ...prev, currentStage: 'outline', pendingContext: null }));
                                  } catch (err) {
                                      warnLog('Simplified text guided step failed', err);
-                                     sendBotMsg(t('chat_guide.flow.generation_failed') || 'Leveled Text generation failed. Try again or skip to the next step.');
+                                     sendBotMsg(t('chat_guide.flow.adapted_text_failed') || 'Adapted Text generation failed. Try again or skip to the next step.');
                                  }
                                  setIsChatProcessing(false);
                                  return;
@@ -2195,7 +2195,7 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                          if (isShowMeMode) performHighlight('ui-tool-simplified');
                          const context = getWorkflowContext();
                          context.LastResult = `Text adapted for ${gradeLevel}.`;
-                         const bridgeMsg = await generateDynamicBridge('Leveled Text', 'Visual Organizer', context);
+                         const bridgeMsg = await generateDynamicBridge('Adapted Text', 'Visual Organizer', context);
                          askStage(bridgeMsg, 'outline', organizerChoices());
                          flyToElement(getStageElementId('outline'));
                          advanceStage('outline');
@@ -2215,7 +2215,7 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                          if (isShowMeMode) performHighlight('ui-tool-simplified');
                          const context = getWorkflowContext();
                          context.LastResult = `Text adapted for ${gradeLevel}.`;
-                         const bridgeMsg = await generateDynamicBridge('Leveled Text', 'Visual Organizer', context);
+                         const bridgeMsg = await generateDynamicBridge('Adapted Text', 'Visual Organizer', context);
                          askStage(bridgeMsg, 'outline', organizerChoices());
                          flyToElement(getStageElementId('outline'));
                          advanceStage('outline');
@@ -2281,11 +2281,11 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                          sendBotMsg("Generating FAQs to clarify misconceptions...");
                          await _genTracked('faq');
                          if (isShowMeMode) performHighlight('tour-tool-faq');
-                         askStage("FAQs ready. Do you need **Writing Scaffolds**?", 'sentence-frames', scaffoldChoices());
+                         askStage("FAQs ready. Do you need **Writing Supports**?", 'sentence-frames', scaffoldChoices());
                          flyToElement(getStageElementId('sentence-frames'));
                          advanceStage('sentence-frames');
                      } else if (isNegative) {
-                         askStage("Skipping FAQs. Need **Writing Scaffolds**?", 'sentence-frames', scaffoldChoices());
+                         askStage("Skipping FAQs. Need **Writing Supports**?", 'sentence-frames', scaffoldChoices());
                          flyToElement(getStageElementId('sentence-frames'));
                          advanceStage('sentence-frames');
                      } else {
@@ -2311,7 +2311,7 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                          flyToElement(getStageElementId('timeline'));
                          advanceStage('timeline');
                      } else {
-                         askStage("Create Writing Scaffolds?", 'sentence-frames', scaffoldChoices());
+                         askStage("Create Writing Supports?", 'sentence-frames', scaffoldChoices());
                      }
                      break;
                  case 'timeline':
@@ -2394,7 +2394,7 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                              }
                          } catch (err) {
                              warnLog('Quiz guided step failed', err);
-                             sendBotMsg(t('chat_guide.flow.generation_failed') || 'Quiz generation failed. Try again or skip to the next step.');
+                             sendBotMsg(t('chat_guide.flow.quiz_failed') || 'Quiz generation failed. Try again or skip to the next step.');
                          }
                          setIsChatProcessing(false);
                          return;
@@ -2474,7 +2474,7 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                              advanceStage('done');
                          } catch (err) {
                              warnLog('Adventure guided step failed', err);
-                             sendBotMsg(t('chat_guide.flow.generation_failed') || 'Could not start Adventure Mode. Try again or use the Adventure button.');
+                             sendBotMsg(t('chat_guide.flow.adventure_failed') || 'Could not start Adventure Mode. Try again or use the Adventure button.');
                          }
                          setIsChatProcessing(false);
                          return;

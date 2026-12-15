@@ -1925,7 +1925,7 @@ const _bpToolLabel = (toolId) => ({
     simplified: 'Adapted Reading',
     glossary: 'Glossary',
     quiz: 'Quiz / Check',
-    'sentence-frames': 'Writing Scaffolds',
+    'sentence-frames': 'Writing Supports',
     outline: 'Visual Organizer',
     'lesson-plan': 'Lesson Plan',
     'note-taking': 'Note-Taking',

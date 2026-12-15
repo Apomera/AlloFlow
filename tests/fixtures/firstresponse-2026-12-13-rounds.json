@@ -1,0 +1,32 @@
+[
+ {
+  "label": "hunk 1 near line 4230",
+  "old": "\n  window.StemLab.registerTool('firstResponse', {\n    name: 'First Response Lab',\n    icon: '🚑',\n    category: 'life-skills',\n    description: 'Recognize and respond to medical emergencies. Hands-only CPR rhythm trainer, AED walkthrough, Stop the Bleed, choking, seizure, stroke, anaphylaxis. Disability-affirming peer response. Maine 911 + text-to-911. Educational only — get certified at redcross.org or heart.org.',\n    tags: ['first-aid', 'cpr', 'aed', 'emergency', 'safety', 'life-skills', 'maine', 'disability-affirming'],",
+  "new": "\n  window.StemLab.registerTool('firstResponse', { color: 'rose',\n    name: 'First Response Lab',\n    label: 'First Response Lab',\n    icon: '🚑',\n    color: 'rose',\n    category: 'life-skills',\n    description: 'Recognize and respond to medical emergencies. Hands-only CPR rhythm trainer, AED walkthrough, Stop the Bleed, choking, seizure, stroke, anaphylaxis. Disability-affirming peer response. Maine 911 + text-to-911. Educational only — get certified at redcross.org or heart.org.',\n    desc: 'Recognize and respond to medical emergencies. Hands-only CPR rhythm trainer, AED walkthrough, Stop the Bleed, choking, seizure, stroke, anaphylaxis. Disability-affirming peer response. Maine 911 + text-to-911. Educational only — get certified at redcross.org or heart.org.',\n    tags: ['first-aid', 'cpr', 'aed', 'emergency', 'safety', 'life-skills', 'maine', 'disability-affirming'],"
+ },
+ {
+  "label": "hunk 2 near line 4381",
+  "old": "          try { lsState = JSON.parse(localStorage.getItem('firstResponse.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}",
+  "new": "          try { lsState = JSON.parse(localStorage.getItem('firstResponse.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { console.warn('[FirstResponse] storage state parse failed:', (e && e.name) || 'Error'); }"
+ },
+ {
+  "label": "hunk 3 near line 4398",
+  "old": "        } catch (e) {}",
+  "new": "        } catch (e) { console.warn('[FirstResponse] state hydration failed:', (e && e.name) || 'Error'); }"
+ },
+ {
+  "label": "hunk 4 near line 4527",
+  "old": "          try { localStorage.setItem('firstResponse.state.v1', JSON.stringify(snapshot)); } catch (e) {}\n        } catch (e) {}",
+  "new": "          try { localStorage.setItem('firstResponse.state.v1', JSON.stringify(snapshot)); } catch (e) { console.warn('[FirstResponse] storage state write failed:', (e && e.name) || 'Error'); }\n        } catch (e) { console.warn('[FirstResponse] snapshot persistence failed:', (e && e.name) || 'Error'); }"
+ },
+ {
+  "label": "hunk 5 near line 4555",
+  "old": "            try { localStorage.setItem('firstResponse.state.v1', JSON.stringify(restoredSnapshot)); } catch (e) {}",
+  "new": "            try { localStorage.setItem('firstResponse.state.v1', JSON.stringify(restoredSnapshot)); } catch (e) { console.warn('[FirstResponse] restored state write failed:', (e && e.name) || 'Error'); }"
+ },
+ {
+  "label": "hunk 6 near line 4557",
+  "old": "          } catch (e) {}",
+  "new": "          } catch (e) { console.warn('[FirstResponse] restore event handler failed:', (e && e.name) || 'Error'); }"
+ }
+]

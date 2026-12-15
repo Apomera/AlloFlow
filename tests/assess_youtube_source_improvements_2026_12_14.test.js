@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const require = createRequire(import.meta.url);
@@ -12,12 +13,12 @@ const React = require(path.resolve(MODULES_DIR, 'react'));
 const ReactDOMClient = require(path.resolve(MODULES_DIR, 'react-dom/client'));
 const { act } = React;
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   ROOT,
   path.join(ROOT, 'desktop', 'web-app', 'public'),
   path.join(ROOT, 'desktop', 'web-app', 'build'),
   path.join(ROOT, 'desktop', 'app-build'),
-];
+]);
 const DELIVERABLES = [
   'utils_pure_module.js',
   'quickstart_module.js',

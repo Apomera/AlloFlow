@@ -27,7 +27,9 @@ describe('Canvas shell live-session controls', () => {
     // stack-overlapping positions.
     // Floats above wherever the tool stack really ends (it publishes the offset),
     // never under it, and steps aside while the tools panel is open.
-    expect(src).toContain("bottom:'var(--alloflow-fab-stack-clear, 5.5rem)',visibility:isFabExpanded ? 'hidden' : 'visible'");
+    // 2026-12-13 (4f44d6326a): it also steps aside while the Live Dock or another live panel is open.
+    expect(src).toMatch(/const hideFloatingDockPill = isFabExpanded \|\| /);
+    expect(src).toContain("bottom:'var(--alloflow-fab-stack-clear, 5.5rem)',visibility:hideFloatingDockPill ? 'hidden' : 'visible'");
     for (const file of ['view_fab_stack_source.jsx', 'view_fab_stack_module.js', 'desktop/web-app/public/view_fab_stack_module.js']) {
       expect(/root\.style\.setProperty\(["']--alloflow-fab-stack-clear["']/.test(readFileSync(resolve(process.cwd(), file), 'utf8')), file).toBe(true);
     }

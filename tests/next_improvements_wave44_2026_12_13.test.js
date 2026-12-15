@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -204,12 +205,12 @@ describe('Wave 44: CSV formula-injection hardening, UTF-8 BOM multilingual expor
       'packets_week_planner.js',
       'packets_class.js'
     ];
-    const dirs = [
+    const dirs = presentCopies([
       ROOT,
       path.join(ROOT, 'desktop', 'web-app', 'public'),
       path.join(ROOT, 'desktop', 'web-app', 'build'),
       path.join(ROOT, 'desktop', 'app-build')
-    ];
+    ]);
     for (const f of files) {
       const expected = sha256(path.join(ROOT, f));
       for (const dir of dirs) {

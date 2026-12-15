@@ -34,6 +34,37 @@ The dashed guide traces the ray from the Sun through the moon's center. The read
 
 This exercise temporarily places the moon near alignment at the current planet position. Sizes and distances use the demonstration scale. The shadow is a teaching approximation and has no predicted date or duration.
 
+## Saturn ring motion
+
+Choose **Saturn → Ring motion** in **Explore in 3D**. Alternatively, select a region in **Saturn Ring Explorer** and use **Watch particles in 3D**. The map shows the corresponding one-hour comparison even if WebGL is unavailable. **Back to ring map** returns focus to the launch button with the original region and viewing angle intact.
+
+### Try a comparison
+
+1. Start in **Face-on** view. The cyan circle and amber diamond mark two pieces of ice that begin on the same radial line. Predict which one will reach the starting line first.
+2. Choose **Play** or use the time slider. A solid arc shows the angle traveled. The dashed portion completes the orbit. **Trace row** shows how a row of particles at intermediate and neighboring radii bends as the ice moves. The arrows on the focused canvas rotate the camera. The arrows on the slider move the experiment clock.
+3. Choose **1 hour** to compare all pairs over the same 3,600 seconds. Each bar uses a 0–30° scale. Selecting a bar or switching pairs at this checkpoint keeps the time fixed. **One lap** jumps to the end of the inner orbit, which takes a different time for each inner radius.
+4. Try **Ride inner** or **Ride outer**. The brackets follow one enlarged particle. Watch neighboring pieces drift relative to it. Return to **Angled** or **Face-on** for the full paths. **Rewind** restores the starting alignment.
+5. Pause after moving forward and choose **Save observation**. The field journal records both radii, the elapsed time, the angles traveled, the inner lead and the model assumptions. Saving the same reading twice is disabled while it remains in the journal.
+
+### Reference values
+
+Radii are measured from Saturn’s center. The sample locations lie inside the C, B and A rings. The last pair places one sample on each side of the Cassini Division. The real division includes faint ringlets. The model leaves the gap clear.
+
+| Pair | Inner radius | Outer radius | Inner lead after one hour |
+| --- | ---: | ---: | ---: |
+| C and A | 83,500 km | 129,500 km | 25.4° |
+| C and B | 83,500 km | 105,000 km | 15.3° |
+| B and A | 105,000 km | 129,500 km | 10.1° |
+| Across the division | 114,500 km | 125,500 km | 4.2° |
+
+The model uses [JPL’s equatorial radius](https://ssd.jpl.nasa.gov/planets/phys_par.html) of 60,268 km and [JPL’s Saturn-only gravitational parameter](https://ssd.jpl.nasa.gov/sats/phys_par/) of 37,931,206.23 km³/s² (SAT441). At radius r, circular speed is √(GM/r), angular speed is √(GM/r³), and period is 2πr divided by speed. The inner particle moves faster and follows a shorter path. The lead is the difference between the unrounded angles. [NASA’s Cassini ring overview](https://science.nasa.gov/mission/cassini/science/rings/) describes the ice, differential motion and interactions with moons.
+
+The trial pauses the planet clock. One second of playback advances 30 minutes of ring time. The trial stops when the inner particle finishes a lap. Changing pairs away from the one-hour checkpoint starts a fresh trial. Camera changes preserve time. Switching to Orrery Lab and back restores the last ring camera and elapsed time, paused. The illustration uses circular orbits in one plane. It omits collisions, perturbations from moons and corrections for Saturn’s gravity field. It cannot predict a dated observation.
+
+The ring view uses the existing renderer and visibility loop. The full paths sit in Saturn’s tilted equatorial frame. The ride view reuses a finite patch of enlarged ice with illustrative spacing, colors, rotation and thickness. Large fragments use instanced geometry. Small grains use points from the same orbital data. The apparent density changes with the display budget. The selected pair follows its two continuous trajectories throughout the experiment.
+
+Regression coverage lives in [the orbital calculation tests](../tests/solar_system_ring_motion.test.js) and [the Chromium ring motion tests](../tests/e2e/115-solar-system-ring-motion.spec.ts).
+
 ## Lighting and resource use
 
 Mercury has no atmospheric shell. Atmospheric limbs depend on the view and Sun directions. Thickness, opacity, exposure, cloud patterns and ringlet contrast are illustrative. NASA’s [Earth atmosphere image](https://science.nasa.gov/earth/earth-observatory/the-top-of-the-atmosphere-7373/) shows the blue atmospheric limb.

@@ -88,7 +88,11 @@ describe('Wave 56: IEP & Family Conference .docx Export Options on packets-resul
     const { d } = bootResultsPage();
 
     // Unchanged script count (exactly 5 static <script src> tags)
-    expect(d.querySelectorAll('script').length).toBe(5);
+    // 2026-12-14: six since 47369aed58 added packets_station_bilingual.js (the page says "six scripts"; the list is
+    // pinned by tests/packets_results_page.test.js). The export options still add none: packets_docx.js stays on demand.
+    expect([...d.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual([
+      'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js',
+    ]);
 
     const fold = d.getElementById('take-more-exports');
     expect(fold).toBeTruthy();
@@ -114,7 +118,18 @@ describe('Wave 56: IEP & Family Conference .docx Export Options on packets-resul
 
     // 2026-12-01 Wave 69: unified 10-language family summary selector (added so, ht, sw, fa).
     // 2026-12-09: + Lingala, Kinyarwanda, Kirundi, Pashto (their family-summary text is in every table now).
-    expect([...langEl.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps']);
+    // 2026-12-14: + Ukrainian, Russian, Hindi, Bengali, Urdu, Nepali, Korean, Tagalog (311a3ff572). As on 12-09, a
+    // language is offered only with its text: each code has an entry in the preview table and in the .docx table.
+    const offered = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
+    expect([...langEl.options].map((o) => o.value)).toEqual(['', ...offered]);
+    const tableKeys = (file, name) => {
+      const src = read(file);
+      const at = src.indexOf('var ' + name + ' = {');
+      expect(at, name).toBeGreaterThan(-1);
+      return [...src.slice(at, src.indexOf('\n  };', at)).matchAll(/\n\s+([a-z]{2}): \{/g)].map((m) => m[1]);
+    };
+    expect(tableKeys('packets-results.js', 'REPORT_FAMILY_PREVIEW')).toEqual(offered);
+    expect(tableKeys('packets_docx.js', 'FAMILY_SUMMARY_COPY')).toEqual(offered);
     expect(langEl.value).toBe('');
 
     // Positioned above #export-docx and #export-student-docx

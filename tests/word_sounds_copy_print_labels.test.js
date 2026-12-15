@@ -101,7 +101,13 @@ describe('the lesson script', () => {
     expect(html.includes('Correction procedure'), 'the teaching sections').toBe(true);
     expect(html.includes('.border-l-4{'), 'plain CSS: the window has no Tailwind').toBe(true);
     // The Print button carries no inline handler; the window's own script listens for it.
-    expect(/<button type="button" data-ws-print-now>[^<]+<\/button>/.test(html), 'a Print button in case the dialog is refused').toBe(true);
+    // 2026-12-14: 47369aed58 writes the page through sanitizeHtml (parsed, cleaned, serialized again), so the bare
+    // attribute now reads data-ws-print-now="". The button is checked as parsed: still one, still only these attributes.
+    const printNow = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.print-bar button[data-ws-print-now]');
+    expect(printNow, 'a Print button in case the dialog is refused').toHaveLength(1);
+    expect(printNow[0].getAttributeNames()).toEqual(['type', 'data-ws-print-now']);
+    expect(printNow[0].getAttribute('type')).toBe('button');
+    expect(printNow[0].textContent).toMatch(/\S/);
     expect(html.includes("t.closest('[data-ws-print-now]');if(pr){window.print();}"), 'and it prints').toBe(true);
     expect(win.print).toHaveBeenCalledOnce();
     expect(appPrint, 'window.print() on the app is what Canvas ignores').not.toHaveBeenCalled();

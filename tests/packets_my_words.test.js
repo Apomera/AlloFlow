@@ -790,7 +790,17 @@ describe('the page as files: the one page that may reach other websites', () => 
       "sc.src = 'packets_zip.js'",
       "sc.src = 'packets_docx.js'",
     ]);
-    expect(script).not.toMatch(/\.(?:href|action|srcset)\s*=[^=]/);
+    expect(script).not.toMatch(/\.(?:action|srcset)\s*=[^=]/);
+    // 2026-12-13 (47369aed58): one .href is set, audited like the .src list above: the Direct Instruction links
+    // under the saved pictures (mkLink in drawPicturesDiActions). Each of the five goes to a named page of this site
+    // with the teacher's own saved words (letters only, checked just above it) encoded after the #. Nothing a
+    // service returns can reach it.
+    expect(script.match(/[\w$().'-]+\.href\s*=[^=][^;\n]*/g)).toEqual(['a.href = href']);
+    const diLinks = [...script.matchAll(/mkLink\('[^']*', (.*?), 'data-[a-z-]+'\)/g)].map((m) => m[1]);
+    expect(diLinks).toHaveLength(5);
+    expect(script.match(/\bmkLink\b/g)).toHaveLength(diLinks.length + 1);
+    for (const address of diLinks) expect(address).toMatch(/^'packets-[a-z-]+\.html#(?:words|rehearse)=' \+ encodeURIComponent\((?:words|singleWords)\.join\(','\)\)(?: \+ '&[a-z]+=[a-z0-9]+')?$/);
+    expect(script).toContain("if (!clean || !/^[A-Za-z][A-Za-z' -]{0,30}$/.test(clean) || seen[low] || words.length >= 20) return;");
     // Local storage holds one setting, under one key, and only when the teacher asks.
     expect(script.match(/\.setItem\(/g)).toEqual(['.setItem(']);
     expect(script).toContain("place.setItem(KEEP_KEY, JSON.stringify({ online: true }))");

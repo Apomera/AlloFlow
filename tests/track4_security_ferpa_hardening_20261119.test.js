@@ -530,8 +530,29 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
       'stem_lab/stem_tool_datalab.js',
       'stem_lab/stem_tool_probability.js',
     ];
+    // 2026-12-14: cf737513fd moved the CSV writer of the five graphing tools into the shared stem_lab/stem_graph_access.js
+    // (the app loads it as their dependency). The guard is pinned there, and each tool that offers a CSV file must write it
+    // through that helper (Coordinate Grid carried the helper copy but offers no CSV file).
+    const sharedCsvTools = ['stem_lab/stem_tool_funcgrapher.js', 'stem_lab/stem_tool_graphcalc.js', 'stem_lab/stem_tool_calculus.js',
+      'stem_lab/stem_tool_coordgrid.js', 'stem_lab/stem_tool_dataplot.js'];
+    const sharedCsv = readRepo('stem_lab/stem_graph_access.js');
+    const sharedWriter = sharedCsv.slice(sharedCsv.indexOf('function csvText(rows) {'), sharedCsv.indexOf('function downloadText('));
+    expect(sharedWriter).toContain("if (typeof v !== 'number' && /^(?:[\\t\\r\\n\\v\\f\\u00A0\\uFEFF ]*[=+\\-@|]|[\\t\\r\\n])/.test(s) && !Number.isFinite(Number(s))) s = \"'\" + s;");
+    expect(sharedCsv).toContain('csvText: csvText');
+    const stemHost = readRepo('AlloFlowANTI.txt');
     for (const rel of csvTools) {
-      expect(readRepo(rel), rel).toContain("!Number.isFinite(Number(");
+      const tool = readRepo(rel);
+      if (!sharedCsvTools.includes(rel)) {
+        expect(tool, rel).toContain("!Number.isFinite(Number(");
+        continue;
+      }
+      expect(tool, rel).toContain('var graphAccess = window.StemLab._graphAccess || window.__alloGraphAccess;');
+      expect(/text\/csv|\.csv'/.test(tool), rel + ': a CSV download goes through the shared writer').toBe(tool.includes('GA.csvText('));
+      expect(stemHost, rel).toMatch(new RegExp("'" + rel.replace(/[.]/g, '\\.') + "': \\[[^\\]]*'stem_lab/stem_graph_access\\.js'\\]"));
+      // Any CSV writer left inside the tool (Data Plot keeps one for when the helper is absent) still quotes formula cells.
+      for (const line of tool.split('\n').filter((l) => l.includes(".join(',')") && l.includes('rows.map('))) {
+        expect(line, rel).toContain("s = \"'\" + s;");
+      }
     }
   });
 
@@ -801,7 +822,12 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
     expect(vpa).toContain('if (gFont && !isDesktopOffline)');
     expect(vpa).toContain("link.referrerPolicy = 'no-referrer'");
     expect(vpa).toContain("if (e.target.value.includes('OpenDyslexic') && !isDesktopOffline)");
-    expect(vpa).toContain('Number(file.size) > 50 * 1024 * 1024');
+    // 2026-12-14: cf737513fd named the batch-upload cap; the size check still runs before the FileReader is created.
+    expect(vpa).toContain('const _BATCH_BROWSER_MAX_FILE_BYTES = 50 * 1024 * 1024;');
+    const batchRead = vpa.slice(vpa.indexOf('const _alloReadBatchFileOwned = (file, session) => new Promise((resolve) => {'));
+    const batchCapAt = batchRead.indexOf('if (file && Number(file.size) > _BATCH_BROWSER_MAX_FILE_BYTES) {');
+    expect(batchCapAt).toBeGreaterThan(-1);
+    expect(batchCapAt).toBeLessThan(batchRead.indexOf('new FileReader()'));
     expect(vpa).toContain('/^data:image\\/(png|jpe?g|gif|webp|avif);base64,/i');
     expect(vpa).toContain('/^data:audio\\/[a-z0-9.+-]+;base64,/i');
     expect(vpa).toContain('Template file exceeds 2 MB limit.');
@@ -842,6 +868,15 @@ describe('Track 4 Pass 8 security, FERPA, and supply-chain hardening (2026-11-19
       'stem_lab/stem_tool_skatelab.js',
       'stem_lab/stem_tool_weldlab.js',
     ]) {
+      if (rel === 'stem_lab/stem_tool_calculus.js') {
+        // 2026-12-14: cf737513fd moved Calculus's print window into the shared stem_graph_access.js printReport.
+        // The opener is cleared there, and the tool opens no window of its own.
+        const access = readRepo('stem_lab/stem_graph_access.js');
+        const printReport = access.slice(access.indexOf('function printReport(title, rows, extra) {'));
+        expect(printReport).toMatch(/w = window\.open\('', '_blank'\); \} catch \(e\) \{ w = null; \}\s*try \{ if \(w\) w\.opener = null; \} catch \(_\) \{\}/);
+        expect(readRepo(rel), rel).not.toContain('window.open(');
+        continue;
+      }
       expect(readRepo(rel), rel).toContain('.opener = null');
     }
   });

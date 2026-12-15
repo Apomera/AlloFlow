@@ -174,8 +174,10 @@ describe('Wave 1B — Standard packet parity and zero-bloat guarantees', () => {
     const ccc = MP.buildMathPracticePacket({ lesson: MP.lessonFromMathPractice({ loader: TH, mode: 'ccc', factSet: 'mul-7' }), loader: TH });
     const reh = MP.buildMathPracticePacket({ lesson: MP.lessonFromMathPractice({ loader: TH, mode: 'rehearsal', factSet: 'mul-7' }), loader: TH });
     // Re-pinned 2026-12-09 from 230000 (math practice file ~253 KB, as in packets_math_practice.test.js): growth from the 12-02 to 12-07 releases plus about 7-8 KB of 12-08/09 Packets loader work.
-    expect(Buffer.byteLength(ccc.html, 'utf8')).toBeLessThan(265000);
-    expect(Buffer.byteLength(reh.html, 'utf8')).toBeLessThan(265000);
+    // Re-pinned 2026-12-14 from 265000 (285,242 B; packets_math_practice.test.js went to 290000 on 12-12 at 277,734 B): the 12-12/13
+    // releases (fa4ff5a8f9, 311a3ff572, 47369aed58) grew the shell every file carries (teach cards, resume, lite mailbox turn-in).
+    expect(Buffer.byteLength(ccc.html, 'utf8')).toBeLessThan(299500);
+    expect(Buffer.byteLength(reh.html, 'utf8')).toBeLessThan(299500);
     await expectClosedVerified(ccc.html);
     await expectClosedVerified(reh.html);
   });

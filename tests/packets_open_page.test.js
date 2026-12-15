@@ -16,7 +16,8 @@ const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
 const PAGE = 'packets-open.html';
 const SCRIPT = 'packets-open.js';
-const SCRIPTS = ['packets-page.js', 'packets_verify_core.js', 'packets_handoff.js', SCRIPT];
+// 2026-12-13 (47369aed58): the page also loads its live turn-in part, packets_mailbox_lite_turnin.js (same site, deferred).
+const SCRIPTS = ['packets-page.js', 'packets_verify_core.js', 'packets_handoff.js', 'packets_mailbox_lite_turnin.js', SCRIPT];
 const RULE = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src data: blob:; font-src data:; "
   + "frame-src blob:; form-action 'none'; base-uri 'none'; connect-src https://script.google.com https://script.googleusercontent.com";
 const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
@@ -119,7 +120,9 @@ describe('the page as a file', () => {
     for (const line of read(SCRIPT).split('\n')) if (/\bAI\b/.test(line)) expect(line.trim().startsWith('//')).toBe(true);
     // The list of files it loads is the list of files it loads.
     const loads = [...doc.querySelectorAll('details.proof li')].find((li) => li.textContent.startsWith('This page loads')).textContent;
-    expect(loads).toContain('eight files');
+    // 2026-12-14: nine files and five scripts since packets_mailbox_lite_turnin.js (47369aed58); the page now says so.
+    expect(loads).toContain('nine files');
+    expect(loads).toContain('five scripts');
     for (const file of [...SCRIPTS, 'packets.css', 'packets-open.css']) expect(loads, file).toContain(file);
   });
 });

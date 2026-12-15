@@ -6627,7 +6627,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div',{style:{display:'flex',flexWrap:'wrap',gap:'4px 14px'}},
             h('span',{style:{color:'#ffce69'}},returning?'━━ Trial':'━━ Transfer'),h('span',{style:{color:'#53edff'}},returning?'◯ Full burn':'◯ Original orbit'),returning?null:h('span',{style:{color:'#c4b5fd'}},'━━ Target'),
             props.vectors?h('span',{style:{color:'#76ffae'}},'→ Velocity'):null,props.vectors?h('span',{style:{color:'#ff94d4'}},'→ Gravity'):null),
-          h('label',{style:{display:'flex',alignItems:'center',gap:10}},'View tilt '+tilt[0]+'°',h('input',{type:'range',min:0,max:70,value:tilt[0],style:{flex:1,minWidth:0},onChange:function(e){tilt[1](+e.target.value);}})),
+          h('label',{style:{display:'flex',alignItems:'center',gap:10}},'View tilt '+tilt[0]+'°',h('input',{type:'range',min:0,max:70,value:tilt[0],'aria-valuetext':tilt[0]+' degrees',style:{flex:1,minWidth:0},onChange:function(e){tilt[1](+e.target.value);}})),
           returning?h(issSecondBurnPanel,{React:React,plan:plan,trial:trial,fraction:fraction,seek:seekTrial,changeBurn:changeBurn,close:closeTrial,resetKey:preview[0].token}):h('div',null,
           h('strong',{'data-iss-phase-gap':compare.degrees,style:{fontVariantNumeric:'tabular-nums'}},phase+' · '+compare.separation.toFixed(1)+' km apart'),
           h('div',null,!transfer?'Choose a different target altitude to separate the two paths.':props.stage===0?'The cyan ring tracks a second craft in the original circle. Which craft will be ahead at arrival?':

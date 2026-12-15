@@ -769,7 +769,7 @@
     'immersive_perspective_crawl': "Teleprompter:\nScrolls text steadily upward for hands-free reading, with a toggle between flat teleprompter view and angled perspective scroll. Adjustable scroll speed, text size, and palette; starts paused under reduced motion.",
 
     // ── Concept Sort visuals (image-mode + style) ──
-    'concept_sort_image_mode': "Choose whether sort cards get AI pictures. Auto (default) adds pictures only when every card is short, 6 words or fewer, because pictures help recognition there; with longer cards the set stays text-only. Always gives every card a picture. Never keeps all cards text-only and makes the activity fastest. Tip: Always suits early readers and language learners.",
+    'concept_sort_image_mode': "Choose whether sort cards get AI pictures. Auto (default) gives every card a picture whenever image generation is available; when it is turned off or not set up, the set stays text-only. Always tries a picture for every card and tells you if any could not be made. Never keeps all cards text-only and makes the activity fastest. Each picture is one image request, so a large set takes longer. Tip: in the editor, each category has a button to add missing pictures or make new ones.",
 
     // ── Timeline (visual + game controls) ──
     'timeline_mode_info': "Choose how items are ordered. Auto-detect lets AI pick the best order for your text. You can also choose Chronological (dates, events), Procedural steps, Life cycle or developmental stages, Size or scale, Hierarchy or taxonomy, Cause and effect chain, Intensity or degree, or Narrative arc. The line under the menu explains the mode you picked. Tip: do not force Chronological on content with no dates.",

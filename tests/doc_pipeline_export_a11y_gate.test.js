@@ -352,7 +352,7 @@ describe('HTML export · axe-core WCAG 2.2 A+AA self-audit gate', () => {
     expect(vennHtml).toContain('font-size: 16px');
     expect(vennHtml).toContain('data-diagram-auto-open="large-text"');
     expect(vennHtml).toContain('transform: translateX(-50%) scale(0.82)');
-    expect(vennHtml).toContain('html[data-alloflow-theme="dark"] .venn-print-wrapper { background: #f8fafc');
+    expect(vennHtml).toContain('html[data-alloflow-theme="dark"] .venn-print-wrapper { background: #0f172a');
     expect(vennHtml).toContain('class="venn-main-title" style="margin:0; font-size: 1.9em; background:transparent; color:#0f172a');
     expect(vennHtml).toContain('class="diagram-text-fallback-body"');
   });
@@ -450,11 +450,35 @@ describe('HTML export · axe-core WCAG 2.2 A+AA self-audit gate', () => {
     }], 'Dark Venn', false, {}, { includeOutline: true, vennExportMode: 'completed' });
     const dom = new JSDOM(darkVenn, { runScripts: 'outside-only', pretendToBeVisual: true });
     const doc = dom.window.document;
-    expect(dom.window.getComputedStyle(doc.querySelector('.venn-print-wrapper')).backgroundColor).toBe('rgb(248, 250, 252)');
-    expect(dom.window.getComputedStyle(doc.querySelector('.venn-main-title')).color).toBe('rgb(15, 23, 42)');
-    expect(dom.window.getComputedStyle(doc.querySelector('.venn-set-a-title')).color).toBe('rgb(159, 18, 57)');
+    // 2026-12-14: the diagram goes dark with the page. A light panel left its item cards as dark slabs.
+    expect(dom.window.getComputedStyle(doc.querySelector('.venn-print-wrapper')).backgroundColor).toBe('rgb(15, 23, 42)');
+    expect(dom.window.getComputedStyle(doc.querySelector('.venn-main-title')).color).toBe('rgb(248, 250, 252)');
+    expect(dom.window.getComputedStyle(doc.querySelector('.venn-set-a-title')).color).toBe('rgb(248, 250, 252)');
+    expect(darkVenn).toContain('.venn-visual li { background: #1e293b !important; border-left-color: var(--venn-accent, #a78bfa) !important; }');
+    expect(darkVenn).toContain('--venn-accent: #fb7185;');
+    // A reading theme prints light; only an export that is itself Dark keeps the dark diagram on paper.
+    expect(darkVenn).toContain('@media print { html[data-alloflow-base-theme="dark"] .venn-print-wrapper { background: #0f172a');
     expect(dom.window.getComputedStyle(doc.querySelector('.diagram-text-fallback')).backgroundColor).toBe('rgb(15, 23, 42)');
     expect(dom.window.getComputedStyle(doc.querySelector('.diagram-text-fallback-body')).color).toBe('rgb(255, 255, 255)');
+    dom.window.close();
+  });
+
+  it('sets the writing-support rubric smaller than the frames and keeps its words whole', () => {
+    const rubricHtml = pipeline.generateFullPackHTML([{
+      type: 'sentence-frames', id: 'sf-rubric', title: 'Writing Supports',
+      data: {
+        mode: 'list', items: [{ text: 'I think ___ because ___.' }],
+        rubric: '| Criteria | 1 | 3 |\n|---|---|---|\n| Responsible Use | Accepts claims | Checks claims |',
+      },
+    }], 'Rubric', false, {}, { includeSentenceFrames: true, annotations: [] });
+    const dom = new JSDOM(rubricHtml);
+    const rubric = dom.window.document.querySelector('.alloflow-sf-rubric');
+    expect(rubric).not.toBeNull();
+    expect(rubric.querySelector('table')).not.toBeNull();
+    // Body text is 1em; the frames above are 1.1em. The rubric is reference material.
+    expect(rubric.getAttribute('style')).toContain('font-size:0.875em');
+    // overflow-wrap:anywhere let "Criteria" and "Responsible" break mid-word in a squeezed column.
+    expect(rubricHtml).toContain('.alloflow-sf-rubric th, .alloflow-sf-rubric td { padding: 0.5em 0.7em !important; overflow-wrap: break-word; }');
     dom.window.close();
   });
 

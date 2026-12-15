@@ -51,7 +51,8 @@ describe('adventure narrative text: sentence text is the read-aloud control (no 
       expect(spans.length).toBeGreaterThanOrEqual(2);
       expect(s).toMatch(/role[:=]\s*"button"/);
       expect(s).toMatch(/tabIndex[:=]\s*\{?0\}?/);
-      expect(s).toMatch(/e\.key === 'Enter' \|\| e\.key === ' '/);
+      // Spacing around operators is optional: the module is printed compactly since 311a3ff572 (2026-12-13).
+      expect(s).toMatch(/e\.key\s*===\s*'Enter'\s*\|\|\s*e\.key\s*===\s*' '/);
     });
     it(`${name}: global auto-read toggle and option-audio Listen button survive`, () => {
       expect(s).toMatch(/adventureAutoRead/);

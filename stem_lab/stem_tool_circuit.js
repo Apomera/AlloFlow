@@ -11436,7 +11436,7 @@ function CircuitActiveLessonLab(props) {
   function cfCsvText(value){
     // Spreadsheet programs may evaluate even quoted text as a formula.
     const text=String(value).replace(/[\r\n]/g,' ');
-    const safe=/^[\s\uFEFF]*[=+\-@]/.test(text)?"'"+text:text;
+    const safe=(/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(text)||/^[\s\uFEFF]*[=+\-@|]/.test(text))?"'"+text:text;
     return '"'+safe.replace(/"/g,'""')+'"';
   }
   function cfTrialCsv(entries){
@@ -13904,7 +13904,7 @@ function CircuitActiveLessonLab(props) {
   function cfParseProject(text){
     if(typeof text!=='string'||text.length>CF_MAX_BYTES)throw Error('Choose a Free Build file up to 512 KB.');
     let doc;
-    try{doc=JSON.parse(text.replace(/^\uFEFF/,''));}catch(_){throw Error('Choose a valid circuit JSON file.');}
+    try{doc=JSON.parse(text.replace(/^\uFEFF/,''),function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;});}catch(_){throw Error('Choose a valid circuit JSON file.');}
     if(doc?.format==='circuit-design-v1')return cfSimpleProject(parseCircuitDesign(text));
     if(doc?.format==='alloflow-connected-circuit')return cfConnectedProject(parseCircuitNetworkDesign(text));
     cfFields(doc,['format','version','design','probes','evidence','timing','challenge']);
@@ -14529,7 +14529,7 @@ function CircuitActiveLessonLab(props) {
     function save(){
       try{
         const doc=cfProjectDocument(record,writing);
-        const blob=new Blob([JSON.stringify(doc)],{type:'application/json'});
+        const blob=new Blob([JSON.stringify(doc)],{type:'application/json;charset=utf-8'});
         if(blob.size>CF_MAX_BYTES)throw Error('This project exceeds 512 KB. Save the circuit without writing.');
         cfDownload(blob,writing?'circuit-experiment.json':'circuit-project.json');message('Project download requested.');
       }catch(err){message(err.message||'Project download failed.',true);}
@@ -14537,7 +14537,7 @@ function CircuitActiveLessonLab(props) {
     function challenge(){
       try{
         const doc=cfProjectDocument({board:CF_EMPTY,probes:[],goal:record.goal,target:record.target});
-        cfDownload(new Blob([JSON.stringify(doc)],{type:'application/json'}),'circuit-challenge.json');
+        cfDownload(new Blob([JSON.stringify(doc)],{type:'application/json;charset=utf-8'}),'circuit-challenge.json');
         message('Challenge download requested. This file opens on an empty board.');
       }catch(_){message('Could not save the challenge.',true);}
     }
@@ -14798,7 +14798,7 @@ function CircuitActiveLessonLab(props) {
     function exportBlock(item){
       try{
         const doc=cfProjectDocument({board:item.board});
-        cfDownload(new Blob([JSON.stringify(doc)],{type:'application/json'}),'circuit-block.json');
+        cfDownload(new Blob([JSON.stringify(doc)],{type:'application/json;charset=utf-8'}),'circuit-block.json');
         say('Circuit file requested. Use Files and Place as block to use it later.');
       }catch(_){say('Could not save this block to a file.');}
     }

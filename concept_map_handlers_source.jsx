@@ -826,7 +826,7 @@ const handleBatchGenerateForRoster = async (resourceTypes = ['simplified'], deps
                               : type === 'quiz'
                                   ? tr(t, 'output.quiz', 'Quiz')
                                   : type === 'sentence-frames'
-                                      ? tr(t, 'output.sentence_frames', 'Sentence Frames')
+                                      ? tr(t, 'output.sentence_frames', 'Writing Supports')
                                       : type;
                       if (typeof setGenerationStep === 'function') {
                           setGenerationStep(tr(t, 'roster.batch_step', '{type} for "{group}" ({current}/{total})', {

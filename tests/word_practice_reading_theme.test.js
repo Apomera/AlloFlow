@@ -6,7 +6,9 @@ const source = ['word_practice_core.js', 'word_practice_ui.js'].map(file => read
 const output = 'tmp/word-practice-reading-theme';
 let browser;
 beforeAll(async () => { mkdirSync(output, { recursive: true }); browser = await chromium.launch({ headless: true }); }, 60_000);
-afterAll(async () => { await browser?.close(); });
+// 2026-12-14: the same 60 s as the sibling browser suites give this hook. Closing Chromium alone (a blank page, no
+// product code) took 7.6 to 26.7 s on the loaded machine, past the default 10 s hook budget, with both tests green.
+afterAll(async () => { await browser?.close(); }, 60_000);
 
 async function open() {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, reducedMotion: 'reduce' });
@@ -63,7 +65,13 @@ describe('presenter reading preferences', () => {
       await player.getByLabel('Card font', { exact: true }).selectOption('default');
       await player.getByLabel('Card style', { exact: true }).selectOption('paper');
       await stage.scrollIntoViewIfNeeded(); await page.screenshot({ path: output + '/live-dark-bionic.png' });
+      // 2026-12-14: Escape now stands down one layer at a time (311a3ff572, 47369aed58): with focus in the open
+      // appearance panel the first press closes that panel and returns focus to its summary; the next closes the dialog.
       await page.keyboard.press('Escape');
+      expect(await page.locator('.awp-appearance-panel').evaluate(panel => !panel.open && document.activeElement === panel.querySelector('summary'))).toBe(true);
+      expect(await page.evaluate(() => readingListenerCount())).toBeGreaterThan(0);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => readingListenerCount() === 0, null, { timeout: 5000 });
       expect(await page.evaluate(() => readingListenerCount())).toBe(0);
     } finally { await page.close(); }
   }, 45_000);

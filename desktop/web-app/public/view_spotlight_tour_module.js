@@ -1566,7 +1566,7 @@ function HelpModeBanner({
       }
       setRunTour(true);
     },
-    className: `min-h-9 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${theme === 'contrast' ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : theme === 'dark' ? 'border-indigo-400 bg-indigo-600 text-white hover:bg-indigo-500 focus-visible:ring-indigo-300' : 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-700'}`
+    className: `min-h-9 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${theme === 'contrast' ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : theme === 'dark' ? 'border-indigo-400 bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-indigo-300' : 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-700'}`
   }, (isTeacherMode || isIndependentMode) && tourResumeStep > 0 ? t('tour.resume_tour_step', {
     step: tourResumeStep + 1
   }) || `Resume Tour (${tourResumeStep + 1})` : t('tour.start_tour') || 'Start Tour'), /*#__PURE__*/React.createElement("button", {

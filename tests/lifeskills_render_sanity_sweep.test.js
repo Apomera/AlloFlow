@@ -111,7 +111,8 @@ describe('Life Skills Lab render-sanity sweep (all 33 tabs)', () => {
       active = null;
     }
     expect(failures, failures.join('\n')).toEqual([]);
-  });
+  // 2026-12-14: 33 mounts take 4.4-6 s on a busy machine, either side of the default 5 s limit.
+  }, 30000);
 
   it('renders every tab with all 17 3D inspection overlays and the Fault Quiz enabled without leaking garbage tokens', () => {
     resetStemLab();
@@ -147,13 +148,16 @@ describe('Life Skills Lab render-sanity sweep (all 33 tabs)', () => {
       { label: 'true', v: () => true },
     ];
     const failures = [];
+    let slowest = { ms: 0, at: '' };
     for (const tab of TAB_IDS) {
       for (const hv of HOSTILE) {
         const state = { tab };
         for (const k of keys) state[k] = hv.v();
         let m = null;
+        const t0 = Date.now();
         try {
           m = mount(cfg, state);
+          if (Date.now() - t0 > slowest.ms) slowest = { ms: Date.now() - t0, at: tab + ' @' + hv.label };
           const hits = findGarbage(m.host, m.errors);
           if (hits.length) failures.push(tab + ' @' + hv.label + ' -> ' + hits.slice(0, 3).join(' | '));
         } catch (err) {
@@ -165,5 +169,8 @@ describe('Life Skills Lab render-sanity sweep (all 33 tabs)', () => {
       }
     }
     expect(failures, failures.join('\n')).toEqual([]);
-  });
+    // 2026-12-14: 264 mounts (33 tabs x 8 values) take 9-22 s here and pass, so the default 5 s limit always cut the
+    // test off (CI: "Test timed out in 5000ms"). The hang guard is now per mount: none may take the old whole budget.
+    expect(slowest.ms, 'slowest mount: ' + slowest.at).toBeLessThan(5000);
+  }, 180000);
 });

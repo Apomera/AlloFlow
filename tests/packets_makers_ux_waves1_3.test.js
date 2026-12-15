@@ -116,7 +116,8 @@ describe('Wave 1-3: shared starter word sets and present-export relief', () => {
 
     const peBytes = statSync('packets-present-export.js').size;
     // Re-pinned 2026-12-09 from 55000 (104,045 B): features, not builder copies; see packets_present_shared_setup_2026_11_16.test.js.
-    expect(peBytes).toBeLessThan(115000);
+    // Re-pinned 2026-12-14 from 115000 (131,705 B): 12-12/13 DI word-card script, Drive handoff and studio links; same cap as that test.
+    expect(peBytes).toBeLessThan(138500);
     const peHtml = parse('packets-present-export.html');
     const scripts = [...peHtml.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
     expect(scripts.indexOf('packets_word_starters.js')).toBeGreaterThanOrEqual(0);

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // Math fact practice on the Packets site, 2026-11-11: the two practice activities of the take-home engine
 // (word_sounds_take_home/check_adapters/math_ccc.js and math_rehearsal.js, built into
@@ -129,7 +130,7 @@ describe('the two practice activities in the engine', () => {
         + '\n    return module.exports;\n  })();';
       expect(loaderSrc.includes(expectedBlock), id + ' embedded verbatim in word_sounds_take_home_loader.js').toBe(true);
     }
-    for (const mirror of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+    for (const mirror of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
       const file = mirror + '/word_sounds_take_home_loader.js';
       if (existsSync(file)) expect(read(file) === read('word_sounds_take_home_loader.js'), file).toBe(true);
     }
@@ -665,6 +666,10 @@ function wordsOf(doc) {
     .split('Word Reading Check').join('')
     .split('STEM Quick Checks').join('')
     .split('STEM quick checks').join('')
+    // 2026-12-14: .top-menu links to "Offline Quiz & Paper Exit Ticket" (packets-quiz-export.html, added 12-13) and
+    // "RTI studies and local norms" (packets-rti.html, added 12-12): other tools in nav, not what this page calls its own files.
+    .split('Offline Quiz & Paper Exit Ticket').join('')
+    .split('RTI studies and local norms').join('')
     .split('Math Check').join('');
 }
 function openPage(options = {}) {

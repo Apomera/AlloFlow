@@ -167,7 +167,9 @@ describe('module records manager (finding 6)', () => {
     'safeRemoveItem', 'setLastLinkUndo'];
 
   function runHandler(target, confirmAnswer, world = {}) {
-    const fnSrc = extractDecl(ac, 'const handleRemoveStudentRecords = async () => {');
+    // 2026-12-13 (47369aed58): the success toast is localized through tr(), the module's own translator.
+    const fnSrc = extractDecl(ac, 'function _acWsText(t, key, fallback, params)') + ' var tr = _acWsText; '
+      + extractDecl(ac, 'const handleRemoveStudentRecords = async () => {');
     const calls = { deleted: [], toasts: [], cleared: [], confirmations: [], sessionRemoved: [], localRemoved: [], undoState: 'unchanged' };
     const fingerprint = 'sha256:' + 'a'.repeat(64);
     let cbm = world.cbm || { [target]: [{ score: 90 }], Heron: [] };

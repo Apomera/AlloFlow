@@ -112,7 +112,13 @@ describe('Wave 70 — Expanded Unit Playlists (7 Curated Arcs & 34 Catalog Stage
       expect(catalogIds, `stage ${id}`).toContain(id);
     }
 
-    expect(PL.STARTER_ARCS).toHaveLength(7);
+    // 2026-12-14: 12 since the 2026-12-13 DI breadth waves (311a3ff572) added 5 explicit K-8 DI arcs; the same count
+    // is pinned by packets_wave14_playlist_packs_2026_11_24.test.js. The seven of Wave 70 are still the first seven.
+    expect(PL.STARTER_ARCS.map((a) => a.id)).toEqual([
+      'arc_sci_lit_g35', 'arc_frac_area_g46', 'arc_evidence_civics_g68', 'arc_transition_focus',
+      'arc_early_elem_g23', 'arc_stem_engineering_g58', 'arc_community_indep_g912',
+      'arc_math_cra_di_g35', 'arc_lit_comp_di_g46', 'arc_foundations_di_k2', 'arc_stem_life_di_g58', 'arc_algebra_integers_di_g68',
+    ]);
     for (const arcId of ['arc_early_elem_g23', 'arc_stem_engineering_g58', 'arc_community_indep_g912']) {
       const arc = PL.arcById(arcId);
       expect(arc, `arc ${arcId}`).toBeTruthy();

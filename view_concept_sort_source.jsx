@@ -439,6 +439,56 @@ var _lazyIcon = function (name) {
     var reviewFilter = _reviewFilterState[0], setReviewFilter = _reviewFilterState[1];
     var _openRefineItemState = React.useState(null);
     var openRefineItemId = _openRefineItemState[0], setOpenRefineItemId = _openRefineItemState[1];
+    // Images for a whole category: one card at a time through the host's own image handler.
+    // It stops at the first card that fails, so a quota limit is not hit again and again.
+    var _csImgBatchState = React.useState(null);
+    var csImgBatch = _csImgBatchState[0], setCsImgBatch = _csImgBatchState[1];
+    var _csImgNoteState = React.useState(null);
+    var csImgNote = _csImgNoteState[0], setCsImgNote = _csImgNoteState[1];
+    var _csImgConfirmState = React.useState(null);
+    var csImgConfirmCat = _csImgConfirmState[0], setCsImgConfirmCat = _csImgConfirmState[1];
+    var csImgBatchRef = React.useRef(null);
+    React.useEffect(function () {
+      return function () { if (csImgBatchRef.current) { csImgBatchRef.current.stop = true; csImgBatchRef.current.gone = true; } };
+    }, []);
+    React.useEffect(function () {
+      // Another activity is open: a batch for the last one stops, and its note goes.
+      if (csImgBatchRef.current) csImgBatchRef.current.stop = true;
+      setCsImgNote(null);
+      setCsImgConfirmCat(null);
+    }, [generatedContent && generatedContent.id]);
+    var csFillText = function (key, fallback, vars) {
+      return _conceptSortText(t, key, fallback).replace(/\{(\w+)\}/g, function (m, name) { return vars && vars[name] != null ? String(vars[name]) : m; });
+    };
+    var csRunCategoryImages = async function (cat, cards) {
+      if (csImgBatchRef.current || !cards.length) return;
+      var token = { stop: false, gone: false };
+      csImgBatchRef.current = token;
+      var done = 0, failedOn = null;
+      setCsImgConfirmCat(null);
+      setCsImgNote(null);
+      setCsImgBatch({ catId: cat.id, done: 0, total: cards.length });
+      for (var n = 0; n < cards.length; n++) {
+        var ok = false;
+        try { ok = (await csRegenerateItemImage(cards[n], { quiet: true })) === true; } catch (_) { ok = false; }
+        if (ok) done += 1;
+        else if (!token.stop) failedOn = String(cards[n].content || '');
+        if (token.stop || !ok) break;
+        setCsImgBatch({ catId: cat.id, done: done, total: cards.length });
+      }
+      csImgBatchRef.current = null;
+      if (token.gone) return;
+      setCsImgBatch(null);
+      setCsImgNote({
+        catId: cat.id,
+        warn: failedOn !== null,
+        text: failedOn !== null
+          ? csFillText('concept_sort.cat_images_stopped_failed', 'Made {done} of {total} images, then stopped: the image for “{card}” could not be made. Wait a minute and try again.', { done: done, total: cards.length, card: failedOn })
+          : token.stop
+            ? csFillText('concept_sort.cat_images_stopped', 'Stopped. Made {done} of {total} images.', { done: done, total: cards.length })
+            : csFillText(done === 1 ? 'concept_sort.cat_images_done_one' : 'concept_sort.cat_images_done', done === 1 ? 'Made 1 image.' : 'Made {done} images.', { done: done })
+      });
+    };
     var _speakingCsState = React.useState(false);
     var isSpeakingCs = _speakingCsState[0], setIsSpeakingCs = _speakingCsState[1];
     var krRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
@@ -848,7 +898,37 @@ var csAddTyped = function (catId, text, categories) {
           return <div key={cat.id} data-help-key="concept_sort_category" data-karaoke-active={isReviewCatActive ? 'true' : undefined} data-concept-sort-uncategorized={cat.__orphans ? 'true' : undefined} className={`bg-white rounded-xl border-2 ${isReviewCatActive ? 'border-amber-400 ring-2 ring-amber-400' : cat.__orphans ? 'border-rose-300' : 'border-slate-200'} shadow-sm overflow-hidden`}><div data-concept-sort-cat-header="true" className={`flex flex-wrap items-center gap-2 px-3 py-2 border-b border-slate-100 ${colorClass}`}>{cat.__orphans ? <h4 className="flex-1 font-bold text-sm">⚠ {cat.label}</h4> : isEditingLabel ? <ConceptSortTextEditor key={editKey('category', cat.id)} value={csEdit.text} label={_conceptSortText(t, 'a11y.edit_category_name', 'Edit category name') + ': ' + cat.label} t={t} onChange={text => setCsEdit({kind:'category',id:cat.id,text})} onSave={(text, restore) => finishEdit('category',cat.id,text,true,restore)} onCancel={() => finishEdit('category',cat.id,csEdit.text,false,true)} /> : <button type="button" data-concept-sort-edit="category" data-concept-sort-edit-id={cat.id} ref={editButtonRef('category',cat.id)} onClick={() => beginEdit('category',cat.id,cat.label)} className="flex-1 text-start font-bold text-sm hover:underline decoration-dashed underline-offset-4 truncate" style={{minHeight:44,minWidth:0}} title={t('concept_sort.rename_category') || 'Rename category'} aria-label={`${t('concept_sort.rename_category') || 'Rename category'} ${cat.label}`}>{bt(cat.label)}</button>}<span className="text-xs font-bold whitespace-nowrap">{t('concept_sort.item_count', { count: catItems.length }) || `${catItems.length} item(s)`}</span>{!cat.__orphans && <button type="button" onClick={() => {
                 setCsAddingCatId(cat.id);
                 setCsAddingText('');
-              }} className="min-h-11 px-3 py-1 rounded-full bg-white/70 text-xs font-bold hover:bg-white border border-current/20 disabled:opacity-50 disabled:cursor-not-allowed" title={t('concept_sort.add_item_to_category') || 'Add item to this category'} aria-label={`${t('concept_sort.add_item_to') || 'Add item to'} ${cat.label}`} disabled={csBusyId === '__adding__'}>＋ {t('common.add') || 'Add'}</button>}{!cat.__orphans && typeof csDeleteCategory === 'function' && <button type="button" data-help-key="concept_sort_delete_category" onClick={() => csDeleteCategory(cat.id)} className="min-h-11 px-3 py-1 rounded-full bg-white/70 text-xs font-bold hover:bg-white border border-current/20" title={t('concept_sort.delete_category_hint') || 'Delete this category. Its cards move to Uncategorized.'} aria-label={`${t('concept_sort.delete_category') || 'Delete category'} ${cat.label}`}>{t('common.delete') || 'Delete'}</button>}</div><div data-concept-sort-cat-body="true" className="p-2 space-y-1.5 bg-slate-50/50">{cat.__orphans && <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded p-2">{t('concept_sort.uncategorized_help') || 'These cards match no category, so students will not see them. Choose a category for each card.'}</p>}{catItems.length === 0 && !isAddingHere && <div className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded p-2 text-center">⚠ {t('concept_sort.empty_category_warning') || 'No items in this category. Students will see an empty column.'}</div>}{catItems.map(item => {
+              }} className="min-h-11 px-3 py-1 rounded-full bg-white/70 text-xs font-bold hover:bg-white border border-current/20 disabled:opacity-50 disabled:cursor-not-allowed" title={t('concept_sort.add_item_to_category') || 'Add item to this category'} aria-label={`${t('concept_sort.add_item_to') || 'Add item to'} ${cat.label}`} disabled={csBusyId === '__adding__'}>＋ {t('common.add') || 'Add'}</button>}{!cat.__orphans && allCatItems.length > 0 && (() => {
+                const missing = allCatItems.filter(item => !item.image);
+                const running = !!csImgBatch && csImgBatch.catId === cat.id;
+                const confirming = !running && csImgConfirmCat === cat.id;
+                const targets = missing.length ? missing : allCatItems;
+                const blocked = !running && (!!csImgDoor?.disabled || !!csImgBatch || !!csBusyId);
+                const label = running
+                  ? csFillText('concept_sort.cat_images_stop', 'Stop ({done}/{total})', { done: csImgBatch.done, total: csImgBatch.total })
+                  : missing.length
+                    ? csFillText(missing.length === 1 ? 'concept_sort.cat_images_add_one' : 'concept_sort.cat_images_add', missing.length === 1 ? 'Add 1 image' : 'Add {count} images', { count: missing.length })
+                    : confirming
+                      ? csFillText('concept_sort.cat_images_replace_confirm', 'Replace all {count}?', { count: allCatItems.length })
+                      : _conceptSortText(t, 'concept_sort.cat_images_redo', 'New images');
+                const hint = running
+                  ? _conceptSortText(t, 'concept_sort.cat_images_stop_hint', 'Stop after the image being made now')
+                  : missing.length
+                    ? _conceptSortText(t, 'concept_sort.cat_images_add_hint', 'Make an AI image for each card in this category that has none')
+                    : _conceptSortText(t, 'concept_sort.cat_images_redo_hint', 'Make a new AI image for every card in this category. The images there now are replaced.');
+                return <button type="button" data-concept-sort-cat-images={cat.id} data-concept-sort-cat-images-state={running ? 'running' : confirming ? 'confirm' : missing.length ? 'add' : 'redo'} disabled={blocked} onBlur={() => { if (confirming) setCsImgConfirmCat(null); }} onClick={() => {
+                  if (running) { if (csImgBatchRef.current) csImgBatchRef.current.stop = true; return; }
+                  if (!missing.length && !confirming) { setCsImgConfirmCat(cat.id); return; }
+                  csRunCategoryImages(cat, targets);
+                }} className={`min-h-11 px-3 py-1 rounded-full text-xs font-bold border border-current/20 disabled:opacity-50 disabled:cursor-not-allowed ${confirming ? 'bg-amber-100 hover:bg-amber-200' : 'bg-white/70 hover:bg-white'}`} title={(!running && csImgDoor?.disabled && csImgDoor.title) || hint} aria-label={`${label}: ${cat.label}. ${hint}`}><span aria-hidden="true">{running ? '⏹' : missing.length ? '🖼️' : '🔄'}</span> {label}</button>;
+              })()}{!cat.__orphans && typeof csDeleteCategory === 'function' && <button type="button" data-help-key="concept_sort_delete_category" onClick={() => csDeleteCategory(cat.id)} className="min-h-11 px-3 py-1 rounded-full bg-white/70 text-xs font-bold hover:bg-white border border-current/20" title={t('concept_sort.delete_category_hint') || 'Delete this category. Its cards move to Uncategorized.'} aria-label={`${t('concept_sort.delete_category') || 'Delete category'} ${cat.label}`}>{t('common.delete') || 'Delete'}</button>}{!cat.__orphans && (() => {
+                const running = !!csImgBatch && csImgBatch.catId === cat.id;
+                const note = !running && csImgNote && csImgNote.catId === cat.id ? csImgNote : null;
+                const text = running
+                  ? csFillText('concept_sort.cat_images_progress', 'Making image {n} of {total}…', { n: Math.min(csImgBatch.done + 1, csImgBatch.total), total: csImgBatch.total })
+                  : (note ? note.text : '');
+                return <div role="status" aria-live="polite" data-concept-sort-cat-images-status={cat.id} className={text ? `basis-full text-xs font-semibold rounded p-2 border ${note && note.warn ? 'text-amber-900 bg-amber-50 border-amber-300' : 'text-indigo-900 bg-white border-indigo-200'}` : 'sr-only'}>{text}</div>;
+              })()}</div><div data-concept-sort-cat-body="true" className="p-2 space-y-1.5 bg-slate-50/50">{cat.__orphans && <p className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded p-2">{t('concept_sort.uncategorized_help') || 'These cards match no category, so students will not see them. Choose a category for each card.'}</p>}{catItems.length === 0 && !isAddingHere && <div className="text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded p-2 text-center">⚠ {t('concept_sort.empty_category_warning') || 'No items in this category. Students will see an empty column.'}</div>}{catItems.map(item => {
                 const isEditingItem = csEdit && csEdit.kind === 'item' && csEdit.id === item.id;
                 const isBusy = csBusyId === item.id;
                 const rawRefine = Object.prototype.hasOwnProperty.call(csRefinementInputs, item.id) ? csRefinementInputs[item.id] : '';
@@ -865,7 +945,7 @@ var csAddTyped = function (catId, text, categories) {
                         const f = e.target.files && e.target.files[0];
                         if (f) csUploadItemImage(item.id, f);
                         e.target.value = '';
-                      }} />{item.image && <button type="button" onClick={() => csClearItemImage(item.id)} disabled={isBusy} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 inline-flex items-center justify-center" title={t("a11y.clear_image")} aria-label={_conceptSortText(t, "a11y.clear_image", "Clear image") + ": " + item.content}><span aria-hidden="true">🚫</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_clear_img', 'Clear img')}</span></button>}{item.image && csRefineItemImage && <button type="button" onClick={() => setOpenRefineItemId(prev => prev === item.id ? null : item.id)} disabled={isBusy || !!csEditDoor?.disabled} hidden={!!csEditDoor?.disabled} aria-expanded={openRefineItemId === item.id || Boolean(refineInput.trim())} data-concept-sort-action data-concept-sort-refine-toggle={item.id} style={{minWidth:44,minHeight:44,flexShrink:0}} className={`rounded px-2 gap-1 text-sm disabled:opacity-30 ${csEditDoor?.disabled ? 'hidden' : 'inline-flex'} items-center justify-center ${openRefineItemId === item.id || refineInput.trim() ? 'bg-amber-100 text-amber-900' : 'hover:bg-amber-50 text-amber-800'}`} title={csEditDoor?.title || t('concept_sort.refine_prompt_for') || 'Edit image with AI prompt'} aria-label={`${t('concept_sort.refine_prompt_for') || 'Image edit prompt for'} ${item.content}`}><span aria-hidden="true">✏️</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_edit_img', 'Edit img')}</span></button>}{item.image && csRefineItemImage && <button type="button" onClick={() => csRefineItemImage(item.id, "Remove all text, labels, letters, and words from the image. Keep the illustration clean.")} disabled={isBusy || !!csEditDoor?.disabled} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-red-50 text-red-700 disabled:opacity-30 inline-flex items-center justify-center" title={csEditDoor?.title || t("a11y.auto_remove_text")} aria-label={_conceptSortText(t, "a11y.auto_remove_text", "Auto-remove text from image") + ": " + item.content}><span aria-hidden="true">🔤⃠</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_no_text', 'No text')}</span></button>}<button type="button" onClick={() => csDeleteItem(item.id)} disabled={isBusy} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-rose-50 text-rose-700 disabled:opacity-30 inline-flex items-center justify-center" title={t("a11y.delete_item")} aria-label={_conceptSortText(t, "a11y.delete_item", "Delete this item") + ": " + item.content}><span aria-hidden="true">🗑</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'common.delete', 'Delete')}</span></button></div>{item.image && csRefineItemImage && <div hidden={!!csEditDoor?.disabled || (openRefineItemId !== item.id && !refineInput.trim())} className={`${(!!csEditDoor?.disabled || (openRefineItemId !== item.id && !refineInput.trim())) ? 'hidden' : 'flex'} items-center gap-1 pl-1 pr-1`}><input type="text" value={refineInput} onChange={e => setCsRefinementInputs(prev => Object.assign({}, prev, {
+                      }} />{item.image && <button type="button" onClick={() => csClearItemImage(item.id)} disabled={isBusy} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 inline-flex items-center justify-center" title={t("a11y.clear_image")} aria-label={_conceptSortText(t, "a11y.clear_image", "Clear image") + ": " + item.content}><span aria-hidden="true">🚫</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_clear_img', 'Clear img')}</span></button>}{item.image && csRefineItemImage && <button type="button" onClick={() => setOpenRefineItemId(prev => prev === item.id ? null : item.id)} disabled={isBusy || !!csEditDoor?.disabled} hidden={!!csEditDoor?.disabled} aria-expanded={openRefineItemId === item.id || Boolean(refineInput.trim())} data-concept-sort-action data-concept-sort-refine-toggle={item.id} style={{minWidth:44,minHeight:44,flexShrink:0}} className={`rounded px-2 gap-1 text-sm disabled:opacity-30 ${csEditDoor?.disabled ? 'hidden' : 'inline-flex'} items-center justify-center ${openRefineItemId === item.id || refineInput.trim() ? 'bg-amber-100 text-amber-900' : 'hover:bg-amber-50 text-amber-800'}`} title={csEditDoor?.title || t('concept_sort.refine_prompt_for') || 'Edit image with AI prompt'} aria-label={`${t('concept_sort.refine_prompt_for') || 'Image edit prompt for'} ${item.content}`}><span aria-hidden="true">✏️</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_edit_img', 'Edit img')}</span></button>}{item.image && csRefineItemImage && <button type="button" onClick={() => csRefineItemImage(item.id, "Remove all text, labels, letters, and words from the image. Keep the illustration clean.")} disabled={isBusy || !!csEditDoor?.disabled} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-amber-50 text-amber-800 disabled:opacity-30 inline-flex items-center justify-center" title={csEditDoor?.title || t("a11y.auto_remove_text")} aria-label={_conceptSortText(t, "a11y.auto_remove_text", "Auto-remove text from image") + ": " + item.content}><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M5 6h14M12 6v13" /><path d="M4 21 20 3" /></svg><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'concept_sort.action_no_text', 'Remove text')}</span></button>}{typeof props.csSetItemAskReason === 'function' && <button type="button" onClick={() => props.csSetItemAskReason(item.id, item.askReason !== true)} disabled={isBusy} data-concept-sort-action data-concept-sort-ask-reason={item.id} aria-pressed={item.askReason === true} style={{minWidth:44,minHeight:44,flexShrink:0,boxShadow:item.askReason === true ? 'inset 0 0 0 2px currentColor' : undefined}} className={"rounded px-2 gap-1 text-sm disabled:opacity-30 inline-flex items-center justify-center " + (item.askReason === true ? "bg-indigo-100 text-indigo-900 hover:bg-indigo-200" : "text-indigo-800 hover:bg-indigo-50")} title={_conceptSortText(t, 'concept_sort.ask_reason', 'Ask students why this card fits')} aria-label={_conceptSortText(t, 'concept_sort.ask_reason', 'Ask students why this card fits') + ": " + item.content}><span aria-hidden="true">💬</span>{item.askReason === true && <span aria-hidden="true" data-concept-sort-ask-reason-on="true" className="text-xs font-black">✓</span>}<span className={item.askReason === true ? "text-xs font-bold" : "hidden xl:inline text-xs font-semibold"}>{_conceptSortText(t, 'concept_sort.ask_reason_short', 'Ask why')}</span></button>}<button type="button" onClick={() => csDeleteItem(item.id)} disabled={isBusy} data-concept-sort-action style={{minWidth:44,minHeight:44,flexShrink:0}} className="rounded px-2 gap-1 text-sm hover:bg-rose-50 text-rose-700 disabled:opacity-30 inline-flex items-center justify-center" title={t("a11y.delete_item")} aria-label={_conceptSortText(t, "a11y.delete_item", "Delete this item") + ": " + item.content}><span aria-hidden="true">🗑</span><span className="hidden xl:inline text-xs font-semibold">{_conceptSortText(t, 'common.delete', 'Delete')}</span></button></div>{item.image && csRefineItemImage && <div hidden={!!csEditDoor?.disabled || (openRefineItemId !== item.id && !refineInput.trim())} className={`${(!!csEditDoor?.disabled || (openRefineItemId !== item.id && !refineInput.trim())) ? 'hidden' : 'flex'} items-center gap-1 pl-1 pr-1`}><input type="text" value={refineInput} onChange={e => setCsRefinementInputs(prev => Object.assign({}, prev, {
                       [item.id]: e.target.value
                     }))} onKeyDown={e => {
                       if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;

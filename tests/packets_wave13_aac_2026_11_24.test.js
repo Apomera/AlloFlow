@@ -645,7 +645,12 @@ describe('Wave 13 Educator/SLP/Family Maker Page (packets-aac.html), Printable B
     const reopenInput = doc.getElementById('reopen-file');
     Object.defineProperty(reopenInput, 'files', { value: [reopenFile], configurable: true });
     reopenInput.dispatchEvent(new win.Event('change', { bubbles: true }));
-    await new Promise((r) => setTimeout(r, 30));
+    // 2026-12-14: was a fixed 30 ms sleep. The saved board is 362,680 B now (the loader went 932 KB -> 1.46 MB since
+    // this test was written) and FileReader + readAacPacket take about 110 ms when the whole file runs. Wait for the
+    // line itself, for at most 4 s; what is asserted is unchanged.
+    for (const t0 = Date.now(); !doc.getElementById('reopen-line').textContent && Date.now() - t0 < 4000;) {
+      await new Promise((r) => setTimeout(r, 10));
+    }
     expect(doc.getElementById('reopen-line').textContent).toContain('Saved Sensory Board');
     expect(doc.getElementById('reopen-line').textContent).toContain('3x3');
   });

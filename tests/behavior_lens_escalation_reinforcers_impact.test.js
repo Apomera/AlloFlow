@@ -40,7 +40,12 @@ describe('escalation cycle', () => {
       { __durable: durable, DualLabel: () => null, tt: (key, en) => spanish[key] || en, askBehaviorLensConfirmation: async (msg, o) => { asked.push(o.title); return confirm; } });
     return { q, asked, toasts, sent: () => sent };
   }
-  const personalize = async q => { await q.all(n => n.type === 'button' && /Personalize/.test(q.text(n)))[0].props.onClick(); await flush(); q.render(); };
+  // 2026-12-12 (cf737513fd): "Personalize Offline (ABC/BIP)" now sits before the AI button. These tests are about the AI reply.
+  const personalize = async q => {
+    const aiButtons = q.all(n => n.type === 'button' && /Personalize/.test(q.text(n)) && !n.props['data-bl-cycle-personalize-offline']);
+    expect(aiButtons).toHaveLength(1);
+    await aiButtons[0].props.onClick(); await flush(); q.render();
+  };
 
   it('keeps only the seven phases, as text', () => {
     expect(ns('BehaviorLensEscalation').cleanEscalationReply(JSON.parse(reply))).toEqual({ Calm: { signs: 'Hums while working', response: 'Praise the humming quietly' }, Peak: { signs: 'Throws chair', response: 'Clear the room' } });

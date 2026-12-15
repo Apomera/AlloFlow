@@ -1643,6 +1643,19 @@
       if (typeof cb === 'function') cb();
     });
 
+    // 2026-12-14: hand the sounds taught here to the maker, as the warm-up of the student's practice file.
+    var useSoundsBtn = mk('button', 'btn', 'Warm up taught sounds in the practice file');
+    useSoundsBtn.type = 'button';
+    useSoundsBtn.id = 'sts-use-sounds';
+    useSoundsBtn.hidden = true;
+    useSoundsBtn.addEventListener('click', function () {
+      var cb = ui.sourceState && ui.sourceState.onUseSounds;
+      var list = taughtSoundsForWarmup();
+      if (typeof cb !== 'function' || !list.length) return;
+      cb(list);
+      setStatus('The practice file will warm up ' + list.map(soundDisplay).join(', ') + ' before Question 1. Choose Back to maker to make the file.');
+    });
+
     var returnWordBtn = mk('button', 'btn btn-primary', '');
     returnWordBtn.type = 'button';
     returnWordBtn.id = 'sts-return-word';
@@ -1657,7 +1670,7 @@
       }
     });
 
-    actions.append(backBtn, returnWordBtn, playAllBtn, stopBtn, slowBtn, spellBtn, picBtn, projectorBtn, saveOneBtn, saveAllBtn, printBtn, openScriptBtn);
+    actions.append(backBtn, returnWordBtn, playAllBtn, stopBtn, slowBtn, spellBtn, picBtn, projectorBtn, saveOneBtn, saveAllBtn, printBtn, openScriptBtn, useSoundsBtn);
 
     // Mode tabs: Single sounds (46) | Lesson words (Blend & Break)
     var modeTabs = mk('div', 'sts-mode-tabs');
@@ -1796,6 +1809,7 @@
       returnWordBtn: returnWordBtn,
       saveAllBtn: saveAllBtn,
       openScriptBtn: openScriptBtn,
+      useSoundsBtn: useSoundsBtn,
       modeTabs: modeTabs,
       tabSounds: tabSounds,
       tabWords: tabWords,
@@ -1852,8 +1866,16 @@
     return cnt;
   }
 
+  function syncUseSoundsBtn() {
+    if (!nodes || !nodes.useSoundsBtn) return;
+    var warmList = taughtSoundsForWarmup();
+    nodes.useSoundsBtn.hidden = !(ui.sourceState && typeof ui.sourceState.onUseSounds === 'function') || !warmList.length;
+    nodes.useSoundsBtn.textContent = 'Warm up ' + warmList.map(soundDisplay).join(', ') + ' in the practice file';
+  }
+
   function syncPracticeProgress() {
     if (!nodes) return;
+    syncUseSoundsBtn();
     if (ui.mode === 'words' && ui.wordModels.length) {
       var wTotal = ui.wordModels.length;
       var wDone = practicedWordCount();
@@ -1955,6 +1977,20 @@
       }
     }
     syncPracticeProgress();
+  }
+
+  // The sounds to warm up in the student's file: flagged Ask again first, then the practiced ones, else the
+  // sound on screen. 4 at most (the practice file's limit).
+  function taughtSoundsForWarmup() {
+    var out = [];
+    var add = function (raw) {
+      var s = cleanLabel(raw);
+      if (s && out.indexOf(s) < 0 && out.length < 4) out.push(s);
+    };
+    Object.keys(ui.missedSounds || {}).forEach(add);
+    Object.keys(ui.practicedSounds || {}).forEach(add);
+    if (!out.length) add(ui.target);
+    return out;
   }
 
   function practicedSoundCount() {
@@ -2550,6 +2586,7 @@
       nodes.printBtn.textContent = (ui.mode === 'words' && hasWords) ? 'Print Elkonin sheet' : 'Print sequence';
     }
     nodes.openScriptBtn.hidden = !(ui.sourceState && typeof ui.sourceState.onOpenScript === 'function' && ui.sourceState.canOpenScript !== false);
+    syncUseSoundsBtn();
     if (nodes.returnWordBtn) {
       var retWord = (ui.mode === 'sounds' && ui.returnWordIdx >= 0 && ui.wordModels[ui.returnWordIdx]) ? ui.wordModels[ui.returnWordIdx] : null;
       nodes.returnWordBtn.hidden = !retWord;

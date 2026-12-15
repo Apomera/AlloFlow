@@ -37,7 +37,9 @@ describe('PDF-Issue2: the reliability experiment measures the PRODUCTION pipelin
     const expIdx = dp.indexOf('const runTestRetestExperiment =');
     const endIdx = dp.indexOf('const proceedWithPdfTransform', expIdx);
     const body = dp.slice(expIdx, endIdx);
-    expect(body).toMatch(/const _audit = await runPdfAccessibilityAudit\(base64Data, \{ skipUiUpdates: true, fileName: fileName \}\)/);
+    // 2026-12-14: 311a3ff572 added skipCache: true, so every experiment run re-audits the file and a
+    // test-retest series cannot report the cached first audit N times.
+    expect(body).toMatch(/const _audit = await runPdfAccessibilityAudit\(base64Data, \{ skipUiUpdates: true, skipCache: true, fileName: fileName \}\)/);
     // documentEpoch now leads the call: the experiment refuses to start without
     // a current ownership epoch and tags each run with it, so a run started
     // against a document the user has since replaced cannot report results as

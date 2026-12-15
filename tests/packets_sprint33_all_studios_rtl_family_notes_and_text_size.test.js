@@ -39,7 +39,11 @@ describe('Sprint 33: 14-Studio Master CSP/RTL/22-Language/Family-Note & Larger-T
     for (const [htmlFile, cssFile, jsFile] of pages) {
       const html = read(htmlFile);
       const expectedConnect = htmlFile === 'packets-vocab-teach.html' ? "connect-src 'self'" : "connect-src 'none'";
-      expect(html, htmlFile + ' CSP').toContain("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " + expectedConnect + "; form-action 'none'; base-uri 'none'");
+      // 2026-12-14 (9203fab891): the seven studios that play the recorded Direct Instruction lines (packets_di_audio_bank.js
+      // holds them as data: addresses) also name media-src data: blob:. The other nine have no media rule, as before.
+      const spoken = ['chain', 'spelling', 'morphology', 'vocab', 'fluency', 'sentence', 'word-problem'].some((name) => htmlFile === 'packets-' + name + '-teach.html');
+      expect(html.includes('packets_di_audio_bank.js'), htmlFile + ' audio bank').toBe(spoken);
+      expect(html, htmlFile + ' CSP').toContain("content=\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " + (spoken ? 'media-src data: blob:; ' : '') + expectedConnect + "; form-action 'none'; base-uri 'none'\"");
       expect(html, htmlFile + ' referrer').toContain('<meta name="referrer" content="no-referrer">');
       expect(html, htmlFile + ' product-name').toContain('<span id="product-name">AlloFlow Packets</span>');
       expect(html, htmlFile + ' packets-page.js').toContain('<script src="packets-page.js" defer></script>');

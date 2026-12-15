@@ -6,6 +6,11 @@
 // If either the source wording or the pack value changes later, normal staleness
 // detection resumes. This is intentionally narrower than bless_lang_sources.cjs.
 //
+// A record is accepted for a key that is stale against the global English baseline, or
+// whose English is reworded in the working tree and not committed yet. The second case is
+// the translation that already matched the new wording and was kept: the commit check
+// (check_staleness_delta.cjs) wants per-pack evidence for it even after a global bless.
+//
 // USAGE
 //   node dev-tools/i18n/record_pack_translation_review.cjs \
 //     --lang=spanish_latin_america --key=tour.actions_text \
@@ -15,6 +20,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const L = require('./lang_src_lib.cjs');
 
 const argv = process.argv.slice(2);
@@ -75,6 +81,24 @@ if (!errors.length) {
   }
 }
 
+// English at HEAD, read once and only if a key needs it. null = nothing counts as a pending
+// reword and the stale-only rule applies: HEAD is unreadable, or the English files are
+// byte-identical to HEAD (the usual case in a clean checkout, and it skips a slow parse).
+let headSource;
+function loadHeadSource() {
+  try {
+    execFileSync('git', ['diff', '--quiet', 'HEAD', '--', 'ui_strings.js', 'help_strings.js'],
+      { cwd: L.ROOT, stdio: 'ignore' });
+    return null; // exit 0: no English edits since HEAD
+  } catch (_) { /* the files differ, or git could not say: compare key by key */ }
+  return L.loadSourceStringsAtRef('HEAD');
+}
+function pendingReword(key) {
+  if (headSource === undefined) headSource = loadHeadSource();
+  return Boolean(headSource) && Object.hasOwn(headSource, key) &&
+    L.hashEn(headSource[key]) !== L.hashEn(source[key]);
+}
+
 const ledger = L.loadPackReviewBaseline();
 for (const key of keys) {
   const where = `${slug} / ${key}`;
@@ -103,8 +127,8 @@ for (const key of keys) {
     alreadyRecorded.push(key);
     continue;
   }
-  if (!staleForPack[key]) {
-    errors.push(`${where}: not currently stale against the global English baseline; no review record needed`);
+  if (!staleForPack[key] && !pendingReword(key)) {
+    errors.push(`${where}: not currently stale against the global English baseline and its English is unchanged since HEAD; no review record needed`);
     continue;
   }
   toRecord[key] = {

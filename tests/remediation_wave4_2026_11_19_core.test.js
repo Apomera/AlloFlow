@@ -171,6 +171,7 @@ describe('W4-C2 & W4-C3: _buildOutlineStructElems rich semantics & math-source e
       'htmlDoc', '_outlineItems', 'TAG_TO_PDF_ROLE', 'HEADING_LEVEL', 'PDFName', 'PDFString', 'PDFHexString', 'PDFNumber',
       'context', 'structRootRef', '_unifiableLeafRefs', 'idTreeEntries', 'warnLog', '_alloFigureCrop', 'meta',
       PIPE_SRC.slice(PIPE_SRC.indexOf('var _alloOrderedLabel = function'), PIPE_SRC.indexOf('\n};\n', PIPE_SRC.indexOf('var _alloOrderedLabel = function')) + 4) // list-label helper (2026-12-09)
+      + sliceBetween(PIPE_SRC, 'var _alloLatexToSpeakable = function (raw) {', '\n};\n', '_alloLatexToSpeakable') + '\n};\n' // spoken-math helper _resolveMathAlt calls (2026-12-14)
       + outlineCode + '\nreturn _buildOutlineStructElems;'
     )(
       htmlDoc, [], TAG_TO_PDF_ROLE, HEADING_LEVEL,
@@ -219,7 +220,11 @@ describe('W4-C2 & W4-C3: _buildOutlineStructElems rich semantics & math-source e
     expect(leaves[0].dict.ActualText).toBe('const total = a + b;');
     expect(leaves[1].dict.Alt).toBe('a squared plus b squared equals c squared');
     expect(leaves[2].dict.Alt).toBe('integral from 0 to 1');
-    expect(leaves[3].dict.Alt).toBe('one half');
+    // 2026-12-14: 47369aed58 replaced the fallback's call to window.AlloMathSpeech.toSpeech (async: its
+    // Promise could never be a usable /Alt) with the pipeline's own synchronous _alloLatexToSpeakable. The
+    // harness runs the real helper, so the TeX annotation is spoken and the speech engine above is not asked.
+    expect(PIPE_SRC).toContain("if (tex && typeof _alloLatexToSpeakable === 'function') {");
+    expect(leaves[3].dict.Alt).toBe('1 over 2');
     expect(leaves[4].dict.ActualText).toContain('Inline equation');
     // Phase C2: standalone <math> is tagged isMathElement=true so Stage 4b links it as text and Stage 4c excludes it from bitmap figure pairing
     expect(leaves[1].isMathElement).toBe(true);
@@ -228,8 +233,10 @@ describe('W4-C2 & W4-C3: _buildOutlineStructElems rich semantics & math-source e
 
   it('Phase C2: Stage 4b LINKABLE includes Code & isMathElement Formula, Stage 4c excludes isMathElement, and nested <pre> inside non-promoted <td>/<li> does not duplicate', () => {
     expect(PIPE_SRC).toContain('const LINKABLE = { H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, P: 1, BlockQuote: 1, Caption: 1, TH: 1, TD: 1, LBody: 1, Note: 1, Code: 1 };');
-    expect(PIPE_SRC).toContain("const _isStage4bLinkable = (lf) => !!(lf && (LINKABLE[lf.role] || (lf.role === 'Formula' && lf.isMathElement)));");
-    expect(PIPE_SRC).toContain("if ((lf.role !== 'Figure' && lf.role !== 'Formula') || lf.isMathElement) return false;");
+    // 2026-12-14: 47369aed58 added a third linkable kind, an inline <svg> figure that carries its own text.
+    expect(PIPE_SRC).toContain("const _isStage4bLinkable = (lf) => !!(lf && (LINKABLE[lf.role] || (lf.role === 'Formula' && lf.isMathElement) || (lf.role === 'Figure' && lf.isSvgElement && String(lf.text || '').trim().length > 0)));");
+    // Stage 4c still leaves <math> out of bitmap pairing, and (47369aed58) also any figure Stage 4b already linked as text.
+    expect(PIPE_SRC).toContain("if ((lf.role !== 'Figure' && lf.role !== 'Formula') || lf.isMathElement || lf._linkedRun) return false;");
     expect(PIPE_SRC).toContain("const _figsAllLinked = _unifiableLeafRefs.filter((lf) => (lf.role === 'Figure' || lf.role === 'Formula') && !lf.isMathElement).every");
     const html = `<html><body>
       <table><tr><td>Cell <pre>code1</pre></td></tr></table>

@@ -990,9 +990,12 @@ const teacherPacketChoices = {
     rhyming: "Find rhymes",
     syllable_counting: "Count syllables",
     missing_letter: "Fill in missing letters",
+    mapping: "Map sounds to letters",
+    spelling_bee: "Spell words",
     vocab_meaning: "Match words to meanings",
     read_along: "Read a passage",
-    math_ccc: "Practice math facts"
+    math_ccc: "Practice math facts",
+    math_rehearsal: "Rehearse math facts (IR)"
   },
   difficulty: { guided: "Guided", easy: "More support", medium: "Standard", stretch: "Stretch", all: "Full challenge" },
   language: {
@@ -1010,7 +1013,15 @@ const teacherPacketChoices = {
     ln: "Lingala",
     rw: "Kinyarwanda",
     rn: "Kirundi",
-    ps: "Pashto"
+    ps: "Pashto",
+    uk: "Ukrainian",
+    ru: "Russian",
+    hi: "Hindi",
+    bn: "Bengali",
+    ur: "Urdu",
+    ne: "Nepali",
+    ko: "Korean",
+    tl: "Tagalog"
   }
 };
 const teacherPacketSupports = {
@@ -7272,7 +7283,7 @@ const _BUILTIN_METRIC_REGISTRY = [
     misconceptions: (dashboardData) => _tdAggregateClassAdventureWriting(dashboardData)?.classMisconceptions || []
   },
   { id: "glossary", label: "Glossaries", icon: "\u{1F4D6}", color: "sky", count: (s) => (s.history || []).filter((h) => h && h.type === "glossary").length },
-  { id: "simplified", label: "Leveled Texts", icon: "\u{1F4C4}", color: "blue", count: (s) => (s.history || []).filter((h) => h && h.type === "simplified").length },
+  { id: "simplified", label: "Adapted Texts", icon: "\u{1F4C4}", color: "blue", count: (s) => (s.history || []).filter((h) => h && h.type === "simplified").length },
   { id: "outline", label: "Visual Organizers", icon: "\u{1F4CA}", color: "cyan", count: (s) => (s.history || []).filter((h) => h && h.type === "outline").length },
   {
     id: "concept-sort",
@@ -7313,7 +7324,7 @@ const _BUILTIN_METRIC_REGISTRY = [
   { id: "timeline", label: "Timelines", icon: "\u{1F552}", color: "amber", count: (s) => (s.history || []).filter((h) => h && h.type === "timeline").length },
   {
     id: "sentence-frames",
-    label: "Sentence Frames",
+    label: "Writing Supports",
     icon: "\u270D\uFE0F",
     color: "teal",
     count: (s) => (s.history || []).filter((h) => h && h.type === "sentence-frames").length,
@@ -7330,7 +7341,7 @@ const _BUILTIN_METRIC_REGISTRY = [
         const sfItems = hist.filter((h) => h && h.type === "sentence-frames");
         sfItems.forEach((item) => {
           const gid = String(item.id);
-          sfTitles.set(gid, item.title || "Sentence Frames");
+          sfTitles.set(gid, item.title || "Writing Supports");
           const studentResps = s.responses && s.responses[item.id] || {};
           const items = item.data && Array.isArray(item.data.items) ? item.data.items : [];
           if (item.data && item.data.mode !== "list" && typeof item.data.text === "string" && !items.length) {
@@ -7374,7 +7385,7 @@ const _BUILTIN_METRIC_REGISTRY = [
         if (totalStudentFrames === 0 || studentsAttempted.size < 2) continue;
         const missingPct = Math.round((totalStudentFrames - filledFrames) / totalStudentFrames * 100);
         if (missingPct >= 30) {
-          results.push({ category: "sentenceFrames", generationTitle: sfTitles.get(genId) || "Sentence Frames", frameCount, studentsAttempted: studentsAttempted.size, missingPct });
+          results.push({ category: "sentenceFrames", generationTitle: sfTitles.get(genId) || "Writing Supports", frameCount, studentsAttempted: studentsAttempted.size, missingPct });
         }
       }
       return results.sort((a, b) => b.missingPct - a.missingPct);
@@ -8741,7 +8752,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
   };
   const handleExportPortfolio = () => {
     const sfHelpers = typeof window !== "undefined" ? window.AlloModules?.SentenceFramesView?.helpers : null;
-    const title = item.title || "Writing Scaffolds";
+    const title = item.title || "Writing Supports";
     let html = "";
     if (sfHelpers && typeof sfHelpers.scaffoldBuildPortfolioHtml === "function") {
       html = sfHelpers.scaffoldBuildPortfolioHtml({
@@ -8772,11 +8783,11 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast(tr("teacher_ui.writing_scaffolds_exported", "Writing Scaffolds portfolio exported."), "success");
+      if (addToast) addToast(tr("teacher_ui.writing_scaffolds_exported", "Writing Supports portfolio exported."), "success");
     } catch (_) {
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-sentence-frames-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" }, "Writing Scaffolds"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200" }, "Completed: ", audit.answeredCount, "/", audit.totalCount, " (", audit.completionPct, "%)"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, audit.wordCount, " words"), audit.totalWordBankCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200" }, "Word Bank: ", audit.usedWordBankCount, "/", audit.totalWordBankCount), audit.hasReasoningOrEvidence && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200" }, "\u2713 Evidence / Reasoning"), audit.nonEffortCount > 0 && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-noneffort-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-50 text-rose-800 border-rose-300" }, "\u26A0 Non-effort (", audit.nonEffortCount, ")"), audit.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-verbatim-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-300" }, "\u26A0 Verbatim copy"), audit.masteryDraft && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-mastery-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300" }, "Mastery Draft #", audit.masteryDraft.draftCount || 1, typeof audit.masteryDraft.finalScore === "number" ? ` \xB7 ${audit.masteryDraft.finalScore}/100` : "")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-sentence-frames-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" }, "Writing Supports"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-200" }, "Completed: ", audit.answeredCount, "/", audit.totalCount, " (", audit.completionPct, "%)"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-300" }, audit.wordCount, " words"), audit.totalWordBankCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-200" }, "Word Bank: ", audit.usedWordBankCount, "/", audit.totalWordBankCount), audit.hasReasoningOrEvidence && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-800 border-emerald-200" }, "\u2713 Evidence / Reasoning"), audit.nonEffortCount > 0 && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-noneffort-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-rose-50 text-rose-800 border-rose-300" }, "\u26A0 Non-effort (", audit.nonEffortCount, ")"), audit.verbatimCopyWarning && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-verbatim-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-amber-50 text-amber-900 border-amber-300" }, "\u26A0 Verbatim copy"), audit.masteryDraft && /* @__PURE__ */ React.createElement("span", { "data-testid": "teacher-scaffold-mastery-badge", className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-indigo-100 text-indigo-900 border-indigo-300" }, "Mastery Draft #", audit.masteryDraft.draftCount || 1, typeof audit.masteryDraft.finalScore === "number" ? ` \xB7 ${audit.masteryDraft.finalScore}/100` : "")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -8805,7 +8816,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       value: overrideScore,
       onChange: (e) => setOverrideScore(e.target.value),
       placeholder: gradeText("example", "e.g. Proficient or 92/100", { score: "92/100" }),
-      "aria-label": gradeText("override", "Teacher writing scaffolds grade override"),
+      "aria-label": gradeText("override", "Teacher writing supports grade override"),
       className: "text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
     }
   ), /* @__PURE__ */ React.createElement(
@@ -8816,7 +8827,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       value: overrideNote,
       onChange: (e) => setOverrideNote(e.target.value),
       placeholder: gradeText("note", "Optional teacher rationale or accommodation note") + " (UDL)",
-      "aria-label": gradeText("note", "Teacher writing scaffolds grade override rationale"),
+      "aria-label": gradeText("note", "Teacher writing supports grade override rationale"),
       className: "sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
     }
   )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-white border border-slate-200 space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-600" }, "Assembled Student Draft"), /* @__PURE__ */ React.createElement("div", { className: "text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-rose-400 px-3 py-2 rounded-r" }, audit.assembled || "(No student writing recorded yet.)"), audit.usedWordBank.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 pt-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-bold text-slate-600 mr-1" }, "Word Bank Used:"), audit.usedWordBank.map((w, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200" }, w)))), audit.entries.length > 0 && /* @__PURE__ */ React.createElement("details", { className: "text-xs text-slate-700" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-slate-800" }, "Prompt-by-prompt breakdown (", audit.answeredCount, "/", audit.totalCount, ")"), /* @__PURE__ */ React.createElement("div", { className: "mt-2 space-y-2" }, audit.entries.map((entry, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, className: "p-2.5 rounded-lg bg-white border border-slate-200 space-y-1" }, /* @__PURE__ */ React.createElement("div", { className: "font-semibold text-slate-800" }, idx + 1, ". ", entry.prompt), /* @__PURE__ */ React.createElement("div", { className: "whitespace-pre-wrap text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded" }, entry.response || "(Not answered yet)"))))));
@@ -9758,7 +9769,7 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
         sc.verbatimCopyWarning ? "Verbatim copy flagged" : "",
         sc.masteryDraft && typeof sc.masteryDraft.finalScore === "number" ? `Mastery draft ${sc.masteryDraft.finalScore}/100` : ""
       ].filter(Boolean);
-      return `Writing Scaffolds \xB7 Completed ${sc.answeredCount}/${sc.totalCount} (${sc.completionPct}%) \xB7 ${sc.wordCount || sc.totalWords || 0} words` + (scFlags.length ? ` \xB7 ${scFlags.join(", ")}` : "");
+      return `Writing Supports \xB7 Completed ${sc.answeredCount}/${sc.totalCount} (${sc.completionPct}%) \xB7 ${sc.wordCount || sc.totalWords || 0} words` + (scFlags.length ? ` \xB7 ${scFlags.join(", ")}` : "");
     }
     if (item.type === "concept-sort") {
       const txt = String(responses[item.id]?.reasoning || "").trim();
@@ -13359,7 +13370,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       "Other Teacher Grade Overrides",
       "Math Avg Score",
       "Math Problems Checked",
-      "Sentence Frames Completion",
+      "Writing Supports Completion",
       "Cross-Tool Support Flags",
       "Integrity & Originality Flags",
       "Probes",

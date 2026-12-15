@@ -101,8 +101,9 @@ describe('Other resources polish wave 47 (SEL Hub Quartet: Disability Voices, Su
     expect(host.querySelector('.selh-disvoices')).toBeTruthy();
     const untypedHome = Array.from(host.querySelectorAll('button')).filter((b) => b.getAttribute('type') !== 'button');
     expect(untypedHome).toEqual([]);
-    const backBtn = host.querySelector('button[aria-label="Back to SEL Hub"]');
-    expect(backBtn.style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     await runAxe(host);
 
     // IME-guarded ArrowRight should NOT switch tabs
@@ -176,7 +177,8 @@ describe('Other resources polish wave 47 (SEL Hub Quartet: Disability Voices, Su
     expect(host.querySelector('.selh-substance')).toBeTruthy();
     const untyped = Array.from(host.querySelectorAll('button')).filter((b) => b.getAttribute('type') !== 'button');
     expect(untyped).toEqual([]);
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a removed the per-tool back button (see the note in the first test of this file).
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     await runAxe(host);
 
     // IME-guarded ArrowRight should NOT switch tabs
@@ -263,7 +265,8 @@ describe('Other resources polish wave 47 (SEL Hub Quartet: Disability Voices, Su
     expect(host.querySelector('.selh-identity')).toBeTruthy();
     const untyped = Array.from(host.querySelectorAll('button')).filter((b) => b.getAttribute('type') !== 'button');
     expect(untyped).toEqual([]);
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a removed the per-tool back button (see the note in the first test of this file).
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     await runAxe(host);
 
     // IME-guarded ArrowRight should NOT switch tabs
@@ -357,7 +360,8 @@ describe('Other resources polish wave 47 (SEL Hub Quartet: Disability Voices, Su
     expect(host.querySelector('.selh-sleep')).toBeTruthy();
     const untyped = Array.from(host.querySelectorAll('button')).filter((b) => b.getAttribute('type') !== 'button');
     expect(untyped).toEqual([]);
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a removed the per-tool back button (see the note in the first test of this file).
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     await runAxe(host);
 
     // IME-guarded ArrowRight should NOT switch tabs

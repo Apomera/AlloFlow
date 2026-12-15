@@ -336,7 +336,8 @@ describe('5. Wave 7 static hygiene', () => {
   it('keeps packets-open.html CSP & file count intact and all 13 Wave 7 edited JS files free of //word.word', () => {
     const openHtml = read('packets-open.html');
     expect(openHtml).toContain("default-src 'none'");
-    expect(openHtml).toContain('This page loads eight files');
+    // 2026-12-14: nine since packets_mailbox_lite_turnin.js (47369aed58); the count on the page was corrected.
+    expect(openHtml).toContain('This page loads nine files');
     const files = [
       'packets-try.js',
       'packets-sound-check.js',

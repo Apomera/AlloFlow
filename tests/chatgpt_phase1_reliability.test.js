@@ -32,7 +32,9 @@ describe('finding 1 — audit cache finalization', () => {
     const at = dp.indexOf('triangulated._auditFinalized = true;');
     expect(at).toBeGreaterThan(-1);
     const after = dp.slice(at, at + 300);
-    expect(after).toContain('if (_cacheKey && !_auditedViaSlices) { try { _writeAuditCache(_cacheKey, triangulated); } catch (_) {} }');
+    // 2026-12-13 (311a3ff572): the write is stricter. It also skips an audit whose baseline axe run failed
+    // or whose score is not the blended one, so a partial result is never served from the cache.
+    expect(after).toMatch(/if \(_cacheKey && !_auditedViaSlices && !triangulated\._baselineAxeFailed && triangulated\._scoreIsBlended\) \{\s*try \{ _writeAuditCache\(_cacheKey, triangulated\); \} catch \(_\) \{\}\s*\}/);
     // the write must come AFTER the _baselineAxeFailed disclosure site:
     expect(dp.indexOf('triangulated._baselineAxeFailed = true;')).toBeLessThan(at);
   });

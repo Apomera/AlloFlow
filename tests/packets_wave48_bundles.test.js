@@ -216,10 +216,15 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
       '07-Word-Cards.docx',
       '08-Offline-Audio-Companion.html',
       '09-Teacher-Script.html',
+      // 2026-12-14: the bundle also carries the offline sound teaching deck (packets-make.js; pinned by
+      // tests/next_improvements_phases1_to_4_2026_12_12.test.js). It needs no .docx and no clips, so it is in both.
+      '10-Sound-Teaching-Sequences.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
     expect(dec.decode(entries['01-Interactive-Packet.html'])).toContain('<!doctype html>');
+    expect(dec.decode(entries['10-Sound-Teaching-Sequences.html'])).toMatch(/^<!doctype html>/i);
+    expect(dec.decode(entries['00-README.txt'])).toContain('10-Sound-Teaching-Sequences.html');
     expect(dec.decode(entries['08-Offline-Audio-Companion.html'])).toContain('Worksheet audio player');
 
     for (const docxName of ['05-Worksheet-Scaffolded.docx', '06-Worksheet-Independent.docx', '07-Word-Cards.docx']) {
@@ -278,6 +283,7 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
       '03-Worksheet-Independent.html',
       '04-Teacher-Answer-Key.html',
       '09-Teacher-Script.html',
+      '10-Sound-Teaching-Sequences.html', // 2026-12-14: as above
     ]);
   }, 15000);
 
@@ -342,9 +348,14 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
       '09-Frayer-Model.html',
       '10-Frayer-Model.docx',
       '11-Study-Flashcards-2Sided.html',
+      // 2026-12-14: a Practice bundle also carries the Direct Instruction teacher script (packets-vocab.js; pinned
+      // by tests/wave5_read_along_ws_and_bundles.test.js). It needs no .docx and no clips, so it is in both.
+      '12-Teacher-Script.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
+    expect(dec.decode(entries['12-Teacher-Script.html'])).toMatch(/^<!doctype html>/i);
+    expect(dec.decode(entries['00-README.txt'])).toContain('12-Teacher-Script.html');
     expect(dec.decode(entries['01-Interactive-Packet.html'])).toContain('<!doctype html>');
     expect(dec.decode(entries['08-Offline-Audio-Companion.html'])).toContain('Worksheet audio player');
 
@@ -404,6 +415,7 @@ describe('Wave 48: Upgraded Classroom Bundle (.zip) in Word Sounds and Vocabular
       '04-Teacher-Answer-Key.html',
       '09-Frayer-Model.html',
       '11-Study-Flashcards-2Sided.html',
+      '12-Teacher-Script.html', // 2026-12-14: as above
     ]);
   }, 15000);
 });

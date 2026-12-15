@@ -104,7 +104,10 @@ describe('wiring in the extractor and the remediation intake', () => {
     expect(ex.includes('unreadablePages,'), 'returned').toBe(true);
   });
   it('the intake blanks flagged pages so the mixed-page rescue OCRs them, and reports pages it could not recover', () => {
-    const intake = slice('// Per-PAGE unreadable layer (2026-10-17)', '// ── Mixed scanned+digital rescue ──');
+    // 2026-12-14: 311a3ff572 reworded the rescue's banner comment ("& unreadable-font page rescue"), so the
+    // slice now ends at the rescue's own first statement, which picks the pages to OCR by their blank text.
+    const rescuePick = "const _gapPages = _activePages.filter(pg => pg && (pg.text || '').trim().length < 20)";
+    const intake = slice('// Per-PAGE unreadable layer (2026-10-17)', rescuePick);
     expect(intake.includes("det.pages.forEach(pg => { if (pg && pg.textLayerUnreadable) pg.text = ''; });")).toBe(true);
     expect(src.includes("error: 'unreadable-font-text-layer'")).toBe(true);
   });

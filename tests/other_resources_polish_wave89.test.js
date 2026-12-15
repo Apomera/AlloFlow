@@ -141,7 +141,11 @@ describe('Other Resources Polish — Wave 89 (SubmissionInbox, WordSoundsSetup, 
   it('1. view_submission_inbox_module.js: 4-way mirror, 61/61 typed buttons, 1/1 range aria-valuetext, scoped WCAG CSS, and 0 axe violations', async () => {
     assertFourWayParity('view_submission_inbox_module.js');
     const audit = auditModuleAst('view_submission_inbox_module.js');
-    expect(audit.reactBtnTotal).toBe(66); // gradebook summary/filters/manual score (87e4562163, e35c2905db, 674ad195a5)
+    // 2026-12-14: 67, was 66 (gradebook summary/filters/manual score: 87e4562163, e35c2905db, 674ad195a5).
+    // 47369aed58 (12-13, Mailbox Lite) added the typed "Manage Mailbox" button in the Mailbox Lite note;
+    // pinned so the count stays anchored.
+    expect(audit.reactBtnTotal).toBe(67);
+    expect(audit.src).toMatch(/"data-si-mailbox-lite-note": "true"[\s\S]{0,900}?React\.createElement\("button", \{\s*type: "button",[\s\S]{0,400}?\}, tr\("Manage Mailbox"\)\)/);
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
     expect(audit.sliderTotal).toBe(1);
@@ -186,8 +190,11 @@ describe('Other Resources Polish — Wave 89 (SubmissionInbox, WordSoundsSetup, 
     expect(audit.reactBtnTotal).toBe(111); // voice-pack + Play Syllables (674ad195a5)
     expect(audit.reactBtnUntyped).toBe(0);
     expect(audit.reactBtnDupType).toBe(0);
-    expect(audit.sliderTotal).toBe(1);
-    expect(audit.sliderWithValuetext).toBe(1);
+    // 2026-12-14: 2 sliders, was 1. cf737513fd (12-12, Word Sounds) added the lesson-speed slider; it carries
+    // aria-valuetext and is pinned so the count stays anchored.
+    expect(audit.sliderTotal).toBe(2);
+    expect(audit.sliderWithValuetext).toBe(2);
+    expect(audit.src).toMatch(/"data-ws-lesson-speed": "true",\s*"aria-describedby": "ws-lesson-speed-hint",\s*"aria-valuetext": lessonSpeed \+ /);
 
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     document.getElementById('allo-ws-setup-a11y-css')?.remove();

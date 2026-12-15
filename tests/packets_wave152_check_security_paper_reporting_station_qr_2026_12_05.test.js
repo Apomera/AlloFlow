@@ -609,10 +609,18 @@ describe('Wave 152: Security, Builder Integrity, Paper Reporting, UDL Hygiene & 
     // 6. packets-feedback.js: 14-day TTL copy, #from-packets-cat / #from-packets-literacy-cbm -> 'other', maker acronyms kept
     const fb = require('../packets-feedback.js');
     expect(fb.clean('The CAT, NWF, ORF, RAN, AAC, SEL, STEM, Maze and Playlist pages worked!').counts).toEqual({});
+    // 2026-12-14: fa4ff5a8f9 gave both pages their own choice and dropped the 'other' fallback, because the inbox now
+    // takes their names. So the footer link picks the page itself, and the inbox's fixed list must hold that name.
+    const inboxSrc = read('catalog/cloudflare-worker/src/index.js');
+    const inboxPages = inboxSrc.slice(inboxSrc.indexOf('const PACKETS_FEEDBACK_ENUMS = {'), inboxSrc.indexOf('kind: new Set(', inboxSrc.indexOf('const PACKETS_FEEDBACK_ENUMS = {')));
+    expect(inboxPages).toContain('page: new Set([');
     const fbCat = await mountPage('packets-feedback.html', { hash: '#from-packets-cat' });
-    expect(fbCat.d.getElementById('fb-page').value).toBe('other');
+    expect(fbCat.d.getElementById('fb-page').value).toBe('packets-cat');
+    expect(inboxPages).toContain("'packets-cat'");
     const fbCbm = await mountPage('packets-feedback.html', { hash: '#from-packets-literacy-cbm' });
-    expect(fbCbm.d.getElementById('fb-page').value).toBe('other');
+    expect(fbCbm.d.getElementById('fb-page').value).toBe('packets-literacy-cbm');
+    expect(inboxPages).toContain("'packets-literacy-cbm'");
+    for (const opt of fbCbm.d.querySelectorAll('#fb-page option')) expect(inboxPages, opt.value).toContain(`'${opt.value}'`);
     fbCbm.w.fetch = async () => ({ status: 201, json: async () => ({ ok: true, id: 'pfb:1:1234abcd' }) });
     fbCbm.d.querySelector('input[name="fb-kind"][value="worked"]').checked = true;
     fbCbm.d.querySelector('input[name="fb-kind"][value="worked"]').dispatchEvent(new fbCbm.w.Event('change', { bubbles: true }));

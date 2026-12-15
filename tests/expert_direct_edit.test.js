@@ -75,8 +75,13 @@ describe('anti-drift: the mini-audit is shared (no drift between Workbench + dir
   it('_saveManualEdit splices then re-checks, and snapshots _preCmdHtml for one-click revert', () => {
     expect(src).toMatch(/const _saveManualEdit = async \(issue, key\) => \{/);
     expect(src).toMatch(/const sp = _spliceBlock\(html, original, draft\)/);
-    expect(src).toMatch(/await _reauditAndScore\(newHtml, null\)/);
-    expect(src).toMatch(/accessibleHtml: newHtml, _preCmdHtml: html/);
+    // 2026-12-14: 311a3ff572 moved the direct-edit commits onto the shared operation ticket
+    // (newer pins: tests/block_restyle.test.js:259, tests/palette_ui_wiring.test.js:42). The
+    // html is written by _commitHtmlPendingVerification, which carries the metadata (the
+    // _preCmdHtml snapshot) along with accessibleHtml and drops the now-stale audits.
+    expect(src).toMatch(/await _reauditAndScore\(newHtml, null, operationTicket\)/);
+    expect(src).toMatch(/_commitHtmlPendingVerification\(operationTicket, newHtml, \{ _preCmdHtml: html, _lastCmdDiff: null \}\)/);
+    expect(src).toMatch(/const pending = \{\s*\n\s*\.\.\.prev,\s*\n\s*\.\.\.\(metadata \|\| \{\}\),[\s\S]{0,200}?\n\s*accessibleHtml: nextHtml,/);
   });
   it('the Source panel exposes an Edit & re-check control bound to the located full block', () => {
     expect(src).toMatch(/_src\.fullHtml && _src\.fullHtml\.length <= 8000/);
@@ -90,18 +95,26 @@ describe('S1 (2026-06-23): scope → intent → AGENT apply, blast-radius-bounde
   it('runs the agent on the located block FRAGMENT (bounded), not the whole document', () => {
     // `original` is the located block (the region); the agent is given only that, then re-spliced back
     expect(h).toMatch(/const original = String\(\(ed && ed\.original\) \|\| ''\)/);
-    expect(h).toMatch(/await processExpertCommand\(intent, original, \{\}\)/);
+    // 2026-12-14: 311a3ff572 passes the operation's abort signal as the third argument;
+    // the second is still the located block, never the document.
+    expect(h).toMatch(/await processExpertCommand\(intent, original, \{ signal: operationTicket\.controller && operationTicket\.controller\.signal \}\)/);
     expect(h).not.toMatch(/processExpertCommand\([^,]*,\s*pdfFixResult\.accessibleHtml/); // NOT the full doc
+    expect(h).not.toMatch(/processExpertCommand\([^,]*,\s*_sourceHtml/);
   });
   it('unwraps a <body> the agent might add, then splices the edited region back via _spliceBlock', () => {
     expect(h).toMatch(/<body\[\\s>\]\/i\.test\(edited\)/);
-    expect(h).toMatch(/const _commitToken = _captureAsyncHtmlToken\(\)/);
+    // 2026-12-14: 311a3ff572 replaced the local html token with a remediation operation
+    // ticket bound to the same captured _sourceHtml. A reply that arrives after the document
+    // changed is discarded before the splice, and the commit is ticket-guarded.
+    expect(h).toMatch(/const operationTicket = _beginRemediationOperation\('scoped-intent-edit', false, \{\s*\n\s*sourceHtml: _sourceHtml,/);
+    expect(h).toMatch(/if \(!_remediationOperationSourceIsCurrent\(operationTicket\)\) \{[\s\S]{0,200}?return;\s*\n\s*\}\s*\n\s*let edited = /);
     expect(h).toMatch(/const sp = _spliceBlock\(_sourceHtml, original, edited\)/);
-    expect(h).toMatch(/_commitAsyncHtmlIfCurrent\(_commitToken,/);
+    expect(h).toMatch(/if \(!_commitHtmlPendingVerification\(operationTicket, sp\.html,/);
   });
   it('snapshots _preCmdHtml for one-click revert and re-audits via the shared mini-audit', () => {
-    expect(h).toMatch(/accessibleHtml: sp\.html, _preCmdHtml: _before/);
-    expect(h).toMatch(/await _reauditAndScore\(sp\.html, null\)/);
+    // 2026-12-14: same refactor; newer pin tests/block_restyle.test.js:259-260.
+    expect(h).toMatch(/const _before = _sourceHtml;\s*\n\s*if \(!_commitHtmlPendingVerification\(operationTicket, sp\.html, \{ _preCmdHtml: _before \}\)\)/);
+    expect(h).toMatch(/await _reauditAndScore\(sp\.html, null, operationTicket\)/);
   });
   it('is graceful: no-change / agent failure / ambiguous splice → toast, no silent corruption', () => {
     expect(h).toMatch(/if \(!edited \|\| edited === original\)/);          // no-change / busy

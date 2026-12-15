@@ -207,7 +207,9 @@ describe('Bird Lab animated views', () => {
 
   it('tracks the chosen species, calmly under reduced motion', () => {
     expect(source).toContain("'data-birdlab-track-art': sessionBird.speciesKey");
-    expect(source).toMatch(/var calm = !!\(window\.matchMedia && window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\);/);
+    // 2026-12-14: since 311a3ff572 (12-13) calm also follows the host's reduce-motion setting, not only the OS one.
+    expect(source).toMatch(/var calm = effectiveReduceMotion \|\| !!\(window\.matchMedia && window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\);/);
+    expect(source).toMatch(/var effectiveReduceMotion = !!\(ctx\.reduceMotion \|\| /);
     expect(source).toContain('b.dartCdMs -= calm ? 0 : dt;');
   });
 });

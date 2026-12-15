@@ -3,6 +3,8 @@
 // it lived inside the expanded header only, so the command palette's "Open the export menu" did
 // nothing in the default compact bar). The menu's first view is Document Builder, Homework QR with
 // its link length, and "Polls, sign-ups & shared links"; the other formats sit under one disclosure.
+// 2026-12-14 (owner-approved): Worksheet, HTML and Slides left the menu. They all opened the same Builder,
+// so Document Builder is the one door and the format is chosen in the Builder header.
 // ALLO_HEADER_CANDIDATE / ALLO_ANTI_CANDIDATE point at other copies for the fail-first check.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
@@ -73,8 +75,8 @@ describe('one Documents menu, opened from any trigger', () => {
   });
 });
 
-describe('pure Documents menu (Document Builder + direct export formats + one Share entry, no Student QR clutter)', () => {
-  it('shows Document Builder, Print & PDF, Digital Formats, and LMS Integration directly, with one Share with students entry', () => {
+describe('pure Documents menu (Document Builder as the one door to every format + one Share entry, no Student QR clutter)', () => {
+  it('shows Document Builder naming its formats and LMS Integration, with one Share with students entry and no per-format rows', () => {
     const openExportPreview = vi.fn();
     mount(TEACHER, { showExportMenu: true, openExportPreview });
     expect(row('export_pdf')).not.toBeNull();
@@ -83,21 +85,21 @@ describe('pure Documents menu (Document Builder + direct export formats + one Sh
     expect(row('homework_qr').textContent).toContain('export_menu.share_with_students');
     expect(dialog().querySelector('#homework-qr-expiry')).toBeNull();
     expect(more()).toBeNull();
-    for (const key of [...FORMAT_ROWS, 'export_ims']) expect(row(key), key).not.toBeNull();
+    expect(row('export_ims')).not.toBeNull();
+    for (const key of FORMAT_ROWS) expect(row(key), key).toBeNull();
+    expect(row('export_pdf').textContent).toContain('export_menu.document_builder_formats');
+    expect(row('export_pdf').hasAttribute('aria-label'), 'named by its visible text').toBe(false);
     expect(row('export_qti'), 'QTI stays quiz-only').toBeNull();
     act(() => row('export_pdf').click());
     expect(openExportPreview).toHaveBeenCalledWith('print');
   });
 
-  it('wires Worksheet, HTML, Slides, IMS, and quiz-only QTI directly with their handlers', () => {
+  it('wires IMS and quiz-only QTI directly with their handlers', () => {
     const openExportPreview = vi.fn(), handleExportIMS = vi.fn(), handleExportQTI = vi.fn(), setShowExportMenu = vi.fn();
     mount(TEACHER, { showExportMenu: true, openExportPreview, handleExportIMS, handleExportQTI, setShowExportMenu });
-    act(() => row('export_worksheet').click());
-    act(() => row('export_html').click());
-    act(() => row('export_slides').click());
-    expect(openExportPreview.mock.calls.map(c => c[0])).toEqual(['worksheet', 'html', 'slides']);
     act(() => row('export_ims').click());
     expect(handleExportIMS).toHaveBeenCalledTimes(1);
+    expect(openExportPreview).not.toHaveBeenCalled();
     expect(setShowExportMenu).toHaveBeenCalledWith(false);
     act(() => root.unmount()); root = null; host.remove();
     mount(TEACHER, { showExportMenu: true, handleExportQTI }, { activeView: 'quiz' });
@@ -106,13 +108,14 @@ describe('pure Documents menu (Document Builder + direct export formats + one Sh
     expect(handleExportQTI).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the role gates: families and independent learners get export formats without LMS rows or QR', () => {
+  it('keeps the role gates: families and independent learners get Document Builder without LMS rows or QR', () => {
     for (const role of [PARENT, INDEPENDENT]) {
       mount(role, { showExportMenu: true }, { activeView: 'quiz' });
       expect(row('homework_qr')).toBeNull();
       expect(dialog().querySelector('#homework-qr-expiry')).toBeNull();
       expect(more()).toBeNull();
-      for (const key of FORMAT_ROWS) expect(row(key), key).not.toBeNull();
+      expect(row('export_pdf')).not.toBeNull();
+      for (const key of FORMAT_ROWS) expect(row(key), key).toBeNull();
       expect(row('export_qti')).toBeNull();
       expect(row('export_ims')).toBeNull();
       act(() => root.unmount()); root = null; host.remove();

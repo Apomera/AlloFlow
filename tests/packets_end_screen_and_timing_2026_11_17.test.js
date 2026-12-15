@@ -94,7 +94,11 @@ describe('1. the end screen of a practice file', () => {
     expect(outside).toEqual(['Save my work', 'Practice again']);
     const fold = t.q('[data-grown-ups]');
     expect([fold.tagName, fold.open, fold.querySelector('summary').textContent]).toEqual(['DETAILS', false, 'For grown-ups']);
-    expect([...fold.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['Save my work makes a spreadsheet file (CSV). Give that file to the teacher.',
+    // 2026-12-12 (cf737513fd): the score line is for the adult now, so it leads the fold ([data-done-ratio];
+    // tests/packets_learner_tools.test.js pins the same line). One of the ten facts here took a second try.
+    expect(fold.querySelector('p').hasAttribute('data-done-ratio')).toBe(true);
+    expect([...fold.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['Right on the first try: 9 of 10. Right after trying again: 1.',
+      'Save my work makes a spreadsheet file (CSV). Give that file to the teacher.',
       'Saving does not send anything. Your teacher gets your work when you give them the file.']);
     expect([...fold.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Save my work as a file', 'Copy for a spreadsheet', 'About this file']);
     // The style travels in the file, and the picture is drawn with borders (it stays in forced colors).

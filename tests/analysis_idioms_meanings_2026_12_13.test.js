@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const require = createRequire(import.meta.url);
@@ -11,12 +12,12 @@ const React = require(path.resolve('desktop/web-app/node_modules/react'));
 const { createRoot } = require(path.resolve('desktop/web-app/node_modules/react-dom/client'));
 const { act } = React;
 
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   ROOT,
   path.join(ROOT, 'desktop', 'web-app', 'public'),
   path.join(ROOT, 'desktop', 'web-app', 'build'),
   path.join(ROOT, 'desktop', 'app-build'),
-];
+]);
 const DELIVERABLES = ['generate_dispatcher_module.js', 'view_analysis_module.js'];
 
 function sha256(filePath) {

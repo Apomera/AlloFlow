@@ -659,8 +659,13 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     const saSrc = saRaw.replace(/'\s*\+\s*SA_REPORT_CSP\s*\+\s*'|\$\{SA_REPORT_CSP\}/g, () => saCsp);
 
     // 1. Static real-byte security & landmark audit across ALL 16 standalone HTML document builders
+    // 2026-12-14: 47369aed58 gave the Behavior Lens review and ABA graph exports a download copy for
+    // blocked pop-ups, so each of those two documents is now written out twice (7 -> 9, 16 -> 18 in
+    // all). It also added two DOMParser('<!DOCTYPE html><body>' + s) parse inputs to the sanitizer;
+    // those are not exported documents, so a document is a doctype followed by <html, and any other
+    // doctype must be a DOMParser input.
     const exporterFiles = [
-      { file: 'behavior_lens_module.js', src: blSrc, expectedDocs: 7 },
+      { file: 'behavior_lens_module.js', src: blSrc, expectedDocs: 9 },
       { file: 'fluency_module.js', src: flSrc, expectedDocs: 1 },
       { file: 'poet_tree_module.js', src: ptSrc, expectedDocs: 2 },
       { file: 'reading_library_module.js', src: rlSrc, expectedDocs: 1 },
@@ -668,7 +673,10 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     ];
     let totalStaticDocs = 0;
     for (const entry of exporterFiles) {
-      const starts = [...entry.src.matchAll(/<!doctype html>/gi)].map(m => m.index);
+      const starts = [...entry.src.matchAll(/<!doctype html>(?=\s*<html\b)/gi)].map(m => m.index);
+      for (const other of entry.src.matchAll(/<!doctype html>(?!\s*<html\b)/gi)) {
+        expect(entry.src.slice(Math.max(0, other.index - 40), other.index), `${entry.file} has a doctype that is neither a document nor a DOMParser input`).toMatch(/new DOMParser\(\)\.parseFromString\('$/);
+      }
       expect(starts.length, `${entry.file} should contain exactly ${entry.expectedDocs} HTML document templates`).toBe(entry.expectedDocs);
       totalStaticDocs += starts.length;
       for (let i = 0; i < starts.length; i++) {
@@ -687,7 +695,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
         expect(block, `${entry.file} doc #${i + 1} must not have inline onclick=`).not.toMatch(/\bonclick\s*=/i);
       }
     }
-    expect(totalStaticDocs).toBe(16);
+    expect(totalStaticDocs).toBe(18);
 
     // Verify all 4 opener-bound interactive button sets exist after document.close()
     expect(blSrc).toContain("getElementById('bl-report-print-btn')");
@@ -788,8 +796,16 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     };
 
     // Doc 1: BehaviorLens Review Print
-    const blReviewBody = sliceBetween(blSrc, "const reviewHtml = '<!doctype html>", "const popup = blOpenReadableWindow");
-    const blReviewHtml = docFn('clone', `${blReviewBody}\nreturn reviewHtml;`)({
+    // 2026-12-14: since 47369aed58 the review and ABA graph templates pass their content through the
+    // module's own esc / sanitizeHtml / sanitizeSvgGraph, so these two documents are built with those
+    // shipped helpers (cut from the same bytes) instead of a test-side escape.
+    const blHelpers = sliceBetween(blSrc, 'const esc = (s) => {', 'const fmtTime = (iso) => {');
+    expect(blHelpers).toContain('const sanitizeSvgGraph = (rawSvg) => {');
+    expect(blHelpers).toContain('const sanitizeHtml = (rawHtml) => {');
+    const blReviewBody = sliceBetween(blSrc, 'const reviewBodyHtml = clone.innerHTML;', "const popup = blOpenReadableWindow");
+    expect(blReviewBody).toContain("const reviewHtml = '<!doctype html>");
+    expect(blReviewBody).toContain("<main>' + sanitizeHtml(reviewBodyHtml) + '</main>");
+    const blReviewHtml = docFn('clone', `${blHelpers}\n${blReviewBody}\nreturn reviewHtml;`)({
       innerHTML: '<article><header><h1>Behavior observation review</h1><p>Azure Fox · On-task engagement · Last 14 calendar days</p></header><figure><h2>Session frequency</h2><svg viewBox="0 0 200 60"><rect width="200" height="60" fill="#f8fafc"/></svg><figcaption>Figure 1. Daily recorded sessions.</figcaption></figure><table><thead><tr><th>Point</th><th>Date</th><th>Phase</th><th>Count</th></tr></thead><tbody><tr><td>1</td><td>2026-04-01</td><td>Baseline</td><td>4</td></tr></tbody></table></article>',
     });
 
@@ -843,10 +859,13 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     );
 
     // Doc 5: BehaviorLens ABA Graph Print
-    const blGraphBody = sliceBetween(blSrc, 'const graphHtml = `<!DOCTYPE html>', "const printWin = blOpenReadableWindow");
-    const blGraphHtml = docFn('esc', 'graphTitle', 'svgData', `${blGraphBody}\nreturn graphHtml;`)(
-      esc, 'On-Task Engagement (ABAB)', '<svg viewBox="0 0 300 120" role="img" aria-label="On-task graph"><rect width="300" height="120" fill="#f8fafc"/></svg>'
+    const blGraphBody = sliceBetween(blSrc, "const safeGraphTitle = graphTitle || 'ABA Graph';", "const printWin = blOpenReadableWindow");
+    expect(blGraphBody).toContain('const graphHtml = `<!DOCTYPE html>');
+    expect(blGraphBody).toContain('${sanitizeSvgGraph(svgData)}');
+    const blGraphHtml = docFn('graphTitle', 'svgData', `${blHelpers}\n${blGraphBody}\nreturn graphHtml;`)(
+      'On-Task Engagement (ABAB)', '<svg viewBox="0 0 300 120" role="img" aria-label="On-task graph"><rect width="300" height="120" fill="#f8fafc"/></svg>'
     );
+    expect(blGraphHtml).toContain('<rect width="300" height="120" fill="#f8fafc"');
 
     // Doc 6: BehaviorLens Audience Progress Report
     const blReportBody = sliceBetween(blSrc, 'let html = `<!DOCTYPE html><html lang="${ldPr.lang}"', "// Open in new tab");

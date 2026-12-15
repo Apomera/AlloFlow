@@ -4091,7 +4091,7 @@
     "tool_outline": "တၢ်ဂီၤတၢ်ရဲၣ်ကျဲၤ",
     "tool_visual": "တၢ်မၤလိအဂီၤ",
     "tool_faq": "ပှၤတ့ FAQ",
-    "tool_scaffolds": "ကွဲးတၢ် Scaffolds",
+    "tool_scaffolds": "တၢ်ကွဲးတၢ်မၤစၢၤ",
     "tool_scaffolds_parent": "ကွဲးတၢ် တၢ်မၤစၢၤ",
     "tool_brainstorm": "တၢ်မၤတဖၣ်",
     "tool_persona": "တၢ်သံကွၢ်စံးဆၢအကျဲ",
@@ -4202,7 +4202,7 @@
     "source_restored": "နလံာ်ဂံၢ်ထံးအပူၤကွံာ်ဟဲက့ၤလံ.",
     "ai_setup_name": "AI အတၢ်ရဲၣ်ကျဲၤ",
     "allobot_welcome_no_ai": "ဂ့ၤလီၤ! ယမ့ၢ် AlloBot လီၤ. ဖဲနမၤတၢ်အခါ ယကဟ့ၣ်ကူၣ်နၤလီၤ.",
-    "tool_sentence_frames": "လံာ်ကျိၤအက့ၢ်အဂီၤ",
+    "tool_sentence_frames": "တၢ်ကွဲးတၢ်မၤစၢၤ",
     "reading_current_pasted": "လံာ်မဲာ်လၢနပဲာ်ထီၣ်ခဲအံၤ",
     "reading_form_adapted": "လံာ်မဲာ်လၢတၢ်ဘှီဘၣ်လိာ်အီၤ",
     "reading_form_original": "လံာ်မဲာ်အခီၣ်ထံး",
@@ -19014,7 +19014,9 @@
     "open_xp_progress": "Open My XP and Level Progress",
     "open_xp_progress_hint": "Open your level, XP points, and recent activity history",
     "voice_last_heard": "နနၢ်ဟူမနုၤလဲၣ်.",
-    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session"
+    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session",
+    "cancelled_short": "Stopped",
+    "preparing_tools": "Loading lesson generation tools..."
   },
   "palette": {
     "aria": "AlloFlow တၢ်ပၢအလီၢ်",
@@ -19073,7 +19075,18 @@
     "pin_favorite": "Pin to favorites",
     "pin_selected_favorite": "Pin selected command to favorites",
     "remove_favorite": "ထုးကွံၥ်လၢတၢ်ဘၣ်သးတဖၣ်ပူၤ",
-    "remove_selected_favorite": "Remove selected command from favorites"
+    "remove_selected_favorite": "Remove selected command from favorites",
+    "expand": "Details",
+    "expand_progress": "Expand progress details",
+    "minimize_progress": "Minimize progress to a compact tab",
+    "progress_failed": "failed",
+    "progress_left": "left",
+    "progress_paused": "Paused",
+    "progress_ready": "ready",
+    "row_failed": "failed",
+    "row_queued": "queued",
+    "row_ready": "ready",
+    "row_running": "in progress"
   },
   "voice_engine": {
     "preparing": "ကတဲ၁်ကတီၤ အကလုၢ် engine...",

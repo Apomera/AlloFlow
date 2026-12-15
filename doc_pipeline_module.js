@@ -1027,7 +1027,7 @@ var ALLO_INTERACTIVE_OBJECT_PROFILES = {
   outline: { label: 'Graphic Organizer', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'responsive-diagram', notes: 'Exports as a responsive organizer with text fallback styling.' },
   image: { label: 'Visual Support', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'image-with-alt', notes: 'Exports the generated image and its accessible description when available.' },
   quiz: { label: 'Quiz', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, qti: true, tracking: 'qti-or-local', fallback: 'worksheet-questions', notes: 'HTML supports local student responses; QTI export is the tracked LMS path.' },
-  'sentence-frames': { label: 'Sentence Frames', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, tracking: 'local-only', fallback: 'writing-prompts', notes: 'Students can type in downloaded HTML; responses save locally unless submitted separately.' },
+  'sentence-frames': { label: 'Writing Supports', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, tracking: 'local-only', fallback: 'writing-prompts', notes: 'Students can type in downloaded HTML; responses save locally unless submitted separately.' },
   brainstorm: { label: 'Brainstorm', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'idea-list', notes: 'Exports as a readable idea set.' },
   timeline: { label: 'Timeline', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'chronology', notes: 'Exports as a chronological visual/resource.' },
   'concept-sort': { label: 'Concept Sort', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, tracking: 'local-only', fallback: 'categorized-list', notes: 'Sort/check/reset runs offline; LMS score passback needs a future xAPI/LTI layer.' },
@@ -42785,7 +42785,7 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             } catch(e) { /* non-blocking */ }
           }
         } catch(styleErr) { warnLog('[PDF Fix] Style extraction failed (using defaults):', styleErr); }
-      } else {
+      } else if (_hasSpecificSeed) {
         // Preset theme selected — use its CSS vars directly, skip Vision call
         const _css = _selectedSeed.cssVars;
         docStyle = { ...docStyle, headingColor: _css.headingColor, accentColor: _css.accentColor, bgColor: _css.bgColor || '#ffffff', headerBg: _css.headerBg || _css.headingColor, headerText: _css.headerText || '#ffffff', bodyFont: _css.bodyFont || 'system-ui, sans-serif', tableBg: _css.cardBg || docStyle.tableBg, tableBorder: _css.cardBorder || docStyle.tableBorder };
@@ -59119,6 +59119,11 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
         processedText = processedText.replace(/^\s*\[\s*"/, '').replace(/"\s*\]\s*$/, '');
       }
       processedText = processedText.replace(/\[[A-Z0-9-]+\]\s*"([^"]+)"[\s\S]*?\(resource:([a-zA-Z0-9]+)\)/g, '[$1](resource:$2)');
+      if (opts && opts.internalResourceIds === 'hide') {
+          // Lesson text: close up "[Title] (resource:ID)", then drop a generated id left bare in prose.
+          processedText = processedText.replace(/\]\s*\(\s*resource:\s*([a-zA-Z0-9-]+)\s*\)/g, '](resource:$1)')
+              .replace(/(^|[^\]\s])[ \t]*\(resource:\s*(?=[a-zA-Z0-9-]*\d)[a-zA-Z0-9-]{8,}\)/gm, '$1');
+      }
       const isRtl = isRtlLang(leveledTextLanguage);
       const align = isRtl ? 'right' : 'left';
       const _safeMdUrl = (u) => { const v = String(u == null ? '' : u).trim(); return /^(https?:|mailto:|tel:|resource:|#|\/|\.)/i.test(v) ? v.replace(/"/g, '&quot;') : '#'; };
@@ -59284,11 +59289,77 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           || !!(d.interactive && (d.interactive.armed === true || d.interactive.rubric))
           || (Array.isArray(d.sections) && d.sections.some((s) => s && s.answerKey));
   };
-  const _vennHasTeacherKey = (item, cfgObj) => !!(
-      item && item.type === 'outline' && item.data
-      && /^venn(\s+diagram)?$/i.test(String(item.data.structureType || '').trim())
-      && cfgObj && cfgObj.vennExportMode === 'activity' && cfgObj.assessmentMode !== true
-  );
+  // Completed / Student activity / Both for every organizer with a student sort.
+  // vennExportMode is the older, Venn-only name of the same setting.
+  const _organizerExportMode = (cfgObj) => {
+      const ok = (v) => (v === 'completed' || v === 'activity' || v === 'both' ? v : '');
+      return ok(cfgObj && cfgObj.organizerExportMode) || ok(cfgObj && cfgObj.vennExportMode) || 'completed';
+  };
+  // UtilsPure.organizerBranchRoles for Cause and Effect. The pipeline also runs without the app;
+  // tests/organizer_sort_export.test.js keeps the two equal.
+  const _ceBranchRoles = (branches) => (Array.isArray(branches) ? branches : []).map((b, i) => {
+      const r = String((b && (b.role || b.semanticRole)) || '').trim().toLowerCase();
+      const w = (String((b && b.title) || '') + ' ' + String((b && b.title_en) || '')).toLowerCase();
+      if (r === 'cause' || r === 'causes') return 'cause';
+      if (['effect', 'effects', 'consequence', 'consequences'].includes(r)) return 'effect';
+      if (r === 'chain' || r === 'sequence') return 'chain';
+      if (w.includes('cause')) return 'cause';
+      if (/effect|consequence/.test(w)) return 'effect';
+      if (/chain|sequence/.test(w)) return 'chain';
+      return i === 0 ? 'cause' : i === 1 ? 'effect' : 'chain';
+  });
+  // Roles, or the Causes/Effects titles of lessons made before roles, call for the role layout.
+  // Branches with neither keep the older layout of one card per cause.
+  const _ceHasRoles = (branches) => (Array.isArray(branches) ? branches : []).some((b) => {
+      const r = String((b && (b.role || b.semanticRole)) || '').trim().toLowerCase();
+      const w = (String((b && b.title) || '') + ' ' + String((b && b.title_en) || '')).toLowerCase();
+      return ['cause', 'causes', 'effect', 'effects', 'consequence', 'consequences', 'chain', 'sequence'].includes(r) || /cause|effect|consequence/.test(w);
+  });
+  // The student sort of a T-Chart or Cause and Effect organizer: two groups and every card with
+  // its group, in source order. Null when either group would be empty. A causal chain is not
+  // sorted, as in the app's sort game. The Submission Inbox rebuilds these cards to grade them.
+  const _organizerSortPlan = (structureType, branches, labels) => {
+      const list = Array.isArray(branches) ? branches : [];
+      const lb = labels || {};
+      const cardsOf = (b, zone) => (b && Array.isArray(b.items) ? b.items : []).map((v, k) => ({
+          text: String(v && typeof v === 'object' ? (v.text || v.label || v.content || '') : (v == null ? '' : v)).trim(),
+          translation: String((b.items_en && b.items_en[k]) || (v && typeof v === 'object' && v.translation) || '').trim(),
+          zone,
+      })).filter((c) => c.text);
+      let kind = '', zones = [], cards = [];
+      if (structureType === 'T-Chart') {
+          kind = 't-chart';
+          zones = [
+              { id: 'columnA', tone: 'col-a', title: String((list[0] && list[0].title) || lb.columnA || 'Column A') },
+              { id: 'columnB', tone: 'col-b', title: String((list[1] && list[1].title) || lb.columnB || 'Column B') },
+          ];
+          cards = cardsOf(list[0], 'columnA').concat(cardsOf(list[1], 'columnB'));
+      } else if (structureType === 'Cause and Effect') {
+          kind = 'cause-effect';
+          const roles = _ceBranchRoles(list);
+          zones = [{ id: 'cause', tone: 'cause', title: String(lb.cause || 'Cause') }, { id: 'effect', tone: 'effect', title: String(lb.effect || 'Effect') }];
+          list.forEach((b, i) => { if (roles[i] === 'cause' || roles[i] === 'effect') cards = cards.concat(cardsOf(b, roles[i])); });
+      } else return null;
+      if (!zones.every((z) => cards.some((c) => c.zone === z.id))) return null;
+      // A card's answer key hashes its text, so it tells nothing about the card's group or place.
+      const seen = Object.create(null);
+      cards.forEach((c, i) => {
+          let h = 2166136261;
+          for (let k = 0; k < c.text.length; k++) { h ^= c.text.charCodeAt(k); h = Math.imul(h, 16777619); }
+          const base = 'c' + (h >>> 0).toString(36);
+          seen[base] = (seen[base] || 0) + 1;
+          c.cardId = seen[base] > 1 ? base + '-' + seen[base] : base;
+          c.sourceIndex = i;
+      });
+      return { kind, zones, cards };
+  };
+  // An organizer exported as a student sort leaves its completed version to the teacher copy.
+  const _organizerHasTeacherKey = (item, cfgObj) => {
+      if (!item || item.type !== 'outline' || !item.data || !cfgObj || cfgObj.assessmentMode === true) return false;
+      if (_organizerExportMode(cfgObj) !== 'activity') return false;
+      const st = String(item.data.structureType || '').trim();
+      return /^venn(\s+diagram)?$/i.test(st) || !!_organizerSortPlan(st, item.data.branches);
+  };
   const _kwlExportBranches = (data, isTeacher, labelT) => {
       const tFn = typeof labelT === 'function' ? labelT : t;
       const tx =(key, fallback) => { const v = typeof tFn === 'function' ? tFn(key) : ''; return v && v !== key ? v : fallback; };
@@ -59829,7 +59900,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   <ol style="columns:2;column-gap:32px;padding:8px 4px 8px 28px;margin:0;line-height:1.9;color:#1e293b;">${_keyBuilt.answers.map(a => `<li style="break-inside:avoid;">${_escTxt(a.text)}${String(a.text).toLowerCase() === String(a.term).toLowerCase() ? '' : ` <span style="color:#64748b;font-size:0.88em;">(${_escTxt(a.term)})</span>`}</li>`).join('')}</ol>
               </div>`;
           }
-          if (item.type === 'outline' && !_kwlHasTeacherExamples(item.data) && !_vennHasTeacherKey(item, cfg)) return '';
+          if (item.type === 'outline' && !_kwlHasTeacherExamples(item.data) && !_organizerHasTeacherKey(item, cfg)) return '';
           if (item.type === 'anchor-chart' && !_acHasTeacherKey(item)) return '';
           if (item.type === 'image') {
               const _vpHasKey = !!(item.data && item.data.annotations && item.data.annotations.challengeActive === true)
@@ -59868,7 +59939,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
         'quiz': { icon: '❓', color: '#dc2626', bg: '#fef2f2', label: 'Quiz' },
         'outline': { icon: '🗂️', color: '#d97706', bg: '#fffbeb', label: 'Graphic Organizer' },
         'faq': { icon: '💬', color: '#0891b2', bg: '#ecfeff', label: 'FAQ' },
-        'sentence-frames': { icon: '✍️', color: '#4f46e5', bg: '#eef2ff', label: 'Sentence Frames' },
+        'sentence-frames': { icon: '✍️', color: '#4f46e5', bg: '#eef2ff', label: 'Writing Supports' },
         'image': { icon: '🎨', color: '#be185d', bg: '#fdf2f8', label: 'Visual Support' },
         'math': { icon: '🔢', color: '#ea580c', bg: '#fff7ed', label: 'Math' },
         'dbq': { icon: '📜', color: '#92400e', bg: '#fefce8', label: 'Document-Based Question' },
@@ -60343,7 +60414,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const glossaryMode = cfg.glossaryDisplayMode || 'table';
           const _glossAllowRich = glossaryMode !== 'worksheet' && glossaryMode !== 'word-wall';
           const _glossShowPronun = _glossAllowRich && cfg.glossaryIncludePronunciation !== false;
-          const _glossShowTier = _glossAllowRich && cfg.glossaryIncludeTier !== false;
+          // Tier badges (Academic, Domain-Specific) are teacher planning labels: opt-in, off by default.
+          const _glossShowTier = _glossAllowRich && cfg.glossaryIncludeTier === true;
           const _glossShowExamples = _glossAllowRich && cfg.glossaryIncludeExamples !== false;
           const _glossShowEtymology = _glossAllowRich && cfg.glossaryIncludeEtymology !== false;
           const _glossShowAudio = _glossAllowRich && !isWorksheet && cfg.glossaryIncludeAudio !== false;
@@ -61220,28 +61292,427 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                const shared = _normVennBranch(_vData.shared || byZone.shared || rem[6], 'All Three / Shared');
                return { isThreeCircle: true, setA, setB, setC, overlapAB, overlapBC, overlapAC, shared };
           };
+          // The student sort shared by the Venn, T-Chart and Cause and Effect exports. Its class names
+          // keep the venn prefix: the DOCX, EPUB, print, restore, progress and assessment code finds
+          // the sort by them. o.cards come in display order; data-venn-item-index is that order, so
+          // Reset deals the cards out shuffled again, not grouped by answer.
+          const _orgSortHash = (value) => {
+               let hash = 2166136261;
+               const text = String(value || '');
+               for (let i = 0; i < text.length; i++) {
+                 hash ^= text.charCodeAt(i);
+                 hash = Math.imul(hash, 16777619);
+               }
+               return hash >>> 0;
+          };
+          // A stable deal that differs per resource. A short two-column sort often hashes into
+          // answer order (both causes, then both effects), so deal again while each zone's cards
+          // sit together. seedOf(card) names the card; the first deal is the plain hash order.
+          const _orgShuffle = (cards, seedOf) => {
+               const counts = {};
+               cards.forEach((c) => { counts[c.zone] = (counts[c.zone] || 0) + 1; });
+               const zones = Object.keys(counts);
+               const canSplit = zones.length > 1 && zones.some((z) => counts[z] > 1);
+               let order = cards;
+               for (let salt = 0; salt < 8; salt++) {
+                    const pre = salt ? salt + ':' : '';
+                    order = cards.slice().sort((a, b) => _orgSortHash(pre + seedOf(a)) - _orgSortHash(pre + seedOf(b)));
+                    const runs = order.filter((c, i) => i === 0 || order[i - 1].zone !== c.zone).length;
+                    if (!canSplit || runs > zones.length) break;
+               }
+               return order;
+          };
+          // Set when the export is a sort: View as text then lists the cards unsorted, and in Both
+          // mode the completed organizer follows as a teacher-only answer key.
+          let _organizerSortState = null;
+          // A graded export must not carry the completed organizer or machine-readable answer
+          // zones: it stays a sort, and checking is left to the teacher after submission.
+          const _organizerModeFor = () => (isTeacher ? 'completed' : (cfg.assessmentMode === true ? 'activity' : _organizerExportMode(cfg)));
+          const _organizerSortHtml = (o) => {
+               const _vennSectionId = `${o.idPrefix}-${String(item.id || 'activity').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 96)}`;
+               const _vennCanSelfCheck = o.canSelfCheck;
+               const _vennMode = o.mode;
+               const _vennDigitalCards = o.cards.map(entry => `
+                 <div role="listitem" class="alloflow-venn-card" data-venn-item-index="${entry.displayIndex}"${_vennCanSelfCheck ? ` data-answer-zone="${entry.zone}"` : ''}>
+                   <button type="button" class="alloflow-venn-card-button" aria-pressed="false">
+                     <span>${_escTxt(entry.text)}</span>
+                     ${entry.translation ? `<span class="alloflow-venn-card-translation">(${_escTxt(entry.translation)})</span>` : ''}
+                   </button>
+                   <select hidden class="alloflow-venn-response" data-allo-response-key="${_escTxt(entry.responseKey)}" data-allo-response-type="${o.responseType}" data-allo-part-label="${_uiL('export.organizer_placement', 'Placement')}" data-allo-question="${_escTxt(entry.text)}" aria-label="${_uiL('export.organizer_placement_for', 'Placement for {item}', { item: entry.text })}">
+                     ${o.selectOptionsHtml}
+                   </select>
+                 </div>
+               `).join('');
+               const _vennPrintCards = o.cards.map((entry, index) => `
+                 <div role="listitem" class="alloflow-venn-print-card">
+                   <span class="alloflow-venn-card-number" aria-hidden="true">&#9986; ${index + 1}</span>
+                   <span>${_escTxt(entry.text)}</span>
+                   ${entry.translation ? `<span class="alloflow-venn-card-translation">(${_escTxt(entry.translation)})</span>` : ''}
+                 </div>
+               `).join('');
+               const _renderVennZone = (zone, rawTitle, tone) => `
+                 <section class="alloflow-venn-zone alloflow-venn-zone-${tone}" aria-label="${_escTxt(rawTitle)}">
+                   <h4>${_escTxt(rawTitle)}</h4>
+                   <button type="button" class="alloflow-venn-place-button" data-venn-place-zone="${zone}" data-venn-zone-label="${_escTxt(rawTitle)}" disabled>${_uiL('export.venn_place_in', 'Place selected item in {zone}', { zone: rawTitle })}</button>
+                   <div class="alloflow-venn-zone-target" data-venn-zone-target="${zone}" role="list" aria-label="${_uiL('export.venn_items_in', 'Items placed in {zone}', { zone: rawTitle })}"></div>
+                 </section>
+               `;
+               const _vennCheckButton = _vennCanSelfCheck
+                 ? '<button type="button" class="alloflow-venn-check-button" data-allo-self-check-btn="true"><span aria-hidden="true">&#127919; </span>' + _uiL('export.cs_check', 'Check my sort') + '</button>'
+                 : '';
+               const _vennActivityHtml = `
+                 <style>
+                   .alloflow-venn-activity { color:#1e293b; }
+                   .alloflow-venn-screen-instructions { margin:0 0 16px;padding:12px 16px;border-left:4px solid #7c3aed;border-radius:6px;background:#f5f3ff;color:#4c1d95;line-height:1.5; }
+                   .alloflow-venn-digital-zones { display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:12px;margin:0 0 16px; }
+                   .alloflow-venn-zone { min-width:0;padding:14px;border:2px solid #64748b;border-radius:14px;background:#f8fafc;break-inside:avoid; }
+                   .alloflow-venn-zone-set-a { border-color:#be123c;background:#fff1f2; }
+                   .alloflow-venn-zone-shared { border-color:#6d28d9;background:#f5f3ff; }
+                   .alloflow-venn-zone-set-b { border-color:#1d4ed8;background:#eff6ff; }
+                   .alloflow-venn-zone-set-c { border-color:#047857;background:#ecfdf5; }
+                   .alloflow-venn-zone-overlap-ab { border-color:#7c3aed;background:#f5f3ff; }
+                   .alloflow-venn-zone-overlap-bc { border-color:#0f766e;background:#f0fdfa; }
+                   .alloflow-venn-zone-overlap-ac { border-color:#c2410c;background:#fff7ed; }
+                   .alloflow-venn-digital-zones-3circle { grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+                   .alloflow-venn-zone h4 { margin:0 0 8px;font-size:1rem;color:#1e293b; }
+                   .alloflow-venn-place-button { width:100%;padding:8px 10px;border:0;border-radius:7px;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer; }
+                   .alloflow-venn-place-button:disabled { opacity:.52;cursor:not-allowed; }
+                   .alloflow-venn-place-button:focus-visible,.alloflow-venn-card-button:focus-visible,.alloflow-venn-controls button:focus-visible { outline:3px solid #1e3a8a;outline-offset:3px; }
+                   .alloflow-venn-zone-target { min-height:74px;margin-top:10px;padding:8px;border:2px dashed #94a3b8;border-radius:9px; }
+                   .alloflow-venn-controls { display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0; }
+                   .alloflow-venn-controls button { padding:8px 13px;border:1px solid #94a3b8;border-radius:7px;background:#fff;color:#334155;font-weight:700;cursor:pointer; }
+                   .alloflow-venn-controls .alloflow-venn-check-button { border-color:#047857;background:#047857;color:#fff; }
+                   .alloflow-venn-controls button:disabled { opacity:.52;cursor:not-allowed; }
+                   .alloflow-venn-status { min-height:1.5em;font-weight:700;color:#334155; }
+                   .alloflow-venn-bank { min-height:84px;padding:12px;border:2px dashed #64748b;border-radius:12px;background:#f8fafc; }
+                   .alloflow-venn-bank-label { margin:0 0 8px;font-size:.78em;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#475569; }
+                   .alloflow-venn-card { margin:0 0 8px; }
+                   .alloflow-venn-card:last-child { margin-bottom:0; }
+                   .alloflow-venn-card-button { display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:2px solid #94a3b8;border-radius:8px;background:#fff;color:#1e293b;text-align:left;font:inherit;cursor:pointer; }
+                   .alloflow-venn-card-button:hover { border-color:#4f46e5;box-shadow:0 2px 6px rgba(15,23,42,.12); }
+                   .alloflow-venn-card.is-selected .alloflow-venn-card-button { border-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 3px #c7d2fe; }
+                   .alloflow-venn-card.is-correct .alloflow-venn-card-button { border-color:#047857;background:#ecfdf5; }
+                   .alloflow-venn-card.is-wrong .alloflow-venn-card-button { border-color:#b91c1c;background:#fef2f2; }
+                   .alloflow-venn-card-translation { display:block;font-size:.85em;font-style:italic;color:#475569; }
+                   .alloflow-venn-print-only { display:none; }
+                   .alloflow-venn-completed-reference { margin-top:32px;padding-top:24px;border-top:3px double #94a3b8; }
+                   .alloflow-venn-reference-label { margin:0 0 14px;font-size:1.05rem;font-weight:800;color:#334155; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-screen-instructions { background:#2e1065 !important;color:#f5f3ff !important;border-left-color:#c4b5fd; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-zone,html[data-alloflow-theme="dark"] .alloflow-venn-bank { background:#0f172a !important;border-color:#64748b !important;color:#fff !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-zone h4,html[data-alloflow-theme="dark"] .alloflow-venn-bank-label,html[data-alloflow-theme="dark"] .alloflow-venn-status,html[data-alloflow-theme="dark"] .alloflow-venn-reference-label { color:#fff !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-card-button { background:#1e293b !important;color:#fff !important;border-color:#64748b !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-card-translation { color:#cbd5e1 !important; }
+                   @media (max-width:720px) { .alloflow-venn-digital-zones { grid-template-columns:1fr; } }
+                   .alloflow-venn-print-placements { margin-top:14px;border:1.5px solid #475569;border-radius:8px;padding:10px 12px;background:#f8fafc;break-inside:avoid; }
+                   .alloflow-venn-print-placements:empty { display:none !important; }
+                   .alloflow-venn-print-placements h4 { margin:0 0 6px;font-size:.95rem;color:#0f172a; }
+                   .alloflow-venn-print-placements ul { margin:0;padding-left:18px;font-size:.9rem;color:#1e293b; }
+                   @media print {
+                     .alloflow-venn-screen-only { display:none !important; }
+                     .alloflow-venn-print-only { display:block !important; }
+                     .alloflow-venn-activity { background:#fff !important;color:#0f172a !important; }
+                     .alloflow-venn-print-board { padding:12px 0;break-inside:avoid;page-break-inside:avoid; }
+                     .alloflow-venn-print-title { margin:0 0 6px;text-align:center;font-size:1.25rem;color:#0f172a !important; }
+                     .alloflow-venn-print-directions { margin:0 0 12px;text-align:center;color:#334155 !important; }
+                     .alloflow-venn-print-circles { position:relative;width:100%;max-width:620px;aspect-ratio:1.62 / 1;margin:0 auto 18px; }
+                     .alloflow-venn-print-circle { position:absolute;top:0;width:61.5%;aspect-ratio:1;border:3px solid #334155;border-radius:50%;box-sizing:border-box;background:rgba(255,255,255,.01); }
+                     .alloflow-venn-print-circle-a { left:0;border-color:#be123c; }
+                     .alloflow-venn-print-circle-b { right:0;border-color:#1d4ed8; }
+                     .alloflow-venn-print-circles-3 { aspect-ratio:1.15 / 1 !important; max-width:560px !important; }
+                     .alloflow-venn-print-circles-3 .alloflow-venn-print-circle { width:56% !important; }
+                     .alloflow-venn-print-circle-c { left:22%;top:36% !important;border-color:#047857 !important; }
+                     .alloflow-venn-print-zone-label { position:absolute;top:8%;z-index:2;padding:4px 9px;border:1px solid #64748b;border-radius:999px;background:#fff;color:#0f172a !important;font-size:.78rem;font-weight:800; }
+                     .alloflow-venn-print-zone-label-a { left:11%; }
+                     .alloflow-venn-print-zone-label-shared { left:50%;transform:translateX(-50%); }
+                     .alloflow-venn-print-zone-label-b { right:11%; }
+                     .alloflow-venn-print-zone-label-c { left:50%;bottom:8%;top:auto !important;transform:translateX(-50%); }
+                     .alloflow-venn-print-zone-label-ab { left:50%;top:14% !important;transform:translateX(-50%); }
+                     .alloflow-venn-print-zone-label-ac { left:18%;top:54% !important; }
+                     .alloflow-venn-print-zone-label-bc { right:18%;top:54% !important; }
+                     .alloflow-venn-print-circles-3 .alloflow-venn-print-zone-label-shared { top:41% !important; }
+                     .alloflow-venn-print-cards { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+                     .alloflow-venn-print-card { display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 10px;border:2px dashed #64748b;border-radius:6px;background:#fff;color:#0f172a !important;break-inside:avoid;page-break-inside:avoid; }
+                     .alloflow-venn-card-number { flex-shrink:0;color:#475569 !important;font:700 .72rem/1 monospace; }
+                     .alloflow-venn-print-card .alloflow-venn-card-translation { margin-left:auto;color:#475569 !important; }
+                     .alloflow-venn-completed-reference { break-before:page;page-break-before:always;margin-top:0;padding-top:0;border-top:0; }
+                   }
+                   .alloflow-venn-quickplace { margin:8px 0 2px; }${o.extraCss || ''}
+                 </style>
+                 <div id="${_vennSectionId}" class="alloflow-venn-activity"${o.rootAttrs || ''} data-alloflow-venn-mode="${_vennMode}" data-venn-copy-quick="${_uiL('export.organizer_quick_place', 'Place {item}')}" data-venn-copy-cleared="${_uiL('export.venn_cleared', 'Selection cleared.')}" data-venn-copy-selected="${_uiL('export.venn_selected', 'Selected {item}. Choose a Place button.')}" data-venn-copy-placed="${_uiL('export.venn_placed', '{item} placed in {zone}.')}" data-venn-copy-returned="${_uiL('export.venn_returned', '{item} returned to the item bank.')}" data-venn-copy-shuffled="${_uiL('export.venn_shuffled', 'Items shuffled.')}" data-venn-copy-reset="${_uiL('export.venn_reset', 'Sort reset.')}" data-venn-copy-score="${_uiL('export.venn_score', '{correct} of {total} correct. {remaining} still in the bank.')}" data-venn-copy-print-heading="${_uiL('export.venn_saved_placements', 'Your recorded placements:')}">
+                   <div class="alloflow-venn-screen-only">
+                     <div class="alloflow-venn-screen-instructions"><strong>${_uiL('glossary.export_howto_label', 'How to use:')}</strong> ${o.howtoHtml} ${_vennCanSelfCheck ? _uiL('export.venn_self_check_hint', 'Use Check my sort when you are ready.') : _uiL('export.venn_teacher_review_hint', 'Your teacher will review your placements after you submit.')}</div>
+                     <div class="alloflow-venn-digital-zones${o.zonesClass || ''}" role="group" aria-label="${o.zonesAria}">
+                       ${o.zones.map((z) => _renderVennZone(z.id, z.title, z.tone)).join('')}
+                     </div>
+                     <div class="alloflow-venn-controls">
+                       <button type="button" class="alloflow-venn-shuffle-button"><span aria-hidden="true">&#128256; </span>${_uiL('ui_common.shuffle', 'Shuffle')}</button>
+                       ${_vennCheckButton}
+                       <button type="button" class="alloflow-venn-return-button" disabled>${_uiL('export.venn_return_bank', 'Return selected to item bank')}</button>
+                       <button type="button" class="alloflow-venn-reset-button"><span aria-hidden="true">&#8634; </span>${_uiL('ui_common.reset', 'Reset')}</button>
+                       <div class="alloflow-venn-status" role="status" aria-live="polite" aria-atomic="true"></div>
+                     </div>
+                     <div class="alloflow-venn-bank-label">${_uiL('export.venn_items_label', 'Items to sort')}</div>
+                     <div class="alloflow-venn-bank" data-venn-bank role="list" aria-label="${_uiL('export.venn_items_label', 'Items to sort')}">${_vennDigitalCards}</div>
+                   </div>
+                   <div class="alloflow-venn-print-only">
+                     <div class="alloflow-venn-print-board">
+                       <h3 class="alloflow-venn-print-title">${_escTxt(main || o.titleFallback)} &mdash; ${_uiL('export.venn_sorting_activity', 'sorting activity')}</h3>
+                       <p class="alloflow-venn-print-directions">${o.printDirections}</p>
+                       ${o.printBoardHtml}
+                       <div class="alloflow-venn-print-cards" role="list" aria-label="${o.printCardsAria}">${_vennPrintCards}</div>
+                       <div class="alloflow-venn-print-placements"></div>
+                     </div>
+                   </div>
+                 </div>
+                 <script>
+                   (function () {
+                     var root = document.getElementById('${_vennSectionId}');
+                     if (!root || root.getAttribute('data-venn-ready') === '1') return;
+                     root.setAttribute('data-venn-ready', '1');
+                     var bank = root.querySelector('[data-venn-bank]');
+                     var status = root.querySelector('.alloflow-venn-status');
+                     var placeButtons = Array.prototype.slice.call(root.querySelectorAll('[data-venn-place-zone]'));
+                     var returnButton = root.querySelector('.alloflow-venn-return-button');
+                     var selected = null;
+                     if (!bank) return;
+                     function cards() { return Array.prototype.slice.call(root.querySelectorAll('.alloflow-venn-card')); }
+                     var printPlacements = root.querySelector('.alloflow-venn-print-placements');
+                     function vennCopy(key, fallback, vars) {
+                       var text = root.getAttribute('data-venn-copy-' + key) || fallback;
+                       Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+                       return text;
+                     }
+                     function syncPrintPlacements() {
+                       if (!printPlacements) return;
+                       printPlacements.innerHTML = '';
+                       var rows = [];
+                       cards().forEach(function (card) {
+                         var resp = card.querySelector('.alloflow-venn-response');
+                         var z = resp && resp.value;
+                         if (!z) return;
+                         var placeBtn = root.querySelector('[data-venn-place-zone="' + z + '"]');
+                         var zLabel = (placeBtn && placeBtn.getAttribute('data-venn-zone-label')) || z;
+                         var btn = card.querySelector('.alloflow-venn-card-button');
+                         rows.push({ label: ((btn && btn.textContent) || '').trim(), zone: zLabel });
+                       });
+                       if (!rows.length) return;
+                       var h = document.createElement('h4');
+                       h.textContent = vennCopy('print-heading', 'Your recorded placements:');
+                       var ul = document.createElement('ul');
+                       rows.forEach(function (r) {
+                         var li = document.createElement('li');
+                         li.textContent = r.zone + ' — ' + r.label;
+                         ul.appendChild(li);
+                       });
+                       printPlacements.appendChild(h);
+                       printPlacements.appendChild(ul);
+                     }
+                     function announce(message) { if (status) status.textContent = message || ''; }
+                     function setResponse(card, zone, emit) {
+                       var response = card && card.querySelector('.alloflow-venn-response');
+                       if (!response) return;
+                       response.value = zone || '';
+                       syncPrintPlacements();
+                       if (emit !== false) response.dispatchEvent(new Event('change', { bubbles: true }));
+                     }
+                     function restorePlacements() {
+                       cards().forEach(function (card) {
+                         var response = card.querySelector('.alloflow-venn-response');
+                         var zone = response && response.value;
+                         var target = zone ? root.querySelector('[data-venn-zone-target="' + zone + '"]') : null;
+                         if (target) target.appendChild(card);
+                         else bank.appendChild(card);
+                       });
+                       syncPrintPlacements();
+                     }
+                     function clearMarks() { cards().forEach(function (card) { card.classList.remove('is-correct', 'is-wrong'); }); }
+                     var quickBar = null;
+                     function clearSelection() {
+                       if (quickBar && quickBar.parentNode) quickBar.parentNode.removeChild(quickBar);
+                       quickBar = null;
+                       if (selected) {
+                         selected.classList.remove('is-selected');
+                         var oldButton = selected.querySelector('.alloflow-venn-card-button');
+                         if (oldButton) oldButton.setAttribute('aria-pressed', 'false');
+                       }
+                       selected = null;
+                       placeButtons.forEach(function (button) { button.disabled = true; });
+                       if (returnButton) returnButton.disabled = true;
+                     }
+                     function focusCard(card) {
+                       var button = card && card.querySelector('.alloflow-venn-card-button');
+                       if (button && typeof button.focus === 'function') { try { button.focus(); } catch (e) {} }
+                     }
+                     function focusInside() { return !!(document.activeElement && root.contains(document.activeElement)); }
+                     // The zones sit above the bank, often off screen. The selected card carries the
+                     // same named Place buttons, so placing it needs no trip up the page and back.
+                     function showQuickBar(card, label) {
+                       var bar = document.createElement('div');
+                       bar.className = 'alloflow-venn-controls alloflow-venn-quickplace';
+                       bar.setAttribute('role', 'group');
+                       bar.setAttribute('aria-label', vennCopy('quick', 'Place {item}', { item: label }));
+                       placeButtons.forEach(function (source) {
+                         if (card.parentElement && card.parentElement.getAttribute('data-venn-zone-target') === source.getAttribute('data-venn-place-zone')) return;
+                         var quick = document.createElement('button');
+                         quick.type = 'button';
+                         quick.textContent = source.textContent;
+                         quick.addEventListener('click', function () { placeSelected(source); });
+                         bar.appendChild(quick);
+                       });
+                       if (returnButton && card.parentElement !== bank) {
+                         var back = document.createElement('button');
+                         back.type = 'button';
+                         back.textContent = returnButton.textContent;
+                         back.addEventListener('click', returnSelected);
+                         bar.appendChild(back);
+                       }
+                       card.appendChild(bar);
+                       quickBar = bar;
+                     }
+                     function selectCard(card) {
+                       clearMarks();
+                       if (selected === card) { clearSelection(); announce(vennCopy('cleared', 'Selection cleared.')); return; }
+                       clearSelection();
+                       selected = card;
+                       card.classList.add('is-selected');
+                       var button = card.querySelector('.alloflow-venn-card-button');
+                       if (button) button.setAttribute('aria-pressed', 'true');
+                       placeButtons.forEach(function (placeButton) { placeButton.disabled = false; });
+                       if (returnButton) returnButton.disabled = card.parentElement === bank;
+                       showQuickBar(card, ((button && button.textContent) || 'item').trim());
+                       announce(vennCopy('selected', 'Selected {item}. Choose a Place button.', { item: ((button && button.textContent) || 'item').trim() }));
+                     }
+                     cards().forEach(function (card) {
+                       var button = card.querySelector('.alloflow-venn-card-button');
+                       if (button) button.addEventListener('click', function () { selectCard(card); });
+                     });
+                     function placeSelected(button) {
+                       if (!selected) return;
+                       var target = root.querySelector('[data-venn-zone-target="' + button.getAttribute('data-venn-place-zone') + '"]');
+                       if (!target) return;
+                       var hadFocus = focusInside();
+                       var placed = selected;
+                       var itemButton = placed.querySelector('.alloflow-venn-card-button');
+                       var label = ((itemButton && itemButton.textContent) || 'Item').trim();
+                       var zone = button.getAttribute('data-venn-place-zone') || '';
+                       var zoneLabel = button.getAttribute('data-venn-zone-label') || button.textContent.replace(/^Place selected item in\s*/i, '');
+                       target.appendChild(placed);
+                       setResponse(placed, zone);
+                       clearSelection();
+                       announce(vennCopy('placed', '{item} placed in {zone}.', { item: label, zone: zoneLabel }));
+                       // The button that had focus is now disabled or gone: go on with the next card in the bank.
+                       if (hadFocus) focusCard(bank.querySelector('.alloflow-venn-card') || placed);
+                     }
+                     function returnSelected() {
+                       if (!selected) return;
+                       var hadFocus = focusInside();
+                       var returned = selected;
+                       var itemButton = returned.querySelector('.alloflow-venn-card-button');
+                       var label = ((itemButton && itemButton.textContent) || 'Item').trim();
+                       bank.appendChild(returned);
+                       setResponse(returned, '');
+                       clearSelection();
+                       announce(vennCopy('returned', '{item} returned to the item bank.', { item: label }));
+                       if (hadFocus) focusCard(returned);
+                     }
+                     placeButtons.forEach(function (button) {
+                       button.addEventListener('click', function () { placeSelected(button); });
+                     });
+                     if (returnButton) returnButton.addEventListener('click', returnSelected);
+                     var shuffleButton = root.querySelector('.alloflow-venn-shuffle-button');
+                     if (shuffleButton) shuffleButton.addEventListener('click', function () {
+                       var shuffled = cards();
+                       for (var i = shuffled.length - 1; i > 0; i--) {
+                         var j = Math.floor(Math.random() * (i + 1));
+                         var temp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = temp;
+                       }
+                       shuffled.forEach(function (card) { bank.appendChild(card); setResponse(card, ''); });
+                       clearSelection(); clearMarks(); announce(vennCopy('shuffled', 'Items shuffled.'));
+                     });
+                     var resetButton = root.querySelector('.alloflow-venn-reset-button');
+                     if (resetButton) resetButton.addEventListener('click', function () {
+                       cards().sort(function (a, b) {
+                         return Number(a.getAttribute('data-venn-item-index')) - Number(b.getAttribute('data-venn-item-index'));
+                       }).forEach(function (card) { bank.appendChild(card); setResponse(card, ''); });
+                       clearSelection(); clearMarks(); announce(vennCopy('reset', 'Sort reset.'));
+                     });
+                     var checkButton = root.querySelector('.alloflow-venn-check-button');
+                     if (checkButton) checkButton.addEventListener('click', function () {
+                       clearSelection(); clearMarks();
+                       var all = cards(); var correct = 0; var placed = 0;
+                       all.forEach(function (card) {
+                         var actual = card.parentElement && card.parentElement.getAttribute('data-venn-zone-target');
+                         var answer = card.getAttribute('data-answer-zone');
+                         if (!actual) return;
+                         placed += 1;
+                         if (answer && actual === answer) { correct += 1; card.classList.add('is-correct'); }
+                         else card.classList.add('is-wrong');
+                       });
+                       var rem = all.length - placed;
+                       var remTxt = rem + ' item' + (rem === 1 ? '' : 's');
+                       announce(vennCopy('score', '{correct} of {total} correct. {remaining} still in the bank.', { correct: correct, total: all.length, remaining: remTxt }));
+                     });
+                     window.addEventListener('alloflow-responses-restored', restorePlacements);
+                   })();
+                 </script>
+               `;
+               return _vennActivityHtml;
+          };
+          // T-Chart and Cause and Effect: the completed organizer, or a student sort of its cards
+          // into two groups. Their answer keys name cards by a hash of the card text (see
+          // _organizerSortPlan); the Submission Inbox grades them the same way.
+          const _organizerSortOr = (completedHtml) => {
+              const mode = _organizerModeFor();
+              const plan = mode === 'completed' ? null : _organizerSortPlan(type, branches, {
+                  cause: _uiRaw('organizer.labels.cause', 'Cause'), effect: _uiRaw('organizer.labels.effect', 'Effect'),
+              });
+              if (!plan) return completedHtml;
+              const cards = _orgShuffle(
+                  plan.cards.map((c) => ({ ...c, responseKey: (item.id || 'organizer') + ':organizer:' + c.cardId + ':placement' })),
+                  (c) => `${item.id || ''}:${c.text}:${c.sourceIndex}`,
+              ).map((c, displayIndex) => ({ ...c, displayIndex }));
+              const zoneA = plan.zones[0].title;
+              const zoneB = plan.zones[1].title;
+              _organizerSortState = { mode, zones: [zoneA, zoneB], cards, completedHtml };
+              return _organizerSortHtml({
+                  idPrefix: 'alloflow-organizer-sort', mode, canSelfCheck: cfg.assessmentMode !== true,
+                  rootAttrs: ` data-allo-organizer-sort="${plan.kind}"`,
+                  cards, responseType: 'organizer-sort',
+                  selectOptionsHtml: `<option value="">${_uiL('export.organizer_not_placed', 'Not placed')}</option>${plan.zones.map((z) => `<option value="${z.id}">${_escTxt(z.title)}</option>`).join('')}`,
+                  zones: plan.zones, zonesClass: ' alloflow-venn-digital-zones-2',
+                  zonesAria: _uiL('export.organizer_zones_aria', 'Sorting areas'),
+                  howtoHtml: _uiL('export.organizer_howto', 'Select an item, then use a named Place button to move it into {zoneA} or {zoneB}. This works with touch, mouse, Enter, or Space.', { zoneA, zoneB }),
+                  titleFallback: type,
+                  printDirections: _uiL('export.organizer_print_directions', 'Cut out the cards, then place each one in the correct column.'),
+                  printCardsAria: _uiL('export.organizer_print_cards_aria', 'Cut-out sorting cards'),
+                  printBoardHtml: `<div class="alloflow-org-print-columns" role="img" aria-label="${_uiL('export.organizer_blank_aria', 'Blank chart with the columns {a} and {b}', { a: zoneA, b: zoneB })}">${plan.zones.map((z) => `<div class="alloflow-org-print-column"><div class="alloflow-org-print-heading">${_escTxt(z.title)}</div></div>`).join('')}</div>`,
+                  extraCss: `
+                   .alloflow-venn-digital-zones-2 { grid-template-columns:repeat(2,minmax(170px,1fr)); }
+                   .alloflow-venn-zone-col-a { border-color:#0e7490;background:#ecfeff; }
+                   .alloflow-venn-zone-col-b { border-color:#4338ca;background:#eef2ff; }
+                   .alloflow-venn-zone-cause { border-color:#1d4ed8;background:#eff6ff; }
+                   .alloflow-venn-zone-effect { border-color:#047857;background:#ecfdf5; }
+                   @media (max-width:720px) { .alloflow-venn-digital-zones-2 { grid-template-columns:1fr; } }
+                   .alloflow-org-print-columns { display:grid;grid-template-columns:1fr 1fr;max-width:660px;margin:0 auto 18px;border:3px solid #334155;border-radius:10px;overflow:hidden;break-inside:avoid; }
+                   .alloflow-org-print-column { min-height:300px; }
+                   .alloflow-org-print-column + .alloflow-org-print-column { border-inline-start:3px solid #334155; }
+                   .alloflow-org-print-heading { padding:8px;border-bottom:2px solid #64748b;text-align:center;font-weight:800;color:#0f172a; }`,
+              });
+          };
           let innerContent = '';
-          let _vennExportModeForFallback = 'completed';
           if (type === 'Venn Diagram') {
                const _vennCfg = _resolveVennConfig();
                const _isThreeCircleVenn = _vennCfg.isThreeCircle;
                const { setA, setB, setC, overlapAB, overlapBC, overlapAC, shared } = _vennCfg;
-               const _vennRequestedMode = ['completed', 'activity', 'both'].includes(cfg.vennExportMode)
-                 ? cfg.vennExportMode
-                 : 'completed';
-               // A graded export must not carry the completed reference or
-               // machine-readable answer zones. Keep the sorter usable, but
-               // leave checking to the teacher after submission.
-               const _vennMode = isTeacher ? 'completed' : (cfg.assessmentMode === true ? 'activity' : _vennRequestedMode);
+               const _vennMode = _organizerModeFor();
                const _vennCanSelfCheck = cfg.assessmentMode !== true;
-               _vennExportModeForFallback = _vennMode;
                const sharedCount = (shared.items || []).length;
                const sharedFontSize = sharedCount > 6 ? '0.78em' : sharedCount > 4 ? '0.85em' : '0.95em';
                const sharedItemPad = sharedCount > 6 ? '4px 10px' : '6px 12px';
                const sharedItemMargin = sharedCount > 6 ? '5px' : '7px';
                // Color-coded item card per circle: light tint background + colored left border
                // so each item visually belongs to its circle even when scanned from a distance.
-               const renderItem = (it, en, opts) => `<li style="margin-bottom: ${opts.mb}; font-size: ${opts.fs}; line-height: 1.4; background: ${opts.bg}; color: ${opts.text}; padding: ${opts.pad}; border-radius: 10px; border-left: 4px solid ${opts.accent}; box-shadow: 0 1px 2px rgba(0,0,0,0.04); text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+               const renderItem = (it, en, opts) => `<li style="margin-bottom: ${opts.mb}; font-size: ${opts.fs}; line-height: 1.4; background: ${opts.bg}; color: ${opts.text}; padding: ${opts.pad}; border-radius: 10px; border-left: 4px solid ${opts.accent}; --venn-accent: ${opts.accent}; box-shadow: 0 1px 2px rgba(0,0,0,0.04); text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
                        <span style="font-weight: 600;">${_escTxt(it && typeof it === 'object' ? (it.text || it.label || '') : it)}</span>${en ? `<br><span style="font-size:0.85em;opacity:0.8;font-style:italic;font-weight:normal;">(${_escTxt(en)})</span>` : ''}
                     </li>`;
                const renderListA = (items, items_en, limit = 8) => (Array.isArray(items) ? items : []).slice(0, limit).map((it, i) => renderItem(it, items_en?.[i], { fs: '0.9em', pad: '7px 12px', mb: '7px', bg: '#fff1f2', text: '#881337', accent: '#fb7185' })).join('');
@@ -61380,6 +61851,24 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           </ul>
                       </div>
                   </div>`;
+               // Dark goes dark all the way, like the other organizers: a light panel there left the item cards as dark slabs.
+               // On screen for any dark reading theme; on paper only when the export itself is Dark (a reading theme prints light).
+               const _vennDarkCss = (root) => { const w = `${root} .venn-print-wrapper`; const v = `${w} .venn-visual`; return [
+                 `${w} { background: #0f172a !important; color: #f8fafc !important; }`,
+                 `${w} :is(div, span, li) { color: #f8fafc !important; }`,
+                 `${v} [data-venn-circle="A"] { background: rgba(244,63,94,0.16) !important; box-shadow: none !important; }`,
+                 `${v} [data-venn-circle="B"] { background: rgba(59,130,246,0.18) !important; box-shadow: none !important; }`,
+                 `${v} [data-venn-circle="C"] { background: rgba(16,185,129,0.16) !important; box-shadow: none !important; }`,
+                 `${v} [role="heading"] { background: #1e293b !important; }`,
+                 `${v} .venn-set-a-title { border-color: #fb7185 !important; }`,
+                 `${v} .venn-set-b-title { border-color: #60a5fa !important; }`,
+                 `${v} .venn-set-c-title { border-color: #34d399 !important; }`,
+                 `${v} .venn-shared-title { border-color: #a78bfa !important; }`,
+                 `${v} li { background: #1e293b !important; border-left-color: var(--venn-accent, #a78bfa) !important; }`,
+                 `${w} .venn-overflow { background: #1e293b !important; border-color: #7c3aed !important; }`,
+                 `${w} .venn-overflow li { background: #0f172a !important; border-color: #a78bfa !important; }`,
+                 `${root} .venn-stacked .venn-visual > div:nth-child(3) { background: rgba(139,92,246,0.16) !important; }`,
+               ].join(' '); };
                const _completedVennHtml = `
                   <style>
                     .venn-print-wrapper { page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: white; color: #0f172a; padding: 32px 24px; border-radius: 16px; max-width: 100%; }
@@ -61398,13 +61887,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       .venn-stacked .venn-visual > div > div:first-child:not([role="heading"]) { padding-left: 0 !important; padding-right: 0 !important; }
                       .venn-stacked [data-venn-circle] { width: auto !important; height: auto !important; border-radius: 18px !important; padding: 16px !important; }
                     }
-                    html[data-alloflow-theme="dark"] .venn-print-wrapper { background: #f8fafc !important; color: #0f172a !important; }
-                    html[data-alloflow-theme="dark"] .venn-print-wrapper .venn-main-title { color: #0f172a !important; }
-                    html[data-alloflow-theme="dark"] .venn-print-wrapper .venn-compare-label { color: #475569 !important; }
-                    html[data-alloflow-theme="dark"] .venn-print-wrapper .venn-set-a-title { color: #9f1239 !important; background: #ffffff !important; }
-                    html[data-alloflow-theme="dark"] .venn-print-wrapper .venn-set-b-title { color: #1e40af !important; background: #ffffff !important; }
-                    html[data-alloflow-theme="dark"] .venn-print-wrapper .venn-shared-title { color: #6d28d9 !important; background: #ffffff !important; }
-                    html[data-alloflow-theme="dark"] .venn-print-wrapper li { color: #1e293b !important; background: #ffffff !important; }
+                    @media screen { ${_vennDarkCss('html[data-alloflow-theme="dark"]')} }
+                    @media print { ${_vennDarkCss('html[data-alloflow-base-theme="dark"]')} }
                     @media print {
                       .venn-print-wrapper { page-break-inside: avoid; break-inside: avoid; padding: 12px 0; }
                       .venn-visual-viewport { position: relative; height: ${_isThreeCircleVenn ? '550px' : '410px'}; overflow: visible; }
@@ -61442,16 +61926,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                    sourceIndex: index,
                  }))
                  .filter(entry => entry.text);
-               const _vennStableHash = (value) => {
-                 let hash = 2166136261;
-                 const text = String(value || '');
-                 for (let i = 0; i < text.length; i++) {
-                   hash ^= text.charCodeAt(i);
-                   hash = Math.imul(hash, 16777619);
-                 }
-                 return hash >>> 0;
-               };
-               const _vennActivityItems = (
+               const _vennActivitySource = (
                  _isThreeCircleVenn
                    ? [
                        ..._vennItemsFor(setA, 'setA'),
@@ -61467,9 +61942,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                        ..._vennItemsFor(setB, 'setB'),
                        ..._vennItemsFor(shared, 'shared'),
                      ]
-               ).map((entry, index) => ({ ...entry, itemIndex: index }))
-                .sort((a, b) => _vennStableHash(`${item.id || ''}:${a.text}:${a.itemIndex}`) - _vennStableHash(`${item.id || ''}:${b.text}:${b.itemIndex}`));
-               const _vennSectionId = `alloflow-venn-${String(item.id || 'activity').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 96)}`;
+               ).map((entry, index) => ({ ...entry, itemIndex: index }));
+               const _vennActivityItems = _orgShuffle(_vennActivitySource, (entry) => `${item.id || ''}:${entry.text}:${entry.itemIndex}`)
+                // Venn keys keep the source index, so work saved from earlier exports still grades.
+                .map((entry, displayIndex) => ({ ...entry, displayIndex, responseKey: (item.id || 'venn') + ':venn:' + entry.itemIndex + ':placement' }));
                const _vennSetATitleRaw = String(setA.title || 'Set A');
                const _vennSetBTitleRaw = String(setB.title || 'Set B');
                const _vennSetCTitleRaw = String((setC && setC.title) || 'Set C');
@@ -61477,163 +61953,49 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                const _vennOverlapBCTitleRaw = String((overlapBC && overlapBC.title) || `${_vennSetBTitleRaw} & ${_vennSetCTitleRaw}`);
                const _vennOverlapACTitleRaw = String((overlapAC && overlapAC.title) || `${_vennSetATitleRaw} & ${_vennSetCTitleRaw}`);
                const _vennSharedTitleRaw = String(shared.title || (_isThreeCircleVenn ? 'All Three / Shared' : 'Shared / Both'));
-               const _vennSetATitle = _escTxt(_vennSetATitleRaw);
-               const _vennSetBTitle = _escTxt(_vennSetBTitleRaw);
-               const _vennSetCTitle = _escTxt(_vennSetCTitleRaw);
                const _vennSharedTitle = _escTxt(_vennSharedTitleRaw);
+               const _vennOnly = (raw) => _uiRaw('export.venn_only', '{label} only', { label: raw });
                const _vennSelectOptionsHtml = _isThreeCircleVenn
-                 ? `<option value="">Not placed</option>
-                     <option value="setA">${_vennSetATitle} only</option>
-                     <option value="setB">${_vennSetBTitle} only</option>
-                     <option value="setC">${_vennSetCTitle} only</option>
+                 ? `<option value="">${_uiL('export.organizer_not_placed', 'Not placed')}</option>
+                     <option value="setA">${_escTxt(_vennOnly(_vennSetATitleRaw))}</option>
+                     <option value="setB">${_escTxt(_vennOnly(_vennSetBTitleRaw))}</option>
+                     <option value="setC">${_escTxt(_vennOnly(_vennSetCTitleRaw))}</option>
                      <option value="overlapAB">${_escTxt(_vennOverlapABTitleRaw)}</option>
                      <option value="overlapBC">${_escTxt(_vennOverlapBCTitleRaw)}</option>
                      <option value="overlapAC">${_escTxt(_vennOverlapACTitleRaw)}</option>
                      <option value="shared">${_vennSharedTitle}</option>`
-                 : `<option value="">Not placed</option>
-                     <option value="setA">${_vennSetATitle} only</option>
+                 : `<option value="">${_uiL('export.organizer_not_placed', 'Not placed')}</option>
+                     <option value="setA">${_escTxt(_vennOnly(_vennSetATitleRaw))}</option>
                      <option value="shared">${_vennSharedTitle}</option>
-                     <option value="setB">${_vennSetBTitle} only</option>`;
-               const _vennDigitalCards = _vennActivityItems.map(entry => `
-                 <div role="listitem" class="alloflow-venn-card" data-venn-item-index="${entry.itemIndex}"${_vennCanSelfCheck ? ` data-answer-zone="${entry.zone}"` : ''}>
-                   <button type="button" class="alloflow-venn-card-button" aria-pressed="false">
-                     <span>${_escTxt(entry.text)}</span>
-                     ${entry.translation ? `<span class="alloflow-venn-card-translation">(${_escTxt(entry.translation)})</span>` : ''}
-                   </button>
-                   <select hidden class="alloflow-venn-response" data-allo-response-key="${_escTxt((item.id || 'venn') + ':venn:' + entry.itemIndex + ':placement')}" data-allo-response-type="venn-sort" data-allo-part-label="Placement" data-allo-question="${_escTxt(entry.text)}" aria-label="Placement for ${_escTxt(entry.text)}">
-                     ${_vennSelectOptionsHtml}
-                   </select>
-                 </div>
-               `).join('');
-               const _vennPrintCards = _vennActivityItems.map((entry, index) => `
-                 <div role="listitem" class="alloflow-venn-print-card">
-                   <span class="alloflow-venn-card-number" aria-hidden="true">&#9986; ${index + 1}</span>
-                   <span>${_escTxt(entry.text)}</span>
-                   ${entry.translation ? `<span class="alloflow-venn-card-translation">(${_escTxt(entry.translation)})</span>` : ''}
-                 </div>
-               `).join('');
-               const _renderVennZone = (zone, rawTitle, tone) => `
-                 <section class="alloflow-venn-zone alloflow-venn-zone-${tone}" aria-label="${_escTxt(rawTitle)}">
-                   <h4>${_escTxt(rawTitle)}</h4>
-                   <button type="button" class="alloflow-venn-place-button" data-venn-place-zone="${zone}" data-venn-zone-label="${_escTxt(rawTitle)}" disabled>${_uiL('export.venn_place_in', 'Place selected item in {zone}', { zone: rawTitle })}</button>
-                   <div class="alloflow-venn-zone-target" data-venn-zone-target="${zone}" role="list" aria-label="${_uiL('export.venn_items_in', 'Items placed in {zone}', { zone: rawTitle })}"></div>
-                 </section>
-               `;
-               const _vennCheckButton = _vennCanSelfCheck
-                 ? '<button type="button" class="alloflow-venn-check-button"><span aria-hidden="true">&#127919; </span>' + _uiL('export.cs_check', 'Check my sort') + '</button>'
-                 : '';
-               const _vennActivityHtml = `
-                 <style>
-                   .alloflow-venn-activity { color:#1e293b; }
-                   .alloflow-venn-screen-instructions { margin:0 0 16px;padding:12px 16px;border-left:4px solid #7c3aed;border-radius:6px;background:#f5f3ff;color:#4c1d95;line-height:1.5; }
-                   .alloflow-venn-digital-zones { display:grid;grid-template-columns:repeat(3,minmax(170px,1fr));gap:12px;margin:0 0 16px; }
-                   .alloflow-venn-zone { min-width:0;padding:14px;border:2px solid #64748b;border-radius:14px;background:#f8fafc;break-inside:avoid; }
-                   .alloflow-venn-zone-set-a { border-color:#be123c;background:#fff1f2; }
-                   .alloflow-venn-zone-shared { border-color:#6d28d9;background:#f5f3ff; }
-                   .alloflow-venn-zone-set-b { border-color:#1d4ed8;background:#eff6ff; }
-                   .alloflow-venn-zone-set-c { border-color:#047857;background:#ecfdf5; }
-                   .alloflow-venn-zone-overlap-ab { border-color:#7c3aed;background:#f5f3ff; }
-                   .alloflow-venn-zone-overlap-bc { border-color:#0f766e;background:#f0fdfa; }
-                   .alloflow-venn-zone-overlap-ac { border-color:#c2410c;background:#fff7ed; }
-                   .alloflow-venn-digital-zones-3circle { grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
-                   .alloflow-venn-zone h4 { margin:0 0 8px;font-size:1rem;color:#1e293b; }
-                   .alloflow-venn-place-button { width:100%;padding:8px 10px;border:0;border-radius:7px;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer; }
-                   .alloflow-venn-place-button:disabled { opacity:.52;cursor:not-allowed; }
-                   .alloflow-venn-place-button:focus-visible,.alloflow-venn-card-button:focus-visible,.alloflow-venn-controls button:focus-visible { outline:3px solid #1e3a8a;outline-offset:3px; }
-                   .alloflow-venn-zone-target { min-height:74px;margin-top:10px;padding:8px;border:2px dashed #94a3b8;border-radius:9px; }
-                   .alloflow-venn-controls { display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0; }
-                   .alloflow-venn-controls button { padding:8px 13px;border:1px solid #94a3b8;border-radius:7px;background:#fff;color:#334155;font-weight:700;cursor:pointer; }
-                   .alloflow-venn-controls .alloflow-venn-check-button { border-color:#047857;background:#047857;color:#fff; }
-                   .alloflow-venn-controls button:disabled { opacity:.52;cursor:not-allowed; }
-                   .alloflow-venn-status { min-height:1.5em;font-weight:700;color:#334155; }
-                   .alloflow-venn-bank { min-height:84px;padding:12px;border:2px dashed #64748b;border-radius:12px;background:#f8fafc; }
-                   .alloflow-venn-bank-label { margin:0 0 8px;font-size:.78em;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#475569; }
-                   .alloflow-venn-card { margin:0 0 8px; }
-                   .alloflow-venn-card:last-child { margin-bottom:0; }
-                   .alloflow-venn-card-button { display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:2px solid #94a3b8;border-radius:8px;background:#fff;color:#1e293b;text-align:left;font:inherit;cursor:pointer; }
-                   .alloflow-venn-card-button:hover { border-color:#4f46e5;box-shadow:0 2px 6px rgba(15,23,42,.12); }
-                   .alloflow-venn-card.is-selected .alloflow-venn-card-button { border-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 3px #c7d2fe; }
-                   .alloflow-venn-card.is-correct .alloflow-venn-card-button { border-color:#047857;background:#ecfdf5; }
-                   .alloflow-venn-card.is-wrong .alloflow-venn-card-button { border-color:#b91c1c;background:#fef2f2; }
-                   .alloflow-venn-card-translation { display:block;font-size:.85em;font-style:italic;color:#475569; }
-                   .alloflow-venn-print-only { display:none; }
-                   .alloflow-venn-completed-reference { margin-top:32px;padding-top:24px;border-top:3px double #94a3b8; }
-                   .alloflow-venn-reference-label { margin:0 0 14px;font-size:1.05rem;font-weight:800;color:#334155; }
-                   html[data-alloflow-theme="dark"] .alloflow-venn-screen-instructions { background:#2e1065 !important;color:#f5f3ff !important;border-left-color:#c4b5fd; }
-                   html[data-alloflow-theme="dark"] .alloflow-venn-zone,html[data-alloflow-theme="dark"] .alloflow-venn-bank { background:#0f172a !important;border-color:#64748b !important;color:#fff !important; }
-                   html[data-alloflow-theme="dark"] .alloflow-venn-zone h4,html[data-alloflow-theme="dark"] .alloflow-venn-bank-label,html[data-alloflow-theme="dark"] .alloflow-venn-status,html[data-alloflow-theme="dark"] .alloflow-venn-reference-label { color:#fff !important; }
-                   html[data-alloflow-theme="dark"] .alloflow-venn-card-button { background:#1e293b !important;color:#fff !important;border-color:#64748b !important; }
-                   html[data-alloflow-theme="dark"] .alloflow-venn-card-translation { color:#cbd5e1 !important; }
-                   @media (max-width:720px) { .alloflow-venn-digital-zones { grid-template-columns:1fr; } }
-                   .alloflow-venn-print-placements { margin-top:14px;border:1.5px solid #475569;border-radius:8px;padding:10px 12px;background:#f8fafc;break-inside:avoid; }
-                   .alloflow-venn-print-placements:empty { display:none !important; }
-                   .alloflow-venn-print-placements h4 { margin:0 0 6px;font-size:.95rem;color:#0f172a; }
-                   .alloflow-venn-print-placements ul { margin:0;padding-left:18px;font-size:.9rem;color:#1e293b; }
-                   @media print {
-                     .alloflow-venn-screen-only { display:none !important; }
-                     .alloflow-venn-print-only { display:block !important; }
-                     .alloflow-venn-activity { background:#fff !important;color:#0f172a !important; }
-                     .alloflow-venn-print-board { padding:12px 0;break-inside:avoid;page-break-inside:avoid; }
-                     .alloflow-venn-print-title { margin:0 0 6px;text-align:center;font-size:1.25rem;color:#0f172a !important; }
-                     .alloflow-venn-print-directions { margin:0 0 12px;text-align:center;color:#334155 !important; }
-                     .alloflow-venn-print-circles { position:relative;width:100%;max-width:620px;aspect-ratio:1.62 / 1;margin:0 auto 18px; }
-                     .alloflow-venn-print-circle { position:absolute;top:0;width:61.5%;aspect-ratio:1;border:3px solid #334155;border-radius:50%;box-sizing:border-box;background:rgba(255,255,255,.01); }
-                     .alloflow-venn-print-circle-a { left:0;border-color:#be123c; }
-                     .alloflow-venn-print-circle-b { right:0;border-color:#1d4ed8; }
-                     .alloflow-venn-print-circles-3 { aspect-ratio:1.15 / 1 !important; max-width:560px !important; }
-                     .alloflow-venn-print-circles-3 .alloflow-venn-print-circle { width:56% !important; }
-                     .alloflow-venn-print-circle-c { left:22%;top:36% !important;border-color:#047857 !important; }
-                     .alloflow-venn-print-zone-label { position:absolute;top:8%;z-index:2;padding:4px 9px;border:1px solid #64748b;border-radius:999px;background:#fff;color:#0f172a !important;font-size:.78rem;font-weight:800; }
-                     .alloflow-venn-print-zone-label-a { left:11%; }
-                     .alloflow-venn-print-zone-label-shared { left:50%;transform:translateX(-50%); }
-                     .alloflow-venn-print-zone-label-b { right:11%; }
-                     .alloflow-venn-print-zone-label-c { left:50%;bottom:8%;top:auto !important;transform:translateX(-50%); }
-                     .alloflow-venn-print-zone-label-ab { left:50%;top:14% !important;transform:translateX(-50%); }
-                     .alloflow-venn-print-zone-label-ac { left:18%;top:54% !important; }
-                     .alloflow-venn-print-zone-label-bc { right:18%;top:54% !important; }
-                     .alloflow-venn-print-circles-3 .alloflow-venn-print-zone-label-shared { top:41% !important; }
-                     .alloflow-venn-print-cards { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
-                     .alloflow-venn-print-card { display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 10px;border:2px dashed #64748b;border-radius:6px;background:#fff;color:#0f172a !important;break-inside:avoid;page-break-inside:avoid; }
-                     .alloflow-venn-card-number { flex-shrink:0;color:#475569 !important;font:700 .72rem/1 monospace; }
-                     .alloflow-venn-print-card .alloflow-venn-card-translation { margin-left:auto;color:#475569 !important; }
-                     .alloflow-venn-completed-reference { break-before:page;page-break-before:always;margin-top:0;padding-top:0;border-top:0; }
-                   }
-                 </style>
-                 <div id="${_vennSectionId}" class="alloflow-venn-activity" data-alloflow-venn-mode="${_vennMode}" data-venn-copy-cleared="${_uiL('export.venn_cleared', 'Selection cleared.')}" data-venn-copy-selected="${_uiL('export.venn_selected', 'Selected {item}. Choose a Place button.')}" data-venn-copy-placed="${_uiL('export.venn_placed', '{item} placed in {zone}.')}" data-venn-copy-returned="${_uiL('export.venn_returned', '{item} returned to the item bank.')}" data-venn-copy-shuffled="${_uiL('export.venn_shuffled', 'Items shuffled.')}" data-venn-copy-reset="${_uiL('export.venn_reset', 'Sort reset.')}" data-venn-copy-score="${_uiL('export.venn_score', '{correct} of {total} correct. {remaining} still in the bank.')}" data-venn-copy-print-heading="${_uiL('export.venn_saved_placements', 'Your recorded placements:')}">
-                   <div class="alloflow-venn-screen-only">
-                     <div class="alloflow-venn-screen-instructions"><strong>${_uiL('glossary.export_howto_label', 'How to use:')}</strong> ${_uiL('export.venn_howto', 'Select an item, then use a named Place button to move it into {zoneA}, {shared}, or {zoneB}. This works with touch, mouse, Enter, or Space.', { zoneA: _uiRaw('export.venn_only', '{label} only', { label: _vennSetATitleRaw }), shared: _vennSharedTitleRaw, zoneB: _uiRaw('export.venn_only', '{label} only', { label: _vennSetBTitleRaw }) })} ${_vennCanSelfCheck ? _uiL('export.venn_self_check_hint', 'Use Check my sort when you are ready.') : _uiL('export.venn_teacher_review_hint', 'Your teacher will review your placements after you submit.')}</div>
-                     <div class="alloflow-venn-digital-zones${_isThreeCircleVenn ? ' alloflow-venn-digital-zones-3circle' : ''}" role="group" aria-label="${_uiL('export.venn_zones_aria', 'Venn sorting areas')}">
-                       ${_isThreeCircleVenn
-                         ? [
-                             _renderVennZone('setA', _uiRaw('export.venn_only', '{label} only', { label: _vennSetATitleRaw }), 'set-a'),
-                             _renderVennZone('overlapAB', _vennOverlapABTitleRaw, 'overlap-ab'),
-                             _renderVennZone('setB', _uiRaw('export.venn_only', '{label} only', { label: _vennSetBTitleRaw }), 'set-b'),
-                             _renderVennZone('shared', _vennSharedTitleRaw, 'shared'),
-                             _renderVennZone('overlapAC', _vennOverlapACTitleRaw, 'overlap-ac'),
-                             _renderVennZone('overlapBC', _vennOverlapBCTitleRaw, 'overlap-bc'),
-                             _renderVennZone('setC', _uiRaw('export.venn_only', '{label} only', { label: _vennSetCTitleRaw }), 'set-c'),
-                           ].join('')
-                         : [
-                             _renderVennZone('setA', _uiRaw('export.venn_only', '{label} only', { label: _vennSetATitleRaw }), 'set-a'),
-                             _renderVennZone('shared', _vennSharedTitleRaw, 'shared'),
-                             _renderVennZone('setB', _uiRaw('export.venn_only', '{label} only', { label: _vennSetBTitleRaw }), 'set-b'),
-                           ].join('')}
-                     </div>
-                     <div class="alloflow-venn-controls">
-                       <button type="button" class="alloflow-venn-shuffle-button"><span aria-hidden="true">&#128256; </span>${_uiL('ui_common.shuffle', 'Shuffle')}</button>
-                       ${_vennCheckButton}
-                       <button type="button" class="alloflow-venn-return-button" disabled>${_uiL('export.venn_return_bank', 'Return selected to item bank')}</button>
-                       <button type="button" class="alloflow-venn-reset-button"><span aria-hidden="true">&#8634; </span>${_uiL('ui_common.reset', 'Reset')}</button>
-                       <div class="alloflow-venn-status" role="status" aria-live="polite" aria-atomic="true"></div>
-                     </div>
-                     <div class="alloflow-venn-bank-label">${_uiL('export.venn_items_label', 'Items to sort')}</div>
-                     <div class="alloflow-venn-bank" data-venn-bank role="list" aria-label="${_uiL('export.venn_items_label', 'Items to sort')}">${_vennDigitalCards}</div>
-                   </div>
-                   <div class="alloflow-venn-print-only">
-                     <div class="alloflow-venn-print-board">
-                       <h3 class="alloflow-venn-print-title">${_escTxt(main || 'Venn Diagram')} &mdash; ${_uiL('export.venn_sorting_activity', 'sorting activity')}</h3>
-                       <p class="alloflow-venn-print-directions">${_uiL('export.venn_print_directions', 'Cut out the cards, then place each one in the correct part of the Venn diagram.')}</p>
-                       <div class="alloflow-venn-print-circles${_isThreeCircleVenn ? ' alloflow-venn-print-circles-3' : ''}" role="img" aria-label="${_uiL('export.venn_blank_aria', 'Blank Venn diagram comparing {a} and {b}', { a: _vennSetATitleRaw, b: _isThreeCircleVenn ? (_vennSetBTitleRaw + ', ' + _vennSetCTitleRaw) : _vennSetBTitleRaw })}">
+                     <option value="setB">${_escTxt(_vennOnly(_vennSetBTitleRaw))}</option>`;
+               const _vennZones = _isThreeCircleVenn
+                 ? [
+                     { id: 'setA', title: _vennOnly(_vennSetATitleRaw), tone: 'set-a' },
+                     { id: 'overlapAB', title: _vennOverlapABTitleRaw, tone: 'overlap-ab' },
+                     { id: 'setB', title: _vennOnly(_vennSetBTitleRaw), tone: 'set-b' },
+                     { id: 'shared', title: _vennSharedTitleRaw, tone: 'shared' },
+                     { id: 'overlapAC', title: _vennOverlapACTitleRaw, tone: 'overlap-ac' },
+                     { id: 'overlapBC', title: _vennOverlapBCTitleRaw, tone: 'overlap-bc' },
+                     { id: 'setC', title: _vennOnly(_vennSetCTitleRaw), tone: 'set-c' },
+                   ]
+                 : [
+                     { id: 'setA', title: _vennOnly(_vennSetATitleRaw), tone: 'set-a' },
+                     { id: 'shared', title: _vennSharedTitleRaw, tone: 'shared' },
+                     { id: 'setB', title: _vennOnly(_vennSetBTitleRaw), tone: 'set-b' },
+                   ];
+               if (_vennMode === 'completed') {
+                 innerContent = _completedVennHtml;
+               } else {
+                 innerContent = _organizerSortHtml({
+                   idPrefix: 'alloflow-venn', mode: _vennMode, canSelfCheck: _vennCanSelfCheck,
+                   cards: _vennActivityItems, responseType: 'venn-sort', selectOptionsHtml: _vennSelectOptionsHtml,
+                   zones: _vennZones, zonesClass: _isThreeCircleVenn ? ' alloflow-venn-digital-zones-3circle' : '',
+                   zonesAria: _uiL('export.venn_zones_aria', 'Venn sorting areas'),
+                   howtoHtml: _uiL('export.venn_howto', 'Select an item, then use a named Place button to move it into {zoneA}, {shared}, or {zoneB}. This works with touch, mouse, Enter, or Space.', { zoneA: _vennOnly(_vennSetATitleRaw), shared: _vennSharedTitleRaw, zoneB: _vennOnly(_vennSetBTitleRaw) }),
+                   titleFallback: 'Venn Diagram',
+                   printDirections: _uiL('export.venn_print_directions', 'Cut out the cards, then place each one in the correct part of the Venn diagram.'),
+                   printCardsAria: _uiL('export.venn_print_cards_aria', 'Cut-out Venn sorting cards'),
+                   printBoardHtml: `<div class="alloflow-venn-print-circles${_isThreeCircleVenn ? ' alloflow-venn-print-circles-3' : ''}" role="img" aria-label="${_uiL('export.venn_blank_aria', 'Blank Venn diagram comparing {a} and {b}', { a: _vennSetATitleRaw, b: _isThreeCircleVenn ? (_vennSetBTitleRaw + ', ' + _vennSetCTitleRaw) : _vennSetBTitleRaw })}">
                          <div class="alloflow-venn-print-circle alloflow-venn-print-circle-a"></div>
                          <div class="alloflow-venn-print-circle alloflow-venn-print-circle-b"></div>
                          ${_isThreeCircleVenn ? '<div class="alloflow-venn-print-circle alloflow-venn-print-circle-c"></div>' : ''}
@@ -61642,172 +62004,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                          <span class="alloflow-venn-print-zone-label alloflow-venn-print-zone-label-shared">${_vennSharedTitle}</span>
                          ${_isThreeCircleVenn ? `<span class="alloflow-venn-print-zone-label alloflow-venn-print-zone-label-ac">${_escTxt(_vennOverlapACTitleRaw)}</span><span class="alloflow-venn-print-zone-label alloflow-venn-print-zone-label-bc">${_escTxt(_vennOverlapBCTitleRaw)}</span><span class="alloflow-venn-print-zone-label alloflow-venn-print-zone-label-c">${_uiL('export.venn_only', '{label} only', { label: _vennSetCTitleRaw })}</span>` : ''}
                          <span class="alloflow-venn-print-zone-label alloflow-venn-print-zone-label-b">${_uiL('export.venn_only', '{label} only', { label: _vennSetBTitleRaw })}</span>
-                       </div>
-                       <div class="alloflow-venn-print-cards" role="list" aria-label="${_uiL('export.venn_print_cards_aria', 'Cut-out Venn sorting cards')}">${_vennPrintCards}</div>
-                       <div class="alloflow-venn-print-placements"></div>
-                     </div>
-                   </div>
-                 </div>
-                 <script>
-                   (function () {
-                     var root = document.getElementById('${_vennSectionId}');
-                     if (!root || root.getAttribute('data-venn-ready') === '1') return;
-                     root.setAttribute('data-venn-ready', '1');
-                     var bank = root.querySelector('[data-venn-bank]');
-                     var status = root.querySelector('.alloflow-venn-status');
-                     var placeButtons = Array.prototype.slice.call(root.querySelectorAll('[data-venn-place-zone]'));
-                     var returnButton = root.querySelector('.alloflow-venn-return-button');
-                     var selected = null;
-                     if (!bank) return;
-                     function cards() { return Array.prototype.slice.call(root.querySelectorAll('.alloflow-venn-card')); }
-                     var printPlacements = root.querySelector('.alloflow-venn-print-placements');
-                     function vennCopy(key, fallback, vars) {
-                       var text = root.getAttribute('data-venn-copy-' + key) || fallback;
-                       Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
-                       return text;
-                     }
-                     function syncPrintPlacements() {
-                       if (!printPlacements) return;
-                       printPlacements.innerHTML = '';
-                       var rows = [];
-                       cards().forEach(function (card) {
-                         var resp = card.querySelector('.alloflow-venn-response');
-                         var z = resp && resp.value;
-                         if (!z) return;
-                         var placeBtn = root.querySelector('[data-venn-place-zone="' + z + '"]');
-                         var zLabel = (placeBtn && placeBtn.getAttribute('data-venn-zone-label')) || z;
-                         var btn = card.querySelector('.alloflow-venn-card-button');
-                         rows.push({ label: ((btn && btn.textContent) || '').trim(), zone: zLabel });
-                       });
-                       if (!rows.length) return;
-                       var h = document.createElement('h4');
-                       h.textContent = vennCopy('print-heading', 'Your recorded placements:');
-                       var ul = document.createElement('ul');
-                       rows.forEach(function (r) {
-                         var li = document.createElement('li');
-                         li.textContent = r.zone + ' — ' + r.label;
-                         ul.appendChild(li);
-                       });
-                       printPlacements.appendChild(h);
-                       printPlacements.appendChild(ul);
-                     }
-                     function announce(message) { if (status) status.textContent = message || ''; }
-                     function setResponse(card, zone, emit) {
-                       var response = card && card.querySelector('.alloflow-venn-response');
-                       if (!response) return;
-                       response.value = zone || '';
-                       syncPrintPlacements();
-                       if (emit !== false) response.dispatchEvent(new Event('change', { bubbles: true }));
-                     }
-                     function restorePlacements() {
-                       cards().forEach(function (card) {
-                         var response = card.querySelector('.alloflow-venn-response');
-                         var zone = response && response.value;
-                         var target = zone ? root.querySelector('[data-venn-zone-target="' + zone + '"]') : null;
-                         if (target) target.appendChild(card);
-                         else bank.appendChild(card);
-                       });
-                       syncPrintPlacements();
-                     }
-                     function clearMarks() { cards().forEach(function (card) { card.classList.remove('is-correct', 'is-wrong'); }); }
-                     function clearSelection() {
-                       if (selected) {
-                         selected.classList.remove('is-selected');
-                         var oldButton = selected.querySelector('.alloflow-venn-card-button');
-                         if (oldButton) oldButton.setAttribute('aria-pressed', 'false');
-                       }
-                       selected = null;
-                       placeButtons.forEach(function (button) { button.disabled = true; });
-                       if (returnButton) returnButton.disabled = true;
-                     }
-                     function selectCard(card) {
-                       clearMarks();
-                       if (selected === card) { clearSelection(); announce(vennCopy('cleared', 'Selection cleared.')); return; }
-                       clearSelection();
-                       selected = card;
-                       card.classList.add('is-selected');
-                       var button = card.querySelector('.alloflow-venn-card-button');
-                       if (button) button.setAttribute('aria-pressed', 'true');
-                       placeButtons.forEach(function (placeButton) { placeButton.disabled = false; });
-                       if (returnButton) returnButton.disabled = card.parentElement === bank;
-                       announce(vennCopy('selected', 'Selected {item}. Choose a Place button.', { item: ((button && button.textContent) || 'item').trim() }));
-                     }
-                     cards().forEach(function (card) {
-                       var button = card.querySelector('.alloflow-venn-card-button');
-                       if (button) button.addEventListener('click', function () { selectCard(card); });
-                     });
-                     placeButtons.forEach(function (button) {
-                       button.addEventListener('click', function () {
-                         if (!selected) return;
-                         var target = root.querySelector('[data-venn-zone-target="' + button.getAttribute('data-venn-place-zone') + '"]');
-                         if (!target) return;
-                         var itemButton = selected.querySelector('.alloflow-venn-card-button');
-                         var label = ((itemButton && itemButton.textContent) || 'Item').trim();
-                         var zone = button.getAttribute('data-venn-place-zone') || '';
-                         var zoneLabel = button.getAttribute('data-venn-zone-label') || button.textContent.replace(/^Place selected item in\s*/i, '');
-                         target.appendChild(selected);
-                         setResponse(selected, zone);
-                         clearSelection();
-                         announce(vennCopy('placed', '{item} placed in {zone}.', { item: label, zone: zoneLabel }));
-                       });
-                     });
-                     if (returnButton) returnButton.addEventListener('click', function () {
-                       if (!selected) return;
-                       var itemButton = selected.querySelector('.alloflow-venn-card-button');
-                       var label = ((itemButton && itemButton.textContent) || 'Item').trim();
-                       bank.appendChild(selected);
-                       setResponse(selected, '');
-                       clearSelection();
-                       announce(vennCopy('returned', '{item} returned to the item bank.', { item: label }));
-                     });
-                     var shuffleButton = root.querySelector('.alloflow-venn-shuffle-button');
-                     if (shuffleButton) shuffleButton.addEventListener('click', function () {
-                       var shuffled = cards();
-                       for (var i = shuffled.length - 1; i > 0; i--) {
-                         var j = Math.floor(Math.random() * (i + 1));
-                         var temp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = temp;
-                       }
-                       shuffled.forEach(function (card) { bank.appendChild(card); setResponse(card, ''); });
-                       clearSelection(); clearMarks(); announce(vennCopy('shuffled', 'Items shuffled.'));
-                     });
-                     var resetButton = root.querySelector('.alloflow-venn-reset-button');
-                     if (resetButton) resetButton.addEventListener('click', function () {
-                       cards().sort(function (a, b) {
-                         return Number(a.getAttribute('data-venn-item-index')) - Number(b.getAttribute('data-venn-item-index'));
-                       }).forEach(function (card) { bank.appendChild(card); setResponse(card, ''); });
-                       clearSelection(); clearMarks(); announce(vennCopy('reset', 'Sort reset.'));
-                     });
-                     var checkButton = root.querySelector('.alloflow-venn-check-button');
-                     if (checkButton) checkButton.addEventListener('click', function () {
-                       clearSelection(); clearMarks();
-                       var all = cards(); var correct = 0; var placed = 0;
-                       all.forEach(function (card) {
-                         var actual = card.parentElement && card.parentElement.getAttribute('data-venn-zone-target');
-                         var answer = card.getAttribute('data-answer-zone');
-                         if (!actual) return;
-                         placed += 1;
-                         if (answer && actual === answer) { correct += 1; card.classList.add('is-correct'); }
-                         else card.classList.add('is-wrong');
-                       });
-                       var rem = all.length - placed;
-                       var remTxt = rem + ' item' + (rem === 1 ? '' : 's');
-                       announce(vennCopy('score', '{correct} of {total} correct. {remaining} still in the bank.', { correct: correct, total: all.length, remaining: remTxt }));
-                     });
-                     window.addEventListener('alloflow-responses-restored', restorePlacements);
-                   })();
-                 </script>
-               `;
-               const _vennCompletedReferenceHtml = `
-                 <div class="alloflow-venn-completed-reference answer-key" data-allo-teacher-only="true">
-                   <div class="alloflow-venn-reference-label">Completed reference / answer key</div>
-                   ${_completedVennHtml}
-                 </div>
-               `;
-               innerContent = _vennMode === 'activity'
-                 ? _vennActivityHtml
-                 : _vennMode === 'both'
-                   ? _vennActivityHtml + _vennCompletedReferenceHtml
-                   : _completedVennHtml;
+                       </div>`,
+                 });
+                 _organizerSortState = { mode: _vennMode, zones: _vennZones.map((z) => z.title), cards: _vennActivityItems, completedHtml: _completedVennHtml };
+               }
           } else if (type === 'Flow Chart' || type === 'Process Flow / Sequence') {
               // Pair-coded flow chart: each step uses one palette entry. The
               // connector line (vertical bar + downward triangle) above the
@@ -61877,8 +62077,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   const causeLabel = t('organizer.labels.cause') || 'Cause';
                   const effectLabel = t('organizer.labels.effect') || 'Effect';
                   const chainLabel = t('organizer.labels.chain') || 'Causal Chain';
-                  const _ceRoleOf = (b) => String((b && (b.role || b.semanticRole)) || '').trim().toLowerCase();
-                  const _ceIsRoleBased = branches.some(b => ['cause', 'effect', 'chain'].includes(_ceRoleOf(b)));
+                  const _ceRolesAll = _ceBranchRoles(branches);
+                  const _ceIsRoleBased = _ceHasRoles(branches);
                   const _ceRoleMeta = {
                     cause: { label: causeLabel, border: '#2563eb', bg: '#eff6ff', accent: '#1e3a8a' },
                     effect: { label: effectLabel, border: '#059669', bg: '#ecfdf5', accent: '#065f46' },
@@ -61886,7 +62086,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   };
                   const _ceBodyHtml = _ceIsRoleBased
                     ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:900px;margin:0 auto;">${branches.map((b, i) => {
-                        const rKey = ['cause', 'effect', 'chain'].includes(_ceRoleOf(b)) ? _ceRoleOf(b) : (i === 0 ? 'cause' : i === 1 ? 'effect' : 'chain');
+                        const rKey = _ceRolesAll[i];
                         const rm = _ceRoleMeta[rKey];
                         const bItems = (b.items || []).filter(it => (it && typeof it === 'object' ? (it.text || it.label || it.content) : it));
                         return `<div class="ce-card ce-pair" role="group" aria-label="${_escTxt(rm.label + ': ' + (b.title || ''))}" data-ce-role="${rKey}" style="background:linear-gradient(135deg,${rm.bg} 0%,white 100%);border:2px solid ${rm.border};padding:16px 18px;border-radius:12px;">
@@ -61933,7 +62133,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           </div>`;
                         }).join('')}
                       </div>`;
-                  innerContent = `
+                  innerContent = _organizerSortOr(`
                     <style>
                       .ce-print-wrapper { page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; background: white; padding: 28px 20px; border-radius: 16px; }
                       .ce-print-wrapper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -61957,7 +62157,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                         </div>
                       </div>
                       ${_ceBodyHtml}
-                    </div>`;
+                    </div>`);
               } else if (type === 'Problem Solution') {
                   // Detect Outcome branch by explicit role first, then title keyword fallback (matches view_renderers logic)
                   const _psRoleIdx = branches.findIndex(b => String((b && (b.role || b.semanticRole)) || '').trim().toLowerCase() === 'outcome');
@@ -62036,7 +62236,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       const trans = items_en?.[i];
                       return `<li style="margin-bottom: 8px; padding: 8px 14px; background: white; border-left: 4px solid ${color}; border-radius: 8px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.05); -webkit-print-color-adjust: exact; print-color-adjust: exact;">${_escTxt(text)}${trans ? `<div style="font-weight: normal; font-style: italic; opacity: 0.75; font-size: 0.85em; margin-top: 2px;">(${_escTxt(trans)})</div>` : ''}</li>`;
                   }).join('');
-                  innerContent = `
+                  innerContent = _organizerSortOr(`
                     <style>
                       .tchart-print-wrapper { page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                       .tchart-print-wrapper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -62069,7 +62269,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                         </ul>
                       </div>
                     </div>
-                    </div>`;
+                    </div>`);
               } else if (type === 'Fishbone') {
                   // Fishbone (Ishikawa) — central effect + angled "bones" with cause categories.
                   const VIEW_W = 900, VIEW_H = 360, SPINE_Y = VIEW_H / 2;
@@ -62443,7 +62643,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           // users get the actual relationships, and so the diagram is
           // legible if someone prints to a small page where the visual
           // layout breaks. Inspired by WCAG 1.1.1 long descriptions.
-          const _textFallback = (() => {
+          const _textFallbackHtml = (sortView) => {
               const escape = (s) => String(s == null ? '' : s).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
               const renderItems = (items, items_en) => {
                   if (!Array.isArray(items) || items.length === 0) return '';
@@ -62455,26 +62655,19 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               };
               // Per-type framing so the relationships read sensibly aloud.
               let body = '';
-              if (type === 'Venn Diagram') {
+              if (sortView) {
+                  // A sort lists the headings and the cards, never which card goes where.
+                  const mixed = sortView.cards.slice().sort((a, b) => String(a.text).localeCompare(String(b.text)));
+                  body = `
+                      <p>${_uiL('export.organizer_sort_text', 'Sorting activity: place every item under one of these headings.')}</p>
+                      <ul>${sortView.zones.map(z => `<li><strong>${escape(z)}</strong></li>`).join('')}</ul>
+                      <h4>${_uiL('export.venn_items_label', 'Items to sort')}</h4>
+                      <ul>${mixed.map(entry => `<li>${escape(entry.text)}${entry.translation ? ` <em style="font-size:0.9em;">(${escape(entry.translation)})</em>` : ''}</li>`).join('')}</ul>
+                  `;
+              } else if (type === 'Venn Diagram') {
                   const _fbVenn = _resolveVennConfig();
                   const { setA, setB, setC, overlapAB, overlapBC, overlapAC, shared } = _fbVenn;
-                  const _allFallbackBranches = _fbVenn.isThreeCircle
-                    ? [setA, setB, setC, overlapAB, overlapBC, overlapAC, shared]
-                    : [setA, setB, shared];
-                  if (_vennExportModeForFallback === 'activity') {
-                      const mixed = _allFallbackBranches.flatMap((branch) => (Array.isArray(branch.items) ? branch.items : []).map((value, index) => ({
-                          text: value && typeof value === 'object' ? (value.text || value.label || value.content || '') : value,
-                          translation: (branch.items_en && branch.items_en[index]) || (value && typeof value === 'object' && value.translation) || '',
-                      }))).filter(entry => String(entry.text || '').trim()).sort((a, b) => String(a.text).localeCompare(String(b.text)));
-                      const zonePrompt = _fbVenn.isThreeCircle
-                        ? `<strong>${escape(setA.title)} only</strong>, <strong>${escape(setB.title)} only</strong>, <strong>${escape(setC.title)} only</strong>, <strong>${escape(overlapAB.title)}</strong>, <strong>${escape(overlapBC.title)}</strong>, <strong>${escape(overlapAC.title)}</strong>, or <strong>${escape(shared.title || 'All Three / Shared')}</strong>`
-                        : `<strong>${escape(setA.title)} only</strong>, <strong>${escape(shared.title || 'Shared / Both')}</strong>, or <strong>${escape(setB.title)} only</strong>`;
-                      body = `
-                          <p>Sorting activity: place every item under ${zonePrompt}.</p>
-                          <h4>Items to sort</h4>
-                          <ul>${mixed.map(entry => `<li>${escape(entry.text)}${entry.translation ? ` <em style="font-size:0.9em;">(${escape(entry.translation)})</em>` : ''}</li>`).join('')}</ul>
-                      `;
-                  } else if (_fbVenn.isThreeCircle) {
+                  if (_fbVenn.isThreeCircle) {
                       body = `
                           <h4>${escape(setA.title)} only</h4>${renderItems(setA.items, setA.items_en)}
                           <h4>${escape(setB.title)} only</h4>${renderItems(setB.items, setB.items_en)}
@@ -62492,10 +62685,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       `;
                   }
               } else if (type === 'Cause and Effect') {
-                  const _fbCeRole = (b) => String((b && (b.role || b.semanticRole)) || '').trim().toLowerCase();
-                  if (branches.some(b => ['cause', 'effect', 'chain'].includes(_fbCeRole(b)))) {
+                  if (_ceHasRoles(branches)) {
+                      const _fbRoles = _ceBranchRoles(branches);
                       body = branches.map((b, i) => {
-                          const r = _fbCeRole(b) || (i === 0 ? 'cause' : i === 1 ? 'effect' : 'chain');
+                          const r = _fbRoles[i];
                           const rLbl = r === 'cause' ? 'Cause' : r === 'effect' ? 'Effect' : 'Causal Chain';
                           return `<h4>${rLbl}: ${escape(b.title)}${b.title_en ? ` <em style="color:#64748b;font-size:0.9em;">(${escape(b.title_en)})</em>` : ''}</h4>${renderItems(b.items, b.items_en)}`;
                       }).join('');
@@ -62588,7 +62781,17 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       </div>
                   </details>
               `;
-          })();
+          };
+          const _textFallback = _textFallbackHtml(_organizerSortState);
+          // Both: the completed organizer and its text follow the sort as the teacher-only answer key.
+          if (_organizerSortState && _organizerSortState.mode === 'both') {
+              innerContent += `
+                 <div class="alloflow-venn-completed-reference answer-key" data-allo-teacher-only="true">
+                   <div class="alloflow-venn-reference-label">${_uiL('export.organizer_answer_key', 'Completed reference / answer key')}</div>
+                   ${_organizerSortState.completedHtml}${_textFallbackHtml(null)}
+                 </div>
+               `;
+          }
           // Concept map + mind map: draw each branch's line all the way to the
           // hub. Without script the short stubs beside the cards remain.
           const _hubLinesScript = innerContent.indexOf('allo-hub-map') < 0 ? '' : `<script>(function(){ if (window.__alloHubLines) return; window.__alloHubLines = true;
@@ -64060,7 +64263,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const _sfPolicyNote = sfData.conventionsPolicy ? (_sfPolicyMap[sfData.conventionsPolicy] || String(sfData.conventionsPolicy)) : '';
           const _sfPolicyHtml = _sfPolicyNote ? `<p class="alloflow-sf-policy" style="margin:0 0 12px;padding:6px 10px;background:#f8fafc;border-left:3px solid #64748b;border-radius:4px;font-size:0.85em;color:#334155;"><strong>${_uiL('scaffolds.conventions_policy', 'Writing Conventions Policy')}:</strong> ${_escTxt(_sfPolicyNote)}</p>` : '';
           const rubricHtml = (rubric && (isTeacher || !cfg.assessmentMode))
-              ? `<div class="alloflow-sf-rubric" style="margin-top:16px;padding:12px 16px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;"><div style="font-size:0.85em;font-weight:800;color:#334155;margin-bottom:6px;">${isIndependentMode ? _uiL('scaffolds.self_checklist', 'Self-Checklist') : _uiL('scaffolds.rubric', 'Grading Rubric')}</div>${typeof rubric === 'string' ? parseMarkdownToHTML(rubric, { minHeadingLevel: 3 }) : `<pre style="white-space:pre-wrap;margin:0;font-family:inherit;">${_escTxt(JSON.stringify(rubric, null, 2))}</pre>`}</div>`
+              ? `<div class="alloflow-sf-rubric" style="margin-top:16px;padding:12px 16px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;font-size:0.875em;line-height:1.45;"><div style="font-size:1em;font-weight:800;color:#334155;margin-bottom:6px;">${isIndependentMode ? _uiL('scaffolds.self_checklist', 'Self-Checklist') : _uiL('scaffolds.rubric', 'Grading Rubric')}</div>${typeof rubric === 'string' ? parseMarkdownToHTML(rubric, { minHeadingLevel: 3 }) : `<pre style="white-space:pre-wrap;margin:0;font-family:inherit;">${_escTxt(JSON.stringify(rubric, null, 2))}</pre>`}</div>`
               : '';
           return `
               <div class="section alloflow-sf-section" id="${_escTxt(item.id)}" style="border-left:4px solid ${tv.color};border-radius:12px;">
@@ -64261,6 +64464,59 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
       } else if (item.type === 'timeline') {
           const rawItems = Array.isArray(item.data) ? item.data : (item.data?.items || []);
           const progression = (!Array.isArray(item.data) && item.data?.progressionLabel) || '';
+          // Order rules set in the Sequence editor: steps that may swap (parallelWith)
+          // and named paths (branchGroup). Same regions the Sequence Builder game grades.
+          const _tlOrder = (() => {
+              const n = rawItems.length;
+              const info = rawItems.map(() => ({ block: '', lane: '', either: false, path: '', condition: '' }));
+              const isObj = (te) => !!te && typeof te === 'object';
+              if (rawItems.some((te) => isObj(te) && ['nextStepIds', 'nextSteps', 'dependsOn', 'prevStepIds'].some((k) => Array.isArray(te[k]) && te[k].length > 0))) return info;
+              const rawId = (te) => { const raw = isObj(te) ? (te.id != null ? te.id : te.stepId) : null; return typeof raw === 'string' ? raw.trim() : ''; };
+              const idAt = new Map();
+              rawItems.forEach((te, i) => { const id = rawId(te); if (id && !idAt.has(id)) idAt.set(id, i); });
+              const indexOf = (ref) => {
+                  if (typeof ref === 'number') return (Number.isInteger(ref) && ref >= 0 && ref < n) ? ref : -1;
+                  const key = typeof ref === 'string' ? ref.trim() : '';
+                  if (!key) return -1;
+                  if (idAt.has(key)) return idAt.get(key);
+                  const evt = /^evt-(\d+)$/.exec(key);
+                  if (evt) { const e = parseInt(evt[1], 10); return (e < n && !rawId(rawItems[e])) ? e : -1; }
+                  return /^\d+$/.test(key) && parseInt(key, 10) < n ? parseInt(key, 10) : -1;
+              };
+              const root = rawItems.map((_, i) => i);
+              const find = (x) => { while (root[x] !== x) x = root[x]; return x; };
+              const linked = rawItems.map(() => false);
+              rawItems.forEach((te, i) => (isObj(te) && Array.isArray(te.parallelWith) ? te.parallelWith : []).forEach((ref) => {
+                  const j = indexOf(ref);
+                  if (j >= 0 && j !== i && isObj(rawItems[j])) { root[find(i)] = find(j); linked[i] = true; linked[j] = true; }
+              }));
+              const pathOf = (te) => (isObj(te) && typeof te.branchGroup === 'string' ? te.branchGroup.trim() : '');
+              for (let i = 0; i < n;) {
+                  let j = i;
+                  if (linked[i]) {
+                      while (j + 1 < n && linked[j + 1] && find(j + 1) === find(i)) j++;
+                      if (j > i) for (let k = i; k <= j; k++) Object.assign(info[k], { block: i + '-' + j, lane: 's' + k, either: k > i });
+                  } else if (pathOf(rawItems[i])) {
+                      while (j + 1 < n && !linked[j + 1] && pathOf(rawItems[j + 1])) j++;
+                      const lanes = new Set();
+                      for (let k = i; k <= j; k++) lanes.add(pathOf(rawItems[k]));
+                      for (let k = i; k <= j; k++) {
+                          const te = rawItems[k];
+                          Object.assign(info[k], { block: j > i ? i + '-' + j : '', lane: lanes.size > 1 ? 'p' + i + '.' + [...lanes].indexOf(pathOf(te)) : 's' + k, path: pathOf(te), condition: typeof te.branchLabel === 'string' ? te.branchLabel.trim() : '' });
+                      }
+                  }
+                  i = j + 1;
+              }
+              return info;
+          })();
+          const _tlOrderNote = (idx) => {
+              const rule = _tlOrder[idx];
+              if (!rule || (!rule.either && !rule.path)) return '';
+              const parts = [];
+              if (rule.either) parts.push(_uiRaw('timeline.order_rules.either_order', 'Either order with the step above'));
+              if (rule.path) parts.push(_uiRaw('timeline.order_rules.path_option', 'Path {name}', { name: rule.path }) + (rule.condition && rule.condition !== rule.path ? ': ' + rule.condition : ''));
+              return parts.join(' · ');
+          };
           const timelineMode = cfg.timelineDisplayMode || 'list';
           // Timeline image size: parallel to cfg.glossaryImageSize. Default
           // 'medium' = 64px matches the prior hardcoded value so existing
@@ -64299,7 +64555,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   <div class="alloflow-tl-strips alloflow-tl-cuttable alloflow-cutout-sheet" data-tl-section="${_escTxt(item.id)}"${_tlShouldPreShuffle ? ' data-tl-shuffled="1"' : ''} role="list" aria-label="${_uiL('export.tl_events_aria', 'Timeline events to sequence')}" style="margin-top:8px;">
                       ${_tlInteractive ? `<input type="hidden" class="alloflow-tl-response" data-allo-response-key="${_escTxt((item.id || 'timeline') + ':timeline-order')}" data-allo-response-type="timeline-order" data-allo-part-label="${_uiL('export.tl_event_order', 'Event order')}" data-allo-question="${_escTxt(title || 'Timeline')}" data-allo-value-labels="${_escTxt(JSON.stringify(_tlValueLabels))}" aria-label="${_uiL('export.tl_student_order_aria', 'Student order for {title}', { title: title || 'timeline' })}" value="">` : ''}
                       ${_tlPresentation.map(({ te, originalIndex, responseId }, idx) => `
-                          <div class="alloflow-tl-strip"${_tlCanSelfCheck ? ` data-original-index="${originalIndex}"` : ''} data-initial-index="${idx}" data-tl-response-id="${responseId}" data-strip-idx="${idx}" role="listitem" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px dashed #94a3b8;border-radius:8px;margin-bottom:10px;background:white;break-inside:avoid;page-break-inside:avoid;">
+                          <div class="alloflow-tl-strip"${_tlCanSelfCheck ? ` data-original-index="${originalIndex}"` : ''}${_tlCanSelfCheck && _tlOrder[originalIndex].block ? ` data-tl-order-block="${_tlOrder[originalIndex].block}" data-tl-order-lane="${_tlOrder[originalIndex].lane}"` : ''} data-initial-index="${idx}" data-tl-response-id="${responseId}" data-strip-idx="${idx}" role="listitem" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px dashed #94a3b8;border-radius:8px;margin-bottom:10px;background:white;break-inside:avoid;page-break-inside:avoid;">
                               <div class="alloflow-tl-scissor" style="font-family:monospace;font-size:max(12px, 0.75em);color:#64748b;min-width:28px;" aria-hidden="true">✂ ${idx + 1}</div>
                               ${_tlInteractive ? `<div class="alloflow-tl-arrows" style="display:flex;flex-direction:column;gap:2px;">
                                   <button type="button" class="alloflow-tl-up" aria-label="${_uiL('export.tl_move_up', 'Move event up')}" title="${_uiL('export.tl_move_up', 'Move event up')}" style="width:36px;height:36px;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px;cursor:pointer;font-size:13px;line-height:1;color:#475569;padding:0;">▲</button>
@@ -64326,10 +64582,11 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   <div class="answer-key teacher-view alloflow-tl-answer-key" data-allo-teacher-only="1" style="margin-top:28px;padding-top:20px;border-top:2px dashed #cbd5e1;break-inside:avoid;page-break-before:always;">
                       <h3 style="margin:0 0 12px 0;font-size:1.05em;color:#334155;">Answer Key (teacher reference) — chronological order</h3>
                       <ol style="margin:0;padding-left:28px;line-height:1.7;color:#475569;">
-                          ${rawItems.map((te) => `
+                          ${rawItems.map((te, keyIdx) => `
                               <li style="margin-bottom:8px;break-inside:avoid;">
                                   <strong style="color:#4338ca;">${_escTxt(te.date)}</strong>${te.date_en ? ` <span style="opacity:0.7;font-size:0.9em;">(${_escTxt(te.date_en)})</span>` : ''} — ${_escTxt(te.event)}
                                   ${te.event_en ? ` <em style="color:#64748b;font-size:0.9em;">(${_escTxt(te.event_en)})</em>` : ''}
+                                  ${_tlOrderNote(keyIdx) ? `<div class="alloflow-tl-order-note" style="font-size:0.85em;font-weight:700;color:#3730a3;">${_escTxt(_tlOrderNote(keyIdx))}</div>` : ''}
                               </li>
                           `).join('')}
                       </ol>
@@ -64408,6 +64665,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                       <div style="color: #334155;">
                                           ${_escTxt(t.event)}
                                       </div>
+                                      ${!_tlAssessList && _tlOrderNote(originalIndex) ? `<div class="alloflow-tl-order-note" style="margin-top:4px;font-size:0.85em;font-weight:700;color:#3730a3;">${_escTxt(_tlOrderNote(originalIndex))}</div>` : ''}
                                       ${(!isTeacher && !Array.isArray(item.data) && item.data?.deliverySettings?.hideTranslations === true) ? '' : (t.event_en ? `<div style="color: #64748b; font-size: 0.9em; margin-top: 4px; font-style: italic;">${_escTxt(t.event_en)}</div>` : '')}
                                   </div>
                               </div>
@@ -64903,7 +65161,10 @@ function projectStudentGuideData(data, mode) {
               const source = at < 0 ? '' : text.slice(0, at).trim();
               return source ? { source, translation: text.slice(at + LESSON_TRANSLATION_MARK.length).trim() } : { source: text, translation: '' };
           };
-          const lessonHtml = text => text ? parseMarkdownToHTML(text, { minHeadingLevel: 4 }) : '';
+          const lessonHtml = text => text ? parseMarkdownToHTML(text, { minHeadingLevel: 4, internalResourceIds: 'hide' }) : '';
+          // The plan view links a "Title (resource:ID)" material. Link it here too, so the id never prints.
+          const lessonMaterialLink = value => lessonFieldText(value).split('\n').map(line => /\]\(\s*resource:/i.test(line) ? line
+              : line.replace(/^(\s*)(?:\[[A-Z0-9-\s]+\]\s*)?(["']?)(.+?)\2\s*\((?:[Rr]esource:|ID:)\s*([a-zA-Z0-9-]+)\)/, (match, lead, quote, title, id) => `${lead}[${title.trim()}](resource:${id})`)).join('\n');
           // Recorded translation, or a neutral label for older saved plans.
           const translationBox = (html, translationTarget = lessonTranslationTarget) => `
                           <div class="lesson-plan-translation" dir="${lessonTextDirection(translationTarget)}" style="
@@ -65039,7 +65300,7 @@ function projectStudentGuideData(data, mode) {
                           <h3 style="margin: 0 0 10px 0; color: #047857; font-size: 0.9em; text-transform: uppercase; font-weight: 800;">
                               <span aria-hidden="true" style="margin-right:6px;">&#128230;</span>${t('lesson_plan.materials_header')}
                           </h3>
-                          ${renderBilingualList(legacyList(materialsNeeded), 'margin: 0; padding-left: 20px;')}
+                          ${renderBilingualList(legacyList(materialsNeeded).map(lessonMaterialLink), 'margin: 0; padding-left: 20px;')}
                       </div>
                       ` : ''}
                       <div style="margin-bottom: 20px;">
@@ -66826,7 +67087,7 @@ function projectStudentGuideData(data, mode) {
         'quiz': { icon: '❓', color: '#dc2626', bg: '#fef2f2', label: 'Quiz' },
         'outline': { icon: '🗂️', color: '#d97706', bg: '#fffbeb', label: 'Graphic Organizer' },
         'faq': { icon: '💬', color: '#0891b2', bg: '#ecfeff', label: 'FAQ' },
-        'sentence-frames': { icon: '✍️', color: '#4f46e5', bg: '#eef2ff', label: 'Sentence Frames' },
+        'sentence-frames': { icon: '✍️', color: '#4f46e5', bg: '#eef2ff', label: 'Writing Supports' },
         'image': { icon: '🎨', color: '#be185d', bg: '#fdf2f8', label: 'Visual Support' },
         'math': { icon: '🔢', color: '#ea580c', bg: '#fff7ed', label: 'Math' },
         'dbq': { icon: '📜', color: '#92400e', bg: '#fefce8', label: 'Document-Based Question' },
@@ -66869,9 +67130,9 @@ function projectStudentGuideData(data, mode) {
           // a cloze worksheet the passage DOES render in the teacher copy,
           // because that is where the answer key comes from.
           const clozeKey = item.type === 'simplified' && !originalReading && cfg.clozeWorksheet === true && (isWorksheet || cfg.clozeInteractive === true);
-          // A KWL with teacher examples or an interactive Venn key differs from its student copy, so the key keeps it.
+          // A KWL with teacher examples or an organizer exported as a sort differs from its student copy, so the key keeps it.
           const kwlKey = item.type === 'outline' && _kwlHasTeacherExamples(item.data);
-          const vennKey = _vennHasTeacherKey(item, cfg);
+          const vennKey = _organizerHasTeacherKey(item, cfg);
           const sfKey = item.type === 'sentence-frames' && _sfHasTeacherKey(item.data);
           const vpKey = item.type === 'image' && (item.data?.annotations?.challengeActive === true || (!item.data?.visualPlan && typeof item.data?.prompt === 'string' && item.data.prompt.trim()));
           if (item.type === 'anchor-chart' && !_acHasTeacherKey(item)) return false;
@@ -67961,6 +68222,11 @@ function projectStudentGuideData(data, mode) {
              the lightest extracted PDF palettes. */
           th, td { border: 1.5px solid ${theme.cardBorder}; padding: 0.7rem 1rem; text-align: ${textAlign}; vertical-align: top; }
           th { background-color: ${theme.cardBg}; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+          /* The rubric is reference material under the writing frames: tighter cells, and words stay whole
+             (a too-wide table still gets the scroll region above). Cells carry an inline padding, hence !important. */
+          .alloflow-sf-rubric table { margin: 0.4rem 0 0; }
+          .alloflow-sf-rubric th, .alloflow-sf-rubric td { padding: 0.5em 0.7em !important; overflow-wrap: break-word; }
+          .alloflow-sf-rubric th, .alloflow-sf-rubric td:first-child { hyphens: manual; }
           /* Sticky thead for long data tables in the interactive view. The
              container's overflow:hidden is overridden inline only when
              scrolling actually engages, so this doesn't break short tables. */
@@ -73756,12 +74022,15 @@ function projectStudentGuideData(data, mode) {
                         '.alloflow-cs-dropzone.alloflow-cs-droptarget { background: rgba(79,70,229,0.08) !important; }' +
                         '.alloflow-cs-place-btn:disabled { opacity:0.55; cursor:not-allowed; }' +
                         '.alloflow-cs-place-btn:focus-visible { outline:3px solid #1e3a8a; outline-offset:3px; }' +
+                        '.alloflow-cs-strip.alloflow-cs-selected { flex-wrap: wrap; }' +
+                        '.alloflow-cs-quickplace { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; }' +
+                        '.alloflow-cs-quick-btn { min-height: 40px; padding: 8px 12px; background: #4f46e5; color: #fff; border: 0; border-radius: 6px; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }' +
                         '.alloflow-cs-dropzone-target.alloflow-cs-has-strips { display: block !important; border-color: rgba(148,163,184,0.3) !important; }' +
                         '.alloflow-cs-strip.alloflow-cs-correct { border-color: #16a34a !important; background: #f0fdf4 !important; }' +
                         '.alloflow-cs-strip.alloflow-cs-wrong { border-color: #dc2626 !important; background: #fef2f2 !important; }' +
                         '@media screen { .alloflow-cs-scissor { display: none !important; } }' +
                         '@media print {' +
-                        '  .alloflow-cs-controls, .alloflow-cs-place-btn { display: none !important; }' +
+                        '  .alloflow-cs-controls, .alloflow-cs-place-btn, .alloflow-cs-quickplace { display: none !important; }' +
                         '  .alloflow-cs-dropzone-target:not(.alloflow-cs-has-strips) { display: none !important; }' +
                         '}';
                     document.head.appendChild(csStyle);
@@ -73776,6 +74045,7 @@ function projectStudentGuideData(data, mode) {
                         var resultsEl = ctrl.querySelector('.alloflow-cs-results');
                         if (!stripsContainer || !categoriesContainer || !resetBtn) return;
                         var selectedStrip = null;
+                        var quickBar = null;
                         var csCopy = function(name, fallback, vars) {
                             var text = ctrl.getAttribute('data-cs-copy-' + name) || fallback;
                             Object.keys(vars || {}).forEach(function(k) { text = text.split('{' + k + '}').join(String(vars[k])); });
@@ -73788,6 +74058,8 @@ function projectStudentGuideData(data, mode) {
                         var clearSelection = function() {
                             if (selectedStrip) { selectedStrip.classList.remove('alloflow-cs-selected'); labelStrip(selectedStrip, false); }
                             selectedStrip = null;
+                            if (quickBar && quickBar.parentNode) quickBar.parentNode.removeChild(quickBar);
+                            quickBar = null;
                             categoriesContainer.querySelectorAll('.alloflow-cs-dropzone').forEach(function(z) { z.classList.remove('alloflow-cs-droptarget'); });
                             categoriesContainer.querySelectorAll('.alloflow-cs-place-btn').forEach(function(b) { b.disabled = true; });
                         };
@@ -73834,39 +74106,65 @@ function projectStudentGuideData(data, mode) {
                                 categoriesContainer.querySelectorAll('.alloflow-cs-dropzone').forEach(function(z) { z.classList.add('alloflow-cs-droptarget'); });
                                 categoriesContainer.querySelectorAll('.alloflow-cs-place-btn').forEach(function(b) { b.disabled = false; });
                                 resultsEl.textContent = csCopy('selected', 'Selected {item}. Choose a category.', { item: ((s.querySelector('.alloflow-cs-item-text') || s).textContent || 'item').trim() });
+                                showQuickBar(s, resultsEl.textContent);
                             };
                             s.addEventListener('click', pick);
                             s.addEventListener('keydown', function(e) {
+                                // Keys pressed on the card's own Place buttons belong to those buttons.
+                                if (e.target !== s) return;
                                 if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
                             });
                         };
                         stripsContainer.querySelectorAll('.alloflow-cs-strip').forEach(wireStrip);
+                        var placeInto = function(z) {
+                            var target = z.querySelector('.alloflow-cs-dropzone-target');
+                            if (!selectedStrip || !target) return;
+                            var itemLabel = ((selectedStrip.querySelector('.alloflow-cs-item-text') || selectedStrip).textContent || 'item').trim();
+                            var categoryLabel = z.getAttribute('data-category-label') || 'category';
+                            var categoryId = z.getAttribute('data-category-id') || '';
+                            var placedStrip = selectedStrip;
+                            clearSelection();
+                            target.appendChild(placedStrip);
+                            target.classList.add('alloflow-cs-has-strips');
+                            setResponse(placedStrip, categoryId);
+                            resultsEl.textContent = csCopy('placed', 'Placed {item} in {category}.', { item: itemLabel, category: categoryLabel });
+                            // Clearing the selection removes or disables the Place button that had focus; continue at
+                            // the next unsorted card (or the placed one) instead of losing focus to the page.
+                            var nextFocus = stripsContainer.querySelector('.alloflow-cs-strip') || placedStrip;
+                            if (nextFocus && typeof nextFocus.focus === 'function') { try { nextFocus.focus(); } catch (focusErr) {} }
+                        };
+                        // The categories sit below the cards, often off screen. The selected card carries the
+                        // same named Place buttons, so sorting never needs a scroll between card and category.
+                        var showQuickBar = function(s, groupLabel) {
+                            var bar = document.createElement('div');
+                            bar.className = 'alloflow-cs-quickplace';
+                            bar.setAttribute('role', 'group');
+                            bar.setAttribute('aria-label', groupLabel);
+                            categoriesContainer.querySelectorAll('.alloflow-cs-dropzone').forEach(function(z) {
+                                var source = z.querySelector('.alloflow-cs-place-btn:not(.alloflow-cs-quick-btn)');
+                                var target = z.querySelector('.alloflow-cs-dropzone-target');
+                                if (!source || !target || s.parentNode === target) return;
+                                var b = document.createElement('button');
+                                b.type = 'button';
+                                b.className = 'alloflow-cs-place-btn alloflow-cs-quick-btn';
+                                b.setAttribute('data-place-for', z.getAttribute('data-category-id') || '');
+                                b.textContent = source.textContent;
+                                b.addEventListener('click', function(e) { e.stopPropagation(); placeInto(z); });
+                                bar.appendChild(b);
+                            });
+                            if (!bar.firstChild) return;
+                            s.appendChild(bar);
+                            quickBar = bar;
+                        };
                         // Wire each dropzone
                         categoriesContainer.querySelectorAll('.alloflow-cs-dropzone').forEach(function(z) {
-                            var target = z.querySelector('.alloflow-cs-dropzone-target');
                             var placeBtn = z.querySelector('.alloflow-cs-place-btn');
-                            if (!target) return;
-                            var placeSelected = function() {
-                                if (!selectedStrip) return;
-                                var itemLabel = ((selectedStrip.querySelector('.alloflow-cs-item-text') || selectedStrip).textContent || 'item').trim();
-                                var categoryLabel = z.getAttribute('data-category-label') || 'category';
-                                var categoryId = z.getAttribute('data-category-id') || '';
-                                target.appendChild(selectedStrip);
-                                target.classList.add('alloflow-cs-has-strips');
-                                setResponse(selectedStrip, categoryId);
-                                var placedStrip = selectedStrip;
-                                clearSelection();
-                                resultsEl.textContent = csCopy('placed', 'Placed {item} in {category}.', { item: itemLabel, category: categoryLabel });
-                                // Clearing the selection disables the Place button that had focus; continue at the
-                                // next unsorted card (or the placed one) instead of losing focus to the page.
-                                var nextFocus = stripsContainer.querySelector('.alloflow-cs-strip') || placedStrip;
-                                if (nextFocus && typeof nextFocus.focus === 'function') { try { nextFocus.focus(); } catch (focusErr) {} }
-                            };
-                            if (placeBtn) placeBtn.addEventListener('click', function(e) { e.stopPropagation(); placeSelected(); });
+                            if (!z.querySelector('.alloflow-cs-dropzone-target')) return;
+                            if (placeBtn) placeBtn.addEventListener('click', function(e) { e.stopPropagation(); placeInto(z); });
                             z.addEventListener('click', function(e) {
                                 if (e.target.closest('.alloflow-cs-strip') || e.target.closest('.alloflow-cs-place-btn')) return;
-                                placeSelected();
+                                placeInto(z);
                             });
                         });
                         if (checkBtn) checkBtn.addEventListener('click', function() {
@@ -74029,7 +74327,22 @@ function projectStudentGuideData(data, mode) {
                             var correct = 0;
                             strips.forEach(function(s, i) {
                                 var expected = parseInt(s.getAttribute('data-original-index') || '-1', 10);
-                                if (expected === i) { s.classList.add('alloflow-tl-correct'); correct++; }
+                                var inPlace = expected === i;
+                                // Either-order steps and parallel paths may trade places inside their block;
+                                // steps on one path keep their order.
+                                var block = String(s.getAttribute('data-tl-order-block') || '').split('-');
+                                var lo = parseInt(block[0], 10), hi = parseInt(block[1], 10);
+                                if (!inPlace && expected >= 0 && block.length === 2 && i >= lo && i <= hi) {
+                                    var lane = s.getAttribute('data-tl-order-lane') || '';
+                                    inPlace = true;
+                                    for (var k = lo; k <= hi && inPlace; k++) {
+                                        var peer = strips[k];
+                                        if (!peer || peer === s || (peer.getAttribute('data-tl-order-lane') || '') !== lane) continue;
+                                        var peerExpected = parseInt(peer.getAttribute('data-original-index') || '-1', 10);
+                                        if ((peerExpected < expected) !== (k < i)) inPlace = false;
+                                    }
+                                }
+                                if (inPlace) { s.classList.add('alloflow-tl-correct'); correct++; }
                                 else { s.classList.add('alloflow-tl-wrong'); }
                             });
                             var total = strips.length;
@@ -77355,6 +77668,4 @@ if (typeof window.dispatchEvent === 'function' && typeof window.Event === 'funct
     }
     return out;
   }
-  return Object.freeze({ version: 1, guides: GUIDES, guideFor: guideFor, guideById: guideById, guidesForRun: guidesForRun, unsureOption: UNSURE, sourceContext: sourceContext, wcagRefs: wcagRefs });
-});
-})();
+  return Object.freeze({ version: 1, guides: GUIDES, guideFor: guideFor, guideById: guideById, guidesForRun: guidesForRun, unsureOption: UNSURE, sourceContext: sourceContext, wcagRefs: w

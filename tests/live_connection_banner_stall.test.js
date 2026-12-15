@@ -90,10 +90,24 @@ describe('_alloMbStallTracker', () => {
 });
 
 describe('the student poll loop reports into it', () => {
-  const loop = slice(anti, "const presence = { kind: 'student'", "// Real-time upgrade: the student offers");
+  // 2026-12-14: cf737513fd moved the loop out of the host into pollStudent() in mailbox_live_module.js. The host
+  // still owns the tracker and the banner state and hands both over in mbLiveRuntime.pollStudent({...}).
+  const mailboxLive = readFileSync(resolve(ROOT, 'mailbox_live_module.js'), 'utf8');
+  const loop = slice(mailboxLive, '  function pollStudent(deps) {', '\n  function connectStudent(deps) {');
+  it('the host hands the loop its tracker and the banner setter', () => {
+    const call = slice(anti, 'return mbLiveRuntime.pollStudent({', '});');
+    expect(call).toMatch(/[\s,{]_alloMbStallTracker,/);
+    expect(call).toMatch(/[\s,{]setMbStudentStalled,/);
+    expect(call).toMatch(/[\s,{]mbRtcRef,/);
+    const taken = slice(loop, 'const {', '} = deps;');
+    expect(taken).toMatch(/[\s,{]_alloMbStallTracker,/);
+    expect(taken).toMatch(/[\s,{]setMbStudentStalled,/);
+    expect(taken).toMatch(/[\s,{]mbRtcRef,/);
+  });
   it('creates one tracker per loop and resets it on success', () => {
     // announce() now also bails out once the loop is torn down (`if (cancelled) return;`).
-    expect(anti).toMatch(/const stall = _alloMbStallTracker\(\);\s*const noteStall = \(next\) => \{ if \(next !== null\) setMbStudentStalled\(next\); \};\s*const announce = async \(\) => \{\s*(?:if \(cancelled\) return;\s*)?lastAnnounce = Date\.now\(\);\s*const presence = \{ kind: 'student'/);
+    expect(loop.match(/_alloMbStallTracker\(\)/g)).toHaveLength(1);
+    expect(loop).toMatch(/const stall = _alloMbStallTracker\(\);\s*const noteStall = \(next\) => \{ if \(next !== null\) setMbStudentStalled\(next\); \};\s*const announce = async \(\) => \{\s*(?:if \(cancelled\) return;\s*)?lastAnnounce = Date\.now\(\);\s*const presence = \{ kind: 'student'/);
     expect(loop).toMatch(/errorCount = 0;\s*noteStall\(stall\.ok\(\)\);/);
   });
   it('counts failures with the data-channel state', () => {

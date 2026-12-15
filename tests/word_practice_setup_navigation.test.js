@@ -34,7 +34,13 @@ describe('Word Sounds setup keyboard navigation', () => {
       expect(await meanings.evaluate(el => el.scrollTop + el.clientHeight >= el.scrollHeight - 2)).toBe(true);
       await page.keyboard.press('Tab'); expect((await focused(page)).group).toBe('word_practice.review_missing_audio');
       await page.keyboard.press('Tab'); expect((await focused(page)).text).toBe('Review word list');
+      // 2026-12-14: Escape now stands down one layer at a time (47369aed58, `trap` in word_practice_ui.js): from inside
+      // the open disclosure the first press closes it and returns focus to its summary; the next closes the dialog.
       await page.keyboard.press('Escape');
+      expect(await page.locator('.awp-dialog').count()).toBe(1);
+      expect(await page.locator('.awp-review-details').evaluate(details => !details.open && document.activeElement === details.querySelector('summary'))).toBe(true);
+      await page.keyboard.press('Escape');
+      await page.locator('.awp-dialog').waitFor({ state: 'detached', timeout: 5000 });
       expect(await page.locator('.awp-dialog').count()).toBe(0);
       expect(await page.evaluate(() => document.activeElement.id)).toBe('launcher');
     } finally { await page.close(); }

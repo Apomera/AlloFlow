@@ -134,7 +134,9 @@ async function runMakerCheckSweep({
   pickCheckCapable,
 }) {
   const ctx = mountPage(htmlFile, {
-    preload: ['packets_zip.js', 'packets_docx.js'],
+    // 2026-12-14: since 12-12 (fa4ff5a8f9) the Practice bundle of the Choice and Maze makers also lazy-loads
+    // packets-print-cards.js (for 05-Teacher-Script.html); jsdom loads no script tag, so it is preloaded like the other two.
+    preload: ['packets_zip.js', 'packets_docx.js', 'packets-print-cards.js'],
   });
   const { w, d, downloads } = ctx;
   expect(await until(() => !!d.getElementById('next-1'))).toBe(true);

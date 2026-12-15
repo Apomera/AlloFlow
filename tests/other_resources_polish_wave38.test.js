@@ -137,7 +137,9 @@ describe('Other resources polish wave 38 (Kitchen Studio CSS 100% Completion & S
 
     const homeTab = host.querySelector('#dearman-tab-home');
     expect(homeTab.style.minHeight).toBe('44px');
-    expect(host.querySelector('[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     const progressFill = host.querySelector('[role="progressbar"] > div');
     expect(progressFill.style.transition).toBe('none');
 

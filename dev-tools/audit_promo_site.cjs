@@ -10,8 +10,8 @@ const root = path.resolve(__dirname, '..');
 const sharedPages = ['index.html', 'about.html', 'principles.html', 'tour.html', 'features.html', 'for-districts.html', 'library.html', 'students.html', 'calculator.html', 'accessibility_demo.html'];
 const spanishPages = ['es.html', 'familias.html', 'primeros-pasos.html'];
 const guidePages = ['families.html', 'pilot.html', 'school-leaders.html',
-    'trust.html', 'evidence.html', 'advocacy.html', 'leadership-briefing.html', 'district-summary.html', 'water-cycle-lesson.html'].concat(spanishPages);
-const discoverPages = ['try.html', 'readiness.html', 'classrooms.html', 'without-ai.html', 'why-alloflow.html', 'project-health.html'];
+    'trust.html', 'advocacy.html', 'leadership-briefing.html', 'district-summary.html', 'water-cycle-lesson.html'].concat(spanishPages);
+const discoverPages = ['try.html', 'readiness.html', 'classrooms.html', 'without-ai.html'];
 const pages = sharedPages.concat(['launch.html', 'changelog.html'], guidePages, discoverPages);
 const errors = [];
 const warnings = [];

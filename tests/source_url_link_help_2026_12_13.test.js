@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const React = require(path.resolve('desktop/web-app/node_modules/react'));
@@ -10,12 +11,12 @@ const { createRoot } = require(path.resolve('desktop/web-app/node_modules/react-
 const { act } = React;
 
 const ROOT = process.cwd();
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   ROOT,
   path.join(ROOT, 'desktop', 'web-app', 'public'),
   path.join(ROOT, 'desktop', 'web-app', 'build'),
   path.join(ROOT, 'desktop', 'app-build'),
-];
+]);
 const DELIVERABLES = [
   'view_sidebar_panels_module.js',
   'view_sidebar_activities_module.js',

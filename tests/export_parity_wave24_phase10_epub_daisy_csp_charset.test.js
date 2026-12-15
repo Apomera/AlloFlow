@@ -158,7 +158,18 @@ describe('Wave 24 — Phase 10: EPUB 3 / Read-Along / DAISY 3 Branding & Blockqu
     expect(readRepo('accessibility_lab_module.js')).toContain("{ type: 'application/json;charset=utf-8' }");
     expect(readRepo('allo_device_storage_module.js')).toContain("{ type: 'application/json;charset=utf-8' }");
     expect(readRepo('lesson_file_envelope_module.js')).toContain('{ type: "application/json;charset=utf-8" }');
-    expect(readRepo('educator_evaluation_source.jsx')).toContain('{type:"application/json;charset=utf-8"}');
+    // 2026-12-14: the one Blob this sweep touched in educator_evaluation_source.jsx sits inside
+    // AE_PACKET_FORM_JS, the inline script of the educator packet, which is locked by a CSP hash
+    // (AE_PACKET_FORM_JS_SHA256, also pinned in the Share Helper and Portal by
+    // tests/export_parity_wave14_educator_sped_apps.test.js:19-20). Adding the charset changed
+    // the script's hash, so the packet's own CSP would block it; 15ca477574 put the plain type
+    // back. Pin what holds now: the script still matches its hash, and carries the plain type.
+    const evalSrc = readRepo('educator_evaluation_source.jsx');
+    const packetJs = evalSrc.match(/const AE_PACKET_FORM_JS = \[\r?\n([\s\S]*?)\]\.join\(''\);\r?\nconst AE_PACKET_FORM_JS_SHA256 = '(sha256-[A-Za-z0-9+/=]+)';/);
+    expect(packetJs, 'AE_PACKET_FORM_JS and its hash pin').toBeTruthy();
+    const packetJsText = new Function('return [' + packetJs[1] + "].join('');")();
+    expect('sha256-' + createHash('sha256').update(packetJsText, 'utf8').digest('base64')).toBe(packetJs[2]);
+    expect(packetJsText).toContain('new Blob([JSON.stringify(response,null,2)],{type:"application/json"});');
     expect(readRepo('maine_sld_practice_source.jsx')).toContain("{ type: 'application/json;charset=utf-8' }");
     expect(readRepo('maine_sld_state_workspace_source.jsx')).toContain("{ type: 'application/json;charset=utf-8' }");
 

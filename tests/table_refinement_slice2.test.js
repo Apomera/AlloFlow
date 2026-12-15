@@ -36,7 +36,14 @@ describe('#slice2 in-preview Refine-table affordance', () => {
     // the <style> id is stripped on every iframe→accessibleHtml path: snapshot-sync, export, and the
     // word-restoration clone (the 3rd was added 2026-06-17 — it read the iframe with no strip and baked
     // the editor chrome into the restored HTML).
-    expect((src.match(/#allo-img-resize-style, #allo-table-refine-style'\)\.forEach\(\(el\) => el\.remove\(\)\)/g) || []).length).toBe(3);
+    // 2026-12-14: 311a3ff572 appended four more preview overlays to the snapshot-sync and export lists,
+    // so the three lists are no longer byte-identical. Pin each clone's own list instead.
+    for (const clone of ['_liveClone', '_wrClone', '_expClone']) {
+      const m = new RegExp('try \\{ ' + clone + "\\.querySelectorAll\\('([^']+)'\\)\\.forEach\\(\\(el\\) => el\\.remove\\(\\)\\); \\} catch \\(_\\) \\{\\}").exec(src);
+      expect(m, clone + ' strip list').not.toBeNull();
+      expect(m[1].split(', '), clone).toEqual(expect.arrayContaining(['.allo-img-controls', '#allo-img-resize-style', '#allo-table-refine-style']));
+    }
+    expect((src.match(/#allo-img-resize-style, #allo-table-refine-style(?:, [^']+)?'\)\.forEach\(\(el\) => el\.remove\(\)\)/g) || []).length).toBe(3);
   });
 
   it('is additive + reversible: snapshot before the first op, Keep syncs, Undo restores', () => {

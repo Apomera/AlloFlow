@@ -53,8 +53,11 @@ describe('Live session modal accessibility', () => {
     expect(source).toContain("aria-label={`${tr('common.copy', 'Copy')} ${lanJoinUrl}`}");
     expect(source).toContain("aria-label={`${tr('common.copy', 'Copy')} ${appId}`}");
     expect(source).toContain('role="switch"');
-    expect(source.match(/<button\b/g)).toHaveLength(12);
-    expect(source.match(/type="button"/g)).toHaveLength(12);
+    // 2026-12-14: 4f44d6326a (2026-12-13) added the typed "Live Dashboard" button, the 13th.
+    expect(source.match(/<button\b/g)).toHaveLength(13);
+    expect(source.match(/type="button"/g)).toHaveLength(13);
+    expect(source).toMatch(/<button type="button"\s+data-session-open-live-dock="true"\s+onClick=\{\(\) => onOpenLiveDock\(\)\}\s+className="w-full min-h-11 /);
+    expect(source).toContain("<span className=\"flex-1 text-start\">{tr('live_dock.title', 'Live Dashboard')}</span>");
     expect(source.match(/min-h-11/g)?.length).toBeGreaterThanOrEqual(5);
     expect(source).toContain('min-w-11 min-h-11');
     expect(source).toContain("aria-checked={sessionData.mode === 'sync'}");

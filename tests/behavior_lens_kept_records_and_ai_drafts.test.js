@@ -205,10 +205,16 @@ describe('behavior contract', () => {
     return { q, asked, toasts };
   }
   const values = q => q.all(n => (n.type === 'input' || n.type === 'textarea') && typeof n.props.value === 'string').map(n => n.props.value);
+  // 2026-12-12 (cf737513fd): "Auto-Draft from Unified BIP" (offline) now sits before the AI button. These tests are about the AI reply.
+  const aiDraftButton = q => {
+    const found = q.all(n => n.type === 'button' && /Draft/i.test(q.text(n)) && !n.props['data-bl-contract-draft-offline']);
+    expect(found).toHaveLength(1);
+    return found[0];
+  };
   it('an AI draft asks first and clears the signatures given for the old terms', async () => {
     const { q, asked } = mount(true, reply);
     expect(values(q)).toContain('J. Doe');
-    await q.all(n => n.type === 'button' && /Draft/i.test(q.text(n)))[0].props.onClick(); await flush(); q.render();
+    await aiDraftButton(q).props.onClick(); await flush(); q.render();
     expect(asked).toEqual(['Replace contract terms']);
     const v = values(q);
     expect(v).toContain('Use the break card');
@@ -218,7 +224,7 @@ describe('behavior contract', () => {
   });
   it('an empty reply is an error and keeps the terms', async () => {
     const { q, toasts } = mount(true, '{}');
-    await q.all(n => n.type === 'button' && /Draft/i.test(q.text(n)))[0].props.onClick(); await flush(); q.render();
+    await aiDraftButton(q).props.onClick(); await flush(); q.render();
     expect(values(q)).toContain('Stay in seat');
     expect(toasts.pop()).toEqual(['Drafting failed', 'error']);
   });

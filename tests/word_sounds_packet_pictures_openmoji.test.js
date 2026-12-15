@@ -383,5 +383,8 @@ describe('the build and the review sheet', () => {
     expect(byWord.get('chicken')).toMatchObject({ set: 'openmoji', file: 'openmoji/1F414.svg', status: 'reviewed' });
     expect(byWord.get('chickens')).toMatchObject({ file: 'openmoji/1F414.svg', status: 'reviewed' });
     expect(byWord.get('kick')).toMatchObject({ file: '', status: 'rejected' });
-  });
+  // 2026-12-14: explicit budget. The body parses the 18.7 MB review sheet in jsdom (about 1.5 s) and computes the whole
+  // map again (2.3 to 2.8 s): 4.1 to 4.7 s outside vitest here, the same with the word data of the 11-17, 12-02, 12-11
+  // and 12-13 releases (the tool is unchanged since 2026-11-17). It never had room under the default 5 s.
+  }, 30000);
 });

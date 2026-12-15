@@ -38,7 +38,12 @@ describe('Filtered-school language fallback and stem shard retry hardening (2026
 describe('Immersive Reader muted-Play feedback and 1-click Unmute (2026-11-29)', () => {
   it('surfaces a muted notice and Unmute & play button in immersive_reader_source.jsx', () => {
     const src = read('immersive_reader_source.jsx');
-    expect(src).toContain("safeT(t, 'immersive.global_muted_play_notice', 'App sound is muted. Unmute to hear read-aloud.')");
+    // 2026-12-14: cf737513fd stores the notice as a cue (key + fallback) and translates it when it
+    // is shown, so a language switch re-words a notice that is already on screen.
+    expect(src).toContain("setPlaybackFallbackNotice(readerCue('immersive.global_muted_play_notice', 'App sound is muted. Unmute to hear read-aloud.'));");
+    expect(src).toContain('const readerCue = (key, fallback, params) => ({ key, fallback, params });');
+    expect(src).toContain('return safeT(t, cue.key, cue.fallback, cue.params);');
+    expect(src).toContain('readerCueText(t, playbackFallbackNotice)');
     expect(src).toContain('data-karaoke-unmute="true"');
     expect(src).toContain('window.__alloSetGlobalMute(false)');
     expect(src).toContain("window.addEventListener('alloflow-mute-changed', onMuteChange)");

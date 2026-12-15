@@ -4707,7 +4707,7 @@ function _builderResourceOptions(history, t) {
     ['includeFaq', '💬 FAQ', 'faq'],
     ['includeMemoryAid', translate('sidebar.tool_memory_aid') || 'Memory Aid Studio', 'memory-aid'],
     ['includeAppliedChallenge', translate('sidebar.tool_applied_challenge') || 'Applied Challenge Studio', 'applied-challenge'],
-    ['includeSentenceFrames', '✍️ Sentence Frames', 'sentence-frames'],
+    ['includeSentenceFrames', '✍️ Writing Supports', 'sentence-frames'],
     ['includeImage', '🎨 Visual Support', 'image'],
     ['includeMath', '🔢 Math', 'math'],
     ['includeDbq', '📜 DBQ', 'dbq'],
@@ -4757,6 +4757,21 @@ function _builderSelectedResourceItems(history, config, t) {
     if (ib === -1) return -1;
     return ia - ib;
   });
+}
+// Lesson resources the document leaves out, grouped by what brings them back.
+function _builderLeftOutResources(history, config, t, skippedTitles) {
+  const options = _builderResourceOptions(history, t);
+  const teacherCopy = config?.includeTeacherKey === true && config?.assessmentMode !== true;
+  const teacherDefault = ['includeAnalysis', 'includeUdlAdvice', 'includeBrainstorm'];
+  const hasKit = _builderReadingHistory(history).some(item => item && item.type === 'brainstorm' && Array.isArray(item.data)
+    && item.data.some(entry => entry && (entry.kind === 'discussion' || entry.kind === 'jigsaw')));
+  const optional = [], teacherOnly = [];
+  options.forEach(([key, label, type]) => {
+    if (!_builderResourceIncluded(config, key)) { if (!(teacherCopy && teacherDefault.includes(key))) optional.push({ key, label }); }
+    else if (!teacherCopy && (type === 'alignment-report' || (type === 'brainstorm' && !hasKit))) teacherOnly.push({ key, label });
+  });
+  const interactive = [...new Set((Array.isArray(skippedTitles) ? skippedTitles : []).filter(title => typeof title === 'string' && title.trim()).map(title => title.trim()))];
+  return { optional, teacherOnly, interactive, total: optional.length + teacherOnly.length + interactive.length };
 }
 function _builderVisibleDocumentTitle(doc, fallback) {
   const title = doc?.querySelector?.('h1')?.textContent || doc?.title || fallback || 'Untitled document';
@@ -4988,7 +5003,11 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
 .allo-docsuite .builder-export-panel { position:absolute; top:calc(100% + .5rem); right:0; width:21rem; max-width:calc(100vw - 1.5rem); max-height:calc(100dvh - 5.5rem); overflow:auto; overscroll-behavior:contain; padding:.75rem .75rem .9rem; display:flex; flex-direction:column; gap:.65rem; }
 .allo-docsuite .builder-export-panel .allo-builder-export-formats { position:static; width:100%; max-width:100%; max-height:none; overflow:visible; }
 .allo-docsuite .builder-export-primary { display:none; }
+.allo-docsuite .builder-format-switch-header { display:none; }
+.allo-docsuite .builder-format-switch-menu { display:flex; flex-wrap:wrap; }
 @media(min-width:1024px) {
+  .allo-docsuite .builder-format-switch-header { display:inline-flex; }
+  .allo-docsuite .builder-format-switch-menu { display:none; }
   .allo-docsuite .builder-export-primary { display:inline-flex; border-radius:.5rem 0 0 .5rem; margin-right:calc(1px - .35rem); }
   .allo-docsuite .builder-export-primary:focus-visible { position:relative; z-index:1; }
   .allo-docsuite .builder-export-primary + .builder-header-menu > summary { border-radius:0 .5rem .5rem 0; border-left:1px solid rgba(255,255,255,0.28); padding-left:.75rem; padding-right:.75rem; }
@@ -5996,6 +6015,28 @@ function _builderSafeT(tFn, key, english, params) {
   }
   return out;
 }
+// Completed / activity / both for Venn, T-Chart and Cause and Effect exports. Same rule as the doc
+// pipeline's _organizerExportMode: organizerExportMode, else the older vennExportMode.
+function _builderOrganizerExportMode(cfg) {
+  const ok = (v) => (v === 'completed' || v === 'activity' || v === 'both' ? v : '');
+  return ok(cfg && cfg.organizerExportMode) || ok(cfg && cfg.vennExportMode) || 'completed';
+}
+// The two headings and the cards of a T-Chart or Cause and Effect student sort, cards in source
+// order; null when the HTML export keeps the completed organizer (doc pipeline _organizerSortPlan,
+// held equal by tests/organizer_sort_export.test.js). itemsOf(branch) gives a branch's card texts.
+function _builderOrganizerSortPlan(structureType, branches, itemsOf, label) {
+  const list = Array.isArray(branches) ? branches : [];
+  let zones;
+  if (structureType === 'T-Chart') {
+    zones = [0, 1].map((i) => ({ title: String((list[i] && list[i].title) || ('Column ' + 'AB'[i])), cards: itemsOf(list[i]) }));
+  } else if (structureType === 'Cause and Effect') {
+    const shared = window.AlloModules && window.AlloModules.UtilsPure && window.AlloModules.UtilsPure.organizerBranchRoles;
+    const roles = (typeof shared === 'function' && shared(structureType, list)) || list.map((_, i) => (i === 0 ? 'cause' : i === 1 ? 'effect' : 'chain'));
+    zones = [['cause', 'Cause'], ['effect', 'Effect']].map(([role, en]) => ({ title: label('organizer.labels.' + role, en), cards: list.flatMap((b, i) => (roles[i] === role ? itemsOf(b) : [])) }));
+  } else return null;
+  if (zones.some((z) => !z.cards.length)) return null;
+  return { zones: zones.map((z) => z.title), cards: zones.flatMap((z, zi) => z.cards.map((text) => ({ text, zone: zi }))) };
+}
 function ExportPreviewView(props) {
   const {
     BUILT_IN_PRESETS, FONT_OPTIONS, STYLE_SEEDS, _ensureDiffLib,
@@ -6026,6 +6067,9 @@ function ExportPreviewView(props) {
   const isRemediationDocument = exportPreviewSource === 'remediation';
   const resourceItems = _builderSelectedResourceItems(history, exportConfig, t);
   const includedResourceCount = resourceItems.filter(item => item.included).length;
+  const leftOutResources = isRemediationDocument ? { optional: [], teacherOnly: [], interactive: [], total: 0 }
+    : _builderLeftOutResources(history, exportConfig, t, typeof getSkippedResources === 'function' ? getSkippedResources() : []);
+  const [leftOutDismissed, setLeftOutDismissed] = React.useState(false);
   const documentSourceLabel = isRemediationDocument ? builderText('export_preview.ui.remediated_document', 'Remediated document') : (Array.isArray(builderResourceIds) ? builderText('export_preview.ui.current_lesson', 'Current lesson') : builderText('export_preview.ui.history_selection', 'History selection'));
   const [previewDocumentTitle, setPreviewDocumentTitle] = React.useState(() => _builderVisibleDocumentTitle(null, exportConfig?.title || exportConfig?.docTitle || exportConfig?.lessonTitle));
   const [confirmDeletePresetKey, setConfirmDeletePresetKey] = React.useState('');
@@ -10650,6 +10694,26 @@ function ExportPreviewView(props) {
     radios[next].focus();
     radios[next].click();
   }, []);
+  // The format choice sits beside the action it changes: in the header when wide, in the Export menu when narrow.
+  const exportFormatChoices = [
+    ['print', builderText('export_preview.ui.format_pdf_print', 'PDF / Print'), t('export_preview.format_help_print') || 'Finished copy for print or Save as PDF (opens print window). Pick Worksheet for blank writing lines.'],
+    ['worksheet', builderText('export_preview.ui.format_worksheet', 'Worksheet'), t('export_preview.format_help_worksheet') || 'Paper handout with ruled lines, fill-in bubbles, and a Name/Date header (opens print window).'],
+    ['html', builderText('export_preview.ui.format_interactive_html', 'Interactive HTML'), t('export_preview.format_help_html') || 'Interactive web page for devices — highlights, notes, drawing, and typed answers save locally.'],
+    ['slides', builderText('export_preview.ui.format_slides', 'Slides'), t('export_preview.format_help_slides') || 'Editable PowerPoint (.pptx) deck for PowerPoint, Keynote, or Google Slides.'],
+  ].filter(([mode]) => !isRemediationDocument || mode !== 'worksheet');
+  const chooseExportFormat = (mode) => {
+    setExportPreviewMode(mode);
+    if (exportConfig?.clozeWorksheet && typeof setExportConfigAndRefresh === 'function') setExportConfigAndRefresh(p => (p && p.clozeWorksheet ? { ...p, clozeInteractive: mode === 'html' } : p));
+  };
+  const renderFormatSwitch = (placement) => (
+    <div className={`builder-format-switch builder-format-switch-${placement} items-center gap-0.5 rounded-lg border border-slate-300 bg-slate-100 p-0.5`} data-builder-format-switch={placement} role="radiogroup" aria-label={builderText('export_preview.ui.format_switch_label', 'Export format')} onKeyDown={handleRadioGroupKeyDown}>
+      <span className="px-1.5 text-[11px] font-bold text-slate-600" aria-hidden="true">{builderText("export_preview.ui.format", "Format")}</span>
+      {exportFormatChoices.map(([mode, label, help]) => (
+        <button type="button" key={mode} role="radio" data-builder-format={mode} aria-checked={exportPreviewMode === mode} tabIndex={exportPreviewMode === mode ? 0 : -1} title={help} onClick={() => chooseExportFormat(mode)}
+          className={`min-h-8 rounded-md px-2.5 py-1 text-xs font-bold ${exportPreviewMode === mode ? 'bg-indigo-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`}>{label}</button>
+      ))}
+    </div>
+  );
   const brandProfiles = React.useMemo(() => {
     try {
       const bp = window.AlloModules && window.AlloModules.BrandProfile;
@@ -10696,14 +10760,13 @@ function ExportPreviewView(props) {
   const hasTimeline = (history || []).some(h => h && h.type === 'timeline');
   const hasBrainstorm = (history || []).some(h => h && h.type === 'brainstorm');
   const hasConceptSort = (history || []).some(h => h && h.type === 'concept-sort');
-  const hasVennDiagram = (history || []).some(h => h && h.type === 'outline' && h.data && h.data.structureType === 'Venn Diagram');
+  // Organizers the export can turn into a student sort (doc pipeline _organizerSortPlan).
+  const hasSortableOrganizer = (history || []).some(h => h && h.type === 'outline' && h.data && ['Venn Diagram', 'T-Chart', 'Cause and Effect'].includes(h.data.structureType));
   const hasMemoryAid = (history || []).some(h => h && h.type === 'memory-aid');
   const hasAssessmentContent = (history || []).some(h => h && (h.type === 'quiz' || h.type === 'assessment' || h.type === 'stem-assessment'));
-  const showDisplayModes = hasGlossary || hasTimeline || hasBrainstorm || hasConceptSort || hasVennDiagram || hasMemoryAid;
-  const requestedVennExportMode = ['completed', 'activity', 'both'].includes(exportConfig.vennExportMode)
-    ? exportConfig.vennExportMode
-    : 'completed';
-  const effectiveVennExportMode = exportConfig.assessmentMode === true ? 'activity' : requestedVennExportMode;
+  const showDisplayModes = hasGlossary || hasTimeline || hasBrainstorm || hasConceptSort || hasSortableOrganizer || hasMemoryAid;
+  // vennExportMode is the older, Venn-only name of organizerExportMode; presets may still carry only it.
+  const effectiveOrganizerExportMode = exportConfig.assessmentMode === true ? 'activity' : _builderOrganizerExportMode(exportConfig);
   const textAccessExportReview = React.useMemo(() => _builderReadingAccessReview(history, exportConfig), [history, exportConfig]);
 
   if (!showExportPreview) return null;
@@ -10842,6 +10905,7 @@ function ExportPreviewView(props) {
                       <span aria-hidden="true">{isFocusMode ? '↙' : '↗'}</span> {isFocusMode ? builderText("export_preview.ui.exit_focus", "Exit focus") : builderText("export_preview.ui.focus_mode", "Focus mode")}
                     </button>
 
+                  {renderFormatSwitch('header')}
                   <button type="button" data-builder-export-primary data-help-key="doc_builder_export_action" onClick={runExportFromPreview}
                     disabled={exportActionDisabled} aria-busy={exportActionBusy}
                     title={exportPreviewMode === 'slides' && !pptxLoaded ? builderText("export_preview.ui.slides_library_still_loading", "Slides library still loading...") : undefined}
@@ -10851,6 +10915,7 @@ function ExportPreviewView(props) {
                     <summary className="min-h-9 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 cursor-pointer list-none">{exportActionBusy || altExportBusy ? builderText("export_preview.ui.preparing_export", "Preparing export…") : builderText("export_preview.ui.export", "Export")} <span aria-hidden="true">▾</span></summary>
                     <div className="builder-export-panel bg-white border border-slate-300 rounded-xl shadow-xl" role="region" aria-label={t("export_preview.accessibility.export_document") || "Export document"}>
                       <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold text-slate-800">{builderText("export_preview.export_document", "Export document")}</h3><button type="button" onClick={(event) => closeBuilderMenu(event.currentTarget.closest('details'))} className="min-h-8 rounded px-2 text-xs font-bold text-slate-600 hover:bg-slate-100" aria-label={t("export_preview.accessibility.close_export_menu") || "Close export menu"}>{builderText("export_preview.ui.close", "Close")}</button></div>
+                    {renderFormatSwitch('menu')}
                     <button type="button" data-help-key="doc_builder_export_action" onClick={runExportFromPreview}
                       disabled={exportActionDisabled}
                       aria-busy={exportActionBusy}
@@ -11302,7 +11367,8 @@ function ExportPreviewView(props) {
                                     const metaBadges = [];
                                     if (!isAssessGlossary) {
                                       const pos = esc(g.pos || g.partOfSpeech || '').trim();
-                                      const tier = esc(g.tier || '').trim();
+                                      // Same opt-in as the document's own tier badge.
+                                      const tier = exportConfig?.glossaryIncludeTier === true ? esc(g.tier || '').trim() : '';
                                       const syl = esc(g.syllables || '').trim();
                                       const pron = esc(g.phoneticSpelling || g.ipa || g.pronunciation || '').trim();
                                       if (pos) metaBadges.push(pos);
@@ -11583,7 +11649,21 @@ function ExportPreviewView(props) {
                                   const rawStruct = String(d.structureType || '').trim();
                                   const branches = Array.isArray(d.branches) ? d.branches.filter(Boolean) : [];
                                   const entryTxt = (s) => esc(s && typeof s === 'object' ? (s.text || s.label || s.content || '') : s).trim();
-                                  if (/^venn(\s+diagram)?$/i.test(rawStruct) && branches.length >= 2) {
+                                  // A student or assessment copy gets the sort, not the answers, as in the HTML export.
+                                  const _orgUnsorted = exportConfig?.assessmentMode === true || (_builderOrganizerExportMode(exportConfig) === 'activity' && !_showKey);
+                                  const _orgSort = _orgUnsorted ? _builderOrganizerSortPlan(rawStruct, branches, (b) => (Array.isArray(b && b.items) ? b.items : []).map(entryTxt).filter(Boolean), builderText) : null;
+                                  if (_orgSort) {
+                                    _orgSort.zones.forEach((z) => out.push('### ' + esc(z), '- _Sort items into this zone._', ''));
+                                    // Deal again while each heading's cards would sit together.
+                                    let bank = [];
+                                    for (let salt = 0; salt < 8; salt++) {
+                                      bank = _nlmShuffle(_orgSort.cards, (it.id || 'organizer') + ':' + (exportConfig?.assessmentMode ? 'a' : 'w') + (salt ? ':' + salt : ''), (c) => c.text);
+                                      if (bank.filter((c, i) => i === 0 || bank[i - 1].zone !== c.zone).length > 2) break;
+                                    }
+                                    out.push('### Items to Sort');
+                                    bank.forEach((c) => out.push('- ' + c.text));
+                                    out.push('');
+                                  } else if (/^venn(\s+diagram)?$/i.test(rawStruct) && branches.length >= 2) {
                                     let orderedVenn = branches.slice(0, 3);
                                     if (orderedVenn.length === 3) {
                                       const overlapIdx = orderedVenn.findIndex((b) => /both|overlap|shared|common|similar|middle|center/i.test((b && b.title) || ''));
@@ -11591,8 +11671,7 @@ function ExportPreviewView(props) {
                                       else if (overlapIdx === 1) orderedVenn = [branches[0], branches[1], branches[2]];
                                       else orderedVenn = [branches[0], branches[2], branches[1]];
                                     }
-                                    const _vennUnsorted = exportConfig?.assessmentMode === true || (exportConfig?.vennExportMode === 'activity' && !_showKey);
-                                    if (_vennUnsorted) {
+                                    if (_orgUnsorted) {
                                       orderedVenn.forEach((z, zi) => {
                                         out.push('### ' + esc((z && z.title) || ('Zone ' + (zi + 1))), '- _Sort items into this zone._', '');
                                       });
@@ -13107,6 +13186,7 @@ const _downloadBRF = (brf) => {
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate">{label}</span>
                                 {isTeacherOnly && <span className="block text-[10px] leading-tight text-indigo-700 font-semibold">{builderText("export_preview.ui.also_in_student_copy", "(also in student copy)")}</span>}
+                                {key === 'includeAlignmentReport' && <span className="block text-[10px] leading-tight text-indigo-700 font-semibold">{builderText("export_preview.ui.left_out_teacher_only", "(teacher copy only)")}</span>}
                               </span>
                             </label>
                             {orderedAvailable.length > 1 && (
@@ -13822,7 +13902,7 @@ const _downloadBRF = (brf) => {
 
                 {/* Display Modes — folded into a disclosure so the compact top pickers stay primary while keeping all advanced options mounted */}
                 {showDisplayModes && (
-                  <details className="rounded-lg border border-slate-300 bg-white p-2" data-builder-display-modes hidden={!((hasGlossary && exportConfig.includeGlossary) || (hasTimeline && exportConfig.includeTimeline) || (hasBrainstorm && exportConfig.includeBrainstorm) || (hasVennDiagram && exportConfig.includeOutline) || (hasConceptSort && exportConfig.includeConceptSort) || (hasMemoryAid && exportConfig.includeMemoryAid !== false))}>
+                  <details className="rounded-lg border border-slate-300 bg-white p-2" data-builder-display-modes hidden={!((hasGlossary && exportConfig.includeGlossary) || (hasTimeline && exportConfig.includeTimeline) || (hasBrainstorm && exportConfig.includeBrainstorm) || (hasSortableOrganizer && exportConfig.includeOutline) || (hasConceptSort && exportConfig.includeConceptSort) || (hasMemoryAid && exportConfig.includeMemoryAid !== false))}>
                     <summary className="cursor-pointer text-xs font-bold text-slate-700">{builderText("export_preview.ui.display_modes", "Display modes")}</summary>
                     <div className="mt-2">
 
@@ -13939,7 +14019,7 @@ const _downloadBRF = (brf) => {
                             </div>
                           </div>
                         )}
-                        {/* Glossary rich detail fields — on by default in Table, Bilingual, Flash Cards & Language Cards; clean by default in Worksheet & Word Wall. */}
+                        {/* Glossary rich detail fields — on by default in Table, Bilingual, Flash Cards & Language Cards (tier badge is opt-in); clean by default in Worksheet & Word Wall. */}
                         {(exportConfig.glossaryDisplayMode || 'table') !== 'worksheet' && (exportConfig.glossaryDisplayMode || 'table') !== 'word-wall' && (
                           <fieldset className="mt-2 pl-1 border-0 p-0 m-0" data-export-glossary-details>
                             <legend className="text-[11px] font-semibold text-slate-700 mb-1">{glText('export.glossary_include_details', 'Word details to include')}</legend>
@@ -13948,7 +14028,7 @@ const _downloadBRF = (brf) => {
                               {glText('export.glossary_detail_pronunciation', 'Pronunciation, syllables & part of speech')}
                             </label>
                             <label className={glOption}>
-                              <input type="checkbox" className="rounded" checked={exportConfig.glossaryIncludeTier !== false} disabled={!exportConfig.includeGlossary} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, glossaryIncludeTier: e.target.checked }))} />
+                              <input type="checkbox" className="rounded" checked={exportConfig.glossaryIncludeTier === true} disabled={!exportConfig.includeGlossary} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, glossaryIncludeTier: e.target.checked }))} />
                               {glText('export.glossary_detail_tier', 'Vocabulary tier badge')}
                             </label>
                             <label className={glOption}>
@@ -14021,19 +14101,24 @@ const _downloadBRF = (brf) => {
                       </div>
                     )}
 
-                    {/* Venn diagram export: completed reference / student activity / both */}
-                    {hasVennDiagram && (
-                      <div className="mb-2" hidden={!exportConfig.includeOutline}>
-                        <div className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.venn_diagram", "Venn diagram")}</div>
+                    {/* Visual organizers (Venn, T-Chart, Cause and Effect): completed / student sort / both.
+                        Writes vennExportMode too, so code that reads only the older key agrees. */}
+                    {hasSortableOrganizer && (
+                      <fieldset className="mb-2 min-w-0 border-0 p-0" hidden={!exportConfig.includeOutline} data-builder-organizer-mode>
+                        <legend className="text-[11px] font-semibold text-slate-700 mb-1 px-1">{builderText("export_preview.ui.visual_organizers", "Visual organizers")}</legend>
                         <div className="space-y-0.5">
-                          {[['completed', '✅ Completed reference'], ['activity', '🧩 Student sorting activity'], ['both', '📄 Both (activity + completed key)']].map(([value, label]) => {
+                          {[
+                            ['completed', '✅', builderText("export_preview.ui.organizer_mode_completed", "Completed organizer")],
+                            ['activity', '🧩', builderText("export_preview.ui.organizer_mode_activity", "Student sorting activity")],
+                            ['both', '📄', builderText("export_preview.ui.organizer_mode_both", "Both (activity + completed key)")],
+                          ].map(([value, icon, label]) => {
                             const assessmentBlocked = exportConfig.assessmentMode === true && value !== 'activity';
-                            return <label key={value} className={`flex items-center gap-2 text-xs rounded px-1 py-0.5 ${assessmentBlocked || !exportConfig.includeOutline ? 'cursor-not-allowed text-slate-400' : 'text-slate-700 cursor-pointer hover:bg-white'}`}><input type="radio" name="vennExportMode" checked={effectiveVennExportMode === value} onChange={() => setExportConfigAndRefresh(p => ({ ...p, vennExportMode: value }))} disabled={!exportConfig.includeOutline || assessmentBlocked} />{label}</label>;
+                            return <label key={value} className={`flex items-center gap-2 text-xs rounded px-1 py-0.5 ${assessmentBlocked || !exportConfig.includeOutline ? 'cursor-not-allowed text-slate-400' : 'text-slate-700 cursor-pointer hover:bg-white'}`}><input type="radio" name="organizerExportMode" value={value} checked={effectiveOrganizerExportMode === value} onChange={() => setExportConfigAndRefresh(p => ({ ...p, organizerExportMode: value, vennExportMode: value }))} disabled={!exportConfig.includeOutline || assessmentBlocked} /><span aria-hidden="true">{icon}</span>{label}</label>;
                           })}
                         </div>
-                        <div className="mt-1 px-1 text-[10px] leading-snug text-slate-500">{builderText("export_preview.ui.html_uses_accessible_tap_select_placement", "HTML uses accessible tap/select placement. PDF and Worksheet exports use blank circles with cut-out cards.")}</div>
+                        <div className="mt-1 px-1 text-[10px] leading-snug text-slate-500">{builderText("export_preview.ui.organizer_mode_hint", "Applies to Venn diagrams, T-charts, and cause and effect organizers. HTML uses accessible tap/select placement. PDF and Worksheet exports print a blank organizer with cut-out cards.")}</div>
                         {exportConfig.assessmentMode === true && <div className="mt-1 rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] leading-snug text-amber-900">{builderText("export_preview.ui.assessment_mode_exports_the_activity_without", "Assessment mode exports the activity without its completed reference or self-check answers.")}</div>}
-                      </div>
+                      </fieldset>
                     )}
 
                     {/* Concept-sort interactive + image size */}
@@ -15426,6 +15511,19 @@ const _downloadBRF = (brf) => {
                 )}
                   </div>
                 </div>
+                {/* Say which lesson resources the document leaves out, and how to get each one. */}
+                {!isFocusMode && !leftOutDismissed && leftOutResources.total > 0 && (
+                  <div data-builder-left-out role="status" className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-950">
+                    <strong>{builderText("export_preview.ui.left_out_heading", "Not in this document:")}</strong>
+                    {leftOutResources.optional.length > 0 && <span className="inline-flex flex-wrap items-center gap-1.5">{leftOutResources.optional.map(entry => entry.label).join(', ')}
+                      <button type="button" data-builder-left-out-include onClick={() => setExportConfigAndRefresh(p => ({ ...p, ...Object.fromEntries(leftOutResources.optional.map(entry => [entry.key, true])) }))} className="min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100">{builderText("export_preview.ui.left_out_include", "Include")}</button></span>}
+                    {leftOutResources.teacherOnly.length > 0 && <span className="inline-flex flex-wrap items-center gap-1.5">{leftOutResources.teacherOnly.map(entry => entry.label).join(', ')} {builderText("export_preview.ui.left_out_teacher_only", "(teacher copy only)")}
+                      {exportConfig?.assessmentMode !== true && <button type="button" data-builder-left-out-teacher onClick={() => setExportConfigAndRefresh(p => ({ ...p, includeTeacherKey: true }))} className="min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100">{builderText("export_preview.ui.left_out_add_teacher_copy", "Add teacher copy")}</button>}</span>}
+                    {leftOutResources.interactive.length > 0 && <span className="inline-flex flex-wrap items-center gap-1.5">{leftOutResources.interactive.slice(0, 4).join(', ')}{leftOutResources.interactive.length > 4 ? ' +' + (leftOutResources.interactive.length - 4) : ''} {builderText("export_preview.ui.left_out_interactive", "(interactive: exports from its own tool)")}
+                      <button type="button" data-builder-left-out-details onClick={() => setMobileSettingsOpen(true)} className="min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100">{builderText("export_preview.ui.left_out_details", "Details")}</button></span>}
+                    <button type="button" data-builder-left-out-dismiss onClick={() => setLeftOutDismissed(true)} aria-label={builderText("export_preview.ui.left_out_dismiss", "Hide this notice")} className="ml-auto min-h-7 min-w-7 rounded px-1.5 text-base font-bold leading-none text-amber-950 hover:bg-amber-100">×</button>
+                  </div>
+                )}
                 <div className="builder-preview-stage flex flex-1 min-h-0 overflow-hidden bg-slate-100">
                   {showNavigationPane && (
                     <aside id="document-builder-navigation" role="complementary" aria-label={t("export_preview.accessibility.document_navigation") || "Document navigation"} className="relative flex max-w-[55vw] shrink-0 flex-col border-r border-slate-300 bg-white" style={{ width: navigationPaneWidth }}>
@@ -17507,9 +17605,21 @@ async function updateExportPreview(deps) {
           btn.title = t('export_preview.crop_button_title') || 'Crop this image (persists in every export)';
           const r = el.getBoundingClientRect();
           const w = doc.defaultView;
-          btn.style.cssText = 'position:absolute;z-index:2147482000;left:' + Math.max(0, r.left + (w ? w.pageXOffset : 0) + 6) + 'px;top:' + Math.max(0, r.top + (w ? w.pageYOffset : 0) + 6) + 'px;padding:5px 12px;background:#4f46e5;color:#fff;border:1px solid #3730a3;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,0.35);font-family:system-ui,sans-serif';
+          const _pinLeft = Math.max(0, r.left + (w ? w.pageXOffset : 0) + 6), _pinTop = Math.max(0, r.top + (w ? w.pageYOffset : 0) + 6);
+          // The Builder zooms the page body, and that zoom also scales an absolute offset inside it.
+          // Measure where the button landed and divide the zoom out, so it stays on the picture.
+          const _pinChrome = (node, left, top) => {
+            node.style.left = left + 'px'; node.style.top = top + 'px';
+            try {
+              const got = node.getBoundingClientRect();
+              const k = top >= left ? (top > 0 ? (got.top + (w ? w.pageYOffset : 0)) / top : 1) : (got.left + (w ? w.pageXOffset : 0)) / left;
+              if (k > 0 && Math.abs(k - 1) > 0.01) { node.style.left = (left / k) + 'px'; node.style.top = (top / k) + 'px'; }
+            } catch (_) {}
+          };
+          btn.style.cssText = 'position:absolute;z-index:2147482000;left:' + _pinLeft + 'px;top:' + _pinTop + 'px;padding:5px 12px;background:#4f46e5;color:#fff;border:1px solid #3730a3;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,0.35);font-family:system-ui,sans-serif';
           btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); _dismissCropBtn(); _openBuilderCropModal(el); };
           doc.body.appendChild(btn);
+          _pinChrome(btn, _pinLeft, _pinTop);
           // TTL: the button is chrome inside a serializable DOM — never leave
           // it parked. Each button removes only ITSELF (a fresh button on
           // another image must not be reaped by a stale timer).
@@ -17524,9 +17634,9 @@ async function updateExportPreview(deps) {
             adjust.textContent = _vpT('export_preview.vp_adjust_button', 'Adjust labels');
             adjust.title = _vpT('export_preview.vp_adjust_button_title', 'Move the labels and anchor points on this picture');
             adjust.style.cssText = btn.style.cssText;
-            adjust.style.left = Math.round((parseFloat(btn.style.left) || 0) + (btn.getBoundingClientRect().width || 70) + 6) + 'px';
             adjust.onclick = (e) => { e.preventDefault(); e.stopPropagation(); _dismissCropBtn(); _openVisualLabelAdjust(_vpPanel); };
             doc.body.appendChild(adjust);
+            _pinChrome(adjust, Math.round(_pinLeft + (btn.getBoundingClientRect().width || 70) + 6), _pinTop);
             setTimeout(() => { try { if (adjust.parentNode) adjust.remove(); } catch (_) {} }, 10000);
           }
         } catch (_) {}

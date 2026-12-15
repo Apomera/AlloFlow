@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 const source=readFileSync('stem_lab/stem_tool_raptorhunt.js','utf8');
 function extract(name,end){const a=source.indexOf('function '+name+'('),b=source.indexOf(end,a);return Function('return ('+source.slice(a,b).trim()+')')();}
-const pose=extract('updateRaptorWingPose','        headGroup.scale');
+// 2026-12-14: cf737513fd (12-12) moved updateRaptorWingPose below the perch helper; it is now followed by the
+// foot-contact vector, not by headGroup.scale, so the old end marker was never found and the slice ran on.
+const pose=extract('updateRaptorWingPose','        var footContactVector=');
 const profile={burstCycle:8,flapRate:0.012,flapDepth:0.58,tuck:0.38,glideDihedral:0.15};
 describe('Raptor resting posture',()=>{
   it('folds smoothly at rest and unfolds progressively after takeoff',()=>{

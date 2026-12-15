@@ -69,6 +69,19 @@ var _FAQ_SUPPORT_STOPWORDS = new Set(['the', 'and', 'for', 'that', 'this', 'with
 function _faqNormalizeForMatch(text) {
   return String(text == null ? '' : text).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d"«»]/g, ' ').replace(/[^a-z0-9\u00c0-\u024f\u0400-\u04ff\u0600-\u06ff\u4e00-\u9fff'\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
+
+// The passage this FAQ was made from. Generation saves it on the resource as
+// config.generationInputText or config.sourceSnapshot.text; a topic-only FAQ has none.
+function faqResolveSourceText(props, resource) {
+  var p = props && typeof props === 'object' ? props : {};
+  var r = resource && typeof resource === 'object' ? resource : {};
+  var cfg = r.config && typeof r.config === 'object' ? r.config : {};
+  var candidates = [p.sourceText, p.inputText, r.sourceText, cfg.sourceText, cfg.generationInputText, cfg.sourceSnapshot && cfg.sourceSnapshot.text, r.sourceSnapshot && r.sourceSnapshot.text];
+  for (var i = 0; i < candidates.length; i++) {
+    if (typeof candidates[i] === 'string' && candidates[i].trim()) return candidates[i].trim();
+  }
+  return '';
+}
 function faqFindSupportingText(faq, sourceText) {
   var item = faq && typeof faq === 'object' ? faq : {};
   var recorded = String(item.supportingText || item.supportingPassage || item.evidence || item.quote || item.sourceRef || '').trim();
@@ -1381,7 +1394,7 @@ function FaqView(props) {
   var faqResourceId = String(generatedContent?.id || '');
   var effectiveHideFaqTranslations = !isEditingFaq && (faqTranslationsLocked || (translationChoice && translationChoice.id === faqResourceId && translationChoice.setting === hideFaqTranslationsForStudents ? translationChoice.hidden : hideFaqTranslationsForStudents));
   var canToggleFaqTranslations = !isEditingFaq && !faqTranslationsLocked && hasFaqTranslations;
-  var faqSourceText = String(props.sourceText || props.inputText || generatedContent?.sourceText || generatedContent?.config?.sourceText || '').trim();
+  var faqSourceText = faqResolveSourceText(props, generatedContent);
   var hasAnySupportingSource = Boolean(faqSourceText) || faqItems.some(function (item) {
     return Boolean(item && (item.supportingText || item.supportingPassage || item.evidence || item.quote || item.sourceRef));
   });
@@ -2051,6 +2064,7 @@ function FaqView(props) {
 FaqView.helpers = {
   faqAuditStudy: faqAuditStudy,
   faqFindSupportingText: faqFindSupportingText,
+  faqResolveSourceText: faqResolveSourceText,
   faqBuildStudyHtml: faqBuildStudyHtml
 };
 

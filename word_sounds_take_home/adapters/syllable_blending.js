@@ -129,8 +129,10 @@ module.exports = {
       if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
     };
     var onDocKey = function (e) {
-      var k = String((e && e.key) || '');
-      if (!ctx.root.isConnected || k === 'Escape' || k === 'Esc') halt();
+      if (!ctx.root.isConnected) { halt(); return; }
+      if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = String(e.key || '');
+      if (k === 'Escape' || k === 'Esc') halt();
     };
     var watchStop = function (on) {
       if (!doc || !doc.addEventListener || watchingStop === on) return;

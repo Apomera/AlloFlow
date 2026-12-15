@@ -18,6 +18,8 @@ header strong,.eyebrow { color:#aaf6e9; font-size:.8rem; letter-spacing:.1em; te
 h1,h2,h3 { line-height:1.14; letter-spacing:-.025em; text-wrap:balance }
 h1 { font-size:clamp(2rem,4.6vw,3.5rem); margin:12px 0 16px }
 header p { max-width:65ch; margin:0; font-size:clamp(1rem,1.7vw,1.17rem) }
+header p.also { margin-top:14px; font-weight:650 }
+header .also a { color:#aaf6e9; text-decoration:underline; text-underline-offset:3px }
 h2,h3 { color:var(--navy); margin:0 0 12px }
 h2 { font-size:clamp(1.38rem,2.5vw,1.85rem) }
 h3 { font-size:1.2rem }

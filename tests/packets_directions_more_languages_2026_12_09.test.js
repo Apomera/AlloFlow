@@ -55,7 +55,11 @@ describe('the more-languages recording app (dev-tools/more_languages_directions_
       expect(pack.directions[task]).toBeTruthy();
       expect(pack.directions[task]).toBe(script['inst_'+key] || script[key]);
     }
-    expect(SB.bilingualBundle([code], null, ['math_ccc'])).toBeNull();
+    // 2026-12-13 (311a3ff572): class math practice now carries these languages' written words too, as
+    // tests/packets_class_levels.test.js ("Class directions") expects. An activity the list does not name, such
+    // as a math check, still gets none.
+    expect(Object.keys(SB.bilingualBundle([code], null, ['math_ccc']).packs)).toEqual([code]);
+    expect(SB.bilingualBundle([code], null, ['math_computation'])).toBeNull();
   });
 
   it.each(CODES)('%s: the 48 lines of the Spanish app, same names, sections, English and joins; joins end open', (code) => {

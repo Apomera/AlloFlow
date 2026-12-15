@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
@@ -186,7 +187,7 @@ describe('Wave 38 16:9 Stage Frame, Overview Search, Playback Icons & Teach-Toge
       expect(read(rel)).not.toMatch(/\(\?<=/);
     }
     const files = ['word_practice_ui.js', 'word_practice_module.js', 'packets-try.js', 'packets.css'];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of files) {
       const rootHash = sha256(f);
       for (const m of mirrors) {

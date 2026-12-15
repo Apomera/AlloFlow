@@ -70,7 +70,7 @@ describe('deterministic Notes feedback source coverage',()=>{
 describe('Timeline review truthfulness',()=>{
  it.each([[2,'no issues in 2'],[1,'1 of 2']])('shows checked coverage without a verification claim',async(count,expected)=>{
   const resource={id:'tl',type:'timeline',data:[{date:'1',event:'Start'},{date:'2',event:'Finish'}]};const toasts=[];let current=resource;const callGemini=vi.fn(async()=>JSON.stringify(Array.from({length:count},(_,index)=>({index,isFactuallyAccurate:true,isPositionCorrect:true,rationale:'General knowledge only'}))));
-  const api=window.AlloModules.createTimelineRevision({callGemini});await api.handleVerifyTimelineAccuracy({generatedContent:resource,gradeLevel:'Grade 5',cleanJson:v=>v,t,addToast:(...v)=>toasts.push(v),setIsVerifyingTimeline:()=>{},setGeneratedContent:fn=>{current=typeof fn==='function'?fn(current):fn;},setHistory:()=>{}});expect(toasts.at(-1)[0]).toContain(expected);expect(toasts.at(-1)[0]).not.toContain('Verified:');expect(callGemini.mock.calls[0][0]).toContain('no retrieved sources');
+  const api=window.AlloModules.createTimelineRevision({callGemini});await api.handleVerifyTimelineAccuracy({generatedContent:resource,gradeLevel:'Grade 5',cleanJson:v=>v,t,addToast:(...v)=>toasts.push(v),setIsVerifyingTimeline:()=>{},setGeneratedContent:fn=>{current=typeof fn==='function'?fn(current):fn;},setHistory:()=>{}});expect(toasts.at(-1)[0]).toContain(expected);expect(toasts.at(-1)[0]).not.toContain('Verified:');expect(callGemini.mock.calls[0][0]).toContain('NO retrieved sources and performs NO independent fact check'); // 2026-12-14: reworded by fa4ff5a8f9
  });
 });
 describe('FAQ action intent and teacher response mode',()=>{

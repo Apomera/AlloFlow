@@ -187,10 +187,24 @@ describe('Export Parity Wave 8 — CSV Safety, Sandboxed Print Fallbacks, STEM L
       expect(ls).toContain("base-uri \\'none\\'; form-action \\'none\\'; object-src \\'none\\'");
       expect(ls).toContain('openSafePopup');
 
+      // 2026-12-14: cf737513fd removed the copy of the graph-access helper that each graphing
+      // tool carried inline (about 1,170 lines each). The printable report, with its offline CSP
+      // and openSafePopup, now lives once in stem_lab/stem_graph_access.js, which the host loads
+      // before each of these tools (stemModuleDependencies). Pin the one template, the wiring,
+      // and that no tool brought back a private print template.
+      const ga = read('stem_lab/stem_graph_access.js');
+      expect(ga).toContain("default-src \\'none\\'; style-src \\'unsafe-inline\\'; img-src data:; font-src data:; base-uri \\'none\\'; form-action \\'none\\'; object-src \\'none\\'");
+      expect(ga).toContain('<meta name="referrer" content="no-referrer">');
+      expect(ga).toContain("window.StemLab.openSafePopup(html, slug + '.html', { autoPrint: true, printDelayMs: 250 })");
+      expect(ga).toContain('printReport: printReport');
+      expect(ga).not.toContain('onclick="window.print()"');
+      const host = read('AlloFlowANTI.txt');
       for (const g of ['stem_tool_calculus.js', 'stem_tool_coordgrid.js', 'stem_tool_dataplot.js', 'stem_tool_funcgrapher.js', 'stem_tool_graphcalc.js']) {
         const gs = read('stem_lab/' + g);
-        expect(gs, g).toContain("base-uri \\'none\\'; form-action \\'none\\'; object-src \\'none\\'");
-        expect(gs, g).toContain('openSafePopup');
+        expect(gs, g).toContain('var graphAccess = window.StemLab._graphAccess || window.__alloGraphAccess;');
+        expect(gs, g).not.toContain('Content-Security-Policy');
+        expect(gs, g).not.toContain('onclick="window.print()"');
+        expect(host, g).toMatch(new RegExp("'stem_lab/" + g.replace('.', '\\.') + "': \\[[^\\]]*'stem_lab/stem_graph_access\\.js'\\]"));
       }
 
       for (const tool of ['stem_tool_aquaculture.js', 'stem_tool_cellular.js', 'stem_tool_citylab.js', 'stem_tool_dinolab.js', 'stem_tool_gisstudio.js', 'stem_tool_migration.js', 'stem_tool_playlab.js', 'stem_tool_printingpress.js', 'stem_tool_renewables.js', 'stem_tool_titration.js']) {

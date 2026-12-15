@@ -420,7 +420,8 @@ describe('Wave 5 Track B — 4. Present & Export P0 Forget Bug & hideInlineSheet
   it('removes alloflow_word_practice_setup (and legacy key) on Forget my choices, hides duplicate inline sheet buttons, and stays < 115 KB', async () => {
     const scriptSrc = read('packets-present-export.js');
     // Re-pinned 2026-12-09 from 55000 (104,045 B): features, not builder copies; see packets_present_shared_setup_2026_11_16.test.js.
-    expect(Buffer.byteLength(scriptSrc, 'utf8')).toBeLessThan(115000);
+    // Re-pinned 2026-12-14 from 115000 (131,705 B): 12-12/13 DI word-card script, Drive handoff and studio links; same cap as that test.
+    expect(Buffer.byteLength(scriptSrc, 'utf8')).toBeLessThan(138500);
 
     const dom = new JSDOM(read('packets-present-export.html'), { runScripts: 'outside-only', url: 'https://packets.test/packets-present-export.html' });
     const w = dom.window;

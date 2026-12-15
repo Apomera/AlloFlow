@@ -211,7 +211,9 @@ describe('Other resources polish wave 48 (SEL Hub Quartet: Voice Detective, Heal
     expect(document.getElementById('allo-relationships-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-relationships')).toBeTruthy();
     expect(untypedButtons(host)).toEqual([]);
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     await runAxe(host);
 
     // IME-composing and modifier-held arrows must NOT switch tabs
@@ -324,7 +326,9 @@ describe('Other resources polish wave 48 (SEL Hub Quartet: Voice Detective, Heal
     expect(document.getElementById('allo-stressbucket-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-stressbucket')).toBeTruthy();
     expect(untypedButtons(host)).toEqual([]);
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     expect(host.querySelector('button[aria-label="Edit bucket"]').style.minHeight).toBe('44px');
     expect(host.querySelector('summary').style.minHeight).toBe('44px');
     await runAxe(host);

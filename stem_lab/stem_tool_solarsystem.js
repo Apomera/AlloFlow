@@ -686,6 +686,564 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     { inner: 2.219, outer: 2.265, opacity: 0.62, color: 0xd6c398 },
     { inner: 2.324, outer: 2.330, opacity: 0.34, color: 0xefe6cc }
   ];
+  // Equatorial distance in km, independent of the globe's drawn size. The
+  // planet-only GM is from JPL SAT441. The ring map uses the same reference radius.
+  const SOLAR_SATURN_RADIUS_KM = 60268;
+  const SOLAR_SATURN_GM = 37931206.23;
+  const SOLAR_RING_PAIRS = {
+    CA: [['C', 83500], ['A', 129500]],
+    CB: [['C', 83500], ['B', 105000]],
+    BA: [['B', 105000], ['A', 129500]],
+    gap: [['B', 114500], ['A', 125500]]
+  };
+  function solarRingOrbit(km) {
+    const speed = Math.sqrt(SOLAR_SATURN_GM / km);
+    const omega = speed / km;
+    return { km: km, radius: km / SOLAR_SATURN_RADIUS_KM, speed: speed, omega: omega, period: 2 * Math.PI / omega };
+  }
+  function solarRingTrial(pair) {
+    const key = Object.prototype.hasOwnProperty.call(SOLAR_RING_PAIRS, pair) ? pair : 'CA';
+    const tracks = SOLAR_RING_PAIRS[key].map(function (entry) {
+      return Object.assign(solarRingOrbit(entry[1]), { ring: entry[0] });
+    });
+    return { pair: key, tracks: tracks, seconds: 0, playing: false, tick: null, camera: 'tilted', row: true };
+  }
+  function solarRingAdvance(trial, now) {
+    if (!trial.playing) return;
+    const elapsed = trial.tick == null ? 0 : now - trial.tick;
+    trial.tick = now;
+    // Thirty simulated minutes per second. Ignore suspended-frame gaps.
+    if (!(elapsed > 0 && elapsed < 1000)) return;
+    const lap = trial.tracks[0].period;
+    trial.seconds = Math.min(lap, trial.seconds + 1.8 * elapsed);
+    if (trial.seconds === lap) { trial.playing = false; trial.tick = null; }
+  }
+  function solarRingReading(trial) {
+    const inner = trial.seconds / trial.tracks[0].period;
+    const outer = trial.seconds / trial.tracks[1].period;
+    return { inner: inner, outer: outer, lead: (inner - outer) * 360 };
+  }
+
+  // A small React subtree listens to the scene's clock. The rest of the lab
+  // (including the journal and the renderer ref) never rerenders on a tick.
+  function SolarRingControls(props) {
+    const { React, trial, send, t, fill } = props;
+    const h = React.createElement;
+    const [state, update] = React.useState(() => ({ ...trial }));
+    React.useEffect(function () {
+      trial.publish = function () { update({ ...trial }); };
+      trial.publish();
+      return function () { trial.publish = null; };
+    }, [trial]);
+    const [inner, outer] = state.tracks;
+    const reading = solarRingReading(state);
+    const finished = state.seconds === inner.period;
+    const atHour = !state.playing && state.seconds === 3600;
+    const total = Math.round(state.seconds);
+    const hh = Math.floor(total / 3600), mm = Math.floor(total / 60) % 60, ss = total % 60;
+    const clock = [hh, mm, ss].map(n => String(n).padStart(2, '0')).join(':');
+    const duration = hh + ' h ' + mm + ' min ' + ss + ' s';
+    const lead = reading.lead.toFixed(1) + '°';
+    const labels = [t('stem.solarsystem.ring_inner', 'Inner'), t('stem.solarsystem.ring_outer', 'Outer')];
+    const name = track => fill(t('stem.solarsystem.ring_name', '{ring} ring'), { ring: track.ring });
+    const metric = track => track.km.toLocaleString('en-US') + ' km';
+    const heading = t('stem.solarsystem.ring_motion', 'Ring motion');
+    const progress = state.seconds ? t('stem.solarsystem.ring_ahead', 'Inner lead') : t('stem.solarsystem.ring_aligned', 'Aligned');
+    const result = fill(t('stem.solarsystem.ring_result',
+      'After {time} the particle in the {a} has traveled {turnA} and the particle in the {b} has traveled {turnB}. The inner particle leads by {lead}.'),
+      { time: duration, a: name(inner), turnA: (reading.inner * 360).toFixed(2) + '°',
+        b: name(outer), turnB: (reading.outer * 360).toFixed(2) + '°', lead: lead });
+    const entry = fill(t('stem.solarsystem.ring_evidence',
+      'Saturn ring model. I compared circular orbits at {inner} and {outer} from the center of Saturn. {result} The model enlarges the ice and leaves out collisions.'),
+      { inner: metric(inner), outer: metric(outer), result: result });
+    const saved = props.entries.some(e => e && e.observation === entry);
+    function marker(i) {
+      const track = state.tracks[i];
+      const turns = i ? reading.outer : reading.inner;
+      return h('div', { key: i, className: 'srm-badge srm-track-' + i },
+        h('i', { 'aria-hidden': true }), h('div', null,
+          h('span', null, labels[i] + ' · ' + name(track)),
+          h('strong', { 'data-ring-angle': i }, (turns * 360).toFixed(2) + '°')));
+    }
+    function detail(track, i) {
+      return h('div', { className: 'srm-track srm-track-' + i, key: i },
+        h('strong', null, h('i', { 'aria-hidden': true }), labels[i] + ' · ' + name(track)),
+        h('span', null, metric(track)), h('span', null, track.speed.toFixed(2) + ' km/s'),
+        h('span', null, fill(t('stem.solarsystem.ring_period', '{hours} h per lap'), { hours: (track.period / 3600).toFixed(2) })));
+    }
+    const ride = state.camera === 'inner' || state.camera === 'outer';
+    const play = state.playing ? t('stem.solarsystem.ring_pause', 'Pause') : finished
+      ? t('stem.solarsystem.ring_replay', 'Replay') : t('stem.solarsystem.ring_run', 'Play');
+    return h(React.Fragment, null,
+      h('div', { className: 'srm-hud', 'aria-hidden': true }, marker(0),
+        h('div', { className: 'srm-lead' }, h('span', null, progress), h('strong', { 'data-ring-lead': true }, lead)),
+        marker(1)),
+      h('div', { className: 'srm-clock', role: 'group', 'aria-label': t('stem.solarsystem.ring_time', 'Ring experiment clock') },
+        h('button', { type: 'button', className: 'srm-play', 'data-ring-action': 'play',
+          onClick: () => send('play') }, h('span', { 'aria-hidden': true }, state.playing ? 'Ⅱ' : '▶'), ' ', play),
+        h('button', { type: 'button', 'data-ring-action': 'start', onClick: () => send('seek', 0) },
+          t('stem.solarsystem.ring_start', 'Rewind')),
+        h('input', { type: 'range', 'aria-label': t('stem.solarsystem.ring_elapsed', 'Elapsed ring time'),
+          'aria-valuetext': duration, 'data-ring-seek': true, min: 0, max: 1000, step: 1,
+          value: Math.round(reading.inner * 1000), onChange: e => send('seek', Number(e.target.value) / 1000) }),
+        h('span', { className: 'srm-time', 'data-ring-clock': true }, clock),
+        h('button', { type: 'button', 'data-ring-action': 'hour', onClick: () => send('hour'),
+          'aria-label': t('stem.solarsystem.ring_to_hour', '1 hour · Compare all pairs') }, t('stem.solarsystem.ring_hour', '1 hour')),
+        h('button', { type: 'button', 'data-ring-action': 'lap', onClick: () => send('seek', 1),
+          'aria-label': t('stem.solarsystem.ring_to_lap', 'One lap · Finish the inner orbit') },
+          t('stem.solarsystem.ring_lap', 'One lap'))),
+      h('section', { className: 'srm-panel', 'aria-label': heading, 'data-ring-panel': state.pair },
+        h('div', { className: 'srm-tools' },
+          h('label', null, h('strong', null, heading),
+            h('select', { 'aria-label': t('stem.solarsystem.ring_compare', 'Compare ring particles'), value: state.pair,
+              'data-ring-pair': true, onChange: e => send('pair', e.target.value) },
+              Object.keys(SOLAR_RING_PAIRS).map(function (k) {
+                const choices = SOLAR_RING_PAIRS[k];
+                return h('option', { key: k, value: k }, k === 'gap' ? t('stem.solarsystem.ring_gap', 'Across Cassini Division')
+                  : fill(t('stem.solarsystem.ring_pair', '{inner} and {outer} rings'), { inner: choices[0][0], outer: choices[1][0] }));
+              }))),
+          h('div', { className: 'srm-cameras', role: 'group', 'aria-label': t('stem.solarsystem.ring_cameras', 'Ring cameras') },
+            [['tilted', t('stem.solarsystem.ring_tilted', 'Angled')], ['above', t('stem.solarsystem.ring_above', 'Face-on')],
+              ['inner', t('stem.solarsystem.ring_ride_in', 'Ride inner')], ['outer', t('stem.solarsystem.ring_ride_out', 'Ride outer')]]
+              .map(([key, label]) => h('button', { key: key, type: 'button', 'data-ring-camera': key, 'aria-pressed': state.camera === key,
+                onClick: () => send('camera', key) }, label))),
+          h('button', { type: 'button', 'data-ring-action': 'exit', onClick: props.exit },
+            state.fromMap ? t('stem.solarsystem.ring_back_map', 'Back to ring map') : t('stem.solarsystem.ring_done', 'Back to Saturn'))),
+        atHour && h('p', { className: 'srm-chart-label' }, t('stem.solarsystem.ring_hour_chart', 'Inner lead after one hour')),
+        atHour && h('div', { className: 'srm-chart', role: 'group', 'aria-label': t('stem.solarsystem.ring_hour_chart', 'Inner lead after one hour') },
+          Object.keys(SOLAR_RING_PAIRS).map(function (k) {
+            const sample = solarRingTrial(k);
+            sample.seconds = 3600;
+            const degrees = solarRingReading(sample).lead;
+            return h('button', { key: k, type: 'button', 'data-ring-hour-pair': k, 'aria-pressed': k === state.pair, onClick: () => send('pair', k) },
+              h('span', null, k === 'gap' ? t('stem.solarsystem.ring_across', 'Across gap') : k[0] + ' + ' + k[1]),
+              h('strong', null, degrees.toFixed(1) + '°'),
+              h('span', { className: 'srm-meter', 'aria-hidden': true }, h('i', { style: { width: (degrees / 30 * 100) + '%' } })));
+          })),
+        h('div', { className: 'srm-data' }, state.tracks.map(detail)),
+        h('div', { className: 'sr-only', role: 'status', 'aria-atomic': true }, state.playing ? '' : state.seconds ? result : progress),
+        h('div', { className: 'srm-caption' },
+          h('p', null, !state.seconds
+            ? ride ? t('stem.solarsystem.ring_ride_prompt', 'Follow the highlighted piece of ice. Press Play to watch neighboring particles drift.')
+            : t('stem.solarsystem.ring_prompt', 'Both pieces of ice start in line. Which will finish a lap first?')
+            : atHour ? t('stem.solarsystem.ring_same_time', 'Choose a bar to compare another pair. All four use the same 0–30° scale. Which pair stayed closest together?')
+            : finished ? t('stem.solarsystem.ring_explain', 'One lap complete. The inner particle has a shorter path and moves faster. Choose 1 hour to compare the same time across all four pairs.')
+            : ride ? t('stem.solarsystem.ring_follow', 'The camera follows one piece of ice. Watch nearby pieces drift as their speeds differ.')
+            : state.row ? t('stem.solarsystem.ring_shear', 'The white dots started in a straight row. Follow the curve to see how orbital speed changes across the rings.')
+            : t('stem.solarsystem.ring_watch', 'The bright trails trace the angle each particle has traveled. Use One lap to stop when the inner particle returns.')),
+          !ride && h('button', { type: 'button', 'data-ring-action': 'row', 'aria-pressed': state.row, onClick: () => send('row') },
+            t('stem.solarsystem.ring_row', 'Trace row')),
+          h('button', { type: 'button', 'data-ring-action': 'save', disabled: saved || state.playing || !state.seconds,
+            onClick: () => props.save(entry) }, saved ? t('stem.solarsystem.ring_saved', 'Saved to journal') : t('stem.solarsystem.ring_save', 'Save observation'))),
+        h('p', { className: 'srm-note' }, t('stem.solarsystem.ring_note',
+          'Radii start at Saturn’s center. The clock shows hours, minutes and seconds. Each second of playback covers 30 minutes. The planet clock stays paused. Ice pieces are enlarged. Circular orbits omit collisions and moon gravity.'))));
+  }
+
+  // All geometry is local to Saturn's tilted, non-spinning equator. One unit
+  // here is one equatorial radius. Positive travel turns from +X toward -Z.
+  function createSolarRingScene(THREE, planet, bands, skim) {
+    const root = new THREE.Group();
+    root.name = 'solar-ring-motion';
+    root.scale.setScalar(planet.geometry.parameters.radius);
+    planet._moonFrame.add(root);
+    const origin = { value: 0 }, seconds = { value: 0 }, light = { value: new THREE.Vector3() };
+    const viewport = { value: new THREE.Vector2() };
+    const view = new THREE.Vector3(), aim = new THREE.Vector3(), scratch = new THREE.Vector3();
+    const inclination = planet._moonFrame.quaternion;
+    const guides = new THREE.Group();
+    guides.name = 'solar-ring-guides';
+    root.add(guides);
+    // The marks measure the swept angle in the actual plane, so the globe
+    // can hide the far side when the learner drops to a low viewing angle.
+    const markers = [0x78ecff, 0xffcb73].map(function (color, index) {
+      const tint = { value: new THREE.Color(color).convertSRGBToLinear() };
+      const arc = new THREE.Mesh(new THREE.RingGeometry(0.96, 1.04, 256, 1), new THREE.ShaderMaterial({
+        uniforms: { tint: tint, start: origin, sweep: { value: 0 } },
+        transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+        vertexShader: [
+          'varying vec2 point;',
+          'void main(){',
+          '  point = position.xy;',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'varying vec2 point; uniform float sweep, start; uniform vec3 tint;',
+          'void main(){',
+          '  float theta = mod(atan(point.y, point.x) - start, 6.283185307);',
+          '  float d = abs(length(point) - 1.0);',
+          '  float pixel = clamp(fwidth(length(point)), 0.002, 0.014);',
+          '  float line = d / pixel;',
+          '  float traced = step(theta, sweep);',
+          '  float dash = 1.0 - step(0.44, fract(theta * 11.459156));',
+          '  float a = mix(0.42 * dash, 0.97, traced) * (1.0 - smoothstep(1.1, 2.35, line));',
+          '  vec3 ink = mix(tint, vec3(0.005, 0.012, 0.030), smoothstep(0.55, 1.6, line));',
+          '  gl_FragColor = vec4(ink, a);',
+          '  #include <encodings_fragment>',
+          '}'
+        ].join('\n')
+      }));
+      arc.rotation.x = -Math.PI / 2;
+      arc.renderOrder = 4;
+      arc.name = 'solar-ring-sweep-' + index;
+      guides.add(arc);
+      const marker = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+        uniforms: { tint: tint, diamond: { value: index }, tracking: { value: 0 }, pixels: { value: 12 }, screenSize: viewport },
+        transparent: true, depthWrite: false, toneMapped: false,
+        vertexShader: [
+          'varying vec2 mark; uniform vec2 screenSize; uniform float pixels;',
+          'void main(){',
+          '  mark = position.xy;',
+          '  vec4 clip = projectionMatrix * modelViewMatrix * vec4(0.0,0.0,0.0,1.0);',
+          '  clip.xy += position.xy * 2.0 * pixels / screenSize * clip.w;',
+          '  gl_Position = clip;',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'varying vec2 mark; uniform vec3 tint; uniform float diamond, tracking;',
+          'void main(){',
+          '  float r = mix(length(mark), (abs(mark.x) + abs(mark.y)) * 0.88, diamond);',
+          '  if (tracking > 0.5) {',
+          '    float dist = abs(length(mark) - 0.86);',
+          '    float notch = min(abs(mark.x), abs(mark.y));',
+          '    float a = (1.0-smoothstep(0.047,0.075,dist))*smoothstep(0.17,0.21,notch);',
+          '    vec3 c = mix(tint, vec3(0.002,0.014,0.052), smoothstep(0.013,0.037,dist));',
+          '    gl_FragColor = vec4(c, a);',
+          '  } else {',
+          '  float dark = max(smoothstep(0.60,0.78,r), 1.0-smoothstep(0.19,0.34,r));',
+          '  gl_FragColor = vec4(mix(tint, vec3(0.002,0.012,0.045), dark), 1.0-smoothstep(0.80,0.95,r));',
+          '  }',
+          '  #include <encodings_fragment>',
+          '}'
+        ].join('\n')
+      }));
+      marker.renderOrder = 6;
+      marker.name = 'solar-ring-particle-' + index;
+      marker.frustumCulled = false;
+      root.add(marker);
+      return { arc: arc, marker: marker };
+    });
+    // A row initially drawn along a single radius bends as its orbits separate.
+    // Populate only the visible A, B and C bands, skipping the modeled gaps.
+    const samples = [];
+    bands.slice(1, -1).forEach(function (band) {
+      const count = Math.ceil((band.outer - band.inner) * 107);
+      for (let n = 0; n < count; n++) {
+        const r = band.inner + (n + 0.5) / count * (band.outer - band.inner);
+        samples.push(r, solarRingOrbit(r * SOLAR_SATURN_RADIUS_KM).omega, n);
+      }
+    });
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(samples, 3));
+    const row = new THREE.Points(geometry, new THREE.ShaderMaterial({
+      uniforms: { start: origin, elapsed: seconds, pointSize: { value: 2 } },
+      transparent: true, depthWrite: false, toneMapped: false,
+      vertexShader: [
+        'uniform float start, elapsed, pointSize;',
+        'void main(){',
+        '  float a = start + elapsed * position.y;',
+        '  vec3 p = vec3(cos(a), 0.0, -sin(a)) * position.x;',
+        '  gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0);',
+        '  gl_PointSize = pointSize;',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'void main(){',
+        '  float d = length(gl_PointCoord - 0.5);',
+        '  gl_FragColor = vec4(mix(vec3(1.0), vec3(0.045,0.012,0.12), smoothstep(0.23,0.34,d)), 1.0-smoothstep(0.32,0.49,d));',
+        '}'
+      ].join('\n')
+    }));
+    row.frustumCulled = false;
+    row.name = 'solar-ring-ice-row';
+    row.renderOrder = 5;
+    guides.add(row);
+
+    // In the tracking camera the continuous sheet fades into separate pieces
+    // of ice. Reuse a bounded patch around the target, including the gaps.
+    function createIce() {
+      const chip = __alloRockDeform(new THREE.IcosahedronGeometry(1, 1), 4.3, 0.83);
+      const field = new THREE.InstancedBufferGeometry();
+      field.setAttribute('position', chip.attributes.position);
+      field.setAttribute('normal', chip.attributes.normal);
+      const count = 21500;
+      const orbit = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4);
+      field.setAttribute('orbit', orbit);
+      field.instanceCount = count;
+      // Both size classes follow the same orbits, share the planet's shadow
+      // and leave the line of sight to the highlighted particle clear.
+      const orbitShader = [
+          'uniform float start, elapsed, reference, axisRatio;',
+          'uniform vec3 sun, accent, eye, lock;',
+          'float orbitalOffset(vec3 path){',
+          '  return mod(path.y + elapsed * (path.z - reference) + 0.48, 0.96) - 0.48;',
+          '}',
+          'float clearTarget(vec3 center){',
+          '  vec3 lineOfSight = eye - lock;',
+          '  float along = clamp(dot(center - lock, lineOfSight) / dot(lineOfSight, lineOfSight), 0.0, 1.0);',
+          '  float clearance = length(center - lock - lineOfSight * along);',
+          '  return smoothstep(0.015, 0.031, clearance);',
+          '}',
+          'float sunlight(vec3 local){',
+          '  vec3 ray = sun - local;',
+          '  vec3 stretchY = vec3(1.0, 1.0/axisRatio, 1.0);',
+          '  vec3 line = normalize(ray * stretchY);',
+          '  vec3 q = local * stretchY;',
+          '  float miss = length(q + line * max(0.0, -dot(q, line)));',
+          '  return smoothstep(0.965,1.035,miss);',
+          '}'
+      ].join('\n');
+      const ice = new THREE.Mesh(field, new THREE.ShaderMaterial({
+        uniforms: {
+          eye: { value: new THREE.Vector3() }, lock: { value: new THREE.Vector3() },
+          start: origin, elapsed: seconds, sun: light, reference: { value: 0 },
+          axisRatio: { value: planet.scale.y }, accent: { value: new THREE.Color() }
+        },
+        vertexShader: [
+          'attribute vec4 orbit;',
+          orbitShader,
+          'varying vec3 grainPoint;',
+          'varying vec3 iceColor;',
+          'mat2 turn(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}',
+          'void main(){',
+          '  float seed = orbit.w;',
+          '  float hero = 1.0 - step(0.0, seed);',
+          '  float drift = orbitalOffset(orbit.xyz);',
+          '  float a = start + reference * elapsed + drift;',
+          '  vec3 center = vec3(cos(a)*orbit.x, (fract(seed*37.91)-0.5)*0.011*(1.0-hero), -sin(a)*orbit.x);',
+          '  float scale = mix(0.00085 + 0.0061 * pow(max(0.0,seed), 2.85), 0.010, hero);',
+          '  scale *= 1.0 - smoothstep(0.35, 0.48, abs(drift));',
+          '  vec3 stretch = vec3(0.69+0.49*fract(seed*43.31),0.78+0.50*fract(seed*7.94),0.74+0.47*fract(seed*66.67));',
+          '  scale *= max(hero, clearTarget(center));',
+          '  float chip = 0.91 + 0.14*sin(11.0*position.x+seed*171.0)*cos(8.0*position.y+64.3*seed+3.1*position.z);',
+          '  vec3 p = position * stretch * chip;',
+          '  grainPoint = p * 3.1 + vec3(seed * 73.7);',
+          '  vec3 n = normal / stretch;',
+          '  mat2 tilt = turn(seed*99.1+elapsed*(0.0006+seed*0.0015));',
+          '  mat2 spin = turn(a+seed*13.0+elapsed*0.00041);',
+          '  p.xy=tilt*p.xy; n.xy=tilt*n.xy; p.xz=spin*p.xz; n.xz=spin*n.xz;',
+          '  n = normalize(n);',
+          '  vec3 local = center + p * scale;',
+          '  vec3 ray = sun - local;',
+          '  float lit = sunlight(local);',
+          '  vec3 L = normalize(ray);',
+          '  vec3 V = normalize(-(modelViewMatrix * vec4(local,1.0)).xyz);',
+          '  vec3 Nv = normalize(normalMatrix * n);',
+          '  vec3 Lv = normalize(normalMatrix * L);',
+          '  float glint = pow(max(0.0,dot(Nv,normalize(Lv+V))), 28.0);',
+          '  float rim = pow(1.0-max(0.0,dot(Nv,V)), 3.0);',
+          '  float diffuse = 0.075 + 0.75 * max(0.0,dot(n,L));',
+          '  float bounce = max(0.0, -dot(normalize(center), n));',
+          '  vec3 grain = mix(vec3(0.34,0.48,0.68), vec3(1.0,0.95,0.79), fract(seed*25.71));',
+          '  iceColor = grain * (vec3(0.037,0.065,0.126) + vec3(1.0,0.84,0.61)*diffuse*lit + vec3(0.20,0.14,0.075)*bounce);',
+          '  iceColor += vec3(0.7,0.85,1.0) * (glint*lit + rim*0.17);',
+          '  iceColor = mix(iceColor, iceColor * (0.38 + 0.7 * accent) + accent * (0.13 + 0.47 * rim), hero);',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(local,1.0);',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'varying vec3 iceColor, grainPoint;',
+          'float hashIce(vec3 q){',
+          '  vec3 a = fract(q * vec3(0.1031,0.1030,0.0973));',
+          '  a += dot(a, a.yxz+33.33);',
+          '  return fract((a.x+a.y)*a.z);',
+          '}',
+          'float frost(vec3 p){',
+          '  vec3 q=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);',
+          '  vec3 e=vec3(1,0,0);',
+          '  return mix(mix(mix(hashIce(q),hashIce(q+e),f.x), mix(hashIce(q+e.yxz),hashIce(q+e.xxy),f.x),f.y),',
+          '             mix(mix(hashIce(q+e.yzx),hashIce(q+e.xyx),f.x),mix(hashIce(q+e.yxx),hashIce(q+1.0),f.x),f.y),f.z);',
+          '}',
+          'void main(){',
+          '  float surface = frost(grainPoint);',
+          '  float seam = 1.0-smoothstep(0.01,0.058,abs(surface-0.50));',
+          '  float detail = 1.0-smoothstep(0.17,0.68,length(fwidth(grainPoint)));',
+          '  float snow = 0.65+surface*0.51+0.38*frost(grainPoint*4.7)-0.36*seam;',
+          '  vec3 scatter = mix(vec3(0.82,0.95,1.10),vec3(1.05,1.0,0.95),surface);',
+          '  gl_FragColor = vec4(iceColor*mix(vec3(1.0),snow*scatter,detail), 1.0);',
+          '  #include <tonemapping_fragment>',
+          '  #include <encodings_fragment>',
+          '}'
+        ].join('\n')
+      }));
+      ice.name = 'solar-ring-ice';
+      ice.frustumCulled = false;
+      const fine = new THREE.BufferGeometry();
+      const grains = new THREE.BufferAttribute(orbit.array, 4);
+      fine.setAttribute('position', grains);
+      const powder = new THREE.Points(fine, new THREE.ShaderMaterial({
+        uniforms: { ...ice.material.uniforms, pixelScale: { value: 1 } },
+        transparent: true, depthWrite: false,
+        vertexShader: [
+          orbitShader,
+          'uniform float pixelScale;',
+          'varying vec4 glow;',
+          'void main(){',
+          '  float drift = orbitalOffset(position);',
+          '  float a = start + reference * elapsed + drift;',
+          '  float seed = fract(position.y * 837.19);',
+          '  vec3 center = vec3(cos(a) * position.x, (seed - 0.5) * 0.009, -sin(a) * position.x);',
+          '  vec4 pos = modelViewMatrix * vec4(center, 1.0);',
+          '  gl_Position = projectionMatrix * pos;',
+          '  float opacity = (1.0-smoothstep(0.35, 0.48, abs(drift))) * clearTarget(center);',
+          '  float size = pixelScale * (0.00031+0.0010*fract(seed*75.8)) / max(0.025, length(eye-center));',
+          '  gl_PointSize = clamp(size,1.0,7.0);',
+          '  glow = vec4(mix(vec3(0.055,0.11,0.23),vec3(1.0,0.95,0.86),sunlight(center)),opacity*min(1.0,size));',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'varying vec4 glow;',
+          'void main(){',
+          '  gl_FragColor = vec4(glow.rgb,glow.a*(1.0-smoothstep(0.12,0.50,length(gl_PointCoord-0.5))));',
+          '  #include <tonemapping_fragment>',
+          '  #include <encodings_fragment>',
+          '}'
+        ].join('\n')
+      }));
+      powder.name = 'solar-ring-grains';
+      powder.frustumCulled = false;
+      powder.renderOrder = 3;
+      ice.add(powder);
+      let used = 0;
+      ice.levelOfDetail = function (width, pixelScale) {
+        const meshes = Math.min(used, width <= 640 ? 1320 : 2450);
+        field.instanceCount = meshes;
+        fine.setDrawRange(meshes, used - meshes);
+        powder.material.uniforms.pixelScale.value = pixelScale;
+      };
+      ice.populate = function (track, color) {
+        if (ice.userData.radius === track.km) return;
+        ice.userData.radius = track.km;
+        ice.material.uniforms.reference.value = track.omega;
+        ice.material.uniforms.accent.value.copy(color);
+        let seed = track.km;
+        function random() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+        orbit.setXYZW(0, track.radius, 0, track.omega, -1);
+        used = 1;
+        for (let i = 1; i < count; i++) {
+          const r = track.radius + (random() - 0.5) * 0.74;
+          const band = bands.find(b => b.inner <= r && r <= b.outer);
+          const angle = random() * 0.96 - 0.48;
+          const size = random();
+          if (band && random() <= Math.sqrt(band.opacity)) {
+            orbit.setXYZW(used++, r, angle, solarRingOrbit(r * SOLAR_SATURN_RADIUS_KM).omega, size);
+          }
+        }
+        grains.needsUpdate = true;
+        orbit.needsUpdate = true;
+      };
+      root.add(ice);
+      return ice;
+    }
+
+    const innerPoint = new THREE.Vector3(), outerPoint = new THREE.Vector3();
+    let field = null, azimuth = 0, elevation = 0, zoom = 1;
+    const pole = new THREE.Vector3(0, 1, 0);
+    function polar(v, a, horizontal, height) {
+      return v.set(Math.cos(a) * horizontal, height, -Math.sin(a) * horizontal);
+    }
+    function place(v) { return v.multiplyScalar(root.scale.x).applyQuaternion(inclination).add(planet.position); }
+    function rideOf(trial) { return trial.camera === 'inner' ? 0 : trial.camera === 'outer' ? 1 : -1; }
+    function reset(trial) {
+      azimuth = 0;
+      elevation = rideOf(trial) >= 0 ? 0.25 : trial.camera === 'above' ? Math.PI / 2 : 0.93;
+      zoom = 1;
+    }
+    function steer(trial, dx, dy, factor) {
+      const ride = rideOf(trial) >= 0;
+      azimuth += dx;
+      elevation = Math.max(ride ? 0.15 : 0.07, Math.min(ride ? 1.35 : Math.PI / 2, elevation + dy));
+      zoom = Math.min(ride ? 1.9 : 2.6, Math.max(ride ? 0.70 : 0.48, zoom * factor));
+    }
+    function render(camera, trial, w, h, density) {
+      const ride = rideOf(trial);
+      root.visible = true;
+      skim.value = ride < 0 ? 0 : 1;
+      guides.visible = ride < 0;
+      viewport.value.set(w, h);
+      root.updateWorldMatrix(true, false);
+      root.worldToLocal(light.value.set(0, 0, 0));
+      seconds.value = trial.seconds;
+      const lens = ride >= 0 ? 1 : 1.86;
+      if (camera.zoom !== lens) { camera.zoom = lens; camera.updateProjectionMatrix(); }
+      const focal = lens * h / (2 * Math.tan(camera.fov * Math.PI / 360));
+      for (let i = 0; i < 2; i++) {
+        const orbit = trial.tracks[i];
+        const track = markers[i];
+        const sweep = seconds.value * orbit.omega;
+        track.arc.scale.setScalar(orbit.radius);
+        track.arc.material.uniforms.sweep.value = sweep;
+        track.marker.visible = ride < 0 || i === ride;
+        track.marker.material.uniforms.tracking.value = i === ride ? 1 : 0;
+        track.marker.material.depthTest = i !== ride;
+
+        polar(track.marker.position, origin.value + sweep, orbit.radius, 0);
+      }
+      row.visible = trial.row;
+      row.material.uniforms.pointSize.value = density * (w <= 440 ? 3.9 : 4.8);
+      if (field) field.visible = ride >= 0;
+      if (ride >= 0) {
+        const focus = trial.tracks[ride];
+        const a = origin.value + focus.omega * seconds.value;
+        if (!field) field = createIce();
+        field.populate(focus, markers[ride].arc.material.uniforms.tint.value);
+        field.levelOfDetail(w, density * focal);
+        const dist = 0.155 * zoom;
+        markers[ride].marker.material.uniforms.pixels.value = 0.017 * focal / dist + 5;
+        const bearing = a - 0.78 + azimuth;
+        aim.copy(markers[ride].marker.position);
+        polar(view, bearing, dist * Math.cos(elevation), dist * Math.sin(elevation)).add(aim);
+        field.material.uniforms.eye.value.copy(view);
+        field.material.uniforms.lock.value.copy(aim);
+        aim.y += 0.105 * dist;
+        camera.up.copy(pole).applyQuaternion(inclination);
+      } else {
+        // Fit both the near edge and the projected width of the ring plane.
+        const a = origin.value - 1.24 + azimuth;
+        const c = Math.cos(elevation), s = Math.sin(elevation);
+        const halfH = Math.max(40, (h - (w <= 540 ? 172 : 134)) / 2);
+        const dist = zoom * Math.max(2.33 * Math.hypot(focal / (w * 0.445), c),
+          2.33 * (s * focal / halfH + c), Math.hypot(focal / halfH, 1));
+        polar(view, a, Math.max(1.36, dist) * c, Math.max(1.36, dist) * s);
+        polar(camera.up, a, -s, c).applyQuaternion(inclination);
+        aim.set(0, 0, 0);
+      }
+      const shift = w <= 540 ? 25 : 6;
+      if (!camera.view || !camera.view.enabled || camera.view.fullWidth !== w || camera.view.fullHeight !== h || camera.view.offsetY !== shift) {
+        camera.setViewOffset(w, h, 0, shift, w, h);
+      }
+      const near = ride >= 0 ? 0.004 : 0.1;
+      if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
+      camera.position.copy(place(view));
+      camera.lookAt(place(aim));
+      if (ride < 0 && trial.camera === 'tilted') camera.rotateZ(-0.19);
+      if (ride < 0) {
+        // Preserve the measured positions even when two nearby marks would overlap.
+        camera.updateMatrixWorld();
+        innerPoint.copy(markers[0].marker.position).applyMatrix4(root.matrixWorld).project(camera);
+        outerPoint.copy(markers[1].marker.position).applyMatrix4(root.matrixWorld).project(camera);
+        const separation = Math.hypot((outerPoint.x - innerPoint.x) * w, (outerPoint.y - innerPoint.y) * h) / 2;
+        const pixels = Math.min(12, Math.max(3, 0.47 * separation));
+        markers[0].marker.material.uniforms.pixels.value = markers[1].marker.material.uniforms.pixels.value = pixels;
+      }
+      return trial.camera + ',' + azimuth.toFixed(3) + ',' + elevation.toFixed(3) + ',' + zoom.toFixed(3);
+    }
+    function enter(trial) {
+      root.updateWorldMatrix(true, false);
+      root.worldToLocal(scratch.set(0, 0, 0));
+      origin.value = Math.atan2(-scratch.z, scratch.x) + 0.71;
+      reset(trial);
+    }
+    function leave(camera) {
+      root.visible = false;
+      skim.value = 0;
+      camera.up.copy(pole);
+      camera.zoom = 1;
+      camera.clearViewOffset();
+    }
+    return { enter: enter, reset: reset, render: render, steer: steer, leave: leave };
+  }
+
   function solarOceanLightText(frac) {
     var pct = frac * 100;
     return pct >= 0.995 ? Math.round(pct) + '%' : pct >= 0.01 ? pct.toFixed(2) + '%' : '<0.01%';
@@ -4536,6 +5094,43 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
               '@media(max-width:900px){.solar-cosmos .solar-image-layers{margin-left:auto}.solar-cosmos .solar-observe button{padding:6px 9px}.solar-cosmos .solar-canvas-controls>span{display:none}}',
               '@media(max-width:700px){.solar-cosmos .solar-model-note{grid-area:3/1;padding:2px 10px}.solar-cosmos .solar-model-note summary{font-size:11px;gap:6px}.solar-cosmos .solar-choose-world{width:100%}.solar-cosmos .solar-choose-world select{flex:1;font-size:16px}.solar-cosmos .solar-observe{padding:9px}.solar-cosmos .solar-viewpoints,.solar-cosmos .solar-companions,.solar-cosmos .solar-image-layers{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.solar-cosmos .solar-observe button:last-child:nth-child(odd){grid-column:1/-1}.solar-cosmos .solar-companions button[data-solar-parent]{margin-left:0}.solar-cosmos .solar-observe-caption [data-solar-credit]{margin-left:0}.solar-cosmos .solar-canvas-controls{position:relative!important;inset:auto!important;grid-area:2/1!important;flex-wrap:wrap;margin:2px 4px 5px;justify-content:center}.solar-cosmos .solar-phase{font-size:10px;line-height:1.15;gap:2px;padding:5px 6px 5px 3px;max-width:35%}.solar-cosmos .solar-phase svg{width:28px;height:28px;flex-shrink:0}.solar-cosmos .solar-phase strong{font-size:13px}.solar-cosmos .solar-telemetry{font-size:10px!important;max-width:55%;padding:6px!important;overflow-wrap:anywhere}}',
               '@media(forced-colors:active){.solar-cosmos .solar-observe button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-4px}.solar-cosmos .solar-observe :is(button,select):focus-visible{outline:3px solid Highlight;outline-offset:1px}}',
+              '.solar-cosmos .solar-model-note a{display:inline-block;color:#a1e8ff;text-decoration:underline;text-underline-offset:3px;padding:5px 0}.solar-cosmos .solar-model-note a:focus-visible{outline:2px solid #ffda78}',
+              '.solar-cosmos .solar-rg-motion{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.solar-cosmos .solar-rg-motion>div{flex:1 1 320px}.solar-cosmos .solar-rg-motion button{max-width:100%}',
+              '.solar-cosmos [data-solar-viewpoint="rings"]:not([aria-pressed="true"]){color:#ffedb5;border-color:#bc924c;background:linear-gradient(112deg,#352b27,#1b253d)}',
+              '.solar-cosmos .solar3d-canvas[data-observation-view="rings"]~:is(.solar-telemetry,.solar-labels){display:none}',
+              '.solar-cosmos .solar3d-canvas[data-observation-view="rings"]~.solar-model-note{grid-area:3/1}',
+              '.solar-cosmos :is(.srm-hud,.srm-clock,.srm-panel){box-sizing:border-box;color:#f6faff;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}',
+              '.solar-cosmos .srm-hud,.solar-cosmos .srm-clock{position:relative;grid-area:1/1;z-index:5;display:flex;align-items:center;gap:8px;margin:12px;min-width:0}',
+              '.solar-cosmos .srm-hud{align-self:start;pointer-events:none;justify-content:space-between;align-items:flex-start}',
+              '.solar-cosmos .srm-track-0{--srm-color:#78ecff}.solar-cosmos .srm-track-1{--srm-color:#ffcb73}',
+              '.solar-cosmos .srm-badge,.solar-cosmos .srm-lead{display:flex;align-items:center;gap:9px;padding:7px 13px;border:1px solid #61739288;border-radius:11px;background:#040b1ce0;box-shadow:0 4px 16px #02071755}',
+              '.solar-cosmos :is(.srm-badge,.srm-track) i{display:inline-block;width:12px;height:12px;border:3px solid var(--srm-color);border-radius:50%;box-shadow:0 0 8px #10162c;flex-shrink:0}',
+              '.solar-cosmos .srm-track-1 i{border-radius:1px;transform:rotate(45deg)}',
+              '.solar-cosmos .srm-hud span{display:block;font-size:11px;color:#d3e4fc;font-weight:750}.solar-cosmos .srm-hud strong{display:block;font-size:19px;color:var(--srm-color,#fff)}',
+              '.solar-cosmos .srm-lead{position:absolute;left:50%;transform:translateX(-50%);justify-content:center;text-align:center;max-width:36%;padding:6px 12px}',
+              '.solar-cosmos .srm-clock{align-self:end;justify-self:center;flex-wrap:wrap;background:#040b1cef;border:1px solid #50688599;border-radius:13px;padding:5px 8px;max-width:720px;width:calc(100% - 24px);box-shadow:0 4px 18px #01031450}',
+              '.solar-cosmos :is(.srm-clock,.srm-panel) :is(button,select){box-sizing:border-box;min-height:44px;min-width:0;cursor:pointer;padding:7px 12px;border:1px solid #536f8d;border-radius:9px;background:#152947;color:#f0f8ff;font-size:12px;font-weight:750;overflow-wrap:anywhere}',
+              '.solar-cosmos :is(.srm-clock,.srm-panel) button:hover:not(:disabled):not([aria-pressed="true"]):not(.srm-play){border-color:#b8f5ff;background:#234366}',
+              '.solar-cosmos .srm-panel button[aria-pressed="true"],.solar-cosmos .srm-clock .srm-play{background:#a4ebfb;color:#06172a;border-color:#ddfcff;box-shadow:inset 0 -2px #75b9da}',
+              '.solar-cosmos :is(.srm-clock,.srm-panel) :is(button,select,input):focus-visible{outline:3px solid #ffe187;outline-offset:2px}',
+              '.solar-cosmos .srm-clock input{display:block;accent-color:#89e9ff;cursor:ew-resize;flex:1;min-width:64px;width:auto;height:44px;margin:0 4px;touch-action:pan-y}',
+              '.solar-cosmos .srm-time{font-weight:800;min-width:84px;text-align:center}.solar-cosmos .srm-play{min-width:80px}',
+              '.solar-cosmos .srm-panel{position:relative;z-index:4;grid-area:2/1;min-width:0;padding:12px 16px 10px;background:linear-gradient(120deg,#09172d,#12223a);border-top:1px solid #314b6d}',
+              '.solar-cosmos .srm-tools,.solar-cosmos .srm-tools label,.solar-cosmos .srm-cameras,.solar-cosmos .srm-caption,.solar-cosmos .srm-track,.solar-cosmos .srm-track strong{display:flex;align-items:center;flex-wrap:wrap;gap:7px}',
+              '.solar-cosmos .srm-tools label{margin-right:auto;gap:12px}.solar-cosmos .srm-tools label strong{font-size:15px;color:#ffdfa1}',
+              '.solar-cosmos .srm-panel select{background:#060f23;font-size:14px;max-width:100%}',
+              '.solar-cosmos .srm-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:11px 0 3px;gap:10px}',
+              '.solar-cosmos .srm-track{border:1px solid #37516d;background:#070f20;border-radius:10px;padding:10px 14px;gap:4px 16px;color:#dceafa;font-size:13px;font-weight:600}',
+              '.solar-cosmos .srm-track strong{color:var(--srm-color);gap:9px;margin-right:auto}.solar-cosmos .srm-track span{white-space:nowrap}',
+              '.solar-cosmos .srm-caption{justify-content:space-between;gap:6px 16px;margin-top:8px}.solar-cosmos .srm-caption p{margin:0;flex:1 1 260px;font-size:14px;line-height:1.5;color:#f7fafc}',
+              '.solar-cosmos .srm-panel button:disabled{background:#151f34;border-color:#4c5971;color:#b6c7dd;cursor:default}',
+              '.solar-cosmos .srm-note{margin:6px 0 0;color:#bbd2ed;font-size:12px;line-height:1.5}',
+              '.solar-cosmos .srm-chart-label{margin:12px 1px 0;color:#e6f2ff;font-weight:750}.solar-cosmos .srm-chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}.solar-cosmos .srm-chart button{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:5px;text-align:left}.solar-cosmos .srm-meter{grid-column:1/-1;display:block;height:5px;border-radius:5px;background:#34486b}.solar-cosmos .srm-meter i{display:block;height:100%;border-radius:5px;background:#9beffd}.solar-cosmos .srm-chart button[aria-pressed=true] .srm-meter{background:#def8ff}.solar-cosmos .srm-chart button[aria-pressed=true] .srm-meter i{background:#064f75}',
+              '@media(max-width:700px){.solar-cosmos .srm-chart{grid-template-columns:repeat(2,minmax(0,1fr))}.solar-cosmos .srm-chart button{padding:6px 8px}}',
+              '@media(max-width:950px){.solar-cosmos .srm-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.solar-cosmos .srm-tools{display:grid;grid-template-columns:minmax(0,1fr) auto}.solar-cosmos .srm-cameras{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}',
+              '@media(max-width:700px){.solar-cosmos .srm-panel{padding:10px}.solar-cosmos .srm-tools label{width:100%;gap:4px}.solar-cosmos .srm-panel select{font-size:16px;width:100%}.solar-cosmos .srm-tools label strong{display:none}.solar-cosmos .srm-tools button{padding:5px}.solar-cosmos .srm-track{display:flex;align-items:flex-start;flex-direction:column;padding:9px;gap:3px;font-size:12px}.solar-cosmos .srm-hud{gap:4px;margin:7px}.solar-cosmos .srm-hud strong{font-size:14px}.solar-cosmos .srm-hud span{font-size:10px}.solar-cosmos .srm-badge,.solar-cosmos .srm-lead{padding:6px;gap:5px;flex:1;min-width:0;overflow-wrap:anywhere}.solar-cosmos .srm-lead{position:static;transform:none;display:block;flex:.9}.solar-cosmos .srm-clock{margin:6px;padding:4px;width:calc(100% - 12px);gap:3px}.solar-cosmos .srm-clock button{padding:5px 8px}.solar-cosmos .srm-clock input{min-width:50px;margin:0 2px}.solar-cosmos .srm-time{min-width:0;font-size:12px}.solar-cosmos .srm-caption button{flex:auto}}',
+              '@media(max-width:540px){.solar-cosmos .srm-tools{grid-template-columns:1fr}.solar-cosmos .srm-cameras{grid-template-columns:repeat(2,minmax(0,1fr))}.solar-cosmos .srm-clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.solar-cosmos .srm-clock input{grid-area:1/1/2/4;width:calc(100% - 6px);height:38px}.solar-cosmos .srm-clock .srm-time{grid-area:1/4;padding:0}.solar-cosmos .srm-clock button{padding:4px 2px;font-size:11px}.solar-cosmos .srm-clock .srm-play{min-width:0}.solar-cosmos .srm-time{white-space:nowrap}.solar-cosmos .srm-hud i{width:9px;height:9px;border-width:2px}}',
+              '@media(forced-colors:active){.solar-cosmos .srm-panel [aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-5px}.solar-cosmos :is(.srm-clock,.srm-panel) :focus-visible{outline-color:Highlight!important}}',
               '.solar-cosmos .solar-crossing{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid #395270}',
               '.solar-cosmos .solar-crossing label{display:flex;flex:1 1 360px;align-items:center;gap:12px;font-weight:800;color:#ffedbb}',
               '.solar-cosmos .solar-crossing input{min-width:0;flex:1;width:auto;height:44px;cursor:ew-resize;accent-color:#ffda78;touch-action:pan-y}',
@@ -6661,8 +7256,11 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
             function restored(key,fallback,min,max){var v=d[key];return typeof v==='number'&&isFinite(v)?Math.round(Math.max(min,Math.min(max,v))):fallback;}
             var opening=restored('ringOpening',25,0,90),ice=restored('ringIce',95,0,100),opacity=restored('ringDensity',60,0,100),flattening=Math.sin(opening*Math.PI/180);
             // One consistent NASA reference table; radii are measured from Saturn's center.
-            var planetKm=60268,scale=70/planetKm,regions=[{id:'C',name:'C ring',inner:74658,outer:91975,tone:.62},{id:'B',name:'B ring',inner:91975,outer:117507,tone:1},{id:'division',name:'Cassini Division',inner:117507,outer:122340,tone:0},{id:'A',name:'A ring',inner:122340,outer:136780,tone:.82}];
+            var planetKm=SOLAR_SATURN_RADIUS_KM,scale=70/planetKm,regions=[{id:'C',name:'C ring',inner:74658,outer:91975,tone:.62},{id:'B',name:'B ring',inner:91975,outer:117507,tone:1},{id:'division',name:'Cassini Division',inner:117507,outer:122340,tone:0},{id:'A',name:'A ring',inner:122340,outer:136780,tone:.82}];
             var selected=regions.find(function(region){return region.id===d.ringBand;})||regions[1],outerKm=136780,outer=outerKm*scale;
+            const motionPair = { C: 'CA', B: 'BA', A: 'CA', division: 'gap' }[selected.id];
+            const sample = solarRingTrial(motionPair);
+            sample.seconds = 3600;
             function color(region){var warm=[182,141,98],cold=[231,237,240];return 'rgb('+warm.map(function(v,i){return Math.round((v+(cold[i]-v)*ice/100)*region.tone);}).join(',')+')';}
             function halfPath(inner,outer,s,front,outline){var ri=inner*scale,ro=outer*scale,sign=front?1:-1;return 'M'+(310+sign*ro)+' 200 A'+ro+' '+(ro*s)+' 0 0 1 '+(310-sign*ro)+' 200 '+(outline?'M':'L')+(310-sign*ri)+' 200 A'+ri+' '+(ri*s)+' 0 0 0 '+(310+sign*ri)+' 200'+(outline?'':' Z');}
             // Paint each full annulus once behind Saturn; restore only the near-side portion inside its disk.
@@ -6707,6 +7305,19 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                       h('p',{className:'solar-rg-note',style:{margin:'2px 0'}},'Scale fact: ',h('strong',null,earthScale)),
                       h('p',{className:'solar-rg-note',style:{margin:'2px 0'}},selected.name + ': ',regionSci));
                   })()),
+                h('div', { className: 'solar-rg-card solar-rg-motion', 'data-rg-motion': motionPair },
+                  h('div', null,
+                    h('h5', null, __alloT('stem.solarsystem.ring_compare_ice', 'Two particles, one hour')),
+                    h('p', { className: 'solar-rg-note' }, __alloFill(__alloT('stem.solarsystem.ring_map_motion',
+                      'Start the particles in line. After one hour, the {a} ring particle at {r1} km leads the {b} ring particle at {r2} km by {angle}°. Both follow circular orbits. Distances are measured from the center of Saturn.'), {
+                      a: sample.tracks[0].ring, b: sample.tracks[1].ring, r1: sample.tracks[0].km.toLocaleString('en-US'),
+                      r2: sample.tracks[1].km.toLocaleString('en-US'), angle: solarRingReading(sample).lead.toFixed(1)
+                    }))),
+                  !d.webglError && !d.orreryMode && h('button', { type: 'button', 'data-rg-watch': true,
+                    onClick: function () {
+                      requestOrbitTarget(PLANETS.find(world => world.key === 'Saturn'), 'rings', '', motionPair);
+                    }
+                  }, __alloT('stem.solarsystem.ring_open', 'Watch particles in 3D'))),
                 h('figure',{className:'solar-rg-card solar-rg-ruler'},h('figcaption',{id:'solar-rg-ruler-title'},'Radial cross-section · fixed distances'),h('p',{className:'solar-rg-note'},'Distance from Saturn’s center, not height above the cloud tops.'),h('svg',{viewBox:'0 0 620 160',role:'img','aria-labelledby':'solar-rg-ruler-title','aria-describedby':'solar-rg-ruler-note','data-rg-ruler':true},h('line',{x1:20,x2:600,y1:104,y2:104,className:'solar-rg-axis'}),h('line',{x1:rulerX(planetKm),x2:rulerX(planetKm),y1:28,y2:112,className:'solar-rg-surface','data-rg-surface':true}),regions.filter(function(region){return region.id!=='division';}).map(function(region){return h('rect',{key:region.id,x:rulerX(region.inner),y:52,width:rulerX(region.outer)-rulerX(region.inner),height:42,fill:color(region),opacity:opacity/100,'data-rg-radial-band':region.id});}),h('rect',{x:rulerX(selected.inner),y:46,width:rulerX(selected.outer)-rulerX(selected.inner),height:54,className:'solar-rg-selection','data-rg-radial-selection':true}),[60000,100000,140000].map(function(v){return h('line',{key:v,x1:rulerX(v),x2:rulerX(v),y1:104,y2:114,className:'solar-rg-axis'});})),
                   h('div',{className:'solar-rg-x-axis','aria-hidden':true},[['60,000',20/6.2,'0'],['100,000',50,'-50%'],['140,000',600/6.2,'-100%']].map(function(t){return h('span',{key:t[0],style:{left:t[1]+'%',transform:'translateX('+t[2]+')'}},t[0]);})),h('p',{className:'solar-rg-axis-title'},'Radius from Saturn’s center · kilometres'),h('p',{id:'solar-rg-ruler-note',className:'solar-rg-note'},'The yellow vertical line marks the adopted planetary radius of 60,268 km. The cyan rectangle marks '+selected.name+'. Opening the view changes the projected shape, not these radii.')),
                 h('div',{className:'solar-rg-model'},h('h5',null,'Shape, scale and appearance'),h('p',null,'For a flat circular ring viewed at angle B above its plane, projected height ÷ width = sin B. The unocculted projected area has the same fraction of its face-on area. That fraction is measured before Saturn hides any part of the rings; it is not visible area or brightness.'),h('p',null,'The viewing angle explores an arbitrary observer viewpoint, not Earth’s seasonal viewing range. The C, B and A ring boundaries use one NASA reference table. Saturn is simplified to a sphere with its equatorial reference radius, 60,268 km. The rings are infinitely thin. The D, F and more distant rings, internal fine structure, planet oblateness and cast shadows are omitted.'),h('p',null,'Saturn’s rings are mostly water ice. Palette blend and display opacity are artistic controls: they do not measure composition, particle density or optical depth. The band tones and planet shading are illustrative. Selection outlines remain visible when the ring fill is hidden.'),h('a',{href:'https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html',target:'_blank',rel:'noopener noreferrer'},'Ring radii and structure · NASA'))
@@ -11322,6 +11933,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
           const companions = sel && solarSatellites[sel.key] || [];
           const observedMoon = currentObservation && companions.find(moon => moon.id === currentObservation.moon);
           const mountedSolarCanvas = React.useRef(null);
+          const ringExperiment = currentObservation && currentObservation.trial;
           // Interior canvas redraw lifecycle: one observer per mounted cutaway,
           // with resize and high-density backing-store support.
           var solarInteriorCanvasRef = React.useRef(null);
@@ -12237,10 +12849,10 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
 
           // â"€â"€ Three.js 3D Canvas â"€â"€
 
-          function requestOrbitTarget(planet, preset, moonId) {
+          function requestOrbitTarget(planet, preset, moonId, ringPair) {
             const model = mountedSolarCanvas.current;
             if (!model) return;
-            if (preset === 'shadow' && !paused) upd('paused', true);
+            if ((preset === 'shadow' || preset === 'rings') && !paused) upd('paused', true);
             if (!planet) {
               upd('selectedPlanet', null);
               stopPlanetAmbience();
@@ -12251,12 +12863,16 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                 playPlanetSelect(planet.dist || 1);
                 startPlanetAmbience(planet.name);
               }
+              if (preset === 'rings') model.dataset.pendingRingPair = ringPair || '';
               model.dataset.cameraPreset = preset;
               model.dataset.flyMoon = moonId || '';
               model.dataset.flyTo = planet.name;
             }
             const box = model.getBoundingClientRect();
-            if (preset === 'shadow') model.scrollIntoView({ block: 'start', behavior: 'auto' });
+            if (preset === 'rings') {
+              model.focus({ preventScroll: true });
+              model.scrollIntoView({ block: 'start', behavior: 'auto' });
+            } else if (preset === 'shadow') model.scrollIntoView({ block: 'start', behavior: 'auto' });
             else if (box.top < -8 || box.bottom > window.innerHeight + 8) {
               model.scrollIntoView({ block: 'center', behavior: 'auto' });
             }
@@ -12271,6 +12887,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
               ['polar', __alloT('stem.solarsystem.view_above', 'Above orbit')]
             ];
             if (sel && !observedMoon) {
+              if (sel.key === 'Saturn') cameraViews.unshift(['rings', __alloT('stem.solarsystem.ring_motion', 'Ring motion')]);
               if (RINGED_GIANTS[sel.key]) cameraViews.push(['globe', __alloT('stem.solarsystem.globe_close_up', 'Globe close-up')]);
               if (sel.key === 'Earth') cameraViews.push(['night', __alloT('stem.solarsystem.view_night', 'Night side')]);
             }
@@ -12345,7 +12962,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                 }, cameraViews.map(function (pair) {
                   return h('button', {
                     key: pair[0], type: 'button', 'data-solar-viewpoint': pair[0], 'aria-pressed': view === pair[0],
-                    onClick: function () { requestOrbitTarget(sel, pair[0], observedMoon && observedMoon.id); }
+                    onClick: function () { requestOrbitTarget(sel, pair[0] === 'rings' && view === 'rings' ? 'sunlit' : pair[0], observedMoon && observedMoon.id); }
                   }, pair[1]);
                 })) : h('span', { className: 'solar-observe-hint' }, __alloT('stem.solarsystem.explore_hint', 'Choose a world or select its label in the sky. Drag to orbit and scroll to zoom.')),
                 currentObservation && (imageStatus === 'ready' || (sel.key === 'Earth' && !observedMoon)) && h('div', {
@@ -12397,6 +13014,14 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
               return;
             }
             mountedSolarCanvas.current = canvas;
+            if (canvas.dataset.returnToRingMap && !ringExperiment) {
+              delete canvas.dataset.returnToRingMap;
+              const origin = canvas.closest('.solar-cosmos').querySelector('[data-rg-watch]');
+              if (origin && origin.getClientRects().length) {
+                origin.focus({ preventScroll: true });
+                origin.scrollIntoView({ block: 'center', behavior: 'auto' });
+              }
+            }
             // Orrery Lab unmounts this canvas. Rebuild the view when returning,
             // and follow world changes from the lesson and comparison panels.
             // A live click, camera preset or reset already has its own command.
@@ -13475,6 +14100,7 @@ var i = 0;
                 }
               };
 
+              const ringSkim = { value: 0 };
               function addSolarRingBand(parent, planetSize, band, thetaStart, thetaLength) {
                 const ringGeo = new THREE.RingGeometry(
                   planetSize * band.inner,
@@ -13502,6 +14128,7 @@ var i = 0;
                   name: 'solar-shadowed-ring',
                   uniforms: {
                     ringlets: { value: ringTexture },
+                    iceView: parent._orbitBody.key === 'Saturn' ? ringSkim : { value: 0 },
                     tint: { value: new THREE.Color(band.color).convertSRGBToLinear() },
                     alpha: { value: band.opacity },
                     innerRadius: { value: planetSize * band.inner },
@@ -13521,6 +14148,7 @@ var i = 0;
                   ].join('\n'),
                   fragmentShader: [
                     'uniform sampler2D ringlets; uniform vec3 tint; uniform vec3 localSun;',
+                    'uniform float iceView;',
                     'uniform float alpha; uniform float innerRadius; uniform float bandWidth; uniform float planetRadius;',
                     'uniform float uTime; uniform float uHc;',
                     'varying vec3 vLocal; varying vec3 vWorldPos;',
@@ -13549,6 +14177,7 @@ var i = 0;
                     'vec3 refractedEdge = vec3(0.95, 0.48, 0.16) * penumbra * 0.18;',
                     'vec3 ringColor = backlitTint * mix(0.32, 1.22, detail) * (illumination + mieScatter * shadow) + vec3(0.92, 0.96, 1.0) * icyGlint + refractedEdge;',
                     'float ringAlpha = alpha * (0.50 + detail * 0.58) * mix(0.7, 1.0, edgeFeather) * (1.0 + forwardMie * 0.18);',
+                    'if (iceView > 0.5) ringAlpha *= smoothstep(0.05, 0.55, length(vWorldPos - cameraPosition) / planetRadius);',
                     'gl_FragColor = vec4(ringColor, clamp(ringAlpha, 0.0, 0.96));',
                     '#include <tonemapping_fragment>',
                     '#include <encodings_fragment>',
@@ -14353,6 +14982,62 @@ var i = 0;
                 if (canvas.dataset.focusDistance !== readout) canvas.dataset.focusDistance = readout;
               }
 
+              // The trial owns a local clock. Never change the system ephemeris,
+              // Saturn's spin or the stored moon angles to animate these orbits.
+              let ringScene = null, ringStudy = null, ringPaintedAt = 0;
+              function leaveRingStudy() {
+                if (!ringStudy) return;
+                ringStudy.playing = false;
+                ringStudy.tick = null;
+                ringScene.leave(camera);
+                ringStudy = null;
+              }
+              function beginRingStudy(planet) {
+                if (!ringScene) ringScene = createSolarRingScene(THREE, planet, PLANET_RING_SYSTEMS.Saturn.bands, ringSkim);
+                const previous = resumeLayers && resumeLayers.trial;
+                ringStudy = previous && !canvas.dataset.pendingRingPair ? previous : solarRingTrial(canvas.dataset.pendingRingPair);
+                if (canvas.dataset.pendingRingPair) ringStudy.fromMap = true;
+                delete canvas.dataset.pendingRingPair;
+                ringStudy.playing = false;
+                ringStudy.tick = null;
+                ringScene.enter(ringStudy);
+                flight = null;
+                currentLookAt.copy(targetLookAt);
+                camPhi = targetPhi;
+                currentDist = targetDist;
+              }
+              function steerRings(dx, dy, zoom) {
+                ringScene.steer(ringStudy, dx, dy, Math.exp(zoom * 0.035));
+                lastStillFrame = '';
+                scheduleSolarFrame();
+              }
+              canvas._solarRingAction = function (action, value) {
+                if (!solarAlive || !ringStudy) return;
+                if (action === 'pair') {
+                  const cameraChoice = ringStudy.camera, tracing = ringStudy.row;
+                  const time = !ringStudy.playing && ringStudy.seconds === 3600 ? 3600 : 0;
+                  Object.assign(ringStudy, solarRingTrial(value), { camera: cameraChoice, row: tracing, seconds: time });
+                  ringScene.reset(ringStudy);
+                } else if (action === 'camera' && ['tilted', 'above', 'inner', 'outer'].includes(value)) {
+                  ringStudy.camera = value;
+                  ringScene.reset(ringStudy);
+                } else if (action === 'hour') {
+                  ringStudy.playing = false;
+                  ringStudy.seconds = 3600;
+                } else if (action === 'seek' && Number.isFinite(value)) {
+                  ringStudy.playing = false;
+                  ringStudy.seconds = Math.min(1, Math.max(0, value)) * ringStudy.tracks[0].period;
+                } else if (action === 'play') {
+                  if (ringStudy.seconds >= ringStudy.tracks[0].period) ringStudy.seconds = 0;
+                  ringStudy.playing = !ringStudy.playing;
+                } else if (action === 'row') ringStudy.row = !ringStudy.row;
+                else return;
+                ringStudy.tick = null;
+                if (ringStudy.publish) ringStudy.publish();
+                lastStillFrame = '';
+                scheduleSolarFrame();
+              };
+
               // Shadow crossings are reversible classroom setups. Only the displayed
               // pose changes. Neither the planet clock nor the moon's orbit is advanced.
               const shadowResult = canvas.parentElement.querySelector('[data-solar-shadow-result]');
@@ -14451,12 +15136,14 @@ var i = 0;
                   key: parent._orbitBody.key, moon: data.id || '', view: canvas.dataset.observationView,
                   source: atlas ? atlas.status : '', mapped: !!(atlas && atlas.enabled && atlas.color),
                   ray: !!(shadowStudy && shadowStudy.ray),
+                  trial: ringStudy,
                   extra: !!(atlas && atlas.extra), clouds: !!(observedBody._cloudMesh && observedBody._cloudMesh.visible)
                 });
               }
 
               function focusSolarWorld(world, preset) {
                 leaveShadowStudy();
+                leaveRingStudy();
                 const isMoon = !!world.userData.isMoon;
                 focusedMoonMesh = isMoon ? world : null;
                 focusedDwarfMesh = null;
@@ -14503,6 +15190,7 @@ var i = 0;
                 canvas.dataset.moon = isMoon ? world.userData.id : '';
                 canvas.dataset.moonSystem = viewingSystem ? key : '';
                 fitSolarView();
+                if (saturn && preset === 'rings') beginRingStudy(primary);
                 requestSolarAtlas(world);
                 if (resumeLayers && resumeLayers.key === key && resumeLayers.moon === canvas.dataset.moon) {
                   if (world._atlas && resumeLayers.source === 'ready') world._atlas.enabled = resumeLayers.mapped;
@@ -14524,6 +15212,7 @@ var i = 0;
 
               function releaseSolarView() {
                 leaveShadowStudy();
+                leaveRingStudy();
                 flight = null;
                 framedWorld = observedBody = null;
                 bearing = systemTheta = null;
@@ -14535,6 +15224,7 @@ var i = 0;
               }
 
               function zoomSolarView(delta) {
+                if (ringStudy) { steerRings(0, 0, Math.max(-12, Math.min(12, delta))); return; }
                 flight = null;
                 // A fixed step can cross a small planet in one keypress.
                 const world = focusedMoonMesh || focusedDwarfMesh || planetMeshes[focusedPlanetIdx];
@@ -14547,6 +15237,14 @@ var i = 0;
               }
 
               function updateCamera() {
+                if (ringStudy) {
+                  const position = ringScene.render(camera, ringStudy, W, H, renderer.getPixelRatio());
+                  if (canvas._solarCamReadout !== position) {
+                    canvas._solarCamReadout = position;
+                    canvas.dataset.camera = position;
+                  }
+                  return;
+                }
                 // Keep the nearest limb in front of the clipping plane, even on
                 // Miranda. Restore the standard depth range as we pull back.
                 const near = currentDist < 1.6 ? 0.004 : 0.1;
@@ -14592,6 +15290,11 @@ var i = 0;
                 const dx = e.clientX - lastX; const dy = e.clientY - lastY;
 
                 if (!dx && !dy) return;
+                if (ringStudy) {
+                  steerRings(dx * 0.008, dy * 0.008, 0);
+                  lastX = e.clientX; lastY = e.clientY;
+                  return;
+                }
                 steerSolarView();
                 camTheta -= dx * 0.008;
 
@@ -14619,8 +15322,16 @@ var i = 0;
               // without it the arrows scrolled the page out from under the model.
               function onSolarKey(e) {
                 if (e.altKey || e.ctrlKey || e.metaKey) return;
-                if (e.key.indexOf('Arrow') === 0) steerSolarView();
                 var orbitStep = e.shiftKey ? 0.30 : 0.12;
+                if (e.key.indexOf('Arrow') === 0) {
+                  if (ringStudy) {
+                    e.preventDefault();
+                    steerRings(e.key === 'ArrowLeft' ? -orbitStep : e.key === 'ArrowRight' ? orbitStep : 0,
+                      e.key === 'ArrowUp' ? orbitStep : e.key === 'ArrowDown' ? -orbitStep : 0, 0);
+                    return;
+                  }
+                  steerSolarView();
+                }
                 var zoomStep = e.shiftKey ? 10 : 4;
                 var handled = true;
                 switch (e.key) {
@@ -14671,6 +15382,7 @@ var i = 0;
               const mouse = new THREE.Vector2();
 
               function onSolarClick(e) {
+                if (ringStudy) return;
 
                 if (Math.abs(e.clientX - (canvas._clickStartX || 0)) > 5 || Math.abs(e.clientY - (canvas._clickStartY || 0)) > 5) return; // was a drag
 
@@ -14893,6 +15605,8 @@ var i = 0;
                 pendingSolarImages.clear();
                 canvas._solarSetLayer = null;
                 canvas._solarMoveShadow = null;
+                canvas._solarRingAction = null;
+                leaveRingStudy();
                 surfaceField = null;
                 try { if (window._solarVR && window._solarVR.destroy) window._solarVR.destroy(); window._solarVR = null; } catch (e) {}
                 cancelSolarFrame();
@@ -14961,6 +15675,7 @@ var i = 0;
               function onSolarVisibilityChange() {
                 if (!solarAlive) return;
                 if (!canvas.isConnected) { cleanupSolarCanvas(); return; }
+                if (ringStudy) ringStudy.tick = null;
                 if (isSolarHidden()) { cancelSolarFrame(); clearSolarLabels(); }
                 else { lastStillFrame = ''; cancelSolarFrame(); animate(); }
               }
@@ -14999,7 +15714,7 @@ var i = 0;
                 // but let a settled scene sleep on the GPU. Two draws after a change
                 // let the label layout measure the updated text and controls.
                 const solarHc = solarIsHighContrast();
-                const settled = isPaused && !flight && !isDragging && !canvas.dataset.flyTo &&
+                const settled = isPaused && !(ringStudy && ringStudy.playing) && !flight && !isDragging && !canvas.dataset.flyTo &&
                   !canvas.dataset.resetCamera && !canvas.dataset.systemView &&
                   currentLookAt.distanceToSquared(targetLookAt) < 1e-12 &&
                   Math.abs(currentDist - targetDist) < 1e-6 && Math.abs(targetPhi - camPhi) < 1e-6;
@@ -15216,6 +15931,17 @@ var i = 0;
                   else focusSolarWorld(shadowStudy.planet, 'sunlit');
                 }
 
+                if (ringStudy) {
+                  if (!isPaused) focusSolarWorld(observedBody, 'sunlit');
+                  else if (ringStudy.playing) {
+                    const tick = performance.now();
+                    solarRingAdvance(ringStudy, tick);
+                    if (ringStudy.publish && (!ringStudy.playing || tick - ringPaintedAt >= 100)) {
+                      ringPaintedAt = tick;
+                      ringStudy.publish();
+                    }
+                  }
+                }
                 // â"€â"€ Smooth camera tracking â"€â"€
 
                 // Ease the camera independently of the frame rate. A flight between
@@ -15255,8 +15981,8 @@ var i = 0;
                 const focusRatio = following ? currentDist / following.geometry.parameters.radius : Infinity;
                 const localSystem = viewingSystem && following === observedBody;
                 const inspecting = following && !focusedDwarfMesh && !following.userData.isComet
-                  && (localSystem || shadowStudy || focusRatio < 16) && currentLookAt.distanceTo(targetLookAt) < currentDist * 0.6;
-                const focusFade = inspecting ? (localSystem || shadowStudy ? 0 : solarRamp(10, 16, focusRatio)) : 1;
+                  && (localSystem || shadowStudy || ringStudy || focusRatio < 16) && currentLookAt.distanceTo(targetLookAt) < currentDist * 0.6;
+                const focusFade = inspecting ? (localSystem || shadowStudy || ringStudy ? 0 : solarRamp(10, 16, focusRatio)) : 1;
 
                 // In the compressed model, a background giant can cover the selected
                 // world. The orbit view keeps the whole family, a close-up of a single
@@ -15264,7 +15990,10 @@ var i = 0;
                 const subject = inspecting ? following.userData.name : '';
                 const family = inspecting && localSystem ? focusedPlanetIdx : null;
                 const crossing = !!(inspecting && shadowStudy);
-                if (camera.userData.closeSubject !== subject || camera.userData.moonFamily !== family || camera.userData.crossing !== crossing) {
+                const studyingRings = !!(inspecting && ringStudy);
+                if (camera.userData.closeSubject !== subject || camera.userData.moonFamily !== family ||
+                    camera.userData.crossing !== crossing || camera.userData.rings !== studyingRings) {
+                  camera.userData.rings = studyingRings;
                   camera.userData.crossing = crossing;
                   camera.userData.closeSubject = subject;
                   camera.userData.moonFamily = family;
@@ -15275,7 +16004,7 @@ var i = 0;
                     if (!body._moonFrame) return;
                     body._moonFrame.visible = !subject || idx === focusedPlanetIdx;
                     body._moons.forEach(function (moon) {
-                      moon.visible = crossing ? moon === shadowStudy.moon : !subject || !focusedMoonMesh || moon === following;
+                      moon.visible = !studyingRings && (crossing ? moon === shadowStudy.moon : !subject || !focusedMoonMesh || moon === following);
                     });
                   });
                   tailPoints.visible = dustPoints.visible = cometMesh.visible;
@@ -15381,7 +16110,7 @@ var i = 0;
 
 
                 camera.updateMatrixWorld();
-                updateSolarPhase(!!(subject && !localSystem && !shadowStudy && !flight));
+                updateSolarPhase(!!(subject && !localSystem && !shadowStudy && !ringStudy && !flight));
                 // Update labels
 
                 if (labelContainer) {
@@ -15762,6 +16491,7 @@ var i = 0;
                   var entry = entries[entries.length - 1];
                   if (!entry) return;
                   solarOnScreen = entry.isIntersecting;
+                  if (ringStudy) ringStudy.tick = null;
                   if (solarOnScreen) { lastStillFrame = ''; scheduleSolarFrame(); }
                 }, { rootMargin: '200px' });
                 viewObserver.observe(canvas);
@@ -16115,7 +16845,7 @@ var i = 0;
                 // its own, and a screen reader in browse mode claims the arrow keys
                 // for itself before the orbit handler ever sees them.
                 role: 'application',
-                'aria-label': (sel ? __alloFill(__alloT('stem.solarsystem.a11y_interactive_3d_solar_system_model_viewing', 'Interactive 3D solar system model. Viewing {name}. {fact}'), { name: observedMoon ? observedMoon.name : sel.name, fact: observedMoon ? observedMoon.caption || sel.name : sel.fact }) : __alloT('stem.solarsystem.a11y_interactive_3d_solar_system_model_showing_the_8_planets', 'Interactive 3D solar system model. Showing the 8 planets, Pluto, the main asteroid belt, the Kuiper Belt, and all four giant-planet ring systems. Click a planet to explore it.')),
+                'aria-label': ringExperiment ? __alloT('stem.solarsystem.ring_canvas', 'Saturn ring motion. A circle marks the inner orbit and a diamond the outer orbit. Use the ring clock to compare how far each particle travels.') : (sel ? __alloFill(__alloT('stem.solarsystem.a11y_interactive_3d_solar_system_model_viewing', 'Interactive 3D solar system model. Viewing {name}. {fact}'), { name: observedMoon ? observedMoon.name : sel.name, fact: observedMoon ? observedMoon.caption || sel.name : sel.fact }) : __alloT('stem.solarsystem.a11y_interactive_3d_solar_system_model_showing_the_8_planets', 'Interactive 3D solar system model. Showing the 8 planets, Pluto, the main asteroid belt, the Kuiper Belt, and all four giant-planet ring systems. Click a planet to explore it.')),
                 'aria-describedby': 'solar3d-canvas-keys solar3d-model-note',
                 'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown + - PageUp PageDown Home R',
                 tabIndex: 0,
@@ -16159,7 +16889,7 @@ var i = 0;
               // to be told what it answers to. Planet SELECTION already has a keyboard
               // route through the planet buttons above; this covers the camera.
               React.createElement("p", { id: "solar3d-canvas-keys", className: "sr-only" },
-                __alloT('stem.solarsystem.canvas_keyboard_instructions',
+                ringExperiment ? __alloT('stem.solarsystem.ring_keys', 'Orbit with the arrow keys and zoom with plus or minus. Press Home to return to the Solar System. Tab to the ring clock for Play, Rewind and angle comparisons.') : __alloT('stem.solarsystem.canvas_keyboard_instructions',
                   'When the model has focus: arrow keys orbit the camera, plus and minus zoom, Page Up and Page Down zoom faster, Home or R returns to the default view. Hold Shift for larger steps. Use the planet buttons above to choose a planet.')),
 
               // WebXR "Enter VR" — overlay, shown only when a headset is present.
@@ -16191,16 +16921,49 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
                 React.createElement("details", null,
                   React.createElement("summary", null,
                     React.createElement("strong", null, __alloT('stem.solarsystem.scientific_model', 'Scientific model')),
+                    ringExperiment ? __alloT('stem.solarsystem.ring_scale', 'Ring radii to scale · ice enlarged') :
                     __alloT('stem.solarsystem.scale_summary', 'Distances compressed · sizes enlarged')),
-                  React.createElement("span", null, "Eccentricity + inclination shown \u2022 Keplerian relative speeds \u2022 distances compressed \u2022 body sizes and debris density enlarged"),
-                  React.createElement("span", { className: "solar-model-layers solar-model-overview" }, "Visible layers: Main belt 2\u20134 AU \u2022 Kuiper Belt 30\u201350 AU \u2022 four giant-planet ring systems \u2022 lighting + atmospheric widths illustrative"),
-                  React.createElement("span", { className: "solar-model-layers solar-model-inspection" }, __alloT('stem.solarsystem.observation_scale_note', 'Close-ups hide other worlds. Moon spacing and motion are illustrative. Image maps are historical, and lighting is simulated.')),
-                  React.createElement("span", null, __alloT('stem.solarsystem.observation_phase_note', 'The phase angle is the angle between the Sun and the camera, measured at the target. A small angle shows more of its sunlit face.'))
+                  ringExperiment ? React.createElement(React.Fragment, null,
+                    React.createElement("span", null, __alloT('stem.solarsystem.ring_model',
+                      'The C ring is closest to Saturn among the three main rings. The B ring lies between C and A. The Cassini Division separates B and A. The real division contains faint ringlets.')),
+                    React.createElement("span", null, __alloT('stem.solarsystem.ring_scale_detail',
+                      'Each trial starts with two model particles on the same radius line. Their lead is the difference between the angles they travel. Dates, planet rotation and moon positions stay fixed. The camera follows an enlarged piece of ice through a repeating patch. Particle sizes, spacing, colors and ring thickness are illustrative.')),
+                    React.createElement("span", null, __alloT('stem.solarsystem.ring_calculation',
+                      'At distance r, circular speed is √(GM/r). One orbit covers 2πr. The model uses Saturn’s equatorial radius of 60,268 km and JPL’s value of GM for Saturn alone.')),
+                    React.createElement('span', null,
+                      React.createElement('a', { href: 'https://science.nasa.gov/mission/cassini/science/rings/', target: '_blank', rel: 'noopener noreferrer' }, __alloT('stem.solarsystem.ring_nasa', 'NASA · Cassini ring observations')),
+                      ' · ',
+                      React.createElement('a', { href: 'https://ssd.jpl.nasa.gov/sats/phys_par/', target: '_blank', rel: 'noopener noreferrer' }, __alloT('stem.solarsystem.ring_jpl', 'JPL · Planet gravity data')))
+                  ) : React.createElement(React.Fragment, null,
+                    React.createElement("span", null, "Eccentricity + inclination shown \u2022 Keplerian relative speeds \u2022 distances compressed \u2022 body sizes and debris density enlarged"),
+                    React.createElement("span", { className: "solar-model-layers solar-model-overview" }, "Visible layers: Main belt 2\u20134 AU \u2022 Kuiper Belt 30\u201350 AU \u2022 four giant-planet ring systems \u2022 lighting + atmospheric widths illustrative"),
+                    React.createElement("span", { className: "solar-model-layers solar-model-inspection" }, __alloT('stem.solarsystem.observation_scale_note', 'Close-ups hide other worlds. Moon spacing and motion are illustrative. Image maps are historical, and lighting is simulated.')),
+                    React.createElement("span", null, __alloT('stem.solarsystem.observation_phase_note', 'The phase angle is the angle between the Sun and the camera, measured at the target. A small angle shows more of its sunlit face.'))
+                  )
                 )
               ),
 
               // Controls overlay
 
+              ringExperiment && !d.webglError ? React.createElement(SolarRingControls, {
+                React: React, trial: ringExperiment, t: __alloT, fill: __alloFill, entries: journalEntries,
+                send: function (action, value) {
+                  const model = mountedSolarCanvas.current;
+                  if (model && model._solarRingAction) model._solarRingAction(action, value);
+                },
+                save: function (entry) {
+                  if (!ringExperiment.playing && ringExperiment.seconds > 0 && !journalEntries.some(item => item && item.observation === entry)) {
+                    addJournalEntry(sel.name, '', entry, '', '');
+                  }
+                },
+                exit: function () {
+                  const model = mountedSolarCanvas.current;
+                  if (!model) return;
+                  if (ringExperiment.fromMap) model.dataset.returnToRingMap = 'true';
+                  requestOrbitTarget(sel, 'sunlit');
+                  model.focus({ preventScroll: true });
+                }
+              }) :
               React.createElement("div", { "data-solarsystem-canvas-controls": true, role: "group", "aria-label": __alloT('stem.solarsystem.three_d_model_controls', '3D model controls'), className: "solar-canvas-controls absolute bottom-3 left-3 right-3 flex items-center gap-2 pointer-events-auto", style: { background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(12px)', borderRadius: '12px', padding: '6px 10px', border: '1px solid rgba(255,255,255,0.1)' } },
 
                 React.createElement("button", { "aria-label": paused ? __alloT('stem.solarsystem.a11y_play_simulation', 'Play simulation') : __alloT('stem.solarsystem.a11y_pause_simulation', 'Pause simulation'),

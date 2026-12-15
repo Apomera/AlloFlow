@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -211,7 +212,7 @@ describe('Phase 25 — Track 1: Packets Builders & Core Engines Hardening', () =
     ];
     for (const file of mirrored) {
       const rootHash = sha256File(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
         expect(sha256File(`${dir}/${file}`), `${dir}/${file} mirror parity`).toBe(rootHash);
       }
     }

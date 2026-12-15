@@ -94,6 +94,7 @@ ${compiled}
       workEvidence: siWorkEvidence,
       buildLmsGradebookCsv: siBuildLmsGradebookCsv,
       resolveVennConfig: siResolveVennConfig,
+      organizerSortPlan: siOrganizerSortPlan,
       extractGlossaryPairs: siExtractGlossaryPairs,
       safeDisplayString: siSafeDisplayString,
       isValidPrivateJwk: siIsValidPrivateJwk,

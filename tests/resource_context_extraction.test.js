@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { transformSync } from '@babel/core';
 import { afterEach, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const { buildFirstWaveModule } = require('../_build_first_wave_view_modules.js');
@@ -19,7 +20,7 @@ it('ships one pinned resource module with matching desktop copies', () => {
   const pin = createHash('sha256').update(moduleText).digest('hex').slice(0, 8);
   expect(host.includes(`window.__alloLazyResourceContext = () => { loadModule('ResourceContext', 'https://alloflow-cdn.pages.dev/${file}?v=${pin}')`)).toBe(true);
   expect(host.includes('function ResourceClarityFooter(')).toBe(false);
-  for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+  for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
     if (dir !== 'desktop/web-app/public' && !existsSync(dir)) continue;
     expect(readFileSync(dir + '/' + file, 'utf8') === moduleText).toBe(true);
   }
@@ -47,10 +48,15 @@ it('keeps navigation available on failure, honors synchronization and shows teac
     isTeacherMode: false, aiCapability: { text: true }, isProcessing: false, seedFactCheckId: null,
     filteredHistory: [resource, { id: 'b', title: 'Next' }], currentResourceIndex: 0,
     isSyncMode: false, hasPrevResource: false, hasNextResource: true, handleNavigateResource: vi.fn(),
+    // The footer hides its own buttons when the teacher's lesson map shows the viewer; that map is off here.
+    lessonMapMode: false, lessonMapSurface: 'viewer',
   };
   for (const key of ['handleRestoreView', 'AlloAiSetupNotice', 'setSourceTopic', 'setActiveSidebarTab',
     'setWorkspacePane', 'setShowSourceGen', 'setExpandedTools', 'addToast',
-    'handleGenerate', 'setSourceVocabulary', 'seedDataSignature', 'handleCheckSeedFacts']) props[key] = vi.fn();
+    'handleGenerate', 'setSourceVocabulary', 'seedDataSignature', 'handleCheckSeedFacts',
+    // The footer saves drafted image descriptions through the host.
+    'onUpdateResource', 'getArtifactInstanceId']) props[key] = vi.fn();
+  props.leveledTextLanguage = 'English';
   props._alloAiSetupDoorway = () => ({});
   const code = gate + '\nfunction Surface({' + Object.keys(props).join(',') + '}) { return <>' +
     section('ResourceSeedNotice') + section('ResourceClarityFooter') + '</>; }';

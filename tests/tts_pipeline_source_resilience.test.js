@@ -459,7 +459,10 @@ describe('source resilience contracts', () => {
     // Host enumerator labels source/body/FAQ with the resource language and
     // companion lanes with their saved target, retaining English as fallback.
     expect(host).toContain("leveledTextLanguage || currentUiLanguage || 'English'");
-    expect(host).toContain("addPart(part, 'target/' + paragraphIndex, getSavedCompanionLanguage(resource))");
+    // 2026-12-14: cf737513fd moved the enumerator into the audio service (readAloudResourceHelpers.enumerate);
+    // the host hands it both language resolvers.
+    expect(service).toContain("addPart(part, 'target/' + paragraphIndex, getSavedCompanionLanguage(resource))");
+    expect(host).toMatch(/window\.AlloModules\?\.readAloudResourceHelpers\?\.enumerate\(resource, \{\s*getSavedResourceLanguage, getSavedCompanionLanguage,/);
     const companionBody = host.match(/const getSavedCompanionLanguage = resource => \{([\s\S]*?)\n\};/);
     expect(companionBody).toBeTruthy();
     const companionLanguage = new Function('window', 'resource', companionBody[1]);

@@ -2801,6 +2801,42 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
     }
   };
   const linkLabel = (value) => value.replace(/\\([\\\[\]])/g, (match) => match.slice(1)).replace(/&(?:lt|gt|amp);/g, (entity) => ({ "&lt;": "<", "&gt;": ">", "&amp;": "&" })[entity]);
+  const RAW_RESOURCE_TYPE_LABELS = {
+    simplified: "Adapted Text",
+    outline: "Visual Organizer",
+    quiz: "Assess",
+    glossary: "Glossary",
+    analysis: "Analyzed Source",
+    "sentence-frames": "Writing Supports",
+    brainstorm: "Activities",
+    timeline: "Timeline",
+    "concept-sort": "Concept Sort",
+    "note-taking": "Note-Taking",
+    "anchor-chart": "Anchor Chart",
+    "memory-aid": "Memory Aid",
+    "applied-challenge": "Applied Challenge",
+    "lesson-plan": "Lesson Plan",
+    image: "Visual Support",
+    adventure: "Interactive Story",
+    faq: "FAQ",
+    persona: "Character Interview",
+    dbq: "Document Analysis (DBQ)",
+    math: "Math Practice"
+  };
+  const formatResourceLinkLabel = (rawLabel, resourceId) => {
+    const clean = String(rawLabel || "").trim();
+    const token = clean.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(RAW_RESOURCE_TYPE_LABELS, token)) {
+      const targetItem = Array.isArray(history) ? history.find((h) => h && String(h.id) === String(resourceId)) : null;
+      if (targetItem && typeof targetItem.title === "string" && targetItem.title.trim()) {
+        return targetItem.title.trim();
+      }
+      if (token === "simplified") return typeof t === "function" && t("lesson_plan.leveled_text_lbl") !== "lesson_plan.leveled_text_lbl" && t("lesson_plan.leveled_text_lbl") || "Adapted Text";
+      const fallback = RAW_RESOURCE_TYPE_LABELS[token];
+      return fallback;
+    }
+    return clean;
+  };
   const parts = text.split(/(\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$\$[\s\S]+?\$\$|\$[^\$]+?\$|\[(?:\\.|[^\]\\])*\]\((?:\\.|[^()\\]|\([^()\\]*\))*\)|https?:\/\/[^\s"']+(?<![.,;)])|`[^`]*`|\*\*.*?\*\*|\*.*?\*|==.*?==)/g);
   return parts.map((part, pIdx) => {
     if (part.startsWith("$") && part.endsWith("$") || part.startsWith("\\(") && part.endsWith("\\)") || part.startsWith("\\[") && part.endsWith("\\]")) {
@@ -2809,8 +2845,8 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
     const resourceMatch = part.match(/^\[(.*?)\]\(resource:(.*?)\)$/);
     if (resourceMatch) {
       _ensurePhaseKInlineA11yCss();
-      const label = resourceMatch[1];
       const resourceId = resourceMatch[2];
+      const label = formatResourceLinkLabel(resourceMatch[1], resourceId);
       return /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -2844,6 +2880,7 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
         if (url.startsWith("resource:")) {
           _ensurePhaseKInlineA11yCss();
           const resourceId = url.split(":")[1];
+          const displayLabel = formatResourceLinkLabel(label, resourceId);
           return /* @__PURE__ */ React.createElement(
             "button",
             {
@@ -2866,7 +2903,7 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
             },
             /* @__PURE__ */ React.createElement(ExternalLink, { size: 10, "aria-hidden": "true" }),
             " ",
-            label
+            displayLabel
           );
         }
         const href = safeLinkHref(url);

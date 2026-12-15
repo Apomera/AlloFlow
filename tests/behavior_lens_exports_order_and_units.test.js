@@ -84,7 +84,10 @@ describe('observation order', () => {
     const sessions = [1, 2, 3, 4].map(i => ({ method: 'frequency', timestamp: new Date(2026, 8, i, 10).toISOString(), data: { totalCount: 100 + i } }));
     sessions.unshift({ method: 'frequency', timestamp: new Date(2026, 8, 5, 10).toISOString(), data: { totalCount: 105 } });   // a new save, prepended
     const q = componentHarness('IEPPrepGenerator', { studentName: 'Kestrel', abcEntries: [{ id: 'a', antecedent: 'A', behavior: 'B', consequence: 'C', intensity: 2, occurredAt: '2026-09-20T14:00:00Z', timestamp: '2026-09-20T14:00:00Z' }], observationSessions: sessions, aiAnalysis: null, graphExport: null, effectSizeResults: null, setActivePanel: () => {}, callGemini: async p => { sent = p; return 'ok'; }, t: () => undefined, addToast: () => {} }, { DualLabel: text => text });
-    await q.all(n => n.type === 'button' && n.props.onClick && /Generate|Prep/i.test(q.text(n)) && !n.props.disabled)[0].props.onClick(); await flush();
+    // 2026-12-12 (cf737513fd): "Build IEP Prep Packet Offline" now sits before the AI button. This test reads what is sent to the AI.
+    const aiButtons = q.all(n => n.type === 'button' && n.props.onClick && /Generate|Prep/i.test(q.text(n)) && !n.props.disabled && !n.props['data-bl-iep-draft-offline']);
+    expect(aiButtons).toHaveLength(1);
+    await aiButtons[0].props.onClick(); await flush();
     for (const n of [105, 104, 103]) expect(sent).toContain(n + ' occurrences');
     expect(sent).not.toContain('101 occurrences');
   });

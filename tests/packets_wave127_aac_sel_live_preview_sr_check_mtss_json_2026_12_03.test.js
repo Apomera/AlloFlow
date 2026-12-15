@@ -179,7 +179,16 @@ describe('Wave 127: AAC/SEL Live Preview WYSIWYG Parity, Symbol Runner Check Gua
     const docxEntry = Object.keys(zipMap).find((k) => k.endsWith('.docx'));
     expect(interactiveEntry && printEntry && docxEntry).toBeTruthy();
 
-    expect(zipMap[interactiveEntry].toString('utf8')).not.toContain('\u062d\u0631\u0641');
+    // 2026-12-14: was not.toContain('\u062d\u0631\u0641'). The Arabic screen labels a Check file may carry ("home-language UI
+    // directions remain allowed", word_sounds_take_home_loader.js) now hold that word inside longer ones
+    // (first_letter_hint, hear_letter: cf737513fd, fa4ff5a8f9). What must stay out is the teacher's glossary, so the
+    // test now looks for it as a Practice file embeds it: its key, and each typed term as a whole JSON value.
+    const checkHtml = zipMap[interactiveEntry].toString('utf8');
+    expect(checkHtml).toContain('"homeLanguages":["es","ar"]');
+    expect(checkHtml).not.toContain('"bilingualGlossary"');
+    for (const term of ['\u062d\u0631\u0641', '\u0635\u0648\u062a', 'Letra', 'Sonido']) expect(checkHtml).not.toContain(`"${term}"`);
+    expect(checkHtml.split('"glossary":').length).toBe(2);
+    expect(checkHtml).toContain('"glossary":{}');
     expect(zipMap[printEntry].toString('utf8')).not.toContain('data-paper-glossary="1"');
     expect(zipMap[printEntry].toString('utf8')).not.toContain('data-paper-examples="1"');
     const docxXml = readZipEntryUtf8(zipMap[docxEntry], 'word/document.xml');

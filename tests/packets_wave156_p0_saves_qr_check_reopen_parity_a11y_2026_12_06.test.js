@@ -1125,5 +1125,7 @@ describe('Wave 156 Workstream D — Hidden-Word Diagram Filter, WCAG Labels & Mi
       const count = typeof sub.files.size === 'number' ? sub.files.size : (sub.files || []).length;
       expect(count).toBeGreaterThan(1);
     }
-  });
+  // 2026-12-14: the site went from 36 to 57 pages, so this test now makes 56 subset plans, not 35 (about 4.1 s
+  // against 2.7 s here, before 93 SHA-256 sums): at the edge of the default 5 s. Same margin as packets_make_batch.test.js.
+  }, 30000);
 });

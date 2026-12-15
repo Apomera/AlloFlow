@@ -109,7 +109,7 @@
     { id: 'anchor-chart', phase: 'access', label: 'Anchor Charts', action: 'Make an anchor chart of the big ideas to keep on display.', success: 'Anchor chart ready to post.' },
     { id: 'image', phase: 'access', label: 'Visual Support', action: 'Add a visual so abstract ideas get a concrete picture.', success: 'Visual added. Dual coding helps recall.' },
     { id: 'faq', phase: 'access', label: 'FAQ Generator', action: 'Generate an FAQ that answers the questions students actually ask.', success: 'FAQ ready.' },
-    { id: 'sentence-frames', phase: 'access', label: 'Writing Scaffolds', action: 'Create writing scaffolds and sentence frames to lower the writing bar.', success: 'Scaffolds ready. They free up working memory for ideas.' },
+    { id: 'sentence-frames', phase: 'access', label: 'Writing Supports', action: 'Create writing supports and sentence frames to lower the writing bar.', success: 'Writing supports ready. They free up working memory for ideas.' },
     { id: 'note-taking', phase: 'participate', label: 'Note-Taking Templates', action: 'Build a note-taking template students fill in as they read.', success: 'Template ready.' },
     { id: 'memory-aid', phase: 'participate', label: 'Memory Aid Studio', action: 'Build memory cues students can study, personalize, explain, and improve.', success: 'Memory Aid Studio ready.' },
     { id: 'applied-challenge', phase: 'participate', label: 'Applied Challenge Studio', action: 'Create a sustained transfer challenge with a student-owned problem-solving workspace.', success: 'Applied challenge ready.' },

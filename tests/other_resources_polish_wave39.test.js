@@ -69,6 +69,10 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
+// 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+// navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so a tool must not draw one.
+const TOOL_BACK_REMOVED = 'the hub shell owns back navigation; the tool must not draw its own back button';
+
 describe('Other resources polish wave 39 (SEL Hub Quartet: Behavioral Activation, Big Feelings, Body Story, Care Constellations)', () => {
   it('polishes sel_hub/sel_tool_behavioralactivation.js across mirrors (AA light ink, 44px controls, IME-safe tabs & inputs, Escape clear, slider aria-valuetext, SR done announcement, 0 axe violations)', async () => {
     const src = assertMirrorsMatch('sel_hub/sel_tool_behavioralactivation.js');
@@ -104,7 +108,7 @@ describe('Other resources polish wave 39 (SEL Hub Quartet: Behavioral Activation
     const { host, render } = mountHost(BaHost);
     await render();
 
-    expect(host.querySelector('[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]'), TOOL_BACK_REMOVED).toBeNull();
     const planTab = host.querySelector('#ba-tab-plan');
     expect(planTab.style.minHeight).toBe('44px');
     expect(host.querySelector('[aria-label="Remove Walk for 15 minutes"]').style.minHeight).toBe('44px');
@@ -191,7 +195,7 @@ describe('Other resources polish wave 39 (SEL Hub Quartet: Behavioral Activation
     const { host, render } = mountHost(BfHost);
     await render();
 
-    expect(host.querySelector('[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]'), TOOL_BACK_REMOVED).toBeNull();
     const hassleTab = host.querySelector('#bf-tab-hassle');
     expect(hassleTab.style.minHeight).toBe('44px');
     expect(host.querySelector('#bf-trigger').style.minHeight).toBe('44px');
@@ -283,7 +287,7 @@ describe('Other resources polish wave 39 (SEL Hub Quartet: Behavioral Activation
 
     const homeTab = host.querySelector('#bod-tab-home');
     expect(homeTab.style.minHeight).toBe('44px');
-    expect(host.querySelector('[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]'), TOOL_BACK_REMOVED).toBeNull();
 
     // IME-composed ArrowRight must NOT switch tabs
     await React.act(async () => {
@@ -380,7 +384,7 @@ describe('Other resources polish wave 39 (SEL Hub Quartet: Behavioral Activation
 
     const mapTab = host.querySelector('#cc-tab-map');
     expect(mapTab.style.minHeight).toBe('44px');
-    expect(host.querySelector('[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]'), TOOL_BACK_REMOVED).toBeNull();
 
     // IME-composed ArrowRight must NOT switch tabs
     await React.act(async () => {

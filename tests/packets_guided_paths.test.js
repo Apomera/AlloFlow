@@ -160,7 +160,7 @@ describe('A choice in the home guide takes precedence over the previous lesson',
     d.querySelector('[data-class-switch]').click();
     expect($('f-batch-names').value).toBe(list);
     expect($('step-3').dataset.output).toBe('device');
-  });
+  }, 30000); // 2026-12-14: opens the maker and makes a file; green in CI, but 8 s on a busy machine against the default 5 s.
 
   it('opens Together directly only for a matching teaching path', async () => {
     for (const [via, expected] of [['reading-together', 'together'], ['teach', 'device'], ['unknown', 'device']]) {
@@ -170,5 +170,5 @@ describe('A choice in the home guide takes precedence over the previous lesson',
       expect(page.d.querySelector('input[name="packet-output"]:checked').value).toBe(expected);
       expect(page.d.querySelector('input[name="help-mode"]:checked').value).toBe('dynamic');
     }
-  });
+  }, 30000); // 2026-12-14: three full openings of the maker, 2 to 4 s each; they do not fit the default 5 s (as in packets_make_batch.test.js).
 });

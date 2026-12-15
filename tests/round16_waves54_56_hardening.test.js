@@ -138,8 +138,17 @@ describe('Round 16 — Wave 55: Desktop MCP Stdio & Remediation Toolchain', () =
     const shimSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/offline_export_shims.cjs'), 'utf8');
     expect(drvSrc + '\n' + shimSrc).toContain('Math.min(256, Math.max(1, Math.trunc(Number(co.columnSpan) || 1)))');
     expect(drvSrc + '\n' + shimSrc).toContain('var numRefToId = Object.create(null);');
-    expect(drvSrc).toContain("b.newContext({ serviceWorkers: 'block' })");
+    // 2026-12-14: 311a3ff572 made openManagedContext the driver's one place that opens a browser context
+    // and gave it an optional contextOpts argument, merged over the { serviceWorkers: 'block' } default.
+    // The invariant is unchanged: every context blocks service workers. So: one newContext call, with the
+    // block default; nothing in the driver names another serviceWorkers value; no caller passes options.
+    expect(drvSrc).toContain("b.newContext(Object.assign({ serviceWorkers: 'block' }, contextOpts || {})),");
+    expect(drvSrc.match(/\bnewContext\(/g)).toHaveLength(1);
     expect(drvSrc).not.toContain('b.newContext()');
+    expect(drvSrc.match(/serviceWorkers\s*:/g)).toHaveLength(1);
+    const managedCalls = drvSrc.match(/await openManagedContext\([^)]*\)/g) || [];
+    expect(managedCalls.length).toBeGreaterThanOrEqual(7);
+    for (const call of managedCalls) expect(call).toMatch(/^await openManagedContext\((?:signal|o\.signal)\)$/);
 
     const mcpSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/alloflow-remediation-mcp-stdio.cjs'), 'utf8');
     expect(mcpSrc).toContain('function _claimExplicitOutputPath(');

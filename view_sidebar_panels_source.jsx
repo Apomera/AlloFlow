@@ -432,7 +432,7 @@ function SourceStartingPointChooser({ t, handleGenerate, busy = false, gradeLeve
     ['timeline', say(t('source_start.timeline'), 'Sequence Builder')],
     ['quiz', say(t('source_start.quiz'), 'Assess')],
     ['faq', say(t('source_start.faq'), 'Quick FAQ')],
-    ['sentence-frames', say(t('source_start.scaffolds'), 'Writing Scaffolds')],
+    ['sentence-frames', say(t('source_start.scaffolds'), 'Writing Supports')],
     ['lesson-plan', say(t('source_start.lesson_plan'), 'Lesson Plan')],
     ['adventure', say(t('source_start.adventure'), 'Interactive Story')],
     ['outline', say(t('source_start.outline'), 'Visual Organizer')],
@@ -451,7 +451,7 @@ function SourceStartingPointChooser({ t, handleGenerate, busy = false, gradeLeve
     ['faq', say(t('source_start.faq'), 'Quick FAQ')],
     ['note-taking', say(t('source_start.note_taking'), 'Note-Taking Templates')],
     ['memory-aid', say(t('source_start.memory_aid'), 'Memory Aid Studio')],
-    ['sentence-frames', say(t('source_start.scaffolds'), 'Writing Scaffolds')],
+    ['sentence-frames', say(t('source_start.scaffolds'), 'Writing Supports')],
     ['lesson-plan', say(t('source_start.lesson_plan'), 'Lesson Plan')],
     ['brainstorm', say(t('source_start.brainstorm'), 'Activities & Discussions')],
     ['outline', say(t('source_start.outline'), 'Visual Organizer')],
@@ -618,7 +618,7 @@ Return only JSON: {"terms": ["term"]}`;
             <select id={id + '-word-resource'} data-source-word-resource value={wordType} disabled={blocked} onChange={event => setWordType(event.target.value)} className={fieldClass}>
               <option value="glossary">{say(t('source_start.glossary'), 'Glossary')}</option>
               <option value="concept-sort">{say(t('source_start.concept_sort'), 'Concept Sort')}</option>
-              <option value="sentence-frames">{say(t('source_start.scaffolds'), 'Writing Scaffolds')}</option>
+              <option value="sentence-frames">{say(t('source_start.scaffolds'), 'Writing Supports')}</option>
               <option value="memory-aid">{say(t('source_start.memory_aid'), 'Memory Aid Studio')}</option>
             </select>
           </label>
@@ -673,7 +673,7 @@ Return only JSON: {"terms": ["term"]}`;
           <p id={id + '-help'} className="m-0 text-xs leading-relaxed text-slate-700">{say(t('source_start.blank_help'), 'Open an empty draft and fill it in by hand. No AI is needed. Complete the draft before sharing.')}</p>
         </>}
         {needsAi && !aiAvailable && <p role="status" className="m-0 text-xs leading-relaxed text-amber-900">{mode === 'word-list' && wordType !== 'glossary'
-          ? say(t('glossary.dictionary_other_types_need_ai'), 'Concept Sort and Writing Scaffolds need AI. Choose Glossary to use the built-in dictionary instead.')
+          ? say(t('glossary.dictionary_other_types_need_ai'), 'Concept Sort and Writing Supports need AI. Choose Glossary to use the built-in dictionary instead.')
           : say(t('source_start.ai_needed'), 'Connect AI to create from a topic or word list. You can still start a blank resource.')}</p>}
         {showValidation && <p id={id + '-validation'} role="status" className="m-0 text-xs leading-relaxed text-red-800">{validation}</p>}
         {requestError && <p role="alert" className="m-0 text-xs leading-relaxed text-red-800">{requestError}</p>}
@@ -681,7 +681,7 @@ Return only JSON: {"terms": ["term"]}`;
           <button type="submit" disabled={blocked || !!validation || (needsAi && !aiAvailable) || typeof handleGenerate !== 'function'} aria-busy={submitting || undefined}
             className={actionClass + ' border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800'}>
             {submitting ? say(t('source_start.creating'), 'Creating…') : mode === 'topic' ? say(t('source_start.create_topic'), 'Create from topic')
-              : mode === 'word-list' ? (wordType === 'sentence-frames' ? say(t('source_start.create_scaffolds'), 'Create writing scaffolds') : wordType === 'concept-sort' ? say(t('source_start.create_concept_sort'), 'Create concept sort') : wordType === 'memory-aid' ? say(t('source_start.create_memory_aid'), 'Create memory aids') : say(t('source_start.create_glossary'), 'Create glossary')) : say(t('source_start.create_blank'), 'Open blank draft')}
+              : mode === 'word-list' ? (wordType === 'sentence-frames' ? say(t('source_start.create_scaffolds'), 'Create writing supports') : wordType === 'concept-sort' ? say(t('source_start.create_concept_sort'), 'Create concept sort') : wordType === 'memory-aid' ? say(t('source_start.create_memory_aid'), 'Create memory aids') : say(t('source_start.create_glossary'), 'Create glossary')) : say(t('source_start.create_blank'), 'Open blank draft')}
           </button>
           <button type="button" disabled={blocked} onClick={() => choose('')} className={actionClass + ' border-slate-400 bg-white text-slate-800 hover:bg-slate-100'}>{say(t('source_start.cancel'), 'Cancel')}</button>
         </div>
@@ -4790,7 +4790,7 @@ function ConceptSortPanel(props) {
                                 onChange={(e) => setConceptImageMode(e.target.value)}
                                 className={`${SIDEBAR_PANEL_UI.control} text-xs`}
                             >
-                                <option value="auto">{t('concept_sort.card_visuals_auto') || 'Auto (only on short items)'}</option>
+                                <option value="auto">{t('concept_sort.card_visuals_auto') || 'Auto (when image generation is on)'}</option>
                                 <option value="always">{t('concept_sort.card_visuals_always') || 'Always generate images'}</option>
                                 <option value="never">{t('concept_sort.card_visuals_never') || 'Never (text-only cards)'}</option>
                             </select>
@@ -5750,7 +5750,7 @@ const TOOL_CATALOG_SEARCH = {
   'anchor-chart': 'poster chart classroom reference',
   image: 'visual diagram illustration support',
   faq: 'questions answers misconceptions',
-  'sentence-frames': 'writing scaffolds sentence starters',
+  'sentence-frames': 'writing supports scaffolds sentence starters frames',
   brainstorm: 'activities ideas engagement discussion seminar fishbowl gallery jigsaw cooperative groups collaboration protocol talk stems simulation app canvas',
   persona: 'interview expert historical perspective',
   timeline: 'sequence chronology order',

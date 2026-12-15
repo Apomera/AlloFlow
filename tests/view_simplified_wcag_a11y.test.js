@@ -47,7 +47,15 @@ describe('Simplified View read-aloud sentence alignment', () => {
       source.match(/getReadAloudSentenceEntriesForText\(narrationText\)/g) || [];
     expect(entryConsumers.length).toBeGreaterThanOrEqual(2);
 
-    expect(source).toContain("handleSpeak(simplifiedReadAloudText, 'simplified-main',");
+    // 2026-12-14: 15ca477574 speaks activeReadAloudText: the same body, or its source half while translations are
+    // hidden (bug_sweep_wave3 #14 pins the same lines). Every 'simplified-main' call must read from it.
+    expect(source).toContain('var parts = getSideBySideContent(simplifiedReadAloudText);');
+    expect(source).toContain("var activeReadAloudText = effectiveHideTranslations ? parts.source.join('\\n\\n') : simplifiedReadAloudText;");
+    const mainSpeakTexts = [...source.matchAll(/handleSpeak\(([^;]*?), 'simplified-main',/g)].map((call) => call[1]);
+    expect(mainSpeakTexts).toEqual([
+      'activeReadAloudText',
+      "interactionMode === 'cloze' ? maskClozeTerms(activeReadAloudText) : activeReadAloudText",
+    ]);
     expect(source).not.toMatch(/handleSpeak\(generatedContent\?\.data,\s*'simplified-main'/);
     expect(source).not.toContain('getReadAloudSentencesForText(generatedContent && generatedContent.data)');
     expect(source).not.toContain('const paragraphs = generatedContent?.data.split(/\\n{2,}/);');

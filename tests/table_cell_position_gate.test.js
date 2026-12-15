@@ -46,13 +46,28 @@ describe('_alloTableCellDrift — live module behavioral', () => {
     expect(r.moved.length).toBe(0);
   });
 
-  it('skips changed-value tables (the multiset/numeric gates own those)', async () => {
+  // 2026-12-14: 311a3ff572 also position-checks a same-row-count table that keeps at least 60% of its
+  // tracked values, so one edited cell cannot hide a swap (newer pin: "partial-edit swaps" in
+  // remediation_refinement_r2_fidelity_extraction.test.js). A changed value alone is still not a move.
+  it('a changed value is not a move (the multiset/numeric gates own it); mostly-changed or re-shaped tables are skipped', async () => {
     const fn = await liveDrift();
     const before = doc(table([['A', 'B'], ['1x', '2x'], ['3x', '4x']]));
     const after = doc(table([['A', 'B'], ['1x', '9x'], ['3x', '4x']]));
     const r = fn(before, after);
-    expect(r.checked).toBe(0);
+    expect(r.checked).toBe(1);
     expect(r.moved.length).toBe(0);
+    // One edited cell (5 of 6 tracked values kept) does not hide a swap in the same table.
+    const swapped = fn(before, doc(table([['A', 'B'], ['2x', '1x'], ['3x', '9x']])));
+    expect(swapped.checked).toBe(1);
+    expect(swapped.moved.map((m) => m.value).sort()).toEqual(['1x', '2x']);
+    // Half the tracked values replaced (3 of 6 kept): a different table, skipped.
+    const mostlyNew = fn(before, doc(table([['A', 'B'], ['7x', '8x'], ['9x', '1x']])));
+    expect(mostlyNew.checked).toBe(0);
+    expect(mostlyNew.moved.length).toBe(0);
+    // A row added: positions are not comparable, skipped.
+    const reshaped = fn(before, doc(table([['A', 'B'], ['0x', '5x'], ['1x', '2x'], ['3x', '4x']])));
+    expect(reshaped.checked).toBe(0);
+    expect(reshaped.moved.length).toBe(0);
   });
 
   it('does not false-positive on duplicate values (untrackable by design)', async () => {

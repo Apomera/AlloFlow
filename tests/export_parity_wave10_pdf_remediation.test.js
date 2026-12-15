@@ -136,7 +136,12 @@ describe('Wave 10: PDF/UA-1 Engine, Remediation Reports & PDF Validator', () => 
 
   it('upgrades createTypesetTaggedPdf for math/svg/gif, WinAnsi bullets, hard token wrap, CJK fields, drawText catch tracking, and AbortController font fetch', () => {
     const src03 = read('remediation_modules/pipeline/03_auditors_and_deterministic_fixers.js');
-    expect(src03).toContain("querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,th,td,caption,blockquote,figcaption,dt,dd,pre,img,math,svg')");
+    // 2026-12-14: 311a3ff572 lays a table out as a grid (drawTableGrid) instead of flattening
+    // th/td/caption into paragraphs, so the walk selects the table and skips blocks inside cells.
+    // math, svg and img are still in the walk.
+    expect(src03).toContain("querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,table,blockquote,figcaption,dt,dd,pre,img,math,svg')");
+    expect(src03).toContain("if (tag !== 'table' && el.closest && el.closest('td,th,caption')) continue;");
+    expect(src03).toMatch(/if \(tag === 'table'\) \{\s*\n\s*drawTableGrid\(el\);\s*\n\s*continue;/);
     expect(src03).toContain('data:image\\/(png|jpe?g|webp|gif);base64');
     expect(src03).toContain("_uniMode ? '• ' : '- '");
     expect(src03).toContain('let _textDrawFailed = false');

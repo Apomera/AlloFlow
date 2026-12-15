@@ -342,9 +342,21 @@ describe('Wave 62 STEM Lab Polish (Sourcebook, ArcCity, DataPlot, Galaxy)', () =
   it('polishes stem_lab/stem_tool_dataplot.js across mirrors (122 typed buttons, 5/5 slider aria-valuetext, 3->0 static audit findings, forced-colors & IME-safe tabs, 0 axe violations)', async () => {
     const src = assertMirrorsMatch('stem_lab/stem_tool_dataplot.js');
     const scan = scanButtonsAndRanges(src);
-    expect(scan.btnTotal).toBeGreaterThanOrEqual(122);
+    // 2026-12-14: cf737513fd (12-12) moved the graph-access panel (14 buttons, 1 rate slider) out of this tool
+    // into the shared stem_lab/stem_graph_access.js (loaded first by the STEM dependency loader). The tool keeps
+    // 108 buttons and 4 sliders of its own; the shared panel must still be there, typed and with
+    // aria-valuetext, so the 122 / 5 totals are still anchored.
+    expect(src).toContain('var graphAccess = window.StemLab._graphAccess || window.__alloGraphAccess;');
+    const sharedScan = scanButtonsAndRanges(assertMirrorsMatch('stem_lab/stem_graph_access.js'));
+    expect(sharedScan.btnTotal).toBeGreaterThanOrEqual(14);
+    expect(sharedScan.untypedButtons).toEqual([]);
+    expect(sharedScan.rangeTotal).toBeGreaterThanOrEqual(1);
+    expect(sharedScan.rangesMissingValuetext).toEqual([]);
+    expect(scan.btnTotal).toBeGreaterThanOrEqual(108);
+    expect(scan.btnTotal + sharedScan.btnTotal).toBeGreaterThanOrEqual(122);
     expect(scan.untypedButtons).toEqual([]);
-    expect(scan.rangeTotal).toBeGreaterThanOrEqual(5);
+    expect(scan.rangeTotal).toBeGreaterThanOrEqual(4);
+    expect(scan.rangeTotal + sharedScan.rangeTotal).toBeGreaterThanOrEqual(5);
     expect(scan.rangesMissingValuetext).toEqual([]);
     expect(src).toContain('allo-dataplot-a11y-css');
     expect(src).toContain('forced-colors:active');

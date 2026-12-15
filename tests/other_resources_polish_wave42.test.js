@@ -120,9 +120,9 @@ describe('Other resources polish wave 42 (SEL Hub Quartet: Ecomap, Genogram, Gri
 
     expect(document.getElementById('allo-ecomap-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-ecomap')).toBeTruthy();
-    const backBtn = host.querySelector('button[aria-label="Back to SEL Hub"]');
-    expect(backBtn.getAttribute('type')).toBe('button');
-    expect(backBtn.style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
 
     const mapTab = host.querySelector('#eco-tab-map');
     expect(mapTab.style.minHeight).toBe('44px');

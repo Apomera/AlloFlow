@@ -333,7 +333,7 @@ exports[`science-sim + studio render goldens > renders + pins a digest for semic
   "lengthBucket": 185,
   "paths": 0,
   "selects": 4,
-  "sha": "af3ecad2a2483c68",
+  "sha": "77d29d5dfc1ee32d",
   "svgs": 3,
 }
 `;

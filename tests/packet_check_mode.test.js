@@ -1441,6 +1441,11 @@ describe('practice files are as they were', () => {
   // Renewed 2026-12-11. The Nov 23 fixture already differed by 731 lines out and 1973 in.
   // Against the pre-change player, 17 lines out and 101 in for Find Sounds markers, help
   // cancellation and replayable words at the finish. Both comparisons preserve the lesson exactly.
+  // Renewed 2026-12-14, by the recipe above. The 12-11 fixture matched no committed loader; against the player of
+  // 47369aed58 it was 40 lines out and 304 in, all read: class-code assigned practice and auto-return (cf737513fd),
+  // "Learn the words first" and model-first (fa4ff5a8f9), the sound warm-up, re-teach counts and the
+  // decode-scaffold style (311a3ff572), key-repeat guards (47369aed58). This file sets none of those lesson fields,
+  // so it behaves as before. The lesson and labels lines are unchanged. The two lists are empty.
   const REMOVED = [];
   const ADDED = [];
   it('byte for byte, but for the listed lines', () => {

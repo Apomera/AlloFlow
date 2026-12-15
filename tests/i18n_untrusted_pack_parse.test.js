@@ -43,7 +43,12 @@ describe('orchestrator copies never evaluate fetched text', () => {
       expect((src.match(/_alloParseUntrustedObject\(/g) || []).length).toBeGreaterThanOrEqual(4);
       // Every pack that reaches state is sanitized (PR #4's eight sites minus the two null resets,
       // plus the 2026-10-16 background refresh of a cached pack: tests/language_pack_refresh.test.js).
-      expect((src.match(/setLanguagePack\(sanitizeLanguagePack\(/g) || []).length).toBe(8);
+      // 2026-12-14: the file-import site keeps its sanitized pack in a local so it can read the pack's own
+      // "loaded" notice (cf737513fd). Still eight sanitized sites: seven direct, one through that local.
+      const direct = (src.match(/setLanguagePack\(sanitizeLanguagePack\(/g) || []).length;
+      const viaLocal = (src.match(/const clean = sanitizeLanguagePack\(json\);\s*setLanguagePack\(clean\);/g) || []).length;
+      expect([direct, viaLocal]).toEqual([7, 1]);
+      expect((src.match(/setLanguagePack\(clean\)/g) || []).length).toBe(viaLocal);
       expect(src).not.toMatch(/setLanguagePack\((json|cachedPack|pack|finalPack|partialPack|accumulatedPack)\);/);
     });
   }

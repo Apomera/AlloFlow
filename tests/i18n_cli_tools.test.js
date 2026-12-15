@@ -9,9 +9,9 @@
 //    real lang tree currently has zero half-translated safety strings (the
 //    tool's whole purpose) and exits 0.
 
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import langSources from '../dev-tools/i18n/lang_src_lib.cjs';
@@ -143,7 +143,8 @@ describe('record_pack_translation_review.cjs - per-pack stale review ledger', ()
       expect(graduated.status, key).not.toBe(0);
       expect(graduated.stdout, key).toContain('not currently stale against the global English baseline');
     }
-  }, 120000);
+    // Three runs of the real tool on a full pack: 15-40 s each when the machine is busy.
+  }, 240000);
 });
 
 describe('audit_cmd_hand_sources.cjs - reviewed command batch integrity', () => {
@@ -206,6 +207,185 @@ describe('check_staleness_delta.cjs — point-of-edit English reword detection',
     expect(stdout).toMatch(/no English rewording vs HEAD/);
     expect(status).toBe(0);
   }, 60000);
+});
+
+// 3b. "Reviewed and kept". A rename leaves some packs untouched because they already said
+//     the new thing. The commit check accepts a per-pack review record for those and
+//     nothing weaker. These run copies of the real tools in a disposable git repository,
+//     so the staged (hook) mode is exercised without touching the shared index.
+describe('check_staleness_delta.cjs - reviewed-and-kept translations', () => {
+  const KEY = 'sidebar.tool_x';
+  const OLD_EN = 'Writing Scaffolds';
+  const NEW_EN = 'Writing Supports';
+  const KEPT_VALUE = 'Aides à l\u2019écriture'; // already means "writing supports"
+  const STALE_VALUE = 'Échafaudages'; // still the old name
+  const TOOLS = ['check_staleness_delta.cjs', 'record_pack_translation_review.cjs', 'lang_src_lib.cjs', 'lang_pack_io.cjs'];
+  const REL_UI = 'ui_strings.js';
+  const REL_BASELINE = 'dev-tools/i18n/lang_source_baseline.json';
+  const REL_LEDGER = 'dev-tools/i18n/lang_pack_review_baseline.json';
+  const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^GIT_/i.test(name)));
+  const { hashEn } = langSources;
+  let repo;
+
+  const at = rel => join(repo, ...rel.split('/'));
+  const writeJson = (rel, value) => writeFileSync(at(rel), JSON.stringify(value, null, 2) + '\n');
+  const git = (...args) => execFileSync('git', [
+    '-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false',
+    '-c', 'core.autocrlf=false', '-c', 'core.hooksPath=' + at('no-hooks'), ...args,
+  ], { cwd: repo, encoding: 'utf8', env: cleanEnv });
+  const tool = (name, args) => {
+    try {
+      const stdout = execFileSync(process.execPath, [at('dev-tools/i18n/' + name), ...args],
+        { cwd: repo, encoding: 'utf8', env: cleanEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+      return { stdout, status: 0 };
+    } catch (e) {
+      return { stdout: ((e.stdout || '') + (e.stderr || '')).toString(), status: e.status ?? 1 };
+    }
+  };
+  const delta = (...args) => tool('check_staleness_delta.cjs', args);
+  const strandedPacks = () => {
+    const report = JSON.parse(readFileSync(at('dev-tools/i18n/lang_staleness/_delta.json'), 'utf8'));
+    return report.delta[KEY] ? report.delta[KEY].packs.slice().sort() : [];
+  };
+  const writeEnglish = name => writeJson(REL_UI, { sidebar: { tool_x: name }, misc: { z: 'Unchanged' } });
+  const writeBaseline = name => writeJson(REL_BASELINE, { [KEY]: hashEn(name), 'misc.z': hashEn('Unchanged') });
+  const writePack = (slug, value, { mirror = true } = {}) => {
+    const body = { sidebar: { tool_x: value }, misc: { z: 'Inchangé' } };
+    writeJson('lang/' + slug + '.js', body);
+    if (mirror) writeJson('desktop/web-app/public/lang/' + slug + '.js', body);
+  };
+  const ledgerEntry = (english, translation) => ({ sourceHash: hashEn(english), translationHash: hashEn(translation) });
+  // The working tree after a rename: new English, key blessed, no pack touched.
+  const rename = () => { writeEnglish(NEW_EN); writeBaseline(NEW_EN); };
+
+  beforeEach(() => {
+    repo = mkdtempSync(join(tmpdir(), 'alloflow-kept-review-'));
+    for (const dir of ['dev-tools/i18n', 'lang', 'desktop/web-app/public/lang', 'no-hooks']) {
+      mkdirSync(at(dir), { recursive: true });
+    }
+    for (const name of TOOLS) copyFileSync(resolve(ROOT, 'dev-tools/i18n', name), at('dev-tools/i18n/' + name));
+    writeEnglish(OLD_EN);
+    writeBaseline(OLD_EN);
+    writeJson(REL_LEDGER, {});
+    writePack('kept', KEPT_VALUE);
+    writePack('stale', STALE_VALUE);
+    git('init', '-q');
+    git('add', '.');
+    git('commit', '-q', '-m', 'base');
+  });
+  afterEach(() => { rmSync(repo, { recursive: true, force: true }); });
+
+  it('matches a review record only on the exact English and the exact translation', () => {
+    const ledger = { kept: { [KEY]: ledgerEntry(NEW_EN, KEPT_VALUE) } };
+    const matches = (slug, english, translation) => langSources.packReviewMatches(ledger, slug, KEY, english, translation);
+    expect(matches('kept', NEW_EN, KEPT_VALUE)).toBe(true);
+    expect(matches('kept', ' ' + NEW_EN + ' ', KEPT_VALUE + ' ')).toBe(true); // same trim rule as the hashes
+    expect(matches('kept', OLD_EN, KEPT_VALUE)).toBe(false);
+    expect(matches('kept', NEW_EN, STALE_VALUE)).toBe(false);
+    expect(matches('stale', NEW_EN, KEPT_VALUE)).toBe(false);
+    expect(matches('kept', NEW_EN, '')).toBe(false);
+    expect(matches('kept', NEW_EN, undefined)).toBe(false);
+    expect(langSources.packReviewMatches(null, 'kept', KEY, NEW_EN, KEPT_VALUE)).toBe(false);
+    expect(langSources.packReviewMatches({ kept: { [KEY]: 'reviewed' } }, 'kept', KEY, NEW_EN, KEPT_VALUE)).toBe(false);
+  });
+
+  it('still fails a guarded rename when no pack was reviewed, even though the key is blessed', () => {
+    rename();
+    const { stdout, status } = delta('--worktree');
+    expect(status).toBe(1);
+    expect(stdout).toContain(KEY + ' (2 pack(s))');
+    expect(strandedPacks()).toEqual(['kept', 'stale']);
+  }, 120000);
+
+  it('clears only the pack whose kept translation was recorded as reviewed', () => {
+    rename();
+    const recorded = tool('record_pack_translation_review.cjs', ['--lang=kept', '--key=' + KEY, '--reason=kept-unchanged', '--apply']);
+    expect(recorded.stdout).toContain('1 to record');
+    expect(recorded.stdout).toContain('WRITTEN');
+    expect(recorded.status).toBe(0);
+    expect(JSON.parse(readFileSync(at(REL_LEDGER), 'utf8')).kept[KEY])
+      .toEqual({ ...ledgerEntry(NEW_EN, KEPT_VALUE), reviewReason: 'kept-unchanged' });
+
+    // The unreviewed pack still holds the old name, so the commit is still blocked.
+    const blocked = delta('--worktree');
+    expect(blocked.status).toBe(1);
+    expect(blocked.stdout).toContain(KEY + ' (1 pack(s))');
+    expect(strandedPacks()).toEqual(['stale']);
+
+    // Re-translating that pack is the other accepted evidence; now nothing is stranded.
+    writePack('stale', 'Aides pour écrire');
+    const clear = delta('--worktree');
+    expect(clear.stdout).toContain('1 translation(s) updated in this commit, 1 covered by a review record');
+    expect(clear.status).toBe(0);
+    expect(strandedPacks()).toEqual([]);
+  }, 120000);
+
+  it('ignores a record made for other English or for another translation', () => {
+    rename();
+    writePack('stale', 'Aides pour écrire');
+    writeJson(REL_LEDGER, { kept: { [KEY]: ledgerEntry(OLD_EN, KEPT_VALUE) } });
+    expect(delta('--worktree').status).toBe(1);
+    expect(strandedPacks()).toEqual(['kept']);
+
+    writeJson(REL_LEDGER, { kept: { [KEY]: ledgerEntry(NEW_EN, STALE_VALUE) } });
+    expect(delta('--worktree').status).toBe(1);
+    expect(strandedPacks()).toEqual(['kept']);
+
+    writeFileSync(at(REL_LEDGER), '{ not json');
+    expect(delta('--worktree').status).toBe(1);
+    expect(strandedPacks()).toEqual(['kept']);
+
+    // The English moves again after the review: the record stops counting.
+    writeJson(REL_LEDGER, { kept: { [KEY]: ledgerEntry(NEW_EN, KEPT_VALUE) } });
+    expect(delta('--worktree').status).toBe(0);
+    writeEnglish('Writing Helpers');
+    writeBaseline('Writing Helpers');
+    expect(delta('--worktree').status).toBe(1);
+    expect(strandedPacks()).toEqual(['kept']);
+  }, 120000);
+
+  it('in hook mode needs the record, and the reviewed value, to be in the commit', () => {
+    rename();
+    writePack('stale', 'Aides pour écrire');
+    writeJson(REL_LEDGER, { kept: { [KEY]: ledgerEntry(NEW_EN, KEPT_VALUE) } });
+    git('add', REL_UI, REL_BASELINE, 'lang/stale.js');
+
+    // The record exists on disk only.
+    const unstaged = delta();
+    expect(unstaged.status).toBe(1);
+    expect(unstaged.stdout).toContain('matching review record on disk that is not in this commit');
+    expect(strandedPacks()).toEqual(['kept']);
+
+    git('add', REL_LEDGER);
+    const staged = delta();
+    expect(staged.stdout).toContain('1 covered by a review record');
+    expect(staged.status).toBe(0);
+
+    // A reviewed value that is only on disk: the commit would still ship the old one.
+    const diskOnly = 'Soutiens à l\u2019écriture';
+    writePack('kept', diskOnly);
+    writeJson(REL_LEDGER, { kept: { [KEY]: ledgerEntry(NEW_EN, diskOnly) } });
+    git('add', REL_LEDGER);
+    expect(delta().status).toBe(1);
+    expect(strandedPacks()).toEqual(['kept']);
+  }, 120000);
+
+  it('refuses a review record for a string that is neither stale nor newly reworded', () => {
+    const before = tool('record_pack_translation_review.cjs', ['--lang=kept', '--key=' + KEY]);
+    expect(before.status).not.toBe(0);
+    expect(before.stdout).toContain('no review record needed');
+
+    rename();
+    const untouched = tool('record_pack_translation_review.cjs', ['--lang=kept', '--key=misc.z']);
+    expect(untouched.status).not.toBe(0);
+    expect(untouched.stdout).toContain('its English is unchanged since HEAD; no review record needed');
+
+    const dryRun = tool('record_pack_translation_review.cjs', ['--lang=kept', '--key=' + KEY]);
+    expect(dryRun.stdout).toContain('1 to record');
+    expect(dryRun.stdout).toContain('DRY RUN');
+    expect(dryRun.status).toBe(0);
+    expect(JSON.parse(readFileSync(at(REL_LEDGER), 'utf8'))).toEqual({});
+  }, 120000);
 });
 
 // 4. classify_stale_drift.cjs — the tool that decides which stale keys are cosmetic (and

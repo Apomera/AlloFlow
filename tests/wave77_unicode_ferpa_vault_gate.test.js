@@ -168,7 +168,11 @@ describe('Wave 77 — Non-Latin Submission Unblocking, Shared-Device FERPA Isola
     const lmSrc = readBuilt('view_lesson_map_source.jsx');
     const s = lmSrc.indexOf('const _LM_STOPWORDS =');
     const e = lmSrc.indexOf('function _lmReadRecentToolIds', s);
-    const extractTerms = new Function(lmSrc.slice(s, e) + '\nreturn _lmExtractKeyTerms;')();
+    // _lmExtractKeyTerms now strips reference sections first (_lmStripRefsForMetrics); the real helper comes with it.
+    const refsAt = lmSrc.indexOf('function _lmStripRefsForMetrics(text) {');
+    expect(refsAt, '_lmStripRefsForMetrics').toBeGreaterThan(-1);
+    const stripRefs = lmSrc.slice(refsAt, lmSrc.indexOf('\n}', refsAt) + 2);
+    const extractTerms = new Function(stripRefs + '\n' + lmSrc.slice(s, e) + '\nreturn _lmExtractKeyTerms;')();
     const arTerms = extractTerms('التمثيل الضوئي عملية مهمة في النباتات الخضراء والنباتات تنتج الأكسجين');
     expect(arTerms.length).toBeGreaterThanOrEqual(3);
     const zhTerms = extractTerms('光合作用是绿色植物利用叶绿体将阳光转化为化学能量的重要过程');

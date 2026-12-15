@@ -149,8 +149,12 @@ describe('Wave 60: Static CSP, Script Counts, Zero Inline Styles, and Zero Raw U
       { file: 'packets-read-along.html', expectedScripts: 11, allowHeadCspUrls: true },
       // 2026-12-12: packets-stem-lab.html has 9 initial scripts (packets_read_aloud_stem_lab.js loads on demand).
       { file: 'packets-stem-lab.html', expectedScripts: 9, allowHeadCspUrls: false },
-      { file: 'packets-results.html', expectedScripts: 5, allowHeadCspUrls: false },
+      // 2026-12-14: six since 47369aed58 added packets_station_bilingual.js (list pinned below and by packets_results_page.test.js).
+      { file: 'packets-results.html', expectedScripts: 6, allowHeadCspUrls: false },
     ];
+    expect([...new JSDOM(read('packets-results.html')).window.document.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual([
+      'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js',
+    ]);
     const rawUrls = /(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i;
 
     for (const spec of pageSpecs) {

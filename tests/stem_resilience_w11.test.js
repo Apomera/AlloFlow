@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { sliceBetween } from './helpers/anchored_slice.js';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const acorn = require('acorn');
@@ -156,11 +157,11 @@ describe('W11-2 STEM behavior, silent-catch, and dark-mode static invariants', (
     expect(a11yCss).toContain('--allo-vp-dialog-shadow');
 
     const rootMod = readFileSync(resolve(ROOT, 'visual_panel_module.js'), 'utf8');
-    for (const mirror of [
+    for (const mirror of presentCopies([
       'desktop/web-app/public/visual_panel_module.js',
       'desktop/web-app/build/visual_panel_module.js',
       'desktop/app-build/visual_panel_module.js',
-    ]) {
+    ])) {
       expect(readFileSync(resolve(ROOT, mirror), 'utf8')).toBe(rootMod);
     }
   });

@@ -349,7 +349,10 @@ describe('Other Resources Polish — Wave 82 (ConceptGraph3D, ResearchLaneScient
   it('4. live_polling_module.js: 4-way mirror, 112/112 buttons typed, scoped WCAG CSS, IME/modifier focus-trap guard, and 0 axe violations', async () => {
     assertFourWayParity('live_polling_module.js');
     const audit = auditModuleAst('live_polling_module.js');
-    expect(audit.totalReactBtn).toBe(112);
+    // 2026-12-14: 113, was 112. 4f44d6326a (12-13, Teaching Workspace / Live Dock) added the typed
+    // "Curate" button that sends a poll response to the Teaching Workspace; pinned so the count stays anchored.
+    expect(audit.totalReactBtn).toBe(113);
+    expect(audit.src).toMatch(/ce\('button', \{\s*type: 'button',\s*'data-poll-send-to-teaching-workspace': row\.uid,/);
     expect(audit.untypedNonForm).toBe(0);
     expect(audit.dupType).toBe(0);
     expect(audit.rangesMissingVt).toBe(0);

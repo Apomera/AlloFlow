@@ -13,6 +13,12 @@ const read = (f) => readFileSync(f, 'utf-8');
 const header = read('view_header_source.jsx');
 const voiceHelpers = header.slice(header.indexOf('const _hdrVoiceSamples'), header.indexOf('function _hdrHardAiPolicyBlocked'));
 const previewCode = header.slice(header.indexOf('  const requestVoicePreviewAudio'), header.indexOf('  const piperIsSaved ='));
+// 2026-12-14: 47369aed58 sends the preview toasts through the header's own tr(key, fallback, params),
+// so the harness runs the real tr with a t() that has no translation (it echoes the key).
+const trStart = header.indexOf('  const tr = (key, fallback, params) => {');
+const trEnd = header.indexOf('  const chooseVoiceInputEngine', trStart);
+if (trStart === -1 || trEnd < trStart) throw new Error('missing header tr helper');
+const trCode = header.slice(trStart, trEnd);
 
 function previewHarness(overrides = {}) {
   const speechSynthesis = { speak: vi.fn(), getVoices: () => [] };
@@ -26,6 +32,7 @@ function previewHarness(overrides = {}) {
     _hdrHardAiPolicyBlocked: () => false,
     _hdrIsGlobalMuted: () => false,
     voiceText: (_, fallback) => fallback,
+    t: (key) => key,
     addToast: vi.fn(),
     voiceSpeed: 1.5,
     voiceVolume: .7,
@@ -41,7 +48,7 @@ function previewHarness(overrides = {}) {
     },
     ...overrides,
   };
-  const previewVoice = new Function(...Object.keys(scope), voiceHelpers + previewCode + '\nreturn previewVoice;')(...Object.values(scope));
+  const previewVoice = new Function(...Object.keys(scope), voiceHelpers + trCode + previewCode + '\nreturn previewVoice;')(...Object.values(scope));
   scope.audio = [];
   return { ...scope, previewVoice };
 }

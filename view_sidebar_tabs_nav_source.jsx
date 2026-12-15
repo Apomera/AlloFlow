@@ -313,7 +313,7 @@ function WorkspaceStudentStatus({
       {!isTeacherMode && activeSessionCode && connected && (
           <div className={`${studentLobbyStyles.panel} p-4 rounded-3xl mb-4 flex items-center justify-between animate-in slide-in-from-top-4`}>
               <div className="flex items-center gap-3">
-                  <div className={`${studentLobbyStyles.icon} p-2 rounded-full`}><Users size={20} className="animate-pulse"/></div>
+                  <div className={`${studentLobbyStyles.icon} p-2 rounded-full`}><Users size={20} className="animate-pulse motion-reduce:animate-none"/></div>
                   <div>
                       <h3 className="font-bold text-sm">{t('session.lobby_title')}</h3>
                       <p className={`text-xs ${studentLobbyStyles.subText}`}>{t('session.lobby_waiting')}</p>

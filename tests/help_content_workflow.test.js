@@ -117,9 +117,17 @@ describe('Help Mode before Spotlight is ready', () => {
     await h.ready();
     expect(h.show).toHaveBeenCalledOnce();
     expect(h.show.mock.calls[0][0]).toBe(h.last);
-    expect(h.disabled.disabled).toBe(false);
+    // 2026-12-14: Help Mode no longer enables disabled controls (cf737513fd, "Inspect pointer releases without
+    // enabling them"). They stay disabled; a primary-button pointer release on one is what gets described.
+    const release = () => h.disabled.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, cancelable: true, button: 0 }));
+    expect(h.disabled.disabled).toBe(true);
+    release();
+    expect(h.show).toHaveBeenCalledTimes(2);
+    expect(h.show.mock.calls[1][0]).toBe(h.disabled);
     h.close();
     expect(h.disabled.disabled).toBe(true);
+    release();
+    expect(h.show).toHaveBeenCalledTimes(2);
     expect(document.getElementById('help-mode-styles')).toBeNull();
     h.first.click();
     expect(h.action).toHaveBeenCalledOnce();

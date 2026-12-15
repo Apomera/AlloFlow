@@ -105,9 +105,9 @@ describe('Other resources polish wave 46 (SEL Hub Quartet: Land & Place, Underst
 
     expect(document.getElementById('allo-landplace-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-landplace')).toBeTruthy();
-    const backBtn = host.querySelector('button[aria-label="Back to SEL Hub"]');
-    expect(backBtn.getAttribute('type')).toBe('button');
-    expect(backBtn.style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     await runAxe(host);
 
     // IME-guarded ArrowRight should NOT switch tabs
@@ -183,7 +183,8 @@ describe('Other resources polish wave 46 (SEL Hub Quartet: Land & Place, Underst
     expect(host.querySelector('.selh-trauma')).toBeTruthy();
     const untyped = Array.from(host.querySelectorAll('button')).filter((b) => b.getAttribute('type') !== 'button');
     expect(untyped).toEqual([]);
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a removed the per-tool back button (see the note in the first test of this file).
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     expect(host.querySelector('button[aria-label*="Types of trauma"]').style.minHeight).toBe('44px');
     await runAxe(host);
 
@@ -262,7 +263,8 @@ describe('Other resources polish wave 46 (SEL Hub Quartet: Land & Place, Underst
 
     expect(document.getElementById('allo-opp-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-opp')).toBeTruthy();
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a removed the per-tool back button (see the note in the first test of this file).
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     await runAxe(host);
 
     // ArrowRight switches My profile -> Edit with focus transfer
@@ -357,7 +359,8 @@ describe('Other resources polish wave 46 (SEL Hub Quartet: Land & Place, Underst
 
     expect(document.getElementById('allo-via-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-via')).toBeTruthy();
-    expect(host.querySelector('button[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a removed the per-tool back button (see the note in the first test of this file).
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
     await runAxe(host);
 
     // ArrowRight moves Overview -> Self-Sort with focus transfer

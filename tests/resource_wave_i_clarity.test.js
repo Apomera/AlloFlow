@@ -152,10 +152,14 @@ describe('Wave I Resource Clarity, Reading Settings, Privacy Safety, SSR & Help 
       sha8Map[mod] = createHash('sha256').update(readFileSync(resolve(process.cwd(), mod))).digest('hex').slice(0, 8);
     }
 
+    const walkthroughSha8 = createHash('sha256').update(readFileSync(resolve(process.cwd(), 'udl_walkthrough_module.js'))).digest('hex').slice(0, 8);
     const releaseIds = [];
     for (const h of hostFiles) {
       const src = readFileSync(resolve(process.cwd(), h), 'utf8');
-      expect(src, `${h} udl_walkthrough fixed pin`).toContain('udl_walkthrough_module.js?v=uw080307');
+      // 2026-12-14: the fixed token uw080307 was retired in e35c2905db (2026-12-03); the module is
+      // content-pinned now, as tests/pd_walkthrough_bridge.test.js and core_udl_views_phase8 require.
+      expect(src, `${h} udl_walkthrough content pin`).toContain(`udl_walkthrough_module.js?v=${walkthroughSha8}`);
+      expect(src, `${h} retired udl_walkthrough token`).not.toContain('udl_walkthrough_module.js?v=uw080307');
       for (const mod of pinnedMods) {
         expect(src, `${h} pin for ${mod}`).toContain(`${mod}?v=${sha8Map[mod]}`);
       }

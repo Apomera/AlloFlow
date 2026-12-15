@@ -37,7 +37,8 @@ describe('Word Sounds appearance in the browser', () => {
       expect(await stage.locator('.awp-word').evaluate(el => getComputedStyle(el).fontFamily)).toContain('Georgia');
       const before = await stage.locator('.awp-word').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
       await player.locator('.awp-appearance-panel > summary').click();
-      await player.getByLabel('Card text size', { exact: true }).selectOption('1.4');
+      // 2026-12-14: 47369aed58 added an A-/A+ group to the player toolbar with the same name, so ask for the select by role.
+      await player.getByRole('combobox', { name: 'Card text size', exact: true }).selectOption('1.4');
       expect(await stage.locator('.awp-word').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(before * 1.3);
       expect(await stage.locator('.awp-definition').textContent()).toBe('A plant part that catches sunlight.');
       await player.getByLabel('Card font', { exact: true }).selectOption('default');

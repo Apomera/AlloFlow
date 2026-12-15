@@ -83,7 +83,7 @@ describe('C. options Listen has an on-demand TTS fallback (was a dead branch)', 
     it(`view ${name}: plays opt.audio when present, else synthesizes the option text`, () => {
       expect(s).toMatch(/adventure-option-/);
       // the old dead gate (render only when opt.audio) must be gone as a RENDER condition
-      expect(s).not.toMatch(/opt\?\.audio && \(\s*\n?\s*<button|opt\.audio && \/\*#__PURE__\*\//);
+      expect(s).not.toMatch(/opt\?\.audio && \(\s*\n?\s*<button|opt\.audio\s*&&\s*\/\*#__PURE__\*\//);
     });
   }
 });
@@ -112,7 +112,8 @@ describe('D. free-response Strategy Hint is useful, retryable, and reward-neutra
       expect(s).not.toMatch(/half XP this turn|Need a nudge|Ask for a nudge/);
       expect(s).toContain('renderStrategyHintCard');
       expect(s).toContain('hint_button_helper');
-      expect(s).toMatch(/hintUsedTurn === adventureState\.turnCount/);
+      // Spacing around operators is optional: the view module is printed compactly since 311a3ff572 (2026-12-13).
+      expect(s).toMatch(/hintUsedTurn\s*===\s*adventureState\.turnCount/);
     });
   }
   it('ANTI: hint wrapper delegates source, draft, objective, mode, and language context', () => {
@@ -196,7 +197,7 @@ describe('G. defeat is not celebrated', () => {
   for (const [name, s] of [['source', VIEW_SRC], ['module', VIEW_MOD]]) {
     it(`view ${name}: energy-death game-over suppresses confetti/trophy and shows the defeat treatment`, () => {
       expect(s).toMatch(/_isDefeat/);
-      expect(s).toMatch(/!_isDefeat && /); // confetti gated
+      expect(s).toMatch(/!_isDefeat\s*&&\s*adventureState\.canStartSequel\s*&&[^;]{0,160}ConfettiExplosion/); // confetti gated
       expect(s).toMatch(/game_over_defeat|Out of energy — the journey ends here/);
     });
   }

@@ -54,6 +54,7 @@ describe('everything else is left alone', () => {
       .toBe('<p>&lt;span lang="en"&gt;a <span lang="fr">b</span></p>');
   });
   it('wired into the deterministic WCAG fixes before fixLangSpans', () => {
-    expect(src.includes("try { result = _alloRestoreEscapedLangSpans(result).html; } catch (e) { warnLog('[Det WCAG] restoreEscapedLangSpans failed:', e?.message); }\n    try { result = fixLangSpans(result).html; }")).toBe(true);
+    // 2026-12-14: cf737513fd also records the failure (_recordPipelineNonFatal) in each catch. Order and warning unchanged.
+    expect(src).toMatch(/try \{ result = _alloRestoreEscapedLangSpans\(result\)\.html; \} catch \(e\) \{ (?:_recordPipelineNonFatal\('runDeterministicWcagFixes', 'restore_lang_spans'\); )?warnLog\('\[Det WCAG\] restoreEscapedLangSpans failed:', e\?\.message\); \}\n    try \{ result = fixLangSpans\(result\)\.html; \}/);
   });
 });

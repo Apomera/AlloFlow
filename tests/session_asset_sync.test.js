@@ -347,6 +347,11 @@ describe('session resource asset sync', () => {
   });
 
   it('externalizes word-sounds pack media (jsonref) and hydrates it back intact', async () => {
+    // 2026-12-14: uploadSessionAssets refuses a word-sounds pack until the readiness contract is present
+    // (6a0c487492, 2026-10-05; HostHandlers supplies it in the app). Load the real contract, as
+    // tests/word_sounds_delivery_roundtrip.test.js does, so its portable() runs on this pack.
+    loadAlloModule('word_sounds_readiness_contract.js');
+    expect(typeof window.AlloModules.WordSoundsReadiness.portable).toBe('function');
     const ttsAssets = {};
     for (let i = 0; i < 40; i++) ttsAssets[`word${i}`] = { mime: 'audio/webm', base64: 'Q'.repeat(2000) };
     const packWord = {

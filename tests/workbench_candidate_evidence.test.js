@@ -120,6 +120,15 @@ const viewAt = view.indexOf('function PdfAuditView(props) {');
 if (viewAt < 0 || viewAt > workbenchAt) throw new Error('PdfAuditView not found before the Workbench');
 const viewT = viewCut('function _pdfSafeT(tFn, key, english, params) {', '\nfunction ') + '\n' +
   viewCut('const __t = (key, english, params) =>', '\n', viewAt) + '\n';
+// 2026-12-14: 311a3ff572 put the handler on a remediation-operation ticket. It begins one, drops a result whose
+// ticket is no longer current, and commits changed HTML through _commitHtmlPendingVerification; callback-only
+// evidence still goes through _commitAsyncHtmlIfCurrent. The real owner and pending commit are cut from source.
+const viewOps = viewCut('function _alloCreateRemediationOperationOwner(options) {', '\n}\n') + '\n}\n' +
+  'const _owner = _alloCreateRemediationOperationOwner({ getDocumentEpoch: () => 1, captureHtmlToken: _captureAsyncHtmlToken, isDocumentCurrent: (epoch) => epoch === 1 });\n' +
+  'const _beginRemediationOperation = (kind, ownsPdfFixLoading, metadata) => _owner.begin({ ...(metadata || {}), kind: String(kind || "remediation"), ownsPdfFixLoading: ownsPdfFixLoading !== false });\n' +
+  'const _remediationOperationIsCurrent = (ticket) => _owner.isCurrent(ticket);\n' +
+  'const _completeRemediationOperation = (ticket) => _owner.complete(ticket);\n' +
+  viewCut('  const _commitHtmlPendingVerification = (operationTicket, nextHtml, metadata) => {', '\n  };\n', viewAt) + '\n  };\n';
 function host(run, { stale = false, reAuditThrows = false } = {}) {
   let current = { accessibleHtml: ORIGINAL, candidateRejectionCount: 3, candidateRejections: [{ pass: 1, ...RECORD }] };
   const initial = current, commits = [], attempted = [];
@@ -138,8 +147,15 @@ function host(run, { stale = false, reAuditThrows = false } = {}) {
     _reauditAndScore: async () => { if (reAuditThrows) throw new Error('Post-commit audit failed'); return { ok: true }; },
     window: { AlloModules: { RemediationReview: Review } },
     console: { info() {}, warn() {}, error() {} },
+    _modalHasActiveWork: () => false,
+    pdfFixResultRef: { get current() { return current; } },
+    // UI resets the pending commit makes after a changed-HTML commit; evidence does not pass through them.
+    _viewEnforceVerificationHtmlBinding: (result) => result, _docPipeline: null,
+    setLastTaggedValidation: () => {}, setVeraPdfResult: () => {}, setVeraPdfAutoSkipped: () => {}, setVisualQaResult: () => {},
+    _selectTaggedArtifact: () => {}, _setLastTaggedDelivery: () => {},
+    _reviewedHtmlSnapshotRef: { current: null }, setHumanReviewChecked: () => {}, setEditedSinceReview: () => {},
   };
-  const invoke = new Function(...Object.keys(deps), viewT + 'return async (e) => {' + viewBody + '\n};')(...Object.values(deps));
+  const invoke = new Function(...Object.keys(deps), viewT + viewOps + 'return async (e) => {' + viewBody + '\n};')(...Object.values(deps));
   return { run: () => invoke({ preventDefault() {} }), get current() { return current; }, initial, commits, attempted, token };
 }
 function emitTwo(control) { for (let i = 1; i <= 2; i++) control.onPassEvidence({ candidateRejectionCount: 1, candidateRejections: [{ pass: 1, ...RECORD, chunkId: String(i) }] }); }

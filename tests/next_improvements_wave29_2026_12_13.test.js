@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -67,7 +68,12 @@ describe('Wave 29 Enhancements — Sound Skills Check TTS Post-Start Watchdog, P
     const modSrc = read('word_practice_module.js');
     for (const src of [uiSrc, modSrc]) {
       expect(src).toContain('@media print{.awp-overlay{position:static;background:#fff;padding:0}');
-      expect(src).toContain('.awp-player .awp-controls,.awp-player .awp-footer,.awp-player .awp-status,.awp-player .awp-appearance-panel,.awp-player .awp-key-help,.awp-player .awp-anno-tools{display:none!important}');
+      // The rule that hides player chrome on paper has grown since (stage dots, timer bar, overlays);
+      // each of these must still be in it, wherever it sits in the list.
+      const hideRule = /((?:\.awp-player \.[\w-]+,?)+)\{display:none!important\}/.exec(src.slice(src.indexOf('@media print{.awp-overlay{')));
+      expect(hideRule, 'print rule that hides the player chrome').not.toBeNull();
+      const hidden = hideRule[1].split(',');
+      for (const cls of ['controls', 'footer', 'status', 'appearance-panel', 'key-help', 'anno-tools']) expect(hidden, cls).toContain('.awp-player .awp-' + cls);
       expect(src).toContain('.awp-player>.awp-stage{min-height:0;max-height:none;overflow:visible;border:2px solid #000;box-shadow:none;background:#fff!important;color:#000!important}');
     }
     const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -133,7 +139,7 @@ describe('Wave 29 Enhancements — Sound Skills Check TTS Post-Start Watchdog, P
       'word_practice_module.js',
       'packets-print-cards.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of files) {
       const rootHash = sha256(f);
       for (const m of mirrors) {

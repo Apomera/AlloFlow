@@ -137,8 +137,12 @@ describe('Document Builder text-entry dialogs', () => {
     expect(source).toContain('const eqSavedRange = eqSel?.rangeCount ? eqSel.getRangeAt(0).cloneRange() : null;');
     expect(source).toContain('s2.addRange(eqSavedRange);');
     // Find & Replace computes exact ordinal and resets cursor on Replace All
-    expect(source).toContain('setFindMatchState({ count: totalMatches, current: exactCurrent });');
-    expect(source).toContain('findCursorRef.current = { node: null, offset: 0 };');
+    // 2026-12-14: cf737513fd rebuilt Find on a list of DOM Ranges (findRanges). The ordinal is
+    // the index of the selected Range in that list, the cursor is the Range itself, and
+    // Replace All clears it and recounts with no current match.
+    expect(source).toContain('const countFindMatches = React.useCallback((doc, needle) => findRanges(doc, needle).length, [findRanges]);');
+    expect(source).toContain('findCursorRef.current = range.cloneRange();\n    setFindMatchState({ count: ranges.length, current: index + 1 });');
+    expect(source).toMatch(/findCursorRef\.current = null;\s*\n\s*setFindDocumentRevision\(\(value\) => value \+ 1\);\s*\n\s*setFindMatchState\(\{ count: countFindMatches\(doc, needle\), current: 0 \}\);/);
     // Navigation pane splitter supports Home/End and registers drag cleanup
     expect(source).toContain("else if (event.key === 'Home') { event.preventDefault(); setNavigationPaneWidth(180); }");
     expect(source).toContain("else if (event.key === 'End') { event.preventDefault(); setNavigationPaneWidth(420); }");

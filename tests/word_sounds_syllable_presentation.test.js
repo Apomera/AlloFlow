@@ -68,7 +68,10 @@ describe('syllable prompt uses the correct unit', () => {
   // with no window.__alloUseBionic the real fallback hook reports "off".
   const bionicSource = between('      const wsBionicHookRef = React.useRef(', '      React.useEffect(() => {\n        loadWordAudioBank();');
   if (!bionicSource.includes('      const wsBt = (text) =>')) throw new Error('Missing production boundary: const wsBt');
-  const promptSource = bionicSource + between('      const renderPrompt =', '      const playSegmentationSequence =');
+  // 2026-12-14: cf737513fd lets the prompt offer a slow replay. renderPrompt calls renderPracticeReplay, declared just
+  // above it, so the cut starts there and the real helper runs too (a practice session at the usual pace, not editing).
+  const promptSource = bionicSource + between('      const renderPracticeReplay =', '      const playSegmentationSequence =');
+  if (!promptSource.includes('      const renderPrompt =')) throw new Error('Missing production boundary: const renderPrompt');
   const nodes = node => node && typeof node === 'object' ? [node, ...node.children.flat(Infinity).flatMap(nodes)] : [];
   const React = { createElement: (type, props, ...children) => ({ type, props: props || {}, children }), useRef: initial => ({ current: initial }) };
   function render(activity) {
@@ -76,7 +79,8 @@ describe('syllable prompt uses the correct unit', () => {
       wordSoundsPhonemes: { word: 'cat', phonemes: ['k', 'a', 't'], phonemeCount: 3 },
       getEffectiveImageMode: () => 'alwaysOn', getEffectiveTextMode: () => 'off', showImageForCurrentWord: true, showWordText: false,
       isPlayingAudio: false, isProbeMode: false, ts: () => '', t: () => '', Volume2: 'volume-icon', Ear: 'ear-icon',
-      handleAudio: vi.fn(), playBlending: vi.fn(), submissionLockRef: { current: false } };
+      handleAudio: vi.fn(), playBlending: vi.fn(), submissionLockRef: { current: false },
+      isFixedForm: false, isEditing: false, ttsSpeed: 1 };
     return new Function(...Object.keys(env), promptSource + '\nreturn renderPrompt();')(...Object.values(env));
   }
   const phonemeBoxes = tree => nodes(tree).filter(node => node.props.className === 'w-8 h-8 bg-slate-100 rounded-lg animate-pulse motion-reduce:animate-none');
@@ -85,6 +89,8 @@ describe('syllable prompt uses the correct unit', () => {
     const tree = render(activity);
     expect(nodes(tree).some(node => node.type === 'img')).toBe(true);
     expect(phonemeBoxes(tree)).toHaveLength(0);
+    // The real replay helper ran: one "Hear it slowly" button where the activity has it, none in syllable blending.
+    expect(nodes(tree).map(node => node.props['data-ws-practice-replay']).filter(Boolean)).toEqual(activity === 'syllable_blending' ? [] : ['slow']);
   });
 
   it('keeps the existing phoneme support for segmentation', () => {

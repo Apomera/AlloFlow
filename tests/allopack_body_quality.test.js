@@ -11,18 +11,22 @@ describe('Body Systems aligned investigation',()=>{
  it('keeps the native lesson content of the retired text edition, apart from pictures and picture directions',()=>{
   // The text-only edition was retired 2026-11-02. Digests of its picture-free resources, pinned from git HEAD
   // (allopacks/body_systems_grade6.allopack.json); a deliberate content edit must re-pin the changed resource.
-  const source={"bs-directions":"31d179230dd926d9","bs-reading":"4d82c1f91f1b5618","bs-glossary":"bdfc14e1ad3e1e22","bs-anchor":"1fa0592d7fcc18df","bs-outline":"81461c8e80985152","bs-memory":"0c3bd5dc1976813d","bs-sort":"c82aa19892ae4c71","bs-quiz":"075d3f2f25b9e8c7","bs-notes":"7a99e162fe3fce60","bs-faq":"2a061c87baf804c0","bs-challenge":"754888760b5af15e"};
+  // 2026-12-14: bs-challenge re-pinned (was 754888760b5af15e). The 2026-12-12 pedagogical-flag remediation
+  // (fa4ff5a8f9) reworded its brief in plainer language; the case data and the four limits are unchanged.
+  const source={"bs-directions":"31d179230dd926d9","bs-reading":"4d82c1f91f1b5618","bs-glossary":"bdfc14e1ad3e1e22","bs-anchor":"1fa0592d7fcc18df","bs-outline":"81461c8e80985152","bs-memory":"0c3bd5dc1976813d","bs-sort":"c82aa19892ae4c71","bs-quiz":"075d3f2f25b9e8c7","bs-notes":"7a99e162fe3fce60","bs-faq":"2a061c87baf804c0","bs-challenge":"39fa97978de1c0a9"};
   for(const [id,hash] of Object.entries(source)){const actual=clean(pack.history.find(x=>x.id===id));if(actual.type==='directions'){expect(actual.data.body).toContain('\n\nPicture panels:');actual.data.body=actual.data.body.split('\n\nPicture panels:')[0];}expect(digest(actual),id).toBe(hash);}
  });
  for(const [edition,p] of [['current',pack]]){
   it(edition+' supplies complete fictional data for the required calculations',()=>{
-   const c=get(p,'applied-challenge');expect(c.brief.context).toContain('not measurements of real people');
-   const rows=[...c.brief.context.matchAll(/Case ([ABC]): rest (\d+) \/ (\d+); just after (\d+) \/ (\d+); two minutes after (\d+) \/ (\d+)/g)];
+   // 2026-12-14: wording follows the plain-language rewrite of fa4ff5a8f9 ("made-up ... not from real people",
+   // "right after", "exact time a body settles down"); the numbers and the limits asserted are the same.
+   const c=get(p,'applied-challenge');expect(c.brief.context).toContain('made-up class data');expect(c.brief.context).toContain('not from real people');
+   const rows=[...c.brief.context.matchAll(/Case ([ABC]): rest (\d+) \/ (\d+); right after (\d+) \/ (\d+); two minutes after (\d+) \/ (\d+)/g)];
    expect(rows.map(row=>[row[1],...row.slice(2).map(Number).map(n=>n*4)])).toEqual([
     ['A',16,72,24,96,16,76],['B',12,68,20,88,16,72],['C',16,80,20,92,16,80]
    ]);
    expect(c.instructions).toContain('No exercise or personal measurements');expect(c.brief.criteria.join(' ')).not.toContain('volunteers');
-   expect(c.brief.openQuestions.join(' ')).toContain('exact time of recovery');expect(c.brief.constraints.join(' ')).toContain('prove a causal mechanism');
+   expect(c.brief.openQuestions.join(' ')).toContain('exact time a body settles down');expect(c.brief.constraints.join(' ')).toContain('prove a causal mechanism');
   });
   it(edition+' retains references and marks revised claims pending review with matching hashes',()=>{
    const m=get(p,'memory-aid'),c=get(p,'applied-challenge');

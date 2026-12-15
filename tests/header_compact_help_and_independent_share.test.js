@@ -110,7 +110,9 @@ describe('Documents menu stays focused on document export (no class Student QR c
     expect(docs).not.toContain("export_menu.section_student_qr");
     expect(docs).not.toContain("export_menu.homework_qr");
     expect(docs).toContain("export_menu.document_builder");
-    expect(docs).toContain("export_menu.section_print");
-    expect(docs).toContain("export_menu.section_digital");
+    // 12-14: the per-format rows left the menu; Document Builder names the formats instead.
+    expect(docs).toContain("export_menu.document_builder_formats");
+    expect(docs).not.toContain("export_menu.section_print");
+    expect(docs).not.toContain("export_menu.section_digital");
   });
 });

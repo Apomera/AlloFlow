@@ -247,6 +247,28 @@
     return { endpoint: check.url, code: code, roomKey: roomKey, openedAt: Date.now() };
   }
 
+  // 2026-12-14: a check a teacher can run before class. Says in plain words which part is wrong: the address,
+  // the kind of script, or the token. Opens no room and sends nothing about students.
+  async function testConnection(opts) {
+    var check = validateEndpoint(opts && opts.endpoint);
+    if (!check.ok) throw new Error(check.error);
+    var admin = String((opts && opts.adminToken) || '').trim();
+    if (!admin) throw new Error('Enter your private token. It was filled in when you made the script; it is also inside the script you pasted into Google, on the line PRECONFIGURED_ADMIN_TOKEN.');
+    var hello;
+    try {
+      hello = await postJson(check.url, { a: 'hello' }, opts && opts.fetch);
+    } catch (err) {
+      throw new Error('Could not reach that address. In Google, check Deploy > Manage deployments: the web app must be deployed, and Who has access must allow your students (Anyone, if your school IT approves). Then copy the address ending in /exec again.');
+    }
+    if (!hello || hello.lite !== true) throw new Error('That address answered, but it is not a Mailbox Lite script. If it is your full Class Mailbox, use "Make private links with automatic returns" above instead.');
+    var auth = await postJson(check.url, { a: 'auth', admin: admin }, opts && opts.fetch);
+    if (!auth || auth.admin !== true) {
+      if (auth && auth.claimed === false) throw new Error('The script answered, but it has no token inside it. Choose Make my script here, paste that copy over the code in Google, then Deploy > Manage deployments > edit > New version.');
+      throw new Error('The script answered, but it did not accept this token. Use the token from the script you deployed (the line PRECONFIGURED_ADMIN_TOKEN), or open your saved connection file.');
+    }
+    return { ok: true, endpoint: check.url, version: Number(hello.v) || 0 };
+  }
+
   async function pollReturns(opts) {
     var check = validateEndpoint(opts && opts.endpoint);
     if (!check.ok) throw new Error(check.error);
@@ -512,6 +534,11 @@
     var copyCodeBtn = $('lite-copy-code');
     var copyManifestBtn = $('lite-copy-manifest');
     var scriptStatusEl = $('lite-script-status');
+    var testBtn = $('lite-test');
+    var saveConnBtn = $('lite-save-conn');
+    var loadConnBtn = $('lite-load-conn');
+    var connFile = $('lite-conn-file');
+    var useSavedBtn = $('lite-use-saved');
 
     var state = {
       dirHandle: null,
@@ -720,19 +747,27 @@
     if (genScriptBtn) {
       genScriptBtn.addEventListener('click', function () {
         var src = root && (root.AlloMailboxLiteSource || root.ALLOFLOW_MAILBOX_LITE_SOURCE);
-        if (!src || !src.codeGs || !src.appsscriptJson) {
+        // 2026-12-14: the bundle names the manifest manifestJson (build_mailbox_lite_module.cjs); this read only
+        // appsscriptJson, so the button always said the bundle was not loaded.
+        var manifestText = src ? (src.manifestJson || src.appsscriptJson) : '';
+        if (!src || !src.codeGs || !manifestText) {
           if (scriptStatusEl) scriptStatusEl.textContent = 'Mailbox Lite script bundle is not loaded on this page.';
           return;
         }
         var bytes = new Uint8Array(20);
         getCrypto().getRandomValues(bytes);
-        var freshToken = 'lite1_' + bytesToHex(bytes);
+        // A token already filled in is kept, so an updated script still matches the page and the deployment.
+        var current = tokenInput ? tokenInput.value.trim() : '';
+        var kept = ADMIN_TOKEN_RE.test(current);
+        var freshToken = kept ? current : 'lite1_' + bytesToHex(bytes);
         state.generatedCode = src.codeGs.replace("var PRECONFIGURED_ADMIN_TOKEN = '';", "var PRECONFIGURED_ADMIN_TOKEN = '" + freshToken + "';");
-        state.generatedManifest = src.appsscriptJson;
+        state.generatedManifest = manifestText;
         if (tokenInput) tokenInput.value = freshToken;
         if (copyCodeBtn) copyCodeBtn.disabled = false;
         if (copyManifestBtn) copyManifestBtn.disabled = false;
-        if (scriptStatusEl) scriptStatusEl.textContent = 'Generated a fresh Mailbox Lite script with zero Google Drive scopes ("oauthScopes": []). Copy Code.gs and appsscript.json into script.google.com, deploy as Web app, then paste your /exec URL above.';
+        if (scriptStatusEl) scriptStatusEl.textContent = kept
+          ? 'Your script is ready and keeps the token already filled in below. Next: choose Copy the script.'
+          : 'Your script is ready, and your private token is filled in below. Next: choose Copy the script, then go on to step 2.';
       });
     }
 
@@ -740,7 +775,7 @@
       copyCodeBtn.addEventListener('click', async function () {
         if (!state.generatedCode || !navigator.clipboard) return;
         await navigator.clipboard.writeText(state.generatedCode);
-        if (scriptStatusEl) scriptStatusEl.textContent = 'Copied Mailbox Lite Code.gs to clipboard.';
+        if (scriptStatusEl) scriptStatusEl.textContent = 'Script copied. Now paste it into your Apps Script project (step 2).';
       });
     }
 
@@ -748,8 +783,117 @@
       copyManifestBtn.addEventListener('click', async function () {
         if (!state.generatedManifest || !navigator.clipboard) return;
         await navigator.clipboard.writeText(state.generatedManifest);
-        if (scriptStatusEl) scriptStatusEl.textContent = 'Copied appsscript.json (oauthScopes: []) to clipboard.';
+        if (scriptStatusEl) scriptStatusEl.textContent = 'Settings file copied. Paste it over appsscript.json in your Apps Script project.';
       });
+    }
+
+    if (testBtn) {
+      testBtn.addEventListener('click', async function () {
+        testBtn.disabled = true;
+        say('Checking your Mailbox Lite…');
+        try {
+          var tested = await testConnection({ endpoint: endpointInput ? endpointInput.value.trim() : '', adminToken: tokenInput ? tokenInput.value.trim() : '' });
+          say('Connected. Your Mailbox Lite' + (tested.version ? ' (version ' + tested.version + ')' : '') + ' answered and accepted your token. You are ready to start live turn-in.' + (remember() ? ' This computer remembers it for next time.' : ' To skip pasting next time, turn on Remember this mailbox or save a connection file.'));
+        } catch (err) {
+          say(err && err.message ? err.message : 'Could not check that Mailbox Lite.');
+        } finally {
+          testBtn.disabled = false;
+        }
+      });
+    }
+
+    // The address and token in one private file, in the form the Class Mailbox wizard of this page already uses.
+    if (saveConnBtn) {
+      saveConnBtn.addEventListener('click', function () {
+        var check = validateEndpoint(endpointInput ? endpointInput.value.trim() : '');
+        var tok = tokenInput ? tokenInput.value.trim() : '';
+        if (!check.ok || !ADMIN_TOKEN_RE.test(tok)) { say('Enter the web app address and your token first, then save.'); return; }
+        var payload = JSON.stringify({ kind: 'alloflow-mailbox-connection/1', version: 1, url: check.url, adminToken: tok }, null, 2);
+        try {
+          var UrlApi = (root && root.URL) || URL, BlobCtor = (root && root.Blob) || Blob;
+          var href = UrlApi.createObjectURL(new BlobCtor([payload], { type: 'application/json' }));
+          var a = d.createElement('a');
+          a.href = href;
+          a.download = 'mailbox-lite-connection.json';
+          d.body.appendChild(a);
+          a.click();
+          a.remove();
+          if (root && typeof root.setTimeout === 'function') root.setTimeout(function () { try { UrlApi.revokeObjectURL(href); } catch (_) {} }, 5000);
+          say('Saved your connection file. It holds your token, so keep it where you would keep a password, and never share it with students.');
+        } catch (_) {
+          say('Could not save the connection file on this device.');
+        }
+      });
+    }
+    function useConnection(url, tok, from) {
+      var check = validateEndpoint(url);
+      if (!check.ok || !ADMIN_TOKEN_RE.test(String(tok || '').trim())) return false;
+      if (endpointInput) endpointInput.value = check.url;
+      if (tokenInput) tokenInput.value = String(tok).trim();
+      say('Filled in the address and token from ' + from + '. Choose Test connection to check them.');
+      return true;
+    }
+    if (loadConnBtn && connFile) {
+      loadConnBtn.addEventListener('click', function () { connFile.click(); });
+      connFile.addEventListener('change', async function () {
+        var file = connFile.files && connFile.files[0];
+        connFile.value = '';
+        if (!file) return;
+        var parsed = null;
+        try { parsed = safeJsonParse(await file.text()); } catch (_) { parsed = null; }
+        if (!parsed || parsed.kind !== 'alloflow-mailbox-connection/1' || !useConnection(parsed.url, parsed.adminToken, 'your connection file')) {
+          say('That file is not a Mailbox Lite connection file. A Mailbox Lite token starts with lite1_.');
+        }
+      });
+    }
+    // A Mailbox Lite already connected in the AlloFlow app on this site (packets-class.js reads the same two keys).
+    if (useSavedBtn) {
+      var savedUrl = '', savedTok = '';
+      try {
+        savedUrl = String(root.localStorage.getItem('alloflow_session_mailbox_url') || '').trim();
+        savedTok = String(root.localStorage.getItem('alloflow_session_mailbox_admin') || '').trim();
+      } catch (_) { savedUrl = ''; savedTok = ''; }
+      useSavedBtn.hidden = !(validateEndpoint(savedUrl).ok && ADMIN_TOKEN_RE.test(savedTok));
+      useSavedBtn.addEventListener('click', function () { useConnection(savedUrl, savedTok, 'the Mailbox Lite you connected in AlloFlow'); });
+    }
+
+    // Opt-in only: kept while Remember is on, removed when it is turned off.
+    var REMEMBER_KEY = 'alloflow-packets-mailbox-lite/1';
+    var OTHER_KEY = 'alloflow-packets-mailbox/1';   // the private-links section of this page; a Lite token works in both
+    function readKept(key) {
+      try {
+        var k = safeJsonParse(root.localStorage.getItem(key) || '');
+        return k && validateEndpoint(k.url).ok && ADMIN_TOKEN_RE.test(String(k.token || '')) ? k : null;
+      } catch (_) { return null; }
+    }
+    var rememberBox = $('lite-remember');
+    function remember() {
+      if (!rememberBox || !rememberBox.checked) return false;
+      var check = validateEndpoint(endpointInput ? endpointInput.value.trim() : '');
+      var tok = tokenInput ? tokenInput.value.trim() : '';
+      if (!check.ok || !ADMIN_TOKEN_RE.test(tok)) return false;
+      try { root.localStorage.setItem(REMEMBER_KEY, JSON.stringify({ v: 1, url: check.url, token: tok })); return true; } catch (_) { return false; }
+    }
+    if (rememberBox) {
+      rememberBox.addEventListener('change', function () {
+        if (!rememberBox.checked) {
+          var other = readKept(OTHER_KEY), shown = validateEndpoint(endpointInput ? endpointInput.value.trim() : '');
+          try {
+            root.localStorage.removeItem(REMEMBER_KEY);
+            if (other && shown.ok && other.url === shown.url) root.localStorage.removeItem(OTHER_KEY);
+          } catch (_) {}
+          say('Forgotten. This computer no longer keeps your Mailbox Lite address and token.');
+          return;
+        }
+        say(remember() ? 'Remembered on this computer. Next time, your address and token are filled in for you.' : 'Fill in the web app address and your lite1_ token. This computer remembers them once Test connection or Start live turn-in works.');
+      });
+      var kept = readKept(REMEMBER_KEY) || readKept(OTHER_KEY);
+      if (kept) {
+        if (endpointInput) endpointInput.value = validateEndpoint(kept.url).url;
+        if (tokenInput) tokenInput.value = kept.token;
+        rememberBox.checked = true;
+        say('Your remembered Mailbox Lite is filled in. Choose Start live turn-in.');
+      }
     }
 
     if (startBtn) {
@@ -766,6 +910,7 @@
           var opened = await openSession({ endpoint: ep, adminToken: tok });
           state.session = opened;
           state.adminToken = tok;
+          remember();
           state.since = 0;
           state.seenIds = Object.create(null);
           state.collected = [];
@@ -838,6 +983,7 @@
     buildStudentTurnInUrl: buildStudentTurnInUrl,
     parseStudentTurnInHash: parseStudentTurnInHash,
     openSession: openSession,
+    testConnection: testConnection,
     pollReturns: pollReturns,
     closeSession: closeSession,
     sendStudentResult: sendStudentResult,

@@ -4,14 +4,15 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   ROOT,
   path.join(ROOT, 'desktop', 'web-app', 'public'),
   path.join(ROOT, 'desktop', 'web-app', 'build'),
   path.join(ROOT, 'desktop', 'app-build'),
-];
+]);
 
 const ALL_14_STUDIOS = [
   'packets_chain_teach_studio.js',

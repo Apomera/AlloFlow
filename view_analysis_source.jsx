@@ -625,7 +625,7 @@ var _lazyIcon = function (name) {
       ['brainstorm', analysisLabel('sidebar.tool_brainstorm', 'Discussion activity')],
       ['quiz', analysisLabel('sidebar.tool_quiz', 'Quiz')],
       ['outline', analysisLabel('sidebar.tool_outline', 'Graphic organizer')],
-      ['sentence-frames', analysisLabel('sidebar.tool_sentence_frames', 'Sentence frames')]
+      ['sentence-frames', analysisLabel('sidebar.tool_sentence_frames', 'Writing supports')]
     ];
     const targetFitCard = (targetsDiffer || gradeFit || (complexityTarget && !englishSource) || dok) && <section data-analysis-target-fit data-help-key="analysis_target_fit" className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6 text-sm text-slate-700">
       <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3">{analysisLabel(comparingTargets ? 'analysis.fit_current_title' : 'analysis.fit_saved_title', comparingTargets ? 'Fit to current targets' : 'Fit to saved targets')}</h4>

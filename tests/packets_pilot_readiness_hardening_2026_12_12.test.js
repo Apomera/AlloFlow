@@ -5,6 +5,7 @@ import path from 'node:path';
 import { createHash, webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -166,7 +167,7 @@ describe('Packets pilot readiness & configuration hardening (2026-12-12)', () =>
     ];
     for (const file of mirrored) {
       const rootHash = sha256(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
         expect(sha256(`${dir}/${file}`), `${dir}/${file}`).toBe(rootHash);
       }
     }

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -261,7 +262,7 @@ describe('Adventure Mode — exclude headers, subheaders & reference trailers fr
   it('keeps adventure_rubric_module.js and view_adventure_module.js mirrored across all desktop copies', () => {
     for (const file of ['adventure_rubric_module.js', 'view_adventure_module.js']) {
       const rootHash = sha256(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
         expect(sha256(`${dir}/${file}`), `${dir}/${file}`).toBe(rootHash);
       }
     }

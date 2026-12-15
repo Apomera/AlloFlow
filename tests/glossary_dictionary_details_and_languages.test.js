@@ -591,7 +591,10 @@ describe('host: syllable table pinned by content, dictionary cache listed as a c
     const pin = createHash('sha256').update(readFileSync(REPO + '/syllable_table_en.js')).digest('hex').slice(0, 8);
     expect(anti.match(/var pluginContentPins = \{/g), 'build.js rewrites only the first table').toHaveLength(1);
     expect(/var pluginContentPins = \{[^}]*'syllable_table_en\.js': '([0-9a-f]{8})'/.exec(anti)[1]).toBe(pin);
-    expect(anti).toContain("const url = pluginCdnBase + file + '?v=' + (Object.prototype.hasOwnProperty.call(pluginContentPins, file) ? pluginContentPins[file] : pluginCdnVersion);");
+    // 2026-12-14: cf737513fd lets word_sounds_di_loader.js (only that file) reuse a shared URL first; every other
+    // plugin, the syllable table included, still gets its content pin.
+    expect(anti).toContain("const url = shared || pluginCdnBase + file + '?v=' + (Object.prototype.hasOwnProperty.call(pluginContentPins, file) ? pluginContentPins[file] : pluginCdnVersion);");
+    expect(anti).toContain("const shared = !standalone && file === 'word_sounds_di_loader.js' && sharedWordSoundsUrl(pluginCdnBase + file);");
     expect(anti).toContain('if (pluginContentPins[mod]) modeVersion = pluginContentPins[mod];');
     // The table is declared where both loaders can see it (before the STEM loader factory).
     expect(anti.indexOf('var pluginContentPins = {')).toBeLessThan(anti.indexOf('function makeEnsureLoader('));

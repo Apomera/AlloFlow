@@ -65,6 +65,13 @@ async function openPage(state, theme, extra, width) {
   await page.setContent('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + appCss + '</style>' +
     (theme === 'contrast' ? '<style>' + CONTRAST_CSS + '</style>' : '') + '</head><body style="margin:0"><main id="tool-root">' + wrap(theme, rendered.html) + '</main></body></html>', { waitUntil: 'domcontentloaded' });
   for (const css of rendered.cssSheets) await page.addStyleTag({ content: css });
+  // 2026-12-14: the tool's reduced-motion sheet gives every property a 0.01ms transition, so a colour set by a
+  // sheet added after it (the shell's contrast remap) lands one frame later. Audit the settled page: CI read the
+  // pre-remap #1e293b on black for the protractor steps ("tab protractor", contrast) while the same list passed elsewhere.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.effect && Number.isFinite(a.effect.getComputedTiming().endTime))
+    .map((a) => a.finished.catch(() => null)))
+    .then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))));
   return page;
 }
 

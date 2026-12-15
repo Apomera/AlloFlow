@@ -11,6 +11,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
@@ -305,12 +306,12 @@ describe('Wave 34: Take-Home Read-Aloud Watchdog, Launcher/Playlist Hardening & 
       'packets-playlist.js',
       'packet_sel_builder.js',
     ];
-    const dirs = [
+    const dirs = presentCopies([
       '',
       path.join('desktop', 'web-app', 'public'),
       path.join('desktop', 'web-app', 'build'),
       path.join('desktop', 'app-build'),
-    ];
+    ]);
     for (const file of files) {
       const hashes = dirs.map((dir) => sha256(path.join(ROOT, dir, file)));
       expect(new Set(hashes).size, `Mirror hash mismatch for ${file}`).toBe(1);

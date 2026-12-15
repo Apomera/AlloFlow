@@ -2580,7 +2580,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     const panel = reasonPanelRef.current;
     if (!panel || openReasonStepId == null) return void 0;
     const onPanelKeyDown = (event) => {
-      if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -3053,7 +3053,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                 pendingTimelineFocusRef.current = { reasonInputId: item.id };
               }
             },
-            className: "w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white/90 hover:bg-indigo-50 text-xs font-semibold text-indigo-800 text-start flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
+            className: "w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white/90 hover:bg-indigo-50 text-xs font-semibold text-indigo-800 text-start flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
           },
           /* @__PURE__ */ React.createElement("span", { className: "truncate" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, stepReasonTrimmed ? "\u2713 " : "\u270E "), stepReasonTrimmed ? tr("timeline.game.step_reason_saved_toggle", "Why does this step come here? (Note added)") : tr("timeline.game.step_reason_prompt", "Why does this step come here?")),
           !stepReasonTrimmed && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-normal text-slate-600 shrink-0" }, tr("common.optional", "Optional"))
@@ -3098,7 +3098,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
               value: stepReasonRaw,
               onChange: (e) => handleStepReasonChange(item.id, e.target.value),
               placeholder: tr("timeline.game.step_reason_placeholder", "Optional: explain what causes this step or why it belongs here..."),
-              className: "w-full text-xs border border-slate-300 rounded-md p-2 text-slate-800 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              className: "w-full text-xs border border-slate-300 rounded-md p-2 text-slate-800 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
             }
           ),
           reasonCrisisMsg && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-seq-reason-crisis": "true", className: "rounded border border-rose-300 bg-rose-50 p-2 text-xs font-semibold text-rose-900" }, reasonCrisisMsg),
@@ -3109,7 +3109,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
               "data-sequence-reason-clear": item.id,
               onClick: () => handleStepReasonChange(item.id, ""),
               "aria-label": `${tr("common.clear", "Clear")} \u2014 ${item.event}`,
-              className: "min-h-11 px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              className: "min-h-11 px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
             },
             tr("common.clear", "Clear")
           ), /* @__PURE__ */ React.createElement(
@@ -3123,7 +3123,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                 pendingTimelineFocusRef.current = { reasonToggleId: item.id };
               },
               "aria-label": `${tr("common.done", "Done")} \u2014 ${item.event}`,
-              className: "min-h-11 px-3 py-1 rounded bg-indigo-700 hover:bg-indigo-800 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+              className: "min-h-11 px-3 py-1 rounded bg-indigo-700 hover:bg-indigo-800 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
             },
             tr("common.done", "Done")
           )))
@@ -3334,7 +3334,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     const panel = reasonPanelRef.current;
     if (!panel || openReasonItemId == null) return void 0;
     const onPanelKeyDown = (event) => {
-      if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
@@ -3717,6 +3717,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     const isPlaced = item.currentContainer !== "deck";
     const cardReasonRaw = typeof placementReasons[String(item.id)] === "string" ? placementReasons[String(item.id)] : typeof item.placementReason === "string" ? item.placementReason : "";
     const cardReasonTrimmed = cardReasonRaw.trim();
+    const reasonRequested = item.askReason === true;
     const isReasonOpen = isPlaced && isInteractiveCard && openReasonItemId === item.id;
     const placedBucketLabel = isPlaced ? buckets.find((b) => b.id === item.currentContainer)?.label || item.currentContainer : "";
     const safeItemDomId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -3793,7 +3794,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
           "data-concept-sort-reason-toggle": item.id,
           "aria-expanded": isReasonOpen,
           "aria-controls": reasonPanelId,
-          "aria-label": `${cardReasonTrimmed ? tr("concept_sort.edit_placement_reason", "Edit why this fits here") : tr("concept_sort.placement_reason_prompt", "Why does this fit here?")} \u2014 ${item.content}`,
+          "aria-label": `${cardReasonTrimmed ? tr("concept_sort.edit_placement_reason", "Edit why this fits here") : tr("concept_sort.placement_reason_prompt", "Why does this fit here?")} \u2014 ${item.content}${reasonRequested && !cardReasonTrimmed ? `. ${tr("concept_sort.placement_reason_requested", "Teacher asked")}` : ""}`,
           onClick: (e) => {
             e.stopPropagation();
             if (isReasonOpen) {
@@ -3803,10 +3804,10 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
               pendingConceptFocusRef.current = { reasonInputId: item.id };
             }
           },
-          className: "w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white/90 hover:bg-indigo-50 text-xs font-semibold text-indigo-800 text-start flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
+          className: "w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white/90 hover:bg-indigo-50 text-xs font-semibold text-indigo-800 text-start flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
         },
         /* @__PURE__ */ React.createElement("span", { className: "truncate" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, cardReasonTrimmed ? "\u2713 " : "\u270E "), cardReasonTrimmed ? tr("concept_sort.placement_reason_saved_toggle", "Why does this fit here? (Note added)") : tr("concept_sort.placement_reason_prompt", "Why does this fit here?")),
-        !cardReasonTrimmed && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-normal text-slate-600 shrink-0" }, tr("common.optional", "Optional"))
+        !cardReasonTrimmed && /* @__PURE__ */ React.createElement("span", { "data-concept-sort-reason-requested": reasonRequested ? item.id : void 0, className: reasonRequested ? "text-xs font-bold text-indigo-900 shrink-0" : "text-xs font-normal text-slate-600 shrink-0" }, reasonRequested ? tr("concept_sort.placement_reason_requested", "Teacher asked") : tr("common.optional", "Optional"))
       ), !isReasonOpen && cardReasonTrimmed && /* @__PURE__ */ React.createElement(
         "p",
         {
@@ -3841,19 +3842,19 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
             maxLength: 500,
             value: cardReasonRaw,
             onChange: (e) => handlePlacementReasonChange(item.id, e.target.value),
-            placeholder: tr("concept_sort.placement_reason_placeholder", "Optional: connect a clue from this card to the category rule..."),
-            className: "w-full text-xs border border-slate-300 rounded-md p-2 text-slate-800 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            placeholder: reasonRequested ? tr("concept_sort.placement_reason_requested_placeholder", "Connect a clue from this card to the category rule...") : tr("concept_sort.placement_reason_placeholder", "Optional: connect a clue from this card to the category rule..."),
+            className: "w-full text-xs border border-slate-300 rounded-md p-2 text-slate-800 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
           }
         ),
         reasonCrisisMsg && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-cs-reason-crisis": "true", className: "rounded border border-rose-300 bg-rose-50 p-2 text-xs font-semibold text-rose-900" }, reasonCrisisMsg),
-        /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, tr("concept_sort.placement_reason_optional_hint", "Optional note \u2014 never required to sort")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5" }, cardReasonTrimmed && /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600" }, reasonRequested ? tr("concept_sort.placement_reason_requested_hint", "Your teacher asked for a reason on this card. It does not change your score.") : tr("concept_sort.placement_reason_optional_hint", "Optional note \u2014 never required to sort")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5" }, cardReasonTrimmed && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             "data-concept-sort-reason-clear": item.id,
             onClick: () => handlePlacementReasonChange(item.id, ""),
             "aria-label": `${tr("common.clear", "Clear")} \u2014 ${item.content}`,
-            className: "min-h-11 px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            className: "min-h-11 px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
           },
           tr("common.clear", "Clear")
         ), /* @__PURE__ */ React.createElement(
@@ -3866,7 +3867,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
               pendingConceptFocusRef.current = { reasonToggleId: item.id };
             },
             "aria-label": `${tr("common.done", "Done")} \u2014 ${item.content}`,
-            className: "min-h-11 px-3 py-1 rounded bg-indigo-700 hover:bg-indigo-800 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            className: "min-h-11 px-3 py-1 rounded bg-indigo-700 hover:bg-indigo-800 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
           },
           tr("common.done", "Done")
         )))

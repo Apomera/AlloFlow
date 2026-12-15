@@ -1806,6 +1806,23 @@
       return { url, admin, isLite: admin.startsWith('lite1_') };
     } catch (_) { return null; }
   }
+  // Opt-in only: kept while Remember is on, removed when it is turned off.
+  const MB_REMEMBER_KEY = 'alloflow-packets-mailbox/1';
+  const LITE_REMEMBER_KEY = 'alloflow-packets-mailbox-lite/1';   // kept by the live turn-in section; a Lite mailbox works here too
+  const keepable = (url, token) => /^https:\/\/script\.google\.com\/\S+\/exec$/.test(url || '') && /^\S{16,200}$/.test(token || '');
+  function readRememberedMailbox() {
+    for (const key of [MB_REMEMBER_KEY, LITE_REMEMBER_KEY]) {
+      try {
+        const kept = JSON.parse(localStorage.getItem(key) || 'null');
+        if (kept && keepable(kept.url, kept.token)) return kept;
+      } catch (_) { /* unreadable: try the next */ }
+    }
+    return null;
+  }
+  function rememberMailbox(url, token) {
+    if (!$('mb-remember') || !$('mb-remember').checked || !keepable(url, token)) return false;
+    try { localStorage.setItem(MB_REMEMBER_KEY, JSON.stringify({ v: 1, url, token })); return true; } catch (_) { return false; }
+  }
   function configureLifeOptions(mode) {
     const select = $('life');
     if (!select) return;
@@ -1827,6 +1844,7 @@
     show('recipients', !reopen);
     show('reconnect-note', reopen);
     show('offline', !reopen);
+    if ($('mailbox-choice')) show('mailbox-choice', !reopen);
     show('credentials', true);
     show('publishing', false);
     const saved = readSavedAlloFlowMailbox();
@@ -1834,6 +1852,13 @@
     if (savedBtn) {
       show('use-saved-mailbox', !!saved);
       if (saved) savedBtn.textContent = saved.isLite ? 'Use my saved AlloFlow Mailbox (Lite · same-day)' : 'Use my saved AlloFlow Mailbox (Full · Drive)';
+    }
+    const kept = readRememberedMailbox();
+    if ($('mb-remember')) $('mb-remember').checked = !!kept;
+    if (kept) {
+      $('endpoint').value = kept.url;
+      $('owner').value = kept.token;
+      say('mb-wizard-status', 'Your remembered mailbox is filled in. Choose Connect to my mailbox.');
     }
     $('connected').open = reopen;
     $('share-panel').querySelector('h2').textContent = reopen ? 'Reconnect to check returns' : 'Share with students';
@@ -1871,7 +1896,22 @@
     const url = $('endpoint').value.trim(), token = $('owner').value.trim();
     $('owner').value = '';
     await connectMailboxWith(url, token);
+    rememberMailbox(url, token);
   });
+  if ($('mb-remember')) $('mb-remember').onchange = () => {
+    if (!$('mb-remember').checked) {
+      try {
+        localStorage.removeItem(MB_REMEMBER_KEY);
+        const lite = JSON.parse(localStorage.getItem(LITE_REMEMBER_KEY) || 'null');
+        if (lite && lite.url === $('endpoint').value.trim()) localStorage.removeItem(LITE_REMEMBER_KEY);
+      } catch (_) {}
+      say('mb-wizard-status', 'Forgotten. This computer no longer keeps your mailbox address and token.');
+      return;
+    }
+    say('mb-wizard-status', rememberMailbox($('endpoint').value.trim(), $('owner').value.trim())
+      ? 'Remembered on this computer. Next time, your address and token are filled in for you.'
+      : 'Fill in the web app address and your token. This computer remembers them once Connect to my mailbox works.');
+  };
   if ($('use-saved-mailbox')) {
     $('use-saved-mailbox').onclick = () => task(async () => {
       const saved = readSavedAlloFlowMailbox();
@@ -1960,35 +2000,38 @@
       say('mb-wizard-status', 'Saved ' + fileName + ' because clipboard copy was unavailable.');
     }
     genBtn.onclick = () => task(async () => {
-      say('mb-wizard-status', 'Loading Class Mailbox script template…');
+      say('mb-wizard-status', 'Making your script…');
       const mod = await ensureMailboxSource();
       if (!mod || typeof mod.source !== 'string') throw Error('Could not load mailbox_script_source_module.js.');
-      const tok = randomMailboxToken();
+      // A full-mailbox token already filled in is kept, so an updated script still matches.
+      const current = $('owner').value.trim();
+      const kept = /^[A-Za-z0-9_-]{24,96}$/.test(current) && !current.startsWith('lite1_');
+      const tok = kept ? current : randomMailboxToken();
       const marker = "var PRECONFIGURED_ADMIN_TOKEN = '';";
       if (!mod.source.includes(marker)) throw Error('Class Mailbox template is missing its token slot.');
       generatedCode = mod.source.replace(marker, "var PRECONFIGURED_ADMIN_TOKEN = '" + tok + "';");
       $('owner').value = tok;
       copyCodeBtn.disabled = false;
       copyManifestBtn.disabled = false;
-      say('mb-wizard-status', 'Private Class Mailbox script (v' + (mod.version || '') + ') is ready and your fresh admin token is filled in above. Copy Code.gs and appsscript.json into script.google.com.');
+      say('mb-wizard-status', 'Your script (version ' + (mod.version || '') + (kept ? ') is ready and keeps the token already filled in below. Next: choose Copy the script.' : ') is ready, and your private token is filled in below. Next: choose Copy the script, then go on to step 2.'));
     });
     copyCodeBtn.onclick = () => {
       if (!generatedCode) return;
-      void copyOrDownload(generatedCode, 'AlloFlow-Class-Mailbox-Code.gs', 'text/plain', 'Copied Code.gs with your private admin token. Paste it into script.google.com.');
+      void copyOrDownload(generatedCode, 'AlloFlow-Class-Mailbox-Code.gs', 'text/plain', 'Script copied. Now paste it into your Apps Script project (step 2).');
     };
     copyManifestBtn.onclick = () => {
-      void copyOrDownload(MAILBOX_MANIFEST, 'appsscript.json', 'application/json', 'Copied appsscript.json manifest. Enable Project Settings → Show appsscript.json in script.google.com to paste it.');
+      void copyOrDownload(MAILBOX_MANIFEST, 'appsscript.json', 'application/json', 'Settings file copied. In Apps Script, turn on Project Settings → Show appsscript.json, then paste it over that file.');
     };
     if (saveConnBtn) {
       saveConnBtn.onclick = () => {
         const url = $('endpoint').value.trim();
         const tok = $('owner').value.trim();
         if (!MAILBOX_ENDPOINT_RE.test(url)) {
-          say('mb-wizard-status', 'Paste your deployed https://script.google.com/.../exec address above first.');
+          say('mb-wizard-status', 'Paste your web app address (it ends in /exec) below first.');
           return;
         }
         if (!MAILBOX_TOKEN_RE.test(tok)) {
-          say('mb-wizard-status', 'Enter or generate your private admin token above first.');
+          say('mb-wizard-status', 'Enter your private token below first, or choose Make my script to create one.');
           return;
         }
         if (!w.confirm('Save a private connection file containing your Class Mailbox URL and admin token? Keep this file private — never share it with students or upload it to a shared folder.')) return;
@@ -2016,7 +2059,7 @@
         }
         $('endpoint').value = parsed.url.trim();
         $('owner').value = parsed.adminToken.trim();
-        say('mb-wizard-status', 'Loaded mailbox address and admin token into this tab. Click Connect to my mailbox when ready.');
+        say('mb-wizard-status', 'Your address and token are filled in below. Choose Connect to my mailbox.');
       };
     }
   })();

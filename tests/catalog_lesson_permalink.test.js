@@ -237,7 +237,13 @@ describe('published lesson permalinks', () => {
       const parsed = new DOMParser().parseFromString(html, 'text/html');
       expect(parsed.querySelector(`[data-alloflow-resource-id="${teacher.id}"]`)).toBeNull();
       expect(parsed.querySelector(`a[href="#${teacher.id}"]`)).toBeNull();
-      expect(parsed.body.textContent).not.toContain(teacher.title);
+      // 2026-12-12 (fa4ff5a8f9): the student Unit Map of the Decision Unit now names the guide in a sentence
+      // ("Your teacher can use ... before the first session"). Naming it is fine. The guide itself stays out:
+      // its title appears only as often as the student resources themselves say it, and never as a heading.
+      const timesNamed = text => text.split(teacher.title).length - 1;
+      const namedByStudentResources = timesNamed(JSON.stringify(sample.history.filter(item => item !== teacher)));
+      expect(timesNamed(parsed.body.textContent)).toBe(namedByStudentResources);
+      expect([...parsed.querySelectorAll('h1, h2, h3, h4, h5, h6')].map(heading => heading.textContent.trim())).not.toContain(teacher.title);
       expect(parsed.querySelectorAll('[data-alloflow-resource-id]').length).toBe(sample.history.length - 1);
       expect(JSON.stringify(sample)).toBe(before);
     }

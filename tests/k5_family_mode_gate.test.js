@@ -107,12 +107,19 @@ describe('host render gates (AlloFlowANTI.txt)', () => {
   });
 
   it('BehaviorLens gives a parent only the family view, and stays closed to an independent learner', () => {
-    const expr = attrExpr('<CDNModuleGate moduleKey="BehaviorLens"');
+    // 2026-12-14: 15ca477574 made BehaviorLens load on demand, which put loaderName= ahead of moduleKey= on the gate.
+    // Find the gate by its moduleKey attribute, whatever precedes it inside the same opening tag.
+    const keyAt = ANTI.indexOf(' moduleKey="BehaviorLens" ');
+    const gateAt = ANTI.lastIndexOf('<CDNModuleGate ', keyAt);
+    expect(keyAt, 'BehaviorLens gate').toBeGreaterThan(-1);
+    expect(ANTI.slice(gateAt, keyAt)).toMatch(/^<CDNModuleGate(?: [A-Za-z]+="[^"]*")*$/);
+    const BL_GATE = ANTI.slice(gateAt, keyAt + ' moduleKey="BehaviorLens"'.length);
+    const expr = attrExpr(BL_GATE);
     expect(!!evalWith(expr, { showBehaviorLens: true, ...MODES.parent })).toBe(true);
     expect(!!evalWith(expr, { showBehaviorLens: true, ...MODES.teacher })).toBe(true);
     expect(!!evalWith(expr, { showBehaviorLens: true, ...MODES.independent })).toBe(false);
     expect(!!evalWith(expr, { showBehaviorLens: false, ...MODES.parent })).toBe(false);
-    const at = ANTI.indexOf('<CDNModuleGate moduleKey="BehaviorLens"');
+    const at = ANTI.indexOf(BL_GATE);
     const props = ANTI.slice(at, at + 1200);
     expect(props).toContain('familyOnly: isParentMode');
     // The key also carries the initial mode now; family vs staff still forces a remount.

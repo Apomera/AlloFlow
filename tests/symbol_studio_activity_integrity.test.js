@@ -31,6 +31,8 @@ function extractedScope(entries=[]){
   vm.createContext(scope);
   // exportGardenCSV writes every cell through the module-level csvCell (formula-guard + quoting); run the real one-line definition first.
   const cellAt=source.indexOf('  var csvCell = function (s) {');expect(cellAt).toBeGreaterThan(-1);vm.runInContext(source.slice(cellAt,source.indexOf(String.fromCharCode(10),cellAt)),scope);
+  // 2026-12-14: 311a3ff572 routes the Garden toasts through the module-level __alloT (fallback text + {param} fill); run the real definition too.
+  const trAt=source.indexOf('  var __alloT = function (key, fallback, params) {'),trEnd=source.indexOf('\n  };',trAt);expect(trAt).toBeGreaterThan(-1);expect(trEnd).toBeGreaterThan(trAt);vm.runInContext(source.slice(trAt,trEnd+5),scope);
   for(const [start,end] of [['    function computeWordBank() {','    var generateGardenStory ='],['    function gardenSuggestions(word) {','    function renderGrowthCelebrations() {'],['    function exportGardenCSV(bank) {','    // ── Quick Boards tab']]){
     const a=source.indexOf(start),b=source.indexOf(end,a+start.length);expect(a).toBeGreaterThan(-1);expect(b).toBeGreaterThan(a);vm.runInContext(source.slice(a,b),scope);
   }

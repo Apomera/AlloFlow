@@ -173,7 +173,10 @@ test.describe('STEM hardening golden — Formula role, Headers/IDTree, image-int
           },
           chartBlock: {
             present: !!chartDetails,
-            hasWarning: !!(chartDetails && /AI-estimated from the image/.test(chartDetails.textContent || '')),
+            // 2026-12-14: 47369aed58 (Round 13) replaced "AI-estimated from the image" with a provenance badge in
+            // three tiers. A chart read from pixels must carry the ai-estimated tier and its verify sentence.
+            hasWarning: !!(chartDetails && chartDetails.getAttribute('data-allo-provenance') === 'ai-estimated'
+              && /AI-estimated from rendered plot pixels — verify numerical values against source data\./.test(chartDetails.textContent || '')),
             hasTable: !!(chartDetails && chartDetails.querySelector('table td')),
             altA: imA.getAttribute('alt'), kindA: imA.getAttribute('data-allo-kind'),
             altB: imB.getAttribute('alt'),

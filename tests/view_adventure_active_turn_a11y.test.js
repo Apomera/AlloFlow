@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { squash } from './helpers/compiled_text.js';
 
 const source = fs.readFileSync('view_adventure_source.jsx', 'utf8');
 
@@ -45,8 +46,11 @@ describe('Adventure active-turn accessibility', () => {
   it('keeps generated Adventure modules synchronized', () => {
     const rootModule = fs.readFileSync('view_adventure_module.js', 'utf8');
     expect(fs.readFileSync('desktop/web-app/public/view_adventure_module.js', 'utf8')).toBe(rootModule);
-    expect(rootModule).toContain('"aria-pressed": isDictationMode');
-    expect(rootModule).toContain('disabled: !adventureTextInput.trim() || adventureState.isLoading');
-    expect(rootModule).toContain('role: "alert"');
+    // 2026-12-14: 311a3ff572 pushed the Adventure source past 500 KB, so Babel prints the module compactly.
+    // The pins are compared with whitespace removed on both sides.
+    const flatModule = squash(rootModule);
+    expect(flatModule).toContain(squash('"aria-pressed": isDictationMode'));
+    expect(flatModule).toContain(squash('disabled: !adventureTextInput.trim() || adventureState.isLoading'));
+    expect(flatModule).toContain(squash('role: "alert"'));
   });
 });

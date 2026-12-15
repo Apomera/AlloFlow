@@ -2281,14 +2281,32 @@
           if (hitKey && wanted.indexOf('phonemes|' + hitKey) < 0) wanted.push('phonemes|' + hitKey);
           warmupSpecs.push({ sound: s, key: hitKey, example: String(exampleWord || '') });
         };
-        if (typeof opts.sound === 'string' && opts.sound.trim()) {
-          var firstExample = rows.length ? String(rows[0].word || '') : '';
-          addWarmupSound(opts.sound.trim(), firstExample);
+        // 2026-12-14: opts.soundWarmupSounds (the sounds a teacher taught in Teach sounds) replace the automatic
+        // choice. Each takes its example from the first word of the file that has the sound, if any.
+        var chosenWarmup = Array.isArray(opts.soundWarmupSounds) ? opts.soundWarmupSounds.filter(function (s) { return typeof s === 'string' && s.trim(); }) : [];
+        if (chosenWarmup.length) {
+          chosenWarmup.forEach(function (raw) {
+            var want = core.phonemeLabel(raw.trim(), true);
+            var exampleRow = null;
+            for (var ri = 0; ri < rows.length && !exampleRow; ri++) {
+              var rp = rows[ri] && Array.isArray(rows[ri].phonemes) ? rows[ri].phonemes : [];
+              for (var pi = 0; pi < rp.length; pi++) {
+                if (core.phonemeLabel(rp[pi], true) === want) { exampleRow = rows[ri]; break; }
+              }
+            }
+            addWarmupSound(raw.trim(), exampleRow ? exampleRow.word : '');
+          });
         }
-        rows.forEach(function (r) {
-          if (warmupSpecs.length >= 4 || !r || !Array.isArray(r.phonemes)) return;
-          r.phonemes.forEach(function (p) { addWarmupSound(p, r.word); });
-        });
+        if (!warmupSpecs.length) {
+          if (typeof opts.sound === 'string' && opts.sound.trim()) {
+            var firstExample = rows.length ? String(rows[0].word || '') : '';
+            addWarmupSound(opts.sound.trim(), firstExample);
+          }
+          rows.forEach(function (r) {
+            if (warmupSpecs.length >= 4 || !r || !Array.isArray(r.phonemes)) return;
+            r.phonemes.forEach(function (p) { addWarmupSound(p, r.word); });
+          });
+        }
       }
       // 2026-12-07: opts.clipsAtOnce (1 to 6; 1 unless the page asks) is how many recordings are got ready at the same
       // time. A page that makes them smaller in background workers asks for 3. Each result is kept under its own id and

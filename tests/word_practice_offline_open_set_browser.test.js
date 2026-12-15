@@ -32,6 +32,19 @@ async function offline(name) {
   return { context, page, network, errors };
 }
 const btn = (page, name) => page.getByRole('button', { name, exact: true });
+// 2026-12-14: once any card is marked, the review toggle shows a count badge (47369aed58:
+// `.awp-review[data-awp-marked-count]::after{content:attr(data-awp-marked-count)}`). Generated content is part of a
+// button's accessible name, so the toggle is then "Add to review 1", "Remove from review 2" and so on. `marked` is the
+// number of marked cards the badge must show; the label and the role are still matched exactly.
+const reviewToggle = (page, label, marked) => btn(page, label + ' ' + marked);
+// 2026-12-14: with nothing marked the disabled "Start review (0)" button is not drawn at all in the player
+// (cf737513fd: `.awp-player .awp-round-controls button:disabled{display:none}`), so it has no role to ask for.
+async function expectNoReviewToStart(page) {
+  const start = page.locator('.awp-round-controls button', { hasText: 'Start review (0)' });
+  expect(await start.count()).toBe(1);
+  expect(await start.isDisabled()).toBe(true);
+  expect(await start.isVisible()).toBe(false);
+}
 async function save(page, filename) {
   const download = page.waitForEvent('download');
   await btn(page, 'Save word set').click();
@@ -68,7 +81,7 @@ describe('standalone word set import on file://', () => {
     const { context, page, network, errors } = await offline('shell');
     try {
       await btn(page, 'Add to review').click();
-      await btn(page, 'Next').click(); await btn(page, 'Add to review').click();
+      await btn(page, 'Next').click(); await reviewToggle(page, 'Add to review', 1).click();
       await btn(page, 'Next').click();
       expect(await btn(page, 'Finish round').isEnabled()).toBe(true);
       await btn(page, 'Finish round').click();
@@ -81,7 +94,7 @@ describe('standalone word set import on file://', () => {
       expect((await save(page, 'completed-set.json')).data.reviewItemIds).toEqual(['w1', 'w2']);
       await btn(page, 'Review 2 marked words').click();
       expect(await page.locator('.awp-progress').textContent()).toBe('Card 1 of 2');
-      await btn(page, 'Next').click(); await btn(page, 'Remove from review').click();
+      await btn(page, 'Next').click(); await reviewToggle(page, 'Remove from review', 2).click();
       await page.keyboard.press('ArrowRight');
       await btn(page, 'Review 1 marked word').click();
       expect(await page.locator('.awp-word').textContent()).toBe('Cloud');
@@ -116,7 +129,7 @@ describe('standalone word set import on file://', () => {
       await btn(page, 'Present').click();
       await btn(page, 'Start review (1)').click();
       expect(await page.locator('.awp-word').textContent()).toBe('Bank');
-      await btn(page, 'Remove from review').click();
+      await reviewToggle(page, 'Remove from review', 1).click();
       await btn(page, 'New round').click();
       await btn(page, 'Add to review').click();
       await btn(page, 'Back to setup').click();
@@ -178,7 +191,7 @@ describe('standalone word set import on file://', () => {
       await btn(page, 'Start review (1)').click();
       expect(await page.locator('.awp-progress').textContent()).toBe('Card 1 of 1');
       expect(await page.locator('.awp-word').textContent()).toBe('Bank');
-      await btn(page, 'Remove from review').click();
+      await reviewToggle(page, 'Remove from review', 1).click();
       expect((await save(page, 'unmarked.json')).data.reviewItemIds).toBeUndefined();
       expect(second.network).toEqual([]); expect(second.errors).toEqual([]);
     } finally { await second.context.close(); }
@@ -233,8 +246,9 @@ describe('standalone word set import on file://', () => {
       await select(page, { name: 'cloud.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(shell)) });
       await btn(page, 'Open without saving').click();
       await page.waitForFunction(() => document.title === 'Cloud words');
-      expect(await btn(page, 'Start review (0)').isEnabled()).toBe(false);
-      await btn(page, 'Add to review').click(); await btn(page, 'Remove from review').click();
+      await expectNoReviewToStart(page);
+      await btn(page, 'Add to review').click(); await reviewToggle(page, 'Remove from review', 1).click();
+      await expectNoReviewToStart(page);
       await btn(page, 'Next').click();
       await select(page, file);
       await page.waitForFunction(() => document.title === 'River words');

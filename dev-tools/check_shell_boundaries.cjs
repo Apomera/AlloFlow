@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const MARKETING_MARKER = 'Free AI Tools for Differentiated Instruction';
+const MARKETING_MARKER = 'Tools for Differentiated Instruction';
 
 function readRegularShellFile(rootDir, relPath, errors) {
   const resolvedRoot = path.resolve(rootDir);

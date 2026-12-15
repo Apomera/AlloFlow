@@ -50,6 +50,9 @@ describe('Canvas bottom-right corner clearance', () => {
   });
 
   it('keeps the Live Dashboard launcher riding above the stack, wherever the stack ends', () => {
-    expect(anti).toContain("bottom:'var(--alloflow-fab-stack-clear, 5.5rem)',visibility:isFabExpanded ? 'hidden' : 'visible'");
+    // 2026-12-13 (4f44d6326a): the launcher also hides while the Live Dock or another live panel is open.
+    // The open tool stack still hides it, and it still rides on the stack's clearance variable.
+    expect(anti).toMatch(/const hideFloatingDockPill = isFabExpanded \|\| /);
+    expect(anti).toContain("bottom:'var(--alloflow-fab-stack-clear, 5.5rem)',visibility:hideFloatingDockPill ? 'hidden' : 'visible'");
   });
 });

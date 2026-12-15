@@ -1298,7 +1298,7 @@ function HelpModeBanner({
               theme === 'contrast'
                 ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300'
                 : theme === 'dark'
-                  ? 'border-indigo-400 bg-indigo-600 text-white hover:bg-indigo-500 focus-visible:ring-indigo-300'
+                  ? 'border-indigo-400 bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-indigo-300'
                   : 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-700'
             }`}
           >

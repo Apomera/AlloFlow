@@ -193,10 +193,27 @@ describe('C · memory-aid is registered in every host table', () => {
   it('guided retry, expand-all, diagnostics, submissions and the bot accessory all know the tool', () => {
     const a = anti();
     expect(a).toContain("'anchor-chart': 'anchor-chart', 'memory-aid': 'memory-aid', 'applied-challenge': 'applied-challenge'");
-    expect(a).toContain("'note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge', 'image', 'faq'");
+    // 2026-12-14: cf737513fd moved this table out of the host. The tool catalog's `all` group
+    // is TOOL_CATALOG_GROUPS in view_sidebar_panels_source.jsx, and expand-all keeps its own
+    // list, `allToolIds`, in host_handlers_source.jsx. Both have to know the tool.
+    const toolRun = "'note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge', 'image', 'faq'";
+    const catalogAll = (src('view_sidebar_panels_source.jsx').match(/const TOOL_CATALOG_GROUPS = \{[\s\S]*?\n  all: \[([^\]]*)\]/) || [])[1] || '';
+    expect(catalogAll).toContain(toolRun);
+    const expandAllIds = (src('host_handlers_source.jsx').match(/const allToolIds = \[([^\]]*)\]/) || [])[1] || '';
+    expect(expandAllIds).toContain(toolRun);
     expect(a).toContain("'concept-sort', 'dbq', 'note-taking', 'anchor-chart', 'memory-aid',\n  'applied-challenge', 'gemini-bridge',");
     expect(src('host_handlers_source.jsx')).toContain("'note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge',\n          'dbq', 'faq', 'outline', 'image',");
-    expect(a).toContain("case 'memory-aid':\n        case 'applied-challenge':\n            return 'thinking-cap';");
+    // 2026-12-14: cf737513fd moved the accessory switch into AlloBot itself
+    // (getBotAccessoryInternal in allobot_source.jsx); the host only passes accessoryFromView.
+    const bot = src('allobot_source.jsx');
+    const accessoryStart = bot.indexOf('function getBotAccessoryInternal({');
+    expect(accessoryStart).toBeGreaterThan(-1);
+    const accessoryFn = bot.slice(accessoryStart, bot.indexOf('\n}\n', accessoryStart));
+    expect(accessoryFn).toMatch(/case 'memory-aid':\n\s+case 'applied-challenge':\n\s+return 'thinking-cap';/);
+    expect(bot).toContain('const accessory = accessoryFromView ? getBotAccessoryInternal({');
+    const botMount = a.indexOf('<AlloBot\n');
+    expect(botMount).toBeGreaterThan(-1);
+    expect(a.slice(botMount, botMount + 2500)).toMatch(/\n\s+accessoryFromView\n/);
     // The expand-all label threshold has to keep pace with the list length.
     expect(src('view_sidebar_panels_source.jsx')).toContain('allEditorsExpanded: expandedTools.length >= 18,');
     const sidebarProps = a.slice(a.indexOf('moduleKey="SidebarPanels.GeneratorActionsView"'), a.indexOf('moduleKey="SidebarPanels.GeneratorActionsView"') + 14000);

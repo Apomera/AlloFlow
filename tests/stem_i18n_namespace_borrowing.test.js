@@ -113,6 +113,13 @@ const REVIEWED = [
   'perception_gallery -> stem.perception',
   'perception_walk -> stem.perception',
   'water_worlds_view -> stem.watercycle',
+  // Reviewed 2026-12-14 (cf737513fd): the graph-access engine moved out of the graphing tools into
+  // stem_graph_access.js, which now owns stem.graph_access. graphcalc reads one key,
+  // stem.graph_access.graph_of ("Graph of {name}."), only inside the cache key for the description the
+  // engine itself writes (so the cache follows the language); graphcalc never shows the string. Same
+  // referent by construction. Checked in the packs: the key is in none of the 63, so it is English
+  // everywhere until registered.
+  'graphcalc -> stem.graph_access',
   ...PICKER_OWN_NAMES.map((space) => `stem_lab_module -> ${space}`),
 ].sort();
 

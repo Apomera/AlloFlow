@@ -181,10 +181,20 @@ describe('Wave 22 — Phase 8: 100% SEL/STEM Button A11y Sweep, PPTX Quotes/HR/L
       expect(offenders, `${dir} untyped React buttons`).toEqual([]);
     }
 
+    // 2026-12-14: 4f44d6326a removed each SEL tool's own "Back to SEL Hub" button (the hub shell
+    // owns back navigation; tests/sel_hub_no_duplicate_back_button.test.js forbids the per-tool
+    // one). So in the three SEL tools the Object.assign back button must be gone, with no other
+    // Object.assign button left behind for the literal-props scanner above to miss.
     for (const rel of [
       'sel_hub/sel_tool_civicaction.js',
       'sel_hub/sel_tool_cultureexplorer.js',
       'sel_hub/sel_tool_ethicalreasoning.js',
+    ]) {
+      const src = readRepo(rel);
+      expect(src, `${rel} per-tool back button`).not.toContain('Back to SEL Hub');
+      expect(src, `${rel} Object.assign button`).not.toMatch(/h\(\s*'button'\s*,\s*Object\.assign\(/);
+    }
+    for (const rel of [
       'stem_lab/stem_tool_a11yauditor.js',
       'stem_lab/stem_tool_semiconductor.js',
     ]) {

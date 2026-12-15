@@ -337,7 +337,12 @@ describe('Wave 44 Pillar 3: Embedded Math Visual Aids in DOCX & Step 3 Options',
       '04-Teacher-Answer-Key.html',
       '05-Worksheet-Scaffolded.docx',
       '06-Worksheet-Independent.docx',
+      // 2026-12-14: a Practice bundle also carries the one-page teacher routine (fa4ff5a8f9,
+      // packets-math-practice.js; also pinned by tests/wave6_math_worksheets_and_bundles.test.js).
+      '07-Teacher-Routine.html',
     ]);
+    expect(new TextDecoder().decode(entries['07-Teacher-Routine.html'])).toMatch(/^<!doctype html>/i);
+    expect(new TextDecoder().decode(entries['00-README.txt'])).toContain('07-Teacher-Routine.html');
     expect(parseStoreZip(entries['05-Worksheet-Scaffolded.docx'])['word/document.xml']).toBeDefined();
     expect(parseStoreZip(entries['06-Worksheet-Independent.docx'])['word/document.xml']).toBeDefined();
   });

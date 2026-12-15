@@ -434,18 +434,24 @@ describe('2. Monochrome CSS & Packets Maker wiring invariants', () => {
     const printWs = doc.getElementById('print-worksheet');
 
     expect(printCards.nextElementSibling).toBe(presentExport);
-    // 2026-12-10: the card buttons and the Quick Naming link stay on show; the worksheet now leads the row of the fold under them
-    // (#paper-more, "More to print and download"), still inside #paper.
+    // 2026-12-10: the card buttons and the Quick Naming link stay on show; the worksheet led the row of the fold under them.
+    // 2026-12-14: cf737513fd took the worksheet back out of the fold (#paper-more). It now leads the row that is always on
+    // show, ahead of the card buttons (pinned by packets_site_pages.test.js, `#paper > .paper-row > *`, and
+    // packets_guided_paths.test.js), still inside #paper.
     expect(presentExport.nextElementSibling).toBe(symbolRunner);
     expect(symbolRunner.nextElementSibling).toBeNull();
     expect(printWs.previousElementSibling).toBeNull();
-    expect(printWs.closest('#paper > details#paper-more .paper-row')).not.toBeNull();
+    expect(printWs.nextElementSibling).toBe(printCards);
+    expect(printWs.parentElement.matches('#paper > .paper-row')).toBe(true);
+    expect(printWs.closest('details')).toBeNull();
     expect(printWs.closest('#paper')).not.toBeNull();
     expect(printWs.getAttribute('type')).toBe('button');
     expect(printWs.hidden).toBe(true);
     expect(printWs.textContent.trim()).toBe('Print activity worksheet');
 
     // Exact pinned script list preserved (including offline picture coverage, phoneme bank, bilingual & L1 phonology scripts)
+    // 2026-12-14: fa4ff5a8f9 added the Teach sounds studio (packets_sound_teach_studio.js) just before the page script;
+    // the same list is pinned in packets_site_pages.test.js.
     const scripts = [...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'));
     expect(scripts).toEqual([
       'packets-page.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js',
@@ -453,7 +459,7 @@ describe('2. Monochrome CSS & Packets Maker wiring invariants', () => {
       'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js',
       'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js',
       'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets_station_bilingual.js',
-      'packets_l1_phonology.js', 'packets-make.js',
+      'packets_l1_phonology.js', 'packets_sound_teach_studio.js', 'packets-make.js',
     ]);
 
     const makeJs = read('packets-make.js');

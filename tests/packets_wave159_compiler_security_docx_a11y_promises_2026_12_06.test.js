@@ -348,14 +348,25 @@ describe('Wave 159 — Workstream B: Builders Security, Check Read-Aloud, AAC Sw
       expect(read(f), f).toContain("window.addEventListener('pagehide', resetPreview);");
     }
     expect(read('packets-choice.js')).toMatch(/function downloadChoiceDocx[\s\S]{0,1800}\.catch\(function/);
-    expect(read('packets-choice.js')).toMatch(/function downloadChoiceClassroomBundle[\s\S]{0,3600}\.catch\(function/);
+    // 2026-12-14: three bundle functions outgrew the 3,600-character window when the teacher script joined the
+    // Practice bundle (fa4ff5a8f9: the chain's catch moved from about 3,600 to 4,932 / 4,209 / 4,239 characters in).
+    // For those three the chain's own catch is now looked for inside the function itself, up to the next one.
+    const ownBundleFn = (file, name) => {
+      const src = read(file);
+      const at = src.indexOf('function ' + name + '(');
+      expect(at, name).toBeGreaterThan(-1);
+      const fn = src.slice(at, src.indexOf('\n  function ', at + 1));
+      expect(fn.length, name).toBeLessThan(8000);
+      return fn;
+    };
+    expect(ownBundleFn('packets-choice.js', 'downloadChoiceClassroomBundle')).toMatch(/\}\)\.catch\(function \(\) \{\s*return finishBundle\(null, ''\);\s*\}\)/);
     expect(read('packets-stem-lab.js')).toMatch(/function downloadStemDocx[\s\S]{0,1800}\.catch\(function/);
     expect(read('packets-stem-lab.js')).toMatch(/function downloadStemClassroomBundle[\s\S]{0,6000}\.catch\(function/);
     expect(read('packets-stem-lab.js')).toMatch(/function downloadStemCerDocx[\s\S]{0,2200}\.catch\(function/);
     expect(read('packets-manipulatives.js')).toMatch(/function downloadManipDocx[\s\S]{0,1800}\.catch\(function/);
-    expect(read('packets-manipulatives.js')).toMatch(/function downloadManipClassroomBundle[\s\S]{0,3600}\.catch\(function/);
+    expect(ownBundleFn('packets-manipulatives.js', 'downloadManipClassroomBundle')).toMatch(/\}\)\.catch\(function \(\) \{\s*return finishBundle\(null\);\s*\}\)/);
     expect(read('packets-life-skills.js')).toMatch(/function downloadLifeSkillsDocx[\s\S]{0,1800}\.catch\(function/);
-    expect(read('packets-life-skills.js')).toMatch(/function downloadLifeSkillsClassroomBundle[\s\S]{0,3600}\.catch\(function/);
+    expect(ownBundleFn('packets-life-skills.js', 'downloadLifeSkillsClassroomBundle')).toMatch(/\}\)\.catch\(function \(\) \{\s*return finishBundle\(null\);\s*\}\)/);
     expect(read('packets-vocab.js')).toContain('if (tempUrl) window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);');
     expect(read('packets-read-along.js')).toContain("if (/^data:image\\/svg\\+xml/i.test(s)) return normalizeDraftImageUri(s);");
     expect((read('packets-read-along.js').match(/function isReadAlongCheckMode\(/g) || []).length).toBe(1);

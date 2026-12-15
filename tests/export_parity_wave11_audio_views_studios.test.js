@@ -154,7 +154,10 @@ describe('Wave 11 — Audio/Captions, Standalone Views, AlloSheet & Studio Parit
     expect(lp).toMatch(hasObjNone);
     expect(lp).toContain('ckb');
     expect(sm).toMatch(hasObjNone);
-    expect(sm).toContain('unicode-bidi:bidi-override');
+    // 2026-12-14: cf737513fd changed the join code from bidi-override to an LTR isolate
+    // (same visual for an ASCII code inside an RTL page, without overriding character order).
+    expect(sm).toContain('color:#0f172a;direction:ltr;unicode-bidi:isolate}');
+    expect(sm).not.toContain('unicode-bidi:bidi-override');
     expect(sr).toMatch(hasObjNone);
     expect(sr).toContain('no-referrer');
     expect(pr).toMatch(hasObjNone);

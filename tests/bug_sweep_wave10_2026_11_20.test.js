@@ -35,7 +35,17 @@ describe('Wave 10 Pass 1: Core Engine, Commands, Generation, Shared Activity', (
   it('#4 fetchAndCleanUrl resolves API key/models at call time and guards YouTube POST', () => {
     const src = read('utils_pure_source.jsx');
     expect(src).toContain('const resolveRuntimeGeminiKey = () =>');
-    expect(src).toContain('if (isYouTubeUrl(targetUrl) && cloudAiOk && (resolvedApiKey || resolvedIsCanvasEnv))');
+    // 2026-12-14 (9203fab891): the guard is inverted. Without cloud AI and a key (or Canvas) the YouTube
+    // branch now throws 'youtube-requires-gemini' before the POST, where it used to skip the branch.
+    const youtubeAt = src.indexOf('if (isYouTubeUrl(targetUrl)) {');
+    expect(youtubeAt).toBeGreaterThan(-1);
+    const youtube = src.slice(youtubeAt);
+    const guardAt = youtube.indexOf('if (!cloudAiOk || (!resolvedApiKey && !resolvedIsCanvasEnv)) {');
+    const postAt = youtube.indexOf("method: 'POST'");
+    expect(guardAt).toBeGreaterThan(-1);
+    expect(postAt).toBeGreaterThan(guardAt);
+    expect(youtube.slice(guardAt, postAt)).toContain("error.code = 'youtube-requires-gemini';");
+    expect(youtube.slice(guardAt, postAt)).toContain('throw error;');
   });
 
   it('#2, #3, #9, #10, #18 allo_commands fixes: posture, whisper fallback, canvas barge-in, Kokoro timers, safe tx()', () => {

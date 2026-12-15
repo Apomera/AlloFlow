@@ -284,8 +284,10 @@ describe('Other Resources Polish — Wave 25 + Cloudflare STEAM Tool Links', () 
     const featuresRaw = readFileSync(resolve(process.cwd(), 'features.html'), 'utf8');
     expect(featuresRaw).toContain('tools.html#directory-heading');
     const manualsRaw = readFileSync(resolve(process.cwd(), 'manuals.html'), 'utf8');
-    expect(manualsRaw).toContain('<code>https://alloflow-cdn.pages.dev/water-cycle</code>');
-    expect(manualsRaw).toContain('<code>https://alloflow-cdn.pages.dev/coaster-lab</code>');
+    // 2026-12-14: cf737513fd (12-12) moved the hub's lab addresses to the alloflow.dev domain, the tryItHref that
+    // docs/manuals/catalog.json records and tests/manuals_hub.test.js checks against _redirects.
+    expect(manualsRaw).toContain('<code>https://alloflow.dev/water-cycle</code>');
+    expect(manualsRaw).toContain('<code>https://alloflow.dev/coaster-lab</code>');
   }, 20000);
 
   it('polishes accessibility_demo.html with 44px controls, synced aria-pressed toggles, responsive grid nav, IME/modifier guards, reduced-motion reveal, and zero axe violations', async () => {

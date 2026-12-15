@@ -763,14 +763,18 @@ describe('Hard byte-budget & isolation guardrails', () => {
     // Re-pinned 2026-11-26 (Wave K) from 235000 -> 260000 (~251.1 KB) and 2026-11-28 -> 280000 (~270 KB) after Wave 63 UI polish & mobile audio stability.
     // Re-pinned 2026-11-29 -> 380000 (~367 KB): Math Fluency now carries its recorded directions (+94 KB, as the two youngest-student checks already did).
     // Re-pinned 2026-12-09 from 380000 (399,505 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
-    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(415000);
+    // Re-pinned 2026-12-14 from 415000 (421,693 B, red on CI since 12-13): the 12-10 to 12-13 releases grew the shared take-home
+    // loader every check file carries; same cap as packets_check_directions_2026_11_17.test.js.
+    expect(Buffer.byteLength(mcHtml, 'utf8')).toBeLessThan(440000);
     expect(mcHtml).not.toMatch(/speechSynthesis/);
 
     const rows = V.draftRows({ words: V.parseWords('habitat, predator, prey, cell, bat, adapt, camouflage, ancient').words, bank });
     const vLesson = V.lessonFromVocab({ loader: TH, rows, types: ['meaning', 'word', 'blank'], mode: 'practice' });
     const vHtml = V.buildVocabPacket({ lesson: vLesson, loader: TH, rows, bank }).html;
     // Re-pinned 2026-12-09 from 245000 (273,056 B): growth from the 12-02 to 12-07 releases plus about 7-8 KB of 12-08/09 Packets loader work.
-    expect(Buffer.byteLength(vHtml, 'utf8')).toBeLessThan(285000);
+    // Re-pinned 2026-12-14 from 285000 (296,975 B): the 12-12/13 releases (fa4ff5a8f9, 311a3ff572, 47369aed58) grew the shell every
+    // file carries (word_sounds_take_home_loader.js 1.37 -> 1.46 MB); same cap as packet_vocab_adapter.test.js.
+    expect(Buffer.byteLength(vHtml, 'utf8')).toBeLessThan(312000);
     expect(verify.verifyPacket(vHtml).result).toBe('closed');
 
     // Re-pinned 2026-12-12 from 10000 (10,860 B): Piper multi-language routing added 2026-12-11.

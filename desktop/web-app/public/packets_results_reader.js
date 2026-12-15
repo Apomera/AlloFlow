@@ -6112,7 +6112,7 @@
               domain: 'Phonics & Sounds',
               title: 'Direct sound teaching: /' + r.sound + '/',
               cue: 'Run 3-beat Watch -> Say it with me -> Your turn on /' + r.sound + '/ and contrast with confused sounds.',
-              href: 'packets-make.html#teach=1&sounds=' + encodeURIComponent(r.sound),
+              href: 'packets-make.html#teach=1&sound=' + encodeURIComponent(r.sound),
             }, who, '/' + r.sound + '/');
           }
         });

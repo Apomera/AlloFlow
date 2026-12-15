@@ -201,7 +201,11 @@ describe('setup: the plan is the lesson', () => {
     await mountWords();
     expect(container.textContent).not.toMatch(/Enable Lesson Plan|word_sounds\.enable_lesson_plan|Sound Activities per Session|Spelling Activities per Session|Activities to prepare|Quick Practice/);
     expect(one('#ws-prepare-scope')).toBeNull();
-    expect(all('input[type="range"]'), 'no slider on the default view').toHaveLength(0);
+    // 2026-12-14: cf737513fd put one slider on the default view, the lesson's speech speed (pinned by
+    // word_sounds_setup_identity_and_close_followup.test.js). It sets the pace from 0.5x to 1.5x, not how many activities
+    // a session holds: there is still no per-session slider.
+    expect(all('input[type="range"]').map((slider) => slider.getAttribute('data-ws-lesson-speed')), 'the only slider on the default view is speech speed').toEqual(['true']);
+    expect(['min', 'max', 'step'].map((name) => one('[data-ws-lesson-speed]').getAttribute(name))).toEqual(['0.5', '1.5', '0.05']);
     expect(card()).toBeTruthy();
     expect(all('[data-ws-starting-point]')).toHaveLength(6);
     expect(all('[data-ws-starting-point]').map((b) => b.firstChild.textContent)).toEqual(core.startingPoints().map((p) => p.name));

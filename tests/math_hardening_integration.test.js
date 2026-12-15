@@ -22,10 +22,16 @@ describe('math hardening production integration', () => {
   it('loads the grader before MathView in every host', () => {
     for (const hostPath of hostPaths) {
       const host = readFileSync(hostPath, 'utf8');
-      const graderLoad = host.indexOf('MathManipulativeGraderModule');
-      const viewLoad = host.indexOf('ViewMathModule');
+      // 2026-12-14: compare the loadModule calls, not the first mention of each name. Since cf737513fd (12-12) the
+      // student-link parking list (__alloStudentOnlyParkedModules) names ViewMathModule earlier in the file.
+      const graderLoad = host.indexOf("loadModule('MathManipulativeGraderModule'");
+      const viewLoad = host.indexOf("loadModule('ViewMathModule'");
       expect(graderLoad, hostPath).toBeGreaterThan(-1);
       expect(viewLoad, hostPath).toBeGreaterThan(graderLoad);
+      // The grader is never parked, so it cannot be held back while MathView loads on demand.
+      const parked = host.slice(host.indexOf('const __alloStudentOnlyParkedModules = new Set(['), host.indexOf('const __alloParkedModules = '));
+      expect(parked, hostPath).toContain("'ViewMathModule'");
+      expect(parked, hostPath).not.toContain('MathManipulativeGraderModule');
     }
   });
 

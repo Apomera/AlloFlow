@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const RA = require('../packet_read_along_builder.js');
@@ -289,7 +290,7 @@ describe('Wave 38 — Read-Along overlay keyboard access, Sound Studio slow-rate
       'packets_sound_teach_studio.js',
       'packets-vocab-lookup.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of files) {
       const rootHash = sha256(rel);
       for (const dir of mirrors) {

@@ -164,24 +164,25 @@ const createPromptsLibrary = ({ STEM_TOOL_REGISTRY } = {}) => {
         3. **DYNAMIC LINKING:** When you mention a specific resource from the Inventory, you MUST create a clickable link using the ID provided in the manifest.
            Format: [Resource Title](resource:THE_ID_HERE)
            Example: "Start the class by displaying the [Water Cycle Diagram](resource:12345)..."
+           Always use the human-readable title inside the brackets (e.g., [Adapted Text (10th Grade)](resource:12345)) — NEVER raw uppercase type codes like [SIMPLIFIED], [OUTLINE], or [QUIZ].
         4. **MEDIUM NEUTRALITY:** Assume the teacher might be projecting this on a screen, sharing links, OR printing it.
            - **DO NOT** assume physical materials unless it's a specific hands-on craft.
            - **AVOID** phrases like "cut out strips," "glue to paper," "hand out copies," or "shuffle physical cards" when referring to digital tools (Timeline, Concept Sort, etc.).
            - **USE** neutral verbs like "Display," "Assign," "Review," "Complete," "Solve," or "Analyze."
         REQUIREMENTS:
-        1. **Materials Needed:** A comprehensive checklist. You MUST explicitly list every specific resource found in the "Asset Inventory" provided above (e.g., "Leveled Text", "Concept Sort Activity", "Visual Diagram"). Also include standard classroom supplies (pencils, paper, devices).
+        1. **Materials Needed:** A comprehensive checklist. You MUST explicitly list every specific resource found in the "Asset Inventory" provided above (e.g., "Adapted Text", "Concept Sort Activity", "Visual Diagram"). Also include standard classroom supplies (pencils, paper, devices).
         2. Learning Objectives (SWBAT): Specific, measurable, aligned with the target standards provided.
         3. Essential Question: A provocative, open-ended question to guide inquiry.
         4. "Hook" Activity: An engaging opening script (typically 2-3 mins when no overall duration is requested). **Explicitly reference** the "Visual Support" or "Adventure Mode" if available in context.
         5. Direct Instruction Script (Mini-Lesson): A DETAILED, STEP-BY-STEP SCRIPT (typically 10-15 mins when no overall duration is requested).
-        PACING (REQUIRED): Every timed segment ("hook", "directInstruction", "guidedPractice", "independentPractice", "closure") MUST begin with its time estimate in parentheses using the literal token "min", e.g. "(10 min) Teacher says: ...". Keep the token "min" exactly as written even when the plan is in ${cleanLang}. The five estimates MUST add up to the explicitly requested overall lesson duration, when provided in USER CUSTOM REQUESTS. Otherwise, use one realistic class period for ${cleanGrade} (typically 40-60 minutes). Account for the reading load of the Leveled Text and the number of quiz items in the inventory; select a feasible subset of activities when the requested time is short.
+        PACING (REQUIRED): Every timed segment ("hook", "directInstruction", "guidedPractice", "independentPractice", "closure") MUST begin with its time estimate in parentheses using the literal token "min", e.g. "(10 min) Teacher says: ...". Keep the token "min" exactly as written even when the plan is in ${cleanLang}. The five estimates MUST add up to the explicitly requested overall lesson duration, when provided in USER CUSTOM REQUESTS. Otherwise, use one realistic class period for ${cleanGrade} (typically 40-60 minutes). Account for the reading load of the Adapted Text and the number of quiz items in the inventory; select a feasible subset of activities when the requested time is short.
            - Include specific dialogue for the teacher (using labels like "Teacher says:" translated into ${cleanLang}).
            - Break down the core concept clearly using analogies appropriate for ${cleanGrade}.
            - Include specific "Check for Understanding" questions to ask the class, along with expected student responses.
            - Highlight specific vocabulary from the Glossary.
-           - **Explicitly instruct the teacher to use** the "Leveled Text" and "Glossary" provided as part of the instruction.
+           - **Explicitly instruct the teacher to use** the "Adapted Text" and "Glossary" provided as part of the instruction.
         6. Guided Practice: An interactive group activity script. **Explicitly reference** the "Sequence Builder", "Concept Sort", or "Gamified Review" (Quiz) if available. Explain exactly how to facilitate it.
-        7. Independent Practice: Instructions for individual work. **Explicitly reference** the "Writing Scaffolds" or "Worksheets" (Leveled Text) if available.
+        7. Independent Practice: Instructions for individual work. **Explicitly reference** the "Writing Supports" or "Worksheets" (Adapted Text) if available.
         8. Closure & Assessment: A closing discussion script. **Explicitly reference** the "Exit Ticket" (Quiz) provided.
         9. EXTENSIONS:
            ${extensionInstruction}

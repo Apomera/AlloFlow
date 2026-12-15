@@ -23,7 +23,9 @@ const ENV = { verify, creditLine: builder.creditLine, codeName: builder.codeName
 const wav = (tag) => { const b = Buffer.alloc(64); b.write('RIFF', 0); b.writeUInt32LE(56, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(20, 40); b.write(String(tag).slice(-20), 44); return 'data:audio/wav;base64,' + b.toString('base64'); };
 const toWav = async (uri) => wav(String(uri || ''));
 const ACTS = builder.SUPPORTED_ACTIVITIES.filter((id) => ['isolation', 'blending', 'segmentation'].includes(id));
-const WORDS21 = ['cat', 'dog', 'sun', 'map', 'hat', 'pig', 'bed', 'cup', 'fan', 'net', 'log', 'rug', 'jam', 'kit', 'mop', 'bus', 'van', 'hen', 'pot', 'tub', 'pen'];
+// 2026-12-12 (c241805296): the list had "jam". The builder now refuses its Blend Sounds board (the choice "dam" sounds
+// like a blocked word), so it no longer fits every activity, which these tests take for granted. "jug" does.
+const WORDS21 = ['cat', 'dog', 'sun', 'map', 'hat', 'pig', 'bed', 'cup', 'fan', 'net', 'log', 'rug', 'jug', 'kit', 'mop', 'bus', 'van', 'hen', 'pot', 'tub', 'pen'];
 const build = (extra = {}) => builder.buildPacket({ words: WORDS21.slice(0, 7), activities: ACTS, seed: 1, title: 'Split', core, dictionary, banks: BANKS, loader, wordlist, toWav, ...extra });
 const wordsBy = (lesson) => Object.fromEntries(lesson.blocks.map((b) => [b.activity, b.items.map((it) => it.word)]));
 const lessonOf = (html) => JSON.parse(/var lesson=(.*);\nvar labels=/.exec(html)[1]);

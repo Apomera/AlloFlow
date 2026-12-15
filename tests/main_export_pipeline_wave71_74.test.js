@@ -617,15 +617,26 @@ describe('Wave 74: FaqView & ConceptSortView deselected curation parity + 4-mirr
       ErrorBoundary: (p) => p.children,
     };
 
-    mountComp(ConceptSortView, csProps);
-    mountComp(ConceptSortView, { ...csProps, isTeacherMode: true, isIndependentMode: true });
-    mountComp(ConceptSortView, { ...csProps, isTeacherMode: true, isIndependentMode: false });
+    // 2026-12-14: 311a3ff572 resets the local placement reasons in a mount effect
+    // (`_localPlacementReasonsState[1]({})`, keyed on the resource id), so each mount now
+    // renders the game twice. Group what the game saw per mount; every render must agree.
+    const gameDataFor = (props) => {
+      const start = seenGameProps.length;
+      mountComp(ConceptSortView, props);
+      const seen = seenGameProps.slice(start);
+      expect(seen.length).toBeGreaterThan(0);
+      return seen;
+    };
+    const student = gameDataFor(csProps);
+    const independent = gameDataFor({ ...csProps, isTeacherMode: true, isIndependentMode: true });
+    const teacher = gameDataFor({ ...csProps, isTeacherMode: true, isIndependentMode: false });
 
-    expect(seenGameProps).toHaveLength(3);
-    expect(seenGameProps[0].categories.map((c) => c.id)).toEqual(['c1']);
-    expect(seenGameProps[0].items.map((i) => i.id)).toEqual(['i1']);
-    expect(seenGameProps[1].items.map((i) => i.id)).toEqual(['i1']);
-    expect(seenGameProps[2]).toBe(rawData);
+    for (const data of student) {
+      expect(data.categories.map((c) => c.id)).toEqual(['c1']);
+      expect(data.items.map((i) => i.id)).toEqual(['i1']);
+    }
+    for (const data of independent) expect(data.items.map((i) => i.id)).toEqual(['i1']);
+    for (const data of teacher) expect(data).toBe(rawData);
   });
 
   it('keeps all 12 Wave 71-74 modules byte-for-byte identical across all 4 release mirrors', () => {

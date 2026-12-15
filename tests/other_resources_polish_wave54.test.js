@@ -249,7 +249,21 @@ describe('Other resources polish wave 54 (Cell Atlas, DNA Lab, Circuit Lab, Mole
     const src = assertMirrorsMatch('stem_lab/stem_tool_circuit.js');
     const scan = countUntypedButtons(src);
     expect(scan.total).toBeGreaterThanOrEqual(330);
-    expect(scan.untypedLines).toEqual([]);
+    // 2026-12-14: cf737513fd (12-12) added the wire-map handles (cm-device, cm-node, cm-pin). They get
+    // type:'button' from the `controls(id,key)` spread inside CircuitMapHandles, which a scan of the props
+    // literal cannot see. A scan miss is allowed only as such a spread, inside that component, while its
+    // helper still returns type:'button'. Every other button must carry a literal type.
+    const srcLines = src.split('\n');
+    const handlesStart = srcLines.findIndex((l) => l.startsWith('  function CircuitMapHandles('));
+    const handlesEnd = srcLines.findIndex((l, i) => i > handlesStart && /^  function /.test(l));
+    expect(handlesStart).toBeGreaterThan(-1);
+    expect(handlesEnd).toBeGreaterThan(handlesStart);
+    const handlesSrc = srcLines.slice(handlesStart, handlesEnd).join('\n');
+    expect(handlesSrc.match(/const controls=/g)).toHaveLength(1);
+    expect(handlesSrc).toMatch(/const controls=\(id,key\)=>\(\{\s*type:'button',/);
+    const typedBySpread = (n) => n - 1 > handlesStart && n - 1 < handlesEnd
+      && /h\('button',\{\.\.\.controls\(/.test(srcLines[n - 1]);
+    expect(scan.untypedLines.filter((n) => !typedBySpread(n))).toEqual([]);
     expect(src).toContain("c.setAttribute('aria-hidden','true')");
     expect(src).toContain("canvas.setAttribute('aria-hidden','true')");
     expect(src).toContain('touch-action:manipulation');

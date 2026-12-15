@@ -11,6 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <script src="packets-page.js" defer></script>
+<script src="packets-math-studio.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -50,13 +51,27 @@
     <section class="strand" aria-labelledby="launch-title">
       <h2 id="launch-title">Open a Studio workspace</h2>
       <p class="sheet-intro">Keep <strong>Teacher Studio</strong> private on your screen. Share only the individual student files saved from inside it (or project the <strong>Class Board</strong>).</p>
-      <p class="actions">
-        <a class="btn btn-primary" href="math-studio/Start.html">Open Teacher Studio</a>
-        <a class="btn" href="math-studio/Worksheets.html">Worksheet &amp; Lesson Planner</a>
-        <a class="btn" href="math-studio/Groups.html">Small-Group Mode</a>
-        <a class="btn" href="math-studio/Board.html">Class Board</a>
-      </p>
-      <p class="hint">Want a quick walkthrough with a sample lesson? Open <a href="math-studio/Example.html">Worked example walkthrough</a>. Running directly from a local source checkout? Build the offline folder first with <code>node dev-tools/math-di-studio/build.cjs &lt;out-folder&gt;</code> (built automatically when packaging the Packets site).</p>
+      <div data-math-studio-hosted>
+        <p class="actions">
+          <a class="btn btn-primary" href="math-studio/Start.html">Open Teacher Studio</a>
+          <a class="btn" href="math-studio/Worksheets.html">Worksheet &amp; Lesson Planner</a>
+          <a class="btn" href="math-studio/Groups.html">Small-Group Mode</a>
+          <a class="btn" href="math-studio/Board.html">Class Board</a>
+        </p>
+        <p class="hint">Want a quick walkthrough with a sample lesson? Open <a href="math-studio/Example.html">Worked example walkthrough</a>. Running directly from a local source checkout? Build the offline folder first with <code>node dev-tools/math-di-studio/build.cjs &lt;out-folder&gt;</code> (built automatically when packaging the Packets site).</p>
+      </div>
+      <div data-math-studio-download>
+        <p class="actions">
+          <span class="actions-note" data-math-studio-offline-lead>Or download the whole Studio to use offline:</span>
+          <a class="btn" data-math-studio-download-link href="https://github.com/Apomera/AlloFlow/releases/download/math-studio-e44/math-intervention-studio-edition-44.zip">Download Math Intervention Studio (zip, 12.5 MB)</a>
+        </p>
+        <ol class="steps-list">
+          <li>Extract the whole folder from the zip. On Windows, right-click it and choose Extract All. On a Mac, double-click it.</li>
+          <li>Open <strong>Start.html</strong> in your browser. Keep the other files and the Students folder beside it.</li>
+          <li>For a sample lesson from first check to follow-up, open <strong>Example.html</strong>. It contains answers, so keep it with the teacher.</li>
+        </ol>
+        <p class="hint">The 18 English lessons then work offline, with no account and no AI. Already downloaded it? Open Start.html from that folder. Saved student results open there or in <a href="packets-results.html">Add up results</a>.</p>
+      </div>
     </section>
 
     <section class="strand" aria-labelledby="inside-title">

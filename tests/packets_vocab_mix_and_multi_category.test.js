@@ -250,7 +250,11 @@ describe('Component 2: Word Sounds setup discoverability & directions-once copy'
   it('surfaces #f-mix below activities only when 2+ activities are selected and clarifies #f-directions-once hint', async () => {
     const page = await openMaker({ firstVisit: true });
     opened.push(page.dom.window);
-    expect(page.$('f-mix').closest('details')).toBeNull();
+    // 2026-12-14: since 12-12 (cf737513fd) the activity list sits in the "Change activities" fold (packets_site_pages.test.js);
+    // the mix is still right below the list, in that same fold and no deeper one (not More options).
+    expect(page.$('f-mix').closest('details').id).toBe('activity-choices');
+    expect(page.$('f-mix').closest('details')).toBe(page.$('strands').closest('details'));
+    expect(page.$('mix-field').previousElementSibling.id).toBe('strands');
     expect(page.seen('mix-field')).toBe(true);
     expect(page.$('f-mix').checked).toBe(true);
     expect(page.$('more-1-now').textContent).not.toContain('activities mixed');

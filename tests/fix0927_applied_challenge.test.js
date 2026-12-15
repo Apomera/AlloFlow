@@ -182,8 +182,22 @@ describe('AC2: the imported copy is teacher-only', () => {
     expect(safe({ AlloModules: {} }, ['lesson-plan'])([original, copy]).map(i => i.id)).toEqual(['r1']);
     load('session_transport_module.js');
     expect(safe(window, ['lesson-plan'])([original, copy]).map(i => i.id)).toEqual(['r1']);
-    expect((anti.match(/transport\.publishResources\(_alloWithoutTeacherReviewCopies\((history|historySnapshot)\)\)/g) || []).length).toBe(2);
-    expect(/transport\.publishResources\((history|historySnapshot)\)/.test(anti)).toBe(false);
+    // 2026-12-14: cf737513fd moved the mailbox transport's publish out of the host into mailbox_live_module.js,
+    // which gets the filter from the host through mbLiveRuntime.syncPack. Still two publishes, both filtered.
+    const mailbox = read('mailbox_live_module.js');
+    const filtered = /transport\.publishResources\(_alloWithoutTeacherReviewCopies\((history|historySnapshot)\)\)/g;
+    expect((anti.match(filtered) || []).length).toBe(1);
+    expect((mailbox.match(filtered) || []).length).toBe(1);
+    const syncPackAt = anti.indexOf('mbLiveRuntime.syncPack({');
+    expect(syncPackAt).toBeGreaterThan(-1);
+    expect(anti.slice(syncPackAt, anti.indexOf('});', syncPackAt))).toMatch(/[\s,]_alloWithoutTeacherReviewCopies,/);
+    const depsEnd = mailbox.lastIndexOf('} = deps;', mailbox.search(filtered));
+    expect(depsEnd).toBeGreaterThan(-1);
+    expect(mailbox.slice(mailbox.lastIndexOf('const {', depsEnd), depsEnd)).toMatch(/[\s,]_alloWithoutTeacherReviewCopies,/);
+    for (const text of [anti, mailbox]) {
+      expect((text.match(/\.publishResources\(/g) || []).length).toBe(1);
+      expect(/transport\.publishResources\((history|historySnapshot)\)/.test(text)).toBe(false);
+    }
   });
 
   it('a learner view that receives the copy shows no work and saves nothing', async () => {

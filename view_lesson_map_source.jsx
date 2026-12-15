@@ -5,26 +5,37 @@
 
 const LESSON_MAP_SAMPLE_PASSAGE = "Photosynthesis is the process that plants, algae, and some bacteria use to turn sunlight into food. Inside a plant's leaves, a green pigment called chlorophyll captures energy from the sun. The plant takes in carbon dioxide from the air through tiny openings called stomata, and it absorbs water from the soil through its roots. Using the sun's energy, the plant combines the carbon dioxide and water to make glucose, a kind of sugar that stores energy for later. As a by-product, the plant releases oxygen back into the air — the same oxygen that animals and people need to breathe. Without photosynthesis, most life on Earth could not survive.";
 
+const LESSON_MAP_SAMPLE_TERMS = ['photosynthesis', 'chlorophyll', 'sunlight', 'energy', 'glucose', 'oxygen', 'algae', 'bacteria'];
+
 function _lmRoleStarters(roleKey) {
   if (roleKey === 'family') {
     return [
-      { id: 'photosynthesis', label: '🌱 How Plants Make Food', topic: 'Photosynthesis', grade: '4th Grade', text: LESSON_MAP_SAMPLE_PASSAGE },
-      { id: 'bees', label: '🐝 Why Bees Matter', topic: 'Why Bees Matter', grade: '3rd Grade', text: "Bees are small insects with a very big job. As a bee flies from flower to flower sipping sweet nectar, tiny grains of yellow pollen stick to its fuzzy body. When the bee lands on the next flower, some of that pollen rubs off. This process is called pollination, and it helps plants grow seeds, fruits, and vegetables. Apples, blueberries, almonds, and pumpkins all depend on pollinators like bees. Protecting wildflowers and gardens helps keep bee populations healthy." },
-      { id: 'moon', label: '🌙 Phases of the Moon', topic: 'Phases of the Moon', grade: '5th Grade', text: "The Moon does not make its own light — it shines because sunlight bounces off its rocky surface. As the Moon orbits Earth about once every 29 days, we see different amounts of its sunlit side. When the sunlit side faces away from Earth, we call it a new moon. Over the next two weeks, more of the lit side becomes visible until we see a bright full moon, and then it slowly shrinks back to a thin crescent." }
+      { id: 'photosynthesis', label: '🌱 How Plants Make Food', topic: 'Photosynthesis', grade: '4th Grade', text: LESSON_MAP_SAMPLE_PASSAGE, terms: LESSON_MAP_SAMPLE_TERMS },
+      { id: 'bees', label: '🐝 Why Bees Matter', topic: 'Why Bees Matter', grade: '3rd Grade', text: "Bees are small insects with a very big job. As a bee flies from flower to flower sipping sweet nectar, tiny grains of yellow pollen stick to its fuzzy body. When the bee lands on the next flower, some of that pollen rubs off. This process is called pollination, and it helps plants grow seeds, fruits, and vegetables. Apples, blueberries, almonds, and pumpkins all depend on pollinators like bees. Protecting wildflowers and gardens helps keep bee populations healthy.", terms: ['pollination', 'pollen', 'insect', 'flower', 'seed', 'fruit', 'vegetable', 'garden'] },
+      { id: 'moon', label: '🌙 Phases of the Moon', topic: 'Phases of the Moon', grade: '5th Grade', text: "The Moon does not make its own light — it shines because sunlight bounces off its rocky surface. As the Moon orbits Earth about once every 29 days, we see different amounts of its sunlit side. When the sunlit side faces away from Earth, we call it a new moon. Over the next two weeks, more of the lit side becomes visible until we see a bright full moon, and then it slowly shrinks back to a thin crescent.", terms: ['moon', 'orbit', 'sunlight', 'surface', 'visible', 'earth', 'rocky'] }
     ];
   }
   if (roleKey === 'independent') {
     return [
-      { id: 'photosynthesis', label: '🌱 Photosynthesis', topic: 'Photosynthesis', grade: '8th Grade', text: LESSON_MAP_SAMPLE_PASSAGE },
-      { id: 'memory', label: '🧠 How Memory Works', topic: 'How Memory Works', grade: '10th Grade', text: "Human memory works in three main stages: encoding, storage, and retrieval. Encoding is how the brain turns sights, sounds, and ideas into patterns it can keep. Working memory holds a few pieces of information for seconds while you think, whereas long-term memory can store knowledge for years. Research shows that actively recalling information—such as quizzing yourself or explaining an idea in your own words—strengthens retrieval pathways far more than simply rereading notes." },
-      { id: 'energy', label: '⚡ Renewable Energy', topic: 'Renewable Energy', grade: '9th Grade', text: "Renewable energy comes from natural sources that replenish themselves faster than people use them. Solar panels convert sunlight directly into electricity, wind turbines use moving air to spin generators, and hydroelectric dams capture the energy of flowing water. Unlike fossil fuels, these sources produce little to no greenhouse gas emissions while operating. Because sunlight and wind vary throughout the day, modern power grids pair renewables with large battery storage systems." }
+      { id: 'photosynthesis', label: '🌱 Photosynthesis', topic: 'Photosynthesis', grade: '8th Grade', text: LESSON_MAP_SAMPLE_PASSAGE, terms: LESSON_MAP_SAMPLE_TERMS },
+      { id: 'memory', label: '🧠 How Memory Works', topic: 'How Memory Works', grade: '10th Grade', text: "Human memory works in three main stages: encoding, storage, and retrieval. Encoding is how the brain turns sights, sounds, and ideas into patterns it can keep. Working memory holds a few pieces of information for seconds while you think, whereas long-term memory can store knowledge for years. Research shows that actively recalling information—such as quizzing yourself or explaining an idea in your own words—strengthens retrieval pathways far more than simply rereading notes.", terms: ['memory', 'storage', 'brain', 'recall', 'information', 'knowledge', 'research', 'pathway'] },
+      { id: 'energy', label: '⚡ Renewable Energy', topic: 'Renewable Energy', grade: '9th Grade', text: "Renewable energy comes from natural sources that replenish themselves faster than people use them. Solar panels convert sunlight directly into electricity, wind turbines use moving air to spin generators, and hydroelectric dams capture the energy of flowing water. Unlike fossil fuels, these sources produce little to no greenhouse gas emissions while operating. Because sunlight and wind vary throughout the day, modern power grids pair renewables with large battery storage systems.", terms: ['renewable', 'solar', 'electricity', 'generator', 'fossil', 'fuel', 'greenhouse', 'emission'] }
     ];
   }
   return [
-    { id: 'photosynthesis', label: '🌱 Photosynthesis (5th Sci)', topic: 'Photosynthesis', grade: '5th Grade', text: LESSON_MAP_SAMPLE_PASSAGE },
-    { id: 'branches', label: '🏛️ Three Branches (8th SS)', topic: 'Three Branches of Government', grade: '8th Grade', text: "The United States Constitution divides federal power among three branches so no single group has total control. The legislative branch, made up of Congress, writes and votes on laws. The executive branch, led by the President, carries out and enforces those laws. The judicial branch, headed by the Supreme Court, interprets the Constitution and settles disputes about what laws mean. Through a system called checks and balances, each branch can limit the power of the others." },
-    { id: 'fractions', label: '📐 Benchmark Fractions (4th Math)', topic: 'Comparing Benchmark Fractions', grade: '4th Grade', text: "Benchmark fractions are common, easy-to-picture fractions such as 0, 1/2, and 1 that help you compare other fractions quickly. To tell whether 5/8 is greater than 2/5, compare each fraction to 1/2. Half of 8 is 4, so 5/8 is slightly more than 1/2. Half of 5 is 2.5, so 2/5 is less than 1/2. Using 1/2 as a landmark lets you see right away that 5/8 is larger than 2/5 without converting both fractions to a common denominator." }
+    { id: 'photosynthesis', label: '🌱 Photosynthesis (5th Sci)', topic: 'Photosynthesis', grade: '5th Grade', text: LESSON_MAP_SAMPLE_PASSAGE, terms: LESSON_MAP_SAMPLE_TERMS },
+    { id: 'branches', label: '🏛️ Three Branches (8th SS)', topic: 'Three Branches of Government', grade: '8th Grade', text: "The United States Constitution divides federal power among three branches so no single group has total control. The legislative branch, made up of Congress, writes and votes on laws. The executive branch, led by the President, carries out and enforces those laws. The judicial branch, headed by the Supreme Court, interprets the Constitution and settles disputes about what laws mean. Through a system called checks and balances, each branch can limit the power of the others.", terms: ['constitution', 'legislative', 'executive', 'judicial', 'congress', 'president', 'federal', 'interpret'] },
+    { id: 'fractions', label: '📐 Benchmark Fractions (4th Math)', topic: 'Comparing Benchmark Fractions', grade: '4th Grade', text: "Benchmark fractions are common, easy-to-picture fractions such as 0, 1/2, and 1 that help you compare other fractions quickly. To tell whether 5/8 is greater than 2/5, compare each fraction to 1/2. Half of 8 is 4, so 5/8 is slightly more than 1/2. Half of 5 is 2.5, so 2/5 is less than 1/2. Using 1/2 as a landmark lets you see right away that 5/8 is larger than 2/5 without converting both fractions to a common denominator.", terms: ['fraction', 'compare', 'half', 'denominator', 'convert'] }
   ];
+}
+
+// Key terms for a word list made from the Step 1 passage: the hand-picked list for a built-in sample, else the extractor.
+function _lmSourceKeyTerms(text, limit = 10) {
+  const clean = String(text || '').trim();
+  const sample = clean && ['teacher', 'family', 'independent']
+    .map(rk => _lmRoleStarters(rk).find(st => st.text.trim() === clean && Array.isArray(st.terms)))
+    .find(Boolean);
+  return sample ? sample.terms.slice(0, limit) : _lmExtractKeyTerms(text, limit);
 }
 
 function _lmBotPrompts(roleKey) {
@@ -1502,7 +1513,7 @@ function _lmBoxTitle(boxId, catalog) {
     simplified: 'Adapted Reading',
     glossary: 'Vocabulary Glossary',
     quiz: 'Check for Understanding',
-    'sentence-frames': 'Writing Scaffolds',
+    'sentence-frames': 'Writing Supports',
     faq: 'Study Guide FAQ',
     'lesson-plan': 'Lesson Plan',
     adventure: 'Interactive Story',
@@ -2361,7 +2372,7 @@ function _lmRoleBoxes(roleKey, tx) {
     { id: 'simplified', step: 1, group: 'access', icon: '📖', plainTag: tr('lesson_map.udl_read_support', 'Read & Support'), udl: tr('lesson_map.udl_representation', 'Representation'), title: tr('lesson_map.box_teacher_simplified_title', 'Supported Reading'), desc: tr('lesson_map.box_teacher_simplified_desc', 'Grade-level text with word-by-word read-aloud, syllables, home-language support, and optional preview leveling.'), keywords: 'adapt simplify leveled text reading access read aloud audio bilingual narrative story poetry poem news report dialogue script mock advertisement podcast script social media thread condense shorten expand' },
     { id: 'glossary', step: 2, group: 'access', noAiFallback: 'dictionary', icon: '🗂️', plainTag: tr('lesson_map.udl_build_words', 'Build Words'), udl: tr('lesson_map.udl_representation', 'Representation'), title: tr('lesson_map.box_teacher_glossary_title', 'Vocabulary & Visuals'), desc: tr('lesson_map.box_teacher_glossary_desc', 'Key lesson words with plain definitions, visuals, and home-language support.'), keywords: 'vocabulary language terms definitions multilingual word list flashcards visuals dictionary offline etymology tier 2 tier 3' },
     { id: 'quiz', step: 3, group: 'assess', icon: '✅', plainTag: tr('lesson_map.udl_check_in', 'Check In'), udl: tr('lesson_map.udl_expression', 'Action & Expression'), title: tr('lesson_map.box_teacher_quiz_title', 'Check Understanding'), desc: tr('lesson_map.box_teacher_quiz_desc', 'Quick check questions, confidence checks, and reading-grounded explanations.'), keywords: 'assess quiz exit ticket pre-check readiness formative spaced review student-voice poll dok check learning comprehension test' },
-    { id: 'sentence-frames', step: 4, group: 'access', icon: '✍️', plainTag: tr('lesson_map.udl_write_share', 'Write & Share'), udl: tr('lesson_map.udl_expression', 'Action & Expression'), title: tr('lesson_map.grab_frames_title', 'Writing Starters'), desc: tr('lesson_map.box_teacher_frames_desc', 'Sentence starters and structured writing prompts with voice dictation.'), keywords: 'writing scaffolds sentence starters paragraph frame discussion prompts essay cer claim evidence' },
+    { id: 'sentence-frames', step: 4, group: 'access', icon: '✍️', plainTag: tr('lesson_map.udl_write_share', 'Write & Share'), udl: tr('lesson_map.udl_expression', 'Action & Expression'), title: tr('lesson_map.grab_frames_title', 'Writing Supports'), desc: tr('lesson_map.box_teacher_frames_desc', 'Sentence starters and structured writing prompts with voice dictation.'), keywords: 'writing scaffolds sentence starters paragraph frame discussion prompts essay cer claim evidence' },
     { id: 'faq', step: 5, group: 'access', icon: '❓', plainTag: tr('lesson_map.udl_clarify', 'Clarify'), udl: tr('lesson_map.udl_engagement', 'Engagement'), title: tr('lesson_map.box_teacher_faq_title', 'Quick FAQ'), desc: tr('lesson_map.box_teacher_faq_desc', 'Clear up common sticking points with clickable Q&A cards and self-check mode.'), keywords: 'questions answers misconceptions study guide recall review' },
     { id: 'lesson-plan', step: 6, group: 'assess', icon: '📋', plainTag: tr('lesson_map.udl_plan', 'Lesson Plan'), udl: tr('lesson_map.udl_design', 'UDL Design'), title: tr('lesson_map.box_teacher_plan_title', 'Lesson Plan'), desc: tr('lesson_map.box_teacher_plan_desc', 'Step-by-step lesson sequence ready to teach or print.'), keywords: 'lesson plan organize teaching sequence pacing objectives standards' }
   ];
@@ -2399,7 +2410,7 @@ function _lmAllActivityCatalog(roleKey, tx) {
     { id: 'image', group: 'access', icon: '🖼️', udl: repLabel, title: tr('sidebar.tool_visual', 'Concept Illustration'), desc: tr('lesson_map.extra_image_desc', 'Visual illustration or diagram bringing a key concept to life.'), keywords: 'visual diagram illustration support picture art single image before after comparison sequence labeled diagram isometric pixel art watercolor technical blueprint comic book line art 3d render worksheet fill-in-the-blank' },
     { id: 'ui-tool-wordsounds', group: 'access', noAi: true, icon: '🔤', udl: repLabel, title: tr('sidebar.tool_wordsounds', 'Word Sounds / Phonics'), desc: tr('lesson_map.extra_wordsounds_desc', 'Offline phonics, decoding, and minimal-pair audio practice.'), keywords: 'phonics decoding sounds words minimal pair audio offline no ai' },
     { id: 'faq', group: 'access', icon: '❓', udl: engLabel, title: tr('lesson_map.box_teacher_faq_title', 'Quick FAQ'), desc: tr('lesson_map.box_teacher_faq_desc', 'Anticipate misconceptions with clickable Q&A cards and self-check mode.'), keywords: 'questions answers misconceptions study guide recall review' },
-    { id: 'sentence-frames', group: 'access', icon: '✍️', udl: expLabel, title: roleKey === 'independent' ? tr('lesson_map.box_ind_frames_title', 'Study Prompts') : tr('lesson_map.grab_frames_title', 'Writing Scaffolds'), desc: tr('lesson_map.box_teacher_frames_desc', 'Sentence frames and structured response prompts with dictation.'), keywords: 'writing scaffolds sentence starters paragraph frame discussion prompts essay cer claim evidence' },
+    { id: 'sentence-frames', group: 'access', icon: '✍️', udl: expLabel, title: roleKey === 'independent' ? tr('lesson_map.box_ind_frames_title', 'Study Prompts') : tr('lesson_map.grab_frames_title', 'Writing Supports'), desc: tr('lesson_map.box_teacher_frames_desc', 'Sentence frames and structured response prompts with dictation.'), keywords: 'writing scaffolds sentence starters paragraph frame discussion prompts essay cer claim evidence' },
     // Engage (engage)
     { id: 'brainstorm', group: 'engage', icon: '💬', udl: engLabel, title: tr('sidebar.tool_brainstorm', 'Activities & Discussions'), desc: tr('lesson_map.extra_brainstorm_desc', 'Socratic seminar, think-pair-share, jigsaw, gallery walk, or interactive simulations.'), keywords: 'activities ideas engagement discussion kit think-pair-share socratic seminar fishbowl gallery walk jigsaw cooperative groups collaboration protocol talk stems interactive simulation react python physics tutor bot' },
     { id: 'applied-challenge', group: 'engage', icon: '🚀', udl: engLabel, title: tr('sidebar.tool_applied_challenge', 'Applied Challenge'), desc: tr('lesson_map.extra_applied_desc', 'Sustained investigate, design, decide, propose, or explore project workspace.'), keywords: 'applied problem solving transfer research question investigate design prototype decide recommendation propose pitch explore philosophical inquiry project' },
@@ -2506,7 +2517,7 @@ function _lmGrabTools(roleKey, tx) {
     {
       id: 'sentence-frames',
       icon: '✍️',
-      title: isInd ? tr('lesson_map.box_ind_frames_title', 'Study Prompts') : tr('lesson_map.grab_frames_title', 'Writing Scaffolds'),
+      title: isInd ? tr('lesson_map.box_ind_frames_title', 'Study Prompts') : tr('lesson_map.grab_frames_title', 'Writing Supports'),
       desc: tr('lesson_map.grab_frames_desc', 'Create sentence starters and structured response frames from any prompt or word list.'),
       placeholder: tr('lesson_map.grab_frames_placeholder', 'Enter a writing prompt, topic, or comma-separated vocabulary words...'),
       example: isFamily
@@ -2839,7 +2850,7 @@ function _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx, allActivitie
     simplified: 'reading passage text adapted leveled simplified read aloud audio bilingual',
     glossary: 'vocab vocabulary glossary word list terms flashcards definitions visuals blank offline',
     quiz: 'quiz exit ticket check questions comprehension assessment formative test blank',
-    'sentence-frames': 'writing scaffolds sentence frames starters essay paragraph cer claim evidence word list',
+    'sentence-frames': 'writing supports scaffolds sentence frames starters essay paragraph cer claim evidence word list',
     faq: 'faq study guide q&a questions answers recall review blank',
     'lesson-plan': 'lesson plan outline udl sequence pacing objectives standards',
     adventure: 'interactive story choose your own adventure narrative social story',
@@ -2993,6 +3004,24 @@ function _lmBlueprintTargetCount(auto, manual) {
 
 function _lmBlueprintHasRun(run) {
   return !!(run && run.rows && typeof run.rows === 'object' && Object.keys(run.rows).length);
+}
+
+// Step 3 progress once a Blueprint has been built: the plan's own steps, not the role's box list.
+// A step counts the way the Blueprint card counts it. Null when no run is here, or none of its
+// resources is in this lesson (another unit, or all removed): the caller then counts role boxes.
+function _lmBlueprintStepProgress(run, items) {
+  if (!_lmBlueprintHasRun(run)) return null;
+  const live = new Set((Array.isArray(items) ? items : []).map(h => (h && h.id != null ? String(h.id) : '')).filter(Boolean));
+  const idsOf = r => (Array.isArray(r.resourceIds) && r.resourceIds.length ? r.resourceIds : [r.resourceId]).filter(v => v != null && v !== '').map(String);
+  const rows = Object.values(run.rows).filter(Boolean);
+  const ids = new Set();
+  rows.forEach(r => idsOf(r).forEach(id => { if (live.has(id)) ids.add(id); }));
+  if (!ids.size) return null;
+  const built = rows.filter(r => r.status === 'landed' && !r.resourceMissing
+    && !(Array.isArray(r.missingResourceIds) && r.missingResourceIds.length)
+    && !(Array.isArray(r.variantResults) && r.variantResults.some(v => v && v.status !== 'landed'))
+    && idsOf(r).some(id => ids.has(id))).length;
+  return { total: rows.length, built, ids };
 }
 
 function _lmNormalizeBlueprintDraft(raw, now) {
@@ -3500,7 +3529,7 @@ function _lmSaveDefaultPrefs(prefs) {
 
 const _LM_STOPWORDS = new Set([
   'about', 'above', 'after', 'again', 'against', 'almost', 'along', 'already', 'always', 'among',
-  'another', 'around', 'because', 'become', 'becomes', 'before', 'being', 'below', 'between', 'could',
+  'another', 'around', 'because', 'become', 'becomes', 'before', 'being', 'below', 'between', 'called', 'could',
   'during', 'either', 'enough', 'every', 'first', 'found', 'great', 'inside', 'instead', 'large',
   'later', 'learn', 'lesson', 'little', 'makes', 'making', 'might', 'never', 'often', 'other',
   'others', 'people', 'place', 'point', 'process', 'really', 'right', 'second', 'several', 'should',
@@ -5586,6 +5615,7 @@ function _ensureLessonMapCss() {
     [data-lesson-map="true"] .text-\\[9px\\],[data-lesson-map="true"] .text-\\[10px\\],[data-lesson-map="true"] .text-\\[11px\\]{font-size:0.75rem;line-height:1rem}
     [data-lesson-map="true"] [data-lesson-map-one-row="true"]{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
     [data-lesson-map="true"] [data-lesson-map-one-row="true"]>*{flex:0 0 auto;white-space:nowrap}
+    @media (max-width:640px){[data-lesson-map="true"] [data-lesson-map-phone-row="true"]{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}[data-lesson-map="true"] [data-lesson-map-phone-row="true"]>*{flex:0 0 auto;white-space:nowrap}}
     [data-lesson-map="true"] select.lm-select{appearance:none!important;-webkit-appearance:none!important;-moz-appearance:none!important;background-image:none!important}
     [data-lesson-map="true"] select.lm-select::picker-icon{display:none!important}
     [data-lesson-map="true"] select.lm-select::-ms-expand{display:none!important}
@@ -5715,6 +5745,8 @@ function LessonMapView(props) {
     onOpenSavedLesson = null,
     onOpenCommunityCatalog = null,
     onLoadFinishedExample = null,
+    autoLoadFinishedExample = false,
+    onAutoLoadExampleDone = null,
     onOpenReadingLibrary = null,
     currentSourceVersion = null,
     activeSessionCode = null,
@@ -5786,15 +5818,35 @@ function LessonMapView(props) {
   const startCanFold = branch === 'lesson' && hasMaterial;
   const startCompact = startCanFold && !startExpanded;
   const [loadingExample, setLoadingExample] = React.useState(false);
+  const [exampleLoaded, setExampleLoaded] = React.useState(false);
   const handleLoadFinishedExample = async () => {
     if (loadingExample || typeof onLoadFinishedExample !== 'function') return;
     setLoadingExample(true);
     try {
-      return await onLoadFinishedExample();
+      const exampleRes = await onLoadFinishedExample();
+      if (exampleRes && exampleRes.ok) {
+        setExampleLoaded(true);
+        if (exampleRes.gradeLevel && typeof setGradeLevel === 'function') setGradeLevel(exampleRes.gradeLevel);
+      }
+      return exampleRes;
     } finally {
       setLoadingExample(false);
     }
   };
+  // A link to the example (?example=...) asks for it once. Work already open is never replaced.
+  const autoExampleRanRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!autoLoadFinishedExample || autoExampleRanRef.current) return;
+    autoExampleRanRef.current = true;
+    const finish = () => { if (typeof onAutoLoadExampleDone === 'function') onAutoLoadExampleDone(); };
+    if (typeof onLoadFinishedExample !== 'function') { finish(); return; }
+    if (safeHistory.length > 0 || hasMaterial) {
+      addToast(tx('lesson_map.example_link_kept_work', 'You already have a lesson open, so the example was not loaded over it.'), 'info');
+      finish();
+      return;
+    }
+    Promise.resolve(handleLoadFinishedExample()).catch(() => {}).then(finish);
+  }, [autoLoadFinishedExample]);
   const pendingResumeLoadRef = React.useRef(false);
   const prevHistoryLenRef = React.useRef(safeHistory.length);
   const [showResumedBanner, setShowResumedBanner] = React.useState(false);
@@ -5810,6 +5862,7 @@ function LessonMapView(props) {
       setShowResumedBanner(true);
     } else if (safeHistory.length === 0) {
       setShowResumedBanner(false);
+      setExampleLoaded(false);
     }
     prevHistoryLenRef.current = safeHistory.length;
   }, [safeHistory.length]);
@@ -5930,6 +5983,27 @@ function LessonMapView(props) {
   const [libraryMenuOpen, setLibraryMenuOpen] = React.useState(false);
   const libraryMenuRef = React.useRef(null);
   const grabFormRef = React.useRef(null);
+  // 2026-12-14: with no AI, the Vocabulary box of a connected lesson opens its word list in the Single Tool editor.
+  // It lands on that editor, says where the words came from, offers the way back, and returns once the glossary is built.
+  const [grabFromLesson, setGrabFromLesson] = React.useState(false);
+  const openOfflineGlossaryFromSource = () => {
+    const extracted = _lmSourceKeyTerms(inputText, 10);
+    if (extracted.length) setGrabInput(extracted.join(', '));
+    setSelectedGrabId('glossary');
+    setGrabUseDict(true);
+    setGrabFromLesson(true);
+    setBranch('grab');
+    setTimeout(() => {
+      try {
+        const reduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        grabFormRef.current?.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+        document.getElementById('lesson-map-grab-input')?.focus?.({ preventScroll: true });
+      } catch (_) {}
+    }, 60);
+  };
+  React.useEffect(() => {
+    if (branch !== 'grab') setGrabFromLesson(false);
+  }, [branch]);
   const memoryAidPanelHadTargetsRef = React.useRef(false);
   const builtSourceHashRef = React.useRef(Object.create(null));
   const currentSourceHash = React.useMemo(() => _lmSourceFingerprint(inputText), [inputText]);
@@ -6869,6 +6943,14 @@ function LessonMapView(props) {
   const builtCount = roleBoxes.filter(b => getBoxVersions(b.id).length > 0).length;
   const builtExtraCount = allActivities.filter(b => !b.recommended && getBoxVersions(b.id).length > 0).length;
   const totalBuiltBoxCount = builtCount + builtExtraCount;
+  // After a Blueprint is built, Step 3 measures the plan, so a finished plan fills the bar.
+  const bpRunRecord = blueprint && blueprint.blueprintExecutionResult;
+  const bpStep3 = React.useMemo(() => _lmBlueprintStepProgress(bpRunRecord, safeHistory), [bpRunRecord, safeHistory]);
+  const step3Total = bpStep3 ? bpStep3.total : roleBoxes.length;
+  const step3Built = bpStep3 ? bpStep3.built : builtCount;
+  const step3OutsidePlan = bpStep3
+    ? allActivities.filter(b => { const v = getBoxVersions(b.id); return v.length > 0 && !v.some(it => it && bpStep3.ids.has(String(it.id))); }).length
+    : 0;
   const extraActivityCount = allActivities.filter(b => !b.recommended).length;
   const step3GroupCounts = React.useMemo(() => {
     const counts = { essentials: roleBoxes.length, access: 0, engage: 0, assess: 0, all: allActivities.length };
@@ -7730,6 +7812,7 @@ function LessonMapView(props) {
         setSourceTopic(raw.slice(0, 200));
         setInputText(seedText);
       }
+      if (grabFromLesson) setBranch('lesson');
       onOpenViewer();
     } catch (_) {
       addToast(tx('lesson_map.gen_failed', 'Could not generate that resource yet. Please try again.'), 'error');
@@ -9162,7 +9245,7 @@ function LessonMapView(props) {
               </label>
               {!botAiReady && (
                 <span data-lesson-map-allobot-offline-badge className="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950">
-                  {tx('lesson_map.bot_offline_badge', 'Offline planner · connect free AI to generate new text')}
+                  {tx('lesson_map.bot_offline_badge', 'Offline planner · connect AI to write new text')}
                 </span>
               )}
             </div>
@@ -9232,7 +9315,7 @@ function LessonMapView(props) {
                 currentUiLanguage,
               });
               return (
-              <div data-lesson-map-bot-prompts data-lesson-map-one-row={startCompact ? 'true' : undefined} className="mt-2 flex flex-wrap items-center gap-1.5">
+              <div data-lesson-map-bot-prompts data-lesson-map-one-row={startCompact ? 'true' : undefined} data-lesson-map-phone-row={branch === 'choose' ? 'true' : undefined} className="mt-2 flex flex-wrap items-center gap-1.5">
                 <span className="lm-muted text-[11px] font-bold text-indigo-900/80">{tx('lesson_map.try_asking', 'Try asking:')}</span>
                 {promptList.map((samplePrompt, idx) => (
                   <button
@@ -9454,7 +9537,7 @@ function LessonMapView(props) {
                                     data-lesson-map-bot-length-preset={p.value}
                                     aria-pressed={active}
                                     onClick={() => setPendingBotPlan(prev => (prev ? { ...prev, sourceLength: p.value } : prev))}
-                                    className={`min-h-7 rounded-md border px-1.5 py-0.5 text-[10px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                                    className={`min-h-11 rounded-md border px-2.5 py-0.5 text-[11px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
                                   >
                                     {p.value}
                                   </button>
@@ -9757,7 +9840,7 @@ function LessonMapView(props) {
                         onClick={() => { if (typeof onOpenAiSettings === 'function') onOpenAiSettings(); }}
                         className="min-h-11 rounded-xl border border-amber-400 bg-amber-100 px-4 py-2 text-xs font-bold text-amber-950 hover:bg-amber-200 disabled:opacity-60"
                       >
-                        {tx('lesson_map.bot_connect_ai_to_build', 'Connect free AI to build this plan')}
+                        {tx('lesson_map.bot_connect_ai_to_build', 'Connect AI to build this plan')}
                       </button>
                     );
                   })()}
@@ -10380,6 +10463,19 @@ function LessonMapView(props) {
             const isOfflineMathFluency = activeTool.id === 'math' && (cardOptState.mathMode === 'Fluency Probes' || cardOptState.mathMode === 'Fluency Maze');
             return (
               <div ref={grabFormRef} data-lesson-map-grab-form className="lm-subpanel rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
+                {grabFromLesson && hasMaterial && activeTool.id === 'glossary' && (
+                  <div data-lesson-map-grab-from-lesson className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-950">
+                    <span>{tx('lesson_map.words_from_passage_note', 'These words came from your Step 1 passage. Edit the list, then create the glossary. It needs no AI.')}</span>
+                    <button
+                      type="button"
+                      data-lesson-map-grab-back-to-lesson
+                      onClick={() => setBranch('lesson')}
+                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                    >
+                      ← {tx('lesson_map.back_to_connected_lesson', 'Back to the connected lesson')}
+                    </button>
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <label htmlFor="lesson-map-grab-input" className="lm-heading text-xs font-black text-teal-950">
@@ -10404,7 +10500,7 @@ function LessonMapView(props) {
                         type="button"
                         data-lesson-map-pull-step1-terms
                         onClick={() => {
-                          const extracted = _lmExtractKeyTerms(inputText, 10);
+                          const extracted = _lmSourceKeyTerms(inputText, 10);
                           setGrabInput(extracted.join(', '));
                           addToast(tx('lesson_map.pulled_step1_terms', 'Pulled {count} key terms from your Step 1 passage.', { count: extracted.length }), 'success');
                         }}
@@ -10769,13 +10865,18 @@ function LessonMapView(props) {
             return (
               <div data-lesson-map-resumed-banner role="status" aria-live="polite" className="lm-subpanel mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/90 px-4 py-2.5 text-xs shadow-sm">
                 <div className="min-w-0 flex-1">
-                  <span className="font-black text-indigo-950">📂 {tx('lesson_map.resumed_title', 'Lesson resumed')}: </span>
+                  <span className="font-black text-indigo-950">{exampleLoaded ? `👀 ${tx('lesson_map.example_banner_title', 'Finished example lesson')}` : `📂 ${tx('lesson_map.resumed_title', 'Lesson resumed')}`}: </span>
                   <span className="font-bold text-slate-900">{resumedTopic}</span>
                   <span className="lm-muted ml-2 font-semibold text-indigo-900">
                     {safeHistory.length} {tx('lesson_map.resumed_ready', 'ready')}
                     {gradeLevel ? ` · ${gradeLevel}` : ''}
                     {Number.isFinite(resumedAuditScore) ? ` · Audit ${resumedAuditScore}/100` : ''}
                   </span>
+                  {exampleLoaded && (
+                    <span data-lesson-map-example-note className="lm-muted mt-0.5 block font-semibold text-slate-700">
+                      {tx('lesson_map.example_banner_note', 'Everything here was built ahead of time. Open any green box to see it. No AI is needed.')}
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
@@ -11587,7 +11688,23 @@ function LessonMapView(props) {
                         {starter.label}
                       </button>
                     ))}
+                    {typeof onLoadFinishedExample === 'function' && safeHistory.length === 0 && (
+                      <button
+                        type="button"
+                        data-lesson-map-finished-example-step1
+                        disabled={loadingExample}
+                        onClick={handleLoadFinishedExample}
+                        className="min-h-11 rounded-full border border-emerald-500 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-950 hover:bg-emerald-100 disabled:opacity-60 transition-colors motion-reduce:transition-none"
+                      >
+                        👀 {loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.see_finished_example', 'See a finished lesson (no AI needed)')}
+                      </button>
+                    )}
                   </div>
+                  {!aiUsable && (
+                    <p data-lesson-map-sample-ai-note className="lm-muted w-full text-[11px] font-semibold text-slate-600">
+                      {tx('lesson_map.sample_ai_note', 'A sample passage is starting text only. Building its boxes needs AI. The finished lesson is already built.')}
+                    </p>
+                  )}
                   {hasMaterial && (
                     <button type="button" onClick={() => setEditingSource(false)} className="lm-muted min-h-11 text-xs font-semibold text-slate-600 hover:underline">
                       {tx('lesson_map.done', 'Done')}
@@ -12014,9 +12131,13 @@ function LessonMapView(props) {
                     </span>
                     <div>
                       <h3 className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.step3_title', 'Step 3: Click boxes to build')}</h3>
-                      {(builtCount > 0 || builtExtraCount > 0) && (
-                        <p className="lm-muted text-[11px] font-semibold text-emerald-800">
-                          {builtExtraCount > 0
+                      {(builtCount > 0 || builtExtraCount > 0 || step3Built > 0) && (
+                        <p data-lesson-map-step3-count={bpStep3 ? 'blueprint' : 'boxes'} className="lm-muted text-[11px] font-semibold text-emerald-800">
+                          {bpStep3
+                            ? (step3OutsidePlan > 0
+                              ? tx('lesson_map.blueprint_steps_ready_progress_extra', '{built} of {total} Blueprint steps ready (+{extra} more) — open any green box or build your next step.', { built: step3Built, total: step3Total, extra: step3OutsidePlan })
+                              : tx('lesson_map.blueprint_steps_ready_progress', '{built} of {total} Blueprint steps ready — open any green box or build your next step.', { built: step3Built, total: step3Total }))
+                            : builtExtraCount > 0
                             ? tx('lesson_map.boxes_ready_progress_extra', '{built} of {total} recommended ready (+{extra} extra) — open any green box or build your next step.', { built: builtCount, total: roleBoxes.length, extra: builtExtraCount })
                             : tx('lesson_map.boxes_ready_progress', '{built} of {total} boxes ready — open any green box or build your next step.', { built: builtCount, total: roleBoxes.length })}
                         </p>
@@ -12132,17 +12253,22 @@ function LessonMapView(props) {
                       {tx('lesson_map.step3_ai_hint', 'Connect an AI provider to build adapted readings, vocabulary, and checks — or explore Offline Packets & Math Fluency right away with no AI needed.')}
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
+                      {typeof onLoadFinishedExample === 'function' && safeHistory.length === 0 && (
+                        <button
+                          type="button"
+                          data-lesson-map-finished-example-step3
+                          disabled={loadingExample}
+                          onClick={handleLoadFinishedExample}
+                          className="min-h-11 rounded-lg border border-emerald-500 bg-emerald-50 px-3.5 py-1.5 font-bold text-emerald-950 hover:bg-emerald-100 disabled:opacity-60"
+                        >
+                          👀 {loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.see_finished_example_short', 'See a finished lesson')}
+                        </button>
+                      )}
                       {_lmExtractKeyTerms(inputText).length >= 2 && (
                         <button
                           type="button"
                           data-lesson-map-step3-offline-glossary
-                          onClick={() => {
-                            const extracted = _lmExtractKeyTerms(inputText, 10);
-                            setGrabInput(extracted.join(', '));
-                            setSelectedGrabId('glossary');
-                            setGrabUseDict(true);
-                            setBranch('grab');
-                          }}
+                          onClick={openOfflineGlossaryFromSource}
                           className="min-h-11 rounded-lg border border-teal-400 bg-white px-3.5 py-1.5 font-bold text-teal-950 hover:bg-teal-50"
                         >
                           📚 {tx('lesson_map.step3_build_offline_glossary', 'Build Offline Glossary')}
@@ -12160,19 +12286,19 @@ function LessonMapView(props) {
                   </div>
                 )}
 
-                {builtCount > 0 && roleBoxes.length > 0 && (
+                {step3Built > 0 && step3Total > 0 && (
                   <div className="space-y-2">
                     <div
                       role="progressbar"
                       aria-label={tx('lesson_map.progress_aria', 'Connected lesson progress')}
                       aria-valuemin={0}
-                      aria-valuemax={roleBoxes.length}
-                      aria-valuenow={builtCount}
+                      aria-valuemax={step3Total}
+                      aria-valuenow={step3Built}
                       className="lm-progress-track h-2 w-full overflow-hidden rounded-full bg-slate-100"
                     >
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all"
-                        style={{ width: `${Math.min(100, Math.round((builtCount / roleBoxes.length) * 100))}%` }}
+                        style={{ width: `${Math.min(100, Math.round((step3Built / step3Total) * 100))}%` }}
                       />
                     </div>
                     {buildMode === 'step' && (() => {
@@ -12196,7 +12322,7 @@ function LessonMapView(props) {
                           {nextRecommendedBox ? (
                             <>
                               <span className="font-semibold">
-                                {tx('lesson_map.coach_next_step', '✓ {built} ready — next connected step: {next} (linked to your Step 1 material).', { built: builtCount, next: nextRecommendedBox.title })}
+                                {tx('lesson_map.coach_next_step', '✓ {built} ready — next connected step: {next} (linked to your Step 1 material).', { built: step3Built, next: nextRecommendedBox.title })}
                               </span>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {canQuickScaffold && (
@@ -12552,7 +12678,9 @@ function LessonMapView(props) {
                           {typeof blueprint.onReviseBlueprint === 'function' && (
                             <div data-lesson-map-blueprint-refine className="lm-card rounded-xl border border-indigo-200 bg-white p-3 space-y-2">
                               <label htmlFor="lesson-map-bp-refine" className="lm-heading block text-xs font-bold text-indigo-950">
-                                🤖 {tx('lesson_map.blueprint_refine_label', 'Refine this Blueprint with AlloBot (or open Chat for questions & settings changes):')}
+                                🤖 {bpHasRun
+                                  ? tx('lesson_map.blueprint_add_more_label', 'Add to this Blueprint, or change it, with AlloBot. Then choose Run plan again: finished resources are kept.')
+                                  : tx('lesson_map.blueprint_refine_label', 'Refine this Blueprint with AlloBot (or open Chat for questions & settings changes):')}
                               </label>
                               <div className="flex flex-wrap items-center gap-2">
                                 <input
@@ -12567,7 +12695,9 @@ function LessonMapView(props) {
                                       triggerReviseBlueprint();
                                     }
                                   }}
-                                  placeholder={tx('lesson_map.blueprint_refine_placeholder', 'e.g., "swap the quiz for a DBQ", "add a Timeline", or "focus more on reading comprehension"')}
+                                  placeholder={bpHasRun
+                                    ? tx('lesson_map.blueprint_add_more_placeholder', 'e.g., "add a Timeline", "add a second quiz", or "swap the quiz for a DBQ"')
+                                    : tx('lesson_map.blueprint_refine_placeholder', 'e.g., "swap the quiz for a DBQ", "add a Timeline", or "focus more on reading comprehension"')}
                                   className="lm-input min-h-11 flex-1 min-w-[200px] rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-500"
                                 />
                                 <button
@@ -13185,13 +13315,7 @@ function LessonMapView(props) {
                             <button
                               type="button"
                               data-lesson-map-box-offline-dict={box.id}
-                              onClick={() => {
-                                const extracted = _lmExtractKeyTerms(inputText, 10);
-                                if (extracted.length) setGrabInput(extracted.join(', '));
-                                setSelectedGrabId('glossary');
-                                setGrabUseDict(true);
-                                setBranch('grab');
-                              }}
+                              onClick={openOfflineGlossaryFromSource}
                               className="min-h-11 w-full rounded-xl bg-teal-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-800"
                             >
                               📚 {tx('lesson_map.card_builtin_dict', 'Built-in Dictionary (No AI)')}
@@ -13629,6 +13753,7 @@ function LessonMapRail(props) {
     voiceInterimText = '',
     onVoiceQuickCommand = null,
     aiTextAvailable: aiTextProp,
+    blueprintRun = null,
   } = props || {};
 
   const tx = (key, fallback, vars) => _lmTx(t, key, fallback, vars);
@@ -13735,6 +13860,10 @@ function LessonMapRail(props) {
 
   const builtRoleBoxes = roleBoxes.filter(b => !!latestByType[b.id]);
   const builtRoleCount = builtRoleBoxes.length;
+  // The badge counts Blueprint steps once a Blueprint has been built, the same as Step 3.
+  const railBpProgress = _lmBlueprintStepProgress(blueprintRun, safeHistory);
+  const railBuilt = railBpProgress ? railBpProgress.built : builtRoleCount;
+  const railTotal = railBpProgress ? railBpProgress.total : roleBoxes.length;
   const unbuiltBoxes = roleBoxes.filter(b => !latestByType[b.id]);
   const nextUnbuilt = unbuiltBoxes[0] || null;
   const otherUnbuilt = unbuiltBoxes.slice(1);
@@ -13798,9 +13927,9 @@ function LessonMapRail(props) {
         >
           <span aria-hidden="true">🗺️</span>
           <span>Lesson Map</span>
-          {builtRoleCount > 0 && (
+          {railBuilt > 0 && (
             <span data-lesson-map-rail-progress className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-black">
-              {builtRoleCount}/{roleBoxes.length}
+              {railBuilt}/{railTotal}
             </span>
           )}
           <span aria-hidden="true" className="text-[10px] opacity-90">▾</span>
@@ -13868,9 +13997,9 @@ function LessonMapRail(props) {
           className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 transition-colors motion-reduce:transition-none"
         >
           <span>{tx('lesson_map.rail_back', '← Lesson Map')}</span>
-          {builtRoleCount > 0 && (
+          {railBuilt > 0 && (
             <span data-lesson-map-rail-progress className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-black">
-              {builtRoleCount}/{roleBoxes.length}
+              {railBuilt}/{railTotal}
             </span>
           )}
         </button>
@@ -14292,6 +14421,7 @@ LessonMapView.formatLessonSummary = _lmFormatLessonSummary;
 LessonMapView.buildPrintableHtml = _lmBuildPrintableHtml;
 LessonMapView.mergeRefinedBotPlan = _lmMergeRefinedBotPlan;
 LessonMapView.extractKeyTerms = _lmExtractKeyTerms;
+LessonMapView.sourceKeyTerms = _lmSourceKeyTerms;
 LessonMapView.wordCount = _lmWordCount;
 LessonMapView.estimateGradeLevel = _lmEstimateGradeLevel;
 
@@ -14362,12 +14492,15 @@ LessonMapView.createWorkspaceActions = function createWorkspaceActions({
         if (!packInputText) {
           const simp = loadedPack.history.find(h => h && h.type === 'simplified' && h.data);
           const fallbackText = typeof simp?.data === 'string' ? simp.data : (simp?.data?.text || simp?.data?.passage || loadedPack.sourceTopic || 'Photosynthesis');
-          if (fallbackText && (!inputText || String(inputText).trim().length < 20)) setInputText(String(fallbackText).slice(0, 6000));
+          const currentText = String(inputText || '').trim();
+          const isBuiltInSample = ['teacher', 'family', 'independent'].some(rk => _lmRoleStarters(rk).some(st => st.text.trim() === currentText));
+          if (fallbackText && (currentText.length < 20 || isBuiltInSample)) setInputText(String(fallbackText).slice(0, 6000));
         }
         setLessonMapMode(true);
         setLessonMapSurface('map');
         addToast(t('lesson_map.example_loaded') || 'Loaded a complete Photosynthesis example lesson — click any green box to preview it.', 'success');
-        return { ok: true };
+        const packGrade = loadedPack.allopack && typeof loadedPack.allopack.gradeLevel === 'string' ? loadedPack.allopack.gradeLevel : '';
+        return packGrade ? { ok: true, gradeLevel: packGrade } : { ok: true };
       }
       return { ok: false };
     },

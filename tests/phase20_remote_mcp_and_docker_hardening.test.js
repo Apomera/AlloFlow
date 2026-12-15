@@ -18,10 +18,21 @@ describe('Phase 20: Remote MCP Worker, Runner & Docker/Nginx/PocketBase Hardenin
     const { createRunnerServer } = require(path.join(ROOT, 'services/alloflow-remote-mcp/runner/server.cjs'));
     const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-p20-runner-'));
     const token = 'p20-test-runner-token-0123456789abcdef';
+    // 2026-12-14: the runner reads its engine manifest at construction. Its default location,
+    // services/alloflow-remote-mcp/.runner-context/, is gitignored staging output (npm run runner:stage), so
+    // on a fresh CI checkout the constructor threw checkpoint_engine_manifest_missing before any request was
+    // sent. This test is about request parsing, so it supplies its own minimal schema-1 manifest through the
+    // server's engineManifestPath option.
+    const engineManifestPath = path.join(workRoot, 'manifest.json');
+    fs.writeFileSync(engineManifestPath, JSON.stringify({
+      schema: 1,
+      files: [{ path: 'p20-fixture.txt', bytes: 0, sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' }],
+    }));
     const app = createRunnerServer({
       token,
       workRoot,
       allowedHosts: ['r2.internal'],
+      engineManifestPath,
     });
     await new Promise((resolve) => app.server.listen(0, '127.0.0.1', resolve));
     const port = app.server.address().port;

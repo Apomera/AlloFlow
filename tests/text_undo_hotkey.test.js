@@ -71,7 +71,13 @@ describe('toolbar formats + icon registry', () => {
   });
   it('window.AlloIcons finally includes Bold/Italic/Highlighter (both registry copies)', () => {
     const blocks = anti.match(/window\.AlloIcons = \{[\s\S]*?\n\s*\};/g) || [];
-    expect(blocks.length).toBe(2);
+    // 2026-12-14: cf737513fd folded the two copies into one registerAlloIcons(), called at render and from the
+    // effect backstop (pinned in icon_registry_gate.test.js), so one literal serves both.
+    expect(blocks.length).toBe(1);
+    expect(anti.indexOf('function registerAlloIcons() {')).toBeGreaterThan(-1);
+    expect(anti.indexOf('function registerAlloIcons() {')).toBeLessThan(anti.indexOf(blocks[0]));
+    expect(anti).toContain("if (typeof window !== 'undefined' && !window.AlloIcons) registerAlloIcons();");
+    expect(anti).toContain('React.useEffect(registerAlloIcons, []);');
     for (const block of blocks) {
       expect(block).toContain('Bold');
       expect(block).toContain('Italic');

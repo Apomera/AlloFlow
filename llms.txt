@@ -3,12 +3,13 @@
 > AlloFlow is a free, open-source (AGPL-3.0) AI classroom assistant and instructional differentiation engine built by a school psychologist for Universal Design for Learning (UDL), accessibility, AAC communication, STEM/SEL activities, and local-first K–12 schools. Independent project; not affiliated with Google.
 
 ## Official Project Identity & Facts
-- Canonical name: AlloFlow (Version 1.37)
+- Canonical name: AlloFlow (Version 1.38)
 - License: GNU AGPL v3.0 — $0 software license fee
 - Creator: Aaron Pomeranz, PsyD (School Psychologist & Developer)
 - Canonical repository: https://github.com/Apomera/AlloFlow
 - Official website: https://apomera.github.io/AlloFlow/
 - Browser app (static): https://alloflow.dev/app/
+- Finished example lesson (opens in the browser app, no AI or account needed): https://alloflow.dev/app/?example=photosynthesis
 - Direct shareable STEM links: https://alloflow-cdn.pages.dev/
 - Privacy boundary: Core local classroom workflows and Quick Practice & Checks run without student accounts or required PII. Local-first Desktop, browser-storage, and self-hosted paths keep work on the user's device or school-controlled infrastructure; cloud AI and relay paths depend on the deployment and provider selected by the district.
 
@@ -16,8 +17,8 @@
 - [Home](https://apomera.github.io/AlloFlow/): A classroom example, tutorials, starting points for teachers, access and cost, and data privacy.
 - [Official Project Facts (About)](https://apomera.github.io/AlloFlow/about.html): Maintained canonical record of identity, release, license, privacy boundaries, and official links.
 - [Design Principles](https://apomera.github.io/AlloFlow/principles.html): Five commitments governing teacher authorship, privacy, open source, accessibility, and honest limits.
-- [Find a Tool](https://apomera.github.io/AlloFlow/tools.html): Searchable catalog and directory of 152 STEM tools plus classroom, literacy, SEL, and accessibility workflows, showing AI and source requirements before launch.
-- [Features](https://apomera.github.io/AlloFlow/features.html): Searchable index of 400+ documented capabilities grouped by UDL guideline, including 152 STEM tools and 72 CASEL-aligned SEL tools.
+- [Find a Tool](https://apomera.github.io/AlloFlow/tools.html): Searchable catalog and directory of 154 STEM tools plus classroom, literacy, SEL, and accessibility workflows, showing AI and source requirements before launch.
+- [Features](https://apomera.github.io/AlloFlow/features.html): Searchable index of 400+ documented capabilities grouped by UDL guideline, including 154 STEM tools and 72 CASEL-aligned SEL tools.
 - [Visual Tour](https://apomera.github.io/AlloFlow/tour.html): 26-slide illustrated walkthrough with shareable chapter and slide deep links.
 - [Ways to Use](https://apomera.github.io/AlloFlow/ways-to-use.html): Side-by-side comparison of Gemini Canvas, the static browser app, AlloFlow Desktop, portable Agent Skills, local MCP connector, and optional School Box server.
 - [Launch AlloFlow](https://apomera.github.io/AlloFlow/launch.html): Stable launcher for the current Gemini Canvas release and browser app.
@@ -25,7 +26,9 @@
 - [For Students](https://apomera.github.io/AlloFlow/students.html): Student-facing entry guide to differentiated resources, Adventure Mode, Immersive Reader, and offline practice files.
 
 ## District Evaluation, Privacy & Cost Planning
-- [For Districts](https://apomera.github.io/AlloFlow/for-districts.html): Procurement brief, FERPA-aligned deployment comparison, IT allowlist domains (`#allowlist`), and 2026–27 pilot details.
+- [For Schools and Districts](https://apomera.github.io/AlloFlow/for-districts.html): Why schools try AlloFlow (`#why`), procurement brief, FERPA-aligned deployment comparison, IT allowlist domains (`#allowlist`), and 2026–27 pilot details.
+- [Trust Center](https://apomera.github.io/AlloFlow/trust.html): Privacy and data handling (`#privacy`), evidence and accessibility review status (`#evidence`), and project health and maintenance (`#project-health`) on one page.
+- [Pilot Kit](https://apomera.github.io/AlloFlow/advocacy.html): Setup guide, five-slide briefing, one-page summary, pilot checklist, cost planner, sample email, staff workshop agenda, and school board questions.
 - [Cost Scenario Planner](https://apomera.github.io/AlloFlow/calculator.html): Interactive, quote-verified EdTech subscription scenario modeler with copy and print summary.
 - [Quick Practice & Checks (AlloFlow Packets)](https://apomera.github.io/AlloFlow/packets.html): Zero-AI, offline-capable student practice and check creator with starter packs.
 - [Packets Guide for School IT](https://apomera.github.io/AlloFlow/packets-it.html): Technical security, CSP, and network boundaries for AlloFlow Packets.

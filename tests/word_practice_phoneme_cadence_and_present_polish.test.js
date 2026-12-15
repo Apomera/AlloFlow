@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.resolve(ROOT, rel), 'utf8');
@@ -178,7 +179,7 @@ describe('Present Cards — even phoneme cadence, non-redundant Read Aloud, and 
     expect(uiSource).toContain('button.awp-audio[data-awp-playing=true]');
     for (const file of ['word_practice_ui.js', 'word_practice_module.js', 'packets-present-export.js']) {
       const rootHash = sha256(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
         expect(sha256(`${dir}/${file}`), `${dir}/${file}`).toBe(rootHash);
       }
     }

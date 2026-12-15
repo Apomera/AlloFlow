@@ -20,6 +20,7 @@ import { resolve } from 'node:path';
 import vm from 'node:vm';
 import { loadAlloModule } from './setup.js';
 import { sliceBetween } from './helpers/anchored_slice.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -163,11 +164,11 @@ describe('2. XSS surface static verification & 4-way SHA-256 mirror parity', () 
   });
 
   it('maintains 4-way SHA-256 mirror parity across root, public, web-app/build, and app-build', () => {
-    const mirrorDirs = [
+    const mirrorDirs = presentCopies([
       'desktop/web-app/public',
       'desktop/web-app/build',
       'desktop/app-build',
-    ];
+    ]);
     for (const rel of MIRRORED_DELIVERABLES) {
       const rootHash = sha256(resolve(ROOT, rel));
       for (const dir of mirrorDirs) {

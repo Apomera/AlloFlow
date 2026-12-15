@@ -593,7 +593,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var ethoRows=ETHOGRAM.map(function(entry){var seen=ethogram[entry.id];return '<tr><th>'+esc(entry.label)+'</th><td>'+(seen?esc(seen.species+' — '+seen.behavior):'<em>Not logged</em>')+'</td><td>'+esc(pct(clearT,nClear,entry.id))+'</td><td>'+esc(pct(wetT,nWet,entry.id))+'</td></tr>';}).join('');
       var predItems=Object.keys(predictions).map(function(id){return '<li><strong>'+esc(PREDICTION_LABELS[id]||id)+'</strong><br>Prediction: '+esc(predictions[id])+'</li>';}).join('');
       var html='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>BirdLab 3D Investigation Report (CER)</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;max-width:860px;margin:24px auto;padding:0 18px;line-height:1.45}h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 8px;border-bottom:2px solid #0f766e;padding-bottom:3px;color:#0f766e}.meta{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:10px 0 14px;background:#f8fafc}table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f1f5f9}.cer-box{border:1.5px solid #475569;border-radius:8px;padding:10px 12px;min-height:66px;margin-bottom:10px;background:#fff}.cer-box strong{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#0f766e;margin-bottom:6px}.no-print{margin-bottom:14px}@media print{.no-print{display:none!important}body{margin:0}}</style></head><body>'+
-        '<div class="no-print"><button onclick="window.print()" style="padding:8px 16px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-weight:700;cursor:pointer">🖨 Print / Save as PDF</button></div>'+
+        '<div class="no-print"><button type="button" data-allo-print="1" style="padding:8px 16px;border-radius:8px;border:none;background:#0f766e;color:#fff;font-weight:700;cursor:pointer">🖨 Print / Save as PDF</button></div>'+
         '<h1>BirdLab 3D Woodland Investigation Report</h1>'+
         '<div class="meta"><span><strong>Student:</strong> _______________________</span><span><strong>Class / Period:</strong> ____________</span><span><strong>Date:</strong> '+esc(new Date().toLocaleDateString())+'</span><span><strong>Conditions:</strong> '+esc(season+' · '+(lightName(state.lighting)||'Daylight')+' · '+(state.weather==='rain'?(winter?'light snow':'light rain'):'clear'))+'</span></div>'+
         '<h2>1. Recorded Field Sightings ('+sightings.length+')</h2>'+(sightings.length?'<table><thead><tr><th>Species</th><th>Observed Behavior</th><th>Diet Evidence</th><th>Distance &amp; Time</th></tr></thead><tbody>'+sightRows+'</tbody></table>':'<p style="font-size:12px;color:#475569">No individual sightings recorded in this visit yet.</p>')+
@@ -605,7 +605,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         '<div class="cer-box"><strong>Evidence (Cite at least two specific sightings, ethogram percentages, or seasonal observations from tables 1–3 above.)</strong></div>'+
         '<div class="cer-box"><strong>Reasoning (Explain why these structures, behaviors, or seasonal shifts help the species survive in this habitat — NGSS 4-LS1-1 / MS-LS2-1.)</strong></div>'+
         '</body></html>';
-      try{var win=window.open('','_blank','noopener,noreferrer');if(win){win.document.open();win.document.write(html);win.document.close();return;}}catch(ignore){}
+      try{var win=window.open('','_blank');if(win){try{win.opener=null;}catch(_){}win.document.open();win.document.write(html);win.document.close();if(window.StemLab&&typeof window.StemLab.bindSafePrintControls==='function')window.StemLab.bindSafePrintControls(win);else{var pb=win.document.querySelector('[data-allo-print="1"]');if(pb)pb.addEventListener('click',function(){try{win.print();}catch(_){}});}return;}}catch(ignore){}
       try{var b=new Blob([html],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='birdlab-cer-report.html';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);}catch(ignore){}
     }
     function distanceLabel(value) { return isFinite(Number(value)) ? Number(value).toFixed(1)+t('stem.birdlab.w3d_m_away', ' m away') : t('stem.birdlab.w3d_distance_unavailable', 'Distance unavailable'); }
@@ -31801,7 +31801,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('select', {
                         id: 'call-cmp-a', value: callA.id,
                         onChange: function(e) { setCmpAId(e.target.value); },
-                        className: 'w-full p-2 rounded-lg border-2 border-violet-300 text-sm font-bold bg-white text-slate-900'
+                        className: 'w-full p-2 rounded-lg border-2 border-violet-500 text-sm font-bold bg-white text-slate-900'
                       }, FAMOUS_CALLS.map(function(c) { return h('option', { key: c.id, value: c.id }, c.species); }))
                     ),
                     h('div', null,
@@ -31809,7 +31809,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('select', {
                         id: 'call-cmp-b', value: callB.id,
                         onChange: function(e) { setCmpBId(e.target.value); },
-                        className: 'w-full p-2 rounded-lg border-2 border-cyan-400 text-sm font-bold bg-white text-slate-900'
+                        className: 'w-full p-2 rounded-lg border-2 border-cyan-600 text-sm font-bold bg-white text-slate-900'
                       }, FAMOUS_CALLS.map(function(c) { return h('option', { key: c.id, value: c.id }, c.species); }))
                     )
                   )
@@ -34476,6 +34476,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       ),
                       h('input', {
                         id: 'mig-hab-slider', type: 'range', min: 20, max: 100, step: 5, value: simHab,
+                        'aria-valuetext': simHab + '%',
                         onChange: function(e) { setSimHab(Number(e.target.value)); },
                         className: 'w-full accent-emerald-700'
                       }),
@@ -36131,7 +36132,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         id: 'bio-add-species', type: 'text', value: bioNewSp,
                         onChange: function(e) { setBioNewSp(e.target.value); },
                         placeholder: 'e.g., Northern Cardinal, Yellow Warbler...',
-                        className: 'w-full px-3 py-1.5 rounded-lg border-2 border-slate-300 text-sm text-slate-900 bg-white'
+                        className: 'w-full px-3 py-1.5 rounded-lg border-2 border-slate-500 text-sm text-slate-900 bg-white'
                       })
                     ),
                     h('div', { style: { width: 92 } },
@@ -36139,7 +36140,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('input', {
                         id: 'bio-add-count', type: 'number', min: 1, max: 9999, value: bioNewCnt,
                         onChange: function(e) { setBioNewCnt(e.target.value); },
-                        className: 'w-full px-2.5 py-1.5 rounded-lg border-2 border-slate-300 text-sm text-slate-900 bg-white font-mono'
+                        className: 'w-full px-2.5 py-1.5 rounded-lg border-2 border-slate-500 text-sm text-slate-900 bg-white font-mono'
                       })
                     ),
                     h('button', {
@@ -36680,7 +36681,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     disabled: !outdoorCustom.trim(),
                     onClick: function() { selectCustomOutdoorSpecies(outdoorCustom); },
                     className: 'px-4 py-2 rounded-xl text-sm font-bold transition ' +
-                      (outdoorCustom.trim() ? 'bg-emerald-700 hover:bg-emerald-800 text-white' : 'bg-slate-200 text-slate-500 cursor-not-allowed')
+                      (outdoorCustom.trim() ? 'bg-emerald-700 hover:bg-emerald-800 text-white' : 'bg-slate-200 text-slate-600 cursor-not-allowed')
                   }, 'Continue →')
                 )
               )
@@ -39198,13 +39199,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     onChange: function(e) { setAlmanacQuery(e.target.value); },
                     placeholder: 'Filter 177 species by name or group...',
                     'aria-label': 'Filter almanac species',
-                    className: 'flex-1 min-w-[200px] px-3 py-2 rounded-lg border-2 border-teal-300 bg-white text-sm text-slate-900'
+                    className: 'flex-1 min-w-[200px] px-3 py-2 rounded-lg border-2 border-teal-600 bg-white text-sm text-slate-900'
                   }),
                   h('select', {
                     value: almanacGroup,
                     onChange: function(e) { setAlmanacGroup(e.target.value); },
                     'aria-label': 'Filter almanac by bird group',
-                    className: 'px-3 py-2 rounded-lg border-2 border-teal-300 bg-white text-sm font-bold text-slate-900'
+                    className: 'px-3 py-2 rounded-lg border-2 border-teal-600 bg-white text-sm font-bold text-slate-900'
                   },
                     h('option', { value: 'all' }, 'All groups (' + BIRD_ENC.length + ')'),
                     BIRD_ENC_GROUPS.map(function(g) { return h('option', { key: g, value: g }, g); })
@@ -42068,7 +42069,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportPhysCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [
@@ -42091,7 +42092,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function escH(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           }
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Avian Physiology CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Avian Physiology CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Avian Metabolic Athlete &amp; Allometric Scaling CER Report</h1>' +
             '<p><strong>Species:</strong> ' + escH(ath.species) + ' (' + ath.massG + ' g) &middot; <strong>State:</strong> ' + escH(pAct) + ' &middot; <strong>Ambient Temp:</strong> ' + pTempC + '&deg;C</p>' +
@@ -42168,6 +42169,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'phys-temp-slider', type: 'range', min: -20, max: 30, step: 5, value: pTempC,
+                    'aria-valuetext': (pTempC < 0 ? 'minus ' + Math.abs(pTempC) : pTempC) + ' degrees Celsius',
                     onChange: function(e) { setPTempC(Number(e.target.value)); },
                     className: 'w-full accent-rose-700'
                   })
@@ -42254,11 +42256,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           { id: 'keel', label: 'Toothless Beak & Deep Keel', first: 'Crown Birds (~66 Ma)', why: 'Reduced skull weight and anchored huge pectoralis flight muscles for sustained migration.' }
         ];
         var EVO_QUIZ = [
-          { q: 'Which evolved FIRST in the fossil record — feathers or powered flapping flight?', choices: ['Feathers (for warmth & display)', 'Powered flapping flight', 'Both appeared on the exact same fossil', 'Toothless beaks appeared before feathers'], ans: 0, explain: 'Feathered non-flying theropods (like Anchiornis & Velociraptor relatives) had feathers millions of years before powered flight — a textbook example of exaptation.' },
-          { q: 'Which dinosaur traits did 150-million-year-old Archaeopteryx STILL retain alongside its feathered wings?', choices: ['Teeth, wing claws & a long bony tail', 'A deep keeled breastbone & toothless beak', 'Hooves & four legs', 'Gills & scales instead of feathers'], ans: 0, explain: 'Archaeopteryx is a classic transitional fossil pairing modern asymmetric wing feathers with ancestral dinosaur teeth, clawed fingers, and a long bony tail.' },
-          { q: 'Which anatomical structure do Tyrannosaurus rex and a Black-capped Chickadee share from common ancestry?', choices: ['Hollow air-filled bones, wishbone (furcula) & 3-toed feet', 'Toothless keratin beak', 'Pygostyle tail fan', 'Asymmetric flight primaries'], ans: 0, explain: 'Both belong to Theropoda! Wishbones, hollow bones, and three-toed footprints all originated in bipedal theropod dinosaurs.' },
-          { q: 'Why did crown birds (Neornithes) survive the 66 Ma asteroid impact while non-avian dinosaurs vanished?', choices: ['Small body size, flight mobility & generalist seed/aquatic diets', 'They migrated to Antarctica', 'Only giant birds survived the cold', 'They lived underground for 10 million years'], ans: 0, explain: 'When global forest canopies burned, small toothless ground- and water-foraging birds survived on durable seeds, tubers, and aquatic invertebrates.' },
-          { q: 'What aerodynamic clue on a single fossil feather tells paleontologists a creature could glide or fly?', choices: ['Asymmetric vane (narrow leading edge, wider trailing edge)', 'Bright red pigment only', 'Symmetric fluffy barbs', 'Length under 2 cm'], ans: 0, explain: 'Symmetric feathers insulate or display; asymmetric vanes act like miniature airfoils that stay stiff against oncoming air.' }
+          { q: 'Which evolved FIRST in the fossil record — feathers or powered flapping flight?', choices: ['Powered flapping flight', 'Feathers (for warmth & display)', 'Both appeared on the exact same fossil', 'Toothless beaks appeared before feathers'], ans: 1, explain: 'Feathered non-flying theropods (like Anchiornis & Velociraptor relatives) had feathers millions of years before powered flight — a textbook example of exaptation.' },
+          { q: 'Which dinosaur traits did 150-million-year-old Archaeopteryx STILL retain alongside its feathered wings?', choices: ['A deep keeled breastbone & toothless beak', 'Hooves & four walking legs', 'Teeth, wing claws & a long bony tail', 'Gills & scales instead of feathers'], ans: 2, explain: 'Archaeopteryx is a classic transitional fossil pairing modern asymmetric wing feathers with ancestral dinosaur teeth, clawed fingers, and a long bony tail.' },
+          { q: 'Which anatomical structure do Tyrannosaurus rex and a Black-capped Chickadee share from common ancestry?', choices: ['Hollow bones, a wishbone & three-toed feet', 'A toothless beak covered in keratin', 'A fused tail bone (pygostyle) & tail fan', 'Asymmetric primary feathers built for flight'], ans: 0, explain: 'Both belong to Theropoda! Wishbones, hollow bones, and three-toed footprints all originated in bipedal theropod dinosaurs.' },
+          { q: 'Why did crown birds (Neornithes) survive the 66 Ma asteroid impact while non-avian dinosaurs vanished?', choices: ['They all migrated to Antarctica before the impact', 'Only giant flightless birds could withstand the long cold', 'They hibernated underground for 10 million years', 'Small bodies, flight & flexible seed or aquatic diets'], ans: 3, explain: 'When global forest canopies burned, small toothless ground- and water-foraging birds survived on durable seeds, tubers, and aquatic invertebrates.' },
+          { q: 'What aerodynamic clue on a single fossil feather tells paleontologists a creature could glide or fly?', choices: ['Bright red pigment granules in the barbs', 'A total feather length of under two centimetres', 'An asymmetric vane with a narrow leading edge', 'Symmetric, fluffy barbs with no stiff shaft'], ans: 2, explain: 'Symmetric feathers insulate or display; asymmetric vanes act like miniature airfoils that stay stiff against oncoming air.' }
         ];
 
         var eTabState = useState('cladogram'); // cladogram | quiz
@@ -42299,7 +42301,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var rowsHtml = EVO_CLADES.map(function(c) {
             return '<tr><td><strong>' + escH(c.label) + '</strong></td><td>' + escH(c.mya) + '</td><td>' + c.traits.length + '/7</td><td>' + escH(c.note) + '</td></tr>';
           }).join('');
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Evolution Cladogram CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Evolution Cladogram CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Dinosaur-to-Bird Evolution Cladogram CER Report</h1>' +
             '<p><strong>Highlighted Derived Trait:</strong> ' + escH(curTrait.label) + ' (' + escH(curTrait.first) + ' — shared by ' + cladesWithTrait.length + '/6 clades)</p>' +
@@ -42696,7 +42698,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportIrrCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [['Species', 'Boreal_Driver', 'Arrival_Likelihood_Pct', 'Forecast_Tier', 'Maine_Field_Tip']];
@@ -42722,7 +42724,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var trs = IRR_FORECAST_SPECIES.map(function(sp) {
             return '<tr><td><strong>' + escH(sp.name) + '</strong></td><td>' + escH(sp.driver) + '</td><td>' + sp.prob + '%</td><td>' + escH(sp.tip) + '</td></tr>';
           }).join('');
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Winter Finch &amp; Irruption CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Winter Finch &amp; Irruption CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Boreal Seed-Crop &amp; Maine Winter Irruption Forecast (CER Report)</h1>' +
             '<p><strong>Spruce/Fir Cones:</strong> ' + escH(CROP_LABELS[irrSpruce]) + ' &middot; <strong>Birch Catkins:</strong> ' + escH(CROP_LABELS[irrBirch]) + ' &middot; <strong>Mountain-Ash Berries:</strong> ' + escH(CROP_LABELS[irrBerry]) + ' &middot; <strong>Arctic Lemmings:</strong> ' + (irrLemming === 'boom' ? 'Boom Year' : 'Low Year') + '</p>' +
@@ -42782,6 +42784,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('input', {
                       id: cr.id, type: 'range', min: 0, max: 2, step: 1, value: cr.val,
+                      'aria-valuetext': CROP_LABELS[cr.val],
                       onChange: function(e) { cr.set(Number(e.target.value)); bridgeHostXp('irruption-forecast-lab', 20, 'Forecasted Maine Winter Finch & Snowy Owl Irruption'); },
                       className: 'w-full accent-indigo-700'
                     })
@@ -42930,7 +42933,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportEndCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [['Species', 'Program', 'Grant_Allocated_USD', 'Current_Maine_Pairs', 'Projected_10Yr_Pairs', 'Pct_Change', 'Projected_Status']];
@@ -42956,7 +42959,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var trs = outcomes.map(function(o) {
             return '<tr><td><strong>' + escH(o.prog.species) + '</strong></td><td>$' + (o.tokens * 10) + 'k</td><td>' + o.prog.basePairs + ' &rarr; ' + o.projPairs + ' (' + (o.pctChange >= 0 ? '+' : '') + o.pctChange + '%)</td><td><strong>' + o.status + '</strong></td></tr>';
           }).join('');
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Conservation Triage CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Conservation Triage CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Maine Endangered Bird Recovery Budget &amp; Triage Proposal (CER)</h1>' +
             '<p><strong>Total Grant Allocated:</strong> $' + (spentTokens * 10) + 'k / $100k &middot; <strong>Species Stabilized/Recovering:</strong> ' + stabilizedCount + ' / 5</p>' +
@@ -43258,6 +43261,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('label', { htmlFor: 'duck-depth-slider', className: 'block text-xs font-extrabold text-slate-800' }, 'Water Depth: ' + dkDepth + ' ft' + (dkDepth <= 4 ? ' (Shallow Marsh)' : dkDepth <= 18 ? ' (Inland Lake / River)' : ' (Deep Gulf of Maine)')),
                   h('input', {
                     id: 'duck-depth-slider', type: 'range', min: 1, max: 60, step: 1, value: dkDepth,
+                    'aria-valuetext': dkDepth + ' feet',
                     onChange: function(e) { setDkDepth(Number(e.target.value)); },
                     className: 'w-full accent-sky-700'
                   })
@@ -45090,7 +45094,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportExtCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [['Year', 'Species', 'Historical_Pop_Index', 'Protected_Pop_Index', 'Allee_Threshold_Pct']];
@@ -45119,7 +45123,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             exFire ? 'Wildfire & Invasive Predator Control' : null,
             exConn ? 'Multi-Site Reintroduction Corridors' : null
           ].filter(Boolean).join(', ') || 'None (Unregulated 1800s)';
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Extinction Vortex CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Extinction Vortex CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Extinction Vortex &amp; Conservation Safeguards Lab Report (CER)</h1>' +
             '<p><strong>Case Study:</strong> ' + escH(curCase.name) + ' (extinct ' + curCase.extinctYear + ') &middot; <strong>Allee Threshold:</strong> ' + curCase.alleePct + '%<br><strong>Active Safeguards:</strong> ' + escH(activeList) + '<br><strong>50-Year Outcome:</strong> ' + escH(extOutcome.label) + '</p>' +
@@ -45577,7 +45581,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportCbcCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [['Year', 'Species', 'Party_Hours', 'Raw_Birds_Counted', 'Normalized_Birds_Per_Party_Hour']];
@@ -45600,7 +45604,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function escH(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           }
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Christmas Bird Count Data Lab (CER)</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Christmas Bird Count Data Lab (CER)</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Maine Christmas Bird Count Effort-Normalization Report (CER)</h1>' +
             '<p><strong>Species:</strong> ' + escH(spObj.name) + ' &middot; <strong>True 50-Year Effort-Normalized Trend:</strong> ' + (trueTrendPct >= 0 ? '+' : '') + trueTrendPct + '%<br>' +
@@ -45682,6 +45686,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'Your 15-Mile Circle Effort: ' + cbcHrs + ' party-hours' + (cbcHrs <= 25 ? ' (Small Rural Circle)' : cbcHrs <= 80 ? ' (Midsize Maine Circle)' : ' (Large Coastal/City Circle)')),
                   h('input', {
                     id: 'cbc-hours-slider', type: 'range', min: 10, max: 140, step: 5, value: cbcHrs,
+                    'aria-valuetext': cbcHrs + ' party-hours',
                     onChange: function(e) { setCbcHrs(Number(e.target.value)); markCbcXp(); },
                     className: 'w-full accent-emerald-700'
                   })
@@ -45879,7 +45884,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportHwCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [
@@ -45902,7 +45907,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function escH(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           }
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Maine Hawkwatch CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Maine Hawkwatch CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Maine Hawkwatch Wind-Drift &amp; Thermal Migration CER Report</h1>' +
             '<p><strong>Site:</strong> ' + escH(site.name) + ' &middot; <strong>Wind:</strong> From ' + escH(hwDir) + ' at ' + hwSpeed + ' mph &middot; <strong>Sky:</strong> ' + escH(hwSky) + ' &middot; <strong>Post-Cold Front:</strong> ' + (hwFront ? 'Yes' : 'No') + '</p>' +
@@ -45973,6 +45978,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'hw-wind-speed', type: 'range', min: 0, max: 35, step: 1, value: hwSpeed,
+                    'aria-valuetext': hwSpeed + ' miles per hour',
                     onChange: function(e) { setHwSpeed(Number(e.target.value)); },
                     className: 'w-full accent-orange-700'
                   })
@@ -46160,7 +46166,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportUrbCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [['Species', 'Song_Freq_kHz', 'Traffic_dB', 'Acoustic_Status']];
@@ -46184,7 +46190,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function escH(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           }
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Urban Acoustics & Green Corridor CER</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Urban Acoustics & Green Corridor CER</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Urban Acoustic Masking &amp; Maine City Bird Corridor Report (CER)</h1>' +
             '<p><strong>Traffic Noise:</strong> ' + uNoise + ' dB &middot; <strong>Tree Canopy:</strong> ' + uCanopy + '% &middot; <strong>Audible Vocal Guilds:</strong> ' + audibleCount + '/4 &middot; <strong>Predicted Urban Richness:</strong> ' + richness + ' species</p>' +
@@ -46242,6 +46248,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('label', { htmlFor: 'urban-noise-slider', className: 'block text-xs font-extrabold text-slate-800 mb-1' }, 'Ambient City Traffic Noise: ' + uNoise + ' dB' + (uNoise >= 72 ? ' (Heavy Arterial)' : uNoise >= 58 ? ' (Moderate Street)' : ' (Quiet Park)')),
                   h('input', {
                     id: 'urban-noise-slider', type: 'range', min: 40, max: 80, step: 2, value: uNoise,
+                    'aria-valuetext': uNoise + ' decibels',
                     onChange: function(e) { setUNoise(Number(e.target.value)); markUrbXp(); },
                     className: 'w-full accent-sky-700'
                   })
@@ -46250,6 +46257,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('label', { htmlFor: 'urban-canopy-slider', className: 'block text-xs font-extrabold text-slate-800 mb-1' }, 'Native Urban Tree Canopy Cover: ' + uCanopy + '%'),
                   h('input', {
                     id: 'urban-canopy-slider', type: 'range', min: 5, max: 70, step: 5, value: uCanopy,
+                    'aria-valuetext': uCanopy + '%',
                     onChange: function(e) { setUCanopy(Number(e.target.value)); markUrbXp(); },
                     className: 'w-full accent-emerald-700'
                   })
@@ -46374,32 +46382,32 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var COG_QUIZ = [
           {
             q: 'In Bernd Heinrich\'s classic Maine experiments, how did naive Common Ravens solve meat hanging from a long string below a perch?',
-            choices: ['Pull-step-pull insight on the very first attempt without trial-and-error', 'Randomly pecking the string until it snapped', 'Waiting for another animal to chew the string', 'Only adult ravens over 10 years old could solve it'],
-            ans: 0,
+            choices: ['Pecking at the string at random until it snapped', 'Waiting for another animal to chew through the string', 'Only ravens over 10 years old could ever solve it', 'Pulling up string, stepping on the loop & repeating'],
+            ans: 3,
             explain: 'Heinrich (1995, Weld, Maine) showed several ravens spontaneously reached down, pulled a loop of string, stepped on it to hold it, and repeated until they got the meat — classic causal insight!'
           },
           {
             q: 'How does a Black-capped Chickadee\'s brain physically prepare each autumn to remember thousands of hidden seed caches?',
-            choices: ['It grows ~30% new neurons in its hippocampus (spatial memory center)', 'It doubles the size of its eyes', 'It stops singing all autumn', 'It leaves scent trails on spruce bark'],
-            ans: 0,
+            choices: ['Its eyes double in size to scan for hidden seeds', 'Its hippocampus grows by about 30% with new neurons', 'It stops singing for the whole autumn to save brain energy', 'It leaves scent trails on bark near every cache'],
+            ans: 1,
             explain: 'Seasonal neurogenesis expands the chickadee hippocampus by ~30% every fall — allowing birds to recover ~85% of cached seeds weeks later under snow.'
           },
           {
             q: 'What information is encoded in the number of "dee" notes at the end of a Black-capped Chickadee\'s "chick-a-dee-dee-dee" mobbing call?',
-            choices: ['Predator threat level — smaller, agile owls & hawks trigger MORE "dee" notes!', 'Exact distance in meters to the nearest bird feeder', 'The bird\'s age in years', 'Whether rain is approaching'],
+            choices: ['The threat level: smaller, agile predators get more notes', 'The exact distance in meters to the nearest backyard bird feeder', 'The calling bird\'s age in years, one note for each year', 'Whether rain or snow is approaching within the next hour'],
             ans: 0,
             explain: 'Templeton, Greene & Davis (2005, Science) discovered referential syntax: tiny, agile Northern Saw-whet Owls and Sharp-shinned Hawks (deadliest to chickadees) elicit 8–12+ rapid "dee" notes!'
           },
           {
             q: 'When a caching Blue Jay or Western Scrub-Jay notices another jay watching it hide food, what does it often do later?',
-            choices: ['Returns alone and re-hides the food in a brand-new secret spot', 'Abandons caching for the rest of the year', 'Shares half the seeds immediately', 'Forgets where the food was hidden'],
-            ans: 0,
+            choices: ['Abandons caching food for the rest of the year', 'Shares half of the seeds with the watching jay right away', 'Returns alone and re-hides the food in a new spot', 'Forgets where the food was hidden within a few minutes'],
+            ans: 2,
             explain: 'Corvids track which competitors watched them cache and re-cache food privately once rivals leave — strong evidence of perspective-taking ("experience projection").'
           },
           {
             q: 'Why can a tiny crow or parrot brain match or rival a chimpanzee on many reasoning tests despite weighing far less?',
-            choices: ['Bird pallial neurons are packed ~2× more densely than primate cortex neurons', 'Birds have two separate spinal cords', 'Birds never sleep during winter', 'Bird brains lack glial cells'],
-            ans: 0,
+            choices: ['Birds have two separate spinal cords that share the work', 'Their forebrain neurons are packed about twice as densely', 'Birds never sleep in winter, so they get more practice', 'Bird brains have no glial cells, which leaves more room for neurons'],
+            ans: 1,
             explain: 'Olkowicz et al. (2016, PNAS) showed corvids and parrots pack extraordinarily high neuron counts into small, lightweight flight-ready skulls!'
           }
         ];
@@ -46484,7 +46492,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function escH(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           }
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Avian Cognition CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Avian Cognition CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Avian Cognition, Spatial Caching &amp; Raven Insight CER Report</h1>' +
             '<div class="grid"><div class="card"><strong>Seeds Cached</strong><br>' + cogCount + ' crevices (16-branch spruce)</div><div class="card"><strong>Winter Recall</strong><br>' + foundCount + '/' + cogCount + ' found (' + accuracyPct + '% accuracy)</div><div class="card"><strong>Cognition Quiz</strong><br>' + cogQScore + '/' + cogQAtt + ' answered correctly</div></div>' +
@@ -46719,7 +46727,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportEcoCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [
@@ -46742,7 +46750,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function escH(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           }
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Ecosystem Services CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Ecosystem Services CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Avian Ecosystem Services &amp; Native Food-Web CER Report</h1>' +
             '<p><strong>Landscape:</strong> ' + escH(curParcel.label) + ' (' + ecoAcres + ' acres) &middot; <strong>Native Plants:</strong> ' + ecoNativePct + '% &middot; <strong>Pesticide-Free:</strong> ' + (ecoNoPest ? 'Yes' : 'No') + ' &middot; <strong>Snags/Nest Boxes:</strong> ' + (ecoSnags ? 'Yes' : 'No') + '</p>' +
@@ -46792,6 +46800,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'eco-acres-slider', type: 'range', min: 5, max: 500, step: 5, value: ecoAcres,
+                    'aria-valuetext': ecoAcres + ' acres',
                     onChange: function(e) { setEcoAcres(Number(e.target.value)); bridgeHostXp('ecoservices-lab', 20, 'Modeled Avian Ecosystem Services'); },
                     className: 'w-full accent-emerald-700'
                   })
@@ -46803,6 +46812,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'eco-native-slider', type: 'range', min: 10, max: 100, step: 5, value: ecoNativePct,
+                    'aria-valuetext': ecoNativePct + '%',
                     onChange: function(e) { setEcoNativePct(Number(e.target.value)); bridgeHostXp('ecoservices-lab', 20, 'Modeled Avian Ecosystem Services'); },
                     className: 'w-full accent-emerald-700'
                   })
@@ -46979,7 +46989,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportBiomagCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [['Food_Chain', 'Apex_Species', 'Trophic_Level', 'Organism', 'Toxin_ppm', 'Step_Factor', 'Eggshell_Thickness_Pct', 'Hatching_Success_Pct', 'Lead_Free_Tackle', 'Year20_Pairs']];
@@ -47011,7 +47021,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var lvRows = levelData.map(function(lv) {
             return '<tr><td>Level ' + lv.step + '</td><td>' + escH(lv.name) + '</td><td><strong>' + fmtPpm(lv.ppm) + ' ppm</strong></td></tr>';
           }).join('');
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Biomagnification CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Biomagnification CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Trophic Biomagnification &amp; Raptor Recovery CER Lab Report</h1>' +
             '<p><strong>Food Chain:</strong> ' + escH(curChain.habitat) + ' (' + escH(curChain.species) + ') &middot; <strong>Producer Base:</strong> ' + fmtPpm(bmBase) + ' ppm &middot; <strong>Magnification:</strong> ' + bmFactor + '&times;/step (' + totalMult.toLocaleString() + '&times; total)</p>' +
@@ -47094,6 +47104,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('input', {
                       id: 'biomag-base-ppm', type: 'range', min: 0, max: 0.12, step: 0.001, value: bmBase,
+                      'aria-valuetext': fmtPpm(bmBase) + ' parts per million',
                       onChange: function(e) { setBmBase(Number(e.target.value)); bridgeHostXp('biomagnification-lab', 20, 'Modeled Raptor Biomagnification & Recovery'); },
                       className: 'w-full accent-emerald-700'
                     })
@@ -47105,6 +47116,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('input', {
                       id: 'biomag-factor', type: 'range', min: 3, max: 12, step: 1, value: bmFactor,
+                      'aria-valuetext': bmFactor + ' times per step, ' + totalMult.toLocaleString() + ' times in total',
                       onChange: function(e) { setBmFactor(Number(e.target.value)); bridgeHostXp('biomagnification-lab', 20, 'Modeled Raptor Biomagnification & Recovery'); },
                       className: 'w-full accent-emerald-700'
                     })
@@ -47283,7 +47295,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportWindCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [
@@ -47306,7 +47318,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function escH(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           }
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Bird-Safe Wind Siting CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Bird-Safe Wind Siting CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Bird-Safe Wind Energy Siting &amp; Climate Trade-Off CER Report</h1>' +
             '<p><strong>Zone:</strong> ' + escH(zone.label) + ' (' + wTurbines + ' turbines) &middot; <strong>Mitigations Enabled:</strong> ' + mitigationCount + '/4</p>' +
@@ -47356,6 +47368,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'wind-turbines-slider', type: 'range', min: 5, max: 60, step: 5, value: wTurbines,
+                    'aria-valuetext': wTurbines + ' turbines',
                     onChange: function(e) { setWTurbines(Number(e.target.value)); },
                     className: 'w-full accent-sky-700'
                   })
@@ -47576,7 +47589,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportMrCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [['Trial', 'Station', 'Species', 'Day1_Banded_M', 'Day2_Captured_C', 'Recaptured_R', 'Lincoln_Petersen_N', 'Chapman_N', 'CI95_Low', 'CI95_High', 'Assumptions_Violated', 'True_N']];
@@ -47611,7 +47624,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var trHtml = stationTrials.map(function(t, idx) {
             return '<tr><td>' + (idx + 1) + '</td><td>' + t.M + '</td><td>' + t.C + '</td><td>' + t.R + '</td><td>' + (t.lp == null ? '&infin;' : t.lp) + '</td><td><strong>' + t.chap + '</strong></td><td>' + t.ciLow + '–' + t.ciHigh + '</td><td>' + escH(t.biases.length ? t.biases.join('; ') : 'None') + '</td></tr>';
           }).join('');
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Mark-Recapture CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Mark-Recapture CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Bird Banding Mark–Recapture Population Lab (CER Report)</h1>' +
             '<p><strong>Station:</strong> ' + escH(curStation.station) + ' &middot; <strong>Species:</strong> ' + escH(curStation.species) + ' &middot; <strong>Mean Chapman Estimate:</strong> ' + meanChap + (mrRevealTrue ? ' (True N = ' + curStation.trueN + ')' : '') + '</p>' +
@@ -47686,6 +47699,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'mr-slider-m', type: 'range', min: 10, max: 60, step: 1, value: mrM,
+                    'aria-valuetext': mrM + ' birds',
                     onChange: function(e) { setMrM(Number(e.target.value)); },
                     className: 'w-full accent-violet-700'
                   })
@@ -47697,6 +47711,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'mr-slider-c', type: 'range', min: 10, max: 60, step: 1, value: mrC,
+                    'aria-valuetext': mrC + ' birds',
                     onChange: function(e) { setMrC(Number(e.target.value)); },
                     className: 'w-full accent-violet-700'
                   })
@@ -48161,7 +48176,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               type: 'button', 'aria-pressed': reviewOnly ? 'true' : 'false',
               onClick: function() { var nextR = !reviewOnly; setReviewOnly(nextR); rebuildDeck(activeTopic, nextR); },
               className: 'px-2.5 py-1 rounded-full text-xs font-bold border transition ' +
-                (reviewOnly ? 'bg-amber-600 text-white border-amber-700' : 'bg-amber-50 text-amber-900 border-amber-400 hover:bg-amber-100')
+                (reviewOnly ? 'bg-amber-700 text-white border-amber-800' : 'bg-amber-50 text-amber-900 border-amber-400 hover:bg-amber-100')
             }, '↻ Review missed (' + reviewCount + ')')
           ),
           deck.length === 0
@@ -48186,7 +48201,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('button', { type: 'button', onClick: function() { markCard('got'); },
                         className: 'flex-1 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm' }, '✓ Got it'),
                       h('button', { type: 'button', onClick: function() { markCard('review'); },
-                        className: 'flex-1 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm' }, '↻ Review again')
+                        className: 'flex-1 px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm' }, '↻ Review again')
                     )
                   )),
                 h('div', { className: 'flex gap-2' },
@@ -48808,7 +48823,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 id: 'bg-search-input', type: 'search', value: bgQuery,
                 placeholder: 'Search mobbing, lekking, caching…',
                 onChange: function(e) { setBgQuery(e.target.value); },
-                className: 'flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs',
+                className: 'flex-1 min-w-[160px] px-2.5 py-1 rounded-lg border border-slate-500 bg-white text-slate-900 text-xs',
                 style: { color: '#0f172a', backgroundColor: '#ffffff' }
               }),
               h('button', {
@@ -48899,7 +48914,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportBfCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [
@@ -48930,7 +48945,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function escH(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           }
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Bird-Safe Home & Schoolyard Audit (CER)</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Bird-Safe Home & Schoolyard Audit (CER)</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Window-Safe Engineering &amp; Bird-Friendly Yard Audit (CER)</h1>' +
             '<p><strong>Overall Yard Score:</strong> ' + yardScore + ' / 100 (' + escH(bfTier.code.toUpperCase()) + ') &middot; <strong>Estimated Window Strike Hazard:</strong> ' + winRiskPct + '%<br>' +
@@ -49156,7 +49171,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportPhenoCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [['Species_Or_Resource', 'Migration_Guild', 'Baseline_Date', 'Modeled_Date', 'Shift_Days', 'Temp_Anomaly_C', 'Wind_Regime']];
@@ -49183,7 +49198,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var trs = birdResults.map(function(r) {
             return '<tr><td><strong>' + escH(r.bird.species) + '</strong></td><td>' + escH(r.bird.guild) + '</td><td>' + escH(dayToLabel(r.bird.baseDay)) + '</td><td><strong>' + escH(r.label) + '</strong> (' + (r.shift > 0 ? '+' : '') + r.shift + 'd)</td></tr>';
           }).join('');
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Spring Phenology CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Spring Phenology CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Maine Spring Arrival Phenology &amp; Mismatch Lab Report (CER)</h1>' +
             '<p><strong>Spring Temperature Anomaly:</strong> ' + (spTemp >= 0 ? '+' : '') + spTemp + '&deg;C &middot; <strong>Wind Regime:</strong> ' + escH(spWind) + ' &middot; <strong>Caterpillar Peak:</strong> ' + escH(dayToLabel(catPeakDay)) + ' &middot; <strong>Neotropical Mismatch Gap:</strong> ' + mismatchDays + ' days</p>' +
@@ -49251,6 +49266,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'Maine Spring Temperature Anomaly: ' + (spTemp >= 0 ? '+' : '') + spTemp.toFixed(1) + '°C'),
                   h('input', {
                     id: 'spring-temp-slider', type: 'range', min: -3, max: 4, step: 0.5, value: spTemp,
+                    'aria-valuetext': (spTemp > 0 ? 'plus ' : spTemp < 0 ? 'minus ' : '') + Math.abs(spTemp).toFixed(1) + ' degrees Celsius',
                     onChange: function(e) { setSpTemp(Number(e.target.value)); markPhenoXp(); },
                     className: 'w-full accent-emerald-700'
                   })
@@ -49461,7 +49477,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportNightCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [
@@ -49484,7 +49500,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           function escH(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           }
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Nocturnal Radar & Lights-Out CER</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Nocturnal Radar & Lights-Out CER</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Maine Nocturnal Migration Radar &amp; Lights-Out Lab Report (CER)</h1>' +
             '<p><strong>Season:</strong> ' + escH(nrSeason) + ' &middot; <strong>Winds:</strong> ' + escH(nrWind) + ' &middot; <strong>Sky:</strong> ' + escH(nrSky) + ' &middot; <strong>Lighting:</strong> ' + escH(nrLights) + '<br>' +
@@ -49810,7 +49826,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         function exportEpiCsv() {
           function safeCell(v) {
             var s = String(v == null ? '' : v);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           }
           var rows = [['Day', 'Pathogen', 'Effective_Re', 'Susceptible_Pct', 'Active_Infected_Pct', 'Recovered_Removed_Pct']];
@@ -49839,7 +49855,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             epHulls ? 'Remove Wet Hulls & Fresh Water' : null,
             epReport ? 'Report Clusters to Maine IFW & Isolate Poultry' : null
           ].filter(Boolean).join(', ') || 'None';
-          var html = '<!doctype html><html><head><meta charset="utf-8"><title>BirdLab Avian Epidemiology CER Report</title>' +
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BirdLab Avian Epidemiology CER Report</title>' +
             '<style>body{font-family:system-ui,sans-serif;max-width:820px;margin:24px auto;color:#0f172a;line-height:1.45}h1{font-size:20px;margin-bottom:4px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}.cer{border:1px solid #94a3b8;border-radius:8px;padding:12px;margin-top:12px;min-height:60px}</style></head><body>' +
             '<h1>Avian Epidemiology &amp; Biosecurity SIR Lab Report (CER)</h1>' +
             '<p><strong>Pathogen:</strong> ' + escH(pInfo.name) + ' (' + escH(pInfo.focal) + ') &middot; <strong>Flock Crowding:</strong> ' + escH(epCrowd) + '<br><strong>Active Mitigations:</strong> ' + escH(mitList) + '</p>' +

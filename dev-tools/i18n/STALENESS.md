@@ -69,6 +69,21 @@ node dev-tools/i18n/record_pack_translation_review.cjs \
 The optional `reviewReason` is audit metadata; the source and translation hashes remain
 the actual guard, so a later edit to either value makes the entry stale again.
 
+The same command covers a rename that a pack already matched. If the pack's existing
+translation already says what the new English says, leave it alone and record that you
+checked it:
+
+```bash
+node dev-tools/i18n/record_pack_translation_review.cjs \
+  --lang=french --key=sidebar.tool_scaffolds \
+  --reason=kept-unchanged --apply
+```
+
+The command accepts a key that is stale against the baseline, or whose English is
+reworded in the working tree and not committed yet. It refuses anything else. Each
+`--apply` leaves a `lang_pack_review_baseline.json.bak.<stamp>` copy (about 6 MB) beside
+the ledger; move those out when you are done.
+
 The guarded command requires a current non-passthrough string, placeholder/tag parity,
 and byte-identical root/deploy mirrors. It stores both the English hash and the
 translation hash, so a later edit to either one re-enters the normal stale worklist.
@@ -128,6 +143,18 @@ list `check_lang_staleness.cjs` hard-gates on) always exits 1, because there a s
 value *overrides* the rename on a visible surface. Everything else reports and exits 0
 unless `--gate`.
 
+A pack counts as up to date for a reworded key in two ways (base `HEAD`, core keys only):
+
+1. its translation changed in the same commit, and the key is blessed in
+   `lang_source_baseline.json`; or
+2. `lang_pack_review_baseline.json` holds a review record for that pack and key whose
+   hashes match the new English and the pack's translation. This is the pack that already
+   said the right thing and was kept. In hook mode the record is read from the commit
+   itself, so include `lang_pack_review_baseline.json`, and the value being committed
+   must be the value that was reviewed.
+
+A pack with neither still fails, so a guarded rename cannot be cleared by blessing alone.
+
 It is installed in `.git/hooks/pre-commit` (step 4). Cost is ~1.5s when the English
 sources are untouched — the 62 packs are only loaded once a reword is actually found.
 
@@ -136,6 +163,9 @@ Output `lang_staleness/_delta.json` uses the same `{ key: { english, packs } }` 
 
 Coverage: `tests/i18n_cli_tools.test.js`, calibrated against a known-bad range of real
 history (the Nano Banana → Image Editor rename) so a silently-blind "0 findings" fails.
+The reviewed-and-kept rule is tested in a disposable git repository: an unreviewed pack,
+a record for other English or another translation, an unreadable ledger, a record left
+out of the commit and a reviewed value that exists only on disk all still fail.
 
 ## Hand-translation workflow (`apply_stale_hand_fix.cjs`)
 

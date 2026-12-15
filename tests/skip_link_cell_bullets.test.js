@@ -115,8 +115,15 @@ describe('anti-drift: listify is exported + wired into the cleanup', () => {
     expect(dp).toMatch(/const _listified = listifyTableCellBullets\(accessibleHtml\)/);
   });
   it('the contrast fixer guards passes 1–3 with _hasLocalBg', () => {
-    // 3 call sites (hex / rgb / named-color passes); the 4th occurrence is the helper definition signature
-    expect((dp.match(/if \(_hasLocalBg\(fullStr, offset\)\) return match/g) || []).length).toBeGreaterThanOrEqual(3);
+    // 3 call sites (hex / rgb / named-color passes).
+    // 2026-12-14: 311a3ff572 (2026-12-13) scoped passes 1–3 to <style> blocks and style attributes. The
+    // call sites now go through _localBgCheck, which uses _hasLocalBg for a CSS rule and looks for a
+    // background in the same declaration list for an inline style.
+    expect((dp.match(/if \(_localBgCheck\(fullStr, offset\)\) return match/g) || []).length).toBeGreaterThanOrEqual(3);
+    expect(dp).toContain('const _localBgCheck = (str, off) => {');
+    expect(dp).toContain('if (isInlineStyle) return /background(?:-color)?\\s*:/i.test(str);');
+    expect(dp).toContain('return _hasLocalBg(str, off);');
+    expect(dp).toContain('const _hasLocalBg = (fullStr, offset) => {');
   });
   it('the contrast fixer stashes <script> blocks so it never rewrites JS color literals', () => {
     expect(dp).toMatch(/_scriptStash\.push\(m\)/);

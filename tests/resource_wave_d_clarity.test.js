@@ -279,7 +279,7 @@ describe('Wave D: Brainstorm, Concept Sort, and Source Analysis clarity', () => 
     expect(itemEditBtn.textContent).toBe('Solar power');
     expect(teacherEl.querySelector('style').textContent).toContain('[data-concept-sort-edit]::after');
     const actionLabels = [...teacherEl.querySelectorAll('[data-concept-sort-action] span.xl\\:inline')].map((s) => s.textContent);
-    expect(actionLabels).toEqual(expect.arrayContaining(['Regen', 'Image', 'Upload', 'Clear img', 'Edit img', 'No text', 'Delete']));
+    expect(actionLabels).toEqual(expect.arrayContaining(['Regen', 'Image', 'Upload', 'Clear img', 'Edit img', 'Remove text', 'Delete']));
 
     // Student mode: reasoning drawer shows Saved on this device when non-empty
     act(() => {

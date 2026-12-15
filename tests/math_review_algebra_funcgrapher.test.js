@@ -17,9 +17,13 @@ function scan(evalF, evalDeriv) {
   const end = src.indexOf('// Numerical integral', start);
   expect(start).toBeGreaterThan(-1);
   expect(end).toBeGreaterThan(start);
+  // 2026-12-14: since cf737513fd (12-12) the roots come from the shared root engine (graphAccess.zerosOf in
+  // stem_graph_access.js, which loadTool runs for funcGrapher), so the slice gets the real engine, as the tool does.
+  const graphAccess = window.StemLab._graphAccess || window.__alloGraphAccess;
+  expect(typeof (graphAccess && graphAccess.zerosOf)).toBe('function');
   // eslint-disable-next-line no-new-func
-  return new Function('evalF', 'evalDeriv', 'xR', 'yR', src.slice(start, end) + '\nreturn { roots: roots, critPts: critPts };')(
-    evalF, evalDeriv, { xMin: -10, xMax: 10 }, { yMin: -10, yMax: 10 });
+  return new Function('evalF', 'evalDeriv', 'xR', 'yR', 'graphAccess', src.slice(start, end) + '\nreturn { roots: roots, critPts: critPts };')(
+    evalF, evalDeriv, { xMin: -10, xMax: 10 }, { yMin: -10, yMax: 10 }, graphAccess);
 }
 
 describe('roots that touch the axis', () => {

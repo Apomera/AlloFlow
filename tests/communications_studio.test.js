@@ -301,7 +301,12 @@ describe('wiring pins', () => {
         expect(hubModal).toContain('openCommunicationsStudio = (() => {}),');
         const card = hubModal.slice(hubModal.indexOf('data-hub-id="communications-studio"') - 80, hubModal.indexOf('data-hub-id="communications-studio"'));
         expect(card).toContain('{!hideSchoolProfessional && (');
-        expect(anti).toMatch(/window\.__alloLazyCommunicationsStudio = \(function\(\) \{ var L=false; return function\(\) \{ if\(L\)return; L=true; loadModule\('CommunicationsStudio', 'https:\/\/alloflow-cdn\.pages\.dev\/communications_studio_module\.js\?v=[a-z0-9_]+'\); \}; \}\)\(\);/); // cache-bust tokens now look like 20261207_w86
+        // 2026-12-11 (15ca477574, loader fix): every lazy loader is a plain arrow now. The load-once guard lives in
+        // __alloLoadModuleNow (skips a module that is registered or in flight), so a failed load can be retried.
+        expect(anti).toMatch(/window\.__alloLazyCommunicationsStudio = \(\) => \{ loadModule\('CommunicationsStudio', 'https:\/\/alloflow-cdn\.pages\.dev\/communications_studio_module\.js\?v=[a-z0-9_]+'\); \};/); // cache-bust tokens now look like 20261207_w86
+        const loadNow = anti.slice(anti.indexOf('const __alloLoadModuleNow = (name, url) => {'), anti.indexOf('const __alloLoadModuleNow = (name, url) => {') + 600);
+        expect(loadNow).toContain('if (window.AlloModules && window.AlloModules[name]) {');
+        expect(loadNow).toContain("if (existing && existing.status === 'pending') return;");
         expect(anti).toContain('const [isCommunicationsStudioOpen, setIsCommunicationsStudioOpen] = useState(false);');
         expect(anti).toContain("else if (toolId === 'communicationsStudio') {");
         expect(anti).toMatch(/<CDNModuleGate moduleKey="CommunicationsStudio\.CommunicationsStudioPanel" isOpen=\{isCommunicationsStudioOpen(?:\s*&&[^}]*)?\}/);

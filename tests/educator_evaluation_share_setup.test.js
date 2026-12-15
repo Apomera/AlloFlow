@@ -70,7 +70,9 @@ describe('principal-managed evaluation setup walkthrough', () => {
     const source = read('view_project_settings_source.jsx');
     expect(source).toContain('Need the middle path?');
     expect(source).toContain('Principal-managed Drive');
-    expect(source).toContain('three source-copy buttons');
-    expect(source).toContain('resumable seven-step checklist');
+    // 2026-12-12 (cf737513fd): the note became one translatable sentence in plainer words
+    // ("three source-copy buttons" and "resumable seven-step checklist" before).
+    expect(source).toContain('three buttons to copy source files');
+    expect(source).toContain('You can resume the seven-step checklist at any time.');
   });
 });

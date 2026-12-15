@@ -66,8 +66,13 @@ function loadDocxSpecFn() {
   const src = fs.readFileSync(path.join(ROOT, 'remediation_modules', 'view', '02_docx_odt_pptx_exporters.js'), 'utf8');
   const start = src.indexOf('function _htmlToDocxSpec(html) {');
   const end = src.indexOf('// end _htmlToDocxSpec', start);
+  // 2026-12-14: _htmlToDocxSpec numbers ordered lists through the module-level _alloListOrdinals (cf737513fd).
+  // Prepend the real helper, as tests/glossary_non_html_exports_wave12.test.js:49 does.
+  const ordinalsStart = src.indexOf('function _alloListOrdinals(list, items) {');
+  const ordinalsEnd = src.indexOf('function _alloPrefixPlainListNumbers(', ordinalsStart);
+  if (start === -1 || end < start || ordinalsStart === -1 || ordinalsEnd < ordinalsStart) throw new Error('missing _htmlToDocxSpec or its list numbering helper');
   const dom = new JSDOM('<!doctype html><html><body></body></html>');
-  const fn = new Function('DOMParser', 'Node', src.slice(start, end) + '\nreturn _htmlToDocxSpec;');
+  const fn = new Function('DOMParser', 'Node', src.slice(ordinalsStart, ordinalsEnd) + src.slice(start, end) + '\nreturn _htmlToDocxSpec;');
   return fn(dom.window.DOMParser, dom.window.Node);
 }
 

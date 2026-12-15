@@ -6,7 +6,11 @@ const source = readFileSync('view_pdf_audit_source.jsx', 'utf8');
 describe('PDF Audit confirmation accessibility', () => {
   it('replaces every in-app browser confirmation with one awaited decision surface', () => {
     expect(source.match(/window\.confirm\s*\(/g) || []).toHaveLength(0);
-    expect(source.match(/await askPdfConfirmation\s*\(/g)).toHaveLength(6);
+    // 2026-12-14: 8 (was 6). fa4ff5a8f9 and 311a3ff572 added the two braille -REVIEW.brf prompts
+    // through the same awaited dialog; both are pinned below.
+    expect(source.match(/await askPdfConfirmation\s*\(/g)).toHaveLength(8);
+    expect(source).toContain("title: 'Braille export will omit characters',");
+    expect(source).toContain("title: 'UEB Braille export contains untranslated symbols',");
     expect(source).toContain("title: t('pdf_audit.mo.confirm_title') || 'Build read-along ebook?'");
     expect(source).toContain('Start batch remediation?');
     expect(source).toContain('Download an unverified tagged PDF?');

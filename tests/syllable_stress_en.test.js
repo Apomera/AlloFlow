@@ -150,6 +150,9 @@ describe('glossary details line with the add-on', () => {
   }
   const entry = (id, term) => ({ entryId: id, term, def: 'A meaning.', tier: 'Academic' });
   const line = (container, id) => container.querySelector('tr[data-glossary-entry-key="entry:' + id + '"] [data-glossary-details]');
+  // 2026-12-14: 15ca477574 put the teacher's vocabulary type last on this line (glossary_toolbar_view.test.js pins it),
+  // so the line is read part by part: syllables, pronunciation, IPA, part of speech, vocabulary type.
+  const parts = (container, id) => [...line(container, id).querySelectorAll('[data-glossary-syllables], [data-glossary-phonetic], [data-glossary-ipa], [data-glossary-pos], [data-glossary-tier-label]')].map((s) => s.textContent);
   const bold = (container, id) => [...(line(container, id) || document.createElement('p')).querySelectorAll('[data-glossary-syllables] span.font-bold')].map((s) => s.textContent);
   const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 5)); });
   const installAddon = () => new Function(stressSource)();
@@ -164,12 +167,12 @@ describe('glossary details line with the add-on', () => {
     expect(bold(container, 'a'), 'first paint: syllables only').toEqual([]);
     await settle();
     expect(load.mock.calls.map((c) => c[0])).toEqual([FILE]);
-    expect(line(container, 'a').textContent.trim()).toBe('A·nal·y·sis');
+    expect(parts(container, 'a')).toEqual(['A·nal·y·sis', 'Academic']);
     expect(bold(container, 'a')).toEqual(['nal']);
     expect(bold(container, 'p')).toEqual(['syn']);
-    expect(line(container, 'r').textContent.trim(), 'heteronym: syllables, no stress').toBe('rec·ord');
+    expect(parts(container, 'r'), 'heteronym: syllables, no stress').toEqual(['rec·ord', 'Academic']);
     expect(bold(container, 'r')).toEqual([]);
-    expect(line(container, 'f'), 'multi-word term: no syllables').toBeNull();
+    expect(parts(container, 'f'), 'multi-word term: no syllables').toEqual(['Academic']);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(document.querySelector('script[src*="word_sounds_pronunciations"]')).toBeNull();
     expect(window.AlloModules.WordSoundsPronunciations).toBeUndefined();
@@ -181,7 +184,7 @@ describe('glossary details line with the add-on', () => {
     const container = mount([entry('a', 'analysis')]);
     await settle();
     expect(load.mock.calls.map((c) => c[0])).toEqual([FILE]);
-    expect(line(container, 'a').textContent.trim()).toBe('a·nal·y·sis');
+    expect(parts(container, 'a')).toEqual(['a·nal·y·sis', 'Academic']);
     expect(bold(container, 'a')).toEqual([]);
   });
 

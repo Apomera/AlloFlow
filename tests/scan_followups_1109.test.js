@@ -76,7 +76,10 @@ describe('a finding a person reads is cut at a word', () => {
 
 // NCES rerun (2026-11-08): pass 2 fixed a section and scored 50 again, and keep-best shipped pass 1 without that fix.
 describe('keep-best: a tie on the AI score with fewer AI findings is the better version', () => {
-  const EXPR = sliceBetween(SRC, '          const _newAiFindings = ', '          const _passIsBest = ', FILE);
+  // 2026-12-14: 311a3ff572 (2026-12-13) put the deterministic-only rule (_detOnlyImproved, with its own
+  // inputs) between the tie rule and _passIsBest, so the tie rule now ends where that rule starts.
+  const EXPR = sliceBetween(SRC, '          const _newAiFindings = ', '          const _detOnlyImproved = ', FILE);
+  sliceBetween(SRC, '          const _detOnlyImproved = ', '          const _passIsBest = ', FILE);
   const tie = (o) => new Function('_reAiUsable', 'reVerify', 'bestAiFindings', 'bestAiScore', 'newAiScore', 'bestAxeViolations', 'newAxeViolations',
     EXPR + '\nreturn _aiTieFewerFindings;')(o.usable !== false, { issues: Array(o.now).fill({}) }, o.best, o.bestScore ?? 50, o.score ?? 50, o.bestAxe ?? 0, o.axe ?? 0);
   it('promotes the pass with fewer findings at the same score', () => { expect(tie({ now: 1, best: 2 })).toBe(true); });

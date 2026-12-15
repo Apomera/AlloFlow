@@ -380,13 +380,19 @@ POST_MODULES=(
   gemini_api_module.js
   guided_mode_config_module.js
   host_handlers_module.js
+  hub_plugin_loader_module.js
   image_asset_editor_module.js
   immersive_reader_module.js
+  karaoke_encoder_module.js
   lesson_teaching_script_module.js
   live_aac_module.js
+  live_session_routing_module.js
   live_share_module.js
+  mailbox_lite_codec_module.js
   mailbox_script_source_module.js
+  mailbox_transport_module.js
   memory_aid_module.js
+  packet_exports_module.js
   persona_ui_module.js
   personas_module.js
   review_document_session_module.js
@@ -413,7 +419,9 @@ POST_MODULES=(
   view_share_session_surfaces_module.js
   view_sidebar_panels_module.js
   view_sidebar_activities_module.js
+  view_sidebar_practice_module.js
   view_video_ref_player_module.js
+  view_voice_commands_module.js
   word_practice_module.js
 )
 # ui_strings_core.js / ui_strings_stem.js are derived from ui_strings.js by build.js.

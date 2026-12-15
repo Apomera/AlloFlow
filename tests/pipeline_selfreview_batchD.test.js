@@ -42,7 +42,11 @@ describe('#11 recov-score-order — re-audit success keys off the FRESH axe resu
     // strictly stronger: it also requires totalViolations to be a finite,
     // non-negative number, so an axe result carrying a score but no usable
     // violation count no longer reads as OK. Pin the call and the guard body.
-    expect(src).toContain('const _reAxeOk = _alloUsableAxeAudit(_reAxe);');
+    // 2026-12-14: 15ca477574 runs the fresh axe and Equal Access audits inside one _withSharedAuditFrame
+    // callback, so _reAxeOk is declared false outside it and assigned inside, straight after the fresh
+    // runAxeAudit. Those are its only two assignments, so nothing else can make it true.
+    expect(src).toMatch(/let _reAxeOk = false;[\s\S]{0,160}await _withSharedAuditFrame\(_reScoreHtml, async \(\) => \{\s*_reAxe = await runAxeAudit\(_reScoreHtml\);\s*_throwIfRunCancelled\(\);\s*_reAxeOk = _alloUsableAxeAudit\(_reAxe\);/);
+    expect(src.match(/\b_reAxeOk = /g)).toHaveLength(2);
     expect(src).toMatch(/function _alloUsableAxeAudit\(audit\) \{[\s\S]{0,200}Number\.isFinite\(audit\.score\)[\s\S]{0,120}Number\.isFinite\(audit\.totalViolations\)[\s\S]{0,80}audit\.totalViolations >= 0/);
     // det is computed from the fresh values, not the possibly-stale prior results
     expect(src).toMatch(/const _reDet = _reAxeOk\s*\n\s*\? \(_reEaOk \? Math\.min\(_reAxe\.score, _reEa\.score\) : _reAxe\.score\)\s*\n\s*: \(_reEaOk \? _reEa\.score : null\);/);

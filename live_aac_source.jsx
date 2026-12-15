@@ -927,7 +927,7 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
         const wasString = typeof rawData === 'string';
         if (wasString) {
             try {
-                const parsed = JSON.parse(rawData);
+                const parsed = JSON.parse(rawData, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
                 if (parsed && typeof parsed === 'object') rawData = parsed;
             } catch (_) {}
         }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { squash } from './helpers/compiled_text.js';
 
 const source = fs.readFileSync('view_adventure_source.jsx', 'utf8');
 
@@ -51,9 +52,11 @@ describe('Adventure scene, artwork, and playback accessibility', () => {
   it('keeps generated Adventure modules synchronized', () => {
     const rootModule = fs.readFileSync('view_adventure_module.js', 'utf8');
     expect(fs.readFileSync('desktop/web-app/public/view_adventure_module.js', 'utf8')).toBe(rootModule);
-    expect(rootModule).toContain('role: "button"');
-    expect(rootModule).toContain('"aria-pressed": isActive');
-    expect(rootModule).not.toContain('"aria-controls": `sentence-'); // inline speaker buttons removed 2026-07-16 (other aria-controls, e.g. the inventory disclosure, are legit)
-    expect(rootModule).toContain('"aria-valuetext": adventureImageSize + \' px\'');
+    // The module is printed compactly since 311a3ff572 (see tests/helpers/compiled_text.js).
+    const compiled = squash(rootModule);
+    expect(compiled).toContain(squash('role: "button"'));
+    expect(compiled).toContain(squash('"aria-pressed": isActive'));
+    expect(compiled).not.toContain(squash('"aria-controls": `sentence-')); // inline speaker buttons removed 2026-07-16 (other aria-controls, e.g. the inventory disclosure, are legit)
+    expect(compiled).toContain(squash('"aria-valuetext": adventureImageSize + \' px\''));
   });
 });

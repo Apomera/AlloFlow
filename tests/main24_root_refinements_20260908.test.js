@@ -57,8 +57,16 @@ describe('Main resource follow-up: Assignment Directions',()=>{
 });
 describe('Main resource follow-up: shared host integration',()=>{
  it.each(['AlloFlowANTI.txt','desktop/web-app/src/AlloFlowANTI.txt','desktop/web-app/src/App.jsx'])('keeps STEAM native and DBQ feedback scoped in %s',file=>{
-  const source=readFileSync(file,'utf8');const start=source.indexOf("generatedContent && (activeView === 'math')");const end=source.indexOf('\n                    )}',start);const launch=source.slice(start,end);
+  // 2026-12-14: cf737513fd moved the STEAM launch button from the host into OutputAnnotationTools; the host hands it the setters.
+  const source=readFileSync(file,'utf8');const panels=readFileSync('view_sidebar_panels_source.jsx','utf8');
+  const viewStart=panels.indexOf('function OutputAnnotationTools({');const view=viewStart<0?'':panels.slice(viewStart,panels.indexOf('\nfunction ',viewStart+1));
+  const start=view.indexOf("generatedContent && (activeView === 'math')");const end=view.indexOf('\n    )}',start);const launch=start<0?'':view.slice(start,end);
   expect(launch).toContain('<button type="button"');expect(launch).not.toContain('<span role="button"');expect(launch).toContain("setStemLabTab('explore')");
+  expect(source).not.toContain("generatedContent && (activeView === 'math')");
+  const handed='generatedContent, activeView, setShowStemLab, setStemLabTab,';expect(view.slice(0,view.indexOf('}) {'))).toContain(handed);
+  const gateStart=source.indexOf('<CDNModuleGate moduleKey="SidebarPanels.OutputAnnotationTools"');expect(gateStart).toBeGreaterThan(-1);
+  expect(source.slice(gateStart,source.indexOf('</CDNModuleGate>',gateStart))).toContain(handed);
+  expect(readFileSync('view_sidebar_panels_module.js','utf8')).toMatch(/activeView === "math" && [^;]*?React\.createElement\(\s*"button",\s*\{\s*type: "button",\s*onClick: \(\) => \{\s*setShowStemLab\(true\);\s*setStemLabTab\("explore"\);/);
   const dbqStart=source.indexOf('React.createElement(window.AlloModules.DbqView, {');
   const dbq=source.slice(dbqStart,source.indexOf("activeView === 'persona'",dbqStart));
   expect(dbq).toContain('callGemini: studentAiFeaturesHidden ? null : callGemini');expect(dbq).toContain("feedbackScopeKey: JSON.stringify([selectedProfileId");

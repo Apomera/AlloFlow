@@ -15,6 +15,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Script } from 'node:vm';
 import { loadAlloModule } from './setup.js';
+import { squash } from './helpers/compiled_text.js';
 
 let VS;
 beforeAll(() => {
@@ -3443,9 +3444,11 @@ describe('screen coach', () => {
 
   it('v2: open_screen_coach command exists, demo-blocked, routed to the same panel', () => {
     const cmd = readFileSync(resolve(process.cwd(), 'allo_commands_module.js'), 'utf-8');
-    expect(cmd).toContain('id: "open_screen_coach", opensPanel: "videoStudio"');
+    // 2026-12-14: cf737513fd ships this module minified (esbuild), so the pins are compared with whitespace removed.
+    const flat = squash(cmd);
+    expect(flat).toContain(squash('id: "open_screen_coach", opensPanel: "videoStudio"'));
     expect(cmd).toContain('"coach me"');
-    expect(cmd).toMatch(/open_screen_coach: \{\s*demoSafe: false/);
+    expect(flat).toContain(squash('open_screen_coach: { demoSafe: false'));
     expect(readFileSync(resolve(process.cwd(), 'desktop/web-app/public/allo_commands_module.js'), 'utf-8')).toBe(cmd);
   });
 

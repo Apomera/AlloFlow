@@ -171,8 +171,15 @@ describe('Wave 29 bug sweep (18 flagship hand-authored deliverables)', () => {
         }
       }
 
-      const fresh = bdm.buildManifest({ rootDir: ROOT });
-      expect(fresh.releaseId).toBe(releaseIds[0]);
+      // The releaseId hashes fallbackCommit together with the assets. The post-deploy commit (f61250df34,
+      // 2026-12-14) embeds the deployed commit as fallbackCommit, so a fresh manifest built without one can
+      // no longer match. Rebuild from today's bytes and carry the host's fallbackCommit over, as the builder's
+      // own assertHostCurrent does (without its git proof, which a shallow CI checkout cannot run).
+      const fresh = bdm.buildManifest({ root: ROOT });
+      expect(fresh.assets).toEqual(manifests[0].assets);
+      const { releaseId: _freshId, ...freshBody } = fresh;
+      const expectedId = crypto.createHash('sha256').update(bdm.canonical({ ...freshBody, fallbackCommit: manifests[0].fallbackCommit })).digest('hex');
+      expect(expectedId).toBe(releaseIds[0]);
     });
   });
 

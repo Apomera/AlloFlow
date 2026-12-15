@@ -325,12 +325,13 @@ describe('Wave 1A static CSP, security, a11y, US spelling, and site-build invari
         expect(/^on|^style$/i.test(attr.name), node.tagName + ' ' + attr.name).toBe(false);
       }
     }
+    // 2026-12-14: since 12-13 (47369aed58) the page also loads packets_station_bilingual.js and says ten files (packets_results_page.test.js).
     expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src')))
-      .toEqual(['packets-page.js', 'packets_handoff.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
+      .toEqual(['packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
     const proofLoaded = [...doc.querySelectorAll('details.proof li')].find((li) => li.textContent.startsWith('This page loads'));
-    expect(proofLoaded.textContent).toContain('This page loads nine files, all from this site');
+    expect(proofLoaded.textContent).toContain('This page loads ten files, all from this site');
     expect([...proofLoaded.querySelectorAll('code')].map((c) => c.textContent))
-      .toEqual(['packets.css', 'packets-results.css', 'packets-page.js', 'packets_handoff.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
+      .toEqual(['packets.css', 'packets-results.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
 
     // CSS invariants: no :root/custom props, no hex before @media print, valid vars from packets.css, forced-colors + @media print.
     const css = read('packets-results.css');

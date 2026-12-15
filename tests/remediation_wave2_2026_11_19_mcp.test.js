@@ -445,12 +445,18 @@ describe('MCP-B1: Portable multiset recall, inline lang, spanned H43 tables, nes
     expect(html).toContain('headers="alloflow-tbl-1-c1 alloflow-tbl-1-r0-c0"');
     expect(html).toContain('<ul><li>Fill beaker</li><li><strong>Record </strong>temp</li></ul>');
     expect(html).toContain('<pre aria-describedby="alloflow-codecap-1" data-language="python"><code>def double(x):\n    return x * 2</code></pre>');
-    expect(html).toContain('<div data-source-page="1" class="alloflow-formula-block"><div class="alloflow-formula" role="math" aria-label="One half plus one quarter equals three quarters" aria-describedby="alloflow-formulacap-2">');
+    // 2026-12-14: 311a3ff572 (R6) stopped wrapping native <math> in role="math": Chromium tagged an outer
+    // /Formula around the inner /Formula and the alt text was announced twice. The caption link now sits on
+    // the <math> element itself. tests/remediation_refinement_r6_pdfua_tagging_portable.test.js (test 3) pins
+    // the same shape.
+    expect(html).toContain('<div data-source-page="1" class="alloflow-formula-block"><div class="alloflow-formula"><math aria-describedby="alloflow-formulacap-2" ');
+    expect(html).not.toContain('<div class="alloflow-formula" role="math"');
     expect(html).toContain('</div><p class="alloflow-formula-caption" id="alloflow-formulacap-2">Fraction sum</p></div>');
-    expect(html).toContain('<math xmlns="http://www.w3.org/1998/Math/MathML"');
-    // MathML lang + xml:lang deduplicates to a single lang="en" attribute
     const mathTag = html.match(/<math\b[^>]*>/);
     expect(mathTag).not.toBeNull();
+    expect(mathTag[0]).toContain(' xmlns="http://www.w3.org/1998/Math/MathML"');
+    expect(mathTag[0]).toContain(' aria-label="One half plus one quarter equals three quarters"');
+    // MathML lang + xml:lang deduplicates to a single lang="en" attribute
     expect(mathTag[0].match(/\blang="/g)).toHaveLength(1);
 
     if (hasUa) {

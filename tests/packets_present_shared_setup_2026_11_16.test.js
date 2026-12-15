@@ -104,7 +104,9 @@ describe('the Packets Present page uses the shared setup', () => {
     for (const helper of ['phonemeBoxesOf', 'blankedExample', 'safeDataImg', 'sortingOrder']) expect(SCRIPT, helper).not.toContain('function ' + helper + '(');
     // Re-pinned 2026-12-09 from 55000 (Aaron): 104,045 B. The growth is features, not builder copies: sheet .docx export
     // (~16.6 KB), presentation + UDL options (~12.6 KB), home-language glossary (~5 KB), maker words (~5 KB), built-in pictures (~4.7 KB).
-    expect(Buffer.byteLength(SCRIPT)).toBeLessThan(115000);
+    // Re-pinned 2026-12-14 from 115000 (131,705 B): still features, not builder copies. 12-12/13 releases (fa4ff5a8f9, 311a3ff572,
+    // 47369aed58) added the DI word-card script, the Drive .docx handoff and the Sound Teach / Symbol Runner / vocab and spelling live links.
+    expect(Buffer.byteLength(SCRIPT)).toBeLessThan(138500);
   });
 });
 

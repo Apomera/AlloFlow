@@ -11,17 +11,17 @@ narrative lives in `FEATURE_INVENTORY.md`; this file is the count-and-name layer
 | --- | ---: |
 | commands | 416 |
 | panels | 34 |
-| resourceTypes | 25 |
+| resourceTypes | 26 |
 | sidebarControls | 18 |
 | stemTools | 152 |
 | selTools | 72 |
 | alloPacks | 101 |
 | hubCards | 82 |
-| appsScripts | 6 |
+| appsScripts | 7 |
 | modules | 246 |
 | langPacks | 63 |
-| unitTestFiles | 10710 |
-| e2eSpecs | 1964 |
+| unitTestFiles | 10943 |
+| e2eSpecs | 1965 |
 
 ## Command palette
 
@@ -113,8 +113,8 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | generate_glossary | Make a vocabulary glossary |  |  |  |
 | generate_outline | Make a concept outline |  |  |  |
 | generate_quiz | Make a quiz from this |  |  |  |
-| generate_sentence_frames | Make sentence frames |  |  |  |
-| generate_simplified | Simplify this text |  |  |  |
+| generate_sentence_frames | Make writing supports |  |  |  |
+| generate_simplified | Adapt this text |  |  |  |
 | go_back | Go back | all |  |  |
 | go_dashboard | Go to the dashboard | all | dashboard |  |
 | group_session_close | Close class groups |  |  |  |
@@ -487,7 +487,7 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 
 ## Generation dispatcher resource types
 
-`adventure`, `alignment-report`, `analysis`, `anchor-chart`, `applied-challenge`, `brainstorm`, `concept-sort`, `dbq`, `faq`, `gemini-bridge`, `glossary`, `image`, `lesson-plan`, `math`, `mcq`, `memory-aid`, `note-taking`, `outline`, `persona`, `quiz`, `reflection`, `sentence-frames`, `simplified`, `timeline`, `word-sounds`
+`adventure`, `alignment-report`, `analysis`, `anchor-chart`, `answer-evidence`, `applied-challenge`, `brainstorm`, `concept-sort`, `dbq`, `faq`, `gemini-bridge`, `glossary`, `image`, `lesson-plan`, `math`, `mcq`, `memory-aid`, `note-taking`, `outline`, `persona`, `quiz`, `reflection`, `sentence-frames`, `simplified`, `timeline`, `word-sounds`
 
 ## Sidebar controls and their options
 
@@ -626,7 +626,7 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | perception | Perception Lab |
 | pets | Science of Pets Lab |
 | physics | Physics Simulator |
-| platetectonics | Plate Tectonics Earth Lab hero workbench, opaque starter chips & High-Contrast parity |
+| platetectonics | Plate Tectonics |
 | playlab | Sports Play & Coverage Lab |
 | printingpress | PrintingPress |
 | printlab | Print Lab |
@@ -881,6 +881,7 @@ choose_practice_set, foundations (Foundations), general, id, list_practice_sets,
 | educator_evaluation |  | DOMAIN / USER_DEPLOYING | userinfo.email, spreadsheets, documents, drive, script.send_mail | (portal, no wire actions) |
 | educator_evaluation_share |  | MYSELF / USER_DEPLOYING | userinfo.email, drive | (portal, no wire actions) |
 | leadership_hub_backup |  | ANYONE_ANONYMOUS / USER_DEPLOYING | drive.file | (portal, no wire actions) |
+| packets_domain_portal |  | DOMAIN / USER_DEPLOYING | userinfo.email, drive.file | (portal, no wire actions) |
 | school_rewards |  | DOMAIN / USER_DEPLOYING | userinfo.email, spreadsheets, drive, script.send_mail, script.scriptapp | (portal, no wire actions) |
 | session_mailbox | 35 | ANYONE_ANONYMOUS / USER_DEPLOYING | userinfo.email, drive.file, script.external_request | activityupsert, auth, claim, clonepack, closeall, ddel, deliver, deliverform, delpack, dget, dpatch, dset, end, extendpack, fetchpage, getactivityadmin, getactivitysummary, getpack, getsubmission, hello, join, joinactivity, listsubmissions, marksubmissions, moderateactivity, mysessions, open, putpack, putsubmission, recv, rotateadmin, send |
 | walkthrough_records |  | ANYONE_ANONYMOUS / USER_DEPLOYING | userinfo.email, drive.file, script.send_mail | (portal, no wire actions) |
@@ -902,5 +903,5 @@ accessibility_evidence_module.js, accessibility_lab_module.js, adaptive_controll
 
 ## Tests
 
-- Unit test files: 10710
-- End-to-end specs: 1964
+- Unit test files: 10943
+- End-to-end specs: 1965

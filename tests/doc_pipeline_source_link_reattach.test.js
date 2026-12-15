@@ -99,9 +99,25 @@ describe('source hyperlinks are re-attached, never invented', () => {
     expect(r.html).not.toContain('javascript:');
   });
 
+  // 2026-12-14: 311a3ff572 lowered the floor from 8 characters to 3 and made the match
+  // whole-word instead (newer pin: tests/remediation_refinement_r5_pipeline_extraction_fixloop.test.js:68,
+  // which re-attaches the 4-character "Form"). The safety is now the word boundary, so pin both.
   it('ignores anchor text too short to match safely', () => {
-    const r = reattach('<p>Read the PDF now</p>', [{ text: 'PDF', url: 'https://example.com/' }]);
-    expect(r.count).toBe(0);
+    for (const text of ['Go', 'it', ' a ', 'x']) {
+      const r = reattach('<p>Go read it now, a PDF x</p>', [{ text, url: 'https://example.com/' }]);
+      expect(r.count, JSON.stringify(text)).toBe(0);
+      expect(r.html).not.toContain('<a ');
+    }
+  });
+
+  it('attaches a short anchor only as a whole word, never inside a longer one', () => {
+    const PDF = { text: 'PDF', url: 'https://example.com/', occurrences: 5 };
+    const inside = reattach('<p>These PDFs and the XPDF2 tool are unrelated.</p>', [PDF]);
+    expect(inside.count).toBe(0);
+    expect(inside.html).toBe('<p>These PDFs and the XPDF2 tool are unrelated.</p>');
+    const whole = reattach('<p>These PDFs are old. Read the PDF now.</p>', [{ text: 'PDF', url: 'https://example.com/' }]);
+    expect(whole.count).toBe(1);
+    expect(whole.html).toBe('<p>These PDFs are old. Read the <a href="https://example.com/">PDF</a> now.</p>');
   });
 
   it('is a silent no-op when the source had no links', () => {

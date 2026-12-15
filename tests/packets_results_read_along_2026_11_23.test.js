@@ -253,7 +253,8 @@ function openPage(options = {}) {
   // "Every result, in date order": each row as { cells: [text], row }.
   page.every = () => {
     const tables = [...page.$('learner-body').querySelectorAll('table')];
-    const table = tables.find((t) => t.querySelector('caption').textContent.startsWith('Every result for '));
+    // 2026-12-13 (311a3ff572): the "Preview 1-on-1 DI focus areas" fold holds a table with no caption; it is passed over.
+    const table = tables.find((t) => t.querySelector('caption') && t.querySelector('caption').textContent.startsWith('Every result for '));
     return [...table.querySelectorAll('tbody tr')].map((row) => ({ row, cells: [...row.children].map((cell) => cell.textContent) }));
   };
   return page;

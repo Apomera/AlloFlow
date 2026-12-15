@@ -89,8 +89,9 @@ function extractArrayAt(txt, at) {
     else if (ch === ']') { depth--; if (depth === 0) { j++; break; } }
     prev = ch;
   }
-  // _alloE2T is the Research Hub's own t(key, fallback); same shim.
-  const sandbox = { t: tShim, _alloE2T: tShim, window: {}, React: {}, document: {}, navigator: {} };
+  // _alloE2T is the Research Hub's own t(key, fallback); same shim. __name is esbuild's keep-names helper,
+  // which compiled modules now carry (allo_commands_module.js since cf737513fd).
+  const sandbox = { t: tShim, _alloE2T: tShim, __name: (fn) => fn, window: {}, React: {}, document: {}, navigator: {} };
   return vm.runInNewContext('(' + txt.slice(i, j) + ')', sandbox);
 }
 

@@ -93,12 +93,14 @@ describe('the guide for school IT and Find a picture say what is true of every p
     const line = squash(parse('packets-pictures.html').getElementById('proof-reach').textContent);
     expect(line).not.toContain('The other pages cannot connect to any other website');
     // 2026-11-16: four, with the two pages that use the computer voice (each downloads the Kokoro voice from Hugging Face when asked).
-    expect(line).toContain('The guide for school IT names the seven other Packets pages that can contact other websites and explains what they send');
+    // 2026-12-13 (311a3ff572): eight, with packets-drive.html (Send to Google Drive, Docs, Sheets & Forms). The guide names it.
     const others = readdirSync('.').filter((f) => /^packets[\w-]*\.html$/.test(f) && f !== 'packets-pictures.html')
       .filter((f) => /connect-src[^;]*https:\/\//.test(csp(parse(f))));
-    expect(others.sort()).toEqual(['packets-class.html', 'packets-feedback.html', 'packets-lesson.html', 'packets-open.html', 'packets-read-along.html', 'packets-vocab-lookup.html', 'packets-voice.html']);
+    expect(others.sort()).toEqual(['packets-class.html', 'packets-drive.html', 'packets-feedback.html', 'packets-lesson.html', 'packets-open.html', 'packets-read-along.html', 'packets-vocab-lookup.html', 'packets-voice.html']);
     const guide = squash(parse('packets-it.html').body.textContent);
     for (const f of others) expect(guide, f).toContain(f);
+    // The count Find a picture gives is the count of those pages. (Checked last, so the list above is always checked.)
+    expect(line).toContain('The guide for school IT names the eight other Packets pages that can contact other websites and explains what they send');
   });
 });
 

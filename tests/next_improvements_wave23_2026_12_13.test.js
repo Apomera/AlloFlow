@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -121,7 +122,7 @@ describe('Wave 23 Enhancements — Present Cards Review-Count Badge & Safe Setup
       'packets-print-cards.css',
       'packets_sound_teach_studio.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const f of files) {
       const rootHash = sha256(f);
       for (const m of mirrors) {

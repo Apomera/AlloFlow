@@ -392,13 +392,12 @@ module.exports = {
       if (!longer) submitAnswer(raw);
     };
     textInput.addEventListener('keydown', function (e) {
-      if (e.repeat || e.isComposing || e.keyCode === 229) return;
+      if (e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Enter') {
         e.preventDefault();
         submitAnswer(textInput.value);
         return;
       }
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (phase !== 'play' || !lockedOn || ctx.isDone() || sealedPick) return;
       if (isSingleKeyItem && !textInput.value && e.key && e.key.length === 1) {
         var instant = resolveInstantKey(e.key, !!item.stroopInk);

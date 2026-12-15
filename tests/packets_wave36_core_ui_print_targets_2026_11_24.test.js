@@ -67,7 +67,9 @@ describe('Wave 36: Core Activity Mobile Typography, Print Backups & Teacher Touc
     const mpBuilt = MP.buildMathPracticePacket({ loader: TH, lesson: mpLesson });
     // Re-pinned 2026-11-26 (Wave K) from 176000 -> 200000 (~191.7 KB after Waves A–J Switch auto-scan, Audio speed, Shortcuts, Read Aloud).
     // Re-pinned 2026-12-09 from 200000 (252,918 B; same file and cap as packets_wave38 and packets_math_practice).
-    expect(Buffer.byteLength(mpBuilt.html, 'utf8')).toBeLessThan(265000);
+    // Re-pinned 2026-12-14 from 265000 (285,146 B; packets_math_practice.test.js went to 290000 on 12-12 at 277,734 B): the 12-12/13
+    // releases (fa4ff5a8f9, 311a3ff572, 47369aed58) grew the shell every file carries (teach cards, resume, lite mailbox turn-in).
+    expect(Buffer.byteLength(mpBuilt.html, 'utf8')).toBeLessThan(299500);
     expect((await V.verifyPacket(mpBuilt.html)).result).toBe('closed');
 
     const mzPrint = MZ.EXTRA_CSS.slice(MZ.EXTRA_CSS.indexOf('@media print'));

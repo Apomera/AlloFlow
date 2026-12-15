@@ -102,7 +102,10 @@ describe('BRF braille — both lanes delegate to one canonical, fallbacks correc
 
   it('the canonical loader and its public mirror are byte-identical (no drift)', () => {
     expect(loaderRoot).toBe(loaderMirror);
-    expect(loaderRoot).toMatch(/module\.exports = \{ toGrade1BRF: toGrade1BRF \}/);
+    // 2026-12-14: 311a3ff572 also exports countUntranslatedUEB (used by
+    // tests/remediation_refinement_r3_tagging_exporters_parity.test.js:16); the canonical
+    // toGrade1BRF export is unchanged and still first.
+    expect(loaderRoot).toMatch(/module\.exports = \{ toGrade1BRF: toGrade1BRF, countUntranslatedUEB: countUntranslatedUEB \}/);
   });
 });
 

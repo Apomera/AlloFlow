@@ -171,7 +171,12 @@ describe('Guided Mode host wiring', () => {
     expect(header).toContain('Array.isArray(guidedSelectedIds)');
     expect(header).toContain('guidedCompletedIds.length > 0');
     expect(header).toContain('restartGuidedModeFromHeader');
-    expect(header).toContain("t('guided.resumed')");
+    // 2026-12-14: 47369aed58 gives the resume toast an English fallback through a local tt(key, fallback),
+    // which still looks the key up with t(k).
+    const resumeAt = header.indexOf('const startGuidedModeFromHeader = () => {');
+    const resume = header.slice(resumeAt, header.indexOf('const isDesktopBundledApp', resumeAt));
+    expect(resume).toContain("const v = typeof t === 'function' ? t(k) : '';");
+    expect(resume).toContain("addToast(tt('guided.resumed', 'Resumed your guided tutorial.'), 'success')");
     expect(header).toContain("t('toolbar.guided_mode_start_over')");
   });
 

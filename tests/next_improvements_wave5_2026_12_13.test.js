@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -165,7 +166,7 @@ describe('Wave 5 Enhancements — Plural/Range Citations, Word-to-Sound Round-Tr
     ];
     for (const file of deliverables) {
       const rootHash = sha256(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
         expect(sha256(`${dir}/${file}`), `${dir}/${file}`).toBe(rootHash);
       }
     }

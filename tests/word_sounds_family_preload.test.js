@@ -116,6 +116,9 @@ function audioHarness({ packed = null, cached = null } = {}) {
     saveAudioToStorage: vi.fn(), wordSoundsLanguage: 'en', preloadedWords: [], wordSoundsAudioLibrary: {}, speakWord: vi.fn(),
     wsStudentDeviceVoiceOnly: () => false, wsSpeakDeviceVoice: vi.fn(async () => false),
     noteWordAudioPlayed: vi.fn(), wsAllowsWordShardAudio,
+    // 2026-12-14: cf737513fd made handleAudio pace-aware. It reads isFixedForm (a check or fixed-form session keeps its own
+    // pace) and ttsSpeedRef (the module sets `ttsSpeedRef.current = ttsSpeed`). This is an ordinary practice session.
+    isFixedForm: false, ttsSpeedRef: { current: 1 },
   };
   if (cached) environment.audioInstances.current.set('hat', cached);
   const handleAudio = new Function(...Object.keys(environment), handleAudioSource + ';return handleAudio;')(...Object.values(environment));

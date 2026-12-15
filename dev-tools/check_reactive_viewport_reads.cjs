@@ -51,6 +51,11 @@ const ALLOWLIST = [
     match: 'var barBudget = Math.min(barNatural, Math.max(150, Math.round(window.innerHeight / 5)));',
     reason: 'Inside resizeDroneCanvas(), the drone fullscreen/resize handler; a long comment puts the function header past the 14-line lookback.',
   },
+  {
+    file: 'stem_lab/stem_tool_solarsystem.js',
+    match: 'else if (box.top < -8 || box.bottom > window.innerHeight + 8) {',
+    reason: 'Inside requestOrbitTarget(), a click handler: it compares a fresh getBoundingClientRect() with the viewport at call time. The rect is read 5 lines up, past the 3-line lookback. Reviewed 2026-12-14.',
+  },
 ];
 
 // Legitimate shapes, judged from the lines leading up to the read.

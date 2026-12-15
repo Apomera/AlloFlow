@@ -29,7 +29,9 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
       expect(doc.querySelectorAll('details.top-menu > nav h1, details.top-menu > nav h2, details.top-menu > nav h3, details.top-menu > nav h4')).toHaveLength(0);
     }
     // 2026-11-28: packets-sound-check.html joined (22 -> 23); Waves 66-67 added packets-literacy-cbm.html and packets-compile.html (23 -> 25).
-    expect(menuPages.length).toBe(25);
+    // 2026-12-14: packets-rti.html (cf737513fd, 2026-12-12) came with the same static menu (25 -> 26).
+    expect(menuPages).toContain('packets-rti.html');
+    expect(menuPages.length).toBe(26);
     // The front door's subject folds carry the same names (Reading & sounds has no fold: all of its tools are goals in the picker;
     // Results is the front door's own Results section).
     const door = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets.html'), 'utf8')).window.document;
@@ -70,14 +72,22 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
       pages++;
       check(new JSDOM(src).window.document, file);
     }
-    expect(pages).toBe(25);
+    // 2026-12-14: 26 with packets-rti.html (cf737513fd), as in the test above.
+    expect(pages).toBe(26);
     // What a visitor gets once the page has run: all six groups, built the same way, with the page's own link marked.
     const dom = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets-vocab.html'), 'utf8'), { runScripts: 'outside-only', url: 'https://packets.test/site/packets-vocab.html' });
     dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets-page.js'), 'utf8'));
     expect(check(dom.window.document, 'packets-vocab.html, run')).toEqual(['Reading & sounds', 'Vocabulary & writing', 'Math & STEM', 'Life skills, communication & focus', 'Packs & playlists', 'Results']);
     // 2026-12-12: RTI studies and local norms (packets-rti.html, 22 -> 23) and Make for my class (packets-class.html, 23 -> 24) joined the menu.
     // 2026-12-13: Math Intervention Studio (packets-math-studio.html, 24 -> 25) joined Math & STEM.
-    expect(dom.window.document.querySelectorAll('details.top-menu nav a[href]')).toHaveLength(25);
+    // 2026-12-14: the 12-13 releases added 17 links (311a3ff572: 25 -> 35, 47369aed58: 35 -> 42): the fourteen teaching
+    // studios, Lesson block, Week planner and Offline Quiz & Paper Exit Ticket. Each one leads to a page that exists.
+    const builtLinks = [...dom.window.document.querySelectorAll('details.top-menu nav a[href]')].map((a) => a.getAttribute('href'));
+    expect(builtLinks).toHaveLength(42);
+    expect(new Set(builtLinks).size).toBe(42);
+    for (const href of builtLinks) expect(fs.existsSync(path.join(ROOT, href)), href).toBe(true);
+    expect(builtLinks.filter((href) => /-teach\.html$/.test(href))).toHaveLength(14);
+    for (const href of ['packets-lesson-block.html', 'packets-week-planner.html', 'packets-quiz-export.html']) expect(builtLinks).toContain(href);
     expect([...dom.window.document.querySelectorAll('details.top-menu a[aria-current="page"]')].map((a) => a.textContent)).toEqual(['Vocabulary']);
     dom.window.close();
     // The group has no box of its own, so the menu's one or two columns are laid out as before.
@@ -96,7 +106,16 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     expect(moreFold.hasAttribute('open')).toBe(false);
     const secondaryBtns = [...moreFold.querySelectorAll('button')].map((b) => b.id);
     // Wave 42 adds 'export-docx' (Word progress report .docx), Wave 43 adds 'export-student-docx', and Wave 60 adds 'export-all-student-docx' inside the collapsed #take-more-exports fold.
-    expect(secondaryBtns).toEqual(['save-udl-csv', 'save-bundle', 'export-mtss', 'export-docx', 'export-student-docx', 'export-all-student-docx']);
+    // 2026-12-14: 311a3ff572 put the recovery-code card of a locked results file in the fold, after the lock checkbox.
+    // Its two buttons are in a card that stays hidden until there is a code to show (showResultsRecoveryCode), so
+    // the fold opens on the same six.
+    expect(secondaryBtns).toEqual(['save-udl-csv', 'save-bundle', 'export-mtss', 'results-recovery-copy', 'results-recovery-done', 'export-docx', 'export-student-docx', 'export-all-student-docx']);
+    const recoveryBox = doc.getElementById('results-recovery-box');
+    expect(moreFold.contains(recoveryBox)).toBe(true);
+    expect(recoveryBox.hidden).toBe(true);
+    expect([...recoveryBox.querySelectorAll('button')].map((b) => b.id)).toEqual(['results-recovery-copy', 'results-recovery-done']);
+    expect([...moreFold.querySelectorAll('button')].filter((b) => !recoveryBox.contains(b)).map((b) => b.id))
+      .toEqual(['save-udl-csv', 'save-bundle', 'export-mtss', 'export-docx', 'export-student-docx', 'export-all-student-docx']);
 
     const resCss = fs.readFileSync(path.join(ROOT, 'packets-results.css'), 'utf8');
     const beforePrint = resCss.split('@media print')[0];

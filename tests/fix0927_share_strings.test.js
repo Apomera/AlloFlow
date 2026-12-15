@@ -68,12 +68,15 @@ describe('homework QR dialog copy is translatable', () => {
 
 describe('end session review copy is translatable', () => {
   it('translates activity kinds, group follow-ups and the copied brief', async () => {
-    window.__alloT = (key) => mark(key);
+    // 2026-12-14: tx() (cf737513fd) falls back to English when a translation drops the English placeholders,
+    // so the stand-in translation of the one parameterized string read here keeps {name} and {count}.
+    window.__alloT = (key) => key === 'end_session.group_follow_up' ? mark(key) + '{name}={count}' : mark(key);
     const copyToClipboard = vi.fn();
     const preview = { summary: { participants: {}, absentCodenames: [], unmatchedCodenames: [], insightBrief: { activityCount: 2, submissions: 3, revisions: 1, followUpCodenames: [], byKind: [{ kind: 'word_cloud', submitted: 1, invited: 2 }], evidenceCohorts: [], groups: [{ groupId: 'g1', followUpCount: 2 }], nextMoves: [] } }, busy: false, followUpBusy: '', followUpResourceId: '', followUpResources: [], followUpStatus: '', deliveryGuard: false, deliverySummary: null };
     const node = await render(EndSessionPreview, { preview, note: '', dialogRef: React.createRef(), canSaveSummary: true, groupNamesById: { g1: 'Blue table' }, copyToClipboard, getConnectedCount: () => 0, onFollowUpResourceChange() {}, onSendCohort() {}, onNoteChange() {}, onKeepOpen() {}, onComplete() {} });
     expect(node.textContent).toContain(mark('end_session.kind_word_cloud'));
-    expect(node.textContent).toContain(mark('end_session.group_follow_up'));
+    expect(node.textContent).toContain(mark('end_session.group_follow_up') + 'Blue table=2');
+    expect(node.textContent).not.toContain('Blue table: 2 follow-up');
     expect(node.textContent).not.toContain('word cloud ·');
     const copy = Array.from(node.querySelectorAll('button')).find((button) => button.textContent.includes('copy_brief'));
     await act(async () => { copy.click(); });

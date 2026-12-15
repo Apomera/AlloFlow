@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -178,7 +179,7 @@ describe('Wave 43 — All 8 Math Teaching Studios & Shared Roster Picker Unicode
       'packets_math_teach_studio.js',
       'packets_family_note.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const rel of files) {
       const rootHash = sha256(rel);
       for (const dir of mirrors) {

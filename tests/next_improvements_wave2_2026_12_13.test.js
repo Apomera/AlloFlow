@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -26,7 +27,8 @@ describe('Wave 2 Improvements — Lazy Read-Aloud, Sound Teach v2.5, Present Car
 
     expect(manipHtml).not.toContain('<script src="packets_read_aloud_manipulatives.js"');
     expect(manipHtml).toContain('<span id="file-count">fourteen</span>');
-    expect(manipHtml).toContain('about 2.7 MB');
+    // 2026-12-15: the 14 files grew to 2.89 MB / 2.75 MiB; packets_wave64 checks the figure against the real size.
+    expect(manipHtml).toContain('about 2.8 MB');
     expect(manipJs).toContain('ensureReadAloudClips');
     expect(manipJs).toContain("packets_read_aloud_manipulatives.js");
     expect(manipJs).toContain("state.mode !== 'probe' || readAloudForBuild() !== false");
@@ -232,7 +234,7 @@ describe('Wave 2 Improvements — Lazy Read-Aloud, Sound Teach v2.5, Present Car
     ];
     for (const file of deliverables) {
       const rootHash = sha256(file);
-      for (const dir of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+      for (const dir of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
         expect(sha256(`${dir}/${file}`), `${dir}/${file}`).toBe(rootHash);
       }
     }

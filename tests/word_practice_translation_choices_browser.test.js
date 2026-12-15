@@ -75,12 +75,18 @@ describe.each(lanes)('translation presentation choices (%s)', (_, code) => {
       expect(await stage.locator('.awp-card').getAttribute('data-allo-highlight-complete')).toBe('true');
       await liveMenu.getByRole('button', { name: 'Deselect All', exact: true }).click();
       expect(await stage.locator('.awp-translation').count()).toBe(0);
-      expect(await stage.textContent()).not.toMatch(/No meaning or example/);
+      // 2026-12-14: cf737513fd explains an empty reveal. With every language hidden and nothing else to show, the card
+      // says so once (pinned by word_practice_activity_preview.test.js, "explains an empty vocabulary reveal when the
+      // only translation is hidden"). The hidden translations stay in the set: see the saved file below.
+      expect(await stage.locator('.awp-card .awp-note').allTextContents()).toEqual(['No meaning or example has been prepared for this word.']);
       expect(await stage.locator('.awp-word').textContent()).toBe('leaf');
       await player.getByRole('button', { name: 'Back to setup', exact: true }).click();
       expect(await menu.locator('input:checked').count()).toBe(0);
-      expect(await page.locator('.awp-plan-note').textContent()).not.toContain('Add that content in the source glossary');
-      expect(await page.locator('.awp-review-details').textContent()).not.toContain('No meaning, example or translation');
+      // 2026-12-14: the same cf737513fd change. Setup now counts a word whose only meaning is a hidden translation
+      // (`core.visibleTranslations`), in the plan note and in the review list (same newer pin: "Words without a meaning,
+      // example or translation: 1").
+      expect(await page.locator('.awp-plan-note').textContent()).toContain('Words without a meaning, example or translation: 1.');
+      expect(await page.locator('.awp-review-details').textContent()).toContain('No meaning, example or translation');
       expect(JSON.parse(await download(page, 'Save word set')).options.translationLanguages).toEqual([]);
       await page.locator('input[type=file][accept*=json]').setInputFiles({ name: 'garden.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(saved)) });
       await page.waitForFunction(() => document.querySelectorAll('.awp-appearance .awp-translation-menu input:checked').length === 3);

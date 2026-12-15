@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { squash } from './helpers/compiled_text.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -261,7 +262,19 @@ describe('Other Resources Polish — Wave 93 (MaineSLD, SpeechSetup, AdventureVi
   it('view_adventure_module.js: 4-way parity, AST 84/84 typed buttons & 1/1 slider, live mount WCAG CSS, textarea Enter guard, and 0 axe violations', async () => {
     assertFourWayParity('view_adventure_module.js');
     const ast = auditModuleAst('view_adventure_module.js');
-    expect(ast.reactBtnTotal).toBe(115); // P2P/democracy/scene features, all typed (87e4562163..07ab565373)
+    // 2026-12-14: 121, was 115 (P2P/democracy/scene features, 87e4562163..07ab565373). The source-reading
+    // citation features added six typed buttons: the draft "Cite <block>" button (fa4ff5a8f9), the two choice
+    // "Cite" buttons and the two "Cited" chips (311a3ff572), and the evidence jump (47369aed58). Each is
+    // pinned so the count stays anchored. Compared with whitespace removed: Babel prints this module
+    // compactly above 500 KB (tests/helpers/compiled_text.js).
+    expect(ast.reactBtnTotal).toBe(121);
+    const flatSrc = squash(ast.src);
+    const typedButtons = (firstProp) => flatSrc.split('React.createElement("button",{type:"button",' + firstProp).length - 1;
+    expect(typedButtons('"data-adventure-choice-cite":')).toBe(2);
+    expect(typedButtons('"data-adventure-choice-ready-citation":')).toBe(1);
+    expect(typedButtons('"data-adventure-ready-citation":')).toBe(1);
+    expect(typedButtons('"data-adventure-evidence-jump":')).toBe(1);
+    expect(typedButtons(squash("onClick: function () { insertIntoDraft('According to ' + block.label + ', '); }"))).toBe(1);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.rangeSliders).toBe(1);
@@ -479,7 +492,10 @@ describe('Other Resources Polish — Wave 93 (MaineSLD, SpeechSetup, AdventureVi
   it('view_session_modal_module.js: 4-way parity, AST 12/12 typed buttons, live mount WCAG CSS, Escape guard, and 0 axe violations', async () => {
     assertFourWayParity('view_session_modal_module.js');
     const ast = auditModuleAst('view_session_modal_module.js');
-    expect(ast.reactBtnTotal).toBe(12);
+    // 2026-12-14: 13, was 12. 4f44d6326a (12-13, Live Dock integration) added the typed "open Live Dock"
+    // button; pinned so the count stays anchored.
+    expect(ast.reactBtnTotal).toBe(13);
+    expect(squash(ast.src)).toContain('React.createElement("button",{type:"button","data-session-open-live-dock":"true",');
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
 

@@ -911,7 +911,7 @@ function AnalysisView(props) {
   };
   const ideaDraft = ideaState?.drafts[ideaState.selected];
   const activeIdea = ideaDraft?.id === generatedContent?.id && ideaDraft?.source === sourceText && dokIdeas[ideaDraft.index] === ideaDraft.idea ? ideaDraft : null;
-  const ideaTypes = [['brainstorm', analysisLabel('sidebar.tool_brainstorm', 'Discussion activity')], ['quiz', analysisLabel('sidebar.tool_quiz', 'Quiz')], ['outline', analysisLabel('sidebar.tool_outline', 'Graphic organizer')], ['sentence-frames', analysisLabel('sidebar.tool_sentence_frames', 'Sentence frames')]];
+  const ideaTypes = [['brainstorm', analysisLabel('sidebar.tool_brainstorm', 'Discussion activity')], ['quiz', analysisLabel('sidebar.tool_quiz', 'Quiz')], ['outline', analysisLabel('sidebar.tool_outline', 'Graphic organizer')], ['sentence-frames', analysisLabel('sidebar.tool_sentence_frames', 'Writing supports')]];
   const targetFitCard = (targetsDiffer || gradeFit || complexityTarget && !englishSource || dok) && /*#__PURE__*/React.createElement("section", {
     "data-analysis-target-fit": true,
     "data-help-key": "analysis_target_fit",

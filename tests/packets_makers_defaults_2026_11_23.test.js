@@ -291,6 +291,8 @@ describe('2. the fold of rare choices is called "More options" on every maker th
     expect(folds(pageDoc('packets-read-along.html'))).toEqual([
       { id: 'custom-supports-panel', name: 'Custom notes & supports (optional)', now: 'custom-supports-now' },
       { id: 'check-questions-panel', name: 'Comprehension check-in questions (optional)', now: 'check-questions-now' },
+      // 2026-12-13 (311a3ff572): a fifth fold, also named for what it holds (preview words, gist frame, fluency path).
+      { id: 'fluency-comprehension-panel', name: 'Preview words, gist frame & 3-step fluency (optional)', now: 'fluency-comprehension-now' },
       // 2026-12-07: a fourth fold since 2026-12-02 (worksheet, Cornell notes, print and audio exports).
       { id: 'ra-paper-exports', name: 'Paper, Word (.docx) & audio backups', now: '' },
       { id: 'more-supports', name: 'Reading supports and print options', now: 'more-supports-now' },

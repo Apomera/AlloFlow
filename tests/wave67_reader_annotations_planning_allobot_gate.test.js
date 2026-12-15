@@ -231,11 +231,20 @@ describe('Wave 67B: Annotations Persistence, Teacher Eraser & Sticky-Note Crisis
     // Verify AlloFlowANTI.txt, App.jsx, and host_handlers_source.jsx wiring
     for (const hostPath of ['AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const src = readFileSync(resolve(process.cwd(), hostPath), 'utf8');
-      expect(src).toContain('shape: drawShape,');
-      expect(src).toMatch(/_m\.DrawingCapture,\s*\{[\s\S]{0,220}isTeacher:\s*isTeacherMode/);
-      expect(src).toMatch(/_m\.Overlay,\s*\{[\s\S]{0,220}onSafetyFlag:\s*handleAiSafetyFlag/);
+      // 2026-12-12 (cf737513fd): the host no longer mounts DrawingCapture and Overlay itself. It hands the
+      // same three values to AnnotationSuite.WorkspaceLayers, which forwards them (checked below).
+      const layersAt = src.indexOf('<suite.WorkspaceLayers');
+      expect(layersAt, hostPath + ' mounts suite.WorkspaceLayers').toBeGreaterThan(-1);
+      const layers = src.slice(layersAt, layersAt + 400);
+      expect(layers).toContain('shape={drawShape}');
+      expect(layers).toContain('isTeacher={isTeacherMode}');
+      expect(layers).toContain('onSafetyFlag={handleAiSafetyFlag}');
       expect(src).toContain('serializeForStudentPersistence');
     }
+    const suiteSrc = readFileSync(resolve(process.cwd(), 'annotation_suite_source.jsx'), 'utf8');
+    const layersFn = suiteSrc.slice(suiteSrc.indexOf('function WorkspaceLayers({'), suiteSrc.indexOf('window.AlloModules.AnnotationSuite = {'));
+    expect(layersFn).toMatch(/<DrawingCapture\b[^>]*\bshape=\{shape\}[\s\S]{0,160}?isTeacher=\{isTeacher\}/);
+    expect(layersFn).toMatch(/<Overlay\b[^>]*\bisTeacher=\{isTeacher\}\s+onSafetyFlag=\{onSafetyFlag\}/);
     const handlersSrc = readFileSync(resolve(process.cwd(), 'host_handlers_source.jsx'), 'utf8');
     expect(handlersSrc).toContain('serializeForStudentPersistence');
   });
@@ -247,7 +256,10 @@ describe('Wave 67C: Lesson Plan Bilingual/RTL, Full Pack venn Parity, Alignment 
     const helpers = new Function(
       src.slice(src.indexOf('function projectStudentGuideValue'), src.indexOf('function _lessonPlanHeaderMode'))
       + '\n'
-      + src.slice(src.indexOf('function _lessonPlanBilingualText'), src.indexOf('function _lessonPlanExportPalette'))
+      // A JSX component (LessonPlanTranslations) now sits inside this range; the plain helpers on both sides are kept.
+      + src.slice(src.indexOf('function _lessonPlanBilingualText'), src.indexOf('function LessonPlanTranslations('))
+      + '\n'
+      + src.slice(src.indexOf('function _lessonPlanPlain'), src.indexOf('function _lessonPlanExportPalette'))
       + '\n'
       + src.slice(src.indexOf('function _lessonPlanResolveLangDir'), src.indexOf('const _LESSON_SCRIPT_PHASES'))
       + '\nconst _lessonPlanCriterionText = v => v;'

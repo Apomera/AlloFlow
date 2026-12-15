@@ -9,7 +9,11 @@ const helperStart = source.indexOf('    function buildSyllableOptions(');
 const helperEnd = source.indexOf('    const SyllableBlendingView =', helperStart);
 assert(helperStart >= 0 && helperEnd > helperStart, 'patched helpers are present');
 const context = vm.createContext({ Set });
-vm.runInContext(source.slice(helperStart, helperEnd) + ';globalThis.api={buildSyllableOptions,runSyllableSequence};', context);
+// 2026-12-14: fa4ff5a8f9 made buildSyllableOptions refuse unsafe and morphologically related distractors. It calls
+// isUnsafeDistractor and areMorphologicallyRelated from the module's distractor guard, so the real guard is loaded first.
+const distractorGuard = sliceBetween(source, '    const WS_DISTRACTOR_HARD_RE =', '    const editDistanceAtMost1 =', { file: 'word_sounds_module.js', label: 'distractor guard' });
+for (const name of ['isUnsafeDistractor', 'areMorphologicallyRelated']) assert(distractorGuard.includes('    const ' + name + ' ='), name + ' is in the guard');
+vm.runInContext(distractorGuard + source.slice(helperStart, helperEnd) + ';globalThis.api={buildSyllableOptions,runSyllableSequence};', context);
 const { buildSyllableOptions, runSyllableSequence } = context.api;
 const plain = value => JSON.parse(JSON.stringify(value));
 const identity = value => value;

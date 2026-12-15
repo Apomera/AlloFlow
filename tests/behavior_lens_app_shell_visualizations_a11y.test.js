@@ -28,7 +28,8 @@ describe('BehaviorLens app shell and visualization accessibility', () => {
     expect(app).toContain("id: 'behavior-lens-dialog-title'");
     expect(app).toContain("id: 'behavior-lens-dialog-subtitle'");
     expect(app).toContain('ref: behaviorLensCloseRef');
-    expect(app).toContain("'aria-label': 'Close BehaviorLens'");
+    // 2026-12-13 (311a3ff572): the name is localized; English stays the fallback.
+    expect(app).toContain("ref: behaviorLensCloseRef, 'aria-label': tt('behavior_lens.header.close_aria', 'Close BehaviorLens')");
   });
 
   it('moves focus inside, traps Tab, closes with Escape, and restores the opener', () => {
@@ -71,8 +72,9 @@ describe('BehaviorLens app shell and visualization accessibility', () => {
     const svgContexts = lines.flatMap((line, index) =>
       line.includes("h('svg'") ? [lines.slice(index, index + 8).join(' ')] : []
     );
-    // 14 original authored SVGs + 1 accessible Direct Behavior Rating (0-10) progress chart SVG.
-    expect(svgContexts).toHaveLength(15);
+    // 14 original authored SVGs + 1 accessible Direct Behavior Rating (0-10) progress chart SVG
+    // + 1 hub "7-Day Activity" sparkline (data-bl-7d-sparkline, added 2026-12-11 in 15ca477574).
+    expect(svgContexts).toHaveLength(16);
     for (const context of svgContexts) {
       // A graph whose points are buttons (ABA manual entry) is a group; otherwise an image.
       expect(context).toMatch(/role:\s*(?:['"](?:img|group)['"]|[^,?]*\?\s*['"](?:img|group)['"]\s*:\s*['"](?:img|group)['"])/);

@@ -29,6 +29,15 @@ const setField = async (el, value) => {
   await tick();
 };
 
+// The workspace is written to localStorage by a debounced scheduler (LOCAL_WORKSPACE_SAVE_DELAY_MS, 300 ms),
+// so a test that reads the stored workspace has to wait that long first. The first version of this file
+// read it 25 ms after the click and so saw the seeded values.
+const workspaceSaved = async () => {
+  const delay = window.AlloModules.BehaviorLensWorkspace.LOCAL_WORKSPACE_SAVE_DELAY_MS;
+  expect(delay).toBeGreaterThan(0);
+  await tick(delay + 100);
+};
+
 async function openToolViaQuickJump(query) {
   await click(host.querySelector('[data-bl-quick-jump-trigger]'));
   const input = host.querySelector('[data-bl-quick-jump-modal] input[type="search"]');
@@ -129,6 +138,7 @@ describe('BehaviorLens Wave 10 reinforcers, token board, traffic light & competi
     const syncBtn = host.querySelector('[data-bl-reinf-sync-bip]');
     expect(syncBtn).toBeTruthy();
     await click(syncBtn);
+    await workspaceSaved();
 
     // Persisted workspace now has LEGO robotics time in both BIP reinforcers and Token Board reward
     const saved = JSON.parse(localStorage.getItem('behaviorLens_workspace_otter') || '{}');
@@ -179,6 +189,7 @@ describe('BehaviorLens Wave 10 reinforcers, token board, traffic light & competi
     const syncBtn = host.querySelector('[data-bl-pathways-sync-bip]');
     expect(syncBtn).toBeTruthy();
     await click(syncBtn);
+    await workspaceSaved();
 
     const saved = JSON.parse(localStorage.getItem('behaviorLens_workspace_otter') || '{}');
     expect(saved.toolState?.bipDocument?.replacementBehavior?.skill).toBe('Taps desk break icon quietly');

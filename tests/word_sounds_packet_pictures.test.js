@@ -461,7 +461,11 @@ describe('the builder: pictures off', () => {
     // 2026-12-11: Find Sounds markers, help cancellation and replayable words at the finish (+7175 bytes). Same 134 items.
     // 2026-12-12: the shared player gained automatic-return and recovery handling
     // (+3760 bytes). The filtered and unfiltered builders emit identical files for these cases.
-    all: { sha256: '306f0622d1f454fd983d1611b0ddba7df04362b2cc570b8dc38e1dedfadab873', bytes: 473335, items: 134 },
+    // Re-pinned 2026-12-14: fa4ff5a8f9 (+6286 bytes, most of it the shared player), then 311a3ff572 with its loader as
+    // rebuilt in 47369aed58 (+19703 bytes: the Direct Instruction retry cues of the practice adapters, their labels and
+    // styles; rhyming items now carry their `rime` for that cue, the only change to the lesson data, +84 bytes).
+    // Same 134 items. Before: 306f0622.../473335.
+    all: { sha256: 'ac7f71e1ff2d9adecb2eb52953ab637d46d48c701a290e2e8985be046faa1920', bytes: 499324, items: 134 },
     // Re-pinned 2026-11-12 (evening), as "all" above; the loader before still gives b3221d74.../71353.
     // Re-pinned 2026-11-12 (night), as "all" above; the loader before still gives 202974c1.../79452.
     // Re-pinned 2026-11-13 (polish pass, as "all" above: the R key and the end screen's practice line, +977 bytes); the loader before still gives dc61bb4c.../84670.
@@ -487,7 +491,9 @@ describe('the builder: pictures off', () => {
     // 2026-12-09 (owner): as "all", +354 bytes.
     // 2026-12-11: same player changes as "all" (+7175 bytes). Same 5 items.
     // 2026-12-12: same player changes as "all" (+3760 bytes), identical lesson data.
-    isolation: { sha256: 'f4a2f04457dcf4cd529a26d936691a042bf4d1be4c060ecb0ffa1f220774cb7d', bytes: 261969, items: 5 },
+    // Re-pinned 2026-12-14, as "all": fa4ff5a8f9 (+5547 bytes), 311a3ff572 and its rebuilt loader (+6309 bytes). Same 5
+    // items and the same lesson data (416a7223... below). Before: f4a2f044.../261969.
+    isolation: { sha256: 'edae6f6c223d1d64a3b4c661ef551ed238383a97c363618010b55717325e13eb', bytes: 273825, items: 5 },
   };
   const CASES = { all: {}, isolation: { words: CVC.slice(0, 5), activities: ['isolation'], title: undefined } };
 
@@ -495,9 +501,12 @@ describe('the builder: pictures off', () => {
     for (const name of Object.keys(CASES)) {
       const plain = await build(CASES[name]);
       // Keep the previous lesson payloads pinned independently of the player.
+      // Re-pinned 2026-12-14 ("all" only, from 3cc50eae...): 311a3ff572 gives each rhyming item its `rime` (7 items here,
+      // +84 bytes) and so a new revision id; nothing else in the payload moved. "isolation" has no rhyming and is unchanged.
       const lessonBytes = /var lesson=(.*);\nvar labels=/.exec(plain.html)[1];
+      if (name === 'all') expect(lessonOf(plain.html).blocks.find((block) => block.activity === 'rhyming').items.map((item) => item.rime)).toEqual(['at', 'og', 'un', 'ed', 'at', 'en', 'op']);
       expect(sha256(lessonBytes), name).toBe(name === 'all'
-        ? '3cc50eae4cebfa4036ac8163105e6017e266044b78dcfa3186c8d84fa2f4f6dc'
+        ? '7b3c017d01f84db670d1bc9b0dd6662630cf092e43579c1d6fab29d0b3b3b127'
         : '416a7223840acee2e792cb41caf6a7709b08c99e7729de0ac2af55673f2ec125');
       expect({ sha256: sha256(Buffer.from(plain.html, 'utf8')), bytes: Buffer.byteLength(plain.html), items: plain.manifest.items.total }, name).toEqual(BEFORE[name]);
       // Off said out loud, off with the symbols handed over, and on with nothing to show: the same file each time.

@@ -32,6 +32,9 @@ async function offline(name) {
   return { context, page, network, errors };
 }
 const btn = (page, name) => page.getByRole('button', { name, exact: true });
+// 2026-12-14: 47369aed58 added the marked-count badge (.awp-review::after, from data-awp-marked-count),
+// which is part of the button's accessible name. Every case here has exactly one marked card.
+const unmark = (page) => btn(page, 'Remove from review 1');
 async function save(page, filename) {
   const download = page.waitForEvent('download');
   await btn(page, 'Save word set').click();
@@ -69,13 +72,13 @@ describe('offline glossary exit protection',()=>{
   const {context,page,network,errors}=await offline('river');try{
    await page.reload();await page.locator('.awp-card').waitFor();await btn(page,'Add to review').click();
    const event=page.waitForEvent('dialog');const reload=page.reload({timeout:5000}).catch(error=>error);const dialog=await event;expect(dialog.type()).toBe('beforeunload');await dialog.dismiss();await reload;
-   expect(await btn(page,'Remove from review').count()).toBe(1);expect(network).toEqual([]);expect(errors).toEqual([]);
+   expect(await unmark(page).count()).toBe(1);expect(await page.locator('.awp-review').textContent()).toBe('Remove from review');expect(await page.locator('.awp-review').getAttribute('aria-pressed')).toBe('true');expect(network).toEqual([]);expect(errors).toEqual([]);
   }finally{await context.close();}
  },30000);
  it('protects notes until the word set is saved, and permits exit after save or undo',async()=>{
   const {context,page,errors}=await offline('river');try{
    const blocked=()=>page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;});
-   await btn(page,'Add to review').click();expect(await blocked()).toBe(true);await btn(page,'Remove from review').click();expect(await blocked()).toBe(false);
+   await btn(page,'Add to review').click();expect(await blocked()).toBe(true);await unmark(page).click();expect(await blocked()).toBe(false);
    await page.locator('summary').filter({hasText:'Card appearance'}).click();const size=page.getByRole('combobox',{name:'Card text size',exact:true}),prior=await size.inputValue(),next=await size.evaluate(el=>[...el.options].find(o=>o.value!==el.value&&!o.disabled).value);await size.selectOption(next);expect(await blocked()).toBe(true);await size.selectOption(prior);expect(await blocked()).toBe(false);
    await note(page,'Keep this annotation');expect(await blocked()).toBe(true);const exported=await save(page,'protected-notes.json');expect(JSON.stringify(exported.data)).toContain('Keep this annotation');expect(await blocked()).toBe(false);
    await page.reload();await page.locator('.awp-card').waitFor();expect(errors).toEqual([]);
@@ -83,9 +86,9 @@ describe('offline glossary exit protection',()=>{
  },30000);
  it('removes the previous guard when opening a saved replacement set',async()=>{
   const {context,page}=await offline('river');try{
-   await btn(page,'Add to review').click();const exported=await save(page,'clean-import.json');await btn(page,'Remove from review').click();await select(page,exported.path);await btn(page,'Open without saving').click();
+   await btn(page,'Add to review').click();const exported=await save(page,'clean-import.json');await unmark(page).click();await select(page,exported.path);await btn(page,'Open without saving').click();
    await page.getByText('Word set opened.',{exact:true}).waitFor();expect(await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;})).toBe(false);
-   await btn(page,'Remove from review').click();expect(await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;})).toBe(true);
+   await unmark(page).click();expect(await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;})).toBe(true);
   }finally{await context.close();}
  },30000);
 });

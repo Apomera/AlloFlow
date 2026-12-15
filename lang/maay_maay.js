@@ -30693,7 +30693,9 @@
     "open_xp_progress": "Open My XP and Level Progress",
     "open_xp_progress_hint": "Open your level, XP points, and recent activity history",
     "voice_last_heard": "What did you hear?",
-    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session"
+    "voice_last_heard_hint": "Repeat the last non-private spoken phrase recognized in this voice session",
+    "cancelled_short": "Stopped",
+    "preparing_tools": "Loading lesson generation tools..."
   },
   "palette": {
     "aria": "Liiska amarrada AlloFlow",
@@ -30752,7 +30754,18 @@
     "pin_favorite": "Ku qabso kuwa la jecel yahay",
     "pin_selected_favorite": "Ku qabso amarka la doortay kuwa la jecel yahay",
     "remove_favorite": "Ka saar kuwa la jecel yahay",
-    "remove_selected_favorite": "Ka saar amarka la doortay kuwa la jecel yahay"
+    "remove_selected_favorite": "Ka saar amarka la doortay kuwa la jecel yahay",
+    "expand": "Details",
+    "expand_progress": "Expand progress details",
+    "minimize_progress": "Minimize progress to a compact tab",
+    "progress_failed": "failed",
+    "progress_left": "left",
+    "progress_paused": "Paused",
+    "progress_ready": "ready",
+    "row_failed": "failed",
+    "row_queued": "queued",
+    "row_ready": "ready",
+    "row_running": "in progress"
   },
   "voice_engine": {
     "preparing": "Diyaarinaya mishiinka codka...",

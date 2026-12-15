@@ -735,12 +735,35 @@ describe('Wave 8 Track B: Hub, Results Reader, Handoff, Preview & My Words (F1â€
 
     // Print hides skip/proof/try-top and turns .card-main into white ground with black border & ink
     const print = css.slice(css.indexOf('@media print'));
-    expect(print).toMatch(/\.top-menu, \.skip, \.proof, \.try-top \{ display: none !important; \}/);
+    // 2026-12-14: 47369aed58 added the presenter overlays (.try-reading-guide, .try-dock and others) to the same
+    // rule, so the list is longer than these four. Find the print rule that hides .top-menu and check all four are in it.
+    const printHideRules = [...styles.document.styleSheets[0].cssRules]
+      .filter(rule => rule.conditionText === 'print')
+      .flatMap(rule => [...rule.cssRules])
+      .filter(rule => rule.style && rule.style.getPropertyValue('display') === 'none' && rule.style.getPropertyPriority('display') === 'important');
+    const hiddenInPrint = printHideRules.find(rule => rule.selectorText.split(/\s*,\s*/).includes('.top-menu'));
+    expect(hiddenInPrint).toBeTruthy();
+    expect(hiddenInPrint.selectorText.split(/\s*,\s*/).slice(0, 4)).toEqual(['.top-menu', '.skip', '.proof', '.try-top']);
     expect(print).toMatch(/\.card-main \{[^}]*background:\s*#ffffff;[^}]*border:[^;]*#000000;[^}]*color:\s*#000000;/);
 
     // Exact class intersection with packets-verify.css stays untouched
     const classesOf = (text) => new Set(text.replace(/\/\*[\s\S]*?\*\//g, '').match(/\.[a-z][\w-]*/g).map((n) => n.slice(1)));
     const shared = [...classesOf(verifyCss)].filter((name) => classesOf(css).has(name)).sort();
-    expect(shared).toEqual(['actions', 'brand', 'btn', 'foot', 'hint', 'kicker', 'plain-list', 'proof', 'rule-text', 'skip', 'steps-list', 'top', 'top-link', 'top-row', 'wrap']);
+    // 2026-12-14: 'no-print' joins the list. 47369aed58 (Wave 29) gave packets.css a print-only `.no-print` rule, the
+    // name packets-verify.css already used. It is not a collision of meaning: each sheet names the class once, inside
+    // a print block, and both hide it with `display: none !important` (checked below).
+    expect(shared).toEqual(['actions', 'brand', 'btn', 'foot', 'hint', 'kicker', 'no-print', 'plain-list', 'proof', 'rule-text', 'skip', 'steps-list', 'top', 'top-link', 'top-row', 'wrap']);
+    expect(css.match(/\.no-print\b/g)).toHaveLength(1);
+    expect(verifyCss.match(/\.no-print\b/g)).toHaveLength(1);
+    expect(printHideRules.some(rule => rule.selectorText.split(/\s*,\s*/).includes('.no-print'))).toBe(true);
+    const verifyStyles = new JSDOM('<style>' + verifyCss + '</style>').window;
+    opened.push(verifyStyles);
+    const verifyNoPrint = [...verifyStyles.document.styleSheets[0].cssRules]
+      .filter(rule => rule.conditionText === 'print')
+      .flatMap(rule => [...rule.cssRules])
+      .filter(rule => rule.selectorText && rule.selectorText.split(/\s*,\s*/).includes('.no-print'));
+    expect(verifyNoPrint).toHaveLength(1);
+    expect(verifyNoPrint[0].style.getPropertyValue('display')).toBe('none');
+    expect(verifyNoPrint[0].style.getPropertyPriority('display')).toBe('important');
   });
 });

@@ -809,7 +809,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       return fallback;
     }
   };
-  const framesLabel = say('modals.submit_frames', "Sentence frames");
+  const framesLabel = say('modals.submit_frames', "Writing supports");
   const getSummaryString = () => {
     const parts = [];
     if (stats.quizzes > 0) {
@@ -1537,7 +1537,7 @@ const DraftFeedbackInterface = React.memo(({
               else if (window.AlloModules?.UIFontLibrary?.openReadingSettings) window.AlloModules.UIFontLibrary.openReadingSettings(opts);
             }}
             onToggleSpeak={() => {
-              const spoken = [say('mastery.excellent_work', 'Excellent Work!'), say('mastery.mastery_desc', 'You met the mastery standard for this assignment.'), gradingDetails?.feedback?.strength || ''].filter(Boolean).join(' ');
+              const spoken = [say('mastery.excellent_work', 'Excellent Work!'), say('mastery.mastery_desc', 'Your supported draft meets the rubric criteria for this task. Supported-draft progress shows strong work with frames and does not by itself establish independent mastery.'), gradingDetails?.feedback?.strength || ''].filter(Boolean).join(' ');
               toggleSpeech(spoken);
             }}
           />
@@ -1546,13 +1546,13 @@ const DraftFeedbackInterface = React.memo(({
             <div className="absolute inset-0 bg-yellow-400 blur-3xl opacity-20 rounded-full animate-pulse motion-reduce:animate-none" aria-hidden="true"></div>
             <Trophy size={120} className="text-yellow-500 fill-yellow-200 relative z-10 drop-shadow-lg mx-auto" aria-hidden="true" />
             <div className={cx('absolute -top-4 right-0 sm:-right-12 border-2 px-4 py-1 rounded-full font-black text-sm rotate-12 shadow-md', styles.stat)}>
-                {say('mastery.mastery_achieved', 'Mastery Achieved')}
+                {say('mastery.mastery_achieved', 'Draft Criteria Met')}
             </div>
         </div>
         <h2 className={cx('text-5xl font-black mb-4 tracking-tight', styles.title)}>{say('mastery.excellent_work', 'Excellent Work!')}</h2>
         <span className="sr-only" role="status" aria-live="polite">{t('mastery.excellent_work')}</span>
         <p className={cx('text-xl mb-8 max-w-2xl mx-auto', styles.text)}>
-            {bt(say('mastery.mastery_desc', 'You met the mastery standard for this assignment.'))}
+            {bt(say('mastery.mastery_desc', 'Your supported draft meets the rubric criteria for this task. Supported-draft progress shows strong work with frames and does not by itself establish independent mastery.'))}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10 max-w-3xl mx-auto">
             {(hasFiniteFinalScore || hasFiniteRawScore) && <div className={cx('p-6 rounded-2xl', styles.stat)}>

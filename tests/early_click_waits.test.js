@@ -141,7 +141,8 @@ describe('render helpers paint something instead of throwing', () => {
   const cases = [
     ['formatInlineText', slice('  const formatInlineText = (', '  const renderFormattedText'), 'PhaseKHelpers', 'PhaseKHelpersModule', ['**Bold** words'], '**Bold** words'],
     ['renderInteractiveMap', slice('  const renderInteractiveMap = () => {', '  useEffect(() => {'), 'ViewRenderers', 'ViewRenderersModule', [], null],
-    ['renderOutlineContent', slice('  const renderOutlineContent = () => {', 'module not loaded - reload the page");\n  };') + 'module not loaded - reload the page");\n  };', 'ViewRenderers', 'ViewRenderersModule', [], null],
+    // 2026-12-14: the helper takes an optional `extra` props object since 15ca477574 (12-11); the fallback is unchanged.
+    ['renderOutlineContent', slice('  const renderOutlineContent = (extra) => {', 'module not loaded - reload the page");\n  };') + 'module not loaded - reload the page");\n  };', 'ViewRenderers', 'ViewRenderersModule', [], null],
   ];
   for (const [name, source, key, registryName, args, expected] of cases) {
     it(name + ' falls back while ' + key + ' is loading and asks for it', () => {

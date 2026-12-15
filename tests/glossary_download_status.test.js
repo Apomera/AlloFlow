@@ -26,7 +26,9 @@ it('does not mark an offline download saved until confirmed, and keeps cancelled
   await download(page);expect(await dirty(page)).toBe(true);await button(page,'Keep editing').click();expect(await dirty(page)).toBe(true);
   await page.getByText('Download not confirmed. Your unsaved changes are still protected.',{exact:true}).waitFor();
   await download(page);await button(page,'I saved the file').click();expect(await dirty(page)).toBe(false);
-  await button(page,'Remove from review').click();expect(await dirty(page)).toBe(true);expect(errors).toEqual([]);
+  // 2026-12-14: 47369aed58 added the marked-count badge (::after), which is part of the button's accessible name; one card is marked here.
+  expect(await page.locator('.awp-review').textContent()).toBe('Remove from review');
+  await button(page,'Remove from review 1').click();expect(await dirty(page)).toBe(true);expect(errors).toEqual([]);
  }finally{await context.close();}
 });
 it('keeps newer changes protected when confirmation refers to an older snapshot',async()=>{

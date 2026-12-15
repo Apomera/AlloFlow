@@ -43,13 +43,34 @@ describe('Wave 19: Workspace-wide CSV formula-injection, target=_blank, storage 
       f !== 'view_pdf_audit_source.jsx' &&
       f !== 'word_sounds_setup_source.jsx'
     );
+    // 2026-12-14: 47369aed58 and 9203fab891 put two parses 15 and 17 lines into a try block
+    // (quickstart_source.jsx:547, view_sidebar_panels_source.jsx:3407), past the 8-line window.
+    // Beyond that window a parse counts as guarded only when an earlier `try {` is still open at it.
+    const insideOpenTry = (lines, i) => {
+      for (let j = i - 1; j >= Math.max(0, i - 40); j--) {
+        const at = lines[j].search(/\btry\s*\{/);
+        if (at === -1) continue;
+        const body = [lines[j].slice(at).replace(/^try\s*\{/, ''), ...lines.slice(j + 1, i)].join('\n');
+        let depth = 1;
+        for (const ch of body) {
+          if (ch === '{') depth++;
+          else if (ch === '}' && --depth === 0) break;
+        }
+        if (depth > 0) return true;
+      }
+      return false;
+    };
+    const parseLine = "const cfg = JSON.parse(localStorage.getItem('k'));";
+    const padding = Array(10).fill('if (a) { b(); }');
+    expect(insideOpenTry(['try {', ...padding, parseLine], 11)).toBe(true);
+    expect(insideOpenTry(['try { a(); } catch (_) {}', 'const read = () => {', ...padding, parseLine], 12)).toBe(false);
     const unguarded = [];
     for (const rel of files) {
       const lines = fs.readFileSync(path.join(ROOT, rel), 'utf8').split('\n');
       lines.forEach((line, i) => {
         if (/JSON\.parse\s*\(\s*localStorage\.getItem/.test(line)) {
           const ctx = lines.slice(Math.max(0, i - 8), Math.min(lines.length, i + 5)).join('\n');
-          if (!/\btry\s*\{/.test(ctx)) unguarded.push(`${rel}:${i + 1}`);
+          if (!/\btry\s*\{/.test(ctx) && !insideOpenTry(lines, i)) unguarded.push(`${rel}:${i + 1}`);
         }
       });
     }

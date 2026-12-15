@@ -350,11 +350,19 @@ describe('Wave 67 — Shared Visual Pipe-Row Card Editors & Calm Vocab/Maze Expo
   it('keeps packets-vocab.html primary export strip calm (3 primary + #paper-more fold) and folds legacy Maze QR key', () => {
     const vDoc = new JSDOM(read('packets-vocab.html')).window.document;
     const primaryRow = vDoc.querySelector('#paper > .paper-row');
+    // 2026-12-14: five, not three. The 12-12/13 releases put two Practice-only buttons in this row on purpose:
+    // "Teacher script" (fa4ff5a8f9; pinned by packets_di_flow_upgrades_2026_12_12.test.js) and "Make a 4-day week (.zip)"
+    // (311a3ff572; pinned by packets_sprint4_instructional_depth.test.js). The other formats still sit in the fold.
     expect([...primaryRow.querySelectorAll('button,a')].map((n) => n.id)).toEqual([
       'print-worksheet',
       'print-cards',
+      'print-vocab-di-script',
+      'download-week-zip',
       'download-bundle',
     ]);
+    expect(vDoc.getElementById('print-vocab-di-script').textContent).toBe('Teacher script');
+    expect(vDoc.getElementById('download-week-zip').textContent).toBe('Make a 4-day week (.zip)');
+    for (const node of primaryRow.querySelectorAll('button,a')) expect(node.hidden, node.id).toBe(true);
     const moreFold = vDoc.getElementById('paper-more');
     expect(moreFold && moreFold.tagName).toBe('DETAILS');
     expect(moreFold.hasAttribute('open')).toBe(false);

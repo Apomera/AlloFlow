@@ -363,7 +363,8 @@ describe('Wave 19 bug sweep regressions (2026-11-21)', () => {
 
     const nullRecipe = bridge.buildRecipe(null);
     expect(nullRecipe.designStudy.width).toBe(8);
-    expect(code).toContain("el('section', { className: 'ob-shell', 'aria-label': 'OpenBIM Companion' }");
+    // 2026-12-13 (311a3ff572): the region name is localized; English stays the fallback.
+    expect(code).toContain("el('section', { className: 'ob-shell', 'aria-label': __alloT('stem.openbim.workspace_aria', 'OpenBIM Companion') }");
     expect(code).toContain('var cadWorkStroke =');
   });
 

@@ -66,10 +66,17 @@ describe('detectFabrication (hallucination guard)', () => {
     expect(r.suspected).toBe(false);
   });
 
-  it('accepts a large number within ±10% (rounding) but flags one outside', () => {
+  // 2026-12-14: 311a3ff572 removed the ±10% waiver for large numbers on purpose (it masked
+  // changed years such as 1945 -> 1995 and doses such as 500 mg -> 545 mg). Numbers now match
+  // exactly, after thousands separators are dropped. Was: "accepts a large number within ±10%".
+  it('matches numbers exactly: a near miss within 10% is flagged, a reformatted number is not', () => {
     const orig = wrap('<p>The city has 1,200 residents.</p>');
-    expect(detectFabrication(wrap('<p>The city has about 1180 residents.</p>'), orig, FAITHFUL).fabricatedNumbers).toEqual([]); // within 10%
-    expect(detectFabrication(wrap('<p>The city has 500 residents.</p>'), orig, FAITHFUL).fabricatedNumbers).toContain('500'); // outside
+    expect(detectFabrication(wrap('<p>The city has 1200 residents.</p>'), orig, FAITHFUL).fabricatedNumbers).toEqual([]); // same number, no comma
+    expect(detectFabrication(wrap('<p>The city has about 1180 residents.</p>'), orig, FAITHFUL).fabricatedNumbers).toEqual(['1180']); // within 10%, still flagged
+    expect(detectFabrication(wrap('<p>The city has 500 residents.</p>'), orig, FAITHFUL).fabricatedNumbers).toContain('500'); // far outside
+    const year = detectFabrication(wrap('<p>The war ended in 1995.</p>'), wrap('<p>The war ended in 1945.</p>'), FAITHFUL);
+    expect(year.fabricatedNumbers).toEqual(['1995']);
+    expect(year.suspected).toBe(true);
   });
 
   it('does NOT flag faithful paraphrase of similar length (no high-precision trigger)', () => {

@@ -10,8 +10,9 @@
             
             Do NOT provide translations.
             
-            Format: Return ONLY a JSON array of objects with "question", "answer"  keys.
-            Example: [{"question": "Why is the sky blue? ☁️", "answer": "...", "question_en": "...", "answer_en": "..."}]
+            For each item also give "evidence": one short quote (25 words or fewer) copied word for word from the text, showing where the text supports the answer. Keep the quote in the language of the text: do not translate, shorten or reword it. If no single passage supports the answer, use an empty string.
+            Format: Return ONLY a JSON array of objects with "question", "answer", "evidence"  keys.
+            Example: [{"question": "Why is the sky blue? ☁️", "answer": "...", "evidence": "exact words from the text", "question_en": "...", "answer_en": "..."}]
             
             Text: "The Moon orbits Earth about once every 27 days. Its gravity pulls on the oceans and creates tides. Long ago, people used the phases of the Moon to keep track of time and to plan planting and harvests."
         

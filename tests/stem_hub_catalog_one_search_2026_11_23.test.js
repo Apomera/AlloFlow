@@ -223,8 +223,23 @@ describe('STEM hub catalog: one field for search and for the AI picker', () => {
 });
 
 describe('STEM hub catalog: the links button and the tile entrance', () => {
-  it('keeps the Cloudflare links button for every user, with the station controls after the category chips, not in the search row', async () => {
-    await mountHub({ isTeacherMode: false });
+  // 2026-12-14: 4f44d6326a (12-13, Phase 1 browser defect #9) made the links button an educator authoring
+  // control (`_stemClassAuthoring &&`), pinned by tests/ui_d1_stage1_content_first.test.js. It is no longer for
+  // every user: students, independent learners and family use do not get it. An educator still does, in the
+  // same place.
+  it.each([
+    ['a student', { isTeacherMode: false }],
+    ['an independent learner', { isTeacherMode: true, isIndependentMode: true }],
+    ['family use', { isTeacherMode: true, isParentMode: true }],
+  ])('leaves the Cloudflare links button out for %s', async (_who, props) => {
+    await mountHub(props);
+    expect(host.querySelector('[aria-label="Filter tools by category"]')).toBeTruthy();
+    expect(host.querySelector('[data-stem-catalog-links-toggle="true"]')).toBeNull();
+    expect(host.querySelector('#stem-catalog-direct-links')).toBeNull();
+  });
+
+  it('keeps the Cloudflare links button for an educator, with the station controls after the category chips, not in the search row', async () => {
+    await mountHub({ isTeacherMode: true });
     const toggle = host.querySelector('[data-stem-catalog-links-toggle="true"]');
     expect(toggle).toBeTruthy();
     expect(toggle.getAttribute('aria-controls')).toBe('stem-catalog-direct-links');

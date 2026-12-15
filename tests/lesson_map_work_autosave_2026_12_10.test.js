@@ -237,7 +237,9 @@ describe('AlloBot', () => {
     expect($('[data-lesson-map-bot-box-toggle="no-such-box"]')).toBeNull();
     expect(host.innerHTML).not.toContain('onerror');
     expect($('[data-lesson-map-bot-followup-pill]')).toBeNull();
-    expect(text(preview).length).toBeLessThan(1500);
+    // The 2,000-character summary is cut to 260. (This was a total-length limit of 1,500, which the panel's own labels outgrew.)
+    expect(text(preview)).toMatch(/x{200}/);
+    expect(text(preview)).not.toMatch(/x{261}/);
     leave();
 
     for (const bad of ['{not json', JSON.stringify({ v: 1, savedAt: Date.now(), botPlan: ['simplified'] }), JSON.stringify({ v: 1, savedAt: Date.now() - 31 * 24 * 60 * 60 * 1000, botPlan: PLAN, botInput: 'old' })]) {

@@ -200,7 +200,15 @@ describe('no generator reintroduces a hardcoded English gloss', () => {
     // every one of those parsers. The visible LABEL is localized instead.
     expect(pipeline).toContain('--- ENGLISH TRANSLATION ---');
     expect(pipeline).toContain('It is a MACHINE TOKEN, not user-facing copy');
-    expect(anti).toContain("t('output.translation_into')");
+    // 2026-12-14: cf737513fd moved the renderer body out of the host into shared_bilingual_field.jsx, which is built
+    // into the Analysis and Lesson Plan modules. The host hands it the translator.
+    const bilingualField = read('shared_bilingual_field.jsx');
+    expect(bilingualField).toContain('const delimiter = "--- ENGLISH TRANSLATION ---";');
+    expect(bilingualField).toContain("t('output.translation_into')");
+    for (const built of ['view_analysis_module.js', 'view_lesson_plan_module.js']) {
+      expect(read(built), built).toContain("t('output.translation_into')");
+    }
+    expect(anti).toMatch(/window\.AlloModules\.renderBilingualField\(\{\s*text, className, artifact, translationLanguage, [^}]*\bt,\s*\}\);/);
   });
 });
 

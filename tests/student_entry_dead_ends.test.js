@@ -70,9 +70,15 @@ describe('a student on a phone (one tab at a time)', () => {
     expect(anti).not.toMatch(/setIsStudentLinkMode\(true\);\n\s+setShowStudentEntry\(true\);\n(?!\s+setWorkspacePane\('preview'\))/);
   });
   it('the tab names are translated', () => {
+    // 2026-12-14: cf737513fd moved the phone tab strip out of the host into WorkspacePaneTabs.
+    const tabs = readFileSync('view_sidebar_tabs_nav_source.jsx', 'utf8').split('function WorkspacePaneTabs({')[1];
+    expect(tabs, 'WorkspacePaneTabs is in view_sidebar_tabs_nav_source.jsx').toBeTruthy();
+    expect(anti).toContain('<CDNModuleGate moduleKey="SidebarTabsNav.WorkspacePaneTabs"');
+    expect(anti).toMatch(/\{WorkspacePaneTabs => <WorkspacePaneTabs \{\.\.\.\{\s*t, workspacePane, [^}]*\bisTeacherMode,/);
     expect(anti).not.toContain("{isTeacherMode ? 'Create' : 'Tools'}");
-    expect(anti).toContain("{isTeacherMode ? (t('sidebar.create_tab') || 'Create') : (t('glossary.tools_toggle') || 'Tools')}");
-    expect(anti).toContain("{t('blueprint.preview_step_short') || 'Preview'}");
+    expect(tabs).not.toContain("{isTeacherMode ? 'Create' : 'Tools'}");
+    expect(tabs).toContain("{isTeacherMode ? (t('sidebar.create_tab') || 'Create') : (t('glossary.tools_toggle') || 'Tools')}");
+    expect(tabs).toContain("{t('blueprint.preview_step_short') || 'Preview'}");
   });
   it('a loading or failed homework screen does not say "Connected"', () => {
     const view = readFileSync('view_sidebar_panels_source.jsx', 'utf8').split('function EmptyWorkspaceView(')[1];

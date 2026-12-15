@@ -113,7 +113,7 @@ describe('Phase 10 Group 1: 4-way mirror parity, delivery manifest integrity, an
       hashesByMod[modName] = {
         bytes: rootBuf.length,
         integrity: 'sha384-' + createHash('sha384').update(rootBuf).digest('base64'),
-        pin8: createHash('sha256').update(rootBuf).digest('hex').slice(0, 8),
+        sha256: createHash('sha256').update(rootBuf).digest('hex'),
       };
     }
 
@@ -135,11 +135,14 @@ describe('Phase 10 Group 1: 4-way mirror parity, delivery manifest integrity, an
       releaseIds.push(releaseId);
 
       for (const modName of PIN8_MODULES) {
-        const re = new RegExp(`${modName.replace(/\./g, '\\.')}\\?v=([0-9a-f]{8})\\b`, 'g');
+        // Since 2026-12-06 (674ad195a5) translation_feedback_module.js carries a 12-hex pin (82868353ac4d).
+        // Either length is a content pin: at least 8 hex, and a prefix of the module's own sha256.
+        const re = new RegExp(`${modName.replace(/\./g, '\\.')}\\?v=([0-9a-z_]+)`, 'g');
         const matches = [...src.matchAll(re)];
         expect(matches.length).toBeGreaterThanOrEqual(1);
         for (const match of matches) {
-          expect(match[1]).toBe(hashesByMod[modName].pin8);
+          expect(match[1], modName).toMatch(/^[0-9a-f]{8,64}$/);
+          expect(match[1], modName).toBe(hashesByMod[modName].sha256.slice(0, match[1].length));
         }
       }
     }

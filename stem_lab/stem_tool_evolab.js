@@ -175,10 +175,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   function _evoMalesOf(n, share) { return Math.min(Math.max(1, Math.round(share * n)), Math.max(1, n - 1)); }
   function _evoNeOf(n, share) { var nm = _evoMalesOf(n, share), nf = Math.max(1, n - nm); return (4 * nm * nf) / (nm + nf); }
   // Normalized drift settings (hostile values clamp to the lab's own ranges).
+  // Population tops out at the lab's largest choice (N = 1000): a run draws 5 x generations x 2N numbers with no
+  // early stop, so the old 100000 ceiling let a damaged saved state lock the tab for minutes.
   function _evoDriftOpts(o) {
     o = o && typeof o === 'object' ? o : {};
-    var bn = o.bottleneck && typeof o.bottleneck === 'object' ? { at: Math.round(_evoNum(o.bottleneck.at, 0, 5000, 0)), size: Math.round(_evoNum(o.bottleneck.size, 2, 100000, 10)), duration: Math.round(_evoNum(o.bottleneck.duration, 0, 5000, 5)) } : null;
-    return { popSize: Math.round(_evoNum(o.popSize, 2, 100000, 50)), generations: Math.round(_evoNum(o.generations, 1, 2000, 100)), bottleneck: bn, sel: _evoNum(o.sel, 0, 1, 0), migrants: _evoNum(o.migrants, 0, 100, 0), maleShare: _evoNum(o.maleShare, 0, 0.5, 0.5) };
+    var bn = o.bottleneck && typeof o.bottleneck === 'object' ? { at: Math.round(_evoNum(o.bottleneck.at, 0, 5000, 0)), size: Math.round(_evoNum(o.bottleneck.size, 2, 1000, 10)), duration: Math.round(_evoNum(o.bottleneck.duration, 0, 5000, 5)) } : null;
+    return { popSize: Math.round(_evoNum(o.popSize, 2, 1000, 50)), generations: Math.round(_evoNum(o.generations, 1, 2000, 100)), bottleneck: bn, sel: _evoNum(o.sel, 0, 1, 0), migrants: _evoNum(o.migrants, 0, 100, 0), maleShare: _evoNum(o.maleShare, 0, 0.5, 0.5) };
   }
   // Gene copies drawn in the sampling step of each generation: 2·Ne at that
   // generation's census (the bottleneck size inside the bottleneck).

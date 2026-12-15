@@ -147,8 +147,12 @@ describe('Wave J Resource Clarity, Reading Settings, Privacy Safety, SSR & Help 
     const releaseIds = [];
     for (const h of hostFiles) {
       const src = readFileSync(resolve(process.cwd(), h), 'utf8');
-      expect(src, `${h} MTSS fixed pin`).toContain('mtss_triage_module.js?v=mt080301');
-      expect(src, `${h} SpEd fixed pin`).toContain('sped_timelines_module.js?v=st080301');
+      // 2026-12-14: the mt080301 / st080301 tokens were retired on 2026-12-06 (674ad195a5). fec534c0da
+      // (2026-12-07) set the wave-83 token on both loaders in the commit that last changed both modules.
+      expect(src, `${h} MTSS fixed pin`).toContain('mtss_triage_module.js?v=20261207_w83');
+      expect(src, `${h} SpEd fixed pin`).toContain('sped_timelines_module.js?v=20261207_w83');
+      expect(src, `${h} retired MTSS pin`).not.toContain('mtss_triage_module.js?v=mt080301');
+      expect(src, `${h} retired SpEd pin`).not.toContain('sped_timelines_module.js?v=st080301');
       expect(src, `${h} Dispro hash pin`).toContain(`dispro_analyzer_module.js?v=${disproSha8}`);
       if (h === 'AlloFlowANTI.txt') {
         expect(src, `${h} Maine SLD hash pin`).toContain(`maine_sld_practice_module.js?v=${msldSha8}`);

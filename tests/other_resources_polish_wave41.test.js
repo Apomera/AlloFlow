@@ -180,7 +180,9 @@ describe('Other resources polish wave 41 (SEL Hub Quartet: Coping Toolkit, Crew 
     expect(host.querySelector('input[aria-label="Search sample plans and guided scripts"]').value).toBe('');
 
     await runAxe(host);
-  });
+    // 2026-12-14: two axe scans over the unfiltered libraries; the body takes 6-8 s on a busy machine and passes,
+    // so it sat on the 5 s default. Explicit budget, as the wave 25 sibling already has.
+  }, 30000);
 
   it('polishes sel_hub/sel_tool_crewprotocols.js across mirrors (fixes keyboard tab trap, adds AA light ink, 44px controls/inputs/links, IME-safe Escape clear, polite SR announcements, 0 axe violations)', async () => {
     const src = assertMirrorsMatch('sel_hub/sel_tool_crewprotocols.js');
@@ -213,9 +215,9 @@ describe('Other resources polish wave 41 (SEL Hub Quartet: Coping Toolkit, Crew 
 
     expect(document.getElementById('allo-crewprotocols-a11y-css')).toBeTruthy();
     expect(host.querySelector('.selh-crewprotocols')).toBeTruthy();
-    const backBtn = host.querySelector('button[aria-label="Back to SEL Hub"]');
-    expect(backBtn.getAttribute('type')).toBe('button');
-    expect(backBtn.style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
 
     const homeTab = host.querySelector('#cp-tab-home');
     expect(homeTab.style.minHeight).toBe('44px');

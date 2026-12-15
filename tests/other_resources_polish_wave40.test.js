@@ -166,7 +166,9 @@ describe('Other resources polish wave 40 (SEL Hub Quartet: Advocacy, Career Comp
     });
     expect(host.querySelector('[aria-label="Search accommodations"]').value).toBe('');
     await runAxe(host);
-  });
+    // 2026-12-14: the two axe scans run over the unfiltered phrase and accommodation libraries (about 920 and
+    // 1530 nodes) and take 2-5 s each, for the 11-23 tool as much as today's, so the body sat on the 5 s default.
+  }, 30000);
 
   it('polishes sel_hub/sel_tool_careercompass.js across mirrors (adds WAI-ARIA tablist & radiogroup keyboard nav, AA light ink, 44px controls, reduced-motion progressbar, aria-valuetext, SR announcements, 0 axe violations)', async () => {
     const src = assertMirrorsMatch('sel_hub/sel_tool_careercompass.js');
@@ -206,7 +208,9 @@ describe('Other resources polish wave 40 (SEL Hub Quartet: Advocacy, Career Comp
 
     const screenerTab = host.querySelector('#cc-tab-screener');
     expect(screenerTab.style.minHeight).toBe('44px');
-    expect(host.querySelector('[aria-label="Back to SEL Hub"]').style.minHeight).toBe('44px');
+    // 2026-12-14: 4f44d6326a (12-13) removed each tool's own "Back to SEL Hub" button; the hub shell owns back
+    // navigation now (tests/sel_hub_no_duplicate_back_button.test.js), so the tool must not draw one.
+    expect(host.querySelector('[aria-label="Back to SEL Hub"]')).toBeNull();
 
     // Progressbar respects prefers-reduced-motion & exposes aria-valuetext
     const progress = host.querySelector('[role="progressbar"]');

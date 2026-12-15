@@ -625,8 +625,12 @@ describe('Wave 45 — ODT Header/Span Tables, Plain-Text/BRF Form Controls & Sub
     expect(plain).toContain('ATP synthesis');
     expect(plain).toContain('Ribosome');
     expect(plain).not.toContain('Wrong');
-    expect(plain).toContain('x2');
-    expect(plain).toContain('H2O');
+    // 2026-12-14: 311a3ff572 keeps the script position as a marker in plain text and braille
+    // instead of flattening it (x2 could not be told from x times 2). Newer pin:
+    // tests/remediation_refinement_r3_tagging_exporters_parity.test.js:113-114.
+    expect(plain).toContain('x^2');
+    expect(plain).toContain('H_2O');
+    expect(plain).not.toMatch(/\bx2\b|H2O/);
     expect(plain).toContain('Chloroplast diagram');
     expect(plain).not.toContain('SECRET TEACHER KEY');
 

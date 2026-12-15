@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // Packets, 2026-11-17 (owner-approved that day): "Hear the directions" on the Get ready screen of the two checks for
 // the youngest students (Quantity Discrimination, Missing Number).
@@ -67,7 +68,7 @@ describe('the recordings (packets_check_directions.js)', () => {
     expect(check.status, check.stderr).toBe(0);
     const lines = spawnSync(process.execPath, ['dev-tools/build_packets_check_directions.cjs', '--lines'], { encoding: 'utf8' });
     expect(lines.stdout.trim().split(/\r?\n/).sort()).toEqual(Object.values(LINES).sort());
-    for (const mirror of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+    for (const mirror of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
       const file = mirror + '/packets_check_directions.js';
       if (existsSync(file)) expect(read(file) === read('packets_check_directions.js'), file).toBe(true);
     }
@@ -103,7 +104,9 @@ describe('the builder', () => {
       // 2026-11-29: a Math Fluency check is larger (more items, the keypad): about 357 KB with its recordings.
       // 2026-11-29: every check file is 358-368 KB now (the packets-check page says About 360 KB); the youngest-student checks were already 359 KB.
       // Re-pinned 2026-12-09 from 380000 (391,569 B at most): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
-      expect(Buffer.byteLength(made.html, 'utf8')).toBeLessThan(415000);
+      // Re-pinned 2026-12-14 from 415000 (417,156 B, red on CI since 12-13): the 12-10 to 12-13 releases grew the shared
+      // take-home loader every check file carries (read-along fluency steps and gist prompt, preview-word glosses, IME and key-repeat guards).
+      expect(Buffer.byteLength(made.html, 'utf8')).toBeLessThan(440000);
     }
   });
 

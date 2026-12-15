@@ -198,8 +198,15 @@ describe('Wave 89 Task 2: Word Sounds Step 3 Rich Readiness Badge', () => {
     await until(() => !ws.d.getElementById('summary-more').hidden, 12000, 'word sounds summary');
     const bar = ws.d.querySelector('#step-3 [data-readiness-bar="1"]');
     expect(bar).toBeTruthy();
-    expect(bar.textContent).toMatch(/Offline \.html · \d+ (?:KB|MB)/);
-    expect(bar.textContent).toMatch(/\d+ questions? · (?:Practice|Practice with help|Dynamic check|Check mode|Custom help)/);
+    // 2026-12-14: cf737513fd took the size and the question count out of the bar because the summary line above it
+    // already says them (#summary-facts, pinned by packets_site_pages.test.js); the bar keeps the help mode. Both the
+    // count and the mode are still on Step 3: read each where it now is.
+    expect(ws.d.getElementById('summary-facts').textContent).toMatch(/^\d+ questions?\. About \d+ minutes?\. \d+(?:\.\d)? (?:KB|MB)\.$/);
+    const chips = [...bar.querySelectorAll('.readiness-chip')].map((chip) => chip.textContent);
+    expect(chips[0]).toBe('Offline .html');
+    expect(chips[1]).toMatch(/^(?:Practice|Practice with help|Dynamic check|Check mode|Custom help)$/);
+    expect(chips[2]).toBe('English only');
+    expect(chips).toHaveLength(3);
   });
 });
 

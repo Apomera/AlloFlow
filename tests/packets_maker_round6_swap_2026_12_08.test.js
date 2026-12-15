@@ -51,10 +51,12 @@ const stateOf = (over) => Object.assign({ activities: ['isolation', 'blending', 
   helpShort: false, hideEndScore: false, segExtraChips: '', matchedRetest: false, followUpSkip: [], tracing: 'both', choices: 'medium', mode: 'own', homeLanguages: [], bilingualGlossary: {}, includeAttribution: true }, over || {});
 
 // The page's own packetOptions, with stand-ins for what it does not need here.
+// 2026-12-12 (c241805296, word-start review): packetOptions also asks filterStartsOn() and wordStartReview(). The
+// stand-ins are a fresh packet's own answers: the filter on (the builder's default too) and no word kept by review.
 const optionsFor = (state, activities) => new Function('state', 'cleanHomeLanguages', 'cleanGlossaryObj', 'loader', 'autoQrCtrl', 'core', 'dictionary', 'wordlist', 'toWav', 'toMp3', 'symbols',
-  'getStrictMatcher', 'CHOICE_LEVELS', 'teachFocus', 'previewOmit', 'previewSeeds', '$', 'window', 'count',
+  'getStrictMatcher', 'CHOICE_LEVELS', 'teachFocus', 'previewOmit', 'previewSeeds', '$', 'window', 'count', 'filterStartsOn', 'wordStartReview',
   OPTION_FNS() + fn('packetOptions') + 'return packetOptions;')(state, () => [], () => ({}), {}, null, {}, {}, {}, null, null, null, () => null, ['easy', 'medium', 'all'],
-  { sound: '', confused: '', script: false }, {}, {}, () => null, {}, count)({ words: ['ship', 'shop'], activities: activities || ['isolation', 'blending'], seed: 1, title: 'T', picked: null }, {}, null, null, '');
+  { sound: '', confused: '', script: false }, {}, {}, () => null, {}, count, () => true, () => ({ acts: [], words: [], key: '', kept: false, pending: false }))({ words: ['ship', 'shop'], activities: activities || ['isolation', 'blending'], seed: 1, title: 'T', picked: null }, {}, null, null, '');
 
 // The panel's functions, with the page's remember and makeSoon replaced: makeSoon puts the panel away (as clearBuilt
 // does) and, as a browser does when the focused button is hidden, the keyboard focus goes back to the page.
@@ -526,7 +528,9 @@ describe('with the real builder: a word set aside in the panel is replaced in th
       if (passed.helpPlan) options.helpPlan = passed.helpPlan;
       if (passed.skipFollowUpWords) options.skipFollowUpWords = passed.skipFollowUpWords;
       const built = await parts.builder.buildPacket(options);
-      expect(built.exceptions).toEqual([]);
+      // 2026-12-12 (c241805296): the builder also drops a board when a choice it made sounds like a word it does not
+      // use. Blending "jam" offers "dam" (nearBlocked in the word list), so that one board goes and nothing else does.
+      expect(built.exceptions).toEqual([{ word: 'jam', activity: 'blending', reason: 'an answer choice sounds like a word this tool does not use' }]);
       return { passed, built };
     };
     const state = stateOf({ activities: TWO });

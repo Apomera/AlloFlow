@@ -1518,7 +1518,11 @@ describe('BirdLab 2026-12 improvements (Waves 1–3C)', () => {
         // Switch to Fossil Trait Quiz and answer Q1 correctly
         act(() => host.querySelector('[data-evo-tab="quiz"]').click());
         expect(host.querySelector('[data-evo-quiz="true"]')).toBeTruthy();
-        act(() => host.querySelector('[data-evo-choice="0"]').click());
+        // 2026-12-14: the key is no longer always the first choice (the answer-position and answer-length
+        // tells were removed from both BirdLab quizzes), so pick it by its text.
+        const evoKey = [...host.querySelectorAll('[data-evo-choice]')].find((b) => b.textContent.includes('Feathers (for warmth & display)'));
+        expect(evoKey, 'the key of question 1 is offered').toBeTruthy();
+        act(() => evoKey.click());
         expect(host.textContent).toContain('Correct!');
       } finally {
         act(() => root.unmount());
@@ -1618,7 +1622,10 @@ describe('BirdLab 2026-12 improvements (Waves 1–3C)', () => {
         // Switch to Raven & Cognition Quiz and answer Q1 correctly
         act(() => host.querySelector('[data-cog-tab="quiz"]').click());
         expect(host.querySelector('[data-cog-quiz="true"]')).toBeTruthy();
-        act(() => host.querySelector('[data-cog-choice="0"]').click());
+        // 2026-12-14: picked by text, as in the Fossil Trait Quiz above.
+        const cogKey = [...host.querySelectorAll('[data-cog-choice]')].find((b) => b.textContent.includes('Pulling up string, stepping on the loop'));
+        expect(cogKey, 'the key of question 1 is offered').toBeTruthy();
+        act(() => cogKey.click());
         expect(host.textContent).toContain('Brilliant!');
       } finally {
         act(() => root.unmount());

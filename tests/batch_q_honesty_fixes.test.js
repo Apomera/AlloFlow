@@ -121,7 +121,9 @@ describe('B4 — batch HTML dashboard popup tells the verification truth', () =>
     expect(view).toContain('${done.length}</div><div class="card-sub">');
     expect(view).toContain('${summary?.fullyVerified ?? 0} fully verified · ${failed.length} failed · ${Math.max(0, queue.length - done.length - failed.length)} pending');
     expect(view).toContain("summary && summary.verificationStates ? '<div class=\"section\"><h2>WCAG Verification");
-    expect(view).toContain("['complete', 'review-required', 'partial', 'unavailable'].map");
+    // 2026-12-14: 311a3ff572 added the 'complete-for-tested-scope' state to the map; its tile
+    // is shown only when at least one document landed in it. The four original states stay.
+    expect(view).toContain("['complete', 'complete-for-tested-scope', 'review-required', 'partial', 'unavailable'].filter((k) => k !== 'complete-for-tested-scope' || (summary.verificationStates[k] || 0) > 0).map");
     expect(view).toContain('${summary?.reviewRequired ?? 0} verification review');
   });
   it('the details table has a per-document Verification column and an honest gain cell', () => {

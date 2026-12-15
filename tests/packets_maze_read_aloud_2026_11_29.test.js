@@ -208,7 +208,11 @@ describe('the student file', () => {
     expect(btn.getAttribute('aria-pressed')).toBe('false');
     // At the current blank: below the passage, above the keyboard tip.
     const row = btn.closest('[data-mz-read-row]');
-    expect(row.previousElementSibling.matches('.mz-passage')).toBe(true);
+    // 2026-12-13 (311a3ff572): a practice file keeps its retry cue for a missed blank between the two. It is
+    // hidden until a miss, so the button still shows directly below the passage.
+    const cue = row.previousElementSibling;
+    expect([cue.matches('[data-maze-context-cue]'), cue.hidden]).toEqual([true, true]);
+    expect(cue.previousElementSibling.matches('.mz-passage')).toBe(true);
     expect(row.nextElementSibling.matches('.mz-hint')).toBe(true);
 
     const texts = maze.readAloudTexts(input);

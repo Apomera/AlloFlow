@@ -1,6 +1,6 @@
 // Generated exact-source bridge. Do not edit; run build.cjs.
-// Source SHA-256: 19362a804e85fddad138c84d114d596cca6ce9c943db017cbd9c015207b533af
-export const sourceSha256 = "19362a804e85fddad138c84d114d596cca6ce9c943db017cbd9c015207b533af";
+// Source SHA-256: 138b2ce3e23861dfbece08816d532640e04ae1726c16e79b4a1fa98970fc8d57
+export const sourceSha256 = "138b2ce3e23861dfbece08816d532640e04ae1726c16e79b4a1fa98970fc8d57";
 export function createWatershedRuntime() {
 const window = { StemLab: { findById: (items, id) => items.find(item => item.id === id) } };
 const t = (key, fallback) => fallback == null ? key : fallback;

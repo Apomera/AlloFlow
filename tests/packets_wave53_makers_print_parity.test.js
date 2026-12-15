@@ -118,7 +118,9 @@ function mountMaker(htmlFile) {
     const ret = origAppend.call(this, child);
     if (child && child.tagName === 'SCRIPT') {
       const src = (child.getAttribute('src') || '').replace(/^https?:\/\/[^/]+\//, '');
-      if (src === 'packets_docx.js' || src === 'packets_zip.js') {
+      // 2026-12-14: packets-print-cards.js joins the two. Since fa4ff5a8f9 a Practice bundle asks for it on demand
+      // (ensurePrintCards) to write the teacher script; jsdom loads no script tag, so the bundle waited out 12 s.
+      if (src === 'packets_docx.js' || src === 'packets_zip.js' || src === 'packets-print-cards.js') {
         setTimeout(() => {
           try {
             w.eval(read(src));
@@ -303,9 +305,13 @@ describe('Wave 53: Choice Maker Print Parity (Forms, Easier, Fonts, A4, Bilingua
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
       '04-Worksheet-Editable.docx',
+      // 2026-12-14: a Practice bundle also carries the Direct Instruction teacher script (fa4ff5a8f9, packets-choice.js).
+      '05-Teacher-Script.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
+    expect(dec.decode(files['05-Teacher-Script.html'])).toMatch(/^<!doctype html>/i);
+    expect(dec.decode(files['00-README.txt'])).toContain('05-Teacher-Script.html');
     const bundledTeacherHtml = dec.decode(files['03-Worksheet-With-Key.html']);
     expect(bundledTeacherHtml).toContain('Form C');
     expect(bundledTeacherHtml).toContain('Lexend');

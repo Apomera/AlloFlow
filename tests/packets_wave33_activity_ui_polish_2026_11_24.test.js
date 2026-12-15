@@ -70,7 +70,10 @@ describe('Wave 33: Student Activity UI/UX Refinements', () => {
     expect(css).toMatch(/\.nl-stop\{position:absolute;[^}]*min-width:36px;min-height:48px/);
     expect(css).toContain('.b10-tray:empty::after{');
     // The fraction strip now fits its card (parts flex), not a sideways scroll.
-    expect(css).toMatch(/\.fb-strip\{display:flex;width:100%/);
+    // 2026-12-14: the rule now opens with position:relative (fa4ff5a8f9); it is still a full-width flex row that
+    // clips, with no sideways scroll.
+    expect(css).toMatch(/\.fb-strip\{(?:position:relative;)?display:flex;width:100%;[^}]*overflow:hidden/);
+    expect(css).not.toMatch(/\.fb-strip\{[^}]*overflow-x:(?:auto|scroll)/);
 
     const nlStarter = MANIP.STARTER_SETS.find((s) => s.activity === 'manip_number_line');
     const built = MANIP.buildManipulativePacket({ starterId: nlStarter.id, loader: TH, stationBilingual: SB });
@@ -141,7 +144,9 @@ describe('Wave 33: Student Activity UI/UX Refinements', () => {
     const mathLesson = MATH.lessonFromMathPractice({ loader: TH, mode: 'ccc', factSet: 'mul-7', count: 4 });
     const mathHtml = TH.buildHtml(mathLesson, { core: { soundAnswerMatches: () => false } });
     // Re-pinned 2026-12-09 from 200000 (math practice file ~253 KB, as in packets_math_practice.test.js): growth from the 12-02 to 12-07 releases plus about 7-8 KB of 12-08/09 Packets loader work.
-    expect(Buffer.byteLength(mathHtml, 'utf8')).toBeLessThan(265000);
+    // Re-pinned 2026-12-14 from 265000 (285,113 B; packets_math_practice.test.js went to 290000 on 12-12 at 277,734 B): the 12-12/13
+    // releases (fa4ff5a8f9, 311a3ff572, 47369aed58) grew the shell every file carries (teach cards, resume, lite mailbox turn-in).
+    expect(Buffer.byteLength(mathHtml, 'utf8')).toBeLessThan(299500);
     expect(mathHtml).not.toContain('.ra-tools-bar button{min-height:38px');
 
     const ancSample = COMP.samples().find((s) => s.kind === 'anchor_chart');

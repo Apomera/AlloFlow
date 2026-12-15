@@ -147,7 +147,9 @@ function mountMaker(htmlFile, opts = {}) {
     const ret = origAppend.call(this, child);
     if (child && child.tagName === 'SCRIPT') {
       const src = (child.getAttribute('src') || '').replace(/^https?:\/\/[^/]+\//, '');
-      if (src === 'packets_docx.js' || src === 'packets_zip.js') {
+      // 2026-12-14: packets-print-cards.js joins the two. Since fa4ff5a8f9 a Practice bundle asks for it on demand
+      // (ensurePrintCards) to write the teacher script; jsdom loads no script tag, so the bundle waited out 12 s.
+      if (src === 'packets_docx.js' || src === 'packets_zip.js' || src === 'packets-print-cards.js') {
         setTimeout(() => {
           try {
             if (opts.blockDocx && src === 'packets_docx.js') {
@@ -478,9 +480,14 @@ describe('Wave 61 Task 2: Upgraded Vocabulary Classroom Bundle (.zip) with Fraye
       '09-Frayer-Model.html',
       '10-Frayer-Model.docx',
       '11-Study-Flashcards-2Sided.html',
+      // 2026-12-14: a Practice bundle also carries the Direct Instruction teacher script (fa4ff5a8f9, packets-vocab.js;
+      // pinned by tests/packets_wave48_bundles.test.js). It needs no .docx, so it is in both lists.
+      '12-Teacher-Script.html',
     ]);
 
     const dec = new TextDecoder('utf-8');
+    expect(dec.decode(files['12-Teacher-Script.html'])).toMatch(/^<!doctype html>/i);
+    expect(dec.decode(files['00-README.txt'])).toContain('12-Teacher-Script.html');
 
     // 09-Frayer-Model.html honors OpenDyslexic, A4, Arabic RTL, custom PNG picture, and self-reflection
     const frayerHtml = dec.decode(files['09-Frayer-Model.html']);
@@ -535,6 +542,7 @@ describe('Wave 61 Task 2: Upgraded Vocabulary Classroom Bundle (.zip) with Fraye
       '04-Teacher-Answer-Key.html',
       '09-Frayer-Model.html',
       '11-Study-Flashcards-2Sided.html',
+      '12-Teacher-Script.html', // 2026-12-14: as above
     ]);
   }, 30000);
 });

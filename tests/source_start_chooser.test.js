@@ -198,7 +198,7 @@ describe('additive source starting points in the compiled source shell', () => {
     // With no AI a word-list glossary uses the built-in dictionary (locked on); the other word-list resources still need AI.
     select(field(m, '[data-source-word-resource]'), 'concept-sort');
     expect(button(m, 'Create concept sort').disabled).toBe(true);
-    expect(chooser(m).textContent).toContain('Concept Sort and Writing Scaffolds need AI. Choose Glossary to use the built-in dictionary instead.');
+    expect(chooser(m).textContent).toContain('Concept Sort and Writing Supports need AI. Choose Glossary to use the built-in dictionary instead.');
     await submit(m); expect(m.props.handleGenerate).not.toHaveBeenCalled();
     select(field(m, '[data-source-word-resource]'), 'glossary');
     expect(field(m, '[data-builtin-dictionary-toggle]').checked).toBe(true);
@@ -369,7 +369,7 @@ describe('a word list can also make Writing Scaffolds', () => {
     typeInto(field(m, 'textarea'), 'delta\nestuary');
     select(field(m, '[data-source-word-resource]'), 'sentence-frames');
     expect(chooser(m).textContent).toContain('Every word goes in the word bank.');
-    expect(button(m, 'Create writing scaffolds')).toBeTruthy();
+    expect(button(m, 'Create writing supports')).toBeTruthy();
     await submit(m);
     expect(m.props.handleGenerate).toHaveBeenCalledExactlyOnceWith('sentence-frames', null, false, null,
       { seed: { kind: 'word-list', terms: ['delta', 'estuary'], termLanguage: 'English' }, rethrowErrors: true });

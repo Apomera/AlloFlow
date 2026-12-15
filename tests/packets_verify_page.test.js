@@ -1085,7 +1085,9 @@ describe('the guide for school IT', () => {
       + 'or had its clock set back. Listening choices inside a file (voice speed and spoken directions) stay on the device and are not written to the results file. Nothing else: no email address, no account, no details of the device or the browser, no location.');
     expect(fact['Where it is stored']).toBe("In the browser's local storage on the student's device, and in any results file the student saves. "
       + 'In Shared-Device Station Mode, up to 15 encrypted QR codes are kept in tab memory only and are never written to browser storage; closing the tab clears the deck. '
-      + 'On Open a practice file or check (packets-open.html), an optional device shelf (IndexedDB: alloflow-packets-shelf) and an opt-in score log (local storage: alloflow-packets-progress/1) stay off unless turned on. '
+      // 2026-12-13 (311a3ff572): and the opt-in offline launcher (packets-open-sw.js), which keeps the page's own files only.
+      + 'On Open a practice file or check (packets-open.html), an optional device shelf (IndexedDB: alloflow-packets-shelf), an opt-in score log (local storage: alloflow-packets-progress/1), '
+      + 'and an opt-in offline launcher cache (packets-open-sw.js, caching only the 8 static shell files of packets-open.html and never student files) stay off unless turned on. '
       + 'On Collect by sealed QR (packets-qr.html), scanned results stay in tab-scoped session storage (alloflow-packets-qr-collected/1) and are cleared when the tab closes or Clear list is pressed. '
       + 'In the Offline Draw / Crop Picture Studio, drawn or cropped custom PNGs stay in local IndexedDB (alloflow-packets-my-words) only and are never uploaded.');
     expect(read('packets_station_bilingual.js')).toContain('STATION_MAX_QUEUE = 15');

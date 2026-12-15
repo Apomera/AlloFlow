@@ -241,7 +241,20 @@ describe('manual resource opening through the real unsaved-support session', () 
 
 describe('History production wiring', () => {
   it('passes the loading-safe opener and its pending resource to the actual HistoryPanel', () => {
-    const ast = parse(host, { sourceType: 'module', plugins: ['jsx'] });
+    // 2026-12-14: cf737513fd moved the <HistoryPanel> element out of the host into WorkspaceHistory
+    // (view_sidebar_tabs_nav_source.jsx). The host hands that view the panel, the opener and the pending resource.
+    const view = readFileSync('view_sidebar_tabs_nav_source.jsx', 'utf8');
+    const gate = host.indexOf('<CDNModuleGate moduleKey="SidebarTabsNav.WorkspaceHistory"');
+    expect(gate).toBeGreaterThan(-1);
+    const handed = host.slice(gate, host.indexOf('</CDNModuleGate>', gate));
+    const viewAt = view.indexOf('function WorkspaceHistory({');
+    const received = view.slice(viewAt, view.indexOf('}) {', viewAt));
+    for (const name of ['HistoryPanel', 'handleOpenHistoryResource', 'pendingHistoryResource']) {
+      expect(handed, 'host hands ' + name).toMatch(new RegExp('[\\s,{]' + name + ','));
+      expect(received, 'view takes ' + name).toMatch(new RegExp('[\\s,{]' + name + ','));
+    }
+    expect(host).not.toMatch(/<HistoryPanel[\s/>]/);
+    const ast = parse(view, { sourceType: 'module', plugins: ['jsx'] });
     const panels = [];
     function visit(value) { if (!value || typeof value !== 'object') return; if (value.type === 'JSXOpeningElement' && value.name?.name === 'HistoryPanel') panels.push(value); for (const key of Object.keys(value)) { if (key === 'loc') continue; if (Array.isArray(value[key])) value[key].forEach(visit); else if (value[key] && typeof value[key] === 'object') visit(value[key]); } }
     visit(ast); expect(panels).toHaveLength(1);

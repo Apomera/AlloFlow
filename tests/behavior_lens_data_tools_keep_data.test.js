@@ -58,7 +58,11 @@ describe('what each tool keeps', () => {
   it('none of these keys is used by another tool', () => {
     // (homeLog, selfCheck and a few others are shared on purpose: snapshots read them.)
     const all = [...src.matchAll(/useDurableToolState\('([A-Za-z0-9_]+)'/g)].map(m => m[1]);
-    for (const key of Object.values(kept).flat()) expect(all.filter(k => k === key), key).toHaveLength(1);
+    // 2026-12-12 (cf737513fd, wave 10): the reinforcer assessment writes its top picks into the Token Board's
+    // reward on purpose, write-only (behavior_lens_wave10_visuals_reinforcers_pathways.test.js pins the sync).
+    const writtenByAnotherToolOnPurpose = { tokenBoardReward: 1 };
+    for (const key of Object.values(kept).flat()) expect(all.filter(k => k === key), key).toHaveLength(1 + (writtenByAnotherToolOnPurpose[key] || 0));
+    expect(componentSource('ReinforcerAssessment')).toContain("const [, setTokenReward] = useDurableToolState('tokenBoardReward', '');");
   });
 });
 

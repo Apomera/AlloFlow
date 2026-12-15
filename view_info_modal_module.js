@@ -555,7 +555,7 @@ const ATLAS_HUBS = [
           "Memory Aid Studio",
           "Applied Challenge Studio",
           "Document-Based Questions",
-          "Writing Scaffolds"
+          "Writing Supports"
         ],
         "toolKeys": [
           "about.fg.lesson_map.title",
@@ -2757,7 +2757,7 @@ function InfoModal({
       className: `shrink-0 sm:flex-1 min-w-[7rem] sm:min-w-0 min-h-11 whitespace-nowrap px-3 py-3 text-sm font-bold transition-colors motion-reduce:transition-none border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600 ${infoModalTab === "opensource" ? "border-indigo-600 text-indigo-700 bg-white" : "border-transparent text-slate-600 hover:text-slate-700"}`
     },
     t("about.tab_opensource") || "Open Source"
-  )), /* @__PURE__ */ React.createElement("div", { ref: panelRef, id: "info-modal-panel", role: "tabpanel", "aria-labelledby": `info-tab-${infoModalTab}`, tabIndex: 0, className: "flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain custom-scrollbar focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600" }, infoModalTab === "about" ? /* @__PURE__ */ React.createElement("div", { className: "space-y-6 text-slate-700", "data-about-home": "true" }, /* @__PURE__ */ React.createElement("section", { className: "rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-teal-50 p-4 sm:p-5 shadow-sm", "aria-labelledby": "about-alloflow-heading" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-bold uppercase tracking-wider text-indigo-700" }, t("about.hero_eyebrow") || "Free, open source, built on Universal Design for Learning"), /* @__PURE__ */ React.createElement("h4", { id: "about-alloflow-heading", className: "mt-1 text-xl font-extrabold leading-tight text-indigo-950" }, t("about.intro_heading") || "What AlloFlow is"), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm leading-relaxed" }, t("about.intro_body") || "AlloFlow is a free, open-source toolkit for differentiated teaching. Teachers turn one source into leveled texts, glossaries, activities, and assessments, and students use the same tools with built-in reading and language supports. Many tools work without AI, and some work offline."), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm leading-relaxed" }, t("about.intro_more") || "It also includes the Lesson Map for building a lesson step by step, the STEAM Lab, the SEL Hub, a Reading Library of openly licensed books, practice packets that work offline, and live class sessions."), aboutGlance.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-4 grid grid-cols-3 gap-2 list-none", "aria-label": t("about.glance_label") || "AlloFlow at a glance" }, aboutGlance.map(({ id, value, label, onOpen, sr }) => /* @__PURE__ */ React.createElement("li", { key: id }, /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { ref: panelRef, id: "info-modal-panel", role: "tabpanel", "aria-labelledby": `info-tab-${infoModalTab}`, tabIndex: 0, className: "flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain custom-scrollbar focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600" }, infoModalTab === "about" ? /* @__PURE__ */ React.createElement("div", { className: "space-y-6 text-slate-700", "data-about-home": "true" }, /* @__PURE__ */ React.createElement("section", { className: "rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-teal-50 p-4 sm:p-5 shadow-sm", "aria-labelledby": "about-alloflow-heading" }, /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-bold uppercase tracking-wider text-indigo-700" }, t("about.hero_eyebrow") || "Free, open source, built on Universal Design for Learning"), /* @__PURE__ */ React.createElement("h4", { id: "about-alloflow-heading", className: "mt-1 text-xl font-extrabold leading-tight text-indigo-950" }, t("about.intro_heading") || "What AlloFlow is"), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm leading-relaxed" }, t("about.intro_body") || "AlloFlow is a free, open-source toolkit for differentiated teaching. Teachers turn one source into adapted texts, glossaries, activities, and assessments, and students use the same tools with built-in reading and language supports. Many tools work without AI, and some work offline."), /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm leading-relaxed" }, t("about.intro_more") || "It also includes the Lesson Map for building a lesson step by step, the STEAM Lab, the SEL Hub, a Reading Library of openly licensed books, practice packets that work offline, and live class sessions."), aboutGlance.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-4 grid grid-cols-3 gap-2 list-none", "aria-label": t("about.glance_label") || "AlloFlow at a glance" }, aboutGlance.map(({ id, value, label, onOpen, sr }) => /* @__PURE__ */ React.createElement("li", { key: id }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2834,7 +2834,7 @@ function InfoModal({
       desc: t("about.udl_action_desc") || "Options for interacting with materials, expressing ideas, and planning and monitoring work.",
       points: [
         [t("about.udl_action_p1_label") || "Interactive activities:", t("about.udl_action_p1") || "Sorting, sequencing, matching, and puzzles", "concept-sort"],
-        [t("about.udl_action_p2_label") || "Writing scaffolds:", t("about.udl_action_p2") || "Sentence frames and starters", "writing-scaffolds"],
+        [t("about.udl_action_p2_label") || "Writing supports:", t("about.udl_action_p2") || "Sentence frames and starters", "writing-scaffolds"],
         [t("about.udl_action_p3_label") || "Rubrics:", t("about.udl_action_rubrics") || "Clear criteria for writing, projects, and other tasks", ""],
         [t("about.udl_action_p4_label") || "Oral fluency:", t("about.udl_action_p4") || "Recorded reading with words-correct-per-minute checks", "oral-fluency"]
       ],
@@ -4402,11 +4402,12 @@ const FEATURE_GUIDE = [
     "icon": "Quote",
     "color": "orange",
     "audience": "all",
-    "title": "Writing Scaffolds",
+    "title": "Writing Supports",
     "desc": "Sentence starters, paragraph frames and discussion prompts, with a rubric and AI feedback that names what works and what to improve.",
     "find": "sentence frames",
     "aliases": [
       "Sentence Frames",
+      "Writing Scaffolds",
       "Sentence starters",
       "Rubric",
       "Glow and Grow",

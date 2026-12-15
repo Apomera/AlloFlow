@@ -346,8 +346,18 @@ describe('Wave 160 — Bilingual Check-mode gate, IndexedDB leak guard, Word Pra
 
     // 2. Post-completion Space in auto-advance mode does NOT restart running timer loop
     const src = read('word_practice_ui.js');
-    expect(src).toContain('if (finished) {\n        if (lower === \'f\' && !fullscreen.hidden && !fullscreen.disabled) { event.preventDefault(); fullscreen.click(); }\n        return;\n      }');
-    expect(src).toContain('if (!start || dead || finished || !current() || event.pointerType === \'mouse\') return;');
+    // 2026-12-14: 311a3ff572 gave the finished screen more keys (back to the last card, N, R, C, V, Z) and a back
+    // swipe. The guard is the same: the finished branch returns before the Space and tap handlers, and nothing in it
+    // moves on, reveals, or starts the timer. The two branches are read out of the source and checked for that.
+    const keyDone = src.match(/\n      if \(finished\) \{\n((?:        .*\n)+?)        return;\n      \}\n      if \(event\.key === 'ArrowRight'\) \{ event\.preventDefault\(\); move\(/);
+    expect(keyDone).toBeTruthy();
+    expect(keyDone[1]).toContain("if (lower === 'f' && !fullscreen.hidden && !fullscreen.disabled) { event.preventDefault(); fullscreen.click(); }");
+    expect(keyDone[1]).not.toMatch(/event\.key === ' '|\brunning\b|schedule\(|\bmove\(|revealed = true/);
+    expect(src).toContain("else if (event.key === ' ' && event.target.tagName !== 'BUTTON') { event.preventDefault(); if (options.autoAdvance) { running = !running; updateTimer(); schedule(); } else move(1); }");
+    expect(src.indexOf("else if (event.key === ' ' && event.target.tagName !== 'BUTTON')")).toBeGreaterThan(keyDone.index);
+    const tapDone = src.match(/function pointerUp\(event\) \{\n(?:      .*\n){1,6}?      if \(finished\) \{\n((?:        .*\n)+?)        return;\n      \}\n      if \(isSwipe\) \{ move\(/);
+    expect(tapDone).toBeTruthy();
+    expect(tapDone[1]).not.toMatch(/\brunning\b|schedule\(|\bmove\(|revealed = true/);
   });
 
   it('packet_maze_builder.js cancels active read-aloud speech on programmatic reveal()', () => {

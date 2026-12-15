@@ -1579,6 +1579,204 @@ const _abortError = () => { const error = new Error('AI request cancelled.'); er
       }
     };
 
+    // ── Compatibility probe (AI Model Diagnostics → "Run checks") ─────────
+    // Gemini Canvas blocks ListModels and has no usable DevTools, so this
+    // answers three questions from inside the app: (1) is thinkingLevel
+    // honoured, (2) which model names are accepted and what is served for
+    // each, (3) do newer TTS models answer the generateContent shape that
+    // tts_source.jsx sends, and in which audio container. It sends fixed test
+    // text only, never lesson or student content. Candidate names date from
+    // 2026-12; the panel's "other names" box covers anything newer.
+    const _COMPAT_TEXT_CANDIDATES = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+    const _COMPAT_TTS_CANDIDATES = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+    const _COMPAT_PUZZLE = 'Ana, Ben, Cy, Di and Eli finish a race with no ties. Ana is not first or last. Ben finishes immediately after Di. Cy finishes before Ana but after Eli. Di is not first. Give the full finishing order and a short justification.';
+    const _compatModelId = (value) => String(value == null ? '' : value).replace(/^models\//, '').trim();
+    const _compatErrorText = (data, raw) => {
+      let text = (data && data.error && typeof data.error.message === 'string') ? data.error.message : String(raw || '');
+      text = text.replace(/\s+/g, ' ').trim();
+      try {
+        text = (typeof window !== 'undefined' && typeof window.__alloRedactSecrets === 'function')
+          ? String(window.__alloRedactSecrets(text))
+          : text.replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted-key]');
+      } catch (_) { text = ''; }
+      return text.slice(0, 240);
+    };
+    // Mirrors the cloud-speech gates in tts_source.jsx so the audio rows never
+    // send a request that the read-aloud path itself would refuse.
+    const _compatSpeechBlocked = () => {
+      try {
+        if (typeof window === 'undefined') return '';
+        const qr = window.__alloQrStudentMode;
+        if (window._alloQrBlocked === true || qr === true || (qr && typeof qr === 'object' && !(qr.allowAi === true && qr.aiDisabled !== true && qr.aiPolicy === 'student-byok'))) return 'student-mode';
+        const caps = window.__alloStudentAiCapabilities;
+        if (caps && typeof caps === 'object' && caps.audio === false) return 'student-mode';
+        if ((typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) || (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled())) return 'voice-off';
+        return '';
+      } catch (_) { return 'unknown'; }
+    };
+    const probeModelCompat = async (options) => {
+      const opts = (options && typeof options === 'object') ? options : {};
+      const onRow = typeof opts.onRow === 'function' ? opts.onRow : null;
+      const _request = _requestSnapshot();
+      await _authorizeRequest(_request);
+      if (typeof window !== 'undefined' && window.__alloOfflineOnly === true) return { skipped: 'offline', rows: [], thinking: 'not-run' };
+      if (!_request.apiKey && !_isCanvasEnv) return { skipped: 'no-api-key', rows: [], thinking: 'not-run' };
+      const defaultModel = _compatModelId(_request.models.default);
+      const currentTts = _compatModelId(GEMINI_MODELS && GEMINI_MODELS.tts);
+      const extra = (Array.isArray(opts.extraModels) ? opts.extraModels : []).map(_compatModelId).filter(Boolean).slice(0, 6);
+      const isSpeechName = (name) => /(^|[-_.])tts($|[-_.])/i.test(name);
+      const textBody = (level) => ({
+        contents: [{ parts: [{ text: _COMPAT_PUZZLE }] }],
+        generationConfig: { maxOutputTokens: 8192, ...(level ? { thinkingConfig: { thinkingLevel: level } } : {}) }
+      });
+      const pingBody = { contents: [{ parts: [{ text: 'ping' }] }], generationConfig: { maxOutputTokens: 16 } };
+      // Same fields tts_source.jsx sends (minus its optional temperature).
+      const speechBody = {
+        contents: [{ parts: [{ text: 'Hello from AlloFlow.' }] }],
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } }
+      };
+      const checks = [
+        { group: 'thinking', level: 'default', model: defaultModel, body: textBody(null), timeoutMs: 90000 },
+        { group: 'thinking', level: 'minimal', model: defaultModel, body: textBody('minimal'), timeoutMs: 90000 },
+        { group: 'thinking', level: 'high', model: defaultModel, body: textBody('high'), timeoutMs: 90000 }
+      ];
+      const seenText = new Set([defaultModel]);
+      for (const name of _COMPAT_TEXT_CANDIDATES.concat(extra.filter((n) => !isSpeechName(n)))) {
+        if (seenText.has(name)) continue;
+        seenText.add(name);
+        checks.push({ group: 'model', model: name, body: pingBody, timeoutMs: 30000 });
+      }
+      const seenSpeech = new Set();
+      const speechNames = (currentTts ? [currentTts] : []).concat(_COMPAT_TTS_CANDIDATES, extra.filter(isSpeechName));
+      for (const name of speechNames) {
+        if (seenSpeech.has(name)) continue;
+        seenSpeech.add(name);
+        checks.push({ group: 'speech', model: name, control: name === currentTts, body: speechBody, timeoutMs: 45000 });
+      }
+      const rows = [];
+      const emit = () => { if (onRow) { try { onRow(rows.slice(), checks.length); } catch (_) {} } };
+      // Speech is a media operation: authorise it separately so a deployment
+      // that permits text inference only still denies these rows.
+      let _speechRequest = null, speechBlocked = _compatSpeechBlocked();
+      const speechRequest = async () => {
+        if (_speechRequest || speechBlocked) return _speechRequest;
+        const candidate = _requestSnapshot();
+        try { await _authorizeRequest(candidate, 'media'); _speechRequest = candidate; }
+        catch (authErr) {
+          if (!_managedRequestDenied(authErr) && authErr?.code !== 'allo/ai-disabled') throw authErr;
+          speechBlocked = 'policy';
+        }
+        return _speechRequest;
+      };
+      const send = async (check, request) => {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), check.timeoutMs) : null;
+        try {
+          const requestOptions = Object.freeze({
+            method: 'POST',
+            headers: _geminiHeaders(true, request.apiKey),
+            ...(check.group === 'speech'
+              ? { credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error' }
+              : (managedAIProfile() != null ? { redirect: 'error' } : {})),
+            ...(ctrl ? { signal: ctrl.signal } : {}),
+            body: JSON.stringify(check.body)
+          });
+          _guardRequest(request);
+          const r = await fetch(_requestUrl(check.model), requestOptions);
+          _guardRequest(request);
+          const raw = await r.text().catch(() => '');
+          _guardRequest(request);
+          let data = null;
+          try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = null; }
+          return { r, raw, data };
+        } finally {
+          if (timer !== null) clearTimeout(timer);
+        }
+      };
+      for (const check of checks) {
+        const row = {
+          group: check.group, level: check.level || null, model: check.model, control: check.control === true,
+          status: null, served: null, thoughtTokens: null, outputTokens: null, ms: null,
+          audioMime: null, audioBytes: null, wavHeader: null, note: 'error', error: ''
+        };
+        const startedAt = Date.now();
+        try {
+          const request = check.group === 'speech' ? await speechRequest() : _request;
+          if (!request) {
+            row.note = 'blocked';
+            row.error = speechBlocked;
+          } else {
+            let res = await send(check, request);
+            // Canvas sometimes rejects one request while its token rotates; one
+            // retry keeps that from reading as "this model is not allowed".
+            if (_isCanvasEnv && res.r.status === 401) {
+              await new Promise((resolve) => setTimeout(resolve, 1500));
+              res = await send(check, request);
+            }
+            const { r, raw, data } = res;
+            row.status = r.status;
+            if (!r.ok) {
+              row.error = _compatErrorText(data, raw);
+              row.note = r.status === 400 ? 'rejected'
+                : (r.status === 403 || r.status === 404) ? 'unavailable'
+                : r.status === 429 ? 'quota'
+                : r.status === 401 ? 'auth' : 'error';
+            } else {
+              const usage = (data && data.usageMetadata && typeof data.usageMetadata === 'object') ? data.usageMetadata : {};
+              const count = (value) => (value != null && Number.isFinite(Number(value)) ? Number(value) : null);
+              row.served = (data && typeof data.modelVersion === 'string' && data.modelVersion) ? data.modelVersion : null;
+              row.thoughtTokens = count(usage.thoughtsTokenCount);
+              row.outputTokens = count(usage.candidatesTokenCount);
+              if (check.group === 'speech') {
+                const parts = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+                const audio = Array.isArray(parts) ? parts.find((p) => p && p.inlineData && typeof p.inlineData.data === 'string' && p.inlineData.data) : null;
+                if (!audio) row.note = 'no-audio';
+                else {
+                  const b64 = audio.inlineData.data;
+                  row.audioMime = typeof audio.inlineData.mimeType === 'string' ? audio.inlineData.mimeType.slice(0, 80) : null;
+                  row.audioBytes = Math.floor(b64.length * 3 / 4);
+                  let head = '';
+                  try { head = (typeof atob === 'function') ? atob(b64.slice(0, 8)) : ''; } catch (_) { head = ''; }
+                  row.wavHeader = head.slice(0, 4) === 'RIFF';
+                  row.note = row.wavHeader ? 'wav' : 'pcm';
+                }
+              } else {
+                _recordModelServed(check.model, row.served);
+                row.note = (row.served && row.served !== check.model) ? 'rerouted' : 'ok';
+              }
+            }
+          }
+        } catch (checkErr) {
+          if (_managedRequestDenied(checkErr) || checkErr?.code === 'allo/ai-disabled') throw checkErr;
+          if (checkErr && checkErr.code === 'allo/invalid-model') row.note = 'invalid-name';
+          else {
+            row.note = (checkErr && checkErr.name === 'AbortError') ? 'timeout' : 'network';
+            row.error = _compatErrorText(null, checkErr && checkErr.message);
+          }
+        }
+        row.ms = Date.now() - startedAt;
+        rows.push(row);
+        emit();
+        // A spent quota fails every remaining row the same way; stop asking.
+        if (row.status === 429) break;
+      }
+      const byLevel = (level) => rows.find((row) => row.group === 'thinking' && row.level === level) || null;
+      const low = byLevel('minimal'), high = byLevel('high');
+      let thinking = 'not-run';
+      if (low && high) {
+        if (low.status === 400 || high.status === 400) thinking = 'rejected';
+        else if (low.status !== 200 || high.status !== 200) thinking = 'inconclusive';
+        else if (low.thoughtTokens == null && high.thoughtTokens == null) thinking = 'unreported';
+        else {
+          const lowTokens = low.thoughtTokens || 0, highTokens = high.thoughtTokens || 0;
+          thinking = highTokens > Math.max(lowTokens * 2, lowTokens + 100) ? 'honoured' : 'no-difference';
+        }
+      }
+      return { skipped: null, rows, thinking, model: defaultModel, total: checks.length, stoppedEarly: rows.length < checks.length };
+    };
+    // The diagnostics panel reads this directly, like __alloGeminiModelUsage.
+    if (typeof window !== 'undefined') window.probeGeminiModelCompat = probeModelCompat;
+
     // Runtime routing metadata for the destination indicator and research path.
     callGemini._alloflowBackend = 'gemini';
     _callGeminiAttempt._alloflowBackend = 'gemini';
@@ -1586,7 +1784,7 @@ const _abortError = () => { const error = new Error('AI request cancelled.'); er
     _callGeminiAttempt._alloflowVideoInput = true;
     callGemini._alloflowVideoClipInput = true;
     _callGeminiAttempt._alloflowVideoClipInput = true;
-    return { callGemini, callGeminiSingleAttempt: _callGeminiAttempt, callGeminiImageEdit, callGeminiVision, probeModelHealth, listAvailableModels, _classifyGeminiError };
+    return { callGemini, callGeminiSingleAttempt: _callGeminiAttempt, callGeminiImageEdit, callGeminiVision, probeModelHealth, probeModelCompat, listAvailableModels, _classifyGeminiError };
 };
 
 // Registration shim — attach factory to window.AlloModules, then trigger the

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -93,7 +94,7 @@ describe('print and preview shells declare a language', () => {
             const sourceText = read(file);
             expect(sourceText).toMatch(/pageLang/);
             expect(sourceText).toMatch(/dir="rtl"|pageDir\s*=[\s\S]{0,200}'rtl'\s*:\s*'ltr'/);
-            for (const prefix of ['desktop/web-app/public/', 'desktop/app-build/', 'desktop/web-app/build/']) {
+            for (const prefix of presentCopies(['desktop/web-app/public/', 'desktop/app-build/', 'desktop/web-app/build/'])) {
                 const mirror = prefix + file;
                 if (fs.existsSync(path.join(ROOT, mirror))) {
                     expect(read(mirror), mirror).toBe(sourceText);

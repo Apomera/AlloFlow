@@ -14,7 +14,12 @@ const ce = readFileSync(resolve(process.cwd(), 'content_engine_source.jsx'), 'ut
 // extract the self-contained validateAndRepairCitations (its reverseMap + decodeSuperscript are inner)
 const _s = ce.indexOf('var validateAndRepairCitations = function(text, groundingChunks) {');
 const _e = ce.indexOf('\n  };', _s) + '\n  };'.length;
-const validateAndRepairCitations = new Function(ce.slice(_s, _e) + '\nreturn validateAndRepairCitations;')();
+// 2026-12-14: 47369aed58 routes every repaired URL through the shared _encodeMarkdownCitationUri
+// (http/https only, no credentials, parentheses encoded), so the slice needs the real declaration.
+const _us = ce.indexOf('var _encodeMarkdownCitationUri = function(rawUri) {');
+if (_s === -1 || _us === -1) throw new Error('Missing source anchor: validateAndRepairCitations / _encodeMarkdownCitationUri');
+const _ue = ce.indexOf('\n  };', _us) + '\n  };'.length;
+const validateAndRepairCitations = new Function(ce.slice(_us, _ue) + '\n' + ce.slice(_s, _e) + '\nreturn validateAndRepairCitations;')();
 
 const CHUNKS = [{ web: { uri: 'https://one.test' } }, { web: { uri: 'https://two.test' } }];
 

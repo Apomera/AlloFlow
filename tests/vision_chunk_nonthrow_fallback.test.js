@@ -25,7 +25,11 @@ describe('vision chunk: non-throw parse failure still preserves extracted text (
     const heuristicCalls = (region.match(/structureTextHeuristic\(/g) || []).length;
     expect(heuristicCalls).toBeGreaterThanOrEqual(2);
     expect(region).toContain('non-throw parse failure → heuristic fallback');
-    expect(region).toContain('const _chunkText = extractedText.substring(_fbStart, _fbEnd);');
+    // 2026-12-14: 311a3ff572 prefers the ground-truth text of this chunk's own pages and keeps the
+    // proportional slice of the extracted text as the fallback. The heuristic still runs on that text.
+    expect(region).toContain('const _chunkText = _pageBoundedText2 || extractedText.substring(_fbStart, _fbEnd);');
+    expect(region).toContain('const _hb = structureTextHeuristic(_chunkText, startPg, endPg);');
+    expect(region).toMatch(/\.filter\(\(pg\) => pg && Number\(pg\.page\) >= startPg && Number\(pg\.page\) <= endPg && typeof pg\.text === 'string' && pg\.text\.trim\(\)\)/);
   });
 
   it('the non-throw fallback is positioned before the function-closing return []', () => {

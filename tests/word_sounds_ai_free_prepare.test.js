@@ -148,8 +148,25 @@ describe('with no AI at all the full derive path runs', () => {
   });
 
   it('still prepares when the dictionary file did not load: estimate, flagged, never auto-accepted', async () => {
-    const items = await runNow(setup({ words: ['cat'], activities: CVC_PLAN, callGemini: undefined, phonemes: undefined }));
-    expect(items[0]).toMatchObject({ word: 'cat', phonemeSource: 'estimate', _fallbackUsed: true, _phonemeSource: 'estimated', _soundsGlance: ['estimate'] });
+    // 2026-12-14: with no dictionary the prepare step first asks for the file (WS_CORE.loadPhonemeDictionary: a <script>
+    // tag for word_sounds_phonemes_en.js and a 10 s limit, both there since 7ccabd0016). jsdom neither loads nor fails
+    // that script, so the wait ran its whole 10 s against this test's 5 s (measured: passes in 10,012 ms with a long
+    // timeout). Only that timer is faked here, so the real wait and the real fallback still run, without idling.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      let settled = false;
+      const run = runNow(setup({ words: ['cat'], activities: CVC_PLAN, callGemini: undefined, phonemes: undefined })).then(items => { settled = true; return items; });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(document.querySelectorAll('script[src$="/word_sounds_phonemes_en.js"]')).toHaveLength(1);
+      expect(vi.getTimerCount()).toBe(1);
+      expect(settled).toBe(false);
+      await vi.runAllTimersAsync();
+      const items = await run;
+      expect(items[0]).toMatchObject({ word: 'cat', phonemeSource: 'estimate', _fallbackUsed: true, _phonemeSource: 'estimated', _soundsGlance: ['estimate'] });
+    } finally {
+      vi.useRealTimers();
+      document.querySelectorAll('script[src$="/word_sounds_phonemes_en.js"]').forEach(script => script.remove());
+    }
   });
 });
 

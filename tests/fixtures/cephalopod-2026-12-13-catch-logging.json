@@ -1,0 +1,37 @@
+[
+ {
+  "label": "hunk 1 near line 3120",
+  "old": "        try { window.localStorage.setItem(ACCESSIBILITY_KEY, JSON.stringify(s)); } catch (_) {}",
+  "new": "        try { window.localStorage.setItem(ACCESSIBILITY_KEY, JSON.stringify(s)); } catch (e) { console.warn('[CephalopodLab] accessibility storage write failed:', (e && e.name) || 'Error'); }"
+ },
+ {
+  "label": "hunk 2 near line 10972",
+  "old": "        try { window.localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify(a)); } catch (_) {}",
+  "new": "        try { window.localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify(a)); } catch (e) { console.warn('[CephalopodLab] achievements storage write failed:', (e && e.name) || 'Error'); }"
+ },
+ {
+  "label": "hunk 3 near line 11866",
+  "old": "        try { window.localStorage.setItem(AUDIO_KEY, JSON.stringify(s)); } catch (_) {}",
+  "new": "        try { window.localStorage.setItem(AUDIO_KEY, JSON.stringify(s)); } catch (e) { console.warn('[CephalopodLab] audio settings storage write failed:', (e && e.name) || 'Error'); }"
+ },
+ {
+  "label": "hunk 4 near line 11881",
+  "old": "        try { window.localStorage.setItem(PEARL_KEY, JSON.stringify(p)); } catch (_) {}",
+  "new": "        try { window.localStorage.setItem(PEARL_KEY, JSON.stringify(p)); } catch (e) { console.warn('[CephalopodLab] pearls storage write failed:', (e && e.name) || 'Error'); }"
+ },
+ {
+  "label": "hunk 5 near line 11901",
+  "old": "        try { window.localStorage.setItem(LEADERBOARD_KEY,JSON.stringify(lb)); } catch (_) {}",
+  "new": "        try { window.localStorage.setItem(LEADERBOARD_KEY,JSON.stringify(lb)); } catch (e) { console.warn('[CephalopodLab] leaderboard storage write failed:', (e && e.name) || 'Error'); }"
+ },
+ {
+  "label": "hunk 6 near line 14776",
+  "old": "          try{window.localStorage.setItem('allo.cephalopodlab.lastRun.v2',JSON.stringify(summary));}catch(e){}",
+  "new": "          try{window.localStorage.setItem('allo.cephalopodlab.lastRun.v2',JSON.stringify(summary));}catch(e){console.warn('[CephalopodLab] last-run storage write failed:', (e && e.name) || 'Error');}"
+ },
+ {
+  "label": "hunk 7 near line 16587",
+  "old": "          } catch (_) { /* silent fail — no audio support */ }",
+  "new": "          } catch (e) { console.warn('[CephalopodLab] ambient audio init failed:', (e && e.name) || 'Error'); }"
+ }
+]

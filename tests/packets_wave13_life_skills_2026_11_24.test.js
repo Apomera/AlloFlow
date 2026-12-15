@@ -402,7 +402,14 @@ describe('Wave 4A — Maker page (packets-life-skills.html), Reopen, Batch .zip 
     expect(html).toContain('<details class="proof">');
     expect(html).toContain('This page runs without AI. No account. Nothing you choose leaves your device.');
     // 2026-12-01: Wave 64 added a 10th script to packets-life-skills.html (15 files total).
-    expect(html).toContain('<span id="file-count">fifteen</span>');
+    // 2026-12-14: 311a3ff572 moved packets_read_aloud_life_skills.js out of the page (packets-life-skills.js loads it
+    // only when Read aloud is on), so the page is back to nine scripts and says fourteen. The count is checked, not
+    // only the word (same as tests/packets_wave12_manipulatives_2026_11_24.test.js for its page).
+    expect(html).toContain('<span id="file-count">fourteen</span>');
+    expect(html.match(/<script\b[^>]*\bsrc="/g)).toHaveLength(9);
+    expect(1 + html.match(/<link\b[^>]*\bhref="/g).length + html.match(/<script\b[^>]*\bsrc="/g).length).toBe(14);
+    expect(html).not.toContain('src="packets_read_aloud_life_skills.js"');
+    expect(js).toContain("loadLocalScript('packets_read_aloud_life_skills.js'");
     expect(html).toContain('href="packets-verify.html">Look inside a file</a>');
     expect(html).toContain('<a href="packets-feedback.html#from-packets-life-skills">Send feedback</a> <a href="./">More from AlloFlow</a>');
     expect(html + '\n' + js + '\n' + builderJs).not.toMatch(/Check a file/i);

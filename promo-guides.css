@@ -74,3 +74,17 @@ body.briefing-deck { background:#111b39; page:briefing }
     .briefing-deck img { max-width:4.7in }
     .briefing-deck footer { display:none }
 }
+/* Merged trust center and pilot kit: grouped parts, jump links, bullet points */
+.part { margin-top:36px; padding-top:22px; border-top:2px solid #c7d2fe; scroll-margin-top:12px }
+.part > h2 { font-size:1.5em; letter-spacing:-.02em; margin-bottom:8px }
+.part h3 { font-size:1.08em; margin:20px 0 4px; color:#312e81; line-height:1.25; scroll-margin-top:12px }
+.part p + p { margin-top:10px }
+.points { margin:8px 0 0; padding-left:1.3em }
+.points li { margin:5px 0 }
+.jump { margin-top:14px; font-size:.95em }
+.jump a { display:inline-block; margin:4px 0 4px 10px }
+.note { margin-bottom:8px; font-size:.92em; color:#334155 }
+.kit { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:10px }
+.kit li { padding:12px 14px; background:white; border:1px solid #99d8cf; border-radius:12px }
+.kit a { display:block; font-size:1.05em; font-weight:750 }
+@media print { .jump { display:none } .part { border-top:1px solid #94a3b8; margin-top:14pt; padding-top:8pt } }

@@ -303,7 +303,10 @@ describe('the files and the hook in the maker', () => {
     expect(button.nextElementSibling.id).toBe('open-present-export');
     const scripts = [...doc.querySelectorAll('script')].map((script) => script.getAttribute('src'));
     // 2026-12-07: packets_station_bilingual.js and packets_l1_phonology.js sit between packets-print-cards.js and packets-make.js.
-    expect(scripts.indexOf('packets-print-cards.js')).toBe(scripts.indexOf('packets-make.js') - 3);
+    // 2026-12-12 (fa4ff5a8f9): packets_sound_teach_studio.js joined them. The cards are still loaded before the maker that wires them.
+    expect(scripts.slice(scripts.indexOf('packets-print-cards.js') + 1, scripts.indexOf('packets-make.js')))
+      .toEqual(['packets_station_bilingual.js', 'packets_l1_phonology.js', 'packets_sound_teach_studio.js']);
+    expect(scripts.indexOf('packets-print-cards.js')).toBeGreaterThan(-1);
     expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href'))).toContain('packets-print-cards.css');
     const make = read('packets-make.js');
     expect(make).toContain("cards.wire($('print-cards'), function () {");

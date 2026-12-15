@@ -15,7 +15,8 @@ describe('browser-voice fallback default', () => {
     expect(header).toContain('browserTtsFallback !== false; } catch { return true; }');
     expect(header).not.toContain('browserTtsFallback === true');
     expect(phaseK).toContain("browserFallback: config.browserTtsFallback !== false || (typeof window !== 'undefined' && window.__alloStudentAiDisabled === true),");
-    expect(phaseK).toContain("return { provider: '', browserFallback: true };");
+    // 2026-12-11 (15ca477574): the unreadable-config default gained preferOfflineNonEnglishVoice; the fallback stays on.
+    expect(phaseK).toMatch(/catch \(_\) \{\s*return \{ provider: '',[^}]*\bbrowserFallback: true \};/);
     expect(phaseK).not.toContain('browserTtsFallback === true');
   });
 

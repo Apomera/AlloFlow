@@ -239,6 +239,14 @@ describe('comparison support editing in Focus view', () => {
     const field = draft().querySelector('textarea');
     const sourcePassage = host.querySelector('[data-compare-version="source"]');
     const adaptedPassage = host.querySelector('[data-compare-version="adapted"]');
+    // 2026-12-14: since 15ca477574 the teacher review waits behind "More options"
+    // ([data-compare-options], closed at first) so the reading starts higher on the page.
+    const optionsToggle = host.querySelector('[data-compare-options-toggle]');
+    expect(optionsToggle.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('[data-compare-options] [data-comparison-teacher-review]')).not.toBeNull();
+    expect(visible(host.querySelector('[data-comparison-teacher-review]'))).toBe(false);
+    await click(optionsToggle);
+    expect(optionsToggle.getAttribute('aria-expanded')).toBe('true');
     expect(visible(host.querySelector('[data-comparison-teacher-review]'))).toBe(true);
     expect(sourcePassage.querySelector('[data-reading-gloss] button')).not.toBeNull();
     await click(focusToggle());

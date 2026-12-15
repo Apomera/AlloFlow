@@ -7,9 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAlloModule } from './setup.js';
+import { squash } from './helpers/compiled_text.js';
 
 const require = createRequire(import.meta.url);
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT =path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const modulesDir = path.resolve(ROOT, 'desktop/web-app/node_modules');
 
 let React;
@@ -318,8 +319,10 @@ describe('Wave 9 — P0 Security, UI Deadlocks & Data Integrity', () => {
       expect(addBtn.disabled).toBe(true);
       unmount();
     } else {
-      const advSrc = fs.readFileSync(path.join(ROOT, 'view_adventure_module.js'), 'utf8');
-      expect(advSrc).toContain('resourceConfigLocked = !props.isTeacherMode || locked()');
+      // 2026-12-14: 311a3ff572 pushed the Adventure source past 500 KB, so Babel prints this
+      // module compactly. Compare with whitespace removed on both sides.
+      const advSrc = squash(fs.readFileSync(path.join(ROOT, 'view_adventure_module.js'), 'utf8'));
+      expect(advSrc).toContain(squash('resourceConfigLocked = !props.isTeacherMode || locked()'));
     }
   });
 

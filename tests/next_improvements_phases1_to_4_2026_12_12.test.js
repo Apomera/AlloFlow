@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { openMaker } from './helpers/packets_maker_page.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const studio = require('../packets_sound_teach_studio.js');
@@ -304,7 +305,7 @@ describe('Phase 4 — Class Mailbox Media Deduplication, Adventure Citations & M
     'packets_class_mailbox.js',
     'view_adventure_module.js',
   ];
-  const mirrors = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+  const mirrors = presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
 
   it.each(deliverables)('maintains 4-copy SHA-256 mirror parity for %s', (file) => {
     const rootHash = sha256(file);

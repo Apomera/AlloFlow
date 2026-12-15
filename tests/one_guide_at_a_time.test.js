@@ -50,7 +50,9 @@ describe('the host derives the one guide on screen', () => {
     const wiz = sliceBetween(ANTI, '<QuickStartWizard', '/>', { file: 'AlloFlowANTI.txt', label: 'QuickStartWizard' });
     expect(wiz).toContain('isOpen={showWizard && hasSelectedRole && isTeacherMode && !isGateOpen && !runTour}');
     expect(wiz).toContain('canContinueGuided={isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode}');
-    expect(wiz).toContain("if (data && data.continueIn === 'guided' && isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode) { resetGuidedProgress(); setGuidedMode(true); }");
+    // 2026-12-14: 4f44d6326a also closes the Lesson Map first, so Guided Mode is the one guide
+    // on screen (pinned as well by tests/ui_d1_stage1_content_first.test.js).
+    expect(wiz).toContain("if (data && data.continueIn === 'guided' && isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode) { resetGuidedProgress(); setLessonMapMode(false); setGuidedMode(true); }");
   });
 });
 
