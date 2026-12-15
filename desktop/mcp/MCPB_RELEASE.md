@@ -16,6 +16,22 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.13.3
+
+- **Lines cut in two by a clip edge stay one line:** When a page clips a line so that its right half
+  is drawn separately, the reading-order step could treat the two halves as two columns and read
+  every left half before every right half. A column split is now vetoed when most right-side lines
+  begin exactly where a left-side line ends, on the same baseline.
+- **Hidden text and ligatures:** Text a PDF never paints (invisible render mode, or glyphs drawn
+  outside the page) is left out of extraction. Calibri ligature glyphs (fi, fl, ff, ffi), an en
+  dash a font maps to "fi", check-box glyphs, and kerned or letter-spaced words are read as the
+  words the page shows.
+- **OCR markup:** Table and bold markup left in OCR text is stripped before coverage is compared.
+- **Link chains are navigation:** A link whose `/Next` chain holds only page jumps and web, mail or
+  phone addresses is no longer flagged as active content.
+- **Letter-spaced chart axes:** Axis labels drawn one letter at a time no longer count as changed
+  measurements in the numeric-fidelity check.
+
 ## What's new in 0.13.2
 
 - **A blank page no longer makes a document a "scan":** A page with almost no text counted as a
