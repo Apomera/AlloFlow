@@ -16,6 +16,14 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.13.7
+
+- **Coverage credit for repeated table headers:** When a PDF prints a table's header again on each page and
+  its text is read column by column, the header's later copies no longer count as missing words. The first
+  copy is still checked, and a header the accessible version leaves out is still reported.
+- **Coverage credit for list numbers:** A numbered item's number now counts as covered when the PDF types
+  "--" or straight quotes where the accessible version prints a dash or curly quotes.
+
 ## What's new in 0.13.6
 
 - **Page margins in the tagged PDF:** Documents whose print styles removed all page padding printed text
