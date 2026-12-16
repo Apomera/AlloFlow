@@ -6265,9 +6265,10 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
     }
     var signs = new Map(), labels = new Map(), rightLabels = new Map(), previousEnd = 0, prevValue = null;
     // A unit never reaches across a blank line: a page number "1" then "In ..." on the next page is not 1 inch (2026-12-16).
+    // Nor is a unit letter then ".letter" one: "$24,999 L.L. Bean" is not litres (2026-12-16).
     // Capture ISO dates (YYYY-MM-DD), scientific notation (1.5e-5, 1.5×10^-5), bare °,
     // and expanded STEM/US units alongside signed numbers/prices/percentages.
-    var re = /\b\d{4}-\d{2}-\d{2}\b|[<>≤≥≠]?[+±-]?\p{Sc}?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*(?:(?:e[+-]?\d+|×\s*10\^?[+-]?\d+))?(?:(?:[^\S\n]*\n)?[^\S\n]*(?:°\s*[cfk]|°|[%\u066a]|\p{Sc}(?!\s*[+±\p{Nd}-])|(?:kg|mg|µg|ug|km|cm|mm|µm|um|nm|ml|ms|µs|us|ns|mph|kph|lbs?|oz|ft|yd|mi|in|hz|khz|mhz|ghz|mol|mmol|kv|mv|ma|kw|mw|kj|mj|kpa|mpa|pa|atm|ph|min|hrs?|sec|Ω|g|m|l)\b)|(?:[vawjns])\b)?/gu;
+    var re = /\b\d{4}-\d{2}-\d{2}\b|[<>≤≥≠]?[+±-]?\p{Sc}?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*(?:(?:e[+-]?\d+|×\s*10\^?[+-]?\d+))?(?:(?:[^\S\n]*\n)?[^\S\n]*(?:°\s*[cfk]|°|[%\u066a]|\p{Sc}(?!\s*[+±\p{Nd}-])|(?:kg|mg|µg|ug|km|cm|mm|µm|um|nm|ml|ms|µs|us|ns|mph|kph|lbs?|oz|ft|yd|mi|in|hz|khz|mhz|ghz|mol|mmol|kv|mv|ma|kw|mw|kj|mj|kpa|mpa|pa|atm|ph|min|hrs?|sec|Ω|g|m|l)\b(?!\.\p{L}))|(?:[vawjns])\b(?!\.\p{L}))?/gu;
     var match;
     while ((match = re.exec(s))) {
       var start = match.index, raw = match[0], before = s[start - 1] || '';

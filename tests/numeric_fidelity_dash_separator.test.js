@@ -33,3 +33,15 @@ describe('an em dash that sets off an amount', () => {
     expect(check('Grades 3 \u2013 5 and pages 10 \u2013 12', 'Grades 3 \u2013 5 and pages 10 \u2013 12')).toEqual([]);
   });
 });
+
+// (2026-12-16) The FY2020 report's giving level "$10,000 – $24,999" is followed by "L.L. Bean" in the output: "24,999 L"
+// read as litres and the plain amount went missing. A unit letter followed by a period and a letter is an abbreviation.
+describe('an abbreviation after an amount', () => {
+  const SRC2 = 'Sally Roper\n$10,000 \u2013 $24,999 Maul Foster';
+  it('is not read as a unit', () => {
+    expect(check(SRC2, 'Lennox Foundation $10,000 \u2013 $24,999 L.L. Bean')).toEqual([]);
+  });
+  it('a real unit after a number still counts', () => {
+    expect(check('Add 5 L of water', 'Add 5 of water')).not.toEqual([]);
+  });
+});
