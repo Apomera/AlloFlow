@@ -16,6 +16,21 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.13.8
+
+- **Coverage credit for headings the PDF cuts apart:** Large display headings that the PDF's text stores in
+  pieces ("Many T" … "hanks to O" … "ur Generous Donors", or a two-page title split at the fold) now count as
+  covered when the accessible version prints the whole word in a heading. Body text is not joined this way.
+- **Coverage credit for layered captions:** A caption drawn in stacked layers, which the PDF's text repeats
+  two to four times on one line, counts once.
+- **Coverage credit for form choices:** "Check one" choices shown as radio buttons, and Wingdings check boxes
+  that the PDF's text reads as the letter "q", count as covered, one per control.
+- **Coverage credit for list numbers:** A numbered item now matches when the PDF sets a space before a comma.
+- **Number check:** An em dash that sets off an amount ("Teacher Grants Program — $35,000") is no longer read
+  as a minus sign.
+- **Tagged PDF layout:** Headings now stay with the text that follows them when a page breaks, unless the
+  document's own print styles say otherwise.
+
 ## What's new in 0.13.7
 
 - **Coverage credit for repeated table headers:** When a PDF prints a table's header again on each page and
