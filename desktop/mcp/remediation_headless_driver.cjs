@@ -4974,7 +4974,12 @@ function createDriver(options) {
         try {
           if (typeof pipeline.numericFidelityLosses === 'function' && coverageSourceText) {
             const observed = new Map();
-            const losses = pipeline.numericFidelityLosses(coverageSourceText, plainHtmlText, html, plainHtmlText, observed, coveragePages, { creditFolioAndLists: true, figureText, furniture });
+            // A scan reading is markdown; strip its layout marks as the in-app check does (PEF scan, 2026-12-15).
+            const numSrc = scanned ? stripScanReadingMarkup(coverageSourceText) : coverageSourceText;
+            const numPages = scanned && Array.isArray(coveragePages)
+              ? coveragePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: stripScanReadingMarkup(pg.text) }) : pg))
+              : coveragePages;
+            const losses = pipeline.numericFidelityLosses(numSrc, plainHtmlText, html, plainHtmlText, observed, numPages, { creditFolioAndLists: true, figureText, furniture });
             numericLossValues = Array.from(losses || []);
           }
         } catch (_) { numericLossValues = []; }
@@ -5783,7 +5788,20 @@ async function verifyGeminiApiKey({ timeoutMs = 15000 } = {}) {
   }
 }
 
+// Copy of _alloStripOcrMarkup (doc_pipeline_source.jsx): table pipes, divider rows, paired emphasis,
+// "[Image: ...]" and "[text](url)" in a scan reading are layout, not printed text. Kept identical by a test.
+function stripScanReadingMarkup(text) {
+  return String(text || '')
+    .replace(/^[ \t]*\|?[ \t]*:?-{3,}:?(?:[ \t]*\|[ \t]*:?-{3,}:?)*[ \t]*\|?[ \t]*$/gm, ' ')
+    .replace(/\|/g, ' ')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/(^|[^\p{L}\p{N}*])\*([^*\s][^*\n]*?)\*(?![\p{L}\p{N}*])/gu, '$1$2')
+    .replace(/\[Image:[^\]\n]*\]/gi, ' ')
+    .replace(/\[([^\]\n]*)\]\((?:[^()\s]|\([^()\s]*\))*\)/g, '$1');
+}
+
 module.exports = {
+  stripScanReadingMarkup,
   bundledTesseractLanguages,
   createDriver,
   activeContentDecision,

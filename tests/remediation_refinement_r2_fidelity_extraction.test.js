@@ -179,7 +179,9 @@ describe('Phase R2 · Form blanks, quote-aware chunking, multi-session merge & e
     expect(officeSrc).toContain("if (local === 'acc')");
 
     // MCP finalizeEdited calls pipeline.numericFidelityLosses with plainHtmlText + creditFolioAndLists
-    expect(driverSrc).toContain('pipeline.numericFidelityLosses(coverageSourceText, plainHtmlText, html');
+    // (2026-12-15: a scan's source is the coverage text with its markdown stripped.)
+    expect(driverSrc).toContain('const numSrc = scanned ? stripScanReadingMarkup(coverageSourceText) : coverageSourceText;');
+    expect(driverSrc).toContain('pipeline.numericFidelityLosses(numSrc, plainHtmlText, html');
     expect(driverSrc).toContain('numericReviewRequired: numericLossValues.length > 0');
   });
 
