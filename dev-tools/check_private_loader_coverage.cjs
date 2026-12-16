@@ -16,7 +16,7 @@ const COMPILED = Object.freeze([
   { source: 'utils_pure_source.jsx', compiled: 'utils_pure_module.js', loaders: [['_dsBridge', 1]] },
   { source: 'text_utility_helpers_source.jsx', compiled: 'text_utility_helpers_module.js', loaders: [['openDeviceStorageProbe', 1]] },
   { source: 'view_persona_chat_source.jsx', compiled: 'view_persona_chat_module.js', loaders: [['_ensureDeviceStorage', 1]] },
-  { source: 'teacher_source.jsx', compiled: 'teacher_module.js', loaders: [['ConceptQuestTeacherControlsLoader', 2]] },
+  { source: 'teacher_source.jsx', compiled: 'teacher_module.js', loaders: [['ConceptQuestTeacherControlsLoader', 1]] },
   { source: 'view_educator_hub_modal_source.jsx', compiled: 'view_educator_hub_modal_module.js', loaders: [['_loadEducatorAlloSheetBridge', 1]] },
   { source: 'doc_pipeline_source.jsx', compiled: 'doc_pipeline_module.js', loaders: [['_configureTrustedDocumentScript', 1]], document: true,
     browserParts: ['doc_pipeline_browser_module.js', 'pdf_tagging_module.js', 'pdf_remediation_module.js'] },
