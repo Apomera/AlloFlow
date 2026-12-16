@@ -2206,6 +2206,7 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
               confirmed_by: ef.confirmedBy,
               export_mode: ef.exportMode,
               ...(ef.layoutPreset && ef.layoutPreset !== 'auto' ? { layout_preset: ef.layoutPreset } : {}),
+              ...(ef.applySourceTheme === true ? { apply_source_theme: true } : {}),
               validate_ua: ef.validateUa,
               pdfua_part: ef.pdfuaPart,
               mark_reviewed: ef.markReviewed === true,
@@ -3398,12 +3399,12 @@ function validateAgentSemanticAuditReply(prompt, replyText, requestId) {
   const stripped = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
   let parsed = null;
   try {
-    parsed = JSON.parse(stripped);
+    parsed = JSON.parse(stripped, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch (_) {
     const start = stripped.indexOf('{');
     const end = stripped.lastIndexOf('}');
     if (start >= 0 && end > start) {
-      try { parsed = JSON.parse(stripped.slice(start, end + 1)); } catch (__) {}
+      try { parsed = JSON.parse(stripped.slice(start, end + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (__) {}
     }
   }
   const idLabel = requestId || 'request';
@@ -4379,6 +4380,7 @@ const TOOLS = [
         pdfua_part: { type: 'integer', enum: [1, 2] },
         export_mode: { type: 'string', enum: ['original_layout', 'clean_rebuild'] },
         layout_preset: { type: 'string', enum: ['auto', 'document', 'slides_16x9'] },
+        apply_source_theme: { type: 'boolean' },
         mark_reviewed: { type: 'boolean' },
       },
       additionalProperties: false,
@@ -4404,6 +4406,7 @@ const TOOLS = [
         pdfua_part: { type: 'integer', enum: [1, 2] },
         export_mode: { type: 'string', enum: ['original_layout', 'clean_rebuild'] },
         layout_preset: { type: 'string', enum: ['auto', 'document', 'slides_16x9'] },
+        apply_source_theme: { type: 'boolean' },
         mark_reviewed: { type: 'boolean' },
       },
       additionalProperties: false,
@@ -4541,6 +4544,7 @@ const TOOLS = [
               note: { type: 'string', maxLength: 1000 },
               report_path: { type: 'string' },
               mark_reviewed: { type: 'boolean' },
+              apply_source_theme: { type: 'boolean' },
               skip_existing: { type: 'boolean' },
               narration: { type: 'string', enum: ['none','accessible','natural'] },
               narration_voice: { type: 'string' },
@@ -5884,6 +5888,13 @@ const TOOL_HANDLERS = {
       }
     }
 
+    const _pdfSafetyHold = (!taggedPdfBase64 && !vera && audit)
+      ? (audit.pdfSafetyHold
+        || audit.safetyHold
+        || (audit.documentSafety && audit.documentSafety.blocked ? { held: true, reason: audit.documentSafety.reason || 'Document Safety gate held tagged PDF export pending human review.', findings: Array.isArray(audit.documentSafety.findings) ? audit.documentSafety.findings : [] } : null)
+        || (typeof audit.taggedPdfError === 'string' && /safety|active content|local-file|file:\/\//i.test(audit.taggedPdfError) ? { held: true, reason: audit.taggedPdfError, findings: [] } : null))
+      : null;
+
     const html = await withSingleFlight('generate_conformance_report', () => getDriver().buildConformanceReport({
       fixResult: Object.assign({
         accessibleHtml,
@@ -5916,6 +5927,7 @@ const TOOL_HANDLERS = {
         { fileName: args.document_name || path.basename(auditPath) },
         vera ? { veraPdf: vera, pdfUaPart: veraProfile === 'ua2' ? 2 : 1 } : {},
         _sourceBaseline ? { sourceBaseline: _sourceBaseline } : {},
+        _pdfSafetyHold ? { pdfSafetyHold: _pdfSafetyHold } : {},
       ),
       taggedPdfBase64,
     }));
@@ -6749,7 +6761,7 @@ const TOOL_HANDLERS = {
   },
 
   async pdf_finalize_edited_html(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'mark_reviewed'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'apply_source_theme', 'mark_reviewed'], 'arguments');
     const filePath = requirePdfPath(args);
     let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
     let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
@@ -6758,7 +6770,9 @@ const TOOL_HANDLERS = {
     }
     if (args.validate_ua !== undefined && typeof args.validate_ua !== 'boolean') throw invalidParams('arguments.validate_ua must be a boolean');
     if (args.mark_reviewed !== undefined && typeof args.mark_reviewed !== 'boolean') throw invalidParams('arguments.mark_reviewed must be a boolean');
+    if (args.apply_source_theme !== undefined && typeof args.apply_source_theme !== 'boolean') throw invalidParams('arguments.apply_source_theme must be a boolean');
     const markReviewedFlag = args.mark_reviewed === true;
+    const applySourceTheme = args.apply_source_theme === true;
     if (args.pdfua_part !== undefined && args.pdfua_part !== 1 && args.pdfua_part !== 2) throw invalidParams('arguments.pdfua_part must be 1 or 2');
     const pdfuaPart = args.pdfua_part === 2 ? 2 : 1;
     if (args.export_mode !== undefined && args.export_mode !== 'original_layout' && args.export_mode !== 'clean_rebuild') {
@@ -6955,7 +6969,7 @@ const TOOL_HANDLERS = {
     // A distinct options digest keeps this result from ever being taken for the completion of a remediation of the same PDF.
     const compatibility = {
       inputSha256: sourceSha256,
-      optionsSha256: jsonSha256({ kind: hasModelBridge ? 'finalize-edited-html-agent-review' : 'finalize-edited-html', htmlSha256: finalHtmlSha256, validateUa, ...(markReviewedFlag ? { markReviewed: true } : {}), ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}), ...(exportMode === 'clean_rebuild' ? { exportMode: 'clean_rebuild' } : {}), ...(layoutPreset !== 'auto' ? { layoutPreset } : {}), scanReadingSha256: scanReading ? scanReading.sha256 : null }),
+      optionsSha256: jsonSha256({ kind: hasModelBridge ? 'finalize-edited-html-agent-review' : 'finalize-edited-html', htmlSha256: finalHtmlSha256, validateUa, ...(markReviewedFlag ? { markReviewed: true } : {}), ...(applySourceTheme ? { applySourceTheme: true } : {}), ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}), ...(exportMode === 'clean_rebuild' ? { exportMode: 'clean_rebuild' } : {}), ...(layoutPreset !== 'auto' ? { layoutPreset } : {}), scanReadingSha256: scanReading ? scanReading.sha256 : null }),
       engineSha256: checkpointEngineDigest(),
     };
     const flight = (ctx && (ctx.jobRun === true || ctx.agentRun === true)) ? (name, fn) => fn() : withSingleFlight;
@@ -6965,7 +6979,7 @@ const TOOL_HANDLERS = {
       let out;
       try {
         out = await getDriver().finalizeEdited({
-          filePath, editedHtml: finalHtml, pdfuaPart, exportMode, layoutPreset, pdfSubject, wordingCorrections, furnitureTexts,
+          filePath, editedHtml: finalHtml, pdfuaPart, exportMode, layoutPreset, applySourceTheme, pdfSubject, wordingCorrections, furnitureTexts,
           reviewer: confirmedBy, scanReading: scanReading ? scanReading.reading : null,
           ...(hasModelBridge ? { modelBridge: ctx.modelBridge } : {}),
           onLog, signal,
@@ -7002,7 +7016,7 @@ const TOOL_HANDLERS = {
     });
   },
   async pdf_finalize_edited_html_start(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'mark_reviewed'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'apply_source_theme', 'mark_reviewed'], 'arguments');
     const filePath = requirePdfPath(args);
     let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
     let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
@@ -7033,6 +7047,7 @@ const TOOL_HANDLERS = {
     }
     if (args.validate_ua !== undefined && typeof args.validate_ua !== 'boolean') throw invalidParams('arguments.validate_ua must be a boolean');
     if (args.mark_reviewed !== undefined && typeof args.mark_reviewed !== 'boolean') throw invalidParams('arguments.mark_reviewed must be a boolean');
+    if (args.apply_source_theme !== undefined && typeof args.apply_source_theme !== 'boolean') throw invalidParams('arguments.apply_source_theme must be a boolean');
     const markReviewedFlag = args.mark_reviewed === true;
     if (args.pdfua_part !== undefined && args.pdfua_part !== 1 && args.pdfua_part !== 2) throw invalidParams('arguments.pdfua_part must be 1 or 2');
     if (args.export_mode !== undefined && args.export_mode !== 'original_layout' && args.export_mode !== 'clean_rebuild') {
@@ -7071,7 +7086,7 @@ const TOOL_HANDLERS = {
       throw invalidParams('arguments.confirmed_by ("' + confirmedBy + '") looks like an AI, tool, or pilot placeholder rather than a real person\'s name. Leave mark_reviewed false (default) when preparing drafts for a communications team or human reviewer; only set mark_reviewed: true after a real named person completes the review.');
     }
     const stored = {};
-    for (const k of ['file_path', 'edited_html_path', 'edited_html_parts', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'mark_reviewed']) if (args[k] !== undefined) stored[k] = args[k];
+    for (const k of ['file_path', 'edited_html_path', 'edited_html_parts', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'apply_source_theme', 'mark_reviewed']) if (args[k] !== undefined) stored[k] = args[k];
     stored.confirmed_by = confirmedBy;
     if (note) stored.note = note;
     const execution = storedExecution(
@@ -7321,7 +7336,7 @@ const TOOL_HANDLERS = {
   },
 
   async pdf_remediate_agent_start(args, ctx) {
-    assertAllowedKeys(args, ['file_path','dir_path','edited_html_path','edited_html_parts','confirmed_by','note','report_path','mark_reviewed','skip_existing','effort','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','output_dir','target_score','fix_passes','polish_passes','tagged_pdf','auto_continue','auto_continue_rounds','validate_ua','pdfua_part','export_mode','layout_preset','ocr_language','page_range','max_run_minutes'], 'arguments');
+    assertAllowedKeys(args, ['file_path','dir_path','edited_html_path','edited_html_parts','confirmed_by','note','report_path','mark_reviewed','apply_source_theme','skip_existing','effort','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','output_dir','target_score','fix_passes','polish_passes','tagged_pdf','auto_continue','auto_continue_rounds','validate_ua','pdfua_part','export_mode','layout_preset','ocr_language','page_range','max_run_minutes'], 'arguments');
     if (!!args.file_path === !!args.dir_path) throw invalidParams('Pass exactly one of file_path or dir_path');
     if (args.edited_html_path !== undefined && args.edited_html_parts !== undefined) throw invalidParams('Pass only one of edited_html_path or edited_html_parts');
     if(args.skip_existing !== undefined && typeof args.skip_existing !== 'boolean')throw invalidParams('skip_existing must be a boolean');
@@ -7356,7 +7371,9 @@ const TOOL_HANDLERS = {
         htmlLabel = path.basename(htmlPath);
       }
       if (args.mark_reviewed !== undefined && typeof args.mark_reviewed !== 'boolean') throw invalidParams('arguments.mark_reviewed must be a boolean');
+      if (args.apply_source_theme !== undefined && typeof args.apply_source_theme !== 'boolean') throw invalidParams('arguments.apply_source_theme must be a boolean');
       const markReviewed = args.mark_reviewed === true;
+      const applySourceTheme = args.apply_source_theme === true;
       let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
       let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
       if (args.confirmed_by !== undefined && (confirmedBy.length < 2 || confirmedBy.length > 200)) {
@@ -7394,6 +7411,7 @@ const TOOL_HANDLERS = {
         ...(note ? { note } : {}),
         ...(reportPath ? { reportPath } : {}),
         markReviewed,
+        applySourceTheme,
         exportMode: args.export_mode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout',
         layoutPreset: (args.layout_preset === 'document' || args.layout_preset === 'slides_16x9') ? args.layout_preset : 'auto',
         pdfuaPart: args.pdfua_part === 2 ? 2 : 1,
@@ -8372,7 +8390,7 @@ function isControlStdioMessage(line) {
   const hasCancel = line.length <= 65536 && line.indexOf('notifications/cancelled') !== -1;
   if (!hasSrvPrefix && !hasCancel) return false;
   try {
-    const parsed = JSON.parse(line);
+    const parsed = JSON.parse(line, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
     if (typeof parsed.id === 'string' && parsed.id.startsWith(SERVER_ID_PREFIX) && !parsed.method && ('result' in parsed || 'error' in parsed)) return true;
     if (hasCancel && parsed.id === undefined && parsed.method === 'notifications/cancelled') return true;

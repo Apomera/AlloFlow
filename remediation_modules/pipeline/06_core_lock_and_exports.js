@@ -336,6 +336,8 @@
     weightedDeductions: _alloWeightedDeductions, // #5: single source for the output-audit deduction (single-chunk + chunked-merge)
     contrastFixPair: _alloContrastFixPair, // deterministic which-colour-to-move contrast fixer (auto | preserve fg/bg/both)
     applyStyleSeedToHtml: _wrap(applyStyleSeedToHtml),
+    buildSourceThemeCss: _wrap(_alloBuildSourceThemeCss),
+    applySourceThemeToHtml: _wrap(applySourceThemeToHtml),
     generateFullPackHTML: _wrap(generateFullPackHTML),
     runPdfBatchRemediation: _wrapAsync(runPdfBatchRemediation),
     proceedWithPdfTransform: _wrapAsync(proceedWithPdfTransform),
@@ -350,6 +352,7 @@
     discardResumableBatch: _clearActiveBatch,
     // Tier A #2: Adobe-style accessibility report generator
     generateAccessibilityReportHtml: _wrap(generateAccessibilityReportHtml),
+    computeTaggedPdfCheck: _wrap(_alloComputeTaggedPdfCheck),
     // Part 5: Opt-in flag-only fact check runner (never modifies the document)
     runFactCheckReview: _wrapAsync(runFactCheckReview),
     factReview: _alloFactReview,

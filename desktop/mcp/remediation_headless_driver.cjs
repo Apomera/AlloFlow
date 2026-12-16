@@ -4437,7 +4437,7 @@ function createDriver(options) {
     const context = await openManagedContext(o.signal);
     try {
       const page = await abortablePromise(context.newPage(), o.signal);
-      await installVendorRuntime(page, { loadAxe: true, loadPdfLib: o.loadPdfLib === true, loadCore: o.loadCore === true });
+      await installVendorRuntime(page, { loadAxe: true, loadPdfLib: o.loadPdfLib === true, loadPdfjs: o.loadPdfjs === true, loadCore: o.loadCore === true });
       for (const f of MODULE_FILES) await page.addScriptTag({ path: path.join(ASSETS_ROOT, f) });
       await page.waitForFunction(() => !!(window.AlloModules && window.AlloModules.createDocPipeline), null, { timeout: 30000 });
       await page.evaluate((rtlFn) => {
@@ -4502,29 +4502,559 @@ function createDriver(options) {
     }, o.html), o);
   }
 
+  // Deterministically extract a source PDF's visual identity (flat-region brand palette, header banner,
+  // serif vs. sans-serif heading/body typography, and document archetype) via pdf.js + offscreen canvas.
+  // Uses zero LLM/API calls; filters out textured photo pixels so brand bars/headings/tables win.
+  const _extractSourceVisualThemeFn = async ({ b64, workers }) => {
+    if (!b64 || !window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') return null;
+    for (const w of (workers || [])) { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = w; break; } catch (_) {} }
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const pdf = await window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+    try {
+      const numPages = pdf.numPages || 0;
+      if (numPages <= 0) return { error: 'PDF has 0 pages' };
+      const samplePages = numPages <= 3
+        ? Array.from({ length: numPages }, (_, i) => i + 1)
+        : [1, 2, Math.max(3, Math.ceil(numPages / 2))];
+
+      const NUM_BINS = 24;
+      const makeBins = () => Array.from({ length: NUM_BINS }, () => ({ count: 0, richScore: 0, rSum: 0, gSum: 0, bSum: 0, richCount: 0, richRSum: 0, richGSum: 0, richBSum: 0, pastelCount: 0, pastelRSum: 0, pastelGSum: 0, pastelBSum: 0 }));
+      const allBins = makeBins();
+      const topBins = makeBins();
+      let totalSampledPx = 0, flatChromaticPx = 0, topSampledPx = 0;
+      let landscapePages = 0, widgetCount = 0;
+      const allTextParts = [];
+      const textItems = [];
+
+      const rgbToHsl = (r, g, b) => {
+        const rn = r / 255, gn = g / 255, bn = b / 255;
+        const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+        const l = (max + min) / 2;
+        if (max === min) return [0, 0, l];
+        const d = max - min;
+        const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        let h = 0;
+        if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0));
+        else if (max === gn) h = ((bn - rn) / d + 2);
+        else h = ((rn - gn) / d + 4);
+        return [h * 60, s, l];
+      };
+      const toHex = (r, g, b) => '#' + [r, g, b].map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+      const classifyFont = (fontName, styleObj) => {
+        const fam = String((styleObj && styleObj.fontFamily) || '').toLowerCase();
+        const nm = String(fontName || '').toLowerCase();
+        if (/\b(?:times|georgia|garamond|cambria|minion|palatino|baskerville|century|book|playfair|merriweather|caslon|didot|bodoni|charter|source\s*serif)\b/.test(nm + ' ' + fam)) return 'serif';
+        if (/\b(?:arial|helvetica|calibri|inter|lato|roboto|montserrat|avenir|futura|gotham|proxima|verdana|tahoma|segoe|myriad|franklin|open\s*sans|source\s*sans|sans-serif)\b/.test(nm + ' ' + fam)) return 'sans';
+        if (fam === 'serif') return 'serif';
+        if (fam === 'sans-serif') return 'sans';
+        return 'unknown';
+      };
+
+      for (const n of samplePages) {
+        const pg = await pdf.getPage(n);
+        try {
+          const vp1 = pg.getViewport({ scale: 1 });
+          if (vp1.width / Math.max(1, vp1.height) >= 1.25) landscapePages++;
+          try {
+            const annots = await pg.getAnnotations();
+            if (Array.isArray(annots)) {
+              for (const a of annots) { if (a && a.subtype === 'Widget') widgetCount++; }
+            }
+          } catch (_) {}
+
+          const tc = await pg.getTextContent();
+          const styles = (tc && tc.styles) || {};
+          for (const it of ((tc && tc.items) || [])) {
+            const s = typeof it.str === 'string' ? it.str.trim() : '';
+            if (!s) continue;
+            allTextParts.push(s);
+            const tx = (Array.isArray(it.transform) && it.transform.length >= 6)
+              ? window.pdfjsLib.Util.transform(vp1.transform, it.transform)
+              : null;
+            const fs = tx ? (Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1]) || Math.abs(Number(it.height) || 0)) : Math.abs(Number(it.height) || 0);
+            if (fs >= 4) {
+              textItems.push({ chars: s.length, fs, cat: classifyFont(it.fontName, styles[it.fontName]) });
+            }
+          }
+
+          const targetW = 480;
+          const sc = Math.min(1.2, Math.max(0.4, targetW / Math.max(1, vp1.width)));
+          const vp = pg.getViewport({ scale: sc });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(vp.width));
+          canvas.height = Math.max(1, Math.round(vp.height));
+          try {
+            const cctx = canvas.getContext('2d', { willReadFrequently: true });
+            cctx.fillStyle = '#ffffff';
+            cctx.fillRect(0, 0, canvas.width, canvas.height);
+            await pg.render({ canvasContext: cctx, viewport: vp }).promise;
+            const d = cctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            const W = canvas.width, H = canvas.height;
+            const topLimit = Math.floor(H * 0.22);
+            for (let y = 2; y < H - 2; y += 2) {
+              for (let x = 2; x < W - 2; x += 2) {
+                const idx = (y * W + x) * 4;
+                const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+                totalSampledPx++;
+                if (n === 1 && y <= topLimit) topSampledPx++;
+                const [h, s, l] = rgbToHsl(r, g, b);
+                if (s < 0.20 || l < 0.08 || l > 0.88) continue;
+                // Flat-region filter: brand banners/bars/fills have smooth neighbors; photos have texture noise.
+                const idxR = (y * W + (x + 2)) * 4;
+                const idxD = ((y + 2) * W + x) * 4;
+                const diffR = Math.abs(r - d[idxR]) + Math.abs(g - d[idxR + 1]) + Math.abs(b - d[idxR + 2]);
+                const diffD = Math.abs(r - d[idxD]) + Math.abs(g - d[idxD + 1]) + Math.abs(b - d[idxD + 2]);
+                if (diffR > 24 || diffD > 24) continue;
+                flatChromaticPx++;
+                const bi = Math.min(NUM_BINS - 1, Math.floor((h % 360) / (360 / NUM_BINS)));
+                const lumWeight = l <= 0.62 ? 4.5 : (l <= 0.74 ? 1.2 : 0.15);
+                const wScore = lumWeight * (0.4 + s * 1.4);
+                const addPx = (bin) => {
+                  bin.count++;
+                  bin.richScore += wScore;
+                  bin.rSum += r; bin.gSum += g; bin.bSum += b;
+                  if (l <= 0.65 && s >= 0.25) {
+                    bin.richCount++;
+                    bin.richRSum += r; bin.richGSum += g; bin.richBSum += b;
+                  } else if (l > 0.72) {
+                    bin.pastelCount++;
+                    bin.pastelRSum += r; bin.pastelGSum += g; bin.pastelBSum += b;
+                  }
+                };
+                addPx(allBins[bi]);
+                if (n === 1 && y <= topLimit) addPx(topBins[bi]);
+              }
+            }
+          } finally {
+            canvas.width = 0;
+            canvas.height = 0;
+          }
+        } finally {
+          if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} }
+        }
+      }
+
+      const binSummary = (bins) => bins
+        .map((b, i) => {
+          // Prefer rich brand pixels inside the hue bucket over pale page washes when choosing heading/accent ink.
+          const useRich = b.richCount >= Math.max(8, b.count * 0.08);
+          const hex = useRich
+            ? toHex(b.richRSum / b.richCount, b.richGSum / b.richCount, b.richBSum / b.richCount)
+            : (b.count > 0 ? toHex(b.rSum / b.count, b.gSum / b.count, b.bSum / b.count) : null);
+          const pastelHex = b.pastelCount > 0 ? toHex(b.pastelRSum / b.pastelCount, b.pastelGSum / b.pastelCount, b.pastelBSum / b.pastelCount) : null;
+          return {
+            bin: i,
+            hue: i * (360 / NUM_BINS) + (180 / NUM_BINS),
+            count: b.count,
+            richCount: b.richCount,
+            richScore: b.richScore,
+            hex,
+            pastelHex,
+          };
+        })
+        .filter((x) => x.count > 0)
+        .sort((a, b) => b.richScore - a.richScore);
+
+      const topRanked = binSummary(topBins);
+      const allRanked = binSummary(allBins);
+      const topByArea = topRanked.slice().sort((a, b) => b.count - a.count);
+      const chromaticRatio = totalSampledPx > 0 ? (flatChromaticPx / totalSampledPx) : 0;
+      const topDominantRatio = (topSampledPx > 0 && topByArea[0]) ? (topByArea[0].count / topSampledPx) : 0;
+      const isGrayscale = chromaticRatio < 0.008 && topDominantRatio < 0.04;
+      const hasHeaderBanner = !isGrayscale && topDominantRatio >= 0.08;
+
+      const primaryBin = (!isGrayscale && (allRanked.find((b) => b.richCount >= 20) || (hasHeaderBanner ? topRanked[0] : allRanked[0]) || topRanked[0])) || null;
+      const primaryColor = primaryBin ? primaryBin.hex : '#111827';
+      let accentColor = primaryColor;
+      if (!isGrayscale && primaryBin) {
+        const hueDist = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 360 - d); };
+        const distinct = allRanked.find((b) => hueDist(b.hue, primaryBin.hue) >= 35 && b.richScore >= Math.max(25, primaryBin.richScore * 0.12));
+        if (distinct && distinct.hex) accentColor = distinct.hex;
+      }
+      const headerBg = hasHeaderBanner && topByArea[0] ? topByArea[0].hex : primaryColor;
+      const pastelTop = allRanked.slice().sort((a, b) => (b.pastelHex ? b.count : 0) - (a.pastelHex ? a.count : 0))[0];
+      const surfaceTint = (!isGrayscale && pastelTop && pastelTop.pastelHex) ? pastelTop.pastelHex : null;
+
+      // Serif vs. sans typography classification (body vs. headings)
+      const sizes = textItems.map((x) => x.fs).sort((a, b) => a - b);
+      const medFs = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 11;
+      let bodySerif = 0, bodySans = 0, headSerif = 0, headSans = 0;
+      for (const ti of textItems) {
+        if (ti.cat === 'unknown') continue;
+        if (ti.fs >= medFs * 1.22) {
+          if (ti.cat === 'serif') headSerif += ti.chars; else headSans += ti.chars;
+        } else {
+          if (ti.cat === 'serif') bodySerif += ti.chars; else bodySans += ti.chars;
+        }
+      }
+      const bodyFontCategory = bodySerif > bodySans ? 'serif' : 'sans';
+      const headingFontCategory = (headSerif + headSans) > 0
+        ? (headSerif > headSans ? 'serif' : 'sans')
+        : bodyFontCategory;
+
+      // Document archetype classification
+      const fullTxt = allTextParts.join(' ');
+      const moneyHits = (fullTxt.match(/\$[\d,]+(?:\.\d{2})?|\([\d,]{3,}\)/g) || []).length;
+      const isFinancialCue = /\b(?:audited financial statements|statement of financial position|statement of activities|statement of functional expenses|independent auditor|balance sheet|cash flows|general fund budget)\b/i.test(fullTxt)
+        || (moneyHits >= 15 && isGrayscale);
+      const isFormalCue = /\b(?:memorandum of understanding|agreement between|whereas|in witness whereof|board policy|resolution|dear\s+[a-z]+|sincerely)\b/i.test(fullTxt);
+
+      let archetype = 'report_brochure';
+      if (widgetCount >= 3) archetype = 'form';
+      else if (landscapePages > samplePages.length / 2) archetype = 'slides';
+      else if (isFinancialCue) archetype = 'financial';
+      else if (isGrayscale || isFormalCue) archetype = 'letter_mou';
+      else if (numPages <= 3) archetype = 'flyer_guidelines';
+      else archetype = 'report_brochure';
+
+      return {
+        pageCount: numPages,
+        pagesSampled: samplePages,
+        archetype,
+        isGrayscale,
+        hasHeaderBanner,
+        primaryColor,
+        accentColor,
+        headerBg,
+        surfaceTint,
+        bgColor: '#ffffff',
+        bodyFontCategory,
+        headingFontCategory,
+        metrics: {
+          chromaticPct: Math.round(chromaticRatio * 1000) / 10,
+          topBannerPct: Math.round(topDominantRatio * 1000) / 10,
+          widgetCount,
+          moneyHits,
+          bodySerifChars: bodySerif,
+          bodySansChars: bodySans,
+          headSerifChars: headSerif,
+          headSansChars: headSans,
+        },
+      };
+    } finally {
+      try { await pdf.destroy(); } catch (_) {}
+    }
+  };
+
+  async function extractSourceVisualTheme(b64, opts) {
+    const o = opts || {};
+    return withHtmlPage(false, async (page) => page.evaluate(_extractSourceVisualThemeFn, {
+      b64,
+      workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
+    }), Object.assign({}, o, { loadPdfjs: true }));
+  }
+
+  async function applySourceTheme(html, sourceTheme, opts) {
+    const o = opts || {};
+    return withHtmlPage(false, async (page) => page.evaluate(({ htmlStr, themeObj, buildOpts }) => {
+      const p = window.__mcpPipeline;
+      const built = typeof p.buildSourceThemeCss === 'function' ? p.buildSourceThemeCss(themeObj, buildOpts) : null;
+      const themedHtml = typeof p.applySourceThemeToHtml === 'function' ? p.applySourceThemeToHtml(htmlStr, themeObj, buildOpts) : htmlStr;
+      return { html: themedHtml, theme: built };
+    }, { htmlStr: html, themeObj: sourceTheme, buildOpts: o.themeOpts || {} }), o);
+  }
+
+  // Inspect an exported tagged PDF's real text layer and rendered pages using pdf.js inside
+  // headless Chromium: margins, smallest readable font size, page-edge clipping, PDF-vs-web
+  // text parity (catching broken ToUnicode CMaps), and rendered-page contrast sampling.
+  const _inspectTaggedPdfPageFn = async ({ b64, accessibleHtml, workers, maxLayoutPages, maxContrastPages, maxTextPages }) => {
+    if (!b64 || !window.pdfjsLib || typeof window.pdfjsLib.getDocument !== 'function') return null;
+    for (const w of (workers || [])) { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = w; break; } catch (_) {} }
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const pdf = await window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+    try {
+      const numPages = pdf.numPages || 0;
+      if (numPages <= 0) return { error: 'PDF has 0 pages' };
+      const pickPages = (cap) => {
+        if (numPages <= cap) return Array.from({ length: numPages }, (_, i) => i + 1);
+        const set = new Set([1, numPages]);
+        for (let k = 1; k < cap - 1; k++) {
+          set.add(Math.max(1, Math.min(numPages, Math.round(1 + (k * (numPages - 1)) / (cap - 1)))));
+        }
+        return Array.from(set).sort((a, b) => a - b);
+      };
+      const layoutPages = pickPages(maxLayoutPages || 24);
+      const contrastPages = new Set(pickPages(maxContrastPages || 6));
+      const textCap = maxTextPages || 40;
+      const textPages = pickPages(textCap);
+      const visitPages = Array.from(new Set([...layoutPages, ...textPages])).sort((a, b) => a - b);
+      const layoutSet = new Set(layoutPages);
+      const textSet = new Set(textPages);
+
+      let minLeftPt = Infinity, minRightPt = Infinity, minTopPt = Infinity, minBottomPt = Infinity;
+      let minMarginPt = Infinity, worstMarginPage = null;
+      let minReadablePt = Infinity, worstFontPage = null;
+      const fontSizes = [];
+      let clippedItemCount = 0;
+      const clippedPagesSet = new Set();
+      let garbledCharCount = 0;
+      const pdfTextParts = [];
+      let contrastBoxesChecked = 0, lowContrastBoxCount = 0, minContrastRatio = Infinity, contrastPagesSampled = 0;
+      let worstContrastSample = null;
+
+      const srgbLin = (c) => {
+        const s = c / 255;
+        return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      const relLum = (r, g, b) => 0.2126 * srgbLin(r) + 0.7152 * srgbLin(g) + 0.0722 * srgbLin(b);
+
+      for (const n of visitPages) {
+        const pg = await pdf.getPage(n);
+        try {
+          const vp = pg.getViewport({ scale: 1 });
+          const tc = await pg.getTextContent();
+          const items = Array.isArray(tc && tc.items) ? tc.items : [];
+          const pageBoxes = [];
+          const checkLayout = layoutSet.has(n);
+          const collectText = textSet.has(n);
+
+          for (const it of items) {
+            const rawStr = typeof it.str === 'string' ? it.str : '';
+            if (!rawStr) continue;
+            if (collectText) {
+              pdfTextParts.push(rawStr);
+              const gMatches = rawStr.match(/[\uFFFD\uE000-\uF8FF]/g);
+              if (gMatches) garbledCharCount += gMatches.length;
+            }
+            const trimmed = rawStr.trim();
+            if (!trimmed || !checkLayout || !Array.isArray(it.transform) || it.transform.length < 6) continue;
+            const tx = window.pdfjsLib.Util.transform(vp.transform, it.transform);
+            const fs = Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1]) || Math.abs(Number(it.height) || 0);
+            const w = Math.abs(Number(it.width) || 0);
+            if (!(fs >= 1) || !(w > 0.5)) continue;
+
+            const x0 = tx[4];
+            const x1 = x0 + w;
+            const yBase = tx[5];
+            const yTop = yBase - fs;
+            const left = x0;
+            const right = vp.width - x1;
+            const top = yTop;
+            const bottom = vp.height - yBase;
+
+            if (x0 < -1.5 || x1 > vp.width + 1.5 || yTop < -1.5 || yBase > vp.height + 1.5) {
+              clippedItemCount++;
+              clippedPagesSet.add(n);
+            }
+            const cLeft = Math.max(0, left), cRight = Math.max(0, right), cTop = Math.max(0, top), cBottom = Math.max(0, bottom);
+            if (cLeft < minLeftPt) minLeftPt = cLeft;
+            if (cRight < minRightPt) minRightPt = cRight;
+            if (cTop < minTopPt) minTopPt = cTop;
+            if (cBottom < minBottomPt) minBottomPt = cBottom;
+            const itemMin = Math.min(cLeft, cRight, cTop, cBottom);
+            if (itemMin < minMarginPt) { minMarginPt = itemMin; worstMarginPage = n; }
+
+            if (trimmed.replace(/\s+/g, '').length >= 2) {
+              fontSizes.push(fs);
+              if (fs < minReadablePt) { minReadablePt = fs; worstFontPage = n; }
+            }
+            if (contrastPages.has(n) && trimmed.length >= 3 && fs >= 6 && w >= 12 && x0 >= 0 && yTop >= 0 && x1 <= vp.width && yBase <= vp.height) {
+              pageBoxes.push({ x0, yTop, w, h: fs * 1.15, fs, snippet: trimmed.slice(0, 48) });
+            }
+          }
+
+          if (contrastPages.has(n) && pageBoxes.length > 0) {
+            const cScale = 1.5;
+            const cvp = pg.getViewport({ scale: cScale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(cvp.width));
+            canvas.height = Math.max(1, Math.round(cvp.height));
+            try {
+              const cctx = canvas.getContext('2d', { willReadFrequently: true });
+              cctx.fillStyle = '#ffffff';
+              cctx.fillRect(0, 0, canvas.width, canvas.height);
+              await pg.render({ canvasContext: cctx, viewport: cvp }).promise;
+              contrastPagesSampled++;
+              const step = Math.max(1, Math.floor(pageBoxes.length / 30));
+              let checkedThisPage = 0;
+              for (let bi = 0; bi < pageBoxes.length && checkedThisPage < 30; bi += step) {
+                const b = pageBoxes[bi];
+                const pad = 2;
+                const bx = Math.max(0, Math.floor(b.x0 * cScale) - pad);
+                const by = Math.max(0, Math.floor(b.yTop * cScale) - pad);
+                const bw = Math.min(canvas.width - bx, Math.ceil(b.w * cScale) + pad * 2);
+                const bh = Math.min(canvas.height - by, Math.ceil(b.h * cScale) + pad * 2);
+                if (bw < 6 || bh < 6) continue;
+                const imgData = cctx.getImageData(bx, by, bw, bh).data;
+                const borderLums = [];
+                const innerLums = [];
+                for (let py = 0; py < bh; py++) {
+                  for (let px = 0; px < bw; px++) {
+                    const idx = (py * bw + px) * 4;
+                    const L = relLum(imgData[idx], imgData[idx + 1], imgData[idx + 2]);
+                    if (px === 0 || px === bw - 1 || py === 0 || py === bh - 1) borderLums.push(L);
+                    else innerLums.push(L);
+                  }
+                }
+                if (borderLums.length < 8 || innerLums.length < 12) continue;
+                borderLums.sort((a, z) => a - z);
+                const bQ25 = borderLums[Math.floor(borderLums.length * 0.25)];
+                const bQ75 = borderLums[Math.floor(borderLums.length * 0.75)];
+                if ((bQ75 - bQ25) > 0.25) continue; // skip busy photo backgrounds
+                const bgLum = borderLums[Math.floor(borderLums.length * 0.5)];
+                innerLums.sort((a, z) => a - z);
+                const fgLum = bgLum >= 0.5
+                  ? innerLums[Math.floor(innerLums.length * 0.03)]
+                  : innerLums[Math.floor(innerLums.length * 0.97)];
+                if (Math.abs(bgLum - fgLum) < 0.03) continue; // invisible OCR layer or empty
+                const ratio = (Math.max(bgLum, fgLum) + 0.05) / (Math.min(bgLum, fgLum) + 0.05);
+                checkedThisPage++;
+                contrastBoxesChecked++;
+                const reqRatio = b.fs >= 18 ? 3.0 : 4.5;
+                if (ratio < minContrastRatio) {
+                  minContrastRatio = ratio;
+                  worstContrastSample = { page: n, ratio: Math.round(ratio * 100) / 100, snippet: b.snippet };
+                }
+                if (ratio < reqRatio) lowContrastBoxCount++;
+              }
+            } finally {
+              canvas.width = 0;
+              canvas.height = 0;
+            }
+          }
+        } finally {
+          if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} }
+        }
+      }
+
+      fontSizes.sort((a, b) => a - b);
+      const medianPt = fontSizes.length ? fontSizes[Math.floor(fontSizes.length / 2)] : null;
+
+      let textParity = null;
+      if (typeof accessibleHtml === 'string' && accessibleHtml.trim()) {
+        const tokenize = (s) => (String(s || '').toLowerCase().match(/[a-z0-9\u00c0-\u024f\u0600-\u06ff\u0590-\u05ff\u1780-\u17ff]{2,}/g) || []);
+        let webPlain = '';
+        try {
+          const spacedHtml = accessibleHtml.replace(/<(?:br\b[^>]*|\/(?:p|div|h[1-6]|li|td|th|tr|dt|dd|caption|section|article|header|footer|blockquote|label|option)\b[^>]*)>/gi, ' $& ');
+          const doc = new DOMParser().parseFromString(spacedHtml, 'text/html');
+          doc.querySelectorAll('script, style, .skip-link, .sr-only, footer[role="contentinfo"]').forEach((el) => el.remove());
+          webPlain = (doc.body && doc.body.textContent) || '';
+        } catch (_) {
+          webPlain = accessibleHtml.replace(/<[^>]+>/g, ' ');
+        }
+        const webWords = tokenize(webPlain);
+        const pdfWords = tokenize(pdfTextParts.join(' '));
+        if (webWords.length > 0) {
+          const pdfCounts = Object.create(null);
+          for (const w of pdfWords) pdfCounts[w] = (pdfCounts[w] || 0) + 1;
+          let matched = 0;
+          const missing = [];
+          const missingSeen = new Set();
+          for (const w of webWords) {
+            if (pdfCounts[w] > 0) {
+              pdfCounts[w]--;
+              matched++;
+            } else if (!missingSeen.has(w) && missing.length < 12) {
+              missingSeen.add(w);
+              missing.push(w);
+            }
+          }
+          textParity = {
+            webWordCount: webWords.length,
+            pdfWordCount: pdfWords.length,
+            matchedWebWords: matched,
+            matchPct: Math.round((matched / webWords.length) * 1000) / 10,
+            missingSample: missing,
+            garbledCharCount,
+            sampled: numPages > textCap,
+          };
+        }
+      }
+
+      return {
+        pageCount: numPages,
+        layout: {
+          pagesChecked: layoutPages.length,
+          sampled: numPages > layoutPages.length,
+          margins: Number.isFinite(minMarginPt) ? {
+            minMarginPt: Math.round(minMarginPt * 10) / 10,
+            leftPt: Math.round(minLeftPt * 10) / 10,
+            rightPt: Math.round(minRightPt * 10) / 10,
+            topPt: Math.round(minTopPt * 10) / 10,
+            bottomPt: Math.round(minBottomPt * 10) / 10,
+            worstPage: worstMarginPage,
+          } : null,
+          fontSize: Number.isFinite(minReadablePt) ? {
+            minReadablePt: Math.round(minReadablePt * 10) / 10,
+            medianPt: Number.isFinite(medianPt) ? Math.round(medianPt * 10) / 10 : null,
+            worstPage: worstFontPage,
+          } : null,
+          clipping: {
+            clippedItemCount,
+            clippedPages: Array.from(clippedPagesSet).sort((a, b) => a - b),
+          },
+          contrast: contrastBoxesChecked > 0 ? {
+            pagesSampled: contrastPagesSampled,
+            boxesChecked: contrastBoxesChecked,
+            lowContrastBoxCount,
+            minContrastRatio: Math.round(minContrastRatio * 100) / 100,
+            worstSample: worstContrastSample,
+          } : null,
+        },
+        textParity,
+      };
+    } finally {
+      try { await pdf.destroy(); } catch (_) {}
+    }
+  };
+
+  async function inspectTaggedPdf(b64, accessibleHtml, opts) {
+    const o = opts || {};
+    return withHtmlPage(false, async (page) => page.evaluate(_inspectTaggedPdfPageFn, {
+      b64,
+      accessibleHtml: typeof accessibleHtml === 'string' ? accessibleHtml : '',
+      workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
+      maxLayoutPages: o.maxLayoutPages || 24,
+      maxContrastPages: o.maxContrastPages || 6,
+      maxTextPages: o.maxTextPages || 40,
+    }), Object.assign({}, o, { loadPdfjs: true }));
+  }
+
   // AlloFlow's own conformance report. Deterministic templating over artifacts the caller already
   // has, so the report an agent produces is the report the app produces.
   // taggedPdfBase64 (optional): the exported bytes the report describes. AlloFlow's byte validator re-parses
   // them in the page, so the report carries a current self-check beside the veraPDF verdict (as the app does).
   async function buildConformanceReport(opts) {
     const o = opts || {};
-    return withHtmlPage(false, async (page) => page.evaluate(async ({ fixResult, auditResult, pdfUa, reportOpts, taggedPdfBase64 }) => {
-      const ro = Object.assign({}, reportOpts);
-      const validator = window.AlloModules && window.AlloModules.PdfValidator;
-      if (taggedPdfBase64 && validator && typeof validator.validateExportedPdfBytes === 'function') {
-        const bin = atob(taggedPdfBase64), bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        ro.postExportValidator = await validator.validateExportedPdfBytes(bytes);
+    return withHtmlPage(false, async (page) => {
+      let taggedPdfInspection = null;
+      if (o.taggedPdfBase64 && o.skipPdfPageInspection !== true) {
+        try {
+          taggedPdfInspection = await page.evaluate(_inspectTaggedPdfPageFn, {
+            b64: o.taggedPdfBase64,
+            accessibleHtml: (o.fixResult && typeof o.fixResult.accessibleHtml === 'string') ? o.fixResult.accessibleHtml : '',
+            workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
+            maxLayoutPages: 24,
+            maxContrastPages: 6,
+            maxTextPages: 40,
+          });
+        } catch (inspErr) {
+          taggedPdfInspection = { error: String((inspErr && inspErr.message) || inspErr) };
+        }
       }
-      let hydratedFix = fixResult;
-      if (hydratedFix && typeof hydratedFix.accessibleHtml === 'string' && hydratedFix.accessibleHtml
-        && hydratedFix.verificationHtmlBinding
-        && typeof window.__mcpPipeline.rehydrateVerificationHtmlBinding === 'function') {
-        hydratedFix = await window.__mcpPipeline.rehydrateVerificationHtmlBinding(hydratedFix);
-      }
-      return window.__mcpPipeline.generateAccessibilityReportHtml(hydratedFix, auditResult, pdfUa, ro);
-    }, { fixResult: o.fixResult || {}, auditResult: o.auditResult || {}, pdfUa: o.pdfUa || null, reportOpts: o.reportOpts || {},
-      taggedPdfBase64: o.taggedPdfBase64 || null }), Object.assign({}, o, { loadPdfLib: !!o.taggedPdfBase64 }));
+      return page.evaluate(async ({ fixResult, auditResult, pdfUa, reportOpts, taggedPdfBase64, taggedPdfInspection: pageInsp }) => {
+        const ro = Object.assign({}, reportOpts);
+        if (pageInsp && !ro.taggedPdfInspection) ro.taggedPdfInspection = pageInsp;
+        const validator = window.AlloModules && window.AlloModules.PdfValidator;
+        if (taggedPdfBase64 && validator && typeof validator.validateExportedPdfBytes === 'function') {
+          const bin = atob(taggedPdfBase64), bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          ro.postExportValidator = await validator.validateExportedPdfBytes(bytes);
+        }
+        let hydratedFix = fixResult;
+        if (hydratedFix && typeof hydratedFix.accessibleHtml === 'string' && hydratedFix.accessibleHtml
+          && hydratedFix.verificationHtmlBinding
+          && typeof window.__mcpPipeline.rehydrateVerificationHtmlBinding === 'function') {
+          hydratedFix = await window.__mcpPipeline.rehydrateVerificationHtmlBinding(hydratedFix);
+        }
+        return window.__mcpPipeline.generateAccessibilityReportHtml(hydratedFix, auditResult, pdfUa, ro);
+      }, { fixResult: o.fixResult || {}, auditResult: o.auditResult || {}, pdfUa: o.pdfUa || null, reportOpts: o.reportOpts || {},
+        taggedPdfBase64: o.taggedPdfBase64 || null, taggedPdfInspection });
+    }, Object.assign({}, o, { loadPdfLib: !!o.taggedPdfBase64, loadPdfjs: !!o.taggedPdfBase64 && o.skipPdfPageInspection !== true }));
   }
 
   // Resource packs stay owned by doc_pipeline_module.js. This adapter only moves the app-shaped
@@ -4859,7 +5389,7 @@ function createDriver(options) {
     const noModel = async () => { throw new Error('This step uses no AI model.'); };
     const exportMode = o.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
     const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), (page) =>
-      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
+      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
         const pipeline = window.__mcpPipeline;
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const bin = atob(b64);
@@ -4902,6 +5432,16 @@ function createDriver(options) {
           const csvEnriched = await attempt(() => pipeline.enrichChartCsvSidecars(workingHtml));
           if (csvEnriched && typeof csvEnriched.html === 'string' && csvEnriched.converted > 0) {
             workingHtml = csvEnriched.html;
+          }
+        }
+        // 1c. Optional deterministic Source-Derived Visual Theme (no AI calls; WCAG-contrast-clamped)
+        let sourceVisualTheme = null;
+        if (applySourceTheme === true && typeof pipeline.applySourceThemeToHtml === 'function') {
+          progress('theme', 'extracting source PDF visual palette, typography, and archetype');
+          sourceVisualTheme = await attempt(() => (0, eval)('(' + extractThemeFn + ')')({ b64, workers: [pdfjsWorker] }));
+          if (sourceVisualTheme && !sourceVisualTheme.error) {
+            const themed = await attempt(() => pipeline.applySourceThemeToHtml(workingHtml, sourceVisualTheme));
+            if (typeof themed === 'string' && themed.trim()) workingHtml = themed;
           }
         }
         html = workingHtml;
@@ -5187,6 +5727,7 @@ function createDriver(options) {
             ? { configuredAuditorCap: 1, requestedAuditors: 1, completedAuditors: aiUsable ? 1 : 0, sliced: !!(aiAudit && aiAudit.chunksRequested > 1) }
             : { configuredAuditorCap: 0, requestedAuditors: 0, completedAuditors: 0, sliced: false },
           accessibleHtml: html,
+          ...(sourceVisualTheme && !sourceVisualTheme.error ? { sourceVisualTheme } : {}),
           taggedPdfB64, taggedPdfError, taggedPdfDelivery, taggedPdfExportMode, taggedPdfReadingNotes, taggedPdfHeld, taggedPdfHeldUnavailable, wordingDifferences, wordingDifferenceCount,
           activeContentScanVerified: activeDecision.verified, activeContentDetected: activeDecision.detected,
           stats: null,
@@ -5195,6 +5736,7 @@ function createDriver(options) {
         b64, fileName, html,
         pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
         exportMode,
+        applySourceTheme: o.applySourceTheme === true,
         pdfSubject: typeof o.pdfSubject === 'string' ? o.pdfSubject : '',
         wordingCorrections: Array.isArray(o.wordingCorrections) ? o.wordingCorrections.filter((c) => c && typeof c.before === 'string' && typeof c.after === 'string').slice(0, 100).map((c) => ({ before: c.before, after: c.after })) : [],
         furniture: Array.isArray(o.furnitureTexts) ? o.furnitureTexts.filter((t) => typeof t === 'string').slice(0, 2000) : null,
@@ -5202,6 +5744,8 @@ function createDriver(options) {
         scanReading: o.scanReading && Array.isArray(o.scanReading.pages) ? { method: o.scanReading.method || null, sourceText: typeof o.scanReading.sourceText === 'string' ? o.scanReading.sourceText : null, pages: o.scanReading.pages } : null,
         runAiReview: hasModelBridge,
         pdfLibCdn: vendorAssetUrl('pdf-lib.min.js'),
+        pdfjsWorker: vendorAssetUrl(PDFJS_WORKER_ASSET),
+        extractThemeFn: _extractSourceVisualThemeFn.toString(),
         sourceCoverageFn: NarrationPlanner.assessSourceCoverage.toString(),
         verificationEvidenceFn: Verification.compactVerificationEvidence.toString(),
         activeContentFn: activeContentDecision.toString(),
@@ -5282,14 +5826,14 @@ function createDriver(options) {
         const s = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
         if (!s) return null;
         try {
-          const parsed = JSON.parse(s);
+          const parsed = JSON.parse(s, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
         } catch (_) {
           const start = s.indexOf('{');
           const end = s.lastIndexOf('}');
           if (start >= 0 && end > start) {
             try {
-              const parsed = JSON.parse(s.slice(start, end + 1));
+              const parsed = JSON.parse(s.slice(start, end + 1), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
               return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
             } catch (_) { return null; }
           }
@@ -5747,7 +6291,7 @@ function createDriver(options) {
 
   return {
     audit, remediate, validatePdfUa, validatePdfUaCli, selfTest, renderPdfToPageImages, exportAccessibleOffice,
-    fixContrast, buildConformanceReport, generateResourcePack, describeImages, transcribeMedia, translateHtml,
+    fixContrast, buildConformanceReport, inspectTaggedPdf, extractSourceVisualTheme, applySourceTheme, generateResourcePack, describeImages, transcribeMedia, translateHtml,
     redactDocumentHtml, extractDocumentText, inspectFormFields, applyFormFields, simplifyHtml,
     auditWithBothEngines, htmlDerivatives, accessibleHtmlTool, stitchHtmlSections, exportAltFormat, auditHtml, finalizeEdited, readPdfAnnotations,
     renderTypesetTaggedPdf, factReviewAction, getBrowser, openManagedContext,

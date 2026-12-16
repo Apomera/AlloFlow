@@ -2303,6 +2303,45 @@ HTML section ${chunkNum}/${chunks.length}:
         if (out.visionCalls >= cap) break;
         const m = (im.getAttribute('src') || '').match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
         if (!m || m[2].length > 2800000) continue; // ~2 MB base64 cap per image
+        // Extract bounded local document context (title, nearest preceding heading, figcaption, neighboring prose)
+        // so Vision can identify orgs/places/topics actually grounded in the document without guessing.
+        let _imgCtxLine = '';
+        try {
+          const _cleanCtx = (s, max) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
+          const _docTitle = _cleanCtx(htmlDoc2.title || (htmlDoc2.querySelector('h1') && htmlDoc2.querySelector('h1').textContent) || '', 120);
+          let _figCap = '';
+          const _fig = im.closest && im.closest('figure');
+          if (_fig) {
+            const _fc = _fig.querySelector('figcaption');
+            if (_fc) _figCap = _cleanCtx(_fc.textContent, 160);
+          }
+          let _nearHeading = '';
+          let _nearPara = '';
+          const _anchor = _fig || im;
+          let _cur = _anchor;
+          for (let _hops = 0; _hops < 8 && _cur && (!_nearHeading || !_nearPara); _hops++) {
+            let _sib = _cur.previousElementSibling;
+            while (_sib && (!_nearHeading || !_nearPara)) {
+              const _tag = (_sib.tagName || '').toUpperCase();
+              if (!_nearHeading && /^H[1-4]$/.test(_tag)) _nearHeading = _cleanCtx(_sib.textContent, 120);
+              else if (!_nearPara && (_tag === 'P' || _tag === 'LI' || _tag === 'BLOCKQUOTE')) _nearPara = _cleanCtx(_sib.textContent, 240);
+              _sib = _sib.previousElementSibling;
+            }
+            if (!_nearPara && _cur.nextElementSibling) {
+              const _nt = (_cur.nextElementSibling.tagName || '').toUpperCase();
+              if (_nt === 'P' || _nt === 'FIGCAPTION') _nearPara = _cleanCtx(_cur.nextElementSibling.textContent, 240);
+            }
+            _cur = _cur.parentElement;
+          }
+          const _parts = [];
+          if (_docTitle) _parts.push('Document title: "' + _docTitle + '"');
+          if (_nearHeading && _nearHeading !== _docTitle) _parts.push('Section heading: "' + _nearHeading + '"');
+          if (_figCap) _parts.push('Figure caption: "' + _figCap + '"');
+          if (_nearPara) _parts.push('Surrounding text: "' + _nearPara + '"');
+          if (_parts.length) {
+            _imgCtxLine = '\nDOCUMENT CONTEXT (use ONLY to name organizations, places, or chart topics that clearly match what is visible in the image; NEVER invent details not shown in the pixels): ' + _parts.join(' | ');
+          }
+        } catch (_) { _imgCtxLine = ''; }
         out.visionCalls++;
         try {
           const raw = await callGeminiVision(
@@ -2316,6 +2355,7 @@ HTML section ${chunkNum}/${chunks.length}:
             + (_docLang && !/^en(-|$)/i.test(_docLang) ? 'LANGUAGE: write "alt", "chartSummary" and "extractedText" in the document language (' + _docLang + '); keep the JSON keys and the "kind" value in English. ' : '')
             + 'If the image is primarily TEXT rendered as a picture (a scanned paragraph, a screenshot of writing, a text box saved as an image) → kind "image-of-text" with extractedText = the complete verbatim text. '
             + 'NEVER invent data you cannot see. Purely ornamental → kind "decorative" with alt "". Unsure of kind → "photo".'
+            + _imgCtxLine
             + (grp.members.length > 1 ? ('\nNOTE: this exact image appears ' + grp.members.length + ' times across the document — recurring headers, logos, and watermarks are usually "decorative".') : ''),
             m[2], m[1], { signal: _imageSignal || null }
           );
