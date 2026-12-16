@@ -61,6 +61,16 @@
             #student-ai th, #student-ai td { padding: 6px 2px; font-size: .88rem; }
             #student-ai { padding-inline: 10px; }
         }
+        /* Phones: each allowlist row becomes a card so domains are not broken mid-word (roles keep it a table for assistive tech). */
+        @media (max-width: 640px) {
+            .allowlist-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+            .allowlist-table, .allowlist-table tbody, .allowlist-table tr, .allowlist-table td { display:block; width:auto; }
+            .allowlist-table tr { padding:12px 16px; }
+            .allowlist-table td { padding:2px 0 !important; }
+            .allowlist-table td:first-child code { font-size:.95rem; overflow-wrap:normal; word-break:normal; }
+            .allowlist-table td:nth-child(2) { font-weight:700; }
+            .allowlist-table td:nth-child(2)::before { content:"Needed: " / ""; font-weight:600; }
+        }
         /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
         :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(header.section, main > section.section, main > .section, .jump-nav) {
             background: var(--site-bg) !important;
@@ -248,10 +258,6 @@
                     <div class="card"><h3>Minutes 4–7</h3>Compare two versions of the reading. Did the shorter version keep the science intact?</div>
                     <div class="card"><h3>Minutes 8–10</h3>Try the exit ticket with a drawing or spoken answer. Agree on what would show understanding.</div>
                 </div>
-                <p
-                    style="font-size:1.1rem;font-weight:800;color:#1e293b;background:#fef3c7;padding:14px 18px;border-radius:10px;border-left:4px solid #f59e0b;max-width:800px">
-                    District costs vary by enrollment, product tier, negotiated contract, hosting, support, and AI usage. Compare current written quotes before making a purchasing decision.
-                </p>
                 <p style="font-size:0.95rem;color:#475569;line-height:1.7;margin-top:16px;max-width:800px">
                     Choose just the tools you need. Teachers can keep their curriculum and usual grading process. Classroom use requires no staff evaluation or specialist records.
                 </p>
@@ -311,9 +317,6 @@
                         </tbody>
                     </table>
                 </div>
-                <p style="font-size:0.95rem;color:#475569;line-height:1.7;margin-top:16px;max-width:800px">
-                    There is no AlloFlow license fee. Compare your actual costs in the <a href="calculator.html">Cost Planner</a>. Allow for existing content licenses, assessments and specialist services you still need.
-                </p>
             </div>
         </section>
 
@@ -342,6 +345,9 @@
                         <p style="font-size:0.85rem;color:#475569">Run your own copy if your team can maintain it. Check which outside services you still need.</p>
                     </div>
                 </div>
+                <p style="font-size:0.95rem;color:#475569;line-height:1.7;max-width:800px;margin-bottom:16px">
+                    Total costs vary with enrollment, hosting, support and AI use. Estimate yours in the <a href="calculator.html">Cost Planner</a>, allowing for content licenses, assessments and specialist services you still need. If you are comparing products, compare current written quotes.
+                </p>
                 <p style="font-size:0.95rem;color:#475569;line-height:1.7;max-width:800px;font-style:italic">
                     Built by a school psychologist, for educators. Choose a setup your school can support over time.
                 </p>
@@ -399,7 +405,7 @@
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0">
                                 <td style="padding:12px 16px;font-weight:700">Can we self-host?</td>
-                                <td style="padding:12px 16px">Yes. Districts can host their own copy or run School Box on school hardware. Desktop can also run locally.</td>
+                                <td style="padding:12px 16px">Yes. Districts can host their own copy or run School Box on school hardware. Desktop can also run locally. Procurement, privacy review and data agreements depend on the setup you choose.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
                                 <td style="padding:12px 16px;font-weight:700">What AI model powers it?</td>
@@ -409,12 +415,6 @@
                         </tbody>
                     </table>
                 </div>
-                <p
-                    style="font-size:1rem;color:#1e293b;background:#ecfeff;padding:14px 18px;border-radius:10px;border-left:4px solid #0891b2;max-width:900px;margin-bottom:28px">
-                    <strong>Your IT department can deploy AlloFlow on district infrastructure</strong> or use the
-                    local-first Desktop path. Procurement, privacy review, and data agreements still depend on the
-                    deployment selected.
-                </p>
 
                 <div id="allowlist" style="scroll-margin-top:96px">
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
@@ -426,59 +426,59 @@
                         AlloFlow's documentation and browser pages self-host their fonts and icons &mdash; no external font CDNs, ad networks, or third-party analytics trackers are required. Allow only the origins that match your chosen path:
                     </p>
                     <div style="overflow-x:auto">
-                        <table style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,0.08);font-size:0.9rem">
-                            <thead>
-                                <tr style="background:#f1f5f9">
-                                    <th scope="col" style="text-align:left;padding:12px 16px;font-weight:800;color:#1e293b;width:30%">Domain / Origin</th>
-                                    <th scope="col" style="text-align:left;padding:12px 16px;font-weight:800;color:#1e293b;width:24%">Needed when</th>
-                                    <th scope="col" style="text-align:left;padding:12px 16px;font-weight:800;color:#1e293b">What it serves</th>
+                        <table class="allowlist-table" role="table" style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,0.08);font-size:0.9rem">
+                            <thead role="rowgroup">
+                                <tr role="row" style="background:#f1f5f9">
+                                    <th scope="col" role="columnheader" style="text-align:left;padding:12px 16px;font-weight:800;color:#1e293b;width:30%">Domain / Origin</th>
+                                    <th scope="col" role="columnheader" style="text-align:left;padding:12px 16px;font-weight:800;color:#1e293b;width:24%">Needed when</th>
+                                    <th scope="col" role="columnheader" style="text-align:left;padding:12px 16px;font-weight:800;color:#1e293b">What it serves</th>
                                 </tr>
                             </thead>
-                            <tbody style="color:#334155">
-                                <tr style="border-top:1px solid #e2e8f0">
-                                    <td style="padding:11px 16px"><code>apomera.github.io/AlloFlow</code></td>
-                                    <td style="padding:11px 16px">Docs &amp; Packets</td>
-                                    <td style="padding:11px 16px">Teacher Guide, manuals, cost planner, design principles, and offline-capable Quick Practice &amp; Checks (<a href="packets-it.html" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">Packets IT guide</a>).</td>
+                            <tbody role="rowgroup" style="color:#334155">
+                                <tr role="row" style="border-top:1px solid #e2e8f0">
+                                    <td role="cell" style="padding:11px 16px"><code>apomera.github.io/AlloFlow</code></td>
+                                    <td role="cell" style="padding:11px 16px">Docs &amp; Packets</td>
+                                    <td role="cell" style="padding:11px 16px">Teacher Guide, manuals, cost planner, design principles, and offline-capable Quick Practice &amp; Checks (<a href="packets-it.html" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">Packets IT guide</a>).</td>
                                 </tr>
-                                <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
-                                    <td style="padding:11px 16px"><code>alloflow.dev</code></td>
-                                    <td style="padding:11px 16px">Browser app &amp; packs</td>
-                                    <td style="padding:11px 16px">Primary static browser edition (<code>/app/</code>) and Lesson Pack catalog (<code>/packs</code>); static assets only, no AlloFlow backend database.</td>
+                                <tr role="row" style="border-top:1px solid #e2e8f0;background:#f8fafc">
+                                    <td role="cell" style="padding:11px 16px"><code>alloflow.dev</code></td>
+                                    <td role="cell" style="padding:11px 16px">Browser app &amp; packs</td>
+                                    <td role="cell" style="padding:11px 16px">Primary static browser edition (<code>/app/</code>) and Lesson Pack catalog (<code>/packs</code>); static assets only, no AlloFlow backend database.</td>
                                 </tr>
-                                <tr style="border-top:1px solid #e2e8f0">
-                                    <td style="padding:11px 16px"><code>alloflow-cdn.pages.dev</code></td>
-                                    <td style="padding:11px 16px">Direct STEM links</td>
-                                    <td style="padding:11px 16px">Direct shareable STEM lab links (152 tools), School Rewards practice sandbox, and legacy browser-app storage migration.</td>
+                                <tr role="row" style="border-top:1px solid #e2e8f0">
+                                    <td role="cell" style="padding:11px 16px"><code>alloflow-cdn.pages.dev</code></td>
+                                    <td role="cell" style="padding:11px 16px">Direct STEM links</td>
+                                    <td role="cell" style="padding:11px 16px">Direct shareable STEM lab links (152 tools), School Rewards practice sandbox, and legacy browser-app storage migration.</td>
                                 </tr>
-                                <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
-                                    <td style="padding:11px 16px"><code>gemini.google.com</code></td>
-                                    <td style="padding:11px 16px">Optional (Canvas path)</td>
-                                    <td style="padding:11px 16px">Google Workspace for Education Gemini Canvas path, governed by district Workspace admin settings.</td>
+                                <tr role="row" style="border-top:1px solid #e2e8f0;background:#f8fafc">
+                                    <td role="cell" style="padding:11px 16px"><code>gemini.google.com</code></td>
+                                    <td role="cell" style="padding:11px 16px">Optional (Canvas path)</td>
+                                    <td role="cell" style="padding:11px 16px">Google Workspace for Education Gemini Canvas path, governed by district Workspace admin settings.</td>
                                 </tr>
-                                <tr style="border-top:1px solid #e2e8f0">
-                                    <td style="padding:11px 16px"><code>script.google.com</code><br><code>script.googleusercontent.com</code></td>
-                                    <td style="padding:11px 16px">Optional (Mailbox / Drive / Rewards)</td>
-                                    <td style="padding:11px 16px">Teacher- or school-owned Google Apps Script relay for Class Mailbox live sessions, optional Send to Google Drive, <code>DOMAIN</code>-locked student portal, and School Rewards. Supports both <code>/macros/s/…/exec</code> and Workspace <code>/a/macros/&lt;domain&gt;/s/…/exec</code>.</td>
+                                <tr role="row" style="border-top:1px solid #e2e8f0">
+                                    <td role="cell" style="padding:11px 16px"><code>script.google.com</code><br><code>script.googleusercontent.com</code></td>
+                                    <td role="cell" style="padding:11px 16px">Optional (Mailbox / Drive / Rewards)</td>
+                                    <td role="cell" style="padding:11px 16px">Teacher- or school-owned Google Apps Script relay for Class Mailbox live sessions, optional Send to Google Drive, <code>DOMAIN</code>-locked student portal, and School Rewards. Supports both <code>/macros/s/…/exec</code> and Workspace <code>/a/macros/&lt;domain&gt;/s/…/exec</code>.</td>
                                 </tr>
-                                <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
-                                    <td style="padding:11px 16px"><code>accounts.google.com</code><br><code>classroom.googleapis.com</code><br><code>oauth2.googleapis.com</code></td>
-                                    <td style="padding:11px 16px">Optional (Classroom Roster Import)</td>
-                                    <td style="padding:11px 16px">Teacher-only read-only Google Classroom roster import via your district's own Internal Google Cloud OAuth client (disabled by default; no student sign-in). See <a href="https://github.com/Apomera/AlloFlow/blob/main/docs/google_byo_district_playbook.md" target="_blank" rel="noopener noreferrer" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">BYO Google district playbook</a>.</td>
+                                <tr role="row" style="border-top:1px solid #e2e8f0;background:#f8fafc">
+                                    <td role="cell" style="padding:11px 16px"><code>accounts.google.com</code><br><code>classroom.googleapis.com</code><br><code>oauth2.googleapis.com</code></td>
+                                    <td role="cell" style="padding:11px 16px">Optional (Classroom Roster Import)</td>
+                                    <td role="cell" style="padding:11px 16px">Teacher-only read-only Google Classroom roster import via your district's own Internal Google Cloud OAuth client (disabled by default; no student sign-in). See <a href="https://github.com/Apomera/AlloFlow/blob/main/docs/google_byo_district_playbook.md" target="_blank" rel="noopener noreferrer" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">BYO Google district playbook</a>.</td>
                                 </tr>
-                                <tr style="border-top:1px solid #e2e8f0">
-                                    <td style="padding:11px 16px"><code>signal.alloflow.dev</code><br><code>stun.cloudflare.com:3478</code></td>
-                                    <td style="padding:11px 16px">Optional (Live Class Share P2P)</td>
-                                    <td style="padding:11px 16px">An encrypted introduction connects browsers. Temporary room information can remain in memory for up to six hours. Lessons and answers travel directly between browsers. Districts can <a href="https://github.com/Apomera/AlloFlow/tree/main/services/live-share-matchmaker" target="_blank" rel="noopener noreferrer" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">host their own relay</a> or disable the default relay via <code>ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER</code> (<a href="privacy-architecture.html" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">1-page brief</a>).</td>
+                                <tr role="row" style="border-top:1px solid #e2e8f0">
+                                    <td role="cell" style="padding:11px 16px"><code>signal.alloflow.dev</code><br><code>stun.cloudflare.com:3478</code></td>
+                                    <td role="cell" style="padding:11px 16px">Optional (Live Class Share P2P)</td>
+                                    <td role="cell" style="padding:11px 16px">An encrypted introduction connects browsers. Temporary room information can remain in memory for up to six hours. Lessons and answers travel directly between browsers. Districts can <a href="https://github.com/Apomera/AlloFlow/tree/main/services/live-share-matchmaker" target="_blank" rel="noopener noreferrer" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">host their own relay</a> or disable the default relay via <code>ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER</code> (<a href="privacy-architecture.html" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">1-page brief</a>).</td>
                                 </tr>
-                                <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
-                                    <td style="padding:11px 16px"><code>api.alloflow.dev</code></td>
-                                    <td style="padding:11px 16px">Optional (search, feedback &amp; bug reports)</td>
-                                    <td style="padding:11px 16px">Stateless helper Worker for Canvas-path web search, teacher-confirmed feedback, and opt-in bug reports. Only receives what the teacher explicitly sends; no student accounts or rosters.</td>
+                                <tr role="row" style="border-top:1px solid #e2e8f0;background:#f8fafc">
+                                    <td role="cell" style="padding:11px 16px"><code>api.alloflow.dev</code></td>
+                                    <td role="cell" style="padding:11px 16px">Optional (search, feedback &amp; bug reports)</td>
+                                    <td role="cell" style="padding:11px 16px">Stateless helper Worker for Canvas-path web search, teacher-confirmed feedback, and opt-in bug reports. Only receives what the teacher explicitly sends; no student accounts or rosters.</td>
                                 </tr>
-                                <tr style="border-top:1px solid #e2e8f0">
-                                    <td style="padding:11px 16px"><em>None (local only)</em></td>
-                                    <td style="padding:11px 16px">AlloFlow Desktop / Packets files</td>
-                                    <td style="padding:11px 16px">Exported HTML practice files and AlloFlow Desktop with local models (e.g., Ollama) operate without outbound cloud AI calls.</td>
+                                <tr role="row" style="border-top:1px solid #e2e8f0">
+                                    <td role="cell" style="padding:11px 16px"><em>None (local only)</em></td>
+                                    <td role="cell" style="padding:11px 16px">AlloFlow Desktop / Packets files</td>
+                                    <td role="cell" style="padding:11px 16px">Exported HTML practice files and AlloFlow Desktop with local models (e.g., Ollama) operate without outbound cloud AI calls.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -788,13 +788,20 @@
                 '# Optional: Teacher-only Google Classroom roster import (District Internal OAuth)',
                 'accounts.google.com',
                 'classroom.googleapis.com',
-                'oauth2.googleapis.com'
+                'oauth2.googleapis.com',
+                '',
+                '# Optional: Live Class Share peer-to-peer (STUN on port 3478)',
+                'signal.alloflow.dev',
+                'stun.cloudflare.com',
+                '',
+                '# Optional: Canvas-path web search, teacher feedback and opt-in bug reports',
+                'api.alloflow.dev'
             ].join('\n');
             copyAllowlistBtn.addEventListener('click', () => {
                 const finish = (ok) => {
                     if (allowlistStatus) {
                         allowlistStatus.textContent = ok
-                            ? 'Copied 9 allowlist domains (3 core + 6 optional) to clipboard.'
+                            ? 'Copied 12 allowlist domains (3 core + 9 optional) to clipboard.'
                             : 'Copy unavailable. Select the domains directly from the table below.';
                     }
                     if (ok) {

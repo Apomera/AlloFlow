@@ -690,7 +690,7 @@
     buildAiPrompt: aiPrompt
   };
 
-  window.StemLab.registerTool('openBim', { color: 'cyan',
+  window.StemLab.registerTool('openBim', {
     name: 'OpenBIM Companion',
     label: 'OpenBIM Companion',
     icon: '\u2302',

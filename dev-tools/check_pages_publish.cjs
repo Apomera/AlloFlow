@@ -9,7 +9,8 @@ const { parse } = require('parse5');
 
 const ROOT = path.resolve(__dirname, '..');
 const SITE = new URL('https://apomera.github.io/AlloFlow/');
-const BUDGET_BYTES = 900_000_000;
+// GitHub Pages caps a published site at 1 GB; keep a margin below it.
+const BUDGET_BYTES = 950_000_000;
 
 function loadConfig(root = ROOT) {
     // JSON is valid YAML; the restricted form also keeps the audit dependency-free.

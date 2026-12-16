@@ -65,11 +65,12 @@
     .eyebrow { margin: 0 0 0.5rem; color: #0f766e; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
     .brand { margin: 0; font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: #0f172a; }
     .tagline { margin: 0.75rem 0 0; font-size: 1.1rem; color: #334155; }
+    .just-looking { margin: 0.6rem 0 0; font-size: 0.95rem; color: #334155; }
     .status {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      margin-top: 1rem;
+      margin-inline-start: 0.5rem;
       font-size: 0.78rem;
       font-weight: 600;
       padding: 0.3rem 0.8rem;
@@ -203,20 +204,17 @@
     <div class="intro">
       <p class="eyebrow">Free and open source &middot; AI is optional</p>
       <h1 id="brand-heading" class="brand">Open AlloFlow</h1>
-      <p class="tagline">Choose the option that matches your accounts and school policy.</p>
-      <div id="status-pill" class="status" data-state="loading" role="status" aria-live="polite">
-        <span class="dot" aria-hidden="true"></span>
-        <span id="status-text">Checking for latest release...</span>
-      </div>
+      <p class="tagline">Pick the way that fits your accounts and school policy.</p>
+      <p class="just-looking">Just looking? <a href="try.html">Try a 60-second demo</a> or <a href="https://alloflow.dev/app/?example=photosynthesis">see a finished lesson</a>.</p>
     </div>
 
     <p id="tool-note" class="tool-note" hidden></p>
 
     <div class="paths">
       <section class="path path--primary" aria-labelledby="canvas-title">
-        <p class="path-tag">Create lessons with AI</p>
-        <h2 id="canvas-title">With Google Gemini</h2>
-        <p class="path-intro">Prepare and adapt lessons inside Gemini Canvas, using the AI access that comes with your Google account.</p>
+        <p class="path-tag">Needs a Google account</p>
+        <h2 id="canvas-title">Create lessons with Gemini</h2>
+        <p class="path-intro">Make and adapt lessons in Gemini Canvas, using the AI that comes with your Google account.</p>
         <a id="launch-btn" class="launch-btn" href="https://share.gemini.google/GY66MpND8n7H"
            target="_blank" rel="noopener noreferrer"
            aria-label="Launch in Gemini Canvas (opens in a new tab)">
@@ -224,10 +222,10 @@
           <span aria-hidden="true">&rarr;</span>
         </a>
         <p class="browser-ai-note">
-          Requires an eligible Google account. Check school approval, plan limits and student AI settings before use. <a href="for-districts.html#student-ai">Compare student AI settings</a>.
+          Check school approval, plan limits and student AI settings first. <a href="for-districts.html#student-ai">Compare student AI settings</a>.
         </p>
         <p id="bookmark-tip" class="browser-ai-note bookmark-tip">
-          Tip: bookmark this page &mdash; it always points to the latest AlloFlow release.
+          Tip: bookmark this page. It always opens the latest release.
         </p>
         <button id="copy-btn" type="button" class="secondary-btn"
                 aria-label="Copy Canvas link to clipboard">
@@ -237,11 +235,11 @@
       </section>
 
       <section class="path browser-access" aria-labelledby="browser-access-title">
-        <p class="path-tag">Open shared lessons</p>
-        <h2 id="browser-access-title">Without Google Education or Gemini</h2>
+        <p class="path-tag">No account needed</p>
+        <h2 id="browser-access-title">Use the browser app</h2>
         <p class="path-intro browser-access-intro">
-          Open the browser app to join a session or open a shared AlloFlow file.
-          No Google account or AI key is required for these activities.
+          Students and teachers can join a session or open a shared AlloFlow file.
+          No Google account or AI key is required.
         </p>
         <a id="browser-app-btn" class="browser-app-btn" href="https://alloflow.dev/app/"
            target="_blank" rel="noopener noreferrer"
@@ -250,15 +248,10 @@
           <span aria-hidden="true">&rarr;</span>
         </a>
         <p class="browser-ai-note">
-          <strong>AI is optional.</strong> Creating with AI in the browser app requires a provider key.
-        </p>
-        <p class="browser-ai-note browser-project-note">
-          Projects saved at the previous web address stay there.
-          <a href="https://alloflow-cdn.pages.dev/app/" target="_blank" rel="noopener noreferrer">Open the previous version</a>
-          to export them, then import them here.
+          <strong>AI is optional.</strong> To create with AI here, add your own provider key.
         </p>
         <details class="ai-access-details">
-          <summary>About optional AI access for contributors</summary>
+          <summary>How to add your own AI key (optional)</summary>
           <div class="ai-access-details-content">
             <p>
               In the browser app, open <strong>AI Settings</strong> and choose Google Gemini.
@@ -266,8 +259,7 @@
             </p>
             <p>
               Google currently offers a free developer tier for some models and regions;
-              availability and limits can change. Follow school or district policy, and avoid
-              personal keys on shared devices.
+              availability and limits can change. Follow school or district policy.
             </p>
             <p>
               <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini API key</a>
@@ -276,26 +268,31 @@
             </p>
           </div>
         </details>
+        <p class="browser-ai-note browser-project-note">
+          Projects saved at the previous web address stay there.
+          <a href="https://alloflow-cdn.pages.dev/app/" target="_blank" rel="noopener noreferrer">Open the previous version</a>
+          to export them, then import them here.
+        </p>
       </section>
 
       <section class="path" aria-labelledby="offline-title">
-        <p class="path-tag">Quick practice files</p>
-        <h2 id="offline-title">Offline, without AI</h2>
-        <p class="path-intro">Make a vocabulary, math-facts or word-sounds practice file in your browser. Students open it without an account or AI.</p>
+        <p class="path-tag">No account, no AI</p>
+        <h2 id="offline-title">Quick Practice &amp; Checks</h2>
+        <p class="path-intro">Make phonics, vocabulary or math practice and quick checks in your browser. Each student gets one file that works offline.</p>
         <a class="path-btn" href="packets.html">
-          Make a practice file
+          Make practice
           <span aria-hidden="true">&rarr;</span>
         </a>
         <p class="browser-ai-note">
-          Want a finished lesson to start from? <a href="library.html">Browse ready-made lessons</a>.
+          Students save a results file that you can open in a spreadsheet.
         </p>
       </section>
     </div>
 
     <p class="more-paths browser-paths-note">
-      <strong>Prefer to run AlloFlow on your computer?</strong>
-      AlloFlow Desktop runs AI on your own computer. <a href="ways-to-use.html">Compare the access paths</a> to see what it needs.
-      Just looking? <a href="try.html">Try a 60-second demo first</a>, or <a href="https://alloflow.dev/app/?example=photosynthesis">see a finished lesson in the app</a>.
+      <strong>Want AI that runs on your own computer?</strong> That is AlloFlow Desktop.
+      <a href="ways-to-use.html">Compare the ways to use AlloFlow</a>.
+      Looking for a lesson to start from? <a href="library.html">Browse ready-made lessons</a>.
     </p>
 
     <nav class="secondary-nav" aria-label="AlloFlow pages">
@@ -311,6 +308,10 @@
 
   <footer>
     <span>AlloFlow <span id="version-label">v1.38</span></span>
+    <span id="status-pill" class="status" data-state="loading">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="status-text">Checking for the latest version…</span>
+    </span>
   </footer>
 
   <span id="sr-announcer" class="sr-only" role="status" aria-live="polite"></span>
@@ -382,7 +383,6 @@
       function setStatus(state, text) {
         statusPill.setAttribute('data-state', state);
         statusText.textContent = text;
-        announcer.textContent = text;
       }
 
       function isSafeCanvasUrl(u) {
@@ -408,9 +408,9 @@
           versionLabel.textContent = 'v' + data.version;
         }
         if (source === 'live') {
-          setStatus('live', 'Live - v' + currentVersion);
+          setStatus('live', 'Up to date');
         } else {
-          setStatus('fallback', 'Offline - using bundled v' + currentVersion);
+          setStatus('fallback', 'Couldn\'t check for updates, so the button uses the saved link');
         }
       }
 

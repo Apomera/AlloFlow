@@ -22272,7 +22272,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     );
   }
 
-  if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('learningLab', { color: 'indigo',
+  if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('learningLab', {
     name: 'Learning Lab',
     label: 'Learning Lab',
     icon: '\uD83D\uDCD3',

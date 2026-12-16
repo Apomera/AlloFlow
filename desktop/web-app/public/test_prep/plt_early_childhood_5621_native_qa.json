@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T13:54:03.258Z",
+  "generatedAt": "2026-12-16T01:58:40.906Z",
   "packId": "praxis-plt-early-childhood-5621",
   "standard": {
     "label": "AlloFlow PLT Early Childhood 5621 source, structure, feedback, case-practice, linkage, and grade-band QA v2",
@@ -29,7 +29,7 @@
       "expectedCode": "5621",
       "expectedPackId": "praxis-plt-early-childhood-5621",
       "sourceItemsReviewed": 200,
-      "allItemsReviewed": 200,
+      "allItemsReviewed": 500,
       "packIdentityMisses": 0,
       "sourceItemIdentityMisses": 0,
       "foreignCodeOccurrences": 0,
@@ -43,20 +43,14 @@
     "libraryIntegrity": {
       "expectedCode": "5621",
       "officialSource": "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5621.pdf",
-      "referenceSets": 223,
-      "officialSourceReferenceSets": 223,
+      "referenceSets": 259,
+      "officialSourceReferenceSets": 259,
       "foreignCodeOccurrences": 0,
       "k6ContaminationOccurrences": 0,
       "foreignBandOccurrences": 0,
       "outOfBandOccurrences": 0,
       "negativeGates": "pass"
-    },
-    "assistantAuthoredIndependentItems": 0,
-    "independentPracticeItems": 200,
-    "distinctIndependentContentKernels": 198,
-    "parallelIndependentVariants": 2,
-    "assistantAuthoredIndependentBanks": 0,
-    "independentDiagnosticBanks": 2
+    }
   },
   "expansion": {
     "independentQuestionTarget": 500,
@@ -64,12 +58,8 @@
     "batchSize": 100,
     "learningActivityBanks": 5,
     "sourceItems": 200,
-    "assistantAuthoredIndependentItems": 0,
-    "independentPracticeItems": 200,
     "distinctSourceContentKernels": 198,
     "parallelSourceVariants": 2,
-    "distinctIndependentContentKernels": 198,
-    "parallelIndependentVariants": 2,
     "guidedReasoningItems": 300,
     "newIndependentItemsNeeded": 302,
     "structurallyReviewedItems": 500,
@@ -80,7 +70,7 @@
       "principle-justification",
       "evidence-comparison"
     ],
-    "method": "Manifest-backed independent additions passed exact artifact review, blueprint, key, distractor, feedback, source, learning-link, originality, balance, and structural validation. Remaining transformations are guided practice only.",
+    "method": "The assistant reviewed structure and answer derivation across all activities and conducted a cross-domain qualitative sample. Normalized answer-set, rationale, and reference reuse was counted as one source content kernel. The 300 transformations are approved as guided practice only, not as independent exam items.",
     "findings": []
   },
   "contentBinding": {
@@ -88,8 +78,8 @@
     "algorithm": "sha256",
     "reviewedAt": "2026-07-18",
     "sourceItemCount": 200,
-    "sourceItemsSha256": "9dd2f9094b62aaa9a6fb96565a601b338610bb9dca627ce85545f11ce449b602",
-    "learningLibrarySha256": "c069b696c31112f6c765a5f57d0ec5ec4e1f01f1b71cda3e34139b69b0e5477a",
+    "sourceItemsSha256": "f9981993ec5184c1478212f87f8db51efea657f32e57b5225830c30da7d3586d",
+    "learningLibrarySha256": "59f87ac3c4ac63d4ec935219eb6fe798c89a0b5d9488965086fd891037defc0a",
     "meaning": "Credential-specific native and learning-library QA passed against exactly these 200 source items and this learning-library artifact; final expansion activities are reviewed separately by the consolidated release QA."
   }
 }

@@ -149,7 +149,7 @@
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
       + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; media-src data: blob:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + escHtml(title) + ' — Student Refresher &amp; Practice</title>\n'
       + '<style>\n'

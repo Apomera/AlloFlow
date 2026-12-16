@@ -85,8 +85,8 @@
     },
     {
       "stem": "plt_5_9_5623",
-      "packSha256": "a0807df280a0e3f6ef7c1ccac6ba090d49fb1ac235c5fc6eaea88e4ba7e79adf",
-      "itemsSha256": "c8540498e55e9d5902445dd6f08d9539b89ae643fe10bedaaf842acee83a664b",
+      "packSha256": "02944da2cf0c227a9f16527b7d8a584205e1b325097fb23dfa33ff93ff588cdb",
+      "itemsSha256": "0c2e90aa7383cfd2d75d3232ece4d94ba6c679b5c232ffee173edd79c173bd3f",
       "learningActivities": 500,
       "reviewStatus": {
         "assistant-reviewed-guided-practice-only": 300,
@@ -273,8 +273,8 @@
     },
     {
       "stem": "special_education_learning_disabilities_5383",
-      "packSha256": "1ba72eb71120a0357ae16196ecaad662597f7afbadae9c26edbf73a5e3815775",
-      "itemsSha256": "fbae066ba061a32adefbe23398eb134c8436c20d290b7e55b820e8cafc205124",
+      "packSha256": "4b3d05b26e09c059a10dff90cfd40ad5ba2e46beab7d0001eebe6f11020b1c49",
+      "itemsSha256": "e1827e761c05781bbc013610e1c3a2e43e7a94159cdc33d9ff376066c2d89d21",
       "learningActivities": 500,
       "reviewStatus": {
         "assistant-reviewed-guided-practice-only": 300,

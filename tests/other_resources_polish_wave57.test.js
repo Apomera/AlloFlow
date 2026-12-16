@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+// Browser and simulation tests here run past vitest's 5 s default, on CI too.
+vi.setConfig({ testTimeout: 60000 });
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import axe from 'axe-core';

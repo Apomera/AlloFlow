@@ -596,26 +596,40 @@ function _alloE2T(key, fallback, params) {
           || /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?:[:/]|$)/i.test(scriptUrl)
           || (/^(\/|\.\.?\/)/.test(scriptUrl) && !/^\/\//.test(scriptUrl));
         if (!allowed) return done(new Error('Disallowed PD engine script URL.'));
-        s = document.createElement('script');
-        s.referrerPolicy = 'no-referrer';
-        if (typeof window !== 'undefined' && typeof window.__alloConfigureTrustedScript === 'function') {
-          try { window.__alloConfigureTrustedScript(s, scriptUrl); } catch (_) { s.src = scriptUrl; }
-        } else {
-          s.src = scriptUrl;
-        }
-        s.async = true;
         loadTimer = setTimeout(function () { done(new Error('Timed out loading the PD engine (pd_core_module.js).')); }, 15000);
-        s.onload = function () {
-          var tries = 0;
-          (function check() {
-            if (settled) return;
-            if (window.AlloModules && window.AlloModules.PdCore) return done(null, window.AlloModules.PdCore);
-            if (tries++ > 50) return done(new Error('PD engine loaded but did not register.'));
-            setTimeout(check, 40);
-          })();
+        var attachPd = function (targetUrl, allowFallback) {
+          s = document.createElement('script');
+          s.referrerPolicy = 'no-referrer';
+          if (typeof window !== 'undefined' && typeof window.__alloConfigureTrustedScript === 'function') {
+            try { window.__alloConfigureTrustedScript(s, targetUrl); } catch (_) { s.src = targetUrl; }
+          } else {
+            s.src = targetUrl;
+          }
+          s.async = true;
+          var retryOrFail = function (msg) {
+            if (allowFallback && typeof window !== 'undefined' && typeof window.__alloTrustedScriptFallbackUrl === 'function') {
+              var fb = window.__alloTrustedScriptFallbackUrl(PD_CORE_FALLBACK_URL);
+              if (fb && fb !== targetUrl) {
+                if (s && s.parentNode) { try { s.parentNode.removeChild(s); } catch (_) {} }
+                attachPd(fb, false);
+                return;
+              }
+            }
+            done(new Error(msg));
+          };
+          s.onload = function () {
+            var tries = 0;
+            (function check() {
+              if (settled) return;
+              if (window.AlloModules && window.AlloModules.PdCore) return done(null, window.AlloModules.PdCore);
+              if (tries++ > 50) return retryOrFail('PD engine loaded but did not register.');
+              setTimeout(check, 40);
+            })();
+          };
+          s.onerror = function () { retryOrFail('Could not load the PD engine (pd_core_module.js).'); };
+          document.head.appendChild(s);
         };
-        s.onerror = function () { done(new Error('Could not load the PD engine (pd_core_module.js).')); };
-        document.head.appendChild(s);
+        attachPd(scriptUrl, true);
       } catch (err) { done(err); }
     }).catch(function (err) {
       // Don't cache a rejected promise — clear it so a later action can retry.

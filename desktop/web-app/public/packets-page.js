@@ -422,6 +422,16 @@
     if (quickNaming) extras.appendChild(quickNaming);
     more.appendChild(extras);
     row.appendChild(more);
+    // 2026-12-15: on a phone the Save row sits below these options. Repeat Save under "The file is ready".
+    var readyHead = Array.prototype.filter.call(sheet.querySelectorAll('h3'), function (h) { return h.textContent.trim() === 'The file is ready'; })[0];
+    var saveNear = null;
+    if (readyHead) {
+      saveNear = node('button', 'btn btn-primary save-near no-print', String(save.textContent || 'Save the file').trim());
+      saveNear.style.marginTop = '12px';
+      saveNear.hidden = true;
+      saveNear.addEventListener('click', function () { if (!save.hidden && !save.disabled) save.click(); });
+      readyHead.parentNode.appendChild(saveNear);
+    }
     // Practice now and Add to Unit Playlist arrive only after a successful build.
     function collectActions() {
       var hint = sheet.querySelector('#practice-now-hint');
@@ -432,6 +442,10 @@
     }
     function sync() {
       picker.hidden = save.hidden;
+      if (saveNear) {
+        saveNear.hidden = save.hidden || !!save.disabled;
+        saveNear.textContent = String(save.textContent || 'Save the file').trim();
+      }
       var named = names && !!names.value.trim();
       var url = preview.getAttribute('href') || '';
       var ready = !preview.hidden && !preview.disabled && (runner || /^packets-try\.html#blob:/.test(url));
@@ -481,7 +495,7 @@
     new window.MutationObserver(collectActions).observe(row, { childList: true });
     var availability = new window.MutationObserver(sync);
     availability.observe(preview, { attributes: true, attributeFilter: ['href', 'hidden', 'disabled'] });
-    availability.observe(save, { attributes: true, attributeFilter: ['hidden'] });
+    availability.observe(save, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
     if (scriptSrc) availability.observe(scriptSrc, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
     if (teachSrc) availability.observe(teachSrc, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
     if (names) names.addEventListener('input', function () {

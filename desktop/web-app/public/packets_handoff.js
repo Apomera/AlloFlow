@@ -3931,7 +3931,7 @@
         '</ul></div>\n'
       : '';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">' + esc(guide.name) + ' &middot; CRA Direct Instruction (For the adult; do not hand to the student.)</p>\n' +
@@ -3991,7 +3991,7 @@
       }).join('') + '</ul>'
       : '';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p>' + esc(guide.name) + ' &middot; Quick Naming Math Warm-Up (For the adult.)</p>\n' +
@@ -4072,7 +4072,7 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(String(it.prompt || it.word || ('Task ' + (idx + 1))).trim()) + '</strong></span><span class="tally">[ + ] [ \u2212 ]</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">' + esc(guide.name) + ' &middot; STEM Math Direct Instruction (For the adult; do not hand to the student.)</p>\n' +
@@ -4185,7 +4185,7 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(String(it.prompt || it.word || ('Scenario ' + (idx + 1))).trim()) + '</strong></span><span class="tally">[ + ] [ \u2212 ]</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">' + esc(guide.name) + ' &middot; Functional Life Skills Direct Instruction (For the adult / job coach.)</p>\n' +
@@ -4241,7 +4241,7 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(ph) + '</strong> &mdash; point to each symbol naturally while speaking the full sentence</span><span class="tally">[ ] Modeled &nbsp; [ ] Student initiated</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
       '<title>' + esc('AAC Partner Modeling Script (ALS): ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>AAC Partner Modeling Script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">Aided Language Stimulation (ALS) Guide &middot; For communication partners, teachers, and families</p>\n' +
@@ -4286,7 +4286,7 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(typeof st === 'string' ? st : (st.text || st.label || '')) + '</strong></span><span class="tally">[ ] Modeled &nbsp; [ ] Rehearsed calm</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
       '<title>' + esc('Teach-When-Calm Coaching Script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teach-When-Calm Coaching Script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">Direct Instruction for Executive Function &amp; Regulation &middot; Non-scored, private student toolkit</p>\n' +
@@ -4335,7 +4335,7 @@
       return '<li><span><strong>' + (idx + 1) + '. ' + esc(p) + '</strong>' + (ans ? '<br><small>' + esc(ans) + '</small>' : '') + '</span><span class="tally">[ + ] [ \u2212 ]</span></li>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; object-src \'none\'">\n' +
       '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
       '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
       '<p class="sub">Compiled ' + esc(kind) + ' &middot; Direct Instruction Launch Guide (For the teacher.)</p>\n' +

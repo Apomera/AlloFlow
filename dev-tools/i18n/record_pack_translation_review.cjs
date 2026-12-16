@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const L = require('./lang_src_lib.cjs');
+const { readFullLangPack } = require('./lang_pack_io.cjs');
 
 const argv = process.argv.slice(2);
 const APPLY = argv.includes('--apply');
@@ -73,8 +74,9 @@ if (!errors.length) {
   const mirrorRaw = fs.readFileSync(mirrorPath, 'utf8');
   if (rootRaw !== mirrorRaw) errors.push(`${slug}: root and deploy mirror are not byte-identical`);
   try {
-    pack = L.flatten(JSON.parse(rootRaw.replace(/^\uFEFF/, '')));
-    mirrorPack = L.flatten(JSON.parse(mirrorRaw.replace(/^\uFEFF/, '')));
+    // Merged with the lang/stem shards, which hold the STEM strings and override the core file.
+    pack = L.flatten(readFullLangPack(slug, { langDir: L.LANG_DIR }));
+    mirrorPack = L.flatten(readFullLangPack(slug, { langDir: MIRROR_DIR }));
     staleForPack = L.computeStaleness({ slugs: [slug] }).perPack[slug] || {};
   } catch (error) {
     errors.push(`${slug}: could not parse the root/mirror pack (${error.message})`);

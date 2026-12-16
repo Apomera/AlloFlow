@@ -160,7 +160,7 @@ const audiology_5343 = [
       'Apply Standard Precautions, state-of-patient-location telehealth licensure rules, and the EBP triad (evidence, clinical expertise, client values) to every service plan.',
     ],
     formulas: [
-      'FDA 21 CFR 801.422 hearing-aid rules: OTC devices apply only to adults 18 and older with perceived mild-to-moderate loss; red flags requiring medical referral include ear deformity, drainage, sudden or asymmetric loss, dizziness, ear pain, cerumen impaction, or an air-bone gap of 15 dB or more.',
+      'FDA hearing-aid rules (21 CFR 800.30 OTC; 21 CFR 801.422 prescription): OTC devices apply only to adults 18 and older with perceived mild-to-moderate loss; red flags requiring medical referral include ear deformity, drainage, sudden or asymmetric loss, dizziness, ear pain, cerumen impaction, or an air-bone gap of 15 dB or more.',
       'IDEA 34 CFR 300.113 & Part C/B split: Part C (birth to 3) uses an IFSP; Part B (ages 3 to 21) uses an IEP and requires routine checks that hearing aids and external CI components function, while internal implant surgery/mapping stays medical.',
       'FERPA vs HIPAA boundary: HIPAA covers clinical PHI with TPO and minimum-necessary safeguards; FERPA governs student audiologic records held by public schools, requiring parent consent for external release unless a statutory exception applies.',
       'Spaulding infection-control tiers: critical items (sterile tissue) require sterilization, semi-critical items (specula, probe tips touching cerumen/non-intact skin) require high-level disinfection or single-use disposal, and non-critical surfaces require EPA-registered disinfection.',
@@ -198,7 +198,7 @@ const speech_language_pathology_5331 = [
     ],
     formulas: [
       'Core cranial nerves: CN V (mastication/anterior tongue sensation), CN VII (labial seal/facial expression), CN IX (posterior tongue/pharyngeal sensation), CN X (velopharyngeal closure, pharyngeal swallow, intrinsic larynx via SLN/RLN), and CN XII (tongue movement).',
-      'Early speech-language benchmarks: first words near 12 months, 50-plus words and 2-word combinations by 18 to 24 months, and intelligibility to unfamiliar listeners near 50% at age 2, 75% at age 3, and 90 to 100% by age 4.',
+      'Early speech-language benchmarks: first words near 12 months, 50-plus words and 2-word combinations by 18 to 24 months, and contemporary empirical speech intelligibility norms to unfamiliar listeners (Hustad et al., 2021 / ASHA Practice Portal) reaching ~50% around 36 months, ~75% around 48 months, and ~90%+ by 60 months (whereas older clinical rules of thumb cited 50%/75%/90% a year earlier).',
       'Aphasia and motor-speech differentials: Broca (nonfluent, spared comprehension, poor repetition) vs Wernicke (fluent jargon, poor comprehension/repetition) vs Conduction (fluent, spared comprehension, poor repetition); CAS/AOS shows inconsistent errors and prosodic/coarticulatory breakdown without muscle weakness.',
       "Bilingual and legal standards (ASHA & IDEA 34 CFR 300.304): a true language disorder must manifest in both L1 and L2; evaluations must be nondiscriminatory, administered in the student's primary language/mode, and never interpreted by untrained family members.",
     ],
@@ -302,7 +302,7 @@ const school_psychologist_5403 = [
       'Select the consultation model (Behavioral, Conjoint Behavioral, Mental Health, or Instructional) that best matches whether the barrier is skill-based, ecological, or home-school aligned.',
     ],
     formulas: [
-      'Score scales and reliability: Standard Scores (M=100, SD=15), T-scores (M=50, SD=10; BASC-3 60 to 69 At-Risk, 70+ Clinically Significant), Scaled Scores (M=10, SD=3); Salvia/Ysseldyke benchmarks require r at least 0.80 for screening and 0.90 for high-stakes eligibility.',
+      'Score scales and reliability: Standard Scores (M=100, SD=15), T-scores (M=50, SD=10; BASC-3 Clinical scales: 60 to 69 At-Risk, 70+ Clinically Significant; Adaptive scales inverted: 31 to 40 At-Risk, <=30 Clinically Significant), Scaled Scores (M=10, SD=3); Salvia/Ysseldyke benchmarks require r at least 0.80 for screening and 0.90 for high-stakes eligibility.',
       'RIOT/ICEL and SEM: combine Review, Interview, Observe, and Test across Instruction, Curriculum, Environment, and Learner; compute SEM as SD times square root of (1 minus r) to report 95% confidence bands (±1.96 SEM).',
       'Behavioral Consultation (Bergan & Kratochwill) 4 stages: Problem Identification, Problem Analysis, Plan Implementation, and Plan Evaluation; Conjoint Behavioral Consultation (CBC) partners parents and teachers jointly across settings.',
       'Cummins ELL proficiency benchmarks: BICS (conversational fluency) develops in roughly 1 to 3 years, whereas CALP (academic language) requires 5 to 7 or more years—never mistake fluent BICS for academic English readiness.',

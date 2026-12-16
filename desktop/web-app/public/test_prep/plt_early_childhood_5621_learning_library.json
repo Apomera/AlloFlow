@@ -1921,7 +1921,7 @@
             "answerLabel": "Best pedagogical decision",
             "explanationLabel": "Evidence-based rationale",
             "title": "Clarifying Percentiles, Grade Equivalents, and Skewed Class Data",
-            "clinicalDescription": "At spring conferences, a second-grade parent thinks a 60th percentile reading rank means a failing 60% score, while another assumes a 4.2 grade-equivalent score warrants skipping straight to fourth-grade math. Meanwhile, two extreme low outliers pull the class mean well below the typical score.",
+            "clinicalDescription": "At spring conferences, a second-grade parent thinks a 60th percentile reading rank means a failing 60% score, while another assumes a 3.2 grade-equivalent score warrants skipping straight to third-grade math. Meanwhile, two extreme low outliers pull the class mean well below the typical score.",
             "diagnosis": "Explain percentiles as norm-group standing and grade equivalents as second-grade item performance, and share the class median alongside score spread.",
             "explanation": "Clear measurement communication prevents misplacement: percentile ranks show relative peer standing rather than percent correct, and grade equivalents do not prove mastery of higher-grade standards. Reporting the median with variation avoids outlier distortion when summarizing skewed class results."
           }
@@ -1993,7 +1993,7 @@
             "The student demonstrated independent mastery across approximately 75 percent of the grade-level curriculum standards measured on the test blueprint.",
             "The student answered exactly 75 individual raw test items accurately during the timed standardized assessment administration across all subtests.",
             "The score was as high as or higher than the scores of approximately 75 percent of the relevant peer group, not that 75 percent of items were correct.",
-            "The student is currently performing at grade 7.5 across core classroom reading, language, and mathematics expectations compared with typical classmates."
+            "The student is currently performing at grade 2.5 across core classroom reading, language, and mathematics expectations compared with typical classmates."
           ],
           "answerIndex": 2,
           "rationale": "Percentile rank indicates relative standing within the specified norm group and must not be confused with percent correct, mastery, or a grade-equivalent score.",
@@ -2702,7 +2702,7 @@
             "Apply viewpoint-neutral district policy, protect safety and nondiscrimination, and consult leadership."
           ],
           "answerIndex": 3,
-          "rationale": "School speech and forum questions are fact specific; educators use current policy and qualified authority while avoiding viewpoint discrimination and protecting lawful safety boundaries. Note that the federal Equal Access Act (20 U.S.C. § 4071) specifically governs public secondary schools, whereas First Amendment viewpoint-neutrality principles govern public school facilities opened to outside or noncurricular groups at any grade level.",
+          "rationale": "School speech and forum questions are fact specific; educators use current policy and qualified authority while avoiding viewpoint discrimination and protecting lawful safety boundaries. Note that First Amendment viewpoint-neutrality principles govern public school facilities opened to outside or noncurricular groups at any grade level, whereas the federal Equal Access Act (20 U.S.C. § 4071) does not reach preschool or primary-grade student groups.",
           "references": [
             "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5621.pdf",
             "https://ccsso.org/sites/default/files/2017-11/InTASC_Model_Core_Teaching_Standards_2011.pdf",
@@ -5188,7 +5188,7 @@
       "domainId": "professional-development-leadership-community",
       "domain": "Professional Development, Leadership, and Community",
       "front": "A student club requests access to a school forum that is open to other noncurricular groups. What is the teacher’s best first step?",
-      "back": "Apply current viewpoint-neutral school policy, protect safety and nondiscrimination, and consult leadership (First Amendment viewpoint-neutrality principles apply across grade levels; the federal Equal Access Act specifically covers public secondary schools).",
+      "back": "Apply current viewpoint-neutral school policy, protect safety and nondiscrimination, and consult leadership (First Amendment viewpoint-neutrality principles apply across grade levels; the federal Equal Access Act does not reach preschool or primary-grade student groups).",
       "reviewStatus": "source-reviewed-editorial-pass",
       "references": [
         "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5621.pdf",
@@ -6381,6 +6381,7 @@
       },
       "reviewStatus": "source-reviewed-editorial-pass",
       "references": [
+        "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5621.pdf",
         "https://sites.ed.gov/idea/regs/b/d/300.304",
         "https://www.ed.gov/laws-and-policy/civil-rights-laws/disability-discrimination"
       ]
@@ -6477,6 +6478,7 @@
       },
       "reviewStatus": "source-reviewed-editorial-pass",
       "references": [
+        "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5621.pdf",
         "https://ccsso.org/sites/default/files/2017-11/InTASC_Model_Core_Teaching_Standards_2011.pdf",
         "https://ies.ed.gov/ncee/wwc/PracticeGuide/31/Published"
       ]
@@ -6863,6 +6865,7 @@
       },
       "reviewStatus": "source-reviewed-editorial-pass",
       "references": [
+        "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5621.pdf",
         "https://ccsso.org/sites/default/files/2017-11/InTASC_Model_Core_Teaching_Standards_2011.pdf",
         "https://ies.ed.gov/ncee/wwc/PracticeGuides"
       ]
@@ -6895,6 +6898,7 @@
       },
       "reviewStatus": "source-reviewed-editorial-pass",
       "references": [
+        "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5621.pdf",
         "https://ccsso.org/sites/default/files/2017-11/InTASC_Model_Core_Teaching_Standards_2011.pdf",
         "https://www.ed.gov/laws-and-policy/civil-rights-laws/race-color-and-national-origin-discrimination/race-color-and-national-origin-discrimination-key-issues/equal-education-opportunities-english"
       ]
@@ -6991,6 +6995,7 @@
       },
       "reviewStatus": "source-reviewed-editorial-pass",
       "references": [
+        "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5621.pdf",
         "https://sites.ed.gov/idea/idea-files/rts-qa-child-find-part-b-08-24-2021/",
         "https://www.ed.gov/laws-and-policy/civil-rights-laws/disability-discrimination"
       ]

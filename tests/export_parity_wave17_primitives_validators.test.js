@@ -136,7 +136,7 @@ describe('Wave 17 — Canonical AlloExportPrimitives, CI Hygiene Gate & Structur
     });
     expect(output).toContain('[export-hygiene] PASS');
     expect(output).toContain('0 hygiene violations');
-  }, 30000);
+  }, 120_000); // 2026-12-15: runs check_export_hygiene.cjs over the whole tree: ~10 s idle, 35-66 s on a busy machine.
 
   it('validates real DOCX ZIP package structure and well-formed OOXML from packets_docx.js', async () => {
     const docxApi = require(path.join(ROOT, 'packets_docx.js'));

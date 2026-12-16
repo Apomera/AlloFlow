@@ -3870,7 +3870,7 @@ function __alloAST(k, fb) {
 
   // ── REGISTER TOOL ──
   // ══════════════════════════════════════════════════════════════
-  window.StemLab.registerTool('archStudio', { color: 'amber',
+  window.StemLab.registerTool('archStudio', {
     name: 'Architecture Studio',
     label: 'Architecture Studio',
     icon: '\uD83C\uDFD7\uFE0F',

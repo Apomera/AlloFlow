@@ -136,7 +136,7 @@
     }
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>Family Practice Note — ' + escHtml(title) + '</title>\n' +
       '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:16px auto;max-width:760px;line-height:1.4}' +
@@ -216,7 +216,7 @@
     }
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(docTitle) + '</title>\n' +
       '<style>@page{size:letter;margin:10mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:14px auto;max-width:760px;line-height:1.4}' +
@@ -595,7 +595,7 @@
       : '';
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>Session Summary — ' + escHtml(studio) + '</title>\n'
       + '<style>@page{size:letter;margin:12mm}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:0;padding:12mm;line-height:1.45;background:#fff}'

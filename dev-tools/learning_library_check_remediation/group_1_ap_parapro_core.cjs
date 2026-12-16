@@ -236,7 +236,7 @@ module.exports = {
     },
     'parapro-ch-12-check-3': {
       prompt:
-        'When coaching a young writer on a narrative draft, which question best supports elaboration?',
+        'When coaching a young writer who drafted the bare sentence "The room was messy," which question best supports elaboration?',
     },
   },
 

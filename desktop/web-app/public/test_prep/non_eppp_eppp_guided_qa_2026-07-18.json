@@ -122,7 +122,7 @@
   },
   "snapshot": {
     "algorithm": "sha256",
-    "sha256": "68598118c88c67ec366bccaeca0385a7240c5e6c33157050f7fc52a8ad7845a1",
+    "sha256": "68604add0843992f85ed7e09572184cf03207ca74c994909d1c9518a883775ef",
     "dependencyCount": 125,
     "dependencies": [
       {
@@ -351,23 +351,23 @@
       },
       {
         "path": "test_prep/plt_5_9_5623_learning_library_qa.json",
-        "sha256": "82ea49e27299cb913e6db44a36546177faa31c246a46184ccd1e801cd26f29be"
+        "sha256": "84c5e88329c4973b61b0ae80b772a0c85e754f9909635d3ede705ed61b3e7740"
       },
       {
         "path": "test_prep/plt_5_9_5623_learning_library.json",
-        "sha256": "abe278eb1548755bbab0a4c76a42abdb1d2f538a9c86bba6144eaec38f464e21"
+        "sha256": "96aa18fe98bd1778f64f1157f8d8a11c7d940ea93cbfdc8948ba192247a065b2"
       },
       {
         "path": "test_prep/plt_5_9_5623_native_qa.json",
-        "sha256": "ede69f93d4a4f5baad116b16cd64444d1b699af18267d771c0d6ca81b0f6e811"
+        "sha256": "b51ca743594f8f49c561b8d1949b007d124e1432da9c8d4739d4da7f4466bdaa"
       },
       {
         "path": "test_prep/plt_5_9_5623_pack.json",
-        "sha256": "a0807df280a0e3f6ef7c1ccac6ba090d49fb1ac235c5fc6eaea88e4ba7e79adf"
+        "sha256": "02944da2cf0c227a9f16527b7d8a584205e1b325097fb23dfa33ff93ff588cdb"
       },
       {
         "path": "test_prep/plt_7_12_5624_learning_library_qa.json",
-        "sha256": "f2f01ea26026f133d5dac8ca5750c1a874a5836277ab9dca0cf13fa32b19ec88"
+        "sha256": "56b3de9a98442693e560dfcc34c219d199e4bc96b1510215ded87bac7d0c84cd"
       },
       {
         "path": "test_prep/plt_7_12_5624_learning_library.json",
@@ -375,7 +375,7 @@
       },
       {
         "path": "test_prep/plt_7_12_5624_native_qa.json",
-        "sha256": "1a5cf1fbe2a9796b0a69dd8852c85f815e7cd4e0ec82777ad1a87ea7bb567a90"
+        "sha256": "d53bf3cab19870fc1a1de3ae726de8c18469e6d190bc88e7e0acc9c88a26f1f3"
       },
       {
         "path": "test_prep/plt_7_12_5624_pack.json",
@@ -383,15 +383,15 @@
       },
       {
         "path": "test_prep/plt_early_childhood_5621_learning_library_qa.json",
-        "sha256": "946521f37dc34585b3c3745ae80e1b0345eb0383e6ab218345d128530c39c374"
+        "sha256": "98da065f8a9403e7e832eee128d42bcbd19bd81279dd30bf9c8aec58cad6c239"
       },
       {
         "path": "test_prep/plt_early_childhood_5621_learning_library.json",
-        "sha256": "c069b696c31112f6c765a5f57d0ec5ec4e1f01f1b71cda3e34139b69b0e5477a"
+        "sha256": "59f87ac3c4ac63d4ec935219eb6fe798c89a0b5d9488965086fd891037defc0a"
       },
       {
         "path": "test_prep/plt_early_childhood_5621_native_qa.json",
-        "sha256": "a26d35c1df876c1f81a834f8caaffbbb16d31fda8bb7c964b17f9491e22d4619"
+        "sha256": "a0b1bdf65801c22b42e0ff51f169c7fa157612bfd35b4ab14c23aee918ba7d01"
       },
       {
         "path": "test_prep/plt_early_childhood_5621_pack.json",
@@ -575,7 +575,7 @@
       },
       {
         "path": "test_prep/special_education_learning_disabilities_5383_pack.json",
-        "sha256": "1ba72eb71120a0357ae16196ecaad662597f7afbadae9c26edbf73a5e3815775"
+        "sha256": "4b3d05b26e09c059a10dff90cfd40ad5ba2e46beab7d0001eebe6f11020b1c49"
       },
       {
         "path": "test_prep/special_education_severe_profound_5547_learning_library_qa.json",
@@ -5759,42 +5759,6 @@
       "itemNumber": 500,
       "check": "review-tier-honesty",
       "message": "Independent addition lacks approved independent-practice provenance."
-    },
-    {
-      "stem": "plt_5_9_5623",
-      "scope": "pack-or-library",
-      "check": "native-and-library-qa",
-      "message": "native QA is not bound to the released source items and learning library."
-    },
-    {
-      "stem": "plt_5_9_5623",
-      "scope": "pack-or-library",
-      "check": "native-and-library-qa",
-      "message": "learning-library QA is not bound to the released source items and learning library."
-    },
-    {
-      "stem": "plt_7_12_5624",
-      "scope": "pack-or-library",
-      "check": "native-and-library-qa",
-      "message": "native QA is not bound to the released source items and learning library."
-    },
-    {
-      "stem": "plt_7_12_5624",
-      "scope": "pack-or-library",
-      "check": "native-and-library-qa",
-      "message": "learning-library QA is not bound to the released source items and learning library."
-    },
-    {
-      "stem": "plt_early_childhood_5621",
-      "scope": "pack-or-library",
-      "check": "native-and-library-qa",
-      "message": "native QA is not bound to the released source items and learning library."
-    },
-    {
-      "stem": "plt_early_childhood_5621",
-      "scope": "pack-or-library",
-      "check": "native-and-library-qa",
-      "message": "learning-library QA is not bound to the released source items and learning library."
     },
     {
       "stem": "plt_k6_5622",
@@ -11167,10 +11131,10 @@
       "stem": "plt_5_9_5623",
       "packId": "praxis-plt-grades-5-9-5623",
       "title": "PLT: Grades 5–9 (5623)",
-      "packSha256": "a0807df280a0e3f6ef7c1ccac6ba090d49fb1ac235c5fc6eaea88e4ba7e79adf",
-      "learningLibrarySha256": "abe278eb1548755bbab0a4c76a42abdb1d2f538a9c86bba6144eaec38f464e21",
-      "nativeQaSha256": "ede69f93d4a4f5baad116b16cd64444d1b699af18267d771c0d6ca81b0f6e811",
-      "learningLibraryQaSha256": "82ea49e27299cb913e6db44a36546177faa31c246a46184ccd1e801cd26f29be",
+      "packSha256": "02944da2cf0c227a9f16527b7d8a584205e1b325097fb23dfa33ff93ff588cdb",
+      "learningLibrarySha256": "96aa18fe98bd1778f64f1157f8d8a11c7d940ea93cbfdc8948ba192247a065b2",
+      "nativeQaSha256": "b51ca743594f8f49c561b8d1949b007d124e1432da9c8d4739d4da7f4466bdaa",
+      "learningLibraryQaSha256": "84c5e88329c4973b61b0ae80b772a0c85e754f9909635d3ede705ed61b3e7740",
       "learningActivities": 500,
       "originalSourceItems": 200,
       "assistantAuthoredIndependentItems": 0,
@@ -11210,7 +11174,7 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 2,
+      "hardFindingCount": 0,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11223,7 +11187,7 @@
         "incorrect-option-full-key-echo": 0
       },
       "priorityWarnings": [],
-      "structuralVerdict": "fail-hard-qa",
+      "structuralVerdict": "pass",
       "contentDistinctnessVerdict": "reviewed-gap-open",
       "crossPackSharedResponseKernels": 148
     },
@@ -11233,8 +11197,8 @@
       "title": "PLT: Grades 7–12 (5624)",
       "packSha256": "b41b809d447e3a443d250f0184b98993f62834a1adf1497fa8b648e85d8f923c",
       "learningLibrarySha256": "1189b88214d1d5eb538ae1b3ae3cb0794a9f2da20a6e28dce807157ccd9f020e",
-      "nativeQaSha256": "1a5cf1fbe2a9796b0a69dd8852c85f815e7cd4e0ec82777ad1a87ea7bb567a90",
-      "learningLibraryQaSha256": "f2f01ea26026f133d5dac8ca5750c1a874a5836277ab9dca0cf13fa32b19ec88",
+      "nativeQaSha256": "d53bf3cab19870fc1a1de3ae726de8c18469e6d190bc88e7e0acc9c88a26f1f3",
+      "learningLibraryQaSha256": "56b3de9a98442693e560dfcc34c219d199e4bc96b1510215ded87bac7d0c84cd",
       "learningActivities": 500,
       "originalSourceItems": 200,
       "assistantAuthoredIndependentItems": 0,
@@ -11274,7 +11238,7 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 2,
+      "hardFindingCount": 0,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11287,7 +11251,7 @@
         "incorrect-option-full-key-echo": 0
       },
       "priorityWarnings": [],
-      "structuralVerdict": "fail-hard-qa",
+      "structuralVerdict": "pass",
       "contentDistinctnessVerdict": "reviewed-gap-open",
       "crossPackSharedResponseKernels": 128
     },
@@ -11296,9 +11260,9 @@
       "packId": "praxis-plt-early-childhood-5621",
       "title": "PLT: Early Childhood (5621)",
       "packSha256": "6bd011aa0e6112e2ec65ce6bd5dcbf5a1bf587461bd6b8ce5d5df8a0e3f1cc42",
-      "learningLibrarySha256": "c069b696c31112f6c765a5f57d0ec5ec4e1f01f1b71cda3e34139b69b0e5477a",
-      "nativeQaSha256": "a26d35c1df876c1f81a834f8caaffbbb16d31fda8bb7c964b17f9491e22d4619",
-      "learningLibraryQaSha256": "946521f37dc34585b3c3745ae80e1b0345eb0383e6ab218345d128530c39c374",
+      "learningLibrarySha256": "59f87ac3c4ac63d4ec935219eb6fe798c89a0b5d9488965086fd891037defc0a",
+      "nativeQaSha256": "a0b1bdf65801c22b42e0ff51f169c7fa157612bfd35b4ab14c23aee918ba7d01",
+      "learningLibraryQaSha256": "98da065f8a9403e7e832eee128d42bcbd19bd81279dd30bf9c8aec58cad6c239",
       "learningActivities": 500,
       "originalSourceItems": 200,
       "assistantAuthoredIndependentItems": 0,
@@ -11338,7 +11302,7 @@
         "uniqueReferences": 4,
         "distinctIndependentReferenceBundles": 1
       },
-      "hardFindingCount": 2,
+      "hardFindingCount": 0,
       "warningItemCount": 0,
       "warningCounts": {
         "short-prompt": 0,
@@ -11351,7 +11315,7 @@
         "incorrect-option-full-key-echo": 0
       },
       "priorityWarnings": [],
-      "structuralVerdict": "fail-hard-qa",
+      "structuralVerdict": "pass",
       "contentDistinctnessVerdict": "reviewed-gap-open",
       "crossPackSharedResponseKernels": 43
     },
@@ -12006,7 +11970,7 @@
       "stem": "special_education_learning_disabilities_5383",
       "packId": "praxis-special-education-learning-disabilities-5383",
       "title": "Teaching Students with Learning Disabilities (5383)",
-      "packSha256": "1ba72eb71120a0357ae16196ecaad662597f7afbadae9c26edbf73a5e3815775",
+      "packSha256": "4b3d05b26e09c059a10dff90cfd40ad5ba2e46beab7d0001eebe6f11020b1c49",
       "learningLibrarySha256": "80b3b53475b11a8afb0f5d894081b89579562f559700d0416d41a64a0237ae90",
       "nativeQaSha256": "42b498a5dc0972c2a8393537768355dcdf39f86a7c5a5953c28af11b8aa21b77",
       "learningLibraryQaSha256": "3a764ea8edd0b9d9ba0cb642fe6cbbd831ff08372a94617b6587a4c4c201bdeb",

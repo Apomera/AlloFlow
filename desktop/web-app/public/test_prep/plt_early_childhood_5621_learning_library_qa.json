@@ -1,6 +1,6 @@
 {
-  "visibility": "public",
   "version": "1.0.0",
+  "visibility": "public",
   "schemaVersion": 1,
   "libraryId": "praxis-plt-early-childhood-5621-learning-library",
   "packId": "praxis-plt-early-childhood-5621",
@@ -11,8 +11,8 @@
   "summary": {
     "chapters": 12,
     "sections": 48,
-    "diagrams": 0,
-    "diagramPlacements": 0,
+    "diagrams": 12,
+    "diagramPlacements": 12,
     "knowledgeChecks": 60,
     "flashcards": 75,
     "memoryAids": 20,
@@ -22,11 +22,20 @@
     "sourceReviewedMemoryAids": 20,
     "sourceReviewedConstructedResponseWorkshops": 8,
     "editorialReviewedSourcePendingMemoryAids": 0,
+    "glossaryTerms": 24,
+    "appliedCases": 12,
+    "quickReferenceCards": 4,
+    "misconceptionPlaybooks": 6,
+    "studySessions": 14,
+    "sourceCatalogCount": 12,
+    "unitReviewRoutes": 12,
+    "reviewLadders": 3,
+    "practiceForms": 3,
     "packIntegrity": {
       "expectedCode": "5621",
       "expectedPackId": "praxis-plt-early-childhood-5621",
       "sourceItemsReviewed": 200,
-      "allItemsReviewed": 200,
+      "allItemsReviewed": 500,
       "packIdentityMisses": 0,
       "sourceItemIdentityMisses": 0,
       "foreignCodeOccurrences": 0,
@@ -40,8 +49,8 @@
     "libraryIntegrity": {
       "expectedCode": "5621",
       "officialSource": "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5621.pdf",
-      "referenceSets": 223,
-      "officialSourceReferenceSets": 223,
+      "referenceSets": 259,
+      "officialSourceReferenceSets": 259,
       "foreignCodeOccurrences": 0,
       "k6ContaminationOccurrences": 0,
       "foreignBandOccurrences": 0,
@@ -56,8 +65,8 @@
     "algorithm": "sha256",
     "reviewedAt": "2026-07-18",
     "sourceItemCount": 200,
-    "sourceItemsSha256": "9dd2f9094b62aaa9a6fb96565a601b338610bb9dca627ce85545f11ce449b602",
-    "learningLibrarySha256": "c069b696c31112f6c765a5f57d0ec5ec4e1f01f1b71cda3e34139b69b0e5477a",
+    "sourceItemsSha256": "f9981993ec5184c1478212f87f8db51efea657f32e57b5225830c30da7d3586d",
+    "learningLibrarySha256": "59f87ac3c4ac63d4ec935219eb6fe798c89a0b5d9488965086fd891037defc0a",
     "meaning": "Credential-specific native and learning-library QA passed against exactly these 200 source items and this learning-library artifact; final expansion activities are reviewed separately by the consolidated release QA."
   }
 }

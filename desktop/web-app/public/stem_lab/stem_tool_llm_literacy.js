@@ -3933,7 +3933,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
     slot.impl = impl;
     return slot.Type;
   }
-  window.StemLab.registerTool('llmLiteracy', { color: 'purple',
+  window.StemLab.registerTool('llmLiteracy', {
     name: 'AI Literacy Lab',
     title: 'AI Literacy Lab',
     label: 'AI Literacy Lab',

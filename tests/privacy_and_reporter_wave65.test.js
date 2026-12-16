@@ -22,10 +22,15 @@ function fakeKv() {
 }
 
 describe('Priority 3.1, 3.2, 3.4 — Privacy wording, Personal AI key notice, and Choices-only Problem Reporter', () => {
-  it('3.1: states "AlloFlow doesn\'t keep student work or records on its servers." consistently', () => {
-    const line = "AlloFlow doesn't keep student work or records on its servers.";
-    for (const file of ['README.md', 'index.html', 'ways-to-use.html', 'docs/DATA_PRIVACY_POSTURE.md']) {
+  it('3.1: states "AlloFlow does not operate a central student records database." consistently', () => {
+    // 2026-12-12 the site moved to this narrower claim: shared results, Live Sessions and the
+    // intake worker do pass through servers, so "doesn't keep student work on its servers" overstated it.
+    const line = 'AlloFlow does not operate a central student records database.';
+    for (const file of ['README.md', 'index.html', 'trust.html', 'docs/DATA_PRIVACY_POSTURE.md']) {
       expect(read(file), file).toContain(line);
+    }
+    for (const file of ['README.md', 'index.html', 'ways-to-use.html', 'trust.html', 'docs/DATA_PRIVACY_POSTURE.md']) {
+      expect(read(file), file).not.toContain("doesn't keep student work or records on its servers");
     }
     expect(read('packets-feedback.html')).toContain('14 days');
   });

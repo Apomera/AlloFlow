@@ -86,7 +86,8 @@ describe('Round 14 (Waves 48–50) Runtime Loaders, Offline Packets & Core API/D
     const piperSrc = readRepo('piper_tts_loader.js');
     expect(piperSrc).toContain('function _isRemoteBlocked()');
     expect(piperSrc).toContain('window.__alloStudentAiDisabled === true');
-    expect(piperSrc).toContain('return tryStoredVoice();');
+    expect(piperSrc).toContain('if (await tryStoredVoice()) return true;');
+    expect(piperSrc).toContain('return _failed(\'offline\');');
 
     const sdWin = { __alloOfflineOnly: true };
     vm.runInNewContext(readRepo('sd_turbo_loader.js'), { window: sdWin, console, navigator: {}, Promise });

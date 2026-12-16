@@ -15372,7 +15372,7 @@ function createWordSoundsTeachingFocus() {
             var ta = doc.createElement('textarea');
             ta.value = String(txt);
             ta.readOnly = true;
-            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+            ta.className = 'pc-copy-buffer';
             doc.body.appendChild(ta);
             ta.focus();
             ta.select();
@@ -15732,7 +15732,7 @@ function createWordSoundsTeachingFocus() {
               var ta = doc.createElement('textarea');
               ta.value = summaryText;
               ta.readOnly = true;
-              ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+              ta.className = 'pc-copy-buffer';
               doc.body.appendChild(ta);
               ta.focus();
               ta.select();

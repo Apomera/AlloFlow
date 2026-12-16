@@ -116,6 +116,12 @@
         .student-start p, .student-finish p, .student-finish li, .student-copy { margin: 10px 0; line-height: 1.6; font-size: 1rem; }
         .student-start .btn-primary { margin-top: 6px; white-space: normal; }
         .student-tip { margin-block: 20px; line-height: 1.6; }
+        .student-video { max-width: 560px; margin: 0 0 24px; }
+        #main-content .card .student-copy { font-size: .98rem; line-height: 1.55; margin: 6px 0 0; }
+        @media (max-width: 640px) {
+            #main-content .card { padding: 16px 18px; }
+            #main-content :is(.grid-3, div[style*="display:grid"]) { gap: 12px !important; }
+        }
         .student-finish { background: var(--site-surface, #eff6ff); border: 1px solid #a5b4fc; border-radius: 18px; padding: clamp(16px, 3vw, 30px); margin-top: 24px; }
         .student-finish ul { padding-inline-start: 22px; list-style: disc; }
         .student-finish a, .student-copy a, header.section p a { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
@@ -325,30 +331,67 @@
                         </div>
                     </div>
                 </div>
-                <div
-                    style="margin-top:24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:24px">
-                    <div style="font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px;color:#0f172a">
-                        <i data-lucide="play-circle" style="width:18px;height:18px;color:#4f46e5"></i> Watch a quick example
-                    </div>
-                    <p class="student-copy">Watch someone change the way a passage looks or slow down a word to hear each sound. Both videos have English captions.</p>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px">
-                        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px">
-                            <video controls playsinline preload="none" poster="media/demos/alloflow-accessibility.jpg" aria-label="AlloFlow Inclusive Reading, Themes, and Accessibility" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin-bottom:10px">
-                                <source src="media/demos/alloflow-accessibility.mp4" type="video/mp4">
-                                <track kind="captions" src="media/demos/alloflow-accessibility.vtt" srclang="en" label="English" default>
-                            </video>
-                            <div style="font-weight:700;font-size:0.95rem;color:#0f172a">Reading tools (1 min 15 sec)</div>
-                            <p style="font-size:0.8rem;color:#475569;margin:4px 0 0;line-height:1.5">Side-by-side original and adapted text, Display fonts, Immersive Reader, and dark or high-contrast themes.</p>
+            </div>
+        </section>
+
+        <!-- Get Help -->
+        <section id="help" class="section reveal" style="background:#fff;border-bottom:1px solid #e2e8f0">
+            <div class="section-inner">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:32px">
+                    <div style="width:6px;height:32px;background:#f59e0b;border-radius:4px"></div>
+                    <h2 style="font-size:1.75rem;font-weight:900">Something Not Working?</h2>
+                </div>
+                <div class="grid-3">
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
+                            <i data-lucide="refresh-cw" style="width:16px;height:16px"></i> Save your work first
                         </div>
-                        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px">
-                            <video controls playsinline preload="none" poster="media/demos/alloflow-word-sounds-gameplay.jpg" aria-label="Student Gameplay: AlloFlow Offline Word Sounds Packet" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin-bottom:10px">
-                                <source src="media/demos/alloflow-word-sounds-gameplay.mp4" type="video/mp4">
-                                <track kind="captions" src="media/demos/alloflow-word-sounds-gameplay.vtt" srclang="en" label="English" default>
-                            </video>
-                            <div style="font-weight:700;font-size:0.95rem;color:#0f172a">Word Sounds (1 min 14 sec)</div>
-                            <p style="font-size:0.8rem;color:#475569;margin:4px 0 0;line-height:1.5">Play a standalone offline Word Sounds file with worked examples, 0.75&times; audio speed, and built-in Reading Tools.</p>
-                        </div>
+                            <p class="student-copy">Keep the page open. Save your work if you can and ask your teacher before you reload.</p>
                     </div>
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
+                            <i data-lucide="wifi" style="width:16px;height:16px"></i> Check your internet
+                        </div>
+                        <p class="student-copy">If the page loads but content doesn't appear, check
+                            that you're connected.</p>
+                    </div>
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
+                            <i data-lucide="volume-x" style="width:16px;height:16px"></i> Audio not playing
+                        </div>
+                            <p class="student-copy">Press Play. Check the volume and headphones. If you see Unmute all audio, select it.</p>
+                    </div>
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
+                            <i data-lucide="x-circle" style="width:16px;height:16px"></i> Stuck in a game
+                        </div>
+                            <p class="student-copy">Look for a pause or help button. Ask how to leave the game without losing progress.</p>
+                    </div>
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
+                            <i data-lucide="bot" style="width:16px;height:16px"></i> Ask AlloBot
+                        </div>
+                        <p class="student-copy">If you see the 🤖 icon, try asking how to open a reading tool.</p>
+                    </div>
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
+                            <i data-lucide="users" style="width:16px;height:16px"></i> Ask your teacher
+                        </div>
+                            <p class="student-copy">Show your teacher the message on your screen and say which step you tried.</p>
+                    </div>
+                </div>
+
+                <!-- Keyboard Shortcuts -->
+                <div class="student-finish">
+                    <h3>Using a keyboard?</h3>
+                    <p>Press <kbd>Tab</kbd> to move to the next control. Press <kbd>Shift</kbd> + <kbd>Tab</kbd> to go back. Use <kbd>Enter</kbd> to follow a link or <kbd>Space</kbd> to press a focused button.</p>
+                    <p>Need to tell your teacher what happened? Try “I opened ___ and tried ___. The screen says ___.” Leave out passwords, class codes and private answers.</p>
                 </div>
             </div>
         </section>
@@ -364,62 +407,62 @@
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">📖</span>
                         <div>
-                            <div style="font-weight:700;font-size:0.9rem">Reading Materials</div>
-                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">Your leveled text, glossary, and
+                            <div style="font-weight:700;font-size:1.05rem">Reading Materials</div>
+                            <p class="student-copy">Your leveled text, glossary, and
                                 reading passages.</p>
                         </div>
                     </div>
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">❓</span>
                         <div>
-                            <div style="font-weight:700;font-size:0.9rem">Quiz or Questions</div>
-                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">Answer questions to earn XP and
+                            <div style="font-weight:700;font-size:1.05rem">Quiz or Questions</div>
+                            <p class="student-copy">Answer questions to earn XP and
                                 check your understanding.</p>
                         </div>
                     </div>
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">🎮</span>
                         <div>
-                            <div style="font-weight:700;font-size:0.9rem">Games & Activities</div>
-                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">Vocabulary games, phonics
+                            <div style="font-weight:700;font-size:1.05rem">Games & Activities</div>
+                            <p class="student-copy">Vocabulary games, phonics
                                 activities, and simulations.</p>
                         </div>
                     </div>
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">⭐</span>
                         <div>
-                            <div style="font-weight:700;font-size:0.9rem">Learning points (XP)</div>
+                            <div style="font-weight:700;font-size:1.05rem">Learning points (XP)</div>
                             <p class="student-copy">Some games track your progress with points.</p>
                         </div>
                     </div>
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">🪙</span>
                         <div>
-                            <div style="font-weight:700;font-size:0.9rem">Gold</div>
-                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">Spend at the in-game store to
+                            <div style="font-weight:700;font-size:1.05rem">Gold</div>
+                            <p class="student-copy">Spend at the in-game store to
                                 upgrade your character or buy items.</p>
                         </div>
                     </div>
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">🎒</span>
                         <div>
-                            <div style="font-weight:700;font-size:0.9rem">Your Inventory</div>
-                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">Items you've collected on your
+                            <div style="font-weight:700;font-size:1.05rem">Your Inventory</div>
+                            <p class="student-copy">Items you've collected on your
                                 adventure. Use them wisely!</p>
                         </div>
                     </div>
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">🔊</span>
                         <div>
-                            <div style="font-weight:700;font-size:0.9rem">Read Aloud</div>
+                            <div style="font-weight:700;font-size:1.05rem">Read Aloud</div>
                             <p class="student-copy">Select the speaker to hear the text when sound is available.</p>
                         </div>
                     </div>
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">🤖</span>
                         <div>
-                            <div style="font-weight:700;font-size:0.9rem">AlloBot</div>
-                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">If available, ask how a tool works. Leave out personal details and check answers with your teacher.</p>
+                            <div style="font-weight:700;font-size:1.05rem">AlloBot</div>
+                            <p class="student-copy">If available, ask how a tool works. Leave out personal details and check answers with your teacher.</p>
                         </div>
                     </div>
                 </div>
@@ -450,6 +493,16 @@
                     <h2 style="font-size:1.75rem;font-weight:900">Reading Helpers</h2>
                 </div>
                 <p class="student-copy">Look for Settings or Reading Tools. The choices depend on the activity and device. Try one change at a time and keep what feels comfortable.</p>
+                <div class="student-video">
+                    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px">
+                            <video controls playsinline preload="none" poster="media/demos/alloflow-accessibility.jpg" aria-label="AlloFlow Inclusive Reading, Themes, and Accessibility" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin-bottom:10px">
+                                <source src="media/demos/alloflow-accessibility.mp4" type="video/mp4">
+                                <track kind="captions" src="media/demos/alloflow-accessibility.vtt" srclang="en" label="English" default>
+                            </video>
+                            <div style="font-weight:700;font-size:0.95rem;color:#0f172a">Watch: reading tools (1 min 15 sec, English captions)</div>
+                            <p style="font-size:0.8rem;color:#475569;margin:4px 0 0;line-height:1.5">Side-by-side original and adapted text, Display fonts, Immersive Reader, and dark or high-contrast themes.</p>
+                        </div>
+                </div>
                 <div class="grid-3">
                     <div class="card">
                         <div
@@ -491,7 +544,7 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
                             <i data-lucide="minus" style="width:16px;height:16px"></i> Reading Ruler
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">A horizontal bar follows your mouse to keep your place
+                        <p class="student-copy">A horizontal bar follows your mouse to keep your place
                             on the line you're reading.</p>
                     </div>
                     <div class="card">
@@ -536,18 +589,18 @@
                     <div class="card" style="border-top:3px solid #7c3aed">
                         <div style="font-size:1.5rem;margin-bottom:8px">💰</div>
                         <div style="font-weight:700;margin-bottom:6px">Spend gold wisely</div>
-                        <p style="font-size:0.8rem;color:#475569">Spend story gold on adventure gear or healing potions. What might help on your next turn?</p>
+                        <p class="student-copy">Spend story gold on adventure gear or healing potions. What might help on your next turn?</p>
                     </div>
                     <div class="card" style="border-top:3px solid #7c3aed">
                         <div style="font-size:1.5rem;margin-bottom:8px">🎲</div>
                         <div style="font-weight:700;margin-bottom:6px">Dice rolls add luck</div>
-                        <p style="font-size:0.8rem;color:#475569">Some actions use 3D dice. Higher rolls = better
+                        <p class="student-copy">Some actions use 3D dice. Higher rolls = better
                             outcomes. Level up your character to improve your odds.</p>
                     </div>
                     <div class="card" style="border-top:3px solid #7c3aed">
                         <div style="font-size:1.5rem;margin-bottom:8px">🤝</div>
                         <div style="font-weight:700;margin-bottom:6px">Class Vote (Democracy Mode)</div>
-                        <p style="font-size:0.8rem;color:#475569">In live sessions, the whole class votes on which path
+                        <p class="student-copy">In live sessions, the whole class votes on which path
                             to take. Majority wins, choose wisely!</p>
                     </div>
                     <div class="card" style="border-top:3px solid #7c3aed">
@@ -585,7 +638,7 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0e7490">
                             <i data-lucide="hash" style="width:16px;height:16px"></i> Word Search
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Find vocabulary words hidden in a grid. Click the first
+                        <p class="student-copy">Find vocabulary words hidden in a grid. Click the first
                             and last letter to highlight.</p>
                     </div>
                     <div class="card">
@@ -593,7 +646,7 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0e7490">
                             <i data-lucide="layout" style="width:16px;height:16px"></i> Crossword
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Fill in the boxes using the clues. Works with your
+                        <p class="student-copy">Fill in the boxes using the clues. Works with your
                             keyboard, no mouse needed.</p>
                     </div>
                     <div class="card">
@@ -601,7 +654,7 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0e7490">
                             <i data-lucide="circle" style="width:16px;height:16px"></i> Bingo
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Listen to definitions and mark your card. First to get
+                        <p class="student-copy">Listen to definitions and mark your card. First to get
                             five in a row wins!</p>
                     </div>
                     <div class="card">
@@ -609,7 +662,7 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0e7490">
                             <i data-lucide="shuffle" style="width:16px;height:16px"></i> Word Scramble
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Unscramble the letters to spell the vocabulary word.
+                        <p class="student-copy">Unscramble the letters to spell the vocabulary word.
                             Hint button available if you're stuck.</p>
                     </div>
                     <div class="card">
@@ -617,7 +670,7 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0e7490">
                             <i data-lucide="search" style="width:16px;height:16px"></i> Flashcards
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Flip through word + definition cards at your own pace.
+                        <p class="student-copy">Flip through word + definition cards at your own pace.
                             Click to flip, arrow keys to navigate.</p>
                     </div>
                 </div>
@@ -632,40 +685,50 @@
                     <h2 style="font-size:1.75rem;font-weight:900">Word Sounds 👂</h2>
                 </div>
                 <p class="student-copy">What word do you hear when you put the sounds together? <a href="assets/examples/phonics.html">Try blending five words</a>. Leave the name as Demo and press Start.</p>
+                <div class="student-video">
+                    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px">
+                            <video controls playsinline preload="none" poster="media/demos/alloflow-word-sounds-gameplay.jpg" aria-label="Student Gameplay: AlloFlow Offline Word Sounds Packet" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin-bottom:10px">
+                                <source src="media/demos/alloflow-word-sounds-gameplay.mp4" type="video/mp4">
+                                <track kind="captions" src="media/demos/alloflow-word-sounds-gameplay.vtt" srclang="en" label="English" default>
+                            </video>
+                            <div style="font-weight:700;font-size:0.95rem;color:#0f172a">Watch: Word Sounds (1 min 14 sec, English captions)</div>
+                            <p style="font-size:0.8rem;color:#475569;margin:4px 0 0;line-height:1.5">Play a standalone offline Word Sounds file with worked examples, 0.75&times; audio speed, and built-in Reading Tools.</p>
+                        </div>
+                </div>
 
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:32px">
                     <div class="card" style="border-left:3px solid #dc2626">
-                        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Counting</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">How many sounds are in "cat"? → 3</p>
+                        <div style="font-weight:700;font-size:1.05rem;margin-bottom:4px">Counting</div>
+                        <p class="student-copy">How many sounds are in "cat"? → 3</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
-                        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Find Sounds</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">Identify the first, middle, or last sound in
+                        <div style="font-weight:700;font-size:1.05rem;margin-bottom:4px">Find Sounds</div>
+                        <p class="student-copy">Identify the first, middle, or last sound in
                             a word.</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
-                        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Blend Sounds</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">/k/ /æ/ /t/ → what word? → "cat"</p>
+                        <div style="font-weight:700;font-size:1.05rem;margin-bottom:4px">Blend Sounds</div>
+                        <p class="student-copy">/k/ /æ/ /t/ → what word? → "cat"</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
-                        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Break Apart</div>
+                        <div style="font-weight:700;font-size:1.05rem;margin-bottom:4px">Break Apart</div>
                             <p class="student-copy">Say “dog” slowly. Tap once for each sound you hear.</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
-                        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Rhyme Time</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">What rhymes with “hat”? Try “bat” or “mat”.</p>
+                        <div style="font-weight:700;font-size:1.05rem;margin-bottom:4px">Rhyme Time</div>
+                        <p class="student-copy">What rhymes with “hat”? Try “bat” or “mat”.</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
-                        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Sound Mapping</div>
+                        <div style="font-weight:700;font-size:1.05rem;margin-bottom:4px">Sound Mapping</div>
                             <p class="student-copy">Match a sound to the letter or letters that spell it.</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
-                        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Sight & Spell</div>
+                        <div style="font-weight:700;font-size:1.05rem;margin-bottom:4px">Sight & Spell</div>
                             <p class="student-copy">Look at a word, cover it and try spelling it.</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
-                        <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Word Families</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">Which words end like “cat”? Try “hat” and “mat”.
+                        <div style="font-weight:700;font-size:1.05rem;margin-bottom:4px">Word Families</div>
+                        <p class="student-copy">Which words end like “cat”? Try “hat” and “mat”.
                         </p>
                     </div>
                 </div>
@@ -687,7 +750,7 @@
                     <div style="width:6px;height:32px;background:#0d9488;border-radius:4px"></div>
                     <h2 style="font-size:1.75rem;font-weight:900">STEM Lab 🧪</h2>
                 </div>
-                <p style="color:#475569;margin-bottom:24px;max-width:560px">Explore science, math and coding in your browser. What would you like to try first?</p>
+                <p style="color:#475569;margin-bottom:24px;max-width:560px">Explore science, math and coding in your browser. What would you like to try first? Your teacher may send you a link, or you can look one up in <a href="tools.html">Find a Tool</a>.</p>
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
                     <div
                         style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;font-size:0.82rem">
@@ -695,7 +758,7 @@
                         <ul style="list-style:none;padding:0;margin:0;color:#475569;line-height:1.8">
                             <li>Fraction Lab</li>
                             <li>Graphing Calculator</li>
-                            <li>Probability Explorer</li>
+                            <li>Probability</li>
                             <li>Algebra Solver</li>
                             <li>Calculus Visualizer</li>
                         </ul>
@@ -707,8 +770,8 @@
                             <li>DNA Lab</li>
                             <li>Cell Simulator</li>
                             <li>Human Anatomy</li>
-                            <li>Virtual Dissection</li>
-                            <li>Ecosystem Simulator</li>
+                            <li>Dissection Lab</li>
+                            <li>Ecosystem Lab</li>
                         </ul>
                     </div>
                     <div
@@ -760,68 +823,6 @@
                     style="margin-top:20px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:16px;font-size:0.85rem;color:#475569;display:flex;gap:12px;align-items:flex-start">
                     <span style="font-size:1.3rem;flex-shrink:0">💡</span>
                     <span>Will the bulb light up if only one switch is closed? <a href="assets/examples/science.html" style="text-decoration:underline">Test your prediction in the circuit lab</a>. Leave the name as Demo and press Start.</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- Get Help -->
-        <section id="help" class="section reveal" style="background:#fff">
-            <div class="section-inner">
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:32px">
-                    <div style="width:6px;height:32px;background:#f59e0b;border-radius:4px"></div>
-                    <h2 style="font-size:1.75rem;font-weight:900">Something Not Working?</h2>
-                </div>
-                <div class="grid-3">
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
-                            <i data-lucide="refresh-cw" style="width:16px;height:16px"></i> Save your work first
-                        </div>
-                            <p class="student-copy">Keep the page open. Save your work if you can and ask your teacher before you reload.</p>
-                    </div>
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
-                            <i data-lucide="wifi" style="width:16px;height:16px"></i> Check your internet
-                        </div>
-                        <p style="font-size:0.8rem;color:#475569">If the page loads but content doesn't appear, check
-                            that you're connected.</p>
-                    </div>
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
-                            <i data-lucide="volume-x" style="width:16px;height:16px"></i> Audio not playing
-                        </div>
-                            <p class="student-copy">Press Play. Check the volume and headphones. If you see Unmute all audio, select it.</p>
-                    </div>
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
-                            <i data-lucide="x-circle" style="width:16px;height:16px"></i> Stuck in a game
-                        </div>
-                            <p class="student-copy">Look for a pause or help button. Ask how to leave the game without losing progress.</p>
-                    </div>
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
-                            <i data-lucide="bot" style="width:16px;height:16px"></i> Ask AlloBot
-                        </div>
-                        <p style="font-size:0.8rem;color:#475569">If you see the 🤖 icon, try asking how to open a reading tool.</p>
-                    </div>
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
-                            <i data-lucide="users" style="width:16px;height:16px"></i> Ask your teacher
-                        </div>
-                            <p class="student-copy">Show your teacher the message on your screen and say which step you tried.</p>
-                    </div>
-                </div>
-
-                <!-- Keyboard Shortcuts -->
-                <div class="student-finish">
-                    <h3>Using a keyboard?</h3>
-                    <p>Press <kbd>Tab</kbd> to move to the next control. Press <kbd>Shift</kbd> + <kbd>Tab</kbd> to go back. Use <kbd>Enter</kbd> to follow a link or <kbd>Space</kbd> to press a focused button.</p>
-                    <p>Need to tell your teacher what happened? Try “I opened ___ and tried ___. The screen says ___.” Leave out passwords, class codes and private answers.</p>
                 </div>
             </div>
         </section>

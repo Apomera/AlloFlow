@@ -74,6 +74,14 @@
     "HANDOFF_*.md",
     "CLAUDE_*.md",
     "NOVAK_FEEDBACK_HANDOFF.md",
-    "review_kits"
+    "review_kits",
+    "ui_strings.js",
+    "ui_strings_stem.js",
+    "i18n_src",
+    "remediation_modules",
+    "vendor/harper",
+    "vendor/skyschool-*",
+    "vendor/opensheetmusicdisplay-*",
+    "vendor/vexflow-*"
   ]
 }

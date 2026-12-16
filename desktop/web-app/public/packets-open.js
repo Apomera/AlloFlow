@@ -1444,13 +1444,13 @@
     if (!parsed) return;
     liteTurnInConfig = parsed;
     try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
-    updateLiteTurnInBanner('Live turn-in ready (Room ' + parsed.code + '). Open your activity file below; finished work sends automatically to your teacher\'s device (encrypted, no Google login).', false);
+    updateLiteTurnInBanner('Live turn-in ready (Room ' + parsed.code + '). Open your activity file below; finished work sends automatically to your teacher\'s device (no Google login).', false);
   }
   function sendToLiteTurnIn(file) {
     var lite = window.AlloPacketMailboxLiteTurnIn;
     if (!liteTurnInConfig || !lite || !file || liteTurnInSending) return;
     liteTurnInSending = true;
-    updateLiteTurnInBanner('Sending encrypted results to Room ' + liteTurnInConfig.code + '…', false);
+    updateLiteTurnInBanner('Sending results to Room ' + liteTurnInConfig.code + '…', false);
     lite.sendStudentResult({
       endpoint: liteTurnInConfig.endpoint,
       code: liteTurnInConfig.code,

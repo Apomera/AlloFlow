@@ -465,7 +465,8 @@ describe('the builder: pictures off', () => {
     // rebuilt in 47369aed58 (+19703 bytes: the Direct Instruction retry cues of the practice adapters, their labels and
     // styles; rhyming items now carry their `rime` for that cue, the only change to the lesson data, +84 bytes).
     // Same 134 items. Before: 306f0622.../473335.
-    all: { sha256: 'ac7f71e1ff2d9adecb2eb52953ab637d46d48c701a290e2e8985be046faa1920', bytes: 499324, items: 134 },
+    // 2026-12-15: the warm-up and word-preview intros no longer say 'Nothing here is scored.' (packets_fewer_words rule), -48 bytes. Before: ac7f71e1.../499324.
+    all: { sha256: '2a8e91915be90e9d74abf14defa39e25478d672175245ec413314fee5983ae50', bytes: 499276, items: 134 },
     // Re-pinned 2026-11-12 (evening), as "all" above; the loader before still gives b3221d74.../71353.
     // Re-pinned 2026-11-12 (night), as "all" above; the loader before still gives 202974c1.../79452.
     // Re-pinned 2026-11-13 (polish pass, as "all" above: the R key and the end screen's practice line, +977 bytes); the loader before still gives dc61bb4c.../84670.
@@ -493,7 +494,8 @@ describe('the builder: pictures off', () => {
     // 2026-12-12: same player changes as "all" (+3760 bytes), identical lesson data.
     // Re-pinned 2026-12-14, as "all": fa4ff5a8f9 (+5547 bytes), 311a3ff572 and its rebuilt loader (+6309 bytes). Same 5
     // items and the same lesson data (416a7223... below). Before: f4a2f044.../261969.
-    isolation: { sha256: 'edae6f6c223d1d64a3b4c661ef551ed238383a97c363618010b55717325e13eb', bytes: 273825, items: 5 },
+    // 2026-12-15: as "all", -48 bytes. Before: edae6f6c.../273825.
+    isolation: { sha256: '8bac82036103c7487d337e5b0aa07b0bfd1f3a5155fda0735982c1948cc22172', bytes: 273777, items: 5 },
   };
   const CASES = { all: {}, isolation: { words: CVC.slice(0, 5), activities: ['isolation'], title: undefined } };
 
@@ -600,7 +602,8 @@ describe('the builder: pictures on', () => {
     const extra = Buffer.byteLength(on.html) - Buffer.byteLength(off.html);
     const drawings = uris.reduce((sum, uri) => sum + uri.length, 0);
     expect(extra).toBeGreaterThan(drawings);
-    expect(extra).toBeLessThan(drawings + 12000);
+    // 2026-12-15: 12000 -> 13000 (owner OK). 12,011 B over: 65 items now carry picture refs; the picture code did not grow.
+    expect(extra).toBeLessThan(drawings + 13000);
     // The same inputs make the same bytes.
     expect((await build({ pictures: true, symbols })).sha256).toBe(on.sha256);
   });

@@ -117,6 +117,9 @@ describe('promotional site link integrity', () => {
         // Strip fragment and query before resolving.
         const file = href.split('#')[0].split('?')[0];
         if (!file || file.includes("' +")) continue;
+        // math-studio/ is generated only into packaged Packets sites; on Pages,
+        // packets-math-studio.js hides these links (same exemption as check_pages_publish.cjs).
+        if (page === 'packets-math-studio.html' && file.startsWith('math-studio/')) continue;
         const target = path.resolve(ROOT, file);
         if (!fs.existsSync(target) && !fs.existsSync(target + '.html')) missing.push(page + ' -> ' + href);
       }

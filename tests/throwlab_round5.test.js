@@ -7,7 +7,9 @@
 //    hardwood surface (mu 0.6, a model choice), up to the 40% grip limit, instead of a flat 22%.
 //    The preset, its card, the drill tip, the advice and the shaded bounce zone come from that model.
 // THROWLAB_FILE=C:/tmp/sports_labs_1123/throwlab/start_r6.js runs the checks against the earlier copy.
-import { describe, expect, it } from 'vitest';
+import { vi, describe, expect, it } from 'vitest';
+// Browser and simulation tests here run past vitest's 5 s default, on CI too.
+vi.setConfig({ testTimeout: 60000 });
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 

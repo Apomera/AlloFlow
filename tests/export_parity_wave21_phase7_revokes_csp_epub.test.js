@@ -89,7 +89,7 @@ describe('Wave 21 — Phase 7 (Async Blob Revokes, Strict CSP, DOCX/ODT Dividers
     ]) {
       expect(read(rel), rel).not.toMatch(/document\.body\.removeChild\([^)]+\);\s*\r?\n\s*(?:if\s*\([^)]+\)\s*)?URL\.revokeObjectURL\(/);
     }
-  }, 15000);
+  }, 120_000); // 2026-12-15: runs check_export_hygiene.cjs over the whole tree: ~10 s idle, 35-66 s on a busy machine.
 
   it('hardens strict CSP object-src none, UTF-8 charset on Blobs, and final CSV UTF-8 BOMs', () => {
     const eh = read('export_handlers_module.js');
@@ -159,7 +159,9 @@ describe('Wave 21 — Phase 7 (Async Blob Revokes, Strict CSP, DOCX/ODT Dividers
     expect(viewSrc).toContain('<dc:publisher>');
     expect(viewSrc).toContain('Tabla de contenido');
     expect(viewSrc).toContain('role="doc-toc"');
-    expect(viewSrc).toContain('role="doc-landmarks"');
+    // epubcheck accepts only navigation on the landmarks nav (as the pipeline's ePub).
+    expect(viewSrc).toContain('<nav epub:type="landmarks" role="navigation"');
+    expect(viewSrc).not.toContain('role="doc-landmarks"');
     expect(viewSrc).toContain('audio_qr_ready');
     expect(viewSrc).toContain('audio_qr_https_hint');
   });

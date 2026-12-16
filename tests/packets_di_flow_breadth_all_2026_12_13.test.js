@@ -2082,7 +2082,8 @@ describe('P19: Math Teach Firm-Up-Only & Shuffle, Small-Group DI Huddle CSV, & C
     tw.document.querySelector('[data-try-di-mark="miss"]').click();
     const reh = tw.document.querySelector('[data-try-di-rehearse-facts="1"]');
     const live = tw.document.querySelector('[data-try-di-teach-facts="1"]');
-    const quiz = tw.document.querySelector('[data-try-di-quiz-facts="1"]');
+    // 2026-12-15: renamed from data-try-di-quiz-facts; packets-try.js strings may not say quiz (packets_teacher_preview).
+    const quiz = tw.document.querySelector('[data-try-di-timed-facts="1"]');
     expect(reh && reh.getAttribute('href')).toContain('packets-math-practice.html#rehearse=');
     expect(live && live.getAttribute('href')).toContain('packets-math-teach.html#rehearse=');
     expect(quiz && quiz.getAttribute('href')).toContain('packets-check.html#own=');

@@ -3406,7 +3406,9 @@
       get: function (w) {
         if (!bank.has(w)) return null;
         var set = typeof bank.set === 'function' ? (bank.set(w) || 'mulberry') : 'mulberry';
-        return { svg: '<svg/>', label: String(w), set: set, file: '' };
+        var hit = { svg: '<svg/>', label: String(w), set: set, file: '' };
+        if (extIsLoose(bank, w)) hit.loose = true; // 2026-12-15: strict matching skips loose words
+        return hit;
       },
       set: typeof bank.set === 'function' ? bank.set : undefined,
       words: typeof bank.words === 'function' ? bank.words : undefined,
@@ -3456,11 +3458,13 @@
     probeCache[key] = (hit && typeof hit.svg === 'string') ? hit : null;
     return probeCache[key];
   }
+  // 2026-12-15: a loose ext word (a tag, not the picture's own name) gets no picture under strict matching.
+  function extIsLoose(bank, word) { return !!(bank && typeof bank.loose === 'function' && bank.loose(word)); }
   function indexHasPicture(word) {
     if (!word) return false;
     var ext = getReadingSymbolsExt();
     if (symbols && symbols.has(word)) return true;
-    if (ext && ext.has(word)) return true;
+    if (ext && ext.has(word) && !extIsLoose(ext, word)) return true;
     return !!matcherProbe(word);
   }
   function matcherHas(word) { return !!matcherMatch(word) || !!matcherProbe(word); }
@@ -4461,7 +4465,7 @@
     var needsShards = (!!symbols || !!ext) && ((!!state && state.activities.indexOf('decoding') >= 0 && words.length < 4) || words.some(function (word) {
       if (noPicture(word) || ownPicture(word)) return false;
       if (symbols && symbols.has(word)) return true;
-      if (ext && ext.has(word)) return true;
+      if (ext && ext.has(word) && !extIsLoose(ext, word)) return true;
       var probed = matcherProbe(word);
       return !!(probed && probed.set !== 'diagram' && probed.matchType !== 'diagram');
     }));

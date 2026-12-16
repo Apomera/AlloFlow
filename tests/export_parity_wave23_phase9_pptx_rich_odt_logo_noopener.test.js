@@ -235,7 +235,7 @@ describe('Wave 23 — Phase 9: Rich-Run PPTX, ODT School Brand Logo & Creator Me
     const out = execFileSync(process.execPath, [resolve(ROOT, 'dev-tools/check_export_hygiene.cjs')], { encoding: 'utf8' });
     expect(out).toContain('PASS');
     expect(out).toContain('0 hygiene violations');
-  }, 15000);
+  }, 120_000); // 2026-12-15: runs check_export_hygiene.cjs over the whole tree: ~10 s idle, 35-66 s on a busy machine.
 
   it('maintains 4-way SHA-256 mirror parity across all 12 Phase 9 deliverables', () => {
     const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);

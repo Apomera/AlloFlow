@@ -1,4 +1,6 @@
-import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { vi, describe, it, expect, beforeAll, afterEach } from 'vitest';
+// Browser and simulation tests here run past vitest's 5 s default, on CI too.
+vi.setConfig({ testTimeout: 60000 });
 import path from 'node:path';
 import { loadHub, memoryStorage, saveAndRestore, STORAGE_KEY } from './helpers/math_review3_autosave_fixtures.js';
 

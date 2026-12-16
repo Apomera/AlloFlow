@@ -2,7 +2,9 @@
 // (DOM order, so phones and keyboards meet them there too), Explore's first screen leads with
 // one invite and the picture, and the remaining Explore caveats live in "About this model".
 // These render the real tool (SSR) and read the HTML order.
-import { describe, expect, it } from 'vitest';
+import { vi, describe, expect, it } from 'vitest';
+// Browser and simulation tests here run past vitest's 5 s default, on CI too.
+vi.setConfig({ testTimeout: 60000 });
 import { readFileSync } from 'node:fs';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 

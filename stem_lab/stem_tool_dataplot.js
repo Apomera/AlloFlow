@@ -2242,6 +2242,12 @@ window.StemLab = window.StemLab || {
         for (var i = 0; i <= 60; i++) { var xv = xs0 + (xs1 - xs0) * i / 60, yv = predictY(xv); series.push({ x: xv, y: dpFin(yv) ? yv : null }); }
         hearSeries(series, t('stem.dataplot.sound_playing_trend', 'Playing the fitted model from left to right.'));
       };
+      // Speak the written chart description in the app's voice, as the shared graph panel does.
+      var readDescription = function () {
+        var text = describeChart();
+        if (GA && GA.isMuted && GA.isMuted()) { say(t('stem.graph_access.sound_muted', 'Sound is muted. Turn sound on to hear the graph.')); return; }
+        if (!(GA && GA.speak && GA.speak(text, ctx.callTTS))) say(text);
+      };
       var pointSentence = function (p, idx) {
         var base = fillT(t('stem.dataplot.sr_point_n', 'Point {k} of {n}: {xn} {x}, {yn} {y}.'), { k: idx + 1, n: ordered.length, xn: xName, x: fmtNum(p.x), yn: yName, y: fmtNum(p.y) });
         var extra = [];
@@ -3055,6 +3061,7 @@ window.StemLab = window.StemLab || {
           renderRegressionBox(),
           // Hear + explore
           n > 0 && h('div', { className: 'flex gap-2 flex-wrap items-center' },
+            h('button', { type: 'button', style: bigStyle, 'data-dataplot-read': true, onClick: readDescription, 'aria-describedby': 'dp-chart-desc', className: 'px-3 py-1 rounded-lg text-xs font-bold border border-indigo-700 text-indigo-800 bg-white hover:bg-indigo-50' }, '🔊 ' + t('stem.graph_access.read_aloud', 'Read aloud')),
             canSound && h('button', { type: 'button', style: bigStyle, 'data-dataplot-hear': 'data', onClick: hearData, 'aria-pressed': playing, className: 'px-3 py-1 rounded-lg text-xs font-bold border border-indigo-700 text-indigo-800 bg-white hover:bg-indigo-50' }, playing ? t('stem.dataplot.stop_sound', '⏹ Stop sound') : t('stem.dataplot.hear_data', '🔊 Hear the data')),
             canSound && !isK5 && regFit.ok && !modelHidden && h('button', { type: 'button', style: bigStyle, 'data-dataplot-hear': 'trend', onClick: hearTrend, className: 'px-3 py-1 rounded-lg text-xs font-bold border border-indigo-700 text-indigo-800 bg-white hover:bg-indigo-50' }, t('stem.dataplot.hear_trend', '🎵 Hear the fitted model')),
             h('div', { tabIndex: 0, role: 'group', 'data-dataplot-explorer': true, 'aria-roledescription': t('stem.dataplot.explorer_role', 'point explorer'), 'aria-label': t('stem.dataplot.explorer_label', 'Explore points: use the arrow keys to move from point to point, Home and End for the first and last.'), onKeyDown: exploreKey,

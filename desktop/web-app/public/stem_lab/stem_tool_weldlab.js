@@ -6856,7 +6856,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   })();
   window.WeldLabPure = WeldLabPure;
 
-  window.StemLab.registerTool('weldLab', { color: 'orange',
+  window.StemLab.registerTool('weldLab', {
     name: 'WeldLab — Welding & Metal Joining',
     label: 'WeldLab — Welding & Metal Joining',
     icon: '\u2692\uFE0F',

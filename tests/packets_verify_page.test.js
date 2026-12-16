@@ -948,15 +948,16 @@ describe('the pages as files', () => {
     // ("verify" and "result" are both in packets.css: a main named .verify once took its box and its small headings.)
     const classesOf = (text) => new Set(text.replace(/\/\*[\s\S]*?\*\//g, '').match(/\.[a-z][\w-]*/g).map((name) => name.slice(1)));
     const mine = classesOf(css), shared = classesOf(read('packets.css'));
-    expect([...mine].filter((name) => shared.has(name)).sort()).toEqual(['actions', 'brand', 'btn', 'foot', 'hint', 'kicker', 'plain-list', 'proof', 'rule-text', 'skip', 'steps-list', 'top', 'top-link', 'top-row', 'wrap']);
+    // 2026-12-15: packets.css gained a print-only .no-print in 47369aed58 (packets_wave8_hub_reader pins it in both sheets).
+    expect([...mine].filter((name) => shared.has(name)).sort()).toEqual(['actions', 'brand', 'btn', 'foot', 'hint', 'kicker', 'no-print', 'plain-list', 'proof', 'rule-text', 'skip', 'steps-list', 'top', 'top-link', 'top-row', 'wrap']);
     for (const node of [...parse(PAGE).querySelectorAll('main, main *'), ...parse(GUIDE).querySelectorAll('main, main *')]) {
-      for (const name of node.classList) if (shared.has(name)) expect(['wrap', 'btn', 'btn-primary', 'btn-text', 'btn-small', 'note', 'note-problem', 'sr-only', 'steps-list', 'plain-list', 'hint'], name).toContain(name);
+      for (const name of node.classList) if (shared.has(name)) expect(['wrap', 'btn', 'btn-primary', 'btn-text', 'btn-small', 'note', 'note-problem', 'sr-only', 'steps-list', 'plain-list', 'hint', 'no-print'], name).toContain(name);
     }
     // The same for the classes the page script gives to what it draws.
     const script = read(SCRIPT);
     const drawn = [...script.matchAll(/\bel\('[a-z0-9]+', '([^']+)'/g), ...script.matchAll(/\bbutton\('([^']+)'/g), ...script.matchAll(/className(?: \+)?[:=] '([^']+)'/g)].flatMap((m) => m[1].trim().split(/\s+/));
     expect(drawn.length).toBeGreaterThan(30);
-    expect([...new Set(drawn.filter((name) => shared.has(name)))].sort()).toEqual(['actions', 'btn', 'hint', 'kicker', 'plain-list', 'rule-text']);
+    expect([...new Set(drawn.filter((name) => shared.has(name)))].sort()).toEqual(['actions', 'btn', 'hint', 'kicker', 'no-print', 'plain-list', 'rule-text']);
     expect([...new Set(drawn.filter((name) => !shared.has(name) && !css.includes('.' + name)))]).toEqual([]);
     expect(css).toMatch(/@media print \{/);
     expect(css).toMatch(/prefers-reduced-motion/);

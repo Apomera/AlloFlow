@@ -278,7 +278,7 @@ const special_education_early_childhood_5692 = {
       sampleOutline: [
         'Compliance gaps: Delaying evaluation until October violates the age-3 IEP deadline, skipping the transition conference breaches the 90-day rule, and predetermining a self-contained class violates LRE.',
         'Required timeline: With five months remaining, immediately convene the parent-approved transition conference (at least 90 days before age 3), secure Part B evaluation consent, and complete eligibility and IEP development prior to late August.',
-        'Program continuity: Translate Liam\'s current Part C IFSP outcomes and Part B IEP goals around functional language and sensory participation, determine whether late-August ESY or immediate preschool services apply, and examine inclusive Head Start or community preschool with itinerant support.',
+        'Program continuity: Translate Liam\'s current Part C IFSP outcomes into Part B IEP goals around functional language and sensory participation, determine whether late-August ESY or immediate preschool services apply, and examine inclusive Head Start or community preschool with itinerant support.',
         'Safeguards: Deliver Part B procedural safeguards in accessible language, involve parents as equal IEP team members, and schedule a 30-day post-transition check-in.',
       ],
       references: [

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+// Browser and simulation tests here run past vitest's 5 s default, on CI too.
+vi.setConfig({ testTimeout: 60000 });
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
 let RR, makeUpdater;

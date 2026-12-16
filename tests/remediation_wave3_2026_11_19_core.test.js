@@ -518,8 +518,10 @@ describe('W3-C10: remediationAudio resume/disconnect hygiene & remediation.html 
   });
 
   it('remediation.html matches mcpb-v0.11.3 href in CTA text and marks all decorative Lucide icons aria-hidden', () => {
-    // CTA bumped to mcpb-v0.12.0 in ca64a9b596; text and href must still agree.
-    expect(REM_HTML).toContain('releases/download/mcpb-v0.12.0/alloflow-remediation.mcpb">Download\n                            MCPB v0.12.0</a>');
+    // The CTA version moves with each MCPB release; what must hold is that its text and href agree.
+    const cta = REM_HTML.match(/releases\/download\/mcpb-v(\d+\.\d+\.\d+)\/alloflow-remediation\.mcpb">Download\s+MCPB v(\d+\.\d+\.\d+)<\/a>/);
+    expect(cta, 'download button for the MCPB release').not.toBeNull();
+    expect(cta[2]).toBe(cta[1]);
     expect(REM_HTML).not.toContain('Download\n                            MCPB v0.11.3');
     expect(REM_HTML).not.toContain('Download\n                            MCPB v0.3.5');
     const lucideTags = REM_HTML.match(/<i\b[^>]*data-lucide="[^"]+"[^>]*>/gi) || [];

@@ -63,27 +63,44 @@ function _loadEducatorAlloSheetBridge() {
   }
   if (_educatorAlloSheetBridgePromise) return _educatorAlloSheetBridgePromise;
   _educatorAlloSheetBridgePromise = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    if (typeof window.__alloConfigureTrustedScript !== "function") throw new Error("Trusted script delivery is unavailable.");
-    window.__alloConfigureTrustedScript(script, _educatorAlloSheetBridgeUrl());
-    script.async = true;
-    script.dataset.alloSheetBridge = "true";
-    script.onload = () => {
-      if (window.AlloSheetHostBridge && typeof window.AlloSheetHostBridge.open === "function") {
-        resolve(window.AlloSheetHostBridge);
-      } else {
-        reject(new Error("AlloSheet loaded without its host bridge."));
-      }
-    };
-    script.onerror = () => {
+    const primaryUrl = _educatorAlloSheetBridgeUrl();
+    const loadFrom = (url, allowFallback) => {
+      const script = document.createElement("script");
       try {
-        script.remove();
-      } catch (_) {
+        if (typeof window.__alloConfigureTrustedScript !== "function") throw new Error("Trusted script delivery is unavailable.");
+        window.__alloConfigureTrustedScript(script, url);
+      } catch (error) {
+        reject(error);
+        return;
       }
-      reject(new Error("AlloSheet could not be loaded."));
+      script.async = true;
+      script.dataset.alloSheetBridge = "true";
+      const retryOrReject = (msg) => {
+        try {
+          script.remove();
+        } catch (_) {
+        }
+        if (allowFallback && typeof window.__alloTrustedScriptFallbackUrl === "function") {
+          const fb = window.__alloTrustedScriptFallbackUrl(primaryUrl);
+          if (fb && fb !== url) {
+            loadFrom(fb, false);
+            return;
+          }
+        }
+        reject(new Error(msg));
+      };
+      script.onload = () => {
+        if (window.AlloSheetHostBridge && typeof window.AlloSheetHostBridge.open === "function") {
+          resolve(window.AlloSheetHostBridge);
+        } else {
+          retryOrReject("AlloSheet loaded without its host bridge.");
+        }
+      };
+      script.onerror = () => retryOrReject("AlloSheet could not be loaded.");
+      if (document.head) document.head.appendChild(script);
+      else reject(new Error("Document head unavailable."));
     };
-    if (document.head) document.head.appendChild(script);
-    else reject(new Error("Document head unavailable."));
+    loadFrom(primaryUrl, true);
   }).catch((error) => {
     _educatorAlloSheetBridgePromise = null;
     throw error;

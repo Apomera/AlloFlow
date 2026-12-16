@@ -427,11 +427,32 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
       const w = (String((b && b.title) || '') + ' ' + String((b && b.title_en) || '')).toLowerCase();
       return ['cause', 'causes', 'effect', 'effects', 'consequence', 'consequences', 'chain', 'sequence'].includes(r) || /cause|effect|consequence/.test(w);
   });
-  // The student sort of a T-Chart or Cause and Effect organizer: two groups and every card with
-  // its group, in source order. Null when either group would be empty. A causal chain is not
-  // sorted, as in the app's sort game. The Submission Inbox rebuilds these cards to grade them.
+  // Names for an untitled branch of the organizers sorted one group per branch.
+  const _categorySortDefaults = {
+      'Fishbone': [],
+      'Frayer Model': ['Definition', 'Characteristics', 'Examples', 'Non-Examples'],
+      'Story Map': ['Exposition', 'Rising Action', 'Climax', 'Falling Action', 'Resolution'],
+      'Problem Solution': [],
+      'Key Concept Map': [],
+      'Mind Map': [],
+      'See-Think-Wonder': ['See', 'Think', 'Wonder'],
+      'Claim-Evidence-Reasoning': ['Claim', 'Evidence', 'Reasoning'],
+      'Structured Outline': [],
+  };
+  const _categorySortKinds = { 'Fishbone': 'fishbone', 'Frayer Model': 'frayer', 'Story Map': 'story-map', 'Problem Solution': 'problem-solution', 'Key Concept Map': 'concept-map', 'Mind Map': 'concept-map', 'See-Think-Wonder': 'see-think-wonder', 'Claim-Evidence-Reasoning': 'cer', 'Structured Outline': 'outline' };
+  // The student sort of a T-Chart, Cause and Effect or one of the organizers above: its groups
+  // and every card with its group, in source order. Null when a group would be empty, so a
+  // Frayer with blank squares stays a write-in. A causal chain is not sorted, nor a Problem
+  // Solution's outcome, as in the app's sort games. An outline without a type is a Structured
+  // Outline. The Submission Inbox rebuilds these cards to grade them.
   const _organizerSortPlan = (structureType, branches, labels) => {
-      const list = Array.isArray(branches) ? branches : [];
+      structureType = structureType || 'Structured Outline';
+      let list = Array.isArray(branches) ? branches : [];
+      if (structureType === 'Problem Solution') {
+          const roleIdx = list.findIndex((b) => String((b && (b.role || b.semanticRole)) || '').trim().toLowerCase() === 'outcome');
+          const outIdx = roleIdx !== -1 ? roleIdx : list.findIndex((b) => /outcome|result|evaluation|resolution/.test(String((b && b.title) || '').toLowerCase()));
+          if (outIdx !== -1) list = list.filter((_, i) => i !== outIdx);
+      }
       const lb = labels || {};
       const cardsOf = (b, zone) => (b && Array.isArray(b.items) ? b.items : []).map((v, k) => ({
           text: String(v && typeof v === 'object' ? (v.text || v.label || v.content || '') : (v == null ? '' : v)).trim(),
@@ -451,6 +472,13 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const roles = _ceBranchRoles(list);
           zones = [{ id: 'cause', tone: 'cause', title: String(lb.cause || 'Cause') }, { id: 'effect', tone: 'effect', title: String(lb.effect || 'Effect') }];
           list.forEach((b, i) => { if (roles[i] === 'cause' || roles[i] === 'effect') cards = cards.concat(cardsOf(b, roles[i])); });
+      } else if (_categorySortDefaults[structureType]) {
+          // One group per branch (bone, square, stage, solution, heading), as the app's sort games.
+          if (list.length < 2 || list.length > 8) return null;
+          kind = _categorySortKinds[structureType];
+          const names = _categorySortDefaults[structureType];
+          zones = list.map((b, i) => ({ id: 'group' + (i + 1), tone: 'g' + (i + 1), title: String((b && b.title) || '').trim() || names[i] || ('Category ' + (i + 1)) }));
+          list.forEach((b, i) => { cards = cards.concat(cardsOf(b, 'group' + (i + 1))); });
       } else return null;
       if (!zones.every((z) => cards.some((c) => c.zone === z.id))) return null;
       // A card's answer key hashes its text, so it tells nothing about the card's group or place.
@@ -465,12 +493,54 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
       });
       return { kind, zones, cards };
   };
+  // The student version of a flow chart: each step with what follows it, checked as the app's
+  // Flow Builder checks it (no usable route means the next step, or the end for the last step).
+  // A route keeps its label (Yes, No); routes sharing a label may come in either order, so each
+  // slot carries its group. 'end' answers a last step. Steps are named like sort cards: 's' +
+  // base-36 FNV-1a of the title. Null without 3 to 26 titled steps. The Submission Inbox
+  // rebuilds this plan to grade.
+  const _flowSequencePlan = (structureType, branches) => {
+      if (structureType !== 'Flow Chart' && structureType !== 'Process Flow / Sequence') return null;
+      const list = Array.isArray(branches) ? branches : [];
+      if (list.length < 3 || list.length > 26) return null;
+      const txt = (v) => String(v && typeof v === 'object' ? (v.text || v.label || v.content || '') : (v == null ? '' : v)).trim();
+      const steps = list.map((b, i) => {
+          const raw = b && Array.isArray(b.connections) ? b.connections : (b && Array.isArray(b.connectsTo) ? b.connectsTo : []);
+          const routes = [];
+          raw.forEach((cn) => {
+              const c = cn && typeof cn === 'object' ? cn : { target: cn };
+              const target = Number(c.target ?? c.to ?? c.index);
+              if (!Number.isInteger(target) || target < 0 || target >= list.length || target === i || routes.some((r) => r.target === target)) return;
+              routes.push({ target, label: String(c.label || c.condition || '').trim() });
+          });
+          if (!routes.length && i < list.length - 1) routes.push({ target: i + 1, label: '' });
+          return {
+              title: txt(b && b.title), translation: String((b && b.title_en) || '').trim(),
+              details: (b && Array.isArray(b.items) ? b.items : []).map(txt).filter(Boolean), routes, sourceIndex: i,
+          };
+      });
+      if (steps.some((s) => !s.title)) return null;
+      const seen = Object.create(null);
+      steps.forEach((s) => {
+          let h = 2166136261;
+          for (let k = 0; k < s.title.length; k++) { h ^= s.title.charCodeAt(k); h = Math.imul(h, 16777619); }
+          const base = 's' + (h >>> 0).toString(36);
+          seen[base] = (seen[base] || 0) + 1;
+          s.stepId = seen[base] > 1 ? base + '-' + seen[base] : base;
+      });
+      steps.forEach((s) => {
+          s.slots = s.routes.length
+              ? s.routes.map((r) => ({ label: r.label, group: r.label.toLowerCase(), answer: steps[r.target].stepId }))
+              : [{ label: '', group: '', answer: 'end' }];
+      });
+      return { kind: 'flow', steps };
+  };
   // An organizer exported as a student sort leaves its completed version to the teacher copy.
   const _organizerHasTeacherKey = (item, cfgObj) => {
       if (!item || item.type !== 'outline' || !item.data || !cfgObj || cfgObj.assessmentMode === true) return false;
       if (_organizerExportMode(cfgObj) !== 'activity') return false;
       const st = String(item.data.structureType || '').trim();
-      return /^venn(\s+diagram)?$/i.test(st) || !!_organizerSortPlan(st, item.data.branches);
+      return /^venn(\s+diagram)?$/i.test(st) || !!_organizerSortPlan(st, item.data.branches) || !!_flowSequencePlan(st, item.data.branches);
   };
   const _kwlExportBranches = (data, isTeacher, labelT) => {
       const tFn = typeof labelT === 'function' ? labelT : t;
@@ -2505,6 +2575,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                    .alloflow-venn-card.is-selected .alloflow-venn-card-button { border-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 3px #c7d2fe; }
                    .alloflow-venn-card.is-correct .alloflow-venn-card-button { border-color:#047857;background:#ecfdf5; }
                    .alloflow-venn-card.is-wrong .alloflow-venn-card-button { border-color:#b91c1c;background:#fef2f2; }
+                   .alloflow-venn-mark { display:block;margin:4px 2px 0;font-size:.85em;font-weight:800; }
+                   .alloflow-venn-card.is-correct .alloflow-venn-mark { color:#047857; }
+                   .alloflow-venn-card.is-wrong .alloflow-venn-mark { color:#b91c1c; }
                    .alloflow-venn-card-translation { display:block;font-size:.85em;font-style:italic;color:#475569; }
                    .alloflow-venn-print-only { display:none; }
                    .alloflow-venn-completed-reference { margin-top:32px;padding-top:24px;border-top:3px double #94a3b8; }
@@ -2514,6 +2587,11 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                    html[data-alloflow-theme="dark"] .alloflow-venn-zone h4,html[data-alloflow-theme="dark"] .alloflow-venn-bank-label,html[data-alloflow-theme="dark"] .alloflow-venn-status,html[data-alloflow-theme="dark"] .alloflow-venn-reference-label { color:#fff !important; }
                    html[data-alloflow-theme="dark"] .alloflow-venn-card-button { background:#1e293b !important;color:#fff !important;border-color:#64748b !important; }
                    html[data-alloflow-theme="dark"] .alloflow-venn-card-translation { color:#cbd5e1 !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-card.is-selected .alloflow-venn-card-button { border-color:#a5b4fc !important;background:#312e81 !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-card.is-correct .alloflow-venn-card-button { border-color:#34d399 !important;background:#064e3b !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-card.is-wrong .alloflow-venn-card-button { border-color:#f87171 !important;background:#450a0a !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-card.is-correct .alloflow-venn-mark:not(#allo-ink-none) { color:#6ee7b7 !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-venn-card.is-wrong .alloflow-venn-mark:not(#allo-ink-none) { color:#fca5a5 !important; }
                    @media (max-width:720px) { .alloflow-venn-digital-zones { grid-template-columns:1fr; } }
                    .alloflow-venn-print-placements { margin-top:14px;border:1.5px solid #475569;border-radius:8px;padding:10px 12px;background:#f8fafc;break-inside:avoid; }
                    .alloflow-venn-print-placements:empty { display:none !important; }
@@ -2550,8 +2628,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                    }
                    .alloflow-venn-quickplace { margin:8px 0 2px; }${o.extraCss || ''}
                  </style>
-                 <div id="${_vennSectionId}" class="alloflow-venn-activity"${o.rootAttrs || ''} data-alloflow-venn-mode="${_vennMode}" data-venn-copy-quick="${_uiL('export.organizer_quick_place', 'Place {item}')}" data-venn-copy-cleared="${_uiL('export.venn_cleared', 'Selection cleared.')}" data-venn-copy-selected="${_uiL('export.venn_selected', 'Selected {item}. Choose a Place button.')}" data-venn-copy-placed="${_uiL('export.venn_placed', '{item} placed in {zone}.')}" data-venn-copy-returned="${_uiL('export.venn_returned', '{item} returned to the item bank.')}" data-venn-copy-shuffled="${_uiL('export.venn_shuffled', 'Items shuffled.')}" data-venn-copy-reset="${_uiL('export.venn_reset', 'Sort reset.')}" data-venn-copy-score="${_uiL('export.venn_score', '{correct} of {total} correct. {remaining} still in the bank.')}" data-venn-copy-print-heading="${_uiL('export.venn_saved_placements', 'Your recorded placements:')}">
-                   <div class="alloflow-venn-screen-only">
+                 <div id="${_vennSectionId}" class="alloflow-venn-activity"${o.rootAttrs || ''} data-alloflow-venn-mode="${_vennMode}" data-venn-copy-quick="${_uiL('export.organizer_quick_place', 'Place {item}')}" data-venn-copy-cleared="${_uiL('export.venn_cleared', 'Selection cleared.')}" data-venn-copy-selected="${_uiL('export.venn_selected', 'Selected {item}. Choose a Place button.')}" data-venn-copy-placed="${_uiL('export.venn_placed', '{item} placed in {zone}.')}" data-venn-copy-returned="${_uiL('export.venn_returned', '{item} returned to the item bank.')}" data-venn-copy-shuffled="${_uiL('export.venn_shuffled', 'Items shuffled.')}" data-venn-copy-reset="${_uiL('export.venn_reset', 'Sort reset.')}" data-venn-copy-score="${_uiL('export.venn_score', '{correct} of {total} correct. {remaining} still in the bank.')}" data-venn-copy-print-heading="${_uiL('export.venn_saved_placements', 'Your recorded placements:')}" data-venn-copy-right="${_uiL('export.flow_mark_right', 'Correct')}" data-venn-copy-wrong="${_uiL('export.flow_mark_wrong', 'Not this one')}" data-venn-copy-paper="${_uiL('export.organizer_paper_directions', 'Write the group each item belongs in: {list}.', { list: o.zones.map((z) => z.title).join(', ') })}">
+                   <div class="alloflow-venn-screen-only">${o.leadHtml || ''}
                      <div class="alloflow-venn-screen-instructions"><strong>${_uiL('glossary.export_howto_label', 'How to use:')}</strong> ${o.howtoHtml} ${_vennCanSelfCheck ? _uiL('export.venn_self_check_hint', 'Use Check my sort when you are ready.') : _uiL('export.venn_teacher_review_hint', 'Your teacher will review your placements after you submit.')}</div>
                      <div class="alloflow-venn-digital-zones${o.zonesClass || ''}" role="group" aria-label="${o.zonesAria}">
                        ${o.zones.map((z) => _renderVennZone(z.id, z.title, z.tone)).join('')}
@@ -2637,7 +2715,19 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                        });
                        syncPrintPlacements();
                      }
-                     function clearMarks() { cards().forEach(function (card) { card.classList.remove('is-correct', 'is-wrong'); }); }
+                     function clearMarks() {
+                       cards().forEach(function (card) { card.classList.remove('is-correct', 'is-wrong'); });
+                       Array.prototype.slice.call(root.querySelectorAll('.alloflow-venn-mark')).forEach(function (m) { m.parentNode.removeChild(m); });
+                     }
+                     // A checked card says right or wrong in words, not only in colour.
+                     function markCard(card, ok) {
+                       card.classList.add(ok ? 'is-correct' : 'is-wrong');
+                       var mark = document.createElement('span');
+                       mark.className = 'alloflow-venn-mark';
+                       mark.textContent = ok ? vennCopy('right', 'Correct') : vennCopy('wrong', 'Not this one');
+                       var btn = card.querySelector('.alloflow-venn-card-button');
+                       if (btn && btn.nextSibling) card.insertBefore(mark, btn.nextSibling); else card.appendChild(mark);
+                     }
                      var quickBar = null;
                      function clearSelection() {
                        if (quickBar && quickBar.parentNode) quickBar.parentNode.removeChild(quickBar);
@@ -2757,8 +2847,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                          var answer = card.getAttribute('data-answer-zone');
                          if (!actual) return;
                          placed += 1;
-                         if (answer && actual === answer) { correct += 1; card.classList.add('is-correct'); }
-                         else card.classList.add('is-wrong');
+                         if (answer && actual === answer) correct += 1;
+                         markCard(card, !!answer && actual === answer);
                        });
                        var rem = all.length - placed;
                        var remTxt = rem + ' item' + (rem === 1 ? '' : 's');
@@ -2770,9 +2860,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                `;
                return _vennActivityHtml;
           };
-          // T-Chart and Cause and Effect: the completed organizer, or a student sort of its cards
-          // into two groups. Their answer keys name cards by a hash of the card text (see
-          // _organizerSortPlan); the Submission Inbox grades them the same way.
+          // T-Chart, Cause and Effect, Fishbone, Frayer Model, Story Map: the completed organizer, or
+          // a student sort of its cards into its groups. Their answer keys name cards by a hash of
+          // the card text (see _organizerSortPlan); the Submission Inbox grades them the same way.
           const _organizerSortOr = (completedHtml) => {
               const mode = _organizerModeFor();
               const plan = mode === 'completed' ? null : _organizerSortPlan(type, branches, {
@@ -2785,20 +2875,49 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               ).map((c, displayIndex) => ({ ...c, displayIndex }));
               const zoneA = plan.zones[0].title;
               const zoneB = plan.zones[1].title;
-              _organizerSortState = { mode, zones: [zoneA, zoneB], cards, completedHtml };
+              // Fishbone, Frayer and Story Map sort into a grid of groups, under the organizer's
+              // centre (the problem, the word, the story) that the completed version shows.
+              const many = plan.zones.length > 2;
+              const cols = plan.zones.length === 4 ? 2 : Math.min(3, plan.zones.length);
+              const groupedKind = plan.kind !== 't-chart' && plan.kind !== 'cause-effect';
+              _organizerSortState = { mode, zones: plan.zones.map((z) => z.title), cards, completedHtml };
               return _organizerSortHtml({
                   idPrefix: 'alloflow-organizer-sort', mode, canSelfCheck: cfg.assessmentMode !== true,
                   rootAttrs: ` data-allo-organizer-sort="${plan.kind}"`,
+                  leadHtml: groupedKind && String(main || '').trim() && String(main).trim() !== String(item.title || '').trim() ? `<h3 class="alloflow-org-sort-topic">${_escTxt(main)}${main_en ? ` <span class="alloflow-venn-card-translation">(${_escTxt(main_en)})</span>` : ''}</h3>` : '',
                   cards, responseType: 'organizer-sort',
                   selectOptionsHtml: `<option value="">${_uiL('export.organizer_not_placed', 'Not placed')}</option>${plan.zones.map((z) => `<option value="${z.id}">${_escTxt(z.title)}</option>`).join('')}`,
-                  zones: plan.zones, zonesClass: ' alloflow-venn-digital-zones-2',
+                  zones: plan.zones, zonesClass: many ? ` alloflow-venn-digital-zones-c${cols}` : ' alloflow-venn-digital-zones-2',
                   zonesAria: _uiL('export.organizer_zones_aria', 'Sorting areas'),
-                  howtoHtml: _uiL('export.organizer_howto', 'Select an item, then use a named Place button to move it into {zoneA} or {zoneB}. This works with touch, mouse, Enter, or Space.', { zoneA, zoneB }),
+                  howtoHtml: many
+                      ? _uiL('export.organizer_howto_groups', 'Select an item, then use a named Place button to move it into the group where it belongs. This works with touch, mouse, Enter, or Space.')
+                      : _uiL('export.organizer_howto', 'Select an item, then use a named Place button to move it into {zoneA} or {zoneB}. This works with touch, mouse, Enter, or Space.', { zoneA, zoneB }),
                   titleFallback: type,
-                  printDirections: _uiL('export.organizer_print_directions', 'Cut out the cards, then place each one in the correct column.'),
+                  printDirections: many
+                      ? _uiL('export.organizer_print_directions_groups', 'Cut out the cards, then place each one in the correct box.')
+                      : _uiL('export.organizer_print_directions', 'Cut out the cards, then place each one in the correct column.'),
                   printCardsAria: _uiL('export.organizer_print_cards_aria', 'Cut-out sorting cards'),
-                  printBoardHtml: `<div class="alloflow-org-print-columns" role="img" aria-label="${_uiL('export.organizer_blank_aria', 'Blank chart with the columns {a} and {b}', { a: zoneA, b: zoneB })}">${plan.zones.map((z) => `<div class="alloflow-org-print-column"><div class="alloflow-org-print-heading">${_escTxt(z.title)}</div></div>`).join('')}</div>`,
+                  printBoardHtml: many
+                      ? `<div class="alloflow-org-print-boxes alloflow-org-print-boxes-c${cols}" role="img" aria-label="${_uiL('export.organizer_blank_groups_aria', 'Blank chart with the boxes {list}', { list: plan.zones.map((z) => z.title).join(', ') })}">${plan.zones.map((z) => `<div class="alloflow-org-print-box"><div class="alloflow-org-print-heading">${_escTxt(z.title)}</div></div>`).join('')}</div>`
+                      : `<div class="alloflow-org-print-columns" role="img" aria-label="${_uiL('export.organizer_blank_aria', 'Blank chart with the columns {a} and {b}', { a: zoneA, b: zoneB })}">${plan.zones.map((z) => `<div class="alloflow-org-print-column"><div class="alloflow-org-print-heading">${_escTxt(z.title)}</div></div>`).join('')}</div>`,
                   extraCss: `
+                   .alloflow-org-sort-topic { margin:0 0 12px;text-align:center;font-size:1.3rem;font-weight:800;color:#1e293b; }
+                   html[data-alloflow-theme="dark"] .alloflow-org-sort-topic { color:#fff !important; }
+                   .alloflow-venn-digital-zones-c2 { grid-template-columns:repeat(2,minmax(170px,1fr)); }
+                   .alloflow-venn-digital-zones-c3 { grid-template-columns:repeat(3,minmax(150px,1fr)); }
+                   .alloflow-venn-zone-g1 { border-color:#0e7490;background:#ecfeff; }
+                   .alloflow-venn-zone-g2 { border-color:#4338ca;background:#eef2ff; }
+                   .alloflow-venn-zone-g3 { border-color:#b45309;background:#fffbeb; }
+                   .alloflow-venn-zone-g4 { border-color:#be123c;background:#fff1f2; }
+                   .alloflow-venn-zone-g5 { border-color:#047857;background:#ecfdf5; }
+                   .alloflow-venn-zone-g6 { border-color:#7c3aed;background:#f5f3ff; }
+                   .alloflow-venn-zone-g7 { border-color:#0369a1;background:#f0f9ff; }
+                   .alloflow-venn-zone-g8 { border-color:#4d7c0f;background:#f7fee7; }
+                   @media (max-width:720px) { .alloflow-venn-digital-zones-c2,.alloflow-venn-digital-zones-c3 { grid-template-columns:1fr; } }
+                   .alloflow-org-print-boxes { display:grid;gap:8px;max-width:700px;margin:0 auto 18px;break-inside:avoid; }
+                   .alloflow-org-print-boxes-c2 { grid-template-columns:1fr 1fr; }
+                   .alloflow-org-print-boxes-c3 { grid-template-columns:1fr 1fr 1fr; }
+                   .alloflow-org-print-box { min-height:190px;border:3px solid #334155;border-radius:10px;overflow:hidden; }
                    .alloflow-venn-digital-zones-2 { grid-template-columns:repeat(2,minmax(170px,1fr)); }
                    .alloflow-venn-zone-col-a { border-color:#0e7490;background:#ecfeff; }
                    .alloflow-venn-zone-col-b { border-color:#4338ca;background:#eef2ff; }
@@ -2810,6 +2929,161 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                    .alloflow-org-print-column + .alloflow-org-print-column { border-inline-start:3px solid #334155; }
                    .alloflow-org-print-heading { padding:8px;border-bottom:2px solid #64748b;text-align:center;font-weight:800;color:#0f172a; }`,
               });
+          };
+          // Flow Chart and Process Flow: the completed chart, or its steps dealt out of order and
+          // lettered, each asking what comes next (see _flowSequencePlan). Paper copies get a line
+          // for a letter or END. The controls reuse the sort's class names, which the Word, text
+          // and assessment exports already strip.
+          const _flowActivityOr = (completedHtml) => {
+              const mode = _organizerModeFor();
+              const plan = mode === 'completed' ? null : _flowSequencePlan(type, branches);
+              if (!plan) return completedHtml;
+              const seedOf = (s) => `${item.id || ''}:${s.title}:${s.sourceIndex}`;
+              // Deal again while a step sits just above the step it leads to; keep the fewest such pairs.
+              let order = plan.steps, best = -1;
+              for (let salt = 0; salt < 8 && best !== 0; salt++) {
+                  const pre = salt ? salt + ':' : '';
+                  const deal = plan.steps.slice().sort((a, b) => _orgSortHash(pre + seedOf(a)) - _orgSortHash(pre + seedOf(b)));
+                  const kept = deal.filter((s, i) => i > 0 && deal[i - 1].slots.some((sl) => sl.answer === s.stepId)).length;
+                  if (best < 0 || kept < best) { order = deal; best = kept; }
+              }
+              const steps = order.map((s, i) => ({ ...s, letter: String.fromCharCode(65 + i) }));
+              _organizerSortState = { mode, kind: 'flow', steps, completedHtml };
+              const canSelfCheck = cfg.assessmentMode !== true;
+              const live = !isWorksheet;
+              const sectionId = `alloflow-flow-${String(item.id || 'activity').replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 96)}`;
+              const optionsFor = (s) => `<option value="">${_uiL('export.flow_choose', 'Choose…')}</option>${steps.filter((o) => o !== s).map((o) => `<option value="${o.stepId}">${o.letter}. ${_escTxt(o.title)}</option>`).join('')}<option value="end">${_uiL('export.flow_end_option', 'This is the last step')}</option>`;
+              const stepHtml = (s) => {
+                  const routes = s.slots.map((slot, k) => {
+                      const path = s.slots.slice(0, k + 1).filter((o) => o.group === slot.group).length;
+                      const routeName = slot.label || (s.slots.filter((o) => o.group === slot.group).length > 1 ? _uiRaw('export.flow_path', 'Path {n}', { n: path }) : '');
+                      const visible = routeName ? _uiL('export.flow_route_next', '{route}: next step', { route: routeName }) : _uiL('export.flow_next', 'Next step');
+                      const ask = routeName
+                          ? _uiL('export.flow_next_for_route', 'What comes after {step} ({route})?', { step: s.title, route: routeName })
+                          : _uiL('export.flow_next_for', 'What comes after {step}?', { step: s.title });
+                      const control = live
+                          ? `<select class="alloflow-response-input alloflow-response-select alloflow-flow-response" data-allo-response-key="${_escTxt((item.id || 'organizer') + ':flow:' + s.stepId + ':next:' + k)}" data-allo-response-type="flow-next" data-allo-part-label="${visible}" data-allo-question="${ask}" aria-label="${ask}"${canSelfCheck ? ` data-flow-answer="${slot.answer}" data-flow-group="${s.stepId}|${_escTxt(slot.group)}"` : ''}>${optionsFor(s)}</select><span class="alloflow-flow-blank" aria-hidden="true"></span><span class="alloflow-flow-mark" aria-live="off"></span>`
+                          : fillableBlank(110);
+                      return `<div class="alloflow-flow-route"><span class="alloflow-flow-route-label">${visible}</span>${control}</div>`;
+                  }).join('');
+                  return `<li class="alloflow-flow-step" data-flow-step="${s.stepId}">
+                     <div class="alloflow-flow-step-head"><span class="alloflow-flow-letter">${s.letter}</span><span class="alloflow-flow-sep">. </span><span class="alloflow-flow-title">${_escTxt(s.title)}${s.translation ? `<span class="alloflow-flow-translation">(${_escTxt(s.translation)})</span>` : ''}</span></div>
+                     ${s.details.length ? `<ul class="alloflow-flow-details">${s.details.map((d) => `<li>${_escTxt(d)}</li>`).join('')}</ul>` : ''}
+                     ${routes}
+                   </li>`;
+              };
+              const controls = live ? `
+                   <div class="alloflow-venn-controls alloflow-flow-controls">
+                     ${canSelfCheck ? `<button type="button" class="alloflow-venn-check-button alloflow-flow-check" data-allo-self-check-btn="true"><span aria-hidden="true">&#127919; </span>${_uiL('export.flow_check', 'Check my answers')}</button>` : ''}
+                     <button type="button" class="alloflow-flow-reset"><span aria-hidden="true">&#8634; </span>${_uiL('ui_common.reset', 'Reset')}</button>
+                     <div class="alloflow-venn-status" role="status" aria-live="polite" aria-atomic="true"></div>
+                   </div>` : '';
+              const script = live ? `
+                 <script>
+                   (function () {
+                     var root = document.getElementById('${sectionId}');
+                     if (!root || root.getAttribute('data-flow-ready') === '1') return;
+                     root.setAttribute('data-flow-ready', '1');
+                     var status = root.querySelector('.alloflow-venn-status');
+                     function selects() { return Array.prototype.slice.call(root.querySelectorAll('select.alloflow-flow-response')); }
+                     function copy(key, fallback, vars) {
+                       var text = root.getAttribute('data-flow-copy-' + key) || fallback;
+                       Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+                       return text;
+                     }
+                     function routeOf(sel) { return sel.closest ? sel.closest('.alloflow-flow-route') : null; }
+                     function clearMarks() {
+                       selects().forEach(function (sel) {
+                         var route = routeOf(sel);
+                         if (!route) return;
+                         route.classList.remove('is-correct', 'is-wrong');
+                         var mark = route.querySelector('.alloflow-flow-mark');
+                         if (mark) mark.textContent = '';
+                       });
+                     }
+                     selects().forEach(function (sel) { sel.addEventListener('change', clearMarks); });
+                     var checkButton = root.querySelector('.alloflow-flow-check');
+                     // Routes with the same label may be answered in either order, as in the app.
+                     if (checkButton) checkButton.addEventListener('click', function () {
+                       clearMarks();
+                       var all = selects(); var groups = {}; var correct = 0; var blank = 0;
+                       all.forEach(function (sel) { var g = sel.getAttribute('data-flow-group') || ''; (groups[g] = groups[g] || []).push(sel); });
+                       Object.keys(groups).forEach(function (g) {
+                         var left = groups[g].map(function (sel) { return sel.getAttribute('data-flow-answer'); });
+                         groups[g].forEach(function (sel) {
+                           if (!sel.value) { blank += 1; return; }
+                           var at = left.indexOf(sel.value);
+                           var ok = at >= 0;
+                           if (ok) { left.splice(at, 1); correct += 1; }
+                           var route = routeOf(sel);
+                           if (!route) return;
+                           route.classList.add(ok ? 'is-correct' : 'is-wrong');
+                           var mark = route.querySelector('.alloflow-flow-mark');
+                           if (mark) mark.textContent = ok ? copy('right', 'Correct') : copy('wrong', 'Not this one');
+                         });
+                       });
+                       if (status) status.textContent = copy('score', '{correct} of {total} correct, {blank} left blank.', { correct: correct, total: all.length, blank: blank });
+                     });
+                     var resetButton = root.querySelector('.alloflow-flow-reset');
+                     if (resetButton) resetButton.addEventListener('click', function () {
+                       selects().forEach(function (sel) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+                       clearMarks();
+                       if (status) status.textContent = copy('reset', 'Answers cleared.');
+                     });
+                   })();
+                 </script>` : '';
+              return `
+                 <style>
+                   .alloflow-flow-activity { color:#1e293b; }
+                   .alloflow-flow-activity .alloflow-venn-screen-instructions { margin:0 0 16px;padding:12px 16px;border-left:4px solid #0f766e;border-radius:6px;background:#f0fdfa;color:#134e4a;line-height:1.5; }
+                   .alloflow-flow-steps { list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px; }
+                   .alloflow-flow-steps > .alloflow-flow-step { margin:0;padding:12px 14px;border:2px solid #94a3b8;border-radius:12px;background:#fff;break-inside:avoid;page-break-inside:avoid; }
+                   .alloflow-flow-step-head { display:flex;align-items:flex-start;gap:10px; }
+                   .alloflow-flow-sep { position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap; }
+                   .alloflow-flow-letter { flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:999px;background:#0f766e;color:#fff;font-weight:800; }
+                   .alloflow-flow-title { font-weight:800;line-height:1.35;padding-top:.2rem; }
+                   .alloflow-flow-translation { display:block;font-size:.85em;font-style:italic;font-weight:400;color:#475569; }
+                   .alloflow-flow-details { margin:6px 0 0 2.6rem;padding-left:16px;font-size:.9em;color:#334155; }
+                   .alloflow-flow-route { display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;padding:6px 8px;border-radius:8px; }
+                   .alloflow-flow-route-label { font-weight:700;font-size:.9em;color:#334155; }
+                   .alloflow-flow-response { min-height:44px;max-width:100%;padding:6px 8px;border:2px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font:inherit; }
+                   .alloflow-flow-response:focus-visible,.alloflow-flow-controls button:focus-visible { outline:3px solid #1e3a8a;outline-offset:2px; }
+                   .alloflow-flow-route.is-correct { background:#ecfdf5;box-shadow:inset 0 0 0 2px #047857; }
+                   .alloflow-flow-route.is-wrong { background:#fef2f2;box-shadow:inset 0 0 0 2px #b91c1c; }
+                   .alloflow-flow-mark { font-weight:800;font-size:.85em; }
+                   .alloflow-flow-route.is-correct .alloflow-flow-mark { color:#047857; }
+                   .alloflow-flow-route.is-wrong .alloflow-flow-mark { color:#b91c1c; }
+                   .alloflow-flow-blank,.alloflow-flow-print-only { display:none; }
+                   .alloflow-flow-controls { display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0; }
+                   .alloflow-flow-controls button { min-height:44px;padding:8px 13px;border:1px solid #94a3b8;border-radius:7px;background:#fff;color:#334155;font-weight:700;cursor:pointer; }
+                   .alloflow-flow-controls .alloflow-flow-check { border-color:#047857;background:#047857;color:#fff; }
+                   .alloflow-flow-controls .alloflow-venn-status { min-height:1.5em;font-weight:700;color:#334155; }
+                   html[data-alloflow-theme="dark"] .alloflow-flow-activity .alloflow-venn-screen-instructions { background:#042f2e !important;color:#f0fdfa !important;border-left-color:#5eead4; }
+                   html[data-alloflow-theme="dark"] .alloflow-flow-step { background:#0f172a !important;border-color:#64748b !important;color:#fff !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-flow-route-label,html[data-alloflow-theme="dark"] .alloflow-flow-details,html[data-alloflow-theme="dark"] .alloflow-flow-controls .alloflow-venn-status { color:#e2e8f0 !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-flow-translation { color:#cbd5e1 !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-flow-response,html[data-alloflow-theme="dark"] .alloflow-flow-controls button:not(.alloflow-flow-check) { background:#1e293b !important;color:#fff !important;border-color:#94a3b8 !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-flow-route.is-correct { background:#064e3b !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-flow-route.is-wrong { background:#450a0a !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-flow-route.is-correct .alloflow-flow-mark:not(#allo-ink-none) { color:#6ee7b7 !important; }
+                   html[data-alloflow-theme="dark"] .alloflow-flow-route.is-wrong .alloflow-flow-mark:not(#allo-ink-none) { color:#fca5a5 !important; }
+                   @media print {
+                     .alloflow-flow-activity .alloflow-venn-screen-instructions,.alloflow-flow-controls,.alloflow-flow-response,.alloflow-flow-mark { display:none !important; }
+                     .alloflow-flow-print-only { display:block !important;margin:0 0 12px;color:#334155 !important; }
+                     .alloflow-flow-blank { display:inline-block !important;width:7rem;height:1.4em;border-bottom:1.5px solid #475569; }
+                     .alloflow-print-answer + .alloflow-flow-blank { display:none !important; }
+                     .alloflow-flow-steps { grid-template-columns:repeat(2,minmax(0,1fr)); }
+                     .alloflow-flow-step { background:#fff !important;color:#0f172a !important; }
+                     .alloflow-flow-route { background:none !important;box-shadow:none !important; }
+                   }
+                 </style>
+                 <div id="${sectionId}" class="alloflow-flow-activity" data-allo-flow-activity="${mode}" data-flow-copy-right="${_uiL('export.flow_mark_right', 'Correct')}" data-flow-copy-wrong="${_uiL('export.flow_mark_wrong', 'Not this one')}" data-flow-copy-score="${_uiL('export.flow_score', '{correct} of {total} correct, {blank} left blank.')}" data-flow-copy-reset="${_uiL('export.flow_reset', 'Answers cleared.')}">
+                   ${live ? `<div class="alloflow-venn-screen-instructions"><strong>${_uiL('glossary.export_howto_label', 'How to use:')}</strong> ${_uiL('export.flow_howto', 'The steps are out of order. For each step, choose the step that comes next, or choose This is the last step. A step with more than one route needs an answer for each route.')} ${canSelfCheck ? _uiL('export.flow_self_check_hint', 'Use Check my answers when you are ready.') : _uiL('export.flow_teacher_review_hint', 'Your teacher will check your answers after you submit.')}</div>` : ''}
+                   <p class="${live ? 'alloflow-flow-print-only' : 'alloflow-flow-directions'}">${_uiL('export.flow_print_directions', 'The steps are out of order. On each line, write the letter of the step that comes next. Write END if nothing comes next.')}</p>
+                   <ol class="alloflow-flow-steps" aria-label="${_uiL('export.flow_steps_aria', 'Steps, out of order')}">${steps.map(stepHtml).join('')}</ol>
+                   ${controls}
+                 </div>${script}
+               `;
           };
           let innerContent = '';
           if (type === 'Venn Diagram') {
@@ -3183,6 +3457,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               </div>`;
                       }).join('')}
                       <div aria-hidden="true" style="height: 32px; width: 3px; background: #475569;"></div><div style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; font-size: 0.85em; font-weight: bold; padding: 10px 28px; border-radius: 9999px; border: 2px solid #475569; box-shadow: 0 4px 8px -2px rgba(0,0,0,0.2); letter-spacing: 0.04em; text-transform: uppercase;">${t('organizer.labels.end')}</div></div></div></div>`;
+              innerContent = _flowActivityOr(innerContent);
           } else {
               if (type === 'Cause and Effect') {
                   const total = branches.length;
@@ -3340,6 +3615,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                         </ul>
                       </div>` : ''}
                     </div>`;
+                  innerContent = _organizerSortOr(innerContent);
               } else if (type === 'T-Chart') {
                   const left = branches[0] || { title: 'Column A', items: [] };
                   const right = branches[1] || { title: 'Column B', items: [] };
@@ -3434,6 +3710,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       </div>
                       <div class="fishbone-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">${cardsHtml}</div>
                     </div>`;
+                  innerContent = _organizerSortOr(innerContent);
               } else if (type === 'Key Concept Map') {
                   // Concept map: central hub + radiating branches with attribute lists.
                   const half = Math.ceil(branches.length / 2);
@@ -3473,6 +3750,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                         ${rightBranches.map(b => renderBranchCard(b, 'right')).join('')}
                       </div>
                     </div>`;
+                  innerContent = _organizerSortOr(innerContent);
               } else if (type === 'Mind Map') {
                   // Pair-coded mind map: each branch gets its own palette entry,
                   // and the connector line inherits that branch's border color
@@ -3523,6 +3801,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                         </div>
                       </div>
                     </div>`;
+                  innerContent = _organizerSortOr(innerContent);
               } else if (type === 'Memory Palace') {
                   // Print projection of the memory palace: the walking route as a
                   // numbered room plan — one card per room, loci in walking order with
@@ -3635,6 +3914,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       </div>`; }).join('')}
                     </div>
                   </div>`;
+                  innerContent = _organizerSortOr(innerContent);
               } else if (type === 'Story Map') {
                   innerContent = `<div class="storymap-print-wrapper" data-organizer-layout="story-map" style="background:white;padding:20px;border-radius:14px;max-width:920px;margin:0 auto;">
                     <div style="text-align:center;margin-bottom:18px;">
@@ -3657,6 +3937,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       }).join('')}
                     </div>
                   </div>`;
+                  innerContent = _organizerSortOr(innerContent);
               } else if (type === 'Claim-Evidence-Reasoning') {
                   const _cerPalette = [{ tag: 'C', border: '#4f46e5', bg: '#eef2ff', accent: '#312e81' }, { tag: 'E', border: '#0d9488', bg: '#f0fdfa', accent: '#134e4a' }, { tag: 'R', border: '#d97706', bg: '#fffbeb', accent: '#78350f' }];
                   innerContent = `<div class="cer-print-wrapper" data-organizer-layout="cer" style="background:white;padding:20px;border-radius:14px;max-width:860px;margin:0 auto;">
@@ -3678,6 +3959,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       }).join('')}
                     </div>
                   </div>`;
+                  innerContent = _organizerSortOr(innerContent);
               } else if (type === 'See-Think-Wonder' || type === 'KWL Chart') {
                   const _isKwl = type === 'KWL Chart';
                   const _colThemes = _isKwl
@@ -3705,6 +3987,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       }).join('')}
                     </div>
                   </div>`;
+                  if (!_isKwl) innerContent = _organizerSortOr(innerContent);
               } else {
                   // Generic fallback: pair-coded branch cards rotating through
                   // _PAIR_PALETTE so each section reads as a distinct chunk
@@ -3743,6 +4026,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                         }).join('')}
                       </div>
                     </div>`;
+                  if (type === 'Structured Outline') innerContent = _organizerSortOr(innerContent);
               }
           }
           // Text-only fallback for screen readers and printable PDFs.
@@ -3767,7 +4051,16 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               };
               // Per-type framing so the relationships read sensibly aloud.
               let body = '';
-              if (sortView) {
+              if (sortView && sortView.kind === 'flow') {
+                  // The steps in their dealt order with their route names, never what follows what.
+                  body = `
+                      <p>${_uiL('export.flow_text', 'Flow chart activity: the steps are out of order. For each step, say which step comes next.')}</p>
+                      <ul>${sortView.steps.map((s) => {
+                          const routes = s.slots.length > 1 || s.slots.some((sl) => sl.label) ? ` (${s.slots.map((sl, k) => escape(sl.label || _uiRaw('export.flow_path', 'Path {n}', { n: k + 1 }))).join(' / ')})` : '';
+                          return `<li><strong>${s.letter}. ${escape(s.title)}</strong>${s.translation ? ` <em style="font-size:0.9em;">(${escape(s.translation)})</em>` : ''}${routes}${renderItems(s.details)}</li>`;
+                      }).join('')}</ul>
+                  `;
+              } else if (sortView) {
                   // A sort lists the headings and the cards, never which card goes where.
                   const mixed = sortView.cards.slice().sort((a, b) => String(a.text).localeCompare(String(b.text)));
                   body = `
@@ -3885,7 +4178,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                     @media print { details.diagram-text-fallback:not([open]) { display:none !important; } }
                     html[data-alloflow-theme="dark"] .diagram-text-fallback-body,html[data-alloflow-theme="dark"] .diagram-text-fallback-body p,html[data-alloflow-theme="dark"] .diagram-text-fallback-body h4,html[data-alloflow-theme="dark"] .diagram-text-fallback-body li,html[data-alloflow-theme="dark"] .diagram-text-fallback-body strong,html[data-alloflow-theme="dark"] .diagram-text-fallback-body em { color:#fff !important; }
                   </style>
-                  <details class="diagram-text-fallback alloflow-keep-closed-print" data-diagram-auto-open="large-text" style="margin-top:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:0.5rem 0.75rem;">
+                  <details class="diagram-text-fallback alloflow-keep-closed-print"${sortView ? ' data-allo-activity-text="true"' : ''} data-diagram-auto-open="large-text" style="margin-top:1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:0.5rem 0.75rem;">
                       <summary style="cursor:pointer;font-weight:700;color:#475569;font-size:0.9rem;padding:6px 0;"><span aria-hidden="true">📋 </span>${_uiL('export.view_as_text', 'View as text')}</summary>
                       <div class="diagram-text-fallback-body" style="margin-top:0.5rem;color:#1e293b;font-size:0.95rem;line-height:1.5;">
                           <p style="margin:0 0 0.5rem 0;font-weight:700;">${escape(main)}${main_en ? ` <em style="color:#64748b;font-size:0.9em;font-weight:normal;">(${escape(main_en)})</em>` : ''}</p>
@@ -5820,6 +6113,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const _csImgPxMap = { small: 56, medium: 80, large: 110, xl: 150 };
           const _csImgPx = _csImgPxMap[cfg.conceptSortImageSize] || _csImgPxMap.medium;
           const _csCanSelfCheck = cfg.assessmentMode !== true;
+          // Cards the teacher marked "Ask why" get a writing line on paper copies.
+          const _csAskOnPaper = (ci) => ci && ci.askReason === true && !isTeacher && !(cfg.conceptSortInteractive !== false && !isWorksheet);
+          // On the interactive page the same card gets an optional typed note, saved with the response.
+          const _csAskTyped = (ci) => ci && ci.askReason === true && !isTeacher && !isWorksheet && cfg.conceptSortInteractive !== false;
 
           const categoryCardsHtml = `
               <div class="alloflow-cs-categories" data-cs-section="${_escTxt(item.id)}" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;" role="list" aria-label="${_uiL('a11y.sorting_categories', 'Sorting categories')}">
@@ -5852,11 +6149,13 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           : '';
                       const csQuestionLabel = _escTxt(ci.content || _uiRaw('export.cs_item_n', 'Concept sort item {n}', { n: idx + 1 }));
                       return `
-                          <div role="listitem" class="alloflow-cs-strip" data-strip-idx="${idx}"${(!isTeacher && cfg.assessmentMode === true) ? '' : ` data-category-id="${_escTxt(ci.categoryId || '')}"`} style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 2px dashed #94a3b8; border-radius: 8px; margin-bottom: 10px; background: white; break-inside: avoid; page-break-inside: avoid;">
+                          <div role="listitem" class="alloflow-cs-strip" data-strip-idx="${idx}"${(!isTeacher && cfg.assessmentMode === true) ? '' : ` data-category-id="${_escTxt(ci.categoryId || '')}"`} style="display: flex;${_csAskOnPaper(ci) || _csAskTyped(ci) ? ' flex-wrap: wrap;' : ''} align-items: center; gap: 14px; padding: 14px 16px; border: 2px dashed #94a3b8; border-radius: 8px; margin-bottom: 10px; background: white; break-inside: avoid; page-break-inside: avoid;">
                               <div class="alloflow-cs-scissor" style="font-family: monospace; font-size: max(12px, 0.75em); color: #64748b; min-width: 28px;" aria-hidden="true">✂ ${idx + 1}</div>
                               ${imageHtml}
                               <div class="alloflow-cs-item-text" style="flex: 1; min-width: 0; font-size: 1em; line-height: 1.5; color: #1e293b; overflow-wrap: anywhere;">${_escTxt(ci.content)}</div>
                               ${!isTeacher && !(cfg.conceptSortInteractive !== false && !isWorksheet) ? `<div class="alloflow-cs-write" aria-hidden="true" style="flex: 0 1 9rem; min-width: 6rem; align-self: flex-end; font-size: max(12px, 0.75em); color: #475569;">${_uiL('export.cs_category', 'Category')}<div style="border-bottom: 1.5px solid #64748b; height: 1.6em;"></div></div>` : ''}
+                              ${_csAskTyped(ci) ? `<div class="alloflow-cs-reason" data-cs-ask-reason="true" style="flex: 1 0 100%;"><label for="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" class="alloflow-response-label" style="display: block; font-size: max(12px, 0.8em); font-weight: 700; color: #3730a3;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_uiL('concept_sort.placement_reason_requested', 'Teacher asked')})</span></label><textarea id="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" rows="2" class="interactive-textarea alloflow-response-input" data-allo-response-key="${_escTxt((item.id || 'concept-sort') + ':concept-sort:' + originalIndex + ':reason')}" data-allo-response-type="free-response" data-allo-part-label="${_uiL('concept_sort.your_reason_label', 'Your note')}" data-allo-question="${csQuestionLabel}" style="width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px; border: 1px solid #94a3b8; border-radius: 6px; resize: vertical;"></textarea></div>` : ''}
+                              ${_csAskOnPaper(ci) ? `<div class="alloflow-cs-reason-line" data-cs-ask-reason="true" style="flex: 1 0 100%; font-size: max(12px, 0.8em); color: #3730a3; font-weight: 700;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_uiL('concept_sort.placement_reason_requested', 'Teacher asked')})</span><div aria-hidden="true" style="border-bottom: 1.5px solid #64748b; height: 1.6em;"></div></div>` : ''}
                               ${!isTeacher && !isWorksheet ? `<select hidden class="alloflow-cs-response" data-allo-response-key="${_escTxt((item.id || 'concept-sort') + ':concept-sort:' + originalIndex + ':category')}" data-allo-response-type="concept-sort" data-allo-part-label="${_uiL('export.cs_category', 'Category')}" data-allo-question="${csQuestionLabel}" aria-label="${_uiL('export.cs_item_placement', 'Category placement for concept sort item {n}', { n: idx + 1 })}"><option value="">${_uiL('export.cs_not_sorted', 'Not sorted')}</option>${categories.map(cat => `<option value="${_escTxt(cat.id)}">${_escTxt(cat.label)}</option>`).join('')}</select>` : ''}
                           </div>
                       `;
@@ -5875,7 +6174,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               <div class="alloflow-cs-answer-card" style="flex: 1; min-width: 200px; border: 1px solid ${catColor}55; border-radius: 6px; overflow: hidden; break-inside: avoid; page-break-inside: avoid;">
                                   <div class="alloflow-cs-answer-head" style="background: ${catColor}; color: white; font-size: 0.9em; font-weight: bold; padding: 8px 12px;">${_escTxt(cat.label)}</div>
                                   <ul class="alloflow-cs-answer-items" style="margin: 0; padding: 10px 12px 10px 28px; color: #475569; font-size: 0.9em;">
-                                      ${catItems.map(ci => `<li style="margin-bottom: 4px;">${_escTxt(ci.content)}</li>`).join('')}
+                                      ${catItems.map(ci => `<li style="margin-bottom: 4px;">${_escTxt(ci.content)}${ci.askReason === true ? ` <span class="alloflow-cs-ask-reason-key" style="font-size: 0.85em; font-weight: 700; color: #3730a3;">(${_uiL('concept_sort.ask_reason_short', 'Ask why')})</span>` : ''}</li>`).join('')}
                                   </ul>
                               </div>
                           `;
@@ -15220,7 +15519,7 @@ function projectStudentGuideData(data, mode) {
                                 resultsEl.textContent = csCopy('selected', 'Selected {item}. Choose a category.', { item: ((s.querySelector('.alloflow-cs-item-text') || s).textContent || 'item').trim() });
                                 showQuickBar(s, resultsEl.textContent);
                             };
-                            s.addEventListener('click', pick);
+                            s.addEventListener('click', function(e) { if (e.target && e.target.closest && e.target.closest('.alloflow-cs-reason')) return; pick(); });
                             s.addEventListener('keydown', function(e) {
                                 // Keys pressed on the card's own Place buttons belong to those buttons.
                                 if (e.target !== s) return;

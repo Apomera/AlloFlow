@@ -26,6 +26,11 @@
   --aac-descriptor: #1a5a9e;
   --aac-social: #a82460;
   --aac-question: #663a99;
+  /* 2026-12-15: warning (amber) tokens, e.g. Sound Teach "ask again" pills and missed bar. */
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --warn-text: #92400e;
+  --warn-ink: #78350f;
   --radius: 10px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
@@ -55,6 +60,10 @@
     --aac-descriptor: #78b7ff;
     --aac-social: #ff85bc;
     --aac-question: #c79bff;
+    --warn: #f59e0b;
+    --warn-soft: #451a03;
+    --warn-text: #fde68a;
+    --warn-ink: #fde68a;
   }
 }
 
@@ -159,6 +168,10 @@
   --aac-descriptor: #78b7ff;
   --aac-social: #ff85bc;
   --aac-question: #c79bff;
+  --warn: #f59e0b;
+  --warn-soft: #451a03;
+  --warn-text: #fde68a;
+  --warn-ink: #fde68a;
 }
 
 :root[data-theme="contrast"], :root[data-reading-theme="highContrast"], html.theme-contrast {
@@ -1093,4 +1106,15 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
   [data-lookup-di-actions="1"] {
     display: none !important;
   }
+}
+
+/* 2026-12-15: Sound Teach "ask again" pills and missed bar (screen only; moved from packets-print-cards.css).
+   button.* beats the done-pill rule there; the high-contrast override there still wins (loaded later). */
+button.sts-queue-pill[data-sts-missed="true"]:not([aria-pressed="true"]) {
+  border-color: var(--warn); background: var(--warn-soft); color: var(--warn-text); font-weight: 800;
+}
+.sts-missed-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.6rem;
+  padding: 0.7rem 0.95rem; border: 1.5px solid var(--warn); border-inline-start: 4px solid var(--warn);
+  border-radius: var(--radius); background: var(--warn-soft); color: var(--warn-ink);
 }

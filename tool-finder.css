@@ -522,3 +522,37 @@ main .home-tool-empty a.home-tool-empty-link:hover,
         border-width: 2px;
     }
 }
+/* "Open instantly" leads; guidance becomes the outlined second choice. Show-all button. Phones: secondary links share a row. */
+.tool-direct-link + .tool-launch-link{color:#3730a3;background:#fff;border:2px solid #4338ca}
+.tool-direct-link + .tool-launch-link:hover{color:#fff;background:#4338ca}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .tool-direct-link + .tool-launch-link{color:var(--site-link);background:transparent;border-color:var(--site-link)}
+.tool-show-all{display:flex;margin:28px auto 0;min-height:48px;padding:12px 28px;align-items:center;justify-content:center;color:#3730a3;font:inherit;font-size:.95rem;font-weight:800;background:#eef2ff;border:2px solid #4338ca;border-radius:12px;cursor:pointer}
+.tool-show-all:hover{color:#fff;background:#4338ca}
+.tool-show-all:focus-visible{outline:3px solid #3730a3;outline-offset:3px}
+.tool-show-all[hidden]{display:none}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .tool-show-all{color:var(--site-link);background:var(--site-surface);border-color:var(--site-link)}
+@media (forced-colors: active){.tool-show-all,.tool-direct-link + .tool-launch-link{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}}
+@media(max-width:480px){.tool-card-actions{flex-direction:row;flex-wrap:wrap}.tool-card-actions .tool-launch-link{flex:1 1 100%}.tool-card-actions :is(.tool-detail-link,.tool-feedback-link){flex:1 1 0;width:auto}}
+/* Directory subjects open one at a time (tool-finder.js). li[hidden]: the flex rule above overrode hidden, so filtered-out tools stayed visible. */
+.tool-directory-list li[hidden],.tool-directory-list[hidden]:not([hidden="until-found"]){display:none}
+.tool-directory-group:has(.tool-dir-toggle){margin-bottom:6px}
+.tool-directory-group h3:has(.tool-dir-toggle){margin:0;padding:0}
+.tool-dir-toggle{display:flex;width:100%;min-height:48px;align-items:center;gap:10px;padding:8px 4px;color:inherit;font:inherit;font-weight:800;text-align:left;background:none;border:0;cursor:pointer}
+.tool-dir-toggle::before{content:"\25B8";flex:0 0 auto;color:#4338ca;font-size:.9em}
+.tool-dir-toggle[aria-expanded="true"]::before{content:"\25BE"}
+.tool-dir-toggle-name{flex:1 1 auto}
+.tool-dir-toggle-count{flex:0 0 auto;color:#475569;font-size:.82rem;font-weight:600}
+.tool-dir-toggle:hover .tool-dir-toggle-name{text-decoration:underline;text-underline-offset:3px}
+.tool-dir-toggle:focus-visible{outline:3px solid #3730a3;outline-offset:2px;border-radius:6px}
+.tool-directory-group:has(.tool-dir-toggle[aria-expanded="true"]) .tool-directory-list{padding:8px 0 18px}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .tool-dir-toggle::before{color:var(--site-link)}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .tool-dir-toggle-count{color:var(--site-muted)}
+@media (forced-colors: active){.tool-dir-toggle::before,.tool-dir-toggle-count{color:ButtonText}}
+/* With the script, the subject rows are the menu; the jump list would repeat them (kept without JS). */
+.tool-directory-section[data-dir-enhanced] .tool-directory-jump{display:none}
+/* Phones: filter menus behind one button (tool-finder.js) */
+.tool-filter-toggle{display:none}
+@media(max-width:720px){.tool-filter-toggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:0 0 18px;padding:10px 16px;color:#3730a3;font:inherit;font-size:.9rem;font-weight:800;text-align:center;background:#eef2ff;border:1px solid #6366f1;border-radius:10px;cursor:pointer}.tool-filter-toggle:focus-visible{outline:3px solid #3730a3;outline-offset:2px}.tool-filter-grid[data-phone-collapsed]{display:none}.tool-clear-button[data-idle]{display:none}.tool-finder-intro{font-size:1rem;line-height:1.6}}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .tool-filter-toggle{color:var(--site-link);background:var(--site-surface);border-color:var(--site-link)}
+@media (forced-colors: active){.tool-filter-toggle{background:ButtonFace;color:ButtonText;border:1px solid ButtonText}}
+@media print{.tool-filter-toggle{display:none!important}}

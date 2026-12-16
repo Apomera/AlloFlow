@@ -83,8 +83,10 @@ describe('Wave 23 Enhancements — Present Cards Review-Count Badge & Safe Setup
 
   it('3. Sound Teaching Sequences styles Ask-again pills, missed bar, and print rows in both live CSS and offline HTML decks', async () => {
     const css = read('packets-print-cards.css');
-    expect(css).toContain('.sts-queue-pill[data-sts-missed="true"]:not([aria-pressed="true"])');
-    expect(css).toContain('.sts-missed-bar');
+    // 2026-12-15: the amber pill/bar screen styles moved to packets.css (print sheet stays monochrome).
+    const screenCss = read('packets.css');
+    expect(screenCss).toContain('.sts-queue-pill[data-sts-missed="true"]:not([aria-pressed="true"])');
+    expect(screenCss).toContain('.sts-missed-bar');
     expect(css).toContain('.sts-print-word-row[data-sts-print-missed="true"]');
 
     const dom = new JSDOM('<!doctype html><html><body></body></html>', {

@@ -67,7 +67,7 @@ module.exports = {
         {
           label: 'Evidence',
           guidance:
-            'Separate first-syllable stress on both "content" uses, clear delivery of other terms, peer confusion on clause two\'s action, and awkward written verb wording.',
+            'Separate the noun-verb stress contrast ("CONtent" vs. "conTENT"), clear delivery of other terms, peer confusion on clause two\'s action, and awkward written verb wording.',
         },
         {
           label: 'Concept',

@@ -103,13 +103,44 @@
     if (results) {
       var countLabel = results.dataset.packCountLabel || 'pack versions';
       if (versions === 1) countLabel = countLabel === 'packs' ? 'pack' : 'pack version';
-      results.textContent = count + ' of ' + topics.length + ' topics · ' + versions + ' ' + countLabel;
+      var anyFilter = terms.length || subjectVal || gradeVal;
+      results.textContent = (anyFilter ? count + ' of ' : '') + topics.length + ' topics · ' + versions + ' ' + countLabel;
     }
     var emptyEl = document.getElementById('pack-empty');
     if (emptyEl) emptyEl.hidden = count !== 0;
+    // Unfiltered, show the first packs and the rest on request; any filter shows every match.
+    // data-pack-more (not hidden) so filtering keeps its own meaning.
+    var unfiltered = !terms.length && !subjectVal && !gradeVal;
+    if (!unfiltered) moreLimit = MORE_STEP;
+    topics.forEach(function (topic, i) {
+      if (unfiltered && i >= moreLimit) topic.setAttribute('data-pack-more', '');
+      else topic.removeAttribute('data-pack-more');
+    });
+    if (moreButton) {
+      var left = unfiltered ? Math.max(0, topics.length - moreLimit) : 0;
+      moreButton.hidden = left === 0;
+      moreButton.textContent = 'Show ' + Math.min(MORE_STEP, left) + ' more (' + left + ' not shown yet)';
+    }
     if (!skipUrlSync) syncQueryParams(searchVal.trim(), subjectVal, gradeVal);
   }
+  var MORE_STEP = 12, moreLimit = MORE_STEP, moreButton = null;
+  var grid = document.getElementById('pack-grid');
+  if (grid && topics.length > MORE_STEP) {
+    moreButton = document.createElement('button');
+    moreButton.type = 'button';
+    moreButton.className = 'pack-show-more';
+    grid.insertAdjacentElement('afterend', moreButton);
+    moreButton.addEventListener('click', function () {
+      var first = moreLimit;
+      moreLimit += MORE_STEP;
+      filter(true);
+      // Continue from the first newly shown pack.
+      var heading = topics[first] && topics[first].querySelector('h3');
+      if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
+    });
+  }
   form.hidden = false;
+  filter(true);
   if (applyInitialQueryParams()) filter(true);
   form.addEventListener('input', function () { filter(false); });
   form.addEventListener('change', function () { filter(false); });

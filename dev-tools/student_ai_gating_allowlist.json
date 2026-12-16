@@ -151,6 +151,20 @@
       "reason": "Prop fn from the AppliedChallengeView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 2650]"
     },
     {
+      "file": "audit_remediator_module.js",
+      "rule": "typeof-ai-gate",
+      "snippet": "var fn = props && typeof props.callGeminiVision === 'function' ? props.callGeminiVision",
+      "class": "fine",
+      "reason": "altVisionOf only picks which function to test; the next line returns it only if _arAiUsable('text', fn) passes (window.__alloAiUsable). [2026-12-15]"
+    },
+    {
+      "file": "audit_remediator_module.js",
+      "rule": "typeof-ai-gate",
+      "snippet": ": typeof window !== 'undefined' && typeof window.callGeminiVision === 'function' ? window.callGeminiVision : null;",
+      "class": "fine",
+      "reason": "Second half of altVisionOf; same _arAiUsable gate on the next line. [2026-12-15]"
+    },
+    {
       "file": "concept_graph_engine_module.js",
       "rule": "typeof-ai-gate",
       "snippet": "if (typeof callGemini !== 'function') return Promise.reject(new Error('callGemini not available'));",
@@ -460,6 +474,13 @@
       "snippet": "const url = new URL(config.baseUrl || aiBackendDefaults[backend] || (backend === \"gemini\" ? \"https://generativelanguage.googleapis.com\" : \"\"));",
       "class": "fine",
       "reason": "AI backend settings modal: credential destination / base-URL strings, not a student fetch. [2026-11-04 line 2026]"
+    },
+    {
+      "file": "view_resource_context_module.js",
+      "rule": "typeof-ai-gate",
+      "snippet": "callGeminiVision: typeof window.callGeminiVision === 'function' ? window.callGeminiVision : null,",
+      "class": "fine",
+      "reason": "draftMissingImageDescriptions runs only from the teacher 'Draft descriptions' button (canDraft requires teacher), and AltText.draftAlts re-gates the function with _atVisionUsable (window.__alloAiUsable). [2026-12-15]"
     },
     {
       "file": "word_sounds_module.js",

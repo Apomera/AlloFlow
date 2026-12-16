@@ -1,6 +1,6 @@
 {
-  "visibility": "public",
   "version": "1.0.0",
+  "visibility": "public",
   "schemaVersion": 1,
   "libraryId": "praxis-plt-grades-5-9-5623-learning-library",
   "packId": "praxis-plt-grades-5-9-5623",
@@ -11,8 +11,8 @@
   "summary": {
     "chapters": 12,
     "sections": 48,
-    "diagrams": 0,
-    "diagramPlacements": 0,
+    "diagrams": 12,
+    "diagramPlacements": 12,
     "knowledgeChecks": 60,
     "flashcards": 75,
     "memoryAids": 20,
@@ -22,6 +22,15 @@
     "sourceReviewedMemoryAids": 20,
     "sourceReviewedConstructedResponseWorkshops": 8,
     "editorialReviewedSourcePendingMemoryAids": 0,
+    "glossaryTerms": 24,
+    "appliedCases": 12,
+    "quickReferenceCards": 4,
+    "misconceptionPlaybooks": 6,
+    "studySessions": 14,
+    "sourceCatalogCount": 12,
+    "unitReviewRoutes": 12,
+    "reviewLadders": 3,
+    "practiceForms": 3,
     "packIntegrity": {
       "expectedCode": "5623",
       "expectedPackId": "praxis-plt-grades-5-9-5623",
@@ -40,8 +49,8 @@
     "libraryIntegrity": {
       "expectedCode": "5623",
       "officialSource": "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/pdfs/5623.pdf",
-      "referenceSets": 223,
-      "officialSourceReferenceSets": 223,
+      "referenceSets": 259,
+      "officialSourceReferenceSets": 259,
       "foreignCodeOccurrences": 0,
       "k6ContaminationOccurrences": 0,
       "foreignBandOccurrences": 0,
@@ -56,8 +65,8 @@
     "algorithm": "sha256",
     "reviewedAt": "2026-07-18",
     "sourceItemCount": 200,
-    "sourceItemsSha256": "78d2c0ffb86994c62355daa9379841b674a6d6251816b07d8a74c3c58f16f9a2",
-    "learningLibrarySha256": "abe278eb1548755bbab0a4c76a42abdb1d2f538a9c86bba6144eaec38f464e21",
+    "sourceItemsSha256": "af0705fae020c585a5a9023590324a16e232d923942a428f1130c0c2cee9a2a2",
+    "learningLibrarySha256": "96aa18fe98bd1778f64f1157f8d8a11c7d940ea93cbfdc8948ba192247a065b2",
     "meaning": "Credential-specific native and learning-library QA passed against exactly these 200 source items and this learning-library artifact; final expansion activities are reviewed separately by the consolidated release QA."
   }
 }

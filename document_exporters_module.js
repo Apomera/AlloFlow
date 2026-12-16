@@ -138,6 +138,18 @@ function _htmlToDocxSpec(html) {
     const _docxTeacherSel = typeof _ALLO_TEACHER_ONLY_SEL === "string" ? _ALLO_TEACHER_ONLY_SEL : ".teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]";
     doc.querySelectorAll(_docxTeacherSel).forEach((el) => el.remove());
   }
+  doc.querySelectorAll(".alloflow-venn-activity").forEach((act) => {
+    const zones = act.querySelector(".alloflow-venn-digital-zones");
+    if (!zones || !act.querySelector(".alloflow-venn-card")) return;
+    const names = Array.from(zones.querySelectorAll(".alloflow-venn-zone > h4")).map((h) => (h.textContent || "").replace(/\s+/g, " ").trim()).filter(Boolean);
+    const p = doc.createElement("p");
+    p.textContent = act.getAttribute("data-venn-copy-paper") || "Write the group each item belongs in: " + names.join(", ") + ".";
+    const placed = Array.from(zones.querySelectorAll(".alloflow-venn-card"));
+    zones.replaceWith(p);
+    const bank = act.querySelector(".alloflow-venn-bank");
+    placed.forEach((card) => (bank || p.parentNode).appendChild(card));
+  });
+  doc.querySelectorAll("details.diagram-text-fallback[data-allo-activity-text]").forEach((d) => d.remove());
   const _headTitleText = _cleanXml((doc.querySelector("head > title") || {}).textContent || "").trim();
   const _h1TitleText = _cleanXml((doc.querySelector("h1") || {}).textContent || "").trim();
   const title = (_headTitleText || _h1TitleText || "Accessible document").slice(0, 200) || "Accessible document";
@@ -184,6 +196,26 @@ function _htmlToDocxSpec(html) {
     const chosen = (hasVal(selOpt) ? selOpt : null) || opts2.find((o) => (o.selected || o.hasAttribute("selected")) && hasVal(o)) || null;
     return chosen ? String(chosen.textContent || chosen.value || "").replace(/\s+/g, " ").trim() : "";
   };
+  doc.querySelectorAll("ol.alloflow-flow-steps").forEach((ol) => {
+    const out = [];
+    Array.from(ol.children).forEach((li) => {
+      const head = li.querySelector(".alloflow-flow-step-head");
+      if (!head) return;
+      const text = (el) => String(el && el.textContent || "").replace(/\s+/g, " ").trim();
+      const routes = Array.from(li.querySelectorAll(".alloflow-flow-route")).map((r) => {
+        const label = text(r.querySelector(".alloflow-flow-route-label"));
+        return (label ? label + ": " : "") + (_readSelectedOptionText(r.querySelector("select")) || "_".repeat(12));
+      });
+      const headCopy = head.cloneNode(true);
+      headCopy.querySelectorAll(".alloflow-flow-translation").forEach((t) => t.insertAdjacentText("beforebegin", " "));
+      const p = doc.createElement("p");
+      p.textContent = [text(headCopy)].concat(routes).join(" \u2014 ");
+      out.push(p);
+      const details = li.querySelector(".alloflow-flow-details");
+      if (details) out.push(details);
+    });
+    if (out.length) ol.replaceWith(...out);
+  });
   const _isControlEl = (el) => {
     if (_isInlineTermBtn(el)) return false;
     if (el && el.id === "alloflow-term-popover") return true;

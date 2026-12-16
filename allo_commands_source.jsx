@@ -8565,18 +8565,40 @@ function _deviceStorage() {
   }
   if (!window.__alloDeviceStoragePromise) {
     window.__alloDeviceStoragePromise = new Promise(function (resolve, reject) {
-      var s = document.createElement("script");
-      if (typeof window.__alloConfigureTrustedScript !== "function") throw new Error("Trusted script delivery is unavailable.");
-      window.__alloConfigureTrustedScript(s, DEVICE_STORAGE_URL);
       // A script that neither loads nor errors would leave this promise
       // pending forever, and every awaiting caller with it. Always settle.
       var settled = false;
       var loadTimer = null;
       var finish = function (fn, arg) { if (settled) return; settled = true; if (loadTimer != null) { clearTimeout(loadTimer); loadTimer = null; } fn(arg); };
       loadTimer = setTimeout(function () { finish(reject, new Error("Device storage module timed out.")); }, 15000);
-      s.onload = function () { finish(resolve, window.alloDeviceStorage); };
-      s.onerror = function () { finish(reject, new Error("Device storage module failed to load.")); };
-      document.head.appendChild(s);
+      var loadFrom = function (url, allowFallback) {
+        var s = document.createElement("script");
+        try {
+          if (typeof window.__alloConfigureTrustedScript !== "function") throw new Error("Trusted script delivery is unavailable.");
+          window.__alloConfigureTrustedScript(s, url);
+        } catch (err) {
+          finish(reject, err);
+          return;
+        }
+        var retryOrReject = function (msg) {
+          if (allowFallback && typeof window.__alloTrustedScriptFallbackUrl === "function") {
+            var fb = window.__alloTrustedScriptFallbackUrl(DEVICE_STORAGE_URL);
+            if (fb && fb !== url) {
+              try { s.remove(); } catch (_) {}
+              loadFrom(fb, false);
+              return;
+            }
+          }
+          finish(reject, new Error(msg));
+        };
+        s.onload = function () {
+          if (window.alloDeviceStorage) finish(resolve, window.alloDeviceStorage);
+          else retryOrReject("Device storage module missing after load.");
+        };
+        s.onerror = function () { retryOrReject("Device storage module failed to load."); };
+        document.head.appendChild(s);
+      };
+      loadFrom(DEVICE_STORAGE_URL, true);
     });
     // A rejected load must not be cached forever: one bad network moment
     // would otherwise disable device storage for the whole session.

@@ -222,6 +222,17 @@ Aaron approved these on 2026-12-14. Tests: tests/review_backlog_followups_round2
 - **5. AI review may suggest either-order steps.** The review prompt asks, per step, whether it could swap with the step before it. A yes is stored on the step as verification.swapSuggestion and shown to the teacher with the reason, "Allow either order" and "Keep this order". Nothing is linked until the teacher accepts. Generation is unchanged: it still produces one fixed order.
 - **6. Concept Sort: ask for a reason on chosen cards.** Each card in the teacher editor has an "Ask why" toggle (item.askReason, saved by csSetItemAskReason in AlloFlowANTI.txt). On those cards the student sees "Teacher asked" in place of "Optional". It never blocks checking and never changes the score. Not built: an "ask on every card" switch, AI feedback on the reasons, and a matching line on printed worksheets.
 
+## Third round 2026-12-15 (uncommitted at time of writing)
+
+Aaron approved these on 2026-12-15. Tests: tests/review_backlog_followups_round3_2026_12_15.test.js.
+
+- **5. Slides show the order rules.** In PowerPoint export, a timeline slide in answer-key order puts a note under the step's date: "Either order with step 3" or "Path A: condition". The text comes from window.AlloModules.TimelineOrderRules.describe, the same source the in-app badges use. Shuffled assessment slides carry no notes.
+- **6. Printed Concept Sort.** On a paper copy (worksheet, or with the interactive page turned off), a card the teacher marked "Ask why" gets a "Why does this fit here? (Teacher asked)" writing line. The teacher answer key marks that card "(Ask why)". On the interactive exported page the card also has a typed box under the same label. Its answer is saved with the student response as <item>:concept-sort:<n>:reason. Typing in the box does not select the card.
+- **Language packs.** 44 strings were translated by hand (model-written) in the 56 packs that are not on hold: the order rules, the path badges, "Ask why", and 13 student-note strings ("Why does this fit here?", "Your note" and others) that had never been registered and so showed in English in every language. They were added to the English baseline. Five of them are also export labels, filled for 48 document languages. The terms used and the list for a native speaker are in dev-tools/i18n/ORDER_RULES_ASK_WHY_NATIVE_REVIEW_20261215.md. The six held packs show the English.
+- **Existing pack repairs.** 419 older Sequence Builder and Concept Sort strings were fixed in 30 packs. These were the Arabic text in Dari and Farsi, and half-English text such as "Check Order", "Arrange" and "Prüfen Order". The list, and what a native speaker should check first, are in the same review note. A test now guards against these coming back.
+- **Old names.** The host tab titles for Writing Supports, Concept Sort, Lesson Plan and Anchor Chart had used underscore ids that never matched a view, so the browser tab never showed them. That is fixed. The rubric prompt now says "Writing supports provided to student".
+- Not done: no complete teacher-then-student session in the full app. The inbox shows the typed reason through its question text, not as a trusted prompt, because another session had uncommitted inbox work.
+
 ## Appendix: source revalidation at 6db669443a (2026-10-27, Claude Code)
 
 Each observation was rechecked in the committed source; none of these files had uncommitted edits at the time.

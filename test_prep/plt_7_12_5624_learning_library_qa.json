@@ -1,6 +1,6 @@
 {
-  "visibility": "public",
   "version": "1.0.0",
+  "visibility": "public",
   "schemaVersion": 1,
   "libraryId": "praxis-plt-grades-7-12-5624-learning-library",
   "packId": "praxis-plt-grades-7-12-5624",
@@ -11,8 +11,8 @@
   "summary": {
     "chapters": 12,
     "sections": 48,
-    "diagrams": 0,
-    "diagramPlacements": 0,
+    "diagrams": 12,
+    "diagramPlacements": 12,
     "knowledgeChecks": 60,
     "flashcards": 75,
     "memoryAids": 20,
@@ -22,6 +22,15 @@
     "sourceReviewedMemoryAids": 20,
     "sourceReviewedConstructedResponseWorkshops": 8,
     "editorialReviewedSourcePendingMemoryAids": 0,
+    "glossaryTerms": 24,
+    "appliedCases": 12,
+    "quickReferenceCards": 4,
+    "misconceptionPlaybooks": 6,
+    "studySessions": 14,
+    "sourceCatalogCount": 12,
+    "unitReviewRoutes": 12,
+    "reviewLadders": 3,
+    "practiceForms": 3,
     "packIntegrity": {
       "expectedCode": "5624",
       "expectedPackId": "praxis-plt-grades-7-12-5624",
@@ -40,8 +49,8 @@
     "libraryIntegrity": {
       "expectedCode": "5624",
       "officialSource": "https://praxis.ets.org/on/demandware.static/-/Library-Sites-ets-praxisLibrary/default/dw381f0276/pdfs/5624.pdf",
-      "referenceSets": 223,
-      "officialSourceReferenceSets": 223,
+      "referenceSets": 259,
+      "officialSourceReferenceSets": 259,
       "foreignCodeOccurrences": 0,
       "k6ContaminationOccurrences": 0,
       "foreignBandOccurrences": 0,
@@ -56,7 +65,7 @@
     "algorithm": "sha256",
     "reviewedAt": "2026-07-18",
     "sourceItemCount": 200,
-    "sourceItemsSha256": "3b1f6dd37a0c81bcf21d79f9f257967512c2e89aa2d350fd6627e3454c731583",
+    "sourceItemsSha256": "e4bde186d3c83cd2174cd2a42f31be3d3aa37406902f0b3e6e49f456f1929e7f",
     "learningLibrarySha256": "1189b88214d1d5eb538ae1b3ae3cb0794a9f2da20a6e28dce807157ccd9f020e",
     "meaning": "Credential-specific native and learning-library QA passed against exactly these 200 source items and this learning-library artifact; final expansion activities are reviewed separately by the consolidated release QA."
   }

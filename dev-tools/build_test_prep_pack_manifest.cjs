@@ -800,6 +800,11 @@ if (manifestOnly) {
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_option2_item_quality_polish.cjs')], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_check_remediation.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_study_tools_polish.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
+  // 2026-12-15: the reviewed AP Statistics, Calculus AB and U.S. Government banks are the expanded
+  // ones; expand them from the builders' base items after the polish, as they were made.
+  execFileSync(process.execPath, [path.join(root, 'dev-tools', 'expand_ap_statistics_foundation.cjs')], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [path.join(root, 'dev-tools', 'expand_ap_calculus_ab_foundation.cjs')], { cwd: root, stdio: 'inherit' });
+  execFileSync(process.execPath, [path.join(root, 'dev-tools', 'expand_ap_us_government_foundation.cjs')], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'apply_learning_library_format_normalization.cjs'), '--write'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [path.join(root, 'dev-tools', 'stamp_learning_library_identity.cjs')], { cwd: root, stdio: 'inherit' });
   manifest = buildManifest({ allowMissingNativeQa: true });

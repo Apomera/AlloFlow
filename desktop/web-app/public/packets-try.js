@@ -154,12 +154,12 @@
     life_calendar: 'Locate the starting row and day column on the grid first, then count forward one full week or day at a time.',
     life_time: 'Find the starting hour and minutes first, jump by whole hours, then add the remaining minutes.',
     life_recipe: 'Read the unit and fraction aloud together, align equal wholes, then double or halve one ingredient at a time.',
-    life_signs: 'Point to the key icon and bold text on the sign, name what action it asks for, then test one real scenario.',
+    life_signs: 'Point to the key icon and bold text on the sign, name what action it asks for, then try one real scenario.',
     aac_board: 'Model the target core word on the board while speaking naturally, pause 5 seconds, and honor any communication attempt.',
     sel_first_then: 'Point to First, keep the step concrete and short, then preview Then as the motivating next step.',
     sel_task_chunks: 'Focus on the single highlighted step only; celebrate finishing that chunk before revealing the next step.',
     sel_calm_cards: 'Model one slow breath or grounding move calmly without lecturing, then let the student pick their preferred tool.',
-    maze_reading: 'Re-read the words directly before and after the blank; test whether each choice fits both grammar and meaning.',
+    maze_reading: 'Re-read the words directly before and after the blank; see whether each choice fits both grammar and meaning.',
     concept_sort: 'State the category rule aloud first, then verify whether the card detail matches that rule.',
     sequence_order: 'Lock the first and last anchor steps in place, then verify cause-and-effect transition words in between.',
     tiered_writing: 'Say the complete sentence aloud using the stem first, count the words together, then write one phrase at a time.',
@@ -167,7 +167,7 @@
     symbol_runner: 'Model the crisp sound or value immediately (no guessing), echo together, then fold back after 2 known items.',
     vocab_meaning: 'Say the word, give a plain definition + example sentence, contrast a non-example, then ask the student to use it.',
     vocab_word: 'Read the meaning aloud, point to the clue words, say the target word together, then revisit it later.',
-    vocab_blank: 'Read the full sentence with the blank aloud, name what kind of word fits, then test the choice in context.',
+    vocab_blank: 'Read the full sentence with the blank aloud, name what kind of word fits, then try the choice in context.',
     vocab_picture: 'Say the word clearly, connect it to one concrete detail in the picture, then echo the word together.',
     vocab_picture_word: 'Name what is happening in the picture aloud, connect it to the target word, then say the word together.',
     read_along: 'Echo-read tricky phrases together, then point straight to the evidence sentence before answering.',
@@ -466,7 +466,7 @@
       diDeck.items.forEach(function (it) {
         var rw = String((it && it.word) || '').trim();
         var lw = rw.toLowerCase();
-        if (rw && /^[A-Za-z][A-Za-z'-]{0,23}$/.test(rw) && !seenDeckWord[lw] && deckWords.length < 20) {
+        if (rw && /^[A-Za-z][A-Za-z\u0027-]{0,23}$/.test(rw) && !seenDeckWord[lw] && deckWords.length < 20) {
           seenDeckWord[lw] = true;
           deckWords.push(rw);
         }
@@ -519,7 +519,7 @@
           missedIndices.push(mi);
           missedList.push('#' + mItem.n + (hideAnswers ? '' : (' ' + mItem.label)));
           var rawW = String(mItem.word || '').trim();
-          if (rawW && /^[A-Za-z][A-Za-z' -]{0,30}$/.test(rawW) && !seenMissedWord[rawW.toLowerCase()] && missedWords.length < 12) {
+          if (rawW && /^[A-Za-z][A-Za-z\u0027 -]{0,30}$/.test(rawW) && !seenMissedWord[rawW.toLowerCase()] && missedWords.length < 12) {
             seenMissedWord[rawW.toLowerCase()] = true;
             missedWords.push(rawW);
           }
@@ -611,7 +611,7 @@
           mBar.appendChild(doc.createTextNode(' '));
           mBar.appendChild(vtLive);
         }
-        var missedPhonicsWords = missedWords.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(w); });
+        var missedPhonicsWords = missedWords.filter(function (w) { return /^[A-Za-z][A-Za-z\u0027-]{0,23}$/.test(w); });
         if (diDeck.isPhonics && missedPhonicsWords.length) {
           var psLink = doc.createElement('a');
           psLink.className = 'btn btn-small';
@@ -683,11 +683,11 @@
         mBar.appendChild(mtLink);
         var mqLink = doc.createElement('a');
         mqLink.className = 'btn btn-small';
-        mqLink.setAttribute('data-try-di-quiz-facts', '1');
+        mqLink.setAttribute('data-try-di-timed-facts', '1');
         mqLink.href = "packets-check.html#own=" + encodeURIComponent(missedFacts.slice(0, 12).join("\n"));
         mqLink.target = '_blank';
         mqLink.rel = 'noopener';
-        mqLink.textContent = 'Timed quiz (missed)';
+        mqLink.textContent = 'Timed round (missed)';
         mBar.appendChild(doc.createTextNode(' '));
         mBar.appendChild(mqLink);
         var oqLines = missedFacts.slice(0, 12).map(function (expr) {
@@ -884,7 +884,7 @@
       csvTryBtn.addEventListener('click', function () {
         var csvCell = function (v) {
           var s = String(v == null ? '' : v);
-          if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = "'" + s;
+          if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = '\u0027' + s;
           return '"' + s.replace(/"/g, '""') + '"';
         };
         var day = new Date().toISOString().slice(0, 10);

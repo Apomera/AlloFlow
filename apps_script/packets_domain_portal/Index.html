@@ -35,6 +35,7 @@
   .link-box { margin-top: 0.75rem; padding: 0.75rem; border: 1px solid #9dbbb1; border-radius: 8px; background: #f8fbfa; word-break: break-all; font-size: 0.9rem; }
   iframe#player-frame { flex: 1; width: 100%; min-height: calc(100vh - 3.5rem); border: 0; display: block; background: #fff; }
   [hidden] { display: none !important; }
+  .copy-buffer { position: fixed; top: -9999px; left: -9999px; opacity: 0; }
   @media (forced-colors: active) { .panel, .pack-item, .status, .link-box, .code-chip, button, input, select { border: 2px solid CanvasText; } }
 </style>
 </head>
@@ -113,6 +114,19 @@
 <script>
 (function () {
   'use strict';
+  // 2026-12-15: the Apps Script frame often blocks the Clipboard API; try execCommand('copy') before showing the link.
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = String(text || '');
+    ta.setAttribute('readonly', '');
+    ta.className = 'copy-buffer';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+    document.body.removeChild(ta);
+    return !!ok;
+  }
   var gate = document.getElementById('gate');
   var teacherPanel = document.getElementById('teacher-panel');
   var frame = document.getElementById('player-frame');
@@ -279,7 +293,7 @@
         '</article>';
     }).join('\n');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
-      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>School Portal Student Access Cards</title>\n' +
       '<style>body{font-family:system-ui,-apple-system,sans-serif;color:#111;margin:16px}h1{font-size:1.2rem;margin:0 0 10px}' +
@@ -416,15 +430,19 @@
           copyPackBtn.className = 'small secondary';
           copyPackBtn.textContent = 'Copy link';
           copyPackBtn.addEventListener('click', function () {
+            var copiedMsg = 'Copied domain-locked link for "' + (p.title || p.packId) + '".';
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(p.studentUrl).then(function () {
-                tsay('Copied domain-locked link for "' + (p.title || p.packId) + '".');
+                tsay(copiedMsg);
               }, function () {
+                if (legacyCopy(p.studentUrl)) { tsay(copiedMsg); return; }
                 latestUrl = p.studentUrl;
                 linkText.textContent = p.studentUrl;
                 linkBox.hidden = false;
                 tsay('Link shown above for "' + (p.title || p.packId) + '".');
               });
+            } else if (legacyCopy(p.studentUrl)) {
+              tsay(copiedMsg);
             } else {
               latestUrl = p.studentUrl;
               linkText.textContent = p.studentUrl;
@@ -618,9 +636,9 @@
     copyBtn.addEventListener('click', function () {
       if (!latestUrl) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(latestUrl).then(function () { tsay('Copied student link(s).'); }, function () { tsay('Select and copy the link(s) shown above.'); });
+        navigator.clipboard.writeText(latestUrl).then(function () { tsay('Copied student link(s).'); }, function () { tsay(legacyCopy(latestUrl) ? 'Copied student link(s).' : 'Select and copy the link(s) shown above.'); });
       } else {
-        tsay('Select and copy the link(s) shown above.');
+        tsay(legacyCopy(latestUrl) ? 'Copied student link(s).' : 'Select and copy the link(s) shown above.');
       }
     });
 

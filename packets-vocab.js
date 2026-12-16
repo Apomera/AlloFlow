@@ -2785,7 +2785,7 @@
       entries.forEach(function (it) {
         var clean = String((it && it.word) || '').trim().replace(/\s+/g, ' ');
         var low = clean.toLowerCase();
-        if (!clean || !/^[A-Za-z][A-Za-z' -]{1,30}$/.test(clean) || seen[low] || words.length >= 16) return;
+        if (!clean || !/^[A-Za-z][A-Za-z\u0027 -]{1,30}$/.test(clean) || seen[low] || words.length >= 16) return;
         seen[low] = true;
         words.push(clean);
         var defTxt = String((it && (it.meaning || it.definition || it.def)) || '').replace(/\|/g, '-').replace(/\s+/g, ' ').trim().slice(0, 140);
@@ -2815,7 +2815,7 @@
     };
     bar.appendChild(mkLink('Teach vocab live on screen', 'packets-vocab-teach.html#words=' + encodeURIComponent(words.join(',')), 'data-vocab-preteach-live'));
     bar.appendChild(mkLink('Word-Card DI drill', 'packets-present-export.html#words=' + encodeURIComponent(words.join(',')) + '&script=1', 'data-vocab-preteach-cards'));
-    var singleWords = words.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+    var singleWords = words.filter(function (wTxt) { return /^[A-Za-z][A-Za-z\u0027-]{1,23}$/.test(wTxt); }).slice(0, 12);
     var rawL1 = (state && Array.isArray(state.homeLanguages) && state.homeLanguages.length === 1) ? String(state.homeLanguages[0] || '').trim().toLowerCase() : '';
     var l1Part = rawL1 && rawL1 !== 'en' && /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(rawL1) ? ('&l1=' + encodeURIComponent(rawL1)) : '';
     if (singleWords.length) {
@@ -2855,7 +2855,7 @@
       }).join('\n');
       var oqTitle = String((state && state.title) || 'Vocabulary Quick Check').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 100);
       var oqHref = 'packets-quiz-export.html#form-title=' + encodeURIComponent(oqTitle) + '&form-lines=' + encodeURIComponent(qLines);
-      bar.appendChild(mkLink('Offline / paper quiz', oqHref, 'data-vocab-preteach-offline-quiz'));
+      bar.appendChild(mkLink('Offline / paper check', oqHref, 'data-vocab-preteach-offline-quiz'));
     }
   }
   function download(url, name) {

@@ -9817,7 +9817,7 @@ window.StemLab = window.StemLab || {
   // Tool Registration
   // ═══════════════════════════════════════════════════════
 
-  window.StemLab.registerTool('lifeSkills', { color: 'teal',
+  window.StemLab.registerTool('lifeSkills', {
     title: 'Life Skills Lab',
     label: 'Life Skills Lab',
     icon: '\uD83E\uDDF0',

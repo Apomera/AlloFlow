@@ -6871,7 +6871,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         h('div', { style: { marginTop: 17 } }, props.fieldNote)));
   }
 
-  window.StemLab.registerTool('evoLab', { color: 'emerald',
+  window.StemLab.registerTool('evoLab', {
     name: 'EvoLab — Evolution',
     label: 'EvoLab — Evolution',
     icon: '\uD83D\uDC12',

@@ -5565,24 +5565,35 @@ const ConceptQuestTeacherControlsLoader = React.memo(props => {
         return;
       }
     }
-    const script = document.createElement('script');
-    script.dataset.alloConceptQuestTeacher = 'true';
+    const primaryUrl = 'https://alloflow-cdn.pages.dev/concept_quest_teacher_module.js';
+    const pinnedFallback = typeof window.__alloTrustedScriptFallbackUrl === 'function'
+      ? window.__alloTrustedScriptFallbackUrl(primaryUrl)
+      : null;
+    const candidates = [primaryUrl, pinnedFallback, './concept_quest_teacher_module.js']
+      .filter((u, i, arr) => Boolean(u) && arr.indexOf(u) === i);
     const configure = window.__alloConfigureTrustedScript;
     if (typeof configure !== 'function') { markFailed(); return; }
-    try { configure(script, 'https://alloflow-cdn.pages.dev/concept_quest_teacher_module.js'); }
-    catch (_) { markFailed(); return; }
-    script.onload = () => setReady(true);
-    script.onerror = () => {
+    const tryIndex = (idx) => {
+      if (idx >= candidates.length) { markFailed(); return; }
+      const script = document.createElement('script');
+      script.dataset.alloConceptQuestTeacher = 'true';
+      try { configure(script, candidates[idx]); } catch (_) {
+        tryIndex(idx + 1);
+        return;
+      }
+      script.onload = () => setReady(true);
       script.onerror = () => {
+        if (idx + 1 < candidates.length) {
+          try { script.remove(); } catch (_) {}
+          tryIndex(idx + 1);
+          return;
+        }
         if (script.dataset) script.dataset.alloConceptQuestFailed = 'true';
         markFailed();
       };
-      try { configure(script, './concept_quest_teacher_module.js'); } catch (_) {
-        if (script.dataset) script.dataset.alloConceptQuestFailed = 'true';
-        markFailed();
-      }
+      document.head.appendChild(script);
     };
-    document.head.appendChild(script);
+    tryIndex(0);
   }, [retryCount]);
   const ConceptControls = window.AlloModules?.ConceptQuestTeacherControls;
   if (ready && ConceptControls) return <ConceptControls {...props} />;

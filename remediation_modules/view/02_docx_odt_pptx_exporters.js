@@ -15,6 +15,8 @@ function _htmlToStructuredText(html, markdown) {
   };
   const _chromeSel = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
   const doc = new DOMParser().parseFromString(html || '', 'text/html');
+  // An activity's cards and steps are listed once; its View as text copy is for the web page.
+  doc.querySelectorAll('details.diagram-text-fallback[data-allo-activity-text]').forEach((d) => d.remove());
   doc.querySelectorAll('.alloflow-venn-activity').forEach((act) => {
     if (act.querySelector('.alloflow-venn-card')) {
       act.querySelectorAll('.alloflow-venn-print-only, .alloflow-venn-screen-instructions').forEach((el) => el.remove());
@@ -314,6 +316,21 @@ function _htmlToDocxSpec(html) {
       : '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]';
     doc.querySelectorAll(_docxTeacherSel).forEach((el) => el.remove());
   }
+  // A student sort on paper: one line naming its groups, not a heading per empty box (cards
+  // already placed in a box rejoin the list), and no "View as text" copy of an activity's cards
+  // or steps, which the document already gives.
+  doc.querySelectorAll('.alloflow-venn-activity').forEach((act) => {
+    const zones = act.querySelector('.alloflow-venn-digital-zones');
+    if (!zones || !act.querySelector('.alloflow-venn-card')) return;
+    const names = Array.from(zones.querySelectorAll('.alloflow-venn-zone > h4')).map((h) => (h.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const p = doc.createElement('p');
+    p.textContent = act.getAttribute('data-venn-copy-paper') || ('Write the group each item belongs in: ' + names.join(', ') + '.');
+    const placed = Array.from(zones.querySelectorAll('.alloflow-venn-card'));
+    zones.replaceWith(p);
+    const bank = act.querySelector('.alloflow-venn-bank');
+    placed.forEach((card) => (bank || p.parentNode).appendChild(card));
+  });
+  doc.querySelectorAll('details.diagram-text-fallback[data-allo-activity-text]').forEach((d) => d.remove());
   const _headTitleText = _cleanXml((doc.querySelector('head > title') || {}).textContent || '').trim();
   const _h1TitleText = _cleanXml((doc.querySelector('h1') || {}).textContent || '').trim();
   const title = (_headTitleText || _h1TitleText || 'Accessible document').slice(0, 200) || 'Accessible document';
@@ -371,6 +388,28 @@ function _htmlToDocxSpec(html) {
     const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o)) || null;
     return chosen ? String(chosen.textContent || chosen.value || '').replace(/\s+/g, ' ').trim() : '';
   };
+  // A flow chart activity on paper: a line per step, its letter and title, then each route with
+  // the step chosen or a blank, its details beneath. Not a numbered list: a step has a letter.
+  doc.querySelectorAll('ol.alloflow-flow-steps').forEach((ol) => {
+    const out = [];
+    Array.from(ol.children).forEach((li) => {
+      const head = li.querySelector('.alloflow-flow-step-head');
+      if (!head) return;
+      const text = (el) => String((el && el.textContent) || '').replace(/\s+/g, ' ').trim();
+      const routes = Array.from(li.querySelectorAll('.alloflow-flow-route')).map((r) => {
+        const label = text(r.querySelector('.alloflow-flow-route-label'));
+        return (label ? label + ': ' : '') + (_readSelectedOptionText(r.querySelector('select')) || '_'.repeat(12));
+      });
+      const headCopy = head.cloneNode(true);
+      headCopy.querySelectorAll('.alloflow-flow-translation').forEach((t) => t.insertAdjacentText('beforebegin', ' '));
+      const p = doc.createElement('p');
+      p.textContent = [text(headCopy)].concat(routes).join(' \u2014 ');
+      out.push(p);
+      const details = li.querySelector('.alloflow-flow-details');
+      if (details) out.push(details);
+    });
+    if (out.length) ol.replaceWith(...out);
+  });
   const _isControlEl = (el) => {
     if (_isInlineTermBtn(el)) return false;
     if (el && el.id === 'alloflow-term-popover') return true;

@@ -18790,7 +18790,7 @@ test('no a11y violations', async () => {
     ]},
   ];
 
-  window.StemLab.registerTool('appLab', { color: 'indigo',
+  window.StemLab.registerTool('appLab', {
     title: 'AppLab',
     label: 'AppLab',
     icon: '\uD83D\uDCF1',

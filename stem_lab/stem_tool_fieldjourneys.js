@@ -2348,7 +2348,7 @@
 
   // dev-tools/campaign-adventure-pilot/in-app.mjs
   if (typeof window !== "undefined" && window.StemLab && typeof window.StemLab.registerTool === "function") {
-    window.StemLab.registerTool("fieldJourneys", { color: 'teal',
+    window.StemLab.registerTool("fieldJourneys", {
       icon: "\u{1F33F}",
       label: "Field Journeys (Pilot)",
       color: "emerald",

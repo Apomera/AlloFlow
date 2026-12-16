@@ -494,7 +494,7 @@ async function withInstallLock(cacheRoot, lockKey, fn) {
         const st = fs.lstatSync(lockPath);
         if (!st.isFile() || st.isSymbolicLink()) stale = true;
         else {
-          const info = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+          const info = JSON.parse(fs.readFileSync(lockPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           const ageMs = Date.now() - (Number(info && info.startedAt) || st.mtimeMs);
           if (ageMs > 10 * 60 * 1000 || (info && info.pid && !isProcessAlive(info.pid))) stale = true;
         }

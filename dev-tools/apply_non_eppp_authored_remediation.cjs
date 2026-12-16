@@ -329,6 +329,13 @@ function main() {
           }
         }
       }
+      // 2026-12-15: never renew a historical review that a current report supersedes (5025/5412 July reviews).
+      for (const repName of [...reportNames]) {
+        const repPath = path.join(authoredDir, repName);
+        if (!fs.existsSync(repPath)) continue;
+        const hist = JSON.parse(fs.readFileSync(repPath, 'utf8')).historicalReview;
+        if (hist && hist.path) reportNames.delete(path.basename(String(hist.path)));
+      }
       let renewedReports = 0;
       for (const repName of reportNames) {
         const repPath = path.join(authoredDir, repName);

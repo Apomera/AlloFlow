@@ -271,7 +271,7 @@ Highlights include the **Growth Mindset Workshop** (Brain Science, Reframe Engin
 
 ## 🔐 Privacy & FERPA-Aligned Deployment
 
-**AlloFlow doesn't keep student work or records on its servers.** When a teacher opts into Live Classroom Sessions, session nicknames and responses go through the deployment's own Firebase project (Gemini Canvas or the school's), where arcade submissions expire within 31 days; when cloud AI features are used, submitted text is sent to the configured AI provider (local/on-device AI options stay on the device). Optional teacher feedback and choices-only technical reports go to AlloFlow's private intake worker with 14-day expiry. See [docs/DATA_PRIVACY_POSTURE.md](./docs/DATA_PRIVACY_POSTURE.md).
+**AlloFlow does not operate a central student records database.** Where work goes depends on how your school uses it. When a teacher opts into Live Classroom Sessions, session nicknames and responses go through the deployment's own Firebase project (Gemini Canvas or the school's), where arcade submissions expire within 31 days; when cloud AI features are used, submitted text is sent to the configured AI provider (local/on-device AI options stay on the device). Optional teacher feedback and choices-only technical reports go to AlloFlow's private intake worker with 14-day expiry. See [docs/DATA_PRIVACY_POSTURE.md](./docs/DATA_PRIVACY_POSTURE.md).
 
 AlloFlow is designed so schools can keep student data inside the browser, teacher device, or school-controlled infrastructure. Cloud use is explicit and deployment-dependent.
 

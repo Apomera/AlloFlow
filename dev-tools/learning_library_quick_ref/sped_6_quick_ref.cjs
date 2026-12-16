@@ -367,7 +367,7 @@ const special_education_early_childhood_5692 = [
     checklistLabel: 'Before deciding',
     formulasLabel: 'Key IDEA rules, timelines & frameworks',
     checklist: [
-      'Verify the child’s age and statutory program (birth through 2 under IDEA Part C versus ages 3 through 8 under IDEA Part B Section 619) before drafting service plans.',
+      'Verify the child’s age and statutory program (birth through 2 under IDEA Part C versus ages 3 through 5 under IDEA Part B Section 619 (preschool) and ages 6 through 8 under IDEA Part B Section 611 (school-age)) before drafting service plans.',
       'Embed skill instruction inside motivating natural routines (snack, dressing, play centers, diapering, storytime) rather than isolated drill tables.',
       'Check whether environmental modifications, visual supports, and caregiver coaching are prioritized ahead of adult-dependent hand-over-hand prompting.',
     ],
@@ -453,7 +453,7 @@ const special_education_early_childhood_5692 = [
     ],
     cautions: [
       'Never allow a gap in services at age 3 due to late Part C-to-B referrals; federal law requires the Part B IEP to be active on the child’s third birthday if eligible.',
-      'Do not rely on older siblings, neighbors, or bilingual paraprofessionals untrained in interpreting to translate legal Part C IFSP outcomes and Part B IEP goals meetings.',
+      'Do not rely on older siblings, neighbors, or bilingual paraprofessionals untrained in interpreting to interpret at legal Part C IFSP or Part B IEP meetings.',
       'Avoid treating caregiver coaching as passive parent observation while the therapist works one-on-one with the child; active coaching builds caregiver confidence through joint planning, observation, practice, and reflection.',
     ],
     originalStudyAid: true,

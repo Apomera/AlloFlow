@@ -22,6 +22,55 @@
         status.parentNode.insertBefore(resetButton, status.nextSibling);
     }
 
+    // Phones show the first few guides in each section; CSS ignores the mark on wider screens.
+    const PHONE_LIMIT = 3;
+    const expanded = new Set();
+    const moreButtons = new Map();
+    groups.forEach(function (group) {
+        if (group.id === 'quick-help') return;
+        const grid = group.querySelector('.manuals-grid');
+        if (!grid) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'manual-more-btn';
+        button.hidden = true;
+        grid.parentNode.insertBefore(button, grid.nextSibling);
+        moreButtons.set(group, button);
+        button.addEventListener('click', function () {
+            const first = group.querySelector('[data-manual-card][data-manual-more]');
+            expanded.add(group);
+            update(true);
+            const heading = first && first.querySelector('h3');
+            if (heading) {
+                heading.setAttribute('tabindex', '-1');
+                heading.focus();
+            }
+        });
+    });
+
+    function applyPhoneLimit(filtering) {
+        moreButtons.forEach(function (button, group) {
+            let shown = 0;
+            let extra = 0;
+            group.querySelectorAll('[data-manual-card]').forEach(function (card) {
+                const more = !filtering && !expanded.has(group) && !card.hidden && shown++ >= PHONE_LIMIT;
+                if (more) { card.setAttribute('data-manual-more', ''); extra += 1; } else card.removeAttribute('data-manual-more');
+            });
+            button.hidden = extra === 0;
+            button.textContent = 'Show ' + extra + ' more ' + (group.id === 'video-walkthroughs' ? (extra === 1 ? 'video' : 'videos') : (extra === 1 ? 'guide' : 'guides'));
+        });
+    }
+
+    function openHashTarget() {
+        let target = null;
+        try { target = window.location.hash ? document.getElementById(decodeURIComponent(window.location.hash.slice(1))) : null; } catch (_) {}
+        const group = target && target.closest('[data-manual-group]');
+        if (!group || !moreButtons.has(group) || expanded.has(group)) return;
+        expanded.add(group);
+        update(true);
+        target.scrollIntoView();
+    }
+
     function normalize(value) {
         return String(value || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
     }
@@ -92,6 +141,7 @@
         groups.forEach(function (group) {
             group.hidden = !group.querySelector('[data-manual-card]:not([hidden])');
         });
+        applyPhoneLimit(activeAudience !== 'all' || query !== '');
 
         resetButton.hidden = activeAudience === 'all' && query === '';
 
@@ -138,6 +188,8 @@
     controls.hidden = false;
     applyInitialQuery();
     update(true);
+    openHashTarget();
+    window.addEventListener('hashchange', openHashTarget);
 
     const printAnswers = document.querySelector('[data-print-answers]');
     if (printAnswers && typeof window.print === 'function') {

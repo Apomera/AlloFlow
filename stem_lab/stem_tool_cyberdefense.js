@@ -1796,7 +1796,7 @@
   });
   try { window.__cyberDefensePure = _cyberPureExport; } catch (_e) {}
 
-  window.StemLab.registerTool('cyberDefense', { color: 'rose',
+  window.StemLab.registerTool('cyberDefense', {
     _engine: _cyberPureExport,
     name: 'Cyber Defense Lab',
     label: 'Cyber Defense Lab',

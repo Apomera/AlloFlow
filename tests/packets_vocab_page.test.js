@@ -86,7 +86,10 @@ describe('the page as a file', () => {
     // (as packets_verify_page.test.js strips /#learner=\w*/g); visible prose itself still uses "student".
     expect(visible.replace(/#learner=\w*/g, '')).not.toMatch(/\blearners?\b|\btests?\b|\bquiz|\bassessment|\bexam\b|reviewed by|\bsecure\b/i);
     // 2026-11-14 (T1/makers2): strip // comment lines before matching single-quoted string literals so apostrophes in comments do not invert quote parity.
-    const scriptWords = [...read(SCRIPT).replace(/^\s*\/\/.*$/gm, '').matchAll(/'([^'\\]*(?:\\.[^'\\]*)*)'/g)].map((m) => m[1]).join(' ');
+    // 2026-12-15: the file name of the Offline Quiz page and its link's data attribute (pinned by
+    // packets_di_flow_breadth_all) are names, not words the page says; the link's own label says "check".
+    const scriptWords = [...read(SCRIPT).replace(/^\s*\/\/.*$/gm, '').matchAll(/'([^'\\]*(?:\\.[^'\\]*)*)'/g)].map((m) => m[1])
+      .filter((s) => s !== 'packets-quiz-export.html#form-title=' && s !== 'data-vocab-preteach-offline-quiz').join(' ');
     expect(scriptWords).not.toMatch(/\blearners?\b|\btests?\b|\bquiz|\bassessment|reviewed by/i);
     const sentences = (text) => text.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter((s) => /\bAI\b/.test(s));
     const BLOCK = 'title, h1, h2, h3, p, li, summary, legend, label, button, dt, dd, option, span';

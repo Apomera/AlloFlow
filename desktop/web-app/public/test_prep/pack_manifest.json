@@ -561,9 +561,9 @@
       "learningLibraryUrl": "./test_prep/plt_early_childhood_5621_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/plt_early_childhood_5621_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_early_childhood_5621_native_qa.json",
-      "learningLibrarySha256": "c069b696c31112f6c765a5f57d0ec5ec4e1f01f1b71cda3e34139b69b0e5477a",
-      "learningLibraryQaSha256": "946521f37dc34585b3c3745ae80e1b0345eb0383e6ab218345d128530c39c374",
-      "nativeQaSha256": "a26d35c1df876c1f81a834f8caaffbbb16d31fda8bb7c964b17f9491e22d4619"
+      "learningLibrarySha256": "59f87ac3c4ac63d4ec935219eb6fe798c89a0b5d9488965086fd891037defc0a",
+      "learningLibraryQaSha256": "98da065f8a9403e7e832eee128d42bcbd19bd81279dd30bf9c8aec58cad6c239",
+      "nativeQaSha256": "a0b1bdf65801c22b42e0ff51f169c7fa157612bfd35b4ab14c23aee918ba7d01"
     },
     {
       "id": "praxis-special-education-early-childhood-5692",
@@ -656,7 +656,7 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/special_education_learning_disabilities_5383_pack.json",
-      "sha256": "1ba72eb71120a0357ae16196ecaad662597f7afbadae9c26edbf73a5e3815775",
+      "sha256": "4b3d05b26e09c059a10dff90cfd40ad5ba2e46beab7d0001eebe6f11020b1c49",
       "learningLibraryUrl": "./test_prep/special_education_learning_disabilities_5383_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/special_education_learning_disabilities_5383_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/special_education_learning_disabilities_5383_native_qa.json",
@@ -755,13 +755,13 @@
       ],
       "examModes": [],
       "packUrl": "./test_prep/plt_5_9_5623_pack.json",
-      "sha256": "a0807df280a0e3f6ef7c1ccac6ba090d49fb1ac235c5fc6eaea88e4ba7e79adf",
+      "sha256": "02944da2cf0c227a9f16527b7d8a584205e1b325097fb23dfa33ff93ff588cdb",
       "learningLibraryUrl": "./test_prep/plt_5_9_5623_learning_library.json",
       "learningLibraryQaUrl": "./test_prep/plt_5_9_5623_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_5_9_5623_native_qa.json",
-      "learningLibrarySha256": "abe278eb1548755bbab0a4c76a42abdb1d2f538a9c86bba6144eaec38f464e21",
-      "learningLibraryQaSha256": "82ea49e27299cb913e6db44a36546177faa31c246a46184ccd1e801cd26f29be",
-      "nativeQaSha256": "ede69f93d4a4f5baad116b16cd64444d1b699af18267d771c0d6ca81b0f6e811"
+      "learningLibrarySha256": "96aa18fe98bd1778f64f1157f8d8a11c7d940ea93cbfdc8948ba192247a065b2",
+      "learningLibraryQaSha256": "84c5e88329c4973b61b0ae80b772a0c85e754f9909635d3ede705ed61b3e7740",
+      "nativeQaSha256": "b51ca743594f8f49c561b8d1949b007d124e1432da9c8d4739d4da7f4466bdaa"
     },
     {
       "id": "praxis-plt-grades-7-12-5624",
@@ -793,8 +793,8 @@
       "learningLibraryQaUrl": "./test_prep/plt_7_12_5624_learning_library_qa.json",
       "nativeQaUrl": "./test_prep/plt_7_12_5624_native_qa.json",
       "learningLibrarySha256": "1189b88214d1d5eb538ae1b3ae3cb0794a9f2da20a6e28dce807157ccd9f020e",
-      "learningLibraryQaSha256": "f2f01ea26026f133d5dac8ca5750c1a874a5836277ab9dca0cf13fa32b19ec88",
-      "nativeQaSha256": "1a5cf1fbe2a9796b0a69dd8852c85f815e7cd4e0ec82777ad1a87ea7bb567a90"
+      "learningLibraryQaSha256": "56b3de9a98442693e560dfcc34c219d199e4bc96b1510215ded87bac7d0c84cd",
+      "nativeQaSha256": "d53bf3cab19870fc1a1de3ae726de8c18469e6d190bc88e7e0acc9c88a26f1f3"
     },
     {
       "id": "praxis-school-librarian-5312",
@@ -861,7 +861,7 @@
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_psychology_pilot_qa.json",
       "learningLibrarySha256": "eeef5765a24e7fbee32a687cb5f795a385265e63f80906d02289642994239640",
-      "nativeQaSha256": "eb82bffbaada3a72a48971eb9a4fef7582c38f52d60dd0b94516d7af2c9aeb39"
+      "nativeQaSha256": "03a009cce9d9296c37607c5d01efe0f813e4540cde88e90871fb321d3a83b4b4"
     },
     {
       "id": "ap-biology-foundation-pilot",
@@ -895,7 +895,7 @@
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_biology_foundation_pilot_qa.json",
       "learningLibrarySha256": "6464cb72967b45592f9ff3c54187490b189762d092f6a6e58a9c53f24833b1d1",
-      "nativeQaSha256": "af76895939023b423c63072a102b53ae24cf85d0b49766a09ac1cc20cb5dd379"
+      "nativeQaSha256": "bd386722bbf115a604f16cebee3fa2c990996cfcf446c62b485d20197a1f00bd"
     },
     {
       "id": "ap-us-history-foundation-pilot",
@@ -929,7 +929,7 @@
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_us_history_foundation_pilot_qa.json",
       "learningLibrarySha256": "41b5b1ef2bbc7e447180c8894b4c3dc285da4678f187bb92b5e419b56f346b7b",
-      "nativeQaSha256": "af8f36348e4c97a492a5cb6134684c5da81d10904e0edf86d33565c2cdd2602a"
+      "nativeQaSha256": "233d236d77ec23e96d9d93214649b1e6df7b26f437f1103b65e5b3d0e166b0a0"
     },
     {
       "id": "ap-us-government-foundation-pilot",
@@ -963,7 +963,7 @@
       "learningLibraryQaUrl": "",
       "nativeQaUrl": "./test_prep/ap_us_government_foundation_pilot_qa.json",
       "learningLibrarySha256": "57fb800c04e2c7317c653c82042482a5b7fab442cc893c8be41de959929173c5",
-      "nativeQaSha256": "6e8c08b2e6ebb1bcf5d7af52bb6e0ff31f79f250cc0631b66ec02eb6fa94f37d"
+      "nativeQaSha256": "fa6999b72ec180520fbcefca8a1d3021a6cff9f9aac6bd2a26091dd8c959b8e5"
     },
     {
       "id": "ap-statistics-foundation-pilot",

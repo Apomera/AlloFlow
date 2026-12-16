@@ -520,3 +520,41 @@ main .manuals-roadmap p a:not(.btn-primary):not(.btn-secondary) {
     .manual-print-sheet p { margin: 0; }
     .manual-print-sheet footer { padding: 10pt 0 0; margin: 12pt 0 0; border-top: 2px solid #334155; font-size: 10pt; }
 }
+
+/* Phone "Show more": manuals.js marks cards past the first few in each section */
+.manual-more-btn { display: none; }
+@media (max-width: 640px) {
+    .manual-card[data-manual-more] { display: none; }
+    .manual-more-btn:not([hidden]) {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 16px;
+        min-height: 44px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        border: 1px solid #a5b4fc;
+        background: #ffffff;
+        color: #312e81;
+        font: inherit;
+        font-size: .92rem;
+        font-weight: 800;
+        cursor: pointer;
+    }
+    .manual-more-btn:focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }
+}
+.manual-card h3:focus-visible { outline: 3px solid #4f46e5; outline-offset: 3px; }
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .manual-more-btn {
+    background: var(--site-surface);
+    color: var(--site-link);
+    border-color: var(--site-border);
+}
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.manual-more-btn:focus-visible, .manual-card h3:focus-visible) {
+    outline-color: currentColor;
+}
+@media (forced-colors: active) {
+    .manual-more-btn { border: 2px solid ButtonText; background: ButtonFace; color: ButtonText; }
+}
+@media print {
+    .manual-card[data-manual-more] { display: flex !important; }
+    .manual-more-btn { display: none !important; }
+}

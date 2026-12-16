@@ -3902,14 +3902,34 @@ function _alloE2T(key, fallback, params) {
         : new Promise((resolve, reject) => {
             const parent = typeof document !== 'undefined' && (document.head || document.documentElement);
             if (!parent) { window.__alloDeviceStoragePromise = null; reject(new Error('document unavailable')); return; }
-            const s = document.createElement('script');
-            s.src = 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=ds6-media-removal-intent';
-            s.onload = () => {
-              if (window.alloDeviceStorage) resolve(window.alloDeviceStorage);
-              else { window.__alloDeviceStoragePromise = null; reject(new Error('device storage module missing after load')); }
+            const primaryUrl = 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=ds6-media-removal-intent';
+            const loadFrom = (url, allowFallback) => {
+              const s = document.createElement('script');
+              if (typeof window.__alloConfigureTrustedScript === 'function') {
+                try { window.__alloConfigureTrustedScript(s, url); } catch (_) { s.src = url; }
+              } else {
+                s.src = url;
+              }
+              const retryOrReject = (msg) => {
+                if (allowFallback && typeof window.__alloTrustedScriptFallbackUrl === 'function') {
+                  const fb = window.__alloTrustedScriptFallbackUrl(primaryUrl);
+                  if (fb && fb !== url) {
+                    try { s.remove(); } catch (_) {}
+                    loadFrom(fb, false);
+                    return;
+                  }
+                }
+                window.__alloDeviceStoragePromise = null;
+                reject(new Error(msg));
+              };
+              s.onload = () => {
+                if (window.alloDeviceStorage) resolve(window.alloDeviceStorage);
+                else retryOrReject('device storage module missing after load');
+              };
+              s.onerror = () => retryOrReject('device storage module failed to load');
+              parent.appendChild(s);
             };
-            s.onerror = () => { window.__alloDeviceStoragePromise = null; reject(new Error('device storage module failed to load')); };
-            parent.appendChild(s);
+            loadFrom(primaryUrl, true);
           });
     }
     return window.__alloDeviceStoragePromise.then((ds) => ds.ready().then(() => {

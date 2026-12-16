@@ -2,7 +2,7 @@
 
 - Status: **PASS**
 - Inventory: 12 chapters, 60 checks, 75 flashcards, 20 memory aids, 8 workshops
-- Official source coverage: 223/223 reference sets
+- Official source coverage: 259/259 reference sets
 - Pack credential-scope gate: **PASS**
 - Library contamination gate: **PASS**
 

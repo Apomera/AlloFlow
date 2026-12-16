@@ -818,7 +818,8 @@ describe('the page as files: the one page that may reach other websites', () => 
     // Unlike most pages, it can reach other websites. 2026-11-13 (teacher-journey pass): Look up a word online and Open a practice file
     // can reach one other site each (packets-it.html says which), so "the other pages cannot connect" was no longer true.
     // The two optional class-link pages also contact the teacher's mailbox.
-    expect(said('proof-reach')).toBe('This page can connect only to the five addresses listed here. The browser enforces the rule shown below. The guide for school IT names the seven other Packets pages that can contact other websites and explains what they send.');
+    // 2026-12-14/15: eight, since packets-drive.html joined the IT guide's list (311a3ff572; packets_teacher_journey checks the count).
+    expect(said('proof-reach')).toBe('This page can connect only to the five addresses listed here. The browser enforces the rule shown below. The guide for school IT names the eight other Packets pages that can contact other websites and explains what they send.');
     // Every host in the rule is listed by name, and no other.
     expect([...doc.querySelectorAll('#proof-hosts code')].map((code) => code.textContent)).toEqual(ALL_HOSTS);
     expect(said('proof-hosts')).toBe('Global Symbols: globalsymbols.com. Openverse: api.openverse.org. Wikimedia Commons: commons.wikimedia.org, with its picture files at thumb.wikimedia.org and upload.wikimedia.org.');

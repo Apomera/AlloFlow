@@ -436,7 +436,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     };
   }
 
-  window.StemLab.registerTool('printingPress', { color: 'orange',
+  window.StemLab.registerTool('printingPress', {
     name: 'PrintingPress',
     label: 'PrintingPress',
     icon: '📜',

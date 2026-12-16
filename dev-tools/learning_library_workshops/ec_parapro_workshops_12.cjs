@@ -16,7 +16,7 @@ const early_childhood_5025 = {
       prompt:
         'As a Kindergarten teacher reviewing mid-year screening and writing-center samples, design a developmentally appropriate small-group literacy plan that bridges onset-rime awareness to full phoneme segmentation and phonetic spelling.',
       stimulus:
-        'Mid-year Kindergarten screening shows 5 of 20 students clap 2- and 3-syllable words and recognize rhymes ("cat/hat") but stall on phoneme segmentation: given "sun" they say "/s/-un" instead of "/s/ /u/ /n/." In writing journals, the same students draw detailed scenes and write initial-consonant strings ("D G R N" for "The dog ran") with no word spacing, while 2 multilingual learners confuse short /e/ and short /i/.',
+        'Mid-year Kindergarten screening shows 5 of 20 students clap 2- and 3-syllable words and recognize rhymes ("cat/hat") but stall on phoneme segmentation: given "sun" they say "/s/-un" instead of "/s/ /u/ /n/." In writing journals, the same students draw detailed scenes and write semiphonetic initial-and-final consonant frames ("D G R N" for "The dog ran") with no word spacing, while 2 multilingual learners confuse short /e/ and short /i/.',
       estimatedMinutes: 12,
       taskParts: [
         'A. Diagnose where these 5 students sit on the phonological-awareness continuum and emergent-writing progression, explaining what their strengths already show.',

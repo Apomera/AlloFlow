@@ -4227,7 +4227,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return records;
   }
 
-  window.StemLab.registerTool('firstResponse', { color: 'rose',
+  window.StemLab.registerTool('firstResponse', {
     name: 'First Response Lab',
     label: 'First Response Lab',
     icon: '🚑',

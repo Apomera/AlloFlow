@@ -3699,7 +3699,8 @@
       var gCgUl = el('ul', 'math-misc-list');
       groupCompGuide.focusSkills.slice(0, 3).forEach(function (sk) {
         var li = el('li', '');
-        li.appendChild(el('strong', '', sk.name + ' (' + sk.pctNoHelp + '% with no help, avg help level ' + sk.avgHelpLevel + '): '));
+        // 2026-12-15: counts, not a percent: the group view of read-alongs shows no percent.
+        li.appendChild(el('strong', '', sk.name + ' (' + sk.rightNoHelp + ' of ' + sk.items + ' right with no help, avg help level ' + sk.avgHelpLevel + '): '));
         li.appendChild(doc.createTextNode(sk.model + ' ' + sk.lead + ' ' + sk.test));
         gCgUl.appendChild(li);
       });

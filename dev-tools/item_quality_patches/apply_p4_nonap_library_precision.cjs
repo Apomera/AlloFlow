@@ -8,7 +8,7 @@
  *   - special_education_early_childhood_5692_learning_library.json: 2 IFSP/IEP phrasing repairs + 26-month prematurity cutoff note
  *   - parapro_learning_library.json: 12 possessive apostrophe patterns across prose/rationales/flashcards
  *   - plt_5_9_5623_learning_library.json & plt_7_12_5624_learning_library.json: age-appropriate writing checks/cards + 12th-grade IDEA transition outline
- *   - plt_early_childhood_5621_learning_library.json: restore grade 7.5 decimal-confusion distractor for PR 75
+ *   - plt_early_childhood_5621_learning_library.json: in-band grade 2.5 grade-equivalent distractor for PR 75 (2026-12-15)
  */
 
 const fs = require('fs');
@@ -180,12 +180,13 @@ let fixedCount = 0;
   console.log('Patched plt_7_12_5624_learning_library.json: 3 items');
 }
 
-// 6. PLT Early Childhood 5621 (restore decimal-confusion grade 7.5 tie for PR 75)
+// 6. PLT Early Childhood 5621. 2026-12-15: reversed; the PreK-3 grade-band gate rejects
+// "grade 7.5", so the grade-equivalent distractor keeps the builder's in-band "grade 2.5".
 {
   const libPath = 'test_prep/plt_early_childhood_5621_learning_library.json';
   const lib = readJson(libPath);
   const kc = lib.chapters[8].knowledgeChecks.find((k) => k.id === 'plt5621-ch-09-check-03');
-  kc.choices[3] = replaceIdempotent(kc.choices[3], 'performing at grade 2.5 across', 'performing at grade 7.5 across', 'plt5621-ch9-kc3');
+  kc.choices[3] = replaceIdempotent(kc.choices[3], 'performing at grade 7.5 across', 'performing at grade 2.5 across', 'plt5621-ch9-kc3');
   fixedCount += 1;
   writeJson(libPath, lib);
   console.log('Patched plt_early_childhood_5621_learning_library.json: 1 item');

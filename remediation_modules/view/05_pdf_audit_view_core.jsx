@@ -10522,7 +10522,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                         {!decision && (
                                           <div className="flex flex-wrap items-center gap-2 pt-1">
                                             {fl.suggestion && (
-                                              <button type="button" onClick={() => { try { navigator.clipboard.writeText(String(fl.suggestion)); addToast('Suggestion copied.', 'info'); } catch (_) { addToast('Copy is unavailable in this browser.', 'info'); } }} className="px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700 text-[11px] font-bold hover:bg-slate-50">
+                                              <button type="button" onClick={async () => { const text = String(fl.suggestion); let ok = false; try { if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') ok = !!(await window.alloCopyText(text)); if (!ok && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) { ok = false; } addToast(ok ? 'Suggestion copied.' : 'Copy is unavailable in this browser.', 'info'); }} className="px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700 text-[11px] font-bold hover:bg-slate-50">
                                                 Copy suggestion
                                               </button>
                                             )}

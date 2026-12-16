@@ -63,7 +63,8 @@ describe('Test Prep manifest-bound AP QA pipeline', () => {
     const apBiologyEntry = manifest.entries.find((entry) => entry.id === 'ap-biology-foundation-pilot');
     expect(apBiologyEntry.nativeQaUrl).toBe('./test_prep/ap_biology_foundation_pilot_qa.json');
     expect(apBiologyEntry.nativeQaSha256).toBe(sha256(apBiologyQaPath));
-  }, 180_000);
+    // 2026-12-15: a full rebuild took 41-51 min on a dev laptop; 3 min only fit a run that crashed early.
+  }, 3_600_000);
 
   it('does not treat an unknown flag as "rebuild everything", and --check writes nothing', () => {
     // `--check` used to be ignored, so asking whether the manifest was current rewrote the banks.

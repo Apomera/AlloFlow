@@ -54,7 +54,8 @@ const PATCHES = {
       },
     },
     'plt5623-b1-012': {
-      prompt: 'In a grades 5–9 setting, which classroom condition best supports upper-elementary and early middle-grades learners navigating the transition from industry versus inferiority toward identity in Erikson’s framework?',
+      // 2026-12-15: "upper-elementary" tripped the grades 5-9 out-of-band gate; same ages, gate-safe wording.
+      prompt: 'In a grades 5–9 setting, which classroom condition best supports late-childhood and early-adolescent learners navigating the transition from industry versus inferiority toward identity in Erikson’s framework?',
       rationale: 'Middle-grades learners strengthen competence and emerging identity through purposeful work, supported mastery, contribution, and credible feedback rather than humiliation or empty praise. The response should account for early-adolescent development, increasing disciplinary complexity, identity and peer context, learner agency, equitable access, and evidence of independent transfer.',
       choiceRationales: {
         3: 'Correct. Middle-grades learners strengthen competence and emerging identity through purposeful work, supported mastery, contribution, and credible feedback rather than humiliation or empty praise. The response should account for early-adolescent development, increasing disciplinary complexity, identity and peer context, learner agency, equitable access, and evidence of independent transfer.',

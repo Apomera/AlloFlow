@@ -95,6 +95,7 @@ ${compiled}
       buildLmsGradebookCsv: siBuildLmsGradebookCsv,
       resolveVennConfig: siResolveVennConfig,
       organizerSortPlan: siOrganizerSortPlan,
+      flowSequencePlan: siFlowSequencePlan,
       extractGlossaryPairs: siExtractGlossaryPairs,
       safeDisplayString: siSafeDisplayString,
       isValidPrivateJwk: siIsValidPrivateJwk,

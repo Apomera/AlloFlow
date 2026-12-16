@@ -259,7 +259,49 @@ function inflectSingleWord(word, grammar) {
   return out;
 }
 
+// Clean Mulberry naming conventions: "run , to" -> "run", "hat - mans" -> "hat", "apple 2" -> "apple"
+function cleanMulberryName(enName) {
+  return String(enName || '')
+    .replace(/\s*,\s*to$/i, '')
+    .replace(/\s*-\s*.*$/, '')
+    .replace(/\s+\d+$/, '')
+    .trim()
+    .toLowerCase();
+}
+
+// Each symbol's own name, from the vendored metadata: Mulberry's cleaned EN name, OpenMoji's one-word annotation.
+// '' means the symbol has no usable name. A file that is not listed has no entry (see nameOfSymbol in compute()).
+function loadSymbolNames() {
+  const names = Object.create(null);
+  const csvPath = path.join(MUL_VENDOR, 'symbol-info.csv');
+  if (fs.existsSync(csvPath)) {
+    const lines = read(csvPath).split(/\r?\n/);
+    for (let i = 1; i < lines.length; i++) {
+      if (!lines[i]) continue;
+      const enName = String(parseCsvLine(lines[i])[5] || '').trim();
+      if (enName) names[enName.replace(/\s+/g, '_') + '.svg'] = normalizeCandidateWord(cleanMulberryName(enName));
+    }
+  }
+  const omPath = path.join(OM_VENDOR, 'openmoji-names.json');
+  if (fs.existsSync(omPath)) {
+    const data = JSON.parse(read(omPath));
+    const hex = data.columns.indexOf('hexcode');
+    const ann = data.columns.indexOf('annotation');
+    for (const row of data.rows) names[OM_PREFIX + String(row[hex]).trim() + '.svg'] = normalizeCandidateWord(row[ann]);
+  }
+  return names;
+}
+
+// True when the word is the symbol's own name or a regular inflection of it. A harvested tag is not: "snap" is a
+// tag of the camera and "not" a tag of a confused face. Strict worksheet matching shows no picture for those.
+function namesPicture(word, name) {
+  if (!name) return false;
+  if (word === name) return true;
+  return inflectSingleWord(name, 'noun').includes(word) || inflectSingleWord(name, 'verb').includes(word);
+}
+
 // Curated K-5 Science & everyday aliases mapped onto already-shipped verified Mulberry 3.6.1 & OpenMoji 17.0.0 SVGs (0 extra SVG bytes)
+// These are concept cues, not names, so the index marks them loose.
 const CURATED_STEM_ALIASES = [
   { file: 'openmoji/2600.svg', words: ['sunlight', 'sunshine', 'solar', 'daylight'] },
   { file: 'openmoji/1F321.svg', words: ['warm', 'warmth', 'temperature', 'thermometer', 'celsius', 'fahrenheit'] },
@@ -369,12 +411,7 @@ function collectExpandedCandidates(opts) {
         if (!fs.existsSync(diskPath)) continue;
 
         // Clean Mulberry naming conventions: "run , to" -> "run", "hat - mans" -> "hat", "apple 2" -> "apple"
-        let cleanBase = enName
-          .replace(/\s*,\s*to$/i, '')
-          .replace(/\s*-\s*.*$/, '')
-          .replace(/\s+\d+$/, '')
-          .trim()
-          .toLowerCase();
+        const cleanBase = cleanMulberryName(enName);
         const words = [];
         const primary = normalizeCandidateWord(cleanBase);
         if (primary) {
@@ -420,6 +457,15 @@ function compute(opts = {}) {
   const refusedFiles = [];
 
   const ratedMulberry = loadRatedMulberryFiles();
+  // Words that name their picture: every curated word, and a harvested word that is the symbol's own name.
+  // Every other word (a harvested tag, a concept alias) is marked loose in the index.
+  const symbolNames = loadSymbolNames();
+  const named = new Set();
+  const nameOfSymbol = (file, label) => {
+    if (Object.prototype.hasOwnProperty.call(symbolNames, file)) return symbolNames[file];
+    // Not in the one-word list: only a two-word label can be the annotation itself. A one-word label is its first tag.
+    return String(label || '').includes(' ') ? String(label) : '';
+  };
   let totalSvgBytes = 0;
 
   // Phase 1: Always include 100% of CURATED_READING_EXT verbatim first (highest priority)
@@ -453,6 +499,7 @@ function compute(opts = {}) {
       }
       if (!Object.prototype.hasOwnProperty.call(wordFiles, w)) {
         wordFiles[w] = file;
+        named.add(w);
         addedWord = true;
       }
     }
@@ -519,6 +566,7 @@ function compute(opts = {}) {
       for (const w of freshWords) {
         if (!Object.prototype.hasOwnProperty.call(wordFiles, w)) {
           wordFiles[w] = cand.file;
+          if (namesPicture(w, nameOfSymbol(cand.file, cand.label))) named.add(w);
           addedWords.push(w);
         }
       }
@@ -545,6 +593,7 @@ function compute(opts = {}) {
         if (!w || TEST_RESERVED_NO_PIC_WORDS.has(w) || baseSymbols.has(w)) continue;
         if (!Object.prototype.hasOwnProperty.call(wordFiles, w)) {
           wordFiles[w] = item.file;
+          if (namesPicture(w, nameOfSymbol(item.file, item.label))) named.add(w);
           added = true;
         }
       }
@@ -605,6 +654,7 @@ function compute(opts = {}) {
   const sets = files.map((f) => (isOpenMoji(f) ? 'openmoji' : 'mulberry'));
   const wordList = Object.keys(wordFiles).sort().filter((w) => fileIndex[wordFiles[w]] != null);
   const wordFileIdx = wordList.map((w) => fileIndex[wordFiles[w]]);
+  const looseBits = wordList.map((w) => (named.has(w) ? '0' : '1')).join('');
 
   const mulNotice = read(path.join(MUL_VENDOR, 'LICENSE.txt')).replace(/\r\n?/g, '\n').trim();
   const omNotice = omSource.name + ' ' + omSource.version + '\n' + '='.repeat((omSource.name + ' ' + omSource.version).length) + '\n\n' + omSource.attribution + '\n\n' + omSource.licenseStatement;
@@ -615,6 +665,7 @@ function compute(opts = {}) {
     '// Generated by dev-tools/build_reading_symbols_ext.cjs. Do not edit.',
     '// Extended offline reading symbols (Mulberry Symbols + OpenMoji, CC BY-SA 4.0) for Read-Along, Glossary, and Picture Reader.',
     '// Keeps word_sounds_symbols_en.js untouched so Word Sounds phonics fixtures stay invariant.',
+    "// A loose word is a harvested tag or concept alias, not the symbol's own name: get(word).loose and loose(word) are true.",
     'var createReadingSymbolsExt = (function () {',
     "  'use strict';",
     '  var cached;',
@@ -631,9 +682,10 @@ function compute(opts = {}) {
     '    var starts = ' + JSON.stringify(starts) + ';',
     '    var wordList = ' + JSON.stringify(wordList.join('|')) + ".split('|').filter(Boolean);",
     '    var wordFile = ' + JSON.stringify(wordFileIdx) + ';',
+    '    var looseBits = ' + JSON.stringify(looseBits) + ';',
     '    var fileShard = files.map(function (f, i) { var s = 0; while (s + 1 < starts.length && starts[s + 1] <= i) s++; return s; });',
-    '    var words = Object.create(null);',
-    '    wordList.forEach(function (w, i) { words[w] = wordFile[i]; });',
+    '    var words = Object.create(null), looseWords = Object.create(null);',
+    "    wordList.forEach(function (w, i) { words[w] = wordFile[i]; if (looseBits.charAt(i) === '1') looseWords[w] = true; });",
     '    var svgs = Object.create(null), added = Object.create(null), loading = null;',
     "    function key(word) { return String(word == null ? '' : word).trim().toLowerCase(); }",
     '    function has(word) { return Object.prototype.hasOwnProperty.call(words, key(word)); }',
@@ -650,8 +702,11 @@ function compute(opts = {}) {
     '    }',
     '    function get(word) {',
     '      if (!has(word)) return null;',
-    '      var i = words[key(word)];',
-    '      return svgs[i] == null ? null : { file: files[i], svg: svgs[i], label: labels[i], set: sets[i] };',
+    '      var k = key(word), i = words[k];',
+    '      if (svgs[i] == null) return null;',
+    '      var hit = { file: files[i], svg: svgs[i], label: labels[i], set: sets[i] };',
+    '      if (looseWords[k]) hit.loose = true;',
+    '      return hit;',
     '    }',
     '    function ready() { return shards.every(function (s, i) { return !!added[i]; }); }',
     '    function load(opts) {',
@@ -673,6 +728,7 @@ function compute(opts = {}) {
     "    cached = Object.freeze({ version: 1, language: 'en', credit: credit, notice: notice, credits: credits, notices: notices, count: wordList.length, symbols: files.length,",
     '      bytes: ' + shards.reduce((n, s) => n + s.bytes, 0) + ', shards: shards, has: has, file: function (word) { return has(word) ? files[words[key(word)]] : null; },',
     '      set: function (word) { return has(word) ? sets[words[key(word)]] : null; },',
+    '      loose: function (word) { return looseWords[key(word)] === true; },',
     '      shardOf: function (word) { if (!has(word)) return null; var s = fileShard[words[key(word)]]; return (s >= 0 && s < shards.length) ? shards[s] : null; },',
     '      shardsFor: function (list) {',
     '        var arr = Array.isArray(list) ? list : [list];',
@@ -702,7 +758,7 @@ function compute(opts = {}) {
     '',
   ].join('\n');
 
-  return { indexText, shards, wordList, files, skippedExisting, manifestEntries };
+  return { indexText, shards, wordList, files, skippedExisting, manifestEntries, looseWords: wordList.filter((w) => !named.has(w)) };
 }
 
 function loadReadingSymbolsExt() {

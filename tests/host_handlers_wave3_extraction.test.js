@@ -163,7 +163,8 @@ describe('wave-3 host handler extraction', () => {
     const names = [...reached.keys()].sort();
     expect(names.filter(name => !proxyBacked(name)), 'moved handlers referenced inside effect bodies').toEqual([]);
     // Pinned, so a new effect-reached handler is a deliberate change.
-    expect(names.filter(proxyBacked)).toEqual(['enableGlobalVoiceAccess', 'toggleDemocracyMode']);
+    // chooseLaunchRole: the example-lesson link starts the teacher role from an effect (2026-12).
+    expect(names.filter(proxyBacked)).toEqual(['chooseLaunchRole', 'enableGlobalVoiceAccess', 'toggleDemocracyMode']);
   });
 
   it('rebuilds byte-identical CDN artifacts and mirrors them for desktop use', () => {

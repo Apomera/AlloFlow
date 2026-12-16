@@ -802,8 +802,37 @@ const allNonEpppStems = fs.readdirSync(testPrepDir)
   .filter((f) => f.endsWith('_learning_library.json') && f !== 'eppp_learning_library.json')
   .map((f) => f.replace('_learning_library.json', ''))
   .sort();
+// 2026-12-15: steps 15-17 were written for the 30 original libraries (22 Praxis/ParaPro + 8 AP).
+// Later *_foundation_pilot libraries get their own study plans and sources from their builders.
+const originalApStudyPlanStems = new Set([
+  'ap_biology_foundation_pilot', 'ap_calculus_ab_foundation_pilot', 'ap_chemistry_foundation_pilot',
+  'ap_physics_1_foundation_pilot', 'ap_statistics_foundation_pilot', 'ap_us_government_foundation_pilot',
+  'ap_us_history_foundation_pilot',
+]);
+const ownsStudyPlans = (stem) => /_foundation_pilot$/.test(stem) && !originalApStudyPlanStems.has(stem);
+const leadInSpacingStems = new Set(['ap_biology_foundation_pilot', 'ap_psychology_pilot', 'ap_us_history_foundation_pilot']);
+function fixLeadInSpacing(lib) {
+  let fixed = 0;
+  for (const ch of lib.chapters || []) {
+    for (const sec of ch.sections || []) {
+      for (const blk of sec.contentBlocks || []) {
+        if (!blk || !Array.isArray(blk.runs) || blk.runs.length < 2) continue;
+        const [r0, r1] = blk.runs;
+        const lead = r0 && r0.type === 'strong' && Array.isArray(r0.children) && r0.children[0] && typeof r0.children[0].text === 'string' ? r0.children[0].text : '';
+        if (!lead || !/\.$/.test(lead) || !r1 || r1.type !== 'text' || typeof r1.text !== 'string' || !/^[A-Z]/.test(r1.text)) continue;
+        r1.text = ' ' + r1.text;
+        if (typeof blk.text === 'string' && blk.text.startsWith(lead) && !blk.text.startsWith(lead + ' ')) {
+          blk.text = lead + ' ' + blk.text.slice(lead.length);
+        }
+        fixed += 1;
+      }
+    }
+  }
+  return fixed;
+}
 
 for (const stem of allNonEpppStems) {
+  if (ownsStudyPlans(stem)) continue;
   const fileName = stem + '_learning_library.json';
   const lib = JSON.parse(fs.readFileSync(path.join(testPrepDir, fileName), 'utf8'));
   let libChanged = false;
@@ -837,7 +866,10 @@ for (const stem of allNonEpppStems) {
 
   // Step 16: Public source catalog for all 22 Praxis/ParaPro libraries (preserve AP sourceCatalogs untouched)
   if (!stem.startsWith('ap_')) {
-    const catalog = buildSourceCatalog(stem, lib, referenceCatalog);
+    // 2026-12-15: keep the reviewed wording of a source already listed (same id and url); the
+    // shared reference_catalog.json can be reworded later without re-reviewing this library.
+    const reviewedSources = new Map((lib.sourceCatalog || []).map((s) => [s && s.id + '|' + s.url, s]));
+    const catalog = buildSourceCatalog(stem, lib, referenceCatalog).map((s) => reviewedSources.get(s.id + '|' + s.url) || s);
     validateScopeGuards(stem, catalog);
     if (catalog.length < 3) {
       throw new Error(`${stem} sourceCatalog: expected at least 3 verified catalog sources, got ${catalog.length}`);
@@ -914,6 +946,13 @@ for (const stem of allNonEpppStems) {
       libChanged = true;
     }
     console.log(`${stem} accuracyFixes: ${accRules.length} rules checked, ${appliedCount} applied`);
+  }
+
+  // Step 19 (2026-12-15, was the one-shot p7/p8 patches): a space after a bold lead-in ending in ".".
+  if (leadInSpacingStems.has(stem)) {
+    const spaced = fixLeadInSpacing(lib);
+    if (spaced > 0) libChanged = true;
+    console.log(`${stem} lead-in spacing: ${spaced} changed`);
   }
 
   if (libChanged) saveLib(fileName, lib);

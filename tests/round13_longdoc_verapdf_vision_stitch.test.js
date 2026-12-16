@@ -279,7 +279,8 @@ describe('Round 13 Track A3 — Section-chunked HTML stitcher, wide-table CSS, R
     const r = spawnSync(process.execPath, ['-e', script], { encoding: 'utf8', timeout: 10000 });
     expect(r.status).toBe(0);
     const meta = JSON.parse(r.stdout);
-    expect(meta.count).toBe(49);
+    // 2026-12-15: 50 since f302932b9a (connector 0.13.1) added pdf_remediate_build_batch_index.
+    expect(meta.count).toBe(50);
     expect(meta.bytes).toBeLessThan(65000);
     expect(meta.withParts).toEqual(expect.arrayContaining([
       'pdf_remediate_agent_start',

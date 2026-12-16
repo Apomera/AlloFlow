@@ -922,19 +922,34 @@ try {
         catch (e) { console.warn('[DeviceStorage] probe panel failed:', e); }
       };
       if (window.alloDeviceStorage) { ready(); return; }
-      const s = document.createElement('script');
-      try {
-        if (typeof window.__alloConfigureTrustedScript !== 'function') throw new Error('Trusted script delivery is unavailable.');
-        window.__alloConfigureTrustedScript(s, 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=' + Date.now());
-      } catch (error) { console.warn('[DeviceStorage] probe delivery unavailable:', error); return; }
-      s.onload = () => {
-        // Pages answers missing files with its SPA index as an HTML 200
-        // (the lame.min.js lesson) — verify the global actually appeared.
-        if (window.alloDeviceStorage) ready();
-        else console.warn('[DeviceStorage] module URL answered but global missing (CDN miss?)');
+      const primaryUrl = 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=' + Date.now();
+      const loadFrom = (url, allowFallback) => {
+        const s = document.createElement('script');
+        try {
+          if (typeof window.__alloConfigureTrustedScript !== 'function') throw new Error('Trusted script delivery is unavailable.');
+          window.__alloConfigureTrustedScript(s, url);
+        } catch (error) { console.warn('[DeviceStorage] probe delivery unavailable:', error); return; }
+        const retryOrWarn = (msg) => {
+          if (allowFallback && typeof window.__alloTrustedScriptFallbackUrl === 'function') {
+            const fb = window.__alloTrustedScriptFallbackUrl(primaryUrl);
+            if (fb && fb !== url) {
+              try { s.remove(); } catch (_) {}
+              loadFrom(fb, false);
+              return;
+            }
+          }
+          console.warn(msg);
+        };
+        s.onload = () => {
+          // Pages answers missing files with its SPA index as an HTML 200
+          // (the lame.min.js lesson) — verify the global actually appeared.
+          if (window.alloDeviceStorage) ready();
+          else retryOrWarn('[DeviceStorage] module URL answered but global missing (CDN miss?)');
+        };
+        s.onerror = () => retryOrWarn('[DeviceStorage] failed to load module from CDN');
+        document.head.appendChild(s);
       };
-      s.onerror = () => console.warn('[DeviceStorage] failed to load module from CDN');
-      document.head.appendChild(s);
+      loadFrom(primaryUrl, true);
     };
     window.__alloOpenDeviceStorageProbe = openDeviceStorageProbe;
     document.addEventListener('keydown', (e) => {

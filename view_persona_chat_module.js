@@ -1990,36 +1990,45 @@ function PersonaChatView(props) {
         }
         var localUrl = './allo_device_storage_module.js?v=ds6-media-removal-intent';
         var cdnUrl = 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=ds6-media-removal-intent';
-        var attach = function (url, allowCdnFallback) {
+        var attach = function (url, allowCdnFallback, allowPinnedFallback) {
           var s = document.createElement('script');
+          var tryNext = function (errOrMsg) {
+            if (allowCdnFallback && !window._isDesktopBundledApp) {
+              attach(cdnUrl, false, allowPinnedFallback);
+              return;
+            }
+            if (allowPinnedFallback && !window._isDesktopBundledApp && typeof window.__alloTrustedScriptFallbackUrl === 'function') {
+              var fb = window.__alloTrustedScriptFallbackUrl(cdnUrl);
+              if (fb && fb !== url) {
+                try {
+                  s.remove();
+                } catch (_) {}
+                attach(fb, false, false);
+                return;
+              }
+            }
+            window.__alloDeviceStoragePromise = null;
+            reject(errOrMsg instanceof Error ? errOrMsg : new Error(errOrMsg));
+          };
           try {
             window.__alloConfigureTrustedScript(s, url);
           } catch (err) {
             if (allowCdnFallback) {
-              attach(cdnUrl, false);
+              attach(cdnUrl, false, allowPinnedFallback);
               return;
             }
-            window.__alloDeviceStoragePromise = null;
-            reject(err);
+            tryNext(err);
             return;
           }
           s.onload = function () {
-            if (window.alloDeviceStorage) resolve(window.alloDeviceStorage);else {
-              window.__alloDeviceStoragePromise = null;
-              reject(new Error('device storage module missing after load'));
-            }
+            if (window.alloDeviceStorage) resolve(window.alloDeviceStorage);else tryNext('device storage module missing after load');
           };
           s.onerror = function () {
-            if (allowCdnFallback && !window._isDesktopBundledApp) {
-              attach(cdnUrl, false);
-              return;
-            }
-            window.__alloDeviceStoragePromise = null;
-            reject(new Error('device storage module failed to load'));
+            tryNext('device storage module failed to load');
           };
           document.head.appendChild(s);
         };
-        attach(localUrl, true);
+        attach(localUrl, true, true);
       });
     }
     return window.__alloDeviceStoragePromise.then(function (ds) {

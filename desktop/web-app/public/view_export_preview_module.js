@@ -6001,8 +6001,25 @@ function _builderOrganizerExportMode(cfg) {
   const ok = (v) => v === "completed" || v === "activity" || v === "both" ? v : "";
   return ok(cfg && cfg.organizerExportMode) || ok(cfg && cfg.vennExportMode) || "completed";
 }
+const _BUILDER_CATEGORY_SORT_DEFAULTS = {
+  "Fishbone": [],
+  "Frayer Model": ["Definition", "Characteristics", "Examples", "Non-Examples"],
+  "Story Map": ["Exposition", "Rising Action", "Climax", "Falling Action", "Resolution"],
+  "Problem Solution": [],
+  "Key Concept Map": [],
+  "Mind Map": [],
+  "See-Think-Wonder": ["See", "Think", "Wonder"],
+  "Claim-Evidence-Reasoning": ["Claim", "Evidence", "Reasoning"],
+  "Structured Outline": []
+};
 function _builderOrganizerSortPlan(structureType, branches, itemsOf, label) {
-  const list = Array.isArray(branches) ? branches : [];
+  structureType = structureType || "Structured Outline";
+  let list = Array.isArray(branches) ? branches : [];
+  if (structureType === "Problem Solution") {
+    const roleIdx = list.findIndex((b) => String(b && (b.role || b.semanticRole) || "").trim().toLowerCase() === "outcome");
+    const outIdx = roleIdx !== -1 ? roleIdx : list.findIndex((b) => /outcome|result|evaluation|resolution/.test(String(b && b.title || "").toLowerCase()));
+    if (outIdx !== -1) list = list.filter((_, i) => i !== outIdx);
+  }
   let zones;
   if (structureType === "T-Chart") {
     zones = [0, 1].map((i) => ({ title: String(list[i] && list[i].title || "Column " + "AB"[i]), cards: itemsOf(list[i]) }));
@@ -6010,9 +6027,36 @@ function _builderOrganizerSortPlan(structureType, branches, itemsOf, label) {
     const shared = window.AlloModules && window.AlloModules.UtilsPure && window.AlloModules.UtilsPure.organizerBranchRoles;
     const roles = typeof shared === "function" && shared(structureType, list) || list.map((_, i) => i === 0 ? "cause" : i === 1 ? "effect" : "chain");
     zones = [["cause", "Cause"], ["effect", "Effect"]].map(([role, en]) => ({ title: label("organizer.labels." + role, en), cards: list.flatMap((b, i) => roles[i] === role ? itemsOf(b) : []) }));
+  } else if (_BUILDER_CATEGORY_SORT_DEFAULTS[structureType]) {
+    if (list.length < 2 || list.length > 8) return null;
+    const names = _BUILDER_CATEGORY_SORT_DEFAULTS[structureType];
+    zones = list.map((b, i) => ({ title: String(b && b.title || "").trim() || names[i] || "Category " + (i + 1), cards: itemsOf(b) }));
   } else return null;
   if (zones.some((z) => !z.cards.length)) return null;
   return { zones: zones.map((z) => z.title), cards: zones.flatMap((z, zi) => z.cards.map((text) => ({ text, zone: zi }))) };
+}
+function _builderFlowSequencePlan(structureType, branches) {
+  if (structureType !== "Flow Chart" && structureType !== "Process Flow / Sequence") return null;
+  const list = Array.isArray(branches) ? branches : [];
+  if (list.length < 3 || list.length > 26) return null;
+  const txt = (v) => String(v && typeof v === "object" ? v.text || v.label || v.content || "" : v == null ? "" : v).trim();
+  const steps = list.map((b, i) => {
+    const raw = b && Array.isArray(b.connections) ? b.connections : b && Array.isArray(b.connectsTo) ? b.connectsTo : [];
+    const routes = [];
+    raw.forEach((cn) => {
+      const c = cn && typeof cn === "object" ? cn : { target: cn };
+      const target = Number(c.target ?? c.to ?? c.index);
+      if (!Number.isInteger(target) || target < 0 || target >= list.length || target === i || routes.some((r) => r.target === target)) return;
+      routes.push({ target, label: String(c.label || c.condition || "").trim() });
+    });
+    if (!routes.length && i < list.length - 1) routes.push({ target: i + 1, label: "" });
+    return { title: txt(b && b.title), details: (b && Array.isArray(b.items) ? b.items : []).map(txt).filter(Boolean), routes, sourceIndex: i };
+  });
+  if (steps.some((s) => !s.title)) return null;
+  steps.forEach((s) => {
+    s.slots = s.routes.length ? s.routes.map((r) => ({ label: r.label, next: r.target })) : [{ label: "", next: -1 }];
+  });
+  return { steps };
 }
 function ExportPreviewView(props) {
   const {
@@ -10856,7 +10900,7 @@ ${_builderEditorZoomCss(zoom)}`;
   const hasTimeline = (history || []).some((h) => h && h.type === "timeline");
   const hasBrainstorm = (history || []).some((h) => h && h.type === "brainstorm");
   const hasConceptSort = (history || []).some((h) => h && h.type === "concept-sort");
-  const hasSortableOrganizer = (history || []).some((h) => h && h.type === "outline" && h.data && ["Venn Diagram", "T-Chart", "Cause and Effect"].includes(h.data.structureType));
+  const hasSortableOrganizer = (history || []).some((h) => h && h.type === "outline" && h.data && ["Venn Diagram", "T-Chart", "Cause and Effect", "Flow Chart", "Process Flow / Sequence"].concat(Object.keys(_BUILDER_CATEGORY_SORT_DEFAULTS)).includes(h.data.structureType || "Structured Outline"));
   const hasMemoryAid = (history || []).some((h) => h && h.type === "memory-aid");
   const hasAssessmentContent = (history || []).some((h) => h && (h.type === "quiz" || h.type === "assessment" || h.type === "stem-assessment"));
   const showDisplayModes = hasGlossary || hasTimeline || hasBrainstorm || hasConceptSort || hasSortableOrganizer || hasMemoryAid;
@@ -11741,10 +11785,29 @@ ${_builderEditorZoomCss(zoom)}`;
                 let bank = [];
                 for (let salt = 0; salt < 8; salt++) {
                   bank = _nlmShuffle(_orgSort.cards, (it.id || "organizer") + ":" + (exportConfig?.assessmentMode ? "a" : "w") + (salt ? ":" + salt : ""), (c) => c.text);
-                  if (bank.filter((c, i) => i === 0 || bank[i - 1].zone !== c.zone).length > 2) break;
+                  if (bank.filter((c, i) => i === 0 || bank[i - 1].zone !== c.zone).length > _orgSort.zones.length) break;
                 }
                 out.push("### Items to Sort");
                 bank.forEach((c) => out.push("- " + c.text));
+                out.push("");
+              } else if (_orgUnsorted && _builderFlowSequencePlan(rawStruct, branches)) {
+                const flow = _builderFlowSequencePlan(rawStruct, branches);
+                const seed = (it.id || "flow") + ":" + (exportConfig?.assessmentMode ? "a" : "w");
+                let deal = [], best = -1;
+                for (let salt = 0; salt < 8 && best !== 0; salt++) {
+                  const order = _nlmShuffle(flow.steps, seed + (salt ? ":" + salt : ""), (s) => s.title);
+                  const kept = order.filter((s, i) => i > 0 && order[i - 1].slots.some((sl) => sl.next === s.sourceIndex)).length;
+                  if (best < 0 || kept < best) {
+                    deal = order;
+                    best = kept;
+                  }
+                }
+                out.push("### " + esc(builderText("export.flow_steps_aria", "Steps, out of order")), "_" + esc(builderText("export.flow_print_directions", "The steps are out of order. On each line, write the letter of the step that comes next. Write END if nothing comes next.")) + "_", "");
+                deal.forEach((s, i) => {
+                  const blanks = s.slots.map((sl, k) => (sl.label || s.slots.length > 1 ? esc(sl.label || builderText("export.flow_path", "Path {n}", { n: k + 1 })) + ": " : "") + "____").join("; ");
+                  out.push("- **" + String.fromCharCode(65 + i) + ".** " + esc(s.title) + " \u2014 " + esc(builderText("export.flow_next", "Next step")) + ": " + blanks);
+                  s.details.forEach((x) => out.push("  - " + esc(x)));
+                });
                 out.push("");
               } else if (/^venn(\s+diagram)?$/i.test(rawStruct) && branches.length >= 2) {
                 let orderedVenn = branches.slice(0, 3);
@@ -12727,15 +12790,33 @@ ${_builderEditorZoomCss(zoom)}`;
         }
         const _escXml = (s) => String(s || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         const title = (exportConfig && (exportConfig.title || exportConfig.docTitle || exportConfig.lessonTitle) || (doc.title || "").trim() || "AlloFlow Document").substring(0, 120);
+        _clone.querySelectorAll("details.diagram-text-fallback[data-allo-activity-text]").forEach((d) => d.remove());
         _clone.querySelectorAll('link[rel~="stylesheet"][href]').forEach((link) => {
           try {
             if (/^https?:/i.test(new URL(link.getAttribute("href") || "", doc.baseURI).href)) link.remove();
           } catch (_) {
           }
         });
+        const _epubHead = _clone.querySelector("head");
+        const _epubNoPageRules = (css) => {
+          let out = "", from = 0, m;
+          const re = /@page\b[^{]*\{/gi;
+          while (m = re.exec(css)) {
+            let depth = 1, j = re.lastIndex;
+            while (j < css.length && depth) {
+              if (css[j] === "{") depth++;
+              else if (css[j] === "}") depth--;
+              j++;
+            }
+            out += css.slice(from, m.index);
+            from = re.lastIndex = j;
+          }
+          return out + css.slice(from);
+        };
         _clone.querySelectorAll("style").forEach((style) => {
           const css = style.textContent || "";
-          style.textContent = css.replace(/@import\s+[^;]+;/gi, "").replace(/@font-face\s*\{[^}]*https?:[^}]*\}/gi, "").replace(/url\(\s*(['"]?)https?:[^)]+\)/gi, "none");
+          style.textContent = _epubNoPageRules(css.replace(/@import\s+[^;]+;/gi, "").replace(/@font-face\s*\{[^}]*https?:[^}]*\}/gi, "").replace(/url\(\s*(['"]?)https?:[^)]+\)/gi, "none")).replace(/(^|[{;\s])direction\s*:[^;}]*;?/gi, "$1");
+          if (_epubHead && style.parentNode !== _epubHead) _epubHead.appendChild(style);
         });
         const _rawLang = (doc.documentElement.getAttribute("lang") || "en").trim().replace(/_/g, "-");
         const lang = /^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/i.test(_rawLang) ? _rawLang : "en";
@@ -12879,7 +12960,7 @@ ${_builderEditorZoomCss(zoom)}`;
         if (!/^<html\b[^>]*\sxmlns=/i.test(xhtml)) xhtml = xhtml.replace(/^<html\b/i, '<html xmlns="http://www.w3.org/1999/xhtml"');
         xhtml = xhtml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
         zip.file("OEBPS/content.xhtml", xhtml);
-        const _navXml = `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${_escXml(lang)}" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ""}><head><title>${xmlTitle} \u2014 ${_escXml(_epubNavLbl.toc)}</title></head><body><nav epub:type="toc" role="doc-toc"><h1>${_escXml(_epubNavLbl.toc)}</h1><ol>${_navList}</ol></nav><nav epub:type="landmarks" role="doc-landmarks" hidden=""><h2>${_escXml(_epubNavLbl.landmarks)}</h2><ol><li><a epub:type="toc" href="nav.xhtml">${_escXml(_epubNavLbl.tocLink)}</a></li><li><a epub:type="bodymatter" href="content.xhtml">${xmlTitle}</a></li></ol></nav></body></html>`;
+        const _navXml = `<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${_escXml(lang)}" xml:lang="${_escXml(lang)}"${_isRtl ? ' dir="rtl"' : ""}><head><title>${xmlTitle} \u2014 ${_escXml(_epubNavLbl.toc)}</title></head><body><nav epub:type="toc" role="doc-toc"><h1>${_escXml(_epubNavLbl.toc)}</h1><ol>${_navList}</ol></nav><nav epub:type="landmarks" role="navigation" hidden=""><h2>${_escXml(_epubNavLbl.landmarks)}</h2><ol><li><a epub:type="bodymatter" href="content.xhtml">${xmlTitle}</a></li></ol></nav></body></html>`;
         zip.file("OEBPS/nav.xhtml", _navXml);
         try {
           const _valEpub = window.AlloModules?.AltFormatExports?.validateEpub;
@@ -13992,12 +14073,12 @@ ${_builderEditorZoomCss(zoom)}`;
         );
       })))), hasBrainstorm && /* @__PURE__ */ React.createElement("div", { className: "mb-2", hidden: !exportConfig.includeBrainstorm }, /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-semibold text-slate-700 mb-1 px-1" }, builderText("export_preview.ui.brainstorm", "Brainstorm")), /* @__PURE__ */ React.createElement("div", { className: "space-y-0.5" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "brainstormDisplayMode", checked: (exportConfig.brainstormDisplayMode || "grid") === "grid", onChange: () => setExportConfigAndRefresh((p) => ({ ...p, brainstormDisplayMode: "grid" })), disabled: !exportConfig.includeBrainstorm }), builderText("export_preview.ui.card_grid_default", "Card grid (default)")), /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5" }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "brainstormDisplayMode", checked: exportConfig.brainstormDisplayMode === "mindmap", onChange: () => setExportConfigAndRefresh((p) => ({ ...p, brainstormDisplayMode: "mindmap" })), disabled: !exportConfig.includeBrainstorm }), builderText("export_preview.ui.mind_map_graphic_organizer", "\u{1F31F} Mind-map graphic organizer")))), hasSortableOrganizer && /* @__PURE__ */ React.createElement("fieldset", { className: "mb-2 min-w-0 border-0 p-0", hidden: !exportConfig.includeOutline, "data-builder-organizer-mode": true }, /* @__PURE__ */ React.createElement("legend", { className: "text-[11px] font-semibold text-slate-700 mb-1 px-1" }, builderText("export_preview.ui.visual_organizers", "Visual organizers")), /* @__PURE__ */ React.createElement("div", { className: "space-y-0.5" }, [
         ["completed", "\u2705", builderText("export_preview.ui.organizer_mode_completed", "Completed organizer")],
-        ["activity", "\u{1F9E9}", builderText("export_preview.ui.organizer_mode_activity", "Student sorting activity")],
+        ["activity", "\u{1F9E9}", builderText("export_preview.ui.organizer_mode_activity", "Student activity")],
         ["both", "\u{1F4C4}", builderText("export_preview.ui.organizer_mode_both", "Both (activity + completed key)")]
       ].map(([value, icon, label]) => {
         const assessmentBlocked = exportConfig.assessmentMode === true && value !== "activity";
         return /* @__PURE__ */ React.createElement("label", { key: value, className: `flex items-center gap-2 text-xs rounded px-1 py-0.5 ${assessmentBlocked || !exportConfig.includeOutline ? "cursor-not-allowed text-slate-400" : "text-slate-700 cursor-pointer hover:bg-white"}` }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "organizerExportMode", value, checked: effectiveOrganizerExportMode === value, onChange: () => setExportConfigAndRefresh((p) => ({ ...p, organizerExportMode: value, vennExportMode: value })), disabled: !exportConfig.includeOutline || assessmentBlocked }), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, icon), label);
-      })), /* @__PURE__ */ React.createElement("div", { className: "mt-1 px-1 text-[10px] leading-snug text-slate-500" }, builderText("export_preview.ui.organizer_mode_hint", "Applies to Venn diagrams, T-charts, and cause and effect organizers. HTML uses accessible tap/select placement. PDF and Worksheet exports print a blank organizer with cut-out cards.")), exportConfig.assessmentMode === true && /* @__PURE__ */ React.createElement("div", { className: "mt-1 rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] leading-snug text-amber-900" }, builderText("export_preview.ui.assessment_mode_exports_the_activity_without", "Assessment mode exports the activity without its completed reference or self-check answers."))), hasConceptSort && /* @__PURE__ */ React.createElement("div", { hidden: !exportConfig.includeConceptSort }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: exportConfig.conceptSortInteractive !== false, onChange: (e) => setExportConfigAndRefresh((p) => ({ ...p, conceptSortInteractive: e.target.checked })), className: "rounded" }), builderText("export_preview.ui.concept_sort_interactive_tap_select_sorting", "\u{1F9E9} Concept sort: interactive tap/select sorting")), /* @__PURE__ */ React.createElement("div", { className: "mt-1 pl-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-semibold text-slate-500 mb-1" }, builderText("export_preview.ui.sort_strip_image_size", "Sort strip image size")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, [
+      })), /* @__PURE__ */ React.createElement("div", { className: "mt-1 px-1 text-[10px] leading-snug text-slate-500" }, builderText("export_preview.ui.organizer_mode_hint", "Applies to organizers that have a sorting or sequencing activity in the app, such as Venn diagrams, T-charts, concept maps, outlines and flow charts. In HTML, students sort the cards or choose what comes after each step. PDF and Worksheet exports print a version to complete by hand.")), exportConfig.assessmentMode === true && /* @__PURE__ */ React.createElement("div", { className: "mt-1 rounded border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] leading-snug text-amber-900" }, builderText("export_preview.ui.assessment_mode_exports_the_activity_without", "Assessment mode exports the activity without its completed reference or self-check answers."))), hasConceptSort && /* @__PURE__ */ React.createElement("div", { hidden: !exportConfig.includeConceptSort }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: exportConfig.conceptSortInteractive !== false, onChange: (e) => setExportConfigAndRefresh((p) => ({ ...p, conceptSortInteractive: e.target.checked })), className: "rounded" }), builderText("export_preview.ui.concept_sort_interactive_tap_select_sorting", "\u{1F9E9} Concept sort: interactive tap/select sorting")), /* @__PURE__ */ React.createElement("div", { className: "mt-1 pl-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-[10px] font-semibold text-slate-500 mb-1" }, builderText("export_preview.ui.sort_strip_image_size", "Sort strip image size")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, [
         { v: "small", label: "S", px: 56 },
         { v: "medium", label: "M", px: 80 },
         { v: "large", label: "L", px: 110 },

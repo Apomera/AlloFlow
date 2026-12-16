@@ -6447,7 +6447,7 @@
       "type": "single-choice",
       "domainId": "identification-eligibility-placement",
       "difficulty": "application",
-      "prompt": "When planning a classroom test for a student with a learning disability, a student understands science content but cannot manipulate the standard answer sheet. How should the assessment be administered?",
+      "prompt": "A student with a learning disability understands science content but cannot manipulate the standard answer sheet on a classroom test. How should the assessment be administered?",
       "choices": [
         "Provide a response accommodation removing the motor barrier while preserving the content construct.",
         "Reduce the grade-level content rigor of the items so the questions are easier to complete.",
@@ -15855,7 +15855,7 @@
       "type": "single-choice",
       "domainId": "identification-eligibility-placement",
       "difficulty": "analysis",
-      "prompt": "When planning a classroom test for a student with a learning disability, a student understands science content but cannot manipulate the standard answer sheet. Which response-and-evidence pairing is internally consistent with the case?",
+      "prompt": "A student with a learning disability understands science content but cannot manipulate the standard answer sheet on a classroom test. Which response-and-evidence pairing is internally consistent with the case?",
       "choices": [
         "\"Provide a response accommodation removing the motor barrier while preserving the content construct\" — An appropriate accommodation improves access while preserving the construct. The team should avoid both construct-irrelevant motor barriers and supports that supply the knowledge being measured.",
         "\"Reduce the grade-level content rigor of the items so the questions are easier to complete\" — An appropriate accommodation improves access while preserving the construct. The team should avoid both construct-irrelevant motor barriers and supports that supply the knowledge being measured.",

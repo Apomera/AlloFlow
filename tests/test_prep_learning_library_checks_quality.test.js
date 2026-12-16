@@ -650,7 +650,9 @@ describe('All 141 Test Prep learning libraries knowledge-check quality gate', ()
     expect(readJ('plt_5_9_5623_learning_library.json').chapters[1].knowledgeChecks[2].prompt).toMatch(/seventh graders/i);
     expect(readJ('plt_7_12_5624_learning_library.json').chapters[1].knowledgeChecks[2].prompt).toMatch(/tenth graders/i);
     expect(readJ('plt_7_12_5624_learning_library.json').constructedResponseWorkshops[6].sampleOutline[0]).toContain('IDEA postsecondary transition goals');
-    expect(readJ('plt_early_childhood_5621_learning_library.json').chapters[8].knowledgeChecks[2].choices[3]).toContain('grade 7.5');
+    // 2026-12-15: was 'grade 7.5'; the 5621 (PreK-3) grade-band gate rejects grades above 3, so the
+    // grade-equivalent distractor stays in band.
+    expect(readJ('plt_early_childhood_5621_learning_library.json').chapters[8].knowledgeChecks[2].choices[3]).toContain('grade 2.5');
 
     // Wave-4 moderate non-AP learning-library precision pins (TR 5205, Read 5302, EC 5025, ECSE 5692, PLT 5621/5622)
     expect(trLib.chapters[3].knowledgeChecks[0].prompt).toMatch(/blends spoken phonemes.*break three- and four-phoneme words apart/i);

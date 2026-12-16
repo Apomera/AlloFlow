@@ -620,8 +620,9 @@ describe('glossary structured dictionary card layout and typography', () => {
       await act(async () => { copyBtn.click(); });
       expect(writeText).toHaveBeenCalledTimes(1);
       const copied = writeText.mock.calls[0][0];
-      // 674ad195a5: the headword line now carries its part of speech / tier metadata.
-      expect(copied).toContain('proceso (Academic) — Una serie de pasos');
+      // The headword line carries part of speech / syllables / phonetics, but not the tier (dropped in e2aed17cf4).
+      expect(copied).toContain('proceso — Una serie de pasos');
+      expect(copied).not.toContain('(Academic)');
       expect(copied).toContain('El proceso de fotosíntesis produce oxígeno.');
       expect(copied).toContain('English: process: A series of actions');
       expect(c.querySelector('[data-glossary-copy-status="true"]')?.textContent).toContain('Copied 2 words');

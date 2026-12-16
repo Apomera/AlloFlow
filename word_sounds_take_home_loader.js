@@ -16260,7 +16260,7 @@
         if (hasVocabPreview()) renderVocabPreview(0); else renderItem();
       };
       var title = L.sound_warmup_title || 'Warm up target sounds';
-      var intro = L.sound_warmup_intro || 'Watch, listen, and say each sound out loud before practice starts. Nothing here is scored.';
+      var intro = L.sound_warmup_intro || 'Watch, listen, and say each sound out loud before practice starts.';
       var soundClip = row.audio && lesson.audio && lesson.audio[row.audio] ? row.audio : '';
       var exClip = row.exampleAudio && lesson.audio && lesson.audio[row.exampleAudio] ? row.exampleAudio : '';
       var canVoice = !!(wVoice && typeof wVoice.available === 'function' && wVoice.available());
@@ -16350,7 +16350,7 @@
         renderItem();
       };
       var title = L.vocab_preview_title || 'Learn the words first';
-      var intro = L.vocab_preview_intro || 'Read or listen to each word before practice starts. Nothing here is scored.';
+      var intro = L.vocab_preview_intro || 'Read or listen to each word before practice starts.';
       var means = row.def ? fmt(L.vocab_teach_means || 'It means: {meaning}', { meaning: row.def }) : '';
       var example = row.example ? fmt(L.vocab_teach_example || 'For example: {sentence}', { sentence: row.example }) : '';
       var picSrc = row.image && lesson.images && lesson.images[row.image] ? lesson.images[row.image] : null;

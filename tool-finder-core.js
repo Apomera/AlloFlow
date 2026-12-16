@@ -117,6 +117,14 @@
         article.appendChild(meta);
 
         var actions = createElement('div', 'tool-card-actions');
+        // A tool with its own page opens straight away, no signup (the static cards carry the same link).
+        var direct = safeDetailHref(tool.launchHref);
+        if (direct && /^https:\/\//i.test(direct)) {
+            var open = createElement('a', 'tool-launch-link tool-direct-link', 'Open instantly');
+            open.href = direct;
+            open.setAttribute('aria-label', 'Open instantly — no signup');
+            actions.appendChild(open);
+        }
         var launch = createElement('a', 'tool-launch-link', 'Launch with guidance');
         launch.href = launchHref(tool);
         launch.setAttribute('aria-label', 'Launch with guidance for ' + tool.name);
@@ -172,6 +180,24 @@
             return tool.source === value;
         }
 
+        var showAll = false;
+        var showAllButton = null;
+        if (results.parentNode) {
+            showAllButton = createElement('button', 'tool-show-all');
+            showAllButton.type = 'button';
+            showAllButton.hidden = true;
+            results.parentNode.insertBefore(showAllButton, results.nextSibling);
+            showAllButton.addEventListener('click', function () {
+                var before = results.children.length;
+                showAll = true;
+                render();
+                // Move focus to the first card that just appeared, so keyboard users continue from there.
+                var next = results.children[before];
+                var link = next && next.querySelector('a');
+                if (link) link.focus();
+            });
+        }
+
         function render() {
             var catVal = category ? category.value : '';
             var srcVal = source ? source.value : '';
@@ -185,10 +211,22 @@
                     (!accVal || (tool.access || []).indexOf(accVal) !== -1);
             });
 
+            // With nothing searched or filtered, show the featured tools first and the rest on request.
+            var unfiltered = !search.value.trim() && !catVal && !srcVal && !aiVal && !accVal;
+            var featured = filtered.filter(function (tool) { return tool.featured; });
+            var ordered = unfiltered ? featured.concat(filtered.filter(function (tool) { return !tool.featured; })) : filtered;
+            var capped = unfiltered && !showAll && featured.length > 0 && featured.length < filtered.length;
+            var shown = capped ? featured : ordered;
+
             results.replaceChildren();
-            filtered.forEach(function (tool) { results.appendChild(createToolCard(tool)); });
-            if (count) count.textContent = filtered.length + (filtered.length === 1 ? ' tool found' : ' tools found');
+            shown.forEach(function (tool) { results.appendChild(createToolCard(tool)); });
+            if (count) count.textContent = filtered.length + (filtered.length === 1 ? ' tool found' : ' tools found') +
+                (capped ? ', showing the ' + shown.length + ' featured tools first' : '');
             if (empty) empty.hidden = filtered.length !== 0;
+            if (showAllButton) {
+                showAllButton.hidden = !capped;
+                showAllButton.textContent = 'Show all ' + filtered.length + ' tools';
+            }
 
             var nextParams = new URLSearchParams();
             if (search.value.trim()) nextParams.set('q', search.value.trim());

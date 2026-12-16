@@ -1177,6 +1177,10 @@ def render_html(validated: Dict[str, Any]) -> str:
                     if is_full_width_divider:
                         active_rowgroup_header = placed_row[0]["th_id"] or None
                     elif is_subheader_row:
+                        # 2026-12-15: text in col 0 starts a new section and ends the divider's;
+                        # an empty col 0 only adds sub-column headers, so the divider stays.
+                        if any(item["col"] == 0 and str(item["text"] or "").strip() for item in placed_row):
+                            active_rowgroup_header = None
                         new_subheaders: Dict[int, List[str]] = {}
                         for c in range(total_cols):
                             prior_th = occupied_th.get((row_index, c))

@@ -15,7 +15,7 @@ const special_education_early_childhood_5692 = {
     clinicalDescription:
       'A 26-month-old toddler born at 32 weeks gestation (adjusted age 24 months) from a Mandarin-English home combines two-word phrases in Mandarin, uses 20 English words, and enjoys sibling play. A screening checklist flags "delayed English vocabulary" using chronological age and suggests English-only flashcard drills.',
     diagnosis:
-      'Use corrected age, measure total conceptual vocabulary across both languages, and co-create routines-based Part C IFSP outcomes for mealtimes.',
+      'Account for prematurity history alongside the 24-month clinical age-correction cutoff, measure total conceptual vocabulary across both languages, and co-create routines-based Part C IFSP outcomes for mealtimes.',
     explanation:
       'DEC Recommended Practices require interpreting early milestones with prematurity correction and dual-language conceptual vocabulary rather than monolingual English norms. Framing home-language development as a deficit or setting family-detached drill goals misrepresents authentic competence and weakens family partnership.'
   },

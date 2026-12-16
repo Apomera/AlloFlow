@@ -1687,7 +1687,7 @@ const _abortError = () => { const error = new Error('AI request cancelled.'); er
           const raw = await r.text().catch(() => '');
           _guardRequest(request);
           let data = null;
-          try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = null; }
+          try { data = raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (_) { data = null; }
           return { r, raw, data };
         } finally {
           if (timer !== null) clearTimeout(timer);

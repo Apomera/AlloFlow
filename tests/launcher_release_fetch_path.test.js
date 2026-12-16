@@ -59,8 +59,8 @@ describe('launcher release fetch path', () => {
     const { dom } = renderAt(PAGE, SERVED);
     await new Promise((r) => setTimeout(r, 0));
     const status = dom.window.document.getElementById('status-text');
-    expect(status.textContent).toContain('Live');
-    expect(status.textContent).not.toContain('Offline');
+    expect(status.textContent).toContain('Up to date');
+    expect(status.textContent).not.toContain("Couldn't check");
     expect(dom.window.document.getElementById('version-label').textContent).toBe('v9.9');
     dom.window.close();
   });
@@ -68,7 +68,7 @@ describe('launcher release fetch path', () => {
   it('still falls back honestly when release.json really is unreachable', async () => {
     const { dom } = renderAt(PAGE, 'https://example.invalid/nothing.json');
     await new Promise((r) => setTimeout(r, 0));
-    expect(dom.window.document.getElementById('status-text').textContent).toContain('Offline');
+    expect(dom.window.document.getElementById('status-text').textContent).toContain("Couldn't check for updates");
     dom.window.close();
   });
 });

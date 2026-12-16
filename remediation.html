@@ -117,6 +117,23 @@
         @media (prefers-reduced-motion: reduce) {
             .promo-button, .promo-button-secondary { transition: none !important; }
         }
+        .app-steps { list-style: none; padding: 0; margin: 0; }
+        .app-steps h3 { margin: 0 0 8px; }
+        .app-actions { margin-top: 22px; }
+        .download-needs { margin: 14px 0 0; padding-inline-start: 22px; list-style: disc; line-height: 1.6; }
+        .download-needs li + li { margin-top: 6px; }
+        @media (min-width: 761px) { #downloads .download-grid { grid-template-columns: repeat(2, 1fr); } }
+        .more-packages { margin-top: 20px; }
+        .more-packages > summary { cursor: pointer; font-weight: 800; padding: 11px 0; }
+        .more-packages > summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+        .more-packages[open] > summary { margin-bottom: 12px; }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .download-needs li {
+            color: var(--site-muted) !important;
+        }
+        @media (max-width: 600px) {
+            .purpose-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .purpose-card { padding: 16px; }
+        }
         @media (forced-colors: active) {
             .promo-proof-card, .purpose-card, .evidence-card, .path-card, .download-card, .boundary-panel, .deadline-date { border-color: CanvasText; }
             main a:focus-visible, button:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
@@ -194,8 +211,8 @@
                     <h1>Make a worksheet <span class="gradient-text">easier to use.</span></h1>
                     <p class="promo-hero-lede">Find barriers, review suggested repairs and compare the result with the original. Reading order, image descriptions and the meaning of a lesson need human judgment. Test the finished document with the people who use it.</p>
                     <div class="promo-actions">
-                        <a class="promo-button" href="#downloads">Get the portable Skill</a>
-                        <a class="promo-button-secondary" href="whitepaper.html">Read the technical white paper</a>
+                        <a class="promo-button" href="#in-app">Fix a document in AlloFlow</a>
+                        <a class="promo-button-secondary" href="#downloads">Get the Skill or connector</a>
                     </div>
                 </div>
                 <aside class="promo-proof-card" aria-labelledby="remediation-outcome-heading">
@@ -211,6 +228,44 @@
                 </aside>
             </div>
         </header>
+
+        <section id="in-app" class="promo-section" aria-labelledby="in-app-heading">
+            <div class="promo-section-inner">
+                <div class="promo-section-head">
+                    <p class="promo-kicker">For teachers</p>
+                    <h2 id="in-app-heading">Fix a document in the AlloFlow app</h2>
+                    <p>Upload a PDF (scanned pages included), a Word or PowerPoint file, a photo of a page, or a text or spreadsheet file. Files that are not PDFs come back as accessible web pages and other formats.</p>
+                </div>
+                <ol class="path-grid app-steps">
+                    <li class="path-card">
+                        <h3>1. Upload</h3>
+                        <p>Open AlloFlow, choose Full Platform, then Source Material &rarr; Upload. On a shared computer, set <strong>Save work on this device</strong> before choosing the file.</p>
+                    </li>
+                    <li class="path-card">
+                        <h3>2. Repair</h3>
+                        <p>Choose <strong>Make Accessible</strong>, or <strong>Run Audit</strong> to see the problems first. Some repairs may use AI, so the app may ask you to connect an approved AI service.</p>
+                    </li>
+                    <li class="path-card">
+                        <h3>3. Review and export</h3>
+                        <p>Compare the result with the original, especially headings, tables, numbers and units. Then export a web page, tagged PDF, Word file, EPUB or braille file.</p>
+                    </li>
+                </ol>
+                <div class="promo-actions app-actions">
+                    <a class="promo-button" href="guide/make-a-document-accessible.html">Follow the illustrated walkthrough</a>
+                    <a class="promo-button-secondary" href="launch.html">Open AlloFlow</a>
+                </div>
+                <aside class="boundary-panel" aria-labelledby="remediation-storage-heading" style="margin-top:24px">
+                    <h3 id="remediation-storage-heading">On a shared computer, choose how work is saved</h3>
+                    <p>Before choosing files, set <strong>Save work on this device</strong>. Your choice is remembered.</p>
+                    <ul class="download-needs">
+                        <li><strong>This tab only</strong> stops new automatic document copies and recovery downloads. Save your work yourself before leaving. Copies stored earlier, files you downloaded and AI provider policies are not affected.</li>
+                        <li><strong>Resume for 24 hours</strong> lets you reopen recent results on this device. Reopening does not extend how long they are kept.</li>
+                        <li><strong>Resume and download a project</strong> downloads a portable project file as parts of a single document finish.</li>
+                    </ul>
+                    <p>See the <a href="guide/make-a-document-accessible.html">teacher remediation guide</a> and the <a href="guide/saving-and-storage.html">saving and storage guide</a>.</p>
+                </aside>
+            </div>
+        </section>
 
         <section class="deadline-panel" aria-labelledby="deadline-heading">
             <div class="deadline-panel-inner">
@@ -329,7 +384,7 @@
                         <p>A separate fail-closed design for institution-owned Cloudflare infrastructure, opaque job
                             IDs, retention policy, and long-running workflows. It is not a live public document service
                             and is not the default route.</p>
-                        <a href="ways-to-use.html#remote-pilot">Understand the architecture</a>
+                        <a href="https://github.com/Apomera/AlloFlow/tree/main/services/alloflow-remote-mcp" target="_blank" rel="noopener noreferrer">Inspect the pilot source</a>
                     </article>
                 </div>
                 <aside class="boundary-panel" aria-labelledby="remediation-privacy-heading">
@@ -338,18 +393,6 @@
                         terms and settings. In the MCP pathway, Gemini sees content only when a Gemini-dependent tool is
                         invoked. Do not use either route for protected data unless your organization has approved the
                         complete environment and workflow.</p>
-                </aside>
-                <aside class="boundary-panel" aria-labelledby="remediation-storage-heading" style="margin-top:16px">
-                    <h3 id="remediation-storage-heading">Shared-device storage controls in the browser workspace</h3>
-                    <p>Before choosing files, set <strong>Save work on this device</strong> (your choice is remembered):
-                        choose <strong>This tab only</strong> on a shared computer to stop new automatic document copies
-                        and recovery downloads (save manually before leaving; earlier stored copies, manual downloads,
-                        and provider policies stay separate); choose <strong>Resume for 24 hours</strong> to reopen
-                        recent results on the device without extending their original expiry on reopen; or choose
-                        <strong>Resume and download a project</strong> for single documents to download a portable
-                        project file after completed ranges. See the
-                        <a href="guide/make-a-document-accessible.html">teacher remediation guide</a> and
-                        <a href="guide/saving-and-storage.html">saving and storage guide</a>.</p>
                 </aside>
             </div>
         </section>
@@ -398,8 +441,15 @@
             <div class="promo-section-inner">
                 <div class="promo-section-head">
                     <p class="promo-kicker">Published portable release · v0.2.9</p>
-                    <h2 id="downloads-heading">Start with the neutral Skill; use wrappers for their named workflows</h2>
-                    <p>These versioned, checksum-listed GitHub Release assets were published August 11, 2026. For ordinary direct use, start with the neutral Skill. Baseline rebuild requires Python 3.9 or newer; tagged PDF requires local Node, Playwright, and Chromium capability; PDF/UA validation requires a separate local Java and veraPDF setup. Source files are never overwritten, and automatic rebuild is blocked for interactive forms, signed documents, certificates, and legal records. Each package includes instructions, scripts, privacy information, licensing, and verification materials. The checksums below match the published release metadata.</p>
+                    <h2 id="downloads-heading">Download the Skill or the connector</h2>
+                    <p>If you use an AI assistant, start with the Portable Agent Skill. Two more Skill packages, for the OpenAI publisher and Claude Code workflows, are under Other packages. All three were published on GitHub on August 11, 2026, and the checksums below match the release. The Claude Desktop connector has its own release.</p>
+                    <ul class="download-needs">
+                        <li>The Skill packages need Python 3.9 or newer to rebuild a document.</li>
+                        <li>A tagged PDF also needs Node, Playwright and Chromium on the same computer.</li>
+                        <li>PDF/UA validation needs Java and veraPDF.</li>
+                        <li>Your original file is never overwritten. Automatic rebuild is blocked for interactive forms, signed documents, certificates and legal records.</li>
+                    </ul>
+                    <p>Each package includes instructions, scripts, privacy information, licensing and verification materials.</p>
                 </div>
                 <div class="download-grid">
                     <article class="download-card">
@@ -415,31 +465,6 @@
                         </div>
                     </article>
                     <article class="download-card">
-                        <span class="status-chip status-ready">Publisher package</span>
-                        <h3>OpenAI publisher package</h3>
-                        <p>Use for the OpenAI publisher and submission workflow. For ordinary direct use in a compatible agent workspace, choose the neutral Skill ZIP.</p>
-                        <code class="checksum">SHA-256 05c5c9fa7b7b5ef47ca52e1bc513e5f9eb3ba9b7205e47c408b6140a63b36fa4</code>
-                        <div class="promo-actions" style="margin-top:8px">
-                            <a class="promo-button"
-                                href="https://github.com/Apomera/AlloFlow/releases/download/portable-v0.2.9/alloflow-pdf-remediation-openai-plugin-v0.2.9.zip">Download
-                                OpenAI ZIP</a>
-                            <button type="button" class="promo-button-secondary" data-copy-sha="05c5c9fa7b7b5ef47ca52e1bc513e5f9eb3ba9b7205e47c408b6140a63b36fa4" data-copy-label="OpenAI publisher package" aria-label="Copy SHA-256 checksum for OpenAI publisher package">Copy SHA-256</button>
-                        </div>
-                    </article>
-                    <article class="download-card">
-                        <span class="status-chip status-ready">Claude Code wrapper</span>
-                        <h3>Claude Code plugin package</h3>
-                        <p>Use the packaged wrapper intended for Claude Code. This is not the Claude Desktop MCPB
-                            connector.</p>
-                        <code class="checksum">SHA-256 c12cd24bf2a0b543836c6c82b93a5c2d67e3156f3282ebc693d2759388767ea8</code>
-                        <div class="promo-actions" style="margin-top:8px">
-                            <a class="promo-button"
-                                href="https://github.com/Apomera/AlloFlow/releases/download/portable-v0.2.9/alloflow-pdf-remediation-claude-code-plugin-v0.2.9.zip">Download
-                                Claude Code ZIP</a>
-                            <button type="button" class="promo-button-secondary" data-copy-sha="c12cd24bf2a0b543836c6c82b93a5c2d67e3156f3282ebc693d2759388767ea8" data-copy-label="Claude Code plugin package" aria-label="Copy SHA-256 checksum for Claude Code plugin package">Copy SHA-256</button>
-                        </div>
-                    </article>
-                    <article class="download-card">
                         <span class="status-chip status-ready">Claude Desktop connector</span>
                         <h3>MCPB extension (local-first)</h3>
                         <p>The 50-tool local connector for Claude Desktop: PDF, Office, image and scan, markdown,
@@ -452,28 +477,48 @@
                             MCPB v0.13.2</a>
                     </article>
                 </div>
+                <details class="more-packages">
+                    <summary>Other packages: OpenAI publisher and Claude Code plugin</summary>
+                    <div class="download-grid">
+                        <article class="download-card">
+                            <span class="status-chip status-ready">Publisher package</span>
+                            <h3>OpenAI publisher package</h3>
+                            <p>Use for the OpenAI publisher and submission workflow. For ordinary direct use in a compatible agent workspace, choose the neutral Skill ZIP.</p>
+                            <code class="checksum">SHA-256 05c5c9fa7b7b5ef47ca52e1bc513e5f9eb3ba9b7205e47c408b6140a63b36fa4</code>
+                            <div class="promo-actions" style="margin-top:8px">
+                                <a class="promo-button"
+                                    href="https://github.com/Apomera/AlloFlow/releases/download/portable-v0.2.9/alloflow-pdf-remediation-openai-plugin-v0.2.9.zip">Download
+                                    OpenAI ZIP</a>
+                                <button type="button" class="promo-button-secondary" data-copy-sha="05c5c9fa7b7b5ef47ca52e1bc513e5f9eb3ba9b7205e47c408b6140a63b36fa4" data-copy-label="OpenAI publisher package" aria-label="Copy SHA-256 checksum for OpenAI publisher package">Copy SHA-256</button>
+                            </div>
+                        </article>
+                        <article class="download-card">
+                            <span class="status-chip status-ready">Claude Code wrapper</span>
+                            <h3>Claude Code plugin package</h3>
+                            <p>Use the packaged wrapper intended for Claude Code. This is not the Claude Desktop MCPB
+                                connector.</p>
+                            <code class="checksum">SHA-256 c12cd24bf2a0b543836c6c82b93a5c2d67e3156f3282ebc693d2759388767ea8</code>
+                            <div class="promo-actions" style="margin-top:8px">
+                                <a class="promo-button"
+                                    href="https://github.com/Apomera/AlloFlow/releases/download/portable-v0.2.9/alloflow-pdf-remediation-claude-code-plugin-v0.2.9.zip">Download
+                                    Claude Code ZIP</a>
+                                <button type="button" class="promo-button-secondary" data-copy-sha="c12cd24bf2a0b543836c6c82b93a5c2d67e3156f3282ebc693d2759388767ea8" data-copy-label="Claude Code plugin package" aria-label="Copy SHA-256 checksum for Claude Code plugin package">Copy SHA-256</button>
+                            </div>
+                        </article>
+                    </div>
+                </details>
                 <p id="checksumCopyStatus" role="status" aria-live="polite" style="margin-top:12px;font-size:0.9rem;font-weight:700;color:#0f766e;min-height:1.25em"></p>
                 <p style="margin-top:18px"><a href="https://github.com/Apomera/AlloFlow/releases/tag/portable-v0.2.9"
                         target="_blank" rel="noopener noreferrer">View release notes and manifest on GitHub</a></p>
 
                 <aside id="mcp-status" class="release-note" aria-labelledby="mcp-status-heading">
                     <h3 id="mcp-status-heading">Install the local MCP connector</h3>
-                    <p>The MCPB release is built and published by the repository's CI: it must pass parity and
-                        artifact validation, and it ships with a checksum list (<code>SHA256SUMS.txt</code>), an SBOM,
-                        and GitHub build provenance (<code>gh attestation verify alloflow-remediation.mcpb -R
-                        Apomera/AlloFlow</code>). For Claude Desktop, download the <code>.mcpb</code> above, open
-                        Settings → Extensions, install it, ask Claude to run <code>remediation_capabilities</code>,
-                        and run the one-time browser setup only if requested. For Antigravity, OpenAI Codex CLI,
-                        Claude Code, Cursor, Gemini CLI, or VS Code, run
-                        <code>npx -y alloflow-remediation-mcp setup</code> (or see <a
-                        href="https://github.com/Apomera/AlloFlow/blob/main/desktop/mcp/HOSTS.md"
-                        target="_blank" rel="noopener noreferrer">HOSTS.md</a>). The Gemini key is
-                        optional: deterministic tools (PDF/UA validation, extraction, redaction, contrast repair,
-                        exports) and the keyless agent-bridge workflow work without one. The connector is also
-                        published on the official MCP Registry as <code>io.github.Apomera/alloflow-remediation</code>,
-                        and registry-aware clients install the same checksum-bound bytes from this GitHub release. <a
-                        href="https://github.com/Apomera/AlloFlow/releases/tag/mcpb-v0.13.2"
-                        target="_blank" rel="noopener noreferrer">Release notes, checksums, and privacy boundary</a>.</p>
+                    <ul class="download-needs">
+                        <li><strong>Claude Desktop:</strong> download the <code>.mcpb</code> above, open Settings &rarr; Extensions and install it. Ask Claude to run <code>remediation_capabilities</code>, and run the one-time browser setup only if it asks.</li>
+                        <li><strong>Antigravity, OpenAI Codex CLI, Claude Code, Cursor, Gemini CLI or VS Code:</strong> run <code>npx -y alloflow-remediation-mcp setup</code>, or see <a href="https://github.com/Apomera/AlloFlow/blob/main/desktop/mcp/HOSTS.md" target="_blank" rel="noopener noreferrer">HOSTS.md</a>.</li>
+                    </ul>
+                    <p>The Gemini key is optional: deterministic tools (PDF/UA validation, extraction, redaction, contrast repair, exports) and the keyless agent-bridge workflow work without one.</p>
+                    <p>The MCPB release is built and published by the repository's CI: it must pass parity and artifact validation, and it ships with a checksum list (<code>SHA256SUMS.txt</code>), an SBOM, and GitHub build provenance (<code>gh attestation verify alloflow-remediation.mcpb -R Apomera/AlloFlow</code>). It is also published on the official MCP Registry as <code>io.github.Apomera/alloflow-remediation</code>, and registry-aware clients install the same checksum-bound bytes from this GitHub release. <a href="https://github.com/Apomera/AlloFlow/releases/tag/mcpb-v0.13.2" target="_blank" rel="noopener noreferrer">Release notes, checksums, and privacy boundary</a>.</p>
                 </aside>
             </div>
         </section>

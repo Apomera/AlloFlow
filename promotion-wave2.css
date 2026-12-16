@@ -359,10 +359,18 @@
 
 .path-card a {
     align-items: center;
+    color: #3730a3;
     display: inline-flex;
     font-weight: 800;
     margin-top: 18px;
     min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.path-docs-note {
+    margin-top: 20px;
+    max-width: 62rem;
 }
 
 .path-label,

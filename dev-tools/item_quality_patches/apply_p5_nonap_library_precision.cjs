@@ -155,15 +155,20 @@ const summary = [];
 }
 
 // 5. plt_early_childhood_5621 & plt_k6_5622
-for (const [file, checkId, cardId] of [
-  ['plt_early_childhood_5621_learning_library.json', 'plt5621-ch-12-check-05', 'plt5621-card-071'],
-  ['plt_k6_5622_learning_library.json', 'plt5622-ch-12-check-05', 'plt5622-card-071'],
+// 2026-12-15: 5621 states the Act's scope from the PreK-3 side; its grade-band gate rejects "secondary".
+const eaaRationale = 'School speech and forum questions are fact specific; educators use current policy and qualified authority while avoiding viewpoint discrimination and protecting lawful safety boundaries. Note that ';
+for (const [file, checkId, cardId, rationaleNote, cardNote] of [
+  ['plt_early_childhood_5621_learning_library.json', 'plt5621-ch-12-check-05', 'plt5621-card-071',
+    'First Amendment viewpoint-neutrality principles govern public school facilities opened to outside or noncurricular groups at any grade level, whereas the federal Equal Access Act (20 U.S.C. § 4071) does not reach preschool or primary-grade student groups.',
+    'First Amendment viewpoint-neutrality principles apply across grade levels; the federal Equal Access Act does not reach preschool or primary-grade student groups'],
+  ['plt_k6_5622_learning_library.json', 'plt5622-ch-12-check-05', 'plt5622-card-071',
+    'the federal Equal Access Act (20 U.S.C. § 4071) specifically governs public secondary schools, whereas First Amendment viewpoint-neutrality principles govern public school facilities opened to outside or noncurricular groups at any grade level.',
+    'First Amendment viewpoint-neutrality principles apply across grade levels; the federal Equal Access Act specifically covers public secondary schools'],
 ]) {
   const { fullPath, data } = loadLib(file);
-  findCheck(data, checkId).rationale =
-    'School speech and forum questions are fact specific; educators use current policy and qualified authority while avoiding viewpoint discrimination and protecting lawful safety boundaries. Note that the federal Equal Access Act (20 U.S.C. § 4071) specifically governs public secondary schools, whereas First Amendment viewpoint-neutrality principles govern public school facilities opened to outside or noncurricular groups at any grade level.';
+  findCheck(data, checkId).rationale = eaaRationale + rationaleNote;
   findCard(data, cardId).back =
-    'Apply current viewpoint-neutral school policy, protect safety and nondiscrimination, and consult leadership (First Amendment viewpoint-neutrality principles apply across grade levels; the federal Equal Access Act specifically covers public secondary schools).';
+    `Apply current viewpoint-neutral school policy, protect safety and nondiscrimination, and consult leadership (${cardNote}).`;
   saveLib(fullPath, data);
   summary.push(`${file}: 2 updates (1 check, 1 card)`);
 }

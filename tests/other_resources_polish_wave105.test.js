@@ -268,7 +268,8 @@ describe('Wave 105 polish — PdfAuditView, HeaderBar, LessonPlanView, ProjectSe
   it('polishes view_header_module.js with scoped touch-action/forced-colors/reduced-motion CSS, 5/5 slider aria-valuetext, modifier-safe arrow guard, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_header_module.js');
     const ast = auditModuleAst('view_header_module.js');
-    expect(ast.reactBtnTotal).toBeGreaterThanOrEqual(98);
+    // 97 since the export menu's Worksheet/HTML/Slides buttons merged into the one Document Builder entry.
+    expect(ast.reactBtnTotal).toBeGreaterThanOrEqual(97);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.rangeTotal).toBe(5);

@@ -440,11 +440,29 @@ function siFnv1aHash(value) {
   return h >>> 0;
 }
 
-// The cards of a T-Chart or Cause and Effect student sort with the group each belongs to, named
-// as the HTML export names them: 'c' + base-36 FNV-1a of the card text, '-2' on for a repeat.
-// Doc pipeline _organizerSortPlan; tests/organizer_sort_export.test.js holds the two equal.
+var SI_CATEGORY_SORT_DEFAULTS = {
+  'Fishbone': [],
+  'Frayer Model': ['Definition', 'Characteristics', 'Examples', 'Non-Examples'],
+  'Story Map': ['Exposition', 'Rising Action', 'Climax', 'Falling Action', 'Resolution'],
+  'Problem Solution': [],
+  'Key Concept Map': [],
+  'Mind Map': [],
+  'See-Think-Wonder': ['See', 'Think', 'Wonder'],
+  'Claim-Evidence-Reasoning': ['Claim', 'Evidence', 'Reasoning'],
+  'Structured Outline': []
+};
+// The cards of an organizer's student sort (T-Chart, Cause and Effect or a type above) with the
+// group each belongs to, named as the HTML export names them: 'c' + base-36 FNV-1a of the card
+// text, '-2' on for a repeat. A Problem Solution's outcome is not sorted. Doc pipeline
+// _organizerSortPlan; tests/organizer_sort_export.test.js holds the two equal.
 function siOrganizerSortPlan(structureType, branches) {
+  structureType = structureType || 'Structured Outline';
   var list = Array.isArray(branches) ? branches : [];
+  if (structureType === 'Problem Solution') {
+    var roleIdx = list.findIndex(function (b) { return String((b && (b.role || b.semanticRole)) || '').trim().toLowerCase() === 'outcome'; });
+    var outIdx = roleIdx !== -1 ? roleIdx : list.findIndex(function (b) { return /outcome|result|evaluation|resolution/.test(String((b && b.title) || '').toLowerCase()); });
+    if (outIdx !== -1) list = list.filter(function (_, i) { return i !== outIdx; });
+  }
   var cardsOf = function (b, zone) {
     return (b && Array.isArray(b.items) ? b.items : []).map(function (v) {
       return { text: String(v && typeof v === 'object' ? (v.text || v.label || v.content || '') : (v == null ? '' : v)).trim(), zone: zone };
@@ -459,6 +477,12 @@ function siOrganizerSortPlan(structureType, branches) {
     var roles = (typeof shared === 'function' && shared(structureType, list)) || list.map(function (_, i) { return i === 0 ? 'cause' : i === 1 ? 'effect' : 'chain'; });
     zones = [{ id: 'cause', title: _alloS2T('organizer.labels.cause', 'Cause') }, { id: 'effect', title: _alloS2T('organizer.labels.effect', 'Effect') }];
     list.forEach(function (b, i) { if (roles[i] === 'cause' || roles[i] === 'effect') cards = cards.concat(cardsOf(b, roles[i])); });
+  } else if (SI_CATEGORY_SORT_DEFAULTS[structureType]) {
+    // One group per branch (bone, square, stage, solution, heading).
+    if (list.length < 2 || list.length > 8) return null;
+    var names = SI_CATEGORY_SORT_DEFAULTS[structureType];
+    zones = list.map(function (b, i) { return { id: 'group' + (i + 1), title: String((b && b.title) || '').trim() || names[i] || ('Category ' + (i + 1)) }; });
+    list.forEach(function (b, i) { cards = cards.concat(cardsOf(b, 'group' + (i + 1))); });
   } else return null;
   if (!zones.every(function (z) { return cards.some(function (c) { return c.zone === z.id; }); })) return null;
   var seen = Object.create(null);
@@ -470,7 +494,45 @@ function siOrganizerSortPlan(structureType, branches) {
   return { zones: zones, cards: cards };
 }
 function siIsOrganizerSortResource(it) {
-  return !!(it && it.type === 'outline' && it.data && typeof it.data === 'object' && (it.data.structureType === 'T-Chart' || it.data.structureType === 'Cause and Effect'));
+  return !!(it && it.type === 'outline' && it.data && typeof it.data === 'object' && (it.data.structureType === 'T-Chart' || it.data.structureType === 'Cause and Effect' || !!SI_CATEGORY_SORT_DEFAULTS[it.data.structureType || 'Structured Outline']));
+}
+// The steps of a flow chart's student version, named and answered as the HTML export names them:
+// 's' + base-36 FNV-1a of the step title, each slot answered by a step id or 'end'. Slots with the
+// same route label form a group answered in any order. Doc pipeline _flowSequencePlan;
+// tests/flow_chart_activity_export.test.js holds the two equal.
+function siFlowSequencePlan(structureType, branches) {
+  if (structureType !== 'Flow Chart' && structureType !== 'Process Flow / Sequence') return null;
+  var list = Array.isArray(branches) ? branches : [];
+  if (list.length < 3 || list.length > 26) return null;
+  var txt = function (v) { return String(v && typeof v === 'object' ? (v.text || v.label || v.content || '') : (v == null ? '' : v)).trim(); };
+  var steps = list.map(function (b, i) {
+    var raw = b && Array.isArray(b.connections) ? b.connections : (b && Array.isArray(b.connectsTo) ? b.connectsTo : []);
+    var routes = [];
+    raw.forEach(function (cn) {
+      var c = cn && typeof cn === 'object' ? cn : { target: cn };
+      var target = Number(c.target != null ? c.target : (c.to != null ? c.to : c.index));
+      if (!Number.isInteger(target) || target < 0 || target >= list.length || target === i || routes.some(function (r) { return r.target === target; })) return;
+      routes.push({ target: target, label: String(c.label || c.condition || '').trim() });
+    });
+    if (!routes.length && i < list.length - 1) routes.push({ target: i + 1, label: '' });
+    return { title: txt(b && b.title), routes: routes };
+  });
+  if (steps.some(function (s) { return !s.title; })) return null;
+  var seen = Object.create(null);
+  steps.forEach(function (s) {
+    var base = 's' + siFnv1aHash(s.title).toString(36);
+    seen[base] = (seen[base] || 0) + 1;
+    s.stepId = seen[base] > 1 ? base + '-' + seen[base] : base;
+  });
+  steps.forEach(function (s) {
+    s.slots = s.routes.length
+      ? s.routes.map(function (r) { return { label: r.label, group: r.label.toLowerCase(), answer: steps[r.target].stepId }; })
+      : [{ label: '', group: '', answer: 'end' }];
+  });
+  return { steps: steps };
+}
+function siIsFlowResource(it) {
+  return !!(it && it.type === 'outline' && it.data && typeof it.data === 'object' && (it.data.structureType === 'Flow Chart' || it.data.structureType === 'Process Flow / Sequence'));
 }
 
 function siResolveVennBranches(branches) {
@@ -1103,6 +1165,63 @@ function siAutoGradesFromKeys(payload, history, useStudentCopy) {
         feedback: orgOk
           ? _alloS2T('submission_inbox.ui.auto_scored_against_organizer_key', 'Auto-scored against the organizer key ({zone}).', { zone: orgZone.title })
           : _alloS2T('submission_inbox.ui.auto_scored_against_organizer_key_expected', 'Auto-scored against the organizer key (expected {zone}).', { zone: orgZone.title }),
+        origin: 'answer-key'
+      };
+      return;
+    }
+
+    // 2a-flow. Flow chart: <resId>:flow:<stepId>:next:<slot>, answered by a step id or 'end'.
+    // Slots of one step with the same route label are graded together, in any order.
+    var flowMatch = bare.match(/^(.+):flow:(s[0-9a-z]+(?:-\d+)?):next:(\d+)$/);
+    if (flowMatch) {
+      var flowItem = siIsFlowResource(resourceMap[flowMatch[1]]) ? resourceMap[flowMatch[1]] : null;
+      if (!flowItem && flowMatch[1] === 'organizer') {
+        var idlessFlows = (idlessByType['outline'] || []).filter(siIsFlowResource);
+        flowItem = idlessFlows.length === 1 ? idlessFlows[0] : null;
+      }
+      var flowPlan = flowItem ? siFlowSequencePlan(flowItem.data.structureType, flowItem.data.branches) : null;
+      var flowStep = flowPlan ? flowPlan.steps.find(function (s) { return s.stepId === flowMatch[2]; }) : null;
+      var flowSlotIdx = Number(flowMatch[3]);
+      var flowSlot = flowStep ? flowStep.slots[flowSlotIdx] : null;
+      if (!flowSlot) return;
+      var flowEnd = _alloS2T('export.flow_end_option', 'This is the last step');
+      var flowTitleOf = function (id) {
+        if (id === 'end') return flowEnd;
+        var st = flowPlan.steps.find(function (s) { return s.stepId === id; });
+        return st ? st.title : id;
+      };
+      // A saved answer is the option value; also take a step title (with or without its letter) or END.
+      var flowResolve = function (v) {
+        var t = String(v == null ? '' : v).trim();
+        if (!t) return '';
+        if (t === 'end' || normFillText(t, false) === normFillText(flowEnd, false) || /^end$/i.test(t)) return 'end';
+        if (flowPlan.steps.some(function (s) { return s.stepId === t; })) return t;
+        var bareT = normFillText(t.replace(/^[A-Z][.)]\s+/, ''), false);
+        var byTitle = flowPlan.steps.find(function (s) { return normFillText(s.title, false) === bareT; });
+        return byTitle ? byTitle.stepId : t;
+      };
+      var flowKeyBase = flowMatch[1] + ':flow:' + flowMatch[2] + ':next:';
+      var flowSibling = function (j) {
+        var v = responses[flowKeyBase + j];
+        return v != null ? v : responses['allo-response:' + flowKeyBase + j];
+      };
+      var flowLeft = [];
+      var flowOk = false;
+      flowStep.slots.forEach(function (sl, j) { if (sl.group === flowSlot.group) flowLeft.push(sl.answer); });
+      var flowExpected = flowLeft.map(flowTitleOf).join(' / ');
+      flowStep.slots.forEach(function (sl, j) {
+        if (sl.group !== flowSlot.group || j > flowSlotIdx) return;
+        var given = flowResolve(j === flowSlotIdx ? raw : siResponseText(flowSibling(j), 4000));
+        var at = given ? flowLeft.indexOf(given) : -1;
+        if (at >= 0) flowLeft.splice(at, 1);
+        if (j === flowSlotIdx) flowOk = at >= 0;
+      });
+      out[key] = {
+        score: flowOk ? 100 : 0,
+        status: flowOk ? 'correct' : 'incorrect',
+        feedback: flowOk
+          ? _alloS2T('submission_inbox.ui.auto_scored_against_flow_key', 'Auto-scored against the flow chart key ({step}).', { step: flowTitleOf(flowResolve(raw)) })
+          : _alloS2T('submission_inbox.ui.auto_scored_against_flow_key_expected', 'Auto-scored against the flow chart key (expected {step}).', { step: flowExpected }),
         origin: 'answer-key'
       };
       return;
@@ -2313,6 +2432,18 @@ function siLookupTrustedHistoryPrompt(responseKey, history) {
     var orgCardP = orgPlanP ? orgPlanP.cards.find(function (c) { return c.cardId === orgPromptMatch[2]; }) : null;
     if (orgCardP) return 'Organizer placement for: ' + siResponseText(orgCardP.text, 300);
   }
+  var flowPromptMatch = bare.match(/^(.+):flow:(s[0-9a-z]+(?:-\d+)?):next:(\d+)$/);
+  if (flowPromptMatch) {
+    var flowRes = history.find(function (item) { return siIsFlowResource(item) && item.id != null && String(item.id) === flowPromptMatch[1]; }) || null;
+    if (!flowRes && flowPromptMatch[1] === 'organizer') {
+      var flowIdless = history.filter(function (item) { return siIsFlowResource(item) && item.id == null; });
+      flowRes = flowIdless.length === 1 ? flowIdless[0] : null;
+    }
+    var flowPlanP = flowRes ? siFlowSequencePlan(flowRes.data.structureType, flowRes.data.branches) : null;
+    var flowStepP = flowPlanP ? flowPlanP.steps.find(function (s) { return s.stepId === flowPromptMatch[2]; }) : null;
+    var flowSlotP = flowStepP ? flowStepP.slots[Number(flowPromptMatch[3])] : null;
+    if (flowSlotP) return 'Flow chart, what comes after: ' + siResponseText(flowStepP.title, 300) + (flowSlotP.label ? ' (' + siResponseText(flowSlotP.label, 60) + ')' : '');
+  }
   var csPromptMatch = bare.match(/^(.+):concept-sort:(\d+):category$/);
   if (csPromptMatch) {
     var csRes = history.find(function (item) { return item && item.type === 'concept-sort' && String(item.id) === csPromptMatch[1]; })
@@ -2443,7 +2574,7 @@ function siResponseResourcePrefix(key) {
   if (!bare) return '';
   var gw = bare.match(/^(glossary-worksheet:[^:]+):/);
   if (gw && gw[1]) return gw[1];
-  var m = bare.match(/^(.+?):(?:q\d+:|dbq:|math:\d+:|timeline(?:-date)?:|note:|(?:\d+|paragraph-\d+):sentence-frame$|(?:kwl|outline|frayer|story|cer|stw):|disc:|jigsaw:|vp-label:|memory:|ac:|cloze:|reflection:|venn:|organizer:|concept-sort:|card\d+:|applied:|directions:|match:|matching:|order:|ordering:)/);
+  var m = bare.match(/^(.+?):(?:q\d+:|dbq:|math:\d+:|timeline(?:-date)?:|note:|(?:\d+|paragraph-\d+):sentence-frame$|(?:kwl|outline|frayer|story|cer|stw):|disc:|jigsaw:|vp-label:|memory:|ac:|cloze:|reflection:|venn:|organizer:|flow:|concept-sort:|card\d+:|applied:|directions:|match:|matching:|order:|ordering:)/);
   if (m && m[1]) return m[1];
   var colon = bare.indexOf(':');
   return colon > 0 ? bare.slice(0, colon) : bare;

@@ -133,5 +133,5 @@ describe('Export Parity Wave 29 (Phase 15) — DAISY DTBook Parity, CommonMark C
         expect(sha256(`${prefix}/${rel}`), `${prefix}/${rel} must match root SHA-256`).toBe(rootHash);
       }
     }
-  }, 15000);
+  }, 120_000); // 2026-12-15: runs check_export_hygiene.cjs over the whole tree: ~10 s idle, 35-66 s on a busy machine.
 });

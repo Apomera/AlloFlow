@@ -4790,7 +4790,9 @@
         };
         var presets = starterSets[operation] || starterSets.add;
         return h(React.Fragment, null,
-          h('div', { className: 'rounded-xl p-2.5 flex flex-wrap items-center gap-2', style: { background: card, border: '1px solid ' + border, boxShadow: cardShadow } },
+          // 2026-12-15: starters and inputs share one row on wide screens so the first trade stays above the 800 px fold.
+          h('div', { 'data-learn-setup': true, style: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 12 } },
+          h('div', { className: 'rounded-xl p-2.5 flex flex-wrap items-center gap-2', style: { flex: '1 1 380px', background: card, border: '1px solid ' + border, boxShadow: cardShadow } },
             h('span', { className: 'text-xs font-extrabold uppercase tracking-wider', style: { color: muted } }, t('stem.arithmetic.starter_problems', 'Starter problems:')),
             presets.map(function (pr) {
               var active = a === pr.a && b === pr.b && aDraft == null && bDraft == null;
@@ -4802,14 +4804,14 @@
                 style: presetChipStyle(active)
               }, pr.tag);
             })),
-          h('div', { className: 'grid sm:grid-cols-2 gap-3' },
+          h('div', { className: 'grid sm:grid-cols-2 gap-3', style: { flex: '1 1 380px' } },
             h('label', { className: 'text-xs font-bold' }, t('stem.arithmetic.first_number', 'First number'),
               h('input', { type: 'number', min: 0, max: 99999, inputMode: 'numeric', value: aDraft != null ? aDraft : String(a), 'aria-invalid': aProblem ? 'true' : undefined, 'aria-describedby': aProblem ? 'arithmetic-a-note' : undefined, onChange: function (e) { onOperandInput('a', e.target.value); }, onBlur: onOperandBlur, className: 'mt-1 block w-full rounded-lg px-3 py-2 font-mono', style: inputStyle }),
               aProblem && h('span', { id: 'arithmetic-a-note', className: 'mt-1 block font-normal', style: { color: muted } }, aProblem)),
             h('label', { className: 'text-xs font-bold' }, operation === 'divide' ? t('stem.arithmetic.divisor', 'Divisor') : t('stem.arithmetic.second_number', 'Second number'),
               h('input', { type: 'number', min: bMin, max: 9999, inputMode: 'numeric', value: bDraft != null ? bDraft : String(b), 'aria-invalid': bProblem ? 'true' : undefined, 'aria-describedby': bProblem ? 'arithmetic-b-note' : undefined, onChange: function (e) { onOperandInput('b', e.target.value); }, onBlur: onOperandBlur, className: 'mt-1 block w-full rounded-lg px-3 py-2 font-mono', style: inputStyle }),
               bProblem && h('span', { id: 'arithmetic-b-note', className: 'mt-1 block font-normal', style: { color: muted } }, bProblem))
-          ),
+          )),
           operation === 'subtract' && h('p', { className: 'text-xs font-semibold', style: { color: muted } }, t('stem.arithmetic.this_whole_number_workspace_keeps_the_', 'This whole-number workspace keeps the second number at or below the first. Use an integer number line when a negative result is the learning goal.')),
           subtractInvalid && h('div', { role: 'status', 'data-subtract-invalid': true, className: 'rounded-xl p-3 text-sm space-y-2', style: { background: '#fef3c7', color: '#92400e', border: '1px solid #f59e0b' } },
             h('p', null, fill(t('stem.arithmetic.subtract_invalid', 'The first number ({a}) is smaller than the second ({b}). Whole-number subtraction here needs the first number to be at least as large. When you leave the box, the second number will be lowered to {a}.'), { a: a, b: b })),

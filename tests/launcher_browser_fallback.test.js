@@ -36,13 +36,13 @@ describe('launcher browser-app fallback', () => {
 
     expect(section).toBeTruthy();
     expect(section.getAttribute('aria-labelledby')).toBe('browser-access-title');
-    expect(document.querySelector('#browser-access-title')?.textContent).toContain('Google Education or Gemini');
+    expect(document.querySelector('#browser-access-title')?.textContent).toContain('Use the browser app');
     expect(section.textContent).toContain('join a session or open a shared AlloFlow file');
     expect(section.textContent).toContain('No Google account or AI key is required');
     expect(section.textContent).toContain('AI is optional');
     expect(details).toBeTruthy();
     expect(details.hasAttribute('open')).toBe(false);
-    expect(details.querySelector('summary')?.textContent).toContain('optional AI access for contributors');
+    expect(details.querySelector('summary')?.textContent).toContain('add your own AI key (optional)');
 
     const browserLink = document.querySelector('#browser-app-btn');
     expect(browserLink?.getAttribute('href')).toBe('https://alloflow.dev/app/');

@@ -3368,7 +3368,7 @@ window.StemLab = window.StemLab || {
   // Tool Registration
   // ═══════════════════════════════════════════════════════
 
-  window.StemLab.registerTool('epidemicSim', { color: 'red',
+  window.StemLab.registerTool('epidemicSim', {
     title: 'Epidemic Modeling Lab',
     label: 'Epidemic Modeling Lab',
     icon: '\uD83D\uDE37',

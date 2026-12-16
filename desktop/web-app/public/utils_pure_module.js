@@ -524,17 +524,37 @@ const _dsBridge = () => {
     window.__alloDeviceStoragePromise = window.alloDeviceStorage
       ? Promise.resolve(window.alloDeviceStorage)
       : new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          if (typeof window.__alloConfigureTrustedScript !== 'function') throw new Error('Trusted script delivery is unavailable.');
-          window.__alloConfigureTrustedScript(s, 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=ds6-media-removal-intent');
-          s.onload = () => {
-            // Pages answers missing files with its SPA index as HTML 200 —
-            // verify the global actually appeared (lame.min.js lesson).
-            if (window.alloDeviceStorage) resolve(window.alloDeviceStorage);
-            else reject(new Error('device storage module missing after load'));
+          const primaryUrl = 'https://alloflow-cdn.pages.dev/allo_device_storage_module.js?v=ds6-media-removal-intent';
+          const loadFrom = (url, allowFallback) => {
+            const s = document.createElement('script');
+            try {
+              if (typeof window.__alloConfigureTrustedScript !== 'function') throw new Error('Trusted script delivery is unavailable.');
+              window.__alloConfigureTrustedScript(s, url);
+            } catch (err) {
+              reject(err);
+              return;
+            }
+            const retryOrReject = (msg) => {
+              if (allowFallback && typeof window.__alloTrustedScriptFallbackUrl === 'function') {
+                const fb = window.__alloTrustedScriptFallbackUrl(primaryUrl);
+                if (fb && fb !== url) {
+                  try { s.remove(); } catch (_) {}
+                  loadFrom(fb, false);
+                  return;
+                }
+              }
+              reject(new Error(msg));
+            };
+            s.onload = () => {
+              // Pages answers missing files with its SPA index as HTML 200 —
+              // verify the global actually appeared (lame.min.js lesson).
+              if (window.alloDeviceStorage) resolve(window.alloDeviceStorage);
+              else retryOrReject('device storage module missing after load');
+            };
+            s.onerror = () => retryOrReject('device storage module failed to load');
+            document.head.appendChild(s);
           };
-          s.onerror = () => reject(new Error('device storage module failed to load'));
-          document.head.appendChild(s);
+          loadFrom(primaryUrl, true);
         }).catch((err) => {
           window.__alloDeviceStoragePromise = null;
           throw err;

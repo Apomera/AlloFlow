@@ -584,8 +584,10 @@ const SOUNDS = Object.fromEntries(SOUND_URLS.map((url) => {
 const PICTURE_INDEX = require('../word_sounds_symbols_en.js');
 const EXT_PICTURE_INDEX = require('../reading_symbols_ext_en.js');
 const WORD_PIC_MATCHER = require('../word_picture_matcher.js');
-const probeBank = (bank) => (bank && typeof bank.has === 'function' ? { has: (w) => bank.has(w), get: (w) => (bank.has(w) ? { svg: '<svg/>', set: bank.set ? bank.set(w) : 'mulberry' } : null), set: (w) => (bank.set ? bank.set(w) : 'mulberry') } : null);
-const hasBuiltInPicture = (word) => PICTURE_INDEX.has(word) || EXT_PICTURE_INDEX.has(word) || !!WORD_PIC_MATCHER.matchWord({ word }, { symbols: probeBank(PICTURE_INDEX), readingSymbolsExt: probeBank(EXT_PICTURE_INDEX), preferDiagrams: false, strictConcrete: true, useSemantic: false });
+// 2026-12-15: strict pictures need the symbol's own name, so a loose ext word (a tag) has no picture, as in the maker.
+const isLoose = (bank, w) => !!(bank && typeof bank.loose === 'function' && bank.loose(w));
+const probeBank = (bank) => (bank && typeof bank.has === 'function' ? { has: (w) => bank.has(w), get: (w) => (bank.has(w) ? Object.assign({ svg: '<svg/>', set: bank.set ? bank.set(w) : 'mulberry' }, isLoose(bank, w) ? { loose: true } : {}) : null), set: (w) => (bank.set ? bank.set(w) : 'mulberry') } : null);
+const hasBuiltInPicture = (word) => PICTURE_INDEX.has(word) || (EXT_PICTURE_INDEX.has(word) && !isLoose(EXT_PICTURE_INDEX, word)) || !!WORD_PIC_MATCHER.matchWord({ word }, { symbols: probeBank(PICTURE_INDEX), readingSymbolsExt: probeBank(EXT_PICTURE_INDEX), preferDiagrams: false, strictConcrete: true, useSemantic: false });
 const PICTURE_URLS = [...PICTURE_INDEX.shards.map((shard) => shard.url), ...EXT_PICTURE_INDEX.shards.map((shard) => shard.url)];
 const PICTURES = Object.fromEntries(PICTURE_URLS.map((url) => [url, read(url)]));
 const PICTURES_FAILED = 'The pictures could not be downloaded, so this file has none. Check the box to try again.';

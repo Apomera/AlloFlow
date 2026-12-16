@@ -275,8 +275,15 @@
         } else {
           if (!await writePacketsHandoffDraft(draft, 'packets-read-along.html#import-draft')) return false;
           if (canvas) {
-            try { if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') await navigator.clipboard.writeText(passageText); } catch (_) {}
-            addToast(t('toasts.sent_to_read_along_canvas') || 'Opened Read-Along Packet in a new tab and copied your passage — paste it to continue.', 'success');
+            // 2026-12-15: Canvas blocks the Clipboard API; use alloCopyText (execCommand fallback) and claim the copy only when it worked.
+            let copied = false;
+            try {
+              if (typeof window.alloCopyText === 'function') copied = !!(await window.alloCopyText(passageText));
+              else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { await navigator.clipboard.writeText(passageText); copied = true; }
+            } catch (_) {}
+            addToast(copied
+              ? (t('toasts.sent_to_read_along_canvas') || 'Opened Read-Along Packet in a new tab and copied your passage — paste it to continue.')
+              : (t('toasts.sent_to_read_along') || 'Sent passage to Read-Along Packet in a new tab.'), 'success');
             return true;
           }
         }

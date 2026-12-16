@@ -1597,7 +1597,7 @@ const school_counselor_5422 = {
       id: 'school-counselor-5422-remediation-non-counseling-duties-80-20',
       familyId: 'sc5422-non-counseling-duties-vs-asca-80-20',
       familyLabel: 'Accepting inappropriate non-counseling duties instead of protecting the ASCA 80/20 allocation',
-      title: 'Use Use-of-Time data and the Annual Conference to defend 80/20 services',
+      title: 'Apply Use-of-Time data and the Annual Conference to defend 80/20 services',
       recognitionCue:
         'The chosen answer passively absorbs full-time testing coordination or discipline duty, or refuses an administrator without offering Use-of-Time evidence and collaborative solutions.',
       repairQuestion:

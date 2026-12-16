@@ -93,7 +93,7 @@ const plt_early_childhood_5621 = {
     ...APPLIED_CLASSROOM_CASE_LABELS,
     title: 'Clarifying Percentiles, Grade Equivalents, and Skewed Class Data',
     clinicalDescription:
-      'At spring conferences, a second-grade parent thinks a 60th percentile reading rank means a failing 60% score, while another assumes a 4.2 grade-equivalent score warrants skipping straight to fourth-grade math. Meanwhile, two extreme low outliers pull the class mean well below the typical score.',
+      'At spring conferences, a second-grade parent thinks a 60th percentile reading rank means a failing 60% score, while another assumes a 3.2 grade-equivalent score warrants skipping straight to third-grade math. Meanwhile, two extreme low outliers pull the class mean well below the typical score.',
     diagnosis:
       'Explain percentiles as norm-group standing and grade equivalents as second-grade item performance, and share the class median alongside score spread.',
     explanation:

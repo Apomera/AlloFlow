@@ -105,6 +105,52 @@
             });
         });
 
+        // Subjects start closed: each heading becomes a button. Filtering opens every subject with a
+        // match; a #dir- link (jump menu or a tool's own page) opens its subject. Without JS all stay open.
+        var openGroups = Object.create(null);
+        var groupUi = Object.create(null);
+        var untilFound = typeof document.body !== 'undefined' && document.body && 'onbeforematch' in document.body;
+        groups.forEach(function (group) {
+            var heading = group.querySelector('h3');
+            var list = group.querySelector('.tool-directory-list');
+            if (!heading || !heading.id || !list) return;
+            var total = group.querySelectorAll('li[data-ai]').length;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tool-dir-toggle';
+            if (!list.id) list.id = heading.id + '-list';
+            btn.setAttribute('aria-controls', list.id);
+            var name = document.createElement('span');
+            name.className = 'tool-dir-toggle-name';
+            name.textContent = heading.textContent.trim();
+            var count = document.createElement('span');
+            count.className = 'tool-dir-toggle-count';
+            btn.appendChild(name);
+            btn.appendChild(document.createTextNode(' '));
+            btn.appendChild(count);
+            heading.textContent = '';
+            heading.appendChild(btn);
+            groupUi[heading.id] = { btn: btn, list: list, count: count, total: total };
+            btn.addEventListener('click', function () {
+                openGroups[heading.id] = btn.getAttribute('aria-expanded') !== 'true';
+                applyDirectoryFilter(true);
+            });
+            // Find in page (Chrome) can reveal a closed subject; open it properly when it does.
+            list.addEventListener('beforematch', function () {
+                openGroups[heading.id] = true;
+                applyDirectoryFilter(true);
+            });
+        });
+
+        function openGroupFromHash() {
+            var id = (window.location.hash || '').slice(1);
+            if (!groupUi[id]) return;
+            openGroups[id] = true;
+            applyDirectoryFilter(true);
+            var target = document.getElementById(id);
+            if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start' });
+        }
+
         var controls = document.createElement('div');
         controls.className = 'tool-dir-controls';
         controls.setAttribute('role', 'search');
@@ -177,7 +223,7 @@
         var jumpNav = section.querySelector('.tool-directory-jump');
         (jumpNav || controls).insertAdjacentElement('afterend', empty);
 
-        function applyDirectoryFilter() {
+        function applyDirectoryFilter(keepOpenState) {
             var query = input.value.trim().toLowerCase().replace(/\s+/g, ' ');
             var tokens = query ? query.split(' ') : [];
             var shown = 0;
@@ -194,6 +240,7 @@
                 }
             });
 
+            var isFiltered = Boolean(query) || activeAi !== 'all';
             var visibleGroups = 0;
             groups.forEach(function (group) {
                 var heading = group.querySelector('h3');
@@ -201,6 +248,15 @@
                 var hasItems = (groupCounts[gid] || 0) > 0;
                 group.hidden = !hasItems;
                 if (hasItems) visibleGroups++;
+                var ui = groupUi[gid];
+                if (!ui) return;
+                if (keepOpenState !== true) openGroups[gid] = isFiltered && hasItems;
+                var open = Boolean(openGroups[gid]);
+                ui.btn.setAttribute('aria-expanded', String(open));
+                if (open) ui.list.removeAttribute('hidden');
+                else ui.list.setAttribute('hidden', untilFound ? 'until-found' : '');
+                var n = isFiltered ? (groupCounts[gid] || 0) : ui.total;
+                ui.count.textContent = isFiltered ? (n + ' of ' + ui.total + ' match') : (n + (n === 1 ? ' tool' : ' tools'));
             });
 
             if (jumpNav) {
@@ -213,11 +269,10 @@
                 jumpNav.hidden = visibleGroups === 0;
             }
 
-            var isFiltered = Boolean(query) || activeAi !== 'all';
             clearBtn.hidden = !isFiltered;
             empty.hidden = shown > 0;
             if (!isFiltered) {
-                status.textContent = 'Showing all ' + shown + ' shareable STEM links across ' + visibleGroups + ' areas.';
+                status.textContent = shown + ' shareable STEM links across ' + visibleGroups + ' areas. Open a subject to see its tools, or filter above.';
             } else {
                 var scope = activeAi === 'none' ? ' no-AI' : (activeAi === 'optional' ? ' AI-optional' : '');
                 status.textContent = 'Showing ' + shown + ' of ' + allItems.length + scope + ' STEM links across ' + visibleGroups + ' ' + (visibleGroups === 1 ? 'area' : 'areas') + '.';
@@ -259,6 +314,17 @@
         clearBtn.addEventListener('click', function () { resetDirectory(); input.focus(); });
         emptyReset.addEventListener('click', function () { resetDirectory(); input.focus(); });
         applyDirectoryFilter();
+        if (jumpNav) {
+            jumpNav.addEventListener('click', function (e) {
+                var a = e.target && e.target.closest ? e.target.closest('a[href^="#dir-"]') : null;
+                var id = a ? a.getAttribute('href').slice(1) : '';
+                if (!groupUi[id]) return;
+                openGroups[id] = true;
+                applyDirectoryFilter(true);
+            });
+        }
+        window.addEventListener('hashchange', openGroupFromHash);
+        openGroupFromHash();
 
         // Bridge the main #toolSearch bar to matching tools in the 152-tool STEM directory
         // so searches like "fractions" or "planets" never hit a dead-end "0 tools found" wall.
@@ -357,7 +423,58 @@
         }
     }
 
+    // Phones: the four filter menus sit behind one button, open whenever a filter is on.
+    var refreshFilterToggle = null;
+    function enhanceFilterToggle() {
+        var grid = document.querySelector('.tool-filter-grid');
+        if (refreshFilterToggle) { refreshFilterToggle(); return; }
+        if (!grid || grid.getAttribute('data-filter-toggle') === 'ready') return;
+        grid.setAttribute('data-filter-toggle', 'ready');
+        if (!grid.id) grid.id = 'toolFilterGrid';
+        var selects = Array.prototype.slice.call(grid.querySelectorAll('select'));
+        var params = new URLSearchParams(window.location.search);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tool-filter-toggle';
+        btn.setAttribute('aria-controls', grid.id);
+        function activeCount() {
+            return selects.filter(function (s) { return !!s.value; }).length;
+        }
+        function setOpen(open) {
+            if (open) grid.removeAttribute('data-phone-collapsed');
+            else grid.setAttribute('data-phone-collapsed', '');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        var clear = document.getElementById('clearToolFilters');
+        var search = document.getElementById('toolSearch');
+        function label() {
+            var n = activeCount();
+            if (clear) {
+                if (n || (search && search.value.trim())) clear.removeAttribute('data-idle');
+                else clear.setAttribute('data-idle', '');
+            }
+            btn.textContent = (grid.hasAttribute('data-phone-collapsed') ? 'Show filters' : 'Hide filters') +
+                ': type, source, AI, access' + (n ? ' (' + n + ' on)' : '');
+        }
+        var startOpen = ['category', 'source', 'ai', 'access'].some(function (k) { return !!params.get(k); }) || activeCount() > 0;
+        setOpen(startOpen);
+        label();
+        btn.addEventListener('click', function () {
+            setOpen(grid.hasAttribute('data-phone-collapsed'));
+            label();
+        });
+        selects.forEach(function (s) { s.addEventListener('change', label); });
+        if (clear) clear.addEventListener('click', function () { setTimeout(label, 0); });
+        if (search) {
+            search.addEventListener('input', label);
+            search.addEventListener('keydown', function () { setTimeout(label, 0); });
+        }
+        grid.parentNode.insertBefore(btn, grid);
+        refreshFilterToggle = label;
+    }
+
     function runEnhancements() {
+        enhanceFilterToggle();
         enhanceHostedAccessCard();
         enhanceToolDirectory();
         if (typeof resyncStemBridge === 'function') resyncStemBridge();

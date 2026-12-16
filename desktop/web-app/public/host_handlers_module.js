@@ -198,7 +198,7 @@ ${__d._alloActivityContext(activity)}
             Target Audience: ${__d.gradeLevel} students.
             Activity Type: ${__d.generatedContent?.data.mode==='list'?'Writing using Sentence Starters':'Paragraph Completion'}
             Source Topic: "${__d.sourceTopic||"General"}",
-            Writing Scaffolds provided to student:
+            Writing supports provided to student:
             ${__d.generatedContent?.data.mode==='list'?__d.generatedContent?.data.items.map(i=>i.text).join('\n'):__d.generatedContent?.data.text}
             Task: Provide a ${rubricType}.
             Format: Use a Markdown table.

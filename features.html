@@ -337,15 +337,6 @@
                     </div>
                     <div class="card">
                         <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#7c3aed">
-                            <i data-lucide="bar-chart-3" aria-hidden="true" style="width:16px;height:16px"></i> RTI Monitoring
-                        </div>
-                        <p style="font-size:0.8rem;color:#475569">Track Tier 1-3 interventions. Visual dashboards for
-                            SLPs
-                            and MTSS teams.</p>
-                    </div>
-                    <div class="card">
-                        <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0f766e">
                             <i data-lucide="file-check-2" aria-hidden="true" style="width:16px;height:16px"></i> Document Builder &amp; PDF
                             Accessibility
@@ -366,14 +357,44 @@
                 <div class="grid-3">
                     <div class="card">
                         <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
-                            <i data-lucide="file-audio" aria-hidden="true" style="width:16px;height:16px"></i> Multimodal Intake
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#b91c1c;font-size:0.85rem">
+                            <i data-lucide="captions" aria-hidden="true" style="width:16px;height:16px"></i> YouTube Transcript Import
                         </div>
-                        <p style="font-size:0.8rem;color:#475569;margin-bottom:6px">Extract educational content from
-                            anywhere.</p>
-                        <p style="font-size:0.75rem;color:#475569">Built-in OCR for PDFs and Images, Whisper for
-                            Audio/Video
-                            transcription, and clean URL importing.</p>
+                        <p style="font-size:0.75rem;color:#475569">Try a YouTube URL as source input where supported. Access and extraction depend on the video and provider; compare the result with the original and supply a checked transcript if needed.</p>
+                    </div>
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#2563eb;font-size:0.85rem">
+                            <i data-lucide="link" aria-hidden="true" style="width:16px;height:16px"></i> URL Content Import
+                        </div>
+                        <p style="font-size:0.75rem;color:#475569">Import text from a supported webpage. Access restrictions and page structure can limit extraction; check for missing headings, tables, citations, and context.</p>
+                    </div>
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857;font-size:0.85rem">
+                            <i data-lucide="scan" aria-hidden="true" style="width:16px;height:16px"></i> OCR & Media Transcription
+                        </div>
+                        <p style="font-size:0.75rem;color:#475569">Extract text from supported images, PDFs, audio or video files. Review OCR and transcription for errors, especially names, formulas, and tables, before using the text as a source.</p>
+                    </div>
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0f766e;font-size:0.85rem">
+                            <i data-lucide="folder-sync" aria-hidden="true" style="width:16px;height:16px"></i> Google Drive Sync
+                        </div>
+                        <p style="font-size:0.8rem;color:#475569;margin-bottom:6px">Directly read and write from your
+                            Google Drive.</p>
+                        <p style="font-size:0.75rem;color:#475569">Import Docs/Slides as raw text for generation, and
+                            export finished JSON lessons straight to your Drive folders.</p>
+                    </div>
+                    <div class="card">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#7c3aed;font-size:0.85rem">
+                            <i data-lucide="search" aria-hidden="true" style="width:16px;height:16px"></i> AI Search & Grounding
+                        </div>
+                        <p style="font-size:0.75rem;color:#475569">"Find AI" mode: enter a topic to pull a candidate
+                            source and draft citations with web grounding where supported. Review sources and factual
+                            claims before sharing with students.
+                        </p>
                     </div>
                     <div class="card">
                         <div
@@ -388,13 +409,12 @@
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0f766e">
-                            <i data-lucide="align-justify" aria-hidden="true" style="width:16px;height:16px"></i> Multi-Chunk Writing
+                            <i data-lucide="align-justify" aria-hidden="true" style="width:16px;height:16px"></i> Long Texts in Sections
                         </div>
-                        <p style="font-size:0.8rem;color:#475569;margin-bottom:6px">Generate massive, comprehensive
-                            units.
+                        <p style="font-size:0.8rem;color:#475569;margin-bottom:6px">Write longer readings that hold together.
                         </p>
-                        <p style="font-size:0.75rem;color:#475569">Bypasses standard context windows with automatic
-                            outlining and sequential writing for 1000+ words.</p>
+                        <p style="font-size:0.75rem;color:#475569">For texts over 600 words, AlloFlow drafts an outline
+                            first, then writes each section in turn.</p>
                     </div>
                     <div class="card">
                         <div
@@ -412,7 +432,7 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0f766e">
                             <i data-lucide="package" aria-hidden="true" style="width:16px;height:16px"></i> Full Resource Packs
                         </div>
-                        <p style="font-size:0.8rem;color:#475569;margin-bottom:6px">Automate your entire prep period.
+                        <p style="font-size:0.8rem;color:#475569;margin-bottom:6px">Make a set of resources in one step.
                         </p>
                         <p style="font-size:0.75rem;color:#475569">One-click batch generation of multiple differentiated
                             resources simultaneously.</p>
@@ -444,6 +464,13 @@
                         </p>
                         <p style="font-size:0.75rem;color:#475569">Includes materials, timing, differentiation, and
                             standards connections. Perfect for PBL and learning stations.</p>
+                    </div>
+                    <div class="card feature-card-wide">
+                        <div
+                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#854d0e;font-size:0.85rem">
+                            <i data-lucide="server" aria-hidden="true" style="width:16px;height:16px"></i> Canvas LMS Export
+                        </div>
+                        <p style="font-size:0.75rem;color:#475569">Export supported Exit Tickets as QTI .zip files for Canvas LMS import. Check question types, answer keys, points, and the imported quiz before assigning it.</p>
                     </div>
                     <div class="card feature-card-wide">
                         <div
@@ -492,60 +519,7 @@
                         <p style="font-size:0.8rem;color:#475569;margin-bottom:6px">Review suggested curriculum alignment.</p>
                         <p style="font-size:0.75rem;color:#475569">AI-assisted standards comparisons and gap suggestions. Verify cited standards and compare the actual task with the intended learning goal.</p>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Content Intake & Integrations -->
-        <section id="integrations" class="section reveal" style="background:#fff;border-bottom:1px solid #e2e8f0">
-            <div class="section-inner">
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:32px">
-                    <div style="width:6px;height:32px;background:#f97316;border-radius:4px"></div>
-                    <h2 style="font-size:1.75rem;font-weight:900">Content Intake & Integrations</h2>
-                </div>
-                <div class="grid-3">
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#b91c1c;font-size:0.85rem">
-                            <i data-lucide="captions" aria-hidden="true" style="width:16px;height:16px"></i> YouTube Transcript Import
-                        </div>
-                        <p style="font-size:0.75rem;color:#475569">Try a YouTube URL as source input where supported. Access and extraction depend on the video and provider; compare the result with the original and supply a checked transcript if needed.</p>
-                    </div>
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#2563eb;font-size:0.85rem">
-                            <i data-lucide="link" aria-hidden="true" style="width:16px;height:16px"></i> URL Content Import
-                        </div>
-                        <p style="font-size:0.75rem;color:#475569">Import text from a supported webpage. Access restrictions and page structure can limit extraction; check for missing headings, tables, citations, and context.</p>
-                    </div>
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#7c3aed;font-size:0.85rem">
-                            <i data-lucide="search" aria-hidden="true" style="width:16px;height:16px"></i> AI Search & Grounding
-                        </div>
-                        <p style="font-size:0.75rem;color:#475569">"Find AI" mode: enter a topic to pull a candidate
-                            source and draft citations with web grounding where supported. Review sources and factual
-                            claims before sharing with students.
-                        </p>
-                    </div>
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857;font-size:0.85rem">
-                            <i data-lucide="scan" aria-hidden="true" style="width:16px;height:16px"></i> OCR & Media Transcription
-                        </div>
-                        <p style="font-size:0.75rem;color:#475569">Extract text from supported images, PDFs, or audio. Review OCR and transcription for errors, especially names, formulas, and tables, before using the text as a source.</p>
-                    </div>
-                    <div class="card">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0f766e;font-size:0.85rem">
-                            <i data-lucide="folder-sync" aria-hidden="true" style="width:16px;height:16px"></i> Google Drive Sync
-                        </div>
-                        <p style="font-size:0.8rem;color:#475569;margin-bottom:6px">Directly read and write from your
-                            Google Drive.</p>
-                        <p style="font-size:0.75rem;color:#475569">Import Docs/Slides as raw text for generation, and
-                            export finished JSON lessons straight to your Drive folders.</p>
-                    </div>
-                    <div class="card">
+                    <div class="card feature-card-wide">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0e7490;font-size:0.85rem">
                             <i data-lucide="trending-up" aria-hidden="true" style="width:16px;height:16px"></i> RTI / MTSS Monitoring
@@ -553,19 +527,12 @@
                         <p style="font-size:0.8rem;color:#475569;margin-bottom:6px">Oral Reading Fluency probes with
                             WCPM
                             calculation, color-coded accuracy heat maps, and tier progress monitoring.</p>
-                        <p style="font-size:0.75rem;color:#475569">Benchmark probe banks, teacher &amp; parent-friendly
-                            reports.</p>
-                    </div>
-                    <div class="card feature-card-wide">
-                        <div
-                            style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#854d0e;font-size:0.85rem">
-                            <i data-lucide="server" aria-hidden="true" style="width:16px;height:16px"></i> Canvas LMS Export
-                        </div>
-                        <p style="font-size:0.75rem;color:#475569">Export supported Exit Tickets as QTI .zip files for Canvas LMS import. Check question types, answer keys, points, and the imported quiz before assigning it.</p>
+                        <p style="font-size:0.75rem;color:#475569">Benchmark probe banks, dashboards for SLPs and MTSS teams, and teacher &amp; parent-friendly reports.</p>
                     </div>
                 </div>
             </div>
         </section>
+
 
         <!-- STEM & Productivity -->
         <section id="stem" class="section reveal" style="background:#fff;border-bottom:1px solid #e2e8f0">
@@ -611,9 +578,8 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857;font-size:0.85rem">
                             <i data-lucide="layout-grid" aria-hidden="true" style="width:16px;height:16px"></i> UDL Alignment
                         </div>
-                        <p style="font-size:0.75rem;color:#475569">All generative outputs are explicitly mapped to
-                            CAST's
-                            Guidelines.</p>
+                        <p style="font-size:0.75rem;color:#475569">Each resource type notes the UDL goal it supports,
+                            with reference to CAST's UDL Guidelines. This independent project does not imply endorsement.</p>
                     </div>
                     <div class="card">
                         <div
@@ -920,8 +886,7 @@
                         </div>
                         <div>
                             <h3 style="font-size:0.85rem;font-weight:700">Global Localization</h3>
-                            <p style="font-size:0.75rem;color:#475569;margin-top:2px">Translate the full UI into any
-                                language</p>
+                            <p style="font-size:0.75rem;color:#475569;margin-top:2px">The interface comes in 63 prepared languages; with AI on, teachers can request others</p>
                         </div>
                     </div>
                     <div style="display:flex;gap:12px;align-items:flex-start">
@@ -931,8 +896,7 @@
                         </div>
                         <div>
                             <h3 style="font-size:0.85rem;font-weight:700">Dictation</h3>
-                            <p style="font-size:0.75rem;color:#475569;margin-top:2px">Speech-to-text in every input
-                                field
+                            <p style="font-size:0.75rem;color:#475569;margin-top:2px">Speak into any text box instead of typing
                             </p>
                         </div>
                     </div>
@@ -1101,6 +1065,37 @@
                 } catch (_) {}
             }
 
+            // Phones: first 3 cards per section, then a Show more button
+            const PHONE_LIMIT = 3;
+            const expanded = new Set();
+            sections.forEach(s => {
+                if (s.cards.length <= PHONE_LIMIT + 1) return;
+                const name = (s.el.querySelector('h2')?.textContent || '').trim();
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'features-more-btn';
+                btn.textContent = `Show ${s.cards.length - PHONE_LIMIT} more: ${name}`;
+                btn.addEventListener('click', () => {
+                    expanded.add(s.el.id);
+                    applyPhoneLimit(false);
+                    const first = s.cards[PHONE_LIMIT].el;
+                    first.setAttribute('tabindex', '-1');
+                    first.focus();
+                });
+                s.cards[s.cards.length - 1].el.parentNode.after(btn);
+                s.more = btn;
+            });
+            function applyPhoneLimit(filtering) {
+                sections.forEach(s => {
+                    const limit = !filtering && !!s.more && !expanded.has(s.el.id);
+                    s.cards.forEach((c, i) => {
+                        if (limit && i >= PHONE_LIMIT) c.el.setAttribute('data-feature-more', '');
+                        else c.el.removeAttribute('data-feature-more');
+                    });
+                    if (s.more) s.more.hidden = !limit;
+                });
+            }
+
             try {
                 if (typeof URLSearchParams === 'function') {
                     const initQ = new URLSearchParams(window.location.search || '').get('q');
@@ -1115,6 +1110,7 @@
                 let shown = 0;
                 let visibleSections = 0;
                 mainEl.classList.toggle('is-filtered', tokens.length > 0);
+                applyPhoneLimit(tokens.length > 0);
 
                 sections.forEach(s => {
                     let secMatches = 0;
@@ -1245,17 +1241,62 @@
             grid-column: 1 / -1;
         }
 
+        .features-more-btn {
+            display: none;
+        }
+
+        main .card[tabindex="-1"]:focus {
+            outline: 3px solid #3730a3;
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 640px) {
+            main .card[data-feature-more] {
+                display: none !important;
+            }
+
+            .features-more-btn:not([hidden]) {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                min-height: 44px;
+                margin-top: 16px;
+                padding: 10px 16px;
+                border-radius: 10px;
+                border: 1px solid #6366f1;
+                background: #eef2ff;
+                color: #3730a3;
+                font: inherit;
+                font-size: 0.92rem;
+                font-weight: 700;
+                text-align: center;
+                cursor: pointer;
+            }
+
+            .features-more-btn:focus-visible {
+                outline: 3px solid #3730a3;
+                outline-offset: 2px;
+            }
+        }
+
         @media print {
             .features-filter-bar,
             .features-empty-state,
+            .features-more-btn,
             .sticky-cta {
                 display: none !important;
+            }
+
+            main .card[data-feature-more] {
+                display: block !important;
             }
         }
 
         @media (forced-colors: active) {
             .features-filter-row input[type="search"],
             .features-clear-btn,
+            .features-more-btn,
             .features-empty-state {
                 border: 1px solid CanvasText;
             }
@@ -1316,7 +1357,7 @@
             color: var(--site-ink) !important;
             border-color: var(--site-border) !important;
         }
-        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.features-filter-row input[type="search"], .features-clear-btn, .features-empty-state, .jump-pill, main .card, main div[style*="background:#fff"], main div[style*="background: #fff"], main div[style*="background:#f8fafc"], main div[style*="background:#f1f5f9"], main div[style*="background:#f0fdf4"], main div[style*="background:#f0fdfa"], main div[style*="background:#eef2ff"], main div[style*="background:linear-gradient"]) {
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.features-filter-row input[type="search"], .features-clear-btn, .features-more-btn, .features-empty-state, .jump-pill, main .card, main div[style*="background:#fff"], main div[style*="background: #fff"], main div[style*="background:#f8fafc"], main div[style*="background:#f1f5f9"], main div[style*="background:#f0fdf4"], main div[style*="background:#f0fdfa"], main div[style*="background:#eef2ff"], main div[style*="background:linear-gradient"]) {
             background: var(--site-surface) !important;
             background-image: none !important;
             color: var(--site-ink) !important;
@@ -1346,7 +1387,7 @@
             color: var(--site-btn-sec-fg) !important;
             border-color: var(--site-border) !important;
         }
-        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.features-filter-row input[type="search"], .features-clear-btn, .features-empty-state, .jump-pill, main .card) {
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.features-filter-row input[type="search"], .features-clear-btn, .features-more-btn, .features-empty-state, .jump-pill, main .card) {
             border-width: 2px;
             transition: none;
         }
@@ -1356,7 +1397,7 @@
             border-top: 2px solid #ffffff !important;
         }
         @media (prefers-contrast: more) {
-            .features-filter-row input[type="search"], .features-clear-btn, .features-empty-state, .jump-pill, main .card {
+            .features-filter-row input[type="search"], .features-clear-btn, .features-more-btn, .features-empty-state, .jump-pill, main .card {
                 border-width: 2px;
             }
         }

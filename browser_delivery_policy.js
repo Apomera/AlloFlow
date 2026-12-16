@@ -128,3 +128,23 @@ function _alloConfigureBrowserDeliveryScript(script, url) {
     usesLocalModuleAssets: usesLocal
   }).configureScript(script, candidate);
 }
+
+function _alloFallbackBrowserDeliveryUrl(url) {
+  'use strict';
+  if (typeof window === 'undefined' || !window.location) return null;
+  var location = window.location;
+  var href = String(location.href || '');
+  var baseUrl = /^https?:\/\//i.test(href) ? href : 'https://alloflow-cdn.pages.dev/';
+  var loopback = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname || '');
+  var desktop = loopback && (location.pathname || '').indexOf('/app/') === 0;
+  var usesLocal = desktop || (loopback && location.port === '3000');
+  var candidate = usesLocal && typeof url === 'string'
+    ? url.replace(/^https:\/\/alloflow-cdn\.pages\.dev\//, './') : url;
+  try {
+    return _alloCreateBrowserDeliveryPolicy(_alloBrowserDeliveryManifest, {
+      baseUrl: baseUrl,
+      isDesktopBundledApp: desktop,
+      usesLocalModuleAssets: usesLocal
+    }).fallbackUrl(candidate);
+  } catch (_) { return null; }
+}

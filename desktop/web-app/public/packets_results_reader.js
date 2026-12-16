@@ -2374,7 +2374,7 @@
       return (b.avgHelpLevel - a.avgHelpLevel) || (a.pctNoHelp - b.pctNoHelp) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
     });
     var summaryLine = focus.length
-      ? ('Prioritize Direct Instruction modeling on: ' + focus.slice(0, 3).map(function (f) { return f.name + ' (' + f.pctNoHelp + '% with no help)'; }).join('; ') + '.')
+      ? ('Prioritize Direct Instruction modeling on: ' + focus.slice(0, 3).map(function (f) { return f.name + ' (' + f.rightNoHelp + ' of ' + f.items + ' right with no help)'; }).join('; ') + '.')
       : '';
     return {
       hasData: focus.length > 0,

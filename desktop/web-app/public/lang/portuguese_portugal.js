@@ -9740,7 +9740,7 @@
     "garden_board_created_with": "Quadro Jardim criado com ",
     "phonics_lesson_ready_open_word": "📖 Lição de fonética pronta! Abra o Word Sounds Studio, ",
     "research_csv_exported": "CSV de pesquisa exportado!",
-    "board_pushed_students": "Quadro enviado aos alunos!",
+    "board_pushed_students": "Quadro Rápido enviado para os ecrãs dos alunos!",
     "push_failed_check_session_connection": "Envio falhou, verifique a conexão da sessão",
     "schedule_pushed_students": "Cronograma enviado aos alunos!",
     "template": "⭐ Modelo \"",
@@ -17728,7 +17728,23 @@
       "answer_revealed_announce": "Resposta revelada. Nenhum ponto concedido.",
       "image_size_label": "Tamanho da imagem",
       "image_size_title": "Ajustar o tamanho das imagens da linha do tempo",
-      "correct_position": "Posição correta: {pos}"
+      "correct_position": "Posição correta: {pos}",
+      "structure_cycle_badge": "Ciclo — qualquer etapa inicial válida funciona por ordem",
+      "structure_branching_badge": "Ramificação — os passos paralelos podem ser ordenados de qualquer forma",
+      "branch_label": "Ramo",
+      "parallel_step_badge": "Paralelo (em qualquer ordem)",
+      "fork_step_badge": "Divide-se em {n} percursos",
+      "merge_step_badge": "Junta {n} percursos",
+      "leads_to_label": "Conduz a",
+      "cycles_back_to": "Volta em ciclo a",
+      "cycle_wraps_connector": "Volta ao Passo 1 (Ciclo)",
+      "step_reason_prompt": "Porque é que este passo vem aqui?",
+      "step_reason_placeholder": "Opcional: explique o que causa este passo ou porque é que pertence aqui...",
+      "step_reason_optional_hint": "Nota opcional — nunca é obrigatória para verificar a ordem",
+      "step_reason_saved_toggle": "Porque é que este passo vem aqui? (Nota adicionada)",
+      "edit_step_reason": "Editar porque é que este passo vem aqui",
+      "your_reason_label": "A sua nota",
+      "step_position_short": "Passo"
     },
     "new_step_placeholder": "Nova etapa, descreva esta posição na sequência",
     "modes": {
@@ -17812,6 +17828,25 @@
       "running": "A executar revisão por IA",
       "tooltip": "Peça à IA para rever estes itens. Nenhuma fonte externa é consultada.",
       "failed": "Não foi possível executar a revisão por IA neste momento. Tente mais tarde ou confira os itens nos seus materiais de origem."
+    },
+    "order_rules": {
+      "group_aria": "Regras de ordem",
+      "either_order": "Em qualquer ordem com o passo acima",
+      "either_order_blocked": "Um passo num percurso com nome não pode também ser marcado como em qualquer ordem.",
+      "either_order_note": "Os alunos podem colocar este passo antes ou depois do passo {steps}.",
+      "path_label": "Percurso",
+      "path_main": "Percurso principal",
+      "path_option": "Percurso {name}",
+      "condition_label": "Quando acontece este percurso",
+      "condition_placeholder": "p. ex., Se a resposta for sim",
+      "path_single_warning": "Coloque um segundo percurso ao lado deste. Com apenas um percurso aqui, os alunos podem colocar os seus passos em qualquer ordem.",
+      "path_help": "Os passos de percursos diferentes podem ser misturados. Os passos do mesmo percurso mantêm-se por ordem.",
+      "custom_graph_note": "Esta sequência tem um mapa de ramificação personalizado. As suas regras de ordem são mantidas e não podem ser alteradas aqui.",
+      "badge_either": "Em qualquer ordem com o passo {steps}",
+      "swap_suggestion": "Sugestão da IA: este passo e o passo {step} podem ser válidos em qualquer ordem. Verifique antes de aceitar.",
+      "swap_accept": "Permitir qualquer ordem",
+      "swap_dismiss": "Manter esta ordem",
+      "swap_suggested_toast": "A IA sugeriu {count} sítio(s) onde dois passos podem ser válidos em qualquer ordem. Nada muda a menos que aceite uma sugestão no passo."
     }
   },
   "concept_sort": {
@@ -17885,7 +17920,7 @@
     "item_count_placeholder": "Automático (IA decide)",
     "item_count_tooltip": "Deixe em branco para que a IA escolha o número certo com base no texto-fonte. Ou digite 4-30 para forçar uma quantidade específica.",
     "card_visuals_label": "Visuais dos cartões",
-    "card_visuals_auto": "Automático (apenas em itens curtos)",
+    "card_visuals_auto": "Automático (quando a geração de imagens está ativada)",
     "card_visuals_always": "Sempre gerar imagens",
     "card_visuals_never": "Nunca (cartões só com texto)",
     "explanation_unavailable": "Não foi possível gerar uma explicação agora. Tenta novamente dentro de instantes.",
@@ -17921,7 +17956,18 @@
     "uncategorized_group": "Sem categoria: corrija antes de os alunos jogarem",
     "uncategorized_help": "Estes cartões não correspondem a nenhuma categoria, pelo que os alunos não os verão. Escolha uma categoria para cada cartão.",
     "upload_image_hint": "Carregue a sua própria imagem (máx. 5 MB)",
-    "visuals_missing": "Não foi possível carregar {count} imagem(ns) de cartão. A mostrar apenas texto."
+    "visuals_missing": "Não foi possível carregar {count} imagem(ns) de cartão. A mostrar apenas texto.",
+    "placement_reason_requested": "Pedido pelo professor",
+    "placement_reason_requested_hint": "O professor pediu uma justificação para este cartão. Isto não altera a sua pontuação.",
+    "placement_reason_requested_placeholder": "Ligue uma pista deste cartão à regra da categoria...",
+    "ask_reason": "Perguntar aos alunos porque é que este cartão encaixa aqui",
+    "ask_reason_short": "Perguntar porquê",
+    "placement_reason_prompt": "Porque é que isto encaixa aqui?",
+    "placement_reason_placeholder": "Opcional: ligue uma pista deste cartão à regra da categoria...",
+    "placement_reason_optional_hint": "Nota opcional — nunca é obrigatória para classificar",
+    "placement_reason_saved_toggle": "Porque é que isto encaixa aqui? (Nota adicionada)",
+    "edit_placement_reason": "Editar porque é que isto encaixa aqui",
+    "your_reason_label": "A sua nota"
   },
   "concept_map": {
     "toolbar": {
@@ -21990,7 +22036,8 @@
     "share_policy_byok": "Recursos preparados pelo professor disponíveis com IA pessoal opcional. Os alunos fornecem e testam o seu próprio fornecedor.",
     "shared_links": "Sondagens, inscrições e ligações partilhadas",
     "document_builder_subtitle": "Editar, estilizar e pré-visualizar todos os formatos",
-    "share_with_students": "Partilhar com os alunos"
+    "share_with_students": "Partilhar com os alunos",
+    "document_builder_formats": "PDF · Ficha · HTML interativo · Diapositivos"
   },
   "export": {
     "district_resource": "Recurso do Distrito AlloFlow",
@@ -22278,7 +22325,40 @@
     "type_timeline": "Linha cronológica",
     "type_udl_advice": "Estratégias UDL",
     "view_as_text": "Ver como texto",
-    "worksheet_continuation_aria": "Identificação de continuação da ficha de trabalho"
+    "worksheet_continuation_aria": "Identificação de continuação da ficha de trabalho",
+    "organizer_answer_key": "Referência preenchida / chave de correção",
+    "organizer_blank_aria": "Tabela em branco com as colunas {a} e {b}",
+    "organizer_blank_groups_aria": "Quadro em branco com as caixas {list}",
+    "organizer_paper_directions": "Escreva o grupo a que pertence cada item: {list}.",
+    "organizer_howto": "Selecione um item e depois use um botão Colocar indicado para o mover para {zoneA} ou {zoneB}. Funciona com toque, rato, Enter ou Espaço.",
+    "organizer_howto_groups": "Selecione um item e depois use um botão Colocar indicado para o mover para o grupo a que pertence. Funciona com toque, rato, Enter ou Espaço.",
+    "organizer_not_placed": "Não colocado",
+    "organizer_placement": "Posição",
+    "organizer_placement_for": "Posição de {item}",
+    "organizer_print_cards_aria": "Cartões recortáveis de classificação",
+    "organizer_print_directions": "Recorte os cartões e coloque cada um na coluna correta.",
+    "organizer_print_directions_groups": "Recorte os cartões e coloque cada um na caixa correta.",
+    "organizer_quick_place": "Colocar {item}",
+    "flow_choose": "Escolha…",
+    "flow_end_option": "Este é o último passo",
+    "flow_path": "Percurso {n}",
+    "flow_route_next": "{route}: passo seguinte",
+    "flow_next": "Passo seguinte",
+    "flow_next_for": "O que vem a seguir a {step}?",
+    "flow_next_for_route": "O que vem a seguir a {step} ({route})?",
+    "flow_check": "Verificar as minhas respostas",
+    "flow_mark_right": "Correto",
+    "flow_mark_wrong": "Não é este",
+    "flow_score": "{correct} de {total} corretas, {blank} em branco.",
+    "flow_reset": "Respostas apagadas.",
+    "flow_howto": "Os passos estão fora de ordem. Para cada passo, escolha o passo que vem a seguir, ou escolha «Este é o último passo». Um passo com mais de um caminho precisa de uma resposta para cada caminho.",
+    "flow_self_check_hint": "Use Verificar as minhas respostas quando estiver pronto.",
+    "flow_teacher_review_hint": "O seu professor vai rever as suas respostas depois de entregar.",
+    "flow_print_directions": "Os passos estão fora de ordem. Em cada linha, escreva a letra do passo que vem a seguir. Escreva FIM se não vier nada a seguir.",
+    "flow_steps_aria": "Passos, fora de ordem",
+    "flow_text": "Atividade de fluxograma: os passos estão fora de ordem. Para cada passo, indique qual o passo que vem a seguir.",
+    "organizer_sort_text": "Atividade de classificação: coloque cada item debaixo de um destes títulos.",
+    "organizer_zones_aria": "Áreas de classificação"
   },
   "export_status": {
     "lib_loading": "Biblioteca de compressão carregando...",
@@ -22849,7 +22929,7 @@
     "concept_sort_game": "Uma atividade de ordenação: move cada cartão do baralho por ordenar para a categoria a que pertence e depois prime Verificar Respostas. Os cartões errados mostram a categoria correta e podes corrigir apenas esses. Um cartão certo à primeira ganha 20 pontos; um corrigido após erro ganha 5. Os resultados, incluindo quais os cartões colocados no lugar errado, são comunicados ao professor.",
     "concept_sort_generate_button": "Cria a atividade de ordenação a partir da sua fonte: categorias, cartões de itens e o grupo correto para cada cartão. Antes de os alunos jogarem, pode editar categorias e cartões, carregar as suas próprias imagens de cartões e redimensioná-las. Os alunos arrastam depois cartões para os grupos, ganham pontos por ordenações corretas e podem obter uma explicação de uma colocação errada. Requer texto-fonte e IA configurada. Dica: experimente primeiro a ordenação.",
     "concept_sort_header": "O título da atividade Ordenação de Conceitos, com uma instrução numa linha por baixo. Os pontos ganhos até agora aparecem à direita e as categorias são as caixas abaixo. Dica: Lê cada rótulo de categoria antes de começares a ordenar.",
-    "concept_sort_image_mode": "Escolha se os cartões de ordenação recebem imagens de IA. Auto (predefinição) adiciona imagens apenas quando todos os cartões são curtos, com 6 palavras ou menos, porque aí as imagens ajudam o reconhecimento; com cartões mais longos o conjunto mantém-se apenas em texto. Sempre dá uma imagem a cada cartão. Nunca mantém todos os cartões apenas em texto e torna a atividade mais rápida. Dica: Sempre adequa-se a leitores iniciantes e alunos de línguas.",
+    "concept_sort_image_mode": "Escolha se os cartões de ordenação recebem imagens de IA. Automático (predefinição) dá uma imagem a cada cartão sempre que a geração de imagens estiver disponível; quando está desativada ou não está configurada, o conjunto fica apenas em texto. Sempre tenta criar uma imagem para cada cartão e avisa-o se alguma não puder ser criada. Nunca mantém todos os cartões apenas em texto e torna a atividade mais rápida. Cada imagem corresponde a um pedido de imagem, por isso um conjunto grande demora mais. Dica: no editor, cada categoria tem um botão para adicionar as imagens em falta ou criar novas.",
     "concept_sort_image_scale": "Controlo deslizante do tamanho das imagens dos cartões, apresentado apenas quando pelo menos um cartão tem imagem. Dimensiona as imagens dos cartões desde metade até três vezes o tamanho padrão, no painel de revisão e durante o jogo. A definição fica memorizada neste navegador, não guardada na atividade. Dica: tamanhos maiores adequam-se a turmas do pré-escolar ao 2.º ano onde a imagem é a pista principal; tamanhos mais pequenos permitem mais cartões no ecrã para alunos mais velhos que leem os rótulos.",
     "concept_sort_image_style": "Escolhe o estilo visual das imagens de apoio do Concept Sort. Usa um estilo que distinga bem as categorias e revê as imagens geradas antes de as partilhar.",
     "concept_sort_input": "Define qual conteúdo deve ser classificado. Insira tópicos como: Tipos de rochas, Classes de palavras, Frações e decimais ou Renovável vs. não-renovável. A IA gera itens classificáveis com base no seu tópico. Tópicos mais específicos geram itens mais focados. A IA usa seu texto-fonte se disponível para alinhamento curricular. Você pode listar itens específicos a incluir: Inclua ígneas, sedimentares e metamórficas. O tópico deve sugerir categorias naturais, se as categorias não são óbvias, especifique-as separadamente. A geração cria categorias equilibradas com números semelhantes de itens por grupo.",
@@ -36255,7 +36335,11 @@
       "you_can_keep_up_to_8": "Pode guardar até 8 modelos personalizados neste dispositivo. Remova um antes de guardar outro.",
       "you_matter_and_help_is_available": "Tu importas e há ajuda disponível neste momento. Liga ou envia SMS para 988 (Linha de Apoio em Crise e Prevenção do Suicídio), envia HOME por SMS para 741741 ou liga para o 911 numa emergência.",
       "your_previous_document_is_kept_for": "O seu documento anterior é mantido apenas durante esta sessão. Transfira-o antes de fechar o construtor.",
-      "your_previous_document_was_saved_as": "O seu documento anterior foi guardado como ponto de restauro."
+      "your_previous_document_was_saved_as": "O seu documento anterior foi guardado como ponto de restauro.",
+      "organizer_mode_activity": "Atividade do aluno",
+      "organizer_mode_both": "Ambos (atividade + chave de correção preenchida)",
+      "organizer_mode_completed": "Organizador preenchido",
+      "organizer_mode_hint": "Aplica-se aos organizadores que têm uma atividade de classificação ou de ordenação na aplicação, como diagramas de Venn, tabelas em T, mapas de conceitos, esquemas e fluxogramas. No HTML, os alunos classificam os cartões ou escolhem o que vem a seguir a cada passo. As exportações PDF e Ficha de trabalho imprimem uma versão para completar à mão."
     },
     "vp_adjust_dialog": "Ajustar etiquetas da imagem",
     "vp_adjust_instructions": "Arraste uma etiqueta ou o respetivo ponto de ancoragem. As teclas de seta movem o elemento focado; mantenha Shift premido para passos maiores. Aplicar atualiza este documento e guarda as posições no recurso.",
@@ -49862,7 +49946,11 @@
     "drawing_attached": "[Desenho do aluno anexado]",
     "voice_note_attached": "[Nota de voz anexada]",
     "ui": {
-      "notes_ai_grading": "Incluir notas de estudo digitadas na classificação por IA (desativado: revê as notas manualmente)"
+      "notes_ai_grading": "Incluir notas de estudo digitadas na classificação por IA (desativado: revê as notas manualmente)",
+      "auto_scored_against_organizer_key": "Pontuado automaticamente face à chave do organizador ({zone}).",
+      "auto_scored_against_organizer_key_expected": "Pontuado automaticamente face à chave do organizador (esperado {zone}).",
+      "auto_scored_against_flow_key": "Pontuado automaticamente face à chave do fluxograma ({step}).",
+      "auto_scored_against_flow_key_expected": "Pontuado automaticamente face à chave do fluxograma (esperado {step})."
     }
   },
   "canvas_recovery": {

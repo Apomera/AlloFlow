@@ -5044,11 +5044,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       return h('button', { type: 'button', className: 'iss-dock-return', onClick: jump('flight'), 'data-dock-return': '' },
         __alloT('stem.spacestation.dock_nav_back', 'Back to flight'));
     }
+    // One analysis tool at a time; choosing it again (or Back to flight) closes it.
+    var show = last && last.deck === props.deck && last.name !== 'flight' ? last.name : 'none';
     var nav = h('nav', { className: 'iss-dock-links', 'aria-label': __alloT('stem.spacestation.dock_tools_nav', 'Flight analysis tools') },
+      h('span', { className: 'iss-dock-links-label' }, __alloT('stem.spacestation.dock_tools_label', 'Analyse the flight:')),
       Object.keys(destinations).map(function (key) {
-        return h('button', { type: 'button', key: key, 'data-dock-jump': key, onClick: jump(key) }, destinations[key][1]);
-      }), props.deck && open ? back() : null);
-    return h('div', { ref: root, className: 'iss-dock-workspace', 'data-dock-tools': open ? 'open' : 'closed' },
+        return h('button', { type: 'button', key: key, 'data-dock-jump': key, 'aria-pressed': show === key, onClick: jump(show === key ? 'flight' : key) }, destinations[key][1]);
+      }));
+    return h('div', { ref: root, className: 'iss-dock-workspace', 'data-dock-tools': open ? 'open' : 'closed', 'data-dock-show': show },
       props.children(nav, back));
   }
 
@@ -5433,7 +5436,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var cv=engine.current;
           cv._dockSetTimelineMetric('offset');cv._dockSetForecastTime(displayed.ahead);
           coastRun[1](null);
-          cv.closest('[data-iss-dock-panel]').querySelector('[data-dock-jump="range"]').click();
+          var graph=cv.closest('[data-iss-dock-panel]').querySelector('[data-dock-jump="range"]');
+          if(graph.getAttribute('aria-pressed')!=='true')graph.click();
+          else{var shown=graph.closest('[data-iss-dock-panel]').querySelector('[data-dock-range-panel]');if(shown&&shown.scrollIntoView)shown.scrollIntoView({block:'start'});}
         },{'data-coast-graph':''}):null,
         !watch&&!s.over?button('Step 5 s',function(){engine.current._dockManeuver('coast');},{'data-flight-step':''}):null,
         !watch&&!s.over&&s.paused&&contact&&!plan&&!lead?button(capture||trial?'Coast to contact':'Fly uncorrected',finish,{'data-flight-finish':'','data-capture':String(capture)}):null,
@@ -6223,7 +6228,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       if(dock&&dock._dockState&&!dock._dockState.paused&&!dock._dockState.over)dock._dockTogglePause();
       open[1](true);
     }
-    return h('div',{ref:root,className:'iss-mission-choices'},
+    return h('div',{ref:root,className:'iss-mission-choices','data-spin-open':open[0]?'true':undefined},
       props.children(open[0],toggle,function(){open[1](false);}),
       open[0]?h(issSpinLab,{React:React,close:close,memory:memory}):null);
   }
@@ -20936,8 +20941,8 @@ var i = 0;
             }
             var starts = (controls.closest && controls.closest('[data-iss-missions]')) || controls;
           Object.keys(practiceStarts).forEach(function (id) {
-              var button = starts.querySelector('[data-dock-scenario="' + id + '"]');
-              if (button) button.setAttribute('aria-pressed', String(st.scenario === id));
+              var sel = '[data-dock-scenario="' + id + '"]';
+              Array.prototype.forEach.call(starts.querySelectorAll ? starts.querySelectorAll(sel) : [starts.querySelector(sel)], function (button) { if (button) button.setAttribute('aria-pressed', String(st.scenario === id)); });
             });
             var forecast = coastForecast();
             var forecastPanel = toolsOpen && controls.querySelector('[data-dock-forecast-panel]');
@@ -21829,7 +21834,7 @@ var i = 0;
             if(!dock||!dock._dockState||dock._dockState.scenario!==id)return;
             if(id==='overshoot'){
               var graph=scope.querySelector('[data-dock-jump="range"]');
-              if(graph){graph.click();return;}
+              if(graph){if(graph.getAttribute('aria-pressed')!=='true')graph.click();return;}
             }
             var stage=scope.querySelector('[data-iss-flight]')||dock;
             if(!stage)return;
@@ -21877,23 +21882,42 @@ var i = 0;
                 h('path',{d:'M-11-9H1V9H-11Z',fill:'#194574'}),
                 h('path',{d:'M-10 0H1M-5-8V8M7-3V3',stroke:'#75c8ec'}))));
         }
+        // One mission on screen at a time; the cards choose it. Hidden panels
+        // stay mounted so the docking canvas keeps its flight state.
+        var missionPick = d.missionPick === 'eva' ? 'eva' : 'dock';
+        function clearDockPicks(scope){
+          if(scope)Array.prototype.forEach.call(scope.querySelectorAll('[data-mission-pick][data-dock-scenario]'),function(b){b.setAttribute('aria-pressed','false');});
+        }
+        function showMission(e,id){
+          var scope=e.currentTarget.closest('[data-iss-missions]');
+          if(id!=='dock'){
+            var dock=scope&&scope.querySelector('[data-dock-canvas]');
+            if(dock&&dock._dockState&&!dock._dockState.paused&&!dock._dockState.over)dock._dockTogglePause();
+            clearDockPicks(scope);
+          }
+          var panel=scope&&scope.querySelector('[data-iss-mission-panel="'+id+'"]');
+          if(panel)panel.hidden=false;
+          if(id!=='spin'&&missionPick!==id)upd({missionPick:id});
+        }
         function missionCard(id,name,step,detail,visit,isOpen){
           var walk=id==='eva',spin=id==='spin';
           return h('button',Object.assign({type:'button',className:'iss-start-card','data-mission-pick':id,
             onClick:function(e){
+              if(spin&&!isOpen)showMission(e,'spin');
               visit();
-              if(walk)openSpacewalk(e);
-              else if(!spin)openApproach(e,id);
+              if(walk){showMission(e,'eva');openSpacewalk(e);}
+              else if(!spin){showMission(e,'dock');openApproach(e,id);}
             }
           },spin?{'aria-expanded':isOpen,'aria-controls':isOpen?'iss-spin-lab':undefined}:
-            walk?{'data-iss-jump-eva':''}:{'data-dock-scenario':id,'aria-pressed':false}),
+            walk?{'data-iss-jump-eva':'','aria-pressed':missionPick==='eva'&&!isOpen}:{'data-dock-scenario':id,'aria-pressed':false}),
             missionPicture(id),
             h('span',null,h('small',null,step),h('strong',null,name),h('span',null,detail)));
         }
         var dockTitle='🚀 '+__alloT('stem.spacestation.mission_dock', 'Mission 1 — Dock the cargo capsule');
         return h('div', { 'data-iss-missions': '' },
           h(issMissionChoices,{React:React},function(open,toggle,dismiss){
-            return h('div',{className:'iss-mission-picks',role:'group','aria-label':__alloT('stem.spacestation.mission_pick','Start a 3D mission')},
+            return h('div',{className:'iss-mission-picks',role:'group','aria-label':__alloT('stem.spacestation.mission_pick','Start a 3D mission'),'data-mission-active':open?'spin':missionPick},
+              missionCard('rendezvous',__alloT('stem.spacestation.pick_dock','Dock · 3D'),__alloT('stem.spacestation.pick_mission','Mission'),__alloT('stem.spacestation.pick_dock_goal','Dock the cargo capsule'),dismiss),
               missionCard('slip',__alloT('stem.spacestation.pick_slip','Side slip · 3D'),__alloT('stem.spacestation.pick_practice','Practice'),__alloT('stem.spacestation.pick_slip_goal','Correct sideways drift'),dismiss),
               missionCard('double',__alloT('stem.spacestation.pick_double','Two burns · 3D'),__alloT('stem.spacestation.pick_challenge','Challenge'),__alloT('stem.spacestation.pick_double_goal','Test the firing order'),dismiss),
               missionCard('eva',__alloT('stem.spacestation.pick_walk','Spacewalk · 3D'),__alloT('stem.spacestation.pick_repair','Repair'),__alloT('stem.spacestation.pick_walk_goal','Reach the pump'),dismiss),
@@ -21901,6 +21925,7 @@ var i = 0;
           }),
           h('p',{className:'iss-pick-tip'},__alloT('stem.spacestation.pick_pause_note','Docking challenges reset fuel. Spacewalk and Rotation pause docking.')),
 
+          h('div',{'data-iss-mission-panel':'dock',hidden:missionPick!=='dock'},
           card(dockTitle,
             h('div', { 'data-iss-dock-panel': 'true', 'data-flight-mode': flightDeck ? 'deck' : 'chart' },
               h('div',{className:'iss-dock-launch'},
@@ -22036,8 +22061,9 @@ var i = 0;
               renderDockDebrief(),
               h('p', { style: { fontSize: 11, color: SOFT, marginTop: 8, lineHeight: 1.5 } },
                 __alloT('stem.spacestation.dock_science_v4', 'The orbital model uses three-axis Clohessy–Wiltshire motion around a circular 420 km orbit. It advances in fixed steps. This illustrative capsule has 8,000 kg dry mass, 80 kg propellant, 400 N per axis and 220 s specific impulse. On the side chart the magenta path forecasts unpowered motion and the green arrow shows projected velocity. The 3D view also shows cross-track motion. Braking distance estimates constant thrust and excludes orbital coupling. The contact limits are classroom targets.'))
-            ), '#38bdf8',true),
+            ), '#38bdf8',true)),
 
+          h('div',{'data-iss-mission-panel':'eva',hidden:missionPick!=='eva'},
           card('🧑‍🚀 ' + __alloT('stem.spacestation.mission_eva', 'Mission 2 — Spacewalk: replace the failed pump'),
             h('div', { 'data-iss-spacewalk': '', tabIndex: -1, style: { scrollMarginTop: 54 },
               onFocusCapture: function (event) {
@@ -22073,10 +22099,12 @@ var i = 0;
                   evaS.failMsg || __alloT('stem.spacestation.eva_win', '✅ Pump secured with {pct}% consumables to spare. Real EVAs run 6-8 hours with the same discipline you just practiced: clip, verify, move, repeat — hundreds of times.').replace('{pct}', evaS.o2.toFixed(0))) : null
               )),
               renderEvaRouteVisual(),
-              renderEvaMechanics(),
+              h('details', { className: 'iss-eva-lab-fold', 'data-iss-eva-lab-fold': 'true' },
+                h('summary', null, '🔧 ' + __alloT('stem.spacestation.eva_lab_fold', 'Optional experiment: why turning a wrench turns you')),
+                renderEvaMechanics()),
               h('p', { style: { fontSize: 11, color: SOFT, marginTop: 8, lineHeight: 1.5 } },
                 __alloT('stem.spacestation.eva_science_v2', 'Debrief with a partner. How does catching a handrail change your momentum? How does bracing your boots change where the wrench’s reaction torque goes? Use one reading from each experiment as evidence.'))
-            ), '#fbbf24')
+            ), '#fbbf24'))
         );
       }
 
@@ -22858,18 +22886,40 @@ var i = 0;
                 h('span', { id: 'iss-interior-observation-readout', className: 'iss-sr-only', 'data-iss-interior-observation-readout': 'true', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
                   'Cupola camera. Approach the control, center the selected Earth target, catch the nearby rail, then hold P for one point two seconds.'),
                 h('button', { type: 'button', 'data-iss-interior-reset-route': 'true', onClick: resetNavigation }, 'Restart route'))),
+            h('div', { className: 'iss-crew-keys', 'data-iss-crew-keys': '' },
+              h('strong', null, __alloT('stem.spacestation.crew_keys_title', 'Controls')),
+              h('ul', null, [
+                [['W', 'A', 'S', 'D'], __alloT('stem.spacestation.crew_keys_move', 'float forward, back and sideways')],
+                [['R', 'F'], __alloT('stem.spacestation.crew_keys_vertical', 'float up or down')],
+                [['←', '↑', '↓', '→'], __alloT('stem.spacestation.crew_keys_look', 'look around')],
+                [['Q', 'E'], __alloT('stem.spacestation.crew_keys_roll', 'roll')],
+                [['Space'], __alloT('stem.spacestation.crew_keys_rail', 'grab or let go of a rail')]
+              ].concat(({
+                harmony: [[['X'], __alloT('stem.spacestation.crew_keys_x', 'catch a loose item, then stow it')], [['B'], __alloT('stem.spacestation.crew_keys_b', 'clip the cargo bag')]],
+                unity: [[['C'], __alloT('stem.spacestation.crew_keys_c', 'catch the pouch, then secure it')]],
+                destiny: [[['V'], __alloT('stem.spacestation.crew_keys_v', 'hold to dose the wick')]],
+                tranquility: [[['T'], __alloT('stem.spacestation.crew_keys_t', 'hold the torque tool')]],
+                cupola: [[['P'], __alloT('stem.spacestation.crew_keys_p', 'hold to lock the camera frame')]]
+              })[room.id] || []).map(function (row, i) {
+                return h('li', { key: i, className: i > 4 ? 'iss-crew-key-room' : null }, h('span', { className: 'iss-crew-key-caps' }, row[0].map(function (k) { return h('kbd', { key: k }, k); })), h('span', null, row[1]));
+              })),
+              h('p', null, __alloT('stem.spacestation.crew_keys_tip', 'Tap a key, then let go and coast. Only a handrail slows you down. Gold keys are this room’s job.'))),
+            h('details', { className: 'iss-crew-instructions' },
+              h('summary', null, __alloT('stem.spacestation.crew_instructions_more', 'All flight instructions')),
             h('p', { id: 'iss-interior-flight-instructions', className: 'iss-interior-instructions' },
               'Training push controls are an exploration aid. Astronauts actually translate by pushing and pulling handrails or station structure; there are no personal thrusters inside. Tap a push briefly to add velocity, release to coast with no passive braking, and move within 0.68 m of a rail before catching it. While holding a rail, one direction creates a single 10 newton-second push-off; release the direction before another push. The cyan or amber cabin arrow predicts drift, the rail ring turns green within reach, and in-world destination signs mark the forward, port, and nadir branches. Arrow keys look; W/A/S/D translate; R/F move vertically; Q/E apply roll torque; Space holds or releases a rail; X catches or secures Harmony cabin items; C catches or secures the pouch; V opens the Destiny water injector; T holds the Tranquility torque tool; P holds the Cupola camera frame lock. In Harmony, match the nearest sleeping bag, crew tablet, or damp washcloth below 0.20 m/s relative speed, catch it within 0.65 m, then rail-brace at its matching restraint and press X again. A loose item near the air return blocks the airflow cue. Match the pouch below 0.20 m/s relative speed, then brace near the marked Unity restraint. At the Destiny glovebox, stabilize, face the lower injection port, hold V, and release in the 2.7-3.3 mL target band. The wick front advances with the square root of time, while an overfill forms a bead that clings inside the glovebox instead of falling. At the Tranquility filter, face the worksite, hold a nearby rail, and hold T for 1.5 seconds. In Cupola, move within 0.95 m of the camera control, center the selected bracket, catch the nearby rail, and hold P for a 1.2-second training frame lock; releasing early blurs the frame. Release and press P again after capture to close all seven external shutters. An unbraced tool attempt applies a simplified reaction roll because weightlessness removes foot friction, not inertia. Rotation continues after release, so counter-roll before aligning the deck. Follow Harmony -> Destiny -> Unity, turn port into Tranquility, then move nadir into Cupola. Stopping and braking readouts use a simplified constant-counter-push model.'),
-            h('p', { id: 'iss-interior-transfer-instructions', className: 'iss-interior-instructions', 'data-iss-interior-transfer-instructions': 'true' }, 'Bulky hatch transfer: in Harmony, move beside the labeled bag and press B to clip its tether. The 12 kilogram bag follows behind and to your right with spring-and-damper lag. Keep both your body and the bag envelope within the 0.70 meter center clearance as you cross into Destiny; a rim clip safely resets both to Harmony staging.'),
+            h('p', { id: 'iss-interior-transfer-instructions', className: 'iss-interior-instructions', 'data-iss-interior-transfer-instructions': 'true' }, 'Bulky hatch transfer: in Harmony, move beside the labeled bag and press B to clip its tether. The 12 kilogram bag follows behind and to your right with spring-and-damper lag. Keep both your body and the bag envelope within the 0.70 meter center clearance as you cross into Destiny; a rim clip safely resets both to Harmony staging.')),
+            h('details', { className: 'iss-crew-challenges' },
+              h('summary', null, __alloFill(__alloT('stem.spacestation.crew_challenges_summary', 'Flight skill challenges · {done} of {total} complete'), { done: navigationChallengeCount, total: challenges.length })),
             h('div', { className: 'iss-nav-challenges', role: 'list', 'aria-label': __alloFill(__alloT('stem.spacestation.a11y_microgravity_crew_challenges_of_complete', 'Microgravity crew challenges. {value1} of {value2} complete.'), { value1: navigationChallengeCount, value2: challenges.length })},
               challenges.map(function (challenge) {
                 return h('div', { key: challenge.id, role: 'listitem', className: 'iss-nav-challenge' + (challenge.done ? ' is-complete' : ''), 'data-iss-nav-challenge': challenge.id },
                   h('i', { 'aria-hidden': 'true' }, challenge.done ? '\u2713' : '\u25CB'),
                   h('strong', null, challenge.title),
                   h('span', null, challenge.note));
-              })),
+              }))),
             h('p', { className: 'iss-interior-instructions', 'aria-live': 'off' },
-              'Flight log: ' + Object.keys(navigation.hatches || {}).length + ' hatch transitions / ' + Number(navigation.railGrabs || 0) + ' rail catches / ' + Number(navigation.railPushOffs || 0) + ' rail push-offs / ' + Number(navigation.collisions || 0) + ' hull contacts / ' + Number(navigation.looseHits || 0) + ' cargo contacts / ' + Number(navigation.cargoSecures || 0) + ' pouches secured / ' + Number(navigation.transferContacts || 0) + ' hatch-transfer contacts / ' + Number(navigation.transferCompletions || 0) + ' bulky transfers / ' + Number(navigation.stowCatches || 0) + ' cabin items caught / ' + Number(navigation.stowSecures || 0) + ' cabin items secured / ' + Number(navigation.stowWarnings || 0) + ' airflow warnings / ' + Number(navigation.capillaryUnderfills || 0) + ' wick underfills / ' + Number(navigation.capillaryOverflows || 0) + ' contained overflows / ' + Number(navigation.capillaryTransfers || 0) + ' wick transfers / ' + Number(navigation.worksiteReactions || 0) + ' reaction-torque events / ' + Number(navigation.worksiteServices || 0) + ' filters serviced / ' + Number(navigation.observationBlurs || 0) + ' blurred Earth frames / ' + Number(navigation.observationInterruptions || 0) + ' interrupted frame locks / ' + Number(navigation.observationCaptures || 0) + ' Earth frames captured.'),
+              (function () { var log = [[Object.keys(navigation.hatches || {}).length, 'hatch transitions'], [Number(navigation.railGrabs || 0), 'rail catches'], [Number(navigation.railPushOffs || 0), 'rail push-offs'], [Number(navigation.collisions || 0), 'hull contacts'], [Number(navigation.looseHits || 0), 'cargo contacts'], [Number(navigation.cargoSecures || 0), 'pouches secured'], [Number(navigation.transferContacts || 0), 'hatch-transfer contacts'], [Number(navigation.transferCompletions || 0), 'bulky transfers'], [Number(navigation.stowCatches || 0), 'cabin items caught'], [Number(navigation.stowSecures || 0), 'cabin items secured'], [Number(navigation.stowWarnings || 0), 'airflow warnings'], [Number(navigation.capillaryUnderfills || 0), 'wick underfills'], [Number(navigation.capillaryOverflows || 0), 'contained overflows'], [Number(navigation.capillaryTransfers || 0), 'wick transfers'], [Number(navigation.worksiteReactions || 0), 'reaction-torque events'], [Number(navigation.worksiteServices || 0), 'filters serviced'], [Number(navigation.observationBlurs || 0), 'blurred Earth frames'], [Number(navigation.observationInterruptions || 0), 'interrupted frame locks'], [Number(navigation.observationCaptures || 0), 'Earth frames captured']].filter(function (e) { return e[0] > 0; }); return 'Flight log: ' + (log.length ? log.map(function (e) { return e[0] + ' ' + e[1]; }).join(' / ') + '.' : __alloT('stem.spacestation.crew_log_empty', 'nothing yet. Your hatch crossings, rail catches and jobs will appear here.')); })()),
             h('div', { className: 'iss-discovery-row', role: 'group', 'aria-label': __alloFill(__alloT('stem.spacestation.a11y_inspect_details_in', 'Inspect details in {value1}'), { value1: room.name })},
               room.discoveries.map(function (spot, index) {
                 var active = selectedDiscovery === index;
@@ -23395,7 +23445,7 @@ var i = 0;
               h('div', { style: { minWidth: 150, textAlign: 'right' } }, h('strong', { style: { color: completed === INTERIOR_ROOMS.length ? '#4ade80' : '#7dd3fc', fontSize: 15 } }, completed + ' / ' + INTERIOR_ROOMS.length + ' jobs'), h('div', { style: { height: 7, marginTop: 5, borderRadius: 9, overflow: 'hidden', background: '#0f172a', border: '1px solid #334155' } }, h('div', { style: { width: (completed / INTERIOR_ROOMS.length * 100) + '%', height: '100%', background: completed === INTERIOR_ROOMS.length ? '#22c55e' : '#0ea5e9', transition: 'width .25s ease' } }))))),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, margin: '-4px 0 12px' } },
             h('div', { role: 'status', 'aria-label': __alloT('stem.spacestation.a11y_crew_shift_progress', 'Crew shift progress'), style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
-              [['🚪', visitedCount + '/5', 'rooms visited'], ['🔎', inspectedCount + '/10', 'details inspected'], ['✓', completed + '/5', 'jobs complete']].map(function (item, i) { return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: 5, padding: '5px 8px', borderRadius: 20, background: 'rgba(2,6,23,.42)', border: '1px solid #334155', color: TEXT, fontSize: 10.5 } }, h('span', { 'aria-hidden': 'true' }, item[0]), h('strong', { style: { color: '#7dd3fc' } }, item[1]), h('span', { style: { color: SOFT } }, item[2])); })),
+              [['🚪', visitedCount + '/5', 'rooms visited'], ['🔎', inspectedCount + '/10', 'details inspected']].map(function (item, i) { return h('div', { key: i, style: { display: 'flex', alignItems: 'center', gap: 5, padding: '5px 8px', borderRadius: 20, background: 'rgba(2,6,23,.42)', border: '1px solid #334155', color: TEXT, fontSize: 10.5 } }, h('span', { 'aria-hidden': 'true' }, item[0]), h('strong', { style: { color: '#7dd3fc' } }, item[1]), h('span', { style: { color: SOFT } }, item[2])); })),
             h('div', { role: 'group', 'aria-label': __alloT('stem.spacestation.a11y_learning_guidance_level', 'Learning guidance level'), style: { display: 'flex', gap: 4, padding: 3, borderRadius: 9, background: '#0f172a', border: '1px solid #334155' } },
               [['guided', '🧭 Guided'], ['independent', '🎯 Independent']].map(function (mode) { var active = guided ? mode[0] === 'guided' : mode[0] === 'independent'; return h('button', { key: mode[0], type: 'button', 'aria-pressed': active, onClick: function () { upd({ interiorGuided: mode[0] === 'guided' }); }, style: { padding: '5px 8px', borderRadius: 6, border: 'none', background: active ? '#0ea5e9' : 'transparent', color: active ? '#04121f' : SOFT, fontSize: 10.5, fontWeight: 800, cursor: 'pointer' } }, mode[1]); }))
           ),
@@ -24328,9 +24378,13 @@ var i = 0;
             h('div', { className: 'iss-replay-lane', role: 'group', 'aria-label': __alloT('stem.spacestation.a11y_mission_replay_events', 'Mission replay events') }, replayEvents.map(function (event) { var on = Math.abs(orbitMinute - event.minute) < 1e-7; return h('button', { key: event.label, type: 'button', 'data-iss-replay-event': event.minute, 'aria-pressed': on, onClick: function () { upd({ opsOrbitMinute: event.minute, opsInspection: null, opsIntegratedSeekToken: !d.opsIntegratedSeekToken }); } }, h('i', { 'aria-hidden': 'true' }), h('strong', null, 'T+' + event.minute), h('span', null, event.label), h('small', null, event.note)); })));
         }        function statusBox(title, value, note, color) { return h('div', { className: 'iss-ops-control' }, h('div', { style: { color: SOFT, fontSize: 8.5, fontWeight: 850, letterSpacing: .8, textTransform: 'uppercase' } }, title), h('strong', { style: { display: 'block', marginTop: 4, color: color, fontSize: 18 } }, value), h('div', { style: { marginTop: 4, color: SOFT, fontSize: 9.5, lineHeight: 1.45 } }, note)); }
         function renderIntegrated() {
-          return h('div', null, renderTelemetry(), renderOpsForecast(orbitForecast, sunlightMinutes, orbitMinute, orbitCursor, opsScenario === 'nominal' ? null : nominalForecast), renderEventSchedule(), h('div', { className: 'iss-ops-grid' },
+          // Setup sits beside the rule cards it changes, not below the forecast.
+          return h('div', null,
+            h('p', { className: 'iss-ops-setup-label' }, h('strong', null, __alloT('stem.spacestation.ops_setup_title', 'Station setup')), ' ', __alloT('stem.spacestation.ops_setup_note', 'Move a slider, then watch the flight-rule cards above and the systems diagram below.')),
+            h('div', { className: 'iss-ops-grid' },
             opsControl('iss-ops-crew','Crew aboard',crew,3,11,1,' people','#7dd3fc','opsCrew'), opsControl('iss-ops-research','Research load',research,0,100,5,'%','#a78bfa','opsResearch'),
             opsControl('iss-ops-angle','Solar-array alignment',arrayAngle,0,90,1,'°','#fbbf24','opsArrayAngle'), opsControl('iss-ops-battery','Battery state',battery,0,100,1,'%','#4ade80','opsBattery')),
+            renderTelemetry(), renderOpsForecast(orbitForecast, sunlightMinutes, orbitMinute, orbitCursor, opsScenario === 'nominal' ? null : nominalForecast), renderEventSchedule(),
             renderTrialNotebook());
         }
         function renderTelemetry() {
@@ -25855,7 +25909,9 @@ var i = 0;
             h('div',{className:'iss-water-outcome iss-debris-comparison','data-debris-reference-kind':comparison.pinned?'saved':'compact'},
               h('div',{className:'iss-water-chart-heading'},h('h4',{id:'iss-debris-compare-title',tabIndex:-1,className:'iss-debris-anchor'},'Compare shield designs'),h('button',{type:'button','data-debris-compare':true,'aria-pressed':compare,onClick:function(){upd({opsDebrisCompare:!compare});}},compare?'Hide reference':'Show reference')),
               renderPairedShots(),
-              renderDetector(),
+              h('details',{className:'iss-deep-fold','data-debris-detector-fold':true,open:d.opsDebrisDetectorOpen===true,onToggle:function(e){var o=e.currentTarget.open;if(o!==(d.opsDebrisDetectorOpen===true))upd({opsDebrisDetectorOpen:o});}},
+                h('summary',null,'🔬 '+__alloT('stem.spacestation.debris_detector_fold','Go deeper: measure the same patch of space in both designs')),
+                renderDetector()),
                 h('div',{className:'iss-debris-footprint-summary'},h('div',{className:'iss-debris-footprint-key'},h('span',null,'Current design'),compare?h('span',null,comparison.pinned?'Saved reference':'2 cm reference'):null),
                   h('strong',null,(model.wallRadius*2000).toFixed(1)+' mm current footprint diameter'),h('p',null,'Normal kinetic energy per footprint area: '+fluence(model.fluence)+' J/cm² at '+c.gap.toFixed(0)+' cm standoff. This area average cannot resolve individual fragment loads.'),
                   compare?h('p',{'data-debris-comparison':true},comparison.pinned?'Saved reference: '+(reference.wallRadius*2000).toFixed(1)+' mm diameter and '+fluence(reference.fluence)+' J/cm². The current design has '+Math.abs(100*(comparison.fluenceRatio-1)).toFixed(1)+'% '+(comparison.fluenceRatio<=1?'less':'more')+' normal energy per area. Incoming energy is '+factor(comparison.energyRatio)+' the reference.':'Same particle and bumper, 2 cm gap: '+(reference.wallRadius*2000).toFixed(1)+' mm diameter and '+fluence(reference.fluence)+' J/cm². Your footprint covers '+comparison.areaRatio.toFixed(2)+'× the area; '+(100*(1-comparison.fluenceRatio)).toFixed(1)+'% less normal energy per area. Total energy and momentum are unchanged.'):null,
@@ -26046,7 +26102,7 @@ var i = 0;
             card('Approach discipline', h('div', null,
               h('p', { style: { color: TEXT, fontSize: 12.5, lineHeight: 1.6 } }, 'Real vehicles pause at planned hold points so controllers can verify navigation, alignment, closing-rate trend, and vehicle health before proceeding. Exact ranges and rules depend on the vehicle and mission.'),
               h('div', { className: 'iss-ops-grid' }, statusBox('Soft-capture limit', '≤ 0.60 m/s', 'This simulator’s training envelope; actual vehicle limits vary.', '#4ade80'), statusBox('Abort corridor', 'Always open', 'A safe retreat path is part of every approach.', '#fbbf24')),
-              h('button', { type: 'button', onClick: function () { upd({ tab: 'missions' }); }, style: { marginTop: 9, padding: '8px 13px', borderRadius: 9, border: '1px solid #38bdf8', background: 'rgba(56,189,248,.14)', color: '#bae6fd', fontWeight: 900, cursor: 'pointer' } }, '🚀 Open the docking simulator')), '#38bdf8'));
+              h('button', { type: 'button', onClick: function () { jumpToTab({ tab: 'missions', missionPick: 'dock' }); }, style: { marginTop: 9, padding: '8px 13px', borderRadius: 9, border: '1px solid #38bdf8', background: 'rgba(56,189,248,.14)', color: '#bae6fd', fontWeight: 900, cursor: 'pointer' } }, '🚀 Open the docking simulator')), '#38bdf8'));
         }
         var content=mode==='power'?renderPower():mode==='eclss'?renderEclss():mode==='thermal'?renderThermal():mode==='attitude'?renderAttitude():mode==='debris'?renderDebris():mode==='human'?renderHuman():mode==='emergency'?renderEmergency():mode==='rendezvous'?renderRendezvous():renderIntegrated();
         return h('div',{'data-iss-operations':mode},
@@ -26122,7 +26178,17 @@ var i = 0;
               h('span', { className: 'iss-ops-rule-inspect' }, cue)));
           })),
           renderRuleStatus(),
-          h('div',{className:'iss-ops-modes',role:'group','aria-label':__alloT('stem.spacestation.a11y_operations_simulation', 'Operations simulation')},modes.map(function(m){var on=mode===m[0];return h('button',{className:'iss-ops-mode',key:m[0],type:'button','aria-pressed':on,onClick:function(){setMode(m[0]);},style:{borderRadius:9,border:'1px solid '+(on?'#38bdf8':'#334155'),background:on?'rgba(14,165,233,.18)':PANEL,color:on?'#bae6fd':TEXT,fontSize:10.5,fontWeight:850,cursor:'pointer'}},m[1]+' '+m[2]);})),renderInspection(),renderLabNotebook(),content,
+          h('div',{className:'iss-ops-modes',role:'group','aria-label':__alloT('stem.spacestation.a11y_operations_simulation', 'Operations simulation')},modes.map(function(m){var on=mode===m[0];return h('button',{className:'iss-ops-mode',key:m[0],type:'button','aria-pressed':on,onClick:function(){setMode(m[0]);},style:{borderRadius:9,border:'1px solid '+(on?'#38bdf8':'#334155'),background:on?'rgba(14,165,233,.18)':PANEL,color:on?'#bae6fd':TEXT,fontSize:10.5,fontWeight:850,cursor:'pointer'}},m[1]+' '+m[2]);})),
+          (function () {
+            var sysId = { power: 'power', thermal: 'thermal', attitude: 'attitude', debris: 'debris', human: 'body', eclss: d.opsEclssLab === 'water' ? 'water' : 'air' }[mode];
+            var sysIndex = -1; SYSTEMS.forEach(function (s3, i) { if (s3.id === sysId) sysIndex = i; });
+            if (sysIndex < 0) return null;
+            return h('div', { className: 'iss-cross-link', 'data-iss-ops-to-sys': sysId },
+              h('span', null, __alloT('stem.spacestation.ops_to_sys_note', 'New to this system? Learn how it works first.')),
+              h('button', { type: 'button', onClick: function () { jumpToTab({ tab: 'systems', sysIdx: sysIndex, sysStep: 0 }); } },
+                '📖 ' + __alloFill(__alloT('stem.spacestation.ops_to_sys', 'Learn it in Systems: {name}'), { name: SYSTEMS[sysIndex].name })));
+          })(),
+          renderInspection(),renderLabNotebook(),content,
           h('div',{className:'iss-ops-debrief'},h('strong',{style:{color:'#7dd3fc',fontSize:11}},'FLIGHT DIRECTOR DEBRIEF'),h('p',{style:{margin:'5px 0 0',color:TEXT,fontSize:11.5,lineHeight:1.55}},violatedRules.length?trialText('debrief_check', 'Flight rules to check: ')+violatedRules.map(function(rule){return rule.label;}).join(', ')+'. '+concernCopy:trialText('debrief_go', 'All five modeled flight rules pass for this setup. Record a baseline, change one control and compare the evidence. These classroom rules do not certify real spacecraft safety.')),(Array.isArray(d.opsLog) ? d.opsLog.filter(function(entry){return typeof entry==='string';}) : []).length?h('div',{className:'iss-ops-log',role:'log'},d.opsLog.filter(function(entry){return typeof entry==='string';}).slice(-5).map(function(entry,i){return h('div',{key:i},entry);})):null));
       }
       // ── Tabs ──
@@ -26785,7 +26851,35 @@ var i = 0;
         // aria-pressed, so nothing read as current. Same shape as TAB_IDS.
         var MAP_VIEW_IDS = ['overview', 'truss', 'labs', 'russian', 'nadir'];
         var mapView = MAP_VIEW_IDS.indexOf(d.mapView) !== -1 ? d.mapView : 'overview';
-        return h('div', { 'data-iss-map': '' },
+        // One lab at a time under the model. Hidden labs stay MOUNTED: the
+        // scene loop finds its panels by data attribute every frame.
+        var MAP_LABS = [
+          ['parts', '🧭', __alloT('stem.spacestation.map_lab_parts', 'Explore parts'), __alloT('stem.spacestation.map_lab_parts_goal', 'Pick a module, read its field guide, then open the hatch to go inside.')],
+          ['camera', '🔭', __alloT('stem.spacestation.map_lab_camera', 'Close-ups'), __alloT('stem.spacestation.map_lab_camera_goal', 'Fly the camera to hardware and visiting spacecraft outside the station.')],
+          ['arm', '🦾', __alloT('stem.spacestation.map_lab_arm', 'Robotic arm'), __alloT('stem.spacestation.map_lab_arm_goal', 'Turn on the arm, then reach, fold and reposition it.')],
+          ['arrays', '🔆', __alloT('stem.spacestation.map_lab_arrays', 'Solar arrays'), __alloT('stem.spacestation.map_lab_arrays_goal', 'Point the wings and watch how much sunlight they catch.')],
+          ['sunlight', '🌗', __alloT('stem.spacestation.map_lab_sunlight', 'Sunlight & eclipse'), __alloT('stem.spacestation.map_lab_sunlight_goal', 'Follow one orbit through daylight and Earth’s shadow.')],
+          ['heat', '🌡️', __alloT('stem.spacestation.map_lab_heat', 'Heat flow'), __alloT('stem.spacestation.map_lab_heat_goal', 'Change the heat load and see how the radiators get rid of it.')],
+          ['motion', '➰', __alloT('stem.spacestation.map_lab_motion', 'Surface motion'), __alloT('stem.spacestation.map_lab_motion_goal', 'Trace how one point on a moving panel travels.')]
+        ];
+        var MAP_LAB_IDS = MAP_LABS.map(function (lab) { return lab[0]; });
+        var mapLab = MAP_LAB_IDS.indexOf(d.mapLab) !== -1 ? d.mapLab : 'parts';
+        var mapLabInfo = MAP_LABS[MAP_LAB_IDS.indexOf(mapLab)];
+        function mapStageCanvas() { return document.querySelector('.iss-station-stage canvas'); }
+        function chooseMapLab(id, reveal) {
+          // Unhide now so a same-tick focus or scroll (the field guide jump) lands.
+          var box = document.querySelector('[data-iss-map-lab="' + id + '"]');
+          if (box) box.hidden = false;
+          // The heat view recolours the whole station, so it belongs to its lab.
+          var cv = mapStageCanvas();
+          if (cv && cv._issThermalState && cv._issSetThermal && (id === 'heat') !== !!cv._issThermalState().enabled) cv._issSetThermal({ enabled: id === 'heat' });
+          if (id !== mapLab) upd({ mapLab: id });
+          if (reveal && box && box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+        }
+        function mapLabBox(id) {
+          return h.apply(null, ['div', { key: id, 'data-iss-map-lab': id, hidden: mapLab !== id, role: 'region', 'aria-label': MAP_LABS[MAP_LAB_IDS.indexOf(id)][2] }].concat(Array.prototype.slice.call(arguments, 1)));
+        }
+        return h('div', { 'data-iss-map': '', 'data-iss-map-active-lab': mapLab },
           // The station comes FIRST on this tab — before instructions, before
           // any button. It is the landing view of the whole tool, so the first
           // thing on screen should be the thing itself.
@@ -26896,14 +26990,6 @@ var i = 0;
             var root = event.currentTarget.closest('.iss-root'), cv = root && root.querySelector('.iss-station-stage canvas');
             if (cv && cv._issFocusModule) { cv._issFocusModule(cv._issWantSel); cv.focus({ preventScroll: true }); }
           } }, ''),
-          h(IssMapInvestigation,{React:React,module:selModule,
-            readGuide:function(practice){setGuideReadRequest({practice:practice});},
-            select:function(id){
-              setGuideReadRequest({});
-              upd({selModule:id});markSeen('seenModules',id);
-            }}),
-          renderMapArmStage(),
-          renderMapArmReference(),
           h('div', { className: 'iss-motion-clock', 'data-iss-motion-clock': '', role: 'group', 'aria-label': __alloT('stem.spacestation.map_clock_controls', 'Simulation clock controls') },
             h('span', { className: 'iss-motion-clock-label' }, __alloT('stem.spacestation.map_clock_title', 'SIMULATION CLOCK')),
             h('button', { type: 'button', 'data-iss-live-play': '', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issLightingState) cv._issSetLighting({ playing: !cv._issLightingState().playing }); } }, __alloT('stem.spacestation.map_light_play', 'Play orbit')),
@@ -26911,9 +26997,23 @@ var i = 0;
               h('select', { 'data-iss-live-rate': '', defaultValue: '60', onChange: function (event) { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSetLighting) cv._issSetLighting({ rate: event.target.value }); } },
                 [.1, 1, 10, 60, 180].map(function (rate) { return h('option', { key: rate, value: String(rate) }, rate === 1 ? __alloT('stem.spacestation.map_clock_realtime', '1× · real time') : rate + '×'); }))),
             h('button', { type: 'button', 'data-iss-step-second': '', 'aria-label': __alloT('stem.spacestation.map_clock_step_label', 'Pause and advance one simulated second'), onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issStepLighting) cv._issStepLighting(1); } }, __alloT('stem.spacestation.map_clock_step', '+1 s')),
-            h('span', { className: 'iss-motion-clock-note' }, __alloT('stem.spacestation.map_clock_note', 'Orbit and joints share simulated time.'))),
-          h(issPowerShift, { React: React }),
-          renderMapArm(),
+            h('span', { className: 'iss-motion-clock-note' }, __alloT('stem.spacestation.map_clock_note_shared', 'One clock for every lab on this page.'))),
+          h('div', { className: 'iss-map-controls', role: 'group', 'aria-label': __alloT('stem.spacestation.a11y_3d_station_view_controls', '3D station view controls') },
+            [['overview','◉ Overview'],['truss','↔ Truss'],['labs','⚗ Labs'],['russian','★ Russian segment'],['nadir','🌍 Earth-facing']].map(function (view) { var on = mapView === view[0]; return h('button', { key: view[0], type: 'button', 'data-iss-camera-view': view[0], 'aria-pressed': on, onClick: function () { upd({ mapView: view[0] }); var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSetView) cv._issSetView(view[0]); } }, view[1]); }),
+            h('button', { type: 'button', 'data-iss-focus-module': d.selModule, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFocusModule) cv._issFocusModule(d.selModule); } }, '◎ Center ' + selModule.name.split(' (')[0]),
+            h('button', { type: 'button', 'data-iss-cutaway': 'true', 'aria-pressed': !!d.mapCutaway, onClick: function () { upd({ mapCutaway: !d.mapCutaway }); } }, d.mapCutaway ? '◫ Cutaway ON' : '▣ Isolate selected module')),
+          h('details', { className: 'iss-map-howto' },
+            h('summary', null, __alloT('stem.spacestation.map_howto', 'How to move around the 3-D model')),
+            h('p', { id: 'iss-map-instructions' },
+              __alloT('stem.spacestation.map_intro', 'A schematic (not to scale) 3-D map of the real station, showing an illustrative Dragon at Harmony, Progress at Zvezda and Cygnus berthed at Unity. This is a historical teaching arrangement, not a live visitor manifest. Drag or use the arrow keys to orbit the camera. Choose Pan to slide the view with one finger or the mouse, or hold Shift while dragging or using arrow keys. Pinch or use plus and minus to zoom, and press F to center the selected module. Focus the canvas to use the scroll wheel for zoom. Home returns to the overview. Camera movement preserves the station’s attitude and lighting. The module buttons provide an equivalent non-canvas inspection path.')),
+            h('p', { className: 'iss-map-earth-note' },
+              __alloT('stem.spacestation.earth_note', 'About the planet below: the coastlines are real, drawn from the public-domain Natural Earth dataset, and the city lights sit at the real coordinates of major metropolitan areas. The surface colouring, sea ice and cloud bands are schematic — a picture of where deserts, storm tracks and ice tend to be, not measured data. The station is drawn hanging above the globe rather than at a real point on its path; for where it actually flies, open Orbit Lab and look at the ground track.'))),
+          h(IssMapInvestigation,{React:React,module:selModule,
+            readGuide:function(practice){chooseMapLab('parts');setGuideReadRequest({practice:practice});},
+            select:function(id){
+              setGuideReadRequest({});
+              upd({selModule:id});markSeen('seenModules',id);
+            }}),
           h('div', { className: 'iss-curvature-stage-key', 'data-iss-curvature-stage-key': '', hidden: true },
             h('strong', null, __alloT('stem.spacestation.map_light_curvature_stage', 'Emerald · local curve')),
             h('span', null, __alloT('stem.spacestation.map_light_curvature_stage_radius', 'Radius '), h('strong', { 'data-iss-curvature-stage-radius': '' }, '—'), __alloT('stem.spacestation.map_light_curvature_stage_units', ' scene units')),
@@ -26932,17 +27032,6 @@ var i = 0;
             h('span', { className: 'iss-motion-key-total' }, __alloT('stem.spacestation.motion_total_key', 'White · combined')),
             h('span', { className: 'iss-motion-key-rotation', 'data-iss-motion-component-key': '' }, __alloT('stem.spacestation.motion_rotation_key', 'Rose · rotation')),
             h('span', { className: 'iss-motion-key-feather', 'data-iss-motion-component-key': '' }, __alloT('stem.spacestation.motion_feather_key', 'Green · feather'))),
-          h('div', { className: 'iss-map-controls', role: 'group', 'aria-label': __alloT('stem.spacestation.a11y_3d_station_view_controls', '3D station view controls') },
-            [['overview','◉ Overview'],['truss','↔ Truss'],['labs','⚗ Labs'],['russian','★ Russian segment'],['nadir','🌍 Earth-facing']].map(function (view) { var on = mapView === view[0]; return h('button', { key: view[0], type: 'button', 'data-iss-camera-view': view[0], 'aria-pressed': on, onClick: function () { upd({ mapView: view[0] }); var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSetView) cv._issSetView(view[0]); } }, view[1]); }),
-            h('button', { type: 'button', 'data-iss-focus-module': d.selModule, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFocusModule) cv._issFocusModule(d.selModule); } }, '◎ Center ' + selModule.name.split(' (')[0]),
-            h('button', { type: 'button', 'data-iss-cutaway': 'true', 'aria-pressed': !!d.mapCutaway, onClick: function () { upd({ mapCutaway: !d.mapCutaway }); } }, d.mapCutaway ? '◫ Cutaway ON' : '▣ Isolate selected module')),
-          h('div', { className: 'iss-joint-handles-panel', 'data-iss-joint-handles-panel': '', role: 'group', 'aria-label': __alloT('stem.spacestation.map_light_joint_controls', '3D array pointing controls') },
-            h('button', { type: 'button', 'data-iss-joint-handles-toggle': '', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSetJointHandles) cv._issSetJointHandles(); } }, __alloT('stem.spacestation.map_light_joint_toggle', '3D array handles')),
-            h('span', { 'data-iss-joint-handles-status': '', role: 'status' }, __alloT('stem.spacestation.map_light_joint_off', 'Show handles to command the arrays directly in the 3D view.')),
-            h('div', { 'data-iss-joint-handles-help': '', hidden: true },
-              h('span', { className: 'iss-joint-rotation-key' }, __alloT('stem.spacestation.map_light_joint_r_key', 'R · Rotation around the truss')),
-              h('span', { className: 'iss-joint-feather-key' }, __alloT('stem.spacestation.map_light_joint_f_key', 'F · Feather, limited to ±90°')),
-              h('p', { id: 'iss-joint-handle-help' }, __alloT('stem.spacestation.map_light_joint_help', 'Drag a handle around its ring, or focus it and use arrow keys: 1° per step, Shift for 0.1°, Home for zero. Grabbing pauses time. Editing sets a held command and closes the forecast. With motor limits enabled, actual panels keep their position and velocity; Play orbit to watch them respond. Rings show schematic joint commands, not physical hardware.')))),
           h('style', null,
             '.iss-station-stage .iss-stage-hud,.iss-station-stage .iss-radiator-caption,.iss-station-stage .iss-stage-help,.iss-station-stage .iss-orientation-widget{z-index:4}',
             '@media(forced-colors:active){.iss-station-stage .iss-module-marker [data-iss-selection-backing]{stroke:Canvas}.iss-station-stage .iss-module-marker [data-iss-selection-brackets]{stroke:Highlight}}',
@@ -26951,88 +27040,121 @@ var i = 0;
             '.iss-station-stage .iss-module-marker{display:block;left:0;top:0;transform:none;transition:none;pointer-events:none;opacity:0}.iss-station-stage .iss-module-marker>svg{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;overflow:visible;pointer-events:none}.iss-station-stage .iss-module-marker>span{position:absolute;display:block;box-sizing:border-box;max-width:calc(100% - 20px);padding:7px 10px;border:1px solid #d7af42;border-radius:7px;background:rgba(6,18,28,.94);color:#fff0b0;font:750 13px/1.4 system-ui;white-space:normal;overflow-wrap:anywhere;box-shadow:0 3px 12px rgba(0,0,0,.25)}.iss-station-stage .iss-hover-name{box-sizing:border-box;max-width:calc(100% - 20px);padding:7px 10px;transform:none;white-space:normal;overflow-wrap:anywhere;border:1px solid #648ba4;background:rgba(5,19,32,.95);color:#e5f5ff;font:650 12px/1.4 system-ui;transition:none;pointer-events:none}.iss-selection-return{display:block;min-height:44px;max-width:100%;margin:10px 0;padding:10px 14px;border:1px solid #d7af42;border-radius:9px;color:#fff0b0;background:#1d3042;font:700 13px/1.5 system-ui;text-align:left;cursor:pointer}.iss-selection-return[hidden]{display:none!important}.iss-selection-return:focus-visible{outline:3px solid #fde68a;outline-offset:3px}@media(forced-colors:active){.iss-selection-return,.iss-station-stage .iss-module-marker>span,.iss-station-stage .iss-hover-name{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-station-stage .iss-module-marker path{stroke:CanvasText}.iss-station-stage .iss-module-marker circle{fill:CanvasText}.iss-selection-return:focus-visible{outline-color:Highlight}}',
             '.iss-radiator-caption.iss-visitor-caption span{font:600 11px/1.5 system-ui;letter-spacing:0}.iss-visitor-caption[hidden]{display:none!important}@media(max-width:520px){.iss-radiator-caption.iss-visitor-caption strong{font-size:12px}.iss-radiator-caption.iss-visitor-caption span{font-size:10px}}',
             '.iss-visitor-tools{margin-top:16px;padding-top:15px;border-top:1px solid #436176}.iss-visitor-tools h4{margin:0;color:#e4f2ff;font-size:14px}.iss-visitor-tools>p{margin:6px 0 12px;color:#b8cfdf;font-size:12px;line-height:1.6}.iss-visitor-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.iss-camera-tools .iss-visitor-actions button{display:block;min-height:62px;text-align:left;padding:12px 14px}.iss-visitor-actions strong{display:block;font-size:14px;line-height:1.4}.iss-visitor-actions span{display:block;margin-top:4px;font-size:11px;line-height:1.5;color:#b5cedd}.iss-visitor-actions button:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.iss-visitor-actions button[aria-pressed=true]{box-shadow:inset 3px 0 #67e8f9}@media(max-width:600px){.iss-visitor-actions{grid-template-columns:1fr}.iss-camera-tools .iss-visitor-actions button{min-height:58px}}@media(forced-colors:active){.iss-visitor-tools{border-color:CanvasText}.iss-visitor-actions button[aria-pressed=true]{outline:2px solid Highlight;box-shadow:none}}'),
-          h('div', { id: 'iss-map-camera-tools', className: 'iss-camera-tools', 'data-iss-camera-tools': '', role: 'group', 'aria-label': __alloT('stem.spacestation.camera_inspection_controls', 'Camera inspection controls') },
-            h('div', { className: 'iss-camera-tools-heading' },
-              h('span', { 'data-iss-camera-target': '', role: 'status' }, __alloT('stem.spacestation.camera_orbit_station', 'Orbiting the station')),
-              h('span', null, __alloT('stem.spacestation.camera_physics_fixed', 'View changes preserve orbital physics'))),
-            h('div', { className: 'iss-camera-drag-tools', role: 'group', 'aria-label': __alloT('stem.spacestation.camera_drag_mode', 'Camera drag action') },
-              h('span', null, __alloT('stem.spacestation.camera_drag_label', 'Dragging')),
-              h('button', { type: 'button', 'data-iss-camera-drag': 'orbit', 'aria-pressed': true, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSetCameraDrag) cv._issSetCameraDrag('orbit'); } }, __alloT('stem.spacestation.camera_drag_orbit', '↻ Orbit')),
-              h('button', { type: 'button', 'data-iss-camera-drag': 'pan', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSetCameraDrag) cv._issSetCameraDrag('pan'); } }, __alloT('stem.spacestation.camera_drag_pan', '↔ Pan')),
-              h('span', { className: 'iss-camera-pan-tip' }, __alloT('stem.spacestation.camera_pan_tip', 'Shift + drag or Shift + arrow keys also pans.'))),
-            h('div', { className: 'iss-camera-tools-actions' },
-              h('button', { type: 'button', 'data-iss-camera-fit': 'station', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera('station'); } }, __alloT('stem.spacestation.camera_fit_station', 'Fit station')),
-              h('button', { type: 'button', 'data-iss-camera-fit': 'array', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera('array'); } }, __alloT('stem.spacestation.camera_fit_array', 'Inspect array pair')),
-              h('button', { type: 'button', 'data-iss-camera-fit': 'ams02', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera('ams02'); } }, 'Inspect AMS-02'),
-              h('button', { type: 'button', 'data-iss-camera-fit': 'kibo-ef', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('kibo-ef'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Kibo platform'),
-              h('button', { type: 'button', 'data-iss-camera-fit': 'comms', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('comms'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Z1 antenna'),
-              h('button', { type: 'button', 'data-iss-camera-fit': 'zvezda-arrays', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('zvezda-arrays'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Zvezda wings'),
-              h('button', { type: 'button', 'data-iss-camera-fit': 'quest-exterior', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('quest-exterior'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Quest'),
-              h('button', { type: 'button', 'data-iss-camera-fit': 'cupola', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('cupola'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Cupola'),
-              h('button', { type: 'button', 'data-iss-camera-fit': 'grapple', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('grapple'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect grapple hand'),
-              ['a', 'b'].map(function (side) { return h('button', { key: side, type: 'button', 'data-iss-camera-fit': 'radiator-' + side, 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera('radiator-' + side); } }, side === 'a' ? __alloT('stem.spacestation.camera_inspect_radiator_a', 'Inspect radiator A') : __alloT('stem.spacestation.camera_inspect_radiator_b', 'Inspect radiator B')); }),
-              h('button', { type: 'button', 'data-iss-map-thermal-toggle': '', 'aria-pressed': false, 'aria-controls': 'iss-map-thermal-controls', onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issThermalState) cv._issSetThermal({ enabled: !cv._issThermalState().enabled }); } }, __alloT('stem.spacestation.map_heat_toggle', 'Heat flow')),
-              h('button', { type: 'button', 'data-iss-camera-zoom': 'in', onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issCameraZoom) cv._issCameraZoom(.88); } }, __alloT('stem.spacestation.camera_zoom_in', '+ Zoom in')),
-              h('button', { type: 'button', 'data-iss-camera-zoom': 'out', onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issCameraZoom) cv._issCameraZoom(1 / .88); } }, __alloT('stem.spacestation.camera_zoom_out', '− Zoom out')),
-              h('button', { type: 'button', 'data-iss-camera-reset': '', onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); upd({ mapView: 'overview' }); if (cv && cv._issSetView) cv._issSetView('overview'); } }, __alloT('stem.spacestation.camera_reset_view', 'Reset view')),
-              h('button', { type: 'button', 'data-iss-light-guides': '', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issCameraState) cv._issSetGuides(!cv._issCameraState().guides); } }, __alloT('stem.spacestation.camera_guides', 'Sun & panel guides'))),
-            h('div', { className: 'iss-visitor-tools', role: 'group', 'aria-label': __alloT('stem.spacestation.visitor_controls', 'Inspect visiting spacecraft') },
-              h('h4', null, __alloT('stem.spacestation.visitor_title', 'Inspect a visiting spacecraft')),
-              h('p', null, __alloT('stem.spacestation.visitor_scope', 'Schematic visiting craft. Dragon and Progress are docked; Cygnus is berthed.')),
-              h('div', { className: 'iss-visitor-actions' }, ISS_VISITING_CRAFT.map(function (craft) {
-                return h('button', { key: craft.id, type: 'button', 'data-iss-camera-fit': craft.id, 'aria-pressed': false,
-                  onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera(craft.id); } },
-                  h('strong', null, craft.name), h('span', null, __alloT('stem.spacestation.visitor_' + craft.id + '_port', craft.portLabel)));
-              }))),
-            h('p', { className: 'iss-camera-fit-note', 'data-iss-camera-fit-note': '', hidden: true }, ''),
-            h('div', { className: 'iss-camera-guide-key', 'data-iss-guide-key': '', hidden: true },
-              h('span', { className: 'iss-guide-sun' }, __alloT('stem.spacestation.camera_guide_sun', '↗ To Sun')),
-              h('span', { className: 'iss-guide-normal' }, __alloT('stem.spacestation.camera_guide_normal', '↗ Array face normal')),
-              h('span', null, __alloT('stem.spacestation.camera_guide_angle', 'White arc: angle between directions'))),
-            h('details', { className: 'iss-compass-help', 'data-iss-compass-help': '' },
-              h('summary', null, __alloT('stem.spacestation.compass_help_title', 'Read the 3D compass')),
-              h('p', null, __alloT('stem.spacestation.compass_help_projection', 'The compass follows the station axes as you orbit the camera. Arrows shorten when they point along your line of sight. A dot means the positive axis points toward you; a cross means it points away. Dashed arrows tilt away from you.')),
-              h('ul', null,
-                h('li', null, h('b', null, '+X'), ' · ', __alloT('stem.spacestation.compass_x', 'Starboard along the truss')),
-                h('li', null, h('b', null, '+Y'), ' · ', __alloT('stem.spacestation.compass_y', 'Zenith, away from Earth')),
-                h('li', null, h('b', null, '+Z'), ' · ', __alloT('stem.spacestation.compass_z', 'Aft along the module stack'))))),
-          renderMapThermal(),
-          renderMapMotionProbe(),
-          renderMapArrays(),
-          renderMapLighting(),
-          h('p', { id: 'iss-map-instructions', style: { fontSize: 12.5, color: SOFT, lineHeight: 1.6, margin: '10px 0' } },
-            __alloT('stem.spacestation.map_intro', 'A schematic (not to scale) 3-D map of the real station, showing an illustrative Dragon at Harmony, Progress at Zvezda and Cygnus berthed at Unity. This is a historical teaching arrangement, not a live visitor manifest. Drag or use the arrow keys to orbit the camera. Choose Pan to slide the view with one finger or the mouse, or hold Shift while dragging or using arrow keys. Pinch or use plus and minus to zoom, and press F to center the selected module. Focus the canvas to use the scroll wheel for zoom. Home returns to the overview. Camera movement preserves the station’s attitude and lighting. The module buttons provide an equivalent non-canvas inspection path.')),
-          h('p', { style: { fontSize: 11.5, color: SOFT, lineHeight: 1.55, margin: '0 0 10px', paddingLeft: 9, borderLeft: '2px solid rgba(148,163,184,.35)' } },
-            __alloT('stem.spacestation.earth_note', 'About the planet below: the coastlines are real, drawn from the public-domain Natural Earth dataset, and the city lights sit at the real coordinates of major metropolitan areas. The surface colouring, sea ice and cloud bands are schematic — a picture of where deserts, storm tracks and ice tend to be, not measured data. The station is drawn hanging above the globe rather than at a real point on its path; for where it actually flies, open Orbit Lab and look at the ground track.')),
-          h('button', { type: 'button', onClick: function () { upd({ tab: 'interior', interiorRoom: d.interiorRoom || 'harmony' }); }, style: { margin: '0 0 10px', padding: '7px 12px', borderRadius: 9, border: '1px solid #38bdf8', background: 'rgba(56,189,248,0.12)', color: '#7dd3fc', fontWeight: 800, fontSize: 12, cursor: 'pointer' } }, '🚪 Open the hatch — explore inside'),
-          h('div', { className: 'iss-module-picker', role: 'group', 'aria-label': __alloT('stem.spacestation.a11y_station_modules', 'Station modules'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, margin: '10px 0' } },
-            MODULES.map(function (m) {
-              var on = m.id === d.selModule;
-              return h('button', {
-                key: m.id, type: 'button', 'aria-pressed': on,
-                onClick: function () { setGuideReadRequest({}); upd({ selModule: m.id }); markSeen('seenModules', m.id); announceToSR(__alloFill(__alloT('stem.spacestation.sr_module_selected', '{value1} selected. Details shown below the map.'), { value1: m.name })); },
-                style: { padding: '5px 10px', borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: 'pointer', background: on ? 'rgba(56,189,248,0.2)' : PANEL, color: on ? '#7dd3fc' : TEXT, border: '1px solid ' + (on ? '#38bdf8' : '#334155') }
-              }, m.name.split(' (')[0]);
-            })),
-          h(IssComponentGuide, {
-            React: React, moduleId: selModule.id, readRequest: guideReadRequest,
-            onModuleSelect: function (id) {
-              upd({ selModule: id }); markSeen('seenModules', id);
-              var selected = MODULES.filter(function (module) { return module.id === id; })[0];
-              announceToSR(__alloFill(__alloT('stem.spacestation.sr_module_selected', '{value1} selected. Details shown below the map.'), { value1: selected.name }));
-            },
-            blueprint: function (id) { return renderModuleBlueprint(MODULES.filter(function (module) { return module.id === id; })[0]); }
-          }),
-          selModule.id === 'destiny' ? renderDestinyWindowStudy() : null,
-          selModule.id === 'cupola' ? renderCupolaInterior() : null,
-          selModule.id === 'harmony' ? renderSleepInterior() : null,
-          card(__alloT('stem.spacestation.fast_facts', '📊 Fast facts'),
-            h('div', { className: 'iss-fact-grid', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 6 } },
-              FAST_FACTS.map(function (f, i) {
-                return h('div', { className: 'iss-fact-item', key: i, style: { padding: 8, borderRadius: 8, background: 'rgba(2,6,23,0.4)', border: '1px solid #334155' } },
-                  h('div', { style: { fontSize: 10, color: SOFT, textTransform: 'uppercase', letterSpacing: 0.4 } }, f[0]),
-                  h('div', { style: { fontSize: 13, fontWeight: 800, color: TEXT, marginTop: 2 } }, f[1]));
-              })), '#818cf8')
+          h('style', null,
+            '.iss-root [data-iss-map] .iss-motion-clock{position:sticky;top:0;z-index:6;box-shadow:0 6px 14px rgba(2,6,23,.45)}',
+            '.iss-map-howto{margin:8px 0 10px;color:#bed2e1;font-size:12px;line-height:1.6}.iss-map-howto summary{cursor:pointer;min-height:32px;color:#e2f2fc;font-weight:700;font-size:12.5px}.iss-map-howto p{margin:6px 0}.iss-map-howto .iss-map-earth-note{font-size:11.5px;padding-left:9px;border-left:2px solid rgba(148,163,184,.35)}.iss-map-howto summary:focus-visible{outline:3px solid #fde68a;outline-offset:3px}',
+            // One clock: the strip under the model is the only Play/speed control.
+            '[data-iss-map] :is([data-iss-drive-play],[data-iss-map-thermal-play],[data-iss-lighting-play],.iss-map-rate-label){display:none!important}'),
+          h('div', { className: 'iss-map-lab-picker', 'data-iss-map-lab-picker': '' },
+            h('div', { className: 'iss-map-lab-heading' }, h('strong', null, __alloT('stem.spacestation.map_lab_heading', 'Choose what to do with the model')), h('span', { 'data-iss-map-lab-goal': '' }, mapLabInfo[3])),
+            h('div', { className: 'iss-map-lab-tabs', role: 'group', 'aria-label': __alloT('stem.spacestation.map_lab_group', 'Station model labs') },
+              MAP_LABS.map(function (lab) { return h('button', { key: lab[0], type: 'button', className: 'iss-map-lab-tab', 'data-iss-map-lab-pick': lab[0], 'aria-pressed': mapLab === lab[0], onClick: function () { chooseMapLab(lab[0]); } }, h('span', { 'aria-hidden': 'true' }, lab[1]), ' ', lab[2]); }))),
+          mapLabBox('parts',
+            h('button', { type: 'button', onClick: function () { jumpToTab({ tab: 'interior', interiorRoom: d.interiorRoom || 'harmony' }); }, style: { margin: '0 0 10px', padding: '7px 12px', borderRadius: 9, border: '1px solid #38bdf8', background: 'rgba(56,189,248,0.12)', color: '#7dd3fc', fontWeight: 800, fontSize: 12, cursor: 'pointer' } }, '🚪 Open the hatch — explore inside'),
+            h('div', { className: 'iss-module-picker', role: 'group', 'aria-label': __alloT('stem.spacestation.a11y_station_modules', 'Station modules'), style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, margin: '10px 0' } },
+              // The row doubles as the checklist behind the header's Parts explored count.
+              h('span', { className: 'iss-module-picker-label' }, __alloFill(__alloT('stem.spacestation.module_row_label', 'Station modules · {seen} of {total} explored'), { seen: issPartsExplored(d.seenModules), total: MODULES.length })),
+              MODULES.map(function (m) {
+                var on = m.id === d.selModule, seen = !!(d.seenModules && Object.prototype.hasOwnProperty.call(d.seenModules, m.id) && d.seenModules[m.id]);
+                return h('button', {
+                  key: m.id, type: 'button', 'aria-pressed': on,
+                  onClick: function () { setGuideReadRequest({}); upd({ selModule: m.id }); markSeen('seenModules', m.id); announceToSR(__alloFill(__alloT('stem.spacestation.sr_module_selected', '{value1} selected. Details shown below the map.'), { value1: m.name })); },
+                  style: { padding: '5px 10px', borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: 'pointer', background: on ? 'rgba(56,189,248,0.2)' : PANEL, color: on ? '#7dd3fc' : TEXT, border: '1px solid ' + (on ? '#38bdf8' : '#334155') }
+                }, seen ? h('span', { className: 'iss-module-seen', 'aria-hidden': 'true' }, '✓ ') : null, m.name.split(' (')[0], seen ? h('span', { className: 'iss-sr-only' }, ' ' + __alloT('stem.spacestation.module_seen_sr', '(explored)')) : null);
+              })),
+            h(IssComponentGuide, {
+              React: React, moduleId: selModule.id, readRequest: guideReadRequest,
+              onModuleSelect: function (id) {
+                upd({ selModule: id }); markSeen('seenModules', id);
+                var selected = MODULES.filter(function (module) { return module.id === id; })[0];
+                announceToSR(__alloFill(__alloT('stem.spacestation.sr_module_selected', '{value1} selected. Details shown below the map.'), { value1: selected.name }));
+              },
+              blueprint: function (id) { return renderModuleBlueprint(MODULES.filter(function (module) { return module.id === id; })[0]); }
+            }),
+            selModule.id === 'destiny' ? renderDestinyWindowStudy() : null,
+            selModule.id === 'cupola' ? renderCupolaInterior() : null,
+            selModule.id === 'harmony' ? renderSleepInterior() : null,
+            card(__alloT('stem.spacestation.fast_facts', '📊 Fast facts'),
+              h('div', { className: 'iss-fact-grid', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 6 } },
+                FAST_FACTS.map(function (f, i) {
+                  return h('div', { className: 'iss-fact-item', key: i, style: { padding: 8, borderRadius: 8, background: 'rgba(2,6,23,0.4)', border: '1px solid #334155' } },
+                    h('div', { style: { fontSize: 10, color: SOFT, textTransform: 'uppercase', letterSpacing: 0.4 } }, f[0]),
+                    h('div', { style: { fontSize: 13, fontWeight: 800, color: TEXT, marginTop: 2 } }, f[1]));
+                })), '#818cf8')
+          ),
+          mapLabBox('camera',
+            h('div', { id: 'iss-map-camera-tools', className: 'iss-camera-tools', 'data-iss-camera-tools': '', role: 'group', 'aria-label': __alloT('stem.spacestation.camera_inspection_controls', 'Camera inspection controls') },
+              h('div', { className: 'iss-camera-tools-heading' },
+                h('span', { 'data-iss-camera-target': '', role: 'status' }, __alloT('stem.spacestation.camera_orbit_station', 'Orbiting the station')),
+                h('span', null, __alloT('stem.spacestation.camera_physics_fixed', 'View changes preserve orbital physics'))),
+              h('div', { className: 'iss-camera-drag-tools', role: 'group', 'aria-label': __alloT('stem.spacestation.camera_drag_mode', 'Camera drag action') },
+                h('span', null, __alloT('stem.spacestation.camera_drag_label', 'Dragging')),
+                h('button', { type: 'button', 'data-iss-camera-drag': 'orbit', 'aria-pressed': true, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSetCameraDrag) cv._issSetCameraDrag('orbit'); } }, __alloT('stem.spacestation.camera_drag_orbit', '↻ Orbit')),
+                h('button', { type: 'button', 'data-iss-camera-drag': 'pan', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSetCameraDrag) cv._issSetCameraDrag('pan'); } }, __alloT('stem.spacestation.camera_drag_pan', '↔ Pan')),
+                h('span', { className: 'iss-camera-pan-tip' }, __alloT('stem.spacestation.camera_pan_tip', 'Shift + drag or Shift + arrow keys also pans.'))),
+              h('div', { className: 'iss-camera-tools-actions' },
+                h('button', { type: 'button', 'data-iss-camera-fit': 'station', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera('station'); } }, __alloT('stem.spacestation.camera_fit_station', 'Fit station')),
+                h('button', { type: 'button', 'data-iss-camera-fit': 'array', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera('array'); } }, __alloT('stem.spacestation.camera_fit_array', 'Inspect array pair')),
+                h('button', { type: 'button', 'data-iss-camera-fit': 'ams02', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera('ams02'); } }, 'Inspect AMS-02'),
+                h('button', { type: 'button', 'data-iss-camera-fit': 'kibo-ef', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('kibo-ef'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Kibo platform'),
+                h('button', { type: 'button', 'data-iss-camera-fit': 'comms', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('comms'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Z1 antenna'),
+                h('button', { type: 'button', 'data-iss-camera-fit': 'zvezda-arrays', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('zvezda-arrays'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Zvezda wings'),
+                h('button', { type: 'button', 'data-iss-camera-fit': 'quest-exterior', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('quest-exterior'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Quest'),
+                h('button', { type: 'button', 'data-iss-camera-fit': 'cupola', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('cupola'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect Cupola'),
+                h('button', { type: 'button', 'data-iss-camera-fit': 'grapple', 'aria-pressed': false, onClick: function (event) { var owner = event.currentTarget.closest('[data-iss-map]'), cv = owner && owner.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) { cv._issFitCamera('grapple'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' }); } } }, 'Inspect grapple hand'),
+                ['a', 'b'].map(function (side) { return h('button', { key: side, type: 'button', 'data-iss-camera-fit': 'radiator-' + side, 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera('radiator-' + side); } }, side === 'a' ? __alloT('stem.spacestation.camera_inspect_radiator_a', 'Inspect radiator A') : __alloT('stem.spacestation.camera_inspect_radiator_b', 'Inspect radiator B')); }),
+                h('button', { type: 'button', 'data-iss-camera-zoom': 'in', onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issCameraZoom) cv._issCameraZoom(.88); } }, __alloT('stem.spacestation.camera_zoom_in', '+ Zoom in')),
+                h('button', { type: 'button', 'data-iss-camera-zoom': 'out', onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issCameraZoom) cv._issCameraZoom(1 / .88); } }, __alloT('stem.spacestation.camera_zoom_out', '− Zoom out')),
+                h('button', { type: 'button', 'data-iss-camera-reset': '', onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); upd({ mapView: 'overview' }); if (cv && cv._issSetView) cv._issSetView('overview'); } }, __alloT('stem.spacestation.camera_reset_view', 'Reset view')),
+                h('button', { type: 'button', 'data-iss-light-guides': '', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issCameraState) cv._issSetGuides(!cv._issCameraState().guides); } }, __alloT('stem.spacestation.camera_guides', 'Sun & panel guides'))),
+              h('div', { className: 'iss-visitor-tools', role: 'group', 'aria-label': __alloT('stem.spacestation.visitor_controls', 'Inspect visiting spacecraft') },
+                h('h4', null, __alloT('stem.spacestation.visitor_title', 'Inspect a visiting spacecraft')),
+                h('p', null, __alloT('stem.spacestation.visitor_scope', 'Schematic visiting craft. Dragon and Progress are docked; Cygnus is berthed.')),
+                h('div', { className: 'iss-visitor-actions' }, ISS_VISITING_CRAFT.map(function (craft) {
+                  return h('button', { key: craft.id, type: 'button', 'data-iss-camera-fit': craft.id, 'aria-pressed': false,
+                    onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issFitCamera) cv._issFitCamera(craft.id); } },
+                    h('strong', null, craft.name), h('span', null, __alloT('stem.spacestation.visitor_' + craft.id + '_port', craft.portLabel)));
+                }))),
+              h('p', { className: 'iss-camera-fit-note', 'data-iss-camera-fit-note': '', hidden: true }, ''),
+              h('div', { className: 'iss-camera-guide-key', 'data-iss-guide-key': '', hidden: true },
+                h('span', { className: 'iss-guide-sun' }, __alloT('stem.spacestation.camera_guide_sun', '↗ To Sun')),
+                h('span', { className: 'iss-guide-normal' }, __alloT('stem.spacestation.camera_guide_normal', '↗ Array face normal')),
+                h('span', null, __alloT('stem.spacestation.camera_guide_angle', 'White arc: angle between directions'))),
+              h('details', { className: 'iss-compass-help', 'data-iss-compass-help': '' },
+                h('summary', null, __alloT('stem.spacestation.compass_help_title', 'Read the 3D compass')),
+                h('p', null, __alloT('stem.spacestation.compass_help_projection', 'The compass follows the station axes as you orbit the camera. Arrows shorten when they point along your line of sight. A dot means the positive axis points toward you; a cross means it points away. Dashed arrows tilt away from you.')),
+                h('ul', null,
+                  h('li', null, h('b', null, '+X'), ' · ', __alloT('stem.spacestation.compass_x', 'Starboard along the truss')),
+                  h('li', null, h('b', null, '+Y'), ' · ', __alloT('stem.spacestation.compass_y', 'Zenith, away from Earth')),
+                  h('li', null, h('b', null, '+Z'), ' · ', __alloT('stem.spacestation.compass_z', 'Aft along the module stack')))))
+          ),
+          mapLabBox('arm',
+            renderMapArmStage(),
+            renderMapArmReference(),
+            renderMapArm()
+          ),
+          mapLabBox('arrays',
+            h('div', { className: 'iss-joint-handles-panel', 'data-iss-joint-handles-panel': '', role: 'group', 'aria-label': __alloT('stem.spacestation.map_light_joint_controls', '3D array pointing controls') },
+              h('button', { type: 'button', 'data-iss-joint-handles-toggle': '', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSetJointHandles) cv._issSetJointHandles(); } }, __alloT('stem.spacestation.map_light_joint_toggle', '3D array handles')),
+              h('span', { 'data-iss-joint-handles-status': '', role: 'status' }, __alloT('stem.spacestation.map_light_joint_off', 'Show handles to command the arrays directly in the 3D view.')),
+              h('div', { 'data-iss-joint-handles-help': '', hidden: true },
+                h('span', { className: 'iss-joint-rotation-key' }, __alloT('stem.spacestation.map_light_joint_r_key', 'R · Rotation around the truss')),
+                h('span', { className: 'iss-joint-feather-key' }, __alloT('stem.spacestation.map_light_joint_f_key', 'F · Feather, limited to ±90°')),
+                h('p', { id: 'iss-joint-handle-help' }, __alloT('stem.spacestation.map_light_joint_help', 'Drag a handle around its ring, or focus it and use arrow keys: 1° per step, Shift for 0.1°, Home for zero. Grabbing pauses time. Editing sets a held command and closes the forecast. With motor limits enabled, actual panels keep their position and velocity; Play orbit to watch them respond. Rings show schematic joint commands, not physical hardware.')))),
+            renderMapArrays()
+          ),
+          mapLabBox('sunlight',
+            renderMapLighting(),
+            h(issPowerShift, { React: React })
+          ),
+          mapLabBox('heat',
+            h('div', { className: 'iss-map-heat-switch' },
+                h('button', { type: 'button', 'data-iss-map-thermal-toggle': '', 'aria-pressed': false, 'aria-controls': 'iss-map-thermal-controls', onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issThermalState) cv._issSetThermal({ enabled: !cv._issThermalState().enabled }); } }, __alloT('stem.spacestation.map_heat_toggle', 'Heat flow')), h('span', null, __alloT('stem.spacestation.map_lab_heat_switch', 'Colours the 3-D station by temperature and opens the heat controls.'))),
+            renderMapThermal()
+          ),
+          mapLabBox('motion',
+            renderMapMotionProbe()
+          )
         );
       }
 
@@ -27758,6 +27880,14 @@ var i = 0;
               h('div', { style: { padding: 8, borderRadius: 8, background: 'rgba(251,191,36,0.08)', borderLeft: '3px solid #fbbf24', fontSize: 12, color: TEXT, lineHeight: 1.55 } },
                 h('strong', { style: { color: '#fbbf24' } }, '🛠️ ' + __alloT('stem.spacestation.design_challenge', 'Design challenge: ')), sys.challenge)
             ), sys.color),
+          (function () {
+            var ops = { water: ['eclss', 'water'], air: ['eclss', 'air'], power: ['power'], thermal: ['thermal'], attitude: ['attitude'], debris: ['debris'], body: ['human'] }[sys.id];
+            if (!ops) return null;
+            return h('div', { className: 'iss-cross-link', 'data-iss-sys-to-ops': sys.id },
+              h('span', null, __alloT('stem.spacestation.sys_to_ops_note', 'Ready to test it? Change the settings and watch the flight rules respond.')),
+              h('button', { type: 'button', onClick: function () { var p = { tab: 'operations', opsMode: ops[0], opsEmergencyResult: '', opsInspection: null }; if (ops[1]) p.opsEclssLab = ops[1]; jumpToTab(p); } },
+                '▶ ' + __alloT('stem.spacestation.sys_to_ops', 'Run this system in Mission Operations')));
+          })(),
           aiOn ? card(__alloT('stem.spacestation.ask_mc', '🎧 Ask Mission Control'),
             h('div', { 'aria-busy': !!d.askLoading },
               h('textarea', {
@@ -28160,6 +28290,19 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
       }
 
       function renderOrbit() {
+        // The designer stays on top; the deeper labs show one at a time.
+        var ORBIT_LABS = [
+          ['freefall', '🪂', __alloT('stem.spacestation.orbit_lab_freefall', 'Why the crew floats'), __alloT('stem.spacestation.orbit_lab_freefall_goal', 'Compare falling with and without sideways speed.')],
+          ['challenges', '🎯', __alloT('stem.spacestation.orbit_lab_challenges', 'Orbit challenges'), __alloT('stem.spacestation.orbit_lab_challenges_goal', 'Answer each question by moving the altitude slider above.')],
+          ['drag', '🌫️', __alloT('stem.spacestation.orbit_lab_drag', 'Keep it up'), __alloT('stem.spacestation.orbit_lab_drag_goal', 'Watch thin air lower the orbit, then plan a reboost.')],
+          ['transfer', '🚀', __alloT('stem.spacestation.orbit_lab_transfer', 'Change orbit'), __alloT('stem.spacestation.orbit_lab_transfer_goal', 'Fly two burns to move from one circular orbit to another.')],
+          ['inclination', '🗺️', __alloT('stem.spacestation.orbit_lab_inclination', 'Where it flies'), __alloT('stem.spacestation.orbit_lab_inclination_goal', 'Tilt the orbit and see which parts of Earth pass below.')]
+        ];
+        var ORBIT_LAB_IDS = ORBIT_LABS.map(function (lab) { return lab[0]; });
+        var orbitLab = ORBIT_LAB_IDS.indexOf(d.orbitLab) !== -1 ? d.orbitLab : 'freefall';
+        function orbitLabBox(id) {
+          return h.apply(null, ['div', { key: id, 'data-iss-orbit-lab': id, hidden: orbitLab !== id, role: 'region', 'aria-label': ORBIT_LABS[ORBIT_LAB_IDS.indexOf(id)][2] }].concat(Array.prototype.slice.call(arguments, 1)));
+        }
         return h('div', null,
           h('p', { style: { fontSize: 12.5, color: SOFT, lineHeight: 1.6, margin: '0 0 10px' } },
             __alloT('stem.spacestation.orbit_intro', 'Being in orbit is not about being high — it is about being FAST. The station falls around Earth continuously; the crew floats because station and astronaut fall together. Slide the altitude and watch real physics (v = √(GM/r)) respond.')),
@@ -28177,7 +28320,6 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
                 'aria-valuetext': __alloAriaFill(__alloT('stem.spacestation.a11y_value_kilometers', '{value} kilometers'), { value: orbitAlt }), 'aria-describedby': 'iss-orbit-tradeoff',
                 style: { width: '100%', accentColor: '#38bdf8' }
               }),
-              renderDragReboostVisual(),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10 } },
                 [['Orbital speed', orbitV.toFixed(2) + ' km/s (' + Math.round(orbitV * 3600).toLocaleString() + ' km/h)'],
                  ['Orbit period', orbitT.toFixed(1) + ' min'],
@@ -28203,10 +28345,15 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
               h('p', { style: { fontSize: 11, color: SOFT, marginTop: 8, lineHeight: 1.5 } },
                 __alloT('stem.spacestation.orbit_note', 'Notice the counter-intuitive part: LOWER orbits are FASTER. To catch up with something ahead of you in orbit, you briefly slow down and drop lower. Orbital mechanics breaks driving intuition — which is why dockings are computed, not eyeballed.'))
             ), '#38bdf8'),
-          renderFreefallLab(),
-          renderTransferLab(),
-          renderInclinationLab(),
-          renderOrbitChallenges(),
+          h('div', { className: 'iss-map-lab-picker', 'data-iss-orbit-lab-picker': '' },
+            h('div', { className: 'iss-map-lab-heading' }, h('strong', null, __alloT('stem.spacestation.orbit_lab_heading', 'Go deeper')), h('span', null, ORBIT_LABS[ORBIT_LAB_IDS.indexOf(orbitLab)][3])),
+            h('div', { className: 'iss-map-lab-tabs', role: 'group', 'aria-label': __alloT('stem.spacestation.orbit_lab_group', 'Orbit labs') },
+              ORBIT_LABS.map(function (lab) { return h('button', { key: lab[0], type: 'button', className: 'iss-map-lab-tab', 'data-iss-orbit-lab-pick': lab[0], 'aria-pressed': orbitLab === lab[0], onClick: function () { if (orbitLab !== lab[0]) upd({ orbitLab: lab[0] }); } }, h('span', { 'aria-hidden': 'true' }, lab[1]), ' ', lab[2]); }))),
+          orbitLabBox('freefall', renderFreefallLab()),
+          orbitLabBox('challenges', renderOrbitChallenges()),
+          orbitLabBox('drag', card(null, renderDragReboostVisual(), '#38bdf8')),
+          orbitLabBox('transfer', renderTransferLab()),
+          orbitLabBox('inclination', renderInclinationLab()),
           card(__alloT('stem.spacestation.why_400', '🎯 Why ~400 km?'),
             h('ul', { style: { margin: 0, padding: '0 0 0 20px', fontSize: 12.5, color: TEXT, lineHeight: 1.8 } },
               h('li', null, __alloT('stem.spacestation.why1', 'Low enough for cargo and crew rockets to carry useful mass, and below the worst radiation zones.')),
@@ -28467,6 +28614,22 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
             null),
           h('div', { className: 'iss-visual-caption' }, h('span', null, detail), h('span', null, outcome)));
       }
+      // Missed topics link to the section that teaches them (indices follow QUIZ_TOPIC_LABELS).
+      function renderQuizReview() {
+        var results = d.quizResults || {};
+        var REVIEW = [['orbit', { orbitLab: 'freefall' }], ['systems', { sys: 'water' }], ['systems', { sys: 'body' }], ['systems', { sys: 'air' }], ['systems', { sys: 'attitude' }], ['orbit', { orbitLab: 'drag' }], ['orbit', { orbitLab: 'inclination' }], ['map', { mapLab: 'parts' }], ['day', {}], ['systems', { sys: 'debris' }], ['history', {}]];
+        var missed = QUIZ_TOPIC_LABELS.map(function (_, i) { return i; }).filter(function (i) { return results[i] === false && REVIEW[i]; });
+        if (!missed.length) return null;
+        return h('div', { className: 'iss-cross-link iss-quiz-review', 'data-iss-quiz-review': '' },
+          h('span', null, __alloT('stem.spacestation.quiz_review_note', 'Review what you missed:')),
+          h('div', { className: 'iss-quiz-review-links' }, missed.map(function (i) {
+            var dest = REVIEW[i], patch = { tab: dest[0] };
+            if (dest[1].sys) SYSTEMS.forEach(function (s4, k) { if (s4.id === dest[1].sys) { patch.sysIdx = k; patch.sysStep = 0; } });
+            if (dest[1].orbitLab) patch.orbitLab = dest[1].orbitLab;
+            if (dest[1].mapLab) patch.mapLab = dest[1].mapLab;
+            return h('button', { key: i, type: 'button', 'data-iss-quiz-review-topic': i, onClick: function () { jumpToTab(patch); } }, QUIZ_TOPIC_LABELS[i] + ' → ' + sectionArt[dest[0]][0]);
+          })));
+      }
       function renderQuiz() {
         var qi = issIndex(d.quizIdx, QUIZ.length, 0);
         var q = QUIZ[qi];
@@ -28485,13 +28648,13 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
               h('div', { className: 'iss-quiz-meta' }, QUIZ.length + ' ' + __alloT('stem.spacestation.quiz_meta_questions', 'QUESTIONS') + ' · ' + __alloT('stem.spacestation.quiz_meta_pass', 'PASS AT') + ' ' + QUIZ_PASS + ' · ' + __alloT('stem.spacestation.quiz_meta_best', 'BEST') + ' ' + (d.quizBest || 0) + ' / ' + QUIZ.length))),
           renderQuizConsole(qi),
           d.quizDone ?
-            card(__alloT('stem.spacestation.quiz_done', '🏁 Debrief'),
+            card(__alloT('stem.spacestation.quiz_done', '🏁 Debrief'), h('div', null,
               h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },
                 renderQuizDebriefVisual(),
                 h('p', { style: { fontSize: 16, fontWeight: 800, color: TEXT, margin: '0 0 6px' } }, d.quizScore + ' / ' + QUIZ.length),
                 h('p', { style: { fontSize: 12.5, color: SOFT, margin: '0 0 10px' } }, d.quizScore >= QUIZ_PASS ? __alloT('stem.spacestation.quiz_great', 'Flight-controller material. Quest objective complete!') : __alloT('stem.spacestation.quiz_retry', 'Every controller trains on repetitions — revisit the tabs and fly it again.')),
                 h('button', { type: 'button', autoFocus: true, onClick: function () { upd({ quizIdx: 0, quizScore: 0, quizPicked: null, quizDone: false, quizResults: {}, quizFocusTarget: 0 }); }, style: { padding: '7px 14px', borderRadius: 8, border: 'none', background: '#0ea5e9', color: '#082f49', fontWeight: 800, fontSize: 12, cursor: 'pointer' } }, __alloT('stem.spacestation.quiz_again', '🔁 Run it again'))
-              ), '#22c55e')
+              ), renderQuizReview()), '#22c55e')
           : card((qi + 1) + ' / ' + QUIZ.length + ' — ' + q.q,
               h('div', null,
                 h('div', { role: 'group', 'aria-label': __alloFill(__alloT('stem.spacestation.a11y_answer_options_for_question_of', 'Answer options for question {value1} of {value2}'), { value1: (qi + 1), value2: QUIZ.length }), style: { display: 'grid', gap: 6 } },
@@ -28534,6 +28697,10 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
           '.iss-dock-survey{border:1px solid #416682;border-radius:12px;margin:2px 12px 14px;overflow:hidden;background:#061727}.iss-dock-survey .iss-flight-heading{padding:9px 12px;font-size:15px}.iss-survey-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));padding:14px;gap:14px}.iss-survey-grid>div{min-width:0}.iss-survey-grid svg{width:100%;height:auto;display:block;cursor:crosshair;aspect-ratio:518/201}.iss-survey-grid [data-survey-value]{color:#c7f5ff;font-size:16px}.iss-survey-grid .iss-experiment-actions{margin:6px 0}.iss-root .iss-flight-deck .iss-dock-survey .iss-flight-heading button{background:#0b2539;color:#bae6fd;border:1px solid #447494;border-radius:8px;padding:7px 10px;font-weight:750;cursor:pointer}.iss-root .iss-flight-deck .iss-dock-survey [data-survey-load]{background:#64e8d4;color:#092735}.iss-dock-survey label{margin-top:3px}',
           '.iss-flight-window.iss-flight-fallback{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px}.iss-flight-fallback .iss-flight-diagram{width:min(100%,600px);height:auto;flex:1 1 350px}.iss-flight-fallback .iss-flight-scope{position:static;width:136px;margin:0 6px 10px}.iss-flight-fallback .iss-flight-diagram text{font-size:19px}.iss-root .iss-flight-deck [data-flight-finish][data-capture=false]{background:#2c2631;color:#fddba3;border-color:#ba9465}',
           '.iss-dock-workspace{min-width:0}.iss-dock-workspace[data-dock-tools=closed] :is([data-dock-range-panel],[data-dock-rehearsal],[data-dock-forecast-panel],[data-dock-maneuver-panel],[data-dock-hud]){display:none!important}',
+          // One analysis tool at a time (the velocity map lives in the coast forecast).
+          '.iss-dock-workspace:not([data-dock-show=range]) [data-dock-range-panel],.iss-dock-workspace:not([data-dock-show=brake]) [data-dock-rehearsal],.iss-dock-workspace:not([data-dock-show=coast]):not([data-dock-show=velocity]) [data-dock-forecast-panel],.iss-dock-workspace:not([data-dock-show=step]) [data-dock-maneuver-panel]{display:none!important}',
+          '.iss-dock-workspace:not([data-dock-show=coast]):not([data-dock-show=velocity]) .iss-dock-workbench{grid-template-columns:minmax(0,1fr)!important}.iss-dock-velocity .iss-dock-return{display:none!important}',
+          '.iss-dock-links-label{font-size:12px;font-weight:750;color:#bcd3e2;margin-right:2px}.iss-root .iss-dock-links button[aria-pressed=true]{background:#1d4a5e;border-color:#67e8f9;color:#ecfeff;box-shadow:inset 0 -3px #67e8f9}@media(max-width:540px){.iss-dock-links-label{grid-column:1/-1}}@media(forced-colors:active){.iss-root .iss-dock-links button[aria-pressed=true]{outline:2px solid Highlight;box-shadow:none}}',
           '.iss-dock-links{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}.iss-root .iss-dock-links button,.iss-root button.iss-dock-return{min-height:38px;padding:7px 11px;border:1px solid #446783;border-radius:8px;background:#10283c;color:#d6edfc;font-size:12px;font-weight:680;cursor:pointer;line-height:1.4}',
           '.iss-root button.iss-dock-return{order:5;margin-inline-start:auto;background:#102636;color:#9bf7e6;border-color:#3b7d7d}.iss-root .iss-dock-links button:hover,.iss-root button.iss-dock-return:hover{background:#204468;color:white}',
           '.iss-dock-workspace section[tabindex="-1"],.iss-dock-camera-controls{scroll-margin-top:54px}.iss-dock-workspace section[tabindex="-1"]:focus-visible{outline:3px solid #ffdc87;outline-offset:2px}',
@@ -28678,7 +28845,7 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
           '.iss-array-lab{margin:12px 0;padding:17px;border:1px solid #456879;border-radius:14px;background:radial-gradient(ellipse at 100% 0,rgba(103,232,249,.08),transparent 60%),#0d1b2b;color:#e2edf7}.iss-array-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.iss-array-kicker{font:700 10px ui-monospace,monospace;letter-spacing:1.1px;color:#7dd3df}.iss-array-heading h3{margin:4px 0 0;font-size:20px;color:#f0f8ff}.iss-array-state{font-size:10px;color:#c7e6f4;border:1px solid #4b6b80;border-radius:20px;padding:6px 9px;text-align:center}.iss-array-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}.iss-array-controls{min-width:0}.iss-array-controls label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#cbdce8;line-height:1.5}.iss-array-controls strong{font:700 12px ui-monospace,monospace;color:#fde68a}.iss-array-controls input[type=range]{width:100%;min-height:32px;accent-color:#fde68a;margin:0 0 9px;cursor:pointer}.iss-array-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:4px}.iss-array-actions button{min-height:40px;padding:7px 8px;border:1px solid #50718a;border-radius:8px;background:#112b40;color:#d7eaf5;font-size:11px;font-weight:700;line-height:1.4;cursor:pointer}.iss-array-actions button:hover{background:#1c3e54}.iss-array-actions button[aria-pressed=true]{background:#124651;border-color:#64d8d7;color:#d5fffc}.iss-array-help,.iss-array-note{font-size:11px;line-height:1.65;color:#b9d1e2;margin:10px 0 0}.iss-array-result{min-width:0}.iss-array-footprint{display:flex;align-items:center;gap:14px;margin:0 0 10px;border:1px solid #2e4b60;border-radius:10px;background:#081320;padding:6px 12px}.iss-array-footprint svg{display:block;width:180px;max-width:60%;height:135px;flex:0 1 180px}.iss-array-footprint figcaption{max-width:120px;font-size:11px;line-height:1.6;color:#b7cddd}.iss-array-reference{fill:none;stroke:#4e6b80;stroke-dasharray:3 5}.iss-array-cross{fill:none;stroke:#263f53;stroke-width:1}.iss-array-center{fill:#f8fafc}.iss-array-footprint polygon{fill:#d7ac4c;fill-opacity:.75;stroke:#fde68a;stroke-width:2;stroke-linejoin:round}.iss-array-footprint polygon[data-side=back]{fill:#627c99;stroke:#bad1e8}.iss-array-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.iss-array-metrics>div{padding:8px;background:#071421;border-left:2px solid #416477;border-radius:0 6px 6px 0;min-width:0}.iss-array-metrics>div:first-child{border-color:#e4bf69}.iss-array-metrics span{display:block;font-size:10px;color:#adc7d9;line-height:1.5}.iss-array-metrics strong{display:block;font:700 18px ui-monospace,monospace;color:#e2f2fc;margin-top:5px;overflow-wrap:anywhere}.iss-array-metrics>div:first-child strong{color:#fde68a}.iss-array-scope{border-top:1px solid #304a60;margin-top:12px;padding-top:10px;font-size:11px;line-height:1.7;color:#aec7d9}.iss-array-scope summary{cursor:pointer;color:#cae5f1}.iss-array-scope a{color:#a5e4f9;text-decoration:underline}.iss-array-lab button:focus-visible,.iss-array-lab input:focus-visible,.iss-array-lab summary:focus-visible{outline:3px solid #fde68a;outline-offset:3px}@media(max-width:680px){.iss-array-lab{padding:13px}.iss-array-grid{grid-template-columns:minmax(0,1fr);gap:14px}.iss-array-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.iss-array-heading h3{font-size:18px}.iss-array-state{max-width:135px}.iss-array-footprint{justify-content:center}.iss-array-metrics strong{font-size:16px}}@media(forced-colors:active){.iss-array-lab,.iss-array-actions button,.iss-array-footprint,.iss-array-metrics>div{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-array-lab *{color:CanvasText!important}.iss-array-footprint svg{forced-color-adjust:none}.iss-array-actions button[aria-pressed=true]{outline:2px solid Highlight}}',
           '.iss-map-lighting{margin:12px 0;padding:18px;border:1px solid #3b5871;border-radius:14px;background:radial-gradient(ellipse at 0 0,rgba(251,191,36,.09),transparent 55%),linear-gradient(125deg,#112233,#0b1526);color:#e2e8f0;--iss-shadow-entry:31%;--iss-shadow-exit:69%}.iss-map-light-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.iss-map-light-kicker{color:#e7c477;font:700 10px ui-monospace,monospace;letter-spacing:1.2px}.iss-map-light-heading h3{font-size:20px;margin:4px 0 0;color:#f2f7fd}.iss-map-light-state{padding:6px 10px;border:1px solid #547286;border-radius:20px;color:#c7e6f4;font-size:11px;white-space:nowrap}.iss-map-light-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}.iss-map-light-controls{min-width:0}.iss-map-light-controls>label{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:1.5;color:#cbd5e1}.iss-map-light-controls strong{font:700 12px ui-monospace,monospace;color:#fde68a}.iss-map-light-controls input[type=range]{width:100%;margin:0;min-height:28px;accent-color:#fde68a;cursor:pointer}.iss-map-orbit-track{position:relative;margin:14px 9px 0;height:12px;border:1px solid #728397;border-radius:6px;background:linear-gradient(to right,#d8b962 0%,#d8b962 var(--iss-shadow-entry),#1b3f62 var(--iss-shadow-entry),#1b3f62 var(--iss-shadow-exit),#d8b962 var(--iss-shadow-exit),#d8b962 100%)}.iss-map-orbit-track i{position:absolute;top:-4px;left:9.72%;width:5px;height:18px;border-radius:2px;background:#f8fafc;box-shadow:0 0 0 2px #0b1526;transform:translateX(-50%)}.iss-map-orbit-ticks{display:flex;justify-content:space-between;color:#a9bfd0;font-size:10px}.iss-map-light-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0 16px}.iss-map-light-actions button{min-height:40px;padding:8px 12px;background:#112b40;color:#d7eaf5;border:1px solid #50718a;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}.iss-map-light-actions button:hover{background:#1c3e54}.iss-map-light-actions button[aria-pressed=true]{background:#124651;border-color:#64d8d7;color:#d5fffc}.iss-map-light-actions button:disabled{opacity:.45;cursor:not-allowed}.iss-map-light-actions .iss-map-rate-label{display:flex;gap:7px;align-items:center;color:#cbd5e1;font-size:11px}.iss-map-light-actions select{min-height:40px;padding:7px;border:1px solid #50718a;border-radius:8px;background:#112b40;color:#e2e8f0}.iss-map-light-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:9px}.iss-map-light-reading{min-width:0;border-left:2px solid #3b6e88;padding:9px 10px;background:rgba(3,13,24,.4);border-radius:0 8px 8px 0}.iss-map-light-reading:first-child{border-color:#e4bf69}.iss-map-light-reading span{display:block;color:#a9bfd0;font-size:10px;line-height:1.5}.iss-map-light-reading strong{display:block;margin-top:7px;font:700 13px ui-monospace,monospace;color:#e1f3ff;line-height:1.5;overflow-wrap:anywhere}.iss-map-light-reading:first-child strong{color:#fde68a;font-size:24px}.iss-map-light-note{grid-column:1/-1;margin:0;color:#bad5e4;font-size:11px;line-height:1.7}.iss-map-light-help{font-size:11px;color:#bad0df;line-height:1.7;margin:10px 0 0}.iss-map-light-scope{margin-top:12px;border-top:1px solid #31485d;padding-top:10px;font-size:11px;line-height:1.7;color:#a9bfd0}.iss-map-light-scope summary{cursor:pointer;color:#cae5f1}.iss-map-light-scope a{color:#a5e4f9;text-decoration:underline}.iss-map-light-scope p{margin:8px 0}.iss-map-lighting button:focus-visible,.iss-map-lighting input:focus-visible,.iss-map-lighting select:focus-visible,.iss-map-lighting summary:focus-visible{outline:3px solid #fde68a;outline-offset:3px}@media(max-width:680px){.iss-map-lighting{padding:13px}.iss-map-light-grid{grid-template-columns:minmax(0,1fr);gap:5px}.iss-map-light-heading h3{font-size:18px}.iss-map-light-actions button{flex:1 1 auto;padding:8px}.iss-map-light-kicker{font-size:9px;letter-spacing:.6px}.iss-map-light-state{font-size:10px;padding:5px 7px}.iss-map-light-metrics{margin-top:0}}@media(forced-colors:active){.iss-map-lighting,.iss-map-light-reading,.iss-map-light-actions button,.iss-map-light-actions select{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-map-lighting *{color:CanvasText!important}.iss-map-orbit-track{forced-color-adjust:none}.iss-map-light-actions button[aria-pressed=true]{outline:2px solid Highlight}}',
           '.iss-flight-telemetry{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:12px 0}.iss-flight-reading{min-width:0;padding:10px;border:1px solid #314d65;border-radius:9px;background:#0a1728}.iss-flight-reading span{display:block;color:#b4c7d9;font-size:10px;line-height:1.45}.iss-flight-reading strong{display:block;color:#e2f5ff;font:700 14px ui-monospace,monospace;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.iss-physics-note{font-size:11px!important;color:#b4c7d9!important;line-height:1.65!important;margin:12px 0 0;padding-top:10px;border-top:1px solid #2a4359}.iss-transfer-lab input[type="range"]{accent-color:#5eead4}.iss-interior-hud span,.iss-interior-help,.iss-interior-route-hud{font-size:10px;letter-spacing:.2px}.iss-interior-speed{font-variant-numeric:tabular-nums}.iss-hud-chip{font-size:10px}.iss-ops-control label{font-size:12px}.iss-map-controls button{min-height:38px;font-size:11px}.iss-root [data-iss-flight-controls] button[aria-pressed="true"]{background:#164e63!important;color:#e0f2fe!important;border-color:#67e8f9!important;box-shadow:inset 0 -2px #67e8f9}',
-          '.iss-mission-picks{display:grid;gap:clamp(5px,1vw,12px);grid-template-columns:repeat(4,minmax(0,1fr))}',
+          '.iss-mission-picks{display:grid;gap:clamp(5px,1vw,12px);grid-template-columns:repeat(5,minmax(0,1fr))}',
           '.iss-root button.iss-start-card{--accent:#68e5d6;display:flex;align-items:center;justify-content:flex-start;gap:10px;background:linear-gradient(113deg,#113e49,#0a2234);color:var(--accent);border:1px solid #396e79;border-radius:13px;min-width:0;text-align:start;cursor:pointer;padding:12px 10px}',
           '.iss-root button.iss-start-card:nth-child(2){--accent:#c7b9ff;border-color:#62578a;background:linear-gradient(113deg,#292d54,#181d36)}',
           '.iss-root button.iss-start-card:nth-child(3){--accent:#ffd392;border-color:#86674b;background:linear-gradient(113deg,#42302c,#232337)}',
@@ -28698,12 +28865,29 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
           '@media(max-width:680px){.iss-dock-launch .iss-dock-help:not([open]) .iss-dock-help-short{display:inline}.iss-dock-launch .iss-dock-help:not([open]) .iss-dock-help-full{display:none}.iss-root .iss-dock-launch .iss-dock-camera-controls{flex:1 1 165px}.iss-dock-chart-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.iss-root .iss-dock-chart-tools button{font-size:11.5px!important;min-height:42px!important;padding:5px 3px!important}.iss-dock-chart-tools>span{grid-column:1/-1}}',
           '.iss-dock-practice{margin-top:10px}',
           '.iss-dock-canvas,.iss-flight-deck{scroll-margin-top:8px}',
-          '@media(max-width:870px){.iss-root button.iss-start-card{flex-direction:column;gap:3px;padding:7px 3px 10px;text-align:center}.iss-start-card svg{width:69px}.iss-start-card small{font-size:9.5px}.iss-start-card strong{font-size:13px}.iss-start-card span span{font-size:11.5px}}',
+          '@media(max-width:1400px){.iss-root button.iss-start-card{flex-direction:column;gap:3px;padding:7px 3px 10px;text-align:center}.iss-start-card svg{width:69px}.iss-start-card small{font-size:9.5px}.iss-start-card strong{font-size:13px}.iss-start-card span span{font-size:11.5px}}',
           '@media(max-width:590px){.iss-start-card span span{display:none}.iss-start-card small{font-size:9px;letter-spacing:.035em}.iss-start-card strong{font-size:11.5px}.iss-root button.iss-start-card{gap:0;padding:6px 2px}.iss-start-card svg{width:60px}.iss-root p.iss-pick-tip{font-size:11.5px}.iss-dock-help summary{font-size:12px;padding:8px}.iss-dock-camera-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.iss-dock-camera-controls>span{min-width:0;overflow-wrap:anywhere}.iss-root [data-iss-missions] .iss-card{padding:9px!important}.iss-root .iss-dock-camera-controls button{padding:5px 3px!important;min-height:41px!important}.iss-root [data-flight-mode=deck] .iss-dock-camera-controls{display:flex!important}}',
           '@media(forced-colors:active){.iss-root button.iss-start-card[aria-pressed=true]{border:3px solid Highlight}.iss-start-card strong{color:ButtonText}}',
           '.theme-contrast .iss-root button.iss-start-card{border:2px solid #00ff00;background:#000;color:#fff}',
           '.iss-root button.iss-start-card[data-mission-pick=spin]{--accent:#90e0ff;border-color:#396794;background:linear-gradient(116deg,#183d65,#121e37)}',
           '.iss-root .iss-start-card[data-mission-pick=spin][aria-expanded=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}',
+          // One mission on screen: the Rotation lab replaces both panels while open.
+          '[data-iss-mission-panel][hidden],.iss-mission-choices[data-spin-open] ~ [data-iss-mission-panel]{display:none!important}',
+          '.iss-map-lab-picker{margin:16px 0 12px;padding:12px;border:1px solid #3b5c75;border-radius:12px;background:#0b1a2b}.iss-map-lab-heading{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}.iss-map-lab-heading strong{color:#e9f6ff;font-size:14px}.iss-map-lab-heading span{color:#bcd3e2;font-size:12.5px}.iss-map-lab-tabs{display:flex;flex-wrap:wrap;gap:6px}',
+          '.iss-root button.iss-map-lab-tab,.iss-root .iss-map-heat-switch button{min-height:40px;padding:8px 12px;border:1px solid #475569;border-radius:9px;background:rgba(2,6,23,.42);color:#dbe7f3;font-size:12px;font-weight:750;cursor:pointer}.iss-root button.iss-map-lab-tab[aria-pressed=true],.iss-root .iss-map-heat-switch button[aria-pressed=true]{border-color:#5eead4;background:rgba(20,184,166,.18);color:#ccfbf1;box-shadow:inset 0 -3px #5eead4}.iss-root button.iss-map-lab-tab:focus-visible,.iss-root .iss-map-heat-switch button:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.iss-map-heat-switch{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 10px}.iss-map-heat-switch span{font-size:12px;color:#bcd3e2}',
+          '[data-iss-map-lab][hidden],[data-iss-orbit-lab][hidden],[data-iss-crew-keys] [hidden]{display:none!important}',
+          '.theme-contrast .iss-root button.iss-map-lab-tab{border:2px solid #00ff00;background:#000;color:#fff}.theme-contrast .iss-root button.iss-map-lab-tab[aria-pressed=true]{border-color:#ffff00;color:#ffff00}',
+          '@media(forced-colors:active){.iss-map-lab-picker{border-color:CanvasText}.iss-root button.iss-map-lab-tab[aria-pressed=true],.iss-root .iss-map-heat-switch button[aria-pressed=true]{outline:2px solid Highlight;box-shadow:none}}',
+          '.iss-crew-keys{margin:10px 0;padding:10px 12px;border:1px solid #3b5c75;border-radius:12px;background:#0b1a2b;color:#dbe7f3;font-size:12.5px}.iss-crew-keys>strong{display:block;margin-bottom:6px;color:#e9f6ff;font-size:13.5px}.iss-crew-keys ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 16px;margin:0;padding:0;list-style:none}.iss-crew-keys li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px}.iss-crew-key-caps{display:flex;flex-wrap:wrap;gap:4px}.iss-crew-challenges{margin:8px 0}.iss-crew-challenges>summary{cursor:pointer;color:#bae6fd;font-size:12.5px;font-weight:700;padding:6px 0}.iss-crew-challenges>summary:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.iss-crew-keys kbd{min-width:22px;padding:2px 6px;border:1px solid #64748b;border-bottom-width:3px;border-radius:6px;background:#111c2e;color:#f8fafc;font:700 12px/1.4 ui-monospace,Consolas,monospace;text-align:center}.iss-crew-keys li.iss-crew-key-room kbd{border-color:#fbbf24;color:#fde68a}.iss-crew-keys li.iss-crew-key-room span{color:#fde68a}.iss-crew-keys p{margin:8px 0 0;color:#bcd3e2}',
+          '.iss-cross-link{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:10px 0;padding:10px 12px;border:1px dashed #38bdf8;border-radius:12px;background:rgba(14,165,233,.08);color:#cbd5e1;font-size:12.5px}.iss-root .iss-cross-link button{min-height:40px;padding:8px 14px;border:1px solid #38bdf8;border-radius:9px;background:rgba(56,189,248,.14);color:#bae6fd;font-size:12.5px;font-weight:850;cursor:pointer}.iss-root .iss-cross-link button:hover{background:rgba(56,189,248,.26)}.iss-root .iss-cross-link button:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.theme-contrast .iss-cross-link{border:2px dashed #00ff00;background:#000;color:#fff}.theme-contrast .iss-root .iss-cross-link button{border:2px solid #ffff00;background:#000;color:#ffff00}@media(forced-colors:active){.iss-cross-link,.iss-root .iss-cross-link button{border-color:CanvasText}}',
+          '.iss-tab-steps{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:18px 0 2px;padding-top:12px;border-top:1px solid #334155}.iss-root .iss-tab-steps button{min-height:40px;padding:8px 14px;border:1px solid #475569;border-radius:9px;background:rgba(2,6,23,.42);color:#dbe7f3;font-size:12.5px;font-weight:800;cursor:pointer}.iss-root .iss-tab-steps button.is-next{border-color:#38bdf8;background:rgba(56,189,248,.14);color:#bae6fd}.iss-root .iss-tab-steps button:hover{background:rgba(56,189,248,.24)}.iss-root .iss-tab-steps button:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.theme-contrast .iss-root .iss-tab-steps button{border:2px solid #ffff00;background:#000;color:#ffff00}@media(forced-colors:active){.iss-root .iss-tab-steps button{border-color:ButtonText}}',
+          '.iss-module-picker-label{flex-basis:100%;color:#cbd5e1;font-size:12px;font-weight:700}.iss-module-seen{color:#4ade80;font-weight:900}.theme-contrast .iss-module-seen{color:#00ff00}',
+          '.iss-quiz-review-links{display:flex;flex-wrap:wrap;gap:6px}',
+          '.iss-ops-setup-label{margin:4px 0 8px;color:#cbd5e1;font-size:12.5px}.iss-ops-setup-label strong{color:#e0f2fe;font-size:13.5px}',
+          '.iss-deep-fold{margin:12px 0}.iss-deep-fold>summary,.iss-eva-lab-fold>summary{cursor:pointer;padding:10px 12px;border:1px solid #334d68;border-radius:10px;background:#0b1a2b;color:#bae6fd;font-size:13px;font-weight:700}.iss-deep-fold>summary:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.theme-contrast .iss-deep-fold>summary{border:2px solid #00ff00;background:#000;color:#fff}.iss-eva-lab-fold{margin:12px 0}.iss-eva-lab-fold>summary{cursor:pointer;padding:10px 12px;border:1px solid #334d68;border-radius:10px;background:#0b1a2b;color:#bae6fd;font-size:13px;font-weight:700}.iss-eva-lab-fold>summary:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.theme-contrast .iss-eva-lab-fold>summary{border:2px solid #00ff00;background:#000;color:#fff}.iss-crew-instructions{margin:8px 0}.iss-crew-instructions>summary{cursor:pointer;color:#bae6fd;font-size:12.5px;font-weight:700;padding:6px 0}.iss-crew-instructions>summary:focus-visible{outline:3px solid #fde68a;outline-offset:3px}',
+          '.theme-contrast .iss-crew-keys{border:2px solid #00ff00;background:#000}.theme-contrast .iss-crew-keys kbd{border-color:#fff;background:#000}.theme-contrast .iss-crew-keys li.iss-crew-key-room kbd,.theme-contrast .iss-crew-keys li.iss-crew-key-room span{border-color:#ffff00;color:#ffff00}',
+          '@media(forced-colors:active){.iss-crew-keys,.iss-crew-keys kbd{border-color:CanvasText}.iss-crew-keys li.iss-crew-key-room kbd{border-color:Highlight;border-width:2px 2px 4px}}',
+          '.iss-mission-picks:not([data-mission-active=dock]) button.iss-start-card[data-dock-scenario][aria-pressed=true]{border-color:#396e79;box-shadow:none}',
           '.iss-spin{container:spin / inline-size;margin:13px 0;border:1px solid #3c617e;background:linear-gradient(135deg,#112d40,#0e1c32 43%,#0b1429);border-radius:15px;color:#e9f6ff;scroll-margin-top:52px;line-height:1.45;min-width:0;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}',
           '.iss-spin *{box-sizing:border-box}',
           '.iss-spin .iss-spin-row,.iss-spin .iss-spin-split{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}',
@@ -28903,6 +29087,14 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
           }, 0);
         }
       }
+      // Cross-tab links: the clicked button unmounts, so hand focus to the new tab.
+      function jumpToTab(patch) {
+        var next = TABS.filter(function (t3) { return t3.id === patch.tab; })[0];
+        if (!next) return;
+        upd(patch);
+        announceToSR(next.label + ' ' + __alloT('stem.spacestation.tab_selected', 'section opened.'));
+        if (typeof document !== 'undefined') setTimeout(function () { var el = document.getElementById('iss-tab-' + next.id); if (el) el.focus(); }, 0);
+      }
       function onTabKeyDown(e, index) {
         if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         var next = null;
@@ -28924,7 +29116,7 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
             h('h2', { className: 'iss-title' }, __alloT('stem.spacestation.station_heading', 'Space Station')),
             h('div', { className: 'iss-hero-pills', 'aria-label': __alloT('stem.spacestation.hero_pills_aria', 'Station telemetry highlights') },
               h('span', { className: 'iss-telemetry-pill' }, __alloT('stem.spacestation.pill_inc', 'Inclination'), ' ', h('strong', null, issNum(d.orbitInc, 0, 90, 51.6).toFixed(1) + '°')),
-              h('span', { className: 'iss-telemetry-pill' }, __alloT('stem.spacestation.pill_parts', 'Explored'), ' ', h('strong', { 'data-map-explored': '' }, issPartsExplored(d.seenModules) + '/' + MODULES.length)),
+              h('span', { className: 'iss-telemetry-pill' }, __alloT('stem.spacestation.pill_parts', 'Parts explored'), ' ', h('strong', { 'data-map-explored': '' }, issPartsExplored(d.seenModules) + '/' + MODULES.length)),
               (d.opsRuns || 0) > 0 && h('span', { className: 'iss-telemetry-pill' }, __alloT('stem.spacestation.pill_ops_runs', 'Orbits Sim'), ' ', h('strong', null, String(d.opsRuns)))
             )),
           h('svg', { className: 'iss-hero-emblem', viewBox: '0 0 180 120', 'aria-hidden': 'true', focusable: 'false' },
@@ -28968,7 +29160,16 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
           tab === 'orbit' ? renderOrbit() :
           tab === 'missions' ? renderMissions() :
           tab === 'history' ? renderHistory() :
-          renderQuiz())
+          renderQuiz(),
+          // The map ends with its own route cards; every other section offers a path on.
+          tab === 'map' ? null : (function () {
+            var at = TABS.findIndex(function (t4) { return t4.id === tab; });
+            if (at < 0) return null;
+            var prev = TABS[at - 1], next = TABS[at + 1];
+            return h('nav', { className: 'iss-tab-steps', 'aria-label': __alloT('stem.spacestation.tab_steps', 'Move between sections') },
+              prev ? h('button', { type: 'button', 'data-iss-tab-step': 'prev', onClick: function () { jumpToTab({ tab: prev.id }); } }, '← ' + __alloFill(__alloT('stem.spacestation.tab_step_back', 'Back: {name}'), { name: sectionArt[prev.id][0] })) : h('span'),
+              next ? h('button', { type: 'button', 'data-iss-tab-step': 'next', className: 'is-next', onClick: function () { jumpToTab({ tab: next.id }); } }, __alloFill(__alloT('stem.spacestation.tab_step_next', 'Next: {name}'), { name: sectionArt[next.id][0] }) + ' →') : null);
+          })())
       );
     }
   });

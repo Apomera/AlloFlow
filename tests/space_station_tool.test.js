@@ -1613,7 +1613,8 @@ describe('space station tool', () => {
         expect(capillaryChallenge.textContent).toContain('Overflow stayed contained');
         expect(live.host.textContent).toIncludeText('1 wick underfills');
         expect(live.host.textContent).toIncludeText('1 contained overflows');
-        expect(live.host.textContent).toIncludeText('0 wick transfers');
+        // Flight log omits zero counts.
+        expect(live.host.textContent).not.toContain('wick transfers');
         expect(live.host.textContent).toIncludeText('3-D transfer interrupted');
         expect(canvas._issInteriorCapillaryComplete).toBe(false);
         expect(canvas._issInteriorCapillaryAttempts).toBe(3);

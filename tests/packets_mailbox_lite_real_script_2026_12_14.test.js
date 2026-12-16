@@ -249,3 +249,20 @@ describe('Updating a mailbox: Make my script keeps the token already filled in',
     expect(html).toContain('<li><strong>Allow it.</strong>');
   });
 });
+
+describe('Class page: start and share are grouped by what the teacher wants', () => {
+  const doc = new JSDOM(readFileSync('packets-class.html', 'utf8')).window.document;
+  const group = id => doc.getElementById(id).closest('.start-choice');
+  it('first screen: new class (code names, sample, Classroom) apart from returning (class file, folder); code names not folded', () => {
+    expect(group('codes').querySelector('h3').textContent).toBe('Start with code names');
+    for (const id of ['use', 'sample', 'classroom-import-btn']) expect(group(id)).toBe(group('codes'));
+    for (const id of ['open', 'open-folder']) expect(group(id).querySelector('h3').textContent).toBe('Open a class you saved');
+    expect(doc.getElementById('codes').closest('details')).toBeNull();
+  });
+  it('share step: two headings, files first, then the mailbox options', () => {
+    const heads = [...doc.querySelectorAll('#share-panel h3')].map(h => h.textContent);
+    expect(heads.slice(0, 2)).toEqual(['Hand out files', 'Get work back automatically']);
+    expect(doc.querySelector('#offline > h3 + #file-count + #download + #offline-tip')).not.toBeNull();
+    expect(doc.getElementById('mailbox-choice').nextElementSibling.id).toBe('connected');
+  });
+});

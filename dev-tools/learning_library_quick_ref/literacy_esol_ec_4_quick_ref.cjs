@@ -167,7 +167,7 @@ const teaching_reading_5205 = [
       'Reading–Writing Reciprocity Rule: Encoding reinforces phonemic segmentation and phonics patterns, while analyzing mentor texts teaches sentence variety, genre structure, and audience awareness.'
     ],
     decisionRules: [
-      'When student data show invented spellings like "TRN" for "train" or "BIK" for "bike" → recognize phonetic-stage mastery of consonants and teach long-vowel VCe and vowel-team word sorts.',
+      'When student data show invented spellings like "TRN" for "train" or "BIK" for "bike" → recognize emerging phonetic consonant-and-vowel representation (e.g., consonant skeleton in TRN progressing toward full phonetic vowel mapping in BIK) and teach long-vowel VCe and vowel-team word sorts.',
       'When student data show disorganized paragraphs with weak transitions alongside spelling mistakes → conduct a revision mini-lesson on structure and clarity before moving to conventions editing.',
       'When student data show repetitive simple sentences ("I saw a dog. It was brown. It ran fast.") → model explicit sentence combining using adjectives, appositives, and conjunctions.',
       'When student data show a need for targeted writing conference goals across multiple traits → score drafts with an analytic rubric paired with one focused revision or editing target.'
@@ -476,7 +476,7 @@ const esol_5362 = [
       'Lau v. Nichols (1974) & EEOA (1974): Identical "sink-or-swim" instruction without language support violates Title VI of the Civil Rights Act; districts must take affirmative action to overcome language barriers.',
       'Castaneda v. Pickard (1981) Three-Prong Test: An EL program is legally compliant only if it is (1) based on sound educational theory, (2) implemented effectively with adequate resources and qualified staff, and (3) evaluated and revised when it fails to produce results.',
       'Plyler v. Doe (1982): Under the 14th Amendment Equal Protection Clause, undocumented children have a constitutional right to free K–12 public education; schools may never require immigration papers or Social Security numbers to enroll.',
-      'ESSA Title III & Parent Opt-Out Rule: Requires standardized statewide entrance/exit criteria, annual ELP testing, parent notification within 30 days of enrollment, and honors written parent opt-out of specialized EL programs while preserving classroom accommodations and annual ELP testing.'
+      'ESSA Title III & Parent Opt-Out Rule: Requires standardized statewide entrance/exit criteria, annual ELP testing, parent notification within 30 days after the beginning of the school year (or within 2 weeks of placement for students identified mid-year under ESSA Section 1112(e)(3)(A)), and honors written parent opt-out of specialized EL programs while preserving classroom accommodations and annual ELP testing.'
     ],
     decisionRules: [
       'When a school office refuses to register a newly arrived child who lacks a Social Security card or visa → cite Plyler v. Doe and advocate for immediate enrollment using standard residency and age verification.',

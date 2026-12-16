@@ -5507,7 +5507,7 @@
     "immersive_font_family": "Pick the font for reading. Default uses the app's font. Lexend, OpenDyslexic, and Atkinson Hyperlegible are designed for legibility; Georgia, Inter, Comic Sans, and Monospace are also available. Let each student experiment and choose what feels easiest.",
     "immersive_karaoke_overlay": "Audio Read-Along:\nOpens a full-screen narrated reader. The passage is read aloud one sentence at a time while a colored sweep follows the voice. Click any sentence to jump there, adjust speed (0.75x to 1.5x), pick a theme, or use Practice this sentence and Play my take to record and replay your own reading.",
     "immersive_perspective_crawl": "Teleprompter:\nScrolls text steadily upward for hands-free reading, with a toggle between flat teleprompter view and angled perspective scroll. Adjustable scroll speed, text size, and palette; starts paused under reduced motion.",
-    "concept_sort_image_mode": "Choose whether sort cards get AI pictures. Auto (default) adds pictures only when every card is short, 6 words or fewer, because pictures help recognition there; with longer cards the set stays text-only. Always gives every card a picture. Never keeps all cards text-only and makes the activity fastest. Tip: Always suits early readers and language learners.",
+    "concept_sort_image_mode": "ເລືອກວ່າຈະໃຫ້ບັດຈັດກຸ່ມມີຮູບ AI ຫຼື ບໍ່. ອັດຕະໂນມັດ (ຄ່າເລີ່ມຕົ້ນ) ຈະໃສ່ຮູບໃຫ້ທຸກບັດທຸກຄັ້ງທີ່ສາມາດສ້າງຮູບໄດ້; ເມື່ອປິດການສ້າງຮູບ ຫຼື ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ, ຊຸດບັດຈະເປັນຂໍ້ຄວາມເທົ່ານັ້ນ. ສະເໝີ ຈະພະຍາຍາມສ້າງຮູບໃຫ້ທຸກບັດ ແລະ ແຈ້ງໃຫ້ທ່ານຮູ້ ຖ້າມີຮູບໃດສ້າງບໍ່ໄດ້. ບໍ່ສ້າງ ຈະໃຫ້ທຸກບັດເປັນຂໍ້ຄວາມເທົ່ານັ້ນ ແລະ ເຮັດໃຫ້ກິດຈະກຳໄວທີ່ສຸດ. ຮູບແຕ່ລະຮູບແມ່ນການຮ້ອງຂໍຮູບໜຶ່ງຄັ້ງ, ສະນັ້ນຊຸດໃຫຍ່ຈະໃຊ້ເວລາດົນກວ່າ. ເຄັດລັບ: ໃນໜ້າແກ້ໄຂ, ແຕ່ລະໝວດມີປຸ່ມສຳລັບເພີ່ມຮູບທີ່ຍັງຂາດ ຫຼື ສ້າງຮູບໃໝ່.",
     "concept_sort_image_style": "ເລືອກຮູບແບບພາບປະກອບຂອງ Concept Sort ເລືອກແບບທີ່ແຍກໝວດໝູ່ໄດ້ຊັດເຈນ ແລະ ກວດພາບກ່ອນແບ່ງປັນ",
     "timeline_mode_info": "Choose how items are ordered. Auto-detect lets AI pick the best order for your text. You can also choose Chronological (dates, events), Procedural steps, Life cycle or developmental stages, Size or scale, Hierarchy or taxonomy, Cause and effect chain, Intensity or degree, or Narrative arc. The line under the menu explains the mode you picked. Tip: do not force Chronological on content with no dates.",
     "timeline_image_style": "ເລືອກຮູບແບບພາບຂອງເສັ້ນເວລາ ຫຼື ລຳດັບເຫດການ ຄວນໃຊ້ແບບດຽວກັນທີ່ເຮັດໃຫ້ລຳດັບເວລາຊັດເຈນ ແລະ ກວດລາຍລະອຽດປະຫວັດສາດ ຫຼື ວິທະຍາສາດກ່ອນແບ່ງປັນ",
@@ -6480,7 +6480,7 @@
     "garden_board_created_with": "ສ້າງກະດານສວນດ້ວຍ ",
     "phonics_lesson_ready_open_word": "📖 ບົດຮຽນໂຟນິກພ້ອມແລ້ວ! ເປີດ Word Sounds Studio — ",
     "research_csv_exported": "ສົ່ງອອກ CSV ການຄົ້ນຄວ້າແລ້ວ!",
-    "board_pushed_students": "ສົ່ງກະດານໃຫ້ນັກຮຽນແລ້ວ!",
+    "board_pushed_students": "ສົ່ງກະດານດ່ວນໄປທີ່ໜ້າຈໍຂອງນັກຮຽນແລ້ວ!",
     "push_failed_check_session_connection": "ສົ່ງບໍ່ສຳເລັດ — ກວດການເຊື່ອມຕໍ່ເຊດຊັນ",
     "schedule_pushed_students": "ສົ່ງຕາຕະລາງໃຫ້ນັກຮຽນແລ້ວ!",
     "template": "⭐ ແມ່ແບບ \"",
@@ -13421,7 +13421,23 @@
       "answer_revealed_banner": "ສະແດງຄຳຕອບແລ້ວ — ຮອບນີ້ບໍ່ໄດ້ຄະແນນ. ຫຼິ້ນອີກຄັ້ງເພື່ອພະຍາຍາມເອົາຄະແນນ.",
       "answer_revealed_announce": "ສະແດງຄຳຕອບແລ້ວ. ບໍ່ໄດ້ຮັບຄະແນນ.",
       "image_size_label": "ຂະໜາດຮູບ",
-      "image_size_title": "ປັບຂະໜາດຮູບໃນເສັ້ນເວລາ"
+      "image_size_title": "ປັບຂະໜາດຮູບໃນເສັ້ນເວລາ",
+      "structure_cycle_badge": "ວົງຈອນ — ເລີ່ມຈາກຂັ້ນເລີ່ມຕົ້ນທີ່ຖືກຕ້ອງໃດກໍໄດ້ ແລ້ວລຽງຕາມລຳດັບ",
+      "structure_branching_badge": "ການແຕກສາຂາ — ຂັ້ນຕອນຂະໜານສາມາດລຽງລຳດັບໃດກໍໄດ້",
+      "branch_label": "ສາຂາ",
+      "parallel_step_badge": "ຂະໜານ (ລຳດັບໃດກໍໄດ້)",
+      "fork_step_badge": "ແຍກອອກເປັນ {n} ເສັ້ນທາງ",
+      "merge_step_badge": "ລວມ {n} ເສັ້ນທາງ",
+      "leads_to_label": "ນຳໄປສູ່",
+      "cycles_back_to": "ວົນກັບໄປຫາ",
+      "cycle_wraps_connector": "ວົນກັບໄປຂັ້ນຕອນ 1 (ວົງຈອນ)",
+      "step_reason_prompt": "ເປັນຫຍັງຂັ້ນຕອນນີ້ຈຶ່ງມາຢູ່ບ່ອນນີ້?",
+      "step_reason_placeholder": "ບໍ່ບັງຄັບ: ອະທິບາຍວ່າຫຍັງເຮັດໃຫ້ເກີດຂັ້ນຕອນນີ້ ຫຼື ເປັນຫຍັງມັນຈຶ່ງຢູ່ບ່ອນນີ້...",
+      "step_reason_optional_hint": "ບັນທຶກທີ່ບໍ່ບັງຄັບ — ບໍ່ຈຳເປັນເພື່ອກວດລຳດັບ",
+      "step_reason_saved_toggle": "ເປັນຫຍັງຂັ້ນຕອນນີ້ຈຶ່ງມາຢູ່ບ່ອນນີ້? (ເພີ່ມບັນທຶກແລ້ວ)",
+      "edit_step_reason": "ແກ້ໄຂເຫດຜົນທີ່ຂັ້ນຕອນນີ້ມາຢູ່ບ່ອນນີ້",
+      "your_reason_label": "ບັນທຶກຂອງເຈົ້າ",
+      "step_position_short": "ຂັ້ນຕອນ"
     },
     "new_step_placeholder": "ຂັ້ນຕອນໃໝ່ — ອະທິບາຍຕຳແໜ່ງນີ້ໃນລຳດັບ",
     "modes": {
@@ -13490,7 +13506,26 @@
     "moved_position": "ຍ້າຍລາຍການເສັ້ນເວລາໄປຕຳແໜ່ງທີ {position} ແລ້ວ.",
     "item_position_aria": "ລາຍການເສັ້ນເວລາທີ {position} ຈາກທັງໝົດ {total}",
     "move_up_aria": "ເລື່ອນລາຍການເສັ້ນເວລາທີ {position} ຂຶ້ນ",
-    "move_down_aria": "ເລື່ອນລາຍການເສັ້ນເວລາທີ {position} ລົງ"
+    "move_down_aria": "ເລື່ອນລາຍການເສັ້ນເວລາທີ {position} ລົງ",
+    "order_rules": {
+      "group_aria": "ກົດລຳດັບ",
+      "either_order": "ລຳດັບໃດກໍໄດ້ກັບຂັ້ນຕອນຂ້າງເທິງ",
+      "either_order_blocked": "ຂັ້ນຕອນທີ່ຢູ່ໃນເສັ້ນທາງທີ່ມີຊື່ ບໍ່ສາມາດໝາຍເປັນລຳດັບໃດກໍໄດ້ນຳອີກ.",
+      "either_order_note": "ນັກຮຽນສາມາດວາງຂັ້ນຕອນນີ້ກ່ອນ ຫຼື ຫຼັງຂັ້ນຕອນ {steps}.",
+      "path_label": "ເສັ້ນທາງ",
+      "path_main": "ເສັ້ນທາງຫຼັກ",
+      "path_option": "ເສັ້ນທາງ {name}",
+      "condition_label": "ເສັ້ນທາງນີ້ເກີດຂຶ້ນເມື່ອໃດ",
+      "condition_placeholder": "ເຊັ່ນ: ຖ້າຕອບວ່າແມ່ນ",
+      "path_single_warning": "ວາງເສັ້ນທາງທີສອງໄວ້ຂ້າງເສັ້ນທາງນີ້. ຖ້າມີພຽງເສັ້ນທາງດຽວຢູ່ນີ້, ນັກຮຽນສາມາດວາງຂັ້ນຕອນຂອງມັນໃນລຳດັບໃດກໍໄດ້.",
+      "path_help": "ຂັ້ນຕອນທີ່ຢູ່ຕ່າງເສັ້ນທາງກັນສາມາດປົນກັນໄດ້. ຂັ້ນຕອນທີ່ຢູ່ເສັ້ນທາງດຽວກັນຈະຢູ່ຕາມລຳດັບ.",
+      "custom_graph_note": "ລຳດັບນີ້ມີແຜນຜັງການແຕກສາຂາແບບກຳນົດເອງ. ກົດລຳດັບຂອງມັນຖືກຮັກສາໄວ້ ແລະ ປ່ຽນແປງຢູ່ນີ້ບໍ່ໄດ້.",
+      "badge_either": "ລຳດັບໃດກໍໄດ້ກັບຂັ້ນຕອນ {steps}",
+      "swap_suggestion": "ຄຳແນະນຳຈາກ AI: ຂັ້ນຕອນນີ້ ແລະ ຂັ້ນຕອນ {step} ອາດຖືກຕ້ອງໃນລຳດັບໃດກໍໄດ້. ກວດເບິ່ງກ່ອນຍອມຮັບ.",
+      "swap_accept": "ອະນຸຍາດລຳດັບໃດກໍໄດ້",
+      "swap_dismiss": "ຮັກສາລຳດັບນີ້",
+      "swap_suggested_toast": "AI ແນະນຳ {count} ບ່ອນທີ່ສອງຂັ້ນຕອນອາດຖືກຕ້ອງໃນລຳດັບໃດກໍໄດ້. ບໍ່ມີຫຍັງປ່ຽນແປງ ເວັ້ນເສຍແຕ່ທ່ານຍອມຮັບຄຳແນະນຳຢູ່ຂັ້ນຕອນນັ້ນ."
+    }
   },
   "pdf_audit": {
     "fidelity_delta": "ຄວາມຖືກຕ້ອງ: {before}% → {after}%{detail}",
@@ -14666,7 +14701,7 @@
     "item_count_placeholder": "ອັດຕະໂນມັດ (AI ຕັດສິນໃຈ)",
     "item_count_tooltip": "ປ່ອຍຫວ່າງໄວ້ເພື່ອໃຫ້ AI ເລືອກຈຳນວນທີ່ເໝາະສົມຕາມເນື້ອຫາຕົ້ນສະບັບຂອງທ່ານ. ຫຼື ພິມ 4–30 ເພື່ອກຳນົດຈຳນວນ.",
     "card_visuals_label": "ພາບຂອງບັດ",
-    "card_visuals_auto": "ອັດຕະໂນມັດ (ສະເພາະລາຍການສັ້ນ)",
+    "card_visuals_auto": "ອັດຕະໂນມັດ (ເມື່ອເປີດການສ້າງຮູບ)",
     "card_visuals_always": "ສ້າງຮູບສະເໝີ",
     "card_visuals_never": "ບໍ່ສ້າງ (ບັດຂໍ້ຄວາມເທົ່ານັ້ນ)",
     "explanation_unavailable": "ບໍ່ສາມາດສ້າງຄຳອະທິບາຍໄດ້ໃນຕອນນີ້. ກະລຸນາລອງໃໝ່ໃນອີກບໍ່ດົນ.",
@@ -14674,7 +14709,18 @@
     "new_category_placeholder": "ຊື່ໝວດ",
     "new_category_label": "ຊື່ໝວດໃໝ່",
     "delete_category": "ລຶບໝວດ",
-    "delete_category_hint": "ລຶບໝວດນີ້. ບັດໃນໝວດນີ້ຈະຍ້າຍໄປທີ່ ບໍ່ໄດ້ຈັດໝວດ."
+    "delete_category_hint": "ລຶບໝວດນີ້. ບັດໃນໝວດນີ້ຈະຍ້າຍໄປທີ່ ບໍ່ໄດ້ຈັດໝວດ.",
+    "placement_reason_requested": "ຄູຂໍ",
+    "placement_reason_requested_hint": "ຄູຂອງເຈົ້າຂໍເຫດຜົນສຳລັບບັດນີ້. ມັນບໍ່ປ່ຽນຄະແນນຂອງເຈົ້າ.",
+    "placement_reason_requested_placeholder": "ເຊື່ອມຕໍ່ຂໍ້ຄຶດຈາກບັດນີ້ກັບກົດຂອງໝວດ...",
+    "ask_reason": "ຖາມນັກຮຽນວ່າເປັນຫຍັງບັດນີ້ຈຶ່ງເຂົ້າກັນ",
+    "ask_reason_short": "ຖາມວ່າເປັນຫຍັງ",
+    "placement_reason_prompt": "ເປັນຫຍັງອັນນີ້ຈຶ່ງເຂົ້າກັບບ່ອນນີ້?",
+    "placement_reason_placeholder": "ບໍ່ບັງຄັບ: ເຊື່ອມຕໍ່ຂໍ້ຄຶດຈາກບັດນີ້ກັບກົດຂອງໝວດ...",
+    "placement_reason_optional_hint": "ບັນທຶກທີ່ບໍ່ບັງຄັບ — ບໍ່ຈຳເປັນເພື່ອຈັດກຸ່ມ",
+    "placement_reason_saved_toggle": "ເປັນຫຍັງອັນນີ້ຈຶ່ງເຂົ້າກັບບ່ອນນີ້? (ເພີ່ມບັນທຶກແລ້ວ)",
+    "edit_placement_reason": "ແກ້ໄຂເຫດຜົນທີ່ອັນນີ້ເຂົ້າກັບບ່ອນນີ້",
+    "your_reason_label": "ບັນທຶກຂອງເຈົ້າ"
   },
   "dbq": {
     "title": "ການວິເຄາະເອກະສານ (DBQ)",
@@ -15040,7 +15086,8 @@
     "share_policy_byok": "ເປີດຊັບພະຍາກອນທີ່ຄູກຽມໄວ້ພ້ອມ AI ສ່ວນຕົວທີ່ເລືອກໃຊ້ໄດ້. ນັກຮຽນຕ້ອງລະບຸ ແລະ ທົດສອບຜູ້ໃຫ້ບໍລິການຂອງຕົນເອງ",
     "shared_links": "ແບບສຳຫຼວດ, ການລົງຊື່ ແລະ ລິ້ງທີ່ແບ່ງປັນ",
     "document_builder_subtitle": "ແກ້ໄຂ, ຈັດຮູບແບບ ແລະ ສະແດງຕົວຢ່າງທຸກຮູບແບບ",
-    "share_with_students": "ແບ່ງປັນກັບນັກຮຽນ"
+    "share_with_students": "ແບ່ງປັນກັບນັກຮຽນ",
+    "document_builder_formats": "PDF · ໃບງານ · HTML ແບບໂຕ້ຕອບ · ສະໄລ້"
   },
   "export": {
     "resources": {
@@ -15219,7 +15266,40 @@
     "word_list_scope_all_help": "ສົ່ງອອກທຸກຄຳໃນປະມວນຄຳສັບ ລວມທັງຄຳທີ່ຕົວກອງເຊື່ອງໄວ້.",
     "word_list_scope_filtered_help": "ສົ່ງອອກຄຳທີ່ສະແດງຢູ່ຕອນນີ້ ຕາມລຳດັບທີ່ສະແດງ.",
     "word_list_scope_selected_help": "ໃຊ້ຊ່ອງໝາຍ ລວມ ໃນໂໝດແກ້ໄຂ ລວມທັງຄຳທີ່ເລືອກແຕ່ຕົວກອງເຊື່ອງໄວ້.",
-    "word_list_scope_empty": "ບໍ່ມີຄຳໃນຂອບເຂດນີ້. ເລືອກຂອບເຂດອື່ນ ຫຼືປ່ຽນຕົວກອງ ຫຼືການເລືອກ."
+    "word_list_scope_empty": "ບໍ່ມີຄຳໃນຂອບເຂດນີ້. ເລືອກຂອບເຂດອື່ນ ຫຼືປ່ຽນຕົວກອງ ຫຼືການເລືອກ.",
+    "organizer_answer_key": "ຂໍ້ມູນອ້າງອີງທີ່ສຳເລັດແລ້ວ / ຄຳຕອບທີ່ຖືກຕ້ອງ",
+    "organizer_blank_aria": "ຕາຕະລາງເປົ່າທີ່ມີຖັນ {a} ແລະ {b}",
+    "organizer_blank_groups_aria": "ຕາຕະລາງເປົ່າທີ່ມີກ່ອງ {list}",
+    "organizer_paper_directions": "ຂຽນກຸ່ມທີ່ແຕ່ລະລາຍການຢູ່: {list}.",
+    "organizer_howto": "ເລືອກລາຍການໜຶ່ງ, ແລ້ວໃຊ້ປຸ່ມວາງທີ່ມີຊື່ເພື່ອຍ້າຍມັນເຂົ້າໄປໃນ {zoneA} ຫຼື {zoneB}. ໃຊ້ໄດ້ດ້ວຍການແຕະ, ເມົ້າ, ປຸ່ມເອັນເທີ ຫຼື ປຸ່ມຍະຫວ່າງ.",
+    "organizer_howto_groups": "ເລືອກລາຍການໜຶ່ງ, ແລ້ວໃຊ້ປຸ່ມວາງທີ່ມີຊື່ເພື່ອຍ້າຍມັນເຂົ້າໄປໃນກຸ່ມທີ່ມັນຄວນຢູ່. ໃຊ້ໄດ້ດ້ວຍການແຕະ, ເມົ້າ, ປຸ່ມເອັນເທີ ຫຼື ປຸ່ມຍະຫວ່າງ.",
+    "organizer_not_placed": "ຍັງບໍ່ໄດ້ວາງ",
+    "organizer_placement": "ຕຳແໜ່ງ",
+    "organizer_placement_for": "ຕຳແໜ່ງຂອງ {item}",
+    "organizer_print_cards_aria": "ບັດຈັດໝວດໝູ່ແບບຕັດອອກ",
+    "organizer_print_directions": "ຕັດບັດອອກ, ແລ້ວວາງແຕ່ລະໃບໃນຖັນທີ່ຖືກຕ້ອງ.",
+    "organizer_print_directions_groups": "ຕັດບັດອອກ, ແລ້ວວາງແຕ່ລະໃບໃນກ່ອງທີ່ຖືກຕ້ອງ.",
+    "organizer_quick_place": "ວາງ {item}",
+    "flow_choose": "ເລືອກ…",
+    "flow_end_option": "ນີ້ແມ່ນຂັ້ນຕອນສຸດທ້າຍ",
+    "flow_path": "ເສັ້ນທາງ {n}",
+    "flow_route_next": "{route}: ຂັ້ນຕອນຕໍ່ໄປ",
+    "flow_next": "ຂັ້ນຕອນຕໍ່ໄປ",
+    "flow_next_for": "ຫຍັງມາຫຼັງ {step}?",
+    "flow_next_for_route": "ຫຍັງມາຫຼັງ {step} ({route})?",
+    "flow_check": "ກວດຄຳຕອບຂອງຂ້ອຍ",
+    "flow_mark_right": "ຖືກຕ້ອງ",
+    "flow_mark_wrong": "ບໍ່ແມ່ນອັນນີ້",
+    "flow_score": "ຖືກ {correct} ຈາກ {total}, ປ່ອຍຫວ່າງ {blank}.",
+    "flow_reset": "ລຶບຄຳຕອບແລ້ວ.",
+    "flow_howto": "ຂັ້ນຕອນຕ່າງໆບໍ່ໄດ້ຢູ່ຕາມລຳດັບ. ສຳລັບແຕ່ລະຂັ້ນຕອນ, ເລືອກຂັ້ນຕອນທີ່ມາຕໍ່ໄປ, ຫຼື ເລືອກ “ນີ້ແມ່ນຂັ້ນຕອນສຸດທ້າຍ”. ຂັ້ນຕອນທີ່ມີທາງແຍກຫຼາຍກວ່າໜຶ່ງ ຕ້ອງມີຄຳຕອບສຳລັບແຕ່ລະທາງແຍກ.",
+    "flow_self_check_hint": "ໃຊ້ “ກວດຄຳຕອບຂອງຂ້ອຍ” ເມື່ອເຈົ້າພ້ອມ.",
+    "flow_teacher_review_hint": "ຄູຂອງເຈົ້າຈະກວດຄຳຕອບຂອງເຈົ້າຫຼັງຈາກເຈົ້າສົ່ງ.",
+    "flow_print_directions": "ຂັ້ນຕອນຕ່າງໆບໍ່ໄດ້ຢູ່ຕາມລຳດັບ. ໃນແຕ່ລະແຖວ, ຂຽນຕົວອັກສອນຂອງຂັ້ນຕອນທີ່ມາຕໍ່ໄປ. ຂຽນ ສິ້ນສຸດ ຖ້າບໍ່ມີຫຍັງມາຕໍ່.",
+    "flow_steps_aria": "ຂັ້ນຕອນ, ບໍ່ຕາມລຳດັບ",
+    "flow_text": "ກິດຈະກຳແຜນວາດຂັ້ນຕອນ: ຂັ້ນຕອນຕ່າງໆບໍ່ໄດ້ຢູ່ຕາມລຳດັບ. ສຳລັບແຕ່ລະຂັ້ນຕອນ, ບອກວ່າຂັ້ນຕອນໃດມາຕໍ່ໄປ.",
+    "organizer_sort_text": "ກິດຈະກຳຈັດໝວດໝູ່: ວາງທຸກລາຍການໄວ້ໃຕ້ຫົວຂໍ້ໃດໜຶ່ງເຫຼົ່ານີ້.",
+    "organizer_zones_aria": "ພື້ນທີ່ຈັດໝວດໝູ່"
   },
   "export_status": {
     "lib_loading": "Compression library loading...",
@@ -25694,7 +25774,11 @@
       "letter_spacing_em": "ໄລຍະຫ່າງຕົວອັກສອນ {v1} em",
       "line_spacing_value": "ຄວາມສູງແຖວ {v1} ເທົ່າ",
       "running": "ກຳລັງເຮັດວຽກ...",
-      "widow_orphan": "ການຄວບຄຸມແຖວດ່ຽວຫົວ/ທ້າຍໜ້າ"
+      "widow_orphan": "ການຄວບຄຸມແຖວດ່ຽວຫົວ/ທ້າຍໜ້າ",
+      "organizer_mode_activity": "ກິດຈະກຳຂອງນັກຮຽນ",
+      "organizer_mode_both": "ທັງສອງ (ກິດຈະກຳ + ສະບັບສຳເລັດພ້ອມຄຳຕອບ)",
+      "organizer_mode_completed": "ແຜນວາດຈັດລະບຽບທີ່ສຳເລັດແລ້ວ",
+      "organizer_mode_hint": "ໃຊ້ກັບແຜນວາດຈັດລະບຽບທີ່ມີກິດຈະກຳຈັດໝວດໝູ່ ຫຼື ຈັດລຽງລຳດັບໃນແອັບ ເຊັ່ນ ແຜນວາດເວັນ, ຕາຕະລາງ T, ແຜນຜັງແນວຄິດ, ໂຄງຮ່າງ ແລະ ແຜນວາດຂັ້ນຕອນ. ໃນ HTML ນັກຮຽນຈັດບັດເຂົ້າໝວດໝູ່ ຫຼື ເລືອກວ່າຫຍັງມາຫຼັງແຕ່ລະຂັ້ນຕອນ. ການສົ່ງອອກ PDF ແລະ ໃບງານ ຈະພິມສະບັບໃຫ້ເຮັດດ້ວຍມື."
     }
   },
   "imagen": {
@@ -32488,7 +32572,13 @@
     "role_swap": "ສະຫຼັບບົດບາດ",
     "highlights_and_notes": "ຈຸດເດັ່ນ ແລະ ບັນທຶກ ({count})",
     "drawing_attached": "[ແນບຮູບແຕ້ມຂອງນັກຮຽນແລ້ວ]",
-    "voice_note_attached": "[ແນບບັນທຶກສຽງແລ້ວ]"
+    "voice_note_attached": "[ແນບບັນທຶກສຽງແລ້ວ]",
+    "ui": {
+      "auto_scored_against_organizer_key": "ໃຫ້ຄະແນນອັດຕະໂນມັດທຽບກັບຄຳຕອບຂອງແຜນວາດຈັດລະບຽບ ({zone}).",
+      "auto_scored_against_organizer_key_expected": "ໃຫ້ຄະແນນອັດຕະໂນມັດທຽບກັບຄຳຕອບຂອງແຜນວາດຈັດລະບຽບ (ຄາດໄວ້ {zone}).",
+      "auto_scored_against_flow_key": "ໃຫ້ຄະແນນອັດຕະໂນມັດທຽບກັບຄຳຕອບຂອງແຜນວາດຂັ້ນຕອນ ({step}).",
+      "auto_scored_against_flow_key_expected": "ໃຫ້ຄະແນນອັດຕະໂນມັດທຽບກັບຄຳຕອບຂອງແຜນວາດຂັ້ນຕອນ (ຄາດໄວ້ {step})."
+    }
   },
   "canvas_recovery": {
     "ui": {

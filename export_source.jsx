@@ -40,11 +40,28 @@ function _exportOrganizerMode(cfg) {
     const ok = (v) => (v === 'completed' || v === 'activity' || v === 'both' ? v : '');
     return ok(cfg && cfg.organizerExportMode) || ok(cfg && cfg.vennExportMode) || 'completed';
 }
-// The two headings and the cards of a T-Chart or Cause and Effect student sort, cards in source
-// order; null when the HTML export keeps the completed organizer (doc pipeline _organizerSortPlan,
-// held equal by tests/organizer_sort_export.test.js).
+const _EXPORT_CATEGORY_SORT_DEFAULTS = {
+    'Fishbone': [],
+    'Frayer Model': ['Definition', 'Characteristics', 'Examples', 'Non-Examples'],
+    'Story Map': ['Exposition', 'Rising Action', 'Climax', 'Falling Action', 'Resolution'],
+    'Problem Solution': [],
+    'Key Concept Map': [],
+    'Mind Map': [],
+    'See-Think-Wonder': ['See', 'Think', 'Wonder'],
+    'Claim-Evidence-Reasoning': ['Claim', 'Evidence', 'Reasoning'],
+    'Structured Outline': [],
+};
+// The headings and the cards of an organizer's student sort (T-Chart, Cause and Effect or a type
+// above), cards in source order; null when the HTML export keeps the completed organizer (doc
+// pipeline _organizerSortPlan, held equal by tests/organizer_sort_export.test.js).
 function _exportOrganizerSortPlan(structureType, branches) {
-    const list = Array.isArray(branches) ? branches : [];
+    structureType = structureType || 'Structured Outline';
+    let list = Array.isArray(branches) ? branches : [];
+    if (structureType === 'Problem Solution') {
+        const roleIdx = list.findIndex((b) => String((b && (b.role || b.semanticRole)) || '').trim().toLowerCase() === 'outcome');
+        const outIdx = roleIdx !== -1 ? roleIdx : list.findIndex((b) => /outcome|result|evaluation|resolution/.test(String((b && b.title) || '').toLowerCase()));
+        if (outIdx !== -1) list = list.filter((_, i) => i !== outIdx);
+    }
     const itemsOf = (b) => (b && Array.isArray(b.items) ? b.items : []).map((v) => String(v && typeof v === 'object' ? (v.text || v.label || v.content || '') : (v == null ? '' : v)).trim()).filter(Boolean);
     let zones;
     if (structureType === 'T-Chart') {
@@ -53,9 +70,38 @@ function _exportOrganizerSortPlan(structureType, branches) {
         const shared = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.UtilsPure && window.AlloModules.UtilsPure.organizerBranchRoles;
         const roles = (typeof shared === 'function' && shared(structureType, list)) || list.map((_, i) => (i === 0 ? 'cause' : i === 1 ? 'effect' : 'chain'));
         zones = [['cause', 'Cause'], ['effect', 'Effect']].map(([role, en]) => ({ title: _alloW2T('organizer.labels.' + role, en), cards: list.flatMap((b, i) => (roles[i] === role ? itemsOf(b) : [])) }));
+    } else if (_EXPORT_CATEGORY_SORT_DEFAULTS[structureType]) {
+        // One group per branch (bone, square, stage, solution, heading).
+        if (list.length < 2 || list.length > 8) return null;
+        const names = _EXPORT_CATEGORY_SORT_DEFAULTS[structureType];
+        zones = list.map((b, i) => ({ title: String((b && b.title) || '').trim() || names[i] || ('Category ' + (i + 1)), cards: itemsOf(b) }));
     } else return null;
     if (zones.some((z) => !z.cards.length)) return null;
     return { zones: zones.map((z) => z.title), cards: zones.flatMap((z, zi) => z.cards.map((text) => ({ text, zone: zi }))) };
+}
+// The steps of a flow chart's student version, each with its routes; null when the HTML export
+// keeps the completed chart (doc pipeline _flowSequencePlan, held equal by
+// tests/flow_chart_activity_export.test.js).
+function _exportFlowSequencePlan(structureType, branches) {
+    if (structureType !== 'Flow Chart' && structureType !== 'Process Flow / Sequence') return null;
+    const list = Array.isArray(branches) ? branches : [];
+    if (list.length < 3 || list.length > 26) return null;
+    const txt = (v) => String(v && typeof v === 'object' ? (v.text || v.label || v.content || '') : (v == null ? '' : v)).trim();
+    const steps = list.map((b, i) => {
+        const raw = b && Array.isArray(b.connections) ? b.connections : (b && Array.isArray(b.connectsTo) ? b.connectsTo : []);
+        const routes = [];
+        raw.forEach((cn) => {
+            const c = cn && typeof cn === 'object' ? cn : { target: cn };
+            const target = Number(c.target ?? c.to ?? c.index);
+            if (!Number.isInteger(target) || target < 0 || target >= list.length || target === i || routes.some((r) => r.target === target)) return;
+            routes.push({ target, label: String(c.label || c.condition || '').trim() });
+        });
+        if (!routes.length && i < list.length - 1) routes.push({ target: i + 1, label: '' });
+        return { title: txt(b && b.title), details: (b && Array.isArray(b.items) ? b.items : []).map(txt).filter(Boolean), routes, sourceIndex: i };
+    });
+    if (steps.some((s) => !s.title)) return null;
+    steps.forEach((s) => { s.slots = s.routes.length ? s.routes.map((r) => ({ label: r.label, next: r.target })) : [{ label: '', next: -1 }]; });
+    return { steps };
 }
 const createExport = (deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
     const {
@@ -4026,21 +4072,27 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const renderSortSlides = (zoneTitles, styles, bank) => {
                         const pageCount = Math.max(1, Math.ceil(bank.length / 12));
                         const zGutter = 0.25;
-                        const zW = (9.0 - zGutter * (zoneTitles.length - 1)) / zoneTitles.length;
+                        // Past four groups the headings take two rows, so each stays readable.
+                        const zRows = zoneTitles.length > 4 ? 2 : 1;
+                        const zPerRow = Math.ceil(zoneTitles.length / zRows);
+                        const zH = zRows > 1 ? 0.42 : 0.52;
+                        const bankY = zRows > 1 ? 2.06 : 1.72;
+                        const zW = (9.0 - zGutter * (zPerRow - 1)) / zPerRow;
                         for (let pIdx = 0; pIdx < pageCount; pIdx++) {
                             const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
                             addSlideTitle(slide, outlineHeading + (pIdx > 0 ? ' (Cont.)' : ''));
                             zoneTitles.forEach((title, zIdx) => {
                                 const st = styles[zIdx % styles.length];
-                                const zx = 0.5 + zIdx * (zW + zGutter);
-                                slide.addShape(pptx.ShapeType.rect, { x: zx, y: 0.98, w: zW, h: 0.52, fill: { color: st.fill }, line: { color: st.border, width: 1 } });
-                                slide.addText(clip(title || ('Zone ' + (zIdx + 1)), 120), { x: zx + 0.08, y: 1.02, w: zW - 0.16, h: 0.44, fontSize: 13, bold: true, color: st.titleColor, align: 'center', valign: 'mid', fit: 'shrink', margin: 0.02 });
+                                const zx = 0.5 + (zIdx % zPerRow) * (zW + zGutter);
+                                const zy = 0.98 + Math.floor(zIdx / zPerRow) * (zH + 0.08);
+                                slide.addShape(pptx.ShapeType.rect, { x: zx, y: zy, w: zW, h: zH, fill: { color: st.fill }, line: { color: st.border, width: 1 } });
+                                slide.addText(clip(title || ('Zone ' + (zIdx + 1)), 120), { x: zx + 0.08, y: zy + 0.04, w: zW - 0.16, h: zH - 0.08, fontSize: 13, bold: true, color: st.titleColor, align: 'center', valign: 'mid', fit: 'shrink', margin: 0.02 });
                             });
                             const bankSlice = bank.slice(pIdx * 12, (pIdx + 1) * 12);
                             bankSlice.forEach((txt, idx) => {
                                 const col = idx % 3, row = Math.floor(idx / 3);
                                 slide.addText(clip(txt, 180), {
-                                    x: 0.5 + col * 3.07, y: 1.72 + row * 0.78, w: 2.86, h: 0.62,
+                                    x: 0.5 + col * 3.07, y: bankY + row * 0.78, w: 2.86, h: 0.62,
                                     fontSize: 11, color: darkText, align: 'center', valign: 'mid', fit: 'shrink', margin: 0.04,
                                     shape: pptx.ShapeType.rect, fill: { color: "FFFFFF" }, line: { color: "CBD5E1", width: 0.75 },
                                 });
@@ -4056,11 +4108,33 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                         let bank = [];
                         for (let salt = 0; salt < 8; salt++) {
                             bank = _detShuffleList(_orgSort.cards, `${item.id || 'organizer'}:${isAssessmentSlides ? 'a' : 'w'}${salt ? ':' + salt : ''}`, (c) => c.text);
-                            if (bank.filter((c, i) => i === 0 || bank[i - 1].zone !== c.zone).length > 2) break;
+                            if (bank.filter((c, i) => i === 0 || bank[i - 1].zone !== c.zone).length > _orgSort.zones.length) break;
                         }
                         renderSortSlides(_orgSort.zones, _isCauseEffect
                             ? [{ fill: "DBEAFE", border: "93C5FD", titleColor: "1E40AF" }, { fill: "FEF3C7", border: "FCD34D", titleColor: "92400E" }]
-                            : [{ fill: "E0E7FF", border: "A5B4FC", titleColor: "3730A3" }, { fill: "F1F5F9", border: "CBD5E1", titleColor: "334155" }], bank.map((c) => c.text));
+                            : _orgSort.zones.length > 2
+                                ? [{ fill: "ECFEFF", border: "67E8F9", titleColor: "155E75" }, { fill: "EEF2FF", border: "A5B4FC", titleColor: "3730A3" }, { fill: "FFFBEB", border: "FCD34D", titleColor: "92400E" }, { fill: "FFF1F2", border: "FDA4AF", titleColor: "9F1239" }, { fill: "ECFDF5", border: "6EE7B7", titleColor: "065F46" }, { fill: "F5F3FF", border: "C4B5FD", titleColor: "5B21B6" }]
+                                : [{ fill: "ECFEFF", border: "67E8F9", titleColor: "155E75" }, { fill: "EEF2FF", border: "A5B4FC", titleColor: "3730A3" }], bank.map((c) => c.text));
+                    } else if (_orgUnsorted && _exportFlowSequencePlan(rawStruct, branches)) {
+                        // Flow chart: lettered steps out of order, each with a blank for what comes next.
+                        const flow = _exportFlowSequencePlan(rawStruct, branches);
+                        let deal = [], best = -1;
+                        for (let salt = 0; salt < 8 && best !== 0; salt++) {
+                            const order = _detShuffleList(flow.steps, `${item.id || 'flow'}:${isAssessmentSlides ? 'a' : 'w'}${salt ? ':' + salt : ''}`, (s) => s.title);
+                            const kept = order.filter((s, i) => i > 0 && order[i - 1].slots.some((sl) => sl.next === s.sourceIndex)).length;
+                            if (best < 0 || kept < best) { deal = order; best = kept; }
+                        }
+                        const nextWord = _alloW2T('export.flow_next', 'Next step');
+                        const lines = deal.map((s, i) => String.fromCharCode(65 + i) + '. ' + clip(s.title, 160) + '  —  ' + s.slots.map((sl, k) => (sl.label || s.slots.length > 1 ? (sl.label || _alloW2T('export.flow_path', 'Path {n}').replace('{n}', k + 1)) + ': ' : nextWord + ': ') + '______').join('   '));
+                        const perSlide = 8;
+                        for (let pIdx = 0; pIdx * perSlide < lines.length; pIdx++) {
+                            const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
+                            addSlideTitle(slide, outlineHeading + (pIdx > 0 ? ' (Cont.)' : ''));
+                            slide.addText(_alloW2T('export.flow_print_directions', 'The steps are out of order. On each line, write the letter of the step that comes next. Write END if nothing comes next.'), { x: 0.5, y: 0.95, w: 9.0, h: 0.45, fontSize: 12, italic: true, color: "334155", valign: 'top', fit: 'shrink', margin: 0.02 });
+                            const page = lines.slice(pIdx * perSlide, (pIdx + 1) * perSlide);
+                            slide.addText(page.map((line) => ({ text: line, options: { fontSize: 13, color: darkText, breakLine: true, paraSpaceAfter: 6 } })), { x: 0.5, y: 1.45, w: 9.0, h: 3.7, valign: 'top', fit: 'shrink', margin: 0.04 });
+                            addA11yNotes(slide, outlineHeading, 'Flow chart activity, steps out of order: ' + page.join(' | '));
+                        }
                     } else if (/^venn(\s+diagram)?$/i.test(rawStruct) && branches.length >= 2) {
                         let orderedVenn = branches.slice(0, 3);
                         if (branches.length >= 3) {
@@ -4087,7 +4161,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             ? [{ fill: "DBEAFE", border: "93C5FD", titleColor: "1E40AF" }, { fill: "FEF3C7", border: "FCD34D", titleColor: "92400E" }]
                             : _isProbSol
                                 ? [{ fill: "FFE4E6", border: "FDA4AF", titleColor: "9F1239" }, { fill: "D1FAE5", border: "6EE7B7", titleColor: "065F46" }]
-                                : [{ fill: "E0E7FF", border: "A5B4FC", titleColor: "3730A3" }, { fill: "F1F5F9", border: "CBD5E1", titleColor: "334155" }];
+                                : [{ fill: "ECFEFF", border: "67E8F9", titleColor: "155E75" }, { fill: "EEF2FF", border: "A5B4FC", titleColor: "3730A3" }];
                         renderOutlineColumns(branches, pairStyles);
                     } else if (/^memory\s+palace$/i.test(rawStruct)) {
                         const hidePalaceMnemonics = isAssessmentSlides && !showSlideAnswerKey;
@@ -4191,6 +4265,23 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const timelineItems = _maskTimelineSlide
                         ? _detShuffleList(rawTimelineItems, `${item.id || 'tl'}:assess`, (e) => (e && (e.event || e.title || e.description)) || '')
                         : rawTimelineItems;
+                    // Order rules from the Sequence editor, on the answer-key order only.
+                    const _tlRulesApi = !_maskTimelineSlide && typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.TimelineOrderRules : null;
+                    const _tlRules = _tlRulesApi && typeof _tlRulesApi.describe === 'function' ? _tlRulesApi.describe(rawTimelineItems) : null;
+                    const _tlRuleText = (key, fallback, params) => {
+                        const raw = typeof t === 'function' ? t('timeline.order_rules.' + key) : '';
+                        let text = typeof raw === 'string' && raw && raw !== 'timeline.order_rules.' + key ? raw : fallback;
+                        Object.keys(params).forEach((k) => { text = text.split('{' + k + '}').join(String(params[k])); });
+                        return text;
+                    };
+                    const _tlRuleNote = (idx) => {
+                        const rule = _tlRules && !_tlRules.custom && _tlRules.steps ? _tlRules.steps[idx] : null;
+                        if (!rule) return '';
+                        const parts = [];
+                        if (rule.anyOrderWith && rule.anyOrderWith.length) parts.push(_tlRuleText('badge_either', 'Either order with step {steps}', { steps: rule.anyOrderWith.map((m) => m + 1).join(', ') }));
+                        if (rule.path) parts.push(_tlRuleText('path_option', 'Path {name}', { name: rule.path }) + (rule.condition ? ': ' + rule.condition : ''));
+                        return parts.join(' · ');
+                    };
                     const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
                     addSlideTitle(slide, itemTitle);
                     addA11yNotes(slide, itemTitle, 'Timeline with ' + timelineItems.length + ' events');
@@ -4214,6 +4305,13 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                                 x: 3.4, y: yBase - 0.1, w: 6.0, h: 0.6,
                                 fontSize: 12, color: darkText, valign: 'top', fit: 'shrink', margin: 0.03,
                             });
+                            const ruleNote = _tlRuleNote(i + idx);
+                            if (ruleNote) {
+                                currentSlide.addText(clip(ruleNote, 160), {
+                                    x: 1.3, y: yBase + 0.28, w: 2.0, h: 0.4,
+                                    fontSize: 9, bold: true, color: "3730A3", valign: 'top', fit: 'shrink', margin: 0.02,
+                                });
+                            }
                         });
                     }
                 } else if (type === 'concept-sort') {
