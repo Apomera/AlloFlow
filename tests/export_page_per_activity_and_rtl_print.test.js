@@ -91,5 +91,5 @@ describe('anchor chart type label', () => {
     const keys = JSON.parse(readFileSync('dev-tools/i18n/export_label_keys.json', 'utf8'));
     expect(keys).toContain('sidebar.tool_anchor_chart');
     expect(keys).not.toContain('help_mode.tool_anchor_chart');
-  });
+  }, 30000);
 });

@@ -4779,7 +4779,7 @@ function createDriver(options) {
       };
       const layoutPages = pickPages(maxLayoutPages || 24);
       const contrastPages = new Set(pickPages(maxContrastPages || 6));
-      const textCap = maxTextPages || 40;
+      const textCap = maxTextPages || 500;
       const textPages = pickPages(textCap);
       const visitPages = Array.from(new Set([...layoutPages, ...textPages])).sort((a, b) => a - b);
       const layoutSet = new Set(layoutPages);
@@ -5010,7 +5010,7 @@ function createDriver(options) {
       workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
       maxLayoutPages: o.maxLayoutPages || 24,
       maxContrastPages: o.maxContrastPages || 6,
-      maxTextPages: o.maxTextPages || 40,
+      maxTextPages: o.maxTextPages || 500,
     }), Object.assign({}, o, { loadPdfjs: true }));
   }
 
@@ -5028,9 +5028,9 @@ function createDriver(options) {
             b64: o.taggedPdfBase64,
             accessibleHtml: (o.fixResult && typeof o.fixResult.accessibleHtml === 'string') ? o.fixResult.accessibleHtml : '',
             workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
-            maxLayoutPages: 24,
-            maxContrastPages: 6,
-            maxTextPages: 40,
+            maxLayoutPages: o.maxLayoutPages || 24,
+            maxContrastPages: o.maxContrastPages || 6,
+            maxTextPages: o.maxTextPages || 500,
           });
         } catch (inspErr) {
           taggedPdfInspection = { error: String((inspErr && inspErr.message) || inspErr) };
@@ -5039,19 +5039,60 @@ function createDriver(options) {
       return page.evaluate(async ({ fixResult, auditResult, pdfUa, reportOpts, taggedPdfBase64, taggedPdfInspection: pageInsp }) => {
         const ro = Object.assign({}, reportOpts);
         if (pageInsp && !ro.taggedPdfInspection) ro.taggedPdfInspection = pageInsp;
+        // Normalize shorthand caller fields so MCP/batch callers cannot silently emit contradictory
+        // "Awaiting Tagged PDF" / "WCAG verification status: unavailable" banners when real
+        // veraPDF, axe-core, or IBM Equal Access results were supplied.
+        let normalizedPdfUa = pdfUa;
+        if (pdfUa && typeof pdfUa === 'object' && !Array.isArray(pdfUa.checks) && typeof pdfUa.compliant === 'boolean') {
+          const isUa2 = /ua-?2|14289-2/i.test(String(pdfUa.profile || pdfUa.profileName || pdfUa.standard || ''));
+          if (!ro.veraPdf) {
+            ro.veraPdf = Object.assign({
+              profile: isUa2 ? 'ua2' : 'ua1',
+              profileName: isUa2 ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)',
+              failedRules: Array.isArray(pdfUa.failedRules) ? pdfUa.failedRules : [],
+            }, pdfUa);
+          }
+          if (!ro.pdfUaPart && isUa2) ro.pdfUaPart = 2;
+          const passedChecks = Number(pdfUa.passedChecks) || 0;
+          const failedChecks = Number(pdfUa.failedChecks) || 0;
+          normalizedPdfUa = {
+            profile: isUa2 ? 'ua2' : 'ua1',
+            spec: isUa2 ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)',
+            checks: [{
+              category: isUa2 ? 'veraPDF (ISO 14289-2)' : 'veraPDF (ISO 14289-1)',
+              rule: isUa2 ? 'Machine-checkable PDF/UA-2 rules (veraPDF)' : 'Machine-checkable PDF/UA-1 rules (veraPDF)',
+              status: pdfUa.compliant ? 'pass' : 'fail',
+              detail: passedChecks + ' checks passed, ' + failedChecks + ' failed',
+            }],
+            summary: {
+              pass: pdfUa.compliant ? 1 : 0,
+              fail: pdfUa.compliant ? 0 : 1,
+              warn: 0,
+              manual: 0,
+              na: 0,
+              conformancePct: pdfUa.compliant ? 100 : 0,
+            },
+          };
+        }
         const validator = window.AlloModules && window.AlloModules.PdfValidator;
         if (taggedPdfBase64 && validator && typeof validator.validateExportedPdfBytes === 'function') {
           const bin = atob(taggedPdfBase64), bytes = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           ro.postExportValidator = await validator.validateExportedPdfBytes(bytes);
         }
-        let hydratedFix = fixResult;
+        let hydratedFix = fixResult && typeof fixResult === 'object' ? Object.assign({}, fixResult) : {};
+        if (!hydratedFix.axeAudit && hydratedFix.axeResults && typeof hydratedFix.axeResults === 'object') {
+          hydratedFix.axeAudit = hydratedFix.axeResults;
+        }
+        if (!hydratedFix.secondEngineAudit && hydratedFix.eaResults && typeof hydratedFix.eaResults === 'object') {
+          hydratedFix.secondEngineAudit = hydratedFix.eaResults;
+        }
         if (hydratedFix && typeof hydratedFix.accessibleHtml === 'string' && hydratedFix.accessibleHtml
           && hydratedFix.verificationHtmlBinding
           && typeof window.__mcpPipeline.rehydrateVerificationHtmlBinding === 'function') {
           hydratedFix = await window.__mcpPipeline.rehydrateVerificationHtmlBinding(hydratedFix);
         }
-        return window.__mcpPipeline.generateAccessibilityReportHtml(hydratedFix, auditResult, pdfUa, ro);
+        return window.__mcpPipeline.generateAccessibilityReportHtml(hydratedFix, auditResult, normalizedPdfUa, ro);
       }, { fixResult: o.fixResult || {}, auditResult: o.auditResult || {}, pdfUa: o.pdfUa || null, reportOpts: o.reportOpts || {},
         taggedPdfBase64: o.taggedPdfBase64 || null, taggedPdfInspection });
     }, Object.assign({}, o, { loadPdfLib: !!o.taggedPdfBase64, loadPdfjs: !!o.taggedPdfBase64 && o.skipPdfPageInspection !== true }));

@@ -146,9 +146,45 @@ describe('Tagged PDF Check panel (computeTaggedPdfCheck + generateAccessibilityR
     expect(html).toContain('36.0 pt (0.50 in)');
     expect(html).toContain('Smallest readable font size');
     expect(html).toContain('Extracted PDF text matches accessible HTML');
+    expect(html).toContain('Inherent fixed-page PDF limits (why both HTML and PDF are provided):');
     expect(html).toContain('What only a person can judge on the tagged PDF:');
+    expect(html.indexOf('Content Audit Score')).toBeGreaterThan(-1);
+    expect(html.indexOf('id="tagged-pdf-check"')).toBeGreaterThan(html.indexOf('Content Audit Score'));
     expect(html).not.toMatch(/\bConformant\b/);
     expect(html).not.toMatch(/\bpasses PDF\/UA/i);
+  });
+
+  it('reports sampled long-PDF text parity with zero garbled glyphs as a warning rather than a false failure', () => {
+    const sampledInspection = {
+      ...cleanInspection,
+      pageCount: 74,
+      textParity: {
+        webWordCount: 16586,
+        pdfWordCount: 9600,
+        matchedWebWords: 9527,
+        matchPct: 57.4,
+        missingSample: ['table', 'contents'],
+        garbledCharCount: 0,
+        sampled: true,
+      },
+    };
+    const res = pipeline.computeTaggedPdfCheck({
+      veraPdf: { compliant: true, profile: 'ua2', passedChecks: 931545, failedChecks: 0, failedRules: [] },
+      postExportValidator: cleanPev,
+      taggedPdfInspection: sampledInspection,
+      pdfUaPart: 2,
+    });
+    const byId = Object.fromEntries(res.checks.map((c) => [c.id, c]));
+    expect(byId['pdf-text-parity'].status).toBe('warn');
+    expect(byId['pdf-text-parity'].detail).toContain('sampled page subset');
+    expect(res.summary.fail).toBe(0);
+  });
+
+  it('remediation_headless_driver defaults maxTextPages to 500 and normalizes shorthand pdfUa/axeResults/eaResults', () => {
+    const drv = readFileSync(resolve(process.cwd(), 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8');
+    expect(drv).toContain('maxTextPages || 500');
+    expect(drv).toContain('!hydratedFix.axeAudit && hydratedFix.axeResults');
+    expect(drv).toContain('!hydratedFix.secondEngineAudit && hydratedFix.eaResults');
   });
 });
 

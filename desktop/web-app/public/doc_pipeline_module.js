@@ -48725,21 +48725,29 @@ tr { page-break-inside: avoid; }
     const tp = insp && insp.textParity && typeof insp.textParity === 'object' ? insp.textParity : null;
     if (tp && Number.isFinite(tp.matchPct)) {
       const garbled = Number(tp.garbledCharCount) || 0;
-      const status = (tp.matchPct < 94 || garbled > 3)
+      // When text extraction was capped to a page subset on a very long PDF (tp.sampled === true)
+      // and zero garbled/PUA glyphs appeared, comparing subset PDF words against full HTML words
+      // cannot reach 100% — report as a warning instead of a false red failure.
+      const status = garbled > 3
         ? 'fail'
-        : ((tp.matchPct < 98 || garbled > 0) ? 'warn' : 'pass');
+        : (tp.sampled === true
+          ? ((tp.matchPct < 98 || garbled > 0) ? 'warn' : 'pass')
+          : (tp.matchPct < 94 ? 'fail' : ((tp.matchPct < 98 || garbled > 0) ? 'warn' : 'pass')));
       const sampleMiss = Array.isArray(tp.missingSample) && tp.missingSample.length
         ? (' Sample missing: ' + tp.missingSample.slice(0, 8).join(', ') + '.')
         : '';
       const garbleNote = garbled > 0
         ? (' Detected ' + garbled + ' replacement/PUA glyph(s) — check font ToUnicode mapping.')
         : ' Zero replacement/PUA garbled glyphs detected.';
+      const detailText = status === 'pass'
+        ? 'PDF text layer matches the accessible web version.'
+        : (tp.sampled === true && garbled === 0
+          ? 'Text parity compared a sampled page subset of this long PDF against the full accessible HTML word count; verify full-document coverage via the paired web HTML or human spot-check.'
+          : ('Exported PDF text diverges from the accessible web version.' + sampleMiss));
       add('pdf-text-parity', 'PDF vs. Web Text Parity', 'Extracted PDF text matches accessible HTML',
         status,
         tp.matchPct.toFixed(1) + '% (' + (tp.matchedWebWords || 0).toLocaleString() + '/' + (tp.webWordCount || 0).toLocaleString() + ' web words)' + (tp.sampled ? ' [sampled]' : ''),
-        (status === 'pass'
-          ? 'PDF text layer matches the accessible web version.'
-          : 'Exported PDF text diverges from the accessible web version.' + sampleMiss) + garbleNote);
+        detailText + garbleNote);
     } else {
       add('pdf-text-parity', 'PDF vs. Web Text Parity', 'Extracted PDF text matches accessible HTML', 'not-run', 'Not run', 'Requires both the exported PDF bytes and the accessible web HTML.');
     }
@@ -48775,7 +48783,7 @@ tr { page-break-inside: avoid; }
           fStatus,
           fnt.minReadablePt.toFixed(1) + ' pt' + (fnt.worstPage ? (' on p. ' + fnt.worstPage) : '') + (Number.isFinite(fnt.medianPt) ? (' · median ' + fnt.medianPt.toFixed(1) + ' pt') : ''),
           fStatus === 'fail'
-            ? 'Text smaller than 6.5 pt is difficult for low-vision and mobile readers.'
+            ? 'Text smaller than 6.5 pt is difficult for low-vision and mobile readers. On dense multi-column tables or full-year calendars, fixed Letter paper cannot enlarge font size without splitting or clipping columns — offer the paired responsive HTML version for 200–400% zoom.'
             : (fStatus === 'warn'
               ? 'Some text falls between 6.5 pt and 8.5 pt (e.g., footnotes or dense tables); verify legibility.'
               : 'All measured text runs are >= 8.5 pt across ' + lay.pagesChecked + ' page(s).'));
@@ -49479,6 +49487,10 @@ tr { page-break-inside: avoid; }
       tpc.summary.warn > 0 ? '<span style="display:inline-block;padding:4px 10px;background:#fef3c7;color:#92400e;border-radius:9999px;font-size:12px;font-weight:700">⚠ ' + tpc.summary.warn + ' Warnings</span>' : '',
       tpc.summary.notRun > 0 ? '<span style="display:inline-block;padding:4px 10px;background:#f1f5f9;color:#475569;border-radius:9999px;font-size:12px;font-weight:700">— ' + tpc.summary.notRun + ' Not run</span>' : '',
     ].filter(Boolean).join(' ');
+    const inherentPdfLimitsHtml = '<div style="margin-top:12px;padding:10px 14px;background:#fffbeb;border:1px solid #fcd34d;border-left:4px solid #b45309;border-radius:6px;font-size:12px;color:#451a03;line-height:1.55">'
+      + '<strong style="color:#78350f">Inherent fixed-page PDF limits (why both HTML and PDF are provided):</strong> '
+      + 'Some PDF layout constraints come from fixed paper geometry or source file structure rather than missing tags — for example, dense multi-column financial tables or 12-month calendars that must scale down to fit fixed Letter paper without clipping, tight edge-to-edge charts/forms, or image-only scanned sources requiring OCR review. Readers who need responsive reflow, larger print, or 200–400% zoom should use the paired accessible HTML version audited above.'
+      + '</div>';
     const checklistHtml = '<div style="margin-top:12px;padding:10px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;color:#334155">'
       + '<strong style="color:#0f172a">What only a person can judge on the tagged PDF:</strong>'
       + '<ul style="margin:6px 0 0 18px;padding:0;line-height:1.55">'
@@ -49494,6 +49506,7 @@ tr { page-break-inside: avoid; }
       + '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px">'
       + '<thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">PDF Check</th><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">Status</th><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">Measured</th><th scope="col" style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1">Notes</th></tr></thead>'
       + '<tbody>' + rowsHtml + '</tbody></table>'
+      + inherentPdfLimitsHtml
       + checklistHtml
       + '</section>';
   })()}
