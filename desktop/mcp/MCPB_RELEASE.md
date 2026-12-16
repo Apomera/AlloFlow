@@ -16,6 +16,21 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.13.6
+
+- **Page margins in the tagged PDF:** Documents whose print styles removed all page padding printed text
+  to the very edge of the page. The tagged PDF now gets a half-inch margin by default; a document that
+  sets its own page margins keeps them.
+- **Math read aloud as units:** Units in equations are now spoken as units ("0.1 volts", "10 to the
+  negative 2 seconds", "5 ohms", "percent") instead of "normal V" or "tilde". Quantum states read as
+  "ket" and "bra", an isotope such as ¹³³Cs as "Cs 133", and particle physics notation (charges,
+  theta star, inverse femtobarns) reads naturally. A letter with a subscript, such as an Omega frequency,
+  is not mistaken for a unit.
+- **Scanner page notes no longer hold a document:** The small page-description files that Adobe Scan
+  attaches to a PDF are recognized as harmless and no longer count as active content.
+- **Coverage credit:** Diamond and hexagon bullets, and words split across two lines in the PDF, now
+  count as covered by the accessible version.
+
 ## What's new in 0.13.5
 
 - **Look-alike characters in the text layer:** When a PDF's stored text has a look-alike character where the
