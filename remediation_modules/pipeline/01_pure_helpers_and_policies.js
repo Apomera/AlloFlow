@@ -6223,9 +6223,10 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       });
     }
     var signs = new Map(), labels = new Map(), rightLabels = new Map(), previousEnd = 0, prevValue = null;
+    // A unit never reaches across a blank line: a page number "1" then "In ..." on the next page is not 1 inch (2026-12-16).
     // Capture ISO dates (YYYY-MM-DD), scientific notation (1.5e-5, 1.5×10^-5), bare °,
     // and expanded STEM/US units alongside signed numbers/prices/percentages.
-    var re = /\b\d{4}-\d{2}-\d{2}\b|[<>≤≥≠]?[+±-]?\p{Sc}?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*(?:(?:e[+-]?\d+|×\s*10\^?[+-]?\d+))?(?:\s*(?:°\s*[cfk]|°|[%\u066a]|\p{Sc}(?!\s*[+±\p{Nd}-])|(?:kg|mg|µg|ug|km|cm|mm|µm|um|nm|ml|ms|µs|us|ns|mph|kph|lbs?|oz|ft|yd|mi|in|hz|khz|mhz|ghz|mol|mmol|kv|mv|ma|kw|mw|kj|mj|kpa|mpa|pa|atm|ph|min|hrs?|sec|Ω|g|m|l)\b)|(?:[vawjns])\b)?/gu;
+    var re = /\b\d{4}-\d{2}-\d{2}\b|[<>≤≥≠]?[+±-]?\p{Sc}?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*(?:(?:e[+-]?\d+|×\s*10\^?[+-]?\d+))?(?:(?:[^\S\n]*\n)?[^\S\n]*(?:°\s*[cfk]|°|[%\u066a]|\p{Sc}(?!\s*[+±\p{Nd}-])|(?:kg|mg|µg|ug|km|cm|mm|µm|um|nm|ml|ms|µs|us|ns|mph|kph|lbs?|oz|ft|yd|mi|in|hz|khz|mhz|ghz|mol|mmol|kv|mv|ma|kw|mw|kj|mj|kpa|mpa|pa|atm|ph|min|hrs?|sec|Ω|g|m|l)\b)|(?:[vawjns])\b)?/gu;
     var match;
     while ((match = re.exec(s))) {
       var start = match.index, raw = match[0], before = s[start - 1] || '';
@@ -6365,6 +6366,12 @@ var _numericFidelityLosses = function (srcText, outText, outputHtml, readingText
   src.forEach(function (cnt, val) { if ((out.get(val) || 0) < cnt) lost.push(val); });
   if (typeof _alloChangedMeasurements === 'function') {
     var changed = _alloChangedMeasurements(srcText, reading, comparisons, context);
+    // A table stored column by column reads differently in its printed rows (pages[].rowText from the extractor).
+    // A reading the output keeps in either order is not a change; a changed figure differs in both.
+    if (changed.length && Array.isArray(pages) && pages.some(function (p) { return p && typeof p.rowText === 'string'; })) {
+      var inRows = _alloChangedMeasurements(pages.map(function (p) { return p && (typeof p.rowText === 'string' ? p.rowText : p.text) || ''; }).join('\n\n'), reading, null, context);
+      changed = changed.filter(function (v) { return inRows.indexOf(v) !== -1; });
+    }
     if (changed.length) {
       // A single changed "47%" or "-15" can also trigger the old unsigned
       // inventory. Prefer the complete reading, but keep distinct occurrences.
@@ -8397,6 +8404,29 @@ function _alloJoinOrderedTextItems(items, rtl) {
     prev = it;
   }
   return out;
+}
+
+// A page's text in printed row order: top to bottom, each line left to right (2026-12-16). A text layer may store a
+// table column by column (all row labels, then each year's amounts); a faithful accessible table follows the rows, so
+// the numeric reading check also reads the source this way (_numericFidelityLosses). Upright left-to-right text only.
+function _alloRowOrderText(items) {
+  var its = [];
+  for (var i = 0; i < (items || []).length; i++) {
+    var it = items[i], t = it && it.transform;
+    if (!it || typeof it.str !== 'string' || !it.str.trim() || !Array.isArray(t) || !isFinite(t[4]) || !isFinite(t[5])) continue;
+    if (Math.abs(t[1]) + Math.abs(t[2]) > 0.01 * (Math.abs(t[0]) + Math.abs(t[3]))) return '';
+    its.push(it);
+  }
+  its.sort(function (a, b) { return (b.transform[5] - a.transform[5]) || (a.transform[4] - b.transform[4]); });
+  var lines = [];
+  its.forEach(function (it) {
+    var h = Math.max(4, Math.abs(it.transform[3]) || it.height || 10), ln = lines[lines.length - 1];
+    if (ln && Math.abs(ln.y - it.transform[5]) <= Math.min(ln.h, h) * 0.5) ln.items.push(it);
+    else lines.push({ y: it.transform[5], h: h, items: [it] });
+  });
+  return lines.map(function (ln) {
+    return _alloJoinOrderedTextItems(ln.items.sort(function (a, b) { return a.transform[4] - b.transform[4]; }), false).replace(/[ \t]+/g, ' ').trim();
+  }).filter(Boolean).join('\n');
 }
 
 // ── RTL ligature order repair (lam-alef, 2026-10-17) ───────────────────────────

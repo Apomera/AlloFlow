@@ -4978,7 +4978,7 @@ function createDriver(options) {
         const coverageSourceText = _applyLookalikes ? _applyLookalikes(_personSource, lookalikeCorrections) : _personSource;
         const basePages = scanned ? scanReading.pages : (Array.isArray(det && det.pages) ? det.pages : null);
         const coveragePages = ((_confirmedEdits.length || _applyLookalikes) && Array.isArray(basePages))
-          ? basePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: _forCheck(pg.text) }) : pg))
+          ? basePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: _forCheck(pg.text) }, typeof pg.rowText === 'string' ? { rowText: _forCheck(pg.rowText) } : {}) : pg))
           : basePages;
         let numericLossValues = [];
         try {

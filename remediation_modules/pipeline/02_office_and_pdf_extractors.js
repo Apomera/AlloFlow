@@ -1056,6 +1056,19 @@
           }
           pages.push({ pageNum: p, text: pageText, columns: _ordered.applied ? _ordered.columns : 1 });
           if (_unread.unreadable) pages[pages.length - 1].textLayerUnreadable = true;
+          // Printed row order, kept only where it differs (a table stored column by column, or one the column repair above
+          // read as columns): the numeric check reads both. On a repaired page only a table qualifies (3+ rows holding two
+          // or more numbers); rows across prose columns would pair a number with the other column's words.
+          if (!_ordered.rtl && !_unread.unreadable) {
+            try {
+              const _rowText = _alloRowOrderText(items);
+              const _tableRows = _ordered.applied && _rowText
+                ? _rowText.split('\n').filter((l) => (l.match(/\d[\d,.]*\d/g) || []).length >= 2).length : 0;
+              if (_rowText && (!_ordered.applied || _tableRows >= 3) && _rowText.replace(/\s+/g, ' ') !== pageText.replace(/\s+/g, ' ')) {
+                pages[pages.length - 1].rowText = _rowText;
+              }
+            } catch (_) { /* row order is an extra reading; the page text stands */ }
+          }
           // Round 13 Track B (B2): per-page math font + vector/image op capture (fail-soft).
           try {
             const _plFonts = _pdfLibPageFonts.get(p) || [];
