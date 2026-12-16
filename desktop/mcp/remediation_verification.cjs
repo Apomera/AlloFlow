@@ -903,4 +903,45 @@ function normalizeAiVisualQa(raw) {
     findings,
   };
 }
-module.exports={isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA,selectStratifiedVisualQaPages,formatVisualQaPageRanges,normalizeAiVisualQa};
+// Look-alike characters in a PDF's text layer (2026-12-16, FPPS sponsorship sheets: "lnstagram", "50l(c)(3)"). The print is
+// right; the stored text has l for I or 1. When the accessible version spells the word correctly, the swap is credited here so
+// coverage does not hold the PDF, and the run lists it as corrected automatically, not confirmed by a person. Narrow on purpose:
+// one swap in one word, only shapes no real word has, and only when the corrected word is in the output in its place.
+// Self-contained: the driver runs it inside the page by its source text.
+function findLookalikeCorrections(sourceText,outputText){
+  const LIMIT=10;
+  const words=(t)=>{const m=new Map();for(const w of String(t||'').match(/[\p{L}\p{N}]+/gu)||[])m.set(w,(m.get(w)||0)+1);return m;};
+  const src=words(sourceText),out=words(outputText),used=new Map(),found=[];
+  const variants=(w)=>{
+    const v=[];
+    if(/^(?:\d+[lIO]\d*|\d*[lIO]\d+)$/.test(w)&&(w.match(/[lIO]/g)||[]).length===1)v.push([w.replace(/[lI]/,'1').replace('O','0'),'a letter in a number']);
+    if(/^l[bcdfghjkmnpqrstvwxz]\p{Ll}+$/u.test(w))v.push(['I'+w.slice(1),'l for a capital I at the start of a word']);
+    if(/^\p{Ll}+I\p{Ll}+$/u.test(w))v.push([w.replace('I','l'),'a capital I for l inside a word']);
+    if(/^\p{L}+1\p{Ll}+$/u.test(w)&&(w.match(/1/g)||[]).length===1)v.push([w.replace('1','l'),'the digit 1 for l inside a word']);
+    if(/^\p{L}+0\p{L}+$/u.test(w)&&(w.match(/0/g)||[]).length===1){const i=w.indexOf('0'),up=/\p{Lu}/u.test(w[i-1])&&/\p{Lu}/u.test(w[i+1]);v.push([w.slice(0,i)+(up?'O':'o')+w.slice(i+1),'the digit 0 for the letter O inside a word']);}
+    if(/^rn[aeiou]\p{Ll}*$/u.test(w))v.push(['m'+w.slice(2),'rn for m at the start of a word']);
+    return v;
+  };
+  for(const [w,n] of src){
+    const short=n-(out.get(w)||0);
+    if(short<=0)continue;
+    for(const [after,rule] of variants(w)){
+      const spare=(out.get(after)||0)-(src.get(after)||0)-(used.get(after)||0);
+      if(after!==w&&spare>=short){used.set(after,(used.get(after)||0)+short);found.push({before:w,after,count:short,rule});break;}
+    }
+  }
+  // Many swaps means a damaged text layer, not a stray glyph: leave all of them to a person.
+  return found.length>LIMIT?[]:found;
+}
+// Puts the corrected words into a source text (or one page of it) for the coverage and number checks. Self-contained.
+function applyLookalikeCorrections(text,corrections){
+  let s=String(text||'');
+  for(const c of Array.isArray(corrections)?corrections:[]){
+    if(!c||typeof c.before!=='string'||!c.before||typeof c.after!=='string')continue;
+    let left=Number.isInteger(c.count)&&c.count>0?c.count:1;
+    const re=new RegExp('(?<![\\p{L}\\p{N}])'+c.before.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','gu');
+    s=s.replace(re,(m)=>(left-->0?c.after:m));
+  }
+  return s;
+}
+module.exports={findLookalikeCorrections,applyLookalikeCorrections,isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA,selectStratifiedVisualQaPages,formatVisualQaPageRanges,normalizeAiVisualQa};

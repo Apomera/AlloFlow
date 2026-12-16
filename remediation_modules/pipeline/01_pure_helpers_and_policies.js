@@ -4467,7 +4467,8 @@ var _extractNumericTokens = function (text) {
     if (/^\d{4}\s*[\u2010-\u2015-]\s*\d{2,4}(?!\d)/.test(after)) return full;
     if (hasRtl && /^\d+(?:\s*[\u2010-\u2015-]\s*\d+)?(?:\s+[\u0590-\u08FF]|\s*$)/.test(after)) return full;
     return before + '0.';
-  }).match(/\d[\d,]*(?:\.\d+)?/g) || [];
+  // A run never ends on a comma: "$66,000, roughly" is 66000, not 66 + 000 (2026-12-16).
+  }).match(/\d(?:[\d,]*\d)?(?:\.\d+)?/g) || [];
   var counts = new Map();
   var _add = function (norm) {
     // Canonicalize numerically-equal decimal forms so equivalent re-formats don't false-flag as a drop:

@@ -320,7 +320,8 @@ tr { page-break-inside: avoid; }
         + ((_keptCnt || _dismissedCnt) ? ' · ' + (_keptCnt + _dismissedCnt) + ' flag' + ((_keptCnt + _dismissedCnt) === 1 ? '' : 's') + ' kept as written or dismissed' : '') + '.'
         + ' <em>Recorded as a human edit in AlloFlow, not an automated factual verification.</em>'
         + (_factChangesRpt.length ? '<div style="margin-top:4px">' + _factChangesRpt.slice(0, 25).map(function (ch) {
-            return '• <strong>Before:</strong> "' + esc(String(ch && ch.before || '').slice(0, 240)) + '" → <strong>After:</strong> "' + esc(String(ch && ch.after || '').slice(0, 240)) + '"';
+            return '• <strong>Before:</strong> "' + esc(String(ch && ch.before || '').slice(0, 240)) + '" → <strong>After:</strong> "' + esc(String(ch && ch.after || '').slice(0, 240)) + '"'
+              + (ch && ch.confirmedBy ? ' (confirmed by ' + esc(String(ch.confirmedBy).slice(0, 80)) + ')' : '');
           }).join('<br>') + (_factChangesRpt.length > 25 ? '<br>+ ' + (_factChangesRpt.length - 25) + ' more' : '') + '</div>' : '')
         + '</div>';
     }
@@ -1432,9 +1433,21 @@ tr { page-break-inside: avoid; }
         + (_other ? ' · ' + _other + ' flag' + (_other === 1 ? '' : 's') + ' kept as written or dismissed' : '') + '.'
         + ' <em>Recorded as a human edit in AlloFlow, not an automated factual verification.</em>'
         + (_fcList.length ? '<ul style="margin:8px 0 0 18px;padding:0;font-size:12px">' + _fcList.slice(0, 25).map((ch) =>
-          '<li><strong>Before:</strong> "' + _esc(String(ch && ch.before || '').slice(0, 240)) + '" &rarr; <strong>After:</strong> "' + _esc(String(ch && ch.after || '').slice(0, 240)) + '"</li>'
+          '<li><strong>Before:</strong> "' + _esc(String(ch && ch.before || '').slice(0, 240)) + '" &rarr; <strong>After:</strong> "' + _esc(String(ch && ch.after || '').slice(0, 240)) + '"'
+          + (ch && ch.confirmedBy ? ' (confirmed by ' + _esc(String(ch.confirmedBy).slice(0, 80)) + ')' : '') + '</li>'
         ).join('') + (_fcList.length > 25 ? '<li>+ ' + (_fcList.length - 25) + ' more</li>' : '') + '</ul>' : '')
         + '</div>';
+    }
+    const _lkList = (fr.contentCoverage && Array.isArray(fr.contentCoverage.lookalikeCorrections)) ? fr.contentCoverage.lookalikeCorrections : [];
+    if (_lkList.length) {
+      out += '<h2 style="font-size:18px;margin-top:28px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Look-alike characters corrected automatically</h2>'
+        + '<div style="margin:10px 0;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:13px;color:#78350f">'
+        + '<strong>' + _lkList.length + ' word' + (_lkList.length === 1 ? '' : 's') + ' corrected automatically, not confirmed by a person.</strong>'
+        + ' The original\'s text layer has a look-alike character (for example a lowercase l for a capital I or the digit 1) where the print shows the right one, so a screen reader reading the original says the wrong word. Check each against the printed page.'
+        + '<ul style="margin:8px 0 0 18px;padding:0;font-size:12px">' + _lkList.slice(0, 10).map((c) =>
+          '<li><strong>Original text layer:</strong> "' + _esc(String(c && c.before || '').slice(0, 80)) + '" &rarr; <strong>Accessible version:</strong> "' + _esc(String(c && c.after || '').slice(0, 80)) + '"'
+          + (c && c.rule ? ' (' + _esc(String(c.rule).slice(0, 80)) + ')' : '') + '</li>'
+        ).join('') + '</ul></div>';
     }
     if (_so && _so.reviewedAt) {
       const _who = _so.reviewerName ? ' (' + _esc(String(_so.reviewerName).slice(0, 80)) + ')' : '';
@@ -1948,6 +1961,12 @@ tr { page-break-inside: avoid; }
     }
 
     const cautionItems = [];
+    const _lkR = (_covR && Array.isArray(_covR.lookalikeCorrections)) ? _covR.lookalikeCorrections : [];
+    if (_lkR.length) {
+      cautionItems.push('<strong>Corrected automatically, not confirmed by a person (' + _lkR.length + '):</strong> '
+        + _lkR.slice(0, 10).map((c) => '<code>' + _esc(String(c && c.before || '')) + '</code> &rarr; <code>' + _esc(String(c && c.after || '')) + '</code>').join(', ')
+        + '. The original\'s text layer has a look-alike character here; confirm each word against the printed page.');
+    }
     if (_isScanDoc) cautionItems.push('<strong>Scanned PDF recovery:</strong> This source was a scan recovered via OCR. Compare proper nouns, addresses, dates, and dollar/numeric values directly against the original scanned page images.');
     if (_covR && _covR.missingTokens > 0) {
       const mw = Array.isArray(_covR.missingWords) ? _covR.missingWords.slice(0, 12).map((x) => (x && x.word) || String(x)).join(', ') : '';

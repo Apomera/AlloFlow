@@ -4859,7 +4859,7 @@ function createDriver(options) {
     const noModel = async () => { throw new Error('This step uses no AI model.'); };
     const exportMode = o.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
     const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), (page) =>
-      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, sourceCoverageFn, verificationEvidenceFn, activeContentFn }) => {
+      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
         const pipeline = window.__mcpPipeline;
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const bin = atob(b64);
@@ -4964,12 +4964,22 @@ function createDriver(options) {
           }
           return s;
         };
-        const coverageSourceText = _confirmedEdits.length ? _applyConfirmedEdits(sourceTextForCheck) : sourceTextForCheck;
-        const basePages = scanned ? scanReading.pages : (Array.isArray(det && det.pages) ? det.pages : null);
-        const coveragePages = (_confirmedEdits.length && Array.isArray(basePages))
-          ? basePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: _applyConfirmedEdits(pg.text) }) : pg))
-          : basePages;
+        const _personSource = _confirmedEdits.length ? _applyConfirmedEdits(sourceTextForCheck) : sourceTextForCheck;
         const plainHtmlText = (typeof pipeline.htmlToPlainText === 'function' ? pipeline.htmlToPlainText(html) : '') || '';
+        // Look-alike characters in the text layer that the edited version spells right ("lnstagram", "50l"): credited, then listed
+        // as corrected automatically, not by a person (remediation_verification.findLookalikeCorrections).
+        const lookalikeCorrections = (exportMode === 'clean_rebuild' && !scanned && lookalikeFindFn)
+          ? ((0, eval)('(' + lookalikeFindFn + ')')(_personSource, plainHtmlText) || []) : [];
+        const _applyLookalikes = lookalikeCorrections.length ? (0, eval)('(' + lookalikeApplyFn + ')') : null;
+        const _forCheck = (txt) => {
+          const t = _confirmedEdits.length ? _applyConfirmedEdits(txt) : txt;
+          return _applyLookalikes ? _applyLookalikes(t, lookalikeCorrections) : t;
+        };
+        const coverageSourceText = _applyLookalikes ? _applyLookalikes(_personSource, lookalikeCorrections) : _personSource;
+        const basePages = scanned ? scanReading.pages : (Array.isArray(det && det.pages) ? det.pages : null);
+        const coveragePages = ((_confirmedEdits.length || _applyLookalikes) && Array.isArray(basePages))
+          ? basePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: _forCheck(pg.text) }) : pg))
+          : basePages;
         let numericLossValues = [];
         try {
           if (typeof pipeline.numericFidelityLosses === 'function' && coverageSourceText) {
@@ -4989,6 +4999,7 @@ function createDriver(options) {
           sourceText: coverageSourceText, outputHtml: html, pages: coveragePages, method: scanned ? (scanReading.method || 'ocr') : 'pdf-text-layer',
           pageErrors: [], lowConfidencePages: [], pageRange: null, figureText, furniture,
         });
+        if (lookalikeCorrections.length && contentCoverage && typeof contentCoverage === 'object') contentCoverage.lookalikeCorrections = lookalikeCorrections.slice(0, 10);
         // 4. Gates, in the order a run applies them.
         const axeCount = axe && Number.isSafeInteger(axe.totalViolations) ? axe.totalViolations : null;
         const eaCount = equalAccess && Number.isSafeInteger(equalAccess.failViolations) ? equalAccess.failViolations : null;
@@ -5107,6 +5118,13 @@ function createDriver(options) {
         const cautions = [aiSummaryLine];
         const verdict = { level: review.length ? 'review' : 'caution', review, cautions };
         const fidelityNotes = [{ kind: 'personEdit', caution: true, msg: cautions[0] }];
+        if (lookalikeCorrections.length) {
+          const n = lookalikeCorrections.length;
+          const pairs = lookalikeCorrections.map((c) => '"' + c.before + '" to "' + c.after + '"');
+          const lm = n + (n === 1 ? ' word' : ' words') + ' corrected automatically, not confirmed by a person: the original\'s text layer has a look-alike character where the print shows the right one (';
+          cautions.push(lm + pairs.slice(0, 4).join('; ') + (n > 4 ? '; and ' + (n - 4) + ' more' : '') + '). Check each against the printed page.');
+          fidelityNotes.push({ kind: 'lookalikeCorrection', caution: true, msg: lm + pairs.join('; ') + '). Check each against the printed page.', corrections: lookalikeCorrections.slice(0, 10) });
+        }
         // A scan's printed words are only as good as a reading of them: the person's text is what the tags carry, the run's
         // machine reading is where the invisible words sit. Say both, so nobody takes the PDF for a checked transcription.
         if (scanned) {
@@ -5188,6 +5206,8 @@ function createDriver(options) {
         verificationEvidenceFn: Verification.compactVerificationEvidence.toString(),
         activeContentFn: activeContentDecision.toString(),
         carryFn: ScanCorrections.carryCorrectionsOntoReading.toString(),
+        lookalikeFindFn: Verification.findLookalikeCorrections.toString(),
+        lookalikeApplyFn: Verification.applyLookalikeCorrections.toString(),
       }));
     if (exportMode === 'clean_rebuild' && out && !out.taggedPdfError && !out.activeContentDetected) {
       const coverageHold = !!(out.contentCoverage && out.contentCoverage.reviewRequired);
