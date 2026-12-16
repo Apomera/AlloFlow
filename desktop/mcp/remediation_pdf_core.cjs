@@ -760,9 +760,10 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
 
   // The printer passes no margins, so a page with no @page rule printed edge to edge (templates that
   // zero .page-shell padding in @media print). Put a default first in <head>: any @page in the
-  // document comes later and wins.
+  // document comes later and wins. A heading also keeps to the text after it: annual reports left their
+  // section headings alone at a page foot (FPPS FY19, 2026-12-16); a document's own rule still wins.
   if (!/data-allo-default-page-margin/i.test(html)) {
-    html = html.replace(/<head\b[^>]*>/i, (open) => open + '<style data-allo-default-page-margin="1">@page{margin:0.5in;}</style>');
+    html = html.replace(/<head\b[^>]*>/i, (open) => open + '<style data-allo-default-page-margin="1">@page{margin:0.5in;}@media print{h1,h2,h3,h4,h5,h6{break-after:avoid;page-break-after:avoid;}}</style>');
   }
 
   // Prevent Chromium print-to-PDF from clipping columns of wide tables (7+ columns) off the right

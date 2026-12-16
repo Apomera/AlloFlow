@@ -393,6 +393,15 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
     // Inline tags do not split a word for the token count ("40<sup>th</sup>" reads "40th"), so the output's
     // words include that reading too (OSEP letter, 2026-10-26).
     const outWords=new Set(wordsOf(String(outputHtml||'').replace(/<[^>]*>/g,' ')).concat(wordsOf(String(outputHtml||'').replace(/<\/?(?:sup|sub|span|em|strong|b|i|u|small|mark|abbr)\b[^>]*>/gi,'').replace(/<[^>]*>/g,' '))));
+    // Text drawn in stacked layers (a caption's outline and fill) reads each line 2-4 times over ("their own robotic
+    // animals.their own robotic animals.their own robotic animals.": FPPS 2024-25 report, 2026-12-16). Such a line of
+    // 3+ words keeps one copy, unless the output prints the phrase twice in a row.
+    {const outFlat=' '+wordsOf(String(outputHtml||'').replace(/<[^>]*>/g,' ')).join(' ')+' ';
+      sourceText=String(sourceText||'').replace(/^.+$/gm,(line)=>{const t=line.trim();
+        for(let k=4;k>=2;k--)for(const sep of [' ','']){const n=t.length-sep.length*(k-1);if(n<=0||n%k)continue;const unit=t.slice(0,n/k);
+          if(wordsOf(unit).length<3||Array(k).fill(unit).join(sep)!==t)continue;
+          if(outFlat.includes(' '+wordsOf(unit+' '+unit).join(' ')+' '))return line;return unit;}
+        return line;});}
     // NFKC first: the text layer often carries the ligature glyph itself ("sta ﬀ"), which only becomes
     // "ff" after normalization (newsletter run 3 still showed every split as missing).
     sourceText=String(sourceText||'').normalize('NFKC').replace(/(\p{L}+)[ \t]+(ffi|ffl|ff|fi|fl)(?:[ \t]+(\p{L}+))?/gu,(m,a,lig,b)=>{
@@ -604,7 +613,7 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
       if(hidesSubtree){if(node.tagName==='OL')blockedLists.add(node);for(const ol of node.querySelectorAll('ol'))blockedLists.add(ol);}
     }}catch(_){customListNumbering=true;}
   }
-  const checkboxCount=doc.querySelectorAll('input[type="checkbox"],[role="checkbox"]').length;
+  const checkboxCount=doc.querySelectorAll('input[type="checkbox"],input[type="radio"],[role="checkbox"],[role="radio"]').length;
   doc.querySelectorAll('script,style,button,input,select,textarea,template,[hidden],annotation,annotation-xml,[data-allo-latex-src]').forEach(node=>node.remove());
   // A figure's visible description is aria-hidden only because the image's alt already reads it to screen
   // readers; it is printed text, so it counts (RSU 57 budget: 38 chart axis labels "missing"). Other hidden text does not.
@@ -770,8 +779,11 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
     }
   }
   // A printed checkbox glyph ("☐", "□", "▢", "❑", "☑", "☒") converted into an accessible <input type="checkbox">
-  // is no longer literal text in the HTML. Credit at most one source checkbox glyph per checkbox control.
-  if(checkboxCount){let cb=checkboxCount;sourceText=String(sourceText||'').replace(/[\u2610\u2611\u2612\u25A1\u25A2\u25FB\u274F-\u2752\u2B1C]\uFE0F?/g,(m)=>cb-->0?' ':m);}
+  // is no longer literal text in the HTML. Credit at most one source checkbox glyph per checkbox control. A "check one"
+  // group is radio buttons. A Wingdings box reads "q" ("q Credit Card q Check": FPPS sponsorship form, 2026-12-16):
+  // credited the same way before a capitalized word, only when "q" is never a word in the output.
+  if(checkboxCount){let cb=checkboxCount;sourceText=String(sourceText||'').replace(/[\u2610\u2611\u2612\u25A1\u25A2\u25FB\u274F-\u2752\u2B1C]\uFE0F?/g,(m)=>cb-->0?' ':m);
+    if(cb>0&&!/(?:^|[^\p{L}\p{N}])q(?![\p{L}\p{N}])/iu.test(doc.body?doc.body.textContent||'':''))sourceText=sourceText.replace(/(^|\s)q(?=\s+\p{Lu})/gu,(m,sp)=>cb-->0?sp+' ':m);}
   // A printed bullet glyph ("▪", "●") is the marker the output's own <li> draws (civics: ~300 "missing"
   // ▪ symbols). Credit at most one per list item, and only a glyph standing alone as a word. Before the
   // numbered-marker credits below, which record token positions (agenda: crediting after shifted them).
@@ -780,7 +792,8 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   // Check marks and stars serve as bullets too ("✅ Buy school supplies", "★ Monday": newsletter, 2026-11-02). Not
   // arrows: a form's "▶" points at a box (IRS 1040 instructions). Diamonds and hexagons (◆ ⬡ ❖) mark items too (FPPS business partners, 2026-12-16). Word's second-level bullet is a Courier "o" (NIST CSF:
   // 106 of 112 "missing" words, 2026-11-07); in Spanish or Portuguese "o" is a word in the output, so it is not credited.
-  {let li=doc.querySelectorAll('li').length;if(li){const outLow=' '+String(doc.body.textContent||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ';const wingAscii=new Set(['u','l','n','q','v','o'].filter(c=>outLow.indexOf(' '+c+' ')===-1));const wingSym=['Ø','ü','§'].filter(c=>outLow.indexOf(' '+c.toLowerCase()+' ')===-1).join('');const cls='\\u2022\\u2023\\u2043\\u2219\\u25A0\\u25A1\\u25AA\\u25AB\\u25CB\\u25C6\\u25C7\\u25CF\\u25E6\\u2B21\\u2B22\\u2B25\\u2B26\\u2756\\uF0A7\\uF0B7\\u2605\\u2606\\u2705\\u2611\\u2713\\u2714'+wingSym+[...wingAscii].join('');sourceText=String(sourceText||'').replace(new RegExp('(^|\\s)(['+cls+'])\\uFE0F?(?=\\s|$)','g'),(m,s,ch,off,str)=>{if(li<=0)return m;if(wingAscii.has(ch)){const before=str.slice(Math.max(0,off-6),off+s.length),after=str.slice(off+m.length,off+m.length+12);if(/(?:^|\s)[\p{L}\p{N}]\s+$/u.test(before)||/^\s+[\p{L}\p{N}](?:\s|$)/u.test(after))return m;}li--;return s+' ';});}}
+  // Nor a letter ending a line after a word: a bullet comes before its text ("Many T / hanks to O / ur": FPPS FY18 report).
+  {let li=doc.querySelectorAll('li').length;if(li){const outLow=' '+String(doc.body.textContent||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ';const wingAscii=new Set(['u','l','n','q','v','o'].filter(c=>outLow.indexOf(' '+c+' ')===-1));const wingSym=['Ø','ü','§'].filter(c=>outLow.indexOf(' '+c.toLowerCase()+' ')===-1).join('');const cls='\\u2022\\u2023\\u2043\\u2219\\u25A0\\u25A1\\u25AA\\u25AB\\u25CB\\u25C6\\u25C7\\u25CF\\u25E6\\u2B21\\u2B22\\u2B25\\u2B26\\u2756\\uF0A7\\uF0B7\\u2605\\u2606\\u2705\\u2611\\u2713\\u2714'+wingSym+[...wingAscii].join('');sourceText=String(sourceText||'').replace(new RegExp('(^|\\s)(['+cls+'])\\uFE0F?(?=\\s|$)','g'),(m,s,ch,off,str)=>{if(li<=0)return m;if(wingAscii.has(ch)){const before=str.slice(Math.max(0,off-6),off+s.length),after=str.slice(off+m.length,off+m.length+12);if(/(?:^|\s)[\p{L}\p{N}]\s+$/u.test(before)||/^\s+[\p{L}\p{N}](?:\s|$)/u.test(after))return m;if(/[\p{L}\p{N}][ \t]*$/u.test(before)&&/^[ \t]*(?:\r?\n|$)/.test(after))return m;}li--;return s+' ';});}}
   if(!customListNumbering){
     const normalize=text=>String(text||'').normalize('NFKC').replace(/(\p{L})-\s*\n\s*(?=\p{L})/gu,'$1').toLowerCase().replace(/\s+/g,' ').trim();
     const sourceNormalized=normalize(sourceText),candidates=[];
@@ -827,7 +840,8 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
           // also identifies flattened PDF markers without guessing from digits alone.
           let ownText='',child;const walker=doc.createTreeWalker(item,5);while((child=walker.nextNode())){if(child.nodeType===1&&(child.tagName==='OL'||child.tagName==='UL'))break;if(child.nodeType===1&&child.tagName==='BR')ownText+=' ';if(child.nodeType===3)ownText+=child.textContent||'';} // <br> is a word break (agenda: "2025.<br>Motion:")
           // Dashes and quotes compare folded: a typed "--" or "'" is the item's "—" or "’" (FPPS letter, 2026-12-16).
-          const fold=s=>s.replace(/--|[‐-―−]/g,'-').replace(/[‘’‛]/g,"'").replace(/[“”‟]/g,'"');
+          // So does a space before punctuation: "Superintendent , and" is the item's "Superintendent, and" (FPPS MOU).
+          const fold=s=>s.replace(/--|[‐-―−]/g,'-').replace(/[‘’‛]/g,"'").replace(/[“”‟]/g,'"').replace(/\s+(?=[,.;:!?])/g,'');
           ownText=fold(normalize(ownText));
           const candidate=ownText&&candidates.find(value=>{if(value.used||value.label!==label)return false;const body=fold(sourceNormalized.slice(value.bodyAt,value.bodyAt+2*ownText.length+8));return body.startsWith(ownText)&&(!body[ownText.length]||/\s/.test(body[ownText.length]));});
           if(candidate){candidate.used=true;for(let offset=0;offset<candidate.count;offset++)sourceMarkerCredits.add(candidate.at+offset);}
@@ -1138,6 +1152,26 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
       if(cnt){available.set(source[k],cnt-1);miss[k]=0;}
     }
   }
+  // A display heading the text layer cuts apart ("Many t" / "hanks to o" / "ur Generous Donors" read around a donor list;
+  // a spread title cut at the gutter, "Public Sc" / "chools": FPPS annual reports, 2026-12-16). An unmatched piece joins
+  // an earlier piece (at most 800 tokens back, about a dense page) only when the output has an unclaimed copy of the joined word; a letter
+  // repeated at the seam counts once. A one-letter piece the count already matched gives its copy back. Display type only:
+  // the joined word must be in an output heading (body text keeps "back" + "ground" apart without a hyphen).
+  let splitWordsCredited=0;
+  {const word=/^\p{L}+$/u;let refunded=false;const inHeading=new Set(tokens([...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h=>h.textContent).join(' ')));
+    for(let k=0;k<source.length;k++){
+      if(!miss[k]||!/^\p{L}{2,}$/u.test(source[k]))continue;const f=source[k];
+      for(let b=k-1;b>=Math.max(0,k-800);b--){
+        const l=source[b];if(!word.test(l)||(!miss[b]&&l.length!==1))continue;
+        const hit=[l+f,...(l.slice(-1)===f[0]?[l+f.slice(1)]:[])].find(c=>(available.get(c)||0)>0&&inHeading.has(c));
+        if(!hit)continue;
+        available.set(hit,available.get(hit)-1);
+        if(!miss[b]){available.set(l,(available.get(l)||0)+1);refunded=true;}else splitWordsCredited++;
+        miss[k]=0;miss[b]=0;splitWordsCredited++;break;
+      }
+    }
+    if(refunded)for(let k=0;k<source.length;k++){if(!miss[k])continue;const cnt=available.get(source[k])||0;if(cnt){available.set(source[k],cnt-1);miss[k]=0;}}
+  }
   // Curved-arc / rotated vector diagram letters (e.g., Illustrator text-on-a-circle where pdf.js extracts
   // individual rotated characters out of linear reading order: "i a n c n g A c a d e m i h c n E").
   // Credited ONLY when: (1) output HTML carries a described <figure> (alt >= 20 chars), (2) the cluster has
@@ -1191,6 +1225,6 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   // count intact while carrying the pipeline's numeric review into this status.
   const reviewRequired=numericReviewRequired===true||!source.length||missingTokens>0||(extraction.pageErrorCount||0)>0||(extraction.lowConfidencePageCount||0)>0;
   const cleanNumericLosses=Array.isArray(numericLosses)?numericLosses.map(v=>String(v||'').trim()).filter(Boolean).slice(0,25):[];
-  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,...(numericReviewRequired===true?{numericReviewRequired:true}:{}),...(cleanNumericLosses.length?{missingNumbers:cleanNumericLosses}:{}),method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),...(arabicVisualOrderCredited?{arabicVisualOrderCredited}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
+  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,...(numericReviewRequired===true?{numericReviewRequired:true}:{}),...(cleanNumericLosses.length?{missingNumbers:cleanNumericLosses}:{}),method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(splitWordsCredited?{splitWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),...(arabicVisualOrderCredited?{arabicVisualOrderCredited}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
 }
 module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds};

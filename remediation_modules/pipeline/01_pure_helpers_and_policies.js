@@ -6046,6 +6046,9 @@ var _alloReadingNotation = function (s) {
     .replace(/[\u2044\u2215]/g, '/')
     .replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
     .replace(/(\p{Nd})\s*([:/])\s*(?=\p{Nd})/gu, '$1$2')
+    // A spaced em dash after a word sets off an amount ("Teacher Grants Program — $35,000"), never a minus;
+    // so does a spaced en dash before a currency sign (FPPS FY19 report, 2026-12-16).
+    .replace(/(\p{L}[.)]?)[ \t]+(?:\u2014[ \t]+(?=\p{Sc}?\p{Nd})|\u2013[ \t]+(?=\p{Sc}\p{Nd}))/gu, '$1 ')
     .replace(/[\u2010-\u2015\u2212]/g, '-')
     .replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠')
     .replace(/(^|[^\p{L}\p{Nd}_.,\u066b\u066c])([.,\u066b])(?=\p{Nd})/gu, function (full, before, point, offset, str) {
