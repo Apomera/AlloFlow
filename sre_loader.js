@@ -550,6 +550,152 @@
       };
     }
   };
+  function prepareMathForSpeech(mathml, locale) {
+    // (2026-12-16, Aaron; Roux physics papers) SRE says "normal" for every upright token: units ("0.1 normal V"),
+    // upright Greek capitals ("normal Omega", "normal triangle" for Delta) and \mathrm words temml splits into letters
+    // ("normal M normal H of normal z"). Speech only; the visible MathML is unchanged.
+    if (typeof DOMParser !== 'function') return mathml;
+    var doc = new DOMParser().parseFromString(mathml, 'text/html');
+    var root = doc.body && doc.body.querySelector('math');
+    if (!root) return mathml;
+    var UNITS = { V: 1, mV: 1, kV: 1, MV: 1, 'μV': 1, s: 1, ms: 1, 'μs': 1, ns: 1, ps: 1, fs: 1, m: 1, cm: 1, mm: 1, 'μm': 1, nm: 1, pm: 1, km: 1,
+      Hz: 1, kHz: 1, MHz: 1, GHz: 1, THz: 1, A: 1, mA: 1, 'μA': 1, nA: 1, K: 1, mK: 1, 'μK': 1, nK: 1, T: 1, mT: 1, 'μT': 1, G: 1, W: 1, mW: 1, 'μW': 1, kW: 1, MW: 1,
+      J: 1, kJ: 1, eV: 1, meV: 1, keV: 1, MeV: 1, GeV: 1, TeV: 1, N: 1, Pa: 1, kPa: 1, mbar: 1, bar: 1, Torr: 1, C: 1, F: 1, 'μF': 1, nF: 1, pF: 1, H: 1, 'Ω': 1, 'kΩ': 1, 'MΩ': 1,
+      rad: 1, mrad: 1, sr: 1, mol: 1, mmol: 1, cd: 1, kg: 1, g: 1, mg: 1, L: 1, mL: 1, min: 1, h: 1, dB: 1, dBm: 1, S: 1, Wb: 1, lm: 1, lx: 1, Bq: 1, Gy: 1, Sv: 1 };
+    var isMi = function (n) { return n && n.nodeType === 1 && n.localName === 'mi'; };
+    var normal = function (n) { return isMi(n) && n.getAttribute('mathvariant') === 'normal'; };
+    // temml wraps each letter of a \mathrm word in its own mrow.
+    var letterOf = function (n) {
+      if (n && n.nodeType === 1 && n.localName === 'mrow' && n.children.length === 1) n = n.firstElementChild;
+      return normal(n) && /^[A-Za-z\u00B5\u03BC]$/.test(n.textContent) ? n : null;
+    };
+    // 1. Re-join a \mathrm word temml split into one-letter tokens ("M","H","z" -> "MHz").
+    Array.prototype.slice.call(root.querySelectorAll('mi, mrow')).forEach(function (node) {
+      var mi = node.isConnected ? letterOf(node) : null;
+      if (!mi || (node.localName === 'mi' && node.parentNode && node.parentNode.localName === 'mrow' && node.parentNode.children.length === 1)) return;
+      var next = node.nextElementSibling, nextMi;
+      while ((nextMi = letterOf(next)) && /^[A-Za-z]$/.test(nextMi.textContent)) { mi.textContent += nextMi.textContent; var gone = next; next = next.nextElementSibling; gone.remove(); }
+    });
+    // 2. A unit after a number speaks as a unit ("0.1 volts"): SRE's own MathML-Unit marker. Never a
+    // subscripted base (Omega_p is a Rabi frequency, not ohms). A one-letter unit must follow its number,
+    // or another unit across "/" or a product dot, so a V or Omega later in a long formula stays a symbol.
+    var unitOk = function (n) { return n && n.nodeType === 1 && (n.localName === 'mn' || (n.getAttribute('class') === 'MathML-Unit')); };
+    var slot = function (n) { // the node that sits in the row: its one-child mrow, or the script it is the base of
+      for (var p = n; p.parentNode && p.parentNode.nodeType === 1; p = p.parentNode) {
+        var par = p.parentNode;
+        if (par.localName === 'mrow' && par.children.length === 1) continue;
+        if (/^(msup|msub|msubsup|munder|mover|munderover)$/.test(par.localName) && par.firstElementChild === p) { if (par.localName !== 'msup') return null; continue; }
+        return p;
+      }
+      return p;
+    };
+    var followsNumber = function (n) {
+      var s = slot(n), sawOp = false;
+      if (!s) return false;
+      for (var guard = 0; s && guard < 12; guard++) {
+        var prev = s.previousElementSibling;
+        if (!prev) { s = s.parentNode && s.parentNode.localName === 'mrow' ? (slot(s.parentNode) || null) : null; continue; }
+        s = prev;
+        var tx = prev.textContent.trim();
+        if (prev.localName === 'mspace' || (prev.localName === 'mo' && /^[⁢⁡ (]?$/.test(tx))) continue;
+        if ((prev.localName === 'mo' || prev.localName === 'mi') && /^[\/·⋅∕]$/.test(tx)) { if (sawOp) return false; sawOp = true; continue; } // temml writes "/" as mi
+        var last = prev.localName === 'mn' || prev.localName === 'mi' ? prev : (prev.querySelector && (function () { var q = prev.querySelectorAll('mn, mi'); return q.length ? q[q.length - 1] : null; })());
+        if (prev.localName === 'msup' && prev.firstElementChild) last = prev.firstElementChild.localName === 'mrow' ? prev.firstElementChild.lastElementChild : prev.firstElementChild;
+        return unitOk(last) && (!sawOp || last.localName !== 'mn');
+      }
+      return false;
+    };
+    var all = Array.prototype.slice.call(root.querySelectorAll('mn, mi'));
+    var seenNumber = false;
+    all.forEach(function (n) {
+      if (n.localName === 'mn') { seenNumber = true; return; }
+      var t = n.textContent.trim();
+      if (!seenNumber || UNITS[t] !== 1 || !(normal(n) || t.length > 1) || !slot(n)) return;
+      if (n.closest('msub > :not(:first-child), msup > :not(:first-child), msubsup > :not(:first-child)')) return;
+      if (t.length > 1 || followsNumber(n)) n.setAttribute('class', 'MathML-Unit');
+    });
+    // temml writes \% as <mi>%</mi>, which SRE reads as "divided by"; as a unit it says "percent".
+    Array.prototype.slice.call(root.querySelectorAll('mi')).forEach(function (mi) {
+      if (mi.textContent.trim() === '%') mi.setAttribute('class', 'MathML-Unit');
+    });
+    // Dirac notation: SRE reads |1> as "divides 1 right angle bracket". Say "ket 1", "bra 1"; |x| stays absolute value.
+    var bar = function (n) { return n && /^(mo|mi)$/.test(n.localName) && /^[|∣]$/.test(n.textContent.trim()); };
+    var isTok = function (n, ch) { return n && /^(mo|mi)$/.test(n.localName) && n.textContent.trim() === ch; };
+    var word = function (w) { var t = doc.createElement('mtext'); t.textContent = w; return t; };
+    Array.prototype.slice.call(root.querySelectorAll('mrow, math')).forEach(function (row) {
+      var kids = Array.prototype.slice.call(row.children), i, j;
+      for (i = 0; i < kids.length; i++) {
+        if (bar(kids[i]) && kids[i].isConnected) { // |x> : a bar closed by a right angle bracket before any other bar
+          for (j = i + 1; j < kids.length && j < i + 8 && !bar(kids[j]) && !isTok(kids[j], '⟨'); j++) {
+            if (isTok(kids[j], '⟩')) { kids[i].replaceWith(word('ket')); kids[j].remove(); break; }
+          }
+        } else if (isTok(kids[i], '⟨') && kids[i].isConnected) { // <x| : an opening bracket closed by a bar
+          for (j = i + 1; j < kids.length && j < i + 8 && !isTok(kids[j], '⟩') && !isTok(kids[j], '⟨'); j++) {
+            if (bar(kids[j])) {
+              kids[i].replaceWith(word('bra'));
+              for (var k = j + 1; k < kids.length && k < j + 8 && !bar(kids[k]) && !isTok(kids[k], '⟨'); k++) { // <a|b>
+                if (isTok(kids[k], '⟩')) { if (k > j + 1) { row.insertBefore(word('ket'), kids[j + 1]); kids[k].remove(); } break; }
+              }
+              kids[j].remove(); break;
+            }
+          }
+        }
+      }
+    });
+    // Isotopes: {}^{133}Cs reads "to the 133rd power Cs"; say the element, then its mass number.
+    Array.prototype.slice.call(root.querySelectorAll('msup')).forEach(function (sup) {
+      var base = sup.firstElementChild, mass = base && base.nextElementSibling, el = sup.nextElementSibling;
+      if (!base || base.childElementCount || base.textContent.trim() || !mass || mass.localName !== 'mn' || !el) return;
+      if (el.localName === 'mrow') { // temml: <mrow><mtext></mtext><mi>Cs</mi></mrow>
+        var real = Array.prototype.filter.call(el.children, function (c) { return !(c.localName === 'mtext' && !c.textContent.trim()); });
+        if (real.length !== 1) return;
+        el = real[0];
+      }
+      if (!isMi(el) || !/^[A-Z][a-z]?$/.test(el.textContent.trim())) return;
+      sup.remove(); el.parentNode.insertBefore(mass, el.nextSibling);
+    });
+    // Particle charges (English): pi^+ pi^- is "pi plus pi minus", not "the plus power of pi".
+    if (/^en\b/i.test(locale || 'en')) Array.prototype.slice.call(root.querySelectorAll('msup')).forEach(function (sup) {
+      var base = sup.firstElementChild, ch = base && base.nextElementSibling;
+      if (!base || !ch || ch.localName !== 'mo' || !/^[+\u2212-]$/.test(ch.textContent.trim()) || !isMi(base) || base.textContent.trim().length !== 1) return;
+      var row = doc.createElement('mrow'), w = doc.createElement('mtext');
+      w.textContent = ch.textContent.trim() === '+' ? 'plus' : 'minus';
+      row.appendChild(base); row.appendChild(w); sup.replaceWith(row);
+      // pi^+ pi^-(gamma): the bracketed photon is optional, not a product
+      var o = row.nextElementSibling, g = o && o.nextElementSibling, c = g && g.nextElementSibling;
+      if (isTok(o, '(') && isMi(g) && isTok(c, ')')) { var t1 = doc.createElement('mtext'), t2 = doc.createElement('mtext'); t1.textContent = 'open paren'; t2.textContent = 'close paren'; o.replaceWith(t1); c.replaceWith(t2); }
+    });
+    // theta^* is "theta star" (English), not "theta raised to the asterisk power"; theta_X^* keeps its subscript.
+    if (/^en\b/i.test(locale || 'en')) Array.prototype.slice.call(root.querySelectorAll('msup, msubsup')).forEach(function (el) {
+      var star = el.lastElementChild;
+      if (!star || !/^[*\u2217\u22C6]$/.test(star.textContent.trim()) || star.children.length > 1) return;
+      var w = doc.createElement('mtext'); w.textContent = 'star';
+      if (el.localName === 'msup') { var row = doc.createElement('mrow'); row.appendChild(el.firstElementChild); row.appendChild(w); el.replaceWith(row); }
+      else { var sub = doc.createElement('msub'); sub.appendChild(el.children[0]); sub.appendChild(el.children[0]); var r2 = doc.createElement('mrow'); r2.appendChild(sub); r2.appendChild(w); el.replaceWith(r2); }
+    });
+    // 3. Any other one-character upright token is just upright type (Omega, d, e): drop the variant SRE reads as "normal".
+    Array.prototype.slice.call(root.querySelectorAll('mi[mathvariant="normal"]')).forEach(function (mi) {
+      if (mi.getAttribute('class') !== 'MathML-Unit' && mi.textContent.trim().replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '_').length === 1) mi.removeAttribute('mathvariant');
+    });
+    return root.outerHTML;
+  }
+  function polishSpeech(spoken, mathml, locale) {
+    var s = String(spoken || '');
+    if (!/^en\b/i.test(locale || 'en')) return s;
+    // A leading "~" before a magnitude is "approximately" in physics, not a tilde.
+    if (/^\s*<math[^>]*>\s*(?:<semantics>\s*)?(?:<mrow>\s*)*<mo>[∼~]<\/mo>/.test(mathml)) s = s.replace(/^tilde\b/, 'approximately');
+    // SRE 4.1.4 names capital Delta "triangle", Lambda "Lamda" and h-bar "italic h over two pi". Renamed only when the
+    // expression holds that letter and no triangle symbol.
+    if (/\u0394/.test(mathml) && !/[\u25B2-\u25BF\u22BF\u2206]/.test(mathml)) s = s.replace(/\btriangle\b/g, 'Delta');
+    if (/[\u039B\u03BB]/.test(mathml)) s = s.replace(/\b([Ll])amda\b/g, '$1ambda');
+    if (/\u210F/.test(mathml)) s = s.replace(/\bitalic h over two pi\b/g, 'h-bar');
+    if (/%/.test(mathml)) s = s.replace(/\s*%(?=\s|$)/g, ' percent');
+    // Integrated luminosity: 460 fb^-1 is "460 inverse femtobarns".
+    var barns = { ab: 'attobarns', fb: 'femtobarns', pb: 'picobarns', nb: 'nanobarns' };
+    s = s.replace(/\b(?:times )?(ab|fb|pb|nb) to the negative 1 power\b/g, function (m, u) { return 'inverse ' + barns[u]; });
+    return s;
+  }
+
   window.AlloMathSpeech = {
     toSpeech: function (input, opts) {
       var options = opts || {};
@@ -566,7 +712,10 @@
       var work = mathml.then(function (value) {
         if (!value) return null;
         return withEngine(locale, settings, function () {
-          var spoken = safeStr(window.SRE.toSpeech(value)).trim();
+          var forSpeech = value;
+          try { forSpeech = prepareMathForSpeech(value, locale) || value; } catch (_) { forSpeech = value; }
+          var spoken = safeStr(window.SRE.toSpeech(forSpeech)).trim();
+          try { spoken = polishSpeech(spoken, value, locale); } catch (_) {}
           return spoken || null;
         });
       });

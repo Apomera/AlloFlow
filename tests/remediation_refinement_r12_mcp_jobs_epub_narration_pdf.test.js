@@ -152,7 +152,7 @@ describe('Wave R12 Group A: EPUB CSP, Zip safety & Chromium PDF hardening', () =
     const prepared = PdfCore.prepareHtmlForChromiumPdf(input, { title: 'Doc Title', lang: 'en-x-custom' });
     expect(prepared.lang).toBe('en-x-custom');
     expect(prepared.html).toContain('<html lang="en-x-custom"');
-    expect(prepared.html).toContain('<head><title>Doc Title</title></head>');
+    expect(prepared.html).toMatch(/<head>(?:<style data-allo-default-page-margin="1">@page\{margin:0\.5in;\}<\/style>)?<title>Doc Title<\/title><\/head>/);
     expect(prepared.html).toContain('<svg><title>Chart SVG Title</title></svg>');
     expect(prepared.html).toContain(imgData);
   });

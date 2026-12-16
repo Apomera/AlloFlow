@@ -758,6 +758,13 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
     }
   }
 
+  // The printer passes no margins, so a page with no @page rule printed edge to edge (templates that
+  // zero .page-shell padding in @media print). Put a default first in <head>: any @page in the
+  // document comes later and wins.
+  if (!/data-allo-default-page-margin/i.test(html)) {
+    html = html.replace(/<head\b[^>]*>/i, (open) => open + '<style data-allo-default-page-margin="1">@page{margin:0.5in;}</style>');
+  }
+
   // Prevent Chromium print-to-PDF from clipping columns of wide tables (7+ columns) off the right
   // margin or duplicating tfoot across page breaks (which breaks ISO 14289-1 7.2-43 column parity).
   let maxTableCols = 0;
@@ -814,7 +821,7 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
       }
     }
     if (maxTableCols >= 7 && !/data-allo-wide-table-print/i.test(html)) {
-      const hasExplicitPageRule = /@page\b/i.test(html);
+      const hasExplicitPageRule = /@page\b/i.test(html.replace(/<style data-allo-default-page-margin="1">[^<]*<\/style>/i, ''));
       const fontPt = maxTableCols >= 12 ? '6.5pt' : (maxTableCols >= 9 ? '7.5pt' : '8.5pt');
       // Use CSS named page `@page wide` when wide tables coexist with portrait narrative/narrow tables
       // so narrative pages stay portrait while wide financial/allergen tables render landscape.

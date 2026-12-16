@@ -1292,7 +1292,7 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
     var NS = PDFLibNS || (typeof window !== 'undefined' && window.PDFLib) || null;
     if (!pdfDoc || !NS || !NS.PDFName) return null;
     var nm = function (s) { return NS.PDFName.of(s); };
-    var counts = { openAction: 0, javascript: 0, launch: 0, embeddedFiles: 0, additionalActions: 0, otherActions: 0, multimedia: 0, externalLinks: 0, allowedFormatting: 0 };
+    var counts = { openAction: 0, javascript: 0, launch: 0, embeddedFiles: 0, additionalActions: 0, otherActions: 0, multimedia: 0, externalLinks: 0, allowedFormatting: 0, inertPageMetadata: 0 };
     // (2026-10-25, Aaron; proposal PROPOSAL_form_formatter_allowlist.md) Acrobat's own field formatters
     // reformat what is typed into ONE field and reach nothing else; most district fillable forms carry
     // them, and counting them as /AA active content meant no form ever got a tagged PDF. Allowed only
@@ -1726,13 +1726,48 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
     // Widget annotations are usually the same dictionaries as the form fields
     // walked below; remembering them keeps each action classified once.
     var _seenAnnotations = (typeof WeakSet === 'function') ? new WeakSet() : null;
+    // (2026-12-16, Aaron) Adobe Scan puts a tiny "pageEntities.json" on each page's /AF (scan language, OCR flag; FPPS
+    // IRS letter). JSON is data a viewer never runs. Inert only when EVERY entry is a plain file spec naming a .json
+    // file whose embedded streams are typed application/json, at most 4 KB, and parse as a JSON object. Page /AF only.
+    var _afText = function (v) { var t = _jsText(_resolve(v)); return typeof t === 'string' ? t : (v && typeof v.asString === 'function' ? v.asString() : null); };
+    var _afIsInertPageMetadata = function (af) {
+      if (!_isArrayObject(af)) return false;
+      var n; try { n = _arraySize(af); } catch (_) { return false; }
+      if (!n || n > 8) return false;
+      for (var ai = 0; ai < n; ai++) {
+        var spec = _resolve(_arrayGet(af, ai));
+        if (!spec || typeof spec.get !== 'function' || typeof spec.keys !== 'function') return false;
+        var sk = spec.keys().map(function (k) { return String(k).replace(/^\//, ''); });
+        if (sk.some(function (k) { return ['Type', 'F', 'UF', 'EF', 'AFRelationship', 'Desc'].indexOf(k) === -1; })) return false;
+        if (!spec.get(nm('F')) && !spec.get(nm('UF'))) return false;
+        if (!['F', 'UF'].every(function (k) { var v = spec.get(nm(k)); if (!v) return true; var t = _afText(v); return typeof t === 'string' && /^[^\\/:]{1,64}\.json$/i.test(t.trim()); })) return false;
+        var ef = _resolve(spec.get(nm('EF')));
+        if (!ef || typeof ef.get !== 'function' || typeof ef.keys !== 'function') return false;
+        var ek = ef.keys().map(function (k) { return String(k).replace(/^\//, ''); });
+        if (!ek.length || ek.some(function (k) { return k !== 'F' && k !== 'UF'; })) return false;
+        for (var ei = 0; ei < ek.length; ei++) {
+          var st = _resolve(ef.get(nm(ek[ei])));
+          var sd = st && st.dict && typeof st.dict.get === 'function' ? st.dict : null;
+          if (!sd || !/^\/application(?:\/|#2F)json$/i.test(String(sd.get(nm('Subtype')) || ''))) return false;
+          var filter = sd.get(nm('Filter')), bytes = null;
+          try {
+            if (!filter) bytes = typeof st.getContents === 'function' ? st.getContents() : st.contents;
+            else if (String(filter) === '/FlateDecode' && typeof NS.decodePDFRawStream === 'function') bytes = NS.decodePDFRawStream(st).decode();
+          } catch (_) { return false; }
+          if (!bytes || typeof bytes.length !== 'number' || bytes.length > 4096) return false;
+          var parsed; try { parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch (_) { return false; }
+          if (!parsed || typeof parsed !== 'object') return false;
+        }
+      }
+      return true;
+    };
     var pages = pdfDoc.getPages ? pdfDoc.getPages() : [];
     for (var pi = 0; pi < pages.length; pi++) {
       var pg = pages[pi];
       try {
         if (pg.node.get(nm('AA'))) counts.additionalActions++;
         var pageAssociatedFiles = _resolve(pg.node.get(nm('AF')));
-        if (pageAssociatedFiles) counts.embeddedFiles++;
+        if (pageAssociatedFiles) { if (_afIsInertPageMetadata(pageAssociatedFiles)) counts.inertPageMetadata++; else counts.embeddedFiles++; }
         var pageResources = pg.node.get(nm('Resources'));
         if (!pageResources && typeof pg.node.getInheritableAttribute === 'function') {
           pageResources = pg.node.getInheritableAttribute(nm('Resources'));
@@ -2026,7 +2061,8 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
       any: findings.length > 0,
       findings: findings,
       externalLinks: counts.externalLinks,
-      allowedFormattingScripts: counts.allowedFormatting // disclosed, not active content
+      allowedFormattingScripts: counts.allowedFormatting, // disclosed, not active content
+      inertPageMetadataFiles: counts.inertPageMetadata // Adobe Scan page JSON; disclosed, not active content
     };
     return _sc;
   } catch (_) { return null; }

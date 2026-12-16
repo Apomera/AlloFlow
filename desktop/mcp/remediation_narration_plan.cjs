@@ -749,9 +749,9 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   // A Wingdings bullet reaches the text layer as a plain letter ("u" = arrow on PowerPoint slides; RSU 57
   // budget: 45 "missing" u's): credited the same way, only for a letter that is never a word in the output.
   // Check marks and stars serve as bullets too ("✅ Buy school supplies", "★ Monday": newsletter, 2026-11-02). Not
-  // arrows: a form's "▶" points at a box (IRS 1040 instructions). Word's second-level bullet is a Courier "o" (NIST CSF:
+  // arrows: a form's "▶" points at a box (IRS 1040 instructions). Diamonds and hexagons (◆ ⬡ ❖) mark items too (FPPS business partners, 2026-12-16). Word's second-level bullet is a Courier "o" (NIST CSF:
   // 106 of 112 "missing" words, 2026-11-07); in Spanish or Portuguese "o" is a word in the output, so it is not credited.
-  {let li=doc.querySelectorAll('li').length;if(li){const outLow=' '+String(doc.body.textContent||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ';const wingAscii=new Set(['u','l','n','q','v','o'].filter(c=>outLow.indexOf(' '+c+' ')===-1));const wingSym=['Ø','ü','§'].filter(c=>outLow.indexOf(' '+c.toLowerCase()+' ')===-1).join('');const cls='\\u2022\\u2023\\u2043\\u2219\\u25A0\\u25A1\\u25AA\\u25AB\\u25CB\\u25CF\\u25E6\\uF0A7\\uF0B7\\u2605\\u2606\\u2705\\u2611\\u2713\\u2714'+wingSym+[...wingAscii].join('');sourceText=String(sourceText||'').replace(new RegExp('(^|\\s)(['+cls+'])\\uFE0F?(?=\\s|$)','g'),(m,s,ch,off,str)=>{if(li<=0)return m;if(wingAscii.has(ch)){const before=str.slice(Math.max(0,off-6),off+s.length),after=str.slice(off+m.length,off+m.length+12);if(/(?:^|\s)[\p{L}\p{N}]\s+$/u.test(before)||/^\s+[\p{L}\p{N}](?:\s|$)/u.test(after))return m;}li--;return s+' ';});}}
+  {let li=doc.querySelectorAll('li').length;if(li){const outLow=' '+String(doc.body.textContent||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ';const wingAscii=new Set(['u','l','n','q','v','o'].filter(c=>outLow.indexOf(' '+c+' ')===-1));const wingSym=['Ø','ü','§'].filter(c=>outLow.indexOf(' '+c.toLowerCase()+' ')===-1).join('');const cls='\\u2022\\u2023\\u2043\\u2219\\u25A0\\u25A1\\u25AA\\u25AB\\u25CB\\u25C6\\u25C7\\u25CF\\u25E6\\u2B21\\u2B22\\u2B25\\u2B26\\u2756\\uF0A7\\uF0B7\\u2605\\u2606\\u2705\\u2611\\u2713\\u2714'+wingSym+[...wingAscii].join('');sourceText=String(sourceText||'').replace(new RegExp('(^|\\s)(['+cls+'])\\uFE0F?(?=\\s|$)','g'),(m,s,ch,off,str)=>{if(li<=0)return m;if(wingAscii.has(ch)){const before=str.slice(Math.max(0,off-6),off+s.length),after=str.slice(off+m.length,off+m.length+12);if(/(?:^|\s)[\p{L}\p{N}]\s+$/u.test(before)||/^\s+[\p{L}\p{N}](?:\s|$)/u.test(after))return m;}li--;return s+' ';});}}
   if(!customListNumbering){
     const normalize=text=>String(text||'').normalize('NFKC').replace(/(\p{L})-\s*\n\s*(?=\p{L})/gu,'$1').toLowerCase().replace(/\s+/g,' ').trim();
     const sourceNormalized=normalize(sourceText),candidates=[];
@@ -1017,6 +1017,16 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
         const hit=opts.find(([y,r])=>(available.get(source[k]+y)||0)>0&&take(r?[source[k]+y,r]:[source[k]+y]));
         if(hit){miss[k]=0;miss[j]=0;break;}
       }
+    }}
+  // A word the text layer split in two ("charged wit h governance", "Exempt Organiz ations": FPPS audit, IRS letter,
+  // 2026-12-16). Two ADJACENT unmatched letter tokens are credited when the output prints them joined as one
+  // unclaimed word right beside the same source neighbour.
+  {const at=new Map();output.forEach((t,i)=>{if(!at.has(t))at.set(t,[]);at.get(t).push(i);});
+    for(let k=0;k+1<source.length;k++){
+      if(!miss[k]||!miss[k+1])continue;const a=source[k],b=source[k+1],w=a+b;
+      if(!/^\p{L}+$/u.test(a)||!/^\p{L}+$/u.test(b)||w.length<4||!((available.get(w)||0)>0))continue;
+      const prev=k?source[k-1]:'',next=k+2<source.length?source[k+2]:'';
+      if((at.get(w)||[]).some(p=>(p>0&&prev&&output[p-1]===prev)||(next&&output[p+1]===next))&&take([w])){miss[k]=0;miss[k+1]=0;k++;}
     }}
   // Tracked / letter-spaced typography ("2 0 2 5 - 2 0 2 6", "T o p 1 0 M o s t S p o k e n",
   // "A l l l e a r n e r s w i l l b e f u l l y p r e p a r e d...") splits words into single-character
