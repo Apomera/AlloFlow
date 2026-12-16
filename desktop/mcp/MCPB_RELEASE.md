@@ -16,6 +16,20 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.13.5
+
+- **Look-alike characters in the text layer:** When a PDF's stored text has a look-alike character where the
+  print is right ("lnstagram" for Instagram, "50l(c)(3)" for 501(c)(3)) and the edited HTML spells the word
+  correctly, the coverage and number checks now accept it instead of holding the tagged PDF. Only one narrow
+  swap per word is accepted (l/I/1, O/0, rn/m), at most 10 per document, and each is listed first among the
+  review items as corrected automatically, not confirmed by a person.
+- **Tables stored column by column:** Some PDFs store a table's row labels first and then each year's column.
+  The number check now also reads such a page in its printed rows, so a correct accessible table is no longer
+  held. Every figure is still checked.
+- **Number check fixes:** an amount followed by a comma ("$66,000, roughly") is one number, and a page number
+  followed by "In" on the next page is no longer read as inches.
+- **Reports name the person** who confirmed each wording correction.
+
 ## What's new in 0.13.4
 
 - **Scan readings in the number check:** When finishing edited HTML for a scanned PDF, the number
