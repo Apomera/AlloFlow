@@ -739,6 +739,35 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
       }
       if(changed)sourceText=srcLines.join('\n');
     }
+    // A page read column by column puts each repeated header cell atop its own column ("School Proposal Title",
+    // "Applicant Name" between data rows: FPPS grants list, 2026-12-16). On a later page, lines made only of one
+    // thead's words that together cover 60% of it are that header again; one source copy per output copy stays.
+    // A whole 2+ word cell starting a line ("Proposal Title Sit up on it!") counts too, and only it is dropped.
+    const headCopies=new Map();
+    for(const t of doc.querySelectorAll('table thead')){const cells=[...t.querySelectorAll('th,td')].map(c=>tokens(c.textContent)).filter(c=>c.length),h=[].concat(...cells);if(h.length>=4){const k=h.join(' ');headCopies.set(k,{h,cells,n:((headCopies.get(k)||{}).n||0)+1});}}
+    const heads=[...headCopies.values()];
+    if(heads.length){
+      const srcLines=String(sourceText||'').split(/\r?\n/),lineKey=s=>tokens(s).join(' ');
+      const bag=a=>{const m=new Map();for(const w of a)m.set(w,(m.get(w)||0)+1);return m;};
+      const within=(a,m)=>{const c=bag(a);for(const [w,n] of c)if((m.get(w)||0)<n)return false;return true;};
+      const kept=heads.map(()=>0);let changed=false;
+      for(const pg of pages){
+        const pl=String(pg&&pg.text||'').split(/\r?\n/).map(s=>tokens(s)).filter(t=>t.length);
+        heads.forEach(({h,cells,n},hi)=>{
+          const left=bag(h),hits=[];let got=0;
+          const take=(t,line,cut)=>{hits.push({line,cut});for(const w of t)left.set(w,left.get(w)-1);got+=t.length;};
+          for(const t of pl){if(within(t,left)){take(t,t.join(' '),null);continue;}
+            const c=cells.find(c=>c.length>=2&&c.length<t.length&&c.every((w,i)=>t[i]===w)&&within(c,left));if(c)take(c,t.join(' '),c);}
+          if(got<3||got<h.length*0.6)return;
+          if(kept[hi]<n){kept[hi]++;return;}
+          for(const {line,cut} of hits){for(let i=srcLines.length-1;i>=0;i--){if(!srcLines[i]||lineKey(srcLines[i])!==line)continue;
+            if(!cut){srcLines[i]='';changed=true;break;}
+            const re=new RegExp('^\\s*'+cut.map(_esc).join('[^\\p{L}\\p{N}]+')+'(?![\\p{L}\\p{N}])','iu');
+            if(re.test(srcLines[i])){srcLines[i]=srcLines[i].replace(re,' ');changed=true;}break;}}
+        });
+      }
+      if(changed)sourceText=srcLines.join('\n');
+    }
   }
   // A printed checkbox glyph ("☐", "□", "▢", "❑", "☑", "☒") converted into an accessible <input type="checkbox">
   // is no longer literal text in the HTML. Credit at most one source checkbox glyph per checkbox control.
@@ -797,8 +826,10 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
           // Anchor to this item's actual prose before its first nested list. This
           // also identifies flattened PDF markers without guessing from digits alone.
           let ownText='',child;const walker=doc.createTreeWalker(item,5);while((child=walker.nextNode())){if(child.nodeType===1&&(child.tagName==='OL'||child.tagName==='UL'))break;if(child.nodeType===1&&child.tagName==='BR')ownText+=' ';if(child.nodeType===3)ownText+=child.textContent||'';} // <br> is a word break (agenda: "2025.<br>Motion:")
-          ownText=normalize(ownText);
-          const candidate=ownText&&candidates.find(value=>!value.used&&value.label===label&&sourceNormalized.slice(value.bodyAt).startsWith(ownText)&&(!sourceNormalized[value.bodyAt+ownText.length]||/\s/.test(sourceNormalized[value.bodyAt+ownText.length])));
+          // Dashes and quotes compare folded: a typed "--" or "'" is the item's "—" or "’" (FPPS letter, 2026-12-16).
+          const fold=s=>s.replace(/--|[‐-―−]/g,'-').replace(/[‘’‛]/g,"'").replace(/[“”‟]/g,'"');
+          ownText=fold(normalize(ownText));
+          const candidate=ownText&&candidates.find(value=>{if(value.used||value.label!==label)return false;const body=fold(sourceNormalized.slice(value.bodyAt,value.bodyAt+2*ownText.length+8));return body.startsWith(ownText)&&(!body[ownText.length]||/\s/.test(body[ownText.length]));});
           if(candidate){candidate.used=true;for(let offset=0;offset<candidate.count;offset++)sourceMarkerCredits.add(candidate.at+offset);}
         }
         ordinal=Math.min(2147483647,Math.max(-2147483648,ordinal+step));
