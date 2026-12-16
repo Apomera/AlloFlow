@@ -16,6 +16,13 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.13.4
+
+- **Scan readings in the number check:** When finishing edited HTML for a scanned PDF, the number
+  check now strips the scan reading's table and bold markup first, as the in-app check already did.
+  A table row such as "| Operation and Management | $13,353 |" followed by "In Kind" no longer
+  reads differently from the same row in the HTML, so correct amounts are not held for review.
+
 ## What's new in 0.13.3
 
 - **Lines cut in two by a clip edge stay one line:** When a page clips a line so that its right half
