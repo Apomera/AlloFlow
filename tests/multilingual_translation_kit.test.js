@@ -12,6 +12,7 @@ const {
   checkTranslationAccuracy,
   verifyBackTranslationEquivalence,
   injectLanguageSwitcherBar,
+  injectBilingualReviewEditor,
 } = require('../desktop/mcp/multilingual_translation_kit.cjs');
 
 describe('Multilingual Translation Accuracy Checker & Language Switcher Kit', () => {
@@ -104,5 +105,36 @@ describe('Multilingual Translation Accuracy Checker & Language Switcher Kit', ()
     expect(once).toContain('Accessible PDF/UA-2 (العربية)');
     expect(once).toContain('Unsigned Translation Draft (Arabic / العربية)');
     expect(once).toContain('@media print{.allo-lang-switcher,.allo-translation-draft-banner{display:none!important;}}');
+  });
+
+  it('injects an idempotent, print-hidden Bilingual Review & Sign-Off editor on non-English pages only', () => {
+    const langs = [
+      { code: 'en', href: 'accessible_en.html' },
+      { code: 'ar', href: 'accessible_ar.html' },
+    ];
+    const arWithBar = injectLanguageSwitcherBar(srcHtml, {
+      currentLang: 'ar',
+      availableLangs: langs,
+      pdfHref: 'tagged_pdf_ua2_ar.pdf',
+    });
+    const once = injectBilingualReviewEditor(arWithBar, {
+      currentLang: 'ar',
+      sourceEnglishHref: 'accessible_en.html',
+      docSlug: '426_jlcd',
+    });
+    const twice = injectBilingualReviewEditor(once, {
+      currentLang: 'ar',
+      sourceEnglishHref: 'accessible_en.html',
+      docSlug: '426_jlcd',
+    });
+    expect(once).toBe(twice);
+    expect(once).toContain('data-allo-bilingual-review="1"');
+    expect(once).toContain('id="allo-bi-toggle"');
+    expect(once).toContain('id="allo-bi-en-btn"');
+    expect(once).toContain('id="allo-bi-dl-html"');
+    expect(once).toContain('id="allo-bi-dl-diff"');
+    expect(once).toContain('@media print{[data-allo-bilingual-review],[data-allo-bi-en-pane]{display:none!important;}}');
+    // English source stays untouched
+    expect(injectBilingualReviewEditor(srcHtml, { currentLang: 'en' })).toBe(srcHtml);
   });
 });

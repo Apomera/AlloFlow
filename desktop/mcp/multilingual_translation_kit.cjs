@@ -447,6 +447,295 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
   return out;
 }
 
+/**
+ * Injects an accessible, structure-locked Bilingual Review & Sign-Off editor
+ * into non-English translated HTML pages.
+ *
+ * - Words-only editing (`contenteditable="plaintext-only"` on safe leaf text blocks;
+ *   blocks line breaks and strips pasted HTML so WCAG/PDF/UA-2 structure and RTL stay intact).
+ * - Optional side-by-side English source reference drawer (fetches `sourceEnglishHref`
+ *   on HTTP/HTTPS with a direct new-tab fallback for local `file://` opens).
+ * - Live number/phone/email/URL fidelity check while editing (advisory, never blocking).
+ * - Explicit bilingual reviewer sign-off attestation + one-click download of both
+ *   the clean Signed Reviewed HTML and a plain-text Before/After Change Log (.txt).
+ * - Completely hidden in `@media print` and stripped cleanly from downloaded exports.
+ */
+function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHref = 'accessible_en.html', docSlug = 'document' } = {}) {
+  let out = String(html || '');
+  const cur = getLanguageInfo(currentLang);
+  if (cur.code === 'en') return out;
+
+  // Idempotent cleanup of any prior injected bilingual review chrome
+  out = out.replace(/<style\b[^>]*data-allo-bi-css="1"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
+  out = out.replace(/<section\b[^>]*data-allo-bilingual-review="1"[^>]*>[\s\S]*?<\/section>\s*/gi, '');
+  out = out.replace(/<aside\b[^>]*data-allo-bi-en-pane="1"[^>]*>[\s\S]*?<\/aside>\s*/gi, '');
+  out = out.replace(/<script\b[^>]*data-allo-bi-js="1"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
+
+  const safeSlug = String(docSlug || 'document').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 64) || 'document';
+  const safeEnHref = escapeHtml(sourceEnglishHref || 'accessible_en.html');
+
+  const biCss = [
+    '<style data-allo-bi-css="1">',
+    '.allo-bi-wrap{max-width:960px;margin:0 auto 1rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;direction:ltr;text-align:left;color:#0f172a;}',
+    '.allo-bi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:0.55rem 0.75rem;padding:0.65rem 0.9rem;background:#f0fdfa;border:1.5px solid #0f766e;border-radius:8px;}',
+    '.allo-bi-title{font-weight:800;color:#115e59;font-size:0.9rem;margin-right:auto;}',
+    '.allo-bi-btn{display:inline-flex;align-items:center;gap:0.35rem;padding:0.42rem 0.85rem;border-radius:6px;border:1.5px solid #0f766e;background:#ffffff;color:#115e59;font-weight:700;font-size:0.86rem;cursor:pointer;min-height:36px;}',
+    '.allo-bi-btn:hover{background:#ccfbf1;}',
+    '.allo-bi-btn[aria-pressed="true"],.allo-bi-btn.primary{background:#0f766e;color:#ffffff;border-color:#0f766e;}',
+    '.allo-bi-btn.primary:hover{background:#115e59;}',
+    '.allo-bi-btn.dark{background:#0f172a;color:#ffffff;border-color:#0f172a;}',
+    '.allo-bi-btn.dark:hover{background:#1e293b;}',
+    '.allo-bi-btn:focus-visible,.allo-bi-field input:focus-visible,.allo-bi-field select:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px;}',
+    '.allo-bi-panel{margin-top:0.65rem;padding:0.95rem 1.05rem;background:#ffffff;border:1.5px solid #94a3b8;border-radius:8px;box-shadow:0 2px 8px rgba(15,23,42,0.06);}',
+    '.allo-bi-status{padding:0.5rem 0.75rem;border-radius:6px;background:#f8fafc;border:1px solid #cbd5e1;font-size:0.86rem;margin:0 0 0.8rem;color:#0f172a;}',
+    '.allo-bi-status.warn{background:#fef3c7;border-color:#d97706;color:#78350f;}',
+    '.allo-bi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.65rem 0.9rem;margin-bottom:0.85rem;}',
+    '.allo-bi-field label{display:block;font-size:0.82rem;font-weight:700;color:#1e293b;margin-bottom:0.25rem;}',
+    '.allo-bi-field input,.allo-bi-field select{width:100%;box-sizing:border-box;padding:0.42rem 0.6rem;border:1.5px solid #64748b;border-radius:6px;font-size:0.88rem;color:#0f172a;background:#ffffff;min-height:36px;}',
+    '.allo-bi-actions{display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;}',
+    '.allo-bi-note{font-size:0.8rem;color:#334155;margin:0.65rem 0 0;line-height:1.45;}',
+    'body.allo-bi-editing [data-allo-bi-editable="1"]{outline:1.5px dashed #0f766e;outline-offset:3px;border-radius:3px;background:#f0fdfa;}',
+    'body.allo-bi-editing [data-allo-bi-editable="1"]:focus{outline:2.5px solid #1d4ed8;background:#fefce8;}',
+    'body.allo-bi-split main{max-width:none!important;}',
+    '.allo-bi-en-pane{max-width:960px;margin:0 auto 1rem;padding:0.9rem 1.05rem;background:#f8fafc;border:1.5px solid #475569;border-radius:8px;direction:ltr;text-align:left;max-height:420px;overflow-y:auto;}',
+    '.allo-bi-en-pane-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;border-bottom:1px solid #cbd5e1;padding-bottom:0.5rem;margin-bottom:0.65rem;}',
+    '.allo-bi-en-pane-head strong{font-size:0.92rem;color:#0f172a;}',
+    '.allo-bi-en-pane-head a{color:#1d4ed8;font-weight:700;font-size:0.84rem;}',
+    '@media (min-width:1160px){body.allo-bi-split{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start;padding:0.75rem 1.25rem;}body.allo-bi-split .allo-lang-switcher,body.allo-bi-split .allo-translation-draft-banner,body.allo-bi-split .allo-bi-wrap{grid-column:1 / -1;width:100%;max-width:1400px;}body.allo-bi-split .allo-bi-en-pane{grid-column:1;max-height:78vh;position:sticky;top:0.75rem;margin:0;width:auto;}body.allo-bi-split main{grid-column:2;margin:0;}}',
+    '@media print{[data-allo-bilingual-review],[data-allo-bi-en-pane]{display:none!important;}}',
+    '</style>',
+  ].join('');
+
+  const biSection = [
+    `<section class="allo-bi-wrap" data-allo-bilingual-review="1" aria-label="Bilingual review and sign-off controls" dir="ltr">`,
+    '  <div class="allo-bi-bar">',
+    `    <span class="allo-bi-title">Bilingual Reviewer Tools (${escapeHtml(cur.name)} / ${escapeHtml(cur.nativeName)})</span>`,
+    '    <button type="button" id="allo-bi-toggle" class="allo-bi-btn primary" aria-expanded="false" aria-controls="allo-bi-panel">Edit &amp; Sign Off</button>',
+    '    <button type="button" id="allo-bi-en-btn" class="allo-bi-btn" aria-pressed="false" aria-controls="allo-bi-en-pane">English Reference</button>',
+    '  </div>',
+    '  <div id="allo-bi-panel" class="allo-bi-panel" hidden>',
+    '    <div id="allo-bi-status" class="allo-bi-status" role="status" aria-live="polite">Words-only editing is off. Turn editing on to click any heading, paragraph, list item, or table cell and refine wording while keeping HTML accessibility tags and RTL layout locked.</div>',
+    '    <div class="allo-bi-actions" style="margin-bottom:0.85rem;">',
+    '      <button type="button" id="allo-bi-edit-btn" class="allo-bi-btn" aria-pressed="false">Enable Words-Only Editing</button>',
+    '      <button type="button" id="allo-bi-reset-btn" class="allo-bi-btn">Reset Edits</button>',
+    '    </div>',
+    '    <div class="allo-bi-grid">',
+    '      <div class="allo-bi-field"><label for="allo-bi-name">Reviewer Name</label><input id="allo-bi-name" type="text" autocomplete="name" placeholder="Full name"></div>',
+    '      <div class="allo-bi-field"><label for="allo-bi-role">Role / Organization</label><input id="allo-bi-role" type="text" placeholder="e.g. PPS Multilingual &amp; Multicultural Center"></div>',
+    '      <div class="allo-bi-field"><label for="allo-bi-outcome">Review Status</label><select id="allo-bi-outcome"><option value="edited_ready">Edited wording — ready for PDF/UA-2 rebuild</option><option value="approved_as_is">Approved wording — ready for PDF/UA-2 rebuild</option><option value="needs_followup">Needs further review before publication</option></select></div>',
+    '      <div class="allo-bi-field"><label for="allo-bi-notes">Reviewer Notes (optional)</label><input id="allo-bi-notes" type="text" placeholder="Dialect, terminology, or follow-up notes"></div>',
+    '    </div>',
+    '    <div class="allo-bi-actions">',
+    '      <button type="button" id="allo-bi-dl-html" class="allo-bi-btn dark">Download Signed Reviewed HTML</button>',
+    '      <button type="button" id="allo-bi-dl-diff" class="allo-bi-btn">Download Change Log (.txt)</button>',
+    '    </div>',
+    '    <p class="allo-bi-note"><strong>Governance note:</strong> Downloading saves your signed copy locally so you can return it to PPS Communications / MMC for deterministic PDF/UA-2 regeneration and final approval. Public site files are never overwritten directly from the browser.</p>',
+    '  </div>',
+    '</section>',
+    `<aside id="allo-bi-en-pane" class="allo-bi-en-pane" data-allo-bi-en-pane="1" aria-label="English source document reference" hidden dir="ltr">`,
+    `  <div class="allo-bi-en-pane-head"><strong>English Source Reference</strong><a href="${safeEnHref}" target="_blank" rel="noopener noreferrer">Open English in new tab</a></div>`,
+    '  <div id="allo-bi-en-body">Loading English source...</div>',
+    '</aside>',
+  ].join('\n');
+
+  const biScript = `<script data-allo-bi-js="1">(function(){
+var LANG=${JSON.stringify(cur.code)},LANG_NAME=${JSON.stringify(cur.name)},SLUG=${JSON.stringify(safeSlug)},EN_HREF=${JSON.stringify(sourceEnglishHref || 'accessible_en.html')};
+var EDIT_SEL='h1,h2,h3,h4,h5,h6,p,li,td,th,figcaption,caption,dt,dd';
+var UNSAFE_CHILD='table,ul,ol,form,input,select,textarea,button,img,svg,nav,iframe,script,style';
+var editing=false,enLoaded=false,baselines=new Map(),baseTokens=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function getRoot(){return document.querySelector('main')||document.body;}
+function getBlocks(){
+  var r=getRoot(),els=r?r.querySelectorAll(EDIT_SEL):[],out=[];
+  for(var i=0;i<els.length;i++){
+    var el=els[i];
+    if(el.closest('[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-lang-switcher],[data-allo-translation-note]'))continue;
+    if(el.querySelector(UNSAFE_CHILD))continue;
+    if(!String(el.textContent||'').trim())continue;
+    out.push(el);
+  }
+  return out;
+}
+function extractTokens(txt){
+  var s=String(txt||'').replace(/[\\u0660-\\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);}).replace(/[\\u17E0-\\u17E9]/g,function(c){return String(c.charCodeAt(0)-0x17E0);});
+  var m=s.match(/(?:https?:\\/\\/[^\\s<>]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|\\$?\\d[\\d,.:/%-]*\\d|\\b\\d{2,}\\b)/gi)||[];
+  var set={};for(var i=0;i<m.length;i++){var k=m[i].replace(/[.,;:!?)]+$/,'');if(k.length>=2)set[k.toLowerCase()]=k;}
+  return set;
+}
+function ensureBaselines(){
+  var bs=getBlocks();
+  for(var i=0;i<bs.length;i++){if(!baselines.has(bs[i]))baselines.set(bs[i],String(bs[i].textContent||''));}
+  if(!baseTokens){var all='';for(var j=0;j<bs.length;j++)all+=' '+baselines.get(bs[j]);baseTokens=extractTokens(all);}
+  return bs;
+}
+function collectChanges(){
+  var bs=ensureBaselines(),diffs=[];
+  for(var i=0;i<bs.length;i++){
+    var b=baselines.get(bs[i]),c=String(bs[i].textContent||'');
+    if(b.trim()!==c.trim())diffs.push({tag:bs[i].tagName.toLowerCase(),before:b.trim(),after:c.trim()});
+  }
+  return diffs;
+}
+function updateStatus(){
+  var st=$('allo-bi-status');if(!st)return;
+  var diffs=collectChanges(),bs=ensureBaselines(),curAll='';
+  for(var i=0;i<bs.length;i++)curAll+=' '+String(bs[i].textContent||'');
+  var curTok=extractTokens(curAll),missing=[];
+  for(var k in baseTokens){if(!curTok[k])missing.push(baseTokens[k]);}
+  var baseMsg=(editing?'Words-only editing ON. ':'Words-only editing OFF. ')+diffs.length+' wording edit(s) made.';
+  if(missing.length){
+    st.className='allo-bi-status warn';
+    st.textContent=baseMsg+' Advisory check: verify modified/removed numbers or contacts ('+missing.slice(0,6).join(', ')+').';
+  }else{
+    st.className='allo-bi-status';
+    st.textContent=baseMsg+(diffs.length?' All baseline numbers, dates, and contacts preserved.':' Click any text block when editing is enabled.');
+  }
+}
+function setEditing(on){
+  editing=!!on;
+  var btn=$('allo-bi-edit-btn');
+  if(btn){btn.setAttribute('aria-pressed',editing?'true':'false');btn.textContent=editing?'Disable Words-Only Editing':'Enable Words-Only Editing';}
+  document.body.classList.toggle('allo-bi-editing',editing);
+  var bs=ensureBaselines();
+  for(var i=0;i<bs.length;i++){
+    if(editing){
+      bs[i].setAttribute('data-allo-bi-editable','1');
+      bs[i].setAttribute('contenteditable','plaintext-only');
+      if(bs[i].contentEditable!=='plaintext-only')bs[i].setAttribute('contenteditable','true');
+    }else{
+      bs[i].removeAttribute('contenteditable');
+      bs[i].removeAttribute('data-allo-bi-editable');
+    }
+  }
+  updateStatus();
+}
+document.addEventListener('beforeinput',function(e){
+  if(!editing)return;
+  var t=e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement);
+  if(!t||!t.closest||!t.closest('[data-allo-bi-editable="1"]'))return;
+  if(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak'){e.preventDefault();return;}
+  if(e.inputType==='insertFromPaste'&&e.dataTransfer){
+    var raw=e.dataTransfer.getData('text/plain');
+    if(typeof raw==='string'){var flat=raw.replace(/\\r?\\n+/g,' ');e.preventDefault();try{document.execCommand('insertText',false,flat);}catch(_){}}
+  }
+});
+document.addEventListener('input',function(e){
+  var t=e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement);
+  if(editing&&t&&t.closest&&t.closest('[data-allo-bi-editable="1"]'))updateStatus();
+});
+var tBtn=$('allo-bi-toggle'),panel=$('allo-bi-panel');
+if(tBtn&&panel){
+  tBtn.addEventListener('click',function(){
+    var open=panel.hasAttribute('hidden');
+    if(open)panel.removeAttribute('hidden');else panel.setAttribute('hidden','');
+    tBtn.setAttribute('aria-expanded',open?'true':'false');
+    if(open&&!editing)setEditing(true);
+  });
+}
+var eBtn=$('allo-bi-edit-btn');if(eBtn)eBtn.addEventListener('click',function(){setEditing(!editing);});
+var rBtn=$('allo-bi-reset-btn');if(rBtn)rBtn.addEventListener('click',function(){
+  baselines.forEach(function(orig,el){el.textContent=orig;});updateStatus();
+});
+var enBtn=$('allo-bi-en-btn'),enPane=$('allo-bi-en-pane'),enBody=$('allo-bi-en-body');
+if(enBtn&&enPane){
+  enBtn.addEventListener('click',function(){
+    var show=enPane.hasAttribute('hidden');
+    if(show)enPane.removeAttribute('hidden');else enPane.setAttribute('hidden','');
+    enBtn.setAttribute('aria-pressed',show?'true':'false');
+    document.body.classList.toggle('allo-bi-split',show);
+    if(show&&!enLoaded){
+      enLoaded=true;
+      fetch(EN_HREF).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(html){
+        var doc=new DOMParser().parseFromString(html,'text/html');
+        var m=doc.querySelector('main')||doc.body;
+        if(m){
+          var rm=m.querySelectorAll('script,style,[data-allo-lang-switcher],[data-allo-bilingual-review]');
+          for(var i=0;i<rm.length;i++)rm[i].remove();
+          enBody.innerHTML=m.innerHTML;
+        }
+      }).catch(function(){
+        enBody.innerHTML='<p>Inline English preview requires HTTP/HTTPS hosting. <a href="'+esc(EN_HREF)+'" target="_blank" rel="noopener noreferrer">Open English source in a new tab</a>.</p>';
+      });
+    }
+  });
+}
+function triggerDownload(filename,content,mime){
+  var blob=new Blob([content],{type:mime}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+var dlHtml=$('allo-bi-dl-html');
+if(dlHtml)dlHtml.addEventListener('click',function(){
+  var name=($('allo-bi-name')&&$('allo-bi-name').value||'').trim()||'Unnamed Reviewer';
+  var role=($('allo-bi-role')&&$('allo-bi-role').value||'').trim()||'Bilingual Reviewer';
+  var outcome=($('allo-bi-outcome')&&$('allo-bi-outcome').value)||'edited_ready';
+  var notes=($('allo-bi-notes')&&$('allo-bi-notes').value||'').trim();
+  var diffs=collectChanges(),ts=new Date().toISOString();
+  var clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll('[contenteditable]').forEach(function(n){n.removeAttribute('contenteditable');n.removeAttribute('data-allo-bi-editable');});
+  if(clone.querySelector('body')){clone.querySelector('body').classList.remove('allo-bi-editing','allo-bi-split');}
+  clone.querySelectorAll('[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-bi-css],[data-allo-bi-js]').forEach(function(n){n.remove();});
+  var oldAtt=clone.querySelector('#allo-bilingual-attestation');if(oldAtt)oldAtt.remove();
+  var att=document.createElement('section');
+  att.id='allo-bilingual-attestation';att.setAttribute('data-allo-bilingual-signed','1');att.setAttribute('dir','ltr');att.setAttribute('aria-label','Bilingual review attestation');
+  att.style.cssText='max-width:960px;margin:1.5rem auto;padding:1rem 1.2rem;background:#ecfdf5;border:2px solid #0f766e;border-radius:8px;font-family:system-ui,sans-serif;font-size:0.9rem;color:#0f172a;';
+  var rows=diffs.map(function(d,idx){return '<tr><td>'+(idx+1)+' ('+esc(d.tag)+')</td><td>'+esc(d.before)+'</td><td>'+esc(d.after)+'</td></tr>';}).join('');
+  att.innerHTML='<h2 style="margin:0 0 0.5rem;color:#115e59;font-size:1.05rem;">Bilingual Review Record ('+esc(LANG_NAME)+')</h2>'+
+    '<p style="margin:0 0 0.45rem;"><strong>Reviewer:</strong> '+esc(name)+' ('+esc(role)+') | <strong>Status:</strong> '+esc(outcome)+' | <strong>Timestamp:</strong> '+esc(ts)+' | <strong>Wording edits:</strong> '+diffs.length+'</p>'+
+    (notes?'<p style="margin:0 0 0.45rem;"><strong>Notes:</strong> '+esc(notes)+'</p>':'')+
+    '<p style="margin:0 0 0.6rem;font-size:0.84rem;color:#334155;">Return this file to PPS Communications / Multilingual &amp; Multicultural Center to regenerate and re-validate the paired Tagged PDF/UA-2 before final public release.</p>'+
+    (diffs.length?'<details open><summary><strong>Exact Wording Changes ('+diffs.length+')</strong></summary><table style="width:100%;border-collapse:collapse;margin-top:0.5rem;font-size:0.84rem;"><thead><tr><th scope="col" style="text-align:left;border-bottom:1px solid #94a3b8;padding:4px;">Block</th><th scope="col" style="text-align:left;border-bottom:1px solid #94a3b8;padding:4px;">Before</th><th scope="col" style="text-align:left;border-bottom:1px solid #94a3b8;padding:4px;">After</th></tr></thead><tbody>'+rows+'</tbody></table></details>':'');
+  var b=clone.querySelector('body');if(b)b.appendChild(att);
+  triggerDownload(SLUG+'_'+LANG+'_BILINGUAL_REVIEWED.html','<!DOCTYPE html>\\n'+clone.outerHTML,'text/html;charset=utf-8');
+});
+var dlDiff=$('allo-bi-dl-diff');
+if(dlDiff)dlDiff.addEventListener('click',function(){
+  var name=($('allo-bi-name')&&$('allo-bi-name').value||'').trim()||'Unnamed Reviewer';
+  var role=($('allo-bi-role')&&$('allo-bi-role').value||'').trim()||'Bilingual Reviewer';
+  var outcome=($('allo-bi-outcome')&&$('allo-bi-outcome').value)||'edited_ready';
+  var notes=($('allo-bi-notes')&&$('allo-bi-notes').value||'').trim();
+  var diffs=collectChanges(),lines=[
+    'ALLOFLOW BILINGUAL REVIEW CHANGE LOG',
+    'Document: '+SLUG,
+    'Language: '+LANG_NAME+' ('+LANG+')',
+    'Reviewer: '+name+' ('+role+')',
+    'Status: '+outcome,
+    'Timestamp: '+new Date().toISOString(),
+    'Notes: '+(notes||'(none)'),
+    'Total Wording Edits: '+diffs.length,
+    '------------------------------------------------------------'
+  ];
+  diffs.forEach(function(d,i){lines.push('['+(i+1)+'] <'+d.tag+'>','  BEFORE: '+d.before,'  AFTER:  '+d.after,'');});
+  triggerDownload(SLUG+'_'+LANG+'_REVIEW_CHANGES.txt',lines.join('\\n'),'text/plain;charset=utf-8');
+});
+})();</script>`;
+
+  if (/<\/head>/i.test(out)) {
+    out = out.replace(/<\/head>/i, biCss + '\n</head>');
+  } else {
+    out = biCss + '\n' + out;
+  }
+
+  // Insert directly after the unsigned translation draft banner if present, else after switcher nav or <body>
+  if (/(<div\b[^>]*data-allo-translation-note="true"[^>]*>[\s\S]*?<\/div>)/i.test(out)) {
+    out = out.replace(/(<div\b[^>]*data-allo-translation-note="true"[^>]*>[\s\S]*?<\/div>)/i, '$1\n' + biSection);
+  } else if (/(<nav\b[^>]*data-allo-lang-switcher="1"[^>]*>[\s\S]*?<\/nav>)/i.test(out)) {
+    out = out.replace(/(<nav\b[^>]*data-allo-lang-switcher="1"[^>]*>[\s\S]*?<\/nav>)/i, '$1\n' + biSection);
+  } else if (/<body\b[^>]*>/i.test(out)) {
+    out = out.replace(/(<body\b[^>]*>)/i, '$1\n' + biSection);
+  } else {
+    out = biSection + '\n' + out;
+  }
+
+  if (/<\/body>/i.test(out)) {
+    out = out.replace(/<\/body>/i, biScript + '\n</body>');
+  } else {
+    out = out + '\n' + biScript;
+  }
+  return out;
+}
+
 module.exports = {
   PPS_MAJOR_LANGUAGES,
   getLanguageInfo,
@@ -454,4 +743,5 @@ module.exports = {
   checkTranslationAccuracy,
   verifyBackTranslationEquivalence,
   injectLanguageSwitcherBar,
+  injectBilingualReviewEditor,
 };
