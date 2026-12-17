@@ -1068,12 +1068,32 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
   const { gradeLevel, leveledTextLanguage, currentUiLanguage, selectedLanguages, studentInterests, sourceTopic, inputText, history, generatedContent, apiKey, standardsInput, targetStandards, dokLevel, isLineFocusMode, clozeInstanceSet, glossaryDefinitionLevel, glossaryImageStyle, newGlossaryTerm, isAutoFillMode, isShowMeMode, autoRemoveWords, creativeMode, enableEmojiInline, useEmojis, isAnalyzingPos, focusMode, latestGlossary, toFocusText, alloBotRef, setGeneratedContent, setHistory, setError, setIsProcessing, setGenerationStep, setNewGlossaryTerm, setClozeInstanceSet, setGlossaryHealthIssues, setIsCheckingGlossaryHealth, setMasteryResult, setIsGradingMastery, setIsCheckingLevel, setLevelCheckResult, setIsGeneratingPOS, setIsAnalyzingPos, setIsAddingTerm, addToast, t, warnLog, debugLog, callGemini, callGeminiVision, callImagen, callGeminiImageEdit, cleanJson, safeJsonParse, sanitizeTruncatedCitations, normalizeResourceLinks, highlightGlossaryTerms, repairGeneratedText, getReadableContent, extractSourceTextForProcessing, calculateReadability, countWords, playSound, handleScoreUpdate, getDefaultTitle, parseTaggedContent, chunkText, _stripForImmersive, validateDraftQuality, RELEVANCE_GATE_PROMPT, ClozeInput, MathSymbol } = safeDeps;
   try { if (typeof window !== 'undefined' && window._DEBUG_PHASE_N) console.log("[PhaseN] formatInteractiveText fired"); } catch(_) {}
       if (typeof text !== 'string' || !text) return null;
-      // Inline math needs non-space inside both dollars and no digit after the
-      // closing one, so "Sam had $5 and spent $3" stays money, not math.
-      const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\*\*\*[^*\n]+?\*\*\*|\*\*.*?\*\*|\*[^*\n]+?\*|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
+      // Inline math stays on one line, requires non-space inside both dollars,
+      // and rejects currency/prose spans like "$15 ($USD)" or "$5 and $3".
+      const _isInlineMathToken = (token) => {
+          if (typeof token !== 'string' || token.length < 3) return false;
+          if (token.startsWith('$$') && token.endsWith('$$') && token.length > 4) return true;
+          if (!(token.startsWith('$') && token.endsWith('$'))) return false;
+          const body = token.slice(1, -1);
+          if (!body || /^\s|\s$/.test(body) || /\n/.test(body)) return false;
+          if (!/\\[a-zA-Z]+/.test(body)) {
+              if (/^\d[\d,]*(?:\.\d+)?(?:[,;:]?\s+[A-Za-z(]|\/$)/.test(body)) return false;
+              const words = body.match(/[A-Za-z]{2,}/g) || [];
+              if (words.length >= 4) return false;
+              let depth = 0;
+              for (let idx = 0; idx < body.length; idx++) {
+                  if (body[idx] === '(') depth++;
+                  else if (body[idx] === ')') depth--;
+                  if (depth < 0) return false;
+              }
+              if (depth !== 0) return false;
+          }
+          return true;
+      };
+      const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\*\*\*[^*\n]+?\*\*\*|\*\*.*?\*\*|\*[^*\n]+?\*|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
       return parts.filter(p => p != null).map((part, i) => {
           if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(part)) return <React.Fragment key={i}>{part.slice(1)}</React.Fragment>;
-          if ((part.startsWith('$') && part.endsWith('$')) || (part.startsWith('$$') && part.endsWith('$$'))) {
+          if (_isInlineMathToken(part)) {
                return <React.Fragment key={i}><MathSymbol text={part} /></React.Fragment>;
           }
           if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
@@ -1130,11 +1150,11 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
                return finalContent;
           };
           const subParts = content.split(isBold
-              ? /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)|\*[^*\n]+?\*)/g
-              : /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
+              ? /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)|\*[^*\n]+?\*)/g
+              : /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
           const renderedSubParts = subParts.filter(sp => sp != null).map((subPart, sIdx) => {
                if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(subPart)) return <React.Fragment key={sIdx}>{subPart.slice(1)}</React.Fragment>;
-               if ((subPart.startsWith('$') && subPart.endsWith('$')) || (subPart.startsWith('$$') && subPart.endsWith('$$'))) {
+               if (_isInlineMathToken(subPart)) {
                    return <React.Fragment key={sIdx}><MathSymbol text={subPart} /></React.Fragment>;
                }
                if (subPart.startsWith('[') && subPart.includes('](') && subPart.endsWith(')')) {

@@ -417,6 +417,19 @@ const FALLBACK_LANGUAGE_OPTIONS = [
           </div>
       );
   }
+  const HIDDEN_DRAFT_PROVENANCE = new Set(['partial-draft', 'english-passthrough', 'needs-repair']);
+  const _isRtlLanguageEntry = (entry) => {
+    const val = String(entry?.value || '').trim().toLowerCase();
+    if (/^(arabic|dari|farsi|persian|hebrew|pashto|urdu|yiddish|kurdish|sindhi|uyghur)\b/.test(val)) return true;
+    return /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(entry?.endonym || ''));
+  };
+  const dropdownLanguages = commonLanguages.filter((lang) =>
+    lang.value === 'English' ||
+    lang.value === currentUiLanguage ||
+    !HIDDEN_DRAFT_PROVENANCE.has(lang.provenance)
+  );
+  const ltrLanguages = dropdownLanguages.filter((lang) => lang.value !== 'English' && !_isRtlLanguageEntry(lang));
+  const rtlLanguages = dropdownLanguages.filter((lang) => lang.value !== 'English' && _isRtlLanguageEntry(lang));
   const activeLanguageEntry = commonLanguages.find((l) => l.value === currentUiLanguage) || null;
   const activeLanguageTitle = activeLanguageEntry ? optionLabel(activeLanguageEntry) : String(currentUiLanguage || 'English');
   const displayedEntry = commonLanguages.find(l => l.value === displayedLanguage);
@@ -432,16 +445,28 @@ const FALLBACK_LANGUAGE_OPTIONS = [
                 <Globe size={14} aria-hidden="true" />
             </div>
             <select
-                value={commonLanguages.some(l => l.value === currentUiLanguage) ? currentUiLanguage : "Custom"}
+                value={dropdownLanguages.some(l => l.value === currentUiLanguage) ? currentUiLanguage : "Custom"}
                 onChange={handleChange}
                 title={activeLanguageTitle}
                 className="bg-transparent text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer py-1 pr-1 w-24 truncate rounded"
                 aria-label={languageCopy('language_selector.select_label', 'Select UI Language')}
                 data-help-key="ui_language_select"
             >
-                {commonLanguages.map(lang => (
-                    <option key={lang.value} value={lang.value} lang={languageTag(lang.value)} dir="auto">{optionLabel(lang)}</option>
-                ))}
+                <option value="English" lang={languageTag('English')} dir="ltr">English</option>
+                {ltrLanguages.length > 0 && (
+                    <optgroup label="Languages (A–Z)">
+                        {ltrLanguages.map(lang => (
+                            <option key={lang.value} value={lang.value} lang={languageTag(lang.value)} dir="ltr">{optionLabel(lang)}</option>
+                        ))}
+                    </optgroup>
+                )}
+                {rtlLanguages.length > 0 && (
+                    <optgroup label="Right-to-left languages">
+                        {rtlLanguages.map(lang => (
+                            <option key={lang.value} value={lang.value} lang={languageTag(lang.value)} dir="rtl">{optionLabel(lang)}</option>
+                        ))}
+                    </optgroup>
+                )}
                 <option value="Custom">{languageCopy('language_selector.custom_option', 'Custom...')}</option>
             </select>
             {currentUiLanguage !== 'English' && aiTranslationAllowed && (

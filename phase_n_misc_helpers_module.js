@@ -1044,10 +1044,30 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
   } catch (_) {
   }
   if (typeof text !== "string" || !text) return null;
-  const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\*\*\*[^*\n]+?\*\*\*|\*\*.*?\*\*|\*[^*\n]+?\*|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
+  const _isInlineMathToken = (token) => {
+    if (typeof token !== "string" || token.length < 3) return false;
+    if (token.startsWith("$$") && token.endsWith("$$") && token.length > 4) return true;
+    if (!(token.startsWith("$") && token.endsWith("$"))) return false;
+    const body = token.slice(1, -1);
+    if (!body || /^\s|\s$/.test(body) || /\n/.test(body)) return false;
+    if (!/\\[a-zA-Z]+/.test(body)) {
+      if (/^\d[\d,]*(?:\.\d+)?(?:[,;:]?\s+[A-Za-z(]|\/$)/.test(body)) return false;
+      const words = body.match(/[A-Za-z]{2,}/g) || [];
+      if (words.length >= 4) return false;
+      let depth = 0;
+      for (let idx = 0; idx < body.length; idx++) {
+        if (body[idx] === "(") depth++;
+        else if (body[idx] === ")") depth--;
+        if (depth < 0) return false;
+      }
+      if (depth !== 0) return false;
+    }
+    return true;
+  };
+  const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\*\*\*[^*\n]+?\*\*\*|\*\*.*?\*\*|\*[^*\n]+?\*|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
   return parts.filter((p) => p != null).map((part, i) => {
     if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(part)) return /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, part.slice(1));
-    if (part.startsWith("$") && part.endsWith("$") || part.startsWith("$$") && part.endsWith("$$")) {
+    if (_isInlineMathToken(part)) {
       return /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, /* @__PURE__ */ React.createElement(MathSymbol, { text: part }));
     }
     if (part.startsWith("[") && part.includes("](") && part.endsWith(")")) {
@@ -1099,10 +1119,10 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
       }
       return finalContent;
     };
-    const subParts = content.split(isBold ? /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)|\*[^*\n]+?\*)/g : /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
+    const subParts = content.split(isBold ? /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)|\*[^*\n]+?\*)/g : /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
     const renderedSubParts = subParts.filter((sp) => sp != null).map((subPart, sIdx) => {
       if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(subPart)) return /* @__PURE__ */ React.createElement(React.Fragment, { key: sIdx }, subPart.slice(1));
-      if (subPart.startsWith("$") && subPart.endsWith("$") || subPart.startsWith("$$") && subPart.endsWith("$$")) {
+      if (_isInlineMathToken(subPart)) {
         return /* @__PURE__ */ React.createElement(React.Fragment, { key: sIdx }, /* @__PURE__ */ React.createElement(MathSymbol, { text: subPart }));
       }
       if (subPart.startsWith("[") && subPart.includes("](") && subPart.endsWith(")")) {

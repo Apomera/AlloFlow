@@ -386,6 +386,17 @@ const UiLanguageSelector = (props = {}) => {
       )
     ), /* @__PURE__ */ React.createElement("div", { className: "flex justify-start items-center gap-1 text-xs text-indigo-700 font-bold uppercase tracking-wider animate-pulse motion-reduce:animate-none" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, "aria-hidden": "true", className: "animate-spin motion-reduce:animate-none" }), " ", languageCopy("language_selector.status_generating", "Generating translation...")));
   }
+  const HIDDEN_DRAFT_PROVENANCE = /* @__PURE__ */ new Set(["partial-draft", "english-passthrough", "needs-repair"]);
+  const _isRtlLanguageEntry = (entry) => {
+    const val = String(entry?.value || "").trim().toLowerCase();
+    if (/^(arabic|dari|farsi|persian|hebrew|pashto|urdu|yiddish|kurdish|sindhi|uyghur)\b/.test(val)) return true;
+    return /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(entry?.endonym || ""));
+  };
+  const dropdownLanguages = commonLanguages.filter(
+    (lang) => lang.value === "English" || lang.value === currentUiLanguage || !HIDDEN_DRAFT_PROVENANCE.has(lang.provenance)
+  );
+  const ltrLanguages = dropdownLanguages.filter((lang) => lang.value !== "English" && !_isRtlLanguageEntry(lang));
+  const rtlLanguages = dropdownLanguages.filter((lang) => lang.value !== "English" && _isRtlLanguageEntry(lang));
   const activeLanguageEntry = commonLanguages.find((l) => l.value === currentUiLanguage) || null;
   const activeLanguageTitle = activeLanguageEntry ? optionLabel(activeLanguageEntry) : String(currentUiLanguage || "English");
   const displayedEntry = commonLanguages.find((l) => l.value === displayedLanguage);
@@ -394,14 +405,16 @@ const UiLanguageSelector = (props = {}) => {
   return /* @__PURE__ */ React.createElement("div", { "data-ui-language-selector": "true", className: "relative group z-50 pointer-events-auto flex flex-col gap-1.5 items-end" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-xl shadow-sm p-1 flex items-center gap-1 transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-1.5 rounded-lg text-indigo-700", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Globe, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(
     "select",
     {
-      value: commonLanguages.some((l) => l.value === currentUiLanguage) ? currentUiLanguage : "Custom",
+      value: dropdownLanguages.some((l) => l.value === currentUiLanguage) ? currentUiLanguage : "Custom",
       onChange: handleChange,
       title: activeLanguageTitle,
       className: "bg-transparent text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer py-1 pr-1 w-24 truncate rounded",
       "aria-label": languageCopy("language_selector.select_label", "Select UI Language"),
       "data-help-key": "ui_language_select"
     },
-    commonLanguages.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang.value, value: lang.value, lang: languageTag(lang.value), dir: "auto" }, optionLabel(lang))),
+    /* @__PURE__ */ React.createElement("option", { value: "English", lang: languageTag("English"), dir: "ltr" }, "English"),
+    ltrLanguages.length > 0 && /* @__PURE__ */ React.createElement("optgroup", { label: "Languages (A\u2013Z)" }, ltrLanguages.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang.value, value: lang.value, lang: languageTag(lang.value), dir: "ltr" }, optionLabel(lang)))),
+    rtlLanguages.length > 0 && /* @__PURE__ */ React.createElement("optgroup", { label: "Right-to-left languages" }, rtlLanguages.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang.value, value: lang.value, lang: languageTag(lang.value), dir: "rtl" }, optionLabel(lang)))),
     /* @__PURE__ */ React.createElement("option", { value: "Custom" }, languageCopy("language_selector.custom_option", "Custom..."))
   ), currentUiLanguage !== "English" && aiTranslationAllowed && /* @__PURE__ */ React.createElement(
     "button",

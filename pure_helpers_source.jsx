@@ -159,7 +159,14 @@ const splitTextToSentences = (text, deps) => {
       // became "-3" and "= 3"), and a chart directive is not speakable.
       let protectedText = _protectSentenceSplitLinks(String(text).replace(/\r\n?/g, '\n').replace(/\[\[CHART:[\s\S]*?\]\]/g, '\n\n').replace(/\|/g, '{{PIPE}}'), linkMap);
       const latexMap = [];
-      protectedText = protectedText.replace(/(\$\$[\s\S]+?\$\$|\$[^\s$\n](?:[^$\n]*[^\s$\n])?\$)/g, (match) => {
+      protectedText = protectedText.replace(/(\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d))/g, (match) => {
+          if (!match.startsWith('$$')) {
+              const body = match.slice(1, -1);
+              if (!/\\[a-zA-Z]+/.test(body)) {
+                  if (/^\d[\d,]*(?:\.\d+)?(?:[,;:]?\s+[A-Za-z(]|\/$)/.test(body)) return match;
+                  if ((body.match(/[A-Za-z]{2,}/g) || []).length >= 4) return match;
+              }
+          }
           latexMap.push(match);
           return `{{LATEX_${latexMap.length - 1}}}`;
       });

@@ -283,7 +283,7 @@ describe('reader performance harness mounting', () => {
     const normalize = text => text.replace(/\s+/g, ' ').trim();
     const crawlText = [...surface.querySelectorAll('p')].map(node => node.textContent).join(' ');
     const expectedText = window.AlloModules.TextPipelineHelpers.parseTaggedContent(makeFixture(spec).data)
-      .filter(word => word.pos !== 'newline').map(word => word.text).join(' ');
+      .filter(word => word.pos !== 'markdown').map(word => word.pos === 'newline' ? ' ' : word.text).join('');
     expect(normalize(crawlText)).toBe(normalize(expectedText));
     expect(crawlText.match(/term\d{5}/g)).toHaveLength(300);
     expect(window.readerFixture.inventory.canonicalSentences).toBe(300);

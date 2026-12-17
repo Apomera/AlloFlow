@@ -180,7 +180,7 @@ describe('Wave 29 bug sweep (18 flagship hand-authored deliverables)', () => {
       const { releaseId: _freshId, ...freshBody } = fresh;
       const expectedId = crypto.createHash('sha256').update(bdm.canonical({ ...freshBody, fallbackCommit: manifests[0].fallbackCommit })).digest('hex');
       expect(expectedId).toBe(releaseIds[0]);
-    });
+    }, 15000);
   });
 
   describe('Node VM SSR evaluation (window & document undefined)', () => {

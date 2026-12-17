@@ -95,6 +95,26 @@ describe('saved narration voice survives a refresh', () => {
     }
   });
 
+  it('accepts a saved browser/device voice on refresh in both Canvas and non-Canvas modes', () => {
+    for (const f of [...COPIES, 'desktop/web-app/src/App.jsx']) {
+      const app = read(f);
+      const canvas = app.slice(app.indexOf('if (_isCanvasEnv) {'), app.indexOf("return 'Kore'; // Gemini TTS default"));
+      const nonCanvas = app.slice(app.indexOf("const isLocalBackend = !!(cfg?.backend && cfg.backend !== 'gemini');"), app.indexOf("if (_isDesktopBundledApp) return 'af_heart';"));
+      expect(canvas, f).toContain("if (saved === 'browser') return saved;");
+      expect(nonCanvas, f).toContain("if (saved === 'browser') return saved;");
+    }
+  });
+
+  it('does not clobber allo_voice_preference on Canvas before prefs hydration and restores on late hydration', () => {
+    for (const f of [...COPIES, 'desktop/web-app/src/App.jsx']) {
+      const app = read(f);
+      expect(app, f).toContain('if (_isCanvasEnv && !window.__alloPrefsHydrated && !userPickedVoiceRef.current) return;');
+      expect(app, f).toContain("window.addEventListener('allo-prefs-hydrated', onPrefsHydrated);");
+    }
+    expect(header).toContain("win.addEventListener('allo-prefs-hydrated', syncPiperPrefs);");
+    expect(header).toContain("win.addEventListener('alloflow:tts-config-updated', syncPiperPrefs);");
+  });
+
   it('does not activate the Kokoro WASM runtime inside iPhone Canvas', () => {
     for (const f of COPIES) {
       const app = read(f);

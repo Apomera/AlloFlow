@@ -213,11 +213,16 @@ describe('launch screen and language menu in the shipped modules', () => {
       { display: 'Chin (Falam)', provenance: 'english-passthrough' }, { display: 'French', endonym: {} }
     ] }) });
     await render('Arabic', { header: true });
-    expect(host.querySelectorAll('select option')).toHaveLength(prepared + 2);
+    expect(host.querySelectorAll('select option').length).toBeLessThan(prepared + 2);
     expect(query('option[value="Arabic"]').textContent).toContain('العربية');
     expect(query('option[value="French"]').textContent).toContain('Français');
-    expect(query('option[value="Chin (Falam)"]').textContent).toContain(packs.arabic.language_selector.provenance_partial_draft);
-    expect(query('option[value="Maay Maay"]').textContent).toContain(packs.arabic.language_selector.provenance_english_passthrough);
+    expect(query('option[value="Chin (Falam)"]')).toBeNull();
+    expect(query('option[value="Maay Maay"]')).toBeNull();
+    expect(query('option[value="Acholi"]')).toBeNull();
+    const groups = [...host.querySelectorAll('select optgroup')];
+    expect(groups).toHaveLength(2);
+    expect([...groups[0].querySelectorAll('option')].some(o => o.value === 'French')).toBe(true);
+    expect([...groups[1].querySelectorAll('option')].map(o => o.value)).toEqual(['Arabic', 'Dari', 'Farsi', 'Hebrew', 'Pashto', 'Urdu']);
     expect(fetchManifest.mock.calls.map(call => call[0])).toEqual(['./lang/manifest.json', './lang/manifest.json']);
   });
   it('matches a normalized native name and explains a missing custom language without invoking AI offline', async () => {

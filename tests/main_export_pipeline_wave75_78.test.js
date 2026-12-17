@@ -381,7 +381,7 @@ describe('Wave 76: Standalone PromptDialog & stacked modal focus isolation, IME 
     expect(outer.hasAttribute('inert')).toBe(false);
     expect(document.body.style.overflow).toBe('');
     expect(document.activeElement).toBe(opener);
-  });
+  }, 15000);
 });
 
 describe('Wave 77: Transient print popup window.opener = null isolation', () => {

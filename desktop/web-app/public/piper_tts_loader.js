@@ -378,13 +378,16 @@
     function _isTtsOffOrMuted() {
         try {
             if (typeof window !== 'undefined') {
-                if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
-                if (typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
-                if (window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloGlobalMute === true || window.__alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
+                if (typeof window.__alloIsGlobalMuted === 'function') {
+                    if (window.__alloIsGlobalMuted()) return true;
+                } else {
+                    if (typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
+                    if (window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloGlobalMute === true || window.__alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
+                    if (window.localStorage && (window.localStorage.getItem('alloflow-global-muted') === '1' || window.localStorage.getItem('alloflow-global-muted') === 'true' || window.localStorage.getItem('alloflow_muted') === '1' || window.localStorage.getItem('alloflow_muted') === 'true')) return true;
+                }
                 if (typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
                 if (typeof window.__alloIsTtsDisabled === 'function' && window.__alloIsTtsDisabled()) return true;
                 if (window.localStorage) {
-                    if (window.localStorage.getItem('alloflow-global-muted') === '1' || window.localStorage.getItem('alloflow-global-muted') === 'true' || window.localStorage.getItem('alloflow_muted') === '1' || window.localStorage.getItem('alloflow_muted') === 'true') return true;
                     const rawCfg = window.localStorage.getItem('alloflow_ai_config');
                     if (rawCfg) {
                         const cfg = JSON.parse(rawCfg, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);

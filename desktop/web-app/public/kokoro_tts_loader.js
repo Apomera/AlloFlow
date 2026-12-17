@@ -1833,7 +1833,7 @@
 
     function _isGlobalMuted() {
         try {
-            if (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true;
+            if (typeof window.__alloIsGlobalMuted === 'function') return !!window.__alloIsGlobalMuted();
             if (typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
             if (window._alloGlobalMute === true || window._alloGlobalMuted === true || window.__alloGlobalMute === true || window.__alloGlobalMuted === true || window.__alloFlowMuted === true || window.__alloSoundMuted === true) return true;
             if (window.localStorage && (

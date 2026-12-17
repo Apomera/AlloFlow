@@ -974,12 +974,17 @@ function HeaderBar(props) {
     return piperLoaderRef.current;
   }, []);
   const [piperSavedByLang, setPiperSavedByLang] = React.useState({});
-  const [piperOutputLanguages, setPiperOutputLanguages] = React.useState(() => {
+  const readSavedPiperOutputLanguages = () => {
     try {
       const saved = _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config')).piperOutputLanguages;
       return Object.fromEntries(Object.entries(saved || {}).filter(([code, chosen]) => _hdrPiperLanguageCodes.has(code) && typeof chosen === 'boolean'));
     } catch (_) { return {}; }
-  });
+  };
+  const readSavedPreferOfflineNonEnglish = () => {
+    try { return _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config')).preferOfflineNonEnglishVoice === true; }
+    catch (_) { return false; }
+  };
+  const [piperOutputLanguages, setPiperOutputLanguages] = React.useState(readSavedPiperOutputLanguages);
   const [piperPicker, setPiperPicker] = React.useState(null);
   const piperSelectionRef = React.useRef(0);
   const [piperDownloadingLang, setPiperDownloadingLang] = React.useState('');
@@ -987,10 +992,20 @@ function HeaderBar(props) {
   const [piperRemovingLang, setPiperRemovingLang] = React.useState('');
   const [previewingVoice, setPreviewingVoice] = React.useState('');
   const voicePreviewRef = React.useRef(null);
-  const [preferOfflineNonEnglish, setPreferOfflineNonEnglish] = React.useState(() => {
-    try { return _hdrSafeJsonObject(localStorage.getItem('alloflow_ai_config')).preferOfflineNonEnglishVoice === true; }
-    catch (_) { return false; }
-  });
+  const [preferOfflineNonEnglish, setPreferOfflineNonEnglish] = React.useState(readSavedPreferOfflineNonEnglish);
+  React.useEffect(() => {
+    if (!win || typeof win.addEventListener !== 'function') return undefined;
+    const syncPiperPrefs = () => {
+      setPiperOutputLanguages(readSavedPiperOutputLanguages());
+      setPreferOfflineNonEnglish(readSavedPreferOfflineNonEnglish());
+    };
+    win.addEventListener('allo-prefs-hydrated', syncPiperPrefs);
+    win.addEventListener('alloflow:tts-config-updated', syncPiperPrefs);
+    return () => {
+      win.removeEventListener('allo-prefs-hydrated', syncPiperPrefs);
+      win.removeEventListener('alloflow:tts-config-updated', syncPiperPrefs);
+    };
+  }, [win]);
   const deviceVoiceInstallTip = React.useMemo(() => {
     const ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
     if (/CrOS/i.test(ua)) return 'Chromebook tip: Install free on-device voices in Settings → Accessibility → Text-to-Speech → Voice settings.';
@@ -3789,6 +3804,63 @@ function HeaderBar(props) {
                                                 <p className={`text-xs ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'} mt-2 italic leading-tight`}>
                                                     {t('settings.voice.helper')}
                                                 </p>
+                                                <details data-help-key="header_settings_voice_diagnostics" className={`mt-2 p-2 rounded-lg border ${_skin.note}`}>
+                                                    <summary className={`cursor-pointer text-xs font-bold ${_skin.noteHead}`}>{voiceText('voice_diagnostics_title', 'Voice diagnostics')}</summary>
+                                                    {(() => {
+                                                        const ls = (() => { try { return win && win.localStorage ? win.localStorage : null; } catch (_) { return null; } })();
+                                                        const cfg = (() => { try { return _hdrSafeJsonObject(ls ? ls.getItem('alloflow_ai_config') : null); } catch (_) { return {}; } })();
+                                                        const diag = {
+                                                            isGlobalMuted: !!(win && typeof win.__alloIsGlobalMuted === 'function' && win.__alloIsGlobalMuted()),
+                                                            isTtsOff: !!(win && typeof win.__alloIsTtsOff === 'function' && win.__alloIsTtsOff()),
+                                                            ttsProvider: cfg.ttsProvider || speechProvider || 'auto',
+                                                            selectedVoice: selectedVoice || null,
+                                                            outputVoice: outputVoice || null,
+                                                            lsGlobalMuted: ls ? ls.getItem('alloflow-global-muted') : null,
+                                                            lsMuted: ls ? ls.getItem('alloflow_muted') : null,
+                                                            kokoroReady: !!(win && win._kokoroTTS && win._kokoroTTS.ready),
+                                                            kokoroSavedOnDevice: kokoroSavedOnDevice,
+                                                            piperReady: !!(win && win._piperTTS && win._piperTTS.ready),
+                                                            piperFailure: (win && win._piperTTS && win._piperTTS.lastFailure) || null,
+                                                            geminiAuthFailed: !!(win && win.__ttsGeminiAuthFailed),
+                                                            geminiQuotaFailed: !!(win && win.__ttsGeminiQuotaFailed),
+                                                            studentAiDisabled: !!(win && win.__alloStudentAiDisabled),
+                                                            lastRoute: (win && win.__ttsLastRoute) || null,
+                                                        };
+                                                        const diagText = JSON.stringify(diag, null, 2);
+                                                        return (
+                                                            <div className="mt-1.5 space-y-1.5">
+                                                                <pre data-voice-diagnostics-output="" className={`text-[10px] leading-snug whitespace-pre-wrap break-all max-h-40 overflow-y-auto p-1.5 rounded border ${_skin.input}`}>{diagText}</pre>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        const onCopied = () => addToast(voiceText('voice_diagnostics_copied', 'Voice diagnostics copied.'), 'success');
+                                                                        const onFailed = () => addToast(voiceText('voice_diagnostics_copy_failed', 'Could not copy diagnostics.'), 'error');
+                                                                        try {
+                                                                            if (win && typeof win.alloCopyText === 'function') {
+                                                                                Promise.resolve(win.alloCopyText(diagText)).then((ok) => (ok === false ? onFailed() : onCopied()), onFailed);
+                                                                                return;
+                                                                            }
+                                                                            const ta = document.createElement('textarea');
+                                                                            ta.value = diagText;
+                                                                            ta.setAttribute('readonly', '');
+                                                                            ta.style.position = 'fixed';
+                                                                            ta.style.opacity = '0';
+                                                                            document.body.appendChild(ta);
+                                                                            ta.select();
+                                                                            const copied = typeof document.execCommand === 'function' && document.execCommand('copy');
+                                                                            document.body.removeChild(ta);
+                                                                            if (copied) onCopied();
+                                                                            else onFailed();
+                                                                        } catch (_) { onFailed(); }
+                                                                    }}
+                                                                    className={`min-h-11 rounded-lg border px-3 text-xs font-bold ${_skin.ghost}`}
+                                                                >
+                                                                    {voiceText('voice_diagnostics_copy', 'Copy diagnostics')}
+                                                                </button>
+                                                            </div>
+                                                        );
+                                                    })()}
+                                                </details>
                                             </div>
                                         </div>
                                     </div>

@@ -3012,9 +3012,33 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
           }
           return clean;
       };
-      const parts = text.split(/(\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$\$[\s\S]+?\$\$|\$[^\$]+?\$|\[(?:\\.|[^\]\\])*\]\((?:\\.|[^()\\]|\([^()\\]*\))*\)|https?:\/\/[^\s"']+(?<![.,;)])|`[^`]*`|\*\*.*?\*\*|\*.*?\*|==.*?==)/g);
+      const _isInlineMathToken = (token) => {
+          if (typeof token !== 'string' || token.length < 3) return false;
+          if ((token.startsWith('$$') && token.endsWith('$$') && token.length > 4) ||
+              (token.startsWith('\\(') && token.endsWith('\\)') && token.length > 4) ||
+              (token.startsWith('\\[') && token.endsWith('\\]') && token.length > 4)) {
+              return true;
+          }
+          if (!(token.startsWith('$') && token.endsWith('$'))) return false;
+          const body = token.slice(1, -1);
+          if (!body || /^\s|\s$/.test(body) || /\n/.test(body)) return false;
+          if (!/\\[a-zA-Z]+/.test(body)) {
+              if (/^\d[\d,]*(?:\.\d+)?(?:[,;:]?\s+[A-Za-z(]|\/$)/.test(body)) return false;
+              const words = body.match(/[A-Za-z]{2,}/g) || [];
+              if (words.length >= 4) return false;
+              let depth = 0;
+              for (let idx = 0; idx < body.length; idx++) {
+                  if (body[idx] === '(') depth++;
+                  else if (body[idx] === ')') depth--;
+                  if (depth < 0) return false;
+              }
+              if (depth !== 0) return false;
+          }
+          return true;
+      };
+      const parts = text.split(/(\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d)|\[(?:\\.|[^\]\\])*\]\((?:\\.|[^()\\]|\([^()\\]*\))*\)|https?:\/\/[^\s"']+(?<![.,;)])|`[^`]*`|\*\*.*?\*\*|\*.*?\*|==.*?==)/g);
       return parts.map((part, pIdx) => {
-          if ((part.startsWith('$') && part.endsWith('$')) || (part.startsWith('\\(') && part.endsWith('\\)')) || (part.startsWith('\\[') && part.endsWith('\\]'))) {
+          if (_isInlineMathToken(part)) {
               return <React.Fragment key={pIdx}><MathSymbol text={part} /></React.Fragment>;
           }
           const resourceMatch = part.match(/^\[(.*?)\]\(resource:(.*?)\)$/);
@@ -3131,9 +3155,9 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
           else if (isItalic) content = part.slice(1, -1);
           else if (isHighlight) content = part.slice(2, -2);
           else if (isCode) content = part.slice(1, -1);
-          const subParts = content.split(/(\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$\$[\s\S]+?\$\$|\$[^\$]+?\$)/g);
+          const subParts = content.split(/(\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$\$[\s\S]+?\$\$|\$(?!\d[\d,]*(?:\.\d{1,2})?(?:[,;:]?\s+[A-Za-z(]|\/\$))(?=\S)[^$\n]*?\S\$(?!\d))/g);
           const renderedSubParts = subParts.filter(sp => sp != null).map((subPart, sIdx) => {
-              if ((subPart.startsWith('$') && subPart.endsWith('$')) || (subPart.startsWith('\\(') && subPart.endsWith('\\)')) || (subPart.startsWith('\\[') && subPart.endsWith('\\]'))) {
+              if (_isInlineMathToken(subPart)) {
                   return <React.Fragment key={sIdx}><MathSymbol text={subPart} /></React.Fragment>;
               }
               const _sylOn = !isCode && typeof window !== 'undefined' && typeof window.__alloIsSyllablesOn === 'function' && window.__alloIsSyllablesOn();
