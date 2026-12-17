@@ -2509,9 +2509,9 @@ const _alloBrowserDeliveryManifest = (() => {
 })();
 // END ALLOFLOW_BROWSER_DELIVERY_POLICY
 
-const ALLO_MB_SCRIPT_VERSION = 35;
-const ALLO_MB_SCRIPT_SHA256 = '73d93fe3540b0ce709e849f0f0e2314afc082f074fa37815390859aef91c125f';
-const ALLO_MB_SCRIPT_BYTES = 187831;
+const ALLO_MB_SCRIPT_VERSION = 36;
+const ALLO_MB_SCRIPT_SHA256 = 'cc4edac8d4c895dc2c02e1408feb7ac3d63c84d2bc6f6a330a684b960adca88f';
+const ALLO_MB_SCRIPT_BYTES = 188515;
 const ALLO_MB_SCRIPT_FALLBACK_GZIP = '';
 const _alloValidateMailboxScriptSource = async (candidate) => {
     if (!candidate || typeof candidate.source !== 'string') return '';
@@ -37504,23 +37504,34 @@ const parseTaggedContent = (text) => {
   const _sanitizeBuilderProjectDraft = (html, historySignature) => {
     if (typeof html !== 'string' || html.length === 0 || _builderUtf8ByteLength(html) > BUILDER_PROJECT_DRAFT_MAX_BYTES || !/<body[\s>]/i.test(html)) return null;
     try {
-      const parsed = new DOMParser().parseFromString(html, 'text/html');
-      if (!parsed || !parsed.documentElement || !parsed.body) return null;
-      parsed.querySelectorAll('script,iframe,frame,frameset,object,embed,base,link,meta[http-equiv]').forEach((node) => node.remove());
-      parsed.querySelectorAll('style').forEach((node) => {
-        node.textContent = String(node.textContent || '').replace(/@import[^;]+;?/gi, '').replace(/url\s*\(\s*(['"]?)(?!data:image\/)[^)]+\1\s*\)/gi, 'none');
-      });
-      parsed.querySelectorAll('*').forEach((node) => {
-        Array.from(node.attributes || []).forEach((attr) => {
-          const name = String(attr.name || '').toLowerCase();
-          const value = String(attr.value || '').trim();
-          if (name.startsWith('on') || name === 'srcdoc') node.removeAttribute(attr.name);
-          else if (['href', 'src', 'xlink:href', 'action', 'formaction', 'poster'].includes(name) && /^(?:javascript|vbscript|data:text\/html|blob):/i.test(value)) node.removeAttribute(attr.name);
-          else if (name === 'style') node.setAttribute(attr.name, value.replace(/@import[^;]+;?/gi, '').replace(/url\s*\(\s*(['"]?)(?!data:image\/)[^)]+\1\s*\)/gi, 'none'));
+      const cssClean = (css) => String(css || '').replace(/@import[^;]+;?/gi, '').replace(/url\s*\(\s*(['"]?)(?!data:image\/)[^)]+\1\s*\)/gi, 'none');
+      const cleanOnce = (source) => {
+        const parsed = new DOMParser().parseFromString(source, 'text/html');
+        if (!parsed || !parsed.documentElement || !parsed.body) return null;
+        parsed.querySelectorAll('script,iframe,frame,frameset,object,embed,base,link,meta[http-equiv],noscript,template,xmp,noembed,noframes,plaintext').forEach((node) => node.remove());
+        parsed.querySelectorAll('animate,set,animateTransform,animateMotion').forEach((node) => { if (/href/i.test(node.getAttribute('attributeName') || '')) node.remove(); });
+        parsed.querySelectorAll('style').forEach((node) => { node.textContent = cssClean(node.textContent); });
+        parsed.querySelectorAll('*').forEach((node) => {
+          Array.from(node.attributes || []).forEach((attr) => {
+            const name = String(attr.name || '').toLowerCase();
+            const value = String(attr.value || '').trim();
+            if (name.startsWith('on') || name === 'srcdoc' || name.startsWith('shadowroot')) node.removeAttribute(attr.name);
+            else if (['href', 'src', 'xlink:href', 'action', 'formaction', 'poster'].includes(name) && /^(?:javascript|vbscript|data:text\/html|blob):/i.test(value.replace(/[\u0000-\u0020]/g, ''))) node.removeAttribute(attr.name);
+            else if (name === 'style') node.setAttribute(attr.name, cssClean(value));
+          });
         });
-      });
-      parsed.querySelectorAll('form').forEach((form) => { form.removeAttribute('action'); form.removeAttribute('target'); form.removeAttribute('method'); });
-      const cleanHtml = '<!DOCTYPE html>\n' + parsed.documentElement.outerHTML;
+        parsed.querySelectorAll('form').forEach((form) => { form.removeAttribute('action'); form.removeAttribute('target'); form.removeAttribute('method'); });
+        return '<!DOCTYPE html>\n' + parsed.documentElement.outerHTML;
+      };
+      // Re-clean until the markup re-parses to itself, so nothing can re-form on load.
+      let cleanHtml = cleanOnce(html);
+      let stable = false;
+      for (let pass = 0; cleanHtml && pass < 4 && !stable; pass++) {
+        const next = cleanOnce(cleanHtml);
+        stable = next === cleanHtml;
+        cleanHtml = next;
+      }
+      if (!cleanHtml || !stable) return null;
       if (_builderUtf8ByteLength(cleanHtml) > BUILDER_PROJECT_DRAFT_MAX_BYTES) return null;
       return { version: 1, source: 'history', historySignature, html: cleanHtml, savedAt: new Date().toISOString(), activeContentRemoved: true };
     } catch (_) { return null; }

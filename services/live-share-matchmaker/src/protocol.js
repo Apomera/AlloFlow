@@ -50,6 +50,55 @@ export function isValidRoomCode(code) {
   return typeof code === 'string' && ROOM_CODE_RE.test(code);
 }
 
+// Teacher-bound rooms: the last 22 characters of a 44-character `b_` bucket are a
+// hash of the teacher's signing key (the public key already in the join link).
+// Only a device that can sign with that key may hold the teacher slot, so a
+// join-link holder cannot claim it after the teacher's connection lapses. The
+// relay stores nothing: the room name itself says which key to expect.
+export const TEACHER_PROOF_MAX_SKEW_MS = 12 * 60 * 60 * 1000;
+const TEACHER_BOUND_ROOM_RE = /^b_[A-Za-z0-9_-]{44}$/;
+
+function b64UrlToBytes(value, expectedLength) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
+  try {
+    const bin = atob(value.replace(/-/g, '+').replace(/_/g, '/'));
+    if (bin.length !== expectedLength) return null;
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch (_) {
+    return null;
+  }
+}
+
+export function roomRequiresTeacherProof(room) {
+  return typeof room === 'string' && TEACHER_BOUND_ROOM_RE.test(room);
+}
+
+export function teacherProofTranscript(room, timestamp) {
+  return new TextEncoder().encode('alloflow-ls-relay-teacher-v1|' + String(room) + '|' + String(timestamp));
+}
+
+export async function verifyTeacherRoomProof(room, proof, now = Date.now()) {
+  try {
+    if (!roomRequiresTeacherProof(room) || !proof) return false;
+    const rawKey = b64UrlToBytes(String(proof.tk || ''), 65);
+    const sig = b64UrlToBytes(String(proof.tsig || ''), 64);
+    const tsText = String(proof.tts || '');
+    if (!rawKey || rawKey[0] !== 0x04 || !sig || !/^[0-9]{10,16}$/.test(tsText)) return false;
+    if (Math.abs(now - Number(tsText)) > TEACHER_PROOF_MAX_SKEW_MS) return false;
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', rawKey));
+    let bin = '';
+    for (let i = 0; i < digest.length; i += 1) bin += String.fromCharCode(digest[i]);
+    const keyHash = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 22);
+    if (!constantTimeEqual(keyHash, room.slice(-22))) return false;
+    const key = await crypto.subtle.importKey('raw', rawKey, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, teacherProofTranscript(room, tsText));
+  } catch (_) {
+    return false;
+  }
+}
+
 export function isValidSecret(secret) {
   return typeof secret === 'string' && SECRET_RE.test(secret);
 }

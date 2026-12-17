@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll } from 'vitest';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync, readdirSync, lstatSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -380,5 +380,20 @@ describe('AlloFlow MCP Batch Review Hub (pdf_remediate_build_batch_index)', () =
     expect(existsSync(third.readmePath)).toBe(true);
     expect(third.summary.needsReviewCount).toBe(0);
     expect(readFileSync(third.startHerePath, 'utf8')).toContain('Pre-screen summary (1/1 verified)');
+  });
+  it('never writes the hub through a link that points outside the folder', () => {
+    const dir = makeTmp('alloflow-batch-hub-link-');
+    const outside = makeTmp('alloflow-batch-hub-outside-');
+    writeFileSync(join(dir, 'memo-accessible.html'), '<!doctype html><html lang="en"><head><title>Memo</title></head><body><h1>Memo</h1></body></html>');
+    try { symlinkSync(join(outside, 'index.html'), join(dir, 'index.html')); symlinkSync(join(outside, 'README.txt'), join(dir, 'README.txt')); }
+    catch (_) { return; } // links unavailable on this platform
+    const built = BatchIndex.buildBatchReviewIndex({ dirPath: dir });
+    expect(built.skippedExisting).toEqual(['index.html', 'README.txt']);
+    expect(readdirSync(outside)).toEqual([]);
+    expect(lstatSync(join(dir, 'index.html')).isSymbolicLink()).toBe(true);
+    rmSync(join(dir, '00_START_HERE.html'));
+    symlinkSync(join(outside, 'start.html'), join(dir, '00_START_HERE.html'));
+    expect(() => BatchIndex.buildBatchReviewIndex({ dirPath: dir })).toThrow(/was not written by this tool/);
+    expect(readdirSync(outside)).toEqual([]);
   });
 });

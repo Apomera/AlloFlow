@@ -373,6 +373,65 @@ describe('LiveShareRoom Durable Object — zero-storage room lifecycle & star si
     expect(ctx.storage.put).not.toHaveBeenCalled();
   });
 
+  it('gives the teacher slot of a key-bound room only to the holder of the teacher key, even after the slot lapses', async () => {
+    const b64u = (bytes) => Buffer.from(bytes).toString('base64url');
+    const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const rawKey = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+    const keyHash = b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', rawKey))).slice(0, 22);
+    const boundRoom = 'b_' + 'AbCdEfGhIjKlMnOpQrStUv' + keyHash;
+    expect(isValidRoomCode(boundRoom)).toBe(true);
+    const proofFor = async (privateKey, roomName, at) => ({
+      tk: b64u(rawKey),
+      tts: String(at),
+      tsig: b64u(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, privateKey,
+        new TextEncoder().encode('alloflow-ls-relay-teacher-v1|' + roomName + '|' + at))))
+    });
+    const secret = 'KeyBoundRoomJoinTokenHash123';
+    let now = 1_800_000_000_000;
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    const room = new LiveShareRoom(createFakeDoCtx(), {});
+    const open = (body, query = '') => room.fetch(new Request('https://match.test/signal/open' + query, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+    }));
+
+    // A join-token holder cannot open the teacher slot without the key.
+    expect((await open({ room: boundRoom, role: 'teacher', secret })).status).toBe(403);
+    // Nor by pointing the body at a legacy-format room while the URL routes to the bound one.
+    expect((await open({ room: 'ABCDE', role: 'teacher', secret }, '?room=' + boundRoom)).status).toBe(403);
+    // Nor with another key, a proof for another room, or a stale proof.
+    const other = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    expect((await open({ room: boundRoom, role: 'teacher', secret, ...(await proofFor(other.privateKey, boundRoom, now)) })).status).toBe(403);
+    expect((await open({ room: boundRoom, role: 'teacher', secret, ...(await proofFor(pair.privateKey, 'b_' + 'x'.repeat(22) + keyHash, now)) })).status).toBe(403);
+    expect((await open({ room: boundRoom, role: 'teacher', secret, ...(await proofFor(pair.privateKey, boundRoom, now - 13 * 60 * 60 * 1000)) })).status).toBe(403);
+
+    const first = await open({ room: boundRoom, role: 'teacher', secret, ...(await proofFor(pair.privateKey, boundRoom, now)) });
+    expect(first.status).toBe(200);
+    const { hostToken } = await first.json();
+    expect((await open({ room: boundRoom, role: 'student', secret })).status).toBe(200);
+
+    // After the teacher's HTTP session lapses the slot is still not claimable with the join token alone.
+    now += 91_000;
+    vi.setSystemTime(now);
+    expect((await open({ room: boundRoom, role: 'teacher', secret })).status).toBe(403);
+    const back = await open({ room: boundRoom, role: 'teacher', secret, hostToken, ...(await proofFor(pair.privateKey, boundRoom, now)) });
+    expect(back.status).toBe(200);
+
+    // The WebSocket path applies the same rule.
+    const ws = (query) => room.fetch(new Request('https://match.test/ws?room=' + boundRoom + '&role=teacher&secret=' + secret + query, { headers: { Upgrade: 'websocket' } }));
+    now += 91_000;
+    vi.setSystemTime(now);
+    expect((await ws('')).status).toBe(403);
+    const proof = await proofFor(pair.privateKey, boundRoom, now);
+    expect((await ws('&tk=' + proof.tk + '&tts=' + proof.tts + '&tsig=' + proof.tsig)).status).toBe(101);
+
+    // Legacy-format rooms keep working without a proof.
+    const legacy = new LiveShareRoom(createFakeDoCtx(), {});
+    expect((await legacy.fetch(new Request('https://match.test/signal/open', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room: 'b_AbCdEfGhIjKlMnOpQrStUvWxYz012345', role: 'teacher', secret })
+    }))).status).toBe(200);
+  });
+
   it('emits strict API security headers and rejects >24 KB POST bodies with 413 payload_too_large', async () => {
     const health = await worker.fetch(new Request('https://match.test/health'), {});
     expect(health.status).toBe(200);

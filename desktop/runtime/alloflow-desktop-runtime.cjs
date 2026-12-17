@@ -242,6 +242,12 @@ const MAX_LAN_DOC_BYTES = 2 * 1024 * 1024;
 const MAX_LAN_TOTAL_DOC_BYTES = 64 * 1024 * 1024;
 const MAX_LAN_SSE_PER_SESSION = 128;
 const MAX_LAN_SSE_TOTAL = 512;
+const MAX_LAN_SSE_PER_PARTICIPANT = 4;
+const MAX_LAN_SSE_TEACHER_PER_SESSION = 16;
+// Student-written slices have their own budget, so they cannot crowd out teacher content.
+const MAX_LAN_PARTICIPANT_TOTAL_BYTES = 1024 * 1024;
+const MAX_LAN_PARTICIPANT_ORIGIN_BYTES = 512 * 1024;
+const MAX_LAN_PARTICIPANTS_PER_SESSION = 250;
 const LAN_TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
 const LAN_WRITE_RATE_PER_MINUTE = 120;
 const LAN_READ_RATE_PER_MINUTE = 600;
@@ -618,6 +624,7 @@ const managedLanShare = {
   globalPinFailures: { count: 0, resetAt: 0, lockedUntil: 0 },
   tokenSecret: null,
   tokenEpoch: 0,
+  participantOrigins: new Map(),
   rateLimits: new Map(),
   stoppedAt: null,
   lastError: null,
@@ -1403,6 +1410,31 @@ function privateApiTokenMatches(given) {
   }
 }
 
+// The embedded app frame never holds the launch token. The desktop shell adds
+// this narrower token to its teacher-side LAN session and class-asset requests.
+let embeddedAppToken = '';
+function configureEmbeddedAppToken(token) {
+  const value = String(token || '');
+  if (value && value.length < 32) throw new Error('The embedded app token must be at least 32 characters.');
+  embeddedAppToken = value;
+}
+
+function embeddedAppTokenMatches(given) {
+  const value = String(given || '');
+  if (!embeddedAppToken || !value) return false;
+  try {
+    const a = crypto.createHash('sha256').update(value).digest();
+    const b = crypto.createHash('sha256').update(embeddedAppToken).digest();
+    return crypto.timingSafeEqual(a, b);
+  } catch (_) {
+    return false;
+  }
+}
+
+function isTeacherLanApiRoute(url) {
+  return /^\/api\/lan-(?:sessions|docs)(?:\/|$)/.test(String(url && url.pathname || ''));
+}
+
 function isEmbeddedAppApiRoute(req, url) {
   const method = String((req && req.method) || 'GET').toUpperCase();
   const pathname = String(url && url.pathname || '');
@@ -1412,8 +1444,6 @@ function isEmbeddedAppApiRoute(req, url) {
   if (method === 'POST' && pathname === '/api/allosheet/engine/start') return true;
   if (method === 'POST' && pathname === '/api/allosheet/grist') return true;
   if (method === 'POST' && pathname === '/api/sourceFetchProxy') return true;
-  if (/^\/api\/lan-sessions(?:\/|$)/.test(pathname)) return true;
-  if (/^\/api\/lan-docs(?:\/|$)/.test(pathname)) return true;
   if (method !== 'GET' && method !== 'HEAD') return false;
   return new Set([
     '/api/health',
@@ -1440,7 +1470,14 @@ function privateApiGuardRejection(req, url) {
       return { status: 403, error: 'Cross-origin request rejected.' };
     }
   }
-  if (!isEmbeddedAppApiRoute(req, url) && !privateApiTokenMatches(req.headers && req.headers['x-allo-desktop-token'])) {
+  const launchTokenOk = privateApiTokenMatches(req.headers && req.headers['x-allo-desktop-token']);
+  if (isTeacherLanApiRoute(url) && method !== 'OPTIONS') {
+    if (!launchTokenOk && !embeddedAppTokenMatches(req.headers && req.headers['x-allo-embedded-token'])) {
+      return { status: 401, error: 'Teacher desktop access is required for class session data.' };
+    }
+    return null;
+  }
+  if (!isEmbeddedAppApiRoute(req, url) && !launchTokenOk) {
     return { status: 401, error: 'Privileged desktop access is required.' };
   }
   return null;
@@ -1864,13 +1901,32 @@ function lanSessionStoreBytes(exceptCode) {
   return total;
 }
 
+// Bytes and ids of the slices LAN students own (keys are share-issued uids).
+function lanParticipantUsage(data, originOf) {
+  const usage = { bytes: 0, originBytes: 0, uids: new Set() };
+  if (!data || typeof data !== 'object') return usage;
+  const quiz = data.quizState && typeof data.quizState === 'object' ? data.quizState : {};
+  const maps = [data.roster, quiz.allResponses, quiz.responses, quiz.responseReceipts, quiz.teams, data.bridgeReactions, data.democracy && data.democracy.votes];
+  for (const map of maps) {
+    if (!map || typeof map !== 'object' || Array.isArray(map)) continue;
+    for (const uid of Object.keys(map)) {
+      if (!/^lan-student-[a-f0-9]{16}$/.test(uid)) continue;
+      const size = lanJsonBytes(map[uid]) + uid.length + 4;
+      usage.bytes += size;
+      usage.uids.add(uid);
+      if (originOf && originOf(uid)) usage.originBytes += size;
+    }
+  }
+  return usage;
+}
+
 function assertLanSessionCapacity(code, data) {
   compactLanSessions();
   if (!lanSessions.has(code) && lanSessions.size >= MAX_LAN_SESSIONS) {
     throw lanStoreLimitError('The classroom session limit has been reached. End an older session and try again.', 503);
   }
   const bytes = lanJsonBytes(data);
-  if (bytes > MAX_LAN_SESSION_BYTES) {
+  if (bytes - lanParticipantUsage(data).bytes > MAX_LAN_SESSION_BYTES) {
     throw lanStoreLimitError('This classroom session is too large to share safely on the local network.');
   }
   if (lanSessionStoreBytes(code) + bytes > MAX_LAN_TOTAL_SESSION_BYTES) {
@@ -2223,7 +2279,7 @@ function signLanTokenInput(input) {
 // The share assigns the participant id (as the Mailbox join does) and signs it
 // into the token, so a device can never claim another student's uid.
 const LAN_PARTICIPANT_UID_PATTERN = /^lan-student-[a-f0-9]{16}$/;
-function issueLanParticipantToken(code) {
+function issueLanParticipantToken(code, origin) {
   const cleanCode = sanitizeLanSessionCode(code);
   if (!cleanCode || !managedLanShare.tokenSecret) return { token: '', uid: '' };
   const now = Date.now();
@@ -2238,6 +2294,11 @@ function issueLanParticipantToken(code) {
     exp: now + LAN_TOKEN_TTL_MS,
   };
   const input = 'v1.' + encodeLanTokenPayload(payload);
+  if (origin) {
+    const origins = managedLanShare.participantOrigins;
+    if (origins.size >= 20000) origins.delete(origins.keys().next().value);
+    origins.set(uid, String(origin));
+  }
   return { token: input + '.' + signLanTokenInput(input), uid };
 }
 
@@ -2659,6 +2720,19 @@ function validateParticipantLanUpdates(updates, auth, sessionData) {
   if (participantBytes > 64 * 1024) {
     throw lanStoreLimitError('Student session quota exceeded (max 64 KB).', 413);
   }
+  // Per-uid limits alone do not bound a device that joins repeatedly.
+  const origins = managedLanShare.participantOrigins;
+  const origin = origins.get(uid);
+  const before = lanParticipantUsage(data);
+  const after = lanParticipantUsage(projected, origin ? (other) => origins.get(other) === origin : null);
+  if (after.bytes > before.bytes) {
+    if (!before.uids.has(uid) && before.uids.size >= MAX_LAN_PARTICIPANTS_PER_SESSION) {
+      throw lanStoreLimitError('This class session has reached its participant limit. Ask the teacher to clear old entries.', 429);
+    }
+    if (after.bytes > MAX_LAN_PARTICIPANT_TOTAL_BYTES || after.originBytes > MAX_LAN_PARTICIPANT_ORIGIN_BYTES) {
+      throw lanStoreLimitError('Student storage for this class session is full. Ask the teacher to clear old entries.', 413);
+    }
+  }
   return updates;
 }
 
@@ -2741,6 +2815,7 @@ async function startLanShare(config = readConfig()) {
     managedLanShare.pinFailures.clear();
     managedLanShare.tokenEpoch = Date.now();
     managedLanShare.tokenSecret = crypto.randomBytes(32);
+    managedLanShare.participantOrigins.clear();
     managedLanShare.rateLimits.clear();
     managedLanShare.startedAt = new Date().toISOString();
     managedLanShare.stoppedAt = null;
@@ -2981,9 +3056,22 @@ function serveLanSessionEvents(req, res, code, auth = null) {
     return;
   }
   const existingSubscribers = lanSessionSubscribers.get(cleanCode);
-  if (
-    (existingSubscribers && existingSubscribers.size >= MAX_LAN_SSE_PER_SESSION) ||
-    totalLanSessionSubscribers() >= MAX_LAN_SSE_TOTAL
+  // Teacher (private API) streams have their own small cap, so student
+  // streams can never use up the teacher's capacity; each student keeps only
+  // its newest few streams.
+  const sameKind = existingSubscribers ? Array.from(existingSubscribers).filter((other) => !!other.__alloLanAuth === !!auth) : [];
+  if (auth && auth.uid) {
+    const own = sameKind.filter((other) => other.__alloLanAuth.uid === auth.uid);
+    while (own.length >= MAX_LAN_SSE_PER_PARTICIPANT) {
+      const oldest = own.shift();
+      sameKind.splice(sameKind.indexOf(oldest), 1);
+      existingSubscribers.delete(oldest);
+      try { oldest.end(); } catch (_) {}
+    }
+  }
+  if (auth
+    ? (sameKind.length >= MAX_LAN_SSE_PER_SESSION || totalLanSessionSubscribers() >= MAX_LAN_SSE_TOTAL)
+    : sameKind.length >= MAX_LAN_SSE_TEACHER_PER_SESSION
   ) {
     jsonResponse(res, 503, { error: 'This classroom has reached its live connection limit. Close an older tab and try again.' });
     return;
@@ -9260,7 +9348,7 @@ async function handlePublicLanApi(req, res, url) {
       jsonResponse(res, 404, { error: 'Class session not found.' });
       return;
     }
-    const grant = issueLanParticipantToken(code);
+    const grant = issueLanParticipantToken(code, normalizeRateLimitAddress(req && req.socket && req.socket.remoteAddress));
     if (!grant.token) {
       jsonResponse(res, 503, { error: 'Class access is not ready. Ask the teacher to restart LAN sharing.' });
       return;
@@ -9712,7 +9800,19 @@ async function runSmoke(args) {
     const smokePrivateToken = 'smoke-private-api-token-0123456789abcdef';
     configurePrivateApiToken(smokePrivateToken);
     const unprivilegedConfigStatus = await fetch(baseUrl + '/api/config').then((response) => response.status);
-    const embeddedSafeStatus = await fetch(baseUrl + '/api/lan-sessions/SMOKE1').then((response) => response.status);
+    const smokeEmbeddedToken = 'smoke-embedded-app-token-0123456789abcdef';
+    configureEmbeddedAppToken(smokeEmbeddedToken);
+    const lanNoTokenStatus = await fetch(baseUrl + '/api/lan-sessions/SMOKE1').then((response) => response.status);
+    const lanDocNoTokenStatus = await fetch(baseUrl + '/api/lan-docs/asset_smoke_1', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json', Origin: baseUrl }, body: '{}',
+    }).then((response) => response.status);
+    const embeddedSafeStatus = await fetch(baseUrl + '/api/lan-sessions/SMOKE1', {
+      headers: { 'X-Allo-Embedded-Token': smokeEmbeddedToken },
+    }).then((response) => response.status);
+    const embeddedConfigStatus = await fetch(baseUrl + '/api/config', {
+      headers: { 'X-Allo-Embedded-Token': smokeEmbeddedToken },
+    }).then((response) => response.status);
+    configureEmbeddedAppToken('');
     const privilegedConfigRead = await fetch(baseUrl + '/api/config', {
       headers: { 'X-Allo-Desktop-Token': smokePrivateToken },
     }).then((response) => response.status);
@@ -9728,6 +9828,8 @@ async function runSmoke(args) {
 
     configurePrivateApiToken('');
     if (embeddedSafeStatus !== 200) throw new Error('Private token gate blocked the embedded app session allowlist.');
+    if (lanNoTokenStatus !== 401 || lanDocNoTokenStatus !== 401) throw new Error('Teacher-side LAN routes answered without a token.');
+    if (embeddedConfigStatus !== 401) throw new Error('The embedded app token reached a privileged private API.');
     if (privilegedConfigRead !== 200) throw new Error('Valid launch token could not reach the privileged private API.');
     // ── One-time PIN exchange and scoped classroom token ──
     await stopLanShare();
@@ -9861,6 +9963,7 @@ module.exports = {
   createLanShareServer,
   createServer,
   configurePrivateApiToken,
+  configureEmbeddedAppToken,
   createDesktopLocalImageService,
   maybeAutostartEngine,
   getAlloSheetEngineStatus,

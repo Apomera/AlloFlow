@@ -190,6 +190,7 @@ describe('Live Class Share — Zero-Secret Relay Auth, Opaque Buckets, Mandatory
     const student = LS.createLiveShareStudentClient({
       code: rawCode,
       secret: rawSecret,
+      teacherPublicKey: hub.getSnapshot().teacherPublicKey,
       matchmakerUrl: 'wss://signal.district.test/ws',
       codename: 'Swift Owl',
       WebSocketImpl: h.MockWS,
@@ -205,7 +206,10 @@ describe('Live Class Share — Zero-Secret Relay Auth, Opaque Buckets, Mandatory
     expect(tWs.room).toBe(sWs.room);
     expect(tWs.secret).toBe(sWs.secret);
     // Neither human room code nor raw secret ever touches the wire
-    expect(tWs.room).toMatch(/^b_[A-Za-z0-9_-]{32}$/);
+    // 22 characters of room bucket plus 22 of the teacher key hash
+    expect(tWs.room).toMatch(/^b_[A-Za-z0-9_-]{44}$/);
+    expect(tWs.url).toMatch(/[?&]tk=[A-Za-z0-9_-]{87}&tts=\d+&tsig=[A-Za-z0-9_-]{86}/);
+    expect(sWs.url).not.toContain('tsig=');
     expect(tWs.room).not.toContain(rawCode);
     expect(tWs.secret).not.toBe(rawSecret);
     expect(tWs.secret).toHaveLength(43);
@@ -246,6 +250,7 @@ describe('Live Class Share — Zero-Secret Relay Auth, Opaque Buckets, Mandatory
     const student = LS.createLiveShareStudentClient({
       code: rawCode,
       secret: rawSecret,
+      teacherPublicKey: hub.getSnapshot().teacherPublicKey,
       matchmakerUrl: 'wss://signal.district.test/ws',
       codename: 'Bright Fox',
       WebSocketImpl: h.MockWS,

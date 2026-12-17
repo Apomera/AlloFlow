@@ -26,7 +26,7 @@
  * Apps Script cannot answer). GET on the /exec URL shows a human status line.
  */
 
-var VERSION = 35;
+var VERSION = 36;
 // Optional pre-generated admin token injected by AlloFlow when a teacher clicks
 // "Copy script code". Stored into ScriptProperties on the first authenticated
 // request if no 'admin' property exists yet; public HTTP requests still cannot
@@ -1162,6 +1162,15 @@ function validLessonBoardAction(value, state) {
   return step.phase === 'choose' && value.kind === 'vote' && value.value === ''
     || step.phase === 'answer' && value.kind === 'answer' && value.targetId === step.targetId && /^[0-9,]{1,24}$/.test(value.value);
 }
+function validBridgeReaction(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  if (Object.keys(value).length !== 2) return false;
+  return ['\uD83D\uDC4D', '\uD83E\uDD14', '\u2753'].indexOf(value.emoji) !== -1
+    && typeof value.timestamp === 'number' && isFinite(value.timestamp)
+    && Math.floor(value.timestamp) === value.timestamp
+    && value.timestamp > 0 && value.timestamp <= 999999999999999;
+}
+
 function participantCanPatchSession(updates, uid, sessionData) {
   var keys = Object.keys(updates);
   var rosterRoot = 'roster.' + uid;
@@ -1178,8 +1187,8 @@ function participantCanPatchSession(updates, uid, sessionData) {
   var legacyEscapeActive = !!(sessionData && sessionData.escapeRoomState
     && sessionData.escapeRoomState.isActive !== false
     && (!questState.mode || questState.mode === 'escape-room'));
+  var reactionRoot = 'bridgeReactions.' + uid;
   var roots = [
-    'bridgeReactions.' + uid,
     'escapeRoomState.teams.' + uid
   ];
   if (legacyEscapeActive) roots.push('escapeRoomState.teamProgress');
@@ -1198,6 +1207,11 @@ function participantCanPatchSession(updates, uid, sessionData) {
   var escapeTeamLeaf = 'escapeRoomState.teams.' + uid;
   for (var i = 0; i < keys.length; i++) {
     var key = keys[i];
+    // A reaction is one fixed-shape leaf, matching the Firestore rule.
+    if (pathStarts(key, reactionRoot)) {
+      if (key !== reactionRoot || !validBridgeReaction(updates[key])) return false;
+      continue;
+    }
     if (questState.mode === 'lesson-board' && pathStarts(key, 'escapeRoomState')) {
       if (questState.isActive !== true || !sessionData.roster || !Object.prototype.hasOwnProperty.call(sessionData.roster, uid)) return false;
       if (key === escapeTeamLeaf && updates[key] === 'All') continue;

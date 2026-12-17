@@ -1172,15 +1172,23 @@ function buildBatchReviewIndex(options = {}) {
   // Only replace a file this tool wrote earlier. A folder's own index.html or README.txt
   // (a site home page, a district's notes) is left alone and reported in skippedExisting.
   const skippedExisting = [];
+  // A link or non-regular file is never this tool's output, and writes never follow one.
   const isOwnOutput = (filePath, marker) => {
-    if (!fs.existsSync(filePath)) return true;
-    try {
-      if (!fs.statSync(filePath).isFile()) return false;
-      return fs.readFileSync(filePath, 'utf8').includes(marker);
-    } catch (_) {
-      return false;
-    }
+    let st;
+    try { st = fs.lstatSync(filePath); } catch (e) { return !!(e && e.code === 'ENOENT'); }
+    if (st.isSymbolicLink() || !st.isFile()) return false;
+    try { return fs.readFileSync(filePath, 'utf8').includes(marker); } catch (_) { return false; }
   };
+  const writeOutput = typeof options.writeFile === 'function'
+    ? options.writeFile
+    : (filePath, data) => {
+      let existing = null;
+      try { existing = fs.lstatSync(filePath); } catch (e) { if (!e || e.code !== 'ENOENT') throw e; }
+      if (existing && (existing.isSymbolicLink() || !existing.isFile())) throw new Error('Refusing to write through a link or non-regular file: ' + filePath);
+      const flags = fs.constants.O_WRONLY | (fs.constants.O_NOFOLLOW || 0) | (existing ? fs.constants.O_TRUNC : (fs.constants.O_CREAT | fs.constants.O_EXCL));
+      const fd = fs.openSync(filePath, flags, 0o644);
+      try { fs.writeFileSync(fd, data, 'utf8'); } finally { fs.closeSync(fd); }
+    };
   const HUB_HTML_MARKERS = [HUB_GENERATOR, 'AlloFlow Batch Remediation Review Hub'];
   const isOwnHtml = (filePath) => HUB_HTML_MARKERS.some((marker) => isOwnOutput(filePath, marker));
 
@@ -1188,14 +1196,14 @@ function buildBatchReviewIndex(options = {}) {
   if (!isOwnHtml(startHerePath)) {
     throw new Error('00_START_HERE.html already exists in ' + outputDir + ' and was not written by this tool. Pass output_dir to write the review hub somewhere else.');
   }
-  fs.writeFileSync(startHerePath, html, 'utf8');
+  writeOutput(startHerePath, html);
 
   let indexPath = null;
   if (writeIndexHtml) {
     const candidate = path.join(outputDir, 'index.html');
     if (isOwnHtml(candidate)) {
       indexPath = candidate;
-      fs.writeFileSync(indexPath, html, 'utf8');
+      writeOutput(indexPath, html);
     } else {
       skippedExisting.push('index.html');
     }
@@ -1206,7 +1214,7 @@ function buildBatchReviewIndex(options = {}) {
     const candidate = path.join(outputDir, 'README.txt');
     if (isOwnOutput(candidate, HUB_README_MARKER)) {
       readmePath = candidate;
-      fs.writeFileSync(readmePath, buildReadmeText({ title, totals, jsonFiles }), 'utf8');
+      writeOutput(readmePath, buildReadmeText({ title, totals, jsonFiles }));
     } else {
       skippedExisting.push('README.txt');
     }

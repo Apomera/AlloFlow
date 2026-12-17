@@ -35,6 +35,7 @@ const RELEASED = {
   33: '73dc58acccde8ef8fad1cbd63890ca5919f0cdfcd75847564dbd83a024f60b04', // 2026-11-23: v32 plus the unversioned 2026-11-21 hardening-wave changes
   34: 'c82c9984c2d27342c8e0120d03d9f06189d77cd57787fa0a8675665e6c7930aa', // 2026-11-30: preconfigured admin token support for streamlined setup without public claim
   35: '73d93fe3540b0ce709e849f0f0e2314afc082f074fa37815390859aef91c125f', // 2026-12-12: distinguish the later JSON handling and Markdown import changes from v34
+  36: 'cc4edac8d4c895dc2c02e1408feb7ac3d63c84d2bc6f6a330a684b960adca88f', // 2026-12-17: a student's reaction entry is one fixed-shape leaf (security audit)
 };
 
 describe('Class Mailbox script version', () => {

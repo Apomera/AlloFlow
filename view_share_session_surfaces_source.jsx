@@ -377,7 +377,7 @@ function ClassMailboxSetupView(props) {
   const _alloS2T = makeSessionText(props.t);
   const { pendingMailboxShare, cancelPendingMailboxShare, closeMailboxSetup, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FolderDown, Maximize, Printer, Sparkles, X, addDirectionsToPack, alloPersistMailboxConfig, closeAllMailboxSessions, connectMailbox, copyMailboxScriptSource, copyToClipboard, deriveDirectionsDraft, directionsDeriving, exportMailboxConfig, importMailboxConfig, mailboxScriptState, mbAdminInput, mbBusy, mbConfig, mbDirectionsDraft, mbHwEvidence, mbLive, mbMode, mbNow, mbQrSvg, mbQrError = false, mbResumable, mbRoster, mbShowAdmin, mbStatus, mbUrlInput, openStudentQrPreview, printQrSheet, requestEndLiveSession, resumeMailboxLiveSession, retryMailboxScriptSource, rotateMailboxAdmin, sendPackHome, setMbAdminInput, setMbConfig, setMbDirectionsDraft, setMbMode, setMbPanelOpen, setMbResumable, setMbShowAdmin, setMbStatus, setMbUrlInput, setShowDirectionsComposer, setShowSessionModal, shareFullPackToMailbox, startMailboxLiveSession, t } = props;
   const tx = _alloS2T;
-  const currentMailboxVersion = props.mailboxScriptVersion || 35;
+  const currentMailboxVersion = props.mailboxScriptVersion || 36;
   const scriptEditorStep = () => {
     const template = tx('mailbox.open_script_editor', 'Open {link} using the same Google account.');
     const parts = template.split('{link}');

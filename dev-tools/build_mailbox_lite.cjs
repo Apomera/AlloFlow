@@ -39,6 +39,8 @@ function buildMailboxLite() {
       .replace("if (field === 'name') return typeof value === 'string' && value.length <= 40;",
         "if (field === 'name') return liteBox(value, 400);\n  if (/^(signal|viewingResourceId|readingTheme|readingThemeFavorites|wsProgress|wsProbeResult)$/.test(field)) return value === null || liteBox(value, 16000);\n  if (/^(xp|organizerProgress|activityProgress|imageDelivery)$/.test(field)) return liteBox(value, 16000);")
       .replace('vote.length > 500', '!liteBox(vote, 4096)')
+      .replace(/function validBridgeReaction[\s\S]*?(?=function participantCanPatchSession)/,
+        "function validBridgeReaction(value) { return !!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 2 && liteBox(value.emoji, 400) && liteBox(value.timestamp, 400); }\n\n")
       .replace(/return typeof value.answerIndex[\s\S]*?(?=&& typeof value.submittedAt)/, 'return liteBox(value.answerIndex, 100) ')
       .replace('!validQuizResponseReceipt(updates[key])', '!liteBox(updates[key], 16000)')
       .replace('/^[0-9,]{0,40}$/.test(value.value)', 'liteBox(value.value, 160)')

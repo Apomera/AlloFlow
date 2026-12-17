@@ -1717,7 +1717,11 @@ async function _lsDeriveRelayToken(code, secret) {
   }
 }
 
-async function _lsDeriveRelayRoom(code, secret) {
+// With the teacher's public signing key (the `tk` in the join link) the bucket also
+// carries a hash of that key. A current relay then gives the teacher slot only to a
+// device that signs with it, so a join-link holder cannot take the slot after the
+// teacher's connection lapses. Older relays treat the longer bucket as opaque.
+async function _lsDeriveRelayRoom(code, secret, teacherPublicKey = '') {
   try {
     const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
     if (!subtle || typeof TextEncoder === 'undefined' || !code || !secret) return '';
@@ -1727,7 +1731,30 @@ async function _lsDeriveRelayRoom(code, secret) {
       new TextEncoder().encode('alloflow-live-share-room-bucket-v1:' + normCode + ':' + String(secret))
     );
     const b64u = _lsBytesToB64(new Uint8Array(digest)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const rawKey = teacherPublicKey ? _lsB64UrlToBytes(String(teacherPublicKey)) : null;
+    if (rawKey && rawKey.byteLength === 65 && rawKey[0] === 0x04) {
+      const keyDigest = await subtle.digest('SHA-256', rawKey);
+      return 'b_' + b64u.slice(0, 22) + _lsBytesToB64Url(new Uint8Array(keyDigest)).slice(0, 22);
+    }
     return 'b_' + b64u.slice(0, 32);
+  } catch (_) {
+    return '';
+  }
+}
+
+// Query fragment proving to the relay that this device holds the teacher key.
+async function _lsTeacherRelayProof(privateKey, publicKeyB64u, relayRoom, now = Date.now()) {
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto && crypto.subtle;
+    if (!subtle || !privateKey || !publicKeyB64u || !relayRoom || typeof TextEncoder === 'undefined') return '';
+    const stamp = String(Math.floor(now));
+    const sigBytes = new Uint8Array(await subtle.sign(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      privateKey,
+      new TextEncoder().encode('alloflow-ls-relay-teacher-v1|' + relayRoom + '|' + stamp)
+    ));
+    if (sigBytes.byteLength !== 64) return '';
+    return '&tk=' + encodeURIComponent(publicKeyB64u) + '&tts=' + stamp + '&tsig=' + encodeURIComponent(_lsBytesToB64Url(sigBytes));
   } catch (_) {
     return '';
   }
@@ -1940,8 +1967,16 @@ function createLiveShareHttpSignalSocket(wsUrl, { fetchImpl = (typeof fetch === 
   const role = parsed.params.get('role') || '';
   const secret = parsed.params.get('secret') || '';
 
+  const teacherProof = {};
+  if (role === 'teacher') {
+    for (const key of ['tk', 'tts', 'tsig']) {
+      const value = parsed.params.get(key) || '';
+      if (value) teacherProof[key] = value;
+    }
+  }
+
   const buildAuthPayload = (extra = {}) => {
-    const payload = { room, role, secret };
+    const payload = { room, role, secret, ...teacherProof };
     if (hostToken) payload.hostToken = hostToken;
     if (peerId && role === 'student') payload.peerId = peerId;
     for (const [k, v] of Object.entries(extra)) {
@@ -1956,6 +1991,7 @@ function createLiveShareHttpSignalSocket(wsUrl, { fetchImpl = (typeof fetch === 
     u.searchParams.set('role', role);
     u.searchParams.set('secret', secret);
     if (hostToken) u.searchParams.set('hostToken', hostToken);
+    for (const [k, v] of Object.entries(teacherProof)) u.searchParams.set(k, v);
     if (peerId && role === 'student') u.searchParams.set('peerId', peerId);
     for (const [k, v] of Object.entries(extra)) {
       if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, String(v));
@@ -2402,10 +2438,16 @@ function createLiveShareTeacherHub(options = {}) {
   const signalKeyPromise = _lsDeriveSignalKey(code, secret);
   const dataKeyPromise = _lsDeriveDataKey(code, secret);
   const relayTokenPromise = _lsDeriveRelayToken(code, secret);
-  const relayRoomPromise = _lsDeriveRelayRoom(code, secret);
   const teacherAuthPromise = _lsCreateTeacherAuthKeypair(initialTeacherAuthJwk);
+  const relayRoomPromise = teacherAuthPromise.then((auth) => _lsDeriveRelayRoom(code, secret, auth && auth.publicKeyB64u ? auth.publicKeyB64u : ''));
   let relayToken = '';
   let relayRoom = '';
+  let teacherRelayProof = '';
+  let teacherRelayKey = null;
+  const refreshTeacherRelayProof = async () => {
+    const proof = await _lsTeacherRelayProof(teacherRelayKey, teacherPublicKey, relayRoom);
+    if (proof) teacherRelayProof = proof;
+  };
   let districtIcePromise = null, districtTurn = false, renewIceAt = 0;
   let teacherPublicKey = '';
   let teacherAuthJwk = null;
@@ -3221,14 +3263,14 @@ function createLiveShareTeacherHub(options = {}) {
     notify();
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null;
-      if (!ended) openSignalSocket(cleanMm);
+      refreshTeacherRelayProof().then(() => { if (!ended) openSignalSocket(cleanMm); });
     }, delay);
   };
 
   const openSignalSocket = (cleanMm) => {
     if (ended) return;
     try { if (ws && ws.readyState < 2) ws.close(); } catch (_) {}
-    const wsUrl = `${cleanMm}?room=${encodeURIComponent(relayRoom)}&role=teacher&secret=${encodeURIComponent(relayToken)}${hostToken ? `&hostToken=${encodeURIComponent(hostToken)}` : ''}`;
+    const wsUrl = `${cleanMm}?room=${encodeURIComponent(relayRoom)}&role=teacher&secret=${encodeURIComponent(relayToken)}${hostToken ? `&hostToken=${encodeURIComponent(hostToken)}` : ''}${teacherRelayProof}`;
     let socket = null;
     if (!useHttpSignalFallback && WebSocketImpl) {
       try {
@@ -3403,6 +3445,8 @@ function createLiveShareTeacherHub(options = {}) {
     relayRoom = derivedRoom;
     teacherPublicKey = derivedTeacherAuth && derivedTeacherAuth.publicKeyB64u ? derivedTeacherAuth.publicKeyB64u : '';
     teacherAuthJwk = derivedTeacherAuth && derivedTeacherAuth.privateJwk ? derivedTeacherAuth.privateJwk : null;
+    teacherRelayKey = derivedTeacherAuth && derivedTeacherAuth.privateKey ? derivedTeacherAuth.privateKey : null;
+    await refreshTeacherRelayProof();
     if (!relayToken || !relayRoom || !derivedSignalKey || !derivedDataKey || !teacherPublicKey) {
       status = 'error';
       lastError = tx('live_share.hub_crypto', 'This browser cannot encrypt Live Class Share. Open AlloFlow over https in a current browser, or use a Lesson File.');
@@ -4088,8 +4132,8 @@ function createLiveShareStudentClient(options = {}) {
   const signalKeyPromise = _lsDeriveSignalKey(code, secret);
   const dataKeyPromise = _lsDeriveDataKey(code, secret);
   const relayTokenPromise = _lsDeriveRelayToken(code, secret);
-  const relayRoomPromise = _lsDeriveRelayRoom(code, secret);
   const rawTeacherPublicKey = String(teacherPublicKey || '').trim();
+  const relayRoomPromise = _lsDeriveRelayRoom(code, secret, rawTeacherPublicKey);
   const teacherVerifyKeyPromise = rawTeacherPublicKey ? _lsImportTeacherPublicKey(rawTeacherPublicKey) : null;
   let signalSendChain = Promise.resolve();
   let signalRecvChain = Promise.resolve();

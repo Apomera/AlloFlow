@@ -127,6 +127,8 @@ const DEFAULT_HOST = app.isPackaged ? '127.0.0.1' : (process.env.ALLOFLOW_DESKTO
 const DEFAULT_PORT = Number(process.env.ALLOFLOW_DESKTOP_PORT || 32170);
 const MAX_PORT_ATTEMPTS = 20;
 const PRIVATE_API_TOKEN = crypto.randomBytes(32).toString('base64url');
+// Narrower per-launch token for the embedded app frame's teacher-side LAN routes.
+const EMBEDDED_APP_TOKEN = crypto.randomBytes(32).toString('base64url');
 
 let mainWindow = null;
 let coachOverlayWindow = null;
@@ -746,7 +748,7 @@ function configurePrivateApiRequestHeaders(targetWindow) {
   targetWindow.webContents.session.webRequest.onBeforeSendHeaders(filter, (details, callback) => {
     let requestHeaders = { ...(details.requestHeaders || {}) };
     for (const key of Object.keys(requestHeaders)) {
-      if (key.toLowerCase() === 'x-allo-desktop-token') delete requestHeaders[key];
+      if (key.toLowerCase() === 'x-allo-desktop-token' || key.toLowerCase() === 'x-allo-embedded-token') delete requestHeaders[key];
     }
     const trustedCompanionOrigin = trustedAlloSheetWebContents.get(details.webContentsId) || '';
     let fromCommandCenterMainFrame = false;
@@ -793,6 +795,20 @@ function configurePrivateApiRequestHeaders(targetWindow) {
     ) {
       requestHeaders['X-Allo-Desktop-Token'] = PRIVATE_API_TOKEN;
     }
+    // The app frame (main window, top frame or a direct child) reaches only the
+    // LAN session and class-asset routes; header injection also covers EventSource.
+    try {
+      const frame = details.frame;
+      const fromAppFrame = Boolean(
+        details.webContentsId === mainWebContentsId && frame
+        && (frame.parent === null || (frame.parent && frame.parent.parent === null))
+        && isSameOrigin(frame.url, getBundledAppOrigin())
+      );
+      if (fromAppFrame && isAllowedPrivateApiRequest(details.url, privateApiOrigins)
+        && /^\/api\/lan-(?:sessions|docs)(?:\/|$)/.test(new URL(details.url).pathname)) {
+        requestHeaders['X-Allo-Embedded-Token'] = EMBEDDED_APP_TOKEN;
+      }
+    } catch (_) {}
     knownAlloSheetSessionCookies.add('electron_key');
     if (trustedCompanionOrigin) {
       cachedAlloSheetPrivateAuth = typeof runtime.getAlloSheetPrivateBrowserAuth === 'function'
@@ -1696,6 +1712,7 @@ app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return;
   configureDesktopSecretStorage();
   runtime.configurePrivateApiToken(PRIVATE_API_TOKEN);
+  runtime.configureEmbeddedAppToken(EMBEDDED_APP_TOKEN);
   const allowedPermissions = new Set(['media', 'clipboard-sanitized-write', 'fullscreen']);
   const isMainWindowContents = (wc) => Boolean(wc && mainWindow && !mainWindow.isDestroyed() && wc === mainWindow.webContents);
   const isAllowedPermissionOrigin = (requestingUrl) => {

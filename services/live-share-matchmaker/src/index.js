@@ -23,7 +23,9 @@ import {
   isValidRoomCode,
   isValidSecret,
   randomHex,
-  validateSignalEnvelope
+  roomRequiresTeacherProof,
+  validateSignalEnvelope,
+  verifyTeacherRoomProof
 } from './protocol.js';
 
 const SECURITY_HEADERS = {
@@ -136,6 +138,11 @@ export class LiveShareRoom {
     return Number.isFinite(n) && n >= 1 && n <= 120
       ? Math.floor(n)
       : DEFAULT_MAX_PEERS_PER_ROOM;
+  }
+
+  _routedRoom(url, bodyObj) {
+    const raw = url.searchParams.get('room') || (bodyObj && typeof bodyObj.room === 'string' ? bodyObj.room : '');
+    return raw.startsWith('b_') ? raw : raw.toUpperCase();
   }
 
   _getTeacherSocket() {
@@ -323,6 +330,8 @@ export class LiveShareRoom {
     const hostToken = getParam('hostToken');
     const peerIdParam = getParam('peerId');
     const now = Date.now();
+    // Same precedence as the router, so this is the room this object was reached by.
+    const routedRoom = this._routedRoom(url, bodyObj);
 
     if (!isValidSecret(secret)) {
       return jsonResponse({ error: 'invalid_secret' }, 400);
@@ -338,6 +347,10 @@ export class LiveShareRoom {
         return jsonResponse({ error: 'method_not_allowed' }, 405);
       }
       if (role === 'teacher') {
+        if (roomRequiresTeacherProof(routedRoom)
+          && !(await verifyTeacherRoomProof(routedRoom, { tk: getParam('tk'), tts: getParam('tts'), tsig: getParam('tsig') }, now))) {
+          return jsonResponse({ error: 'teacher_proof_required' }, 403);
+        }
         const existing = this._getActiveTeacher(now);
         let createdAt = now;
         let expiresAt = now + this._maxTtlMs();
@@ -588,6 +601,13 @@ export class LiveShareRoom {
     this._pruneIdleHttpSessions(now);
 
     if (role === 'teacher') {
+      const routedRoom = this._routedRoom(url, null);
+      if (roomRequiresTeacherProof(routedRoom)
+        && !(await verifyTeacherRoomProof(routedRoom, {
+          tk: url.searchParams.get('tk'), tts: url.searchParams.get('tts'), tsig: url.searchParams.get('tsig')
+        }, now))) {
+        return jsonResponse({ error: 'teacher_proof_required' }, 403);
+      }
       const existing = this._getActiveTeacher(now);
       let createdAt = now;
       let expiresAt = now + this._maxTtlMs();

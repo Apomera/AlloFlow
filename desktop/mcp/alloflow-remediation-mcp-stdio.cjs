@@ -7711,6 +7711,7 @@ const TOOL_HANDLERS = {
         noindex: args.noindex,
         writeIndexHtml: args.write_index_html,
         writeReadme: args.write_readme,
+        writeFile: (filePath, data) => authorizedWriteFileSync(filePath, data, 'utf8'),
       });
     } catch (e) {
       throw invalidParams((e && e.message) || String(e));
