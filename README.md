@@ -430,6 +430,12 @@ Contributions are welcome — especially new STEM/SEL tools, accessibility impro
 
 ---
 
+## 🔐 Code Signing Policy
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See [CODE_SIGNING_POLICY.md](./CODE_SIGNING_POLICY.md) for team roles, build provenance, and privacy disclosures for signed AlloFlow Desktop Windows installers.
+
+---
+
 ## 📄 License & Credits
 
 - **Software & code:** **GNU AGPL v3 (`AGPL-3.0-or-later`)** — free and open source under a strong copyleft license, supporting educational technology as a public good. See [LICENSE](./LICENSE) for the verbatim GNU AGPL v3 text and [NOTICE.md](./NOTICE.md) for the project copyright and SPDX notice.
