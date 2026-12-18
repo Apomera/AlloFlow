@@ -341,7 +341,7 @@ function HeaderBar(props) {
     setSelectedVoice, setSessionData, setShowAIBackendModal,
     setBridgeSendOpen, setShowBehaviorLens, setShowClassAnalytics, setShowEducatorHub, setShowExportMenu, setShowLearningHub, setShowNotebook, setShowReadThisPage,
     screenerSession,
-    setShowSessionModal, onOpenLiveDock, setShowTextSettings, setShowVoiceSettings, setShowWizard,
+    setShowSessionModal, onOpenLiveDock, p2pLiveRoomCode = '', setShowTextSettings, setShowVoiceSettings, setShowWizard,
     setSliderFontSize, setSpotlightMessage, setTourStep, setVoiceSpeed, setVoiceVolume,
     showExportMenu, showHelpOnboarding, showReadThisPage, showTextSettings, isSpecialistMode,
     showVoiceSettings, sliderFontSize, startClassSession, studentAiPolicyForShare, t,
@@ -2436,20 +2436,23 @@ function HeaderBar(props) {
                     </button>
                   )}
                 </nav>
-                {isTeacherMode && !isIndependentMode && !isParentMode && (
+                {isTeacherMode && !isIndependentMode && !isParentMode && (() => {
+                  const _hdrLiveCode = activeSessionCode || p2pLiveRoomCode || '';
+                  return (
                   <button type="button"
-                    onClick={() => activeSessionCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
-                    className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors motion-reduce:transition-none ${activeSessionCode ? 'bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800' : 'bg-white/10 text-white border-white/60 hover:bg-white/20'}`}
+                    onClick={() => _hdrLiveCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
+                    className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors motion-reduce:transition-none ${_hdrLiveCode ? 'bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800' : 'bg-white/10 text-white border-white/60 hover:bg-white/20'}`}
                     data-help-key="header_session_start"
                     title={t('session.start_tooltip')}
-                    aria-label={activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : (t('session.start') || t('common.connect'))}
+                    aria-label={_hdrLiveCode ? (t('header.live_session_code', { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}`) : (t('session.start') || t('common.connect'))}
                   >
-                    <span data-live-lamp={activeSessionCode ? 'on' : 'off'} aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${activeSessionCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border-2 border-white/80'}`} />
+                    <span data-live-lamp={_hdrLiveCode ? 'on' : 'off'} aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${_hdrLiveCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border-2 border-white/80'}`} />
                     <Wifi size={16} aria-hidden="true" />
-                     <span className="allo-compact-desktop-label hidden xl:inline">{activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : t('session.start')}</span>
-                     <span className="allo-compact-phone-label hidden">{activeSessionCode ? homeToolsText('header.live_session_title', 'Live session') : t('session.start')}</span>
+                     <span className="allo-compact-desktop-label hidden xl:inline">{_hdrLiveCode ? (t('header.live_session_code', { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}`) : t('session.start')}</span>
+                     <span className="allo-compact-phone-label hidden">{_hdrLiveCode ? homeToolsText('header.live_session_title', 'Live session') : t('session.start')}</span>
                   </button>
-                )}
+                  );
+                })()}
                 {!isTeacherMode && !activeSessionCode && !liveShareRoomCode && (
                   <button type="button"
                     ref={_joinTriggerRef}
@@ -2517,6 +2520,9 @@ function HeaderBar(props) {
                           <div className="mt-3 flex flex-wrap gap-2">
                             {liveStatus && typeof liveStatus.changeCodename === 'function' && (
                               <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.changeCodename(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${_liveDark ? _skin.surface : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}>{liveStatus.nickname ? (t('header.change_codename') || 'Change codename') : (t('header.set_codename') || 'Set codename')}</button>
+                            )}
+                            {liveStatus && typeof liveStatus.startFresh === 'function' && (
+                              <button type="button" data-live-status-start-fresh="true" onClick={() => { handleCloseLiveStatus(); liveStatus.startFresh(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${_liveDark ? _skin.surface : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`}>{t('header.start_fresh') || 'Start fresh'}</button>
                             )}
                             {!_liveConnected && liveStatus && typeof liveStatus.retryConnection === 'function' && (
                               <button type="button" onClick={() => liveStatus.retryConnection()} className={`min-h-11 rounded-lg px-3 py-2 text-xs font-bold ${_liveDark ? _skin.accent : 'bg-amber-700 text-white hover:bg-amber-800'}`}>{t('mailbox.retry') || 'Retry'}</button>
@@ -3039,19 +3045,22 @@ function HeaderBar(props) {
                         <div className="allo-expanded-divider hidden sm:block" aria-hidden="true"></div>
                         <div className="relative">
                             {isTeacherMode ? (
-                                !isIndependentMode && !isParentMode && (<>
+                                !isIndependentMode && !isParentMode && (() => {
+                                const _hdrLiveCode = activeSessionCode || p2pLiveRoomCode || '';
+                                return (
                                 <button type="button"
-                                    aria-label={activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : (t('session.start') || 'Start session')}
-                                    onClick={() => activeSessionCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
-                                    className={`px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border ${activeSessionCode ? 'allo-expanded-live-active animate-pulse motion-reduce:animate-none' : 'allo-expanded-live-idle'}`}
+                                    aria-label={_hdrLiveCode ? (t('header.live_session_code', { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}`) : (t('session.start') || 'Start session')}
+                                    onClick={() => _hdrLiveCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
+                                    className={`px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border ${_hdrLiveCode ? 'allo-expanded-live-active animate-pulse motion-reduce:animate-none' : 'allo-expanded-live-idle'}`}
                                     data-help-key="header_session_start"
                                     title={t('session.start_tooltip')}
                                 >
-                                    <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${activeSessionCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border border-emerald-200'}`} />
+                                    <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${_hdrLiveCode ? 'bg-white animate-pulse motion-reduce:animate-none' : 'border border-emerald-200'}`} />
                                     <Wifi size={14} aria-hidden="true" />
-                                    {activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : <span className="hidden lg:inline">{t('session.start')}</span>}
+                                    {_hdrLiveCode ? (t('header.live_session_code', { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}`) : <span className="hidden lg:inline">{t('session.start')}</span>}
                                 </button>
-                                </>)
+                                );
+                                })()
                             ) : (
                                 <div className="flex items-center">
                                     {activeSessionCode ? (

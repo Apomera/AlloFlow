@@ -5215,6 +5215,19 @@ function LiveSharePanel(props) {
   }, [selectedResourceId, safeHistory, safeActiveResource]);
 
   const isLive = Boolean(hubState && (hubState.status === 'live' || hubState.status === 'connecting'));
+  React.useEffect(() => {
+    if (typeof props.onLiveRoomStateChange !== 'function') return undefined;
+    props.onLiveRoomStateChange({ isLive, code: isLive ? String(hubState?.code || '') : '' });
+    return undefined;
+  }, [isLive, hubState?.code, props.onLiveRoomStateChange]);
+  React.useEffect(() => () => {
+    if (typeof props.onLiveRoomStateChange === 'function') {
+      props.onLiveRoomStateChange({ isLive: false, code: '' });
+    }
+  }, [props.onLiveRoomStateChange]);
+  React.useEffect(() => {
+    if (props.expandRequestId && minimized) setMinimized(false);
+  }, [props.expandRequestId]);
 
   React.useEffect(() => {
     if (!isLive || !Array.isArray(hubState?.responses) || hubState.responses.length === 0) return undefined;
@@ -6205,8 +6218,50 @@ function LiveSharePanel(props) {
     }
   }, [hubState?.followTeacher, activeResource?.id]);
 
+  React.useEffect(() => {
+    if (typeof props.onLiveAdapterChange !== 'function') return undefined;
+    if (!isLive || !hubState?.code) {
+      props.onLiveAdapterChange(null);
+      return undefined;
+    }
+    props.onLiveAdapterChange({
+      transport: 'p2p',
+      code: String(hubState.code || ''),
+      joinUrl: String(joinUrl || ''),
+      peers: Array.isArray(hubState.peers) ? hubState.peers : [],
+      followTeacher: Boolean(hubState.followTeacher),
+      attentionPaused: Boolean(hubState.attentionPaused),
+      roomLocked: Boolean(hubState.roomLocked),
+      handChime: Boolean(handAlertSound),
+      activeTimer: hubState.activeTimer || null,
+      openConnectionDrawer: () => { setMinimized(false); },
+      openProjectorQr: () => { setMinimized(false); setProjectorOpen(true); },
+      copyJoinUrl: () => { try { copyJoinUrl(); } catch (_) {} },
+      toggleFollowTeacher: () => { try { handleToggleScreenLock(); } catch (_) {} },
+      toggleAttentionPause: () => { try { hubRef.current?.setAttentionPause?.(!hubState.attentionPaused); } catch (_) {} },
+      toggleRoomLock: () => { try { hubRef.current?.setRoomLocked?.(!hubState.roomLocked); } catch (_) {} },
+      toggleHandChime: () => setHandAlertSound(v => !v),
+      pushCurrentResource: (peerId) => {
+        try {
+          if (peerId && hubRef.current?.pushResource && activeResource) {
+            hubRef.current.pushResource(activeResource, { peerIds: [peerId] });
+          } else {
+            handleUnifiedPush();
+          }
+        } catch (_) {}
+      },
+      removeStudent: (peerId) => { try { if (peerId) hubRef.current?.removePeer?.(peerId); } catch (_) {} },
+      endSession: () => { try { hubRef.current?.endSession?.(); } catch (_) {} },
+    });
+    return undefined;
+  }, [isLive, hubState?.code, hubState?.peers, hubState?.followTeacher, hubState?.attentionPaused, hubState?.roomLocked, hubState?.activeTimer, handAlertSound, joinUrl, activeResource, props.onLiveAdapterChange]);
+  React.useEffect(() => () => {
+    if (typeof props.onLiveAdapterChange === 'function') props.onLiveAdapterChange(null);
+  }, [props.onLiveAdapterChange]);
+
   // Compact floating dock when teacher minimizes while live (keeps WebRTC hub alive across Lesson Map & viewers!)
   if (isLive && minimized) {
+    if (props.hideMinimizedDock || props.unifiedDockMode) return liveAnnouncerNode;
     if (dockCollapsed) {
       return (
         <>

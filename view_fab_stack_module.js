@@ -749,10 +749,12 @@ function FabStack(props) {
   const toolsCloseLabel = isTeacherMode ? toolLabel("toolbar.reading_tools_close", "Close reading tools") : t("toolbar.student_tools_close");
   const [isFabDocked, setIsFabDocked] = React.useState(() => {
     try {
-      return localStorage.getItem("alloflow_tools_tab_collapsed") === "1";
+      const saved = localStorage.getItem("alloflow_tools_tab_collapsed");
+      if (saved === "1") return true;
+      if (saved === "0") return false;
     } catch (_) {
-      return false;
     }
+    return !isTeacherMode;
   });
   const toggleFabDocked = React.useCallback((nextVal) => {
     setIsFabDocked((prev) => {

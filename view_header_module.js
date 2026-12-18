@@ -420,6 +420,7 @@ function HeaderBar(props) {
     screenerSession,
     setShowSessionModal,
     onOpenLiveDock,
+    p2pLiveRoomCode = "",
     setShowTextSettings,
     setShowVoiceSettings,
     setShowWizard,
@@ -2361,21 +2362,24 @@ function HeaderBar(props) {
     },
     /* @__PURE__ */ React.createElement(Sparkles, { size: 18, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", { className: "hidden 2xl:inline text-xs font-bold" }, t("student.actions") || "Student actions")
-  )), isTeacherMode && !isIndependentMode && !isParentMode && /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      onClick: () => activeSessionCode ? typeof onOpenLiveDock === "function" ? onOpenLiveDock() : setShowSessionModal(true) : startClassSession(),
-      className: `inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors motion-reduce:transition-none ${activeSessionCode ? "bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800" : "bg-white/10 text-white border-white/60 hover:bg-white/20"}`,
-      "data-help-key": "header_session_start",
-      title: t("session.start_tooltip"),
-      "aria-label": activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start") || t("common.connect")
-    },
-    /* @__PURE__ */ React.createElement("span", { "data-live-lamp": activeSessionCode ? "on" : "off", "aria-hidden": "true", className: `h-2.5 w-2.5 shrink-0 rounded-full ${activeSessionCode ? "bg-white animate-pulse motion-reduce:animate-none" : "border-2 border-white/80"}` }),
-    /* @__PURE__ */ React.createElement(Wifi, { size: 16, "aria-hidden": "true" }),
-    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-desktop-label hidden xl:inline" }, activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start")),
-    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-phone-label hidden" }, activeSessionCode ? homeToolsText("header.live_session_title", "Live session") : t("session.start"))
-  ), !isTeacherMode && !activeSessionCode && !liveShareRoomCode && /* @__PURE__ */ React.createElement(
+  )), isTeacherMode && !isIndependentMode && !isParentMode && (() => {
+    const _hdrLiveCode = activeSessionCode || p2pLiveRoomCode || "";
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: () => _hdrLiveCode ? typeof onOpenLiveDock === "function" ? onOpenLiveDock() : setShowSessionModal(true) : startClassSession(),
+        className: `inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors motion-reduce:transition-none ${_hdrLiveCode ? "bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800" : "bg-white/10 text-white border-white/60 hover:bg-white/20"}`,
+        "data-help-key": "header_session_start",
+        title: t("session.start_tooltip"),
+        "aria-label": _hdrLiveCode ? t("header.live_session_code", { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}` : t("session.start") || t("common.connect")
+      },
+      /* @__PURE__ */ React.createElement("span", { "data-live-lamp": _hdrLiveCode ? "on" : "off", "aria-hidden": "true", className: `h-2.5 w-2.5 shrink-0 rounded-full ${_hdrLiveCode ? "bg-white animate-pulse motion-reduce:animate-none" : "border-2 border-white/80"}` }),
+      /* @__PURE__ */ React.createElement(Wifi, { size: 16, "aria-hidden": "true" }),
+      /* @__PURE__ */ React.createElement("span", { className: "allo-compact-desktop-label hidden xl:inline" }, _hdrLiveCode ? t("header.live_session_code", { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}` : t("session.start")),
+      /* @__PURE__ */ React.createElement("span", { className: "allo-compact-phone-label hidden" }, _hdrLiveCode ? homeToolsText("header.live_session_title", "Live session") : t("session.start"))
+    );
+  })(), !isTeacherMode && !activeSessionCode && !liveShareRoomCode && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2416,7 +2420,10 @@ function HeaderBar(props) {
     }, className: `min-h-11 rounded-lg border px-3 py-2 text-left text-xs font-semibold leading-tight ${_liveSignalCurrent && _liveSignalCurrent.id === opt.id ? _liveDark ? _skin.accent : "border-amber-400 bg-amber-100 text-amber-900" : _liveChoice}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, opt.emoji, " "), opt.label))), _liveSignalCurrent && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => liveStatus.signals.clear(), className: `mt-1.5 min-h-11 inline-flex items-center text-xs font-bold ${_liveDark ? _skin.action : "text-indigo-700 hover:text-indigo-900"}` }, t("live_signals.clear") || "Clear my signal"), /* @__PURE__ */ React.createElement("p", { className: `mt-1.5 text-xs leading-snug ${_liveMuted}` }, liveStatus.signals.privacyNote)), /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex flex-wrap gap-2" }, liveStatus && typeof liveStatus.changeCodename === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       handleCloseLiveStatus();
       liveStatus.changeCodename();
-    }, className: `min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${_liveDark ? _skin.surface : "border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100"}` }, liveStatus.nickname ? t("header.change_codename") || "Change codename" : t("header.set_codename") || "Set codename"), !_liveConnected && liveStatus && typeof liveStatus.retryConnection === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => liveStatus.retryConnection(), className: `min-h-11 rounded-lg px-3 py-2 text-xs font-bold ${_liveDark ? _skin.accent : "bg-amber-700 text-white hover:bg-amber-800"}` }, t("mailbox.retry") || "Retry"), liveStatus && typeof liveStatus.leave === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+    }, className: `min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${_liveDark ? _skin.surface : "border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100"}` }, liveStatus.nickname ? t("header.change_codename") || "Change codename" : t("header.set_codename") || "Set codename"), liveStatus && typeof liveStatus.startFresh === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-live-status-start-fresh": "true", onClick: () => {
+      handleCloseLiveStatus();
+      liveStatus.startFresh();
+    }, className: `min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${_liveDark ? _skin.surface : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"}` }, t("header.start_fresh") || "Start fresh"), !_liveConnected && liveStatus && typeof liveStatus.retryConnection === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => liveStatus.retryConnection(), className: `min-h-11 rounded-lg px-3 py-2 text-xs font-bold ${_liveDark ? _skin.accent : "bg-amber-700 text-white hover:bg-amber-800"}` }, t("mailbox.retry") || "Retry"), liveStatus && typeof liveStatus.leave === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       handleCloseLiveStatus();
       liveStatus.leave();
     }, className: `ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.surface : "border-rose-300 bg-white text-rose-800 hover:bg-rose-50"}` }, t("mailbox.leave_session") || "Leave session"))))
@@ -2897,20 +2904,23 @@ function HeaderBar(props) {
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", style: { fontSize: "14px", lineHeight: 1 } }, "\u{1F310}"),
     /* @__PURE__ */ React.createElement("span", { className: "hidden lg:inline" }, t("header.nav_bridge") || "Bridge")
-  ), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-divider hidden sm:block", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "relative" }, isTeacherMode ? !isIndependentMode && !isParentMode && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "aria-label": activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : t("session.start") || "Start session",
-      onClick: () => activeSessionCode ? typeof onOpenLiveDock === "function" ? onOpenLiveDock() : setShowSessionModal(true) : startClassSession(),
-      className: `px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border ${activeSessionCode ? "allo-expanded-live-active animate-pulse motion-reduce:animate-none" : "allo-expanded-live-idle"}`,
-      "data-help-key": "header_session_start",
-      title: t("session.start_tooltip")
-    },
-    /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: `h-2 w-2 shrink-0 rounded-full ${activeSessionCode ? "bg-white animate-pulse motion-reduce:animate-none" : "border border-emerald-200"}` }),
-    /* @__PURE__ */ React.createElement(Wifi, { size: 14, "aria-hidden": "true" }),
-    activeSessionCode ? t("header.live_session_code", { code: activeSessionCode }) || `Live: ${activeSessionCode}` : /* @__PURE__ */ React.createElement("span", { className: "hidden lg:inline" }, t("session.start"))
-  )) : /* @__PURE__ */ React.createElement("div", { className: "flex items-center" }, activeSessionCode ? /* @__PURE__ */ React.createElement("div", { className: `flex items-center gap-2 text-white px-3 py-1.5 rounded-lg text-xs font-bold border shadow-sm transition-colors motion-reduce:transition-none ${sessionData ? "bg-green-700 border-green-600" : "bg-yellow-700 border-yellow-400"}` }, sessionData ? /* @__PURE__ */ React.createElement(Wifi, { size: 14, className: "animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, sessionData ? t("header.synced_session_code", { code: activeSessionCode }) || `Synced: ${activeSessionCode}` : t("header.connecting_session_code", { code: activeSessionCode }) || `Connecting: ${activeSessionCode}`), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "allo-expanded-divider hidden sm:block", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("div", { className: "relative" }, isTeacherMode ? !isIndependentMode && !isParentMode && (() => {
+    const _hdrLiveCode = activeSessionCode || p2pLiveRoomCode || "";
+    return /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "aria-label": _hdrLiveCode ? t("header.live_session_code", { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}` : t("session.start") || "Start session",
+        onClick: () => _hdrLiveCode ? typeof onOpenLiveDock === "function" ? onOpenLiveDock() : setShowSessionModal(true) : startClassSession(),
+        className: `px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border ${_hdrLiveCode ? "allo-expanded-live-active animate-pulse motion-reduce:animate-none" : "allo-expanded-live-idle"}`,
+        "data-help-key": "header_session_start",
+        title: t("session.start_tooltip")
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: `h-2 w-2 shrink-0 rounded-full ${_hdrLiveCode ? "bg-white animate-pulse motion-reduce:animate-none" : "border border-emerald-200"}` }),
+      /* @__PURE__ */ React.createElement(Wifi, { size: 14, "aria-hidden": "true" }),
+      _hdrLiveCode ? t("header.live_session_code", { code: _hdrLiveCode }) || `Live: ${_hdrLiveCode}` : /* @__PURE__ */ React.createElement("span", { className: "hidden lg:inline" }, t("session.start"))
+    );
+  })() : /* @__PURE__ */ React.createElement("div", { className: "flex items-center" }, activeSessionCode ? /* @__PURE__ */ React.createElement("div", { className: `flex items-center gap-2 text-white px-3 py-1.5 rounded-lg text-xs font-bold border shadow-sm transition-colors motion-reduce:transition-none ${sessionData ? "bg-green-700 border-green-600" : "bg-yellow-700 border-yellow-400"}` }, sessionData ? /* @__PURE__ */ React.createElement(Wifi, { size: 14, className: "animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", null, sessionData ? t("header.synced_session_code", { code: activeSessionCode }) || `Synced: ${activeSessionCode}` : t("header.connecting_session_code", { code: activeSessionCode }) || `Connecting: ${activeSessionCode}`), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",

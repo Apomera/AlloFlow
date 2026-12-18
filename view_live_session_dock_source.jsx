@@ -68,7 +68,7 @@ function LiveSessionDockView(props) {
     ? '\u2068' + value + '\u2069' : String(value);
   const studentName = entry => displayName(entry.name || _alloW2T('live_dock.ui.student_2', 'student'));
   React.useEffect(() => { _ensureLiveSessionDockA11yCss(); }, []);
-  const { ALLOHAVEN_CLASSROOM_REWARD_REASONS, ALLOHAVEN_RECOGNITION_CAPS, CLASS_GOAL_TEMPLATES, LIVE_SIGNAL_FRESH_MS, TEACHER_ONLY_TYPES, _alloMbBridgeActive, _alloStudentSafeResources, activeSessionAppId, activeSessionCode, activeSignals, activeUnitId, activeView, addToast, adventureState, broadcastInteractiveOrganizer, checklistMarks, classGoalDraft, classifyLiveRosterPresence, clearSignal, dockCardStyle, dockGroupLabel, dockNow, evaluateClassGoalProgress, formatTime, generatedContent, getAlloHavenSessionRecognitionTokens, getDefaultTitle, getFilteredHistory, getIconForType, getWordSoundsPortableAudioCoverage, handleAssignStudent, handleAwardClassGoal, handleAwardIndependentGoal, handleCreateGroup, handleDeleteGroup, handleRecognizeStudent, handleRecognizeStudents, handleReleaseStudentResources, handleRestoreView, handleSetGroupResource, handleSetIsZenModeToTrue, handleSetShowGroupModalToTrue, handleSetShowStudyTimerModalToTrue, handleSetStudentResource, handleSetStudentsResource, handleUpdateHavenRecognitionConfig, havenConfigBusy, havenRecognitionConfig, havenRewardAmount, havenRewardBusy, havenRewardDraftsRef, havenRewardReasonId, havenRewardReceipt, history, interactiveOrganizerRetrying, interactiveOrganizerSync, isStudyTimerRunning, launchPreparedLiveInteraction, liveActivitySnapshots, liveAudioStatusNow, liveDockPanelRef, liveOrganizer, liveOrganizerSummary, livePresenterCuesByResourceId, liveSessionQaEnabled, normalizeClassGoal, normalizeClassGoals, normalizeLiveOrganizerProgress, onOpenLiveShare, onOpenTeachingWorkspace, openChecklistGoalId, openLiveActivityDashboard, recentHavenRecognition, resolveClassGoalTeamUids, resolveLiveStudentResourceTarget, resolveWordSoundsAudioDeliveryState, retryInteractiveOrganizerStudents, retryableLiveOrganizerUids, retryMailboxImagesForStudent, mailboxImageVersion, rosterEntries, rosterKey, sessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId, setIsWordSoundsMode, setLivePollPreset, setLiveSessionQaEnabled, setOpenChecklistGoalId, setPictionaryInitialMode, setPictionaryPreparedInteraction, setRosterKey, setShowHavenRewardAudit, setShowLiveDock, setShowLivePollingPanel, setShowPictionaryHost, setShowSessionModal, setWordSoundsAutoReview, showHavenRewardAudit, signalMeta, studyTimeLeft, t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession } = props;
+  const { ALLOHAVEN_CLASSROOM_REWARD_REASONS, ALLOHAVEN_RECOGNITION_CAPS, CLASS_GOAL_TEMPLATES, LIVE_SIGNAL_FRESH_MS, TEACHER_ONLY_TYPES, _alloMbBridgeActive, _alloStudentSafeResources, activeSessionAppId, activeSessionCode, activeSignals, activeUnitId, activeView, addToast, adventureState, broadcastInteractiveOrganizer, checklistMarks, classGoalDraft, classifyLiveRosterPresence, clearSignal, dockCardStyle, dockGroupLabel, dockNow, evaluateClassGoalProgress, formatTime, generatedContent, getAlloHavenSessionRecognitionTokens, getDefaultTitle, getFilteredHistory, getIconForType, getWordSoundsPortableAudioCoverage, handleAssignStudent, handleAwardClassGoal, handleAwardIndependentGoal, handleCreateGroup, handleDeleteGroup, handleRecognizeStudent, handleRecognizeStudents, handleReleaseStudentResources, handleRemoveLiveStudent, handleRestoreView, handleSetGroupResource, handleSetIsZenModeToTrue, handleSetShowGroupModalToTrue, handleSetShowStudyTimerModalToTrue, handleSetStudentResource, handleSetStudentsResource, handleToggleLiveAttentionPause, handleToggleLiveHandChime, handleToggleLiveRoomLock, handleUpdateHavenRecognitionConfig, liveAttentionPaused, liveHandChimeEnabled, liveRoomLocked, liveTransportLabel, onOpenCodeModal, onOpenConnectionDrawer, havenConfigBusy, havenRecognitionConfig, havenRewardAmount, havenRewardBusy, havenRewardDraftsRef, havenRewardReasonId, havenRewardReceipt, history, interactiveOrganizerRetrying, interactiveOrganizerSync, isStudyTimerRunning, launchPreparedLiveInteraction, liveActivitySnapshots, liveAudioStatusNow, liveDockPanelRef, liveOrganizer, liveOrganizerSummary, livePresenterCuesByResourceId, liveSessionQaEnabled, normalizeClassGoal, normalizeClassGoals, normalizeLiveOrganizerProgress, onOpenLiveShare, onOpenTeachingWorkspace, openChecklistGoalId, openLiveActivityDashboard, recentHavenRecognition, resolveClassGoalTeamUids, resolveLiveStudentResourceTarget, resolveWordSoundsAudioDeliveryState, retryInteractiveOrganizerStudents, retryableLiveOrganizerUids, retryMailboxImagesForStudent, mailboxImageVersion, rosterEntries, rosterKey, sessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId, setIsWordSoundsMode, setLivePollPreset, setLiveSessionQaEnabled, setOpenChecklistGoalId, setPictionaryInitialMode, setPictionaryPreparedInteraction, setRosterKey, setShowHavenRewardAudit, setShowLiveDock, setShowLivePollingPanel, setShowPictionaryHost, setShowSessionModal, setWordSoundsAutoReview, showHavenRewardAudit, signalMeta, studyTimeLeft, t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession } = props;
   const [showOrganizerReview, setShowOrganizerReview] = React.useState(false);
   const [confirmStopOrganizer, setConfirmStopOrganizer] = React.useState(false);
   const [confirmRemoveGoalId, setConfirmRemoveGoalId] = React.useState('');
@@ -223,17 +223,31 @@ function LiveSessionDockView(props) {
                 <div style={{position:'sticky',top:'-1.1rem',zIndex:4,display:'flex',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:8,margin:'-1.1rem -1.1rem 0.7rem',padding:'0.9rem 1.1rem',background:'rgba(255,255,255,0.97)',borderBottom:'1px solid #e2e8f0',borderRadius:'16px 16px 0 0'}}>
                   <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:8}}>
                     <div style={{fontWeight:800,color:'#0f172a',fontSize:'0.95rem'}}>{t('live_dock.title') || 'Live Dashboard'}</div>
+                    {liveTransportLabel ? (
+                      <span data-live-dock-transport={liveTransportLabel} style={{display:'inline-flex',alignItems:'center',borderRadius:999,padding:'0.18rem 0.55rem',fontSize:'0.7rem',fontWeight:800,background:'#ecfdf5',color:'#065f46',border:'1px solid #a7f3d0'}}>{liveTransportLabel}</span>
+                    ) : null}
                     <button
                       type="button"
                       data-live-dock-show-qr="true"
                       data-help-key="live_session_dock_code"
-                      onClick={() => { setShowLiveDock(false); setShowSessionModal(true); }}
+                      onClick={() => { setShowLiveDock(false); if (typeof onOpenCodeModal === 'function') onOpenCodeModal(); else setShowSessionModal(true); }}
                       aria-label={t('live_dock.session_code_aria') || 'Show session code and projection screen'}
                       style={{minHeight:44,display:'inline-flex',alignItems:'center',gap:6,background:'#eff6ff',color:'#1e3a8a',border:'1px solid #bfdbfe',borderRadius:8,padding:'0.3rem 0.75rem',cursor:'pointer',fontFamily:'monospace',fontWeight:800,fontSize:'0.82rem'}}
                     >
                       <span aria-hidden="true">📺</span>
                       <span>{(t('live_dock.code_label') || 'Code:') + ' ' + activeSessionCode}</span>
                     </button>
+                    {typeof onOpenConnectionDrawer === 'function' && (
+                      <button
+                        type="button"
+                        data-live-dock-connection-drawer="true"
+                        onClick={() => { setShowLiveDock(false); onOpenConnectionDrawer(); }}
+                        style={{minHeight:44,display:'inline-flex',alignItems:'center',gap:5,background:'#f8fafc',color:'#334155',border:'1px solid #cbd5e1',borderRadius:8,padding:'0.3rem 0.7rem',cursor:'pointer',fontWeight:800,fontSize:'0.78rem'}}
+                      >
+                        <span aria-hidden="true">🔗</span>
+                        <span>{t('live_dock.connection_qr') || 'Connection & QR'}</span>
+                      </button>
+                    )}
                     {typeof onOpenTeachingWorkspace === 'function' && (
                       <button
                         type="button"
@@ -243,6 +257,45 @@ function LiveSessionDockView(props) {
                       >
                         <span aria-hidden="true">🎬</span>
                         <span>{t('lesson_map.teaching_workspace') || 'Teaching Workspace'}</span>
+                      </button>
+                    )}
+                    {typeof handleToggleLiveAttentionPause === 'function' && (
+                      <button
+                        type="button"
+                        data-live-dock-eyes-up="true"
+                        aria-pressed={!!liveAttentionPaused}
+                        onClick={handleToggleLiveAttentionPause}
+                        title={liveAttentionPaused ? (t('live_dock.resume_screens_title') || 'Resume student screens') : (t('live_dock.eyes_up_title') || 'Pause student screens with an Eyes Up notice')}
+                        style={{minHeight:44,display:'inline-flex',alignItems:'center',gap:5,background:liveAttentionPaused ? '#f59e0b' : '#f8fafc',color:liveAttentionPaused ? '#451a03' : '#334155',border:'1px solid ' + (liveAttentionPaused ? '#d97706' : '#cbd5e1'),borderRadius:8,padding:'0.3rem 0.7rem',cursor:'pointer',fontWeight:800,fontSize:'0.78rem'}}
+                      >
+                        <span aria-hidden="true">{liveAttentionPaused ? '▶' : '⏸'}</span>
+                        <span>{liveAttentionPaused ? (t('live_share.resume_screens_short') || 'Resume') : (t('live_share.pause_screens_short') || 'Eyes up')}</span>
+                      </button>
+                    )}
+                    {typeof handleToggleLiveRoomLock === 'function' && (
+                      <button
+                        type="button"
+                        data-live-dock-lock-room="true"
+                        aria-pressed={!!liveRoomLocked}
+                        onClick={handleToggleLiveRoomLock}
+                        title={liveRoomLocked ? (t('live_dock.unlock_room_title') || 'Allow new students to join') : (t('live_dock.lock_room_title') || 'Lock room so no new students can join')}
+                        style={{minHeight:44,display:'inline-flex',alignItems:'center',gap:5,background:liveRoomLocked ? '#fef2f2' : '#f8fafc',color:liveRoomLocked ? '#991b1b' : '#334155',border:'1px solid ' + (liveRoomLocked ? '#fca5a5' : '#cbd5e1'),borderRadius:8,padding:'0.3rem 0.7rem',cursor:'pointer',fontWeight:800,fontSize:'0.78rem'}}
+                      >
+                        <span aria-hidden="true">{liveRoomLocked ? '🔒' : '🔓'}</span>
+                        <span>{liveRoomLocked ? (t('live_dock.room_locked') || 'Locked') : (t('live_dock.lock_room') || 'Lock room')}</span>
+                      </button>
+                    )}
+                    {typeof handleToggleLiveHandChime === 'function' && (
+                      <button
+                        type="button"
+                        data-live-dock-hand-chime="true"
+                        aria-pressed={!!liveHandChimeEnabled}
+                        onClick={handleToggleLiveHandChime}
+                        title={liveHandChimeEnabled ? (t('live_dock.hand_chime_on_title') || 'Soft chime plays when a student raises a hand') : (t('live_dock.hand_chime_off_title') || 'Turn on a soft chime when a student raises a hand')}
+                        style={{minHeight:44,display:'inline-flex',alignItems:'center',gap:5,background:liveHandChimeEnabled ? '#fefce8' : '#f8fafc',color:liveHandChimeEnabled ? '#854d0e' : '#475569',border:'1px solid ' + (liveHandChimeEnabled ? '#facc15' : '#cbd5e1'),borderRadius:8,padding:'0.3rem 0.7rem',cursor:'pointer',fontWeight:800,fontSize:'0.78rem'}}
+                      >
+                        <span aria-hidden="true">{liveHandChimeEnabled ? '🔔' : '🔕'}</span>
+                        <span>{t('live_dock.hand_chime') || 'Hand chime'}</span>
                       </button>
                     )}
                   </div>
@@ -1388,6 +1441,20 @@ function LiveSessionDockView(props) {
                                 title={canPushCurrent ? (t('live_dock.push_student_resource') || 'Send current resource to this student') : (t('live_dock.push_student_resource_none') || 'Open a student-facing resource first')}
                                 style={{minWidth:44,minHeight:44,background: canPushCurrent ? '#1e3a8a' : '#e2e8f0', color: canPushCurrent ? 'white' : '#94a3b8', border:'none', borderRadius:6, padding:'0.2rem 0.55rem', cursor: canPushCurrent ? 'pointer' : 'default', fontSize:'0.75rem', fontWeight:800}}
                               >→</button>
+                              {typeof handleRemoveLiveStudent === 'function' ? (() => {
+                                const isStale = presenceState === 'lost' || presenceState === 'away';
+                                const mode = isStale ? 'forget' : 'remove';
+                                return (
+                                  <button
+                                    type="button"
+                                    data-live-dock-remove-student={uid}
+                                    onClick={() => handleRemoveLiveStudent(uid, mode)}
+                                    aria-label={_alloW2T(isStale ? 'live_dock.forget_student_aria' : 'live_dock.remove_student_aria', isStale ? 'Forget {name} from the roster' : 'Remove {name} from this live session', { name: studentName(entry) })}
+                                    title={isStale ? (t('live_dock.forget_student_title') || 'Forget disconnected student from roster') : (t('live_dock.remove_student_title') || 'Remove student from this live session')}
+                                    style={{minHeight:44,background:isStale ? '#ffffff' : '#fff1f2',color:isStale ? '#475569' : '#be123c',border:'1px solid ' + (isStale ? '#cbd5e1' : '#fecdd3'),borderRadius:6,padding:'0.2rem 0.5rem',cursor:'pointer',fontSize:'0.68rem',fontWeight:800}}
+                                  >{isStale ? (t('live_dock.forget_student') || 'Forget') : (t('live_dock.remove_student') || 'Remove')}</button>
+                                );
+                              })() : null}
                             </div>
                           );
                         })}

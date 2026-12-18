@@ -511,6 +511,7 @@ function ClassMailboxSetupView(props) {
     deriveDirectionsDraft,
     directionsDeriving,
     exportMailboxConfig,
+    handleRemoveLiveStudent,
     importMailboxConfig,
     mailboxScriptState,
     mbAdminInput,
@@ -1194,7 +1195,16 @@ function ClassMailboxSetupView(props) {
       role: "img",
       "aria-label": t('mailbox.hand_aria') || 'hand raised',
       title: t('mailbox.hand_title') || 'Hand raised'
-    }, "\u270B")));
+    }, "\u270B"), typeof handleRemoveLiveStudent === 'function' && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-mailbox-remove-student": uid,
+      onClick: () => handleRemoveLiveStudent(uid, stale || !s.rtc ? 'forget' : 'remove'),
+      "aria-label": tx(stale || !s.rtc ? 'mailbox.forget_student_aria' : 'mailbox.remove_student_aria', stale || !s.rtc ? 'Forget {name} from roster' : 'Remove {name} from session', {
+        name: s.name || 'Student'
+      }),
+      title: stale || !s.rtc ? t('mailbox.forget_student_title') || 'Forget from roster' : t('mailbox.remove_student_title') || 'Remove from live session',
+      className: `ml-1 rounded border px-1.5 py-0.5 text-[10px] font-bold ${stale || !s.rtc ? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100' : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'} ${mbFocusBtn}`
+    }, stale || !s.rtc ? t('mailbox.forget_student') || 'Forget' : t('mailbox.remove_student') || 'Remove')));
   }))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     role: "switch",

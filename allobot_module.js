@@ -2010,7 +2010,8 @@ const AlloBot = React.memo(React.forwardRef(({
   canPlayIntro = true,
   suppressProactiveTips = false,
   aimAt = null,
-  idleSleepMs = 18e4
+  idleSleepMs = 18e4,
+  lowerBehindModal = false
 }, ref) => {
   const accessory = accessoryFromView ? getBotAccessoryInternal({
     activeView,
@@ -5182,7 +5183,8 @@ const AlloBot = React.memo(React.forwardRef(({
         // While spotlighting in Tour/Help Mode (and awake), sit at 11055: above the
         // 11050 dark backdrop and SVG light cone yet below the 11060 TourOverlay dialog.
         // While STEAM Lab is open, lift to 10500 above the lab's 10020 overlay.
-        zIndex: holdingPointer && !isSleeping ? 11055 : showStemLab ? 10500 : void 0,
+        // While the Live Session Dashboard modal (zIndex 9999) is open, tuck behind it.
+        zIndex: lowerBehindModal ? 9e3 : holdingPointer && !isSleeping ? 11055 : showStemLab ? 10500 : void 0,
         top: `${renderedTop}px`,
         right: `${renderedRight}px`,
         transform: motionDisabled ? "translateY(0px) scale(1)" : `translateY(${isHovered && !isDragging && !isSleeping ? "-2px" : "0px"}) scale(${isSquashed ? "1.1, 0.9" : "1"})`,

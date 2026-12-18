@@ -342,7 +342,7 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     expect(anti).toContain('window.__alloLazyLiveShareView');
     expect(anti).toContain('moduleKey="LiveSharePanel"');
     expect(anti).toContain('moduleKey="LiveShareStudentJoin"');
-    expect(anti).toContain('onOpenLiveShare: () => setShowLiveSharePanel(true)');
+    expect(anti).toMatch(/onOpenLiveShare:\s*\(\)\s*=>[\s\S]{0,400}setShowLiveSharePanel\(true\)/);
     expect(anti).toContain('function _applyLiveShareSessionAdapter()');
     expect(anti).toContain('window.__alloActiveLiveShareAdapter');
     expect(anti).toContain('{!hasSelectedRole && hasSelectedMode && !liveShareStudentParams && (');

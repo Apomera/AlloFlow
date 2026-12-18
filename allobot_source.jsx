@@ -1945,7 +1945,7 @@ function getBotAccessoryInternal({
 const AlloBot = React.memo(React.forwardRef(({
   mood = 'idle', accessory: suppliedAccessory = null, accessoryFromView = false,
   isBlueprintMode, isTestPrepHubOpen, isInteractiveFlashcards, isReadingLibraryOpen,
-  holdingPointer = false, onReadMore, onClick, onVoiceSettingsClick, onMicClick, onToggleMute, onHide, isListening, isIdleDisabled = false, disableAnimations = false, stemLabTool = null, showStemLab = false, soundEnabled = false, selectedVoice, voiceSpeed = 1, voiceVolume = 1, onGenerateAudio, theme = 'light', colorOverlay = 'none', onSpeechEnd, onSpeechStart, activeView, generationType = null, generationProgress = null, generationError = null, generationStep = '', generationStage: generationStageSignal = null, generationBatchType = null, isFlying = false, isSystemAudioActive = false, history = ALLOBOT_EMPTY_HISTORY, generatedContent = null, isParentMode = false, isStudentMode = false, isIndependentMode = false, isEducatorMode = false, hasSeenBotIntro = true, onBotIntroSeen, topic, canPlayIntro = true, suppressProactiveTips = false, aimAt = null, idleSleepMs = 180000 }, ref) => {
+  holdingPointer = false, onReadMore, onClick, onVoiceSettingsClick, onMicClick, onToggleMute, onHide, isListening, isIdleDisabled = false, disableAnimations = false, stemLabTool = null, showStemLab = false, soundEnabled = false, selectedVoice, voiceSpeed = 1, voiceVolume = 1, onGenerateAudio, theme = 'light', colorOverlay = 'none', onSpeechEnd, onSpeechStart, activeView, generationType = null, generationProgress = null, generationError = null, generationStep = '', generationStage: generationStageSignal = null, generationBatchType = null, isFlying = false, isSystemAudioActive = false, history = ALLOBOT_EMPTY_HISTORY, generatedContent = null, isParentMode = false, isStudentMode = false, isIndependentMode = false, isEducatorMode = false, hasSeenBotIntro = true, onBotIntroSeen, topic, canPlayIntro = true, suppressProactiveTips = false, aimAt = null, idleSleepMs = 180000, lowerBehindModal = false }, ref) => {
   const accessory = accessoryFromView ? getBotAccessoryInternal({
     activeView, generatedContent, isBlueprintMode, isTestPrepHubOpen, isInteractiveFlashcards, isReadingLibraryOpen,
   }) : suppliedAccessory;
@@ -5514,7 +5514,8 @@ const AlloBot = React.memo(React.forwardRef(({
         // While spotlighting in Tour/Help Mode (and awake), sit at 11055: above the
         // 11050 dark backdrop and SVG light cone yet below the 11060 TourOverlay dialog.
         // While STEAM Lab is open, lift to 10500 above the lab's 10020 overlay.
-        zIndex: (holdingPointer && !isSleeping) ? 11055 : (showStemLab ? 10500 : undefined),
+        // While the Live Session Dashboard modal (zIndex 9999) is open, tuck behind it.
+        zIndex: lowerBehindModal ? 9000 : ((holdingPointer && !isSleeping) ? 11055 : (showStemLab ? 10500 : undefined)),
         top: `${renderedTop}px`,
         right: `${renderedRight}px`,
         transform: motionDisabled ? 'translateY(0px) scale(1)' : `translateY(${isHovered && !isDragging && !isSleeping ? '-2px' : '0px'}) scale(${isSquashed ? '1.1, 0.9' : '1'})`,

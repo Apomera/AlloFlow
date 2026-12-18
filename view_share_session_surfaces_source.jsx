@@ -375,7 +375,7 @@ function HomeworkQrDialogView(props) {
 // Extracted from AlloFlowANTI.txt (class-mailbox-setup).
 function ClassMailboxSetupView(props) {
   const _alloS2T = makeSessionText(props.t);
-  const { pendingMailboxShare, cancelPendingMailboxShare, closeMailboxSetup, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FolderDown, Maximize, Printer, Sparkles, X, addDirectionsToPack, alloPersistMailboxConfig, closeAllMailboxSessions, connectMailbox, copyMailboxScriptSource, copyToClipboard, deriveDirectionsDraft, directionsDeriving, exportMailboxConfig, importMailboxConfig, mailboxScriptState, mbAdminInput, mbBusy, mbConfig, mbDirectionsDraft, mbHwEvidence, mbLive, mbMode, mbNow, mbQrSvg, mbQrError = false, mbResumable, mbRoster, mbShowAdmin, mbStatus, mbUrlInput, openStudentQrPreview, printQrSheet, requestEndLiveSession, resumeMailboxLiveSession, retryMailboxScriptSource, rotateMailboxAdmin, sendPackHome, setMbAdminInput, setMbConfig, setMbDirectionsDraft, setMbMode, setMbPanelOpen, setMbResumable, setMbShowAdmin, setMbStatus, setMbUrlInput, setShowDirectionsComposer, setShowSessionModal, shareFullPackToMailbox, startMailboxLiveSession, t } = props;
+  const { pendingMailboxShare, cancelPendingMailboxShare, closeMailboxSetup, ClipboardList, Copy, ExternalLink, Eye, EyeOff, FolderDown, Maximize, Printer, Sparkles, X, addDirectionsToPack, alloPersistMailboxConfig, closeAllMailboxSessions, connectMailbox, copyMailboxScriptSource, copyToClipboard, deriveDirectionsDraft, directionsDeriving, exportMailboxConfig, handleRemoveLiveStudent, importMailboxConfig, mailboxScriptState, mbAdminInput, mbBusy, mbConfig, mbDirectionsDraft, mbHwEvidence, mbLive, mbMode, mbNow, mbQrSvg, mbQrError = false, mbResumable, mbRoster, mbShowAdmin, mbStatus, mbUrlInput, openStudentQrPreview, printQrSheet, requestEndLiveSession, resumeMailboxLiveSession, retryMailboxScriptSource, rotateMailboxAdmin, sendPackHome, setMbAdminInput, setMbConfig, setMbDirectionsDraft, setMbMode, setMbPanelOpen, setMbResumable, setMbShowAdmin, setMbStatus, setMbUrlInput, setShowDirectionsComposer, setShowSessionModal, shareFullPackToMailbox, startMailboxLiveSession, t } = props;
   const tx = _alloS2T;
   const currentMailboxVersion = props.mailboxScriptVersion || 35;
   const scriptEditorStep = () => {
@@ -832,6 +832,18 @@ function ClassMailboxSetupView(props) {
                         <span className="flex items-center gap-1 shrink-0">
                           {s.rtc && !stale && <span role="img" aria-label={t('mailbox.rtc_aria') || 'real-time connection'} title={t('mailbox.rtc_title') || 'Real-time connection'}>⚡</span>}
                           {s.hand && <span role="img" aria-label={t('mailbox.hand_aria') || 'hand raised'} title={t('mailbox.hand_title') || 'Hand raised'}>✋</span>}
+                          {typeof handleRemoveLiveStudent === 'function' && (
+                            <button
+                              type="button"
+                              data-mailbox-remove-student={uid}
+                              onClick={() => handleRemoveLiveStudent(uid, (stale || !s.rtc) ? 'forget' : 'remove')}
+                              aria-label={tx((stale || !s.rtc) ? 'mailbox.forget_student_aria' : 'mailbox.remove_student_aria', (stale || !s.rtc) ? 'Forget {name} from roster' : 'Remove {name} from session', { name: s.name || 'Student' })}
+                              title={(stale || !s.rtc) ? (t('mailbox.forget_student_title') || 'Forget from roster') : (t('mailbox.remove_student_title') || 'Remove from live session')}
+                              className={`ml-1 rounded border px-1.5 py-0.5 text-[10px] font-bold ${(stale || !s.rtc) ? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100' : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'} ${mbFocusBtn}`}
+                            >
+                              {(stale || !s.rtc) ? (t('mailbox.forget_student') || 'Forget') : (t('mailbox.remove_student') || 'Remove')}
+                            </button>
+                          )}
                         </span>
                       </li>
                     );

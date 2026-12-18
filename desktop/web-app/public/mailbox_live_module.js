@@ -174,7 +174,7 @@
       liveAdventureSceneImageRef, _mbSendAdventureSceneImageToChannel, warnLog, _alloWaitIceComplete,
       _alloMailboxCallWithRetry, mbUpCursorRef, _alloMbRecvDocPs, _alloMailboxCall, setMbNow,
       _alloMbRecvDocsDelivered, setMbLive, ALLO_MB_LIVE_KEY, setMbStatus, t, _alloNextPollDelay,
-      _alloMbReadDelay, _alloMbSetNudgeSender, _mbCloseTeacherPeers,
+      _alloMbReadDelay, _alloMbSetNudgeSender, _mbCloseTeacherPeers, removedLiveStudentsRef, getActiveLiveTimer, getAttentionPaused,
     } = deps;
     let cancelled = false;
     let timer = null;
@@ -184,6 +184,7 @@
     let lastActivity = Date.now();
     const applyStudentUpdate = (v, at) => {
         if (cancelled || !v || v.kind !== 'student' || !v.uid) return;
+        if (removedLiveStudentsRef?.current?.has(String(v.uid))) return;
         setMbRoster(prev => ({ ...prev, [v.uid]: { ...(prev[v.uid] || {}), name: String(v.name || 'Student').slice(0, 40), hand: !!v.hand, at: at || Date.now(), rtc: (mbPeersRef.current[v.uid]?.dc?.readyState === 'open') } }));
     };
     // Phase 2 return path: homework evidence reported by the student's DEVICE (formative,
@@ -213,6 +214,7 @@
     const answerRtcOffer = async (v) => {
         const uid = String(v.uid || '');
         if (cancelled || !uid || !v.sdp || v.sdp.type !== 'offer' || typeof RTCPeerConnection !== 'function') return;
+        if (removedLiveStudentsRef?.current?.has(uid)) return;
         const existing = mbPeersRef.current[uid];
         // Re-offer replaces the old peer (student reconnected/refreshed).
         if (mbPeersRef.current[uid] === existing) delete mbPeersRef.current[uid];
@@ -288,6 +290,15 @@
                             }
                             if (isCurrentChannel() && p2pAdventureBallotRef.current?.open) {
                                 try { channel.send(JSON.stringify({ kind: 'adv_ballot', ...p2pAdventureBallotRef.current })); } catch (_) {}
+                            }
+                            if (isCurrentChannel() && typeof getActiveLiveTimer === 'function') {
+                                const activeTimer = getActiveLiveTimer();
+                                if (activeTimer && activeTimer.endsAt > Date.now()) {
+                                    try { channel.send(JSON.stringify({ kind: 'live_timer', timer: activeTimer })); } catch (_) {}
+                                }
+                            }
+                            if (isCurrentChannel() && typeof getAttentionPaused === 'function' && getAttentionPaused()) {
+                                try { channel.send(JSON.stringify({ kind: 'attention_pause', paused: true })); } catch (_) {}
                             }
                         } catch (welcomeErr) {
                             if (!isCurrentChannel()) return;
@@ -437,6 +448,23 @@
     if (v.kind === 'end') {
         addToast(tr(t, 'toasts.teacher_ended_live_session', 'The teacher ended this live session.'), 'info');
         setMbStudent(null);
+        return;
+    }
+    if (v.kind === 'removed_from_session') {
+        if (typeof deps.onRemovedFromSession === 'function') {
+            deps.onRemovedFromSession();
+        } else {
+            addToast(tr(t, 'toasts.removed_from_live_session', 'Your teacher removed you from this live session.'), 'warning');
+            setMbStudent(null);
+        }
+        return;
+    }
+    if (v.kind === 'live_timer') {
+        if (typeof deps.setLiveSessionTimer === 'function') deps.setLiveSessionTimer(v.timer || null);
+        return;
+    }
+    if (v.kind === 'attention_pause') {
+        if (typeof deps.setLiveAttentionPaused === 'function') deps.setLiveAttentionPaused(!!v.paused);
         return;
     }
     if (v.kind === 'takehome') {
