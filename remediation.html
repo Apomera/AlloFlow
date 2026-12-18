@@ -123,10 +123,6 @@
         .download-needs { margin: 14px 0 0; padding-inline-start: 22px; list-style: disc; line-height: 1.6; }
         .download-needs li + li { margin-top: 6px; }
         @media (min-width: 761px) { #downloads .download-grid { grid-template-columns: repeat(2, 1fr); } }
-        .more-packages { margin-top: 20px; }
-        .more-packages > summary { cursor: pointer; font-weight: 800; padding: 11px 0; }
-        .more-packages > summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-        .more-packages[open] > summary { margin-bottom: 12px; }
         :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .download-needs li {
             color: var(--site-muted) !important;
         }
@@ -365,18 +361,16 @@
                 </div>
                 <div class="path-grid">
                     <article class="path-card">
-                        <span class="status-chip status-ready">Download available</span>
-                        <h3>Portable Agent Skill</h3>
-                        <p>Your AI assistant receives the PDF and proposes repairs. The included scripts rebuild and check the document without a separate AI key. Use a school-approved workspace and review the result before sharing.</p>
-                        <a href="#downloads">Choose a Skill package</a>
+                        <span class="status-chip status-ready">Recommended · Local MCP</span>
+                        <h3>Local MCP connector (MCPB)</h3>
+                        <p>The full 50-tool local connector for Claude Desktop, Antigravity, Codex CLI, Claude Code, Cursor, Gemini CLI, and VS Code. Offline tools (extraction, redaction, contrast repair, DOCX/EPUB/DAISY/BRF exports, local narration, and veraPDF/EPUBCheck validation) keep document data on your machine. Full AI remediation runs through your host's model (cloud or local) in agent-bridge mode, or through Gemini only if you configure a Gemini key.</p>
+                        <a href="#downloads">Download and install</a>
                     </article>
                     <article class="path-card">
-                        <span class="status-chip status-ready">Versioned release</span>
-                        <h3>Local MCP connector</h3>
-                        <p>A 50-tool local connector for Claude Desktop that takes PDF, Office, image and scan,
-                            markdown, plain-text, CSV, and spreadsheet inputs, with extraction, redaction,
-                            validation, and alternate-format workflows. Offline document tools keep document data local. Some setup and export helpers fetch public dependencies without intentionally sending document content; credential checking sends only the key. Gemini-dependent operations may send the full selected document or derived content using the key you configure.</p>
-                        <a href="#mcp-status">Download and install</a>
+                        <span class="status-chip status-ready">Web-chat fallback</span>
+                        <h3>Portable Agent Skill</h3>
+                        <p>A lighter Skill ZIP for web-only or sandboxed AI chats where you cannot install a local MCP server. Your AI assistant receives the attached PDF and proposes repairs, while the included scripts rebuild and check the document without a separate AI key.</p>
+                        <a href="#downloads">Get the Portable Skill</a>
                     </article>
                     <article class="path-card">
                         <span class="status-chip status-future">Institution pilot code</span>
@@ -388,11 +382,14 @@
                     </article>
                 </div>
                 <aside class="boundary-panel" aria-labelledby="remediation-privacy-heading">
-                    <h3 id="remediation-privacy-heading">The portable workflow is private from AlloFlow, not from the AI host you choose</h3>
-                    <p>ChatGPT, Claude, or another selected host still processes the attachment under that provider's
-                        terms and settings. In the MCP pathway, Gemini sees content only when a Gemini-dependent tool is
-                        invoked. Do not use either route for protected data unless your organization has approved the
-                        complete environment and workflow.</p>
+                    <h3 id="remediation-privacy-heading">Private from AlloFlow — AI steps still follow your chosen model host</h3>
+                    <p>AlloFlow never receives your documents. In the Portable Skill, your AI chat host processes the
+                        attachment under its terms. In the MCPB connector, offline tools (validation, extraction,
+                        redaction, exports, and local narration) stay on your machine, while full AI remediation sends
+                        document prompts and page images to whatever model powers your MCP host (a cloud model, or a
+                        local model via an MCP client such as Ollama/LM Studio) — or to Gemini only when you configure
+                        a Gemini key. Do not process protected student records unless your organization has approved
+                        the complete environment and model provider.</p>
                 </aside>
             </div>
         </section>
@@ -440,22 +437,30 @@
         <section id="downloads" class="promo-section" aria-labelledby="downloads-heading">
             <div class="promo-section-inner">
                 <div class="promo-section-head">
-                    <p class="promo-kicker">Published portable release · v0.2.9</p>
-                    <h2 id="downloads-heading">Download the Skill or the connector</h2>
-                    <p>If you use an AI assistant, start with the Portable Agent Skill. Two more Skill packages, for the OpenAI publisher and Claude Code workflows, are under Other packages. All three were published on GitHub on August 11, 2026, and the checksums below match the release. The Claude Desktop connector has its own release.</p>
+                    <p class="promo-kicker">Published releases · MCPB v0.13.2 · Skill v0.2.9</p>
+                    <h2 id="downloads-heading">Download the MCPB connector or Portable Skill</h2>
+                    <p>Start with the <strong>MCPB extension</strong> if you use a desktop AI host (Claude Desktop, Antigravity, Codex CLI, Claude Code, Cursor, Gemini CLI, or VS Code) — it is the full 50-tool local engine. Choose the <strong>Portable Agent Skill</strong> if you work in a web-only or sandboxed AI chat where a local MCP server cannot be installed.</p>
                     <ul class="download-needs">
-                        <li>The Skill packages need Python 3.9 or newer to rebuild a document.</li>
-                        <li>A tagged PDF also needs Node, Playwright and Chromium on the same computer.</li>
-                        <li>PDF/UA validation needs Java and veraPDF.</li>
+                        <li>The MCPB connector uses Node.js 22.12+ (or Claude Desktop's bundled runtime), Chromium for tagged PDF export, and Java for independent PDF/UA (veraPDF) and EPUBCheck validation.</li>
+                        <li>The Portable Agent Skill needs Python 3.9 or newer to rebuild a document (plus Node/Playwright/Chromium for tagged PDF and Java/veraPDF for PDF/UA checks).</li>
                         <li>Your original file is never overwritten. Automatic rebuild is blocked for interactive forms, signed documents, certificates and legal records.</li>
                     </ul>
-                    <p>Each package includes instructions, scripts, privacy information, licensing and verification materials.</p>
+                    <p>Each release includes instructions, scripts, privacy information, licensing and verification materials.</p>
                 </div>
                 <div class="download-grid">
                     <article class="download-card">
-                        <span class="status-chip status-ready">Neutral package</span>
+                        <span class="status-chip status-ready">Recommended · Desktop &amp; IDE connector</span>
+                        <h3>MCPB extension (local-first)</h3>
+                        <p>The full 50-tool local connector for Claude Desktop (Settings &rarr; Extensions) and desktop AI hosts via <code>npx -y alloflow-remediation-mcp setup</code>. Offline tools (extraction, redaction, contrast repair, DOCX/EPUB/DAISY/BRF exports, local Kokoro/Piper narration, and veraPDF + EPUBCheck/Ace validation) stay on your machine. Full AI remediation runs keyless through your host's model (cloud or local), or optionally with a Gemini key you configure.</p>
+                        <code class="checksum">SHA-256 published in SHA256SUMS.txt on the release · provenance: gh attestation verify</code>
+                        <a class="promo-button"
+                            href="https://github.com/Apomera/AlloFlow/releases/download/mcpb-v0.13.2/alloflow-remediation.mcpb">Download
+                            MCPB v0.13.2</a>
+                    </article>
+                    <article class="download-card">
+                        <span class="status-chip status-ready">Web-chat fallback · Neutral Skill</span>
                         <h3>Portable Agent Skill</h3>
-                        <p>The ordinary direct-use package for compatible agent workspaces that accept a Skill folder or ZIP.</p>
+                        <p>A lighter direct-use Skill ZIP for web-only or sandboxed agent workspaces that accept a Skill folder or ZIP when a local MCP server cannot be installed.</p>
                         <code class="checksum">SHA-256 a3af2c179c32f2b018f6c4003cf8ca93d4917671360922d6dc1f517e9e84d399</code>
                         <div class="promo-actions" style="margin-top:8px">
                             <a class="promo-button"
@@ -464,52 +469,10 @@
                             <button type="button" class="promo-button-secondary" data-copy-sha="a3af2c179c32f2b018f6c4003cf8ca93d4917671360922d6dc1f517e9e84d399" data-copy-label="Portable Agent Skill" aria-label="Copy SHA-256 checksum for Portable Agent Skill">Copy SHA-256</button>
                         </div>
                     </article>
-                    <article class="download-card">
-                        <span class="status-chip status-ready">Claude Desktop connector</span>
-                        <h3>MCPB extension (local-first)</h3>
-                        <p>The 50-tool local connector for Claude Desktop: PDF, Office, image and scan, markdown,
-                            plain-text, CSV, spreadsheet, and HTML-audit intake with extraction, redaction,
-                            validation, and alternate-format workflows. Offline document tools keep processing on your
-                            machine; Gemini-dependent operations run only under a key you configure.</p>
-                        <code class="checksum">SHA-256 published in SHA256SUMS.txt on the release · provenance: gh attestation verify</code>
-                        <a class="promo-button"
-                            href="https://github.com/Apomera/AlloFlow/releases/download/mcpb-v0.13.2/alloflow-remediation.mcpb">Download
-                            MCPB v0.13.2</a>
-                    </article>
                 </div>
-                <details class="more-packages">
-                    <summary>Other packages: OpenAI publisher and Claude Code plugin</summary>
-                    <div class="download-grid">
-                        <article class="download-card">
-                            <span class="status-chip status-ready">Publisher package</span>
-                            <h3>OpenAI publisher package</h3>
-                            <p>Use for the OpenAI publisher and submission workflow. For ordinary direct use in a compatible agent workspace, choose the neutral Skill ZIP.</p>
-                            <code class="checksum">SHA-256 05c5c9fa7b7b5ef47ca52e1bc513e5f9eb3ba9b7205e47c408b6140a63b36fa4</code>
-                            <div class="promo-actions" style="margin-top:8px">
-                                <a class="promo-button"
-                                    href="https://github.com/Apomera/AlloFlow/releases/download/portable-v0.2.9/alloflow-pdf-remediation-openai-plugin-v0.2.9.zip">Download
-                                    OpenAI ZIP</a>
-                                <button type="button" class="promo-button-secondary" data-copy-sha="05c5c9fa7b7b5ef47ca52e1bc513e5f9eb3ba9b7205e47c408b6140a63b36fa4" data-copy-label="OpenAI publisher package" aria-label="Copy SHA-256 checksum for OpenAI publisher package">Copy SHA-256</button>
-                            </div>
-                        </article>
-                        <article class="download-card">
-                            <span class="status-chip status-ready">Claude Code wrapper</span>
-                            <h3>Claude Code plugin package</h3>
-                            <p>Use the packaged wrapper intended for Claude Code. This is not the Claude Desktop MCPB
-                                connector.</p>
-                            <code class="checksum">SHA-256 c12cd24bf2a0b543836c6c82b93a5c2d67e3156f3282ebc693d2759388767ea8</code>
-                            <div class="promo-actions" style="margin-top:8px">
-                                <a class="promo-button"
-                                    href="https://github.com/Apomera/AlloFlow/releases/download/portable-v0.2.9/alloflow-pdf-remediation-claude-code-plugin-v0.2.9.zip">Download
-                                    Claude Code ZIP</a>
-                                <button type="button" class="promo-button-secondary" data-copy-sha="c12cd24bf2a0b543836c6c82b93a5c2d67e3156f3282ebc693d2759388767ea8" data-copy-label="Claude Code plugin package" aria-label="Copy SHA-256 checksum for Claude Code plugin package">Copy SHA-256</button>
-                            </div>
-                        </article>
-                    </div>
-                </details>
                 <p id="checksumCopyStatus" role="status" aria-live="polite" style="margin-top:12px;font-size:0.9rem;font-weight:700;color:#0f766e;min-height:1.25em"></p>
-                <p style="margin-top:18px"><a href="https://github.com/Apomera/AlloFlow/releases/tag/portable-v0.2.9"
-                        target="_blank" rel="noopener noreferrer">View release notes and manifest on GitHub</a></p>
+                <p style="margin-top:18px">Specialized packaging wrappers (OpenAI publisher and Claude Code plugin) and release manifests are available on <a href="https://github.com/Apomera/AlloFlow/releases/tag/portable-v0.2.9"
+                        target="_blank" rel="noopener noreferrer">GitHub Releases (portable-v0.2.9)</a>.</p>
 
                 <aside id="mcp-status" class="release-note" aria-labelledby="mcp-status-heading">
                     <h3 id="mcp-status-heading">Install the local MCP connector</h3>
