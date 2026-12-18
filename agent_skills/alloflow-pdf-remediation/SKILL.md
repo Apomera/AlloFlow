@@ -226,6 +226,18 @@ your answering time. These habits keep it short without changing the result:
 
 ## Narration and deliverables
 
+### Proactive deliverables menu (after remediation completes)
+
+Single-document remediation writes accessible HTML, a JSON report, and (when eligible) a tagged PDF. After reporting the verdict, scores, cautions, and fidelity notes, **explicitly offer the connector's local multi-format exports** so the user knows they are available without re-running AI remediation:
+
+- **Accessible Office (`export_accessible_office`):** `.docx` (or `.pptx` for slide decks) built offline from the accessible HTML.
+- **Alternate formats (`export_alt_format`):** `.epub` (with independent local EPUBCheck + DAISY Ace validation), DAISY, `.brf` braille (noting `-REVIEW.brf` if any characters were omitted), Markdown, or plain text.
+- **Audio & Read-Along (`document_narrate_start`):** local Kokoro/Piper MP3 + HTML read-along player + synchronized Read-Along EPUB (accessible or natural style).
+- **Clean-rebuild tagged PDF (`export_mode: "clean_rebuild"`):** when an original PDF has broken embedded fonts / ToUnicode CMaps, RTL/CJK scripts, or dense STEM MathML where in-place tagging is held or fails font checks.
+- **Review hub (`pdf_remediate_build_batch_index`):** automatic for 2+ documents, and also available on request for a single-document multi-format package.
+
+Note that the MCPB connector is strictly local-only and never publishes files to web hosting (such as Cloudflare Pages) on its own.
+
 Keep both listening styles. `narration: "accessible"` is the recommended default
 when audio is requested: it announces headings, lists, tables and image descriptions.
 `narration: "natural"` provides continuous reading. Do not describe either as a

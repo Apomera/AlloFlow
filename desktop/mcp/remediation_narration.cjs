@@ -578,16 +578,47 @@ async function narrate(o) {
     }
     if(o.signal?.aborted) throw Error('Narration cancelled');
     const boot='http://127.0.0.1/__alloflow_narration__';
+    // Load the reviewed engine runtime manifest (kokoro/piper WASM + ESM graphs) so
+    // kokoro_tts_loader.js and piper_tts_loader.js get __alloCreateVerifiedWorker / __alloLoadVerifiedRuntime.
+    let engineManifest=null;
+    const engineAssetFiles=new Map();
+    if(needsSynthesis){
+      const manifestPath=path.join(o.assetsRoot,'engine_runtime_integrity.json');
+      if(fs.existsSync(manifestPath)){
+        engineManifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'),(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v);
+        if(engineManifest&&engineManifest.assets&&!Array.isArray(engineManifest.assets)){
+          for(const record of Object.values(engineManifest.assets)){
+            if(!record||typeof record.path!=='string'||!record.path.startsWith('runtime_assets/engine/'))continue;
+            const localPath=path.join(o.assetsRoot,...record.path.split('/'));
+            if(fs.existsSync(localPath)&&fs.statSync(localPath).isFile()){
+              const bytes=fs.readFileSync(localPath);
+              const digest=crypto.createHash('sha384').update(bytes).digest('hex');
+              if(bytes.length===record.bytes&&digest===record.sha384){
+                const ct=record.kind==='wasm'?'application/wasm':(record.kind==='module'||record.kind==='script'||record.kind==='worker')?'application/javascript; charset=utf-8':'application/octet-stream';
+                engineAssetFiles.set('/'+record.path,{body:bytes,contentType:ct});
+              }
+            }
+          }
+        }
+      }
+    }
     // Only dependency GETs can leave this browser (and none at all when all clips are cached).
     // Source HTML is parsed inertly, never navigated to, and cannot introduce a remote request or script.
     await context.route('**/*',route=>{
       const request=route.request();
+      const rawUrl=request.url();
+      if(/^(?:about|blob|data):/i.test(rawUrl)) return route.continue();
       let url;
-      try{url=new URL(request.url());}catch(_){return route.abort();}
+      try{url=new URL(rawUrl);}catch(_){return route.abort();}
       if(url.href===boot) return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><head></head><body></body></html>'});
       if(!needsSynthesis) return route.abort();
+      if(request.method()==='GET' && url.origin==='http://127.0.0.1' && url.pathname.startsWith('/runtime_assets/engine/')){
+        const localAsset=engineAssetFiles.get(url.pathname);
+        if(localAsset) return route.fulfill({status:200,contentType:localAsset.contentType,body:localAsset.body});
+        return route.fulfill({status:404,contentType:'text/plain',body:'not bundled locally'});
+      }
       const allowed=['cdn.jsdelivr.net','unpkg.com','huggingface.co','hf.co','cdn-lfs.huggingface.co','cdn-lfs-us-1.hf.co','cas-bridge.xethub.hf.co'];
-      if(request.method()==='GET' && url.protocol==='https:' && (allowed.includes(url.hostname) || (url.hostname==='cdnjs.cloudflare.com' && url.pathname.startsWith('/ajax/libs/onnxruntime-web/')))) return route.continue();
+      if(request.method()==='GET' && url.protocol==='https:' && (allowed.includes(url.hostname) || (url.hostname==='alloflow-cdn.pages.dev' && url.pathname.startsWith('/runtime_assets/engine/')) || (url.hostname==='cdnjs.cloudflare.com' && url.pathname.startsWith('/ajax/libs/onnxruntime-web/')))) return route.continue();
       log('narration: blocked dependency origin '+url.origin);
       return route.abort();
     });
@@ -597,6 +628,15 @@ async function narrate(o) {
     const resolvedNar = resolveNarrationAssets(o.assetsRoot);
     if (resolvedNar.exportMod.needsReactStub) await page.addScriptTag({content:OFFLINE_REACT_STUB});
     if(needsSynthesis){
+      if(engineManifest){
+        const policyPath=path.join(o.assetsRoot,'runtime_graph_delivery_policy.js');
+        const hostPath=path.join(o.assetsRoot,'runtime_graph_host.js');
+        if(fs.existsSync(policyPath)&&fs.existsSync(hostPath)){
+          await page.addScriptTag({path:policyPath});
+          await page.addScriptTag({path:hostPath});
+          await page.evaluate(manifest=>{window._alloInstallRuntimeGraphHost(manifest,window);},engineManifest);
+        }
+      }
       const lameSource = await loadVerifiedLameJs(o.assetsRoot);
       await page.addScriptTag({ content: lameSource });
       for(const asset of resolvedNar.assets) await page.addScriptTag({path:path.join(o.assetsRoot,asset)});

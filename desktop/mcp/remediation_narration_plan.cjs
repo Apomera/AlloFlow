@@ -1172,6 +1172,97 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
     }
     if(refunded)for(let k=0;k<source.length;k++){if(!miss[k])continue;const cnt=available.get(source[k])||0;if(cnt){available.set(source[k],cnt-1);miss[k]=0;}}
   }
+  // Broken Word/Calibri ligature ToUnicode CMaps in born-digital PDF text layers (e.g., pdf.js decoding
+  // "ti" as space/control or "v", "tt" as "w", "tf" as "g", "ft" as "l", "tti" as "s": "classifica on",
+  // "classificavon", "hwps", "plagorms", "bewer", "alerward", "permisng"). Credited 1-to-1 ONLY when:
+  // (1) extraction is a PDF text layer, (2) every source piece is purely alphabetic (NEVER digits/units),
+  // (3) expanding known ligature corruptions yields an EXACT currently-unclaimed output word in `available`
+  // sitting beside a matching source neighbor, and (4) that output word is deducted once from `available`.
+  let ligatureCmapCredited=0;
+  if(method==='pdfjs'||method==='pdf-text-layer'){
+    const alpha=/^\p{L}+$/u;
+    const outAt=new Map();
+    output.forEach((t,idx)=>{if(!outAt.has(t))outAt.set(t,[]);outAt.get(t).push(idx);});
+    const resolved=source.slice();
+    const neighborOk=(cand,startIdx,endIdx)=>{
+      const prev=startIdx>0?resolved[startIdx-1]:'';
+      const next=endIdx+1<source.length?resolved[endIdx+1]:'';
+      if(!prev&&!next)return true;
+      if((outAt.get(cand)||[]).some(p=>(prev&&p>0&&output[p-1]===prev)||(next&&p+1<output.length&&output[p+1]===next)))return true;
+      // When both immediate neighbors are also unmatched (e.g., consecutive broken-ligature words),
+      // allow unambiguous >= 6-char alphabetic repairs backed by an exact unclaimed word in `available`.
+      const prevMiss=startIdx>0&&miss[startIdx-1]===1;
+      const nextMiss=endIdx+1<source.length&&miss[endIdx+1]===1;
+      return cand.length>=6&&(prevMiss||nextMiss);
+    };
+    const expandGlyphs=str=>{
+      const subs=[['v','ti'],['w','tt'],['g','tf'],['l','ft'],['s','tti']];
+      const out=new Set([str]);
+      for(const [bad,good] of subs){
+        const cur=[...out];
+        for(const s of cur){
+          let pos=s.indexOf(bad);
+          let guard=0;
+          while(pos!==-1&&guard<4){
+            out.add(s.slice(0,pos)+good+s.slice(pos+bad.length));
+            pos=s.indexOf(bad,pos+1);guard++;
+          }
+          if(s.includes(bad))out.add(s.split(bad).join(good));
+        }
+      }
+      return [...out];
+    };
+    const dropLigs=['ti','fi','fl','ff','ffi','ffl','tt','ft','tf','titi'];
+    const claimCand=(cands,startIdx,endIdx)=>{
+      for(const cand of cands){
+        if((available.get(cand)||0)>0&&neighborOk(cand,startIdx,endIdx)){
+          available.set(cand,available.get(cand)-1);
+          for(let m=startIdx;m<=endIdx;m++){
+            if(miss[m]){miss[m]=0;ligatureCmapCredited++;}
+            resolved[m]=cand;
+          }
+          return true;
+        }
+      }
+      return false;
+    };
+    // Pass 1: 3-piece and 2-piece split words where a dropped ligature broke one word into adjacent tokens
+    // (e.g., "iden" + "fica" + "on" -> "identification", "classifica" + "on" -> "classification",
+    // "awen" + "on" -> "attention").
+    for(let k=0;k<source.length;k++){
+      if(!miss[k]||!alpha.test(source[k]))continue;
+      if(k+2<source.length&&miss[k+1]&&miss[k+2]&&alpha.test(source[k+1])&&alpha.test(source[k+2])){
+        const a=source[k],b=source[k+1],c=source[k+2];
+        const cands=[];
+        for(const lig of ['ti','fi','fl','tt']){
+          cands.push(a+lig+b+lig+c, a+lig+b+c, a+b+lig+c);
+        }
+        if(claimCand(cands,k,k+2)){k+=2;continue;}
+      }
+      if(k+1<source.length&&miss[k+1]&&alpha.test(source[k+1])){
+        const a=source[k],b=source[k+1];
+        const cands=[];
+        for(const aVar of expandGlyphs(a)){
+          for(const lig of dropLigs)cands.push(aVar+lig+b);
+        }
+        if(claimCand(cands,k,k+1)){k++;continue;}
+      }
+    }
+    // Pass 2: single unmatched alphabetic tokens with either a garbled ligature glyph ("classificavon",
+    // "hwps", "plagorms", "bewer", "sil", "alerward", "permisng") or a leading/trailing dropped ligature
+    // ("me" -> "time", "e" -> "tie", "re" -> "entire").
+    for(let k=0;k<source.length;k++){
+      if(!miss[k]||!alpha.test(source[k]))continue;
+      const tok=source[k];
+      const cands=new Set();
+      for(const v of expandGlyphs(tok)){if(v!==tok)cands.add(v);}
+      for(const lig of ['ti','fi','fl','ff','tt','ft']){
+        cands.add(lig+tok);
+        cands.add(tok+lig);
+      }
+      claimCand([...cands],k,k);
+    }
+  }
   // Curved-arc / rotated vector diagram letters (e.g., Illustrator text-on-a-circle where pdf.js extracts
   // individual rotated characters out of linear reading order: "i a n c n g A c a d e m i h c n E").
   // Credited ONLY when: (1) output HTML carries a described <figure> (alt >= 20 chars), (2) the cluster has
@@ -1225,6 +1316,6 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   // count intact while carrying the pipeline's numeric review into this status.
   const reviewRequired=numericReviewRequired===true||!source.length||missingTokens>0||(extraction.pageErrorCount||0)>0||(extraction.lowConfidencePageCount||0)>0;
   const cleanNumericLosses=Array.isArray(numericLosses)?numericLosses.map(v=>String(v||'').trim()).filter(Boolean).slice(0,25):[];
-  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,...(numericReviewRequired===true?{numericReviewRequired:true}:{}),...(cleanNumericLosses.length?{missingNumbers:cleanNumericLosses}:{}),method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(splitWordsCredited?{splitWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),...(arabicVisualOrderCredited?{arabicVisualOrderCredited}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
+  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,...(numericReviewRequired===true?{numericReviewRequired:true}:{}),...(cleanNumericLosses.length?{missingNumbers:cleanNumericLosses}:{}),method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(splitWordsCredited?{splitWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),...(arabicVisualOrderCredited?{arabicVisualOrderCredited}:{}),...(ligatureCmapCredited?{ligatureCmapCredited}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
 }
 module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds};
