@@ -1,0 +1,50 @@
+{
+  "documentTitle": "USM Department of Computer Science: COS 374/574 Scientific Computing Syllabus (Spring 2024)",
+  "sourceUrl": "https://cs.usm.maine.edu/~james.quinlan/cos374/syllabus.pdf",
+  "generatedAt": "2026-12-18T06:48:17.359Z",
+  "unsignedReviewDraft": true,
+  "originalPdfBytes": 327666,
+  "remediatedPdfBytes": 272780,
+  "accessibleHtmlBytes": 14824,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 2030,
+      "failedChecks": 222,
+      "passedRules": 1719,
+      "failedRules": 8
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 31701,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 1,
+    "details": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 1,
+    "uniqueExpressions": 1,
+    "attachedPdfAfCount": 1
+  },
+  "tableSummary": "2 HTML/PDF tables (Weighted Assessment Breakdown, Final Letter Grade Intervals) replacing dot-leader visual tables with explicit scope=\"col\" and scope=\"row\"",
+  "humanReviewNotes": "Reviewer spot-checks recommended: verify Julia installation command and loop code block formatting, confirm dot-leader grading tables converted cleanly, and verify the Student Services and Policies Hub link replacing the original QR code.",
+  "qaPolishVerifiedAt": "2026-12-18T07:18:07.581Z",
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "findingCodes": []
+  }
+}

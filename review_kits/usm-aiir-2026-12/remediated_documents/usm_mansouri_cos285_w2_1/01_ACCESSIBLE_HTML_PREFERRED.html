@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COS 160: Structured Problem Solving (Java) - Lecture 1: Java, Eclipse, Compilers, and Hello World (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.06rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
+  .meta-grid p { margin: 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .doc-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
+  .fig-box { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.84rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-inline { white-space: normal; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <h1>COS 160: Structured Problem Solving (Java) - Lecture 1: Java, Eclipse, Compilers, and Hello World</h1>
+  <div class="meta-grid">
+    <p><strong>Instructor:</strong> Dr. Behrooz Mansouri</p>
+    <p><strong>Course:</strong> COS 160: Structured Problem Solving (Java), Fall 2022</p>
+    <p><strong>Slide Count:</strong> 29 slides faithfully structured</p>
+    <p><strong>Source Slides:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS160_22/Lecture%201.pdf">Original USM CS Lecture PDF</a></p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</a></li>
+    <li><a href="#slides">2. Complete Slide-by-Slide Content (Slides 1 to 29)</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="overview" aria-labelledby="overview-h">
+  <h2 id="overview-h">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</h2>
+  <div class="table-wrap">
+  <table id="tab-overview">
+    <caption><strong>Table 1.</strong> Key Topics Covered in This Lecture.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Topic Area</th>
+        <th scope="col">Summary</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Course Environment</th><td>Java Development Kit (JDK), Java Runtime Environment (JRE), Eclipse IDE</td></tr>
+<tr><th scope="row">Compilation Pipeline</th><td>Java source code (.java) compiled to bytecode (.class) and executed on JVM</td></tr>
+<tr><th scope="row">First Program</th><td>Hello World class structure, main method, and console output</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Key Expressions (Rendered with Local Temml + SRE ClearSpeak MathML)</h3>
+  <ul>
+    <li><strong>Program execution flow:</strong> <span class="eq-inline" role="math" aria-label="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren" data-allo-latex="\text{Source (.java)} \rightarrow \text{Compiler} \rightarrow \text{Bytecode (.class)}" data-allo-spoken="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren"><math aria-label="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren" alttext="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren"><mrow><mtext>Source (.java)</mtext><mo stretchy="false">→</mo><mtext>Compiler</mtext><mo stretchy="false">→</mo><mtext>Bytecode (.class)</mtext></mrow></math></span></li>
+  </ul>
+</section>
+
+<section id="slides" aria-labelledby="slides-h">
+  <h2 id="slides-h">2. Complete Slide-by-Slide Content (Slides 1 to 29)</h2>
+  <section id="slide-1" aria-labelledby="slide-1-h">
+<h3 id="slide-1-h">Slide 1: Visual Slide</h3>
+<figure class="doc-fig" aria-label="Slide 1 visual-only diagram or screenshot"><div class="fig-box"><p><strong>Visual Slide 1:</strong> This slide in the original lecture deck contains visual graphics, screenshots, or code-output diagrams without embedded text. Review alongside the original PDF slide.</p></div><figcaption><strong>Figure (Slide 1).</strong> Visual slide content from the original lecture deck.</figcaption></figure>
+</section>
+
+<section id="slide-2" aria-labelledby="slide-2-h">
+<h3 id="slide-2-h">Slide 2: Way forward</h3>
+<p>Way forward</p>
+<ul><li>Course Structured for Learning:</li><li>Reading, practice and video at home,</li><li>doing in lecture and Lab,</li><li>and doing assignments (Q&amp;A in class).</li><li>Need all, previous courses :</li><li>no reading … almost always an F !</li><li>Half assignments: C-F</li><li>…</li></ul>
+</section>
+
+<section id="slide-3" aria-labelledby="slide-3-h">
+<h3 id="slide-3-h">Slide 3: Ambitious Goal</h3>
+<p>Ambitious Goal</p>
+<ul><li>Learn the syntax of the language in addition to</li></ul>
+<p>problem solving with algorithms.</p>
+<ul><li>Important to keep up with reading, labs, and</li></ul>
+<p>homework</p>
+<ul><li>I will help in lecture : the last ½ hour of lecture</li></ul>
+<p>is available for Q&amp;A on labs, assignments !</p>
+</section>
+
+<section id="slide-4" aria-labelledby="slide-4-h">
+<h3 id="slide-4-h">Slide 4: Questions from Reading</h3>
+<p>Questions from Reading</p>
+<ul><li>Please put them in the Slack Channel</li></ul>
+<p>reading_questions</p>
+</section>
+
+<section id="slide-5" aria-labelledby="slide-5-h">
+<h3 id="slide-5-h">Slide 5: Java and Eclipse</h3>
+<p>Java and Eclipse</p>
+<ul><li>JDK: Java Development Kit</li><li>JRE: Java Run Environment</li><li>JVM: Java Virtual Machine</li></ul>
+</section>
+
+<section id="slide-6" aria-labelledby="slide-6-h">
+<h3 id="slide-6-h">Slide 6: Java and Eclipse</h3>
+<p>Java and Eclipse</p>
+<ul><li>JDK: is a Kit that provides the environment to</li></ul>
+<p>develop and execute(run) the Java program</p>
+<ul><li>JRE: is an installation package that provides an</li></ul>
+<p>environment to only run(not develop) the java</p>
+<p>program</p>
+<ul><li>JVM: Whatever Java program you run using JRE</li></ul>
+<p>or JDK goes into JVM and JVM is responsible for</p>
+<p>executing the java program line by line, hence it is</p>
+<p>also known as an interpreter</p>
+</section>
+
+<section id="slide-7" aria-labelledby="slide-7-h">
+<h3 id="slide-7-h">Slide 7: Java and Eclipse</h3>
+<p>Java and Eclipse</p>
+</section>
+
+<section id="slide-8" aria-labelledby="slide-8-h">
+<h3 id="slide-8-h">Slide 8: Compiler</h3>
+<p>Compiler</p>
+<p>A compiler in Java is a computer program that</p>
+<p>is used for compiling Java programs. It is</p>
+<p>platform-independent. It converts (translates)</p>
+<p>source code (.java file) into bytecode (.class</p>
+<p>file)</p>
+<p>In other words, the compiler (javac.exe)</p>
+<p>generates bytecode during the compilation</p>
+<p>process.</p>
+</section>
+
+<section id="slide-9" aria-labelledby="slide-9-h">
+<h3 id="slide-9-h">Slide 9: Reviewing Problems in the Book</h3>
+<p>Reviewing Problems in the Book</p>
+<ul><li>Programming</li><li>Programming basics</li><li>Comments and whitespace</li><li>Errors and warnings</li><li>Why whitespace matters</li><li>Computers and programs</li></ul>
+</section>
+
+<section id="slide-10" aria-labelledby="slide-10-h">
+<h3 id="slide-10-h">Slide 10: Reviewing Problems in the Book</h3>
+<p>Reviewing Problems in the Book</p>
+<ul><li>Programming</li><li>Computational thinking Ex. Draw a 200 by 100</li></ul>
+<p>rectangle</p>
+<ul><li>Programming basics</li><li>Comments and whitespace</li><li>Errors and warnings</li><li>Why whitespace matters</li><li>Computers and programs</li></ul>
+</section>
+
+<section id="slide-11" aria-labelledby="slide-11-h">
+<h3 id="slide-11-h">Slide 11: Reviewing Problems in the Book</h3>
+<p>Reviewing Problems in the Book</p>
+<ul><li>Programming</li><li>Programming basics</li><li>Comments and whitespace</li><li>Errors and warnings</li><li>Why whitespace matters</li><li>Computers and programs</li></ul>
+</section>
+
+<section id="slide-12" aria-labelledby="slide-12-h">
+<h3 id="slide-12-h">Slide 12: Hello World!</h3>
+<p>Hello World!</p>
+</section>
+
+<section id="slide-13" aria-labelledby="slide-13-h">
+<h3 id="slide-13-h">Slide 13: Printing Salary</h3>
+<p>Printing Salary</p>
+</section>
+
+<section id="slide-14" aria-labelledby="slide-14-h">
+<h3 id="slide-14-h">Slide 14: Scanner</h3>
+<p>Scanner</p>
+</section>
+
+<section id="slide-15" aria-labelledby="slide-15-h">
+<h3 id="slide-15-h">Slide 15: Comments and Whitespaces</h3>
+<p>Comments and Whitespaces</p>
+</section>
+
+<section id="slide-16" aria-labelledby="slide-16-h">
+<h3 id="slide-16-h">Slide 16: Commenting</h3>
+<p>Commenting</p>
+<ul><li>Using // for single line comment</li><li>Anything after // is just a comment and not a</li></ul>
+<p>executable java code</p>
+<ul><li>Using /* … */</li><li>Any characters including new line between them</li></ul>
+<p>is considered as a comment</p>
+</section>
+
+<section id="slide-17" aria-labelledby="slide-17-h">
+<h3 id="slide-17-h">Slide 17: Quiz</h3>
+<p>Quiz</p>
+<ul><li>We will do this first one together !</li></ul>
+</section>
+
+<section id="slide-18" aria-labelledby="slide-18-h">
+<h3 id="slide-18-h">Slide 18: Trial run Activity (Form Groups of 3)</h3>
+<p>Trial run Activity (Form Groups of 3)</p>
+<p>Write a program that prints a table of your names</p>
+<p>on the screen as:</p>
+<p>F.Name L.Name</p>
+<ul><li>----------------------------</li></ul>
+<p>John McClane</p>
+<p>Hans Gruber</p>
+<p>Harry Ellis</p>
+</section>
+
+<section id="slide-19" aria-labelledby="slide-19-h">
+<h3 id="slide-19-h">Slide 19: Note</h3>
+<p>Note</p>
+<p>Remember the trade off between clarity and</p>
+<p>compile time;</p>
+<pre><code>System.out.println(&quot;A\t\tB&quot;)
+System.out.println(&quot;C\t\tD&quot;)
+System.out.println(&quot;E\t\tF&quot;)</code></pre>
+<p>vs.</p>
+<pre><code>System.out.println(&quot;A\t\tB\nC\t\tD\nE\t\tF&quot;)</code></pre>
+</section>
+
+<section id="slide-20" aria-labelledby="slide-20-h">
+<h3 id="slide-20-h">Slide 20: Class Activity</h3>
+<p>Class Activity</p>
+<ul><li>Write a program that prints a house exactly like</li></ul>
+<p>the one below :</p>
+<p>+</p>
+<p>/  \</p>
+<p>/       \</p>
+<p>+-------+</p>
+<p>|   “-”  |</p>
+<p>|  | |   |</p>
+<p>+-+-+-+-</p>
+</section>
+
+<section id="slide-21" aria-labelledby="slide-21-h">
+<h3 id="slide-21-h">Slide 21: Class Activity</h3>
+<p>Class Activity</p>
+<ul><li>Process:</li><li>Start by Introducing yourselves.</li><li>Choose a reporter</li><li>Solve problem together … one person upload the</li></ul>
+<p>screenshot of the code in Slack in-class-activities</p>
+<p>channel</p>
+<ul><li>Problem :</li><li>Write a program that reads two integers and displays</li></ul>
+<p>the sum and average of the two numbers.</p>
+<ul><li>Algorithm ?</li></ul>
+</section>
+
+<section id="slide-22" aria-labelledby="slide-22-h">
+<h3 id="slide-22-h">Slide 22: Class Activity</h3>
+<p>Class Activity</p>
+<ul><li>Write a program that reads a number and</li></ul>
+<p>displays the square, cube, and fourth power.</p>
+<ul><li>Algorithm ?</li></ul>
+</section>
+
+<section id="slide-23" aria-labelledby="slide-23-h">
+<h3 id="slide-23-h">Slide 23: Flowchart</h3>
+<p>Flowchart</p>
+<p>A picture is</p>
+<p>worth a</p>
+<p>thousand words</p>
+</section>
+
+<section id="slide-24" aria-labelledby="slide-24-h">
+<h3 id="slide-24-h">Slide 24: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>Do you have</p>
+<p>a problem</p>
+<p>in life?</p>
+<p>Can you do</p>
+<p>something</p>
+<p>about it?</p>
+<p>Then Don’t Worry!</p>
+<p>YES</p>
+<p>YES</p>
+<p>NO</p>
+<p>NO</p>
+<p>Flowchart with</p>
+<p>conditions</p>
+</section>
+
+<section id="slide-25" aria-labelledby="slide-25-h">
+<h3 id="slide-25-h">Slide 25: Class Activity</h3>
+<p>Class Activity</p>
+<p>Draw a flowchart for a program that takes in</p>
+<p>number n and prints all the numbers from [1, n]</p>
+<p>(1 and n included)</p>
+</section>
+
+<section id="slide-26" aria-labelledby="slide-26-h">
+<h3 id="slide-26-h">Slide 26: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>Read number counter=1</p>
+<p>counter&lt;=number</p>
+<p>counter = counter + 1</p>
+<p>YES</p>
+<p>Flowchart</p>
+<p>Print counter</p>
+<p>NO</p>
+</section>
+
+<section id="slide-27" aria-labelledby="slide-27-h">
+<h3 id="slide-27-h">Slide 27: Class Activity</h3>
+<p>Class Activity</p>
+<ul><li>We need a program that takes in number n</li></ul>
+<p>and prints the summation of even numbers</p>
+<p>from [0, n] (0 and n included)</p>
+<ul><li>Draw the flowchart</li><li>Write the Algorithm</li></ul>
+</section>
+
+<section id="slide-28" aria-labelledby="slide-28-h">
+<h3 id="slide-28-h">Slide 28: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>NO</p>
+<p>Read number summation=0 counter=0</p>
+<p>counter&lt;=number</p>
+<p>counter mod 2 = 0</p>
+<p>counter = counter + 1</p>
+<p>YES</p>
+<p>summation =</p>
+<p>summation + counter</p>
+<p>YES</p>
+<p>NO</p>
+<p>Print</p>
+<p>summation</p>
+<p>Flowchart</p>
+</section>
+
+<section id="slide-29" aria-labelledby="slide-29-h">
+<h3 id="slide-29-h">Slide 29: Algorithm</h3>
+<p>Algorithm</p>
+<ul><li>Read Number</li><li>summation  0, counter  0</li><li>if counter &lt;= number</li><li>Yes: if counter mod 2 = 0</li><li>Yes: summation  summation + counter</li><li>No: do nothing</li><li>counter  counter + 1</li><li>No: print summation</li></ul>
+</section>
+</section>
+</main>
+</body>
+</html>

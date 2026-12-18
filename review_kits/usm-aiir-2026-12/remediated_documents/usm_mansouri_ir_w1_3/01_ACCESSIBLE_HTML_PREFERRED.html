@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 3 - Boolean Retrieval</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.68rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.25rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
+  h3 { font-size: 1.05rem; color: #1e293b; margin-top: 1.2rem; }
+  .subtitle { font-size: 0.92rem; color: #334155; margin: 0.2rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc li { margin-bottom: 0.4rem; }
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .eq-block { margin: 0.85rem 0; padding: 0.5rem 0.75rem; background: #f8fafc; border-left: 3px solid #0f766e; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
+  blockquote { border-left: 3px solid #94a3b8; margin: 0.9rem 0; padding: 0.25rem 1rem; color: #334155; font-style: italic; }
+  pre { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.8rem 1rem; overflow-x: auto; white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: none; padding: 0; }
+  footer { margin-top: 2.2rem; padding-top: 0.9rem; border-top: 1px solid #cbd5e1; font-size: 0.85rem; color: #475569; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    .skip-link { display: none; }
+    table { page-break-inside: auto; }
+    tr, .callout, pre { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Fall 2022 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Introduction to Information Retrieval: Session 3 - Boolean Retrieval</h1>
+  <p class="subtitle">Instructor: Behrooz Mansouri &middot; Course: Introduction to Information Retrieval &middot; Session 3: Boolean Retrieval (50 Lecture Slides)</p>
+  <p class="subtitle">Original Slide Deck: <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%203%20-%20Boolean%20Retrieval.pdf">USM CS Course Slides (Session 3: Boolean Retrieval PDF)</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-bool-model">1. Boolean Retrieval Model and Bag of Words (Slides 1-9)</a></li>
+    <li><a href="#sec-incidence">2. Shakespeare Example and Term-Document Incidence Matrix (Slides 10-19)</a></li>
+    <li><a href="#sec-inverted">3. Inverted Index, Postings Intersection, and Query Optimization (Slides 20-42)</a></li>
+    <li><a href="#sec-realworld">4. Boolean Retrieval in Practice and Summary (Slides 43-50)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-bool-model" aria-labelledby="h-bool-model">
+    <h2 id="h-bool-model">1. Boolean Retrieval Model and Bag of Words (Slides 1-9)</h2>
+    <p>In Boolean (exact-match) retrieval, each document either matches the query (TRUE) or does not (FALSE), using Boolean operators <code>AND</code>, <code>OR</code>, and <code>NOT</code>. Results are unranked because every matched document is treated as equally relevant.</p>
+    <ul>
+      <li><strong>Advantages:</strong> Predictable and explainable results; supports metadata operands (date, document type); typically faster to execute than ranked retrieval.</li>
+      <li><strong>Disadvantages:</strong> Simple queries perform poorly without ranking; exact matching can yield zero results; complex query syntax in older systems.</li>
+      <li><strong>Bag of Words (Slide 9):</strong> Word order is ignored ("man bites dog", "dog bites man", and "dog man bites" are identical). Boolean retrieval models each document as a set of words.</li>
+    </ul>
+  </section>
+
+  <section id="sec-incidence" aria-labelledby="h-incidence">
+    <h2 id="h-incidence">2. Shakespeare Example and Term-Document Incidence Matrix (Slides 10-19)</h2>
+    <p>To find which of Shakespeare's plays contain <code>Brutus AND Caesar AND NOT Calpurnia</code>, linear <code>grep</code> scanning is slow on large corpora, requires exhaustive scanning for <code>NOT</code>, and is line-oriented rather than document-oriented.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Table 3.1. Term-Document Incidence Matrix for Six Shakespeare Plays (Slide 14)</caption>
+        <thead>
+          <tr><th scope="col">Term</th><th scope="col">Antony &amp; Cleopatra</th><th scope="col">Julius Caesar</th><th scope="col">The Tempest</th><th scope="col">Hamlet</th><th scope="col">Othello</th><th scope="col">Macbeth</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">ANTHONY</th><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr>
+          <tr><th scope="row">BRUTUS</th><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><th scope="row">CAESAR</th><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+          <tr><th scope="row">CALPURNIA</th><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><th scope="row">CLEOPATRA</th><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><th scope="row">MERCY</th><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+          <tr><th scope="row">WORSER</th><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Bitwise Vector Evaluation &amp; Sparsity Problem (Slides 15-19)</h3>
+    <p>Taking the incidence vectors for BRUTUS (<code>110100</code>), CAESAR (<code>110111</code>), and the complement of CALPURNIA (<code>101111</code>) and performing bitwise AND yields <code>100100</code>: <em>Antony and Cleopatra</em> and <em>Hamlet</em>.</p>
+    <p><strong>Practice Exercise (Slide 18):</strong> Find documents containing <code>MERCY AND WORSER AND NOT ANTHONY</code> (result vector <code>001110</code>: <em>The Tempest</em>, <em>Hamlet</em>, and <em>Othello</em>).</p>
+    <p><strong>Why Incidence Matrices Do Not Scale (Slide 19):</strong> Consider <span class="eq-inline" role="math" aria-label="N equals 10 to the sixth power" data-allo-latex="N = 10^6" data-allo-spoken="N equals 10 to the sixth power"><math aria-label="N equals 10 to the sixth power" alttext="N equals 10 to the sixth power" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo>=</mo><msup><mn>10</mn><mn>6</mn></msup></mrow></math></span> documents of 1,000 words each (<span class="eq-inline" role="math" aria-label="10 to the ninth power" data-allo-latex="10^9" data-allo-spoken="10 to the ninth power"><math aria-label="10 to the ninth power" alttext="10 to the ninth power" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mn>10</mn><mn>9</mn></msup></math></span> words, roughly <span class="eq-inline" role="math" aria-label="6 times 10 to the ninth power equals 6 GB" data-allo-latex="6 \times 10^9 = 6\text{ GB}" data-allo-spoken="6 times 10 to the ninth power equals 6 GB"><math aria-label="6 times 10 to the ninth power equals 6 GB" alttext="6 times 10 to the ninth power equals 6 GB" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup><mo>=</mo><mn>6</mn><mtext> GB</mtext></mrow></math></span> at 6 bytes/word) with <span class="eq-inline" role="math" aria-label="M equals 500,000" data-allo-latex="M = 500{,}000" data-allo-spoken="M equals 500,000"><math aria-label="M equals 500,000" alttext="M equals 500,000" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>=</mo><mn>500,000</mn></mrow></math></span> distinct terms. The matrix requires <span class="eq-inline" role="math" aria-label="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power" data-allo-latex="10^6 \times 500{,}000 = 5 \times 10^{11}" data-allo-spoken="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power"><math aria-label="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power" alttext="10 to the sixth power times 500,000 equals 5 times 10 to the 11th power" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>10</mn><mn>6</mn></msup><mo>×</mo><mn>500,000</mn><mo>=</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mn>11</mn></msup></mrow></math></span> entries, almost all zeros (sparse). Recording only the 1s leads to the <strong>inverted index</strong>.</p>
+  </section>
+
+  <section id="sec-inverted" aria-labelledby="h-inverted">
+    <h2 id="h-inverted">3. Inverted Index, Postings Intersection, and Query Optimization (Slides 20-42)</h2>
+    <h3>Dictionary and Postings Lists (Slides 20-22)</h3>
+    <p>For each term <span class="eq-inline" role="math" aria-label="t" data-allo-latex="t" data-allo-spoken="t"><math aria-label="t" alttext="t" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math></span>, an inverted index stores a sorted postings list of document IDs (<code>docID</code>) containing <span class="eq-inline" role="math" aria-label="t" data-allo-latex="t" data-allo-spoken="t"><math aria-label="t" alttext="t" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math></span>. The dictionary is typically kept in memory with pointers to postings lists stored on disk. The length of a postings list is the term's document frequency.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Table 3.2. Example Inverted Index Dictionary and Sorted Postings Lists (Slides 20-34)</caption>
+        <thead>
+          <tr><th scope="col">Dictionary Term</th><th scope="col">Sorted Postings List (docIDs)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">BRUTUS</th><td>1, 2, 4, 11, 31, 45, 173, 174</td></tr>
+          <tr><th scope="row">CAESAR</th><td>1, 2, 4, 5, 45, 130, 140, 173</td></tr>
+          <tr><th scope="row">CALPURNIA</th><td>2, 31, 54, 101</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Intersecting <code>BRUTUS AND CAESAR</code> walks both sorted postings lists simultaneously and produces the merged hit list: <code>[1, 2, 4, 45, 173]</code>.</p>
+
+    <h3>Postings Intersection Algorithm &amp; Complexity (Slides 35-39)</h3>
+    <pre><code>INTERSECT(P1, P2):
+  1  answer &lt;- []
+  2  while P1 is not empty and P2 is not empty:
+  3      if docID(P1) = docID(P2):
+  4          ADD(answer, docID(P1))
+  5          P1 &lt;- next(P1)
+  6          P2 &lt;- next(P2)
+  7      else if docID(P1) &lt; docID(P2):
+  8          P1 &lt;- next(P1)
+  9      else:
+ 10          P2 &lt;- next(P2)
+ 11  return answer</code></pre>
+    <p>Worst-case time complexity is <span class="eq-inline" role="math" aria-label="O of N" data-allo-latex="O(N)" data-allo-spoken="O of N"><math aria-label="O of N" alttext="O of N" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> where <span class="eq-inline" role="math" aria-label="N" data-allo-latex="N" data-allo-spoken="N"><math aria-label="N" alttext="N" xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math></span> is the number of documents in the collection (more tightly linear in the sum of the two postings lengths), far faster in practice than linear corpus scanning.</p>
+    <p><strong>Building an Inverted Index (Slide 37):</strong> (1) Collect documents, (2) tokenize text into tokens, (3) apply linguistic preprocessing to produce normalized index terms, and (4) create the dictionary and sorted postings lists.</p>
+    <p><strong>Practice Exercise (Slide 39):</strong> Compute <code>(Coffee AND NOT Colombia) OR Espresso</code> given Coffee = <code>[5, 11, 20, 25, 30, 40, 52, 58]</code>, Colombia = <code>[4, 20, 30, 37, 40]</code>, and Espresso = <code>[1, 5, 70, 79, 83, 94]</code>. (<code>Coffee AND NOT Colombia = [5, 11, 25, 52, 58]</code>; union with Espresso yields <code>[1, 5, 11, 25, 52, 58, 70, 79, 83, 94]</code>.)</p>
+
+    <h3>Conjunctive Query Optimization (Slides 40-42)</h3>
+    <p>For a conjunctive query of <span class="eq-inline" role="math" aria-label="n is greater than 2" data-allo-latex="n &gt; 2" data-allo-spoken="n is greater than 2"><math aria-label="n is greater than 2" alttext="n is greater than 2" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo>&gt;</mo><mn>2</mn></mrow></math></span> terms <span class="eq-inline" role="math" aria-label="left angle bracket t sub 1 comma dot dot dot comma t sub n right angle bracket" data-allo-latex="\langle t_1, \dots, t_n \rangle" data-allo-spoken="left angle bracket t sub 1 comma dot dot dot comma t sub n right angle bracket"><math aria-label="left angle bracket t sub 1 comma dot dot dot comma t sub n right angle bracket" alttext="left angle bracket t sub 1 comma dot dot dot comma t sub n right angle bracket" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><msub><mi>t</mi><mn>1</mn></msub><mo separator="true">,</mo><mi>…</mi><mo separator="true">,</mo><msub><mi>t</mi><mi>n</mi></msub><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow></math></span>, sort terms by increasing document frequency (shortest postings list first) so all intermediate results stay bounded by the smallest postings list. For <code>Brutus (8) AND Calpurnia (2) AND Caesar (4)</code>, intersect Calpurnia with Caesar first, then with Brutus.</p>
+    <pre><code>INTERSECT(&lt;t1, ..., tn&gt;):
+  1  terms &lt;- SortByIncreasingFrequency(&lt;t1, ..., tn&gt;)
+  2  result &lt;- postings(first(terms))
+  3  terms &lt;- rest(terms)
+  4  while terms is not empty and result is not empty:
+  5      result &lt;- INTERSECT(result, postings(first(terms)))
+  6      terms &lt;- rest(terms)
+  7  return result</code></pre>
+  </section>
+
+  <section id="sec-realworld" aria-labelledby="h-realworld">
+    <h2 id="h-realworld">4. Boolean Retrieval in Practice and Summary (Slides 43-50)</h2>
+    <ul>
+      <li><strong><a href="http://www.westlaw.com">Westlaw Legal Search</a> (Slide 44):</strong> Commercial legal search service founded in 1975 covering 40,000+ legal databases. Supports proximity and wildcard Boolean queries such as <code>LIMIT! /3 STATUTE ACTION /S FEDERAL /2 TORT /3 CLAIM</code> (<code>/3</code> = within 3 words, <code>/S</code> = same sentence, <code>!</code> = wildcard).</li>
+      <li><strong><a href="https://pubmed.ncbi.nlm.nih.gov">PubMed (MEDLINE)</a> (Slide 45):</strong> Free biomedical search supporting capitalized Boolean operators <code>AND</code>, <code>OR</code>, and <code>NOT</code>.</li>
+      <li><strong>Google Search (Slide 46):</strong> Defaults to conjunctive interpretation <span class="eq-inline" role="math" aria-label="w sub 1 and w sub 2 and dot dot dot and w sub n" data-allo-latex="w_1 \land w_2 \land \dots \land w_n" data-allo-spoken="w sub 1 and w sub 2 and dot dot dot and w sub n"><math aria-label="w sub 1 and w sub 2 and dot dot dot and w sub n" alttext="w sub 1 and w sub 2 and dot dot dot and w sub n" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>w</mi><mn>1</mn></msub><mo>∧</mo><msub><mi>w</mi><mn>2</mn></msub><mo>∧</mo><mi>⋯</mi><mo>∧</mo><msub><mi>w</mi><mi>n</mi></msub></mrow></math></span>, but relaxes exact matching for morphological variants, misspellings, synonyms, long queries, sparse hits, or anchor text, and ranks results by estimated relevance.</li>
+    </ul>
+    <p><strong>Next Session (Slides 47-50):</strong> Tokenization, stemming, and lemmatization. Assignment 1 due September 15 (Python <code>set</code> operations are permitted for Question 2).</p>
+  </section>
+</main>
+<footer>
+  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from USM Department of Computer Science Fall 2022 lecture slides using local Temml 0.14.1 and Speech Rule Engine 4.1.5 semantic math processing. Unsigned working draft held for human review.</p>
+</footer>
+</body>
+</html>

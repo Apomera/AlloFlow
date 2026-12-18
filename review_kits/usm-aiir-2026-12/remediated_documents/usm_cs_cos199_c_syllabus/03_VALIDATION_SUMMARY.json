@@ -1,0 +1,81 @@
+{
+  "document": {
+    "title": "COS 199: Introduction to Programming in C (Fall 2025 Syllabus)",
+    "instructor": "Dan Graziano",
+    "department": "Department of Computer Science, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2025/10/COS199-Syllabus-Fall-2025.pdf",
+    "originalPages": 14
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local Temml 0.14.1 + SRE 4.1.5",
+  "mathExpressions": 2,
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 107182,
+      "failedChecks": 1245,
+      "passedRules": 1722,
+      "failedRules": 5,
+      "failedSummaries": [
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 1088,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 51,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 2,
+          "failedChecks": 104,
+          "description": "Any real content within an LI structure element that is not enclosed in an Lbl structure element shall be enclosed in an LBody structure element"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 60025,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 39,
+    "details": []
+  },
+  "qaPolish": {
+    "stage1Findings": [],
+    "stage2Findings": [],
+    "axeCore": {
+      "violations": 0,
+      "passes": 39
+    },
+    "verapdfAfter": {
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 60025
+    }
+  }
+}

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.06rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
+  .meta-grid p { margin: 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .doc-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
+  .fig-box { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.84rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-inline { white-space: normal; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <h1>COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes</h1>
+  <div class="meta-grid">
+    <p><strong>Instructor:</strong> Dr. Behrooz Mansouri</p>
+    <p><strong>Course:</strong> COS 160: Structured Problem Solving (Java), Fall 2022</p>
+    <p><strong>Slide Count:</strong> 30 slides faithfully structured</p>
+    <p><strong>Source Slides:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS160_22/Lecture%205.pdf">Original USM CS Lecture PDF</a></p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</a></li>
+    <li><a href="#slides">2. Complete Slide-by-Slide Content (Slides 1 to 30)</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="overview" aria-labelledby="overview-h">
+  <h2 id="overview-h">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</h2>
+  <div class="table-wrap">
+  <table id="tab-overview">
+    <caption><strong>Table 1.</strong> Key Topics Covered in This Lecture.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Topic Area</th>
+        <th scope="col">Summary</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Graphics API</th><td>java.awt.Graphics, Color, and DrawingPanel canvas initialization</td></tr>
+<tr><th scope="row">Coordinate System</th><td>Top-left origin (0, 0) with x increasing right and y increasing downward</td></tr>
+<tr><th scope="row">Drawing Primitives</th><td>drawRect, fillRect, drawOval, fillOval, drawLine, and layered outlined shapes</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Key Expressions (Rendered with Local Temml + SRE ClearSpeak MathML)</h3>
+  <ul>
+    <li><strong>Top-left canvas origin:</strong> <span class="eq-inline" role="math" aria-label="open paren x comma y close paren equals open paren 0 comma 0 close paren" data-allo-latex="(x, y) = (0, 0)" data-allo-spoken="open paren x comma y close paren equals open paren 0 comma 0 close paren"><math aria-label="open paren x comma y close paren equals open paren 0 comma 0 close paren" alttext="open paren x comma y close paren equals open paren 0 comma 0 close paren"><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>0</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></li>
+<li><strong>Rectangle bounding box:</strong> <span class="eq-inline" role="math" aria-label="open paren x comma y comma w comma h close paren" data-allo-latex="(x, y, w, h)" data-allo-spoken="open paren x comma y comma w comma h close paren"><math aria-label="open paren x comma y comma w comma h close paren" alttext="open paren x comma y comma w comma h close paren"><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo separator="true">,</mo><mi>w</mi><mo separator="true">,</mo><mi>h</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></math></span></li>
+  </ul>
+</section>
+
+<section id="slides" aria-labelledby="slides-h">
+  <h2 id="slides-h">2. Complete Slide-by-Slide Content (Slides 1 to 30)</h2>
+  <section id="slide-1" aria-labelledby="slide-1-h">
+<h3 id="slide-1-h">Slide 1: Graphics</h3>
+<p>Graphics</p>
+</section>
+
+<section id="slide-2" aria-labelledby="slide-2-h">
+<h3 id="slide-2-h">Slide 2: Graphics Class in Java</h3>
+<pre><code>Graphics Class in Java</code></pre>
+<ul><li>Graphics class is used to draw different visualized</li></ul>
+<p>components on the screen</p>
+<ul><li>Java AWT (Abstract Window Toolkit) is an API to develop</li></ul>
+<p>Graphical User Interface (GUI) or windows-based</p>
+<p>applications in Java</p>
+<ul><li>java.awt package provides classes for AWT API such as</li></ul>
+<p>TextField, Label, TextArea, RadioButton, CheckBox, Choice,</p>
+<p>List etc.</p>
+</section>
+
+<section id="slide-3" aria-labelledby="slide-3-h">
+<h3 id="slide-3-h">Slide 3: DrawingPanel</h3>
+<pre><code>DrawingPanel</code></pre>
+<ul><li>We will use a class “DrawingPanel”</li><li>Developed by Marty Stepp, Stanford University and Stuart</li></ul>
+<p>Reges, University of Washington</p>
+<ul><li>DrawingPanel is a simplified Java drawing window class to</li></ul>
+<p>accompany</p>
+</section>
+
+<section id="slide-4" aria-labelledby="slide-4-h">
+<h3 id="slide-4-h">Slide 4: Graphics</h3>
+<p>Graphics</p>
+<p>Using an API (Applications Programming Interface)</p>
+<ul><li>The DrawingPanel file (class): functions for graphics</li><li>Must include the DrawingPanel in your Project</li><li>API :</li></ul>
+<p><a href="http://www.cs.usm.maine.edu/~boothe/cos160/Using">USM Computer Science course resource</a></p>
+<p>JavaGraphics.pdf</p>
+<ul><li>And/Or : Look at examples</li><li>Or, could look at the Drawing Panel file !</li></ul>
+</section>
+
+<section id="slide-5" aria-labelledby="slide-5-h">
+<h3 id="slide-5-h">Slide 5: Example</h3>
+<p>Example</p>
+<pre><code>import java.awt.*;
+public class GraphicsIntro {
+public static void main(String[] args) {
+DrawingPanel panel = new DrawingPanel(350, 150);
+Graphics g = panel.getGraphics();
+g.drawLine(50, 50, 100, 100);
+g.drawRect(150, 50, 50, 50);
+g.drawOval(250, 50, 50, 50);
+}
+}  Note: An oval with equal height and width is a circle.</code></pre>
+<p>Also, the point 250, 50 is the</p>
+<p>upper left corner of a square of</p>
+<p>size 50 by 50 that contains the</p>
+<p>circle.     50</p>
+<p>(250,50)</p>
+<p>(50,50)</p>
+<p>(100,100)</p>
+<p>(150,50)</p>
+</section>
+
+<section id="slide-6" aria-labelledby="slide-6-h">
+<h3 id="slide-6-h">Slide 6: Visual Slide</h3>
+<figure class="doc-fig" aria-label="Slide 6 visual slide"><div class="fig-box"><p><strong>Visual Slide 6:</strong> Slide contains visual diagram or transition graphic without body text.</p></div><figcaption><strong>Figure (Slide 6).</strong> Visual slide content from the original lecture deck.</figcaption></figure>
+</section>
+
+<section id="slide-7" aria-labelledby="slide-7-h">
+<h3 id="slide-7-h">Slide 7: 1) Change the black truck</h3>
+<p>1) Change the black truck</p>
+<p>to yellow truck</p>
+<p>2) Make the wheels</p>
+<p>empty circles</p>
+<p>3) Change the blues color</p>
+<p>of front windshield to</p>
+<p>green using ‘rgb’</p>
+</section>
+
+<section id="slide-8" aria-labelledby="slide-8-h">
+<h3 id="slide-8-h">Slide 8: Visual Slide</h3>
+<figure class="doc-fig" aria-label="Slide 8 visual slide"><div class="fig-box"><p><strong>Visual Slide 8:</strong> Slide contains visual diagram or transition graphic without body text.</p></div><figcaption><strong>Figure (Slide 8).</strong> Visual slide content from the original lecture deck.</figcaption></figure>
+</section>
+
+<section id="slide-9" aria-labelledby="slide-9-h">
+<h3 id="slide-9-h">Slide 9: Outlined shapes</h3>
+<p>Outlined shapes</p>
+<ul><li>To draw a colored shape with an outline, first draw it filled,</li></ul>
+<p>then draw it unfilled in the outline color.</p>
+<pre><code>import java.awt.*;  // so I can use Graphics
+public class OutlineExample {
+public static void main(String[] args) {
+DrawingPanel panel = new DrawingPanel(150, 70);
+Graphics g = panel.getGraphics();
+// inner red fill
+g.setColor(Color.RED);
+g.fillRect(20, 10, 100, 50);
+// black outline
+g.setColor(Color.BLACK);
+g.drawRect(20, 10, 100, 50);
+}
+}</code></pre>
+</section>
+
+<section id="slide-10" aria-labelledby="slide-10-h">
+<h3 id="slide-10-h">Slide 10: Outlined shapes</h3>
+<p>Outlined shapes</p>
+<ul><li>To draw a colored shape with an outline, first draw it filled,</li></ul>
+<p>then draw it unfilled in the outline color.</p>
+<pre><code>import java.awt.*;  // so I can use Graphics
+public class OutlineExample {
+public static void main(String[] args) {
+DrawingPanel panel = new DrawingPanel(150, 70);
+Graphics g = panel.getGraphics();
+// inner red fill
+g.setColor(Color.RED);
+g.fillRect(20, 10, 100, 50);
+// black outline
+g.setColor(Color.BLACK);
+g.drawRect(20, 10, 100, 50);
+}
+}</code></pre>
+<p>Change the first shape</p>
+<p>to the second</p>
+</section>
+
+<section id="slide-11" aria-labelledby="slide-11-h">
+<h3 id="slide-11-h">Slide 11: Outlined shapes</h3>
+<p>Outlined shapes</p>
+</section>
+
+<section id="slide-12" aria-labelledby="slide-12-h">
+<h3 id="slide-12-h">Slide 12: import java.awt.*;</h3>
+<pre><code>import java.awt.*;
+public class DrawPolygon {
+public static void main(String[] args) {
+DrawingPanel p = new DrawingPanel(100, 100);
+Graphics g = p.getGraphics();
+g.setColor(Color.GREEN);
+Polygon poly = new Polygon();
+poly.addPoint(10, 90);
+poly.addPoint(50, 10);
+poly.addPoint(90, 90);
+g.fillPolygon(poly);
+}
+}</code></pre>
+</section>
+
+<section id="slide-13" aria-labelledby="slide-13-h">
+<h3 id="slide-13-h">Slide 13: import java.awt.*;</h3>
+<pre><code>import java.awt.*;
+public class DrawPolygon4 {
+public static void main(String[] args) {
+DrawingPanel p = new DrawingPanel(100, 100);
+Graphics g = p.getGraphics();
+g.setColor(Color.GREEN);
+Polygon poly = new Polygon();
+poly.addPoint(50, 10);
+poly.addPoint(10, 50);
+poly.addPoint(50, 90);
+poly.addPoint(90, 50);
+g.fillPolygon(poly);
+}
+}</code></pre>
+<p>50,10</p>
+<p>50,90</p>
+<p>90,50</p>
+<p>10, 50</p>
+<p>Add points in a different</p>
+<p>order, get a different</p>
+<p>polygon.</p>
+</section>
+
+<section id="slide-14" aria-labelledby="slide-14-h">
+<h3 id="slide-14-h">Slide 14: import java.awt.*;</h3>
+<pre><code>import java.awt.*;
+public class DrawPolygon5 {
+public static void main(String[] args) {
+DrawingPanel p = new DrawingPanel(100, 100);
+Graphics g = p.getGraphics();
+g.setColor(Color.GREEN);
+Polygon poly = new Polygon();
+poly.addPoint(50, 10);
+poly.addPoint(50, 90);
+poly.addPoint(90, 50);
+poly.addPoint(10, 50);
+g.fillPolygon(poly);
+}
+}</code></pre>
+<p>50,10</p>
+<p>10, 50</p>
+<p>90,50</p>
+<p>50,90</p>
+<p>Add points in a different</p>
+<p>order, get a different</p>
+<p>polygon.</p>
+</section>
+
+<section id="slide-15" aria-labelledby="slide-15-h">
+<h3 id="slide-15-h">Slide 15: 10,10</h3>
+<p>10,10</p>
+<p>10, 50</p>
+<p>50,10</p>
+<p>50,50</p>
+<p>blueviolet</p>
+</section>
+
+<section id="slide-16" aria-labelledby="slide-16-h">
+<h3 id="slide-16-h">Slide 16: 10,10</h3>
+<p>10,10</p>
+<p>10, 50</p>
+<p>50,10</p>
+<p>50,50</p>
+<p>blueviolet</p>
+</section>
+
+<section id="slide-17" aria-labelledby="slide-17-h">
+<h3 id="slide-17-h">Slide 17: Drawing text:</h3>
+<p>Drawing text:</p>
+<p>drawString(string, x, y);     // (x,y) is left side baseline</p>
+<pre><code>g.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 18));
+g.drawString(&quot;These promises are fair, the parties sure,&quot;, 20, 130);
+g.drawString(&quot;And our induction full of prosperous hope.&quot;, 20, 150);</code></pre>
+</section>
+
+<section id="slide-18" aria-labelledby="slide-18-h">
+<h3 id="slide-18-h">Slide 18: You can select fonts by name, style, and size.</h3>
+<p>You can select fonts by name, style, and size.</p>
+<p>Font names:</p>
+<p>&quot;SanSerif&quot;                like Arial</p>
+<p>&quot;Serif&quot;                       like Times New Roman</p>
+<p>&quot;Monospaced&quot;                 like Courier New</p>
+<p>Font styles:</p>
+<p>Font.BOLD</p>
+<p>Font.ITALIC</p>
+<p>Font.BOLD + Font.ITALIC</p>
+<p>Font.PLAIN</p>
+<p>Font size:</p>
+<p>Default is 12 point</p>
+<p>(72 points / inch)</p>
+<p>Example:</p>
+<pre><code>g.setFont( new Font(&quot;Serif&quot;, Font.BOLD, 72) );</code></pre>
+</section>
+
+<section id="slide-19" aria-labelledby="slide-19-h">
+<h3 id="slide-19-h">Slide 19: import java.awt.*;</h3>
+<pre><code>import java.awt.*;
+public class Fonts {
+public static void main(String[] args) {
+DrawingPanel panel = new DrawingPanel(500, 200);  //  Set up the drawing panel.
+Graphics g = panel.getGraphics();      // Get a graphics object for the panel.
+g.setFont(new Font(&quot;SansSerif&quot;, Font.PLAIN, 15));
+g.drawString(&quot;The web of our life is of a mingled yarn, good and ill together.&quot;, 10, 50);
+g.setFont(new Font(&quot;Serif&quot;, Font.BOLD, 25));
+g.drawString(&quot;O excellent! I love long life better than figs.&quot;, 10, 100);
+g.setFont(new Font(&quot;Monospaced&quot;, Font.ITALIC, 15));
+g.drawString(&quot;We are such stuff as dreams are made on&quot;, 10,150);
+g.drawString(&quot;and our little life is rounded with a sleep.&quot;, 15, 170);
+}
+}</code></pre>
+</section>
+
+<section id="slide-20" aria-labelledby="slide-20-h">
+<h3 id="slide-20-h">Slide 20: DrawingPanel methods</h3>
+<pre><code>DrawingPanel methods
+• panel.sleep(ms);</code></pre>
+<p>Pauses the drawing for the given number of milliseconds, ms, and integer.</p>
+<ul><li>panel.save(filename);</li></ul>
+<p>Saves the image on the panel to the given file (String).</p>
+<p>Note:  The filename is a string.  If you just use, say, panel.save(“myFile.png”), the png</p>
+<p>file will be saved into your workspace.  You can give it a full path, but must either</p>
+<p>use forward slashes (/), which Java accepts, or double backslashes (\\).</p>
+<p>e.g.</p>
+<p>panel.save(&quot;C:\\DOC\\CW_Homepage\\COS160\\160fall2010\\Program</p>
+<p>10\\myFile.png&quot;);</p>
+<p>panel.save(&quot;C:/DOC/CW_Homepage/COS160/160fall2010/Program 10/myFile.png&quot;);</p>
+<p>Note:  To use save() you must add import java.io.*; and  change the definition of</p>
+<p>main() to</p>
+<pre><code>public static void main(String[] args) throws IOException{
+• panel.clear()</code></pre>
+<p>Clears all graphics off the panel.</p>
+</section>
+
+<section id="slide-21" aria-labelledby="slide-21-h">
+<h3 id="slide-21-h">Slide 21: Class Activity -</h3>
+<p>Class Activity -</p>
+<p>draw this figure:</p>
+<p>Use these Graphics methods:</p>
+<p>drawLine(x1, y1, x2, y2)</p>
+<p>drawRect(x, y, width, height)</p>
+<p>drawOval(x, y, width, height)</p>
+<p>fillRect(x, y, width, height)</p>
+<p>fillOval(x, y, width, height)</p>
+<p>setColor(Color)</p>
+<p>What would you draw first?</p>
+<p>Second?  Third?  Fourth?</p>
+<p>Post answer in Slack when finished</p>
+</section>
+
+<section id="slide-22" aria-labelledby="slide-22-h">
+<h3 id="slide-22-h">Slide 22: Visual Slide</h3>
+<figure class="doc-fig" aria-label="Slide 22 visual slide"><div class="fig-box"><p><strong>Visual Slide 22:</strong> Slide contains visual diagram or transition graphic without body text.</p></div><figcaption><strong>Figure (Slide 22).</strong> Visual slide content from the original lecture deck.</figcaption></figure>
+</section>
+
+<section id="slide-23" aria-labelledby="slide-23-h">
+<h3 id="slide-23-h">Slide 23: Class Activity</h3>
+<p>Class Activity</p>
+<p>Construct this image</p>
+<p>Use variables to control position</p>
+<p>Post code in slack when finished !</p>
+<p>Algorithm :</p>
+<p>x = 10, y= 30</p>
+<p>draw van, but with variables &amp; expressions for first two parameters</p>
+<p>x = 150, y= 30</p>
+<p>draw van, but with variables &amp; expressions for first two parameters</p>
+<p>What is an iterative approach for solving this problem ?</p>
+</section>
+
+<section id="slide-24" aria-labelledby="slide-24-h">
+<h3 id="slide-24-h">Slide 24: Visual Slide</h3>
+<figure class="doc-fig" aria-label="Slide 24 visual slide"><div class="fig-box"><p><strong>Visual Slide 24:</strong> Slide contains visual diagram or transition graphic without body text.</p></div><figcaption><strong>Figure (Slide 24).</strong> Visual slide content from the original lecture deck.</figcaption></figure>
+</section>
+
+<section id="slide-25" aria-labelledby="slide-25-h">
+<h3 id="slide-25-h">Slide 25: Extra Challenge :</h3>
+<p>Extra Challenge :</p>
+<p>Animation with sleep</p>
+<ul><li>DrawingPanel's sleep method pauses your program for</li></ul>
+<p>a given number of milliseconds.</p>
+<ul><li>You can use sleep to create simple animations.</li></ul>
+<pre><code>import java.awt.*;
+public class BookSleep {
+public static void main(String[] args) {
+DrawingPanel panel = new DrawingPanel(250, 200);
+Graphics g = panel.getGraphics();
+g.setColor(Color.BLUE);
+for (int i = 1; i &lt;= 30; i++) {
+g.fillOval(5 * i, 5 * i, 30, 30);
+panel.sleep(500);
+panel.clear();
+}      }  }</code></pre>
+<ul><li>Try adding sleep commands to loops in past exercises in this chapter</li></ul>
+<p>and watch the panel draw itself piece by piece.</p>
+</section>
+
+<section id="slide-26" aria-labelledby="slide-26-h">
+<h3 id="slide-26-h">Slide 26: Class Activity</h3>
+<p>Class Activity</p>
+<ul><li>Modify the inside of the loop to animate</li></ul>
+<p>something different ! Up to you</p>
+<ul><li>Post in slack</li></ul>
+</section>
+
+<section id="slide-27" aria-labelledby="slide-27-h">
+<h3 id="slide-27-h">Slide 27: Random Class</h3>
+<p>Random Class</p>
+</section>
+
+<section id="slide-28" aria-labelledby="slide-28-h">
+<h3 id="slide-28-h">Slide 28: Random</h3>
+<p>Random</p>
+<p>We have visited Random number generator in Math</p>
+<p>Class</p>
+<p>Java has a Random class to create random numbers</p>
+<p>First import the library: import java.util.Random;</p>
+<p>Similar to Scanner we need to generate an object of</p>
+<p>this class</p>
+<p>Random rand = new Random();</p>
+<p>Then we can use the methods of our object</p>
+<p>Many applications will find the method Math.random() simpler to use</p>
+</section>
+
+<section id="slide-29" aria-labelledby="slide-29-h">
+<h3 id="slide-29-h">Slide 29: Random (Examples)</h3>
+<p>Random (Examples)</p>
+<p>To get random integer between [0, 10]:</p>
+<p>rand.nextInt(11);</p>
+<p>Generate a random number from 1 to 20</p>
+<p>rand.nextInt(20)+1;</p>
+<p>Generate a random number between [min,</p>
+<p>max]</p>
+<p>rand.nextInt(max-min+1) + min</p>
+<p>For other types use nextType</p>
+</section>
+
+<section id="slide-30" aria-labelledby="slide-30-h">
+<h3 id="slide-30-h">Slide 30: Role of Seed</h3>
+<p>Role of Seed</p>
+<p>Pseudorandom number generator:</p>
+<p><a href="https://en.wikipedia.org/wiki/Pseudorandom_number_generat">Course reference link</a></p>
+<p>or</p>
+<p>Seed is the starting value of this algorithm</p>
+<p>Usually system clock in milliseconds are used</p>
+<p>Sometime, we need to generate a same set of random</p>
+<p>numbers</p>
+<p>For this we set the seed</p>
+<p>Random rand = new Random(seed); Or rand.setSeed(seed)</p>
+<p>Random rand = new Random(123); Or rand.setSeed(123)</p>
+</section>
+</section>
+</main>
+</body>
+</html>

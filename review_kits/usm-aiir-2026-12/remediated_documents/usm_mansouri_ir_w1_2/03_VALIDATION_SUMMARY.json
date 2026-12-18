@@ -1,0 +1,52 @@
+{
+  "folder": "usm_mansouri_ir_w1_2",
+  "title": "Introduction to Information Retrieval: Session 2 - Python Refresher",
+  "sessionLabel": "Session 2: Python Refresher",
+  "slideCount": 11,
+  "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%202%20-%20Python%20Refresher.pdf",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 114702,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "passedChecks": 960,
+      "failedChecks": 390
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 11991,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 159614,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 22964,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "mathCount": 4,
+    "mathMlAfAttached": 4,
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": [],
+    "mathSummary": {
+      "equationCount": 4,
+      "failedLabels": 0,
+      "speechArtifacts": 0
+    }
+  }
+}

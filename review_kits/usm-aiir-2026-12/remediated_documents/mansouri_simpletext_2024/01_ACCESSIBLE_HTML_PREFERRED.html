@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIIR Lab Systems for CLEF 2024 SimpleText: Large Language Models for Text Simplification (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.1rem; color: #1e293b; margin-top: 1.35rem; }
+  .subtitle { font-family: system-ui, sans-serif; font-size: 0.98rem; color: #334155; font-style: italic; margin: 0 0 0.5rem; }
+  .authors, .meta-line { font-family: system-ui, sans-serif; font-size: 0.9rem; color: #334155; margin: 0.3rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, sans-serif; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .group-row th { background: #f1f5f9; color: #0b2545; font-weight: 700; text-align: left; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-family: system-ui, sans-serif; font-size: 0.88rem; }
+  .prompt-box { background: #f8fafc; border-left: 4px solid #0f766e; padding: 0.7rem 1rem; margin: 0.8rem 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+  .eq-block { margin: 1rem 0; padding: 0.5rem 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+  .eq-num { font-family: system-ui, sans-serif; font-size: 0.9rem; color: #334155; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .refs li, .footnotes li { margin-bottom: 0.45rem; font-size: 0.9rem; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="paper-header">
+  <p class="kicker">CLEF 2024 Working Notes &middot; CEUR-WS Vol-3740 (pp. 3261&ndash;3273) &middot; AIIR Lab, University of Southern Maine &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>AIIR Lab Systems for CLEF 2024 SimpleText: Large Language Models for Text Simplification</h1>
+  <p class="subtitle">Notebook for the SimpleText Lab at CLEF 2024</p>
+  <p class="authors"><strong>Nicholas Largey</strong>, <strong>Reihaneh Maarefdoust</strong>, <strong>Shea Durgin</strong>, and <strong>Behrooz Mansouri</strong>* (University of Southern Maine, Portland, Maine, USA)</p>
+  <p class="meta-line">*Corresponding author: <a href="mailto:behrooz.mansouri@maine.edu">behrooz.mansouri@maine.edu</a> (<a href="https://cs.usm.maine.edu/~behrooz.mansouri/">cs.usm.maine.edu (~behrooz.mansouri)</a>). Emails: nicholas.largey@maine.edu, reihaneh.maarefdoust@maine.edu, shea.durgin@maine.edu. ORCIDs: 0009-0008-4004-2244 (N. Largey), 0009-0007-4152-8409 (R. Maarefdoust), 0009-0005-8925-5329 (S. Durgin), 0000-0002-0400-9761 (B. Mansouri).</p>
+  <p class="meta-line">CLEF 2024: Conference and Labs of the Evaluation Forum, September 09&ndash;12, 2024, Grenoble, France. CEUR Workshop Proceedings, ISSN 1613-0073. Open access under CC BY 4.0.</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#abstract">Abstract &amp; Keywords</a></li>
+    <li><a href="#sec-1">1. Introduction</a></li>
+    <li><a href="#sec-2">2. Task 1: Retrieving Passages to Include in a Simplified Summary</a></li>
+    <li><a href="#sec-3">3. Task 2: Identifying and Explaining Difficult Concepts</a></li>
+    <li><a href="#sec-4">4. Task 3: Simplify Scientific Text</a></li>
+    <li><a href="#sec-5">5. Conclusion</a></li>
+    <li><a href="#footnotes">Footnotes</a></li>
+    <li><a href="#references">References (14)</a></li>
+    <li><a href="#appendix-a">Appendix A. Prompts</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="abstract" aria-labelledby="abstract-h">
+  <h2 id="abstract-h">Abstract</h2>
+  <p>This paper presents the participation of the Artificial Intelligence and Information Retrieval (AIIR) Lab from the University of Southern Maine in the CLEF 2024 SimpleText Lab. SimpleText has three main Tasks. Five systems are proposed for the first Task, which involves retrieving passages to include in a simplified summary. These systems select candidates using TF-IDF with expanded queries via LLaMA3. The re-ranking is performed using a bi-encoder, a cross-encoder, and LLaMA3. In Task 2, which involves identifying and explaining difficult concepts, three models utilizing LLaMA3 and Mistral are employed. Finally, for Task 3, which focuses on simplifying scientific text, four systems are introduced. Similar to Task 2, LLaMA3 and Mistral are used with different prompting and fine-tuning approaches. The experimental results show the proposed systems in Task 1 are the most effective, and for Tasks 2 and 3 are comparable with other systems proposed in the SimpleText lab.</p>
+  <p><strong>Keywords:</strong> Scientific Text Simplification, Definition Extraction, Large Language Models.</p>
+</section>
+
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Introduction</h2>
+  <p>The CLEF 2024 SimpleText lab <a href="#ref-1">[1]</a> is dedicated to enhancing accessibility to scientific information for all users, encompassing both information retrieval and natural language processing aspects. Unlike traditional text simplification methods, which often target lower literacy levels by making general texts more accessible to younger readers, Scientific Text Simplification has a distinct focus.</p>
+  <p>The Artificial Intelligence and Information Retrieval (AIIR) lab from the University of Southern Maine (USA) participated in three Tasks of the CLEF 2024 SimpleText lab. With advances in large language models (LLMs), our team considered using them for different Tasks, mainly focusing on two models: LLaMA3<sup><a href="#fn-1" id="fnref-1">[1]</a></sup> and Mistral <a href="#ref-2">[2]</a>.</p>
+  <p>SimpleText Task 1 <a href="#ref-3">[3]</a>, Retrieving Passages to Include in a Simplified Summary, aims to retrieve passages from a vast collection of academic abstracts and bibliographic metadata that can aid in understanding this article. These relevant passages should pertain to any of the topics covered in the article. For Task 1, we submitted five runs using different techniques, ranging from cross and bi-encoders to large language models (LLMs) for query expansion and re-ranking.</p>
+  <p>In Task 2 <a href="#ref-4">[4]</a>, Identifying and Explaining Difficult Concepts, the goal is to identify which concepts in scientific abstracts need explanation and contextualization to assist readers in understanding the scientific text. Our team participated in two Subtasks: 2.1) retrieve up to 5 difficult terms in a given passage from a scientific abstract, and 2.2) provide an explanation of these difficult terms. For these Subtasks, in addition to LLaMA3 and Mistral, we used a fine-tuned LLaMA3 model.</p>
+  <p>Finally, Task 3 <a href="#ref-5">[5]</a>, Simplify Scientific Text, tackles the problem of creating simplified versions of sentences taken from scientific abstracts. The input for the systems is popular science articles, queries, and corresponding scientific paper abstracts, all divided into individual sentences. For this Task, we also used a fine-tuned LLaMA3 model, and Mistral as our proposed approaches.</p>
+  <p>The reported results show our proposed systems for all three Tasks have high effectiveness. For Task 1, and Subtask 3.2 our proposed models were the most effective ones, while for Task 2, and Subtask 3.1, they are comparable to the leading systems. In the next sections, we will describe our systems for each Task, followed by evaluation results and analysis.</p>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Task 1: Retrieving Passages to Include in a Simplified Summary</h2>
+  <p>This section first describes the data for Task 1 <a href="#ref-3">[3]</a>. Then we describe our five proposed systems. Finally, we will provide the results and analysis.</p>
+
+  <h3>2.1. Topic and Collection</h3>
+  <p>As described by the organizers, the topics for this Task are from two resources: 1) the tech section of The Guardian<sup><a href="#fn-2" id="fnref-2">[2]</a></sup> newspaper (topics G01 to G20), and 2) TechXplore<sup><a href="#fn-3" id="fnref-3">[3]</a></sup> website (topics T01 to T20). Each topic represents a query selected from one of these resources. For instance, for the topic &lsquo;G13.1&rsquo;, the query is &ldquo;digital marketing&rdquo;, with its context being an article titled &ldquo;Baffled by digital marketing? Find your way out of the maze&rdquo;, from The Guardian. Participants have access to the whole article, its title, and the query.</p>
+  <p>The main corpus consists of a large set of scientific abstracts and associated metadata in the field of computer science and engineering. The 12th version of the Citation Network Dataset <a href="#ref-6">[6]</a>, released in 2020, provides this data extracted from DBLP, ACM, MAG (Microsoft Academic Graph), and other sources. It contains 4,894,083 bibliographic references published before 2020, 4,232,520 English abstracts, 3,058,315 authors with affiliations, and 45,565,790 ACM citations.</p>
+
+  <h3>2.2. Proposed Models</h3>
+  <p>AIIR Lab submitted five runs, of which three participated in the pooling and assessment process. Here, we explain each of our proposed approaches:</p>
+  <ul>
+    <li><strong>Query Expansion with LLaMA3, Search with Bi-Encoder/Cross-Encoder (LLaMA Bi-Encoder/CrossEncoder):</strong> For Task 1, input queries are short keyword terms (e.g., &ldquo;drones&rdquo;, &ldquo;advertising&rdquo;, &ldquo;gene editing&rdquo;) selected from technical articles. To contextualize and potentially expand these queries, we consider their related articles and leverage LLaMA3<sup><a href="#fn-4" id="fnref-4">[4]</a></sup> for query reformulation/expansion. Following the approach proposed by Anand et al. <a href="#ref-7">[7]</a>, we provide the query and the article to the model, and use the system prompt for query rewriting/expansion shown in <a href="#tab-9">Table 9</a> in the Appendix. Using our system prompt, we then pass the query, the related article title, and context to LLaMA3 and expand the initial query. <a href="#tab-1">Table 1</a> shows examples of expanded queries. After this step, we use TF-IDF from PyTerrier <a href="#ref-8">[8]</a> with default parameters to get the top-5000 results for each expanded query. We then re-rank the candidates using two architectures of SentenceBERT <a href="#ref-9">[9]</a>: bi- and cross-encoder. For the bi-encoder, we use <code>all-mpnet-base-v2</code> due to its demonstrated effectiveness in capturing semantic similarity between queries and documents across various information retrieval Tasks. This model is used without further fine-tuning. The input query for the bi-encoder combines the initial query, related article title, and LLaMA-expanded query. We consider the title and abstract of each passage as the document for comparison with the query. For our second run, based on observations from previous lab participation <a href="#ref-10">[10]</a>, we fine-tune a cross-encoder model, <code>ms-marco-MiniLM-L-6-v2</code>. For fine-tuning, we use the data from previous years of the SimpleText lab, splitting into 90% training and 10% validation sets. We fine-tune the model for 25 epochs, choosing the hyperparameters with the highest MRR@10 (Mean Reciprocal Rank) on the validation set. The input queries were fed to this model as <code>InitialQuery + [TOP] + Article's Title + [CON] + ExpandedQuery</code>, where the initial query is the query specified by the organizers, the Article&rsquo;s Title corresponds to the topic text, and the ExpandedQuery is the context generated by LLaMA3. For example, the input query for topic G11.1 would be: <code>drones + [TOP] + UK wants new drones in wake of Azerbaijan military success + [CON] + UK military drones Nagorno-Karabakh conflict Azerbaijan Armenia</code>. Documents in the collection are represented as <code>title + [ABS] + abstract</code>. In our fine-tuning process, three special tokens <code>{TOP, CON, ABS}</code> are included to separate different text types. After fine-tuning the cross-encoder model, we re-rank the top-100 results retrieved by the bi-encoder model.</li>
+    <li><strong>Re-ranking with LLaMA (LLaMA Re-Ranker):</strong> While we used LLaMA3 for query expansion for our two first runs, for our next two runs, we used it as a pairwise re-ranker. Following the approach proposed by Qin et al. <a href="#ref-11">[11]</a>, we used a system prompt for pair-wise re-ranking shown in <a href="#tab-9">Table 9</a> (Appendix). Two variations of this architecture were implemented, differing in the user message provided to LLaMA3. In one version, the user message included the query, related article title, and context generated from the previous runs (i.e., the expanded query from LLaMA3). The other version omitted the context. Essentially, LLaMA3 was tasked with determining which of the two documents was more relevant to the query based on the provided information. We re-ranked the top-100 candidates retrieved by the bi-encoder model. Since LLaMA3&rsquo;s outputs in this context might not be suitable for direct confidence scores, we assigned a simple ranking based on enumeration. The highest-ranked document received a score of 100, with scores decreasing by 1 for lower ranks.</li>
+    <li><strong>Fine-Tuned Cross-Encoder combined with ElasticSearch (CERRF):</strong> Our last run leverages ElasticSearch, provided by the organizers. We first retrieve the top-100 results for each topic using a combination of the query and topic text. Subsequently, we re-rank these results using a fine-tuned cross-encoder <code>ms-marco-MiniLM-L-6-v2</code>. For fine-tuning, the training data from previous labs was used. We represented each input query as <code>&lt;query&gt; [QSP] &lt;topic text&gt;</code>, while the papers were represented as <code>&lt;title&gt; [TSP] &lt;abstract&gt;</code>. Here, <code>[QSP]</code> and <code>[TSP]</code> are special tokens separating the query text from the topic text and the paper title from its abstract, respectively. To select optimal hyperparameters, topics G10 and G11 were chosen for validation. The 2023 test set was used for the final evaluation. After hyperparameter selection, the model was fine-tuned on all available training topics. In addition to the cross-encoder approach, we also perform a separate retrieval using ElasticSearch with only the query (without the topic text). The results from both methods are then combined using the modified Reciprocal Rank Fusion (MRRF) technique <a href="#ref-12">[12]</a> as Equation (1), where <span class="eq-inline" role="math" aria-label="d" data-allo-latex="d" data-allo-spoken="d"><math aria-label="d" alttext="d"><mi>d</mi></math></span> is the document, <span class="eq-inline" role="math" aria-label="s sub m" data-allo-latex="s_m" data-allo-spoken="s sub m"><math aria-label="s sub m" alttext="s sub m"><msub><mi>s</mi><mi>m</mi></msub></math></span> and <span class="eq-inline" role="math" aria-label="r sub m" data-allo-latex="r_m" data-allo-spoken="r sub m"><math aria-label="r sub m" alttext="r sub m"><msub><mi>r</mi><mi>m</mi></msub></math></span> are the model&rsquo;s similarity score and the rank, respectively. The underlying principle of MRRF is that documents ranked highly by both retrieval methods are likely more relevant than those ranked highly by only one method.</li>
+  </ul>
+
+  <div class="eq-block" id="eq-1">
+    <div><span class="eq-display" role="math" aria-label="R R F sub score of open paren d is a member of D close paren equals the sum over m is a member of M of the fraction with numerator s sub m of d and denominator 60 plus r sub m of d" data-allo-latex="RRF_{\text{score}}(d \in D) = \sum_{m \in M} \frac{s_m(d)}{60 + r_m(d)}" data-allo-spoken="R R F sub score of open paren d is a member of D close paren equals the sum over m is a member of M of the fraction with numerator s sub m of d and denominator 60 plus r sub m of d"><math display="block" class="tml-display" style="display:block math;" aria-label="R R F sub score of open paren d is a member of D close paren equals the sum over m is a member of M of the fraction with numerator s sub m of d and denominator 60 plus r sub m of d" alttext="R R F sub score of open paren d is a member of D close paren equals the sum over m is a member of M of the fraction with numerator s sub m of d and denominator 60 plus r sub m of d"><mrow><mi>R</mi><mi>R</mi><msub><mi>F</mi><mtext>score</mtext></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo>∈</mo><mi>D</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>m</mi><mo>∈</mo><mi>M</mi></mrow></munder></mrow><mfrac><mrow><msub><mi>s</mi><mi>m</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mrow><mn>60</mn><mo>+</mo><msub><mi>r</mi><mi>m</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></mfrac></mrow></math></span></div>
+    <span class="eq-num">(1)</span>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tab-1">
+      <caption><strong>Table 1.</strong> Query rewriting/expansion using LLaMA3.</caption>
+      <thead>
+        <tr><th scope="col">Initial Query</th><th scope="col">Expanded Query</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">drones</th><td>UK military drones Nagorno-Karabakh conflict Azerbaijan Armenia</td></tr>
+        <tr><th scope="row">advertising</th><td>advertising digital marketing channels</td></tr>
+        <tr><th scope="row">gene editing</th><td>Gene editing Crispr therapy diseases treatment prospects</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2.3. Experimental Results and Analysis</h3>
+  <p><a href="#tab-2">Table 2</a> shows the effectiveness of our proposed models, reported by the organizers. Except for P@20, the <code>LLaMABiEncoder</code> achieves the highest effectiveness across all measures. Another aspect evaluated in Task 1 is credibility and text complexity, for which the results from our systems are shown in <a href="#tab-3">Table 3</a>.</p>
+
+  <div class="table-wrap">
+    <table id="tab-2">
+      <caption><strong>Table 2.</strong> AIIR Lab systems results for CLEF 2024 SimpleText Task 1 on the test Qrels (G01.C1&ndash;G10.C1 and T06&ndash;T11).</caption>
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col">MRR</th>
+          <th scope="col">P@10</th>
+          <th scope="col">P@20</th>
+          <th scope="col">NDCG@10</th>
+          <th scope="col">NDCG@20</th>
+          <th scope="col">Bpref</th>
+          <th scope="col">MAP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">LLaMABiEncoder</th><td>0.9444</td><td>0.8167</td><td>0.5517</td><td>0.6170</td><td>0.5166</td><td>0.3559</td><td>0.2304</td></tr>
+        <tr><th scope="row">LLaMAReranker2</th><td>0.9300</td><td>0.7933</td><td>0.5417</td><td>0.5943</td><td>0.5004</td><td>0.3495</td><td>0.2177</td></tr>
+        <tr><th scope="row">LLaMAReranker</th><td>0.8944</td><td>0.7967</td><td>0.5583</td><td>0.5889</td><td>0.5011</td><td>0.3541</td><td>0.2200</td></tr>
+        <tr><th scope="row">LLaMACrossEncoder</th><td>0.7975</td><td>0.6933</td><td>0.5100</td><td>0.4745</td><td>0.4240</td><td>0.3404</td><td>0.1970</td></tr>
+        <tr><th scope="row">CERRF</th><td>0.7264</td><td>0.5033</td><td>0.4000</td><td>0.3584</td><td>0.3239</td><td>0.2204</td><td>0.1309</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tab-3">
+      <caption><strong>Table 3.</strong> Evaluation of AIIR Lab systems for complexity and credibility in Task 1 (over all 176 queries).</caption>
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col">Avg. # Refs</th>
+          <th scope="col">Avg. Sentence Length</th>
+          <th scope="col">Avg. Syllables per Word</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">LLaMABiEncoder</th><td>9.5</td><td>31.0</td><td>1.865</td></tr>
+        <tr><th scope="row">LLaMAReranker2</th><td>8.6</td><td>20.9</td><td>1.707</td></tr>
+        <tr><th scope="row">LLaMAReranker</th><td>8.8</td><td>22.1</td><td>1.772</td></tr>
+        <tr><th scope="row">LLaMACrossEncoder</th><td>10.0</td><td>30.6</td><td>1.890</td></tr>
+        <tr><th scope="row">CERRF</th><td>10.6</td><td>22.0</td><td>1.895</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Looking at the <code>LLaMABiEncoder</code> results, for only 10% of topics, the MRR value is not 1. The lowest MRR is for the topic &lsquo;G02.C1&rsquo;, at 0.33 (P@10 of 0.7). For this topic, the query text by the organizers is defined as &ldquo;concerns related to the handling of sensitive information by voice assistants&rdquo;. With LLaMA3, the expanded query is &ldquo;voice assistants handling sensitive information concerns Apple Siri recordings&rdquo;, which does not seem to add any new useful terms to the original query. The top retrieved result for this topic is an article titled &ldquo;Poster: A First Look at the Privacy Risks of Voice Assistant Apps.&rdquo;, assessed as non-relevant. For topics like &lsquo;T11.1&rsquo; the original query &ldquo;character relationship&rdquo; is expanded to &ldquo;character relationship network map The Witcher&rdquo;, helping find more relevant results, leading to MRR and P@10 of 1.</p>
+  <p>Comparing our LLaMA3 re-ranking approach system, <code>LLaMAReranker2</code> against <code>LLaMABiEncoder</code>, there is no significant difference between the two systems, using Two-sided Paired Student&rsquo;s t-Test (<span class="eq-inline" role="math" aria-label="p equals 0.05" data-allo-latex="p = 0.05" data-allo-spoken="p equals 0.05"><math aria-label="p equals 0.05" alttext="p equals 0.05"><mrow><mi>p</mi><mo>=</mo><mn>0.05</mn></mrow></math></span>). Interestingly, both models have the same topics for which they did not achieve MRR of 1. For topic &lsquo;G02.C1&rsquo;, the MRR drops to 0.2 with <code>LLaMAReranker2</code> (P@10 of 0.3). Investigating the results for this topic, LLaMA3 gave higher ranks to articles that have only titles (abstract missing) such as the article titled &ldquo;Examining the Use of Voice Assistants: A Value-Focused Thinking Approach&rdquo;. With the article&rsquo;s abstract missing, these articles are assessed as non-relevant. Overall, using LLaMA3 for either re-ranking or query expansion showed similar effectiveness, while re-ranking with a bi-encoder proved more efficient.</p>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Task 2: Identifying and Explaining Difficult Concepts</h2>
+  <p>This section describes the data for Task 2 <a href="#ref-4">[4]</a>, our proposed models, and evaluation results. We rely on LLaMA3 and Mistral <a href="#ref-2">[2]</a> language models and propose three systems for Subtasks 1 and 2.</p>
+
+  <h3>3.1. Training and Test Data</h3>
+  <p>For Task 2, 576 sentences from 115 documents are provided for training. For these sentences, 2,590 annotated difficult terms are available. Subtask 2.2 leverages a dataset of 501 sentences across 55 documents, containing 2,006 explanations and 1,521 definitions. These documents are selected from high-ranked abstracts to the requests of Task 1. Participants are asked to detect difficult terms, along with the difficulty level for Subtask 2.1, and provide definitions and explanations of detected difficult terms for Subtask 2.2 <a href="#ref-1">[1]</a>.</p>
+
+  <h3>3.2. Proposed Models</h3>
+  <p>Our team participated in Task 2 with three proposed systems based on LLaMA3 and Mistral. Here we describe our models:</p>
+  <ul>
+    <li><strong>LLaMA:</strong> Our first model uses LLaMA3-8B-Instruct, using a system prompt to instruct the model to act as a knowledgeable high school student (details in <a href="#tab-10">Table 10</a>). This prompt achieved the best performance among those studied on the training data. We process each sentence from the test set using the following user message:
+      <div class="prompt-box">For the sentence: SENTENCE, what are difficult terms (one to five consecutive terms)? What is the difficulty level? Your output is term or terms: difficulty level (e, m, or d). Do not provide explanation, just give the answer.</div>
+      where <code>SENTENCE</code> represents the actual sentence. We specify the output format, as LLaMA can add unnecessary information. After identifying difficult terms, we again utilize LLaMA to generate definitions and explanations. As shown in <a href="#tab-10">Table 10</a>, we instruct LLaMA to act as a technician with knowledge of technical terms and request definitions and explanations. The following user message is used for this step:
+      <div class="prompt-box">You have identified term &ldquo;TERM&rdquo; in the sentence: &ldquo;SENTENCE&rdquo; as an unclear term. Provide its definition and explain what it is. The output should be like: Definition: Give definition here, Explanation: Give explanation here</div>
+      where <code>TERM</code> represents the term identified earlier and <code>SENTENCE</code> is the sentence it originated from.</li>
+    <li><strong>LLaMA Fine-tuned (LLaMAFT):</strong> Our second approach is based on prompt engineering and reinforcement learning with human feedback to improve the quality of outputs generated by the LLaMA model. We designed several models to enhance the feedback loop, ultimately aiming for better results. Our exploration resulted in four distinct models (M0, M1, M2, and M3), shown in <a href="#fig-1">Figure 1</a>. Our models differ in how the user and system messages are sent to LLaMA. <a href="#tab-11">Table 11</a> shows the order of prompts used for each model. Each model mainly follows a two-step process:
+      <ul>
+        <li><strong>Step 1:</strong> After instructing the model based on the prompts in <a href="#tab-11">Table 11</a>, the user message is based on the sentence and in some cases, by incorporating human-annotated data (output) from training data. This output represents the desired outcome for the Task, including identified difficult terms and their corresponding definitions and explanations.</li>
+        <li><strong>Step 2:</strong> Using the generated result by LLaMA from Step 1, and a new user prompt, a second round of results is produced.</li>
+      </ul>
+      Each model was studied with different combinations of training data and prompts. Through our experiments, Model M3 outperformed other approaches and was used as our second run.</li>
+    <li><strong>Mistral:</strong> Similar to our LLaMA3-based model, our approach with Mistral-7B leverages a system prompt (details in <a href="#tab-10">Table 10</a>). This prompt instructs Mistral to identify difficult terms. We process training examples through a series of prompts and responses with Mistral to achieve this. <a href="#fig-2">Figure 2</a> illustrates the process in which we present several ground truths to the model. The examples used in the figure come from the training data, and <code>SENTENCE</code> represents the test sentence being analyzed. After detecting the difficult terms, we use a similar system prompt (shown in <a href="#tab-10">Table 10</a>) as our first model to generate definitions and explanations of difficult terms with Mistral.</li>
+  </ul>
+
+  <div class="paper-fig" id="fig-1" role="region" aria-label="Figure 1: Four studied two-step LLaMA3 prompting approaches M0, M1, M2, and M3 for Task 2">
+    <p><strong>Figure 1.</strong> Our studied approaches for using LLaMA3 for Task 2. <code>Sentence</code> represents the input sentences for which difficult terms should be extracted and defined. The <code>Output</code> shows human-annotated data, including the extracted terms, their definitions, and explanations. Four different approaches were studied: M0 passes <code>(Sentence_i, Output_i)</code> in Step 1 then <code>Sentence_i</code> in Step 2; M1 passes <code>Sentence_i</code> in Step 1 then <code>(Sentence_i, Output_i)</code> in Step 2; M2 passes <code>Sentence_j</code> in Step 1 then <code>(Output_j, Sentence_i)</code> in Step 2; M3 passes <code>(Sentence_j, Output_j)</code> in Step 1 then <code>Sentence_i</code> in Step 2. Model M3&rsquo;s consistent high-quality performance on the training data makes it the preferred choice for further evaluation and testing phases.</p>
+  </div>
+
+  <div class="paper-fig" id="fig-2" role="region" aria-label="Figure 2: Few-shot conversation prompt sequence used with Mistral for Subtask 2.1 to extract difficult terms">
+    <p><strong>Figure 2.</strong> Prompts used for Subtask 2.1 to extract difficult terms. The <code>SENTENCE</code> represents the test sentence passed to Mistral, and the final response from Mistral provides the identified difficult terms.</p>
+    <div class="prompt-box">
+      User: [system message]<br>
+      Assistant: Okay, pass the sentence.<br>
+      User: CRISPR-Cas is a tool that is widely used for gene editing.<br>
+      Assistant: CRISPR-Cas; difficulty: d<br>
+      User: Here is another one: This technique was implemented inside a Personal Digital Assistant (PDA) portable device.<br>
+      Assistant: technique: e, personal digital assistant: d, portable device: m<br>
+      User: Now do the same for this sentence: SENTENCE
+    </div>
+  </div>
+
+  <h3>3.3. Experimental Results and Analysis</h3>
+  <p>Our proposed systems results on the test set are summarized in <a href="#tab-4">Table 4</a>. For each run, the organizers reported:</p>
+  <ul>
+    <li>Recall of all the terms, independently from the level of difficulty</li>
+    <li>Precision of all the terms, independently from the level of difficulty</li>
+    <li>Recall of the difficult terms</li>
+    <li>Precision of the difficult terms</li>
+    <li>BLEU score computed for bigrams</li>
+  </ul>
+
+  <div class="table-wrap">
+    <table id="tab-4">
+      <caption><strong>Table 4.</strong> AIIR Lab systems results for CLEF 2024 SimpleText Task 2.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col">Recall</th>
+          <th scope="col">Precision</th>
+          <th scope="col">Rec_Difficult</th>
+          <th scope="col">Prec_Difficult</th>
+          <th scope="col">BLEU</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Mistral</th><td>0.41</td><td>0.69</td><td>0.19</td><td>0.49</td><td>0.13</td></tr>
+        <tr><th scope="row">LLaMA</th><td>0.28</td><td>0.65</td><td>0.26</td><td>0.67</td><td>0.15</td></tr>
+        <tr><th scope="row">LLaMAFT</th><td>0.01</td><td>0.99</td><td>0.00</td><td>1.00</td><td>0.12</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tab-5">
+      <caption><strong>Table 5.</strong> Extracted difficult terms with their difficulty levels for sentence ID &lsquo;G08.1_2972302621_1&rsquo; from SimpleText 2024. Letters &lsquo;d&rsquo;, &lsquo;m&rsquo;, and &lsquo;e&rsquo; show difficult, medium, and easy terms, respectively.</caption>
+      <thead>
+        <tr>
+          <th scope="colgroup" colspan="2">Ground-truth</th>
+          <th scope="colgroup" colspan="2">Mistral</th>
+          <th scope="colgroup" colspan="2">LLaMA</th>
+        </tr>
+        <tr>
+          <th scope="col">Term</th><th scope="col">Difficulty</th>
+          <th scope="col">Term</th><th scope="col">Difficulty</th>
+          <th scope="col">Term</th><th scope="col">Difficulty</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">cryptocurrency</th><td>m</td><td>cryptocurrency</td><td>d</td><td>cryptocurrency</td><td>d</td></tr>
+        <tr><th scope="row">digital currency</th><td>m</td><td>digital currency</td><td>m</td><td>digital currency</td><td>m</td></tr>
+        <tr><th scope="row">capital management</th><td>m</td><td>capital management</td><td>m</td><td>derivatives</td><td>m</td></tr>
+        <tr><th scope="row">nonmonetary applications</th><td>d</td><td>nonmonetary applications</td><td>m</td><td>&ndash;</td><td>&ndash;</td></tr>
+        <tr><th scope="row">financial transactions</th><td>e</td><td>financial transactions</td><td>e</td><td>&ndash;</td><td>&ndash;</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Our proposed Mistral approach provided better results compared to LLaMA3. Providing an example, for the sentence &ldquo;Cryptocurrency was built initially as a possible implementation of digital currency, then various derivatives were created in a variety of fields such as financial transactions, capital management, and even nonmonetary applications.&rdquo; (sentence ID: <code>G08.1_2972302621_1</code>), <a href="#tab-5">Table 5</a> shows the ground-truth, and the results generated by Mistral and LLaMA, for Subtask 2.1. As can be seen, LLaMA tends to extract fewer terms for each sentence, leading to lower recall; however, the precision for correctly identifying difficulty level is higher.</p>
+  <p>Another interesting aspect of Task 2 is duplicate sentences. The organizers have provided repeated sentences to study whether LLMs provide the same results. Our results show while Mistral mostly produces the same responses, LLaMA3 responses seem to differ each time. For a short sentence, &ldquo;This is especially true for self-driving vehicles deployed in public transport services.&rdquo;, LLaMA3 once extracts the terms &lsquo;self-driving&rsquo;, &lsquo;vehicles&rsquo;, &lsquo;public transport&rsquo; and the next time extracts &lsquo;self-driving&rsquo;, &lsquo;deployed&rsquo;. Mistral extracted terms, however, remained the same.</p>
+  <p><strong>Note on LLaMAFT Run:</strong> We have identified a mistake while submitting this run. Our studies for different models (M0 to M3) used a two-stage process of first identifying the difficult terms and then generating the definitions. In our submitted model for the test data, we mistakenly used a single prompt for all the Subtasks. Upon correction, including previous related documents and human answers improved the results (Precision: 0.28, Recall: 0.41).</p>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Task 3: Simplify Scientific Text</h2>
+  <p>This section describes the data, proposed models, and evaluation results for Task 3 <a href="#ref-5">[5]</a>. LLaMA3-8B-Instruct and Mistral were utilized for both Subtasks 3.1 and 3.2.</p>
+
+  <h3>4.1. Topic and Collection</h3>
+  <p>The training data consists of a collection of parallel text passages (source and simplified versions). These simplified sentences are directly created from original scientific abstracts in the DBLP Citation Network Dataset for Computer Science, Google Scholar, and PubMed articles on Health and Medicine (all from 2023). The dataset includes 648 sentences for training and 245 sentences for testing. The simplification process involved either master&rsquo;s students in Technical Writing and Translation or a team of a computer scientist and a professional translator (native English speaker). An example of this source (original) and target (simplified) sentence pair is provided in <a href="#tab-6">Table 6</a>.</p>
+
+  <div class="table-wrap">
+    <table id="tab-6">
+      <caption><strong>Table 6.</strong> Task 3.1 training data example. The source shows the input sentence, and the target is its simplified version.</caption>
+      <thead>
+        <tr><th scope="col">Field</th><th scope="col">Content</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">snt_id</th><td><code>G06.2_855132903_1</code></td></tr>
+        <tr><th scope="row">source</th><td>In this paper we present queuing-theoretical methods for the modeling, analysis, and control of autonomous mobility-on-demand MOD systems wherein robotic, self-driving vehicles transport customers within an urban environment and rebalance themselves to ensure acceptable quality of service throughout the network.</td></tr>
+        <tr><th scope="row">target</th><td>Queuing models are used for autonomous mobility-on-demand MOD systems. A queuing model is constructed so that queue lengths and waiting time can be predicted. In MOD systems, robotic, self-driving vehicles transport customers within an urban environment and rebalance themselves to ensure quality of service.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>4.2. Proposed Models</h3>
+  <p>AIIR Lab submitted a total of four runs for both Subtasks 3.1 (sentence-level) and 3.2 (abstract-level). Three of the runs utilized a fine-tuned LLaMA3-8B model and one used Mistral, with prompt engineering. Our proposed approaches are as follows:</p>
+  <ul>
+    <li><strong>Prompt Engineering with Instruction-tuned LLaMA3-8B:</strong> Our first three runs for this Task utilized LLaMA3-8B which was instruction-tuned with the provided training data for both the sentence and abstract levels. We used a split of 90:10 for training and validation. For instruction tuning with LLaMA, we used Quantized Low-Rank Adaptation (QLoRA). QLoRA, as shown in <a href="#fig-3">Figure 3</a>, is a method used for fine-tuning processes to reduce the amount of memory required and computational cost <a href="#ref-13">[13]</a>. The model&rsquo;s weights are first converted from 16-bit floating point numbers to 4-bit NormalFloat. These reduced-size weight matrices are then approximated to low-rank matrices by reducing the number of parameters, speeding up computation time, and reducing the data footprint. These 4-bit embeddings then utilize NVIDIA&rsquo;s unified memory feature, which allows for automatic paging optimization before updating the weights. This paging optimization allows for the CPU RAM to be accessed by the GPU directly for page-to-page transferring, preventing the possibility of running out of GPU memory space as long as sufficient system memory is available. During the training process, the data was first run through QLoRA for the token embeddings to be resized. The hyperparameters are set as follows: an alpha of 32, a dropout of 0.1, a Task type of <code>CAUSAL_LM</code> (written <code>CASUAL_LM</code> in the original paper), and an R-value of 8. The output data was then fed to LLaMA3-8B with the hyperparameters of a learning rate of <span class="eq-inline" role="math" aria-label="10 to the negative 4 power" data-allo-latex="10^{-4}" data-allo-spoken="10 to the negative 4 power"><math aria-label="10 to the negative 4 power" alttext="10 to the negative 4 power"><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>4</mn></mrow></msup></math></span>, a <code>paged_adam_32</code> optimization function, 20 epochs, and a batch size of 8. As shown in <a href="#tab-6">Table 6</a>, each entry for the data is paired into source and target values. We passed training data for LLaMA3 instruction-tuning as: <code>"Instruction: " + [P] + " Input: " + [S] + " Response: " + [T]</code>, where prompt (P), for all training samples, was the one used for Run 1 (<a href="#tab-12">Table 12</a>). The source (S) and target (T) values are the output token embeddings from QLoRA. We believe this gives LLaMA3 a better understanding of the linguistic styles in the desired target simplifications. For prompt engineering, we focused on the average FKGL (Flesch-Kincaid Grade Level) score for the provided test sentences and abstracts. The data was passed into our instruction-tuned model and an FKGL score was averaged at the end of each run.</li>
+    <li><strong>Mistral (RUN4):</strong> Using Mistral 7B, we used the system prompt as shown in <a href="#tab-12">Table 12</a>. We then used three sample sentences from training data, along with their simplified versions, to provide examples for Mistral. As our final user message, we passed the test sentence/abstract to Mistral with the prompt:
+      <div class="prompt-box">Now do the same for this text, simplify by explaining technical terms or replacing them with easier words without removing context: TEXT</div>
+      where <code>TEXT</code> is the input sentence/abstract. <strong>Note:</strong> While submitting this run, we only evaluated the model on the training data by mistake. Therefore, this run was excluded from the evaluation.</li>
+  </ul>
+
+  <div class="paper-fig" id="fig-3" role="region" aria-label="Figure 3: QLoRA 16-bit to 4-bit NormalFloat embedding quantization and paged optimizer pipeline between GPU and CPU">
+    <p><strong>Figure 3.</strong> QLoRA embedding and paging pipeline: 16-bit Tokenized Word Embedding Matrices are quantized via QLoRA into 4-bit Embeddings, updated by a 4-bit Paged Optimizer with automatic memory paging to and from CPU RAM.</p>
+  </div>
+
+  <h3>4.3. Experimental Results and Analysis</h3>
+  <p>Task 3 results are evaluated based on several metrics, with SARI <a href="#ref-14">[14]</a> score against the human reference simplifications as the main measure. <a href="#tab-7">Table 7</a> shows our results for both Subtasks 3.1 (sentence-level) and 3.2 (abstract-level). While for Subtask 3.1, our team runs are ranked second in terms of SARI score, we achieved the highest SARI score for Subtask 3.2 between the participating teams. For the level of text complexity, the FKGL readability measure is used. Compared to the references, our models have high compression ratios and sentence splits, as LLaMA&rsquo;s outputs are lengthier. An example of this is shown in <a href="#tab-8">Table 8</a>, where our simplified version of the original input text is compared against the ground-truth for Subtask 3.1.</p>
+  <p>For Subtask 3.1, all LLaMA3&rsquo;s SARI scores fell within a <span class="eq-inline" role="math" aria-label="plus or minus 0.82" data-allo-latex="\pm 0.82" data-allo-spoken="plus or minus 0.82"><math aria-label="plus or minus 0.82" alttext="plus or minus 0.82"><mrow><mo form="prefix" stretchy="false">±</mo><mn>0.82</mn></mrow></math></span> difference from one another. The SARI scores for Subtask 3.2 were similar to Subtask 3.1, in that they varied by a relatively narrow margin of <span class="eq-inline" role="math" aria-label="plus or minus 1.25" data-allo-latex="\pm 1.25" data-allo-spoken="plus or minus 1.25"><math aria-label="plus or minus 1.25" alttext="plus or minus 1.25"><mrow><mo form="prefix" stretchy="false">±</mo><mn>1.25</mn></mrow></math></span>. The original sentences have an FKGL of 13&ndash;14 corresponding to a university-level text, with the reference scores being 8.86 for Subtask 3.1 and 8.91 for Subtask 3.2. Our FKGL results for all runs in both Tasks fell within the 8.39 to 10.33 FKGL range, with our Run 1 scores being 0.47 points below for Task 3.1 and 0.16 points above for Task 3.2 compared to the reference FKGL score.</p>
+
+  <div class="table-wrap">
+    <table id="tab-7">
+      <caption><strong>Table 7.</strong> AIIR Lab systems results for CLEF 2024 SimpleText Task 3.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="colgroup" colspan="3">Subtask 3.1</th>
+          <th scope="colgroup" colspan="3">Subtask 3.2</th>
+        </tr>
+        <tr>
+          <th scope="col">System Run</th>
+          <th scope="col">FKGL</th><th scope="col">SARI</th><th scope="col">BLEU</th>
+          <th scope="col">FKGL</th><th scope="col">SARI</th><th scope="col">BLEU</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">LLaMA3-8B Run 1</th><td>8.39</td><td>40.58</td><td>7.53</td><td>9.07</td><td>43.44</td><td>11.73</td></tr>
+        <tr><th scope="row">LLaMA3-8B Run 3</th><td>9.47</td><td>40.36</td><td>6.26</td><td>10.17</td><td>43.21</td><td>11.03</td></tr>
+        <tr><th scope="row">LLaMA3-8B Run 2</th><td>10.33</td><td>39.76</td><td>5.46</td><td>10.22</td><td>42.19</td><td>7.99</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tab-8">
+      <caption><strong>Table 8.</strong> Our results for sentence-level simplification for sentence ID &lsquo;G01.1_1552637960_1&rsquo; in Subtask 3.1.</caption>
+      <thead>
+        <tr><th scope="col">Simplification System</th><th scope="col">Text / Simplified Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Original text</th><td>The goal of the MOST project is to develop a novel, inexpensive, easy-to-use digital talking device for blind and visually impaired users based on off-the-shelf handheld computers (Personal Digital Assistant).</td></tr>
+        <tr><th scope="row">Ground-truth</th><td>The goal of the MOST project is to create a new talking device for blind people.</td></tr>
+        <tr><th scope="row">LLaMA3-8B Run 1</th><td>The MOST project aims to create a simple, affordable, and easy-to-use digital talking device for blind and visually impaired people using ordinary handheld computers.</td></tr>
+        <tr><th scope="row">LLaMA3-8B Run 2</th><td>The goal of the MOST project is to create a simple, affordable, and easy-to-use digital device that can talk to blind and visually impaired people using handheld computers.</td></tr>
+        <tr><th scope="row">LLaMA3-8B Run 3</th><td>The MOST project aims to create a simple, affordable, and user-friendly digital talking device for blind and visually impaired people using common handheld computers.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="sec-5" aria-labelledby="sec-5-h">
+  <h2 id="sec-5-h">5. Conclusion</h2>
+  <p>AIIR lab participated in SimpleText CLEF 2024 lab Tasks 1 to 3, relying on large language models, namely LLaMA3 and Mistral. In Task 1, we submitted five runs leveraging LLaMA for query expansion, TF-IDF for candidate selection, and both bi-encoder and fine-tuned cross-encoder models for re-ranking. We also explored LLaMA for re-ranking within this Task. Our bi-encoder model and LLaMA re-ranker models were the most effective systems among the participating teams. For Task 2, we had three runs, using LLaMA and Mistral. Our Mistral-based model provided better effectiveness compared to LLaMA, providing higher recall and precision in detecting difficult terms. However, LLaMA model was better at detecting difficulty levels. Finally, for Task 3, we participated in both Subtasks, submitting four runs that employed LLaMA and Mistral. Our LLaMA models had high SARI scores for Subtasks 3.1 and 3.2. For future work, we aim to explore large language models further for these Tasks, incorporating techniques such as chain-of-thoughts to study the effectiveness of these models for the related Tasks.</p>
+</section>
+
+<section id="footnotes" aria-labelledby="footnotes-h">
+  <h2 id="footnotes-h">Footnotes</h2>
+  <ol class="footnotes">
+    <li id="fn-1">Meta LLaMA3 repository: <a href="https://github.com/meta-llama/llama3">GitHub: meta-llama/llama3</a> <a href="#fnref-1" aria-label="Back to footnote 1">&uarr;</a></li>
+    <li id="fn-2">The Guardian Technology section: <a href="https://www.theguardian.com/uk/technology">theguardian.com (technology)</a> <a href="#fnref-2" aria-label="Back to footnote 2">&uarr;</a></li>
+    <li id="fn-3">TechXplore: <a href="https://techxplore.com/">techxplore.com</a> <a href="#fnref-3" aria-label="Back to footnote 3">&uarr;</a></li>
+    <li id="fn-4">We used the Meta-LLaMA3-8B-Instruct model from HuggingFace. <a href="#fnref-4" aria-label="Back to footnote 4">&uarr;</a></li>
+  </ol>
+</section>
+
+<section id="references" aria-labelledby="refs-h">
+  <h2 id="refs-h">References</h2>
+  <ol class="refs">
+    <li id="ref-1">L. Ermakova, et al., Overview of CLEF 2024 SimpleText track on improving access to scientific texts, in: L. Goeuriot, et al. (Eds.), <em>Experimental IR Meets Multilinguality, Multimodality, and Interaction. Proceedings of the Fifteenth International Conference of the CLEF Association (CLEF 2024)</em>, Lecture Notes in Computer Science, Springer, 2024.</li>
+    <li id="ref-2">A. Q. Jiang, A. Sablayrolles, A. Mensch, C. Bamford, D. S. Chaplot, D. d. l. Casas, F. Bressand, G. Lengyel, G. Lample, L. Saulnier, et al., Mistral 7B, <em>arXiv preprint arXiv:2310.06825</em> (2023).</li>
+    <li id="ref-3">E. SanJuan, et al., Overview of the CLEF 2024 SimpleText task 1: Retrieve passages to include in a simplified summary, in: G. Faggioli, et al. (Eds.), <em>Working Notes of the Conference and Labs of the Evaluation Forum (CLEF 2024)</em>, CEUR Workshop Proceedings, CEUR-WS.org, 2024.</li>
+    <li id="ref-4">G. M. D. Nunzio, et al., Overview of the CLEF 2024 SimpleText task 2: Identify and explain difficult concepts, in: G. Faggioli, et al. (Eds.), <em>Working Notes of the Conference and Labs of the Evaluation Forum (CLEF 2024)</em>, CEUR Workshop Proceedings, CEUR-WS.org, 2024.</li>
+    <li id="ref-5">L. Ermakova, et al., Overview of the CLEF 2024 SimpleText task 3: Simplify scientific text, in: G. Faggioli, et al. (Eds.), <em>Working Notes of the Conference and Labs of the Evaluation Forum (CLEF 2024)</em>, CEUR Workshop Proceedings, CEUR-WS.org, 2024.</li>
+    <li id="ref-6">J. Tang, J. Zhang, L. Yao, J. Li, L. Zhang, Z. Su, ArnetMiner: Extraction and Mining of Academic Social Networks, in: <em>Proceedings of the 14th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</em>, 2008.</li>
+    <li id="ref-7">A. Anand, V. Setty, A. Anand, et al., Context Aware Query Rewriting for Text Rankers using LLM, <em>arXiv preprint arXiv:2308.16753</em> (2023).</li>
+    <li id="ref-8">C. Macdonald, N. Tonellotto, Declarative Experimentation in Information Retrieval using PyTerrier, in: <em>Proceedings of the 2020 ACM SIGIR International Conference on Theory of Information Retrieval</em>, 2020.</li>
+    <li id="ref-9">N. Reimers, I. Gurevych, Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks, in: <em>Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)</em>, 2019.</li>
+    <li id="ref-10">B. Mansouri, S. Durgin, S. Franklin, S. Fletcher, R. Campos, AIIR and LIAAD Labs Systems for CLEF 2023 SimpleText, in: <em>CLEF (Working Notes)</em>, 2023.</li>
+    <li id="ref-11">Z. Qin, R. Jagerman, K. Hui, H. Zhuang, J. Wu, L. Yan, J. Shen, T. Liu, J. Liu, D. Metzler, et al., Large Language Models are Effective Text Rankers with Pairwise Ranking Prompting, in: <em>Findings of the Association for Computational Linguistics: NAACL 2024</em>, 2024.</li>
+    <li id="ref-12">B. Mansouri, D. W. Oard, R. Zanibbi, DPRL Systems in the CLEF 2022 ARQMath Lab: Introducing MathAMR for Math-Aware Search, <em>Proc. CLEF 2022 (CEUR Working Notes)</em> (2022).</li>
+    <li id="ref-13">T. Dettmers, A. Pagnoni, A. Holtzman, L. Zettlemoyer, QLoRA: Efficient Finetuning of Quantized LLMs, <em>Advances in Neural Information Processing Systems 36</em> (2024).</li>
+    <li id="ref-14">W. Xu, C. Napoles, E. Pavlick, Q. Chen, C. Callison-Burch, Optimizing Statistical Machine Translation for Text Simplification, <em>Transactions of the Association for Computational Linguistics</em>, volume 4, 2016.</li>
+  </ol>
+</section>
+
+<section id="appendix-a" aria-labelledby="appendix-a-h">
+  <h2 id="appendix-a-h">Appendix A. Prompts</h2>
+  <p>This section shows the prompts used for SimpleText lab for the Tasks we participated in. For query rewriting/expansion and re-ranking, we used the system prompts shown in <a href="#tab-9">Table 9</a> with LLaMA3. For Task 2, <a href="#tab-10">Table 10</a> shows the system prompts that we used for Subtasks 1 and 2. <a href="#tab-11">Table 11</a> shows our prompts for fine-tuning LLaMA for Task 2. Finally, <a href="#tab-12">Table 12</a> shows our prompts for Task 3.</p>
+
+  <div class="table-wrap">
+    <table id="tab-9">
+      <caption><strong>Table 9.</strong> System prompts used for query expansion and re-ranking with LLaMA3 for Task 1.</caption>
+      <thead>
+        <tr><th scope="col">Task</th><th scope="col">Prompt</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Query Expansion</th><td>Being a ranking model your first Task is to do query expansion. For an information need, you will add more context to it. Contextualize the query as best as you can in one or two short sentences, for a given information need and context.</td></tr>
+        <tr><th scope="row">Re-ranking</th><td>You are a ranking model for information retrieval. Given a query and two documents, you will say which one is more relevant. If Document 1 is more relevant say yes, otherwise say no.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tab-10">
+      <caption><strong>Table 10.</strong> System prompts used for detecting difficult terms and generating definitions and explanations with LLaMA3 and Mistral for Task 2.</caption>
+      <thead>
+        <tr><th scope="col">Model</th><th scope="col">Prompt</th></tr>
+      </thead>
+      <tbody>
+        <tr class="group-row"><th scope="colgroup" colspan="2">Task 2.1 (Detecting Difficult Terms)</th></tr>
+        <tr><th scope="row">LLaMA3</th><td>You are a high school student with good general knowledge. Given a sentence, you want to determine which terms are not clear. You choose the terms that should be defined in order to understand the sentence. This includes technical terms and abbreviations. You can choose one to five consecutive terms. You will also decide the difficulty level for each identified term, with labels easy (label e), medium (label m), hard (label d). Here is an example: For sentence: CRISPR-Cas is a tool that is widely used for gene editing; you identified &ldquo;CRISPR-Cas&rdquo; with difficulty: d</td></tr>
+        <tr><th scope="row">Mistral</th><td>You are a helpful assistant. Given a sentence, you will just output the unclear technical term or terms (up to 5 terms). You choose the terms that should be defined in order to understand the sentence. Each sentence can have up to 5 phrases. You will decide the difficulty of unclear terms with scales easy (e), medium (m), hard (d). Note that easy does not include terms such as shown, pronouns, or numbers.</td></tr>
+        <tr class="group-row"><th scope="colgroup" colspan="2">Task 2.2 (Definition and Explanation)</th></tr>
+        <tr><th scope="row">LLaMA3 &amp; Mistral</th><td>You are a technician with knowledge of technical terms. Given a term, in a sentence provide definition of it. Then provide an explanation of that term. Your goal is to make sure other non-technicians understand the sentence. Definition and explanation should be separate from each other.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tab-11">
+      <caption><strong>Table 11.</strong> System prompts used for LLaMA3-8B for Task 2 (second run). In our prompts, Human refers to human-annotated data from the training set.</caption>
+      <thead>
+        <tr><th scope="col">Model</th><th scope="col">Prompts</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">M0</th><td><strong>Instruction:</strong> Extract complex words from sentence, generate only one definition for each complex word.<br><strong>System:</strong> Human answer to find complex term is <code>{Human_answer}_i</code>, Human definition <code>{Human_def}_i</code>, Human positive definition <code>{Human_pos}_i</code>, Human negative definition <code>{Human_neg}_i</code>.<br><strong>User:</strong> <code>{Sentence_i} {instruction}</code><br><strong>User:</strong> <code>{Sentence_i} {instruction}</code></td></tr>
+        <tr><th scope="row">M1</th><td><strong>Instruction:</strong> Extract complex words from sentence, Do not generate long text.<br><strong>User:</strong> <code>{Sentence_i}</code><br><strong>System:</strong> Human answer to find complex term is <code>{Human_answer}_i</code>, Human definition <code>{Human_def}_i</code>.<br><strong>User:</strong> <code>{Sentence_i} {instruction}</code></td></tr>
+        <tr><th scope="row">M2</th><td><strong>Instruction:</strong> Extract difficult words from sentence, Do not generate long text.<br><strong>User:</strong> <code>{Sentence_j}</code><br><strong>System:</strong> Human answer to find complex term is <code>{Human_answer}_j</code> with difficulty <code>{diff}_j</code>.<br><strong>User:</strong> <code>{Sentence_i} {instruction}</code></td></tr>
+        <tr><th scope="row">M3</th><td><strong>Instruction:</strong> Extract complex words from sentence, Do not generate long text.<br><strong>System:</strong> Human answer to find complex term is <code>{Human_answer}_j</code>.<br><strong>User:</strong> <code>{Sentence}_j {instruction}</code><br><strong>User:</strong> <code>{Sentence}_i {instruction}</code></td></tr>
+        <tr><th scope="row">M3-Test</th><td><strong>Instruction:</strong> Extract complex words from sentence, and label difficulty of word with one of &lsquo;e&rsquo; means easy, &lsquo;m&rsquo; means medium, &lsquo;d&rsquo; means difficult, and then generate a definition for each complex word based on sentence, generate an explanation for each complex word.<br><strong>System:</strong> Human answer to find complex term is <code>{Human_answer}_j</code>, and difficulty <code>{difficulty_list}_j</code>, Human definition <code>{Human_def}_j</code>, Human good definition <code>{Human_pos}_j</code>, Human wrong definition <code>{Human_neg}_j</code>.<br><strong>User:</strong> <code>{Sentence}_j {instruction}</code><br><strong>User:</strong> <code>{Test Sentence} {instruction}</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tab-12">
+      <caption><strong>Table 12.</strong> System prompts used for Task 3.</caption>
+      <thead>
+        <tr><th scope="col">Model</th><th scope="col">Prompt</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">LLaMA3-8B Run 1</th><td>Simplify this text for English speaking science students in college. Maximize the use of simple words and short sentences, but include keywords from the original text. Optimize the output ROUGE, SARI, and BLEU scores.</td></tr>
+        <tr><th scope="row">LLaMA3-8B Run 2</th><td>You are a skilled editor, known for your ability to simplify complex text while preserving its meaning. You have a strong understanding of readability principles and how to apply them to improve text comprehension.</td></tr>
+        <tr><th scope="row">LLaMA3-8B Run 3</th><td>Simplify the following scientific text for an average American citizen. Keep, but define, any keywords and subjects with less complex words and phrases.</td></tr>
+        <tr><th scope="row">Mistral</th><td>You are a skilled editor, known for your ability to simplify complex text while preserving it. You explain the technical terms, defining what they are (e.g., terms like Blockchain, Cryptojacking, all abbreviations), without removing sentences or summarizing them.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+</body>
+</html>

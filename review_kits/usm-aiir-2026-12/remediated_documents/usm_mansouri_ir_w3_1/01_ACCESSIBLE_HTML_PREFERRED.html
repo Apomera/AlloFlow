@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; padding: 0; font-size: 1rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-size: 0.9rem; }
+  .paper-fig figcaption { margin-top: 0.5rem; color: #1e293b; }
+  pre { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0.65rem 0.8rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-block { margin: 0.9rem 0; padding: 0.5rem 0.75rem; background: #f8fafc; border-left: 3px solid #005a8d; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 10pt; }
+    table { font-size: 8.5pt; }
+    th, td { padding: 4px 6px; }
+    pre { font-size: 7.8pt; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Introduction to Information Retrieval (Fall 2022) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Session 13: PyTerrier Tutorial</h1>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine &middot; 21 Slides</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Open-Source Search Engines &amp; Why PyTerrier</a></li>
+    <li><a href="#sec-2">2. Getting Started &amp; Useful Resources</a></li>
+    <li><a href="#sec-3">3. Indexing DataFrames &amp; Stack Exchange Collections</a></li>
+    <li><a href="#sec-4">4. Retrieval, Top-k Selection &amp; Reranking Pipelines</a></li>
+    <li><a href="#sec-5">5. Project Part II &amp; Next Session Preview</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Open-Source Search Engines &amp; Why PyTerrier</h2>
+  <p>In the previous session, students presented Project Part 1. This session introduces <strong>PyTerrier</strong>, a Python framework for expressing and evaluating Information Retrieval (IR) experiments.</p>
+  <h3>Open-Source Search Engines</h3>
+  <ul>
+    <li>A key tenet of empirical IR science is reproducibility.</li>
+    <li>IR platforms and toolkits provide a shared foundation for the research community, including: SMART, INQUERY/Lemur/Indri, MG4J, Terrier, and Lucene/Anserini.</li>
+  </ul>
+  <h3>From Java to Python</h3>
+  <p>Most neural network implementations are accessed in Python because Python is easy to write, offers dynamic typing, supports interactive REPL tools such as Jupyter notebooks, and integrates easily with native C/C++ libraries (such as NumPy and PyTorch) for speed when needed.</p>
+  <p><strong>What is PyTerrier?</strong> PyTerrier is a Python layer above Terrier (and other IR platforms) that provides a declarative Python framework for expressing and evaluating IR experiments.</p>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Getting Started &amp; Useful Resources</h2>
+  <h3>Useful Links to Learn PyTerrier</h3>
+  <ul>
+    <li><a href="https://github.com/terrier-org/pyterrier">PyTerrier GitHub Repository</a></li>
+    <li><a href="https://pyterrier.readthedocs.io/en/latest/">PyTerrier Documentation (v0.8.1 Web Guide)</a> and <a href="https://pyterrier.readthedocs.io/_/downloads/en/latest/pdf/">PyTerrier Documentation PDF</a></li>
+    <li><a href="https://github.com/terrier-org/ecir2021tutorial">ECIR 2021 PyTerrier Tutorial</a> and <a href="https://github.com/terrier-org/cikm2021tutorial">CIKM 2021 PyTerrier Tutorial</a></li>
+  </ul>
+  <h3>Installation and Initialization</h3>
+  <p>Install PyTerrier locally or in Google Colab, optionally upgrade to the latest GitHub commit, and initialize the JVM bridge via <code>pt.init()</code>:</p>
+  <pre><code># Local installation:
+pip install python-terrier
+
+# In Google Colab:
+!pip install python-terrier
+
+# Upgrade to latest development version:
+!pip install --upgrade git+https://github.com/terrier-org/pyterrier.git
+
+# Initialize PyTerrier:
+import pyterrier as pt
+if not pt.started():
+    pt.init()</code></pre>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Indexing DataFrames &amp; Stack Exchange Collections</h2>
+  <h3>Preparing and Indexing a Pandas DataFrame</h3>
+  <p>When documents are held in memory, PyTerrier can index standard Pandas DataFrames via <code>pt.DFIndexer</code>. The first argument to <code>index()</code> is always a <code>pandas.Series</code> of document body strings, followed by metadata columns. On Google Colab, save your index directory so files are not lost between sessions.</p>
+  <pre><code>import pandas as pd
+!rm -rf ./pd_index
+pd_indexer = pt.DFIndexer("./pd_index")
+
+df = pd.DataFrame({
+    'docno': ['1', '2', '3'],
+    'url': ['url1', 'url2', 'url3'],
+    'text': [
+        'He ran out of money, so he had to stop playing',
+        'The waves were crashing on the shore; it was a',
+        'The body may perhaps compensates for the loss'
+    ]
+})
+
+indexref = pd_indexer.index(df["text"], df)</code></pre>
+
+  <h3>Accessing Index Data Structures</h3>
+  <p>Explore collection statistics via <code>data.properties</code> or load an index with <code>pt.IndexFactory.of()</code>:</p>
+  <pre><code>index = pt.IndexFactory.of(indexref)
+print(index.getCollectionStatistics().toString())
+for kv in index.getLexicon():
+    print(kv.getKey() + "\t" + kv.getValue().toString())
+index.getLexicon()["monei"].toString()</code></pre>
+  <ul>
+    <li><span class="eq-inline" role="math" aria-label="N sub t" data-allo-latex="N_t" data-allo-spoken="N sub t"><math aria-label="N sub t" alttext="N sub t"><msub><mi>N</mi><mi>t</mi></msub></math></span> is the number of unique documents in which term <span class="eq-inline" role="math" aria-label="t" data-allo-latex="t" data-allo-spoken="t"><math aria-label="t" alttext="t"><mi>t</mi></math></span> occurs (used for calculating Inverse Document Frequency, IDF).</li>
+    <li><span class="eq-inline" role="math" aria-label="backslash text open brace TF ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon backslash text open brace TF" data-allo-latex="\text{TF" data-allo-spoken="backslash text open brace TF ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon backslash text open brace TF"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\text{TF
+
+ParseError:  Unexpected end of input in a macro argument, expected &#x27;}&#x27; at end of input: \text{TF</span></span>} is the total number of occurrences across the collection (used by some weighting models instead of <span class="eq-inline" role="math" aria-label="N sub t" data-allo-latex="N_t" data-allo-spoken="N sub t"><math aria-label="N sub t" alttext="N sub t"><msub><mi>N</mi><mi>t</mi></msub></math></span>).</li>
+    <li>The numbers inside <code>@{}</code> are byte-offset pointers telling Terrier where the postings list for that term resides in the inverted index.</li>
+  </ul>
+
+  <h3>Specifying Tokenizers and Term Pipelines</h3>
+  <p>The default tokenizer is <code>EnglishTokeniser</code>. You can switch to <code>UTFTokeniser</code> or configure stemming and stopword pipelines (see the <a href="http://terrier.org/docs/current/javadoc/org/terrier/indexing/tokenisation/package-summary.html">Terrier Tokenisation Javadoc</a> and <a href="https://github.com/terrier-org/pyterrier/blob/master/docs/terrier-indexing.rst">PyTerrier Indexing Documentation</a>):</p>
+  <pre><code>indexer.setProperty("tokeniser", "UTFTokeniser")
+pd_indexer.setProperty("termpipelines", "Stopwords,PorterStemmer")</code></pre>
+
+  <h3>Indexing a Stack Exchange Collection with IterDictIndexer</h3>
+  <p>Pass a list of Python dictionaries to <code>pt.IterDictIndexer</code>, reserving byte lengths for metadata fields in <code>meta</code> (default <code>{"docno": 20}</code>) and specifying reverse-lookup keys in <code>meta_reverse</code> (default <code>["docno"]</code>):</p>
+  <pre><code>questions = []
+for question_id in post_reader.map_questions:
+    question = post_reader.map_questions[question_id]
+    questions.append({
+        'docno': str(question_id),
+        'title': question.title,
+        'body': question.body
+    })
+
+iter_indexer = pt.IterDictIndexer(
+    "./index",
+    meta={'docno': 20, 'title': 10000, 'body': 20000},
+    overwrite=True
+)
+RETRIEVAL_FIELDS = ['body', 'title']
+indexref1 = iter_indexer.index(questions, fields=RETRIEVAL_FIELDS)</code></pre>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Retrieval, Top-k Selection &amp; Reranking Pipelines</h2>
+  <h3>Single Query and Batch Retrieval</h3>
+  <p>Use <code>pt.BatchRetrieve</code> with any supported Terrier weighting model (see the <a href="http://terrier.org/docs/current/javadoc/org/terrier/matching/models/package-summary.html">Terrier Matching Models Javadoc</a>) and write TREC-formatted result files:</p>
+  <pre><code>bm25 = pt.BatchRetrieve(indexref1, wmodel="BM25")
+result = bm25.search("How is instant coffee made")
+pt.io.write_results(result, "res_bm25.txt", format='trec')
+
+# Multiple queries at once:
+queries = pd.DataFrame([["1", "coffee"], ["2", "Turkish"]], columns=['qid', 'query'])
+result = pt.BatchRetrieve(indexref1, wmodel="TF_IDF").transform(queries)</code></pre>
+
+  <h3>Returning Top-<span class="eq-inline" role="math" aria-label="k" data-allo-latex="k" data-allo-spoken="k"><math aria-label="k" alttext="k"><mi>k</mi></math></span> Results</h3>
+  <pre><code>result = pt.BatchRetrieve(indexref1, num_results=10, wmodel="TF_IDF").transform(queries)
+pl2 = pt.BatchRetrieve("/path/to/data.properties", wmodel="PL2")</code></pre>
+
+  <h3>Two-Stage Reranking Pipeline</h3>
+  <p>Select 2,000 candidates with BM25, truncate to the top 200 with the <code>%</code> cutoff operator, and rerank them with TF-IDF using the <code>&gt;&gt;</code> pipeline operator:</p>
+  <pre><code>tf_idf = pt.BatchRetrieve(index, wmodel="TF_IDF")
+bm25 = pt.BatchRetrieve(index, num_results=2000, wmodel="BM25")
+pipeline = (bm25 % 200) &gt;&gt; tf_idf
+result = pipeline.transform(queries)
+pt.io.write_results(result, "res_reranked.txt", format='trec')</code></pre>
+</section>
+
+<section id="sec-5" aria-labelledby="sec-5-h">
+  <h2 id="sec-5-h">5. Project Part II &amp; Next Session Preview</h2>
+  <div class="table-wrap">
+    <table id="tab-proj">
+      <caption><strong>Table 1.</strong> Project Part II Requirements Summary (Deadline: November 10).</caption>
+      <thead>
+        <tr><th scope="col">Component</th><th scope="col">Requirement</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Queries</th><td>Same 20 queries from Project Part I</td></tr>
+        <tr><th scope="row">Retrieval Systems</th><td>TF-IDF, BM25, and a third model of your choice (reranking BM25 results)</td></tr>
+        <tr><th scope="row">Relevance Assessment</th><td>Evaluate top-5 results per system (worst-case <span class="eq-inline" role="math" aria-label="5 times 20 times 3 equals 300" data-allo-latex="5 \times 20 \times 3 = 300" data-allo-spoken="5 times 20 times 3 equals 300"><math aria-label="5 times 20 times 3 equals 300" alttext="5 times 20 times 3 equals 300"><mrow><mn>5</mn><mo>×</mo><mn>20</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>300</mn></mrow></math></span> answers)</td></tr>
+        <tr><th scope="row">Evaluation Metrics</th><td><span class="eq-inline" role="math" aria-label="cap P at 5" data-allo-latex="\text{P}@5" data-allo-spoken="cap P at 5"><math aria-label="cap P at 5" alttext="cap P at 5"><mrow><mtext>P</mtext><mi>@</mi><mn>5</mn></mrow></math></span> (with <code>-l1</code> and <code>-l2</code> relevance thresholds) and <span class="eq-inline" role="math" aria-label="nDCG at 5" data-allo-latex="\text{nDCG}@5" data-allo-spoken="nDCG at 5"><math aria-label="nDCG at 5" alttext="nDCG at 5"><mrow><mtext>nDCG</mtext><mi>@</mi><mn>5</mn></mrow></math></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Next Session:</strong> Query Expansion (Query Refinement, Query Expansion, Relevance Feedback, and Personalization / Local Geographic Search).</p>
+</section>
+</main>
+
+</body>
+</html>

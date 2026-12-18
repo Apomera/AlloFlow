@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natural Language Processing: Session 1, Introduction</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.68rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.26rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
+  h3 { font-size: 1.06rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  figure { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-size: 0.88rem; }
+  figcaption { margin-top: 0.6rem; color: #1e293b; border-top: 1px solid #e2e8f0; padding-top: 0.5rem; }
+  .eq-block { margin: 0.9rem 0; padding: 0.6rem 0.9rem; background: #f8fafc; border-left: 3px solid #0b2545; text-align: center; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.85rem 1rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; line-height: 1.45; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Natural Language Processing (Spring 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Natural Language Processing: Session 1, Introduction</h1>
+  <p class="meta"><strong>Instructor:</strong> Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine</p>
+  <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%201%20-%20Introduction.pdf">USM NLP Session 1 Slides PDF</a> (USM Natural Language Processing (Spring 2023, Session 1, 55 slides))</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Course Overview, Organization, and Schedule (Slides 1-12)</a></li>
+    <li><a href="#sec-2">2. What Is Natural Language Processing? (Slides 14-21)</a></li>
+    <li><a href="#sec-3">3. Levels of Linguistic Knowledge and Disambiguation (Slides 22-37)</a></li>
+    <li><a href="#sec-4">4. History of NLP (Slides 38-43)</a></li>
+    <li><a href="#sec-5">5. Core NLP Tasks, Venues, and Next Session (Slides 44-55)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-1" aria-labelledby="sec-1-h">
+    <h2 id="sec-1-h">1. Course Overview, Organization, and Schedule (Slides 1&ndash;12)</h2>
+    <p>This course introduces computational linguistics, also known as Natural Language Processing (NLP), providing theoretical foundations and hands-on lab practice in computational approaches to human language text using Python. Core topics include machine learning for NLP, language modeling, part-of-speech tagging, parsing, information extraction, machine translation, text generation, and automatic summarization.</p>
+    <h3>Learning Outcomes and Course Policies</h3>
+    <ul>
+      <li>Describe fundamental concepts and techniques of NLP, analyze system performance with appropriate evaluation measures, design real-world NLP applications, and analyze large-volume text data.</li>
+      <li><strong>Project-Based Format:</strong> No final exam. Course work consists of 5 Python assignments plus a team project (proposal after Spring break, report and presentation on the final exam date).</li>
+      <li><strong>Student Hours and Communication:</strong> Mondays 15:30&ndash;16:30 and Tuesdays 11:00&ndash;12:00. Emails must use the subject prefix <code>NLP-Main Message</code>. Questions on assignments/projects should be asked at least 24 hours before the deadline.</li>
+      <li><strong>Late Policy:</strong> Late submissions are accepted up to 48 hours after the deadline with a <span class="eq-inline" role="math" aria-label="20 percent sign" data-allo-latex="20\%" data-allo-spoken="20 percent sign"><math aria-label="20 percent sign" alttext="20 percent sign"><mrow><mn>20</mn><mi>%</mi></mrow></math></span> penalty. Grade disputes must be raised within one week. See the <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/NLP2023.html">USM NLP Spring 2023 Course Page</a>.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table id="tab-schedule">
+        <caption><strong>Table 1.</strong> Spring 2023 NLP Course Schedule (Sessions 1&ndash;14, Slide 11).</caption>
+        <thead><tr><th scope="col">Session</th><th scope="col">Topic</th><th scope="col">Session</th><th scope="col">Topic</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1</th><td>Introduction</td><th scope="row">8</th><td>Vector Semantics</td></tr>
+          <tr><th scope="row">2</th><td>Python Refresher</td><th scope="row">9</th><td>Neural Networks</td></tr>
+          <tr><th scope="row">3</th><td>Regular Expressions</td><th scope="row">10</th><td>Invited Speaker</td></tr>
+          <tr><th scope="row">4</th><td>Tokenization and Stemming</td><th scope="row">11</th><td>Backpropagation and PyTorch</td></tr>
+          <tr><th scope="row">5</th><td>N-gram and Language Models</td><th scope="row">12</th><td>Word Embeddings</td></tr>
+          <tr><th scope="row">6</th><td>Naive Bayes and Sentiment Classification</td><th scope="row">13</th><td>Sequence Labeling</td></tr>
+          <tr><th scope="row">7</th><td>Logistic Regression</td><th scope="row">14</th><td>Invited Speaker</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Course Textbooks and Resources (Slide 12)</h3>
+    <ul>
+      <li>Daniel Jurafsky and James H. Martin, <a href="https://web.stanford.edu/~jurafsky/slp3/ed3book.pdf">Speech and Language Processing (Third Edition Draft)</a>.</li>
+      <li>Jacob Eisenstein (2018), <a href="https://cseweb.ucsd.edu/~nnakashole/teaching/eisenstein-nov18.pdf">Natural Language Processing</a>.</li>
+      <li>Steven Bird, Ewan Klein, and Edward Loper, <a href="https://www.nltk.org/book/">Natural Language Processing with Python (NLTK Book)</a>.</li>
+      <li><a href="https://huggingface.co/course/chapter1/1">Hugging Face NLP Course Tutorial</a>.</li>
+    </ul>
+  </section>
+
+  <section id="sec-2" aria-labelledby="sec-2-h">
+    <h2 id="sec-2-h">2. What Is Natural Language Processing? (Slides 14&ndash;21)</h2>
+    <p>NLP is the set of methods for making human language accessible to computers (Jacob Eisenstein), at the intersection of Computer Science (Artificial Intelligence) and linguistics (Christopher Manning), enabling computers to perform human language tasks such as machine translation, summarization, and question answering (Behrooz Mansouri).</p>
+    <ul>
+      <li><strong>Data Processing vs. Language Processing:</strong> The Unix <code>wc</code> utility performs ordinary data processing when counting bytes or lines, but becomes a language processing system when counting words because it must define what constitutes a word.</li>
+      <li><strong>NLP vs. Computational Linguistics:</strong> Linguistics studies language itself using computational tools in a supporting role; NLP designs and analyzes computational algorithms and representations to deliver language capabilities.</li>
+      <li><strong>Conversational Agents (HAL 9000 Example):</strong> Integrate speech recognition, language analysis, dialogue processing, information retrieval, and text-to-speech.</li>
+    </ul>
+  </section>
+
+  <section id="sec-3" aria-labelledby="sec-3-h">
+    <h2 id="sec-3-h">3. Levels of Linguistic Knowledge and Disambiguation (Slides 22&ndash;37)</h2>
+    <div class="table-wrap">
+      <table id="tab-levels">
+        <caption><strong>Table 2.</strong> Six Levels of Linguistic Knowledge Required for NLP Systems (Slides 24&ndash;30).</caption>
+        <thead><tr><th scope="col">Level</th><th scope="col">Scope</th><th scope="col">Course Example</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Phonetics and Phonology</th><td>Physical speech sounds and discrete sound systems</td><td>Syllable pronunciation of "disconnect"</td></tr>
+          <tr><th scope="row">Morphology</th><td>Meaningful sub-word components</td><td>Contractions ("I'm", "can't") and Turkish agglutination (<code>uygarlastiramadiklarimizdanmissinizcasina</code>)</td></tr>
+          <tr><th scope="row">Syntax</th><td>Structural relationships between words</td><td>"Colorless green ideas sleep furiously" (Chomsky, 1957): syntactically valid, semantically anomalous</td></tr>
+          <tr><th scope="row">Semantics</th><td>Literal meaning of utterances</td><td>ACTION = disconnect, ACTOR = you and Frank, OBJECT = me</td></tr>
+          <tr><th scope="row">Pragmatics</th><td>Meaning relative to speaker goals and intentions</td><td>"You have a green light" (bulb, traffic signal, or approval to proceed)</td></tr>
+          <tr><th scope="row">Discourse</th><td>Linguistic units larger than a single utterance</td><td>Turn-taking and threads of meaning across a conversation</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Ambiguity and Disambiguation</h3>
+    <p>The sentence <em>"I made her duck"</em> has at least five distinct interpretations due to part-of-speech ambiguity (<code>duck</code> as noun vs. verb; <code>her</code> as dative vs. possessive pronoun), lexical semantic ambiguity (<code>make</code> as cook vs. create vs. cause), and syntactic attachment ambiguity. NLP resolves these via <strong>part-of-speech tagging</strong>, <strong>word sense disambiguation</strong>, pronunciation disambiguation in text-to-speech (e.g., <code>lead</code> pipe vs. <code>lead</code> me on), and <strong>probabilistic parsing</strong>.</p>
+  </section>
+
+  <section id="sec-4" aria-labelledby="sec-4-h">
+    <h2 id="sec-4-h">4. History of NLP (Slides 38&ndash;43)</h2>
+    <ul>
+      <li><strong>1950 (Turing Test):</strong> Alan Turing's <em>"Computing Machinery and Intelligence"</em> (Mind, Vol. 59, No. 236, pp. 433&ndash;460) introduced the imitation game to test machine intelligence through text conversation.</li>
+      <li><strong>1960s (ELIZA and Early Rules):</strong> Early rule-based conversational systems (ELIZA) and hand-coded machine translation efforts led to initial hype followed by a "dark era" (mid-1960s to mid-1970s) when hand-coded MT fell short.</li>
+      <li><strong>1970s&ndash;1990s (Statistical Revolution):</strong> Increased computing power enabled data-driven statistical models to outperform complex hand-coded rules.</li>
+      <li><strong>2000s&ndash;2010s (Neural Embeddings and LLMs):</strong> Richer linguistic insights combined with statistical learning, followed by deep neural representations including Word2Vec, GloVe, fastText, ELMo, BERT, ColBERT, and GPT-1 through GPT-3.5 (with GPT-4 anticipated in Spring 2023).</li>
+    </ul>
+  </section>
+
+  <section id="sec-5" aria-labelledby="sec-5-h">
+    <h2 id="sec-5-h">5. Core NLP Tasks, Venues, and Next Session (Slides 44&ndash;55)</h2>
+    <p>Core NLP applications include spell checking, keyword search, part-of-speech tagging, knowledge graph and information extraction, sentiment analysis (positive, negative, neutral), machine translation across <span class="eq-inline" role="math" aria-label="6,800" data-allo-latex="6{,}800" data-allo-spoken="6,800"><math aria-label="6,800" alttext="6,800"><mn>6,800</mn></math></span> living languages (only 600 with a written tradition, and 100 spoken by <span class="eq-inline" role="math" aria-label="95 percent sign" data-allo-latex="95\%" data-allo-spoken="95 percent sign"><math aria-label="95 percent sign" alttext="95 percent sign"><mrow><mn>95</mn><mi>%</mi></mrow></math></span> of the world's population), complex question answering (e.g., IBM Watson on Jeopardy!), and spoken dialog systems.</p>
+    <div class="table-wrap">
+      <table id="tab-venues">
+        <caption><strong>Table 3.</strong> Major NLP Research Conferences and Evaluation Venues (Slide 51).</caption>
+        <thead><tr><th scope="col">Venue</th><th scope="col">Full Name and Link</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">EMNLP</th><td><a href="https://2022.emnlp.org/">Conference on Empirical Methods in Natural Language Processing (EMNLP 2022)</a></td></tr>
+          <tr><th scope="row">ACL</th><td><a href="https://2023.aclweb.org/">Association for Computational Linguistics (ACL 2023)</a></td></tr>
+          <tr><th scope="row">NAACL</th><td><a href="https://2022.naacl.org/">North American Chapter of the ACL (NAACL 2022)</a></td></tr>
+          <tr><th scope="row">CoNLL</th><td><a href="https://conll.org/2022">Conference on Computational Natural Language Learning (CoNLL 2022)</a></td></tr>
+          <tr><th scope="row">COLING</th><td><a href="https://coling2022.org/">International Conference on Computational Linguistics (COLING 2022)</a></td></tr>
+          <tr><th scope="row">CLEF</th><td><a href="https://clef2022.clef-initiative.eu/index.php">Conference and Labs of the Evaluation Forum (CLEF 2022)</a></td></tr>
+          <tr><th scope="row">SemEval</th><td><a href="https://semeval.github.io/SemEval2023/tasks.html">Workshop on Semantic Evaluation (SemEval 2023 Tasks)</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Next Session (Python Refresher):</strong> Review the <a href="https://docs.python.org/3/tutorial/">Official Python 3 Tutorial</a>, Google Colab Notebooks Getting Started, and Chapter 1 of Jurafsky and Martin. Bring a laptop to explore web crawling for Assignment 1.</p>
+  </section>
+
+</main>
+</body>
+</html>

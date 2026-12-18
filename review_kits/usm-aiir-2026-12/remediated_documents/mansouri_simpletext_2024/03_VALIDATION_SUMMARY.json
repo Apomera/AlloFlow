@@ -1,0 +1,121 @@
+{
+  "document": {
+    "title": "AIIR Lab Systems for CLEF 2024 SimpleText: Large Language Models for Text Simplification",
+    "authors": [
+      "Nicholas Largey",
+      "Reihaneh Maarefdoust",
+      "Shea Durgin",
+      "Behrooz Mansouri"
+    ],
+    "affiliation": "AIIR Lab, University of Southern Maine, Portland, Maine, USA",
+    "venue": "CLEF 2024 Working Notes, CEUR Workshop Proceedings Vol-3740, pp. 3261-3273",
+    "sourceUrl": "https://ceur-ws.org/Vol-3740/paper-316.pdf"
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "structure": {
+    "sections": 6,
+    "tables": 12,
+    "figureRegions": 3,
+    "footnotes": 4,
+    "references": 14,
+    "mathExpressions": 8
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 5896,
+      "failedChecks": 1664,
+      "passedRules": 1715,
+      "failedRules": 12,
+      "failedSummaries": [
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 15,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "Embedded fonts shall define all glyphs referenced for rendering within the conforming file. A font referenced solely in text rendering mode 3 is not rendered and is thus exempt from the requirements that impact the visual representation of the glyphs of a font. In all cases for TrueType fonts that are to be rendered, character codes shall be able to be mapped to glyphs in accordance with ISO 32000-2:2020, 9.6.5, without the use of a non-standard mapping chosen by the conforming processor"
+        },
+        {
+          "clause": "8.9.3.3",
+          "testNumber": 1,
+          "failedChecks": 10,
+          "description": "Every page that includes an annotation shall contain a Tabs entry in its page dictionary in accordance with ISO 32000-2:2020, Table 31, and its value shall be A, W or S"
+        },
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.4.5.8",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "The Font dictionary of all fonts shall define the map of all used character codes to Unicode values, either via a ToUnicode entry, or other mechanisms as defined in ISO 14289-2, 8.4.5.8"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 1579,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.4.5.6",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "For every font embedded in a conforming file and referenced for rendering, the glyph width information in the font dictionary and in the embedded font program shall be consistent for every glyph"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 2,
+          "failedChecks": 50,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        },
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 127388,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 40,
+    "details": []
+  }
+}

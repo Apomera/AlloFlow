@@ -1,0 +1,93 @@
+{
+  "document": {
+    "title": "COS 212: Game Software Development (Course Syllabus)",
+    "instructor": "Ryan Whittle",
+    "department": "Department of Computer Science, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2025/06/COS-212_Syllabus.pdf",
+    "originalPages": 12
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local Temml 0.14.1 + SRE 4.1.5",
+  "mathExpressions": 2,
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 22243,
+      "failedChecks": 12076,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "failedSummaries": [
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.9.3.3",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "Every page that includes an annotation shall contain a Tabs entry in its page dictionary in accordance with ISO 32000-2:2020, Table 31, and its value shall be A, W or S"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 5,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 12064,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 53783,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 39,
+    "details": []
+  },
+  "qaPolish": {
+    "stage1Findings": [],
+    "stage2Findings": [],
+    "axeCore": {
+      "violations": 0,
+      "passes": 39
+    },
+    "verapdfAfter": {
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 53783
+    }
+  }
+}

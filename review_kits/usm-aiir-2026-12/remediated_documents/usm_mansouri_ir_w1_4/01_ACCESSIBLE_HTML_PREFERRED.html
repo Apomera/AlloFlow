@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 4 - Tokenization and Stemming</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.68rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.25rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
+  h3 { font-size: 1.05rem; color: #1e293b; margin-top: 1.2rem; }
+  .subtitle { font-size: 0.92rem; color: #334155; margin: 0.2rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc li { margin-bottom: 0.4rem; }
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .eq-block { margin: 0.85rem 0; padding: 0.5rem 0.75rem; background: #f8fafc; border-left: 3px solid #0f766e; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
+  blockquote { border-left: 3px solid #94a3b8; margin: 0.9rem 0; padding: 0.25rem 1rem; color: #334155; font-style: italic; }
+  pre { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.8rem 1rem; overflow-x: auto; white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: none; padding: 0; }
+  footer { margin-top: 2.2rem; padding-top: 0.9rem; border-top: 1px solid #cbd5e1; font-size: 0.85rem; color: #475569; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    .skip-link { display: none; }
+    table { page-break-inside: auto; }
+    tr, .callout, pre { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Fall 2022 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Introduction to Information Retrieval: Session 4 - Tokenization and Stemming</h1>
+  <p class="subtitle">Instructor: Behrooz Mansouri &middot; Course: Introduction to Information Retrieval &middot; Session 4: Tokenization and Stemming (56 Lecture Slides)</p>
+  <p class="subtitle">Original Slide Deck: <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%204%20-%20Tokenization%20and%20Stemming.pdf">USM CS Course Slides (Session 4: Tokenization and Stemming PDF)</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-encoding">1. Character Encoding and Retrieval Units (Slides 1-11)</a></li>
+    <li><a href="#sec-tokenization">2. Tokenization and Byte-Pair Encoding (Slides 12-27)</a></li>
+    <li><a href="#sec-norm-stem">3. Stopwords, Normalization, Stemming, and Lemmatization (Slides 28-42)</a></li>
+    <li><a href="#sec-ngrams-zipf">4. Phrases, N-grams, Zipf's Law, and NLTK (Slides 43-56)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-encoding" aria-labelledby="h-encoding">
+    <h2 id="h-encoding">1. Character Encoding and Retrieval Units (Slides 1-11)</h2>
+    <h3>Character Encodings (Slides 3-8)</h3>
+    <p>Before indexing, raw bytes must be decoded into a linear character sequence:</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Table 4.1. Character Encoding Schemes for Digital Documents (Slides 6-8)</caption>
+        <thead>
+          <tr><th scope="col">Encoding</th><th scope="col">Width / Structure</th><th scope="col">Key Characteristics</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">ASCII</th><td>7-bit (128 symbols)</td><td>95 graphic symbols and 33 control characters (for example, <code>01000001</code> equals <span class="eq-inline" role="math" aria-label="65 sub 10 equals 101 sub 8 equals 41 sub 16" data-allo-latex="65_{10} = 101_8 = 41_{16}" data-allo-spoken="65 sub 10 equals 101 sub 8 equals 41 sub 16"><math aria-label="65 sub 10 equals 101 sub 8 equals 41 sub 16" alttext="65 sub 10 equals 101 sub 8 equals 41 sub 16" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mn>65</mn><mn>10</mn></msub><mo>=</mo><msub><mn>101</mn><mn>8</mn></msub><mo>=</mo><msub><mn>41</mn><mn>16</mn></msub></mrow></math></span> for 'A'; decimal 7 is bell).</td></tr>
+          <tr><th scope="row">East Asian Sets</th><td>2-byte schemes (e.g., EUC)</td><td>Regional sets include GB (China), BIG5 (Taiwan), JIS (Japan), KS (Korea), TCVN (Vietnam), and unified CJK EACC.</td></tr>
+          <tr><th scope="row">UTF-8 (Unicode)</th><td>Variable 1 to 4 bytes</td><td>ASCII-compatible; preferred encoding for web pages, email, and disk file systems.</td></tr>
+          <tr><th scope="row">UTF-16 (Unicode)</th><td>Variable 2 or 4 bytes</td><td>Incompatible with ASCII; used internally by Windows, Java, and .NET.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Document / Retrieval Unit Granularity (Slides 9-11)</h3>
+    <p>Choosing the indexing unit (book, chapter, section, paragraph, or sentence) involves a precision-recall tradeoff: units that are too large produce false matches (e.g., "Chinese" in Chapter 1 and "toys" in the last chapter matching "Chinese toys"), whereas units that are too small hurt recall when query terms span adjacent passages.</p>
+  </section>
+
+  <section id="sec-tokenization" aria-labelledby="h-tokenization">
+    <h2 id="h-tokenization">2. Tokenization and Byte-Pair Encoding (Slides 12-27)</h2>
+    <h3>Tokens, Types, and Terms (Slides 12-15)</h3>
+    <p>For "to sleep more to learn": <strong>Tokens</strong> = <code>to, sleep, more, to, learn</code>; <strong>Types</strong> = <code>to, sleep, more, learn</code>; <strong>Terms</strong> (after stopword removal) = <code>sleep, more, learn</code>. Practical issues include apostrophes (Maine's), hyphens (Dover-Foxcroft), multi-word names (San Francisco), dates and phone numbers such as <a href="tel:+16867532910">(686) 753-2910</a>, French elisions (<code>L'ensemble</code>), German compounds (<code>Kraftfahrzeughaftpflichtversicherung</code>), unsegmented Chinese/Japanese text, and right-to-left connected Persian/Arabic scripts.</p>
+
+    <h3>Word, Character, and Subword Tokenization (Slides 16-19)</h3>
+    <div class="table-wrap">
+      <table>
+        <caption>Table 4.2. Comparison of Tokenization Strategies (Slides 16-19)</caption>
+        <thead>
+          <tr><th scope="col">Strategy</th><th scope="col">Advantages</th><th scope="col">Disadvantages</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Word-based</th><td>Easy to implement.</td><td>Huge vocabulary; misses contractions/variants; fails on space-free languages (Chinese); misspellings create new tokens.</td></tr>
+          <tr><th scope="row">Character-based</th><td>No or very few out-of-vocabulary (OOV) tokens; tiny vocabulary.</td><td>Individual characters lack word semantics; much longer sequences to process.</td></tr>
+          <tr><th scope="row">Subword (BPE, WordPiece)</th><td>Solves OOV problem with manageable vocabulary size (e.g., <code>Token</code> + <code>##ization</code>).</td><td>Requires corpus training and careful merge configuration.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Byte-Pair Encoding (BPE) Worked Example (Slides 20-27)</h3>
+    <p>Introduced for NMT by Sennrich, Haddow, and Birch (ACL 2016), BPE greedily merges the most frequent adjacent symbol pair iteratively using an end-of-word marker <code>__</code>. On the training corpus (<code>5 low__</code>, <code>2 lowest__</code>, <code>6 newer__</code>, <code>3 wider__</code>, <code>2 new__</code>), initial vocabulary <code>{__, d, e, i, l, n, o, r, s, t, w}</code> merges in order: <code>er</code> (9), <code>er__</code> (9), <code>ne</code> (8), <code>new</code> (8), followed by <code>lo</code>, <code>low</code>, <code>newer__</code>, <code>low__</code>. At inference, <code>newer__</code> becomes <code>[newer__]</code> and <code>lower__</code> becomes <code>[low, er__]</code>. Assignment: compare WordPiece against BPE on the same corpus.</p>
+  </section>
+
+  <section id="sec-norm-stem" aria-labelledby="h-norm-stem">
+    <h2 id="h-norm-stem">3. Stopwords, Normalization, Stemming, and Lemmatization (Slides 28-42)</h2>
+    <h3>Stopword Removal &amp; Token Normalization (Slides 28-32)</h3>
+    <p>Removing high-frequency function words (<em>the, of, and, to</em>; see the <a href="https://www.ranks.nl/stopwords">Ranks NL Stopwords Reference</a>) shrinks index size, though phrase queries like "to be or not to be" or "flights to Portland Maine" can suffer. Normalization maps variants into equivalence classes: stripping periods (<code>U.S.A</code> to <code>USA</code>, mindful of <code>C.A.T</code> vs. <code>CAT</code>), removing hyphens (<code>anti-discriminatory</code>), handling British/American spelling (<code>color</code>/<code>colour</code>), and folding diacritics (<code>resume</code>).</p>
+
+    <h3>Stemming vs. Lemmatization (Slides 33-42)</h3>
+    <p>Stemmers are evaluated by correctness, retrieval efficiency, and compression. Errors include <strong>over-stemming</strong> (false positives: <em>centennial, century, center</em> all mapped to <code>cent</code>) and <strong>under-stemming</strong> (false negatives: <em>acquire</em> to <code>acquir</code> vs. <em>acquisition</em> to <code>acquis</code>).</p>
+    <ul>
+      <li><strong><a href="https://tartarus.org/martin/PorterStemmer/">Porter Stemmer (1980)</a>:</strong> Rule-based English suffix stripper using word measure <span class="eq-inline" role="math" aria-label="m is greater than 0" data-allo-latex="m &gt; 0" data-allo-spoken="m is greater than 0"><math aria-label="m is greater than 0" alttext="m is greater than 0" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> over vowel-consonant pattern <span class="eq-inline" role="math" aria-label="open paren V C close paren to the m-th power" data-allo-latex="(VC)^m" data-allo-spoken="open paren V C close paren to the m-th power"><math aria-label="open paren V C close paren to the m-th power" alttext="open paren V C close paren to the m-th power" xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>V</mi><mi>C</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>m</mi></msup></math></span> (e.g., <code>connecting -> connect</code>, <code>caresses -> caress</code>, <code>agreed -> agree</code> while <code>feed -> feed</code>). Low error rate, though stems are not always valid dictionary words.</li>
+      <li><strong>Krovetz Stemmer (1993):</strong> Hybrid dictionary + suffix method producing real words; lower false positives (e.g., <em>Policy</em> vs. <em>Police</em>) with slightly higher false negatives (<em>noise/noisy</em>).</li>
+      <li><strong>Lemmatization (Slides 41-42):</strong> Context-aware reduction to dictionary headwords (lemmas) using lexical resources such as WordNet (e.g., <em>am, are, is</em> to <em>be</em>; <em>the boy's cars are different colors</em> to <em>the boy car be different color</em>).</li>
+    </ul>
+  </section>
+
+  <section id="sec-ngrams-zipf" aria-labelledby="h-ngrams-zipf">
+    <h2 id="h-ngrams-zipf">4. Phrases, N-grams, Zipf's Law, and NLTK (Slides 43-56)</h2>
+    <h3>Phrases and Google N-grams (Slides 43-46)</h3>
+    <p>Multi-word phrases ("University of Southern Maine", "Red apple") reduce ambiguity. Word n-grams (unigrams, bigrams, trigrams) are generated with a sliding window of size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n" xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math></span>. See the <a href="https://ai.googleblog.com/2006/08/all-our-n-gram-are-belong-to-you.html">Google Research N-gram Announcement</a>, <a href="https://books.google.com/ngrams/">Google Books Ngram Viewer</a>, and <a href="https://books.google.com/ngrams/info#">Google Ngram Info Guide</a>.</p>
+
+    <h3>Zipf's Law (Slides 47-48)</h3>
+    <p>Word frequency distributions are heavily skewed: the two most common words ("the", "of") account for about 10% of all word occurrences. Zipf's law states that the frequency <span class="eq-inline" role="math" aria-label="f" data-allo-latex="f" data-allo-spoken="f"><math aria-label="f" alttext="f" xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math></span> (or probability <span class="eq-inline" role="math" aria-label="P sub r" data-allo-latex="P_r" data-allo-spoken="P sub r"><math aria-label="P sub r" alttext="P sub r" xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>P</mi><mi>r</mi></msub></math></span>) of the <span class="eq-inline" role="math" aria-label="r" data-allo-latex="r" data-allo-spoken="r"><math aria-label="r" alttext="r" xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math></span>-th most common word is inversely proportional to its rank <span class="eq-inline" role="math" aria-label="r" data-allo-latex="r" data-allo-spoken="r"><math aria-label="r" alttext="r" xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math></span>:</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="r times f almost equals k and r times P sub r almost equals c" data-allo-latex="r \times f \approx k \quad \text{and} \quad r \times P_r \approx c" data-allo-spoken="r times f almost equals k and r times P sub r almost equals c"><math aria-label="r times f almost equals k and r times P sub r almost equals c" alttext="r times f almost equals k and r times P sub r almost equals c" xmlns="http://www.w3.org/1998/Math/MathML" display="block" class="tml-display" style="display:block math;"><mrow><mi>r</mi><mo>×</mo><mi>f</mi><mo>≈</mo><mi>k</mi><mspace width="1em"></mspace><mtext>and</mtext><mspace width="1em"></mspace><mi>r</mi><mo>×</mo><msub><mi>P</mi><mi>r</mi></msub><mo>≈</mo><mi>c</mi></mrow></math></span></div>
+    <p>For English text, <span class="eq-inline" role="math" aria-label="r times P sub r almost equals 0.1" data-allo-latex="r \times P_r \approx 0.1" data-allo-spoken="r times P sub r almost equals 0.1"><math aria-label="r times P sub r almost equals 0.1" alttext="r times P sub r almost equals 0.1" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>×</mo><msub><mi>P</mi><mi>r</mi></msub><mo>≈</mo><mn>0.1</mn></mrow></math></span>. Video reference: <a href="https://www.youtube.com/watch?v=fCn8zs912OE">The Zipf Mystery (YouTube)</a>.</p>
+
+    <h3>Practical Caution, NLTK, and Next Session (Slides 49-56)</h3>
+    <p>Use <a href="https://www.nltk.org/">NLTK (Natural Language Toolkit)</a> for tokenization, stopword removal, stemming, and lemmatization, and always inspect actual tokenized output on small samples to verify HTML tag stripping, encoding, normalization, and stopword behavior. Next session covers Indexing, Compression, Index Construction, and Query Processing (Manning Ch. 2.1-2.2; Croft Ch. 4.2-4.3).</p>
+  </section>
+</main>
+<footer>
+  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from USM Department of Computer Science Fall 2022 lecture slides using local Temml 0.14.1 and Speech Rule Engine 4.1.5 semantic math processing. Unsigned working draft held for human review.</p>
+</footer>
+</body>
+</html>

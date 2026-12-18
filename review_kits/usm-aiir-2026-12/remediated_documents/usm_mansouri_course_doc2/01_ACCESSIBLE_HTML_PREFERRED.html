@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COS 285 Data Structures: Lecture 2, Efficiency of Data Structures and Algorithms</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.28rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.3rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  figure { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-size: 0.88rem; }
+  figcaption { margin-top: 0.6rem; color: #1e293b; border-top: 1px solid #e2e8f0; padding-top: 0.5rem; }
+  .eq-block { margin: 0.9rem 0; padding: 0.6rem 0.9rem; background: #f8fafc; border-left: 3px solid #0b2545; text-align: center; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.85rem 1rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; line-height: 1.45; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .callout { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0369a1; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine · Department of Computer Science · COS 285 Fall 2023 · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>COS 285 Data Structures: Lecture 2, Efficiency of Data Structures and Algorithms</h1>
+  <p class="meta"><strong>Instructor:</strong> Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine (Fall 2023)</p>
+  <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS285_23/Slides/L2%20Efficiency.pdf">COS 285 Lecture 2 Original Slides (PDF)</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Lecture Objectives and Java Execution Timing (Slides 1-6)</a></li>
+    <li><a href="#sec-2">2. Moore's Law and Scaling of Models and Data (Slides 7-8)</a></li>
+    <li><a href="#sec-3">3. Big-O Notation and Formal Definition (Slides 9-22)</a></li>
+    <li><a href="#sec-4">4. Common Growth Rates and Search Algorithms (Slides 23-31)</a></li>
+    <li><a href="#sec-5">5. Estimating Big-O for Loops and Array Uniqueness (Slides 32-35)</a></li>
+    <li><a href="#sec-6">6. Sieve of Eratosthenes Complexity Analysis (Slides 36-38)</a></li>
+    <li><a href="#sec-7">7. Home Activity: Selection Sort and Next Lecture (Slides 39-42)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-1" aria-labelledby="sec-1-h">
+    <h2 id="sec-1-h">1. Lecture Objectives and Java Execution Timing (Slides 1&ndash;6)</h2>
+    <p>By the end of this lecture, students will be able to:</p>
+    <ol>
+      <li>Discuss Big-O notation.</li>
+      <li>Analyze the performance of an algorithm.</li>
+      <li>Compare algorithms (such as search) in terms of performance.</li>
+    </ol>
+    <h3>What Happens When You Run a Java Program?</h3>
+    <ol>
+      <li>The operating system first loads the Java Virtual Machine (JVM).</li>
+      <li>The JVM then loads the <code>.class</code> file for <code>MyProgram</code>.</li>
+      <li>It loads other <code>.class</code> files that <code>MyProgram</code> references.</li>
+      <li>Your program executes.</li>
+    </ol>
+    <ul>
+      <li>Most of the time it takes to run your program is occupied with the first two steps.</li>
+      <li>If you run your program a second time immediately after the first, it may seem to take less time due to cache memory.</li>
+      <li>Therefore, it is difficult to get a precise measure of the performance of an algorithm using raw wall-clock seconds (efficiency/performance vs. effectiveness).</li>
+      <li><strong>Question:</strong> Why not simply calculate time in seconds? Because runtime depends on hardware, JVM startup overhead, and caching.</li>
+      <li><strong>Solution:</strong> Approximate the effect of a change in the number of data items, <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span>, that an algorithm processes.</li>
+    </ul>
+  </section>
+
+  <section id="sec-2" aria-labelledby="sec-2-h">
+    <h2 id="sec-2-h">2. Moore's Law and Scaling of Models and Data (Slides 7&ndash;8)</h2>
+    <p><strong>Moore's Law (Gordon Moore, 1965):</strong> The number of transistors in a dense integrated circuit (IC) doubles about every two years.</p>
+    <p><strong>Models and Data Growth too:</strong> Even though hardware speed has grown exponentially, dataset sizes and machine learning model sizes have also grown dramatically, making algorithmic efficiency essential.</p>
+  </section>
+
+  <section id="sec-3" aria-labelledby="sec-3-h">
+    <h2 id="sec-3-h">3. Big-O Notation and Formal Definition (Slides 9&ndash;22)</h2>
+    <p>Computer scientists have developed a useful terminology and notation for investigating and describing the relationship between input size and execution time. Of primary consideration when estimating an algorithm's performance is the number of basic operations required by the algorithm to process an input of a certain size.</p>
+    <ul>
+      <li><strong>Input Size:</strong> Often the number of inputs processed (for example, finding an element in an array of size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> has input size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span>).</li>
+      <li><strong>Basic Operation:</strong> Time to complete does not depend on the particular values of its operands; primitive operations take constant time to execute (for example, adding or comparing two integer variables).</li>
+      <li><strong>Linear Scan Example:</strong> When scanning an array to locate an item, consider which scenario requires the lowest number of comparisons (best case, first element) and which requires the highest number of comparisons (worst case, last element or absent). Computer scientists use the notation <span class="eq-inline" role="math" aria-label="O of n" data-allo-latex="O(n)" data-allo-spoken="O of n"><math aria-label="O of n" alttext="O of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> to represent this linear algorithm.</li>
+      <li>A simple way to determine the Big-O of an algorithm or program is to look at the loops and see whether the loops are nested.</li>
+    </ul>
+
+    <div class="callout">
+      <p><strong>Class Check-In (Slides 14&ndash;15):</strong> Consider an array <code>x</code> of size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> and an array <code>y</code> of size <span class="eq-inline" role="math" aria-label="m" data-allo-latex="m" data-allo-spoken="m"><math aria-label="m" alttext="m"><mi>m</mi></math></span>. Choose the Big-O complexity from: (a) <span class="eq-inline" role="math" aria-label="O of m n" data-allo-latex="O(mn)" data-allo-spoken="O of m n"><math aria-label="O of m n" alttext="O of m n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>m</mi><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, (b) <span class="eq-inline" role="math" aria-label="O times open paren m plus n close paren" data-allo-latex="O(m + n)" data-allo-spoken="O times open paren m plus n close paren"><math aria-label="O times open paren m plus n close paren" alttext="O times open paren m plus n close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, (c) <span class="eq-inline" role="math" aria-label="O of n" data-allo-latex="O(n)" data-allo-spoken="O of n"><math aria-label="O of n" alttext="O of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, (d) <span class="eq-inline" role="math" aria-label="O of m" data-allo-latex="O(m)" data-allo-spoken="O of m"><math aria-label="O of m" alttext="O of m"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>m</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. Nested loops over <span class="eq-inline" role="math" aria-label="m" data-allo-latex="m" data-allo-spoken="m"><math aria-label="m" alttext="m"><mi>m</mi></math></span> and <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> give <span class="eq-inline" role="math" aria-label="O of m n" data-allo-latex="O(mn)" data-allo-spoken="O of m n"><math aria-label="O of m n" alttext="O of m n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>m</mi><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>; sequential loops give <span class="eq-inline" role="math" aria-label="O times open paren m plus n close paren" data-allo-latex="O(m + n)" data-allo-spoken="O times open paren m plus n close paren"><math aria-label="O times open paren m plus n close paren" alttext="O times open paren m plus n close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+    </div>
+
+    <h3>Dominating Terms and Formal Notation</h3>
+    <p>Suppose a program's processing time as a function of <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> is given by:</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="T of n equals n squared plus 5 n plus 25" data-allo-latex="T(n) = n^2 + 5n + 25" data-allo-spoken="T of n equals n squared plus 5 n plus 25"><math display="block" class="tml-display" style="display:block math;" aria-label="T of n equals n squared plus 5 n plus 25" alttext="T of n equals n squared plus 5 n plus 25"><mrow><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>5</mn><mi>n</mi><mo>+</mo><mn>25</mn></mrow></math></span></div>
+    <p>As <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> becomes large, the <span class="eq-inline" role="math" aria-label="n squared" data-allo-latex="n^2" data-allo-spoken="n squared"><math aria-label="n squared" alttext="n squared"><msup><mi>n</mi><mn>2</mn></msup></math></span> term dominates both the linear term <span class="eq-inline" role="math" aria-label="5 n" data-allo-latex="5n" data-allo-spoken="5 n"><math aria-label="5 n" alttext="5 n"><mrow><mn>5</mn><mi>n</mi></mrow></math></span> and the constant term <span class="eq-inline" role="math" aria-label="25" data-allo-latex="25" data-allo-spoken="25"><math aria-label="25" alttext="25"><mn>25</mn></math></span>, so we write <span class="eq-inline" role="math" aria-label="T of n equals O of open paren n squared close paren" data-allo-latex="T(n) = O(n^2)" data-allo-spoken="T of n equals O of open paren n squared close paren"><math aria-label="T of n equals O of open paren n squared close paren" alttext="T of n equals O of open paren n squared close paren"><mrow><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+
+    <div class="table-wrap">
+      <table id="tab-bigo-symbols">
+        <caption><strong>Table 1.</strong> Big-O Notation Symbols and Formal Meaning (Slides 18&ndash;19).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Symbol</th>
+            <th scope="col">Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" aria-label="T of n"><span class="eq-inline" role="math" aria-label="T of n" data-allo-latex="T(n)" data-allo-spoken="T of n"><math aria-label="T of n" alttext="T of n"><mrow><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></th>
+            <td>The time that a method or program takes as a function of the number of inputs, <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span>. We may not be able to measure or determine this exactly.</td>
+          </tr>
+          <tr>
+            <th scope="row" aria-label="f of n"><span class="eq-inline" role="math" aria-label="f of n" data-allo-latex="f(n)" data-allo-spoken="f of n"><math aria-label="f of n" alttext="f of n"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></th>
+            <td>A simpler function than <span class="eq-inline" role="math" aria-label="T of n" data-allo-latex="T(n)" data-allo-spoken="T of n"><math aria-label="T of n" alttext="T of n"><mrow><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, for example <span class="eq-inline" role="math" aria-label="n squared" data-allo-latex="n^2" data-allo-spoken="n squared"><math aria-label="n squared" alttext="n squared"><msup><mi>n</mi><mn>2</mn></msup></math></span> rather than <span class="eq-inline" role="math" aria-label="1.5 n squared minus 1.5 n" data-allo-latex="1.5n^2 - 1.5n" data-allo-spoken="1.5 n squared minus 1.5 n"><math aria-label="1.5 n squared minus 1.5 n" alttext="1.5 n squared minus 1.5 n"><mrow><mn>1.5</mn><msup><mi>n</mi><mn>2</mn></msup><mo>−</mo><mn>1.5</mn><mi>n</mi></mrow></math></span>.</td>
+          </tr>
+          <tr>
+            <th scope="row" aria-label="Big O of f of n"><span class="eq-inline" role="math" aria-label="O of f of n" data-allo-latex="O(f(n))" data-allo-spoken="O of f of n"><math aria-label="O of f of n" alttext="O of f of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></th>
+            <td>Order of magnitude: the set of functions that grow no faster than <span class="eq-inline" role="math" aria-label="f of n" data-allo-latex="f(n)" data-allo-spoken="f of n"><math aria-label="f of n" alttext="f of n"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. We say <span class="eq-inline" role="math" aria-label="T of n equals O of f of n" data-allo-latex="T(n) = O(f(n))" data-allo-spoken="T of n equals O of f of n"><math aria-label="T of n equals O of f of n" alttext="T of n equals O of f of n"><mrow><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> to indicate that the growth of <span class="eq-inline" role="math" aria-label="T of n" data-allo-latex="T(n)" data-allo-spoken="T of n"><math aria-label="T of n" alttext="T of n"><mrow><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> is bounded above by the growth of <span class="eq-inline" role="math" aria-label="f of n" data-allo-latex="f(n)" data-allo-spoken="f of n"><math aria-label="f of n" alttext="f of n"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Formal Mathematical Definition (Slide 18):</strong></p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="O of f of n equals open brace g of n colon there exists c is greater than 0 comma n sub 0 is greater than 0 such that 0 is less than or equal to g of n is less than or equal to c times f of n for all n is greater than or equal to n sub 0 close brace" data-allo-latex="O(f(n)) = \{ g(n) : \exists\, c &gt; 0,\, n_0 &gt; 0 \text{ such that } 0 \le g(n) \le c \cdot f(n) \text{ for all } n \ge n_0 \}" data-allo-spoken="O of f of n equals open brace g of n colon there exists c is greater than 0 comma n sub 0 is greater than 0 such that 0 is less than or equal to g of n is less than or equal to c times f of n for all n is greater than or equal to n sub 0 close brace"><math display="block" class="tml-display" style="display:block math;" aria-label="O of f of n equals open brace g of n colon there exists c is greater than 0 comma n sub 0 is greater than 0 such that 0 is less than or equal to g of n is less than or equal to c times f of n for all n is greater than or equal to n sub 0 close brace" alttext="O of f of n equals open brace g of n colon there exists c is greater than 0 comma n sub 0 is greater than 0 such that 0 is less than or equal to g of n is less than or equal to c times f of n for all n is greater than or equal to n sub 0 close brace"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">{</mo><mi>g</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>∃</mi><mspace width="0.1667em"></mspace><mi>c</mi><mo>&gt;</mo><mn>0</mn><mo separator="true">,</mo><mspace width="0.1667em"></mspace><msub><mi>n</mi><mn>0</mn></msub><mo>&gt;</mo><mn>0</mn><mtext> such that </mtext><mn>0</mn><mo>≤</mo><mi>g</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>≤</mo><mi>c</mi><mo>⋅</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mtext> for all </mtext><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub><mo fence="true" form="postfix" stretchy="false">}</mo></mrow></mrow></math></span></div>
+    <p>Here <span class="eq-inline" role="math" aria-label="f of n" data-allo-latex="f(n)" data-allo-spoken="f of n"><math aria-label="f of n" alttext="f of n"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> describes the upper bound on the growth rate, and <span class="eq-inline" role="math" aria-label="g of n" data-allo-latex="g(n)" data-allo-spoken="g of n"><math aria-label="g of n" alttext="g of n"><mrow><mi>g</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> is the actual function describing the number of operations performed by the algorithm. Knowing that something is in <span class="eq-inline" role="math" aria-label="O of f of n" data-allo-latex="O(f(n))" data-allo-spoken="O of f of n"><math aria-label="O of f of n" alttext="O of f of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> states only how bad things can be; in practice we define the running time with the tightest (lowest) possible upper bound by identifying the term(s) that grow the fastest as <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> increases.</p>
+
+    <div class="callout">
+      <p><strong>Practice Question and Answer (Slides 21&ndash;22):</strong></p>
+      <ul>
+        <li>Is <span class="eq-inline" role="math" aria-label="N squared" data-allo-latex="N^2" data-allo-spoken="N squared"><math aria-label="N squared" alttext="N squared"><msup><mi>N</mi><mn class="tml-med-pad">2</mn></msup></math></span> in <span class="eq-inline" role="math" aria-label="O of open paren N cubed close paren" data-allo-latex="O(N^3)" data-allo-spoken="O of open paren N cubed close paren"><math aria-label="O of open paren N cubed close paren" alttext="O of open paren N cubed close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>N</mi><mn class="tml-med-pad">3</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>? <strong>Yes</strong>, because <span class="eq-inline" role="math" aria-label="N squared" data-allo-latex="N^2" data-allo-spoken="N squared"><math aria-label="N squared" alttext="N squared"><msup><mi>N</mi><mn class="tml-med-pad">2</mn></msup></math></span> grows no faster than <span class="eq-inline" role="math" aria-label="N cubed" data-allo-latex="N^3" data-allo-spoken="N cubed"><math aria-label="N cubed" alttext="N cubed"><msup><mi>N</mi><mn class="tml-med-pad">3</mn></msup></math></span>.</li>
+        <li>Is <span class="eq-inline" role="math" aria-label="N cubed" data-allo-latex="N^3" data-allo-spoken="N cubed"><math aria-label="N cubed" alttext="N cubed"><msup><mi>N</mi><mn class="tml-med-pad">3</mn></msup></math></span> in <span class="eq-inline" role="math" aria-label="O of open paren N squared close paren" data-allo-latex="O(N^2)" data-allo-spoken="O of open paren N squared close paren"><math aria-label="O of open paren N squared close paren" alttext="O of open paren N squared close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>N</mi><mn class="tml-med-pad">2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>? <strong>No</strong>, because <span class="eq-inline" role="math" aria-label="N cubed" data-allo-latex="N^3" data-allo-spoken="N cubed"><math aria-label="N cubed" alttext="N cubed"><msup><mi>N</mi><mn class="tml-med-pad">3</mn></msup></math></span> grows strictly faster than <span class="eq-inline" role="math" aria-label="N squared" data-allo-latex="N^2" data-allo-spoken="N squared"><math aria-label="N squared" alttext="N squared"><msup><mi>N</mi><mn class="tml-med-pad">2</mn></msup></math></span>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="sec-4" aria-labelledby="sec-4-h">
+    <h2 id="sec-4-h">4. Common Growth Rates and Search Algorithms (Slides 23&ndash;31)</h2>
+    <figure id="fig-growth" aria-label="Figure 1: Comparison of common asymptotic growth rates from constant time O(1) through exponential time O(2 to the n).">
+      <p><strong>Common Growth Rates Summary (Slides 23&ndash;25):</strong> Standard complexity classes ordered from fastest to slowest growth as input size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> increases: constant <span class="eq-inline" role="math" aria-label="O of 1" data-allo-latex="O(1)" data-allo-spoken="O of 1"><math aria-label="O of 1" alttext="O of 1"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, logarithmic <span class="eq-inline" role="math" aria-label="O of log n" data-allo-latex="O(\log n)" data-allo-spoken="O of log n"><math aria-label="O of log n" alttext="O of log n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, linear <span class="eq-inline" role="math" aria-label="O of n" data-allo-latex="O(n)" data-allo-spoken="O of n"><math aria-label="O of n" alttext="O of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, linearithmic <span class="eq-inline" role="math" aria-label="O of open paren n log n close paren" data-allo-latex="O(n \log n)" data-allo-spoken="O of open paren n log n close paren"><math aria-label="O of open paren n log n close paren" alttext="O of open paren n log n close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, quadratic <span class="eq-inline" role="math" aria-label="O of open paren n squared close paren" data-allo-latex="O(n^2)" data-allo-spoken="O of open paren n squared close paren"><math aria-label="O of open paren n squared close paren" alttext="O of open paren n squared close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, cubic <span class="eq-inline" role="math" aria-label="O of open paren n cubed close paren" data-allo-latex="O(n^3)" data-allo-spoken="O of open paren n cubed close paren"><math aria-label="O of open paren n cubed close paren" alttext="O of open paren n cubed close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, and exponential <span class="eq-inline" role="math" aria-label="O of open paren 2 to the n-th power close paren" data-allo-latex="O(2^n)" data-allo-spoken="O of open paren 2 to the n-th power close paren"><math aria-label="O of open paren 2 to the n-th power close paren" alttext="O of open paren 2 to the n-th power close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mn>2</mn><mi>n</mi></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. Even modest input sizes cause quadratic and exponential algorithms to require dramatically more operations than logarithmic or linear algorithms.</p>
+      <figcaption><strong>Figure 1.</strong> Common asymptotic growth rates and their practical scaling effects (Slides 23&ndash;25).</figcaption>
+    </figure>
+
+    <h3>Sequential Search (Slides 26&ndash;27)</h3>
+    <ul>
+      <li>Execution time depends upon the input, so we analyze the <strong>worst case</strong>.</li>
+      <li>Counting every primitive instruction is tedious, so we focus on a <strong>key operation</strong> (element comparison).</li>
+      <li>Worst-case sequential search inspects all <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> elements, giving <span class="eq-inline" role="math" aria-label="O of n" data-allo-latex="O(n)" data-allo-spoken="O of n"><math aria-label="O of n" alttext="O of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. Can we use a more efficient algorithm when the array is sorted?</li>
+    </ul>
+
+    <h3>Binary Search Complexity Derivation (Slides 28&ndash;31)</h3>
+    <p>When searching a sorted array of size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span>, binary search halves the remaining search space on each iteration:</p>
+    <div class="table-wrap">
+      <table id="tab-binary-search">
+        <caption><strong>Table 2.</strong> Remaining Search Space per Iteration of Binary Search (Slides 29&ndash;31).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Iteration</th>
+            <th scope="col">Remaining Elements</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Iteration 1</th><td><span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span></td></tr>
+          <tr><th scope="row">Iteration 2</th><td><span class="eq-inline" role="math" aria-label="n divided by 2" data-allo-latex="n / 2" data-allo-spoken="n divided by 2"><math aria-label="n divided by 2" alttext="n divided by 2"><mrow><mi>n</mi><mi>/</mi><mn>2</mn></mrow></math></span></td></tr>
+          <tr><th scope="row">Iteration 3</th><td><span class="eq-inline" role="math" aria-label="open paren n divided by 2 close paren divided by 2 equals n divided by 2 squared" data-allo-latex="(n / 2) / 2 = n / 2^2" data-allo-spoken="open paren n divided by 2 close paren divided by 2 equals n divided by 2 squared"><math aria-label="open paren n divided by 2 close paren divided by 2 equals n divided by 2 squared" alttext="open paren n divided by 2 close paren divided by 2 equals n divided by 2 squared"><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mi>/</mi><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>/</mi><mn>2</mn><mo>=</mo><mi>n</mi><mi>/</mi><msup><mn>2</mn><mn>2</mn></msup></mrow></math></span></td></tr>
+          <tr><th scope="row">Iteration <span class="eq-inline" role="math" aria-label="k" data-allo-latex="k" data-allo-spoken="k"><math aria-label="k" alttext="k"><mi>k</mi></math></span></th><td><span class="eq-inline" role="math" aria-label="n divided by 2 to the k-th power" data-allo-latex="n / 2^k" data-allo-spoken="n divided by 2 to the k-th power"><math aria-label="n divided by 2 to the k-th power" alttext="n divided by 2 to the k-th power"><mrow><mi>n</mi><mi>/</mi><msup><mn>2</mn><mi>k</mi></msup></mrow></math></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Repeating <span class="eq-inline" role="math" aria-label="k" data-allo-latex="k" data-allo-spoken="k"><math aria-label="k" alttext="k"><mi>k</mi></math></span> times gives <span class="eq-inline" role="math" aria-label="O of k" data-allo-latex="O(k)" data-allo-spoken="O of k"><math aria-label="O of k" alttext="O of k"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>k</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>. To solve for <span class="eq-inline" role="math" aria-label="k" data-allo-latex="k" data-allo-spoken="k"><math aria-label="k" alttext="k"><mi>k</mi></math></span>, set the remaining search space to 1 element:</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="the fraction with numerator n and denominator 2 to the k-th power equals 1 long right double arrow n equals 2 to the k-th power long right double arrow the log base 2 of n equals the log base 2 of 2 to the k-th power equals k" data-allo-latex="\frac{n}{2^k} = 1 \implies n = 2^k \implies \log_2 n = \log_2 2^k = k" data-allo-spoken="the fraction with numerator n and denominator 2 to the k-th power equals 1 long right double arrow n equals 2 to the k-th power long right double arrow the log base 2 of n equals the log base 2 of 2 to the k-th power equals k"><math display="block" class="tml-display" style="display:block math;" aria-label="the fraction with numerator n and denominator 2 to the k-th power equals 1 long right double arrow n equals 2 to the k-th power long right double arrow the log base 2 of n equals the log base 2 of 2 to the k-th power equals k" alttext="the fraction with numerator n and denominator 2 to the k-th power equals 1 long right double arrow n equals 2 to the k-th power long right double arrow the log base 2 of n equals the log base 2 of 2 to the k-th power equals k"><mrow><mfrac><mi>n</mi><msup><mn>2</mn><mi>k</mi></msup></mfrac><mo>=</mo><mn>1</mn><mspace width="0.2778em"></mspace><mo stretchy="false">⟹</mo><mspace width="0.2778em"></mspace><mi>n</mi><mo>=</mo><msup><mn>2</mn><mi>k</mi></msup><mspace width="0.2778em"></mspace><mo stretchy="false">⟹</mo><mspace width="0.2778em"></mspace><mspace width="0.1667em"></mspace><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>n</mi><mo>=</mo><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><msup><mn>2</mn><mi>k</mi></msup><mo>=</mo><mi>k</mi></mrow></math></span></div>
+    <p>Therefore, binary search runs in <span class="eq-inline" role="math" aria-label="O of the log base 2 of n" data-allo-latex="O(\log_2 n)" data-allo-spoken="O of the log base 2 of n"><math aria-label="O of the log base 2 of n" alttext="O of the log base 2 of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> worst-case time.</p>
+  </section>
+
+  <section id="sec-5" aria-labelledby="sec-5-h">
+    <h2 id="sec-5-h">5. Estimating Big-O for Loops and Array Uniqueness (Slides 32&ndash;35)</h2>
+    <h3>All Elements Unique in Array (Slides 32&ndash;33)</h3>
+    <p>Checking whether all elements in an array of length <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> are unique by comparing each element with every subsequent element performs <span class="eq-inline" role="math" aria-label="open paren n minus 1 close paren plus open paren n minus 2 close paren plus dot dot dot plus 1 equals n times open paren n minus 1 close paren over 2" data-allo-latex="(n - 1) + (n - 2) + \dots + 1 = \frac{n(n - 1)}{2}" data-allo-spoken="open paren n minus 1 close paren plus open paren n minus 2 close paren plus dot dot dot plus 1 equals n times open paren n minus 1 close paren over 2"><math aria-label="open paren n minus 1 close paren plus open paren n minus 2 close paren plus dot dot dot plus 1 equals n times open paren n minus 1 close paren over 2" alttext="open paren n minus 1 close paren plus open paren n minus 2 close paren plus dot dot dot plus 1 equals n times open paren n minus 1 close paren over 2"><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mi>⋯</mi><mo>+</mo><mn>1</mn><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mn>2</mn></mfrac></mrow></math></span> comparisons, which is <span class="eq-inline" role="math" aria-label="O of open paren N squared close paren" data-allo-latex="O(N^2)" data-allo-spoken="O of open paren N squared close paren"><math aria-label="O of open paren N squared close paren" alttext="O of open paren N squared close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>N</mi><mn class="tml-med-pad">2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+
+    <h3>Estimating Big-O from Java Loop Patterns (Slides 34&ndash;35)</h3>
+    <div class="table-wrap">
+      <table id="tab-loop-patterns">
+        <caption><strong>Table 3.</strong> Standard Java Loop Patterns and Their Big-O Time Complexities (Slides 34&ndash;35).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Complexity</th>
+            <th scope="col">Java Loop Pattern</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" aria-label="Big O of 1"><span class="eq-inline" role="math" aria-label="O of 1" data-allo-latex="O(1)" data-allo-spoken="O of 1"><math aria-label="O of 1" alttext="O of 1"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></th>
+            <td><code>for (int i = 0; i &lt; 100; i++) { /* constant-time code */ }</code></td>
+          </tr>
+          <tr>
+            <th scope="row" aria-label="Big O of n"><span class="eq-inline" role="math" aria-label="O of n" data-allo-latex="O(n)" data-allo-spoken="O of n"><math aria-label="O of n" alttext="O of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></th>
+            <td><code>for (int i = 0; i &lt; n; i++) { /* constant-time code */ }</code></td>
+          </tr>
+          <tr>
+            <th scope="row" aria-label="Big O of log n"><span class="eq-inline" role="math" aria-label="O of log n" data-allo-latex="O(\log n)" data-allo-spoken="O of log n"><math aria-label="O of log n" alttext="O of log n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></th>
+            <td><code>while (n &gt; 1) { /* constant-time code */ n /= 2; }</code></td>
+          </tr>
+          <tr>
+            <th scope="row" aria-label="Big O of n log n"><span class="eq-inline" role="math" aria-label="O of open paren n log n close paren" data-allo-latex="O(n \log n)" data-allo-spoken="O of open paren n log n close paren"><math aria-label="O of open paren n log n close paren" alttext="O of open paren n log n close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></th>
+            <td><code>for (int i = 0; i &lt; n; i++) { m = n; while (m &gt; 1) { m /= 2; /* constant-time code */ } }</code></td>
+          </tr>
+          <tr>
+            <th scope="row" aria-label="Big O of n squared (full grid)"><span class="eq-inline" role="math" aria-label="O of open paren n squared close paren" data-allo-latex="O(n^2)" data-allo-spoken="O of open paren n squared close paren"><math aria-label="O of open paren n squared close paren" alttext="O of open paren n squared close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> (full)</th>
+            <td><code>for (int i = 0; i &lt; n; i++) for (int j = 0; j &lt; n; j++) { /* constant-time code */ }</code></td>
+          </tr>
+          <tr>
+            <th scope="row" aria-label="Big O of n squared (triangular)"><span class="eq-inline" role="math" aria-label="O of open paren n squared close paren" data-allo-latex="O(n^2)" data-allo-spoken="O of open paren n squared close paren"><math aria-label="O of open paren n squared close paren" alttext="O of open paren n squared close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> (triangular)</th>
+            <td><code>for (int i = 0; i &lt; n; i++) for (int j = i; j &lt; n; j++) { /* constant-time code */ }</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Important Note (Slide 35):</strong> Order of complexity is always expressed in terms of the input size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span>. For example, if input items of size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> are divided into <span class="eq-inline" role="math" aria-label="k" data-allo-latex="k" data-allo-spoken="k"><math aria-label="k" alttext="k"><mi>k</mi></math></span> lists, the order must be expressed in terms of <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span>, not <span class="eq-inline" role="math" aria-label="k" data-allo-latex="k" data-allo-spoken="k"><math aria-label="k" alttext="k"><mi>k</mi></math></span>, by defining <span class="eq-inline" role="math" aria-label="k" data-allo-latex="k" data-allo-spoken="k"><math aria-label="k" alttext="k"><mi>k</mi></math></span> in terms of <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span>.</p>
+  </section>
+
+  <section id="sec-6" aria-labelledby="sec-6-h">
+    <h2 id="sec-6-h">6. Sieve of Eratosthenes Complexity Analysis (Slides 36&ndash;38)</h2>
+    <p>The Sieve of Eratosthenes is an ancient algorithm for finding all prime numbers up to any given limit <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span>.</p>
+    <pre><code>public static void sieve(int a[]) {
+    int n = a.length;
+    for (int i = 2; i &lt; n; i++)           // all except 0 &amp; 1
+        a[i] = 1;                         // are possible primes
+    for (int f = 2; f &lt; n; f++)           // all factors f from 2 to n-1
+        for (int m = 2 * f; m &lt; n; m += f) // knock out
+            a[m] = 0;                     // all multiples: 2*f, 3*f, ...
+}</code></pre>
+    <p><strong>Activity:</strong> Analyze the Big-O execution time of this method.</p>
+    <p><strong>Summation Proof (Slide 38):</strong> The initialization loop runs <span class="eq-inline" role="math" aria-label="N minus 2" data-allo-latex="N - 2" data-allo-spoken="N minus 2"><math aria-label="N minus 2" alttext="N minus 2"><mrow><mi>N</mi><mo>−</mo><mn>2</mn></mrow></math></span> times. In the nested loop, for each factor <span class="eq-inline" role="math" aria-label="f equals 2 comma 3 comma dot dot dot comma N minus 1" data-allo-latex="f = 2, 3, \dots, N - 1" data-allo-spoken="f equals 2 comma 3 comma dot dot dot comma N minus 1"><math aria-label="f equals 2 comma 3 comma dot dot dot comma N minus 1" alttext="f equals 2 comma 3 comma dot dot dot comma N minus 1"><mrow><mi>f</mi><mo>=</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo separator="true">,</mo><mi>…</mi><mo separator="true">,</mo><mi>N</mi><mo>−</mo><mn>1</mn></mrow></math></span>, the inner loop marks <span class="eq-inline" role="math" aria-label="N over f minus 2" data-allo-latex="\frac{N}{f} - 2" data-allo-spoken="N over f minus 2"><math aria-label="N over f minus 2" alttext="N over f minus 2"><mrow><mfrac><mi>N</mi><mi>f</mi></mfrac><mo>−</mo><mn>2</mn></mrow></math></span> multiples. Summing across all factors gives:</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="N times open paren 1 plus one half plus one third plus dot dot dot plus the fraction with numerator 1 and denominator N minus 1 close paren minus 2 times open paren N minus 1 close paren" data-allo-latex="N\left(1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{N - 1}\right) - 2(N - 1)" data-allo-spoken="N times open paren 1 plus one half plus one third plus dot dot dot plus the fraction with numerator 1 and denominator N minus 1 close paren minus 2 times open paren N minus 1 close paren"><math display="block" class="tml-display" style="display:block math;" aria-label="N times open paren 1 plus one half plus one third plus dot dot dot plus the fraction with numerator 1 and denominator N minus 1 close paren minus 2 times open paren N minus 1 close paren" alttext="N times open paren 1 plus one half plus one third plus dot dot dot plus the fraction with numerator 1 and denominator N minus 1 close paren minus 2 times open paren N minus 1 close paren"><mrow><mi>N</mi><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mo>−</mo><mn>2</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></div>
+    <p>Because the harmonic series <span class="eq-inline" role="math" aria-label="1 plus one half plus one third plus dot dot dot plus the fraction with numerator 1 and denominator N minus 1" data-allo-latex="1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{N - 1}" data-allo-spoken="1 plus one half plus one third plus dot dot dot plus the fraction with numerator 1 and denominator N minus 1"><math aria-label="1 plus one half plus one third plus dot dot dot plus the fraction with numerator 1 and denominator N minus 1" alttext="1 plus one half plus one third plus dot dot dot plus the fraction with numerator 1 and denominator N minus 1"><mrow><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>+</mo><mi>⋯</mi><mo>+</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow></math></span> grows as <span class="eq-inline" role="math" aria-label="O of l n N" data-allo-latex="O(\ln N)" data-allo-spoken="O of l n N"><math aria-label="O of l n N" alttext="O of l n N"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>N</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, the total work simplifies to:</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="N times O of l n N minus 2 times open paren N minus 1 close paren equals O of open paren N l n N close paren minus 2 N plus 2 equals O of open paren N l n N close paren" data-allo-latex="N \cdot O(\ln N) - 2(N - 1) = O(N \ln N) - 2N + 2 = O(N \ln N)" data-allo-spoken="N times O of l n N minus 2 times open paren N minus 1 close paren equals O of open paren N l n N close paren minus 2 N plus 2 equals O of open paren N l n N close paren"><math display="block" class="tml-display" style="display:block math;" aria-label="N times O of l n N minus 2 times open paren N minus 1 close paren equals O of open paren N l n N close paren minus 2 N plus 2 equals O of open paren N l n N close paren" alttext="N times O of l n N minus 2 times open paren N minus 1 close paren equals O of open paren N l n N close paren minus 2 N plus 2 equals O of open paren N l n N close paren"><mrow><mi>N</mi><mo>⋅</mo><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>N</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mn>2</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>N</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mn>2</mn><mi>N</mi><mo>+</mo><mn>2</mn><mo>=</mo><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>N</mi><mrow><mspace width="0.1667em"></mspace><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>N</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></div>
+  </section>
+
+  <section id="sec-7" aria-labelledby="sec-7-h">
+    <h2 id="sec-7-h">7. Home Activity: Selection Sort and Next Lecture (Slides 39&ndash;42)</h2>
+    <h3>Home Activity: Selection Sort</h3>
+    <ul>
+      <li>The selection sort algorithm sorts an array by repeatedly finding the minimum element.</li>
+      <li>The algorithm maintains two subarrays in a given array: the subarray that is already sorted and the remaining unsorted subarray.</li>
+      <li>In every iteration of selection sort, the minimum element (for ascending order) from the unsorted subarray is picked and moved to the sorted subarray.</li>
+      <li><strong>Trace Example (Slide 40):</strong> Starting with <code>[3, 7, 2, 5]</code>, pass 1 swaps <code>2</code> with <code>3</code> to obtain <code>[2, 7, 3, 5]</code>; pass 2 swaps <code>3</code> with <code>7</code> to obtain <code>[2, 3, 7, 5]</code>; pass 3 swaps <code>5</code> with <code>7</code> to obtain the sorted array <code>[2, 3, 5, 7]</code>.</li>
+      <li><strong>Question:</strong> Find the Big-O order of this algorithm (<span class="eq-inline" role="math" aria-label="O of open paren n squared close paren" data-allo-latex="O(n^2)" data-allo-spoken="O of open paren n squared close paren"><math aria-label="O of open paren n squared close paren" alttext="O of open paren n squared close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> comparisons).</li>
+    </ul>
+    <h3>Next Lecture: Sorting (Slides 41&ndash;42)</h3>
+    <ul>
+      <li>Topics: Simple Sorts, Generics, <code>Comparable</code>, <code>Comparator</code>, and Lambda expressions.</li>
+      <li><strong>To do:</strong> Reading Section 2.1 (2 hours) and Assignment 1 (5 hours).</li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

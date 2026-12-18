@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: (Optional) Huffman Coding</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.65rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.24rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.75rem; }
+  h3 { font-size: 1.04rem; color: #1e293b; margin-top: 1.15rem; }
+  .subtitle { font-size: 0.92rem; color: #334155; margin: 0.2rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  caption { text-align: left; font-size: 0.88rem; color: #0b2545; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .eq-block { margin: 0.8rem 0; padding: 0.45rem 0.75rem; background: #f8fafc; border-left: 3px solid #0f766e; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.1rem 0; font-size: 0.88rem; }
+  .paper-fig figcaption { margin-top: 0.5rem; color: #1e293b; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    .skip-link { display: none; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    figure { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine · Department of Computer Science · Fall 2022 · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Introduction to Information Retrieval: (Optional) Huffman Coding</h1>
+  <p class="subtitle">Instructor: Behrooz Mansouri · Course: Introduction to Information Retrieval · 48 Lecture Slides</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1">1. Data Compression, Fixed-Length &amp; Prefix-Free Codes (Slides 1-12)</a></li>
+    <li><a href="#s2">2. Shannon Entropy &amp; Shannon-Fano Coding (Slides 13-27)</a></li>
+    <li><a href="#s3">3. Huffman Coding Algorithm &amp; Optimality (Slides 28-40)</a></li>
+    <li><a href="#s4">4. Assignment, Practice Exercise &amp; Summary (Slides 41-48)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  
+  <section id="s1" aria-labelledby="h-s1">
+    <h2 id="h-s1">1. Data Compression, Fixed-Length &amp; Prefix-Free Codes (Slides 1-12)</h2>
+    <p>Lossless data compression reduces storage size and transmission time (such as distributing ARQMath XML collections as ZIP archives) while requiring: (1) a unique binary codeword per symbol, (2) lossless reconstruction, and (3) unique decodability.</p>
+    <p>Fixed-length codes such as ASCII (8 bits, 256 characters) and 16-bit Unicode (65,536 characters) require <span class="eq-inline" role="math" aria-label="the log base 2 of m" data-allo-latex="\lceil \log_2 m \rceil" data-allo-spoken="the log base 2 of m"><math aria-label="the log base 2 of m" alttext="the log base 2 of m"><mrow><mo fence="true" form="prefix" stretchy="false">⌈</mo><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>m</mi><mo fence="true" form="postfix" stretchy="false">⌉</mo></mrow></math></span> bits for <span class="eq-inline" role="math" aria-label="m" data-allo-latex="m" data-allo-spoken="m"><math aria-label="m" alttext="m"><mi>m</mi></math></span> symbols, ignoring that some symbols occur far more frequently than others. Variable-length codes assign shorter bit strings to frequent symbols, but arbitrary assignments cause ambiguity (for example, with <code>a=0, b=1, c=00, d=01, e=10, f=11</code>, the bit string <code>011</code> could decode as <code>af</code>, <code>abb</code>, or <code>db</code>).</p>
+    <p><strong>Prefix-free codes</strong> solve this by ensuring no codeword is a prefix of any other codeword, which corresponds to placing encoded symbols exclusively at the leaves of a binary tree.</p>
+    <div class="table-wrap">
+      <table id="tab-prefix">
+        <caption><strong>Table 1.</strong> Prefix-free property comparison across four candidate binary codes (Slide 12).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Character</th>
+            <th scope="col">Code 1</th>
+            <th scope="col">Code 2</th>
+            <th scope="col">Code 3 (Prefix-Free)</th>
+            <th scope="col">Code 4</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">A</th><td><code>0</code></td><td><code>0</code></td><td><code>1</code></td><td><code>1</code></td></tr>
+          <tr><th scope="row">B</th><td><code>100</code></td><td><code>1</code></td><td><code>01</code></td><td><code>11</code></td></tr>
+          <tr><th scope="row">C</th><td><code>10</code></td><td><code>00</code></td><td><code>001</code></td><td><code>10</code></td></tr>
+          <tr><th scope="row">D</th><td><code>11</code></td><td><code>11</code></td><td><code>0001</code></td><td><code>01</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="s2" aria-labelledby="h-s2">
+    <h2 id="h-s2">2. Shannon Entropy &amp; Shannon-Fano Coding (Slides 13-27)</h2>
+    <p>Shannon entropy <span class="eq-inline" role="math" aria-label="H of X" data-allo-latex="H(X)" data-allo-spoken="H of X"><math aria-label="H of X" alttext="H of X"><mrow><mi>H</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>X</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> bounds the minimum average number of bits per symbol achievable by any lossless prefix-free code (Shannon's Source Coding Theorem):</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="H of X equals negative the sum over x of P of x the log base 2 of P of x comma L equals the sum over x of P of x L of x is greater than or equal to H of X" data-allo-latex="H(X) = -\sum_{x} P(x) \log_2 P(x), \quad L = \sum_{x} P(x) L(x) \ge H(X)" data-allo-spoken="H of X equals negative the sum over x of P of x the log base 2 of P of x comma L equals the sum over x of P of x L of x is greater than or equal to H of X"><math display="block" class="tml-display" style="display:block math;" aria-label="H of X equals negative the sum over x of P of x the log base 2 of P of x comma L equals the sum over x of P of x L of x is greater than or equal to H of X" alttext="H of X equals negative the sum over x of P of x the log base 2 of P of x comma L equals the sum over x of P of x L of x is greater than or equal to H of X"><mrow><mi>H</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>X</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>x</mi></munder></mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><msub><mi>log</mi><mn>2</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo separator="true">,</mo><mspace width="1em"></mspace><mi>L</mi><mo>=</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>x</mi></munder></mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mi>L</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>≥</mo><mi>H</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>X</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></div>
+    <p>For a 4-symbol code (<code>A=1, B=01, C=000, D=001</code>): under uniform probabilities (<span class="eq-inline" role="math" aria-label="0.25" data-allo-latex="0.25" data-allo-spoken="0.25"><math aria-label="0.25" alttext="0.25"><mn>0.25</mn></math></span> each), average length is <span class="eq-inline" role="math" aria-label="L equals 2.25" data-allo-latex="L = 2.25" data-allo-spoken="L equals 2.25"><math aria-label="L equals 2.25" alttext="L equals 2.25"><mrow><mi>L</mi><mo>=</mo><mn>2.25</mn></mrow></math></span> bits; under skewed probabilities (<span class="eq-inline" role="math" aria-label="0.5 comma 0.25 comma 0.125 comma 0.125" data-allo-latex="0.5, 0.25, 0.125, 0.125" data-allo-spoken="0.5 comma 0.25 comma 0.125 comma 0.125"><math aria-label="0.5 comma 0.25 comma 0.125 comma 0.125" alttext="0.5 comma 0.25 comma 0.125 comma 0.125"><mrow><mn>0.5</mn><mo separator="true">,</mo><mn>0.25</mn><mo separator="true">,</mo><mn>0.125</mn><mo separator="true">,</mo><mn>0.125</mn></mrow></math></span>), average length drops to <span class="eq-inline" role="math" aria-label="L equals 1.75" data-allo-latex="L = 1.75" data-allo-spoken="L equals 1.75"><math aria-label="L equals 1.75" alttext="L equals 1.75"><mrow><mi>L</mi><mo>=</mo><mn>1.75</mn></mrow></math></span> bits.</p>
+    <h3>Shannon-Fano Coding Walkthrough: "Casco Bay" (Slides 16-27)</h3>
+    <p>Shannon-Fano coding sorts symbols by decreasing frequency, recursively splits them near the frequency midpoint (left = 0, right = 1), and assigns bit paths. For "Casco Bay" (ignoring space: C:2, A:2, S:1, O:1, B:1, Y:1; total 8 characters), Shannon-Fano yields codewords <code>C=000, A=001, S=01, O=100, B=101, Y=11</code> with average length:</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="L sub SF equals 0.25 times 3 plus 0.25 times 3 plus 0.125 times 2 plus 0.125 times 3 plus 0.125 times 3 plus 0.125 times 2 equals 2.75 bits slash symbol" data-allo-latex="L_{\text{SF}} = 0.25(3) + 0.25(3) + 0.125(2) + 0.125(3) + 0.125(3) + 0.125(2) = 2.75 \text{ bits/symbol}" data-allo-spoken="L sub SF equals 0.25 times 3 plus 0.25 times 3 plus 0.125 times 2 plus 0.125 times 3 plus 0.125 times 3 plus 0.125 times 2 equals 2.75 bits slash symbol"><math display="block" class="tml-display" style="display:block math;" aria-label="L sub SF equals 0.25 times 3 plus 0.25 times 3 plus 0.125 times 2 plus 0.125 times 3 plus 0.125 times 3 plus 0.125 times 2 equals 2.75 bits slash symbol" alttext="L sub SF equals 0.25 times 3 plus 0.25 times 3 plus 0.125 times 2 plus 0.125 times 3 plus 0.125 times 3 plus 0.125 times 2 equals 2.75 bits slash symbol"><mrow><msub><mi>L</mi><mtext>SF</mtext></msub><mo>=</mo><mn>0.25</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.25</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.125</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.125</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.125</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.125</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>2.75</mn><mtext> bits/symbol</mtext></mrow></math></span></div>
+    <p>Decoding binary string <code>10010111</code> via the Shannon-Fano tree produces <code>100</code> (O), <code>101</code> (B), <code>11</code> (Y), yielding <strong>OBY</strong>.</p>
+  </section>
+
+  <section id="s3" aria-labelledby="h-s3">
+    <h2 id="h-s3">3. Huffman Coding Algorithm &amp; Optimality (Slides 28-40)</h2>
+    <p>Invented by David Huffman in 1951 (for Robert Fano's MIT information theory class), Huffman coding is a greedy bottom-up algorithm guaranteed to produce an optimal prefix-free binary code:</p>
+    <ol>
+      <li>Insert all symbol nodes into a min-priority queue ordered by frequency.</li>
+      <li>While more than one node remains: dequeue the two lowest-frequency nodes, create a parent node with the sum of their frequencies (left edge = 0, right edge = 1), and reinsert the parent into the queue.</li>
+    </ol>
+    <div class="table-wrap">
+      <table id="tab-huffman">
+        <caption><strong>Table 2.</strong> Comparison of Shannon-Fano vs. Huffman codes for "Casco Bay" (Slides 21 and 37-38).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Symbol</th>
+            <th scope="col">Frequency</th>
+            <th scope="col">Probability</th>
+            <th scope="col">Shannon-Fano Code</th>
+            <th scope="col">Huffman Code</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">C</th><td class="num">2</td><td class="num">0.25</td><td><code>000</code></td><td><code>00</code></td></tr>
+          <tr><th scope="row">A</th><td class="num">2</td><td class="num">0.25</td><td><code>001</code></td><td><code>01</code></td></tr>
+          <tr><th scope="row">S</th><td class="num">1</td><td class="num">0.125</td><td><code>01</code></td><td><code>100</code></td></tr>
+          <tr><th scope="row">O</th><td class="num">1</td><td class="num">0.125</td><td><code>100</code></td><td><code>101</code></td></tr>
+          <tr><th scope="row">B</th><td class="num">1</td><td class="num">0.125</td><td><code>101</code></td><td><code>110</code></td></tr>
+          <tr><th scope="row">Y</th><td class="num">1</td><td class="num">0.125</td><td><code>11</code></td><td><code>111</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Huffman coding reduces the average length per symbol on "Casco Bay" from 2.75 bits to 2.5 bits:</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="L sub Huffman equals 0.25 times 2 plus 0.25 times 2 plus 4 times 0.125 times 3 equals 2.5 bits is less than 2.75 bits" data-allo-latex="L_{\text{Huffman}} = 0.25(2) + 0.25(2) + 4 \times 0.125(3) = 2.5 \text{ bits} &lt; 2.75 \text{ bits}" data-allo-spoken="L sub Huffman equals 0.25 times 2 plus 0.25 times 2 plus 4 times 0.125 times 3 equals 2.5 bits is less than 2.75 bits"><math display="block" class="tml-display" style="display:block math;" aria-label="L sub Huffman equals 0.25 times 2 plus 0.25 times 2 plus 4 times 0.125 times 3 equals 2.5 bits is less than 2.75 bits" alttext="L sub Huffman equals 0.25 times 2 plus 0.25 times 2 plus 4 times 0.125 times 3 equals 2.5 bits is less than 2.75 bits"><mrow><msub><mi>L</mi><mtext>Huffman</mtext></msub><mo>=</mo><mn>0.25</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.25</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>4</mn><mo>×</mo><mn>0.125</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>2.5</mn><mtext> bits</mtext><mo>&lt;</mo><mn>2.75</mn><mtext> bits</mtext></mrow></math></span></div>
+    <p>Decoding <code>00101110100</code> yields <code>00</code> (C), <code>101</code> (O), <code>110</code> (B), <code>100</code> (S), spelling <strong>COBS</strong>. Using a binary min-heap, each of the <span class="eq-inline" role="math" aria-label="O of n" data-allo-latex="O(n)" data-allo-spoken="O of n"><math aria-label="O of n" alttext="O of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> merge iterations takes <span class="eq-inline" role="math" aria-label="O of log n" data-allo-latex="O(\log n)" data-allo-spoken="O of log n"><math aria-label="O of log n" alttext="O of log n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> time, giving overall time complexity <span class="eq-inline" role="math" aria-label="O of open paren n log n close paren" data-allo-latex="O(n \log n)" data-allo-spoken="O of open paren n log n close paren"><math aria-label="O of open paren n log n close paren" alttext="O of open paren n log n close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
+  </section>
+
+  <section id="s4" aria-labelledby="h-s4">
+    <h2 id="h-s4">4. Assignment, Practice Exercise &amp; Summary (Slides 41-48)</h2>
+    <ul>
+      <li><strong>Assignment:</strong> Implement Huffman encoding and decoding on an English text file; compare Morse code with Huffman coding (referencing E. N. Gilbert, 1969); and prove the optimality assumption (see <a href="https://math.mit.edu/~shor/18.310/huffman.pdf">MIT 18.310 Huffman coding proof notes</a>).</li>
+      <li><strong>In-Class Exercise (Slides 44-48):</strong> Build the Huffman tree for the string <code>"Shannon-Fano"</code> with sorted character frequencies: S (1), H (1), F (1), hyphen (1), A (2), O (2), N (4).</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

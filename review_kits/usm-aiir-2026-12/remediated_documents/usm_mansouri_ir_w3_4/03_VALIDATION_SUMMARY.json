@@ -1,0 +1,102 @@
+{
+  "document": {
+    "title": "Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022)",
+    "instructor": "Dr. Behrooz Mansouri",
+    "department": "Department of Computer Science, University of Southern Maine",
+    "term": "Fall 2022",
+    "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%2016%20-%20Ranking%20(Cont.).pdf",
+    "originalSlides": 35,
+    "structure": "4 sections, 1 scoped Unsupervised Fusion Formulas table (CombSUM, CombMNZ, RRF), SVMRank optimization, 3 ranx Python code blocks (TREC eval, Student t-test, CombMNZ fusion)",
+    "signed": false
+  },
+  "verapdfUa2": {
+    "before": {
+      "compliant": false,
+      "passedChecks": 2635,
+      "failedChecks": 1375,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "failedSummaries": [
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 1362,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.9.3.3",
+          "testNumber": 1,
+          "failedChecks": 8,
+          "description": "Every page that includes an annotation shall contain a Tabs entry in its page dictionary in accordance with ISO 32000-2:2020, Table 31, and its value shall be A, W or S"
+        },
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        },
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        }
+      ]
+    },
+    "after": {
+      "compliant": true,
+      "passedChecks": 23983,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 40,
+    "incomplete": 1,
+    "details": []
+  },
+  "stage1ComprehensiveQa": {
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "mathAccessibility": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine (SRE) 4.1.5 ClearSpeak",
+    "htmlRenderedFormulas": 19,
+    "uniqueLatexExpressions": 19,
+    "pdfFormulaStructElements": 17,
+    "pdfMathMlAfStreams": 17
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

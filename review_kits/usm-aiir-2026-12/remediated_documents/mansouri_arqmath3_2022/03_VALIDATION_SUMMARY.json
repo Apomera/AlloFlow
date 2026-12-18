@@ -1,0 +1,106 @@
+{
+  "document": {
+    "title": "Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math (Working Notes Version)",
+    "authors": [
+      "Behrooz Mansouri",
+      "Vit Novotny",
+      "Anurag Agarwal",
+      "Douglas W. Oard",
+      "Richard Zanibbi"
+    ],
+    "venue": "CEUR-WS Vol-3180, CLEF 2022 Working Notes (Paper 01), Bologna, Italy",
+    "license": "CC BY 4.0",
+    "sourceUrl": "https://www.cs.rit.edu/~rlaz/files/ARQMath_2022_Overview_WorkingNotes.pdf",
+    "canonicalCeurUrl": "https://ceur-ws.org/Vol-3180/paper-01.pdf",
+    "scope": "Full 27-page paper rebuild: Abstract, 7 numbered sections, Acknowledgements, 14 footnotes, 21 references, 4 captioned figure regions, and all 7 evaluation tables (Table 6 split into 6a and 6b).",
+    "signed": false
+  },
+  "verapdfUa2": {
+    "before": {
+      "compliant": false,
+      "passedChecks": 10785,
+      "failedChecks": 2741,
+      "passedRules": 1719,
+      "failedRules": 8,
+      "failedSummaries": [
+        {
+          "clause": "8.8",
+          "testNumber": 2,
+          "failedChecks": 101,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 2614,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.4.5.3.2",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "All embedded Type 2 CIDFonts in the CIDFont dictionary shall contain a CIDToGIDMap entry that shall be a stream mapping from CIDs to glyph indices or the name Identity, as described in ISO 32000-2:2020, Table 115"
+        },
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.4.5.8",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The Font dictionary of all fonts shall define the map of all used character codes to Unicode values, either via a ToUnicode entry, or other mechanisms as defined in ISO 14289-2, 8.4.5.8"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "8.9.3.3",
+          "testNumber": 1,
+          "failedChecks": 20,
+          "description": "Every page that includes an annotation shall contain a Tabs entry in its page dictionary in accordance with ISO 32000-2:2020, Table 31, and its value shall be A, W or S"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 393473,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 40,
+    "incomplete": 2,
+    "details": []
+  },
+  "mathAccessibility": {
+    "engine": "Offline Temml 0.14.1 + Speech Rule Engine (SRE) 4.1.5 ClearSpeak",
+    "htmlRenderedFormulas": 78,
+    "uniqueLatexExpressions": 32,
+    "pdfFormulaStructElements": 72,
+    "pdfMathMlAfStreams": 72
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

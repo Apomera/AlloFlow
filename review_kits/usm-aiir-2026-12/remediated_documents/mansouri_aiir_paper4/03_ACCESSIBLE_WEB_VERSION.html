@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIIRLab Systems for CLEF 2025 SimpleText: Cross-Encoders to Avoid Spurious Generation (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 52rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.72rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.35rem; }
+  h4 { font-size: 1rem; color: #1e293b; margin-top: 1.1rem; }
+  .authors, .keywords, .venue { font-family: system-ui, sans-serif; font-size: 0.9rem; color: #334155; margin: 0.35rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1.25rem 0; }
+  .fig-box { font-family: system-ui, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, sans-serif; font-size: 0.88rem; color: #334155; }
+  blockquote.prompt { background: #f8fafc; border-left: 4px solid #0f766e; margin: 1rem 0; padding: 0.75rem 1rem; font-family: system-ui, sans-serif; font-size: 0.9rem; color: #1e293b; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .eq-inline { white-space: normal; }
+  .eq-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem 0; padding: 0.75rem 1rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
+  .eq-display { flex: 1; text-align: center; font-size: 1.05rem; }
+  .eq-num { font-family: system-ui, sans-serif; font-size: 0.9rem; color: #334155; font-weight: 600; }
+  .refs li, .footnotes li { margin-bottom: 0.5rem; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="paper-header">
+  <p class="kicker">Open-Access CEUR-WS Proceedings (Vol-4038, Paper 355) &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <h1>AIIRLab Systems for CLEF 2025 SimpleText: Cross-Encoders to Avoid Spurious Generation</h1>
+  <p class="authors"><strong>Nicholas Largey</strong><sup>1,*,&dagger;</sup>, <strong>Deiby Wu</strong><sup>1,&dagger;</sup>, and <strong>Behrooz Mansouri</strong><sup>1</sup></p>
+  <p class="venue"><sup>1</sup>AIIR Lab, University of Southern Maine, Portland, ME 04103, USA. *Corresponding author. &dagger;These authors contributed equally. Emails: <a href="mailto:Nicholas.Largey@Maine.edu">Nicholas.Largey@Maine.edu</a>, <a href="mailto:Deiby.Wu@Maine.edu">Deiby.Wu@Maine.edu</a>, <a href="mailto:Behrooz.Mansouri@Maine.edu">Behrooz.Mansouri@Maine.edu</a>. ORCIDs: 0009-0008-4004-2244 (N. Largey), 0009-0008-0764-1229 (D. Wu), 0000-0002-0400-9761 (B. Mansouri).</p>
+  <p class="venue"><strong>Venue:</strong> CLEF 2025 Working Notes, 9-12 September 2025, Madrid, Spain. CEUR Workshop Proceedings, Vol-4038, pp. 4311-4323, ISSN 1613-0073. License: CC BY 4.0. Source: <a href="https://ceur-ws.org/Vol-4038/paper_355.pdf">CEUR-WS Vol-4038 paper_355.pdf</a>.</p>
+  <p class="keywords"><strong>Keywords:</strong> Scientific Text Simplification, Large Language Models, Creative Generation Detection.</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#sec-1">1. Introduction</a></li>
+    <li><a href="#sec-2">2. Task 1: Text Simplification - Simplify Scientific Text</a></li>
+    <li><a href="#sec-3">3. Task 2: Controlled Creativity - Identify and Avoid Hallucination</a></li>
+    <li><a href="#sec-4">4. Conclusion &amp; Declaration on Generative AI</a></li>
+    <li><a href="#footnotes">Footnotes</a></li>
+    <li><a href="#references">References</a></li>
+    <li><a href="#appendix-a">Appendix A. Task 1 Instructions and Training Parameters</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+
+<section id="abstract" aria-labelledby="abstract-h">
+  <h2 id="abstract-h">Abstract</h2>
+  <p>This paper investigates the systems proposed by the AIIRLab team in the CLEF 2025 SimpleText track. The team participated in the main tasks: 1) Text Simplification, and 2) Controlled Creativity. For Task 1, the subtasks focus on sentence- and document-level scientific text simplification, where the team&rsquo;s proposed approaches use large language models, including Mistral and LLaMA. During the fine-tuning process, many of the models suffered from hallucinations and extraneous outputs. Better simplification was achieved through the strategic implementation of explicit instructional prompts and output delimiters to guide model behavior and facilitate parsing. Task 2 includes three subtasks: 1) Identify Creative Generation at Document Level, 2) Detect and Classify Information Distortion Errors in Simplified Sentences, and 3) Avoid Creative Generation and Perform Grounded Generation by Design. Four systems are proposed for Subtask 2.1, including a fine-tuned cross-encoder, large language models with majority voting, and two Random Forest classifiers with different textual input feature sets. Similarly, for Subtask 2.2, the proposed techniques consist of majority voting on different large language models&rsquo; outputs, and fine-tuned bi-encoder and RoBERTa models. Finally, for Subtask 2.3, two approaches were considered for grounded generation, one using the cross-encoder classifier from Subtask 2.1, to check if the generated outputs are spurious, and the other using an instruction for the large language model to provide grounded outputs.</p>
+</section>
+
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Introduction</h2>
+  <p>The CLEF SimpleText <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>, <a href="#ref-3">[3]</a> track aims to advance the natural language processing techniques for simplifying scientific text. Despite the advances in the applications of large language models (LLMs), challenges such as balancing simplicity with accuracy demand further exploration. To this end, the SimpleText 2025 lab continues the scientific text simplification task as Task 1 <a href="#ref-4">[4]</a> by expanding the corpora and exploring simplification at both sentence and document levels. Task 2 <a href="#ref-5">[5]</a> aims to identify and avoid hallucination by focusing on controlled creativity. Inspired by the substantial amount of spurious or over-generated content collected from earlier years, the first subtask is to identify creative generation. The second subtask then focuses on classifying the information distortion. The last subtask aims to avoid overly creative generation.</p>
+  <p>The Artificial Intelligence and Information Retrieval (AIIR) Lab from the University of Southern Maine participated in two tasks. For Task 1, we proposed 2 approaches for Subtask 1.1 and 4 for Subtask 1.2. For Task 2, we explored 4 approaches for Subtask 2.1, 7 for Subtask 2.2, and 2 for Subtask 2.3.</p>
+  <p>Our approach for Task 1 relies on two open-source LLMs: LLaMA and Mistral. For Task 2, in addition to LLMs, we relied on bi-encoder and cross-encoder Sentence-BERT <a href="#ref-6">[6]</a>. We also studied the Random Forest classifier for Subtask 2.1, using two sets of features: textual similarity (e.g., ROUGE), and Abstract Meaning Representation (AMR)-based features. In the remainder of this paper, each section first introduces the task as a whole and details the subtasks along with their corresponding data. Then, we review our proposed models for each subtask. We conclude each section by reporting on the provided evaluation results for each of our proposed models.</p>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Task 1: Text Simplification - Simplify Scientific Text</h2>
+  <p>In this section, we will first introduce the two subtasks for text simplification <a href="#ref-7">[7]</a>, along with the dataset. Then, our proposed approaches and experimental results are provided.</p>
+
+  <h3 id="sec-2-1">2.1. Subtasks and Dataset</h3>
+  <p>The CLEF 2025 SimpleText track has introduced the Cochrane-auto corpus <a href="#ref-8">[8]</a>,<sup><a href="#fn-1" id="fnref-1">[Footnote 1]</a></sup> expanding the Cochrane Database of Systematic Reviews<sup><a href="#fn-2" id="fnref-2">[Footnote 2]</a></sup> with scientific papers covering various biomedical topics. This corpus builds on methodologies from datasets like Wiki-auto and provides data at the document, paragraph, and sentence levels. It enables true document-level simplification through advanced techniques like sentence merging and reordering. Subtask 1.1 focuses on sentence-level simplification, while Subtask 1.2 focuses on document-level simplification.</p>
+  <p>Each data point provided in the Cochrane-auto corpus contains a pair of documents, with the <code>complex</code> document containing a technical abstract and the <code>simple</code> document holding its corresponding plain language version. To create Cochrane-auto, a neural alignment model is used to automatically pair corresponding sentences between the <code>complex</code> and <code>simple</code> texts, filtering out unaligned content to ensure the resulting plain language version retains the meaning of its technical pair. The dataset includes metadata for each document pair, such as a sentence-level simplification label (e.g., <code>rephrase</code>, <code>delete</code>, <code>split</code>) as shown in <a href="#tab-1">Table 1</a>, paragraph and sentence identifiers, and positional information within the document. At the sentence level, the Cochrane-auto dataset offers a more granular view of the same document-level data, breaking down the document pairs into their constituent sentences, with each row containing a single complex sentence and its simplified counterpart. Each sentence pair is linked back to its original document via a pair ID.</p>
+
+  <div class="table-wrap">
+  <table id="tab-1">
+    <caption><strong>Table 1.</strong> Example Data-point (<code>pair_id: 'CD008131'</code>, <code>para_id: '0'</code>, <code>sentence_id: '5'</code>) from the Cochrane-auto dataset.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Field</th>
+        <th scope="col">Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">complex</th><td>No study reported on adverse effects.</td></tr>
+      <tr><th scope="row">label</th><td>rephrase</td></tr>
+      <tr><th scope="row">simple</th><td>None of the studies measured adverse effects.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 id="sec-2-2">2.2. Proposed Models</h3>
+  <p>In this study, we investigate the efficacy of several contemporary LLMs in the simplification of scientific texts. Specifically, we fine-tuned three distinct quantized models: QWEN3-14b <a href="#ref-9">[9]</a>, LLaMA3.1 <a href="#ref-10">[10]</a>, and Mistral-7b <a href="#ref-11">[11]</a>. LLaMA3.2-3b <a href="#ref-12">[12]</a> was also submitted for Subtask 1.2; however, the base model was used to generate the submission, and no fine-tuning was performed. All models utilized were the quantized versions provided by Unsloth.<sup><a href="#fn-3" id="fnref-3">[Footnote 3]</a></sup></p>
+  <p>QWEN3-14b failed to produce adequate simplifications according to our evaluation criteria, so none of the results from training were submitted for evaluation. To establish a comparative baseline, the non-quantized versions of LLaMA3.1-8b and Mistral-7b were also evaluated on both subtasks after the official competition ended. The training parameters for each model version are listed in <a href="#tab-10">Appendix A.2</a>.</p>
+  <ol>
+    <li><strong>Mistral-7b:</strong> Three iterations of the <code>mistral-7b-instruct-v0.3-bnb-4bit</code><sup><a href="#fn-4" id="fnref-4">[Footnote 4]</a></sup> model were fine-tuned. The initial two versions, Mistral-v1 and Mistral-v2, yielded inadequate results, suffering from issues with hallucination and overfitting. Mistral-v1 produced outputs that were excessively long, at times exceeding the length of the source text, and were replete with hallucinations. These issues were attributed to a combination of improper instructional format and model overfitting. In an attempt to remedy these issues, a revised approach was undertaken for Mistral-v2. Despite these adjustments, the model continued to exhibit the previously observed problems, though to a lesser extent. For Mistral-v3, the key modification was the inclusion of the explicit instruction, &ldquo;Start the Response with &lsquo;Simplification:&rsquo;&rdquo;. This served as a necessary delimiter in the output, as the model consistently prepended the instructions, input, and response to its output. For submission, the resulting text was programmatically cleaned by splitting the output on this delimiter and stripping any extraneous newlines or whitespace.</li>
+    <li><strong>LLaMA3.1-8b and LLaMA3.2-3b:</strong> A series of models from the LLaMA family were also trained and evaluated. Specifically, the LLaMA-3.1-8b<sup><a href="#fn-5" id="fnref-5">[Footnote 5]</a></sup> and LLaMA-3.2-3b<sup><a href="#fn-6" id="fnref-6">[Footnote 6]</a></sup> architectures were used. For the LLaMA-3.1-8b model, a total of three versions were fine-tuned, with two ultimately producing results that were submitted for evaluation. The initial iteration, LLaMA-3.1-8b-v1, produced output that contained a large amount of noise due to the omission of a simplification-delimiting phrase in the output, as shown to be necessary in the training of Mistral-v3. The extensive cleaning required to process these results was deemed outside the scope of the task; therefore, their outputs were not submitted. Subsequent iterations proved more successful. LLaMA-3.1-8b-v2 yielded viable results that were submitted for both Subtask 1.1 and Subtask 1.2. Notably, the model performed better on Subtask 1.2, demonstrating a 33% improvement in score over its performance on Subtask 1.1. A third and final model was trained for Subtask 1.2, LLaMA-3.1-8b-v3, which produced the best results. In addition to the fine-tuned models, the base LLaMA-3.2-3b model was also evaluated, with its results being submitted for Subtask 1.2.</li>
+  </ol>
+
+  <h3 id="sec-2-3">2.3. Evaluation Results</h3>
+  <p>This section presents the performance of our proposed models on the CLEF 2025 SimpleText track&rsquo;s Subtask 1.1 (sentence-level simplification) and Subtask 1.2 (document-level simplification). We evaluate the models using several standard metrics: SARI, BLEU, Flesch-Kincaid Grade Level (FKGL), Levenshtein Similarity (Lev. Sim.), the percentage of Exact Copies, and Lexical Complexity.</p>
+  <p><strong>Subtask 1.1: Sentence-Level Simplification.</strong> For the sentence-level simplification task, both the fine-tuned Mistral-7b and LLaMA-3.1-8b models were evaluated. As shown in <a href="#tab-2">Table 2</a>, the Mistral-7b model achieved a higher SARI score of 36.08, indicating a better balance of additions, deletions, and rephrasing compared to LLaMA-3.1-8b-v2, which scored 31.27. However, LLaMA-3.1-8b-v2 produced outputs with a higher BLEU score (19.59 vs. 18.41) and a lower Flesch-Kincaid Grade Level (11.44 vs. 12.78), suggesting its generations were closer to the reference translations and written at a slightly lower grade level.</p>
+  <p>The Levenshtein Similarity for LLaMA-3.1-8b-v2 was higher (0.83) than for Mistral-7b (0.76), implying that the outputs from the LLaMA model were structurally more similar to the source text. Neither of the models produced exact copies of the input, even though some of the sentences to be simplified were short and reasonably simple. Similar entries in the training data would have been labeled as <code>ignore</code>, implying no need for further simplification. Finally, the lexical complexity for both models was comparable, with Mistral-7b at 8.81 and LLaMA-3.1-8b-v2 at 8.83.</p>
+
+  <div class="table-wrap">
+  <table id="tab-2">
+    <caption><strong>Table 2.</strong> Evaluation results for AIIR Lab models in the SimpleText 2025 Task 1.1: Sentence-Level Simplification.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Model</th>
+        <th scope="col">SARI</th>
+        <th scope="col">BLEU</th>
+        <th scope="col">FKGL</th>
+        <th scope="col">Lev. Sim.</th>
+        <th scope="col">Exact Copies</th>
+        <th scope="col">Lexical Comp</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Mistral-7b</th><td>36.08</td><td>18.41</td><td>12.78</td><td>0.76</td><td>0.00</td><td>8.81</td></tr>
+      <tr><th scope="row">LLaMA-3.1-8b-v2</th><td>31.27</td><td>19.59</td><td>11.44</td><td>0.83</td><td>0.00</td><td>8.83</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><strong>Subtask 1.2: Document-Level Simplification.</strong> In the document-level simplification task, the fine-tuned Mistral-7b model again demonstrated the strongest performance, achieving the highest SARI score of 42.4, as detailed in <a href="#tab-3">Table 3</a>. This was followed by the fine-tuned LLaMA-3.1-8b-v3, which obtained a SARI score of 41.07. An interesting finding was that LLaMA-3.1-8b-v2 and the base LLaMA-3.2-3b model both yielded identical SARI scores of 39.14.</p>
+  <p>Mistral-7b also led in BLEU score (12.97) and produced the simplest text in terms of grade level, with an FKGL of 8.82. However, LLaMA-3.1-8b-v3 had the lowest Levenshtein Similarity (0.43), indicating more alterations from the source document. As with the sentence-level task, none of the models produced exact copies of the input. The lexical complexity scores were very similar across all evaluated models for this subtask, ranging from 8.43 to 8.48.</p>
+
+  <div class="table-wrap">
+  <table id="tab-3">
+    <caption><strong>Table 3.</strong> Evaluation results for AIIR Lab models in the SimpleText 2025 Task 1.2: Document-Level Simplification.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Model</th>
+        <th scope="col">SARI</th>
+        <th scope="col">BLEU</th>
+        <th scope="col">FKGL</th>
+        <th scope="col">Lev. Sim.</th>
+        <th scope="col">Exact Copies</th>
+        <th scope="col">Lexical Comp</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Mistral-7b</th><td>42.40</td><td>12.97</td><td>8.82</td><td>0.52</td><td>0.00</td><td>8.48</td></tr>
+      <tr><th scope="row">LLaMA-3.1-8b-v3</th><td>41.07</td><td>8.61</td><td>9.22</td><td>0.43</td><td>0.00</td><td>8.44</td></tr>
+      <tr><th scope="row">LLaMA-3.1-8b-v2</th><td>39.14</td><td>5.62</td><td>8.88</td><td>0.35</td><td>0.00</td><td>8.43</td></tr>
+      <tr><th scope="row">LLaMA-3.2-3b</th><td>39.14</td><td>5.62</td><td>8.88</td><td>0.35</td><td>0.00</td><td>8.43</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><strong>Post-Competition Analysis.</strong> In the post-competition phase, the non-quantized base versions of LLaMA-3.1-8b and Mistral-7b were evaluated on both subtasks. The results, presented in <a href="#tab-4">Table 4</a>, show that these base models achieved higher SARI scores than their fine-tuned counterparts in most cases. For Subtask 1.1, the base LLaMA-3.1-8b and Mistral-7b models obtained SARI scores of 42.05 and 42.44, respectively. In Subtask 1.2, the base models also performed well, with LLaMA-3.1-8b scoring 42.46 and Mistral-7b achieving a score of 42.57. These results suggest that for this particular dataset and task, the base models possessed an existing strong capability for text simplification that was not consistently improved upon through our fine-tuning process.</p>
+
+  <div class="table-wrap">
+  <table id="tab-4">
+    <caption><strong>Table 4.</strong> Evaluation Results for Post-Competition Base Model Submissions for Task 1 in the SimpleText 2025 Lab.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Model</th>
+        <th scope="col">Subtask 1.1 SARI</th>
+        <th scope="col">Subtask 1.2 SARI</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">LLaMA-3.1-8b</th><td>42.05</td><td>42.46</td></tr>
+      <tr><th scope="row">Mistral-7b</th><td>42.44</td><td>42.57</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Task 2: Controlled Creativity - Identify and Avoid Hallucination</h2>
+  <p>Task 2 focuses on recognizing and assessing instances where creativity leads to information distortion during text simplification <a href="#ref-13">[13]</a>. This section first describes the subtasks and the dataset. It then reviews the proposed approaches for each subtask and provides the results.</p>
+
+  <h3 id="sec-3-1">3.1. Subtasks and Dataset</h3>
+  <p>For Task 2, three subtasks are considered: 1) identify creative generation at the document level, 2) detect and classify information distortion errors in simplified sentences, and 3) avoid creative generation and perform grounded generation by design.</p>
+  <p>Subtask 2.1 involves developing systems that can detect creative generation at the abstract and document level. These systems should identify sentences fully grounded in the source text, and can either use or ignore the abstract source. <a href="#tab-5">Table 5</a> shows two examples of generated text for the same abstract from the training data, with one annotated as spurious and the other as not spurious.</p>
+
+  <div class="table-wrap">
+  <table id="tab-5">
+    <caption><strong>Table 5.</strong> Task 2.1 example data (<code>gen_id: '35623979//T13.1_2139304285//2'</code>). The input system takes an input text and decides if it is spurious or not, optionally using the abstract source for classification.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Role</th>
+        <th scope="col">Text</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Abstract Source</th><td>Several fairness index measurements have been proposed in the technical literature. Instantaneous fairness property has not been captured.</td></tr>
+      <tr><th scope="row">Spurious Generation</th><td>Fairness is not ensured.</td></tr>
+      <tr><th scope="row">Not Spurious Generation</th><td>Instantaneous fairness property has not been captured.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Subtask 2.2 focuses on detecting information distortion in simplified sentences and classifying the types of errors. The classes are based on four broad categories: Fluency, Alignment, Information, and Simplification <a href="#ref-14">[14]</a>. These categories are broken down into 14 subcategories:</p>
+  <ul>
+    <li><strong>Fluency:</strong> Random generation, syntax error, contradiction, simple punctuation/grammar errors, and redundancy.</li>
+    <li><strong>Alignment:</strong> Format and prompt misalignment.</li>
+    <li><strong>Information:</strong> Factuality hallucination, faithfulness hallucination, and topic shift.</li>
+    <li><strong>Simplification:</strong> Overgeneralization, overspecification of concepts, loss of informative content, and out-of-scope generation.</li>
+  </ul>
+  <p>Systems for this subtask take in both the source sentence and the simplified sentence, and they should predict whether the simplified sentence contains any of these distortions relative to its source sentence. As both Subtask 2.1 and 2.2 are classification tasks, standard metrics such as precision, recall, and <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> are used for evaluation.</p>
+  <p>Finally, Subtask 2.3 is related to Task 1, where systems should provide a simplified version of input text that is grounded and avoids over-generation. The data and evaluation metrics for this subtask remain the same as Task 1.</p>
+
+  <h3 id="sec-3-2">3.2. Proposed Models</h3>
+  <p>Our team submitted 4 systems for Subtask 2.1, 7 for Subtask 2.2, and 2 for Subtask 2.3. Here we describe our proposed models for each task.</p>
+
+  <h4>Subtask 2.1</h4>
+  <p>We consider four different approaches for Subtask 2.1. <a href="#fig-1">Figure 1</a> shows the overview of our proposed approaches. Here we describe each one:</p>
+
+  <figure id="fig-1" class="paper-fig" aria-label="Figure 1: Architecture diagram comparing the four AIIR Lab systems for Subtask 2.1 spurious generation detection.">
+    <div class="fig-box">
+      <p><strong>System Pipeline Diagram Summary (Figure 1):</strong> Four parallel classification pipelines taking a <code>{Sentence, Abstract}</code> pair and outputting a spuriousness <code>Label</code>:</p>
+      <ol>
+        <li><strong>AMR:</strong> <code>{Sentence, Abstract}</code> passes through an AMR Feature Extractor and then a Random Forest classifier to produce the Label.</li>
+        <li><strong>Cross-Encoder:</strong> <code>{Sentence, Abstract}</code> passes directly into a fine-tuned Cross-Encoder to output the Label.</li>
+        <li><strong>LLM-Majority Voting:</strong> <code>{Sentence, Abstract}</code> is evaluated in parallel by LLM 1, LLM 2, and LLM 3, whose decisions feed into Majority Voting to determine the Label.</li>
+        <li><strong>Textual Features with Random Forest:</strong> <code>{Sentence, Abstract}</code> passes through a Textual Feature Extractor and then a Random Forest classifier to output the Label.</li>
+      </ol>
+    </div>
+    <figcaption><strong>Figure 1.</strong> Overview of the four proposed systems by AIIR Lab team for Subtask 2.1.</figcaption>
+  </figure>
+
+  <ol>
+    <li><strong>AMR:</strong> Abstract Meaning Representation (AMR) is a directed graph capturing the semantics of the text. AMRs have been widely used in several language processing tasks such as summarization, generative data augmentation, and paraphrase detection <a href="#ref-15">[15]</a>. The overview of our proposed approach is shown in <a href="#fig-2">Figure 2</a>. Similar to their applications for paraphrase detection, for this approach, we parsed each sentence in the abstract to its corresponding AMR using the model <code>parse_xfm_bart_large</code> parser <a href="#ref-16">[16]</a>, generating <span class="eq-inline" role="math" aria-label="Abs period AMR open paren S sub i close paren" data-allo-latex="\text{Abs.AMR}(S_i)" data-allo-spoken="Abs period AMR open paren S sub i close paren"><math aria-label="Abs period AMR open paren S sub i close paren" alttext="Abs period AMR open paren S sub i close paren"><mrow><mtext>Abs.AMR</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>S</mi><mi>i</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> where <span class="eq-inline" role="math" aria-label="S sub i" data-allo-latex="S_i" data-allo-spoken="S sub i"><math aria-label="S sub i" alttext="S sub i"><msub><mi>S</mi><mi>i</mi></msub></math></span> corresponds to sentence <span class="eq-inline" role="math" aria-label="i" data-allo-latex="i" data-allo-spoken="i"><math aria-label="i" alttext="i"><mi>i</mi></math></span> in the abstract. Using the same model, the AMR for the simplified sentence, <span class="eq-inline" role="math" aria-label="SMP period AMR" data-allo-latex="\text{SMP.AMR}" data-allo-spoken="SMP period AMR"><math aria-label="SMP period AMR" alttext="SMP period AMR"><mtext>SMP.AMR</mtext></math></span>, is generated and compared against each AMR in the abstract. For similarity features, we have considered the SMATCH score <a href="#ref-17">[17]</a>, along with two of its variants: Unlabeled and No Word Sense Disambiguation (No WSD). SMATCH is the standard metric for evaluating Abstract Meaning Representation (AMR) parsers by calculating the <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> score based on the overlap of concept-relation triples between a predicted graph and a gold standard. The Unlabeled variant of SMATCH evaluates only the graph&rsquo;s structure by ignoring the specific labels on the edges (e.g., <code>:ARG0</code>), focusing solely on whether the concepts are correctly connected. No WSD is another SMATCH variation that assesses parsing accuracy without penalizing incorrect word senses, meaning a concept like <code>run-01</code> is considered a match for <code>run-02</code> since the base word is the same. For classification, we considered these three AMR-based metrics, and used the highest SMATCH score between <span class="eq-inline" role="math" aria-label="SMP period AMR" data-allo-latex="\text{SMP.AMR}" data-allo-spoken="SMP period AMR"><math aria-label="SMP period AMR" alttext="SMP period AMR"><mtext>SMP.AMR</mtext></math></span> and <span class="eq-inline" role="math" aria-label="Abs period AMR open paren S sub i close paren" data-allo-latex="\text{Abs.AMR}(S_i)" data-allo-spoken="Abs period AMR open paren S sub i close paren"><math aria-label="Abs period AMR open paren S sub i close paren" alttext="Abs period AMR open paren S sub i close paren"><mrow><mtext>Abs.AMR</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>S</mi><mi>i</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> for each sentence <span class="eq-inline" role="math" aria-label="i" data-allo-latex="i" data-allo-spoken="i"><math aria-label="i" alttext="i"><mi>i</mi></math></span> in the abstract as shown in Equation (1). These three features were then used to train a Random Forest classifier with the training data.</li>
+  </ol>
+
+  <figure id="fig-2" class="paper-fig" aria-label="Figure 2: Pipeline diagram for AMR-based spurious generation detection using SMATCH, No WSD, and Unlabeled SMATCH features with Random Forest.">
+    <div class="fig-box">
+      <p><strong>AMR Pipeline Diagram Summary (Figure 2):</strong> The Abstract and Simplified Sentence both pass through an AMR Parser to produce sentence-level abstract graphs <code>Abs.AMR(S1)</code>, <code>Abs.AMR(S2)</code>, <code>Abs.AMR(S3)</code> and the simplified graph <code>SMP.AMR</code>. Pairwise comparisons compute three maximum similarity features: <code>Max(Smatch)</code>, <code>Max(Smatch No WSD)</code>, and <code>Max(Smatch Unlabeled)</code>. These AMR Features are fed into a Random Forest classifier.</p>
+    </div>
+    <figcaption><strong>Figure 2.</strong> Proposed approach for spurious generation detection with abstract meaning representation (AMR). First, AMRs for each sentence in the abstract and simplified sentence are generated. Then, the simplified sentence AMR (<code>SMP.AMR</code>) is compared against the AMR of each sentence in the abstract, and maximum SMATCH scores are considered as input features for the random forest classifier.</figcaption>
+  </figure>
+
+  <div class="eq-row" id="eq-1">
+    <div class="eq-display" role="math" aria-label="SMATCH bar Feature open paren Abstract comma Simplified close paren equals max over i of the SMATCH of open paren SMP period AMR comma Abs period AMR open paren S sub i close paren close paren" data-allo-latex="\text{SMATCH\_Feature}(\text{Abstract}, \text{Simplified}) = \max_{i} \text{SMATCH}(\text{SMP.AMR}, \text{Abs.AMR}(S_i))" data-allo-spoken="SMATCH bar Feature open paren Abstract comma Simplified close paren equals max over i of the SMATCH of open paren SMP period AMR comma Abs period AMR open paren S sub i close paren close paren"><math aria-label="SMATCH bar Feature open paren Abstract comma Simplified close paren equals max over i of the SMATCH of open paren SMP period AMR comma Abs period AMR open paren S sub i close paren close paren" alttext="SMATCH bar Feature open paren Abstract comma Simplified close paren equals max over i of the SMATCH of open paren SMP period AMR comma Abs period AMR open paren S sub i close paren close paren"><mrow><mtext>SMATCH_Feature</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mtext>Abstract</mtext><mo separator="true">,</mo><mtext>Simplified</mtext><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><munder><mi>max</mi><mi>i</mi></munder><mo>⁡</mo><mspace width="0.1667em"></mspace><mtext>SMATCH</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mtext>SMP.AMR</mtext><mo separator="true">,</mo><mtext>Abs.AMR</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>S</mi><mi>i</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></div>
+    <span class="eq-num">(1)</span>
+  </div>
+
+  <ol start="2">
+    <li><strong>Cross-Encoder:</strong> Cross-encoders have been successfully used in our approaches in previous labs, showing high effectiveness for scientific text processing tasks <a href="#ref-18">[18]</a>, <a href="#ref-19">[19]</a>. Therefore, in this approach, we fine-tuned a cross-encoder model, <code>ms-marco-MiniLM-L-6-v2</code>, using the available training data by passing the abstract source and the simplified sentence to the model and predicting whether the sentence is spurious. We split the training data into 90-10% train and validation sets, and the model was trained for 20 epochs, with a batch size of 4, and the best model on the validation set was used for the 2025 test set.</li>
+    <li><strong>LLM-Majority Voting:</strong> In this approach, we prompted three large language models, <code>Llama-3-8B-Instruct</code>, <code>Qwen2.5-7B-Instruct</code>, and <code>Mistral-7B-Instruct-v0.3</code> to decide whether a simplified sentence is spurious based on its abstract source. All three LLMs were used with few-shot prompting with positive and negative samples from the training data. The prompt used for LLMs is the same as:
+      <blockquote class="prompt"><p>You are a careful evaluator of simplified scientific text. Given a sentence generated from a scientific abstract, your job is to decide whether the sentence is spurious. A sentence is considered spurious if it includes: Information distortion: Factual inaccuracy, misrepresentation, or incorrect attribution of information from the abstract. Creative generation: Introduction of information, ideas, or claims that are not supported or implied by the abstract. Answer only with Yes or No.</p></blockquote>
+      Both the sentence and the abstract were passed to LLMs. After the decision is made by each LLM, we use a majority voting technique to decide the final label for each sentence.
+    </li>
+    <li><strong>Textual Features with Random Forest:</strong> For this technique, we considered textual features between the simplified sentences and their corresponding abstracts. To this end, we measured the following metrics between a simplified sentence and each sentence in its abstract (with the max score as the input feature for the classifier):
+      <ol type="a">
+        <li><strong>Google BLEU</strong> <a href="#ref-20">[20]</a>: This metric adapts the standard BLEU for single sentences by calculating both precision (proportion of n-grams in the generated output that match the reference) and recall (proportion of reference n-grams matched by the output), and then reporting the minimum of the two.</li>
+        <li><strong>METEOR</strong> <a href="#ref-21">[21]</a>: Metric for Evaluation of Translation with Explicit ORdering aligns candidate and reference sentences using exact, stem, and synonym matches. It computes a harmonic mean of precision and recall, then penalizes fragmentation, resulting in high correlation with human assessments at the sentence level.</li>
+        <li><strong>Exact Match:</strong> This is a binary metric indicating whether the simplified sentence exactly matches (word-for-word) any sentence in the abstract.</li>
+        <li><strong>MAUVE</strong> <a href="#ref-22">[22]</a>: Compares the distributions of generated and human-written text by computing the area under a divergence curve in embedding space.</li>
+        <li><strong>Part of Speech:</strong> Measures syntactic correspondence by tagging both sentences (e.g., noun, verb sequences) and comparing the overlap or alignment of these tag sequences.</li>
+        <li><strong>ROUGE</strong> <a href="#ref-23">[23]</a>: Measures overlap between candidate and reference via: ROUGE-1 (unigram/word recall) and ROUGE-L (longest common subsequence), emphasizing how much of the reference content is captured.</li>
+        <li><strong>BERTScore</strong> <a href="#ref-24">[24]</a>: Utilizes contextual token embeddings (typically from BERT) to compute cosine similarity between candidate and reference tokens.</li>
+      </ol>
+    </li>
+  </ol>
+
+  <h4>Subtask 2.2</h4>
+  <p>We consider three different approaches for Subtask 2.2: a fine-tuned RoBERTa model, a fine-tuned bi-encoder, and a majority-voting ensemble using three instruction-tuned large language models: LLaMA, Mistral, and OpenChat <a href="#ref-25">[25]</a>.</p>
+  <ol>
+    <li><strong>RoBERTa:</strong> A RoBERTa <a href="#ref-26">[26]</a> base model was fine-tuned as a multi-classifier to predict a single distortion type for each source-simplified sentence pair. The model was trained on labeled source data using cross-entropy loss across 15 classes. Training was performed over five epochs with a batch size of 8, and a learning rate of <span class="eq-inline" role="math" aria-label="1 times 10 to the negative 5 power" data-allo-latex="1 \times 10^{-5}" data-allo-spoken="1 times 10 to the negative 5 power"><math aria-label="1 times 10 to the negative 5 power" alttext="1 times 10 to the negative 5 power"><mrow><mn>1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>5</mn></mrow></msup></mrow></math></span>. During inference, this setup was extended to support multi-label predictions. A top-scoring label was first selected, and then it was also included with any other distortion labels that had a probability that exceeded a confidence threshold above 0.9. &ldquo;No error&rdquo; was the only label assigned to a sentence pair if it was the top prediction.</li>
+    <li><strong>LLM-Majority Voting:</strong> Three large language models (LLaMA, Mistral, and OpenChat) were utilized to classify simplified sentences according to the distortion types via few-shot prompting. Each model was used independently for each distortion label (excluding &ldquo;No error&rdquo;). Prompts included a detailed system message describing the distortion type and emphasizing conservative behavior, followed by three examples: one positive example with a justification for the given answer, and two negative examples with explanations. For a given source-simplified sentence pair, each distortion type was evaluated separately, and the model answered with either &ldquo;Yes&rdquo; or &ldquo;No&rdquo;. A distortion label was given if at least two of the three models agreed with a &ldquo;Yes&rdquo;. In the case that the sentence pair did not get a label, then it would be defaulted to &ldquo;No error&rdquo;.
+      <blockquote class="prompt"><p><strong>System Prompt:</strong> You are a binary classifier for [Distortion Type]. [Brief definition of distortion]. Most simplified sentences do not contain this error. Only answer &ldquo;Yes&rdquo; if the error is clearly present. Respond only with &ldquo;Yes&rdquo; or &ldquo;No&rdquo;</p></blockquote>
+      Between the system prompt and the final query, the model was shown three labeled few-shot examples, one positive and two negatives, to demonstrate the expected reasoning behavior.
+      <blockquote class="prompt"><p><strong>User Prompt:</strong> Source sentence: [Test Source] Simplified sentence: [Test Simplified]</p></blockquote>
+      In addition to majority voting, we also submitted each model&rsquo;s output as separate results.
+    </li>
+    <li><strong>Bi-encoder classifier:</strong> In this approach, we fine-tune a pretrained MPNet bi-encoder (<code>paraphrase-mpnet-base-v2</code>). Each example is presented as a tokenized pair <span class="eq-inline" role="math" aria-label="left angle bracket simplified comma source right angle bracket" data-allo-latex="\langle \text{simplified}, \text{source} \rangle" data-allo-spoken="left angle bracket simplified comma source right angle bracket"><math aria-label="left angle bracket simplified comma source right angle bracket" alttext="left angle bracket simplified comma source right angle bracket"><mrow><mo fence="true" form="prefix" stretchy="false">⟨</mo><mtext>simplified</mtext><mo separator="true">,</mo><mtext>source</mtext><mo fence="true" form="postfix" stretchy="false">⟩</mo></mrow></math></span> (truncated/padded to 512 tokens), and the model&rsquo;s new linear head outputs one sigmoid logit per error category. Training minimizes a summed binary cross-entropy loss, allowing multiple errors to be signaled simultaneously. Optimization uses AdamW (learning rate = <span class="eq-inline" role="math" aria-label="2 times 10 to the negative 5 power" data-allo-latex="2 \times 10^{-5}" data-allo-spoken="2 times 10 to the negative 5 power"><math aria-label="2 times 10 to the negative 5 power" alttext="2 times 10 to the negative 5 power"><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>5</mn></mrow></msup></mrow></math></span>, weight decay = 0.01) with batch size = 32 over 50 epochs, and the checkpoint with highest micro-<span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> on a 10% held-out split is retained. At inference, sigmoid outputs are thresholded at 0.5 to produce binary labels, with a &ldquo;No error&rdquo; flag when none are positive. Within the same fine-tuning setting, we also considered the <code>all-mpnet-base-v2</code> (our <code>mpnet</code> system) as another approach.</li>
+  </ol>
+
+  <h4>Subtask 2.3</h4>
+  <p>We considered two approaches for this subtask: one with a prompting technique, and the other using the cross-encoder model developed for Subtask 2.1.</p>
+  <ol>
+    <li><strong>LLaMA Grounded:</strong> In this approach, we used <code>LLaMA-3-8B-Instruct</code> with zero-shot prompting and a system message. For the system message, we specified that the simplified sentences should be grounded, with the following prompt:
+      <blockquote class="prompt"><p>Your task is to simplify scientific sentences into an easy-to-read sentence while keeping the main content and removing extra data. The simplified sentence should not be spurious and must be grounded in the paragraph from which the sentence is extracted.</p></blockquote>
+      Then the sentence and the paragraph are passed to the model for simplification.
+    </li>
+    <li><strong>LLaMA Cross-encoder:</strong> This approach relied on the fine-tuned cross-encoder model from Subtask 2.1, where the model decides if the generated simplified text is spurious or not. To simplify the sentences with LLaMA, we use the same prompt as the previous approach for this subtask. However, we then verify the output by passing it to the cross-encoder and checking if it is spurious. With a threshold of 5 times, if LLaMA generates spurious simplification, the output along with the original data is passed again to LLaMA with a similar prompt, but adding &ldquo;This simplified result is spurious and not grounded.&rdquo; at the beginning.</li>
+  </ol>
+  <p>We include our model with no grounding, <code>LLaMA3.1-8b-v2</code>, as the baseline for comparison.</p>
+
+  <h3 id="sec-3-3">3.3. Evaluation Results</h3>
+  <p>Based on the results presented in <a href="#tab-6">Table 6</a>, the performance of the AIIR Lab models for detecting spurious generation in Task 2.1 shows variation across different approaches. The Cross-Encoder model achieved high performance with an accuracy of 0.98, precision of 0.99, recall of 0.99, and an <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> score of 0.99, demonstrating its effectiveness in identifying spurious generation at the document level. The RandomForest model using textual features also performed well, achieving an accuracy of 0.95 and perfect recall of 1.00, though with slightly lower precision at 0.95, resulting in an <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> score of 0.97.</p>
+  <p>In contrast, the LLMs approach using majority voting performed poorly, with an accuracy of only 0.10 and an <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> score of 0.00, indicating that the three large language models (<code>Llama-3-8B-Instruct</code>, <code>Qwen2.5-7B-Instruct</code>, and <code>Mistral-7B-Instruct-v0.3</code>) struggled with this task despite few-shot prompting. The AMR-based approach could not be evaluated due to technical issues with the online tool, preventing a complete comparison of all proposed methods.</p>
+
+  <div class="table-wrap">
+  <table id="tab-6">
+    <caption><strong>Table 6.</strong> Results for AIIR Lab models in the SimpleText 2025 Task 2.1: Detecting over generation with sources.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Method</th>
+        <th scope="col">Count</th>
+        <th scope="col">Acc.</th>
+        <th scope="col">Prec</th>
+        <th scope="col">Rec</th>
+        <th scope="col"><span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span></th>
+        <th scope="col">AUROC</th>
+        <th scope="col">AUPRC</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Cross-Encoder</th><td>3,379</td><td>0.98</td><td>0.99</td><td>0.99</td><td>0.99</td><td>0.95</td><td>0.99</td></tr>
+      <tr><th scope="row">RandomForest (w. Textual Features)</th><td>3,379</td><td>0.95</td><td>0.95</td><td>1.00</td><td>0.97</td><td>0.77</td><td>0.95</td></tr>
+      <tr><th scope="row">LLM-Majority Voting</th><td>3,379</td><td>0.10</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.50</td><td>0.90</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><a href="#tab-7">Table 7</a> shows the performance of the AIIR Lab models for detecting and classifying information distortion errors in Subtask 2.2. The bi-encoder approaches using MPNet models achieved the best overall performance, with the <code>paraphrase_mpnet</code> model leading in most categories, particularly excelling in &ldquo;No Error&rdquo; classification with an <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> score of 0.755 and moderate performance across Fluency (A), Alignment (B), Information (C), and Simplification (D) categories with <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> scores ranging from 0.136 to 0.258. The individual large language models and their majority voting ensemble showed considerably lower performance, with OpenChat achieving the highest <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> score of 0.640 for &ldquo;No Error&rdquo; detection among the LLM-based approaches, while the majority voting strategy performed slightly worse at 0.633. Notably, all models struggled with the specialized error categories (A, B, C, D), achieving <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> scores below 0.3 across all distortion types, indicating the challenging nature of fine-grained error classification in simplified text. The RoBERTa model showed the poorest performance overall, particularly in &ldquo;No Error&rdquo; detection with an <span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span> score of only 0.404, suggesting that the multi-class to multi-label adaptation approach was less effective than the bi-encoder architectures for this complex classification task.</p>
+
+  <div class="table-wrap">
+  <table id="tab-7">
+    <caption><strong>Table 7.</strong> Results for AIIR Lab models in the SimpleText 2025 Task 2.2. Performance by Error Categories for No Error, Fluency (A), Alignment (B), Information (C), and Simplification (D) categories, with F1 and AUC-PR.</caption>
+    <thead>
+      <tr>
+        <th scope="col" rowspan="2">Method</th>
+        <th scope="colgroup" colspan="2">No Error</th>
+        <th scope="colgroup" colspan="2">A (Fluency)</th>
+        <th scope="colgroup" colspan="2">B (Alignment)</th>
+        <th scope="colgroup" colspan="2">C (Information)</th>
+        <th scope="colgroup" colspan="2">D (Simplification)</th>
+      </tr>
+      <tr>
+        <th scope="col"><span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span></th>
+        <th scope="col">AUC</th>
+        <th scope="col"><span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span></th>
+        <th scope="col">AUC</th>
+        <th scope="col"><span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span></th>
+        <th scope="col">AUC</th>
+        <th scope="col"><span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span></th>
+        <th scope="col">AUC</th>
+        <th scope="col"><span class="eq-inline" role="math" aria-label="F sub 1" data-allo-latex="F_1" data-allo-spoken="F sub 1"><math aria-label="F sub 1" alttext="F sub 1"><msub><mi>F</mi><mn>1</mn></msub></math></span></th>
+        <th scope="col">AUC</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">paraphrase_mpnet</th><td>0.755</td><td>0.567</td><td>0.255</td><td>0.154</td><td>0.258</td><td>0.113</td><td>0.136</td><td>0.084</td><td>0.147</td><td>0.168</td></tr>
+      <tr><th scope="row">mpnet</th><td>0.744</td><td>0.557</td><td>0.255</td><td>0.156</td><td>0.218</td><td>0.099</td><td>0.150</td><td>0.091</td><td>0.147</td><td>0.167</td></tr>
+      <tr><th scope="row">OpenChat</th><td>0.640</td><td>0.421</td><td>0.154</td><td>0.070</td><td>0.141</td><td>0.061</td><td>0.144</td><td>0.080</td><td>0.222</td><td>0.156</td></tr>
+      <tr><th scope="row">MajorityVoting</th><td>0.633</td><td>0.415</td><td>0.156</td><td>0.071</td><td>0.110</td><td>0.045</td><td>0.170</td><td>0.088</td><td>0.239</td><td>0.160</td></tr>
+      <tr><th scope="row">Mistral</th><td>0.563</td><td>0.357</td><td>0.158</td><td>0.069</td><td>0.104</td><td>0.040</td><td>0.116</td><td>0.070</td><td>0.176</td><td>0.144</td></tr>
+      <tr><th scope="row">LLaMA</th><td>0.544</td><td>-</td><td>0.135</td><td>-</td><td>0.070</td><td>-</td><td>0.171</td><td>-</td><td>0.300</td><td>-</td></tr>
+      <tr><th scope="row">RoBERTa</th><td>0.404</td><td>-</td><td>0.126</td><td>-</td><td>0.107</td><td>-</td><td>0.164</td><td>-</td><td>0.237</td><td>-</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Finally, our results for Subtask 2.3 are shown in <a href="#tab-8">Table 8</a>. Both grounded approaches outperformed the baseline LLaMA3.1-8b model in terms of simplification quality, with the LLaMA Grounded method achieving a SARI score of 43.63 compared to the baseline&rsquo;s 31.27, indicating substantially better simplification performance. The LLaMA Cross-encoder approach performed similarly with a SARI score of 43.24, suggesting that both grounding strategies were equally effective. Notably, the grounded models achieved much higher compression ratios (0.63 vs. 0.85) and deletion proportions (0.53 vs. 0.25), indicating they performed more aggressive simplification while maintaining quality. The lower Levenshtein similarity scores (0.61 vs. 0.83) for the grounded approaches further confirm that they made more substantial modifications to the original text rather than producing conservative, minimally-changed outputs. While the baseline model achieved slightly higher BLEU scores (19.59 vs. <span class="eq-inline" role="math" aria-label="tilde 17.7" data-allo-latex="\sim 17.7" data-allo-spoken="tilde 17.7"><math aria-label="tilde 17.7" alttext="tilde 17.7"><mrow><mo>∼</mo><mn>17.7</mn></mrow></math></span>), this likely reflects its tendency to make fewer changes to the source text, which is less desirable for effective simplification. The comparable Flesch-Kincaid Grade Level (FKGL) scores across all methods (<span class="eq-inline" role="math" aria-label="tilde 11.0 minus 11.4" data-allo-latex="\sim 11.0\text{-}11.4" data-allo-spoken="tilde 11.0 minus 11.4"><math aria-label="tilde 11.0 minus 11.4" alttext="tilde 11.0 minus 11.4"><mrow><mo>∼</mo><mn>11.0</mn><mtext>-</mtext><mn>11.4</mn></mrow></math></span>) suggest that readability was maintained regardless of the approach used.</p>
+
+  <div class="table-wrap">
+  <table id="tab-8">
+    <caption><strong>Table 8.</strong> Results for AIIR Lab models in the SimpleText 2025 Task 2.3: Avoiding creative generation by design. Abbreviations: Com. Ratio = Compression Ratio, Sen. Splits = Sentence Splits, Lev. Sim. = Levenshtein Similarity, (Add., Del.) Pro. = (Additions, Deletions) Proportion.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Method</th>
+        <th scope="col">Count</th>
+        <th scope="col">SARI</th>
+        <th scope="col">BLEU</th>
+        <th scope="col">FKGL</th>
+        <th scope="col">Com. Ratio</th>
+        <th scope="col">Sen. Splits</th>
+        <th scope="col">Lev. Sim.</th>
+        <th scope="col">(Add., Del.) Pro.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">LLaMA Grounded</th><td>37</td><td>43.63</td><td>17.92</td><td>11.02</td><td>0.63</td><td>0.96</td><td>0.61</td><td>(0.13, 0.53)</td></tr>
+      <tr><th scope="row">LLaMA Cross-encoder</th><td>37</td><td>43.24</td><td>17.48</td><td>11.16</td><td>0.63</td><td>0.96</td><td>0.61</td><td>(0.13, 0.53)</td></tr>
+      <tr><th scope="row">LLaMA3.1-8b-v2</th><td>37</td><td>31.27</td><td>19.59</td><td>11.44</td><td>0.85</td><td>1.09</td><td>0.83</td><td>(0.09, 0.25)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Conclusion</h2>
+  <p>This paper presented the Artificial Intelligence and Information Retrieval (AIIR) Lab approaches for the CLEF SimpleText 2025 track. Our team participated in Tasks 1 and 2. For Task 1, we studied Unsloth&rsquo;s quantized versions of Mistral and LLaMA for scientific text simplification, participating in both sentence- and document-level simplification subtasks. Our fine-tuned Mistral-7b achieved the highest SARI scores of 36.08 and 42.4 for sentence-level and document-level tasks, respectively, outperforming LLaMA variants across most metrics. Notably, our post-competition analysis revealed that base models without fine-tuning achieved superior SARI scores (42.44 and 42.57 for Mistral-7b), suggesting that for biomedical text simplification on the Cochrane-auto dataset, the inherent capabilities of these large language models may be sufficient without task-specific fine-tuning.</p>
+  <p>Task 2 comprised three subtasks focused on controlled creativity and hallucination detection. For Subtask 2.1 (spurious generation detection), we explored four approaches, including AMR-based similarity, a cross-encoder model, LLM majority voting, and textual features with random forest, with the cross-encoder achieving the best performance (<span class="eq-inline" role="math" aria-label="F sub 1 equals 0.99" data-allo-latex="F_1 = 0.99" data-allo-spoken="F sub 1 equals 0.99"><math aria-label="F sub 1 equals 0.99" alttext="F sub 1 equals 0.99"><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mn>0.99</mn></mrow></math></span>). For Subtask 2.2 (information distortion classification), we implemented RoBERTa, bi-encoder, and LLM-based approaches, where bi-encoder models using MPNet showed the best performance across error categories, though all methods struggled with fine-grained distortion classification. For Subtask 2.3 (grounded simplification), we developed two grounding strategies using LLaMA with explicit grounding prompts and cross-encoder verification, both outperforming the baseline in simplification quality.</p>
+  <p>For future work, we plan to develop an integrated pipeline that combines our cross-encoder spurious detection model from Subtask 2.1 with our simplification approaches from Task 1 to create a robust grounded simplification system. This would involve implementing an iterative refinement process where initial simplifications are automatically evaluated for spuriousness and information distortion, then regenerated with targeted feedback until satisfactory grounded outputs are achieved. Additionally, we aim to improve fine-grained error classification by exploring more sophisticated multi-label learning approaches and investigating domain-specific training strategies for better performance on the specialized distortion categories identified in Subtask 2.2.</p>
+
+  <h3>Declaration on Generative AI</h3>
+  <p>During the preparation of this work, the author(s) used Gemini Pro-2 in order to: Grammar and spelling check. After using these tool(s)/service(s), the author(s) reviewed and edited the content as needed and take(s) full responsibility for the publication&rsquo;s content.</p>
+</section>
+
+<section id="footnotes" aria-labelledby="footnotes-h">
+  <h2 id="footnotes-h">Footnotes</h2>
+  <ol class="footnotes">
+    <li id="fn-1"><a href="https://github.com/JanB100/cochrane-auto">GitHub: JanB100/cochrane-auto</a> <a href="#fnref-1" aria-label="Back to Footnote 1 reference">[Back]</a></li>
+    <li id="fn-2"><a href="https://www.cochranelibrary.com/cdsr/reviews">cochranelibrary.com (reviews)</a> <a href="#fnref-2" aria-label="Back to Footnote 2 reference">[Back]</a></li>
+    <li id="fn-3"><a href="https://huggingface.co/unsloth">Hugging Face: unsloth</a> <a href="#fnref-3" aria-label="Back to Footnote 3 reference">[Back]</a></li>
+    <li id="fn-4"><a href="https://huggingface.co/unsloth/mistral-7b-instruct-v0.3-bnb-4bit">Hugging Face: unsloth/mistral-7b-instruct-v0.3-bnb-4bit</a> <a href="#fnref-4" aria-label="Back to Footnote 4 reference">[Back]</a></li>
+    <li id="fn-5"><a href="https://huggingface.co/unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit">Hugging Face: unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit</a> <a href="#fnref-5" aria-label="Back to Footnote 5 reference">[Back]</a></li>
+    <li id="fn-6"><a href="https://huggingface.co/unsloth/Llama-3.2-3B-Instruct-bnb-4bit">Hugging Face: unsloth/Llama-3.2-3B-Instruct-bnb-4bit</a> <a href="#fnref-6" aria-label="Back to Footnote 6 reference">[Back]</a></li>
+  </ol>
+</section>
+
+<section id="references" aria-labelledby="references-h">
+  <h2 id="references-h">References</h2>
+  <ol class="refs">
+    <li id="ref-1">J. Carrillo de Albornoz, J. Gonzalo, L. Plaza, A. Garc&iacute;a Seco de Herrera, J. Mothe, F. Piroi, P. Rosso, D. Spina, G. Faggioli, N. Ferro (Eds.), <em>Experimental IR Meets Multilinguality, Multimodality, and Interaction. Proceedings of the Sixteenth International Conference of the CLEF Association (CLEF 2025)</em>, Lecture Notes in Computer Science, Springer, 2025.</li>
+    <li id="ref-2">L. Ermakova, H. Azarbonyad, J. Bakker, B. Vendeville, J. Kamps, Overview of the CLEF 2025 SimpleText track: Simplify scientific texts (and nothing more), in: <a href="#ref-1">[1]</a>, 2025.</li>
+    <li id="ref-3">G. Faggioli, N. Ferro, P. Rosso, D. Spina (Eds.), <em>Working Notes of CLEF 2025: Conference and Labs of the Evaluation Forum</em>, CEUR Workshop Proceedings, CEUR-WS.org, 2025.</li>
+    <li id="ref-4">J. Bakker, B. Vendeville, L. Ermakova, J. Kamps, Overview of the CLEF 2025 SimpleText Task 1: Simplify Scientific Text, in: <a href="#ref-3">[3]</a>, 2025.</li>
+    <li id="ref-5">B. Vendeville, J. Bakker, L. Ermakova, J. Kamps, Overview of the CLEF 2025 SimpleText Task 2: Identify and Avoid Hallucination, in: <a href="#ref-3">[3]</a>, 2025.</li>
+    <li id="ref-6">N. Reimers, I. Gurevych, Sentence-BERT: Sentence embeddings using Siamese BERT-networks, in: K. Inui, J. Jiang, V. Ng, X. Wan (Eds.), <em>Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)</em>, Association for Computational Linguistics, Hong Kong, China, 2019, pp. 3982-3992. URL: <a href="https://aclanthology.org/D19-1410/">ACL Anthology (D19-1410)</a>. doi:10.18653/v1/D19-1410.</li>
+    <li id="ref-7">J. Bakker, et al., Overview of the CLEF 2025 SimpleText Task 1: Simplify Scientific Text, in: G. Faggioli, et al. (Eds.), <em>Working Notes of the Conference and Labs of the Evaluation Forum (CLEF 2025)</em>, CEUR Workshop Proceedings, CEUR-WS.org, 2025. <a href="http://ceur-ws.org">CEUR-WS Proceedings</a>.</li>
+    <li id="ref-8">J. Bakker, J. Kamps, Cochrane-auto: An aligned dataset for the simplification of biomedical abstracts, in: M. Shardlow, H. Saggion, F. Alva-Manchego, M. Zampieri, K. North, S. &Scaron;tajner, R. Stodden (Eds.), <em>Proceedings of the Third Workshop on Text Simplification, Accessibility and Readability (TSAR 2024)</em>, Association for Computational Linguistics, Miami, Florida, USA, 2024, pp. 41-51. URL: <a href="https://aclanthology.org/2024.tsar-1.5/">ACL Anthology (2024.tsar-1.5)</a>. doi:10.18653/v1/2024.tsar-1.5.</li>
+    <li id="ref-9">A. Yang et al., Qwen3 technical report, 2025. URL: <a href="https://arxiv.org/abs/2505.09388">arXiv:2505.09388</a>. arXiv:2505.09388.</li>
+    <li id="ref-10">A. Grattafiori et al., The llama 3 herd of models, 2024. URL: <a href="https://arxiv.org/abs/2407.21783">arXiv:2407.21783</a>. arXiv:2407.21783.</li>
+    <li id="ref-11">A. Q. Jiang et al., Mistral 7b, 2023. URL: <a href="https://arxiv.org/abs/2310.06825">arXiv:2310.06825</a>. arXiv:2310.06825.</li>
+    <li id="ref-12">ai.meta.com, Llama 3.2: Revolutionizing edge ai and vision with open, customizable models, 2024. URL: <a href="https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/">ai.meta.com (llama-3-2-connect-2024-visio)</a>.</li>
+    <li id="ref-13">B. Vendeville, et al., Overview of the CLEF 2025 SimpleText Task 2: Identify and Avoid Hallucination, in: G. Faggioli, et al. (Eds.), <em>Working Notes of the Conference and Labs of the Evaluation Forum (CLEF 2025)</em>, CEUR Workshop Proceedings, CEUR-WS.org, 2025. <a href="http://ceur-ws.org">CEUR-WS Proceedings</a>.</li>
+    <li id="ref-14">B. Vendeville, L. Ermakova, P. De Loor, Resource for error analysis in text simplification: New taxonomy and test collection, arXiv preprint arXiv:2505.16392 (2025).</li>
+    <li id="ref-15">B. Mansouri, Survey of abstract meaning representation: Then, now, future, arXiv preprint arXiv:2505.03229 (2025).</li>
+    <li id="ref-16">X. Bai, Y. Chen, Y. Zhang, Graph pre-training for AMR parsing and generation, in: <em>Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)</em>, Association for Computational Linguistics, Dublin, Ireland, 2022, pp. 6001-6015. URL: <a href="https://aclanthology.org/2022.acl-long.415">ACL Anthology (2022.acl-long.415)</a>.</li>
+    <li id="ref-17">S. Cai, K. Knight, Smatch: an evaluation metric for semantic feature structures, in: H. Schuetze, P. Fung, M. Poesio (Eds.), <em>Proceedings of the 51st Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers)</em>, Association for Computational Linguistics, Sofia, Bulgaria, 2013, pp. 748-752. URL: <a href="https://aclanthology.org/P13-2131/">ACL Anthology (P13-2131)</a>.</li>
+    <li id="ref-18">N. Largey, R. Maarefdoust, S. Durgin, B. Mansouri, AIIR lab systems for CLEF 2024 SimpleText: large language models for text simplification, in: <em>Working Notes of the Conference and Labs of the Evaluation Forum (CLEF 2024)</em>, 2024, pp. 3261-3273.</li>
+    <li id="ref-19">B. Mansouri, S. Durgin, S. Franklin, S. Fletcher, R. Campos, AIIR and LIAAD labs systems for CLEF 2023 SimpleText, in: <em>CLEF (Working Notes)</em>, 2023, pp. 3017-3026.</li>
+    <li id="ref-20">Y. Wu et al., Google&rsquo;s neural machine translation system: Bridging the gap between human and machine translation, 2016. arXiv:1609.08144.</li>
+    <li id="ref-21">S. Banerjee, A. Lavie, METEOR: An automatic metric for MT evaluation with improved correlation with human judgments, in: J. Goldstein, A. Lavie, C.-Y. Lin, C. Voss (Eds.), <em>Proceedings of the ACL Workshop on Intrinsic and Extrinsic Evaluation Measures for Machine Translation and/or Summarization</em>, Association for Computational Linguistics, Ann Arbor, Michigan, 2005, pp. 65-72. URL: <a href="https://aclanthology.org/W05-0909/">ACL Anthology (W05-0909)</a>.</li>
+    <li id="ref-22">K. Pillutla, S. Swayamdipta, R. Zellers, J. Thickstun, S. Welleck, Y. Choi, Z. Harchaoui, MAUVE: Measuring the gap between neural text and human text using divergence frontiers, in: M. Ranzato, A. Beygelzimer, Y. Dauphin, P. Liang, J. W. Vaughan (Eds.), <em>Advances in Neural Information Processing Systems</em>, volume 34, Curran Associates, Inc., 2021, pp. 4816-4828. URL: <a href="https://proceedings.neurips.cc/paper_files/paper/2021/file/260c2432a0eecc28ce03c10dadc078a4-Paper.pdf">NeurIPS (260c2432a0eecc28ce03c10d)</a>.</li>
+    <li id="ref-23">C.-Y. Lin, ROUGE: A package for automatic evaluation of summaries, in: <em>Text Summarization Branches Out</em>, Association for Computational Linguistics, Barcelona, Spain, 2004, pp. 74-81. URL: <a href="https://aclanthology.org/W04-1013/">ACL Anthology (W04-1013)</a>.</li>
+    <li id="ref-24">T. Zhang, V. Kishore, F. Wu, K. Q. Weinberger, Y. Artzi, BERTScore: Evaluating text generation with BERT, arXiv preprint arXiv:1904.09675 (2019).</li>
+    <li id="ref-25">G. Wang, S. Cheng, X. Zhan, X. Li, S. Song, Y. Liu, OpenChat: Advancing open-source language models with mixed-quality data, 2024. URL: <a href="https://arxiv.org/abs/2309.11235">arXiv:2309.11235</a>. arXiv:2309.11235.</li>
+    <li id="ref-26">Y. Liu, M. Ott, N. Goyal, J. Du, M. Joshi, D. Chen, O. Levy, M. Lewis, L. Zettlemoyer, V. Stoyanov, RoBERTa: A robustly optimized BERT pretraining approach, 2019. URL: <a href="https://arxiv.org/abs/1907.11692">arXiv:1907.11692</a>. arXiv:1907.11692.</li>
+  </ol>
+</section>
+
+<section id="appendix-a" aria-labelledby="appendix-a-h">
+  <h2 id="appendix-a-h">Appendix A. Task 1</h2>
+
+  <h3>A.1. Instructions Used</h3>
+  <ol type="a">
+    <li>Write a response that has optimal BLEU, SARI and ROUGE scores and an FKGL score as close to 9.0 as possible. Provide separate simplifications for both the full texts and each sentence in your output. Keep the sentence count to the same or fewer number of sentences as the input text.</li>
+    <li>Simplify the following input focusing on getting an FKGL score as close to 9.0 as possible while avoiding hallucinations. Maximize the use of simple words and short sentences but include key words from the original text. Start the Response with &lsquo;Simplification:&rsquo; but do not include anything in the Response other than the generated simplification.</li>
+    <li>Simplify the following input for a student in 9th grade. Maximize the use of simple words and short sentences but include key words from the original text.</li>
+    <li>Simplify the following input text for a high school student. Maximize the use of simple words and short sentences but include key words from the original text. Start the Response with &lsquo;Simplification:&rsquo; but do not include any other text in the Response other than the generated simplification.</li>
+    <li>Simplify the following input sentence focusing on optimal BLEU, SARI and ROUGE scores with an FKGL score as close to 9.0 as possible while avoiding hallucinations. Maximize the use of simple words and short sentences but include key words from the original text.</li>
+    <li>Write a response that has optimal BLEU, SARI and ROUGE scores and an FKGL score as close to 9.0 as possible.</li>
+    <li>Labels and Corresponding Instruction (detailed in <a href="#tab-9">Table 9</a>).</li>
+  </ol>
+
+  <div class="table-wrap">
+  <table id="tab-9">
+    <caption><strong>Table 9 (Appendix A.1g).</strong> Labels and corresponding simplification instructions for Task 1.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Label</th>
+        <th scope="col">Instruction</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">rephrase</th><td>Write a response that has optimal BLEU, SARI and ROUGE scores and an FKGL score as close to 9.0 as possible.</td></tr>
+      <tr><th scope="row">delete</th><td>Write a response that is an empty <code>list</code></td></tr>
+      <tr><th scope="row">split</th><td>Write a response that splits the input into more than one sentence which provides optimal BLEU, SARI and ROUGE scores and an FKGL score as close to 9.0 as possible.</td></tr>
+      <tr><th scope="row">ignore</th><td>Write a response that is a copy of the input.</td></tr>
+      <tr><th scope="row">merge</th><td>Write a response that combines the current input with the following input which provides optimal BLEU, SARI and ROUGE scores and an FKGL score as close to 9.0 as possible.</td></tr>
+      <tr><th scope="row">none</th><td>Write a response that is an empty <code>list</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>A.2. Training Parameters for Proposed Systems</h3>
+  <div class="table-wrap">
+  <table id="tab-10">
+    <caption><strong>Table 10 (Appendix A.2).</strong> Training parameters for proposed systems by AIIR Lab team for Task 1.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Model Version</th>
+        <th scope="col">Instruction</th>
+        <th scope="col">Epochs</th>
+        <th scope="col">Learning Rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">QWEN-v1</th><td>f</td><td>100</td><td>0.0002</td></tr>
+      <tr><th scope="row">QWEN-v2</th><td>b</td><td>100</td><td>0.0002</td></tr>
+      <tr><th scope="row">QWEN-v3</th><td>g</td><td>60</td><td>0.0002</td></tr>
+      <tr><th scope="row">Mistral-v1</th><td>a</td><td>100</td><td>0.00001</td></tr>
+      <tr><th scope="row">Mistral-v2</th><td>e</td><td>37</td><td>0.00001</td></tr>
+      <tr><th scope="row">Mistral-v3</th><td>d</td><td>20</td><td>0.0002</td></tr>
+      <tr><th scope="row">LLaMA-3.1-8b-v1</th><td>c</td><td>25</td><td>0.00002</td></tr>
+      <tr><th scope="row">LLaMA-3.1-8b-v2</th><td>d</td><td>15</td><td>0.00002</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

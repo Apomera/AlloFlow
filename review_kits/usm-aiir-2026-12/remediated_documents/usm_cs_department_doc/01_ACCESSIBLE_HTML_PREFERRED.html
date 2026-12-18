@@ -1,0 +1,261 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USM Department of Computer Science: COS 430 &amp; 530 Software Engineering Syllabus (Spring 2024) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.3rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
+  .meta-grid p { margin: 0; }
+  .meta-link { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; margin: 0.5rem 0 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .total-row th, .total-row td { background: #f1f5f9; }
+  .doc-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1.25rem 0; }
+  .fig-box { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.86rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-inline { white-space: normal; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine · Department of Computer Science · AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <h1>COS 430 &amp; 530: Software Engineering Course Syllabus (Spring 2024)</h1>
+  <div class="meta-grid">
+    <p><strong>Instructor:</strong> Dr. Yuqi Song</p>
+    <p><strong>Email:</strong> <a href="mailto:yuqi.song@maine.edu">yuqi.song@maine.edu</a></p>
+    <p><strong>Phone:</strong> <a href="tel:+12077804794">(207) 780-4794</a></p>
+    <p><strong>Office:</strong> 230 Science Building, Portland</p>
+    <p><strong>Student Hours:</strong> Monday / Wednesday, 11:00 AM to 12:00 PM</p>
+    <p><strong>Course Meetings:</strong> Luther Bonney 410, Portland · Monday / Wednesday, 12:30 PM to 1:45 PM</p>
+  </div>
+  <p class="meta-link"><strong>USM Student Services and Policies Hub:</strong> <a href="https://mycampus.maine.edu/group/usm/student-services-and-policies-hub">USM Student Services and Policies Hub</a></p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Course Information</a></li>
+    <li><a href="#sec-2">2. Coursework &amp; Grading</a></li>
+    <li><a href="#sec-3">3. Class Schedule</a></li>
+    <li><a href="#sec-4">4. Course-Specific Policies</a></li>
+    <li><a href="#sec-5">5. Academic Services &amp; Policies</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Course Information</h2>
+
+  <h3>1A. Course Description</h3>
+  <p>Study of methods applied to large-scale software development, including topics such as requirements analysis and specification, design, validation and verification, and project management, with emphasis on principles of design. Students use methods on a large programming project.</p>
+
+  <h3>1B. Course Materials &amp; Books</h3>
+  <ul>
+    <li><strong>Required Textbook:</strong> <em>Software Engineering: A Practitioner's Approach</em> (9th Edition), by Roger S. Pressman and Bruce Maxim. McGraw-Hill Higher International. ISBN-10: 1259872971; ISBN-13: 978-1259872976.</li>
+    <li><strong>Recommended Textbook:</strong> <em>Software Engineering</em> (10th Edition), by Ian Sommerville. Pearson. ISBN-10: 0133943038; ISBN-13: 978-0133943030.</li>
+  </ul>
+
+  <h3>1C. Course Learning Outcomes</h3>
+  <p>Successful completion of this course will provide students with the ability to:</p>
+  <ul>
+    <li>Analyze a problem, and identify and define the computing requirements appropriate to its solution;</li>
+    <li>Function effectively on teams to accomplish a common goal;</li>
+    <li>Use current techniques, skills, and tools necessary for computing practice;</li>
+    <li>Apply design and software development principles in the construction of software systems of varying complexity; and</li>
+    <li>Understand different software development methodologies including Agile Development and the Rational Unified Process.</li>
+  </ul>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Coursework &amp; Grading</h2>
+
+  <h3>2A. Course Assessment</h3>
+  <div class="table-wrap">
+  <table id="tab-assessment">
+    <caption><strong>Table 1.</strong> COS 430 &amp; 530 Course Assessment Breakdown.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Assessment Name</th>
+        <th scope="col">Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Class Attendance</th><td>5%</td></tr>
+      <tr><th scope="row">4 Assignments</th><td>40%</td></tr>
+      <tr><th scope="row">Lab Participation and 2 Assignments</th><td>25%</td></tr>
+      <tr><th scope="row">Midterm</th><td>10%</td></tr>
+      <tr><th scope="row">Project</th><td>20%</td></tr>
+      <tr class="total-row"><th scope="row">Total</th><td><strong>100%</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>2B. Attendance</h3>
+  <p>Regular attendance and fully engaged participation is expected of all students. You should complete all assigned readings before each class session. Occasional reading quizzes will be posted to Brightspace. These quizzes will be due before the beginning of class.</p>
+
+  <h3>2C. Assignment</h3>
+  <p>Assignments should be completed individually. Homework assignments will be due on the due date by 11:59 PM. For example, if the first homework is due January 28, you should submit your work before January 28 at 11:59 PM. All assignment reports (Microsoft Word or PDF file) and program source code (Java executable file) will be submitted and graded through Brightspace.</p>
+
+  <h3>2D. Lab</h3>
+  <p>There are no separate lab sessions; instead, the lab material will be covered during lecture time. Please ensure you bring your computer to the classroom when we have a lab topic. Helpful tools and code will be demonstrated during class. You will complete a total of 2 lab assignments.</p>
+
+  <h3>2E. Midterm</h3>
+  <p>The midterm exam will be taken online through Brightspace and must be completed within the specified time.</p>
+
+  <h3>2F. Project</h3>
+  <p>There is no final exam; instead, there is an important team project. Each group of 2 to 3 students determines its own software development project, such as an information management system or web development project. In the final stage, each group is required to submit a project report of at least 5 pages, along with source code and a presentation lasting between 15 and 20 minutes.</p>
+
+  <h3>2G. Grading System</h3>
+  <p>Letter grades are assigned based on the final percentage using the following interval values:</p>
+  <div class="table-wrap">
+  <table id="tab-grading">
+    <caption><strong>Table 2.</strong> Final Course Letter Grade Percentage Intervals.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Grade</th>
+        <th scope="col">Percentage Bound</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">A</th><td>93 to 100</td></tr>
+      <tr><th scope="row">A-</th><td>90 to 92.99</td></tr>
+      <tr><th scope="row">B+</th><td>87 to 89.99</td></tr>
+      <tr><th scope="row">B</th><td>83 to 86.99</td></tr>
+      <tr><th scope="row">B-</th><td>80 to 82.99</td></tr>
+      <tr><th scope="row">C+</th><td>77 to 79.99</td></tr>
+      <tr><th scope="row">C</th><td>73 to 76.99</td></tr>
+      <tr><th scope="row">C-</th><td>70 to 72.99</td></tr>
+      <tr><th scope="row">D</th><td>60 to 69.99</td></tr>
+      <tr><th scope="row">F</th><td><span class="eq-inline" role="math" aria-label="is less than 60" data-allo-latex="< 60" data-allo-spoken="is less than 60"><math aria-label="is less than 60" alttext="is less than 60"><mrow><mo>&lt;</mo><mn>60</mn></mrow></math></span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Class Schedule</h2>
+
+  <h3>3A. Course Schedule</h3>
+  <div class="table-wrap">
+  <table id="tab-schedule">
+    <caption><strong>Table 3.</strong> Spring 2024 Weekly Course Schedule (Weeks 1 through 15).</caption>
+    <thead>
+      <tr>
+        <th scope="col">Week</th>
+        <th scope="col">Date</th>
+        <th scope="col">Topics</th>
+        <th scope="col">Readings</th>
+        <th scope="col">Start</th>
+        <th scope="col">Due</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Week 1</th><td>Jan 17</td><td>Introduction to Software Engineering</td><td>CH1</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 2</th><td>Jan 22</td><td>Software Process Models / Software Engineering Lifecycle (SDLCs)</td><td>CH2-4</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 2</th><td>Jan 24</td><td>Software Process Models / Software Engineering Lifecycle (continued)</td><td>CH2-4</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 3</th><td>Jan 29</td><td>Software Requirements Analysis</td><td>CH7-11</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 3</th><td>Jan 31</td><td>Software Requirements Analysis (continued)</td><td>CH7-11</td><td>HW1</td><td>None</td></tr>
+      <tr><th scope="row">Week 4</th><td>Feb 5</td><td>UML</td><td>CH8</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 4</th><td>Feb 7</td><td>Project Iteration (1)</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 5</th><td>Feb 12</td><td>UML</td><td>CH9</td><td>None</td><td>HW1</td></tr>
+      <tr><th scope="row">Week 5</th><td>Feb 14</td><td>Lab: Software Development Tools and Environments, Version Control (Git)</td><td>Handout</td><td>Lab 1</td><td>None</td></tr>
+      <tr><th scope="row">Week 6</th><td>Feb 19</td><td>Presidents Day (No Classes)</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 6</th><td>Feb 21</td><td>Object Oriented Analysis</td><td>CH12</td><td>HW2</td><td>Lab 1</td></tr>
+      <tr><th scope="row">Week 7</th><td>Feb 26</td><td>Object Oriented Design</td><td>CH12</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 7</th><td>Feb 28</td><td>Project Iteration (2)</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 8</th><td>Mar 4</td><td>Lab: Web Development I</td><td>Handout / CH17</td><td>Lab 2</td><td>HW2</td></tr>
+      <tr><th scope="row">Week 8</th><td>Mar 6</td><td>Midterm</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 9</th><td>Mar 11</td><td>Spring Break (No Classes)</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 9</th><td>Mar 13</td><td>Spring Break (No Classes)</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 10</th><td>Mar 18</td><td>Software Architecture</td><td>CH13</td><td>HW3</td><td>None</td></tr>
+      <tr><th scope="row">Week 10</th><td>Mar 20</td><td>Software Architecture (continued)</td><td>CH14</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 11</th><td>Mar 25</td><td>Project Iteration (3)</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 11</th><td>Mar 27</td><td>Lab: Web Development II</td><td>Handout / CH25</td><td>None</td><td>HW3</td></tr>
+      <tr><th scope="row">Week 12</th><td>Apr 1</td><td>Software Design Patterns</td><td>CH16</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 12</th><td>Apr 3</td><td>Software Design Patterns (continued)</td><td>CH16</td><td>None</td><td>Lab 2</td></tr>
+      <tr><th scope="row">Week 13</th><td>Apr 8</td><td>Software Testing</td><td>CH19-22</td><td>HW4</td><td>None</td></tr>
+      <tr><th scope="row">Week 13</th><td>Apr 10</td><td>Software Testing (continued)</td><td>CH23-24</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 14</th><td>Apr 15</td><td>Software Management</td><td>CH31-32</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 14</th><td>Apr 17</td><td>Software Management (continued)</td><td>CH33-36</td><td>None</td><td>HW4</td></tr>
+      <tr><th scope="row">Week 15</th><td>Apr 22</td><td>Final Project Presentations</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">Week 15</th><td>Apr 24</td><td>Final Project Presentations</td><td>None</td><td>None</td><td>None</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>3B. Schedule of Assignments</h3>
+  <ul>
+    <li>This course comprises 4 assignments and 2 lab assignments. The release and deadline for each assignment will be tailored to the course's progress and will be provided in the schedule alongside announcements posted on Brightspace.</li>
+  </ul>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Course-Specific Policies</h2>
+
+  <h3>4A. Handing in Assignments</h3>
+  <p>All assignment reports (Microsoft Word or PDF file) and program source code (Java executable file) will be submitted and graded through Brightspace.</p>
+
+  <h3>4B. Late Assignments</h3>
+  <p>Late assignments will be marked down 5% per day that they are late (except under special circumstances such as illness or other unanticipated impediments). Late assignments will also not be accepted after the last class lecture unless a prior arrangement has been made.</p>
+
+  <h3>4C. Team Project</h3>
+  <p>For the project, students are encouraged to work in teams of two or three. Teams can work together face to face or remotely using Zoom and screen sharing. Your roles and division of labor should be indicated in the report. Although it is a team project, every member is expected to actively participate and achieve real gains. Many students feel they learn more effectively by working with a partner.</p>
+  <p>The best teams for learning consist of students at similar levels. Do not form a team between someone with prior programming experience and someone with no experience. Teams should turn in only one report with all team member names on it.</p>
+
+  <h3>4D. Plagiarism</h3>
+  <p>Plagiarism is turning in work that is not your own. Searching the internet for answers or using answers created by others is plagiarism and may result in failing the course as well as appropriate disciplinary action. It is your responsibility to not leave your work where others might copy it.</p>
+
+  <h3>4E. Getting Help</h3>
+  <p>Every student is encouraged to succeed and not put off getting help when needed:</p>
+  <ul>
+    <li>Use the discussion board in Brightspace.</li>
+    <li>Join student hours (or schedule by appointment).</li>
+    <li>Use the tutoring available through the Learning Commons, available both on-campus and by Zoom. Learn more and schedule an appointment at <a href="https://usm.maine.edu/learningcommons">usm.maine.edu/learningcommons</a>.</li>
+  </ul>
+</section>
+
+<section id="sec-5" aria-labelledby="sec-5-h">
+  <h2 id="sec-5-h">5. Academic Services &amp; Policies</h2>
+  <p>Below is a list highlighting essential University of Southern Maine student services and supports:</p>
+  <ul>
+    <li><strong>Request disability accommodations:</strong> <a href="tel:+12077804706">(207) 780-4706</a> | <a href="mailto:dsc-usm@maine.edu">dsc-usm@maine.edu</a></li>
+    <li><strong>Report interpersonal violence:</strong> <a href="tel:+12077805767">(207) 780-5767</a> | <a href="mailto:usm.titleix@maine.edu">usm.titleix@maine.edu</a></li>
+    <li><strong>Report on-campus emergencies and safety concerns:</strong> <a href="tel:+12077805211">(207) 780-5211</a> or your local police agency.</li>
+    <li><strong>Get academic help:</strong> <a href="https://mycampus.maine.edu/group/usm/learning-commons">mycampus.maine.edu/group/usm/learning-commons</a></li>
+    <li><strong>Get technology help:</strong> <a href="https://usm.maine.edu/computing/helpdesk">usm.maine.edu/computing/helpdesk</a></li>
+    <li><strong>Meet with an academic advisor:</strong> <a href="https://usm.maine.edu/advising">usm.maine.edu/advising</a></li>
+  </ul>
+
+  <figure id="fig-qr" class="doc-fig" aria-label="Accessible link replacement for the USM Student Services and Policies Hub QR code">
+    <div class="fig-box">
+      <p><strong>Accessible QR Code Alternative:</strong> The original syllabus PDF included a visual QR code linking to USM's complete Student Services and Policies Hub. For full screen-reader and keyboard accessibility, access the hub directly at <a href="https://mycampus.maine.edu/group/usm/student-services-and-policies-hub">USM Student Services and Policies Hub</a>.</p>
+    </div>
+    <figcaption><strong>Figure 1.</strong> USM Student Services and Policies Hub reference (replaces untagged QR code graphic in original PDF page 7).</figcaption>
+  </figure>
+</section>
+</main>
+
+
+</body></html>

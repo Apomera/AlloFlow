@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation Summary: Overview of ARQMath-3 (2022)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  thead th { background: #eef2ff; color: #0b2545; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> <em>Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math (Working Notes Version)</em> (Behrooz Mansouri, V&iacute;t Novotn&yacute;, Anurag Agarwal, Douglas W. Oard, and Richard Zanibbi; CLEF 2022 Working Notes, CEUR-WS Vol-3180, Paper 01, CC BY 4.0).</p>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Original CLEF 2022 PDF</th>
+            <th scope="col">AlloFlow Accessible Rebuild (PDF/UA-2 &amp; HTML)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">veraPDF PDF/UA-2 Compliance</th>
+            <td>Non-compliant (<code>compliant: false</code>)</td>
+            <td><strong>Compliant (<code>compliant: true</code>)</strong></td>
+          </tr>
+          <tr>
+            <th scope="row">veraPDF PDF/UA-2 Failed Checks</th>
+            <td>2,741 failed (8 rules; 10,785 passed)</td>
+            <td><strong>0 failed</strong> (0 rules; 393,934 passed)</td>
+          </tr>
+          <tr>
+            <th scope="row">Offline Temml 0.14.1 + SRE 4.1.5 MathML /AF</th>
+            <td>0 tagged formulas</td>
+            <td><strong>72 MathML <code>/Formula /AF</code> streams</strong> (78 rendered formulas in HTML, 32 unique expressions)</td>
+          </tr>
+          <tr>
+            <th scope="row">axe-core WCAG 2.2 AA (Preferred HTML)</th>
+            <td>Untagged PDF</td>
+            <td><strong>0 violations</strong> (40 automated checks passed)</td>
+          </tr>
+          <tr>
+            <th scope="row">Document Structure</th>
+            <td>Untagged 27-page PDF</td>
+            <td>Abstract, 7 sections, Acknowledgements, 14 footnotes, 21 references, 4 accessible figure regions, 8 scoped tables (Tables 1&ndash;5, 6a, 6b, 7)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Honest Scope &amp; Human Review Notes</h2>
+      <p>This package is intentionally <strong>unsigned</strong> and held for practitioner review. Automated checks (veraPDF PDF/UA-2 and axe-core) verify machine-checkable structure only and do not replace human accessibility review. Figures 2, 3, and 4 are represented as structured textual summaries inside <code>&lt;figure&gt;</code> elements with descriptive <code>aria-label</code> attributes so screen readers receive full semantic access to the Turkle interface and inter-annotator agreement charts.</p>
+    </div>
+  </main>
+</body>
+</html>

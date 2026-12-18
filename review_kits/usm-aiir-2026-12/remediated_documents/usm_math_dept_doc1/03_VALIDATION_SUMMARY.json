@@ -1,0 +1,106 @@
+{
+  "document": {
+    "title": "COS 280: Discrete Mathematics II Syllabus (Fall 2024)",
+    "author": "Dr. James Quinlan, University of Southern Maine",
+    "sourceUrl": "https://cs.usm.maine.edu/~james.quinlan/cos280/syllabus.pdf",
+    "originalPages": 4,
+    "structure": "6 sections, 3 scoped tables (Weighted Grading Breakdown, Letter Grade Scale, Fall 2024 Important Dates), tel: links on all 4 phone numbers, descriptive links, accessible Student Services Hub link replacing untagged QR code",
+    "signed": false
+  },
+  "verapdfUa2": {
+    "before": {
+      "compliant": false,
+      "passedChecks": 1849,
+      "failedChecks": 242,
+      "passedRules": 1719,
+      "failedRules": 8,
+      "failedSummaries": [
+        {
+          "clause": "8.8",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.9.3.3",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "Every page that includes an annotation shall contain a Tabs entry in its page dictionary in accordance with ISO 32000-2:2020, Table 31, and its value shall be A, W or S"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        },
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 235,
+          "description": "Content that is not considered real shall be an artifact"
+        }
+      ]
+    },
+    "after": {
+      "compliant": true,
+      "passedChecks": 43570,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 0,
+    "details": []
+  },
+  "stage1ComprehensiveQa": {
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "mathAccessibility": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine (SRE) 4.1.5 ClearSpeak",
+    "htmlRenderedFormulas": 2,
+    "uniqueLatexExpressions": 2,
+    "pdfFormulaStructElements": 2,
+    "pdfMathMlAfStreams": 2
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

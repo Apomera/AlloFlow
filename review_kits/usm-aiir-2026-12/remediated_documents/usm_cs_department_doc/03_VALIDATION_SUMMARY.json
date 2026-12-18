@@ -1,0 +1,52 @@
+{
+  "documentTitle": "USM Department of Computer Science: COS 430 & 530 Software Engineering Syllabus (Spring 2024)",
+  "sourceUrl": "https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2024/12/COS430_Syllabus_Spring_24.pdf",
+  "generatedAt": "2026-12-18T05:41:36.210Z",
+  "unsignedReviewDraft": true,
+  "originalPdfBytes": 482670,
+  "remediatedPdfBytes": 303784,
+  "accessibleHtmlBytes": 19021,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 10708,
+      "failedChecks": 8468,
+      "passedRules": 1718,
+      "failedRules": 9
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 50142,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 0,
+    "details": []
+  },
+  "mathml": {
+    "engine": "Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak, offline)",
+    "renderedFormulas": 1,
+    "uniqueExpressions": 1,
+    "attachedPdfAfCount": 1
+  },
+  "tableSummary": "3 HTML/PDF tables (Assessment Breakdown, Grading System, 15-Week Course Schedule) with explicit scope=\"col\" and scope=\"row\"",
+  "humanReviewNotes": "Reviewer spot-checks recommended: confirm corrected ligature text (\"Software\", \"presentations\") in the Spring 2024 weekly schedule against the original PDF, and verify the USM Student Services and Policies Hub link replacing the original QR code.",
+  "qaPolish": {
+    "stage1Findings": [],
+    "stage2Findings": [],
+    "axeCore": {
+      "violations": 0,
+      "passes": 39
+    },
+    "verapdfAfter": {
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 50214
+    }
+  }
+}

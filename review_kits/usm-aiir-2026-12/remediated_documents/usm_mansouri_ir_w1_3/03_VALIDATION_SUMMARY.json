@@ -1,0 +1,54 @@
+{
+  "folder": "usm_mansouri_ir_w1_3",
+  "title": "Introduction to Information Retrieval: Session 3 - Boolean Retrieval",
+  "sessionLabel": "Session 3: Boolean Retrieval",
+  "slideCount": 50,
+  "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%203%20-%20Boolean%20Retrieval.pdf",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 789456,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "passedChecks": 4763,
+      "failedChecks": 3620
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 18312,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 233139,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 30852,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "mathCount": 12,
+    "mathMlAfAttached": 12,
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "violationIds": []
+    },
+    "stage1Status": "ready_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 1,
+    "stage1Findings": [
+      "warn:wide-table-cognitive-load"
+    ],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": [],
+    "mathSummary": {
+      "equationCount": 12,
+      "failedLabels": 0,
+      "speechArtifacts": 0
+    }
+  }
+}

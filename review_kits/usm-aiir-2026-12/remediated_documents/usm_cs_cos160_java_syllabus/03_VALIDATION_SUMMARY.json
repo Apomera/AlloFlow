@@ -1,0 +1,119 @@
+{
+  "document": {
+    "title": "COS 160: Structured Problem Solving: Java (Fall 2025 Syllabus)",
+    "instructor": "Dr. Yuqi Song",
+    "department": "Department of Computer Science, University of Southern Maine",
+    "term": "Fall 2025",
+    "sourceUrl": "https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2025/10/USM_COS160_Syllabus_Fall_25.pdf",
+    "originalPages": 9,
+    "structure": "5 sections, 4 scoped tables (Assessment Breakdown, Letter Grade Scale, 15-Week Lecture Schedule with repaired ligature, 15-Week Lab Schedule), accessible Student Services Hub link replacing untagged QR code",
+    "signed": false
+  },
+  "verapdfUa2": {
+    "before": {
+      "compliant": false,
+      "passedChecks": 12528,
+      "failedChecks": 10121,
+      "passedRules": 1718,
+      "failedRules": 9,
+      "failedSummaries": [
+        {
+          "clause": "8.4.5.8",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The Font dictionary of all fonts shall define the map of all used character codes to Unicode values, either via a ToUnicode entry, or other mechanisms as defined in ISO 14289-2, 8.4.5.8"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 5,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        },
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 10107,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.9.3.3",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "Every page that includes an annotation shall contain a Tabs entry in its page dictionary in accordance with ISO 32000-2:2020, Table 31, and its value shall be A, W or S"
+        },
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 70993,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 0,
+    "details": []
+  },
+  "mathAccessibility": {
+    "engine": "Offline Temml 0.14.1 + Speech Rule Engine (SRE) 4.1.5 ClearSpeak",
+    "htmlRenderedFormulas": 2,
+    "uniqueLatexExpressions": 2,
+    "pdfFormulaStructElements": 2,
+    "pdfMathMlAfStreams": 2
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  },
+  "qaPolish": {
+    "stage1Findings": [],
+    "stage2Findings": [],
+    "axeCore": {
+      "violations": 0,
+      "passes": 39
+    },
+    "verapdfAfter": {
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 70993
+    }
+  }
+}

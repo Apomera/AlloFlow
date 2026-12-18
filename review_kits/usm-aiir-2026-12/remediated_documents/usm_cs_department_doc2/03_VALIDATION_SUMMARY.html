@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation Summary: USM Department of Computer Science: COS 285 Data Structures Lecture 1 Introduction (Dr. Behrooz Mansouri, Fall 2023)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  thead th { background: #eef2ff; color: #0b2545; }
+  a { color: #1e3a8a; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> USM Department of Computer Science: COS 285 Data Structures Lecture 1 Introduction (Dr. Behrooz Mansouri, Fall 2023)</p>
+    <p><strong>Public Source URL:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS285_23/Slides/L1%20Introduction.pdf">https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS285_23/Slides/L1%20Introduction.pdf</a></p>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Original Public USM PDF</th>
+            <th scope="col">AlloFlow Clean-Rebuild PDF/UA-2 &amp; HTML</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">veraPDF PDF/UA-2 Compliance</th>
+            <td>Non-compliant (1,256 failed checks across 7 rules; 3,009 passed)</td>
+            <td><strong>Compliant (0 failed checks)</strong> (71,454 checks passed across 1,727 rules)</td>
+          </tr>
+          <tr>
+            <th scope="row">axe-core WCAG 2.2 AA (Web HTML)</th>
+            <td>Untagged PDF</td>
+            <td><strong>0 violations</strong> (39 automated checks passed)</td>
+          </tr>
+          <tr>
+            <th scope="row">Offline Temml + SRE MathML /Formula /AF</th>
+            <td>0 tagged formulas</td>
+            <td><strong>4/4 expressions</strong> (4 unique)</td>
+          </tr>
+          <tr>
+            <th scope="row">Semantic Tables</th>
+            <td>Visual layout tables</td>
+            <td>3 HTML/PDF tables (Logical vs. Physical Data Structures Catalog, Fall 2023 Syllabus Schedule, Course Grade Weights) with explicit scope="col" and scope="row"</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Deliverables in This Folder</h2>
+      <ul>
+        <li><a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a> (Original USM PDF)</li>
+        <li><a href="01_ACCESSIBLE_HTML_PREFERRED.html">01_ACCESSIBLE_HTML_PREFERRED.html</a> (WCAG 2.2 AA Responsive HTML)</li>
+        <li><a href="02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf</a> (Tagged PDF/UA-2 Held for Review)</li>
+        <li><a href="03_VALIDATION_SUMMARY.json">03_VALIDATION_SUMMARY.json</a> (Machine-Readable Validation Summary)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Honest Scope &amp; Human Review Notes</h2>
+      <p>This package is intentionally <strong>unsigned</strong>. Automated tools (veraPDF PDF/UA-2 and axe-core) verify machine-checkable structure only and do not replace human accessibility review. Reviewer spot-checks recommended: confirm slide figure summaries (DIKW Pyramid, ADT encapsulation diagram, ATM interface activity) against the original 33-slide deck and verify spoken MathML clarity for Big-O notation.</p>
+    </div>
+  </main>
+</body>
+</html>

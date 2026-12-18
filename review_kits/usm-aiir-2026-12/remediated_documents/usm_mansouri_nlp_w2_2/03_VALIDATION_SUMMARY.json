@@ -1,0 +1,51 @@
+{
+  "document": {
+    "title": "Natural Language Processing: Session 6 - Naive Bayes and Sentiment Classification",
+    "instructor": "Dr. Behrooz Mansouri",
+    "course": "Natural Language Processing (Spring 2023)",
+    "institution": "University of Southern Maine",
+    "slides": 51,
+    "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%206%20-%20Na%c3%afve%20Bayes%20and%20Sentiment%20Classification.pdf"
+  },
+  "policy": {
+    "status": "unsigned_working_draft",
+    "humanReviewRequired": true
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "failedChecks": 1280,
+      "failedRules": 7,
+      "passedChecks": 2160,
+      "passedRules": 1720
+    },
+    "after": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 28891,
+      "failedChecks": 0,
+      "ruleSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 25,
+    "incomplete": 1,
+    "violationDetails": []
+  },
+  "stage1ComprehensiveQa": {
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "mathMlAf": {
+    "htmlFormulas": 19,
+    "uniqueExpressions": 18,
+    "pdfFormulaAfAttached": 19
+  }
+}

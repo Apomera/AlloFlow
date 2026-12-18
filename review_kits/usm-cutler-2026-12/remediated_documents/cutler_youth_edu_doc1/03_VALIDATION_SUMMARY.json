@@ -1,0 +1,49 @@
+{
+  "documentTitle": "Catherine Cutler Institute (USM) Legislative Testimony on LD 431: Driver's Licenses for Youth in Foster Care (March 2025)",
+  "sourceUrl": "https://legislature.maine.gov/testimony/resources/HHS20250312Saxby133862052438598704.pdf",
+  "generatedAt": "2026-12-18T07:39:38.177Z",
+  "unsignedReviewDraft": true,
+  "originalPdfBytes": 138323,
+  "remediatedPdfBytes": 157165,
+  "accessibleHtmlBytes": 13552,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 7041,
+      "failedChecks": 5,
+      "passedRules": 1722,
+      "failedRules": 5
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 16709,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 38,
+    "incomplete": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 3,
+    "uniqueExpressions": 3,
+    "attachedPdfAfCount": 3
+  },
+  "tableSummary": "1 HTML/PDF summary table (Maine Foster Youth Driving Support Programs: VESPPA, Embrace Families TA, 2022 Driving Soft Pilot) with explicit scope=\"col\" and scope=\"row\"",
+  "humanReviewNotes": "Reviewer spot-checks recommended: confirm all dollar figures ($733,000 VESPPA, $95,250 car expenses, $11,900 soft pilot) and percentages (13%, 33%, 55%) against the original 2-page testimony."
+}

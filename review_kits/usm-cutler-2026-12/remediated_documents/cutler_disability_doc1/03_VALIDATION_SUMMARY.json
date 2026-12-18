@@ -1,0 +1,130 @@
+{
+  "document": {
+    "title": "Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)",
+    "organization": "Catherine Cutler Institute, Muskie School of Public Service, University of Southern Maine",
+    "sourceUrl": "https://legislature.maine.gov/doc/11733",
+    "originalPages": 51
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local verification (veraPDF 1.30.2, axe-core, 2-stage QA)",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 186516,
+      "failedChecks": 179,
+      "passedRules": 1712,
+      "failedRules": 15,
+      "failedSummaries": [
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 1,
+          "failedChecks": 5,
+          "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-2:2020, 9.9"
+        },
+        {
+          "clause": "Table 5. TOCI-Span",
+          "testNumber": 1,
+          "failedChecks": 22,
+          "description": "<TOCI> shall not contain <Span>"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The Metadata stream as specified in ISO 32000-2:2020, 14.3 in the document catalog dictionary shall contain a dc:title entry"
+        },
+        {
+          "clause": "8.2.5.8",
+          "testNumber": 1,
+          "failedChecks": 23,
+          "description": "Each TOCI in the table of contents shall identify the target of the reference using the Ref entry, either directly on the TOCI structure element itself or on one of its child structure elements"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 1,
+          "failedChecks": 8,
+          "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used"
+        },
+        {
+          "clause": "8.2.5.27",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "When present, the Caption element shall be the first or the last child of the structure element"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 41,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "Table 5. TOCI-Link",
+          "testNumber": 1,
+          "failedChecks": 22,
+          "description": "<TOCI> shall not contain <Link>"
+        },
+        {
+          "clause": "8.2.5.28.2",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element"
+        },
+        {
+          "clause": "Table 5. TOCI-content",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "<TOCI> shall not contain content items"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "Table 5. Document-Caption",
+          "testNumber": 1,
+          "failedChecks": 16,
+          "description": "<Document> shall not contain <Caption>"
+        },
+        {
+          "clause": "8.2.5.14",
+          "testNumber": 1,
+          "failedChecks": 5,
+          "description": "The Note standard structure type shall not be present in conforming documents unless role mapped to a structure element in the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.4.3",
+          "testNumber": 1,
+          "failedChecks": 30,
+          "description": "In all cases, where real content maps to Unicode PUA values, an ActualText or Alt entry shall be present"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 76743,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 38
+  },
+  "comprehensiveQa": {
+    "stage1Fails": [],
+    "stage1Warns": [],
+    "stage2Findings": []
+  }
+}

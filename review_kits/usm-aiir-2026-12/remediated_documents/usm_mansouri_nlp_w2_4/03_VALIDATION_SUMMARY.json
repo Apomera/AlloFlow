@@ -1,0 +1,51 @@
+{
+  "document": {
+    "title": "Natural Language Processing: Session 9 - Neural Networks",
+    "instructor": "Dr. Behrooz Mansouri",
+    "course": "Natural Language Processing (Spring 2023)",
+    "institution": "University of Southern Maine",
+    "slides": 48,
+    "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%209%20-%20Neural%20Networks.pdf"
+  },
+  "policy": {
+    "status": "unsigned_working_draft",
+    "humanReviewRequired": true
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "failedChecks": 1092,
+      "failedRules": 7,
+      "passedChecks": 1943,
+      "passedRules": 1720
+    },
+    "after": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 28463,
+      "failedChecks": 0,
+      "ruleSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 24,
+    "incomplete": 1,
+    "violationDetails": []
+  },
+  "stage1ComprehensiveQa": {
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "mathMlAf": {
+    "htmlFormulas": 16,
+    "uniqueExpressions": 16,
+    "pdfFormulaAfAttached": 16
+  }
+}

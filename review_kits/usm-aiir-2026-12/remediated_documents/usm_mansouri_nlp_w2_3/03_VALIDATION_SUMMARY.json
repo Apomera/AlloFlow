@@ -1,0 +1,51 @@
+{
+  "document": {
+    "title": "Natural Language Processing: Session 8 - Vector Semantics",
+    "instructor": "Dr. Behrooz Mansouri",
+    "course": "Natural Language Processing (Spring 2023)",
+    "institution": "University of Southern Maine",
+    "slides": 49,
+    "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%208%20-%20Vector%20Semantics.pdf"
+  },
+  "policy": {
+    "status": "unsigned_working_draft",
+    "humanReviewRequired": true
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "failedChecks": 1428,
+      "failedRules": 7,
+      "passedChecks": 2500,
+      "passedRules": 1720
+    },
+    "after": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 33357,
+      "failedChecks": 0,
+      "ruleSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 23,
+    "incomplete": 1,
+    "violationDetails": []
+  },
+  "stage1ComprehensiveQa": {
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "mathMlAf": {
+    "htmlFormulas": 15,
+    "uniqueExpressions": 15,
+    "pdfFormulaAfAttached": 15
+  }
+}

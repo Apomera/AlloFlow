@@ -1,0 +1,98 @@
+{
+  "document": {
+    "title": "COS 420/520: Object-Oriented Design (Spring 2025 Syllabus)",
+    "instructor": "Dr. David B. Levine",
+    "department": "Department of Computer Science, University of Southern Maine",
+    "term": "Spring 2025",
+    "sourceUrl": "https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2025/06/COS-420-Syllabus.pdf",
+    "originalPages": 9,
+    "structure": "5 sections, 3 scoped tables (Letter Grade Scale, Course Grade Breakdown, 13-Week Class Schedule), AI & Academic Integrity policies, accessible Academic Services & Policies link replacing untagged QR code",
+    "signed": false
+  },
+  "verapdfUa2": {
+    "before": {
+      "compliant": false,
+      "passedChecks": 58932,
+      "failedChecks": 890,
+      "passedRules": 1721,
+      "failedRules": 6,
+      "failedSummaries": [
+        {
+          "clause": "Table 5. LI-L",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "<LI> shall not contain <L>"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 37,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 828,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 2,
+          "failedChecks": 20,
+          "description": "Any real content within an LI structure element that is not enclosed in an Lbl structure element shall be enclosed in an LBody structure element"
+        }
+      ]
+    },
+    "after": {
+      "compliant": true,
+      "passedChecks": 56683,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 1,
+    "details": []
+  },
+  "mathAccessibility": {
+    "engine": "Offline Temml 0.14.1 + Speech Rule Engine (SRE) 4.1.5 ClearSpeak",
+    "htmlRenderedFormulas": 2,
+    "uniqueLatexExpressions": 2,
+    "pdfFormulaStructElements": 2,
+    "pdfMathMlAfStreams": 2
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  },
+  "qaPolishVerifiedAt": "2026-12-18T07:17:39.194Z",
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "findingCodes": []
+  }
+}

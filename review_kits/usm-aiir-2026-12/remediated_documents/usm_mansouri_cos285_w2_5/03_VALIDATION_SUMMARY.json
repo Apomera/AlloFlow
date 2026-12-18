@@ -1,0 +1,50 @@
+{
+  "documentTitle": "COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes",
+  "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS160_22/Lecture%205.pdf",
+  "generatedAt": "2026-12-18T08:18:14.874Z",
+  "unsignedReviewDraft": true,
+  "slideCount": 30,
+  "originalPdfBytes": 750158,
+  "remediatedPdfBytes": 318547,
+  "accessibleHtmlBytes": 21811,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 59403,
+      "failedChecks": 77,
+      "passedRules": 1719,
+      "failedRules": 8
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 50048,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 38,
+    "incomplete": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "ready_for_human_qa",
+    "failCount": 0,
+    "warnCount": 1,
+    "codes": [
+      "warn:possible-multicolumn-fragmentation"
+    ]
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 2,
+    "attachedPdfAfCount": 2
+  },
+  "humanReviewNotes": "Reviewer spot-checks recommended: confirm visual-only screenshot/output slides against the original PDF and verify Java code block formatting."
+}

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 15 - Learning to Rank (Fall 2022) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; padding: 0; font-size: 1rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-size: 0.9rem; }
+  .paper-fig figcaption { margin-top: 0.5rem; color: #1e293b; }
+  pre { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0.65rem 0.8rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-block { margin: 0.9rem 0; padding: 0.5rem 0.75rem; background: #f8fafc; border-left: 3px solid #005a8d; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 10pt; }
+    table { font-size: 8.5pt; }
+    th, td { padding: 4px 6px; }
+    pre { font-size: 7.8pt; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Introduction to Information Retrieval (Fall 2022) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Session 15: Learning to Rank</h1>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine &middot; 56 Slides</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Machine Learning for Information Retrieval</a></li>
+    <li><a href="#sec-2">2. Generative vs. Discriminative Models &amp; Problem Formulation</a></li>
+    <li><a href="#sec-3">3. Categorization of Learning-to-Rank Models</a></li>
+    <li><a href="#sec-4">4. Pointwise, Pairwise (SVMRank, RankNet, LambdaRank) &amp; Listwise Approaches</a></li>
+    <li><a href="#sec-5">5. Unsupervised Fusion Preview</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Machine Learning for Information Retrieval</h2>
+  <p>Traditional IR models relied on a handful of hand-tunable features (term frequency, inverse document frequency, document length). Modern search engines combine over 200 signals (anchor text frequency, PageRank, URL length, page recency, loading speed, and for Stack Exchange projects: question/answer score, comment count, poster reputation, TF-IDF, and BM25). Machine learning automates parameter tuning, combines heterogeneous evidence, and controls overfitting via regularization.</p>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Generative vs. Discriminative Models &amp; Problem Formulation</h2>
+  <ul>
+    <li><strong>Generative models</strong> (Query Likelihood, Binary Independence Model, BM25) estimate relevance via Bayes&rsquo; Rule from assumed document-generation distributions; they perform well with small training sets.</li>
+    <li><strong>Discriminative models</strong> estimate relevance directly from feature vectors in Euclidean space <span class="eq-inline" role="math" aria-label="r-n" data-allo-latex="\mathbb{R}^n" data-allo-spoken="r-n"><math aria-label="r-n" alttext="r-n"><msup><mi>ℝ</mi><mi>n</mi></msup></math></span> for <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> features, excelling when large training sets and complex features are available.</li>
+  </ul>
+
+  <h3>Ranking as Linear Classification</h3>
+  <p>Given triples <span class="eq-inline" role="math" aria-label="open paren q comma d comma r close paren" data-allo-latex="(q, d, r)" data-allo-spoken="open paren q comma d comma r close paren"><math aria-label="open paren q comma d comma r close paren" alttext="open paren q comma d comma r close paren"><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>q</mi><mo separator="true">,</mo><mi>d</mi><mo separator="true">,</mo><mi>r</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></math></span> with feature vector <span class="eq-inline" role="math" aria-label="x equals open paren alpha comma omega close paren" data-allo-latex="x = (\alpha, \omega)" data-allo-spoken="x equals open paren alpha comma omega close paren"><math aria-label="x equals open paren alpha comma omega close paren" alttext="x equals open paren alpha comma omega close paren"><mrow><mi>x</mi><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>α</mi><mo separator="true">,</mo><mi>ω</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> (where <span class="eq-inline" role="math" aria-label="alpha" data-allo-latex="\alpha" data-allo-spoken="alpha"><math aria-label="alpha" alttext="alpha"><mi>α</mi></math></span> is cosine similarity and <span class="eq-inline" role="math" aria-label="omega" data-allo-latex="\omega" data-allo-spoken="omega"><math aria-label="omega" alttext="omega"><mi>ω</mi></math></span> is minimum query window size), a linear scoring function and threshold classifier are:</p>
+  <div class="eq-block"><span class="eq-inline" role="math" aria-label="the Score of open paren d comma q close paren equals the Score of open paren alpha comma omega close paren equals a alpha plus b omega plus c comma decide relevant if Score open paren d comma q close paren is greater than theta" data-allo-latex="\text{Score}(d, q) = \text{Score}(\alpha, \omega) = a\alpha + b\omega + c, \quad \text{decide relevant if } \text{Score}(d, q) > \theta" data-allo-spoken="the Score of open paren d comma q close paren equals the Score of open paren alpha comma omega close paren equals a alpha plus b omega plus c comma decide relevant if Score open paren d comma q close paren is greater than theta"><math aria-label="the Score of open paren d comma q close paren equals the Score of open paren alpha comma omega close paren equals a alpha plus b omega plus c comma decide relevant if Score open paren d comma q close paren is greater than theta" alttext="the Score of open paren d comma q close paren equals the Score of open paren alpha comma omega close paren equals a alpha plus b omega plus c comma decide relevant if Score open paren d comma q close paren is greater than theta"><mrow><mtext>Score</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo separator="true">,</mo><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mtext>Score</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>α</mi><mo separator="true">,</mo><mi>ω</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>a</mi><mi>α</mi><mo>+</mo><mi>b</mi><mi>ω</mi><mo>+</mo><mi>c</mi><mo separator="true">,</mo><mspace width="1em"></mspace><mtext>decide relevant if </mtext><mtext>Score</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo separator="true">,</mo><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>&gt;</mo><mi>θ</mi></mrow></math></span></div>
+
+  <div class="table-wrap">
+    <table id="tab-class">
+      <caption><strong>Table 1.</strong> Example Query-Document Feature Triples for Binary Classification.</caption>
+      <thead>
+        <tr><th scope="col">Instance</th><th scope="col">Doc ID</th><th scope="col">Query</th><th scope="col">Cosine Sim (<span class="eq-inline" role="math" aria-label="alpha" data-allo-latex="\alpha" data-allo-spoken="alpha"><math aria-label="alpha" alttext="alpha"><mi>α</mi></math></span>)</th><th scope="col">Min Window (<span class="eq-inline" role="math" aria-label="omega" data-allo-latex="\omega" data-allo-spoken="omega"><math aria-label="omega" alttext="omega"><mi>ω</mi></math></span>)</th><th scope="col">Label</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1</th><td>27</td><td>Southern maine</td><td>0.300</td><td>4</td><td>relevant</td></tr>
+        <tr><th scope="row">2</th><td>27</td><td>tf-idf model in Python</td><td>0.150</td><td>10</td><td>non-relevant</td></tr>
+        <tr><th scope="row">3</th><td>28</td><td>Southern maine</td><td>0.004</td><td>2</td><td>non-relevant</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Formal Learning-to-Rank Problem Definition</h3>
+  <p>Ad hoc IR is better modeled as <strong>ordinal regression (ranking)</strong> over ordered relevance categories <span class="eq-inline" role="math" aria-label="c sub 1 is less than c sub 2 is less than dot dot dot is less than c sub J" data-allo-latex="c_1 < c_2 < \dots < c_J" data-allo-spoken="c sub 1 is less than c sub 2 is less than dot dot dot is less than c sub J"><math aria-label="c sub 1 is less than c sub 2 is less than dot dot dot is less than c sub J" alttext="c sub 1 is less than c sub 2 is less than dot dot dot is less than c sub J"><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>c</mi><mn>2</mn></msub><mo>&lt;</mo><mi>⋯</mi><mo>&lt;</mo><msub><mi>c</mi><mi>J</mi></msub></mrow></math></span>:</p>
+  <ul>
+    <li><strong>Input:</strong> Query-document feature instances <span class="eq-inline" role="math" aria-label="cap X equals backslash open brace x bar 1 comma x bar 2 comma backslash dots comma x bar n backslash ParseError colon Unexpected character colon prime backslash prime at position 27 colon dot dot dot x bar 2 comma backslash dots comma x bar n backslash ̲" data-allo-latex="X = \{x_1, x_2, \dots, x_n\" data-allo-spoken="cap X equals backslash open brace x bar 1 comma x bar 2 comma backslash dots comma x bar n backslash ParseError colon Unexpected character colon prime backslash prime at position 27 colon dot dot dot x bar 2 comma backslash dots comma x bar n backslash ̲"><span class="temml-error" style="color:#b22222;white-space:pre-line;">X = \{x_1, x_2, \dots, x_n\
+
+ParseError:  Unexpected character: &#x27;\&#x27; at position 27: 
+…x_2, \dots, x_n\̲</span></span>} (or feature vectors <span class="eq-inline" role="math" aria-label="psi sub i" data-allo-latex="\psi_i" data-allo-spoken="psi sub i"><math aria-label="psi sub i" alttext="psi sub i"><msub><mi>ψ</mi><mi>i</mi></msub></math></span> with labels <span class="eq-inline" role="math" aria-label="c sub i" data-allo-latex="c_i" data-allo-spoken="c sub i"><math aria-label="c sub i" alttext="c sub i"><msub><mi>c</mi><mi>i</mi></msub></math></span>).</li>
+    <li><strong>Output:</strong> Ranked list <span class="eq-inline" role="math" aria-label="cap Y prime equals backslash open brace x bar open brace r bar 1 close brace comma x bar open brace r bar 2 close brace comma backslash dots comma x bar open brace r bar n close brace backslash ParseError colon Unexpected character colon prime backslash prime at position 40 colon dot dot dot backslash dots comma x bar open brace r bar n close brace backslash ̲" data-allo-latex="Y' = \{x_{r_1}, x_{r_2}, \dots, x_{r_n}\" data-allo-spoken="cap Y prime equals backslash open brace x bar open brace r bar 1 close brace comma x bar open brace r bar 2 close brace comma backslash dots comma x bar open brace r bar n close brace backslash ParseError colon Unexpected character colon prime backslash prime at position 40 colon dot dot dot backslash dots comma x bar open brace r bar n close brace backslash ̲"><span class="temml-error" style="color:#b22222;white-space:pre-line;">Y&#x27; = \{x_{r_1}, x_{r_2}, \dots, x_{r_n}\
+
+ParseError:  Unexpected character: &#x27;\&#x27; at position 40: 
+… \dots, x_{r_n}\̲</span></span>} ordered by a learned scoring function.</li>
+    <li><strong>Ground Truth:</strong> Target ranking <span class="eq-inline" role="math" aria-label="cap Y equals backslash open brace x bar open brace y bar 1 close brace comma x bar open brace y bar 2 close brace comma backslash dots comma x bar open brace y bar n close brace backslash ParseError colon Unexpected character colon prime backslash prime at position 39 colon dot dot dot backslash dots comma x bar open brace y bar n close brace backslash ̲" data-allo-latex="Y = \{x_{y_1}, x_{y_2}, \dots, x_{y_n}\" data-allo-spoken="cap Y equals backslash open brace x bar open brace y bar 1 close brace comma x bar open brace y bar 2 close brace comma backslash dots comma x bar open brace y bar n close brace backslash ParseError colon Unexpected character colon prime backslash prime at position 39 colon dot dot dot backslash dots comma x bar open brace y bar n close brace backslash ̲"><span class="temml-error" style="color:#b22222;white-space:pre-line;">Y = \{x_{y_1}, x_{y_2}, \dots, x_{y_n}\
+
+ParseError:  Unexpected character: &#x27;\&#x27; at position 39: 
+… \dots, x_{y_n}\̲</span></span>}, evaluated with NDCG, MAP, or MRR.</li>
+  </ul>
+
+  <div class="table-wrap">
+    <table id="tab-train">
+      <caption><strong>Table 2.</strong> Example Learning-to-Rank Training and Test Feature Matrix.</caption>
+      <thead>
+        <tr><th scope="col">Split</th><th scope="col">Relevance</th><th scope="col">Doc ID</th><th scope="col">Query ID</th><th scope="col">Query Len</th><th scope="col">Doc Len</th><th scope="col">Title SIM</th><th scope="col">Body SIM</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Train</th><td>1</td><td>1023</td><td>q1</td><td>2</td><td>103</td><td>0.50</td><td>0.45</td></tr>
+        <tr><th scope="row">Train</th><td>2</td><td>27</td><td>q1</td><td>2</td><td>20</td><td>0.75</td><td>0.69</td></tr>
+        <tr><th scope="row">Train</th><td>0</td><td>1023</td><td>q2</td><td>5</td><td>103</td><td>0.03</td><td>0.05</td></tr>
+        <tr><th scope="row">Train</th><td>3</td><td>1532</td><td>q2</td><td>5</td><td>89</td><td>0.90</td><td>0.88</td></tr>
+        <tr><th scope="row">Train</th><td>0</td><td>5</td><td>q3</td><td>1</td><td>1077</td><td>0.10</td><td>0.06</td></tr>
+        <tr><th scope="row">Test</th><td>?</td><td>104</td><td>q1</td><td>2</td><td>105</td><td>0.80</td><td>0.72</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Categorization of Learning-to-Rank Models</h2>
+  <div class="table-wrap">
+    <table id="tab-cat">
+      <caption><strong>Table 3.</strong> Comparison of Pointwise, Pairwise, and Listwise Learning-to-Rank Families.</caption>
+      <thead>
+        <tr><th scope="col">Dimension</th><th scope="col">Pointwise</th><th scope="col">Pairwise</th><th scope="col">Listwise</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Input</th><td>Single candidate document <span class="eq-inline" role="math" aria-label="x" data-allo-latex="x" data-allo-spoken="x"><math aria-label="x" alttext="x"><mi>x</mi></math></span></td><td>Pair of candidates <span class="eq-inline" role="math" aria-label="open paren d sub i comma d sub j close paren" data-allo-latex="(d_i, d_j)" data-allo-spoken="open paren d sub i comma d sub j close paren"><math aria-label="open paren d sub i comma d sub j close paren" alttext="open paren d sub i comma d sub j close paren"><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>d</mi><mi>j</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></math></span></td><td>Entire candidate list for a query</td></tr>
+        <tr><th scope="row">Objective</th><td>Predict relevance score or class label</td><td>Predict relative order; minimize inversions</td><td>Directly optimize list permutation / IR metric</td></tr>
+        <tr><th scope="row">Example Models</th><td>Linear/Logistic Regression, Classification, Ordinal Regression</td><td>SVMRank, RankNet, LambdaRank</td><td>ListNet, AdaRank, LambdaMART</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Pointwise, Pairwise &amp; Listwise Approaches</h2>
+  <h3>Pointwise Ranking</h3>
+  <p>Pointwise models map each feature vector <span class="eq-inline" role="math" aria-label="x" data-allo-latex="x" data-allo-spoken="x"><math aria-label="x" alttext="x"><mi>x</mi></math></span> to a real score <span class="eq-inline" role="math" aria-label="y equals f of x" data-allo-latex="y = f(x)" data-allo-spoken="y equals f of x"><math aria-label="y equals f of x" alttext="y equals f of x"><mrow><mi>y</mi><mo>=</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, class <span class="eq-inline" role="math" aria-label="y equals sign f of x" data-allo-latex="y = \text{sign}(f(x))" data-allo-spoken="y equals sign f of x"><math aria-label="y equals sign f of x" alttext="y equals sign f of x"><mrow><mi>y</mi><mo>=</mo><mtext>sign</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, or ordinal label <span class="eq-inline" role="math" aria-label="y equals thresh f of x" data-allo-latex="y = \text{thresh}(f(x))" data-allo-spoken="y equals thresh f of x"><math aria-label="y equals thresh f of x" alttext="y equals thresh f of x"><mrow><mi>y</mi><mo>=</mo><mtext>thresh</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, sorting documents so that if <span class="eq-inline" role="math" aria-label="the score of open paren q comma d sub 1 close paren is greater than the score of open paren q comma d sub 2 close paren" data-allo-latex="\text{score}(q, d_1) > \text{score}(q, d_2)" data-allo-spoken="the score of open paren q comma d sub 1 close paren is greater than the score of open paren q comma d sub 2 close paren"><math aria-label="the score of open paren q comma d sub 1 close paren is greater than the score of open paren q comma d sub 2 close paren" alttext="the score of open paren q comma d sub 1 close paren is greater than the score of open paren q comma d sub 2 close paren"><mrow><mtext>score</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>q</mi><mo separator="true">,</mo><msub><mi>d</mi><mn>1</mn></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>&gt;</mo><mtext>score</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>q</mi><mo separator="true">,</mo><msub><mi>d</mi><mn>2</mn></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> then <span class="eq-inline" role="math" aria-label="d sub 1" data-allo-latex="d_1" data-allo-spoken="d sub 1"><math aria-label="d sub 1" alttext="d sub 1"><msub><mi>d</mi><mn>1</mn></msub></math></span> ranks above <span class="eq-inline" role="math" aria-label="d sub 2" data-allo-latex="d_2" data-allo-spoken="d sub 2"><math aria-label="d sub 2" alttext="d sub 2"><msub><mi>d</mi><mn>2</mn></msub></math></span>. Drawbacks: ignores query grouping, lets queries with many documents dominate, and treats errors at rank 1 and rank 100 equally.</p>
+
+  <h3>Pairwise Ranking: SVMRank, RankNet &amp; LambdaRank</h3>
+  <p><strong>SVMRank</strong> (Joachims, 2002; see the <a href="https://www.cs.cornell.edu/people/tj/svm_light/svm_rank.html">SVMRank Homepage</a>) learns a weight vector <span class="eq-inline" role="math" aria-label="w" data-allo-latex="w" data-allo-spoken="w"><math aria-label="w" alttext="w"><mi>w</mi></math></span> that maximizes the separation margin in <span class="eq-inline" role="math" aria-label="r-n" data-allo-latex="\mathbb{R}^n" data-allo-spoken="r-n"><math aria-label="r-n" alttext="r-n"><msup><mi>ℝ</mi><mi>n</mi></msup></math></span> (using the kernel trick for non-linear boundaries). For each preference pair where <span class="eq-inline" role="math" aria-label="d sub i" data-allo-latex="d_i" data-allo-spoken="d sub i"><math aria-label="d sub i" alttext="d sub i"><msub><mi>d</mi><mi>i</mi></msub></math></span> should rank above <span class="eq-inline" role="math" aria-label="d sub j" data-allo-latex="d_j" data-allo-spoken="d sub j"><math aria-label="d sub j" alttext="d sub j"><msub><mi>d</mi><mi>j</mi></msub></math></span>, we form the feature difference <span class="eq-inline" role="math" aria-label="psi sub i minus psi sub j equals psi of open paren d sub i comma q close paren minus psi of open paren d sub j comma q close paren" data-allo-latex="\psi_i - \psi_j = \psi(d_i, q) - \psi(d_j, q)" data-allo-spoken="psi sub i minus psi sub j equals psi of open paren d sub i comma q close paren minus psi of open paren d sub j comma q close paren"><math aria-label="psi sub i minus psi sub j equals psi of open paren d sub i comma q close paren minus psi of open paren d sub j comma q close paren" alttext="psi sub i minus psi sub j equals psi of open paren d sub i comma q close paren minus psi of open paren d sub j comma q close paren"><mrow><msub><mi>ψ</mi><mi>i</mi></msub><mo>−</mo><msub><mi>ψ</mi><mi>j</mi></msub><mo>=</mo><mi>ψ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo separator="true">,</mo><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mi>ψ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>d</mi><mi>j</mi></msub><mo separator="true">,</mo><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> and solve:</p>
+  <div class="eq-block"><span class="eq-inline" role="math" aria-label="min over w comma xi of one half the metric of w squared plus C the sum over i comma j of xi sub i comma j subject to w times open paren psi sub i minus psi sub j close paren is greater than or equal to 1 minus xi sub i comma j comma xi sub i comma j is greater than or equal to 0" data-allo-latex="\min_{w, \xi} \frac{1}{2}\|w\|^2 + C \sum_{i,j} \xi_{i,j} \quad \text{subject to } w \cdot (\psi_i - \psi_j) \ge 1 - \xi_{i,j}, \; \xi_{i,j} \ge 0" data-allo-spoken="min over w comma xi of one half the metric of w squared plus C the sum over i comma j of xi sub i comma j subject to w times open paren psi sub i minus psi sub j close paren is greater than or equal to 1 minus xi sub i comma j comma xi sub i comma j is greater than or equal to 0"><math aria-label="min over w comma xi of one half the metric of w squared plus C the sum over i comma j of xi sub i comma j subject to w times open paren psi sub i minus psi sub j close paren is greater than or equal to 1 minus xi sub i comma j comma xi sub i comma j is greater than or equal to 0" alttext="min over w comma xi of one half the metric of w squared plus C the sum over i comma j of xi sub i comma j subject to w times open paren psi sub i minus psi sub j close paren is greater than or equal to 1 minus xi sub i comma j comma xi sub i comma j is greater than or equal to 0"><mrow><msub><mi>min</mi><mrow><mi>w</mi><mo separator="true">,</mo><mi>ξ</mi></mrow></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>‖</mi><mi>w</mi><msup><mi>‖</mi><mn>2</mn></msup><mo>+</mo><mi>C</mi><msub><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo separator="true">,</mo><mi>j</mi></mrow></msub><msub><mi>ξ</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>j</mi></mrow></msub><mspace width="1em"></mspace><mtext>subject to </mtext><mi>w</mi><mo>⋅</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>ψ</mi><mi>i</mi></msub><mo>−</mo><msub><mi>ψ</mi><mi>j</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>≥</mo><mn>1</mn><mo>−</mo><msub><mi>ξ</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>j</mi></mrow></msub><mo separator="true">,</mo><mspace width="0.2778em"></mspace><msub><mi>ξ</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>j</mi></mrow></msub><mo>≥</mo><mn>0</mn></mrow></math></span></div>
+  <p>Here <span class="eq-inline" role="math" aria-label="backslash xi bar open brace i comma j ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon backslash xi bar open brace i comma j" data-allo-latex="\xi_{i,j" data-allo-spoken="backslash xi bar open brace i comma j ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon backslash xi bar open brace i comma j"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\xi_{i,j
+
+ParseError:  Expected &#x27;}&#x27;, got &#x27;EOF&#x27; at end of input: \xi_{i,j</span></span>} are non-negative hinge-loss slack variables and <span class="eq-inline" role="math" aria-label="C" data-allo-latex="C" data-allo-spoken="C"><math aria-label="C" alttext="C"><mi>C</mi></math></span> controls regularization (commonly tuned by grid search, e.g., <span class="eq-inline" role="math" aria-label="C equals 1.0" data-allo-latex="C = 1.0" data-allo-spoken="C equals 1.0"><math aria-label="C equals 1.0" alttext="C equals 1.0"><mrow><mi>C</mi><mo>=</mo><mn>1.0</mn></mrow></math></span>).</p>
+  <p><strong>RankNet</strong> minimizes pairwise inversions using cross-entropy loss and gradient descent over neural networks. <strong>LambdaRank</strong> (Burges et al., 2006, 2010) observed that training only requires the gradients <span class="eq-inline" role="math" aria-label="lamda" data-allo-latex="\lambda" data-allo-spoken="lamda"><math aria-label="lamda" alttext="lamda"><mi>λ</mi></math></span> pushing documents up or down the ranked list. Pairwise methods remain rank-ignorant (treating a swap between ranks 1 and 2 identically to a swap between ranks 99 and 1000).</p>
+
+  <h3>Listwise Ranking</h3>
+  <p>Listwise algorithms treat all documents for a query as one learning instance so rank position is visible to the loss function. <strong>AdaRank</strong> iteratively updates query weights using IR metrics; <strong>LambdaMART</strong> combines LambdaRank gradients with Multiple Additive Regression Trees (gradient boosted decision trees). Empirical studies on <strong>LETOR</strong> show listwise methods outperform pairwise, which in turn outperform pointwise.</p>
+</section>
+
+<section id="sec-5" aria-labelledby="sec-5-h">
+  <h2 id="sec-5-h">5. Unsupervised Fusion Preview</h2>
+  <p>When labeled training data is scarce, unsupervised reranking methods combine multiple ranked lists by score, rank, or both (implemented in <a href="https://github.com/AmenRa/ranx">ranx on GitHub</a> and <a href="https://github.com/diegoches/PyRanker">PyRanker on GitHub</a>), including CombSUM, CombMNZ, and Reciprocal Rank Fusion (covered in detail in Session 16).</p>
+</section>
+</main>
+
+</body>
+</html>

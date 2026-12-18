@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation Summary: COS 322 Foundations of Machine Learning Syllabus</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  thead th { background: #eef2ff; color: #0b2545; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> <em>COS 322: Foundations of Machine Learning Syllabus</em> (Dr. Yuqi Song, Department of Computer Science, University of Southern Maine)</p>
+    <p><strong>Public Source URL:</strong> <a href="https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2025/09/COS-322-Syllabus.pdf">https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2025/09/COS-322-Syllabus.pdf</a></p>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Original USM Syllabus PDF</th>
+            <th scope="col">AlloFlow Clean-Rebuild PDF/UA-2 &amp; HTML</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">veraPDF PDF/UA-2 Compliance</th>
+            <td><code>isCompliant: false</code></td>
+            <td><strong><code>isCompliant: true</code></strong></td>
+          </tr>
+          <tr>
+            <th scope="row">veraPDF PDF/UA-2 Failed Checks</th>
+            <td>433 failed (5 rules; 38,164 passed)</td>
+            <td><strong>0 failed</strong> (0 rules; 34,450 passed)</td>
+          </tr>
+          <tr>
+            <th scope="row">Offline Temml 0.14.1 + SRE 4.1.5 MathML /AF</th>
+            <td>0 tagged formulas</td>
+            <td><strong>5 HTML formulas</strong> (5 PDF <code>/Formula /AF</code> attached)</td>
+          </tr>
+          <tr>
+            <th scope="row">axe-core WCAG 2.2 AA (Web HTML)</th>
+            <td>Inaccessible PDF with untagged QR code</td>
+            <td><strong>0 violations</strong> (39 automated checks passed)</td>
+          </tr>
+          <tr>
+            <th scope="row">Document Structure</th>
+            <td>7-page syllabus with broken ligatures and untagged QR code</td>
+            <td>6 sections, 4 scoped tables (Instructor Info, Assessment Weights, 15-Week Schedule, Student Services), accessible Hub link</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Honest Scope &amp; Human Review Notes</h2>
+      <p>This package is intentionally <strong>unsigned</strong> and held for human accessibility review. Automated tools (veraPDF PDF/UA-2 and axe-core) verify machine-checkable structure only and do not replace human review with assistive technologies.</p>
+    </div>
+  </main>
+</body>
+</html>

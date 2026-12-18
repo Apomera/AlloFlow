@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Methods: Week 2 - Research Meetings (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.6rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.3rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 1.5rem; }
+  .table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1.1rem 0; font-size: 0.9rem; }
+  .eq-block { margin: 0.75rem 0; padding: 0.4rem 0.75rem; background: #f8fafc; border-radius: 4px; }
+  ul { padding-left: 1.35rem; }
+  li { margin-bottom: 0.3rem; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } .toc ol { columns: 1; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; COS Research Methods (2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Research Methods: Week 2 - Research Meetings</h1>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri, Assistant Professor of Computer Science, University of Southern Maine (19 slides).</p>
+  <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_RM_23/Slides/Research%20Methods%20--%20Week%202%20-%20Research%20Meetings.pdf">Original USM Course Slide Deck (Research Methods: Week 2 - Research Meetings)</a>.</p>
+</header>
+<nav class="toc" aria-label="Slide outline">
+  <h2>Slide Outline (19 Slides)</h2>
+  <ol>
+    <li><a href="#slide-1">Slide 1: Research Methods</a></li>
+    <li><a href="#slide-2">Slide 2: Meetings</a></li>
+    <li><a href="#slide-3">Slide 3: When to have Meetings?</a></li>
+    <li><a href="#slide-4">Slide 4: When to have Meetings?</a></li>
+    <li><a href="#slide-5">Slide 5: Ineffective Meetings</a></li>
+    <li><a href="#slide-6">Slide 6: Ineffective Meetings</a></li>
+    <li><a href="#slide-7">Slide 7: Meeting Protocols</a></li>
+    <li><a href="#slide-8">Slide 8: Meeting Protocols Components</a></li>
+    <li><a href="#slide-9">Slide 9: Academic Research Meetings</a></li>
+    <li><a href="#slide-10">Slide 10: Class Activity One: Critical Thinking</a></li>
+    <li><a href="#slide-11">Slide 11: Meeting Protocol Review</a></li>
+    <li><a href="#slide-12">Slide 12: Brainstorming</a></li>
+    <li><a href="#slide-13">Slide 13: Brainwriting</a></li>
+    <li><a href="#slide-14">Slide 14: Figure storming</a></li>
+    <li><a href="#slide-15">Slide 15: Round Robin Brainstorming</a></li>
+    <li><a href="#slide-16">Slide 16: Rapid Ideation</a></li>
+    <li><a href="#slide-17">Slide 17: Class Activity</a></li>
+    <li><a href="#slide-18">Slide 18: Next Week</a></li>
+    <li><a href="#slide-19">Slide 19: Finding Research Papers</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="paper-fig" role="region" aria-label="Accessible overview of Research Methods: Week 2 - Research Meetings">
+    <p><strong>Deck Overview:</strong> Lecture on preparing for and running effective research group meetings, presenting experimental progress, giving constructive feedback, and tracking milestones. All 19 slides are linearized below with semantic headings and lists for screen-reader navigation.</p>
+  </div>
+  <section id="slide-1" aria-labelledby="slide-1-h">
+    <h2 id="slide-1-h">Slide 1: Research Methods</h2>
+    <p>in Information Science Week 2: Research Meetings Instructor: Behrooz Mansouri Fall 2023, University of Southern Maine</p>
+  </section>
+  <section id="slide-2" aria-labelledby="slide-2-h">
+    <h2 id="slide-2-h">Slide 2: Meetings</h2>
+    <p>Have you ever been in a meeting before?</p>
+  </section>
+  <section id="slide-3" aria-labelledby="slide-3-h">
+    <h2 id="slide-3-h">Slide 3: When to have Meetings?</h2>
+    <ul><li>To establish a lab culture that represents all lab activities</li><li>To share ideas</li><li>To practice communication skills</li><li>To foster a sense of participation and integration among all members</li><li>To practice team problem-solving and decision-making</li><li>To maximize the success of all projects by leveraging the diverse skills and experience of lab members</li><li>To celebrate individual and team Popular cup from pandemic era achievements</li></ul>
+  </section>
+  <section id="slide-4" aria-labelledby="slide-4-h">
+    <h2 id="slide-4-h">Slide 4: When to have Meetings?</h2>
+    <p>by Elizabeth Grace Saunders</p>
+  </section>
+  <section id="slide-5" aria-labelledby="slide-5-h">
+    <h2 id="slide-5-h">Slide 5: Ineffective Meetings</h2>
+    <p>Left a meeting not knowing what to do</p>
+    <ul><li>Not understanding the takeaway Arrived at a meeting unprepared</li><li>What you were supposed to do for the meeting Left a meeting having no idea when is the next meeting Arrived at a meeting without remembering what was discussed at the last meeting What else can you name?</li></ul>
+  </section>
+  <section id="slide-6" aria-labelledby="slide-6-h">
+    <h2 id="slide-6-h">Slide 6: Ineffective Meetings</h2>
+    <p>Left a meeting not knowing what to do</p>
+    <ul><li>Not understanding the takeaway Arrived at a meeting unprepared</li><li>What you were supposed to do for the meeting Left a meeting having no idea when is the next meeting Arrived at a meeting without remembering what was discussed at the last meeting Been lost, and the meeting run over time Thinking, “haven’t we discussed this before!”</li></ul>
+  </section>
+  <section id="slide-7" aria-labelledby="slide-7-h">
+    <h2 id="slide-7-h">Slide 7: Meeting Protocols</h2>
+    <p>Structure: Time and content should be organized</p>
+    <ul><li>Topics discussed</li><li>Progress</li><li>To-do list Memory refreshment: Each meeting starts with reviewing the previous meeting takeaways</li><li>Each meeting should start with previous meeting protocols; team members should have access to this for reviewing Aid in progress: To-do list encourages decisive actions before next meeting</li></ul>
+  </section>
+  <section id="slide-8" aria-labelledby="slide-8-h">
+    <h2 id="slide-8-h">Slide 8: Meeting Protocols Components</h2>
+    <ul><li>Date and start time</li><li>Each person present (absence is implicit)</li><li>List of topics discussed (empty in first meeting)</li><li>A list of progress: accomplishments since last meeting</li><li>Summary notes of the meeting</li><li>A to-do list: things to work on before next meeting</li><li>Date and time of next meeting Let’s check some samples</li></ul>
+  </section>
+  <section id="slide-9" aria-labelledby="slide-9-h">
+    <h2 id="slide-9-h">Slide 9: Academic Research Meetings</h2>
+    <p>Different types of interactions allow students to practice skills in a variety of ways Possible lab meeting components: 1. Formal presentations</p>
+    <ul><li>A chance to present ideas and get feedback in more depth 2. Weekly updates 3. Journal article summaries 4. Abstract/Poster jam sessions</li><li>Useful before abstract deadlines and conferences 5. Announcements</li></ul>
+  </section>
+  <section id="slide-10" aria-labelledby="slide-10-h">
+    <h2 id="slide-10-h">Slide 10: Class Activity One: Critical Thinking</h2>
+    <p>Back to Activity One; Form groups of 3-4 students Discuss your ideas, and as a conclusion provide one approach to teach differently in CS department! The most innovative+feasible approach will win the full grade!</p>
+    <p>As a team, choose one member as the leader and form an agenda for your meeting You will have 5 minutes for making the meeting protocol, 20 minutes for the meeting, 5 minutes to present your idea to the class (analysis+synthesis+evaluation) You should provide a meeting protocol notes and submit it through Bright Space</p>
+  </section>
+  <section id="slide-11" aria-labelledby="slide-11-h">
+    <h2 id="slide-11-h">Slide 11: Meeting Protocol Review</h2>
+    <p>Let’s review your meeting Protocol Reviews</p>
+  </section>
+  <section id="slide-12" aria-labelledby="slide-12-h">
+    <h2 id="slide-12-h">Slide 12: Brainstorming</h2>
+    <p>Brainstorming is a strategy used to generate a number of ideas to help solve a particular problem There are several brainstorming methods and we will review some of them</p>
+  </section>
+  <section id="slide-13" aria-labelledby="slide-13-h">
+    <h2 id="slide-13-h">Slide 13: Brainwriting</h2>
+    <p>A problem-solving technique in which participants individually brainstorm ideas and document them, then share them with a group to further push their thinking Everyone writes down three ideas that relate to the topic of the brainstorm</p>
+    <ul><li>Allow about 4-6 minutes for this process</li><li>Then everyone passes their ideas to the person on their right (or left, whichever you prefer), who will then build on the ideas, adding bullet points or creative strategies This technique can alleviate two of the biggest brainstorm pitfalls - unbalanced conversation and the anchoring effect - by ensuring that everyone has the opportunity to contribute and eliminating the bias toward the first idea</li></ul>
+  </section>
+  <section id="slide-14" aria-labelledby="slide-14-h">
+    <h2 id="slide-14-h">Slide 14: Figure storming</h2>
+    <p>Sometimes it is best to consider someone else’s point of view. Considering how someone else might approach a challenge is the central concept behind role storming</p>
+    <ul><li>A related practice, figure storming asks you to put yourself in the shoes of a famous historical figure</li><li>The group picks a well-known figure who is not in the room - it could be a boss, a fictional character, or a well-known public figure - and discusses how that person would approach the problem or think about this idea This approach can help with team members as someone else’s name is attached to the ideas</li></ul>
+  </section>
+  <section id="slide-15" aria-labelledby="slide-15-h">
+    <h2 id="slide-15-h">Slide 15: Round Robin Brainstorming</h2>
+    <p>To engage in this brainstorming technique, begin with having everyone sit in a circle A team leader or facilitator will then pose a question or offer a request for ideas and have everyone in the circle contribute one by one</p>
+    <ul><li>The first rule is that the group has to make it around the whole room at least once before anyone can contribute a second idea or criticize, elaborate on, or discuss any of the ideas</li><li>The second rule is that no one can say, “My idea was already said.” You can come back to that person at the end when they have had more time to think It is also a good idea to give the team some time to prepare ideas before the brainstorm meeting</li></ul>
+  </section>
+  <section id="slide-16" aria-labelledby="slide-16-h">
+    <h2 id="slide-16-h">Slide 16: Rapid Ideation</h2>
+    <p>Operating within a time limitation can often produce higher quality work In rapid ideation, everyone writes down as many ideas as possible in a set amount of time before any ideas are discussed, critiqued, or fleshed out</p>
+    <ul><li>For this brainstorming technique, you will need to set (and stick to) a time constraint, otherwise you will risk losing the sense of urgency The time constraint can also prevent people from talking themselves out of an idea before they share it with a group</li></ul>
+  </section>
+  <section id="slide-17" aria-labelledby="slide-17-h">
+    <h2 id="slide-17-h">Slide 17: Class Activity</h2>
+    <p>Problem 1: Students at USM have complained about not being able to make connections and making friends! Provide a rapid solution to this. Problem 2: USM is launching Mater’s in data science program next year. How can it attract students?</p>
+    <p>Apply two of the brainstorming strategies</p>
+  </section>
+  <section id="slide-18" aria-labelledby="slide-18-h">
+    <h2 id="slide-18-h">Slide 18: Next Week</h2>
+    <p>Visual slide content (Slide 18: Next Week).</p>
+  </section>
+  <section id="slide-19" aria-labelledby="slide-19-h">
+    <h2 id="slide-19-h">Slide 19: Finding Research Papers</h2>
+    <p>In the next session, we will explore:</p>
+    <ul><li>How to find research papers</li><li>How to store research papers effectively To do:</li><li>Install Zotero tool on your machine</li></ul>
+  </section>
+</main>
+</body>
+</html>

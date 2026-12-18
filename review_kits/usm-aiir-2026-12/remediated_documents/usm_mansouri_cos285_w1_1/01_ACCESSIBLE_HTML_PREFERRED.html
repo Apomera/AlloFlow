@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COS 285: Introduction to GitHub (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.6rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.3rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 1.5rem; }
+  .table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1.1rem 0; font-size: 0.9rem; }
+  .eq-block { margin: 0.75rem 0; padding: 0.4rem 0.75rem; background: #f8fafc; border-radius: 4px; }
+  ul { padding-left: 1.35rem; }
+  li { margin-bottom: 0.3rem; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } .toc ol { columns: 1; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; COS 285: Data Structures (Fall 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>COS 285: Introduction to GitHub</h1>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri, Assistant Professor of Computer Science, University of Southern Maine (19 slides).</p>
+  <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS285_23/Slides/Introduction%20to%20GitHub.pdf">Original USM Course Slide Deck (COS 285: Introduction to GitHub)</a>.</p>
+</header>
+<nav class="toc" aria-label="Slide outline">
+  <h2>Slide Outline (19 Slides)</h2>
+  <ol>
+    <li><a href="#slide-1">Slide 1: Data Structure</a></li>
+    <li><a href="#slide-2">Slide 2: What is Git?</a></li>
+    <li><a href="#slide-3">Slide 3: Git with Eclipse</a></li>
+    <li><a href="#slide-4">Slide 4: Git with Eclipse</a></li>
+    <li><a href="#slide-5">Slide 5: Setting up GitHub Account</a></li>
+    <li><a href="#slide-6">Slide 6: Git Concepts</a></li>
+    <li><a href="#slide-7">Slide 7: Git with Eclipse</a></li>
+    <li><a href="#slide-8">Slide 8: Project in Git Repositories not Project Explorer</a></li>
+    <li><a href="#slide-9">Slide 9: Check Out Branch</a></li>
+    <li><a href="#slide-10">Slide 10: Check Out Branch</a></li>
+    <li><a href="#slide-11">Slide 11: Changes After Adding a New Line</a></li>
+    <li><a href="#slide-12">Slide 12: Commit</a></li>
+    <li><a href="#slide-13">Slide 13: Push</a></li>
+    <li><a href="#slide-14">Slide 14: Open Pull Request</a></li>
+    <li><a href="#slide-15">Slide 15: Checking the Changes</a></li>
+    <li><a href="#slide-16">Slide 16: Merging Pull Request</a></li>
+    <li><a href="#slide-17">Slide 17: Checking the main Branch</a></li>
+    <li><a href="#slide-18">Slide 18: Back to Eclipse</a></li>
+    <li><a href="#slide-19">Slide 19: Additional Resources</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="paper-fig" role="region" aria-label="Accessible overview of COS 285: Introduction to GitHub">
+    <p><strong>Deck Overview:</strong> Slide deck introducing Git version control, GitHub repositories, branching, commits, pull requests, and cloning workflows for USM COS 285 Data Structures. All 19 slides are linearized below with semantic headings and lists for screen-reader navigation.</p>
+  </div>
+  <section id="slide-1" aria-labelledby="slide-1-h">
+    <h2 id="slide-1-h">Slide 1: Data Structure</h2>
+    <p>GitHub Instructor: Behrooz Mansouri Fall 2023, University of Southern Maine</p>
+  </section>
+  <section id="slide-2" aria-labelledby="slide-2-h">
+    <h2 id="slide-2-h">Slide 2: What is Git?</h2>
+    <p>Git is distributed version control software Being distributed means that every developer working with a Git repository has a copy of that entire repository - every commit, every branch, every file Version control is a way to save changes over time without overwriting previous versions GitHub get started: <a href="https://docs.github.com/en/get-started">GitHub: Get Started</a> Note: paths used in the next slides are just samples and you need to change them</p>
+  </section>
+  <section id="slide-3" aria-labelledby="slide-3-h">
+    <h2 id="slide-3-h">Slide 3: Git with Eclipse</h2>
+    <p>Perspective allows you to have different tools and views Window → Perspective → Customize Perspective → check Git You will probably get a message: “Make Item Visible”</p>
+    <ul><li>Close the message window</li><li>Choose the third tab “Action Set Availability” Make sure to check</li><li>Check Git, Git Navigation Actions, Git Search Window → Show View → Other → Git</li><li>Go back to the first tab Repository</li><li>Git and its items should be checked To see the buttons related to Git</li><li>Click Apply and Close Under your Package Explorer, now you have Git Repositories</li><li>Sometimes this would not work, and you have to redo it (check revisibility)</li></ul>
+  </section>
+  <section id="slide-4" aria-labelledby="slide-4-h">
+    <h2 id="slide-4-h">Slide 4: Git with Eclipse</h2>
+    <ul><li>Similarly, you can right-click anywhere in Project Explorer</li><li>Select ShowIn</li><li>Choose GitRepositories Window → Show View → Other → Git Staging These can be drag and dropped</li></ul>
+  </section>
+  <section id="slide-5" aria-labelledby="slide-5-h">
+    <h2 id="slide-5-h">Slide 5: Setting up GitHub Account</h2>
+    <p>Sign up for a github account if you do not have one and then apply for a github student account (use your University email address) Now that you have a github account, follow and perform the steps in the Github HelloWorld Guide</p>
+  </section>
+  <section id="slide-6" aria-labelledby="slide-6-h">
+    <h2 id="slide-6-h">Slide 6: Git Concepts</h2>
+    <ul><li>Consider your HelloWorld GitHub Repository This should be the Personal</li><li>Choose “Clone a Git Repository” access tokens that you will create, explained here: URI <a href="https://docs.github.com/en/">GitHub: En</a> (sample address, authentication/keeping-you use yours!) r-account-and-data-secure/ creating-a-personal-access -token Make sure to save the token You might Increase expiration date You might store password in Eclipse</li></ul>
+  </section>
+  <section id="slide-7" aria-labelledby="slide-7-h">
+    <h2 id="slide-7-h">Slide 7: Git with Eclipse</h2>
+    <p>Where to save</p>
+  </section>
+  <section id="slide-8" aria-labelledby="slide-8-h">
+    <h2 id="slide-8-h">Slide 8: Project in Git Repositories not Project Explorer</h2>
+    <p>Right-click on the project and select Import Projects</p>
+  </section>
+  <section id="slide-9" aria-labelledby="slide-9-h">
+    <h2 id="slide-9-h">Slide 9: Check Out Branch</h2>
+    <p>Choose this icon Only one branch To switch branch Note that we selected master as our current branch, therefore in the next menu the source is “master”</p>
+  </section>
+  <section id="slide-10" aria-labelledby="slide-10-h">
+    <h2 id="slide-10-h">Slide 10: Check Out Branch</h2>
+    <p>Now add a sentence to the ReadME file “Add a new line” Note that your README file will have a * next to it showing that they are unsaved changes. Save your file.</p>
+  </section>
+  <section id="slide-11" aria-labelledby="slide-11-h">
+    <h2 id="slide-11-h">Slide 11: Changes After Adding a New Line</h2>
+    <p>We can drag and drop Unstaged changes are in Git but not marked for commit. Staged changes are in Git and marked for commit. The Git commit command captures a snapshot of the project's currently staged changes.</p>
+  </section>
+  <section id="slide-12" aria-labelledby="slide-12-h">
+    <h2 id="slide-12-h">Slide 12: Commit</h2>
+    <p>Drag and Drop Unstaged Changes to Staged Changes. In the Commit Message write the message: Use the imperative mood in the subject line Click Commit</p>
+  </section>
+  <section id="slide-13" aria-labelledby="slide-13-h">
+    <h2 id="slide-13-h">Slide 13: Push</h2>
+    <p>So far: Clone → new branch → modify README → Commit (locally) → Push Click on this You will see this window</p>
+  </section>
+  <section id="slide-14" aria-labelledby="slide-14-h">
+    <h2 id="slide-14-h">Slide 14: Open Pull Request</h2>
+    <p>Click on this to view changes</p>
+  </section>
+  <section id="slide-15" aria-labelledby="slide-15-h">
+    <h2 id="slide-15-h">Slide 15: Checking the Changes</h2>
+    <p>Scroll down to see the changes If changes are fine, click pull request</p>
+  </section>
+  <section id="slide-16" aria-labelledby="slide-16-h">
+    <h2 id="slide-16-h">Slide 16: Merging Pull Request</h2>
+    <p>In a pull request, you propose that changes you've made on a head branch should be merged into a base branch.</p>
+  </section>
+  <section id="slide-17" aria-labelledby="slide-17-h">
+    <h2 id="slide-17-h">Slide 17: Checking the main Branch</h2>
+    <p>Visual slide content (Slide 17: Checking the main Branch).</p>
+  </section>
+  <section id="slide-18" aria-labelledby="slide-18-h">
+    <h2 id="slide-18-h">Slide 18: Back to Eclipse</h2>
+    <p>Red Circle from the top: 1. Click on Branch icon 2. Choose the main branch 3. Check out When you check README, the changes are not there yet! We need to pull the changes Click on pull (blue circle) The window below show the changes</p>
+  </section>
+  <section id="slide-19" aria-labelledby="slide-19-h">
+    <h2 id="slide-19-h">Slide 19: Additional Resources</h2>
+    <ul><li><a href="https://www.vogella.com/tutorials/EclipseGit/article">Article (vogella.com)</a>.html</li><li><a href="https://www.youtube.com/watch?v=XuuzSaelUzo">Watch?V=XuuzSaelUzo (youtube.com)</a> (Strongly Recommended)</li></ul>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; padding: 0; font-size: 1rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-size: 0.9rem; }
+  .paper-fig figcaption { margin-top: 0.5rem; color: #1e293b; }
+  pre { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0.65rem 0.8rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-block { margin: 0.9rem 0; padding: 0.5rem 0.75rem; background: #f8fafc; border-left: 3px solid #005a8d; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 10pt; }
+    table { font-size: 8.5pt; }
+    th, td { padding: 4px 6px; }
+    pre { font-size: 7.8pt; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Introduction to Information Retrieval (Fall 2022) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Session 16: Ranking and Ranx</h1>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine &middot; 35 Slides</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Pairwise &amp; Listwise Learning to Rank Review</a></li>
+    <li><a href="#sec-2">2. Unsupervised Fusion Methods (CombSUM, CombMNZ, RRF)</a></li>
+    <li><a href="#sec-3">3. Evaluation, Statistical Testing &amp; Fusion with ranx</a></li>
+    <li><a href="#sec-4">4. Summary &amp; Next Session Preview</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Pairwise &amp; Listwise Learning to Rank Review</h2>
+  <p>Continuing from Session 15, pairwise rankers optimize relative document order <span class="eq-inline" role="math" aria-label="f backslash to backslash text open brace partial order close brace backslash to backslash text open brace order close brace backslash to backslash text open brace metric ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot to backslash text open brace metric" data-allo-latex="f \to \text{partial order} \to \text{order} \to \text{metric" data-allo-spoken="f backslash to backslash text open brace partial order close brace backslash to backslash text open brace order close brace backslash to backslash text open brace metric ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot to backslash text open brace metric"><span class="temml-error" style="color:#b22222;white-space:pre-line;">f \to \text{partial order} \to \text{order} \to \text{metric
+
+ParseError:  Unexpected end of input in a macro argument, expected &#x27;}&#x27; at end of input: …to \text{metric</span></span>} to minimize inversions.</p>
+  <ul>
+    <li><strong>SVMRank (Joachims, 2002):</strong> Finds the maximum-margin hyperplane (an <span class="eq-inline" role="math" aria-label="open paren n minus 1 close paren" data-allo-latex="(n-1)" data-allo-spoken="open paren n minus 1 close paren"><math aria-label="open paren n minus 1 close paren" alttext="open paren n minus 1 close paren"><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></math></span>-dimensional flat subset of <span class="eq-inline" role="math" aria-label="r-n" data-allo-latex="\mathbb{R}^n" data-allo-spoken="r-n"><math aria-label="r-n" alttext="r-n"><msup><mi>ℝ</mi><mi>n</mi></msup></math></span>) separating preference pairs <span class="eq-inline" role="math" aria-label="psi sub i minus psi sub j" data-allo-latex="\psi_i - \psi_j" data-allo-spoken="psi sub i minus psi sub j"><math aria-label="psi sub i minus psi sub j" alttext="psi sub i minus psi sub j"><mrow><msub><mi>ψ</mi><mi>i</mi></msub><mo>−</mo><msub><mi>ψ</mi><mi>j</mi></msub></mrow></math></span> with hinge-loss slack variables <span class="eq-inline" role="math" aria-label="xi sub i is greater than or equal to 0" data-allo-latex="\xi_i \ge 0" data-allo-spoken="xi sub i is greater than or equal to 0"><math aria-label="xi sub i is greater than or equal to 0" alttext="xi sub i is greater than or equal to 0"><mrow><msub><mi>ξ</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mrow></math></span> and regularization constant <span class="eq-inline" role="math" aria-label="C" data-allo-latex="C" data-allo-spoken="C"><math aria-label="C" alttext="C"><mi>C</mi></math></span> (see the <a href="https://www.cs.cornell.edu/people/tj/svm_light/svm_rank.html">SVMRank Homepage</a> and <a href="http://www.cs.toronto.edu/~mbrubake/teaching/C11/Handouts/SupportVectorMachines.pdf">University of Toronto SVM Handout</a>):
+      <div class="eq-block"><span class="eq-inline" role="math" aria-label="min over w comma xi of one half the metric of w squared plus C the sum over i of xi sub i subject to w times open paren psi of open paren d sub i comma q close paren minus psi of open paren d sub j comma q close paren close paren is greater than or equal to 1 minus xi sub i" data-allo-latex="\min_{w, \xi} \frac{1}{2}\|w\|^2 + C \sum_i \xi_i \quad \text{subject to } w \cdot (\psi(d_i, q) - \psi(d_j, q)) \ge 1 - \xi_i" data-allo-spoken="min over w comma xi of one half the metric of w squared plus C the sum over i of xi sub i subject to w times open paren psi of open paren d sub i comma q close paren minus psi of open paren d sub j comma q close paren close paren is greater than or equal to 1 minus xi sub i"><math aria-label="min over w comma xi of one half the metric of w squared plus C the sum over i of xi sub i subject to w times open paren psi of open paren d sub i comma q close paren minus psi of open paren d sub j comma q close paren close paren is greater than or equal to 1 minus xi sub i" alttext="min over w comma xi of one half the metric of w squared plus C the sum over i of xi sub i subject to w times open paren psi of open paren d sub i comma q close paren minus psi of open paren d sub j comma q close paren close paren is greater than or equal to 1 minus xi sub i"><mrow><msub><mi>min</mi><mrow><mi>w</mi><mo separator="true">,</mo><mi>ξ</mi></mrow></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>‖</mi><mi>w</mi><msup><mi>‖</mi><mn>2</mn></msup><mo>+</mo><mi>C</mi><msub><mo movablelimits="false">∑</mo><mi>i</mi></msub><msub><mi>ξ</mi><mi>i</mi></msub><mspace width="1em"></mspace><mtext>subject to </mtext><mi>w</mi><mo>⋅</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>ψ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo separator="true">,</mo><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mi>ψ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>d</mi><mi>j</mi></msub><mo separator="true">,</mo><mi>q</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>≥</mo><mn>1</mn><mo>−</mo><msub><mi>ξ</mi><mi>i</mi></msub></mrow></math></span></div>
+    </li>
+    <li><strong>RankNet &amp; LambdaRank:</strong> Neural pairwise cross-entropy optimization using gradients <span class="eq-inline" role="math" aria-label="lamda" data-allo-latex="\lambda" data-allo-spoken="lamda"><math aria-label="lamda" alttext="lamda"><mi>λ</mi></math></span> directly (Burges et al., 2006, 2010).</li>
+    <li><strong>Listwise (AdaRank &amp; LambdaMART):</strong> Directly optimizes top-heavy IR metrics over the entire query list; LambdaMART combines LambdaRank gradients with gradient-boosted regression trees (MART) and consistently leads on LETOR benchmarks.</li>
+  </ul>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Unsupervised Fusion Methods</h2>
+  <p>When labeled training data is unavailable, unsupervised fusion combines multiple ranked retrieval lists by score, rank, or both (supported by <a href="https://github.com/AmenRa/ranx">ranx on GitHub</a> and <a href="https://github.com/diegoches/PyRanker">PyRanker on GitHub</a>).</p>
+  <div class="table-wrap">
+    <table id="tab-fusion">
+      <caption><strong>Table 1.</strong> Unsupervised Rank and Score Fusion Formulas across <span class="eq-inline" role="math" aria-label="m" data-allo-latex="m" data-allo-spoken="m"><math aria-label="m" alttext="m"><mi>m</mi></math></span> Retrieval Runs.</caption>
+      <thead>
+        <tr><th scope="col">Method</th><th scope="col">Formula</th><th scope="col">Key Behavior</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">CombSUM</th>
+          <td><span class="eq-inline" role="math" aria-label="CombSUM d equals the sum from i equals 1 to m of s sub i of d" data-allo-latex="\text{CombSUM}(d) = \sum_{i=1}^{m} s_i(d)" data-allo-spoken="CombSUM d equals the sum from i equals 1 to m of s sub i of d"><math aria-label="CombSUM d equals the sum from i equals 1 to m of s sub i of d" alttext="CombSUM d equals the sum from i equals 1 to m of s sub i of d"><mrow><mtext>CombSUM</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></msubsup><msub><mi>s</mi><mi>i</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+          <td>Sums Retrieval Status Values <span class="eq-inline" role="math" aria-label="s sub i of d" data-allo-latex="s_i(d)" data-allo-spoken="s sub i of d"><math aria-label="s sub i of d" alttext="s sub i of d"><mrow><msub><mi>s</mi><mi>i</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> across runs (used by Lucene for multi-field queries; sensitive to score normalization)</td>
+        </tr>
+        <tr>
+          <th scope="row">CombMNZ</th>
+          <td><span class="eq-inline" role="math" aria-label="CombMNZ d equals the absolute value of script R sub d times the sum from i equals 1 to m of s sub i of d" data-allo-latex="\text{CombMNZ}(d) = |\mathcal{R}_d| \sum_{i=1}^{m} s_i(d)" data-allo-spoken="CombMNZ d equals the absolute value of script R sub d times the sum from i equals 1 to m of s sub i of d"><math aria-label="CombMNZ d equals the absolute value of script R sub d times the sum from i equals 1 to m of s sub i of d" alttext="CombMNZ d equals the absolute value of script R sub d times the sum from i equals 1 to m of s sub i of d"><mrow><mtext>CombMNZ</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>|</mi><msub><mi class="mathcal">ℛ</mi><mi>d</mi></msub><mi>|</mi><msubsup><mo movablelimits="false">∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></msubsup><msub><mi>s</mi><mi>i</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td>
+          <td>Multiplies the sum of normalized scores by the number of runs <span class="eq-inline" role="math" aria-label="the absolute value of script R sub d" data-allo-latex="|\mathcal{R}_d|" data-allo-spoken="the absolute value of script R sub d"><math aria-label="the absolute value of script R sub d" alttext="the absolute value of script R sub d"><mrow><mi>|</mi><msub><mi class="mathcal">ℛ</mi><mi>d</mi></msub><mi>|</mi></mrow></math></span> retrieving document <span class="eq-inline" role="math" aria-label="d" data-allo-latex="d" data-allo-spoken="d"><math aria-label="d" alttext="d"><mi>d</mi></math></span>; highly competitive with rank-based methods</td>
+        </tr>
+        <tr>
+          <th scope="row">Reciprocal Rank Fusion (RRF)</th>
+          <td><span class="eq-inline" role="math" aria-label="backslash text open brace RRF close brace open paren d close paren equals backslash sum bar open brace i equals 1 close brace hat open brace m close brace backslash frac open brace 1 close brace open brace k plus r bar i open paren d close paren ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot c open brace 1 close brace open brace k plus r bar i open paren d close paren" data-allo-latex="\text{RRF}(d) = \sum_{i=1}^{m} \frac{1}{k + r_i(d)" data-allo-spoken="backslash text open brace RRF close brace open paren d close paren equals backslash sum bar open brace i equals 1 close brace hat open brace m close brace backslash frac open brace 1 close brace open brace k plus r bar i open paren d close paren ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot c open brace 1 close brace open brace k plus r bar i open paren d close paren"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\text{RRF}(d) = \sum_{i=1}^{m} \frac{1}{k + r_i(d)
+
+ParseError:  Unexpected end of input in a macro argument, expected &#x27;}&#x27; at end of input: …c{1}{k + r_i(d)</span></span>}</td>
+          <td>Rank-based fusion weighting each document by inverse rank <span class="eq-inline" role="math" aria-label="r sub i of d" data-allo-latex="r_i(d)" data-allo-spoken="r sub i of d"><math aria-label="r sub i of d" alttext="r sub i of d"><mrow><msub><mi>r</mi><mi>i</mi></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>d</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> (with smoothing constant <span class="eq-inline" role="math" aria-label="k" data-allo-latex="k" data-allo-spoken="k"><math aria-label="k" alttext="k"><mi>k</mi></math></span>, typically <span class="eq-inline" role="math" aria-label="k equals 60" data-allo-latex="k = 60" data-allo-spoken="k equals 60"><math aria-label="k equals 60" alttext="k equals 60"><mrow><mi>k</mi><mo>=</mo><mn>60</mn></mrow></math></span>); strongly favors top-ranked hits</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Evaluation, Statistical Testing &amp; Fusion with ranx</h2>
+  <p><strong>ranx</strong> is a Python library for fast ranking evaluation, statistical comparison, and rank fusion powered by Numba vectorization and automatic parallelization. See the <a href="https://github.com/AmenRa/ranx/tree/master/notebooks">ranx Tutorial Notebooks</a>, including the <a href="https://github.com/AmenRa/ranx/blob/master/notebooks/3_evaluation.ipynb">Evaluation Notebook</a> and <a href="https://github.com/AmenRa/ranx/blob/master/notebooks/5_fusion.ipynb">Fusion Notebook</a>.</p>
+
+  <h3>Installation and TREC Evaluation</h3>
+  <p>The first call compiles Numba functions, after which evaluations run rapidly:</p>
+  <pre><code>!pip install ranx
+
+from ranx import Qrels, Run, evaluate
+qrels = Qrels.from_file("qrel_arqmath", kind="trec")
+run = Run.from_file("Runs/prim_DPRL_task1_auto_both_A.tsv", kind="trec")
+
+print(evaluate(qrels, run, "precision@10"))
+temp = evaluate(qrels, run, ["map@100", "mrr@10", "ndcg@10"])
+# Per-query breakdown:
+per_query = evaluate(qrels, run, ["map@100", "mrr@10", "ndcg@10"], return_mean=False)</code></pre>
+
+  <h3>Statistical Significance Testing (Paired Student&rsquo;s t-Test)</h3>
+  <p>When comparing two retrieval models, always report statistical significance (here with threshold <span class="eq-inline" role="math" aria-label="p is less than 0.05" data-allo-latex="p < 0.05" data-allo-spoken="p is less than 0.05"><math aria-label="p is less than 0.05" alttext="p is less than 0.05"><mrow><mi>p</mi><mo>&lt;</mo><mn>0.05</mn></mrow></math></span>):</p>
+  <pre><code>from ranx import compare
+qrels = Qrels.from_file("qrel_arqmath", kind="trec")
+run_1 = Run.from_file("Runs/prim_DPRL_task1_auto_both_A.tsv", kind="trec")
+run_2 = Run.from_file("Runs/prim_MathDowsers-task1-alpha05-auto-both-P.tsv", kind="trec")
+
+report = compare(
+    qrels=qrels,
+    runs=[run_1, run_2],
+    metrics=["precision@10", "ndcg@10"],
+    max_p=0.05,
+    stat_test="student"
+)
+# Superscripts in the returned report denote statistically significant differences</code></pre>
+
+  <h3>Fusing Runs with CombMNZ and Min-Max Normalization</h3>
+  <pre><code>from ranx import fuse, evaluate
+combined_run = fuse(
+    runs=[run_1, run_2],
+    norm="min-max",  # Default normalization strategy
+    method="mnz"
+)
+print(combined_run.name, evaluate(qrels, combined_run, "ndcg@100"))
+combined_run.save("combMNZ.tsv", kind="trec")</code></pre>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Summary &amp; Next Session Preview</h2>
+  <ul>
+    <li><strong>Covered Today:</strong> Pointwise, Pairwise, and Listwise Learning to Rank; SVMRank; Unsupervised Fusion Methods (CombSUM, CombMNZ, RRF); Evaluation, Significance Testing, and Fusion with <code>ranx</code>.</li>
+    <li><strong>Next Session:</strong> Classification and Clustering (Reading: Chapter 15 of Manning, Raghavan, &amp; Sch&uuml;tze; continue Project Part 2).</li>
+  </ul>
+</section>
+</main>
+
+</body>
+</html>

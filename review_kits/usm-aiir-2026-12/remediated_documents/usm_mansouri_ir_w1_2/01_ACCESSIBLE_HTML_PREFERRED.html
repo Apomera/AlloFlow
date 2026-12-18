@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 2 - Python Refresher</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.68rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.25rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
+  h3 { font-size: 1.05rem; color: #1e293b; margin-top: 1.2rem; }
+  .subtitle { font-size: 0.92rem; color: #334155; margin: 0.2rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc li { margin-bottom: 0.4rem; }
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .eq-block { margin: 0.85rem 0; padding: 0.5rem 0.75rem; background: #f8fafc; border-left: 3px solid #0f766e; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
+  blockquote { border-left: 3px solid #94a3b8; margin: 0.9rem 0; padding: 0.25rem 1rem; color: #334155; font-style: italic; }
+  pre { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.8rem 1rem; overflow-x: auto; white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: none; padding: 0; }
+  footer { margin-top: 2.2rem; padding-top: 0.9rem; border-top: 1px solid #cbd5e1; font-size: 0.85rem; color: #475569; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    .skip-link { display: none; }
+    table { page-break-inside: auto; }
+    tr, .callout, pre { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Fall 2022 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Introduction to Information Retrieval: Session 2 - Python Refresher</h1>
+  <p class="subtitle">Instructor: Behrooz Mansouri &middot; Course: Introduction to Information Retrieval &middot; Session 2: Python Refresher (11 Lecture Slides)</p>
+  <p class="subtitle">Original Slide Deck: <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%202%20-%20Python%20Refresher.pdf">USM CS Course Slides (Session 2: Python Refresher PDF)</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-recap">1. Previous Session Recap and Google Colab (Slides 1-4)</a></li>
+    <li><a href="#sec-ex12">2. Python Fundamentals and Text Processing Exercises (Slides 5-6)</a></li>
+    <li><a href="#sec-ex345">3. Pandas, XML Parsing, and Matplotlib Plotting Exercises (Slides 7-11)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-recap" aria-labelledby="h-recap">
+    <h2 id="h-recap">1. Previous Session Recap and Google Colab (Slides 1-4)</h2>
+    <p>In Session 1, we covered what information retrieval is and how it differs from data retrieval, the history of IR, and core challenges addressed throughout the course.</p>
+    <h3>Google Colaboratory (Colab) (Slides 3-4)</h3>
+    <ul>
+      <li>An executable notebook document allowing you to write, run, and share Python code on Google Drive or GitHub.</li>
+      <li>Composed of code, text, and image cells connected to a cloud-based runtime with no local setup required.</li>
+      <li>Supports reusable code snippets that can be inserted directly into notebooks.</li>
+    </ul>
+  </section>
+
+  <section id="sec-ex12" aria-labelledby="h-ex12">
+    <h2 id="h-ex12">2. Python Fundamentals and Text Processing Exercises (Slides 5-6)</h2>
+    <h3>Exercise 1: Loops, Functions, Lists, and Dictionaries (Slide 5)</h3>
+    <ol>
+      <li>Print all odd numbers in the range 0 to 100.</li>
+      <li>Write a function that returns the summation of even numbers in an inclusive range <span class="eq-inline" role="math" aria-label="open bracket start comma end close bracket" data-allo-latex="[\text{start}, \text{end}]" data-allo-spoken="open bracket start comma end close bracket"><math aria-label="open bracket start comma end close bracket" alttext="open bracket start comma end close bracket" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mtext>start</mtext><mo separator="true">,</mo><mtext>end</mtext><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math></span>.</li>
+      <li>Define an empty list: add 10 random integers in <span class="eq-inline" role="math" aria-label="open bracket 1 comma 100 close bracket" data-allo-latex="[1, 100]" data-allo-spoken="open bracket 1 comma 100 close bracket"><math aria-label="open bracket 1 comma 100 close bracket" alttext="open bracket 1 comma 100 close bracket" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>100</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math></span>, print the maximum and minimum, sort the list, randomly shuffle it, and test "Run the focused cell" on the sort step.</li>
+      <li>Define the dictionary <code>{'a': 1, 'd': 4, 'b': 2, 'c': 3}</code>: sort by keys, sort by values in descending order, and insert <code>{'e': 5}</code>.</li>
+    </ol>
+
+    <h3>Exercise 2: String Analysis, Debugging, and NLTK Stopwords (Slide 6)</h3>
+    <p>Copy the first three sentences (above Motivation) from the Wikipedia TF-IDF article. Practice toggling debug mode with <code>!pdb on</code> and <code>!pdb off</code>:</p>
+    <ol>
+      <li>Store the paragraph in a Python string variable.</li>
+      <li>Print the total word count and the total unique word count.</li>
+      <li>Write a program to identify the most frequent word.</li>
+      <li>Read <code>TFIDF.txt</code> as a string and confirm you obtain the same results.</li>
+      <li>Use NLTK to remove stop words and determine the most frequent remaining word.</li>
+    </ol>
+  </section>
+
+  <section id="sec-ex345" aria-labelledby="h-ex345">
+    <h2 id="h-ex345">3. Pandas, XML Parsing, and Matplotlib Plotting Exercises (Slides 7-11)</h2>
+    <h3>Exercise 3: Reading TSV Data with Pandas (Slide 7)</h3>
+    <p>Read <code>quotes.tsv</code> using <code>pandas</code> (install via <code>!pip install pandas</code>) and answer:</p>
+    <ol>
+      <li>How many quotes are from Alexandre Dumas?</li>
+      <li>Who has the longest quote (by word count)?</li>
+      <li>Which author(s) have a quote containing the word "one"?</li>
+      <li>What are the most and least frequent words across all quotes?</li>
+    </ol>
+
+    <h3>Exercise 4: Parsing StackExchange XML Posts (Slide 8)</h3>
+    <p>Using <code>Posts_Coffee.xml</code> (snapshot of <a href="https://coffee.stackexchange.com/">Coffee StackExchange</a>) and <a href="https://github.com/ARQMath/ARQMathCode/blob/master/Entity_Parser_Record/post_parser_record.py">ARQMath post_parser_record.py on GitHub</a>, determine:</p>
+    <ol>
+      <li>Total number of questions and answers posted.</li>
+      <li>Number of questions with accepted answers.</li>
+      <li>Highest and lowest scores given to questions.</li>
+      <li>Average word count in answers.</li>
+      <li>Year with the highest number of posts.</li>
+    </ol>
+
+    <h3>Exercise 5: Plotting Recall-Precision Curves with NumPy and Matplotlib (Slide 9)</h3>
+    <p>Use NumPy and Matplotlib to plot the Recall (<span class="eq-inline" role="math" aria-label="R" data-allo-latex="R" data-allo-spoken="R"><math aria-label="R" alttext="R" xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math></span>) and Precision (<span class="eq-inline" role="math" aria-label="P" data-allo-latex="P" data-allo-spoken="P"><math aria-label="P" alttext="P" xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math></span>) curves for IR System 1 and IR System 2 from Session 1:</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Table 2.1. Recall and Precision Data for Matplotlib Plotting Exercise (Slide 9)</caption>
+        <thead>
+          <tr><th scope="col">Rank</th><th scope="col">System 1 Recall</th><th scope="col">System 1 Precision</th><th scope="col">System 2 Recall</th><th scope="col">System 2 Precision</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1</th><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.25</td><td class="num">1.00</td></tr>
+          <tr><th scope="row">2</th><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.25</td><td class="num">0.50</td></tr>
+          <tr><th scope="row">3</th><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.25</td><td class="num">0.33</td></tr>
+          <tr><th scope="row">4</th><td class="num">0.25</td><td class="num">0.25</td><td class="num">0.50</td><td class="num">0.50</td></tr>
+          <tr><th scope="row">5</th><td class="num">0.50</td><td class="num">0.40</td><td class="num">0.50</td><td class="num">0.40</td></tr>
+          <tr><th scope="row">6</th><td class="num">0.50</td><td class="num">0.33</td><td class="num">0.75</td><td class="num">0.50</td></tr>
+          <tr><th scope="row">7</th><td class="num">0.50</td><td class="num">0.29</td><td class="num">0.75</td><td class="num">0.43</td></tr>
+          <tr><th scope="row">8</th><td class="num">0.75</td><td class="num">0.38</td><td class="num">0.75</td><td class="num">0.38</td></tr>
+          <tr><th scope="row">9</th><td class="num">0.75</td><td class="num">0.33</td><td class="num">1.00</td><td class="num">0.44</td></tr>
+          <tr><th scope="row">10</th><td class="num">1.00</td><td class="num">0.40</td><td class="num">1.00</td><td class="num">0.40</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Next Session Preparation (Slides 10-11)</h3>
+    <p>Next session introduces Boolean Information Retrieval. Read Chapter 1 of Manning et al. and Chapter 1 of Croft et al. before class.</p>
+  </section>
+</main>
+<footer>
+  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from USM Department of Computer Science Fall 2022 lecture slides using local Temml 0.14.1 and Speech Rule Engine 4.1.5 semantic math processing. Unsigned working draft held for human review.</p>
+</footer>
+</body>
+</html>

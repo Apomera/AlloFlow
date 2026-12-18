@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Systems: Session 1 - Introduction (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.6rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.3rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 1.5rem; }
+  .table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1.1rem 0; font-size: 0.9rem; }
+  .eq-block { margin: 0.75rem 0; padding: 0.4rem 0.75rem; background: #f8fafc; border-radius: 4px; }
+  ul { padding-left: 1.35rem; }
+  li { margin-bottom: 0.3rem; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } .toc ol { columns: 1; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; COS 457: Database Systems (Fall 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Database Systems: Session 1 - Introduction</h1>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri, Assistant Professor of Computer Science, University of Southern Maine (35 slides).</p>
+  <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS457_23/Slides/Database%20Systems%20--%20Session%201%20-%20Introduction.pdf">Original USM Course Slide Deck (Database Systems: Session 1 - Introduction)</a>.</p>
+</header>
+<nav class="toc" aria-label="Slide outline">
+  <h2>Slide Outline (35 Slides)</h2>
+  <ol>
+    <li><a href="#slide-1">Slide 1: Database Systems</a></li>
+    <li><a href="#slide-2">Slide 2: In this Session</a></li>
+    <li><a href="#slide-3">Slide 3: Welcome to Database System Course!</a></li>
+    <li><a href="#slide-4">Slide 4: Welcome to Database System Course!</a></li>
+    <li><a href="#slide-5">Slide 5: Applications of Database</a></li>
+    <li><a href="#slide-6">Slide 6: Applications of Database</a></li>
+    <li><a href="#slide-7">Slide 7: Why do we need a Database System?</a></li>
+    <li><a href="#slide-8">Slide 8: Why do we need a Database System?</a></li>
+    <li><a href="#slide-9">Slide 9: What do we mean by Data?</a></li>
+    <li><a href="#slide-10">Slide 10: What do we mean by Data?</a></li>
+    <li><a href="#slide-11">Slide 11: Database Management Systems: Terminologies</a></li>
+    <li><a href="#slide-12">Slide 12: Database Management Systems: Terminologies</a></li>
+    <li><a href="#slide-13">Slide 13: Database Management Systems: Terminologies</a></li>
+    <li><a href="#slide-14">Slide 14: Database Management Systems: Terminologies</a></li>
+    <li><a href="#slide-15">Slide 15: Database Management Systems: Terminologies</a></li>
+    <li><a href="#slide-16">Slide 16: Database Engine</a></li>
+    <li><a href="#slide-17">Slide 17: (1) Storage Manager</a></li>
+    <li><a href="#slide-18">Slide 18: (1) Storage Manager</a></li>
+    <li><a href="#slide-19">Slide 19: (2) Query Processor</a></li>
+    <li><a href="#slide-20">Slide 20: (3) Transaction Management</a></li>
+    <li><a href="#slide-21">Slide 21: Database Applications</a></li>
+    <li><a href="#slide-22">Slide 22: Database Users</a></li>
+    <li><a href="#slide-23">Slide 23: Database Administrator</a></li>
+    <li><a href="#slide-24">Slide 24: Early Database Management Systems</a></li>
+    <li><a href="#slide-25">Slide 25: Early Database Management Systems</a></li>
+    <li><a href="#slide-26">Slide 26: Database Management Systems Today</a></li>
+    <li><a href="#slide-27">Slide 27: About the Course</a></li>
+    <li><a href="#slide-28">Slide 28: Course Description</a></li>
+    <li><a href="#slide-29">Slide 29: Course Learning Outcomes</a></li>
+    <li><a href="#slide-30">Slide 30: Course Organization</a></li>
+    <li><a href="#slide-31">Slide 31: Date Topic Readings Assignment Due</a></li>
+    <li><a href="#slide-32">Slide 32: Course Textbooks</a></li>
+    <li><a href="#slide-33">Slide 33: Class Policies</a></li>
+    <li><a href="#slide-34">Slide 34: Next Session</a></li>
+    <li><a href="#slide-35">Slide 35: File Management</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="paper-fig" role="region" aria-label="Accessible overview of Database Systems: Session 1 - Introduction">
+    <p><strong>Deck Overview:</strong> Introductory lecture covering database applications, limitations of file-processing systems, data abstraction levels (physical, logical, view), relational model, SQL, and database architecture. All 35 slides are linearized below with semantic headings and lists for screen-reader navigation.</p>
+  </div>
+  <section id="slide-1" aria-labelledby="slide-1-h">
+    <h2 id="slide-1-h">Slide 1: Database Systems</h2>
+    <p>Session 1: Introduction Instructor: Behrooz Mansouri Fall 2023, University of Southern Maine</p>
+  </section>
+  <section id="slide-2" aria-labelledby="slide-2-h">
+    <h2 id="slide-2-h">Slide 2: In this Session</h2>
+    <ul><li>What is database and database management system</li><li>Applications of database management systems</li><li>Terminologies in database systems</li><li>History of database systems</li></ul>
+  </section>
+  <section id="slide-3" aria-labelledby="slide-3-h">
+    <h2 id="slide-3-h">Slide 3: Welcome to Database System Course!</h2>
+    <p>What is a database?</p>
+  </section>
+  <section id="slide-4" aria-labelledby="slide-4-h">
+    <h2 id="slide-4-h">Slide 4: Welcome to Database System Course!</h2>
+    <p>What is a database? A database is a collection of structured data A database captures an abstract representation of the domain of an application</p>
+    <ul><li>Typically organized as “records” (traditionally, large numbers, on disk)</li><li>And relationships between records This course is about database management systems (DBMS)</li><li>Systems for creating, manipulating, accessing a database A DBMS is a (usually complex) piece of software that sits in front of a collection of data, and mediates applications accesses to the data, guaranteeing many properties about the data and the accesses</li></ul>
+  </section>
+  <section id="slide-5" aria-labelledby="slide-5-h">
+    <h2 id="slide-5-h">Slide 5: Applications of Database</h2>
+    <p>Enterprise Data</p>
+    <ul><li>Sales: customers, products, purchases</li><li>Accounting: payments, receipts, assets</li><li>Human Resources: data about employees, salaries, payroll taxes Manufacturing: management of production, inventory, orders, supply chain Banking and finance</li><li>Customer data, accounts, loans, and banking transactions</li><li>Credit card transactions</li><li>Finance: sales and purchases of financial instruments (e.g., stocks and bonds; storing real-time market data Universities: students, registration, grades, classrooms</li></ul>
+  </section>
+  <section id="slide-6" aria-labelledby="slide-6-h">
+    <h2 id="slide-6-h">Slide 6: Applications of Database</h2>
+    <p>Airlines: reservations, schedules Telecommunication: records of calls, texts, and data usage, generating monthly bills, maintaining balances on prepaid calling cards Web-based services</p>
+    <ul><li>Social-media</li><li>Online advertisements Document databases: for maintaining collections of new articles, patents, published research papers Navigation systems: for maintaining the locations of various places of interest along with the exact routes of roads, train systems, buses</li></ul>
+  </section>
+  <section id="slide-7" aria-labelledby="slide-7-h">
+    <h2 id="slide-7-h">Slide 7: Why do we need a Database System?</h2>
+    <p>In the early days, database applications were built directly on top of file-processing systems, which leads to:</p>
+    <ul><li>Data redundancy and inconsistency: data is stored in multiple file formats, resulting in duplication of data in different files</li><li>Difficulty in accessing data</li><li>Need to write a new program to carry out each new task</li><li>Integrity problems</li><li>Integrity/consistency constraints (e.g., account balance &gt; 0) become “buried” in program code rather than being stated explicitly</li><li>Hard to add new constraints or change existing ones</li></ul>
+  </section>
+  <section id="slide-8" aria-labelledby="slide-8-h">
+    <h2 id="slide-8-h">Slide 8: Why do we need a Database System?</h2>
+    <ul><li>Atomicity of updates</li><li>Failures may leave database in an inconsistent state, with partial updates carried out</li><li>Example: Transfer of funds from one account to another should either complete or not happen at all</li><li>Concurrent access by multiple users</li><li>Concurrent access needed for performance</li><li>Uncontrolled concurrent accesses can lead to inconsistencies</li><li>Example: Two people reading a balance (say 100) and updating it by withdrawing money (say 50 each) at the same time</li><li>Security problems</li><li>Hard to provide user access to some, but not all, data</li></ul>
+  </section>
+  <section id="slide-9" aria-labelledby="slide-9-h">
+    <h2 id="slide-9-h">Slide 9: What do we mean by Data?</h2>
+    <ul><li>Data Raw representation, symbols/signs</li><li>Information Processed data that is useful to answer questions (meaning of data in context) - Linked data</li><li>Knowledge Organized information that can be acted upon</li><li>Wisdom Applied knowledge DIKW Pyramid</li></ul>
+  </section>
+  <section id="slide-10" aria-labelledby="slide-10-h">
+    <h2 id="slide-10-h">Slide 10: What do we mean by Data?</h2>
+    <ul><li>Data</li><li>100%, 85%, 70% ...</li><li>Information</li><li>Course grade: 100%, 85%, 70%, ...</li><li>Knowledge</li><li>If you have a grade above 93%, you will get A</li><li>Wisdom</li><li>Spend enough time on the course to get A!</li></ul>
+    <p>DIKW Pyramid</p>
+  </section>
+  <section id="slide-11" aria-labelledby="slide-11-h">
+    <h2 id="slide-11-h">Slide 11: Database Management Systems: Terminologies</h2>
+    <p>Schemas and Instances: similar to types and variables in programming languages</p>
+    <ul><li>Schema: The description of a database, which is specified during database design and is not expected to change frequently</li><li>Logical Schema - the overall logical structure of the database</li><li>Physical schema - the overall physical structure of the database</li><li>Instance: the actual content of the database at a particular point in time</li><li>Similar to the value of a variable</li></ul>
+  </section>
+  <section id="slide-12" aria-labelledby="slide-12-h">
+    <h2 id="slide-12-h">Slide 12: Database Management Systems: Terminologies</h2>
+    <p>The Three-Schema Architecture: Separating the user applications from the physical database 1. The internal/physical level has an internal schema, which describes the physical storage structure of the database 2. The conceptual/logical level has a conceptual schema, which describes the structure of the whole database for a community of users 3. The external/view level includes a number of external schemas or user views</p>
+  </section>
+  <section id="slide-13" aria-labelledby="slide-13-h">
+    <h2 id="slide-13-h">Slide 13: Database Management Systems: Terminologies</h2>
+    <p>Data Dependence: the capacity to change the schema at one level of a database system without having to change the schema at the next higher level</p>
+    <ul><li>Logical data independence is the capacity to change the conceptual schema without having to change external schemas or application programs</li><li>Physical data independence is the capacity to change the internal schema without having to change the conceptual schema</li></ul>
+  </section>
+  <section id="slide-14" aria-labelledby="slide-14-h">
+    <h2 id="slide-14-h">Slide 14: Database Management Systems: Terminologies</h2>
+    <p>Data Definition Language (DDL): Specification notation for defining the database schema e.g., (The SQL Data-Definition Language) create table instructor (ID char(5), name varchar(20), dept_name varchar(20), salary numeric(8,2)) The DBMS will have a DDL compiler whose function is to process DDL statements in order to identify descriptions of the schema constructs and to store the schema description in the DBMS catalog (data dictionary) The output of the DDL is placed in the data dictionary, which contains metadata</p>
+  </section>
+  <section id="slide-15" aria-labelledby="slide-15-h">
+    <h2 id="slide-15-h">Slide 15: Database Management Systems: Terminologies</h2>
+    <p>Data Manipulation Language (DML): Language for accessing and updating the data organized by the appropriate data model - AKA query language There are basically two types of data-manipulation language</p>
+    <ul><li>Procedural DML: require a user to specify what data are needed and how to get those data</li><li>Users to specify a series of actions to be taken on a database. These actions are often executed in a specific order, or “procedure”</li><li>Declarative DML: require a user to specify what data are needed without specifying how to get those data</li><li>Declarative DMLs are also referred to as non-procedural DMLs</li><li>Standard Query Language (SQL) is nonprocedural. A query takes as input several tables (possibly only one) and always returns a single table</li></ul>
+  </section>
+  <section id="slide-16" aria-labelledby="slide-16-h">
+    <h2 id="slide-16-h">Slide 16: Database Engine</h2>
+    <p>A database system is partitioned into modules that deal with each of the responsibilities of the overall system The functional components of a database system can be divided into</p>
+    <ul><li>The storage manager</li><li>The query processor component</li><li>The transaction management component</li></ul>
+  </section>
+  <section id="slide-17" aria-labelledby="slide-17-h">
+    <h2 id="slide-17-h">Slide 17: (1) Storage Manager</h2>
+    <p>A program module that provides the interface between the low-level data stored in the database and the application programs and queries submitted to the system The storage manager is responsible for the following tasks:</p>
+    <ul><li>Interaction with the OS file manager</li><li>Efficient storing, retrieving and updating of data The storage manager components include:</li><li>Authorization and integrity manager</li><li>Transaction manager</li><li>File manager</li><li>Buffer manager</li></ul>
+  </section>
+  <section id="slide-18" aria-labelledby="slide-18-h">
+    <h2 id="slide-18-h">Slide 18: (1) Storage Manager</h2>
+    <p>The storage manager implements several data structures as part of the physical system implementation:</p>
+    <ul><li>Data files: store the database itself</li><li>Data dictionary: stores metadata about the structure of the database, in particular the schema of the database</li><li>Indices: can provide fast access to data items</li><li>A database index provides pointers to those data items that hold a particular value</li></ul>
+  </section>
+  <section id="slide-19" aria-labelledby="slide-19-h">
+    <h2 id="slide-19-h">Slide 19: (2) Query Processor</h2>
+    <p>The query processor components include:</p>
+    <ul><li>DDL interpreter: interprets DDL statements and records the definitions in the data dictionary</li><li>DML compiler: translates DML statements in a query language into an evaluation plan consisting of low-level instructions that the query evaluation engine understands The DML compiler performs query optimization; that is, it picks the lowest • cost evaluation plan from among the various alternatives</li><li>Query evaluation engine: executes low-level instructions generated by the DML compiler</li></ul>
+  </section>
+  <section id="slide-20" aria-labelledby="slide-20-h">
+    <h2 id="slide-20-h">Slide 20: (3) Transaction Management</h2>
+    <p>A transaction is a collection of operations that performs a single logical function in a database application Transaction-management component ensures that the database remains in a consistent (correct) state despite system failures (e.g., power failures and operating system crashes) and transaction failures Concurrency-control manager controls the interaction among the concurrent transactions, to ensure the consistency of the database</p>
+  </section>
+  <section id="slide-21" aria-labelledby="slide-21-h">
+    <h2 id="slide-21-h">Slide 21: Database Applications</h2>
+    <p>Database applications are usually partitioned into two or three parts</p>
+    <ul><li>Two-tier architecture: the application resides at the client machine, where it invokes database system functionality at the server machine</li><li>Three-tier architecture: the client machine acts as a front end and does not contain any direct database calls</li><li>The client end communicates with an application server, usually through a forms interface</li><li>The application server in turn communicates with a database system to access data</li></ul>
+  </section>
+  <section id="slide-22" aria-labelledby="slide-22-h">
+    <h2 id="slide-22-h">Slide 22: Database Users</h2>
+    <p>There are three different types of database-system users:</p>
+    <ul><li>Naïve users: unsophisticated users who interact with the system by invoking one of the application programs that have been written previously</li><li>Application programmers: are computer professionals who write application programs</li><li>Sophisticated users: interact with the system without writing programs using a database query language • using tools such as data analysis software •</li></ul>
+  </section>
+  <section id="slide-23" aria-labelledby="slide-23-h">
+    <h2 id="slide-23-h">Slide 23: Database Administrator</h2>
+    <p>A person who has central control over the system is called a database administrator (DBA), whose functions are:</p>
+    <ul><li>Schema definition</li><li>Storage structure and access-method definition</li><li>Schema and physical-organization modification</li><li>Granting of authorization for data access</li><li>Routine maintenance Periodically backing up the database • Ensuring that enough free disk space is available for normal operations, and • upgrading disk space as required Monitoring jobs running on the database and ensuring that performance is • not degraded by very expensive tasks submitted by some users</li></ul>
+  </section>
+  <section id="slide-24" aria-labelledby="slide-24-h">
+    <h2 id="slide-24-h">Slide 24: Early Database Management Systems</h2>
+    <p>1950s and early 1960s:</p>
+    <ul><li>Data processing using magnetic tapes for storage</li><li>Punched cards for input Late 1960s and 1970s:</li><li>Hard disks allowed direct access to data</li><li>Network and hierarchical data models in widespread use</li><li>Edgar Frank "Ted" Codd defines the relational data model</li><li>Would win the ACM Turing Award for this work</li><li>Life and Work of Ted Codd</li></ul>
+  </section>
+  <section id="slide-25" aria-labelledby="slide-25-h">
+    <h2 id="slide-25-h">Slide 25: Early Database Management Systems</h2>
+    <p>1980s:</p>
+    <ul><li>Research relational prototypes evolve into commercial systems</li><li>SQL becomes industrial standard</li><li>Parallel and distributed database systems 1990s:</li><li>Large decision support and data-mining applications</li><li>Large multi-terabyte data warehouses</li><li>Emergence of Web commerce 2000s</li><li>Big data storage systems</li><li>Google BigTable, Yahoo PNuts, Amazon</li><li>NoSQL systems</li><li>Big data analysis: beyond SQL (Map reduce)</li></ul>
+  </section>
+  <section id="slide-26" aria-labelledby="slide-26-h">
+    <h2 id="slide-26-h">Slide 26: Database Management Systems Today</h2>
+    <p>2010s:</p>
+    <ul><li>Map Reduce systems</li><li>Massively parallel database systems</li><li>Multi-core main-memory databases Now:</li><li>Cloud DBMS</li><li>Elasticsearch A NoSQL, document-oriented database management system having a • full-text search engine at its heart</li></ul>
+  </section>
+  <section id="slide-27" aria-labelledby="slide-27-h">
+    <h2 id="slide-27-h">Slide 27: About the Course</h2>
+    <p>Visual slide content (Slide 27: About the Course).</p>
+  </section>
+  <section id="slide-28" aria-labelledby="slide-28-h">
+    <h2 id="slide-28-h">Slide 28: Course Description</h2>
+    <p>This course broadly introduces database systems, including:</p>
+    <ul><li>the relational data model, query languages</li><li>database design</li><li>index and file structures</li><li>query processing and optimization</li><li>concurrency and recovery</li><li>transaction management Students acquire hands-on experience in working with database systems and in building web-accessible database applications This is a 3-credit course; you are expected to spend 9 hours per week on this course</li></ul>
+  </section>
+  <section id="slide-29" aria-labelledby="slide-29-h">
+    <h2 id="slide-29-h">Slide 29: Course Learning Outcomes</h2>
+    <ul><li>Describe the reasons and purpose of using a database</li><li>Apply queries in relational algebra to retrieve data</li><li>Explain the conceptual foundation of the relational model for databases</li><li>Apply queries in SQL to create, read, update and delete data in a database</li><li>Apply the concepts of entity integrity constraint and referential integrity constraint</li><li>Describe the normal forms (1NF, 2NF, 3NF, BCNF, and 4NF) of a relation</li></ul>
+  </section>
+  <section id="slide-30" aria-labelledby="slide-30-h">
+    <h2 id="slide-30-h">Slide 30: Course Organization</h2>
+    <p>The course has midterm and final exam; There is one project broken into three sections There are 5 assignments - Students can worked in fixed teams (up to 3) All the assignments and projects should be coded in Python Final 15% Projects 10-10-15% (35%) Assignments Each 6% (30%) Midterm 15% Class Activity 5% Student hours: Office: Room 224 Science Bldg. W 10:00 - 11:00 and Tu 11:00 - 12:00 Meeting other times: <a href="https://calendly.com/behrooz-mansouri">Schedule Office Hours (Calendly)</a> Email me with Subject: DB-MainMessage e.g., DB-Question About Assignment 1 Emailing the instructor:</p>
+    <ul><li>Emails are responded mostly to during the students hours</li><li>Emails after 4 PM are replied to the earliest by the next day</li><li>Emails after Friday noon are replied to earliest by Monday</li><li>Emails should not be longer than two paragraphs - keep it short and to the point</li></ul>
+  </section>
+  <section id="slide-31" aria-labelledby="slide-31-h">
+    <h2 id="slide-31-h">Slide 31: Date Topic Readings Assignment Due</h2>
+    <p>08/28 Introduction Chapter 1 08/30 Physical Storage Systems Chapter 12 Assignment 1 09/04 Labor Day 09/06 Conceptual Modeling (1) Chapter 6 09/11 Conceptual Modeling (2) Chapter 6 Project - Part I 09/13 Conceptual Modeling (3) - Class Activity Assignment 2 Assignment 1 09/18 Relational Model Chapter 2 Project Topics 09/20 Introduction to SQL (1) Chapter 3 09/25 Introduction to SQL (2) Chapter 3 Assignment 2 09/27 SQLite - Class Activity Assignment 3 10/02 Intermediate SQL (1) Chapter 4 10/05 Intermediate SQL (2) Chapter 4 Project - Part II 10/09 Fall Break 10/11 Advanced SQL - Class Activity Chapter 5 Assignment 3 10/16 Project Part I - Presentations Project - Part I 10/18 Midterm</p>
+  </section>
+  <section id="slide-32" aria-labelledby="slide-32-h">
+    <h2 id="slide-32-h">Slide 32: Course Textbooks</h2>
+    <p>Main Textbooks</p>
+    <ul><li>Database System Concepts</li><li>Seventh edition</li><li>Abraham Silberschatz, Henry Korth, S. Sudarshan</li><li>Fundamentals of Database Systems</li><li>Seventh edition</li><li>Ramez Elmasri, Shamkant N. Navathe Additional Textbooks</li><li>DATABASE SYSTEMS The Complete Book</li><li>Second edition</li><li>Hector Garcia-Molina, Jeffrey D. Ullman, Jennifer Widom</li><li>Database Management Systems</li><li>Third edition</li><li>Ramakrishnan, Gehrke Other related research papers will be announced and available through course.maine.edu</li></ul>
+  </section>
+  <section id="slide-33" aria-labelledby="slide-33-h">
+    <h2 id="slide-33-h">Slide 33: Class Policies</h2>
+    <ul><li>More than 3 absences will lead to elimination from the class - “L” as the grade</li><li>Late submission policy (48 hours): 20% off</li><li>Assignment and project grade can be disputed within one week after the graded work is handed back</li><li>No late arrivals; late arrival = absence</li><li>No phone, no laptops at no time; Being on phone or laptop = absence</li><li>Plagiarism will result in F and will be dealt with according to the University of Southern Maine policies</li><li>Announcement will be made through Brightspace</li><li>Slack channel available only for students’ communication:</li><li><a href="https://join.slack.com/t/slack-tae9592/shared_invite/zt-221ssj4z5-ldoWgJIkvpwGl8eU~EXSMQ">Zt 221ssj4z5 LdoWgJIkvpwGl8eU~EX (join.slack.com)</a></li></ul>
+  </section>
+  <section id="slide-34" aria-labelledby="slide-34-h">
+    <h2 id="slide-34-h">Slide 34: Next Session</h2>
+    <p>Visual slide content (Slide 34: Next Session).</p>
+  </section>
+  <section id="slide-35" aria-labelledby="slide-35-h">
+    <h2 id="slide-35-h">Slide 35: File Management</h2>
+    <p>In the next session, we will learn about Physical Storage Systems</p>
+    <ul><li>Storage hierarchy</li><li>RAID To do:</li><li>Reading Chapter 1 of Database System Concepts book</li></ul>
+  </section>
+</main>
+</body>
+</html>

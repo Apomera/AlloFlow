@@ -1,0 +1,123 @@
+{
+  "document": {
+    "title": "COS 322: Foundations of Machine Learning Syllabus",
+    "instructor": "Dr. Yuqi Song",
+    "department": "Department of Computer Science, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2025/09/COS-322-Syllabus.pdf"
+  },
+  "generatedAt": "2026-12-18T06:39:37.046Z",
+  "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 38164,
+      "failedChecks": 433,
+      "passedRules": 1722,
+      "failedRules": 5,
+      "failedSummaries": [
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 2,
+          "failedChecks": 12,
+          "description": "Any real content within an LI structure element that is not enclosed in an Lbl structure element shall be enclosed in an LBody structure element"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 47,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 372,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 34517,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCore": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 0,
+    "details": []
+  },
+  "mathAccessibility": {
+    "engine": "Offline Temml 0.14.1 + SRE 4.1.5 (ClearSpeak en)",
+    "htmlFormulasRendered": 5,
+    "uniqueLatexExpressions": 4,
+    "pdfFormulaAfAttached": 5,
+    "pdfUaFinalization": {
+      "wrappedContentStreams": 6,
+      "cmapEntriesFixed": 0,
+      "metadataAdded": true,
+      "linkContentsAdded": 17,
+      "listItemsNormalized": 0,
+      "listNumberingAdded": 0,
+      "figureWrappersNormalized": 0,
+      "captionContainersNormalized": 0,
+      "middleCaptionsReordered": 0,
+      "tableBorderMcidsArtifacted": 6,
+      "transparentDocLeavesPromoted": 2,
+      "mathMlAfAttached": 5,
+      "pdf2NamespaceAdded": true,
+      "structDestinationsConverted": 29,
+      "pdfuaIdentifierClaimed": true,
+      "pdfuaPart": 2,
+      "acroFormOverlay": {
+        "enabled": false,
+        "widgetCount": 0,
+        "radioGroupCount": 0,
+        "skippedCount": 0,
+        "truncated": false,
+        "duplicateSentinelsRemoved": 0
+      }
+    }
+  },
+  "structure": {
+    "sections": 6,
+    "tables": 4,
+    "weeksCovered": 15
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  },
+  "qaPolish": {
+    "stage1Findings": [],
+    "stage2Findings": [],
+    "axeCore": {
+      "violations": 0,
+      "passes": 39
+    },
+    "verapdfAfter": {
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 34517
+    }
+  }
+}

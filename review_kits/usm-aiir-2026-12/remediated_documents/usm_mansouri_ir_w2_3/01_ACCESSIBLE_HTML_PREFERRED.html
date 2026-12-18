@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 9 - Constructing Test Collections</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.65rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.24rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.75rem; }
+  h3 { font-size: 1.04rem; color: #1e293b; margin-top: 1.15rem; }
+  .subtitle { font-size: 0.92rem; color: #334155; margin: 0.2rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  caption { text-align: left; font-size: 0.88rem; color: #0b2545; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .eq-block { margin: 0.8rem 0; padding: 0.45rem 0.75rem; background: #f8fafc; border-left: 3px solid #0f766e; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.1rem 0; font-size: 0.88rem; }
+  .paper-fig figcaption { margin-top: 0.5rem; color: #1e293b; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    .skip-link { display: none; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    figure { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine · Department of Computer Science · Fall 2022 · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Introduction to Information Retrieval: Session 9 - Constructing Test Collections</h1>
+  <p class="subtitle">Instructor: Behrooz Mansouri · Course: Introduction to Information Retrieval · 17 Lecture Slides</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#s1">1. Test Collections &amp; ARQMath-3 Tasks (Slides 1-6)</a></li>
+    <li><a href="#s2">2. Baselines and Submitted Runs (Slides 7-8)</a></li>
+    <li><a href="#s3">3. Pooling, Assessment &amp; Inter-Annotator Agreement (Slides 9-17)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  
+  <section id="s1" aria-labelledby="h-s1">
+    <h2 id="h-s1">1. Test Collections &amp; ARQMath-3 Tasks (Slides 1-6)</h2>
+    <p>Following the guest talk by <a href="https://md.ekstrandom.net/">Dr. Michael Ekstrand</a> on building IR test collections and the <a href="https://fair-trec.github.io/2021/">TREC 2021 Fair Ranking Track</a>, this session examines the ARQMath-3 (CLEF) test collection for Mathematical Information Retrieval.</p>
+    <ul>
+      <li><strong>Task 1: Answer Retrieval:</strong> Given a Math Stack Exchange question (such as Topic A.348), search prior-year answer posts and return relevant answers. Topics are categorized by complexity (High, Medium, Low), dependency (Text, Formula, Both), type (Proof, Concept, Computation), and multi-part structure.</li>
+      <li><strong>Task 2: Contextualized Formula Retrieval:</strong> Given a formula within a Task 1 question, search prior-year question and answer posts and return relevant formulae.</li>
+      <li><strong>Task 3 (Pilot Task): Open-Domain Question Answering:</strong> Given a Task 1 question, return a single extracted or generated answer.</li>
+    </ul>
+  </section>
+
+  <section id="s2" aria-labelledby="h-s2">
+    <h2 id="h-s2">2. Baselines and Submitted Runs (Slides 7-8)</h2>
+    <div class="table-wrap">
+      <table id="tab-baselines">
+        <caption><strong>Table 1.</strong> ARQMath-3 baseline systems and participation summary across Tasks 1-3 (Slides 7-8).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Baseline Systems</th>
+            <th scope="col">Participation &amp; Runs</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Task 1: Answers</th><td>Linked MSE posts (oracle), TF-IDF (Terrier &amp; PyTerrier with SLT LaTeX), Tangent-S (SLT + OPT), TF-IDF (PyTerrier) + Tangent-S</td><td>7 teams, 33 runs + 5 baselines</td></tr>
+          <tr><th scope="row">Task 2: Formulas</th><td>Tangent-S (path-based SLT and OPT formula search)</td><td>5 teams, 19 runs + 1 baseline</td></tr>
+          <tr><th scope="row">Task 3: Open-Domain QA</th><td>GPT-3 (few-shot language model baseline)</td><td>3 teams, 13 runs + 1 baseline</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Participating teams spanned 5 countries: Canada (Approach0, MathDowsers), Czech Republic (MIRMU, SCM, MSM), Germany (TU_DBS), India (JU-NIST), and USA (DPRL, XY_PHOC_DPRL). Key baseline references: Ounis et al. (Terrier, ECIR 2005), Macdonald &amp; Tonellotto (PyTerrier, SIGIR 2020), Davila &amp; Zanibbi (Tangent-S, SIGIR 2017), and Brown et al. (GPT-3, NeurIPS 2020).</p>
+  </section>
+
+  <section id="s3" aria-labelledby="h-s3">
+    <h2 id="h-s3">3. Pooling, Assessment &amp; Inter-Annotator Agreement (Slides 9-17)</h2>
+    <p><strong>Pooling &amp; Assessors (Slides 9-12):</strong> Top-ranked results from primary and alternate runs are pooled for each query to form the assessment set. Eight undergraduate and graduate mathematics and computer science students from RIT (James Hanby, Gursimran Lnu, Gregory Mockler, Jill Conti, Duncan Brickner, Megan Marra, Samson Zhang, and Tolu Olatunbosun) judged relevance using the locally hosted Turkle interface.</p>
+    <p><strong>Inter-Annotator Agreement (Slide 13):</strong> Agreement across 6 assessors during three Task 1 training rounds was measured using mean <a href="https://en.wikipedia.org/wiki/Cohen%27s_kappa">Cohen's kappa</a>:</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="kappa equals the fraction with numerator p sub o minus p sub e and denominator 1 minus p sub e" data-allo-latex="\kappa = \frac{p_o - p_e}{1 - p_e}" data-allo-spoken="kappa equals the fraction with numerator p sub o minus p sub e and denominator 1 minus p sub e"><math display="block" class="tml-display" style="display:block math;" aria-label="kappa equals the fraction with numerator p sub o minus p sub e and denominator 1 minus p sub e" alttext="kappa equals the fraction with numerator p sub o minus p sub e and denominator 1 minus p sub e"><mrow><mi>κ</mi><mo>=</mo><mfrac><mrow><msub><mi>p</mi><mi>o</mi></msub><mo>−</mo><msub><mi>p</mi><mi>e</mi></msub></mrow><mrow><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>e</mi></msub></mrow></mfrac></mrow></math></span></div>
+    <p>where <span class="eq-inline" role="math" aria-label="p sub o" data-allo-latex="p_o" data-allo-spoken="p sub o"><math aria-label="p sub o" alttext="p sub o"><msub><mi>p</mi><mi>o</mi></msub></math></span> is observed agreement and <span class="eq-inline" role="math" aria-label="p sub e" data-allo-latex="p_e" data-allo-spoken="p sub e"><math aria-label="p sub e" alttext="p sub e"><msub><mi>p</mi><mi>e</mi></msub></math></span> is expected chance agreement.</p>
+    <p><strong>Summary &amp; Next Session (Slides 14-17):</strong> Covered IR test collection construction via TREC Fair Ranking and CLEF ARQMath. Next session introduces Probabilistic Models, Binary Independence Model, BM25, and PageRank.</p>
+  </section>
+</main>
+</body>
+</html>

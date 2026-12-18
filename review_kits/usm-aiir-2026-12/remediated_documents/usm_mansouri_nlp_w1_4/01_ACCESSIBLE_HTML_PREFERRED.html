@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natural Language Processing: Session 4, Tokenization and Stemming</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.68rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.26rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
+  h3 { font-size: 1.06rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  figure { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-size: 0.88rem; }
+  figcaption { margin-top: 0.6rem; color: #1e293b; border-top: 1px solid #e2e8f0; padding-top: 0.5rem; }
+  .eq-block { margin: 0.9rem 0; padding: 0.6rem 0.9rem; background: #f8fafc; border-left: 3px solid #0b2545; text-align: center; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.85rem 1rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; line-height: 1.45; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Natural Language Processing (Spring 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Natural Language Processing: Session 4, Tokenization and Stemming</h1>
+  <p class="meta"><strong>Instructor:</strong> Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine</p>
+  <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%204%20-%20Tokenization%20and%20Stemming.pdf">USM NLP Session 4 Slides PDF</a> (USM Natural Language Processing (Spring 2023, Session 4, 63 slides))</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Character Encodings: ASCII, East Asian Sets, and Unicode (Slides 1-6)</a></li>
+    <li><a href="#sec-2">2. Tokenization Paradigms and Byte-Pair Encoding (Slides 7-22)</a></li>
+    <li><a href="#sec-3">3. Stopwords, Normalization, Stemming, and Lemmatization (Slides 23-37)</a></li>
+    <li><a href="#sec-4">4. Phrases, N-Grams, Zipf's Law, and NLTK (Slides 38-51)</a></li>
+    <li><a href="#sec-5">5. Morphology, Inflection, Cliticization, and Finite-State Transducers (Slides 52-63)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-1" aria-labelledby="sec-1-h">
+    <h2 id="sec-1-h">1. Character Encodings: ASCII, East Asian Sets, and Unicode (Slides 1&ndash;6)</h2>
+    <ul>
+      <li><strong>ASCII:</strong> 7-bit encoding with <span class="eq-inline" role="math" aria-label="2 to the seventh power equals 128" data-allo-latex="2^7 = 128" data-allo-spoken="2 to the seventh power equals 128"><math aria-label="2 to the seventh power equals 128" alttext="2 to the seventh power equals 128"><mrow><msup><mn>2</mn><mn>7</mn></msup><mo>=</mo><mn>128</mn></mrow></math></span> symbols (95 graphic symbols and 33 control symbols such as decimal 7 for bell). Example: binary <code>01000001</code> equals 65 decimal, 101 octal, and <code>0x41</code> hexadecimal (letter <code>A</code>).</li>
+      <li><strong>East Asian Character Sets:</strong> Two-byte schemes (EUC) and regional standards including GB (China), BIG5 (Taiwan), JIS (Japan), KS (Korea), TCVN (Vietnam), and the unified CJK character set (EACC).</li>
+      <li><strong>Unicode (UTF-8 and UTF-16):</strong> Universal character standard. UTF-8 uses variable-length 1 to 4 byte sequences, is ASCII-compatible, and is preferred for web pages and email; UTF-16 uses 2 or 4 bytes and is used internally by Windows, Java, and .NET.</li>
+    </ul>
+  </section>
+
+  <section id="sec-2" aria-labelledby="sec-2-h">
+    <h2 id="sec-2-h">2. Tokenization Paradigms and Byte-Pair Encoding (Slides 7&ndash;22)</h2>
+    <p><strong>Token</strong> is a character sequence instance in text; <strong>Type</strong> is the class of identical tokens; <strong>Term</strong> is a normalized type entered into the corpus dictionary. Tokenization faces challenges with apostrophes (<code>Maine's</code>), hyphens (<code>Dover-Foxcroft</code>, <code>state-of-the-art</code>), multiword names (<code>San Francisco</code>), dates/numbers, French clitics (<code>L'ensemble</code>), German compounds (<code>Kraftfahrzeughaftpflichtversicherung</code>), unspaced Chinese/Japanese, and right-to-left connected Persian/Arabic scripts.</p>
+    <ul>
+      <li><strong>Word-based Tokenization:</strong> Easy to implement but creates huge vocabularies, splits contractions, and fails on unspaced languages.</li>
+      <li><strong>Character-based Tokenization:</strong> Eliminates out-of-vocabulary (OOV) words but loses word-level semantics and produces much longer sequences.</li>
+      <li><strong>Subword Tokenization (BPE and WordPiece):</strong> Preserves frequent words intact while decomposing rare words into meaningful subwords (e.g., <code>Token</code>, <code>##ization</code>), balancing vocabulary size and OOV coverage.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table id="tab-bpe">
+        <caption><strong>Table 1.</strong> Byte-Pair Encoding (BPE) Merge Trace on Training Corpus (Sennrich et al., ACL 2016; Slides 16&ndash;21).</caption>
+        <thead><tr><th scope="col">Step</th><th scope="col">Most Frequent Pair</th><th scope="col">Count</th><th scope="col">Added Vocabulary Symbol</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Initial</th><td>Single characters + end-of-word <code>__</code></td><td>n/a</td><td><code>__, d, e, i, l, n, o, r, s, t, w</code></td></tr>
+          <tr><th scope="row">Merge 1</th><td><code>e</code> + <code>r</code></td><td>9</td><td><code>er</code></td></tr>
+          <tr><th scope="row">Merge 2</th><td><code>er</code> + <code>__</code></td><td>9</td><td><code>er__</code></td></tr>
+          <tr><th scope="row">Merge 3</th><td><code>n</code> + <code>e</code></td><td>8</td><td><code>ne</code></td></tr>
+          <tr><th scope="row">Merge 4</th><td><code>ne</code> + <code>w</code></td><td>8</td><td><code>new</code></td></tr>
+          <tr><th scope="row">Final Vocabulary</th><td>Subsequent merges (<code>lo</code>, <code>low</code>, <code>newer__</code>, <code>low__</code>)</td><td>varies</td><td>Tokenizes <code>lower__</code> as <code>low</code>, <code>er__</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>WordPiece Assignment Resources (Slide 22):</strong> Compare WordPiece against BPE using the <a href="https://huggingface.co/course/chapter6/6?fw=pt">Hugging Face WordPiece Chapter</a>, the <a href="https://arxiv.org/pdf/1609.08144v2.pdf">Google Neural Machine Translation WordPiece Paper (arXiv:1609.08144)</a>, and the <a href="https://ai.googleblog.com/2021/12/a-fast-wordpiece-tokenization-system.html">Google AI Fast WordPiece Blog Post</a>.</p>
+  </section>
+
+  <section id="sec-3" aria-labelledby="sec-3-h">
+    <h2 id="sec-3-h">3. Stopwords, Normalization, Stemming, and Lemmatization (Slides 23&ndash;37)</h2>
+    <ul>
+      <li><strong>Stopword Removal:</strong> Removing high-frequency function words (<code>the</code>, <code>of</code>, <code>and</code>, <code>to</code>) reduces index size, though phrases like <em>"to be or not to be"</em> or <em>"flights to Portland Maine"</em> require caution. Reference: <a href="https://www.ranks.nl/stopwords">Ranks.nl Multilingual Stopwords Lists</a>.</li>
+      <li><strong>Token Normalization:</strong> Maps variants to equivalence classes (<code>U.S.A.</code>/<code>USA</code>, <code>color</code>/<code>colour</code>, <code>r&eacute;sum&eacute;</code>/<code>resume</code>).</li>
+      <li><strong>Stemming vs. Lemmatization:</strong> Stemmers are evaluated on correctness, task efficiency, and compression, balancing <strong>over-stemming</strong> (<code>centennial</code>, <code>century</code>, <code>center</code> all reduced to <code>cent</code>) against <strong>under-stemming</strong> (<code>acquire</code> vs. <code>acquisition</code>). The <a href="https://tartarus.org/martin/PorterStemmer/">Porter Stemmer (1980)</a> uses suffix-stripping rules governed by word measure <span class="eq-inline" role="math" aria-label="m is greater than 0" data-allo-latex="m &gt; 0" data-allo-spoken="m is greater than 0"><math aria-label="m is greater than 0" alttext="m is greater than 0"><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> in form <span class="eq-inline" role="math" aria-label="open paren V C close paren raised to the plus power" data-allo-latex="(VC)^+" data-allo-spoken="open paren V C close paren raised to the plus power"><math aria-label="open paren V C close paren raised to the plus power" alttext="open paren V C close paren raised to the plus power"><msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>V</mi><mi>C</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo></msup></math></span>; the Krovetz Stemmer (1993) combines rules with a dictionary to output real words. <strong>Lemmatization</strong> uses morphological context and lexical databases like WordNet to recover true dictionary lemmas (<code>am, are, is</code> to <code>be</code>).</li>
+    </ul>
+  </section>
+
+  <section id="sec-4" aria-labelledby="sec-4-h">
+    <h2 id="sec-4-h">4. Phrases, N-Grams, Zipf's Law, and NLTK (Slides 38&ndash;51)</h2>
+    <p>An <strong>n-gram</strong> is a contiguous sequence of <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> words (unigram, bigram, trigram) generated by sliding a window of size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> across text. See the <a href="https://ai.googleblog.com/2006/08/all-our-n-gram-are-belong-to-you.html">Google Research N-Gram Announcement</a> and <a href="https://books.google.com/ngrams/">Google Books Ngram Viewer</a>.</p>
+    <h3>Zipf's Law (George Kingsley Zipf; Slides 42&ndash;43)</h3>
+    <p>Word frequency distributions are highly skewed: the two most common English words (<code>the</code> and <code>of</code>) account for roughly <span class="eq-inline" role="math" aria-label="10 percent sign" data-allo-latex="10\%" data-allo-spoken="10 percent sign"><math aria-label="10 percent sign" alttext="10 percent sign"><mrow><mn>10</mn><mi>%</mi></mrow></math></span> of all word occurrences. The frequency <span class="eq-inline" role="math" aria-label="f sub r" data-allo-latex="f_r" data-allo-spoken="f sub r"><math aria-label="f sub r" alttext="f sub r"><msub><mi>f</mi><mi>r</mi></msub></math></span> of the <span class="eq-inline" role="math" aria-label="r" data-allo-latex="r" data-allo-spoken="r"><math aria-label="r" alttext="r"><mi>r</mi></math></span>-th most common word is inversely proportional to its rank <span class="eq-inline" role="math" aria-label="r" data-allo-latex="r" data-allo-spoken="r"><math aria-label="r" alttext="r"><mi>r</mi></math></span>:</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="r times f sub r almost equals k long right double arrow r times P sub r almost equals c" data-allo-latex="r \times f_r \approx k \implies r \times P_r \approx c" data-allo-spoken="r times f sub r almost equals k long right double arrow r times P sub r almost equals c"><math aria-label="r times f sub r almost equals k long right double arrow r times P sub r almost equals c" alttext="r times f sub r almost equals k long right double arrow r times P sub r almost equals c" display="block" class="tml-display" style="display:block math;"><mrow><mi>r</mi><mo>×</mo><msub><mi>f</mi><mi>r</mi></msub><mo>≈</mo><mi>k</mi><mspace width="0.2778em"></mspace><mo stretchy="false">⟹</mo><mspace width="0.2778em"></mspace><mi>r</mi><mo>×</mo><msub><mi>P</mi><mi>r</mi></msub><mo>≈</mo><mi>c</mi></mrow></math></span></div>
+    <p>where <span class="eq-inline" role="math" aria-label="P sub r" data-allo-latex="P_r" data-allo-spoken="P sub r"><math aria-label="P sub r" alttext="P sub r"><msub><mi>P</mi><mi>r</mi></msub></math></span> is the probability of occurrence of the rank-<span class="eq-inline" role="math" aria-label="r" data-allo-latex="r" data-allo-spoken="r"><math aria-label="r" alttext="r"><mi>r</mi></math></span> word (often approximated as <span class="eq-inline" role="math" aria-label="r times P sub r equals 0.1" data-allo-latex="r \times P_r = 0.1" data-allo-spoken="r times P sub r equals 0.1"><math aria-label="r times P sub r equals 0.1" alttext="r times P sub r equals 0.1"><mrow><mi>r</mi><mo>×</mo><msub><mi>P</mi><mi>r</mi></msub><mo>=</mo><mn>0.1</mn></mrow></math></span>). For further illustration, see <a href="https://www.youtube.com/watch?v=fCn8zs912OE">Vsauce: The Zipf Mystery video</a> and the <a href="https://www.nltk.org/">Natural Language Toolkit (NLTK) homepage</a>. Always inspect tokenized output on small samples before indexing. <strong>Next Session:</strong> N-Gram and Language Models (Markov assumption and smoothing; submit Assignment 1; read Chapters 2 and 3 of Jurafsky).</p>
+  </section>
+
+  <section id="sec-5" aria-labelledby="sec-5-h">
+    <h2 id="sec-5-h">5. Morphology, Inflection, Cliticization, and Finite-State Transducers (Slides 52&ndash;63)</h2>
+    <p><strong>Morphology</strong> analyzes internal word structure into morphemes (stems and affixes: prefixes like <code>un-</code>, suffixes like <code>-s</code>, infixes like Tagalog <code>-um-</code>, and circumfixes like German <code>ge-...-t</code>). Words are formed through <strong>inflection</strong>, <strong>derivation</strong> (<code>computerize</code> to <code>computerization</code>), <strong>cliticization</strong>, and <strong>compounding</strong> (<code>baseball</code>, <code>desktop</code>). A <strong>Finite-State Transducer (FST)</strong> maps between surface strings and morphological lemmas/tags.</p>
+
+    <div class="table-wrap">
+      <table id="tab-inflection">
+        <caption><strong>Table 2.</strong> Regular vs. Irregular English Verb Inflection Classes (Slide 58).</caption>
+        <thead><tr><th scope="col">Form Class</th><th scope="col">Regular: walk</th><th scope="col">Regular: merge</th><th scope="col">Regular: try</th><th scope="col">Irregular: eat</th><th scope="col">Irregular: catch</th><th scope="col">Irregular: cut</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Stem</th><td>walk</td><td>merge</td><td>try</td><td>eat</td><td>catch</td><td>cut</td></tr>
+          <tr><th scope="row">-s form</th><td>walks</td><td>merges</td><td>tries</td><td>eats</td><td>catches</td><td>cuts</td></tr>
+          <tr><th scope="row">-ing participle</th><td>walking</td><td>merging</td><td>trying</td><td>eating</td><td>catching</td><td>cutting</td></tr>
+          <tr><th scope="row">Past / -ed</th><td>walked</td><td>merged</td><td>tried</td><td>ate / eaten</td><td>caught</td><td>cut</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table id="tab-clitics">
+        <caption><strong>Table 3.</strong> Common English Clitic Forms (Slide 60).</caption>
+        <thead><tr><th scope="col">Full Form</th><th scope="col">Clitic</th><th scope="col">Full Form</th><th scope="col">Clitic</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">am</th><td><code>'m</code></td><th scope="row">have</th><td><code>'ve</code></td></tr>
+          <tr><th scope="row">are</th><td><code>'re</code></td><th scope="row">has</th><td><code>'s</code></td></tr>
+          <tr><th scope="row">is</th><td><code>'s</code></td><th scope="row">had</th><td><code>'d</code></td></tr>
+          <tr><th scope="row">will</th><td><code>'ll</code></td><th scope="row">would</th><td><code>'d</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "documentTitle": "USM Cybersecurity Pathway Overview (Information Technology Career Cluster)",
+  "sourceUrl": "https://usm.maine.edu/early-college/wp-content/uploads/sites/283/2024/02/Cybersecurity-Pathway-1.pdf",
+  "generatedAt": "2026-12-18T06:48:06.587Z",
+  "unsignedReviewDraft": true,
+  "originalPdfBytes": 45084,
+  "remediatedPdfBytes": 128523,
+  "accessibleHtmlBytes": 8161,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 652,
+      "failedChecks": 211,
+      "passedRules": 1721,
+      "failedRules": 6
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 13469,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 38,
+    "incomplete": 0,
+    "details": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 2,
+    "uniqueExpressions": 2,
+    "attachedPdfAfCount": 2
+  },
+  "tableSummary": "2 HTML/PDF tables (Suggested Core Courses, Elective Possibilities) with explicit scope=\"col\" and scope=\"row\"",
+  "humanReviewNotes": "Reviewer spot-checks recommended: confirm repaired word spacing across all course descriptions (the original PDF lacked word spaces in text extraction) and verify placement test notes for MAT 108 and MAT 120.",
+  "qaPolishVerifiedAt": "2026-12-18T07:17:55.508Z",
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "findingCodes": []
+  }
+}

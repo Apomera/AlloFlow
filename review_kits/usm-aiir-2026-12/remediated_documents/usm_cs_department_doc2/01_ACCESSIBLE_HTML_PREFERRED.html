@@ -1,0 +1,374 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USM Department of Computer Science: COS 285 Data Structures Lecture 1 Introduction (Dr. Behrooz Mansouri, Fall 2023) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.3rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
+  .meta-grid p { margin: 0; }
+  .meta-link { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; margin: 0.5rem 0 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .total-row th, .total-row td { background: #f1f5f9; }
+  .doc-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1.25rem 0; }
+  .fig-box { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.86rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-inline { white-space: normal; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine · Department of Computer Science · AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <h1>COS 285: Data Structures – Lecture 1: Introduction (Fall 2023)</h1>
+  <div class="meta-grid">
+    <p><strong>Instructor:</strong> Dr. Behrooz Mansouri</p>
+    <p><strong>Email:</strong> <a href="mailto:behrooz.mansouri@maine.edu">behrooz.mansouri@maine.edu</a></p>
+    <p><strong>Instructor Website:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/">cs.usm.maine.edu/~behrooz.mansouri/</a></p>
+    <p><strong>Course Website:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/DS2023.html">cs.usm.maine.edu/~behrooz.mansouri/courses/DS2023.html</a></p>
+    <p><strong>Office &amp; Student Hours:</strong> Room 224 Science Building · Tue 10:00-11:00, Wed 16:15-17:15</p>
+    <p><strong>Additional Appointments:</strong> <a href="https://calendly.com/behrooz-mansouri">calendly.com/behrooz-mansouri</a></p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents (33 Slides Structured into 6 Accessible Sections)</h2>
+  <ol>
+    <li><a href="#part-1">1. Introduction to Data Structures &amp; the DIKW Hierarchy (Slides 2 to 5)</a></li>
+    <li><a href="#part-2">2. Data Types, Abstract Data Types, and Java OOP Foundations (Slides 6 to 17)</a></li>
+    <li><a href="#part-3">3. Course Overview, Data Structures Catalog, and Schedule (Slides 18 to 23)</a></li>
+    <li><a href="#part-4">4. Evaluation, Lab Grading, and Class Policies (Slides 24 to 27)</a></li>
+    <li><a href="#part-5">5. Contacting the Instructor, Classmates, and CS Computer Lab (Slides 28 to 30)</a></li>
+    <li><a href="#part-6">6. Discussion Question &amp; Next Lecture Preview (Slides 31 to 33)</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="part-1" aria-labelledby="part-1-h">
+  <h2 id="part-1-h">1. Introduction to Data Structures &amp; the DIKW Hierarchy (Slides 2 to 5)</h2>
+
+  <h3>Data Structure in Life (Slide 2)</h3>
+  <figure id="fig-life" class="doc-fig" aria-label="Slide 2 visual summary: Everyday analogies for data structures such as organized shelves, queues, and hierarchies">
+    <div class="fig-box">
+      <p><strong>Slide 2 Visual Summary:</strong> Introductory title slide illustrating everyday real-world examples of how items are organized for fast access and management (data structures in daily life).</p>
+    </div>
+    <figcaption><strong>Figure 1 (Slide 2).</strong> Real-world motivation for organizing data efficiently.</figcaption>
+  </figure>
+
+  <h3>What is a Data Structure? (Slide 3)</h3>
+  <ol>
+    <li>A data structure is a means of grouping a number of variables of different data types together into a single unit.</li>
+    <li>A data structure is any data representation and its associated operations.</li>
+    <li>A data structure is a storage that is used to store and organize data. It is a way of arranging data on a computer so that it can be accessed and updated efficiently.</li>
+  </ol>
+  <p><strong>Class Question:</strong> What is the simplest data structure you know?</p>
+
+  <h3>What is Data? The DIKW Pyramid (Slides 4 to 5)</h3>
+  <figure id="fig-dikw" class="doc-fig" aria-label="Slide 4 diagram summary: The DIKW Pyramid ascending from Data at the base to Information, Knowledge, and Wisdom at the apex">
+    <div class="fig-box">
+      <p><strong>Diagram Summary (DIKW Pyramid):</strong> A four-tier hierarchy rising from raw Data at the base, through Information and Knowledge, to Wisdom at the top. Each tier adds context, organization, and actionable insight.</p>
+    </div>
+    <figcaption><strong>Figure 2 (Slide 4).</strong> The Data, Information, Knowledge, Wisdom (DIKW) Pyramid.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Data:</strong> Raw representation, symbols, or signs. <em>Course Example:</em> 100%, 85%, 70%, ...</li>
+    <li><strong>Information:</strong> Processed data that is useful to answer questions (meaning of data in context; linked data). <em>Course Example:</em> Course grade: 100%, 85%, 70%, ...</li>
+    <li><strong>Knowledge:</strong> Organized information that can be acted upon. <em>Course Example:</em> If you have a grade above <span class="eq-inline" role="math" aria-label="93 percent sign" data-allo-latex="93\%" data-allo-spoken="93 percent sign"><math aria-label="93 percent sign" alttext="93 percent sign"><mrow><mn>93</mn><mi>%</mi></mrow></math></span>, you will get an A.</li>
+    <li><strong>Wisdom:</strong> Applied knowledge. <em>Course Example:</em> Spend enough time on the course to get an A.</li>
+  </ul>
+</section>
+
+<section id="part-2" aria-labelledby="part-2-h">
+  <h2 id="part-2-h">2. Data Types, Abstract Data Types, and Java OOP Foundations (Slides 6 to 17)</h2>
+
+  <h3>Data Type (DT) (Slide 6)</h3>
+  <p>A <strong>type</strong> is a collection of values:</p>
+  <ul>
+    <li>For example, the Boolean type consists of the values <code>true</code> and <code>false</code>.</li>
+    <li>The integers also form a type. An integer is a <em>simple type</em> because its values contain no subparts.</li>
+    <li>A bank account record will typically contain several pieces of data such as name, address, account number, and account balance. Such a record is an example of an <em>aggregate type</em> or <em>composite type</em>.</li>
+  </ul>
+  <p>A <strong>data type</strong> is a type together with a collection of operations to manipulate the type. For example, an integer variable is a member of the Integer data type, and addition is an example of an operation on the Integer data type.</p>
+
+  <h3>Abstract Data Type (ADT) (Slide 7)</h3>
+  <ul>
+    <li>One way to make code reusable is to encapsulate the data elements together with the methods that operate on that data.</li>
+    <li>The encapsulated data together with its methods is called an <strong>abstract data type (ADT)</strong>.</li>
+    <li>The data values stored in the ADT are hidden inside the circular wall.</li>
+    <li>A <strong>data structure</strong> is the implementation for an ADT.</li>
+  </ul>
+  <figure id="fig-adt" class="doc-fig" aria-label="Slide 7 diagram summary: Abstract Data Type encapsulation wall showing hidden internal data values accessed only through public methods">
+    <div class="fig-box">
+      <p><strong>Diagram Summary (ADT Encapsulation):</strong> Conceptual diagram depicting private data values enclosed inside a circular encapsulation barrier, with public methods forming the only permitted interface between external application code and the hidden internal state.</p>
+    </div>
+    <figcaption><strong>Figure 3 (Slide 7).</strong> Encapsulation of data and methods inside an Abstract Data Type (ADT).</figcaption>
+  </figure>
+
+  <h3>Interfaces (Slide 8)</h3>
+  <ul>
+    <li>A Java <code>interface</code> is a way to specify or describe an ADT to an application programmer.</li>
+    <li>A <code>class</code> provides one way to implement an ADT.</li>
+    <li>An interface is like a contract that tells the application programmer precisely what methods are available and describes the operations they perform.</li>
+    <li>To make use of these methods, someone else must have written a class that implements the interface by providing the code for these methods.</li>
+    <li>The interface tells the coder precisely what methods must be written, but it does not provide a detailed algorithm or prescription for how to write them.</li>
+  </ul>
+
+  <h3>Class Activity: Design the ATM Interface (Slides 9 to 10)</h3>
+  <p>An automated teller machine (ATM) enables a user to perform certain banking operations from a remote location. It must support the following operations:</p>
+  <ol>
+    <li>Verify a user's Personal Identification Number (PIN).</li>
+    <li>Allow the user to choose a particular account.</li>
+    <li>Withdraw a specified amount of money.</li>
+    <li>Display the result of an operation.</li>
+    <li>Display an account balance.</li>
+  </ol>
+  <p><strong>Note (Slide 10):</strong> Because only the method headings are shown in the interface specification, they are considered <em>abstract methods</em>.</p>
+
+  <h3>Declaring a Variable of an Interface Type (Slides 11 to 12)</h3>
+  <ul>
+    <li><strong>Can we instantiate an interface?</strong> No.</li>
+    <li><strong>Can we declare a variable that has an interface type?</strong> Yes. This is permitted if the variable references an object of a class type that implements the interface.</li>
+  </ul>
+  <pre><code>ATM ATM1 = new ATMbankAmerica(); // valid statement
+ATM ATM2 = new ATMforAllBanks(); // valid statement</code></pre>
+  <p>After these statements are executed, variable <code>ATM1</code> references an <code>ATMbankAmerica</code> object, and variable <code>ATM2</code> references an <code>ATMforAllBanks</code> object, while both <code>ATM1</code> and <code>ATM2</code> have declared type <code>ATM</code>.</p>
+
+  <h3>Superclass vs. Subclass (Slide 13)</h3>
+  <p>A <strong>subclass</strong> is a class derived from a <strong>superclass</strong>:</p>
+  <ul>
+    <li>It inherits the properties of the superclass and also contains attributes of its own.</li>
+    <li>To inherit from a class in Java, use the <code>extends</code> keyword.</li>
+    <li>Data fields inherited from a superclass such as <code>Computer</code> with <code>private</code> visibility can be accessed only within class <code>Computer</code>.</li>
+    <li>Because it is common for a subclass method to reference data fields declared in its superclass, Java provides a less restrictive visibility called <code>protected</code>.</li>
+    <li>A data field or method with <code>protected</code> visibility can be accessed in the class defining it, in any subclass of that class, or in any class in the same package.</li>
+  </ul>
+
+  <h3>Is-a vs. Has-a Relationships (Slide 14)</h3>
+  <ul>
+    <li><strong>Is-a relationship:</strong> Means that one class is a subclass of the other class. Achieved by extending a class (inheritance).</li>
+    <li><strong>Has-a relationship:</strong> Means that one class has the second class as an attribute. Achieved by declaring a data field in the class (composition).</li>
+  </ul>
+
+  <h3>Polymorphism (Slide 15)</h3>
+  <ul>
+    <li><strong>Polymorphism</strong> means "many forms" or "many shapes." It enables the JVM to determine at runtime which class in a hierarchy is referenced by a superclass variable or parameter.</li>
+    <li><strong>Method overloading:</strong> Creating a different method with the same name in the same class, with a different parameter list. Implements <em>compile-time polymorphism</em> and occurs between methods in the same class.</li>
+    <li><strong>Method overriding:</strong> Redefining a method in a subclass that already exists in the superclass. Implements <em>runtime polymorphism</em> and occurs between superclass and subclass.</li>
+  </ul>
+
+  <h3>Abstract Classes (Slides 16 to 17)</h3>
+  <p>An <strong>abstract class</strong> differs from an actual class (sometimes called a concrete class) in two respects:</p>
+  <ul>
+    <li>An abstract class cannot be instantiated.</li>
+    <li>An abstract class may declare abstract methods.</li>
+  </ul>
+  <p>Just as in an interface, an abstract method is declared through a method heading in the abstract class definition.</p>
+</section>
+
+<section id="part-3" aria-labelledby="part-3-h">
+  <h2 id="part-3-h">3. Course Overview, Data Structures Catalog, and Schedule (Slides 18 to 23)</h2>
+
+  <h3>Course Information (Slides 19 to 20)</h3>
+  <p><strong>Course Description:</strong> Basic abstract data types and their representations, fundamental algorithms, and algorithm analysis. Consideration is given to applications. Specific topics include linked structures, trees, searching and sorting, priority queues, graphs, and hashing. Course requirements include substantial programming.</p>
+  <p><strong>Course Outcomes:</strong> In this course, students will learn and demonstrate:</p>
+  <ul>
+    <li>An understanding of the operation and implementation of many important data structures and algorithms;</li>
+    <li>Use of mathematics to analyze and compare the performance of these data structures and algorithms; and</li>
+    <li>An understanding of the efficiency tradeoffs of these data structures and their most appropriate applications.</li>
+  </ul>
+  <p><strong>Prerequisites:</strong></p>
+  <ul>
+    <li>MAT 145 Discrete Mathematics I or MAT 152 Calculus A</li>
+    <li>COS 161 Algorithms in Programming (second course in Java programming)</li>
+  </ul>
+  <p><strong>Textbook:</strong> <em>Data Structures: Abstraction and Design Using Java</em>, Fourth Edition, by Elliot B. Koffman and Paul A. T. Wolfgang.</p>
+
+  <h3>Logical Data Collections vs. Physical Data Structures (Slides 21 to 22)</h3>
+  <div class="table-wrap">
+  <table id="tab-ds-catalog">
+    <caption><strong>Table 1 (Slide 22).</strong> Logical Data Collections and Physical Data Structures Covered in COS 285.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Category</th>
+        <th scope="col">Structures &amp; Implementations</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Logical Data Collections (ADTs)</th>
+        <td>List, Stack, Queue, Double Ended Queue, Set, Map (Dictionary), Priority Queue, Graph</td>
+      </tr>
+      <tr>
+        <th scope="row">Physical Data Structures (Linear &amp; Linked)</th>
+        <td>Array, Resizable Array, Deque, Ring Buffer, Linked List, Skip List</td>
+      </tr>
+      <tr>
+        <th scope="row">Physical Data Structures (Trees &amp; Heaps)</th>
+        <td>Binary Tree, AVL Tree, Red-Black Tree, AA Tree, Splay Tree, 2-3-4 Tree, B-Tree, Binary Heap, Binomial Heap, Fibonacci Heap, Leftist Tree</td>
+      </tr>
+      <tr>
+        <th scope="row">Physical Data Structures (Hashing &amp; Graphs)</th>
+        <td>Hash Table, Graph Adjacency Matrix, Graph Adjacency List</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Course Syllabus Schedule (Slide 23)</h3>
+  <div class="table-wrap">
+  <table id="tab-cos285-schedule">
+    <caption><strong>Table 2 (Slide 23).</strong> COS 285 Fall 2023 First-Half Schedule (August 28 through October 18).</caption>
+    <thead>
+      <tr>
+        <th scope="col">Date</th>
+        <th scope="col">Topic</th>
+        <th scope="col">Readings</th>
+        <th scope="col">Quiz</th>
+        <th scope="col">Assignment Released</th>
+        <th scope="col">Due</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">08/28</th><td>Introduction</td><td>Review Chapter 1</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">08/30</th><td>Efficiency</td><td>Section 2.1</td><td>Quiz 1</td><td>Assignment 1</td><td>None</td></tr>
+      <tr><th scope="row">09/04</th><td>Labor Day (No Class)</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">09/06</th><td>Simple Sorts, Comparable, Comparator (Lab 0)</td><td>Sec 8.1 to 8.4</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">09/11</th><td>Array Lists</td><td>Sec 2.2 to 2.4</td><td>None</td><td>Assignment 2</td><td>Assignment 1</td></tr>
+      <tr><th scope="row">09/13</th><td>Linked Lists (Lab 1)</td><td>Sec 2.5 to 2.6</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">09/18</th><td>Iterators</td><td>Sec 2.7 to 2.10</td><td>None</td><td>Assignment 3</td><td>Assignment 2</td></tr>
+      <tr><th scope="row">09/20</th><td>Stacks (Lab 2)</td><td>Sec 4.1 to 4.4</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">09/25</th><td>Queues</td><td>Sec 4.5 to 4.8</td><td>None</td><td>Assignment 4</td><td>Assignment 3</td></tr>
+      <tr><th scope="row">09/27</th><td>Binary Trees Terminology &amp; Properties (Lab 3)</td><td>Sec 6.1</td><td>Quiz 2</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">10/02</th><td>Binary Tree Traversals, Recursion</td><td>Sec 6.2 to 6.3</td><td>None</td><td>None</td><td>Assignment 4</td></tr>
+      <tr><th scope="row">10/05</th><td>Binary Search Trees (Lab 4)</td><td>Sec 6.4 to 6.5</td><td>None</td><td>Assignment 5</td><td>None</td></tr>
+      <tr><th scope="row">10/09</th><td>Fall Break (No Class)</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">10/11</th><td>Tree Iterators (Lab 5)</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+      <tr><th scope="row">10/16</th><td>Review</td><td>None</td><td>None</td><td>None</td><td>Assignment 5</td></tr>
+      <tr><th scope="row">10/18</th><td>Midterm</td><td>None</td><td>None</td><td>None</td><td>None</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="part-4" aria-labelledby="part-4-h">
+  <h2 id="part-4-h">4. Evaluation, Lab Grading, and Class Policies (Slides 24 to 27)</h2>
+
+  <h3>Course Evaluation (Slide 24)</h3>
+  <ul>
+    <li>Assignments may be done in teams of two students. Students are not allowed to change teammates.</li>
+    <li>Class activities are done in groups of 3 with one submission per group.</li>
+    <li>Class activities are done only in class; missing class means a missing grade for that class activity.</li>
+    <li>This is a 4-credit course; 12 hours of studying per week is expected.</li>
+  </ul>
+  <div class="table-wrap">
+  <table id="tab-cos285-eval">
+    <caption><strong>Table 3 (Slide 24).</strong> COS 285 Course Grade Weights.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Component</th>
+        <th scope="col">Weight</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Class Activities</th><td>5%</td></tr>
+      <tr><th scope="row">Quizzes</th><td>5%</td></tr>
+      <tr><th scope="row">Assignments</th><td>20%</td></tr>
+      <tr><th scope="row">Labs</th><td>20%</td></tr>
+      <tr><th scope="row">Midterm</th><td>20%</td></tr>
+      <tr><th scope="row">Final</th><td>30%</td></tr>
+      <tr class="total-row"><th scope="row">Total</th><td><strong>100%</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Lab Grading (Slide 25)</h3>
+  <ul>
+    <li>The main goal of the course lab is to practice teamwork.</li>
+    <li>Students are individually graded based on their contribution to the project; each member is responsible only for their assigned task.</li>
+    <li>All labs are designed to be finished in lab time; however, for a few labs, students can submit their code by the end of the day.</li>
+    <li>Missing a lab results in a missing grade; students are not allowed to switch lab sections.</li>
+    <li>Use of any online resources is prohibited in the labs; using them will result in a plagiarism penalty.</li>
+  </ul>
+
+  <h3>Class Policies (Slides 26 to 27)</h3>
+  <ul>
+    <li>More than 3 absences will lead to elimination from the class (grade of "L").</li>
+    <li>Late submission policy (within 48 hours): 20% deduction.</li>
+    <li>All labs are completed in person and in groups; missing a lab results in a 0 for that lab.</li>
+    <li>No late arrivals (especially for labs); a late arrival counts as an absence.</li>
+    <li>No phones and no laptops at any time during lecture.</li>
+    <li>Plagiarism results in a grade of F and will be handled according to University of Southern Maine policies.</li>
+  </ul>
+  <p><strong>Policy Note (Slide 27):</strong> Class policies are not negotiable.</p>
+</section>
+
+<section id="part-5" aria-labelledby="part-5-h">
+  <h2 id="part-5-h">5. Contacting the Instructor, Classmates, and CS Computer Lab (Slides 28 to 30)</h2>
+
+  <h3>Contacting the Instructor (Slide 28)</h3>
+  <ul>
+    <li><strong>Instructor:</strong> Behrooz Mansouri (<a href="mailto:behrooz.mansouri@maine.edu">behrooz.mansouri@maine.edu</a>)</li>
+    <li><strong>Faculty Website:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/">Dr. Behrooz Mansouri Faculty Homepage</a></li>
+    <li><strong>Course Website:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/DS2023.html">COS 285 Data Structures Course Website (Fall 2023)</a></li>
+    <li><strong>Student Meeting Hours:</strong> Tuesday 10:00 to 11:00 and Wednesday 16:15 to 17:15, Room 224 Science Building</li>
+    <li><strong>Meeting at Other Times:</strong> <a href="https://calendly.com/behrooz-mansouri">Schedule Office Hours with Dr. Mansouri (Calendly)</a></li>
+    <li><strong>Email Subject Format:</strong> <code>DS-MainMessage</code> (for example, <code>DS-Question About Assignment 1</code>)</li>
+    <li><strong>Email Response Guidelines:</strong> Emails are answered primarily during student hours. Emails sent after 4:00 PM are answered by the next day at the earliest; emails sent after Friday noon are answered by Monday at the earliest. Keep emails to two paragraphs or fewer.</li>
+  </ul>
+
+  <h3>Contacting Classmates (Slide 29)</h3>
+  <p>A course Slack channel is provided for student communication (invite link listed in original slide 29).</p>
+
+  <h3>Computer Science Computer Lab (Slide 30)</h3>
+  <p>Quick Guide to the Computer Science Computer Lab in 103 Science Building:</p>
+  <ul>
+    <li>Linux, Windows, and Mac computers available.</li>
+    <li>Shared networked file storage.</li>
+    <li>Accounts are maintained as long as you remain a student.</li>
+    <li>Your login ID (username) and password match your normal USM Gmail login and password (use the portion before <code>@maine.edu</code>).</li>
+  </ul>
+</section>
+
+<section id="part-6" aria-labelledby="part-6-h">
+  <h2 id="part-6-h">6. Discussion Question &amp; Next Lecture Preview (Slides 31 to 33)</h2>
+
+  <h3>Discussion Question: Building an Online Ordered Collection (Slide 31)</h3>
+  <p>Starting with an initially empty collection, add <span class="eq-inline" role="math" aria-label="N" data-allo-latex="N" data-allo-spoken="N"><math aria-label="N" alttext="N"><mi>N</mi></math></span> items while maintaining the collection in sorted order as each item is added.</p>
+  <ul>
+    <li>Which data structure would be faster for this problem: an array list or a linked list?</li>
+    <li>How much faster?</li>
+    <li>Why?</li>
+  </ul>
+
+  <h3>Next Lecture: Efficiency of Data Structures and Algorithms (Slides 32 to 33)</h3>
+  <ul>
+    <li><strong>Topic:</strong> How can we measure efficiency of algorithms? Big-O Notation (for example, <span class="eq-inline" role="math" aria-label="O of n" data-allo-latex="O(n)" data-allo-spoken="O of n"><math aria-label="O of n" alttext="O of n"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> and <span class="eq-inline" role="math" aria-label="O of open paren n squared close paren" data-allo-latex="O(n^2)" data-allo-spoken="O of open paren n squared close paren"><math aria-label="O of open paren n squared close paren" alttext="O of open paren n squared close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>).</li>
+    <li><strong>Quiz:</strong> Chapter 1 (first 10 minutes of next class).</li>
+    <li><strong>To Do:</strong> Reading Chapter 1 (3 hours); search and learn about GitHub (3 hours).</li>
+  </ul>
+</section>
+</main>
+
+
+</body></html>

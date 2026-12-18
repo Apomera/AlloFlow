@@ -1,0 +1,50 @@
+{
+  "documentTitle": "COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants",
+  "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS160_22/Lecture%203.pdf",
+  "generatedAt": "2026-12-18T08:16:58.210Z",
+  "unsignedReviewDraft": true,
+  "slideCount": 28,
+  "originalPdfBytes": 588731,
+  "remediatedPdfBytes": 280014,
+  "accessibleHtmlBytes": 17853,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 47175,
+      "failedChecks": 112,
+      "passedRules": 1720,
+      "failedRules": 7
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 39449,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 38,
+    "incomplete": 1
+  },
+  "stage1Qa": {
+    "overallStatus": "ready_for_human_qa",
+    "failCount": 0,
+    "warnCount": 1,
+    "codes": [
+      "warn:possible-multicolumn-fragmentation"
+    ]
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 3,
+    "attachedPdfAfCount": 3
+  },
+  "humanReviewNotes": "Reviewer spot-checks recommended: confirm visual-only screenshot/output slides against the original PDF and verify Java code block formatting."
+}

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 1 - Introduction</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.68rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.25rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
+  h3 { font-size: 1.05rem; color: #1e293b; margin-top: 1.2rem; }
+  .subtitle { font-size: 0.92rem; color: #334155; margin: 0.2rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc li { margin-bottom: 0.4rem; }
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.88rem; color: #0b2545; font-weight: 700; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .eq-block { margin: 0.85rem 0; padding: 0.5rem 0.75rem; background: #f8fafc; border-left: 3px solid #0f766e; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
+  blockquote { border-left: 3px solid #94a3b8; margin: 0.9rem 0; padding: 0.25rem 1rem; color: #334155; font-style: italic; }
+  pre { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.8rem 1rem; overflow-x: auto; white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: none; padding: 0; }
+  footer { margin-top: 2.2rem; padding-top: 0.9rem; border-top: 1px solid #cbd5e1; font-size: 0.85rem; color: #475569; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    .skip-link { display: none; }
+    table { page-break-inside: auto; }
+    tr, .callout, pre { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Fall 2022 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Introduction to Information Retrieval: Session 1 - Introduction</h1>
+  <p class="subtitle">Instructor: Behrooz Mansouri &middot; Course: Introduction to Information Retrieval &middot; Session 1: Introduction (46 Lecture Slides)</p>
+  <p class="subtitle">Original Slide Deck: <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%201%20-%20Introduction.pdf">USM CS Course Slides (Session 1: Introduction PDF)</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-course">1. Course Overview, Grading, and Resources (Slides 1-11)</a></li>
+    <li><a href="#sec-what-is-ir">2. What Is Information Retrieval? (Slides 12-24)</a></li>
+    <li><a href="#sec-system-eval">3. IR Systems, Terminology, Precision, and Recall (Slides 25-35)</a></li>
+    <li><a href="#sec-history">4. History of Information Retrieval and Big Issues (Slides 36-46)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-course" aria-labelledby="h-course">
+    <h2 id="h-course">1. Course Overview, Grading, and Resources (Slides 1-11)</h2>
+    <h3>Motivation: Finding Answers to Information Needs (Slides 2-3)</h3>
+    <p>Lost in a corridor looking for Payson Smith 41: our information need is finding the classroom, and we search by asking people, searching online, or reading wall signs. The main goal of this course is to help people find the answer to their information needs.</p>
+    <blockquote><p>"The only thing that you absolutely have to know, is the location of the library."</p></blockquote>
+
+    <h3>Course Description &amp; Learning Outcomes (Slides 4-6)</h3>
+    <p>An introduction to the theories and implementation techniques used in modern search engines. Students develop their own search engines in Python using available information retrieval (IR) toolkits, covering Boolean, vector space, probabilistic, and neural IR models, search result evaluation, and text processing (NLP).</p>
+    <ul>
+      <li>Describe the different information retrieval models.</li>
+      <li>Analyze the performance of an information retrieval system.</li>
+      <li>Design and implement real applications using information retrieval.</li>
+      <li>Apply clustering and classification techniques to a corpus of texts.</li>
+      <li>Understand and apply neural information retrieval models.</li>
+    </ul>
+    <p><strong>Email Policy:</strong> Email Dr. Mansouri (<a href="mailto:behrooz.mansouri@maine.edu">behrooz.mansouri@maine.edu</a>) to join the class email list. Use the subject prefix <code>IRCourse-Main Message</code> (for example, <code>IRCourse-Assignment1, Question 2 is not clear</code>).</p>
+
+    <h3>Course Organization, Grading, Mud Cards, and Schedule (Slides 7-9)</h3>
+    <p>This is a project-based course with no final exam. All 5 assignments and the 3-part project are coded in Python. Office hours are Tuesdays and Thursdays, 10:00 to 11:00 AM. Course schedule and materials are posted on the <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/IR2022.html">Fall 2022 IR Course Schedule Page</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Table 1.1. Course Grading Breakdown and Policies</caption>
+        <thead>
+          <tr><th scope="col">Component</th><th scope="col">Weight</th><th scope="col">Details</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">5 Assignments</th><td class="num">40%</td><td>8% per assignment; coded in Python.</td></tr>
+          <tr><th scope="row">Project Part 1</th><td class="num">10%</td><td>First milestone of the semester search engine project.</td></tr>
+          <tr><th scope="row">Project Part 2</th><td class="num">25%</td><td>Second milestone of the semester search engine project.</td></tr>
+          <tr><th scope="row">Project Part 3</th><td class="num">25%</td><td>Final milestone of the semester search engine project.</td></tr>
+          <tr><th scope="row">Mud Cards (Extra Credit)</th><td class="num">+5%</td><td>After each session, submit a summary paragraph, most interesting point, confusing items to revisit, and any other questions.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Course Policies:</strong> Late submissions are accepted up to 48 hours past the deadline with a 20% penalty. Grade disputes must be raised within one week. Academic dishonesty carries harsh penalties. Ask assignment or project questions at least 24 hours before the deadline, and provide specific diagnostic details rather than generic messages such as "My code is not working, I don't know why."</p>
+
+    <h3>Course Textbooks and Toolkits (Slide 10)</h3>
+    <ul>
+      <li><em>Introduction to Information Retrieval</em> by Manning, Raghavan, and Schuetze (2008): <a href="https://nlp.stanford.edu/IR-book/information-retrieval-book.html">Stanford IR Book Online</a>.</li>
+      <li><em>Search Engines: Information Retrieval in Practice</em> by Croft, Metzler, and Strohman (2009): <a href="http://ciir.cs.umass.edu/irbook/">UMass CIIR Search Engines Book</a>.</li>
+      <li><a href="https://github.com/terrier-org/ecir2021tutorial">PyTerrier ECIR 2021 Tutorial on GitHub</a>.</li>
+      <li><a href="https://huggingface.co/course/chapter1/1">Hugging Face NLP Course (Chapter 1)</a>.</li>
+      <li>Additional research papers announced via the USM course portal.</li>
+    </ul>
+  </section>
+
+  <section id="sec-what-is-ir" aria-labelledby="h-what-is-ir">
+    <h2 id="h-what-is-ir">2. What Is Information Retrieval? (Slides 12-24)</h2>
+    <h3>Foundational Definitions (Slides 12-16)</h3>
+    <ul>
+      <li><strong>Gerard Salton (1968):</strong> "Information retrieval is a field concerned with the structure, analysis, organization, storage, searching, and retrieval of information."</li>
+      <li><strong>Christopher Manning (2009):</strong> "Information retrieval (IR) is finding material (usually documents) of an unstructured nature (usually text) that satisfies an information need from within large collections (usually stored on computers)."</li>
+      <li><strong>Behrooz Mansouri:</strong> "Retrieving information for the user so that by using the information, the user can answer the information need they have in mind."</li>
+    </ul>
+    <p>IR systems combine <strong>Information</strong> (distinguished from raw data and knowledge), <strong>Retrieval</strong> (distinguished from creation), and <strong>Systems</strong> (an automated part of a human process).</p>
+
+    <h3>The DIKW Pyramid and Information Types (Slides 17-20)</h3>
+    <ul>
+      <li><strong>Data:</strong> Raw representation, symbols, or signs (example: 100%, 85%, 70%).</li>
+      <li><strong>Information:</strong> Processed data useful to answer questions in context (example: course grades 100%, 85%, 70%).</li>
+      <li><strong>Knowledge:</strong> Organized information that can be acted upon (example: a grade above 93% earns an A).</li>
+      <li><strong>Wisdom:</strong> Applied knowledge (example: spend enough time on the course to earn an A).</li>
+    </ul>
+    <p><strong>Information Types:</strong> Text, Image, People, Table, Video, Geographic, and Audio. <strong>Retrieval Tasks:</strong> Known-item search (find Walmart in Portland), answer seeking (is Portland the largest city in Maine?), learning about something (planning a vacation in Portland), and learning where to do something (where to rent a boat in Portland).</p>
+
+    <h3>Comparing Databases (Data Retrieval) vs. Information Retrieval (Slides 21-24)</h3>
+    <div class="table-wrap">
+      <table>
+        <caption>Table 1.2. Comparison of Database Systems (Data Retrieval) and Information Retrieval</caption>
+        <thead>
+          <tr><th scope="col">Dimension</th><th scope="col">Database (Data Retrieval)</th><th scope="col">Information Retrieval (IR)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Data Structure</th><td>Structured data with well-defined schema</td><td>Mostly unstructured natural language text (also XML, HTML)</td></tr>
+          <tr><th scope="row">Query</th><td>Unambiguous formal query</td><td>Imprecise natural language query</td></tr>
+          <tr><th scope="row">Result</th><td>Exact and correct (a single erroneous object means total failure)</td><td>Relevant or not relevant (small inaccuracies may go unnoticed)</td></tr>
+          <tr><th scope="row">Interaction</th><td>Single query</td><td>Sequence of iterative interactions and sense-making</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Iterative Search &amp; Sense-Making (Brenda Dervin, 1980s):</strong> Users translate an information need into a query, retrieve results, browse, and refine their understanding through sense-making, because searchers often do not initially know the exact problem, what information is needed, or how to ask for it.</p>
+  </section>
+
+  <section id="sec-system-eval" aria-labelledby="h-system-eval">
+    <h2 id="h-system-eval">3. IR Systems, Terminology, Precision, and Recall (Slides 25-35)</h2>
+    <h3>Core IR Architecture &amp; Terminology (Slides 25-29)</h3>
+    <p>Users with information needs formulate queries submitted to a retrieval system over a document collection to obtain ranked search results. Evaluation protocols pair ranked results with assessor relevance judgments to compute effectiveness measures.</p>
+    <ul>
+      <li><strong>Information Need:</strong> The subject the user desires to know more about.</li>
+      <li><strong>Query:</strong> What the user conveys to the computer to communicate the information need.</li>
+      <li><strong>Document:</strong> The retrieval unit (web page, email, paper, or text message).</li>
+      <li><strong>Collection:</strong> The group of documents searched over.</li>
+      <li><strong>Efficiency:</strong> How fast a search system responds (response time, speed).</li>
+      <li><strong>Effectiveness:</strong> How well a system returns relevant search results (quality), measured via Precision and Recall.</li>
+    </ul>
+
+    <h3>Precision, Recall, and Worked Comparison (Slides 30-35)</h3>
+    <p><strong>Precision</strong> is the fraction of returned results that are relevant. <strong>Recall</strong> is the fraction of relevant documents in the collection that are returned. Perfect recall is trivial by retrieving everything, while high precision is easy by retrieving only one very likely relevant document. For the example query "Portland Housing" (4 relevant documents in the collection, top 5 returned):</p>
+    <ul>
+      <li>IR System 1: <span class="eq-inline" role="math" aria-label="Recall sub 1 equals two fourths" data-allo-latex="\mathrm{Recall}_1 = \frac{2}{4}" data-allo-spoken="Recall sub 1 equals two fourths"><math aria-label="Recall sub 1 equals two fourths" alttext="Recall sub 1 equals two fourths" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mpadded lspace="0"><mi>Recall</mi></mpadded><mn>1</mn></msub><mo>=</mo><mfrac><mn>2</mn><mn>4</mn></mfrac></mrow></math></span> and <span class="eq-inline" role="math" aria-label="Precision sub 1 equals two fifths" data-allo-latex="\mathrm{Precision}_1 = \frac{2}{5}" data-allo-spoken="Precision sub 1 equals two fifths"><math aria-label="Precision sub 1 equals two fifths" alttext="Precision sub 1 equals two fifths" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mpadded lspace="0"><mi>Precision</mi></mpadded><mn>1</mn></msub><mo>=</mo><mfrac><mn>2</mn><mn>5</mn></mfrac></mrow></math></span>.</li>
+      <li>IR System 2: <span class="eq-inline" role="math" aria-label="Recall sub 2 equals one fourth" data-allo-latex="\mathrm{Recall}_2 = \frac{1}{4}" data-allo-spoken="Recall sub 2 equals one fourth"><math aria-label="Recall sub 2 equals one fourth" alttext="Recall sub 2 equals one fourth" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mpadded lspace="0"><mi>Recall</mi></mpadded><mn>2</mn></msub><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></mrow></math></span> and <span class="eq-inline" role="math" aria-label="Precision sub 2 equals one fifth" data-allo-latex="\mathrm{Precision}_2 = \frac{1}{5}" data-allo-spoken="Precision sub 2 equals one fifth"><math aria-label="Precision sub 2 equals one fifth" alttext="Precision sub 2 equals one fifth" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mpadded lspace="0"><mi>Precision</mi></mpadded><mn>2</mn></msub><mo>=</mo><mfrac><mn>1</mn><mn>5</mn></mfrac></mrow></math></span>.</li>
+    </ul>
+    <div class="table-wrap">
+      <table>
+        <caption>Table 1.3. Recall and Precision Across Top-10 Ranks for Two IR Systems on the Same Query (Slides 32-34)</caption>
+        <thead>
+          <tr><th scope="col">Rank</th><th scope="col">System 1 Recall</th><th scope="col">System 1 Precision</th><th scope="col">System 2 Recall</th><th scope="col">System 2 Precision</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1</th><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.25</td><td class="num">1.00</td></tr>
+          <tr><th scope="row">2</th><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.25</td><td class="num">0.50</td></tr>
+          <tr><th scope="row">3</th><td class="num">0.00</td><td class="num">0.00</td><td class="num">0.25</td><td class="num">0.33</td></tr>
+          <tr><th scope="row">4</th><td class="num">0.25</td><td class="num">0.25</td><td class="num">0.50</td><td class="num">0.50</td></tr>
+          <tr><th scope="row">5</th><td class="num">0.50</td><td class="num">0.40</td><td class="num">0.50</td><td class="num">0.40</td></tr>
+          <tr><th scope="row">6</th><td class="num">0.50</td><td class="num">0.33</td><td class="num">0.75</td><td class="num">0.50</td></tr>
+          <tr><th scope="row">7</th><td class="num">0.50</td><td class="num">0.29</td><td class="num">0.75</td><td class="num">0.43</td></tr>
+          <tr><th scope="row">8</th><td class="num">0.75</td><td class="num">0.38</td><td class="num">0.75</td><td class="num">0.38</td></tr>
+          <tr><th scope="row">9</th><td class="num">0.75</td><td class="num">0.33</td><td class="num">1.00</td><td class="num">0.44</td></tr>
+          <tr><th scope="row">10</th><td class="num">1.00</td><td class="num">0.40</td><td class="num">1.00</td><td class="num">0.40</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Task Orientation (Slide 35):</strong> <em>Recall-oriented</em> tasks seek as many relevant documents as possible; <em>precision-oriented</em> tasks seek a few high-quality relevant documents at the top of the ranking.</p>
+  </section>
+
+  <section id="sec-history" aria-labelledby="h-history">
+    <h2 id="h-history">4. History of Information Retrieval and Big Issues (Slides 36-46)</h2>
+    <h3>From Memex (1945) to Neural IR (Slides 36-40)</h3>
+    <p>In 1945, Vannevar Bush described the hypothetical <strong>Memex</strong> ("memory extender") in <em>The Atlantic Monthly</em> ("As We May Think"), envisioning mechanized microfilm storage with associative trail codes that inspired hypertext and the World Wide Web. Reference videos: <a href="https://www.youtube.com/watch?v=c539cK58ees">Memex Animation Part 1 (YouTube)</a> and <a href="https://www.youtube.com/watch?v=pW4SS_9nXyo">Memex Animation Part 2 (YouTube)</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>Table 1.4. Historical Milestones in Information Retrieval (Slide 39)</caption>
+        <thead>
+          <tr><th scope="col">Era</th><th scope="col">Key Milestones and Systems</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1945</th><td>Vannevar Bush proposes Memex.</td></tr>
+          <tr><th scope="row">1950s</th><td>Calvin Mooers coins "information retrieval"; Cranfield experiments by Cyril W. Cleverdon (1956).</td></tr>
+          <tr><th scope="row">1960s</th><td>Boolean IR; Gerard Salton develops the SMART system (Vector Space Model, relevance feedback, Rocchio classification).</td></tr>
+          <tr><th scope="row">1970s-1980s</th><td>Vector Space Model (VSM) for automatic indexing (1971); TF-IDF term weighting.</td></tr>
+          <tr><th scope="row">1990s</th><td><a href="https://trec.nist.gov/">TREC (NIST)</a>, FIRE, Yahoo!, Okapi BM25, PageRank, and Google.</td></tr>
+          <tr><th scope="row">2000s</th><td>Google News; <a href="https://www.clef-initiative.eu/">CLEF Multilingual Evaluation Initiative</a>.</td></tr>
+          <tr><th scope="row">2010s-2020s</th><td>Word2Vec, Neural IR, BERT, and ColBERT; web growth tracked by <a href="https://www.statista.com/">Statista</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Big Issues in IR, Search Engines, and Next Session (Slides 41-46)</h3>
+    <ul>
+      <li><strong>Relevance &amp; Vocabulary Mismatch:</strong> Exact matching (databases or <code>grep</code>) fails when users and authors name the same concept differently. Topical relevance also differs from user-oriented relevance.</li>
+      <li><strong>Evaluation &amp; Information Needs:</strong> Designing sound evaluation measures and interactive interfaces so users can express evolving needs.</li>
+      <li><strong>Search Engines:</strong> Practical application of IR techniques at scale; open-source search engines include Lucene, Lemur, Galago, and Terrier (PyTerrier).</li>
+      <li><strong>Next Session (Python Refresher):</strong> Review the <a href="https://docs.python.org/3/tutorial/">Official Python 3 Tutorial</a> and Google Colab Notebooks Getting Started guide.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <p>Accessible HTML and PDF/UA-2 rebuild generated by AlloFlow from USM Department of Computer Science Fall 2022 lecture slides using local Temml 0.14.1 and Speech Rule Engine 4.1.5 semantic math processing. Unsigned working draft held for human review.</p>
+</footer>
+</body>
+</html>

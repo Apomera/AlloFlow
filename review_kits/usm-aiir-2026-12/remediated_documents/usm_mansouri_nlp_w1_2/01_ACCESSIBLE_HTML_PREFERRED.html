@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natural Language Processing: Session 2, Python Refresher</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.68rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.26rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
+  h3 { font-size: 1.06rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  figure { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-size: 0.88rem; }
+  figcaption { margin-top: 0.6rem; color: #1e293b; border-top: 1px solid #e2e8f0; padding-top: 0.5rem; }
+  .eq-block { margin: 0.9rem 0; padding: 0.6rem 0.9rem; background: #f8fafc; border-left: 3px solid #0b2545; text-align: center; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.85rem 1rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; line-height: 1.45; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Natural Language Processing (Spring 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Natural Language Processing: Session 2, Python Refresher</h1>
+  <p class="meta"><strong>Instructor:</strong> Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine</p>
+  <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%202%20-%20Python%20Refresher.pdf">USM NLP Session 2 Slides PDF</a> (USM Natural Language Processing (Spring 2023, Session 2, 13 slides))</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Session Recap and Google Colaboratory (Slides 1-4)</a></li>
+    <li><a href="#sec-2">2. Hands-On Python and Data Processing Exercises (Slides 5-8)</a></li>
+    <li><a href="#sec-3">3. Web Crawling, Internet Archive, and Stack Exchange (Slides 9-13)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-1" aria-labelledby="sec-1-h">
+    <h2 id="sec-1-h">1. Session Recap and Google Colaboratory (Slides 1&ndash;4)</h2>
+    <p>Session 1 introduced what NLP is, why natural language ambiguity makes NLP challenging, and core NLP tasks. Session 2 refreshes Python programming in <strong>Google Colaboratory (Colab)</strong>:</p>
+    <ul>
+      <li>Executable notebook documents stored in Google Drive or GitHub, composed of code, text, and image cells.</li>
+      <li>Connects directly to a cloud-based Python runtime with no local setup required, supporting built-in code snippets and interactive debugging.</li>
+    </ul>
+  </section>
+
+  <section id="sec-2" aria-labelledby="sec-2-h">
+    <h2 id="sec-2-h">2. Hands-On Python and Data Processing Exercises (Slides 5&ndash;8)</h2>
+    <h3>Exercise 1: Core Python Control Flow, Lists, and Dictionaries</h3>
+    <ol>
+      <li>Print all odd integers in the range <span class="eq-inline" role="math" aria-label="open bracket 0 comma 100 close bracket" data-allo-latex="[0, 100]" data-allo-spoken="open bracket 0 comma 100 close bracket"><math aria-label="open bracket 0 comma 100 close bracket" alttext="open bracket 0 comma 100 close bracket"><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>100</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math></span>.</li>
+      <li>Write a function returning the summation of even numbers in an inclusive range <code>(start, end)</code>.</li>
+      <li>Create an empty list, append 10 random integers in <span class="eq-inline" role="math" aria-label="open bracket 1 comma 100 close bracket" data-allo-latex="[1, 100]" data-allo-spoken="open bracket 1 comma 100 close bracket"><math aria-label="open bracket 1 comma 100 close bracket" alttext="open bracket 1 comma 100 close bracket"><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>1</mn><mo separator="true">,</mo><mn>100</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math></span>, print the maximum and minimum values, sort the list, randomly shuffle it, and test running the sort step with "Run the focused cell".</li>
+      <li>Given dictionary <code>{'a': 1, 'd': 4, 'b': 2, 'c': 3}</code>, sort by keys, sort by values in descending order, and add <code>{'e': 5}</code>.</li>
+    </ol>
+    <h3>Exercise 2: String Analysis, File I/O, and NLTK Stopwords</h3>
+    <p>Copy the first three sentences from the TF-IDF Wikipedia article, test toggling debugger mode with <code>!pdb on</code> and <code>!pdb off</code>, count total words and unique words, find the most frequent word, verify identical results reading from <code>TFIDF.txt</code>, and remove stopwords using NLTK to observe the new most frequent word.</p>
+    <h3>Exercise 3: Tabular Data with pandas</h3>
+    <p>Install pandas (<code>!pip install pandas</code>), load <code>quotes.tsv</code>, and compute: (a) number of quotes by Alexandre Dumas, (b) author with the longest quote by word count, (c) authors whose quotes contain the word "one", and (d) most and least frequent words across all quotes.</p>
+    <h3>Exercise 4: XML Parsing with Stack Exchange Posts</h3>
+    <p>Load <code>Posts_Coffee.xml</code> (a snapshot of <a href="https://coffee.stackexchange.com/">Coffee Stack Exchange</a>) using the <a href="https://github.com/ARQMath/ARQMathCode/blob/master/Entity_Parser_Record/post_parser_record.py">ARQMathCode Post Parser Record script on GitHub</a>. Compute: (a) total questions and answers, (b) questions with accepted answers, (c) highest and lowest question scores, (d) average answer word count, and (e) year with the highest post volume.</p>
+  </section>
+
+  <section id="sec-3" aria-labelledby="sec-3-h">
+    <h2 id="sec-3-h">3. Web Crawling, Internet Archive, and Stack Exchange (Slides 9&ndash;13)</h2>
+    <p><strong>Web Crawling (Web Scraping):</strong> Automated collection of web data for research, price comparison, news aggregation, or search engine indexing. Command-line tools include <code>wget</code>, <code>curl</code>, and <code>scrapy</code> on Linux and Windows; Python libraries include <code>BeautifulSoup</code>, <code>Scrapy</code>, and <code>Selenium</code>.</p>
+    <ul>
+      <li><strong>The Internet Archive (founded 1996):</strong> Offers the Wayback Machine, Digital Library, Audio Archive (over 4 million recordings), Video Archive, and Software Collection.</li>
+      <li><strong>Stack Exchange Network:</strong> Community Q&amp;A sites spanning programming (Stack Overflow), mathematics, physics, and languages. Browse the <a href="https://stackexchange.com/sites">Stack Exchange Sites Directory</a> and download public XML dumps from the <a href="https://archive.org/download/stackexchange">Internet Archive Stack Exchange Data Dump</a>.</li>
+    </ul>
+    <p><strong>Next Session:</strong> Regular Expressions and Finite State Automata (read Chapter 2 of Jurafsky and Martin).</p>
+  </section>
+
+</main>
+</body>
+</html>

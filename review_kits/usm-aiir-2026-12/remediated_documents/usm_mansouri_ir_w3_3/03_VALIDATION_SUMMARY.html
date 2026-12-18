@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation Summary: Introduction to Information Retrieval: Session 15 - Learning to Rank (Fall 2022)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  thead th { background: #eef2ff; color: #0b2545; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> <em>Introduction to Information Retrieval: Session 15 - Learning to Rank (Fall 2022)</em> (Dr. Behrooz Mansouri, University of Southern Maine)</p>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Check</th><th scope="col">Original Slide Deck PDF</th><th scope="col">AlloFlow Accessible Rebuild (PDF/UA-2 &amp; HTML)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">veraPDF PDF/UA-2 Compliance</th><td>Non-compliant (<code>compliant: false</code>)</td><td><strong>Compliant (<code>compliant: true</code>)</strong></td></tr>
+          <tr><th scope="row">veraPDF PDF/UA-2 Failed Checks</th><td>1,968 failed (7 rules; 3,012 passed)</td><td><strong>0 failed</strong> (0 rules; 38,702 passed)</td></tr>
+          <tr><th scope="row">Local Temml 0.14.1 + SRE 4.1.5 MathML /AF</th><td>0 tagged formulas</td><td><strong>30 MathML <code>/Formula /AF</code> streams</strong> (34 HTML formulas)</td></tr>
+          <tr><th scope="row">axe-core WCAG 2.2 AA (Preferred HTML)</th><td>Untagged PDF</td><td><strong>0 violations</strong> (40 automated checks passed)</td></tr>
+          <tr><th scope="row">2-Stage Comprehensive QA &amp; Speech Dry-Run</th><td>Not applicable</td><td><strong>Stage 1: 0 fails / 1 warns; Stage 2: 0 fails / 0 warns</strong></td></tr>
+          <tr><th scope="row">Document Structure</th><td>Untagged 56-slide PDF</td><td>5 sections, 3 scoped tables (Binary Classification Triples, Training/Test Feature Matrix, Pointwise/Pairwise/Listwise Comparison), SVMRank optimization &amp; LambdaMART</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Honest Scope &amp; Human Review Notes</h2>
+      <p>This package is intentionally <strong>unsigned</strong> and held for practitioner review. Automated checks (veraPDF PDF/UA-2, axe-core, and Chromium accessibility-tree speech dry-runs) verify machine-checkable structure only and do not replace human accessibility review.</p>
+    </div>
+  </main>
+</body>
+</html>

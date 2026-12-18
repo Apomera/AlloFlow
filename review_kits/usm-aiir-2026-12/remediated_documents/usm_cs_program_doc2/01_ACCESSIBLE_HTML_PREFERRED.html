@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USM Department of Computer Science: COS 374/574 Scientific Computing Syllabus (Spring 2024) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.3rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
+  .meta-grid p { margin: 0; }
+  .meta-link { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; margin: 0.5rem 0 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .total-row th, .total-row td { background: #f1f5f9; }
+  .doc-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1.25rem 0; }
+  .fig-box { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.86rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-inline { white-space: normal; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Undergraduate &amp; Graduate Cross-Listed Syllabus &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <h1>COS 374/574: Scientific Computing Syllabus (Spring 2024)</h1>
+  <div class="meta-grid">
+    <p><strong>Course:</strong> COS 374/574 Scientific Computing (3 Credit Hours)</p>
+    <p><strong>Call Numbers:</strong> COS 374 #42358; Graduate COS 574 #48761</p>
+    <p><strong>Instructor:</strong> James Quinlan, Ph.D.</p>
+    <p><strong>Email:</strong> <a href="mailto:james.quinlan@maine.edu">james.quinlan@maine.edu</a></p>
+    <p><strong>Office &amp; Phone:</strong> 228 Science Building &middot; <a href="tel:+12077804499">(207) 780-4499</a></p>
+    <p><strong>Office Hours:</strong> Tuesday / Thursday, 11:00 a.m. to 12:00 p.m.</p>
+    <p><strong>Class Meetings:</strong> Payson Smith 204 &middot; Tuesday / Thursday, 9:30 a.m. to 10:45 a.m.</p>
+    <p><strong>Prerequisites:</strong> Grade of C or higher in COS 160, MAT 252, and MAT 295 (or permission of instructor)</p>
+  </div>
+  <p class="meta-link"><strong>Required Textbook:</strong> Lambers et al. (2018). <em>Explorations in Numerical Analysis</em>. World Scientific. ISBN: 978-9813209978.</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-desc">1. Course Description, Topics &amp; Learning Outcomes</a></li>
+    <li><a href="#sec-software">2. Software &amp; Computational Tools</a></li>
+    <li><a href="#sec-eval">3. Course Evaluation &amp; Grading Policies</a></li>
+    <li><a href="#sec-success">4. Student Success Tips &amp; Support Services</a></li>
+    <li><a href="#sec-disclaimer">5. Disclaimer &amp; Footnotes</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="sec-desc" aria-labelledby="sec-desc-h">
+  <h2 id="sec-desc-h">1. Course Description, Topics &amp; Learning Outcomes</h2>
+
+  <h3>Course Description</h3>
+  <p>A study of the theory and application of computational algorithms for interpolation, equation solving, matrix methods, integration, and error analysis. Prerequisites: grades of C or better in COS 160, MAT 252, and MAT 295, or permission of instructor.</p>
+
+  <h3>Course Topics<sup><a href="#fn-1" id="fnref-1">[Footnote 1]</a></sup></h3>
+  <ul>
+    <li>Julia Programming Language</li>
+    <li>Linear algebra review</li>
+    <li>Understanding error</li>
+    <li>Computer arithmetic and floating-point system(s)</li>
+    <li>Direct methods</li>
+    <li>Iterative refinement</li>
+    <li>Least-squares approximations</li>
+    <li>Indirect methods</li>
+  </ul>
+
+  <h3>Learning Outcomes</h3>
+  <p>By the end of this course, students will be able to:</p>
+  <ul>
+    <li>Define the basic terminology of numerical analysis, including round-off error, iterative refinement, and indirect solution methods.</li>
+    <li>Explain the potential impact of round-off error on numerical solutions.</li>
+    <li>Discuss computer floating-point arithmetic and its implications.</li>
+    <li>Implement matrix operations, Gaussian elimination, and least squares solutions in Julia.</li>
+    <li>Use indirect methods like Jacobi and Gauss-Seidel to solve systems of equations.</li>
+    <li>Compare direct and indirect solution methods for systems of equations.</li>
+    <li>Examine the convergence behavior of iterative methods.</li>
+    <li>Assess iterative techniques for solving problems based on properties like convergence rate.</li>
+    <li>Determine appropriate solution methods for different problem types.</li>
+    <li>Develop Julia functions and programs for matrix computations and numerical solutions.</li>
+  </ul>
+</section>
+
+<section id="sec-software" aria-labelledby="sec-software-h">
+  <h2 id="sec-software-h">2. Software &amp; Computational Tools</h2>
+  <p>This course uses <strong>The Julia Programming Language</strong> (Julia). Julia can be installed at the terminal (Linux/Mac) with the command:</p>
+  <pre><code>curl -fsSL https://install.julialang.org | sh</code></pre>
+  <p>Downloading <strong>Octave</strong> is also recommended. If you prefer not to download and install either locally, both can be used in the cloud at <a href="https://cocalc.com">Cocalc.com</a>.</p>
+  <p>A collection of mathematical software, papers, and databases maintained by Oak Ridge National Laboratory can be downloaded from the Netlib Repository, particularly LAPACK, LINPACK, and BLAS (Basic Linear Algebra Subprograms) packages and libraries.</p>
+</section>
+
+<section id="sec-eval" aria-labelledby="sec-eval-h">
+  <h2 id="sec-eval-h">3. Course Evaluation &amp; Grading Policies</h2>
+
+  <h3>Attendance and Participation (10%)</h3>
+  <p>Regular attendance and fully engaged participation is expected of all students. Complete all assigned readings before each class session.</p>
+
+  <h3>Explorations and Exercises (50%)</h3>
+  <p>Exploration exercises and end-of-chapter exercises will be collected regularly through Brightspace. Prepare assignments in LaTeX (<code>.tex</code>) or Markdown (<code>.md</code>) and submit them through Brightspace under the associated assignment. You may use the LaTeX template at <a href="https://cs.usm.maine.edu/~james.quinlan/cos280/latex/LaTeX-template.txt">COS 280 LaTeX Template (.txt)</a>. Submit code in plain text (<code>.txt</code>), or include code via the <code>verbatim</code> environment. For example:</p>
+  <pre><code>for i = 1:10
+    println(i)
+end</code></pre>
+
+  <h3>Surveys, Suggestions, Summaries, &amp; Lists (30%)</h3>
+  <p>During the semester, students must respond to surveys and submit suggestions and other items, including topic summaries and lists.</p>
+
+  <h3>Exams (10%)</h3>
+  <p>Final exam with an emphasis on material covered during the semester.</p>
+
+  <h3>Weighted Assessment Summary</h3>
+  <div class="table-wrap">
+  <table id="tab-cos374-weights">
+    <caption><strong>Table 1.</strong> COS 374/574 Weighted Assessment Breakdown.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Assessment Item</th>
+        <th scope="col">Percentage Weight</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Attendance / Participation</th><td>10%</td></tr>
+      <tr><th scope="row">Assignments (Explorations and Exercises)</th><td>50%</td></tr>
+      <tr><th scope="row">Surveys, Suggestions, Summaries, &amp; Lists</th><td>30%</td></tr>
+      <tr><th scope="row">Final Exam</th><td>10%</td></tr>
+      <tr class="total-row"><th scope="row">Total</th><td><strong>100%</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Grade Ranges</h3>
+  <p>Letter grades are assigned based on the final percentage using the following interval values:</p>
+  <div class="table-wrap">
+  <table id="tab-cos374-grades">
+    <caption><strong>Table 2.</strong> COS 374/574 Final Letter Grade Percentage Intervals.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Grade</th>
+        <th scope="col">Percentage Bound</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">A</th><td>93 to 100</td></tr>
+      <tr><th scope="row">A-</th><td>90 to 92.9</td></tr>
+      <tr><th scope="row">B+</th><td>87 to 89.9</td></tr>
+      <tr><th scope="row">B</th><td>83 to 86.9</td></tr>
+      <tr><th scope="row">B-</th><td>80 to 82.9</td></tr>
+      <tr><th scope="row">C+</th><td>77 to 79.9</td></tr>
+      <tr><th scope="row">C</th><td>73 to 76.9</td></tr>
+      <tr><th scope="row">C-</th><td>70 to 72.9</td></tr>
+      <tr><th scope="row">D</th><td>60 to 69.9</td></tr>
+      <tr><th scope="row">F</th><td><span class="eq-inline" role="math" aria-label="is less than 60" data-allo-latex="< 60" data-allo-spoken="is less than 60"><math aria-label="is less than 60" alttext="is less than 60"><mrow><mo>&lt;</mo><mn>60</mn></mrow></math></span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The grade "I" (incomplete) can be given ONLY when a student who is doing otherwise acceptable work (passing grade) is unable to complete a part of the work (such as the final exam) because of documented illness or other conditions beyond the student's control. In that case, the student must discuss the situation with the instructor and complete an application form from the department before the work is due or as soon as the circumstances are known.</p>
+</section>
+
+<section id="sec-success" aria-labelledby="sec-success-h">
+  <h2 id="sec-success-h">4. Student Success Tips &amp; Support Services</h2>
+
+  <h3>Student Success Tips</h3>
+  <ul>
+    <li>Attend all class meetings.</li>
+    <li>Read the material before coming to class.</li>
+    <li>Complete assignments by the due dates specified.</li>
+    <li>Create a study and/or assignment schedule to stay on track.</li>
+    <li>Read announcements.</li>
+    <li>Communicate regularly with your instructor and peers.</li>
+    <li>Read and respond to course email messages as needed.</li>
+    <li>Access USM Online Student Resources.</li>
+  </ul>
+
+  <h3>USM Support Services</h3>
+  <ul>
+    <li><strong>Request disability accommodations:</strong> <a href="tel:+12077804706">(207) 780-4706</a> | <a href="mailto:dsc-usm@maine.edu">dsc-usm@maine.edu</a></li>
+    <li><strong>Report interpersonal violence:</strong> <a href="tel:+12077805767">(207) 780-5767</a> | <a href="mailto:usm.titleix@maine.edu">usm.titleix@maine.edu</a></li>
+    <li><strong>Report on-campus emergencies and safety concerns:</strong> <a href="tel:+12077805211">(207) 780-5211</a> or your local police agency.</li>
+    <li><strong>Get academic help:</strong> <a href="https://mycampus.maine.edu/group/usm/learning-commons">USM Learning Commons</a></li>
+    <li><strong>Get technology help:</strong> <a href="https://usm.maine.edu/computing/helpdesk">USM Computing Helpdesk</a></li>
+    <li><strong>Meet with an academic advisor:</strong> <a href="https://usm.maine.edu/advising">USM Academic Advising</a></li>
+  </ul>
+
+  <figure id="fig-hub" class="doc-fig" aria-label="Accessible link replacement for Figure 1 USM Student Services and Policies Hub QR code">
+    <div class="fig-box">
+      <p><strong>Accessible QR Code Alternative:</strong> For USM's most complete and current information on services available to students as well as academic policies, access the Student Services and Policies Hub directly at <a href="https://mycampus.maine.edu/group/usm/student-services-and-policies-hub">USM Student Services and Policies Hub</a>.</p>
+    </div>
+    <figcaption><strong>Figure 1.</strong> USM Student Services and Policies Hub link (replaces untagged QR code graphic in original PDF page 4).</figcaption>
+  </figure>
+</section>
+
+<section id="sec-disclaimer" aria-labelledby="sec-disclaimer-h">
+  <h2 id="sec-disclaimer-h">5. Disclaimer &amp; Footnotes</h2>
+  <p><strong>Disclaimer:</strong> The syllabus is a statement of intent and serves as an implicit agreement between the instructor and the student. Every effort will be made to avoid changing the course schedule, but the possibility exists that unforeseen events will make syllabus changes necessary. Remember to check the Brightspace site often.</p>
+  <h3>Footnotes</h3>
+  <ol>
+    <li id="fn-1">Subject to change (see Disclaimer above). <a href="#fnref-1" aria-label="Back to footnote 1 reference">&uarr;</a></li>
+  </ol>
+</section>
+</main>
+
+</body>
+</html>

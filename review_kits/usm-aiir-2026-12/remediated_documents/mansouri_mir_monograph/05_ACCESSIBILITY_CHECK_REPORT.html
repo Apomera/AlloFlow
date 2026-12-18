@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility Check Report: Mathematical Information Retrieval Monograph (arXiv:2408.11646)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  .scope-note { background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1e3a8a; border-radius: 6px; padding: 0.9rem 1.1rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accessibility Check Report (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> <em>Mathematical Information Retrieval: Search and Question Answering</em> (Richard Zanibbi, Behrooz Mansouri, &amp; Anurag Agarwal; AIIR Lab, University of Southern Maine &amp; Rochester Institute of Technology; arXiv:2408.11646, December 2024)</p>
+    <div class="scope-note">
+      <p><strong>Scope Disclosure (Selected-Chapters Preview):</strong> This accessible HTML and PDF/UA-2 rebuild covers the <strong>Frontmatter</strong> (Abstract, Acknowledgements, Preface) and <strong>Chapters 1&ndash;2</strong> (<em>Sources and Information Tasks</em> and <em>Annotating and Indexing Sources</em>) of the 7-chapter monograph, plus 36 footnotes and 74 cited references. Chapters 3&ndash;7 and Appendices A&ndash;B are <em>not</em> included in this preview; the complete original arXiv PDF is preserved in <code>01_ORIGINAL_arxiv-2408.11646.pdf</code>.</p>
+    </div>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">Original arXiv PDF (Full Monograph)</th><th scope="col">AlloFlow Clean-Rebuild PDF/UA-2 &amp; HTML (Frontmatter + Ch. 1&ndash;2 Preview)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">veraPDF PDF/UA-2 Validation</th><td><strong>21,598 failed checks</strong> across 12 failed rules (57,590 checks passed, 1,715 rules passed; <code>compliant: false</code>)</td><td><strong>0 failed checks</strong> across 0 failed rules (<strong>339,926 checks passed</strong>, 1,727 rules passed; <code>compliant: true</code>)</td></tr>
+          <tr><th scope="row">Offline Temml 0.14.1 + SRE 4.1.5 MathML &amp; /AF</th><td>0 tagged MathML formulas</td><td><strong>130 rendered formulas in HTML</strong> (79 unique expressions, 0 Temml errors, ClearSpeak spoken text) and <strong>128 MathML /AF streams attached</strong> to PDF/UA-2 <code>/Formula</code> elements</td></tr>
+          <tr><th scope="row">axe-core WCAG 2.2 AA (Web HTML)</th><td>Untagged PDF</td><td><strong>0 violations</strong> (27 automated checks passed, 1 incomplete manual check)</td></tr>
+          <tr><th scope="row">Document Structure</th><td>Untagged multi-chapter monograph PDF</td><td>Frontmatter (Abstract, Acknowledgements, Preface) + 2 chapters, 8 numbered sections, 1 scoped table, 10 captioned figure regions, 12 example callouts, 4 strategy callouts, 36 footnotes, 74 references</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Honest Scope &amp; Human Review Notes</h2>
+      <p>This package is intentionally <strong>unsigned</strong> and held for human review. Automated validators (veraPDF PDF/UA-2 and axe-core WCAG 2.2 AA) verify machine-checkable structure, tagging, MathML /AF attachment, and contrast/target rules only; they do not replace human review of mathematical reading order, visual diagram alt-text completeness (original visual figures remain in <code>01_ORIGINAL_arxiv-2408.11646.pdf</code>), or screen-reader verification.</p>
+    </div>
+  </main>
+</body>
+</html>

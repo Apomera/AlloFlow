@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation Summary: USM Department of Computer Science: COS 430 & 530 Software Engineering Syllabus (Spring 2024)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  thead th { background: #eef2ff; color: #0b2545; }
+  a { color: #1e3a8a; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> USM Department of Computer Science: COS 430 & 530 Software Engineering Syllabus (Spring 2024)</p>
+    <p><strong>Public Source URL:</strong> <a href="https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2024/12/COS430_Syllabus_Spring_24.pdf">https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2024/12/COS430_Syllabus_Spring_24.pdf</a></p>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Original Public USM PDF</th>
+            <th scope="col">AlloFlow Clean-Rebuild PDF/UA-2 &amp; HTML</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">veraPDF PDF/UA-2 Compliance</th>
+            <td>Non-compliant (8,468 failed checks across 9 rules; 10,708 passed)</td>
+            <td><strong>Compliant (0 failed checks)</strong> (50,142 checks passed across 1,727 rules)</td>
+          </tr>
+          <tr>
+            <th scope="row">axe-core WCAG 2.2 AA (Web HTML)</th>
+            <td>Untagged PDF</td>
+            <td><strong>0 violations</strong> (39 automated checks passed)</td>
+          </tr>
+          <tr>
+            <th scope="row">Offline Temml + SRE MathML /Formula /AF</th>
+            <td>0 tagged formulas</td>
+            <td><strong>1/1 expressions</strong> (1 unique)</td>
+          </tr>
+          <tr>
+            <th scope="row">Semantic Tables</th>
+            <td>Visual layout tables</td>
+            <td>3 HTML/PDF tables (Assessment Breakdown, Grading System, 15-Week Course Schedule) with explicit scope="col" and scope="row"</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Deliverables in This Folder</h2>
+      <ul>
+        <li><a href="00_ORIGINAL_SOURCE.pdf">00_ORIGINAL_SOURCE.pdf</a> (Original USM PDF)</li>
+        <li><a href="01_ACCESSIBLE_HTML_PREFERRED.html">01_ACCESSIBLE_HTML_PREFERRED.html</a> (WCAG 2.2 AA Responsive HTML)</li>
+        <li><a href="02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf</a> (Tagged PDF/UA-2 Held for Review)</li>
+        <li><a href="03_VALIDATION_SUMMARY.json">03_VALIDATION_SUMMARY.json</a> (Machine-Readable Validation Summary)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Honest Scope &amp; Human Review Notes</h2>
+      <p>This package is intentionally <strong>unsigned</strong>. Automated tools (veraPDF PDF/UA-2 and axe-core) verify machine-checkable structure only and do not replace human accessibility review. Reviewer spot-checks recommended: confirm corrected ligature text ("Software", "presentations") in the Spring 2024 weekly schedule against the original PDF, and verify the USM Student Services and Policies Hub link replacing the original QR code.</p>
+    </div>
+  </main>
+</body>
+</html>

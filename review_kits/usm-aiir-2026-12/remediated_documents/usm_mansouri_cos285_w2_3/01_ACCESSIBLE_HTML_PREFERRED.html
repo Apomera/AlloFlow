@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.06rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
+  .meta-grid p { margin: 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .doc-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
+  .fig-box { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.84rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-inline { white-space: normal; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <h1>COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants</h1>
+  <div class="meta-grid">
+    <p><strong>Instructor:</strong> Dr. Behrooz Mansouri</p>
+    <p><strong>Course:</strong> COS 160: Structured Problem Solving (Java), Fall 2022</p>
+    <p><strong>Slide Count:</strong> 28 slides faithfully structured</p>
+    <p><strong>Source Slides:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS160_22/Lecture%203.pdf">Original USM CS Lecture PDF</a></p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</a></li>
+    <li><a href="#slides">2. Complete Slide-by-Slide Content (Slides 1 to 28)</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="overview" aria-labelledby="overview-h">
+  <h2 id="overview-h">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</h2>
+  <div class="table-wrap">
+  <table id="tab-overview">
+    <caption><strong>Table 1.</strong> Key Topics Covered in This Lecture.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Topic Area</th>
+        <th scope="col">Summary</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Primitive Numeric Types</th><td>byte (8-bit), short (16-bit), int (32-bit), long (64-bit), float, double</td></tr>
+<tr><th scope="row">Expressions &amp; Input</th><td>Arithmetic operators, Scanner numeric input, and named constants (final)</td></tr>
+<tr><th scope="row">Scientific Notation</th><td>Floating-point representation for very large and very small values</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Key Expressions (Rendered with Local Temml + SRE ClearSpeak MathML)</h3>
+  <ul>
+    <li><strong>Seconds in a day:</strong> <span class="eq-inline" role="math" aria-label="60 times 60 times 24 equals 86400" data-allo-latex="60 \times 60 \times 24 = 86400" data-allo-spoken="60 times 60 times 24 equals 86400"><math aria-label="60 times 60 times 24 equals 86400" alttext="60 times 60 times 24 equals 86400"><mrow><mn>60</mn><mo>×</mo><mn>60</mn><mo>×</mo><mn>24</mn><mo>=</mo><mn>86400</mn></mrow></math></span></li>
+<li><strong>32-bit signed integer upper bound:</strong> <span class="eq-inline" role="math" aria-label="2 to the 31st power minus 1 equals 2147483647" data-allo-latex="2^{31} - 1 = 2147483647" data-allo-spoken="2 to the 31st power minus 1 equals 2147483647"><math aria-label="2 to the 31st power minus 1 equals 2147483647" alttext="2 to the 31st power minus 1 equals 2147483647"><mrow><msup><mn>2</mn><mn>31</mn></msup><mo>−</mo><mn>1</mn><mo>=</mo><mn>2147483647</mn></mrow></math></span></li>
+<li><strong>Scientific notation form:</strong> <span class="eq-inline" role="math" aria-label="a times 10 to the b-th power" data-allo-latex="a \times 10^{b}" data-allo-spoken="a times 10 to the b-th power"><math aria-label="a times 10 to the b-th power" alttext="a times 10 to the b-th power"><mrow><mi>a</mi><mo>×</mo><msup><mn>10</mn><mi>b</mi></msup></mrow></math></span></li>
+  </ul>
+</section>
+
+<section id="slides" aria-labelledby="slides-h">
+  <h2 id="slides-h">2. Complete Slide-by-Slide Content (Slides 1 to 28)</h2>
+  <section id="slide-1" aria-labelledby="slide-1-h">
+<h3 id="slide-1-h">Slide 1: Numbers</h3>
+<p>Numbers</p>
+</section>
+
+<section id="slide-2" aria-labelledby="slide-2-h">
+<h3 id="slide-2-h">Slide 2: Numbers in Java</h3>
+<p>Numbers in Java</p>
+<pre><code>int day = 60 * 60 * 24; //seconds in a day</code></pre>
+<p>Type Variable Name Assignment Expression</p>
+<p>There are other types we can use for numbers:</p>
+<p>int, byte, short, long, float, double</p>
+</section>
+
+<section id="slide-3" aria-labelledby="slide-3-h">
+<h3 id="slide-3-h">Slide 3: Numbers in Java</h3>
+<p>Numbers in Java</p>
+<p>Data Type Size Description</p>
+<p>byte 1 byte Stores whole numbers from -128 to 127</p>
+<p>short 2 bytes Stores whole numbers from -32,768 to 32,767</p>
+<pre><code>int 4 bytes Stores whole numbers from -2,147,483,648 to 2,147,483,647</code></pre>
+<p>long 8 bytes Stores whole numbers from -9,223,372,036,854,775,808 to</p>
+<p>9,223,372,036,854,775,807</p>
+<p>float 4 bytes Stores fractional numbers. Sufficient for storing 6 to 7 decimal</p>
+<p>digits</p>
+<pre><code>double 8 bytes Stores fractional numbers. Sufficient for storing 15 decimal digits</code></pre>
+<p>Type mismatch: cannot convert from</p>
+<pre><code>int to byte</code></pre>
+</section>
+
+<section id="slide-4" aria-labelledby="slide-4-h">
+<h3 id="slide-4-h">Slide 4: Numbers in Java: Example</h3>
+<p>Numbers in Java: Example</p>
+</section>
+
+<section id="slide-5" aria-labelledby="slide-5-h">
+<h3 id="slide-5-h">Slide 5: Numbers in Java: Example</h3>
+<p>Numbers in Java: Example</p>
+<p>First two integer numbers are divided.</p>
+<p>The result is saved in a double variable</p>
+<p>A double number and an integer are</p>
+<p>divided. The result is saved in a double</p>
+<p>variable</p>
+<p>Output: 10.2, 2, 2.5</p>
+</section>
+
+<section id="slide-6" aria-labelledby="slide-6-h">
+<h3 id="slide-6-h">Slide 6: Number as Input</h3>
+<p>Number as Input</p>
+</section>
+
+<section id="slide-7" aria-labelledby="slide-7-h">
+<h3 id="slide-7-h">Slide 7: Number as Input</h3>
+<p>Number as Input</p>
+</section>
+
+<section id="slide-8" aria-labelledby="slide-8-h">
+<h3 id="slide-8-h">Slide 8: Class Activity</h3>
+<p>Class Activity</p>
+<p>(1)</p>
+<p>5 minutes</p>
+<p>Draw a flowchart and then code</p>
+<p>Program:</p>
+<ul><li>Take in a circle radius as an input</li><li>Print its area and circumference</li><li>Note: Pi=3.141</li></ul>
+</section>
+
+<section id="slide-9" aria-labelledby="slide-9-h">
+<h3 id="slide-9-h">Slide 9: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>Read radius</p>
+<p>PI = 3.141</p>
+<p>area = PI*radius*radius</p>
+<p>counter&lt;b</p>
+<p>counter mod 2 = 0</p>
+<p>circumference = PI * radius * 2</p>
+<p>Print area &amp;</p>
+<p>circumference</p>
+<p>Flowchart</p>
+</section>
+
+<section id="slide-10" aria-labelledby="slide-10-h">
+<h3 id="slide-10-h">Slide 10: Visual Slide</h3>
+<figure class="doc-fig" aria-label="Slide 10 visual slide"><div class="fig-box"><p><strong>Visual Slide 10:</strong> Slide contains visual diagram or transition graphic without body text.</p></div><figcaption><strong>Figure (Slide 10).</strong> Visual slide content from the original lecture deck.</figcaption></figure>
+</section>
+
+<section id="slide-11" aria-labelledby="slide-11-h">
+<h3 id="slide-11-h">Slide 11: Scientific Notation</h3>
+<p>Scientific Notation</p>
+<p>Scientific notation is useful for representing floating-point numbers that are</p>
+<p>much greater than or much less than 0, such as 6.02 x 1023</p>
+<p>the letter 'e' represents &quot;10 to the power of&quot;. For example, &quot;1.51E+1&quot; means</p>
+<p>the same thing as “1.51x10^1”</p>
+</section>
+
+<section id="slide-12" aria-labelledby="slide-12-h">
+<h3 id="slide-12-h">Slide 12: Defining Constants</h3>
+<p>Defining Constants</p>
+<ul><li>Variable with a value that we do not want to</li></ul>
+<p>change</p>
+<ul><li>Using the keyword: final</li><li>final int LIST_SIZE = 60;</li><li>final double PI = 3.14;</li><li>From Math library → Math.PI</li><li>From color library → Color.RED</li></ul>
+<p>Note that it is final</p>
+<p>that make a variable</p>
+<p>constant not the</p>
+<p>capitalization</p>
+</section>
+
+<section id="slide-13" aria-labelledby="slide-13-h">
+<h3 id="slide-13-h">Slide 13: Java Math Class</h3>
+<p>Java Math Class</p>
+</section>
+
+<section id="slide-14" aria-labelledby="slide-14-h">
+<h3 id="slide-14-h">Slide 14: Java Math Class Methods</h3>
+<p>Java Math Class Methods</p>
+<p>Math.abs() It will return the Absolute value of the given value</p>
+<p>Math.max() It returns the Largest of two values</p>
+<p>Math.min() It is used to return the Smallest of two values</p>
+<p>Math.round() It is used to round of the decimal numbers to the nearest value</p>
+<p>Math.sqrt() It is used to return the square root of a number</p>
+<p>Math.pow() It returns the value of first argument raised to the power to second argument</p>
+<p>Math.floor() It is used to find the largest integer value which is less than or equal to the argument</p>
+<p>and is equal to the mathematical integer of a double value</p>
+<p>Math.random() It returns a double value with a positive sign, greater than or equal to 0.0 and less</p>
+<p>than 1.0</p>
+<p>Math.log() It returns the natural logarithm of a double value</p>
+<p>Math.exp() It returns E raised to the power of a double value, where E is Euler's number and it is</p>
+<p>approximately equal to 2.71828</p>
+<p>Math.sin() It is used to return the trigonometric Sine value of a Given double value</p>
+<p>Math.sinh() It is used to return the trigonometric Hyperbolic Cosine value of a Given double value</p>
+<p>Math.asin() It is used to return the trigonometric Arc Sine value of a Given double value</p>
+</section>
+
+<section id="slide-15" aria-labelledby="slide-15-h">
+<h3 id="slide-15-h">Slide 15: Example</h3>
+<p>Example</p>
+<p>Math.methodName(parameters)</p>
+<p>The Math methods do not print to the console</p>
+<p>Each method returns a numeric result</p>
+<p>The results are stored, used in expressions, or printed</p>
+</section>
+
+<section id="slide-16" aria-labelledby="slide-16-h">
+<h3 id="slide-16-h">Slide 16: Class Activity</h3>
+<p>Class Activity</p>
+<p>(2)</p>
+<p>5 minutes</p>
+<p>Write Program:</p>
+<ul><li>Generate a random (integer)</li></ul>
+<p>number between 0 to 100</p>
+<ul><li>Note: The number type is not</li></ul>
+<p>necessarily an int, but the value is</p>
+<p>an integer</p>
+<p>e.g., 8.0 is type double but is an</p>
+<p>integer number</p>
+</section>
+
+<section id="slide-17" aria-labelledby="slide-17-h">
+<h3 id="slide-17-h">Slide 17: Solution</h3>
+<p>Solution</p>
+<p>Or you can use round function</p>
+</section>
+
+<section id="slide-18" aria-labelledby="slide-18-h">
+<h3 id="slide-18-h">Slide 18: Mixing Integers and Reals</h3>
+<p>Mixing Integers and Reals</p>
+<ul><li>Combining real and integer number results in</li></ul>
+<p>a real number</p>
+<ul><li>1/2.0    → 0.5</li><li>4.0 * 2 → 8.0 4*2 → 8</li></ul>
+<p>ex. 7 / 3 * 1.2 + 3 / 2</p>
+<p>1.  7 / 3 * 1.2 + 3 / 2</p>
+<p>2.    2   * 1.2 + 3 / 2</p>
+<p>3.      2.4     + 3 / 2</p>
+<p>4.      2.4     + 1</p>
+<p>5.  3.4</p>
+</section>
+
+<section id="slide-19" aria-labelledby="slide-19-h">
+<h3 id="slide-19-h">Slide 19: Casting</h3>
+<p>Casting</p>
+</section>
+
+<section id="slide-20" aria-labelledby="slide-20-h">
+<h3 id="slide-20-h">Slide 20: Type Casting</h3>
+<p>Type Casting</p>
+<p>Converting a type to another</p>
+<p>Syntax: (&lt;type&gt;) &lt;expression&gt;</p>
+<pre><code>double doubleNumber = (double) 19/5; // 3.8
+int integerNumber = (int) (doubleNumber); //3</code></pre>
+<p>Different from the round function</p>
+</section>
+
+<section id="slide-21" aria-labelledby="slide-21-h">
+<h3 id="slide-21-h">Slide 21: Type Casting: Order Matters!</h3>
+<p>Type Casting: Order Matters!</p>
+<p>Case the item immediately next to it</p>
+<pre><code>double x = 1 + 1 / 2;   // 1
+double x = (double) 1 + 1 / 2; // 1
+double x = 1 + (double) 1 / 2; // 1.5</code></pre>
+<p>A better way of doing this:</p>
+<pre><code>double x = 1 + 1.0 / 2; // 1.5</code></pre>
+</section>
+
+<section id="slide-22" aria-labelledby="slide-22-h">
+<h3 id="slide-22-h">Slide 22: Class Activity</h3>
+<p>Class Activity</p>
+<p>(3)</p>
+<p>5 minutes</p>
+<p>Write Program:</p>
+<ul><li>Takes two integer numbers as our</li></ul>
+<p>range of input numbers, write code</p>
+<p>that takes in any integer number in</p>
+<p>that range and map it to a value</p>
+<p>between 0 to 1.</p>
+<ul><li>Note: You are normalizing the</li></ul>
+<p>input to value 0 to 1. For this we</p>
+<p>will use MinMax normalization</p>
+<p>with this formula:</p>
+<p>x′ =</p>
+<p>𝑥 −min(𝑥)</p>
+<p>max 𝑥 −min(𝑥)</p>
+<ul><li>User can make mistake entering</li></ul>
+<p>the numbers in order!</p>
+</section>
+
+<section id="slide-23" aria-labelledby="slide-23-h">
+<h3 id="slide-23-h">Slide 23: Solution</h3>
+<p>Solution</p>
+<p>We can instead use the</p>
+<p>Math.abs() Method</p>
+<p>Questions?</p>
+<p>Implicit Conversion</p>
+</section>
+
+<section id="slide-24" aria-labelledby="slide-24-h">
+<h3 id="slide-24-h">Slide 24: Code Testing</h3>
+<p>Code Testing</p>
+</section>
+
+<section id="slide-25" aria-labelledby="slide-25-h">
+<h3 id="slide-25-h">Slide 25: Code Testing</h3>
+<p>Code Testing</p>
+<p>Try the following inputs:</p>
+<p>5, 1, 2</p>
+<p>2, 2, 2</p>
+</section>
+
+<section id="slide-26" aria-labelledby="slide-26-h">
+<h3 id="slide-26-h">Slide 26: Solution</h3>
+<p>Solution</p>
+<p>rangeStart and rangeEnd both the same number!</p>
+<p>Fixing this later!</p>
+<p>Rename these two</p>
+<p>variables:</p>
+<p>rangeStartTemp,</p>
+<p>rangeEndTemp</p>
+</section>
+
+<section id="slide-27" aria-labelledby="slide-27-h">
+<h3 id="slide-27-h">Slide 27: Issue</h3>
+<p>Issue</p>
+<p>rangeStart and rangeEnd both the same number!</p>
+<p>Fixing this later!</p>
+<p>Dividing a nonzero floating-point number by zero is undefined in regular arithmetic</p>
+<p>Many programming languages produce an error when performing floating-point</p>
+<p>division by 0, but Java does not</p>
+<p>Java handles this operation by producing infinity or -infinity, depending on the signs of</p>
+<p>the operands</p>
+<p>If the dividend and divisor in floating-point division are both 0, the division results in a</p>
+<p>&quot;not a number&quot;. Not a number (NaN)</p>
+<p>For integer division, the second operand of / or % must never be 0, because division by</p>
+<p>0 is mathematically undefined: runtime error</p>
+</section>
+
+<section id="slide-28" aria-labelledby="slide-28-h">
+<h3 id="slide-28-h">Slide 28: Integer Overflow</h3>
+<p>Integer Overflow</p>
+<p>An integer variable cannot store a number larger than the maximum supported by the</p>
+<p>variable's data type</p>
+<p>An overflow occurs when the value being assigned to a variable is greater than the</p>
+<p>maximum value the variable can store (or lower than the minimum value)</p>
+<p>Data Type Size Description</p>
+<pre><code>int 4 bytes Stores whole numbers from -2,147,483,648 to 2,147,483,647</code></pre>
+<p>long 8 bytes Stores whole numbers from -9,223,372,036,854,775,808 to</p>
+<p>9,223,372,036,854,775,807</p>
+</section>
+</section>
+</main>
+</body>
+</html>

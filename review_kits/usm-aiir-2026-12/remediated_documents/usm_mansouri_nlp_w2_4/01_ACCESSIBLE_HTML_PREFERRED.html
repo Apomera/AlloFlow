@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natural Language Processing: Session 9 - Neural Networks (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.72rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.3rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 0.9rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.4rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .toc li { margin-bottom: 0.35rem; }
+  .toc a { display: inline-block; padding: 2px 0; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 9px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1.25rem 0; }
+  .fig-box { font-size: 0.9rem; color: #1e293b; margin-bottom: 0.4rem; }
+  figcaption { font-size: 0.88rem; color: #334155; }
+  .eq-inline { white-space: normal; }
+  .eq-block { text-align: center; margin: 0.9rem 0; padding: 0.65rem 1rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1.04rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Natural Language Processing (Spring 2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Human Review)</p>
+  <h1>Natural Language Processing: Session 9 - Neural Networks</h1>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri, Department of Computer Science, University of Southern Maine (48 slides)</p>
+  <p class="meta"><strong>Topic:</strong> Artificial neurons, activation functions, XOR linear separability, Feedforward MLPs, Neural Language Models, and Cross-Entropy Training</p>
+  <p class="meta"><strong>Original Lecture Slides:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_NLP_23/Natural%20Language%20Processing%20--%20Session%209%20-%20Neural%20Networks.pdf">Download original USM NLP slide deck PDF</a></p>
+</header>
+
+<nav class="toc" aria-label="Lecture sections">
+  <h2>Lecture Sections</h2>
+  <ol>
+    <li><a href="#sec-1">1. Artificial Neurons and Activation Functions (Slides 1-10)</a></li>
+    <li><a href="#sec-2">2. Perceptrons and the XOR Problem (Slides 11-17)</a></li>
+    <li><a href="#sec-3">3. Feedforward Neural Networks / MLPs (Slides 18-25)</a></li>
+    <li><a href="#sec-4">4. Feedforward Networks for Classification & Language Modeling (Slides 26-38)</a></li>
+    <li><a href="#sec-5">5. Training Neural Networks, Loss, and Gradients (Slides 39-44)</a></li>
+    <li><a href="#sec-6">6. Summary and Next Sessions (Slides 45-48)</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Artificial Neurons and Activation Functions (Slides 1-10)</h2>
+  <p>An artificial <strong>neural unit</strong> computes a weighted sum of its inputs plus a bias term, then applies a non-linear activation function <span class="eq-inline" role="math" aria-label="y equals a equals f of z" data-allo-latex="y = a = f(z)" data-allo-spoken="y equals a equals f of z"><math aria-label="y equals a equals f of z" alttext="y equals a equals f of z"><mrow><mi>y</mi><mo>=</mo><mi>a</mi><mo>=</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>z</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>:</p>
+  <div class="eq-block" role="math" aria-label="z equals b plus the sum over i of w sub i x sub i equals bold w times bold x plus b" data-allo-latex="z = b + \sum_{i} w_i x_i = \mathbf{w} \cdot \mathbf{x} + b" data-allo-spoken="z equals b plus the sum over i of w sub i x sub i equals bold w times bold x plus b"><math aria-label="z equals b plus the sum over i of w sub i x sub i equals bold w times bold x plus b" alttext="z equals b plus the sum over i of w sub i x sub i equals bold w times bold x plus b"><mrow><mi>z</mi><mo>=</mo><mi>b</mi><mo>+</mo><mrow><munder><mo movablelimits="false">∑</mo><mi>i</mi></munder></mrow><msub><mi>w</mi><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mi>𝐰</mi><mo>⋅</mo><mi>𝐱</mi><mo>+</mo><mi>b</mi></mrow></math></div>
+  <p>A classic non-linear activation is the <strong>sigmoid function</strong>:</p>
+  <div class="eq-block" role="math" aria-label="sigma of z equals the fraction with numerator 1 and denominator 1 plus e raised to the negative z power" data-allo-latex="\sigma(z) = \frac{1}{1 + e^{-z}}" data-allo-spoken="sigma of z equals the fraction with numerator 1 and denominator 1 plus e raised to the negative z power"><math aria-label="sigma of z equals the fraction with numerator 1 and denominator 1 plus e raised to the negative z power" alttext="sigma of z equals the fraction with numerator 1 and denominator 1 plus e raised to the negative z power"><mrow><mi>σ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>z</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>z</mi></mrow></msup></mrow></mfrac></mrow></math></div>
+  <p><strong>Worked Example (Slides 8-9):</strong> Given weight vector <code>w = [0.2, 0.3, 0.9]</code>, bias <code>b = 0.5</code>, and input <code>x = [0.5, 0.6, 0.1]</code>:</p>
+  <div class="eq-block" role="math" aria-label="z equals 0.2 times 0.5 plus 0.3 times 0.6 plus 0.9 times 0.1 plus 0.5 equals 0.87" data-allo-latex="z = 0.2(0.5) + 0.3(0.6) + 0.9(0.1) + 0.5 = 0.87" data-allo-spoken="z equals 0.2 times 0.5 plus 0.3 times 0.6 plus 0.9 times 0.1 plus 0.5 equals 0.87"><math aria-label="z equals 0.2 times 0.5 plus 0.3 times 0.6 plus 0.9 times 0.1 plus 0.5 equals 0.87" alttext="z equals 0.2 times 0.5 plus 0.3 times 0.6 plus 0.9 times 0.1 plus 0.5 equals 0.87"><mrow><mi>z</mi><mo>=</mo><mn>0.2</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.5</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.3</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.6</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.9</mn><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mn>0.5</mn><mo>=</mo><mn>0.87</mn></mrow></math></div>
+  <div class="eq-block" role="math" aria-label="sigma of 0.87 equals the fraction with numerator 1 and denominator 1 plus e raised to the negative 0.87 power almost equals 0.70" data-allo-latex="\sigma(0.87) = \frac{1}{1 + e^{-0.87}} \approx 0.70" data-allo-spoken="sigma of 0.87 equals the fraction with numerator 1 and denominator 1 plus e raised to the negative 0.87 power almost equals 0.70"><math aria-label="sigma of 0.87 equals the fraction with numerator 1 and denominator 1 plus e raised to the negative 0.87 power almost equals 0.70" alttext="sigma of 0.87 equals the fraction with numerator 1 and denominator 1 plus e raised to the negative 0.87 power almost equals 0.70"><mrow><mi>σ</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.87</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mn>0.87</mn></mrow></msup></mrow></mfrac><mo>≈</mo><mn>0.70</mn></mrow></math></div>
+
+  <div class="table-wrap">
+  <table id="tab-act">
+    <caption><strong>Table 1.</strong> Popular non-linear activation functions covered in Slides 6-10.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Activation</th>
+        <th scope="col">Formula</th>
+        <th scope="col">Output Range / Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Sigmoid</th><td>Maps real inputs smoothly into probabilities</td><td>(0, 1); used for binary classification outputs</td></tr>
+      <tr><th scope="row">Tanh</th><td><span class="eq-inline" role="math" aria-label="hyperbolic tangent of z equals the fraction with numerator e to the z-th power minus e raised to the negative z power and denominator e to the z-th power plus e raised to the negative z power" data-allo-latex="\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}}" data-allo-spoken="hyperbolic tangent of z equals the fraction with numerator e to the z-th power minus e raised to the negative z power and denominator e to the z-th power plus e raised to the negative z power"><math aria-label="hyperbolic tangent of z equals the fraction with numerator e to the z-th power minus e raised to the negative z power and denominator e to the z-th power plus e raised to the negative z power" alttext="hyperbolic tangent of z equals the fraction with numerator e to the z-th power minus e raised to the negative z power and denominator e to the z-th power plus e raised to the negative z power"><mrow><mrow><mi>tanh</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>z</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mi class="tml-sml-pad">z</mi></msup><mo>−</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>z</mi></mrow></msup></mrow><mrow><msup><mi>e</mi><mi class="tml-sml-pad">z</mi></msup><mo>+</mo><msup><mi>e</mi><mrow class="tml-sml-pad"><mo form="prefix" stretchy="false" lspace="0em" rspace="0em">−</mo><mi>z</mi></mrow></msup></mrow></mfrac></mrow></math></span></td><td>(-1, 1); zero-centered variant of sigmoid</td></tr>
+      <tr><th scope="row">ReLU</th><td><span class="eq-inline" role="math" aria-label="ReLU z equals max of open paren 0 comma z close paren" data-allo-latex="\text{ReLU}(z) = \max(0, z)" data-allo-spoken="ReLU z equals max of open paren 0 comma z close paren"><math aria-label="ReLU z equals max of open paren 0 comma z close paren" alttext="ReLU z equals max of open paren 0 comma z close paren"><mrow><mtext>ReLU</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>z</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi>max</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mi>z</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span></td><td>[0, infinity); rectified linear unit widely used in hidden layers</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Perceptrons and the XOR Problem (Slides 11-17)</h2>
+  <p>A <strong>perceptron</strong> outputs a binary value (0 or 1) using a linear decision boundary:</p>
+  <div class="eq-block" role="math" aria-label="w sub 1 x sub 1 plus w sub 2 x sub 2 plus b equals 0 long right double arrow x sub 2 equals negative the fraction with numerator w sub 1 and denominator w sub 2 x sub 1 minus the fraction with numerator b and denominator w sub 2" data-allo-latex="w_1 x_1 + w_2 x_2 + b = 0 \implies x_2 = -\frac{w_1}{w_2} x_1 - \frac{b}{w_2}" data-allo-spoken="w sub 1 x sub 1 plus w sub 2 x sub 2 plus b equals 0 long right double arrow x sub 2 equals negative the fraction with numerator w sub 1 and denominator w sub 2 x sub 1 minus the fraction with numerator b and denominator w sub 2"><math aria-label="w sub 1 x sub 1 plus w sub 2 x sub 2 plus b equals 0 long right double arrow x sub 2 equals negative the fraction with numerator w sub 1 and denominator w sub 2 x sub 1 minus the fraction with numerator b and denominator w sub 2" alttext="w sub 1 x sub 1 plus w sub 2 x sub 2 plus b equals 0 long right double arrow x sub 2 equals negative the fraction with numerator w sub 1 and denominator w sub 2 x sub 1 minus the fraction with numerator b and denominator w sub 2"><mrow><msub><mi>w</mi><mn>1</mn></msub><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>b</mi><mo>=</mo><mn>0</mn><mspace width="0.2778em"></mspace><mo stretchy="false">⟹</mo><mspace width="0.2778em"></mspace><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mfrac><msub><mi>w</mi><mn>1</mn></msub><msub><mi>w</mi><mn>2</mn></msub></mfrac><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mfrac><mi>b</mi><msub><mi>w</mi><mn>2</mn></msub></mfrac></mrow></math></div>
+  <p>As Minsky and Papert (1969) demonstrated, a single perceptron can compute linearly separable functions like AND and OR, but <strong>cannot compute XOR</strong> because no single line separates the positive and negative XOR cases. Solving XOR requires a layered network (e.g., two hidden ReLU units <code>h1, h2</code> feeding an output unit <code>y1</code>), with weights learned automatically via error backpropagation.</p>
+
+  <div class="table-wrap">
+  <table id="tab-xor">
+    <caption><strong>Table 2.</strong> Truth table illustrating why XOR is not linearly separable (Slides 12-16).</caption>
+    <thead>
+      <tr>
+        <th scope="col">Input x1</th>
+        <th scope="col">Input x2</th>
+        <th scope="col">AND</th>
+        <th scope="col">OR</th>
+        <th scope="col">XOR</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">0</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><th scope="row">0</th><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+      <tr><th scope="row">1</th><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+      <tr><th scope="row">1</th><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Feedforward Neural Networks / MLPs (Slides 18-25)</h2>
+  <p>A <strong>feedforward neural network</strong> (Multi-Layer Perceptron, MLP) passes activations forward across fully connected layers with no cycles. By convention, the input layer is not counted in layer depth (so binary and multinomial logistic regression are 1-layer networks). Combining all hidden unit weights into a matrix <code>W</code> and bias vector <code>b</code> yields vectorized layer equations:</p>
+  <div class="eq-block" role="math" aria-label="bold h equals g of open paren bold W bold x plus bold b close paren" data-allo-latex="\mathbf{h} = g(\mathbf{W} \mathbf{x} + \mathbf{b})" data-allo-spoken="bold h equals g of open paren bold W bold x plus bold b close paren"><math aria-label="bold h equals g of open paren bold W bold x plus bold b close paren" alttext="bold h equals g of open paren bold W bold x plus bold b close paren"><mrow><mi>𝐡</mi><mo>=</mo><mi>g</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>𝐖</mi><mi>𝐱</mi><mo>+</mo><mi>𝐛</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></div>
+  <div class="eq-block" role="math" aria-label="bold z equals bold U bold h comma bold y ˆ equals softmax bold z" data-allo-latex="\mathbf{z} = \mathbf{U} \mathbf{h}, \quad \hat{\mathbf{y}} = \text{softmax}(\mathbf{z})" data-allo-spoken="bold z equals bold U bold h comma bold y ˆ equals softmax bold z"><math aria-label="bold z equals bold U bold h comma bold y ˆ equals softmax bold z" alttext="bold z equals bold U bold h comma bold y ˆ equals softmax bold z"><mrow><mi>𝐳</mi><mo>=</mo><mi>𝐔</mi><mi>𝐡</mi><mo separator="true">,</mo><mspace width="1em"></mspace><mover><mi>𝐲</mi><mo stretchy="false" class="wbk-acc" style="math-depth:0;">ˆ</mo></mover><mo>=</mo><mtext>softmax</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>𝐳</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></div>
+  <p>where <strong>softmax</strong> normalizes output logits into a K-class probability distribution:</p>
+  <div class="eq-block" role="math" aria-label="the softmax of open paren z sub i close paren equals the fraction with numerator e raised to the z sub i power and denominator the sum from j equals 1 to K of e raised to the z sub j power" data-allo-latex="\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}" data-allo-spoken="the softmax of open paren z sub i close paren equals the fraction with numerator e raised to the z sub i power and denominator the sum from j equals 1 to K of e raised to the z sub j power"><math aria-label="the softmax of open paren z sub i close paren equals the fraction with numerator e raised to the z sub i power and denominator the sum from j equals 1 to K of e raised to the z sub j power" alttext="the softmax of open paren z sub i close paren equals the fraction with numerator e raised to the z sub i power and denominator the sum from j equals 1 to K of e raised to the z sub j power"><mrow><mtext>softmax</mtext><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>z</mi><mi>i</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><msup><mi>e</mi><msub class="tml-sml-pad"><mi>z</mi><mi>i</mi></msub></msup><mrow><msubsup><mo movablelimits="false">∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></msubsup><msup><mi>e</mi><msub class="tml-sml-pad"><mi>z</mi><mi>j</mi></msub></msup></mrow></mfrac></mrow></math></div>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Feedforward Networks for Classification &amp; Language Modeling (Slides 26-38)</h2>
+  <p>Adding a hidden layer to sentiment classification enables non-linear feature interactions, and replacing hand-engineered features with <strong>pooled word embeddings</strong> unlocks representation learning. For <strong>Neural Language Modeling</strong>, a feedforward network approximates next-word probabilities from the previous <code>N - 1</code> context words:</p>
+  <div class="eq-block" role="math" aria-label="P of open paren w sub t divides w sub 1 colon t minus 1 close paren almost equals P of open paren w sub t divides w sub t minus N plus 1 colon t minus 1 close paren" data-allo-latex="P(w_t \mid w_{1:t-1}) \approx P(w_t \mid w_{t-N+1:t-1})" data-allo-spoken="P of open paren w sub t divides w sub 1 colon t minus 1 close paren almost equals P of open paren w sub t divides w sub t minus N plus 1 colon t minus 1 close paren"><math aria-label="P of open paren w sub t divides w sub 1 colon t minus 1 close paren almost equals P of open paren w sub t divides w sub t minus N plus 1 colon t minus 1 close paren" alttext="P of open paren w sub t divides w sub 1 colon t minus 1 close paren almost equals P of open paren w sub t divides w sub t minus N plus 1 colon t minus 1 close paren"><mrow><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>w</mi><mi>t</mi></msub><mo lspace="0.22em" rspace="0.22em" stretchy="false">|</mo><msub><mi>w</mi><mrow><mn>1</mn><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>≈</mo><mi>P</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>w</mi><mi>t</mi></msub><mo lspace="0.22em" rspace="0.22em" stretchy="false">|</mo><msub><mi>w</mi><mrow><mi>t</mi><mo>−</mo><mi>N</mi><mo>+</mo><mn>1</mn><mo lspace="0.2222em" rspace="0.2222em">:</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></div>
+
+  <figure id="fig-nlm" class="paper-fig" aria-label="Architecture of a 4-step feedforward neural language model mapping 3 context one-hot vectors through embedding matrix E, hidden layer W, output matrix U, and softmax.">
+    <div class="fig-box">
+      <p><strong>Feedforward Neural LM Algorithm (Slides 34-38):</strong> (1) Represent each of the 3 previous words as a one-hot vector of length <code>|V|</code> and multiply by the <span class="eq-inline" role="math" aria-label="d times the absolute value of V" data-allo-latex="d \times |V|" data-allo-spoken="d times the absolute value of V"><math aria-label="d times the absolute value of V" alttext="d times the absolute value of V"><mrow><mi>d</mi><mo>×</mo><mi>|</mi><mi>V</mi><mi>|</mi></mrow></math></span> embedding matrix <code>E</code> to select each word&rsquo;s column <span class="eq-inline" role="math" aria-label="bold e sub i equals bold E bold x sub i" data-allo-latex="\mathbf{e}_i = \mathbf{E} \mathbf{x}_i" data-allo-spoken="bold e sub i equals bold E bold x sub i"><math aria-label="bold e sub i equals bold E bold x sub i" alttext="bold e sub i equals bold E bold x sub i"><mrow><msub><mi>𝐞</mi><mi>i</mi></msub><mo>=</mo><mi>𝐄</mi><msub><mi>𝐱</mi><mi>i</mi></msub></mrow></math></span>, concatenating into embedding layer <code>e</code>; (2) compute hidden layer <code>h = ReLU(W e + b)</code>; (3) multiply by output weight matrix <code>U</code>; (4) apply softmax so output node <code>i</code> estimates <code>P(w_t = i | w_{t-1}, w_{t-2}, w_{t-3})</code>.</p>
+    </div>
+    <figcaption><strong>Figure 1.</strong> Summary of the feedforward neural language model forward-inference pipeline (Slides 34-38).</figcaption>
+  </figure>
+</section>
+
+<section id="sec-5" aria-labelledby="sec-5-h">
+  <h2 id="sec-5-h">5. Training Neural Networks, Loss, and Gradients (Slides 39-44)</h2>
+  <p>For each training tuple <code>(x, y)</code>, training runs a forward pass to predict <code>y-hat</code>, computes <strong>cross-entropy loss</strong> (negative log-likelihood of the true class <code>c</code>), and propagates error backward to update weights:</p>
+  <div class="eq-block" role="math" aria-label="L sub CE of open paren bold y ˆ comma bold y close paren equals negative the sum from k equals 1 to K of y sub k the log of y ˆ sub k equals negative the log of y ˆ sub c" data-allo-latex="L_{\text{CE}}(\hat{\mathbf{y}}, \mathbf{y}) = -\sum_{k=1}^{K} y_k \log \hat{y}_k = -\log \hat{y}_c" data-allo-spoken="L sub CE of open paren bold y ˆ comma bold y close paren equals negative the sum from k equals 1 to K of y sub k the log of y ˆ sub k equals negative the log of y ˆ sub c"><math aria-label="L sub CE of open paren bold y ˆ comma bold y close paren equals negative the sum from k equals 1 to K of y sub k the log of y ˆ sub k equals negative the log of y ˆ sub c" alttext="L sub CE of open paren bold y ˆ comma bold y close paren equals negative the sum from k equals 1 to K of y sub k the log of y ˆ sub k equals negative the log of y ˆ sub c"><mrow><msub><mi>L</mi><mtext>CE</mtext></msub><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mover><mi>𝐲</mi><mo stretchy="false" class="wbk-acc" style="math-depth:0;">ˆ</mo></mover><mo separator="true">,</mo><mi>𝐲</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mrow><munderover><mo movablelimits="false">∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>K</mi></munderover></mrow><msub><mi>y</mi><mi>k</mi></msub><mrow><mspace width="0.1667em"></mspace><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mover><mi>y</mi><mo stretchy="false" class="chr-sml wbk-sml-acc" style="math-depth:0;">ˆ</mo></mover><mi>k</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mrow><mi>log</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><msub><mover><mi>y</mi><mo stretchy="false" class="chr-sml wbk-sml-acc" style="math-depth:0;">ˆ</mo></mover><mi>c</mi></msub></mrow></math></div>
+  <p>For a single weight layer with softmax output, the gradient with respect to weight <code>w_{k,i}</code> is:</p>
+  <div class="eq-block" role="math" aria-label="the fraction with numerator partial differential L sub CE and denominator partial differential w sub k comma i equals negative open paren y sub k minus y ˆ sub k close paren times x sub i" data-allo-latex="\frac{\partial L_{\text{CE}}}{\partial w_{k,i}} = -(y_k - \hat{y}_k) x_i" data-allo-spoken="the fraction with numerator partial differential L sub CE and denominator partial differential w sub k comma i equals negative open paren y sub k minus y ˆ sub k close paren times x sub i"><math aria-label="the fraction with numerator partial differential L sub CE and denominator partial differential w sub k comma i equals negative open paren y sub k minus y ˆ sub k close paren times x sub i" alttext="the fraction with numerator partial differential L sub CE and denominator partial differential w sub k comma i equals negative open paren y sub k minus y ˆ sub k close paren times x sub i"><mrow><mfrac><mrow><mi>∂</mi><msub><mi>L</mi><mtext>CE</mtext></msub></mrow><mrow><mi>∂</mi><msub><mi>w</mi><mrow><mi>k</mi><mo separator="true">,</mo><mi>i</mi></mrow></msub></mrow></mfrac><mo>=</mo><mo form="prefix" stretchy="false">−</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msub><mover><mi>y</mi><mo stretchy="false" class="chr-sml wbk-sml-acc" style="math-depth:0;">ˆ</mo></mover><mi>k</mi></msub><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><msub><mi>x</mi><mi>i</mi></msub></mrow></math></div>
+  <p>Computing gradients for deeper multi-layer networks with arbitrary activation functions relies on repeated Chain Rule application via computation graphs and backward differentiation (covered in Session 11).</p>
+</section>
+
+<section id="sec-6" aria-labelledby="sec-6-h">
+  <h2 id="sec-6-h">6. Summary and Next Sessions (Slides 45-48)</h2>
+  <p><strong>Key Takeaways:</strong> Artificial Neurons &amp; Activations, the XOR Problem, Feedforward Neural Networks (MLPs), Neural Language Models, and Cross-Entropy Training.</p>
+  <p><strong>Next Sessions:</strong> Feb 22 Invited Speaker Liana Ermakova (SimpleText@CLEF 2023); Feb 27 Computation Graphs and PyTorch. Reading: Chapter 7 of Jurafsky &amp; Martin (excluding 7.6.3) and Assignment 2.</p>
+</section>
+
+</main>
+</body>
+</html>

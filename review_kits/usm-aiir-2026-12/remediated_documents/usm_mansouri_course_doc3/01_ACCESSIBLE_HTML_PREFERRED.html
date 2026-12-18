@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction to Information Retrieval: Session 23, Math Information Retrieval</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.28rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.3rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  figure { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-size: 0.88rem; }
+  figcaption { margin-top: 0.6rem; color: #1e293b; border-top: 1px solid #e2e8f0; padding-top: 0.5rem; }
+  .eq-block { margin: 0.9rem 0; padding: 0.6rem 0.9rem; background: #f8fafc; border-left: 3px solid #0b2545; text-align: center; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.85rem 1rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; line-height: 1.45; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .callout { background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0369a1; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine · Department of Computer Science · Introduction to Information Retrieval (Fall 2022) · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Introduction to Information Retrieval: Session 23, Math Information Retrieval</h1>
+  <p class="meta"><strong>Instructor:</strong> Behrooz Mansouri &middot; Department of Computer Science, University of Southern Maine (Fall 2022)</p>
+  <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%2023%20-%20Math%20Information%20Retrieval.pdf">Introduction to Information Retrieval Session 23 Original Slides (PDF)</a></p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Session Overview and Multimodal Information Retrieval (Slides 1-6)</a></li>
+    <li><a href="#sec-2">2. Math Information Retrieval Interfaces and Query Log Analysis (Slides 7-15)</a></li>
+    <li><a href="#sec-3">3. Formula Representations: SLT and OPT (Slides 16-21)</a></li>
+    <li><a href="#sec-4">4. MathIR Tasks, Test Collections, and ARQMath (Slides 22-32)</a></li>
+    <li><a href="#sec-5">5. Formula Search Models: Tangent-CFT, Tangent-CFTED, and Learning to Rank (Slides 33-41)</a></li>
+    <li><a href="#sec-6">6. Answer Retrieval and MathAMR (Slides 42-49)</a></li>
+    <li><a href="#sec-7">7. PhD Research Summary, Clarifying Questions, and Next Session (Slides 50-58)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-1" aria-labelledby="sec-1-h">
+    <h2 id="sec-1-h">1. Session Overview and Multimodal Information Retrieval (Slides 1&ndash;6)</h2>
+    <p><strong>Previous Class:</strong> Hugging Face Library (Sentence-BERT retrieval and fine-tuning), Project Part 3, and Assignment 5. Grades and comments on all previous assignments and projects are available.</p>
+    <p><strong>Today's Session:</strong> (1) Multi-modal Information Retrieval, (2) Math Information Retrieval, and (3) PhD Research.</p>
+    <h3>Multimodal Information Retrieval</h3>
+    <p>Multimodal retrieval processes queries and collections spanning multiple data modalities (text, images, formulas, video). Two primary architectural approaches are used:</p>
+    <ul>
+      <li><strong>Late fusion:</strong> Combining search results from individual search systems for each data type. For example, Pustu-Iren et al. (PatentSemTech 2021) retrieve semantic patent images by extracting text with a RoBERTa sentence transformer and image features with Contrastive Language-Image Pre-training (CLIP), ranking each modality with cosine similarity, and combining scores using average or maximum fusion.</li>
+      <li><strong>Unified framework:</strong> Mapping all modalities into a shared representation space. For example, Rafailidis et al. (Pattern Recognition 2013) represent each multimedia document <span class="eq-inline" role="math" aria-label="D sub i" data-allo-latex="D_i" data-allo-spoken="D sub i"><math aria-label="D sub i" alttext="D sub i"><msub><mi>D</mi><mi>i</mi></msub></math></span> via its mono-modal descriptors <span class="eq-inline" role="math" aria-label="x sub i to the m-th power" data-allo-latex="x_i^m" data-allo-spoken="x sub i to the m-th power"><math aria-label="x sub i to the m-th power" alttext="x sub i to the m-th power"><msubsup><mi>x</mi><mi>i</mi><mi class="tml-sml-pad">m</mi></msubsup></math></span> (where <span class="eq-inline" role="math" aria-label="m" data-allo-latex="m" data-allo-spoken="m"><math aria-label="m" alttext="m"><mi>m</mi></math></span> designates the modality), learn a weighting scheme for each media type, and map documents into a unified vector space via Laplacian Eigenmaps with the Heat Kernel so similar documents lie closer together.</li>
+    </ul>
+  </section>
+
+  <section id="sec-2" aria-labelledby="sec-2-h">
+    <h2 id="sec-2-h">2. Math Information Retrieval Interfaces and Query Log Analysis (Slides 7&ndash;15)</h2>
+    <h3>Information Needs and Math Interfaces</h3>
+    <p>Users seeking mathematical information express their needs through ad-hoc keyword queries, formula queries, or full Community Question Answering (CQA) posts. Specialized interfaces help users enter and read mathematical content:</p>
+    <ul>
+      <li><strong>ScholarPhi (Head et al., CHI 2021):</strong> A reading tool for technical documents offering Definition Tooltips, Declutter, Equation Diagrams, and a Priming Glossary.</li>
+      <li><strong>MathDeck (Diaz et al., CHI 2021):</strong> An interactive formula editor and search interface combining LaTeX entry, visual structure editing, and summary cards for issued queries.</li>
+    </ul>
+
+    <h3>Query Log Analysis: Characterizing Math Searches (Mansouri et al., JCDL 2019)</h3>
+    <ul>
+      <li>More than <span class="eq-inline" role="math" aria-label="80 percent sign" data-allo-latex="80\%" data-allo-spoken="80 percent sign"><math aria-label="80 percent sign" alttext="80 percent sign"><mrow><mn>80</mn><mi>%</mi></mrow></math></span> of math queries appear only once in the query log.</li>
+      <li>The average math query is 6.7 words long, nearly twice as long as general web queries.</li>
+      <li>Approximately <span class="eq-inline" role="math" aria-label="20 percent sign" data-allo-latex="20\%" data-allo-spoken="20 percent sign"><math aria-label="20 percent sign" alttext="20 percent sign"><mrow><mn>20</mn><mi>%</mi></mrow></math></span> of unique math queries are natural-language questions (such as "What is the Poisson distribution?"), compared to roughly <span class="eq-inline" role="math" aria-label="2 percent sign" data-allo-latex="2\%" data-allo-spoken="2 percent sign"><math aria-label="2 percent sign" alttext="2 percent sign"><mrow><mn>2</mn><mi>%</mi></mrow></math></span> of unique general queries.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table id="tab-parsijoo">
+        <caption><strong>Table 1.</strong> Parsijoo Transaction Logs for Two Search Sessions with Math Queries (Slide 15).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Session ID</th>
+            <th scope="col">Query</th>
+            <th scope="col">Issue Time</th>
+            <th scope="col">Search Type</th>
+            <th scope="col">Clicked URL (Site)</th>
+            <th scope="col">Click Time</th>
+            <th scope="col">Session End Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>A33C14AC80CD4</code></td><td>double integral concept</td><td>2016-08-23 10:19:03</td><td>Web</td><td>None</td><td>None</td><td>None</td></tr>
+          <tr><td><code>A33C14AC80CD4</code></td><td>double integral solving methods</td><td>2016-08-23 10:19:28</td><td>Web</td><td>fa.wikipedia.org</td><td>2016-08-23 10:19:44</td><td>None</td></tr>
+          <tr><td><code>A33C14AC80CD4</code></td><td>double integral solving</td><td>2016-08-23 10:20:09</td><td>Web</td><td>None</td><td>None</td><td>None</td></tr>
+          <tr><td><code>A33C14AC80CD4</code></td><td>double integral examples</td><td>2016-08-23 10:20:35</td><td>Web</td><td>riazisara.ir</td><td>2016-08-23 10:22:09</td><td>2016-08-23 10:57:14</td></tr>
+          <tr><td><code>A33C14ACB5698</code></td><td>cauchy schwarz inequality problems pdf</td><td>2017-02-05 16:49:13</td><td>Web</td><td>None</td><td>None</td><td>None</td></tr>
+          <tr><td><code>A33C14ACB5698</code></td><td>cauchy schwarz inequality explained notes</td><td>2017-02-05 16:52:20</td><td>Web</td><td>kanoon.ir</td><td>2017-02-05 16:52:39</td><td>None</td></tr>
+          <tr><td><code>A33C14ACB5698</code></td><td>cauchy schwarz inequality</td><td>2017-02-05 16:59:41</td><td>Web</td><td>None</td><td>None</td><td>None</td></tr>
+          <tr><td><code>A33C14ACB5698</code></td><td>Tutorial on cauchy schwarz inequality</td><td>2017-02-05 17:19:43</td><td>Web</td><td>None</td><td>None</td><td>None</td></tr>
+          <tr><td><code>A33C14ACB5698</code></td><td>Tutorial on cauchy schwarz inequality</td><td>2017-02-05 17:19:52</td><td>Video</td><td>kelasdars.org</td><td>2017-02-05 17:20:14</td><td>2017-02-05 18:01:30</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-3" aria-labelledby="sec-3-h">
+    <h2 id="sec-3-h">3. Formula Representations: SLT and OPT (Slides 16&ndash;21)</h2>
+    <figure id="fig-slt-opt" aria-label="Figure 1: Symbol Layout Tree and Operator Tree representations of the equation x minus y squared equals zero, including typed node labels.">
+      <p><strong>Tree Structure Summary for <span class="eq-inline" role="math" aria-label="x minus y squared equals 0" data-allo-latex="x - y^2 = 0" data-allo-spoken="x minus y squared equals 0"><math aria-label="x minus y squared equals 0" alttext="x minus y squared equals 0"><mrow><mi>x</mi><mo>−</mo><msup><mi>y</mi><mn class="tml-sml-pad">2</mn></msup><mo>=</mo><mn>0</mn></mrow></math></span> (Slides 17&ndash;21):</strong></p>
+      <ul>
+        <li><strong>Symbol Layout Tree (SLT):</strong> Encodes visual spatial layout. Root <code>V!x</code> connects via next edge <code>n</code> to <code>-</code>, which connects via <code>n</code> to <code>V!y</code>. Node <code>V!y</code> has above edge <code>a</code> to superscript <code>N!2</code> and next edge <code>n</code> to <code>=</code>, which connects via <code>n</code> to <code>N!0</code>. In unified SLT-Type form, node values are replaced by types (<code>V!</code>, <code>N!</code>).</li>
+        <li><strong>Operator Tree (OPT):</strong> Encodes mathematical syntax and argument order. Root <code>U!=</code> has children <code>O!-</code> (edge 0) and <code>N!0</code> (edge 1). Node <code>O!-</code> has children <code>V!x</code> (edge 0) and <code>O!^</code> (edge 1). Node <code>O!^</code> has base <code>V!y</code> (edge 0) and exponent <code>N!2</code> (edge 1).</li>
+      </ul>
+      <figcaption><strong>Figure 1.</strong> Symbol Layout Tree (SLT) and Operator Tree (OPT) representations of <span class="eq-inline" role="math" aria-label="x minus y squared equals 0" data-allo-latex="x - y^2 = 0" data-allo-spoken="x minus y squared equals 0"><math aria-label="x minus y squared equals 0" alttext="x minus y squared equals 0"><mrow><mi>x</mi><mo>−</mo><msup><mi>y</mi><mn class="tml-sml-pad">2</mn></msup><mo>=</mo><mn>0</mn></mrow></math></span>, with full and unified node types.</figcaption>
+    </figure>
+  </section>
+
+  <section id="sec-4" aria-labelledby="sec-4-h">
+    <h2 id="sec-4-h">4. MathIR Tasks, Test Collections, and ARQMath (Slides 22&ndash;32)</h2>
+    <p>Previous MathIR test collections include NTCIR-10 (Aizawa et al., 2013), NTCIR-11 (Aizawa et al., 2014), and NTCIR-12 (Zanibbi et al., 2016). Our test collections are ARQMath-1 (CLEF 2020), ARQMath-2 (CLEF 2021), and ARQMath-3 (CLEF 2022), each built from a document collection, real-world topics, and human relevance judgments collected via the Turkle annotation interface.</p>
+
+    <div class="table-wrap">
+      <table id="tab-ntcir-arqmath">
+        <caption><strong>Table 2.</strong> Comparison of NTCIR vs. ARQMath Test Collections (Slide 24).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Dimension</th>
+            <th scope="col">NTCIR</th>
+            <th scope="col">ARQMath</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Main Task(s)</th><td>Formula + text search</td><td>Answer retrieval for question answering</td></tr>
+          <tr><th scope="row">Topics</th><td>Lab-generated ad-hoc queries</td><td>Real-world queries in natural language</td></tr>
+          <tr><th scope="row">Formula Relevance</th><td>Structural similarity</td><td>Structural and contextual similarity</td></tr>
+          <tr><th scope="row">System Ranking Metric</th><td><span class="eq-inline" role="math" aria-label="Precision at K" data-allo-latex="\mathrm{Precision}@K" data-allo-spoken="Precision at K"><math aria-label="Precision at K" alttext="Precision at K"><mrow><mpadded lspace="0"><mi>Precision</mi></mpadded><mi>@</mi><mi>K</mi></mrow></math></span></td><td><span class="eq-inline" role="math" aria-label="nDCG prime" data-allo-latex="\mathrm{nDCG}'" data-allo-spoken="nDCG prime"><math aria-label="nDCG prime" alttext="nDCG prime"><msup><mpadded lspace="0"><mi>nDCG</mi></mpadded><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul>
+      <li><strong>ARQMath Task 1 (Answer Retrieval):</strong> Example ARQMath-2 Topic A.300 (Math Stack Exchange question), categorized as low complexity, concept question, dependent on both formula and text, with multiple sub-questions.</li>
+      <li><strong>ARQMath Task 2 (Contextual Formula Search):</strong> Example ARQMath-2 Topic B.300 (medium complexity formula query), where surrounding context determines whether structurally similar retrieved formulas are relevant or non-relevant.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table id="tab-arqmath3-runs">
+        <caption><strong>Table 3.</strong> ARQMath-3 Submitted Runs and Participating Teams (Slide 30).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Task</th>
+            <th scope="col">Participating Teams</th>
+            <th scope="col">Submitted Runs</th>
+            <th scope="col">Baselines</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Task 1: Answers</th><td>7 Teams</td><td>33 Runs</td><td>5 Baselines</td></tr>
+          <tr><th scope="row">Task 2: Formulas</th><td>5 Teams</td><td>19 Runs</td><td>1 Baseline</td></tr>
+          <tr><th scope="row">Task 3: Open-Domain QA</th><td>3 Teams</td><td>13 Runs</td><td>1 Baseline</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Participating teams spanned Canada (Approach0, MathDowsers), Czech Republic (MIRMU, SCM, MSM), Germany (TU_DBS), India (JU-NIST), and the USA (DPRL, XY_PHOC_DPRL).</p>
+  </section>
+
+  <section id="sec-5" aria-labelledby="sec-5-h">
+    <h2 id="sec-5-h">5. Formula Search Models: Tangent-CFT, Tangent-CFTED, and Learning to Rank (Slides 33&ndash;41)</h2>
+    <p>Formula search techniques fall into three major paradigms: (1) <strong>Text Token Matching</strong> (LaTeX strings or tuple sequences), (2) <strong>Formula Tree Matching</strong> (SLT and OPT sub-tree, full-tree, and path matching), and (3) <strong>Embeddings</strong> (representing formulas as points in vector space, such as Tangent-CFT and MathAMR).</p>
+    <ul>
+      <li><strong>Tangent-CFT:</strong> N-gram embedding model using both SLT and OPT and their unified type representations, linearizing trees into Tangent-S tuples and training fastText n-gram embeddings.</li>
+      <li><strong>Tangent-CFTED:</strong> Re-ranks Tangent-CFT candidates using weighted Tree-Edit Distance (TED) over 3 edit operations (insertion, deletion, substitution), such as converting <span class="eq-inline" role="math" aria-label="x squared equals 4" data-allo-latex="x^2 = 4" data-allo-spoken="x squared equals 4"><math aria-label="x squared equals 4" alttext="x squared equals 4"><mrow><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><mo>=</mo><mn>4</mn></mrow></math></span> to <span class="eq-inline" role="math" aria-label="x minus 4 equals 0" data-allo-latex="x - 4 = 0" data-allo-spoken="x minus 4 equals 0"><math aria-label="x minus 4 equals 0" alttext="x minus 4 equals 0"><mrow><mi>x</mi><mo>−</mo><mn>4</mn><mo>=</mo><mn>0</mn></mrow></math></span>.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table id="tab-ltr-features">
+        <caption><strong>Table 4.</strong> Learning-to-Rank Feature Groups for Math Formula Retrieval with Linear-Kernel SVM-Rank (Slide 40).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Feature Group</th>
+            <th scope="col">Count</th>
+            <th scope="col">Description (All Similarity Measures Normalized to <span class="eq-inline" role="math" aria-label="open bracket 0 comma 1 close bracket" data-allo-latex="[0, 1]" data-allo-spoken="open bracket 0 comma 1 close bracket"><math aria-label="open bracket 0 comma 1 close bracket" alttext="open bracket 0 comma 1 close bracket"><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></math></span>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Sub-tree Matching (Tangent-S)</th><td>10</td><td>Tuple Matching Score, Maximum Sub-tree Similarity (MSS), and Node Matching Score</td></tr>
+          <tr><th scope="row">Full Tree Matching (Tangent-CFTED)</th><td>8</td><td>Weighted Tree Edit Distance and Unweighted Tree Edit Distance</td></tr>
+          <tr><th scope="row">Embeddings (Tangent-CFT)</th><td>4</td><td>Cosine similarity between candidate and query vectors</td></tr>
+          <tr><th scope="row">Other Tree and Symbol Features</th><td>7</td><td>Ratios of matching variables, numbers, and operators; differences in SLT/OPT node counts, OPT depth, and SLT baseline variation</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>SVM-Rank with a linear kernel was trained on 29 training queries with relevance judgments yielding 3,909 binary preferences. In ARQMath-2 and ARQMath-3, Tangent-CFT2ED significantly outperformed the baseline and achieved state-of-the-art contextual formula search, though small logical manipulations remain challenging: for query <span class="eq-inline" role="math" aria-label="x R y or y R x" data-allo-latex="x R y \lor y R x" data-allo-spoken="x R y or y R x"><math aria-label="x R y or y R x" alttext="x R y or y R x"><mrow><mi>x</mi><mi>R</mi><mi>y</mi><mo>∨</mo><mi>y</mi><mi>R</mi><mi>x</mi></mrow></math></span>, retrieved formulas <span class="eq-inline" role="math" aria-label="x R y and y R x" data-allo-latex="x R y \land y R x" data-allo-spoken="x R y and y R x"><math aria-label="x R y and y R x" alttext="x R y and y R x"><mrow><mi>x</mi><mi>R</mi><mi>y</mi><mo>∧</mo><mi>y</mi><mi>R</mi><mi>x</mi></mrow></math></span> and <span class="eq-inline" role="math" aria-label="x R y long left right double arrow y R x" data-allo-latex="x R y \iff y R x" data-allo-spoken="x R y long left right double arrow y R x"><math aria-label="x R y long left right double arrow y R x" alttext="x R y long left right double arrow y R x"><mrow><mi>x</mi><mi>R</mi><mi>y</mi><mspace width="0.2778em"></mspace><mo stretchy="false">⟺</mo><mspace width="0.2778em"></mspace><mi>y</mi><mi>R</mi><mi>x</mi></mrow></math></span> are not relevant.</p>
+  </section>
+
+  <section id="sec-6" aria-labelledby="sec-6-h">
+    <h2 id="sec-6-h">6. Answer Retrieval and MathAMR (Slides 42&ndash;49)</h2>
+    <p>Mathematical formulas are commonly written in layout form (SLT / LaTeX) and parsed into Operator Trees (OPT) that capture operation arguments and order. For natural-language text, syntactic parse trees do not directly capture semantic roles ("who is doing what to whom"). <strong>Abstract Meaning Representation (AMR, Banarescu et al., 2013)</strong> uses directed acyclic graphs (DAGs) whose nodes represent core concepts and whose edges represent semantic relationships, providing something akin to operator trees for text (for example, representing "I saw Joe's dog, which was running in the garden").</p>
+
+    <figure id="fig-mathamr" aria-label="Figure 2: MathAMR unified tree combining an AMR text graph with a formula Operator Tree, and the Siamese RoBERTa bi-encoder architecture for MathAMR retrieval.">
+      <p><strong>MathAMR Construction and Retrieval Summary (Slides 46&ndash;49):</strong></p>
+      <ul>
+        <li><strong>Unified MathAMR Tree:</strong> For the query "Find <span class="eq-inline" role="math" aria-label="x to the n-th power plus y to the n-th power plus z to the n-th power" data-allo-latex="x^n + y^n + z^n" data-allo-spoken="x to the n-th power plus y to the n-th power plus z to the n-th power"><math aria-label="x to the n-th power plus y to the n-th power plus z to the n-th power" alttext="x to the n-th power plus y to the n-th power plus z to the n-th power"><mrow><msup><mi>x</mi><mi class="tml-sml-pad">n</mi></msup><mo>+</mo><msup><mi>y</mi><mi class="tml-sml-pad">n</mi></msup><mo>+</mo><msup><mi>z</mi><mi class="tml-sml-pad">n</mi></msup></mrow></math></span> general solution", the text AMR graph (with placeholder <code>EQ:766</code>) is merged directly with the Operator Tree of <span class="eq-inline" role="math" aria-label="x to the n-th power plus y to the n-th power plus z to the n-th power" data-allo-latex="x^n + y^n + z^n" data-allo-spoken="x to the n-th power plus y to the n-th power plus z to the n-th power"><math aria-label="x to the n-th power plus y to the n-th power plus z to the n-th power" alttext="x to the n-th power plus y to the n-th power plus z to the n-th power"><mrow><msup><mi>x</mi><mi class="tml-sml-pad">n</mi></msup><mo>+</mo><msup><mi>y</mi><mi class="tml-sml-pad">n</mi></msup><mo>+</mo><msup><mi>z</mi><mi class="tml-sml-pad">n</mi></msup></mrow></math></span> to form a single unified <strong>MathAMR Tree</strong>.</li>
+        <li><strong>MathAMR Bi-Encoder Architecture:</strong> Linearized MathAMR token sequences for the Topic (e.g., <code>'find', 'value', 'of', 'Math', 'sqrt', 'a', 'SUP', '4', ...</code>) and Candidate (e.g., <code>'let', 'Math', 'equal', 'x', 'sqrt', 'y', 'SUP', '2', ...</code>) are encoded via pre-trained <strong>RoBERTa</strong> with <strong>Mean Pooling</strong> to produce vectors <span class="eq-inline" role="math" aria-label="u" data-allo-latex="u" data-allo-spoken="u"><math aria-label="u" alttext="u"><mi>u</mi></math></span> and <span class="eq-inline" role="math" aria-label="v" data-allo-latex="v" data-allo-spoken="v"><math aria-label="v" alttext="v"><mi>v</mi></math></span>. Training minimizes loss between <span class="eq-inline" role="math" aria-label="normal c times normal o times normal s times normal i times normal n times normal e bar normal s times normal i times normal m times normal i times normal l times normal a times normal r times normal i times normal t times normal y times open paren u comma v close paren" data-allo-latex="\mathrm{cosine\_similarity}(u, v)" data-allo-spoken="normal c times normal o times normal s times normal i times normal n times normal e bar normal s times normal i times normal m times normal i times normal l times normal a times normal r times normal i times normal t times normal y times open paren u comma v close paren"><math aria-label="normal c times normal o times normal s times normal i times normal n times normal e bar normal s times normal i times normal m times normal i times normal l times normal a times normal r times normal i times normal t times normal y times open paren u comma v close paren" alttext="normal c times normal o times normal s times normal i times normal n times normal e bar normal s times normal i times normal m times normal i times normal l times normal a times normal r times normal i times normal t times normal y times open paren u comma v close paren"><mrow><mrow><mrow><mi mathvariant="normal">c</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">o</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">s</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">i</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">n</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">e</mi><mspace></mspace></mrow><mi>_</mi><mrow><mi mathvariant="normal">s</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">i</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">m</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">i</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">l</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">a</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">r</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">i</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">t</mi><mspace></mspace></mrow><mrow><mi mathvariant="normal">y</mi><mspace></mspace></mrow></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> and ARQMath relevance scores.</li>
+      </ul>
+      <figcaption><strong>Figure 2.</strong> MathAMR tree unification and RoBERTa bi-encoder retrieval architecture (Slides 46&ndash;49).</figcaption>
+    </figure>
+  </section>
+
+  <section id="sec-7" aria-labelledby="sec-7-h">
+    <h2 id="sec-7-h">7. PhD Research Summary, Clarifying Questions, and Next Session (Slides 50&ndash;58)</h2>
+    <h3>Summary of PhD Program Contributions (Slides 51&ndash;52)</h3>
+    <ul>
+      <li><strong>Information Needs (Query Log Analysis):</strong> Characterizing math queries, clicked pages, and search sessions.</li>
+      <li><strong>Test Collections:</strong> Constructing the ARQMath-1, ARQMath-2, and ARQMath-3 benchmark collections.</li>
+      <li><strong>New Retrieval Models:</strong> Isolated formula retrieval models, MathAMR contextual formula search, two-step answer retrieval, and MathAMR answer retrieval.</li>
+      <li><strong>New Evaluation Protocols:</strong> Contextual formula search and mathematical answer retrieval assessment protocols.</li>
+      <li><strong>Current Research:</strong> Clarifying questions in Math Information Retrieval and criteria for evaluating their usefulness.</li>
+    </ul>
+    <h3>Next Session (Slides 57&ndash;58)</h3>
+    <ul>
+      <li><strong>Last Teaching Session:</strong> Temporal Information Retrieval, guest lecture by Dr. Ricardo Campos (Assistant Professor, Polytechnic Institute of Tomar, Portugal; <a href="http://www.ccc.ipt.pt/~ricardo/">Ricardo Campos Faculty Webpage</a>).</li>
+      <li><strong>To do:</strong> Assignment 5 and Project Part 3.</li>
+    </ul>
+  </section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COS 160: Structured Problem Solving (Java) - Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.06rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
+  .meta-grid p { margin: 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .doc-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
+  .fig-box { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.84rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-inline { white-space: normal; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <h1>COS 160: Structured Problem Solving (Java) - Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters</h1>
+  <div class="meta-grid">
+    <p><strong>Instructor:</strong> Dr. Behrooz Mansouri</p>
+    <p><strong>Course:</strong> COS 160: Structured Problem Solving (Java), Fall 2022</p>
+    <p><strong>Slide Count:</strong> 39 slides faithfully structured</p>
+    <p><strong>Source Slides:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS160_22/Lecture%204.pdf">Original USM CS Lecture PDF</a></p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</a></li>
+    <li><a href="#slides">2. Complete Slide-by-Slide Content (Slides 1 to 39)</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="overview" aria-labelledby="overview-h">
+  <h2 id="overview-h">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</h2>
+  <div class="table-wrap">
+  <table id="tab-overview">
+    <caption><strong>Table 1.</strong> Key Topics Covered in This Lecture.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Topic Area</th>
+        <th scope="col">Summary</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Integer Overflow</th><td>Wrap-around behavior when values exceed 32-bit signed int limits</td></tr>
+<tr><th scope="row">Boolean &amp; Logic</th><td>boolean true/false, AND, OR, NOT logic gates, and relational comparisons</td></tr>
+<tr><th scope="row">Character Type</th><td>16-bit Unicode char literals in single quotes and ASCII/Unicode codes</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Key Expressions (Rendered with Local Temml + SRE ClearSpeak MathML)</h3>
+  <ul>
+    <li><strong>32-bit signed integer range:</strong> <span class="eq-inline" role="math" aria-label="negative 2 to the 31st power is less than or equal to x is less than or equal to 2 to the 31st power minus 1" data-allo-latex="-2^{31} \le x \le 2^{31} - 1" data-allo-spoken="negative 2 to the 31st power is less than or equal to x is less than or equal to 2 to the 31st power minus 1"><math aria-label="negative 2 to the 31st power is less than or equal to x is less than or equal to 2 to the 31st power minus 1" alttext="negative 2 to the 31st power is less than or equal to x is less than or equal to 2 to the 31st power minus 1"><mrow><mo form="prefix" stretchy="false">−</mo><msup><mn>2</mn><mn>31</mn></msup><mo>≤</mo><mi>x</mi><mo>≤</mo><msup><mn>2</mn><mn>31</mn></msup><mo>−</mo><mn>1</mn></mrow></math></span></li>
+<li><strong>Boolean inequality comparison:</strong> <span class="eq-inline" role="math" aria-label="a is less than b or a is greater than or equal to b" data-allo-latex="a &lt; b \text{ or } a \ge b" data-allo-spoken="a is less than b or a is greater than or equal to b"><math aria-label="a is less than b or a is greater than or equal to b" alttext="a is less than b or a is greater than or equal to b"><mrow><mi>a</mi><mo>&lt;</mo><mi>b</mi><mtext> or </mtext><mi>a</mi><mo>≥</mo><mi>b</mi></mrow></math></span></li>
+<li><strong>Logical negation:</strong> <span class="eq-inline" role="math" aria-label="not sign p" data-allo-latex="\neg p" data-allo-spoken="not sign p"><math aria-label="not sign p" alttext="not sign p"><mrow><mo form="prefix" stretchy="false">¬</mo><mi>p</mi></mrow></math></span></li>
+  </ul>
+</section>
+
+<section id="slides" aria-labelledby="slides-h">
+  <h2 id="slides-h">2. Complete Slide-by-Slide Content (Slides 1 to 39)</h2>
+  <section id="slide-1" aria-labelledby="slide-1-h">
+<h3 id="slide-1-h">Slide 1: Solution</h3>
+<p>Solution</p>
+<p>rangeStart and rangeEnd both the same number!</p>
+<p>Fixing this later!</p>
+<p>Rename these two</p>
+<p>variables:</p>
+<p>rangeStartTemp,</p>
+<p>rangeEndTemp</p>
+</section>
+
+<section id="slide-2" aria-labelledby="slide-2-h">
+<h3 id="slide-2-h">Slide 2: Issue</h3>
+<p>Issue</p>
+<p>rangeStart and rangeEnd both the same number!</p>
+<p>Fixing this later!</p>
+<p>Dividing a nonzero floating-point number by zero is undefined in regular arithmetic</p>
+<p>Many programming languages produce an error when performing floating-point</p>
+<p>division by 0, but Java does not</p>
+<p>Java handles this operation by producing infinity or -infinity, depending on the signs of</p>
+<p>the operands</p>
+<p>If the dividend and divisor in floating-point division are both 0, the division results in a</p>
+<p>&quot;not a number&quot;. Not a number (NaN)</p>
+<p>For integer division, the second operand of / or % must never be 0, because division by</p>
+<p>0 is mathematically undefined: runtime error</p>
+</section>
+
+<section id="slide-3" aria-labelledby="slide-3-h">
+<h3 id="slide-3-h">Slide 3: Integer Overflow</h3>
+<p>Integer Overflow</p>
+<p>An integer variable cannot store a number larger than the maximum supported by the</p>
+<p>variable's data type</p>
+<p>An overflow occurs when the value being assigned to a variable is greater than the</p>
+<p>maximum value the variable can store (or lower than the minimum value)</p>
+<p>Data Type Size Description</p>
+<pre><code>int 4 bytes Stores whole numbers from -2,147,483,648 to 2,147,483,647</code></pre>
+<p>long 8 bytes Stores whole numbers from -9,223,372,036,854,775,808 to</p>
+<p>9,223,372,036,854,775,807</p>
+</section>
+
+<section id="slide-4" aria-labelledby="slide-4-h">
+<h3 id="slide-4-h">Slide 4: Boolean in Java</h3>
+<p>Boolean in Java</p>
+</section>
+
+<section id="slide-5" aria-labelledby="slide-5-h">
+<h3 id="slide-5-h">Slide 5: Boolean and Character</h3>
+<p>Boolean and Character</p>
+<p>Data Type Size Description</p>
+<p>byte 1 byte Stores whole numbers from -128 to 127</p>
+<p>short 2 bytes Stores whole numbers from -32,768 to 32,767</p>
+<pre><code>int 4 bytes Stores whole numbers from -2,147,483,648 to 2,147,483,647</code></pre>
+<p>long 8 bytes Stores whole numbers from -9,223,372,036,854,775,808 to</p>
+<p>9,223,372,036,854,775,807</p>
+<p>float 4 bytes Stores fractional numbers. Sufficient for storing 6 to 7 decimal</p>
+<p>digits</p>
+<pre><code>double 8 bytes Stores fractional numbers. Sufficient for storing 15 decimal digits
+boolean 1 bit true/false
+char 2 bytes Any character</code></pre>
+</section>
+
+<section id="slide-6" aria-labelledby="slide-6-h">
+<h3 id="slide-6-h">Slide 6: Example</h3>
+<p>Example</p>
+</section>
+
+<section id="slide-7" aria-labelledby="slide-7-h">
+<h3 id="slide-7-h">Slide 7: Example</h3>
+<p>Example</p>
+<p>Simple Boolean Operators</p>
+</section>
+
+<section id="slide-8" aria-labelledby="slide-8-h">
+<h3 id="slide-8-h">Slide 8: Logic Gates</h3>
+<p>Logic Gates</p>
+</section>
+
+<section id="slide-9" aria-labelledby="slide-9-h">
+<h3 id="slide-9-h">Slide 9: Relational Operators</h3>
+<p>Relational Operators</p>
+<p>Operator Description</p>
+<p>= = equal to</p>
+<p>! = not equal to</p>
+<p>&gt; greater than</p>
+<p>&gt; = greater than or equal to</p>
+<p>&lt; less than</p>
+<p>&lt; = less than or equal to</p>
+</section>
+
+<section id="slide-10" aria-labelledby="slide-10-h">
+<h3 id="slide-10-h">Slide 10: Java Char</h3>
+<p>Java Char</p>
+<ul><li>The data type char comes under the</li></ul>
+<p>characters group that represents symbols i.e.</p>
+<p>alphabets and numbers in a character set.</p>
+<ul><li>The Size of a Java char is 16-bit and the range</li></ul>
+<p>is between 0 to 65,536. Also, the standard</p>
+<p>ASCII characters range from 0 to 127.</p>
+<p><a href="https://www.ssec.wisc.edu/~tomw/java/unicode.html">Java documentation website</a></p>
+</section>
+
+<section id="slide-11" aria-labelledby="slide-11-h">
+<h3 id="slide-11-h">Slide 11: Java Char</h3>
+<p>Java Char</p>
+<ul><li>Using single quote</li><li>char c = ‘A’</li><li>char newline = ‘\n’</li><li>Character are stored as numbers in an standatd encoding</li></ul>
+<p>known as Unicode</p>
+<ul><li>For backward compatibility, the first 128 Unicode characters</li></ul>
+<p>point to ASCII characters</p>
+</section>
+
+<section id="slide-12" aria-labelledby="slide-12-h">
+<h3 id="slide-12-h">Slide 12: Declaring a char</h3>
+<p>Declaring a char</p>
+<p>single quote</p>
+</section>
+
+<section id="slide-13" aria-labelledby="slide-13-h">
+<h3 id="slide-13-h">Slide 13: Declaring a char</h3>
+<p>Declaring a char</p>
+</section>
+
+<section id="slide-14" aria-labelledby="slide-14-h">
+<h3 id="slide-14-h">Slide 14: Declaring a char</h3>
+<p>Declaring a char</p>
+</section>
+
+<section id="slide-15" aria-labelledby="slide-15-h">
+<h3 id="slide-15-h">Slide 15: Declaring a char</h3>
+<p>Declaring a char</p>
+</section>
+
+<section id="slide-16" aria-labelledby="slide-16-h">
+<h3 id="slide-16-h">Slide 16: Character Class</h3>
+<p>Character Class</p>
+<p>Method Description</p>
+<p>isLetter() Determines whether the specified char value is a letter</p>
+<p>isDigit() Determines whether the specified char value is a digit</p>
+<p>isWhitespace() Determines whether the specified char value is white space</p>
+<p>isUpperCase() Determines whether the specified char value is uppercase</p>
+<p>isLowerCase() Determines whether the specified char value is lowercase</p>
+</section>
+
+<section id="slide-17" aria-labelledby="slide-17-h">
+<h3 id="slide-17-h">Slide 17: Java String Class</h3>
+<p>Java String Class</p>
+<ul><li>What is class?</li><li>Think of it as a datatype</li><li>Has set of attribute (Variable)</li><li>Has methods (behavior)</li><li>Let introduce a simple class Square!</li><li>Attribute:</li><li>Double width;</li><li>Methods (behavior)</li><li>Draw()</li><li>Area()</li><li>Circumference()</li><li>Defining objects of class Square:</li><li>Square mySquare;</li><li>Square blueSuare;</li></ul>
+</section>
+
+<section id="slide-18" aria-labelledby="slide-18-h">
+<h3 id="slide-18-h">Slide 18: Java String Class</h3>
+<p>Java String Class</p>
+<ul><li>Strings, which are widely used in Java</li></ul>
+<p>programming, are a sequence of characters</p>
+<ul><li>In Java programming language, strings are treated as</li></ul>
+<p>objects</p>
+<ul><li>String greeting = &quot;Hello world!&quot;;</li></ul>
+<p>greeting is called an object</p>
+<p>of String, not a variable!</p>
+</section>
+
+<section id="slide-19" aria-labelledby="slide-19-h">
+<h3 id="slide-19-h">Slide 19: String Methods</h3>
+<pre><code>String Methods</code></pre>
+<ul><li>Define a String object and name it stringObject</li><li>Type stringObject and press dot button</li><li>You see a list of methods with their descriptions</li><li>Let’s try some of them!</li></ul>
+</section>
+
+<section id="slide-20" aria-labelledby="slide-20-h">
+<h3 id="slide-20-h">Slide 20: String Methods</h3>
+<pre><code>String Methods</code></pre>
+<ul><li>Define String objects as above</li><li>Now type string5.</li><li>You can see a list of methods;</li><li>type is</li><li>Your editor suggests two methods:</li><li>isBlank()</li><li>isEmpty()</li><li>Click on these methods and read their descriptions</li><li>Try to find out what they do</li></ul>
+</section>
+
+<section id="slide-21" aria-labelledby="slide-21-h">
+<h3 id="slide-21-h">Slide 21: String Methods</h3>
+<pre><code>String Methods
+• string5.isBlank();</code></pre>
+<ul><li>Returns true if the string is empty or contains only</li></ul>
+<p>white space codepoints, otherwise false.</p>
+<ul><li>System.out.println(string5.isBlank());</li><li>This line is equal to System.out.println(true);</li><li>You can also save the result in a boolean variable</li><li>boolean isString5Blank = string5.isBlank();</li></ul>
+</section>
+
+<section id="slide-22" aria-labelledby="slide-22-h">
+<h3 id="slide-22-h">Slide 22: String Methods</h3>
+<pre><code>String Methods</code></pre>
+<p>What are the outputs?</p>
+</section>
+
+<section id="slide-23" aria-labelledby="slide-23-h">
+<h3 id="slide-23-h">Slide 23: String Methods</h3>
+<pre><code>String Methods</code></pre>
+<p>false</p>
+<p>portland maine</p>
+<p>COS 160</p>
+<p>PORTLAND</p>
+<p>MAINE</p>
+</section>
+
+<section id="slide-24" aria-labelledby="slide-24-h">
+<h3 id="slide-24-h">Slide 24: String Methods</h3>
+<pre><code>String Methods</code></pre>
+<p>IMPLEMENTED</p>
+<p>JAVA CODE</p>
+<p>Input 1</p>
+<p>The string itself</p>
+<p>Other Input(s)</p>
+<p>Result</p>
+<p>A value of a type</p>
+<p>It can also be nothing</p>
+<p>Hold the ctrl button and click</p>
+<p>on the method named isEmpty</p>
+<p>To see the code</p>
+</section>
+
+<section id="slide-25" aria-labelledby="slide-25-h">
+<h3 id="slide-25-h">Slide 25: String Methods</h3>
+<pre><code>String Methods</code></pre>
+<p>isEmpty</p>
+<p>Input 1</p>
+<p>The string itself</p>
+<p>true/false</p>
+</section>
+
+<section id="slide-26" aria-labelledby="slide-26-h">
+<h3 id="slide-26-h">Slide 26: Concatenation</h3>
+<p>Concatenation</p>
+<p>Concatenates the specified string to the end of this string</p>
+<p>Input always a string</p>
+</section>
+
+<section id="slide-27" aria-labelledby="slide-27-h">
+<h3 id="slide-27-h">Slide 27: Concatenation</h3>
+<p>Concatenation</p>
+<p>Concatenates the specified string to the end of this string</p>
+<p>Other approaches</p>
+</section>
+
+<section id="slide-28" aria-labelledby="slide-28-h">
+<h3 id="slide-28-h">Slide 28: Concatenation</h3>
+<p>Concatenation</p>
+<p>Concatenates the specified string to the end of this string</p>
+<p>Other approaches</p>
+<p>Does this look</p>
+<p>familiar?</p>
+</section>
+
+<section id="slide-29" aria-labelledby="slide-29-h">
+<h3 id="slide-29-h">Slide 29: Concatenation</h3>
+<p>Concatenation</p>
+<p>Concatenates the specified string to the end of this string</p>
+<p>Implicit casting of other types to String</p>
+<p>Other approaches</p>
+</section>
+
+<section id="slide-30" aria-labelledby="slide-30-h">
+<h3 id="slide-30-h">Slide 30: Concatenation</h3>
+<p>Concatenation</p>
+<p>Writing a string in multiple lines</p>
+<p>For Readability</p>
+</section>
+
+<section id="slide-31" aria-labelledby="slide-31-h">
+<h3 id="slide-31-h">Slide 31: Replace</h3>
+<p>Replace</p>
+<p>returns a string replacing all the old char or String to new char or String</p>
+</section>
+
+<section id="slide-32" aria-labelledby="slide-32-h">
+<h3 id="slide-32-h">Slide 32: Class Activity (1)</h3>
+<p>Class Activity (1)</p>
+<p>Write a programthatreadsa stringand remove</p>
+<p>all the vowels from it (print the result)</p>
+</section>
+
+<section id="slide-33" aria-labelledby="slide-33-h">
+<h3 id="slide-33-h">Slide 33: Class Activity</h3>
+<p>Class Activity</p>
+<p>There is no empty character in Java</p>
+</section>
+
+<section id="slide-34" aria-labelledby="slide-34-h">
+<h3 id="slide-34-h">Slide 34: String as list/array/sequence of Chars</h3>
+<pre><code>String as list/array/sequence of Chars
+String myString = “portland”;</code></pre>
+<p>p o r t l a n d</p>
+<p>Each character has an index (int) that we can use to refer to it</p>
+<p>The index starts from 0 not 1!</p>
+<p>p o r t l a n d</p>
+<p>0 1 2 3 4 5 6 7</p>
+<pre><code>char one    = myString.charAt(0);   // ‘p’
+char seven = myString.charAt(7);   // ‘d’</code></pre>
+</section>
+
+<section id="slide-35" aria-labelledby="slide-35-h">
+<h3 id="slide-35-h">Slide 35: Reading char and String as Input</h3>
+<p>Reading char and String as Input</p>
+<p>Token-based input.</p>
+<p>Read a sequence of character</p>
+<p>separated by whitespace</p>
+<p>(tabs, spaces, newlines)</p>
+</section>
+
+<section id="slide-36" aria-labelledby="slide-36-h">
+<h3 id="slide-36-h">Slide 36: Reading char and String as Input</h3>
+<p>Reading char and String as Input</p>
+</section>
+
+<section id="slide-37" aria-labelledby="slide-37-h">
+<h3 id="slide-37-h">Slide 37: Reading char and String as Input</h3>
+<p>Reading char and String as Input</p>
+<p>Line-based input</p>
+<ul><li>Scanner reads input till seeing a new line only</li></ul>
+</section>
+
+<section id="slide-38" aria-labelledby="slide-38-h">
+<h3 id="slide-38-h">Slide 38: Class Activity (2)</h3>
+<p>Class Activity (2)</p>
+<p>Write a programthatreadsa stringand an</p>
+<p>integer index, and then it prints the character</p>
+<p>at that index</p>
+</section>
+
+<section id="slide-39" aria-labelledby="slide-39-h">
+<h3 id="slide-39-h">Slide 39: Class Activity (2)</h3>
+<p>Class Activity (2)</p>
+<p>Write a programthatreadsa stringand an</p>
+<p>integer index, and then it prints the character</p>
+<p>at that index</p>
+<p>Check what will happen if index is bigger than</p>
+<p>length</p>
+</section>
+</section>
+</main>
+</body>
+</html>

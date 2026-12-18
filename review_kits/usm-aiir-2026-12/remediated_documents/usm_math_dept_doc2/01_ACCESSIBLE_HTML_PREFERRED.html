@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sage Math Cloud: Mathematics in the Cloud (ICTCM Workshop Guide) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.25rem; }
+  h4 { font-size: 1rem; color: #334155; margin-top: 1rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; font-family: system-ui, sans-serif; }
+  .meta-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; font-size: 0.92rem; }
+  .meta-card h2 { margin: 0 0 0.5rem; font-size: 1rem; border: 0; padding: 0; }
+  .meta-card p { margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; padding: 0; font-size: 1rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 0.88rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  tr.total-row th, tr.total-row td { background: #f8fafc; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-family: system-ui, sans-serif; font-size: 0.88rem; }
+  .paper-fig figcaption { margin-top: 0.55rem; color: #1e293b; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #005a8d; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; font-family: system-ui, sans-serif; }
+  pre { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 0.65rem 0.8rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 10pt; }
+    table { font-size: 8.5pt; }
+    th, td { padding: 4px 6px; }
+    pre { font-size: 8pt; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; ICTCM Collegiate Mathematics Workshop &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Sage Math Cloud: Mathematics in the Cloud</h1>
+  <p class="authors"><strong>James Quinlan, Ph.D.</strong> &middot; University of Southern Maine (<a href="mailto:james.quinlan@maine.edu">james.quinlan@maine.edu</a>)</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#sec-1">1. Introduction</a></li>
+    <li><a href="#sec-2">2. Getting Started</a></li>
+    <li><a href="#sec-3">3. Algebra</a></li>
+    <li><a href="#sec-4">4. Mathematical Functions</a></li>
+    <li><a href="#sec-5">5. Plotting</a></li>
+    <li><a href="#sec-6">6. Calculus</a></li>
+    <li><a href="#sec-7">7. Ordinary Differential Equations</a></li>
+    <li><a href="#sec-8">8. Python Programming</a></li>
+    <li><a href="#sec-9">9. Conclusion &amp; References</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+
+<section id="abstract" aria-labelledby="abstract-h">
+  <h2 id="abstract-h">Abstract</h2>
+  <p>SAGE is a free open-source (GPL licensed) mathematics software system. It is a broker to many existing software packages. SageMathCloud (SMC) is an online service that provides a unified technological framework in which to do mathematical work individually or collaboratively. It also integrates LaTeX for mathematical communication. Additionally, SMC contains course management functionality that can be used to assign, collaborate, edit, and collect mathematics documents. This article introduces basic features of SAGE/SMC and provides a brief overview of the syntax for basic arithmetic, number theory operations, algebra, calculus, differential equations, and linear algebra.</p>
+</section>
+
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Introduction</h2>
+  <p>SAGE (System for Algebra and Geometry Experimentation) <a href="#ref-3">[3]</a> is mathematical software that integrates many specialized mathematics software packages into a web interface. SageMathCloud (SMC) is a powerful resource for doing mathematics that interfaces with several existing software systems. With SMC there is no need to download and install software, including a virtual machine for use of SAGE on Windows, or maintain SAGE software (e.g., maintaining updates). Any modern browser (i.e., not IE) and an internet connection is all that is needed.</p>
+  <p>This article reflects content covered in a workshop presented at the 2016 International Conference on Technology in Collegiate Mathematics (ICTCM). Section 2 introduces basic arithmetic, order of operations, common mathematical constants, basic number theory functions, logarithms, roots and radicals, and numerical approximation. Section 3 covers algebra, in particular solving equations, factoring, and simplifying. Section 4 describes how to define single and multi-variable functions. Section 5 covers 2-d and 3-d plotting including polar plots and parametric plots. Section 6 reports on the constructs of calculus and Section 7 shows how to solve a first and second order ordinary differential equation (ODE). Section 8 provides a few basics from Python (loops and conditionals).</p>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Getting Started</h2>
+  <p>Start by creating a new SAGE worksheet (<code>.sagews</code>). Commands are entered into cells and cells are executed using <code>SHIFT + ENTER</code>. Help with a command can be found within SMC by entering the command followed by a question mark (i.e., <code>command_name?</code>). Comments are inserted using hashtag (i.e., <code>#</code>). For complete documentation see <a href="#ref-4">[4]</a>.</p>
+
+  <h3>2.1 Assignment, Arithmetic, &amp; Comparisons</h3>
+  <p>SAGE uses <code>=</code> for assignment (e.g., <code>x=2</code>), and <code>==</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>&lt;</code>, and <code>&gt;</code> for the comparisons equal, less than or equal, greater than or equal, less than, and greater than, respectively. In SAGE you can add, subtract, multiply, divide, and raise a number (or variable) to a power:</p>
+  <pre><code>5+2;  # Add
+5-2;  # Subtract
+5*2;  # Multiply
+5/2;  # Divide
+5^2   # Exponentiate (or 5**2)</code></pre>
+
+  <h3>2.2 Order of Operations</h3>
+  <p>SAGE follows the standard arithmetical binary operator precedence (see <a href="#tab-1">Table 1</a>), where the operations are listed in decreasing order of precedence.</p>
+  <div class="table-wrap">
+    <table id="tab-1">
+      <caption><strong>Table 1.</strong> Arithmetical binary operator precedence, listed from highest to lowest precedence.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Operation</th>
+          <th scope="col">Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1</th><td><code>^, **</code></td><td>exponentiation</td></tr>
+        <tr><th scope="row">2</th><td><code>*, /, %</code></td><td>multiplication, division, remainder</td></tr>
+        <tr><th scope="row">3</th><td><code>+, -</code></td><td>addition, subtraction</td></tr>
+        <tr><th scope="row">4</th><td><code>&lt;, &lt;=, &gt;, &gt;=, ==, !=</code></td><td>relational operators</td></tr>
+        <tr><th scope="row">5</th><td><code>in, not in</code></td><td>membership</td></tr>
+        <tr><th scope="row">6</th><td><code>not</code></td><td>logical</td></tr>
+        <tr><th scope="row">7</th><td><code>and</code></td><td>logical</td></tr>
+        <tr><th scope="row">8</th><td><code>or</code></td><td>logical</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>2.3 Mathematical Constants</h3>
+  <p>There are several constants defined in SAGE. Additionally, SAGE allows coercing into GAP, PARI/GP, KASH, Maple, etc. A few of the standard mathematical constants defined in SAGE are:</p>
+  <pre><code>pi            # ratio of circumference of circle to diameter
+e             # base of natural logarithm
+golden_ratio  # limit of successive terms of Fibonacci sequence
+NaN           # Not a Number
+oo            # Infinity
+khinchin      # Khinchin's constant
+catalan       # Catalan constant
+euler_gamma   # Euler's gamma constant</code></pre>
+
+  <h3>2.4 Number Theory</h3>
+  <p>SAGE contains most basic number theory functions such as the greatest common divisor, least common multiple, remainder, factorial, prime range, prime counting function, divisors, prime divisors, Euler phi function, and many more. Examples with proper syntax are listed below:</p>
+  <pre><code>gcd(4,6);            # greatest common divisor
+lcm(4,6);            # least common multiple
+factor(24);          # or, 24.factor()
+mod(15,4);           # or, 15 % 4
+divisors(24)         # lists divisors of 24. Use also 24.divisors();
+prime_divisors(24)   # list prime divisors of 24 (i.e., 2, 3)
+prime_range(10)      # list of primes &lt;= 10 (i.e., 2, 3, 5, 7)
+prime_pi(25);        # number of primes &lt; 25 (i.e., 9)
+euler_phi(10);       # number relatively prime to 10
+factorial(5);        # 5! = 5*4*3*2*1. Use also 5.factorial();</code></pre>
+
+  <h3>2.5 Logarithms</h3>
+  <p>SMC can calculate logarithms to any base. By default, <span class="eq-inline" role="math" aria-label="b equals e" data-allo-latex="b = e" data-allo-spoken="b equals e"><math aria-label="b equals e" alttext="b equals e"><mrow><mi>b</mi><mo>=</mo><mi>e</mi></mrow></math></span>. Results are given in exact form unless a numeric approximation is requested. The syntax for <span class="eq-inline" role="math" aria-label="the log base b of x" data-allo-latex="\log_b(x)" data-allo-spoken="the log base b of x"><math aria-label="the log base b of x" alttext="the log base b of x"><mrow><msub><mi>log</mi><mi>b</mi></msub><mo>⁡</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> is:</p>
+  <pre><code>log(x,b)  # log base b of x</code></pre>
+  <p>In particular, to express <span class="eq-inline" role="math" aria-label="l n 7" data-allo-latex="\ln 7" data-allo-spoken="l n 7"><math aria-label="l n 7" alttext="l n 7"><mrow><mrow><mi>ln</mi><mo>⁡</mo><mspace width="0.1667em"></mspace></mrow><mn>7</mn></mrow></math></span>, <span class="eq-inline" role="math" aria-label="the log base 10 of 100" data-allo-latex="\log_{10} 100" data-allo-spoken="the log base 10 of 100"><math aria-label="the log base 10 of 100" alttext="the log base 10 of 100"><mrow><msub><mi>log</mi><mn>10</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mn>100</mn></mrow></math></span>, and <span class="eq-inline" role="math" aria-label="the log base 12 of 192" data-allo-latex="\log_{12} 192" data-allo-spoken="the log base 12 of 192"><math aria-label="the log base 12 of 192" alttext="the log base 12 of 192"><mrow><msub><mi>log</mi><mn>12</mn></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mn>192</mn></mrow></math></span> in SAGE:</p>
+  <pre><code>log(7)        # log base e of 7
+log(100,10)   # log base 10 of 100
+log(192, 12)  # log base 12 of 192</code></pre>
+
+  <h3>2.6 Roots and Radicals</h3>
+  <p>The square root can be evaluated using the <code>sqrt()</code> command. Cube roots, fourth roots, etc. are evaluated using fractional exponents (<span class="eq-inline" role="math" aria-label="backslash sqrt open brace 2 ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon backslash sqrt open brace 2" data-allo-latex="\sqrt{2" data-allo-spoken="backslash sqrt open brace 2 ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon backslash sqrt open brace 2"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\sqrt{2
+
+ParseError:  Expected &#x27;}&#x27;, got &#x27;EOF&#x27; at end of input: \sqrt{2</span></span>}, <span class="eq-inline" role="math" aria-label="2 hat open brace 1 slash 3 ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon 2 hat open brace 1 slash 3" data-allo-latex="2^{1/3" data-allo-spoken="2 hat open brace 1 slash 3 ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon 2 hat open brace 1 slash 3"><span class="temml-error" style="color:#b22222;white-space:pre-line;">2^{1/3
+
+ParseError:  Expected &#x27;}&#x27;, got &#x27;EOF&#x27; at end of input: 2^{1/3</span></span>}, and <span class="eq-inline" role="math" aria-label="2 hat open brace 1 slash 4 ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon 2 hat open brace 1 slash 4" data-allo-latex="2^{1/4" data-allo-spoken="2 hat open brace 1 slash 4 ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon 2 hat open brace 1 slash 4"><span class="temml-error" style="color:#b22222;white-space:pre-line;">2^{1/4
+
+ParseError:  Expected &#x27;}&#x27;, got &#x27;EOF&#x27; at end of input: 2^{1/4</span></span>}):</p>
+  <pre><code>sqrt(2)   # Square root of 2
+2^(1/3)   # Cube root of 2
+2^(1/4)   # Fourth root of 2</code></pre>
+
+  <h3>2.7 Numerical Evaluation</h3>
+  <p>To display the numeric value of an expression (such as a constant), use <code>&lt;expression&gt;.n()</code>. The number of digits or precision can be specified as an option when evaluating. The default is 52 bits of precision, which is about 15 digits.</p>
+  <pre><code>pi.n()            # returns numerical approximation of pi
+pi.n(digits=100)  # returns 100 digits of pi
+pi.n(prec=100)    # returns 100 bits of precision</code></pre>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Algebra</h2>
+  <p>SMC uses Maxima as its Computer Algebra System (CAS).</p>
+
+  <h3>3.1 Solving Equations</h3>
+  <p>With SMC you can symbolically and numerically solve equations. The <code>solve</code> function solves equations in SAGE. To use the <code>solve</code> function, first define all necessary variables, then specify the equation (or system of equations) to solve as the first argument of the <code>solve</code> function, together with the variables for which to solve.</p>
+  <pre><code>x = var('x');
+solve(x^2 - 5*x + 6==0, x)</code></pre>
+  <p>If no right-hand side is specified, it defaults to zero. In particular, using <code>solve(x^2 - 5*x + 6, x)</code> will produce the same results.</p>
+  <p>It is possible to solve equations for one variable in terms of other variables. For example, solve <span class="eq-inline" role="math" aria-label="a x squared plus b x plus c equals 0" data-allo-latex="ax^2 + bx + c = 0" data-allo-spoken="a x squared plus b x plus c equals 0"><math aria-label="a x squared plus b x plus c equals 0" alttext="a x squared plus b x plus c equals 0"><mrow><mi>a</mi><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><mo>+</mo><mi>b</mi><mi>x</mi><mo>+</mo><mi>c</mi><mo>=</mo><mn>0</mn></mrow></math></span> as follows:</p>
+  <pre><code>a, b, c, x = var('a b c x');
+solve(a*x^2 + b*x + c==0, x)</code></pre>
+  <p>It is also possible to solve a system of equations for multiple variables. Here is an example from Jason Grout:</p>
+  <pre><code>var('x y p q');
+eq1 = p+q==9;
+eq2 = q*y+p*x==-6;
+eq3 = q*y^2+p*x^2==24;
+sols=solve([eq1,eq2,eq3,p==1],p,q,x,y)</code></pre>
+
+  <h3>3.2 Factor, Expand, and Simplify</h3>
+  <p>To factor, expand, or simplify an expression, use <code>factor(&lt;expression&gt;)</code>, <code>expand(&lt;expression&gt;)</code>, or <code>simplify(&lt;expr&gt;)</code>, respectively. Trigonometric functions are simplified using <code>trig_simplify()</code>.</p>
+  <pre><code>factor(x^2-1);
+expand((x-1)^2);
+simplify(x^2+6*x^2);</code></pre>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Mathematical Functions</h2>
+  <p>Mathematical functions can be defined using familiar notation: <code>f(x) = &lt;expression&gt;</code>. For example, <span class="eq-inline" role="math" aria-label="f of x equals x squared" data-allo-latex="f(x) = x^2" data-allo-spoken="f of x equals x squared"><math aria-label="f of x equals x squared" alttext="f of x equals x squared"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup></mrow></math></span>, <span class="eq-inline" role="math" aria-label="g of x equals sine x" data-allo-latex="g(x) = \sin(x)" data-allo-spoken="g of x equals sine x"><math aria-label="g of x equals sine x" alttext="g of x equals sine x"><mrow><mi>g</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, and <span class="eq-inline" role="math" aria-label="h of x equals the square root of x plus 3 x minus e to the x-th power" data-allo-latex="h(x) = \sqrt{x} + 3x - e^x" data-allo-spoken="h of x equals the square root of x plus 3 x minus e to the x-th power"><math aria-label="h of x equals the square root of x plus 3 x minus e to the x-th power" alttext="h of x equals the square root of x plus 3 x minus e to the x-th power"><mrow><mi>h</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msqrt><mrow><mi>x</mi><mspace width="0pt" height="0.5em"></mspace></mrow></msqrt><mo>+</mo><mn>3</mn><mi>x</mi><mo>−</mo><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup></mrow></math></span> are defined in SAGE as:</p>
+  <pre><code>f(x) = x^2
+g(x) = sin(x)
+h(x) = sqrt(x) + 3*x - e^x</code></pre>
+  <p>A function can be easily evaluated using standard notation. To evaluate <span class="eq-inline" role="math" aria-label="f of 5" data-allo-latex="f(5)" data-allo-spoken="f of 5"><math aria-label="f of 5" alttext="f of 5"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>5</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> when <span class="eq-inline" role="math" aria-label="f of x equals x squared" data-allo-latex="f(x) = x^2" data-allo-spoken="f of x equals x squared"><math aria-label="f of x equals x squared" alttext="f of x equals x squared"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup></mrow></math></span>, enter:</p>
+  <pre><code>f(x)=x^2;
+f(5);</code></pre>
+
+  <h3>4.1 Special Functions</h3>
+  <p>There are many special functions. Here we list a few including: <code>heaviside(x)</code>, <code>dirac_delta(x)</code>, <code>unit_step(x)</code>, <code>sgn(x)</code>, and <code>kronecker_delta(m,n)</code>.</p>
+
+  <h3>4.2 Multivariable Functions</h3>
+  <p>After declaring all variables, use standard mathematical notation to express a multivariable function. Remember to specify the multiplication operator instead of juxtaposition.</p>
+  <pre><code>x,y,t=var('x y t')
+f(x,y)=x^2+y^3;
+g(x,y)=e^(x*y)+sin(x)-2*x*y^2;
+h(x,y,t)= 4*x*y-3*t^2;</code></pre>
+</section>
+
+<section id="sec-5" aria-labelledby="sec-5-h">
+  <h2 id="sec-5-h">5. Plotting</h2>
+  <p>Sage can handle several types of two-dimensional and three-dimensional plots including polar plots, parametric plots, implicit plots, density plots, and contour plots. For a full list of plots see the plot section of the SAGE documentation <a href="#ref-4">[4]</a>.</p>
+
+  <h3>5.1 2-d Plots</h3>
+  <p>Basic two-dimensional plots are produced using the command <code>plot(&lt;expression&gt;, &lt;options separated by commas&gt;);</code>. Use plotting options (see <a href="#tab-2">Table 2</a>) to change the color, opacity, domain, y-axis range, linestyle, etc., separated by commas. The default domain is <span class="eq-inline" role="math" aria-label="x is a member of open bracket negative 1 comma 1 close bracket" data-allo-latex="x \in [-1, 1]" data-allo-spoken="x is a member of open bracket negative 1 comma 1 close bracket"><math aria-label="x is a member of open bracket negative 1 comma 1 close bracket" alttext="x is a member of open bracket negative 1 comma 1 close bracket"><mrow><mi>x</mi><mo>∈</mo><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math></span>.</p>
+  <div class="table-wrap">
+    <table id="tab-2">
+      <caption><strong>Table 2.</strong> SAGE Plotting Options.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Option</th>
+          <th scope="col">Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><code>figsize</code></th><td>Size of bounding box (default = 8)</td></tr>
+        <tr><th scope="row"><code>aspect_ratio</code></th><td>Height to width (default = 1)</td></tr>
+        <tr><th scope="row"><code>ymin</code> &amp; <code>ymax</code></th><td>Bottom and top of bounding box</td></tr>
+        <tr><th scope="row"><code>thickness</code></th><td>Line thickness (default = 1)</td></tr>
+        <tr><th scope="row"><code>linestyle</code></th><td><code>-</code> solid (default), <code>:</code> dotted, <code>.-</code> dot-dash</td></tr>
+        <tr><th scope="row"><code>color</code></th><td>Default = blue</td></tr>
+        <tr><th scope="row"><code>alpha</code></th><td>Opacity (default = 1)</td></tr>
+        <tr><th scope="row"><code>exclude[]</code></th><td>Excludes certain x-values listed, e.g., <code>exclude=[0]</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>5.2 Polar Plots</h3>
+  <p>Syntax: <code>polar_plot(&lt;polar expression&gt;, &lt;angle domain&gt;, &lt;other options&gt;);</code>. Examples: polar plots of <span class="eq-inline" role="math" aria-label="r equals 2 minus 2 sine theta" data-allo-latex="r = 2 - 2\sin(\theta)" data-allo-spoken="r equals 2 minus 2 sine theta"><math aria-label="r equals 2 minus 2 sine theta" alttext="r equals 2 minus 2 sine theta"><mrow><mi>r</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mrow><mspace width="0.1667em"></mspace><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>θ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, <span class="eq-inline" role="math" aria-label="r equals sine 3 theta" data-allo-latex="r = \sin(3\theta)" data-allo-spoken="r equals sine 3 theta"><math aria-label="r equals sine 3 theta" alttext="r equals sine 3 theta"><mrow><mi>r</mi><mo>=</mo><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mi>θ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, and <span class="eq-inline" role="math" aria-label="r equals 2 plus 2 cosine x" data-allo-latex="r = 2 + 2\cos(x)" data-allo-spoken="r equals 2 plus 2 cosine x"><math aria-label="r equals 2 plus 2 cosine x" alttext="r equals 2 plus 2 cosine x"><mrow><mi>r</mi><mo>=</mo><mn>2</mn><mo>+</mo><mn>2</mn><mrow><mspace width="0.1667em"></mspace><mi>cos</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>:</p>
+  <pre><code>theta=var('theta')
+x=var('x')
+polar_plot(2 - 2*sin(theta), (theta, 0, 2*pi));
+polar_plot(sin(3*theta), (theta, 0, pi));
+polar_plot(2 + 2*cos(x), (x, 0, 2*pi), color='red', thickness=4);</code></pre>
+  <figure id="fig-1-3" class="paper-fig" aria-label="Figures 1, 2, and 3: Three polar plots rendered in SAGE showing a downward cardioid, a three-petal rose curve, and a rightward red cardioid.">
+    <div class="fig-box">
+      <p><strong>Polar Plot Summaries (Figures 1&ndash;3):</strong></p>
+      <ul>
+        <li><strong>Figure 1:</strong> Cardioid <span class="eq-inline" role="math" aria-label="r equals 2 minus 2 sine theta" data-allo-latex="r = 2 - 2\sin(\theta)" data-allo-spoken="r equals 2 minus 2 sine theta"><math aria-label="r equals 2 minus 2 sine theta" alttext="r equals 2 minus 2 sine theta"><mrow><mi>r</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mrow><mspace width="0.1667em"></mspace><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>θ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> plotted for <span class="eq-inline" role="math" aria-label="theta is a member of open bracket 0 comma 2 pi close bracket" data-allo-latex="\theta \in [0, 2\pi]" data-allo-spoken="theta is a member of open bracket 0 comma 2 pi close bracket"><math aria-label="theta is a member of open bracket 0 comma 2 pi close bracket" alttext="theta is a member of open bracket 0 comma 2 pi close bracket"><mrow><mi>θ</mi><mo>∈</mo><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mi>π</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math></span>, symmetric about the vertical axis with cusp at the origin and maximum radius 4 along the negative y-axis.</li>
+        <li><strong>Figure 2:</strong> Three-petal rose curve <span class="eq-inline" role="math" aria-label="r equals sine 3 theta" data-allo-latex="r = \sin(3\theta)" data-allo-spoken="r equals sine 3 theta"><math aria-label="r equals sine 3 theta" alttext="r equals sine 3 theta"><mrow><mi>r</mi><mo>=</mo><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mi>θ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> plotted for <span class="eq-inline" role="math" aria-label="theta is a member of open bracket 0 comma pi close bracket" data-allo-latex="\theta \in [0, \pi]" data-allo-spoken="theta is a member of open bracket 0 comma pi close bracket"><math aria-label="theta is a member of open bracket 0 comma pi close bracket" alttext="theta is a member of open bracket 0 comma pi close bracket"><mrow><mi>θ</mi><mo>∈</mo><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mi>π</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math></span> with unit-length petals symmetrically spaced at 120-degree intervals.</li>
+        <li><strong>Figure 3:</strong> Red thickened cardioid <span class="eq-inline" role="math" aria-label="r equals 2 plus 2 cosine x" data-allo-latex="r = 2 + 2\cos(x)" data-allo-spoken="r equals 2 plus 2 cosine x"><math aria-label="r equals 2 plus 2 cosine x" alttext="r equals 2 plus 2 cosine x"><mrow><mi>r</mi><mo>=</mo><mn>2</mn><mo>+</mo><mn>2</mn><mrow><mspace width="0.1667em"></mspace><mi>cos</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> plotted for <span class="eq-inline" role="math" aria-label="x is a member of open bracket 0 comma 2 pi close bracket" data-allo-latex="x \in [0, 2\pi]" data-allo-spoken="x is a member of open bracket 0 comma 2 pi close bracket"><math aria-label="x is a member of open bracket 0 comma 2 pi close bracket" alttext="x is a member of open bracket 0 comma 2 pi close bracket"><mrow><mi>x</mi><mo>∈</mo><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mi>π</mi><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math></span>, symmetric about the horizontal axis extending to 4 along the positive x-axis.</li>
+      </ul>
+    </div>
+    <figcaption><strong>Figures 1&ndash;3.</strong> Polar plots of <span class="eq-inline" role="math" aria-label="r equals 2 minus 2 sine theta" data-allo-latex="r = 2 - 2\sin(\theta)" data-allo-spoken="r equals 2 minus 2 sine theta"><math aria-label="r equals 2 minus 2 sine theta" alttext="r equals 2 minus 2 sine theta"><mrow><mi>r</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mrow><mspace width="0.1667em"></mspace><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>θ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, <span class="eq-inline" role="math" aria-label="r equals sine 3 theta" data-allo-latex="r = \sin(3\theta)" data-allo-spoken="r equals sine 3 theta"><math aria-label="r equals sine 3 theta" alttext="r equals sine 3 theta"><mrow><mi>r</mi><mo>=</mo><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>3</mn><mi>θ</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, and <span class="eq-inline" role="math" aria-label="r equals 2 plus 2 cosine x" data-allo-latex="r = 2 + 2\cos(x)" data-allo-spoken="r equals 2 plus 2 cosine x"><math aria-label="r equals 2 plus 2 cosine x" alttext="r equals 2 plus 2 cosine x"><mrow><mi>r</mi><mo>=</mo><mn>2</mn><mo>+</mo><mn>2</mn><mrow><mspace width="0.1667em"></mspace><mi>cos</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</figcaption>
+  </figure>
+
+  <h3>5.3 Parametric Plots</h3>
+  <p>Two-dimensional parametric plots use the syntax <code>parametric_plot((x(t), y(t)), (t, min, max))</code>:</p>
+  <pre><code>t = var('t')
+parametric_plot((cos(t), sin(t)), (t, 0, 2*pi))</code></pre>
+
+  <h3>5.4 Implicit 2-d Plots</h3>
+  <pre><code>y=var('y')  # recall: y not defined like x by default
+implicit_plot(x^2+y^2-2==4, (x,-3,3), (y,-3,3));</code></pre>
+
+  <h3>5.5 Line Plot</h3>
+  <pre><code>line([(x0,y0), (x1, y1)]);  # plots line through (x0, y0) and (x1, y1)
+line([(0,0), (1, 1)]);      # Example</code></pre>
+
+  <h3>5.6 Contour Plots</h3>
+  <pre><code>x,y=var('x y');
+contour_plot(f(x,y), (x, a, b), (y, c, d));
+contour_plot(x^2+y^2, (x, -4, 4), (y, -4, 4), plot_points=120)  # Example</code></pre>
+
+  <h3>5.7 Multiple Plots</h3>
+  <p>Multiple plots can be placed on a single axis using a list (array). However, it is better to maintain independence among the plots and combine them using the <code>+</code> operator:</p>
+  <pre><code>plot([sin(x), cos(x)])  # plots sin(x) and cos(x) on same axis
+# multiple plots that are more easily distinguishable
+p1=plot(sin(x), -10, 10, color='blue');  # blue is default
+p2=plot(cos(x), -10, 10, color='red');
+p1+p2;</code></pre>
+  <figure id="fig-4" class="paper-fig" aria-label="Figure 4: Combined plot of sine of x in blue and cosine of x in red on the same axes from negative 10 to 10.">
+    <div class="fig-box">
+      <p><strong>Plot Summary (Figure 4):</strong> Two periodic trigonometric curves on a shared coordinate plane for <span class="eq-inline" role="math" aria-label="x is a member of open bracket negative 10 comma 10 close bracket" data-allo-latex="x \in [-10, 10]" data-allo-spoken="x is a member of open bracket negative 10 comma 10 close bracket"><math aria-label="x is a member of open bracket negative 10 comma 10 close bracket" alttext="x is a member of open bracket negative 10 comma 10 close bracket"><mrow><mi>x</mi><mo>∈</mo><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mo form="prefix" stretchy="false">−</mo><mn>10</mn><mo separator="true">,</mo><mn>10</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math></span> and <span class="eq-inline" role="math" aria-label="y is a member of open bracket negative 1 comma 1 close bracket" data-allo-latex="y \in [-1, 1]" data-allo-spoken="y is a member of open bracket negative 1 comma 1 close bracket"><math aria-label="y is a member of open bracket negative 1 comma 1 close bracket" alttext="y is a member of open bracket negative 1 comma 1 close bracket"><mrow><mi>y</mi><mo>∈</mo><mrow><mo fence="true" form="prefix" stretchy="false">[</mo><mo form="prefix" stretchy="false">−</mo><mn>1</mn><mo separator="true">,</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">]</mo></mrow></mrow></math></span>: <span class="eq-inline" role="math" aria-label="sine x" data-allo-latex="\sin(x)" data-allo-spoken="sine x"><math aria-label="sine x" alttext="sine x"><mrow><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> in blue and <span class="eq-inline" role="math" aria-label="cosine x" data-allo-latex="\cos(x)" data-allo-spoken="cosine x"><math aria-label="cosine x" alttext="cosine x"><mrow><mrow><mi>cos</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> in red, shifted by a quarter period.</p>
+    </div>
+    <figcaption><strong>Figure 4.</strong> Multiple plots on one axis.</figcaption>
+  </figure>
+  <p>This method also works for plotting piecewise functions. For example:</p>
+  <pre><code>p1 = plot(x^2, x, 0, 1)
+p2 = plot(-x+2, x, 1, 2)
+p3 = plot(x^2-3*x+2, x, 2, 3)
+pt1 = point((0, 0), rgbcolor='black', pointsize=30)
+pt2 = point((3, 2), rgbcolor='black', pointsize=30)
+(p1+p2+p3+pt1+pt2).show(xmin=0, xmax=3, ymin=0, ymax=2)</code></pre>
+
+  <h3>5.8 3-d Plots</h3>
+  <p>Let <span class="eq-inline" role="math" aria-label="f of open paren x comma y close paren" data-allo-latex="f(x,y)" data-allo-spoken="f of open paren x comma y close paren"><math aria-label="f of open paren x comma y close paren" alttext="f of open paren x comma y close paren"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> be an expression in <span class="eq-inline" role="math" aria-label="x" data-allo-latex="x" data-allo-spoken="x"><math aria-label="x" alttext="x"><mi>x</mi></math></span> and <span class="eq-inline" role="math" aria-label="y" data-allo-latex="y" data-allo-spoken="y"><math aria-label="y" alttext="y"><mi>y</mi></math></span>. To plot <span class="eq-inline" role="math" aria-label="z equals f of open paren x comma y close paren" data-allo-latex="z = f(x,y)" data-allo-spoken="z equals f of open paren x comma y close paren"><math aria-label="z equals f of open paren x comma y close paren" alttext="z equals f of open paren x comma y close paren"><mrow><mi>z</mi><mo>=</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, use the SAGE command <code>plot3d(f(x,y), (x,a,b), (y,c,d));</code>. Examples of 3-d plots for <span class="eq-inline" role="math" aria-label="x squared minus y squared" data-allo-latex="x^2 - y^2" data-allo-spoken="x squared minus y squared"><math aria-label="x squared minus y squared" alttext="x squared minus y squared"><mrow><msup><mi>x</mi><mn class="tml-sml-pad">2</mn></msup><mo>−</mo><msup><mi>y</mi><mn class="tml-sml-pad">2</mn></msup></mrow></math></span>, <span class="eq-inline" role="math" aria-label="y the sine of open paren x minus y close paren cosine x" data-allo-latex="y\sin(x - y)\cos(x)" data-allo-spoken="y the sine of open paren x minus y close paren cosine x"><math aria-label="y the sine of open paren x minus y close paren cosine x" alttext="y the sine of open paren x minus y close paren cosine x"><mrow><mi>y</mi><mrow><mspace width="0.1667em"></mspace><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mrow><mspace width="0.1667em"></mspace><mi>cos</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, and <span class="eq-inline" role="math" aria-label="y cubed minus x" data-allo-latex="y^3 - x" data-allo-spoken="y cubed minus x"><math aria-label="y cubed minus x" alttext="y cubed minus x"><mrow><msup><mi>y</mi><mn class="tml-sml-pad">3</mn></msup><mo>−</mo><mi>x</mi></mrow></math></span> are given below:</p>
+  <pre><code>y=var('y');
+plot3d(x^2 - y^2, (x, -2, 2), (y, -2, 2), color='red');
+plot3d(sin(x-y)*y*cos(x), (x,-3,3), (y,-3,3));
+plot3d(y^3-x, (x,0,3), (y,-1,1));</code></pre>
+</section>
+
+<section id="sec-6" aria-labelledby="sec-6-h">
+  <h2 id="sec-6-h">6. Calculus</h2>
+  <p>SAGE can perform various computations related to basic calculus: limits, derivatives, and integrals. Symbolic computations in SAGE interface with Maxima.</p>
+
+  <h3>6.1 Limits</h3>
+  <p>The command for limit in SAGE is <code>limit</code>. The command to calculate <span class="eq-inline" role="math" aria-label="lim over x right arrow a of f of x" data-allo-latex="\lim_{x \to a} f(x)" data-allo-spoken="lim over x right arrow a of f of x"><math aria-label="lim over x right arrow a of f of x" alttext="lim over x right arrow a of f of x"><mrow><msub><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mi>a</mi></mrow></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> is <code>limit(f(x), x=a)</code>. Example: <span class="eq-inline" role="math" aria-label="lim over x right arrow 0 of sine x" data-allo-latex="\lim_{x \to 0} \sin(x)" data-allo-spoken="lim over x right arrow 0 of sine x"><math aria-label="lim over x right arrow 0 of sine x" alttext="lim over x right arrow 0 of sine x"><mrow><msub><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></msub><mo>⁡</mo><mspace width="0.1667em"></mspace><mrow><mi>sin</mi><mo>⁡</mo></mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> and <span class="eq-inline" role="math" aria-label="backslash lim bar open brace x backslash to backslash infty close brace backslash frac open brace 1 close brace open brace x ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot fty close brace backslash frac open brace 1 close brace open brace x" data-allo-latex="\lim_{x \to \infty} \frac{1}{x" data-allo-spoken="backslash lim bar open brace x backslash to backslash infty close brace backslash frac open brace 1 close brace open brace x ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot fty close brace backslash frac open brace 1 close brace open brace x"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\lim_{x \to \infty} \frac{1}{x
+
+ParseError:  Unexpected end of input in a macro argument, expected &#x27;}&#x27; at end of input: …fty} \frac{1}{x</span></span>} are calculated in SAGE with the following commands:</p>
+  <pre><code>limit(sin(x), x=0)
+limit(1/x, x=oo)</code></pre>
+
+  <h4>6.1.1 One-sided Limits</h4>
+  <p>One-sided limits use the optional parameter <code>dir</code>. Left-limits are specified by either <code>'-'</code>, <code>'minus'</code>, or <code>'left'</code>, and right-limits using <code>'+'</code>, <code>'plus'</code>, or <code>'right'</code>. Example: the one-sided limits <span class="eq-inline" role="math" aria-label="backslash lim bar open brace x backslash to 0 hat plus close brace e hat open brace minus 1 slash x ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon dot dot dot to 0 hat plus close brace e hat open brace minus 1 slash x" data-allo-latex="\lim_{x \to 0^+} e^{-1/x" data-allo-spoken="backslash lim bar open brace x backslash to 0 hat plus close brace e hat open brace minus 1 slash x ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon dot dot dot to 0 hat plus close brace e hat open brace minus 1 slash x"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\lim_{x \to 0^+} e^{-1/x
+
+ParseError:  Expected &#x27;}&#x27;, got &#x27;EOF&#x27; at end of input: …to 0^+} e^{-1/x</span></span>} and <span class="eq-inline" role="math" aria-label="backslash lim bar open brace x backslash to 0 hat minus close brace e hat open brace minus 1 slash x ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon dot dot dot to 0 hat minus close brace e hat open brace minus 1 slash x" data-allo-latex="\lim_{x \to 0^-} e^{-1/x" data-allo-spoken="backslash lim bar open brace x backslash to 0 hat minus close brace e hat open brace minus 1 slash x ParseError colon Expected prime close brace prime comma got prime EOF prime at end of input colon dot dot dot to 0 hat minus close brace e hat open brace minus 1 slash x"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\lim_{x \to 0^-} e^{-1/x
+
+ParseError:  Expected &#x27;}&#x27;, got &#x27;EOF&#x27; at end of input: …to 0^-} e^{-1/x</span></span>} are calculated in SAGE with the following commands:</p>
+  <pre><code>limit(e^(-1/x), x=0, dir='+')
+limit(e^(-1/x), x=0, dir='-')</code></pre>
+
+  <h3>6.2 Derivatives</h3>
+  <p>Derivatives are found using either the <code>derivative</code> or <code>diff</code> command. Additionally, either dot notation or function notation can be used. In particular, the following are equivalent commands for the first derivative of <span class="eq-inline" role="math" aria-label="f of x" data-allo-latex="f(x)" data-allo-spoken="f of x"><math aria-label="f of x" alttext="f of x"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>:</p>
+  <pre><code>f(x).derivative();
+derivative(f(x));
+f(x).diff();
+diff(f(x));</code></pre>
+
+  <h4>6.2.1 Higher Order Derivatives</h4>
+  <p>For higher order derivatives, include the order inside the parameter parentheses. Given <span class="eq-inline" role="math" aria-label="f of x" data-allo-latex="f(x)" data-allo-spoken="f of x"><math aria-label="f of x" alttext="f of x"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, the following are equivalent ways to calculate <span class="eq-inline" role="math" aria-label="f triple prime of x" data-allo-latex="f'''(x)" data-allo-spoken="f triple prime of x"><math aria-label="f triple prime of x" alttext="f triple prime of x"><mrow><msup><mi>f</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-lrg-pad">‴</mo></msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>:</p>
+  <pre><code>diff(f(x),3);        # equivalently: f(x).diff(3)
+derivative(f(x),3);  # equivalently: f(x).derivative(3)</code></pre>
+  <p>It is a good habit to include the variable with which to differentiate with respect to, although in the one-variable case it is not necessary:</p>
+  <pre><code>diff(f(x),x,3);
+derivative(f(x),x,3);</code></pre>
+
+  <h4>6.2.2 Implicit Differentiation</h4>
+  <p>For implicit differentiation, <span class="eq-inline" role="math" aria-label="y" data-allo-latex="y" data-allo-spoken="y"><math aria-label="y" alttext="y"><mi>y</mi></math></span> first has to be declared as a function of <span class="eq-inline" role="math" aria-label="x" data-allo-latex="x" data-allo-spoken="x"><math aria-label="x" alttext="x"><mi>x</mi></math></span>:</p>
+  <pre><code>y=function('y')(x)
+temp=diff(x^2+y^2-1)
+solve(temp,diff(y))</code></pre>
+
+  <h3>6.3 Integration</h3>
+  <p>The indefinite integral <span class="eq-inline" role="math" aria-label="the integral of f of x d x" data-allo-latex="\int f(x)\,dx" data-allo-spoken="the integral of f of x d x"><math aria-label="the integral of f of x d x" alttext="the integral of f of x d x"><mrow><mo movablelimits="false">∫</mo><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mi>d</mi><mi>x</mi></mrow></math></span> can be found in multiple ways:</p>
+  <pre><code># integrate f with respect to x
+integrate(f(x),x)  # equivalently: f(x).integral(x)</code></pre>
+  <p>The definite integral <span class="eq-inline" role="math" aria-label="the integral from a to b of f of x d x" data-allo-latex="\int_a^b f(x)\,dx" data-allo-spoken="the integral from a to b of f of x d x"><math aria-label="the integral from a to b of f of x d x" alttext="the integral from a to b of f of x d x"><mrow><msubsup><mo movablelimits="false">∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mi>d</mi><mi>x</mi></mrow></math></span> is calculated by including the limits of integration in the <code>integral</code> command:</p>
+  <pre><code>integral(f(x), x, a, b)</code></pre>
+  <p>Numerical integration of <span class="eq-inline" role="math" aria-label="the integral from a to b of f of x d x" data-allo-latex="\int_a^b f(x)\,dx" data-allo-spoken="the integral from a to b of f of x d x"><math aria-label="the integral from a to b of f of x d x" alttext="the integral from a to b of f of x d x"><mrow><msubsup><mo movablelimits="false">∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mspace width="0.1667em"></mspace><mi>d</mi><mi>x</mi></mrow></math></span> is calculated with the command <code>numerical_integral</code> and returns a tuple with the approximation and error:</p>
+  <pre><code>numerical_integral(f(x),a,b)</code></pre>
+
+  <h3>6.4 Sums and Series</h3>
+  <p>To calculate the sum of an expression <span class="eq-inline" role="math" aria-label="f of k" data-allo-latex="f(k)" data-allo-spoken="f of k"><math aria-label="f of k" alttext="f of k"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>k</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>, use <code>sum(&lt;expression&gt;, var, start, end)</code>. For example, in SAGE <span class="eq-inline" role="math" aria-label="backslash sum bar open brace k equals 1 close brace hat open brace backslash infty close brace backslash frac open brace 1 close brace open brace k hat 4 ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot y close brace backslash frac open brace 1 close brace open brace k hat 4" data-allo-latex="\sum_{k=1}^{\infty} \frac{1}{k^4" data-allo-spoken="backslash sum bar open brace k equals 1 close brace hat open brace backslash infty close brace backslash frac open brace 1 close brace open brace k hat 4 ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot y close brace backslash frac open brace 1 close brace open brace k hat 4"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\sum_{k=1}^{\infty} \frac{1}{k^4
+
+ParseError:  Unexpected end of input in a macro argument, expected &#x27;}&#x27; at end of input: …y} \frac{1}{k^4</span></span>} is:</p>
+  <pre><code>k=var('k')
+sum(1/k^4, k, 1, oo)</code></pre>
+  <p>The binomial theorem can be expressed as follows:</p>
+  <pre><code>x, y = var('x, y')
+sum(binomial(n,k) * x^k * y^(n-k), k, 0, n)</code></pre>
+
+  <h4>6.4.1 Taylor Series</h4>
+  <p>Taylor series approximation of <span class="eq-inline" role="math" aria-label="f of x" data-allo-latex="f(x)" data-allo-spoken="f of x"><math aria-label="f of x" alttext="f of x"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span> of order <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> around the point <span class="eq-inline" role="math" aria-label="x equals a" data-allo-latex="x = a" data-allo-spoken="x equals a"><math aria-label="x equals a" alttext="x equals a"><mrow><mi>x</mi><mo>=</mo><mi>a</mi></mrow></math></span> is given by <code>f.taylor(x,a,n)</code>. For example, when <span class="eq-inline" role="math" aria-label="f of x equals e to the x-th power" data-allo-latex="f(x) = e^x" data-allo-spoken="f of x equals e to the x-th power"><math aria-label="f of x equals e to the x-th power" alttext="f of x equals e to the x-th power"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mi class="tml-sml-pad">x</mi></msup></mrow></math></span>, the fifth order approximation around <span class="eq-inline" role="math" aria-label="x sub 0 equals 1" data-allo-latex="x_0 = 1" data-allo-spoken="x sub 0 equals 1"><math aria-label="x sub 0 equals 1" alttext="x sub 0 equals 1"><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math></span> is given by:</p>
+  <pre><code>f=e^x;
+g=f.taylor(x,1,5)</code></pre>
+
+  <h3>6.5 Multi-variable Calculus</h3>
+  <p>Typical multi-variate operations are included in SAGE for a function of two variables <span class="eq-inline" role="math" aria-label="f of open paren x comma y close paren" data-allo-latex="f(x,y)" data-allo-spoken="f of open paren x comma y close paren"><math aria-label="f of open paren x comma y close paren" alttext="f of open paren x comma y close paren"><mrow><mi>f</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>:</p>
+  <pre><code>f(x,y)=&lt;function of two variables x and y&gt;
+f.gradient([x,y])
+f.derivative(x)  # Partial w.r.t x
+f.derivative(y)  # Partial w.r.t y
+jacobian(f(x,y), (x,y))</code></pre>
+</section>
+
+<section id="sec-7" aria-labelledby="sec-7-h">
+  <h2 id="sec-7-h">7. Ordinary Differential Equations</h2>
+  <p>Use <code>desolve</code> to find the general solution to a first or second order differential equation typically found in a first semester differential equations course using Maxima. In SAGE, the general solution to the differential equation <span class="eq-inline" role="math" aria-label="y double prime of x minus y equals x" data-allo-latex="y''(x) - y = x" data-allo-spoken="y double prime of x minus y equals x"><math aria-label="y double prime of x minus y equals x" alttext="y double prime of x minus y equals x"><mrow><msup><mi>y</mi><mo lspace="0em" rspace="0em" class="tml-prime tml-sml-pad">″</mo></msup><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>x</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>−</mo><mi>y</mi><mo>=</mo><mi>x</mi></mrow></math></span> is found with the following command:</p>
+  <pre><code>x = var('x')
+y = function('y')(x)
+de = diff(y,x,2) - y == x
+desolve(de, y)</code></pre>
+</section>
+
+<section id="sec-8" aria-labelledby="sec-8-h">
+  <h2 id="sec-8-h">8. Python Programming</h2>
+  <p>SAGE can be embedded in Python code. Assignments in Python are made using <code>=</code>. Indentation level of statements is significant (i.e., conditional statements and loops). One of the most useful functions in Python is the <code>range</code> command. Comments in Python start with <code>#</code>.</p>
+
+  <h3>8.1 Lists, Sets, Dictionaries &amp; Comprehensions</h3>
+  <p>Lists (arrays), sets, dictionaries, and comprehensions are core data types in Python:</p>
+  <pre><code>[1, 2, 5, 6, 10]  # An (ordered) List
+{7, 3, 2}         # Set
+# Set builder notation
+f(x)=2*x;
+X={-2, 0, 1, 2, 3, 4, 8}
+Set([f(x) for x in X if x&gt;0])
+# Dictionary (set with key:value)
+{'sage':'math', 3:7}
+# Comprehensions
+myList=[i^2 for i in range(10)];</code></pre>
+
+  <h3>8.2 IF-THEN-ELSE</h3>
+  <p>The basic structure of conditional statements (<code>if-elif-else</code>) is given below (note the indentation):</p>
+  <pre><code>if &lt;condition&gt;:
+    &lt;statement(s)&gt;
+elif &lt;condition 2&gt;:
+    &lt;statement(s)&gt;
+else:
+    &lt;statement(s)&gt;</code></pre>
+
+  <h3>8.3 For Loop</h3>
+  <p>The basic structure of a <code>for</code> loop utilizing the <code>range</code> function is below (note the indentation):</p>
+  <pre><code>for k in range(n):
+    &lt;statement(s)&gt;</code></pre>
+</section>
+
+<section id="sec-9" aria-labelledby="sec-9-h">
+  <h2 id="sec-9-h">9. Conclusion &amp; References</h2>
+  <p>SMC is a powerful tool for doing mathematics as well as teaching and learning. SAGE has all the features of a scientific calculator, and much more. SMC incorporates several technologies into a single web environment providing a &ldquo;one-stop-shop.&rdquo; In addition to being well documented and supported (see <a href="#ref-4">[4]</a>), there is no cost, thus making SMC a viable alternative to several expensive software packages. For further reading on SAGE see <a href="#ref-1">[1]</a> and <a href="#ref-2">[2]</a>.</p>
+  <h3>References</h3>
+  <ol>
+    <li id="ref-1">Gregory V. Bard, <em>Sage for Undergraduates</em>, vol. 87, American Mathematical Society, 2015.</li>
+    <li id="ref-2">Craig Finch, <em>Sage Beginner&rsquo;s Guide</em>, Packt Publishing Ltd, 2011.</li>
+    <li id="ref-3">William Stein and David Joyner, <em>Sage: System for Algebra and Geometry Experimentation</em>, Communications in Computer Algebra (SIGSAM Bulletin), July 2005.</li>
+    <li id="ref-4">The Sage Development Team, <em>Sage Documentation v7.0</em>, 2016.</li>
+  </ol>
+</section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "documentTitle": "Catherine Cutler Institute (USM): Designing a Mentoring Program for Youth with Extended Care & Support Agreements (HP 509 / LD 802, June 2026)",
+  "sourceUrl": "https://legislature.maine.gov/doc/12756",
+  "generatedAt": "2026-12-18T07:40:03.538Z",
+  "unsignedReviewDraft": true,
+  "originalPdfBytes": 728481,
+  "remediatedPdfBytes": 434742,
+  "accessibleHtmlBytes": 37122,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 8704,
+      "failedChecks": 4493,
+      "passedRules": 1718,
+      "failedRules": 9
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 80281,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 1
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 2,
+    "uniqueExpressions": 2,
+    "attachedPdfAfCount": 2
+  },
+  "tableSummary": "4 HTML/PDF tables (Table 1 Opportunity Passport Adult Support, Table 2 Maine Statewide High School Graduation Rates, Table 3 Personnel & Administration Costs, Table 4 Operations & Outreach Costs) with explicit scope=\"col\" and scope=\"row\"",
+  "humanReviewNotes": "Reviewer spot-checks recommended: confirm all 4 tables (including Maine DOE graduation rates and budget cost ranges), verify descriptive link labels across all 25 references, and verify blockquote attribution."
+}

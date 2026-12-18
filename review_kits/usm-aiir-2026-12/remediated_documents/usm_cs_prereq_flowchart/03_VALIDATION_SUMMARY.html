@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation Summary: USM CS Prerequisite Flowchart</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  .note { background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid #1e3a8a; border-radius: 6px; padding: 0.9rem 1.1rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accessibility Validation Summary (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> USM Department of Computer Science: Program Requirements and Prerequisite Flowchart</p>
+    <p><strong>Source URL:</strong> <a href="https://usm.maine.edu/department-computer-science/course-prerequisites/">https://usm.maine.edu/department-computer-science/course-prerequisites/</a> (image: <a href="https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2025/04/prereqs.png">prereqs.png</a>)</p>
+    <div class="note">
+      <p><strong>Source Format Disclosure:</strong> USM publishes this flowchart on the web as a raster PNG image (<code>prereqs.png</code>, 716 &times; 579) rather than a native PDF file. For baseline PDF/UA-2 comparison, <code>00_ORIGINAL_SOURCE.pdf</code> captures the live USM Course Prerequisites webpage as an untagged print-to-PDF snapshot.</p>
+    </div>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Original Capture (00_ORIGINAL_SOURCE.pdf)</th>
+            <th scope="col">AlloFlow Accessible Rebuild (HTML + PDF/UA-2)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">veraPDF PDF/UA-2</th>
+            <td><strong>1,209 failed checks</strong> across 6 failed rules (2,428 passed checks; <code>isCompliant: false</code>)</td>
+            <td><strong>0 failed checks</strong> across 0 failed rules (<strong>79,439 passed checks</strong>, 1727 passed rules; <code>isCompliant: true</code>)</td>
+          </tr>
+          <tr>
+            <th scope="row">axe-core WCAG 2.2 AA (HTML)</th>
+            <td>Raster PNG flowchart with color-only legend and broken alt-text reference</td>
+            <td><strong>0 violations</strong> (22 automated checks passed)</td>
+          </tr>
+          <tr>
+            <th scope="row">Structured Content Coverage</th>
+            <td>1 raster image, incomplete bullet summary omitting Category B and standing notes</td>
+            <td>26 courses in scoped prerequisite matrix table, 6 requirement category rows, 21 directed prerequisite edges transcribed across 5 linearized pathways, 1 accessible <code>&lt;figure&gt;</code> with embedded image and full alt/caption</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Honest Scope and Human Review Notes</h2>
+      <p>This package is intentionally <strong>unsigned</strong> and held for human review. Automated tools (veraPDF PDF/UA-2 and axe-core WCAG 2.2 AA) verify machine-checkable structure only and do not replace human advising review against the current USM Undergraduate Catalog.</p>
+    </div>
+  </main>
+</body>
+</html>

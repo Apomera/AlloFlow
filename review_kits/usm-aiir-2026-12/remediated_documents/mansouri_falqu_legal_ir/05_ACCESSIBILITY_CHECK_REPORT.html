@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility Check Report: FALQU: Finding Answers to Legal Questions</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  thead th { background: #eef2ff; color: #0b2545; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accessibility Check Report (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> <em>FALQU: Finding Answers to Legal Questions</em> (Behrooz Mansouri and Ricardo Campos; arXiv:2304.05611)</p>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">Original arXiv PDF</th><th scope="col">AlloFlow Clean-Rebuild PDF/UA-2 &amp; HTML</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">veraPDF PDF/UA-2 Failed Checks</th><td>432 failed (9 rules)</td><td><strong>0 failed</strong> (33,809 checks passed)</td></tr>
+          <tr><th scope="row">Offline Temml 0.14.1 + SRE 4.1.5 MathML /Formula /AF</th><td>0 tagged formulas</td><td><strong>4/4 equations</strong> (3 unique expressions)</td></tr>
+          <tr><th scope="row">axe-core WCAG 2.2 AA (Web HTML)</th><td>Untagged PDF</td><td><strong>0 violations</strong> (39 automated checks passed)</td></tr>
+          <tr><th scope="row">Semantic Tables</th><td>Visual layout tables</td><td>2 HTML/PDF tables with explicit scope="col" and scope="row"</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Honest Scope &amp; Human Review Notes</h2>
+      <p>This package is intentionally <strong>unsigned</strong>. Automated tools (veraPDF PDF/UA-2 and axe-core) verify machine-checkable structure only and do not replace human review. Reviewer spot-checks recommended: verify XML code excerpt formatting and spoken math clarity for p &lt; 0.05 and P@1 notation.</p>
+    </div>
+  </main>
+</body>
+</html>

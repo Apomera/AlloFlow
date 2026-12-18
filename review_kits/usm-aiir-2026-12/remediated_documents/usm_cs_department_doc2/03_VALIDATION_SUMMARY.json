@@ -1,0 +1,52 @@
+{
+  "documentTitle": "USM Department of Computer Science: COS 285 Data Structures Lecture 1 Introduction (Dr. Behrooz Mansouri, Fall 2023)",
+  "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS285_23/Slides/L1%20Introduction.pdf",
+  "generatedAt": "2026-12-18T05:42:25.097Z",
+  "unsignedReviewDraft": true,
+  "originalPdfBytes": 731442,
+  "remediatedPdfBytes": 436809,
+  "accessibleHtmlBytes": 26643,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 3009,
+      "failedChecks": 1256,
+      "passedRules": 1720,
+      "failedRules": 7
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 71454,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 0,
+    "details": []
+  },
+  "mathml": {
+    "engine": "Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak, offline)",
+    "renderedFormulas": 4,
+    "uniqueExpressions": 4,
+    "attachedPdfAfCount": 4
+  },
+  "tableSummary": "3 HTML/PDF tables (Logical vs. Physical Data Structures Catalog, Fall 2023 Syllabus Schedule, Course Grade Weights) with explicit scope=\"col\" and scope=\"row\"",
+  "humanReviewNotes": "Reviewer spot-checks recommended: confirm slide figure summaries (DIKW Pyramid, ADT encapsulation diagram, ATM interface activity) against the original 33-slide deck and verify spoken MathML clarity for Big-O notation.",
+  "qaPolish": {
+    "stage1Findings": [],
+    "stage2Findings": [],
+    "axeCore": {
+      "violations": 0,
+      "passes": 39
+    },
+    "verapdfAfter": {
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 71496
+    }
+  }
+}

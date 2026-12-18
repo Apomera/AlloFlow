@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
+<title>AlloFlow Accessibility Preview: USM Catherine Cutler Institute (6 Public Policy Documents)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #f8fafc; margin: 0; padding: 0; line-height: 1.56; overflow-wrap: break-word; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; word-break: break-word; }
+  .sr-only { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 16px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 12px; top: 12px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #005a8d; outline-offset: 2px; border-radius: 3px; }
+  header.hero a:focus-visible, footer a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+  header.hero { background: #0b2545; color: #ffffff; padding: 32px 20px; border-bottom: 5px solid #f4c44e; }
+  header.hero .inner, main, footer .inner { max-width: 1180px; margin: 0 auto; }
+  .hero-kicker { margin: 0 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fde68a; }
+  header.hero h1 { margin: 0 0 10px; font-size: 1.84rem; line-height: 1.22; color: #ffffff; }
+  header.hero p { margin: 0 0 16px; color: #e2e8f0; max-width: 940px; font-size: 0.97rem; }
+  header.hero code { background: #14365f; color: #fde68a; padding: 1px 5px; border-radius: 4px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  main { padding: 26px 20px 48px; }
+  section { margin-bottom: 36px; scroll-margin-top: 16px; }
+  h2 { color: #0b2545; font-size: 1.4rem; border-left: 5px solid #005a8d; padding-left: 12px; margin: 0 0 10px; }
+  h3 { color: #0b2545; font-size: 1.12rem; margin: 0 0 6px; line-height: 1.3; }
+  p { margin: 0 0 12px; }
+  .section-intro { color: #334155; font-size: 0.94rem; max-width: 920px; margin-bottom: 16px; }
+  .notice { background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #005a8d; border-radius: 8px; padding: 16px 20px; margin-bottom: 22px; }
+  .notice strong { color: #0b2545; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; margin-bottom: 28px; }
+  .kpi { background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #005a8d; border-radius: 8px; padding: 14px 16px; }
+  .kpi-val { font-size: 1.28rem; font-weight: 800; color: #0b2545; line-height: 1.2; margin-bottom: 4px; }
+  .kpi-lbl { font-size: 0.84rem; color: #334155; }
+  .primary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+  .doc-card { background: #ffffff; border: 2px solid #0b2545; border-radius: 10px; padding: 20px; box-shadow: 0 3px 10px rgba(11, 37, 69, 0.08); display: flex; flex-direction: column; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .badge { display: inline-block; align-self: flex-start; background: #e0f2fe; color: #0b2545; border: 1px solid #7dd3fc; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 9px; border-radius: 999px; }
+  .badge.policy { background: #dcfce7; color: #14532d; border-color: #86efac; }
+  .doc-meta { margin: 0 0 10px; color: #475569; font-size: 0.85rem; font-weight: 600; }
+  .ba-strip { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .ba-before, .ba-after { flex: 1; min-width: 120px; }
+  .ba-before span, .ba-after span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+  .ba-before span { color: #991b1b; }
+  .ba-before strong { color: #7f1d1d; font-size: 0.89rem; }
+  .ba-after span { color: #166534; }
+  .ba-after strong { color: #14532d; font-size: 0.89rem; }
+  .ba-arrow { font-size: 1.3rem; color: #475569; font-weight: 700; }
+  .doc-summary { font-size: 0.89rem; color: #1e293b; margin: 0 0 12px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .btn { display: inline-flex; align-items: center; text-decoration: none; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #0b2545; padding: 8px 11px; font-size: 0.84rem; min-height: 36px; }
+  .btn:hover { background: #eff6ff; border-color: #005a8d; text-decoration: underline; }
+  .btn.primary { background: #005a8d; color: #ffffff; border-color: #005a8d; }
+  .btn.primary:hover { background: #0b2545; color: #ffffff; }
+  .btn.hero-btn { background: #ffd166; color: #0b2545; border-color: #ffd166; }
+  .btn.hero-btn:hover { background: #ffffff; color: #0b2545; border-color: #ffffff; }
+  .btn.hero-btn-ghost { background: #14365f; color: #ffffff; border-color: #7dd3fc; }
+  .btn.hero-btn-ghost:hover { background: #ffffff; color: #0b2545; border-color: #ffffff; }
+  footer { background: #0b2545; color: #e2e8f0; padding: 22px 20px; font-size: 0.86rem; }
+  footer p { margin: 0 0 6px; }
+  footer code { background: #14365f; color: #fde68a; padding: 1px 5px; border-radius: 4px; }
+  @media print {
+    body { background: #ffffff; color: #000000; padding: 0; margin: 0; }
+    .skip-link, .hero-actions { display: none !important; }
+    header.hero { background: #ffffff; color: #0b2545; border-bottom: 3px solid #0b2545; padding: 12px 0; }
+    header.hero h1, header.hero p, .hero-kicker { color: #0b2545; }
+    .doc-card, .notice, .kpi { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="hero">
+  <div class="inner">
+    <p class="hero-kicker">Prepared for USM Catherine Cutler Institute &amp; Muskie School of Public Service &middot; Open-Source AGPL-3.0 Preview &middot; Dec 2026</p>
+    <h1>AlloFlow Accessibility Preview: 6 USM Catherine Cutler Institute Documents</h1>
+    <p>Local-first PDF/UA-2 and WCAG 2.2 AA remediations of 6 publicly posted Catherine Cutler Institute legislative reports, policy briefs, testimonies, and institutional impact reports (123 total pages). Verified independently with local veraPDF 1.30.2 at <strong>6,229 &rarr; 0 failed PDF/UA-2 checks</strong> (<strong>274,123 checks passed</strong>), <strong>0 axe-core violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
+    <nav class="hero-actions" aria-label="Document category navigation">
+      <a class="btn hero-btn" href="#disability-aging">1. Disability, Aging &amp; Impact (2)</a>
+      <a class="btn hero-btn-ghost" href="#youth-families">2. Children, Youth &amp; Families (2)</a>
+      <a class="btn hero-btn-ghost" href="#health-policy">3. Public &amp; Rural Health Policy (2)</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="notice">
+    <strong>Honest Verification Scope &amp; Unsigned Review Policy:</strong> Every package was built from publicly posted Maine Legislature, USM Catherine Cutler Institute, and Maine Rural Health Research Center PDFs with zero private, client, or confidential data. Every deliverable arrives intentionally <strong>unsigned</strong> and held for human assistive-technology review. Automated checks (local veraPDF 1.30.2 PDF/UA-2, axe-core WCAG 2.2 AA, and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run) verify machine-checkable structure only and do not replace human review or constitute formal legal conformance certification.
+  </div>
+
+  <div class="kpi-row" role="region" aria-label="Independent verification highlights">
+    <div class="kpi">
+      <div class="kpi-val">6,229 &rarr; 0 Failed</div>
+      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across all 6 documents (274,123 checks passed; 6/6 compliant)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">123 Public Pages</div>
+      <div class="kpi-lbl">Legislative reports, policy testimonies, rural health briefs, and institutional impact publications</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">0 axe / 0 QA Fails</div>
+      <div class="kpi-lbl">WCAG 2.2 AA axe-core and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run across all 6 docs and this page</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">8 MathML /AF</div>
+      <div class="kpi-lbl">Local Temml 0.14.1 + SRE 4.1.5 statistical expressions embedded as ISO 14289-2 /Formula /AF streams</div>
+    </div>
+  </div>
+
+  <section id="disability-aging" aria-labelledby="disability-heading">
+    <h2 id="disability-heading">1. Disability, Aging &amp; Institutional Impact (2 Documents)</h2>
+    <p class="section-intro">Major Catherine Cutler Institute reports covering Maine Long-Term Services and Supports (LTSS) for older adults and adults with physical disabilities, plus the Institute's flagship 2022-2023 Impact Report.</p>
+    <div class="primary-grid">
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 1 &middot; Maine DHHS / LTSS 4-Year Report</span></div>
+        <h3>Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)</h3>
+        <p class="doc-meta">Catherine Cutler Institute, Muskie School (USM) &middot; 51 pages &middot; 22 M.R.S. &sect;50 / PL 2019, c. 612</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>179 failed (15 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (76,743 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 51-page legislative report rebuilt with a scoped 24-row Abbreviations table, accessible visual-chart summary region, descriptive link labels, linked telephone contacts, and all demographic and policy sections preserved.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_disability_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc1/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 2 &middot; Institutional Impact Report</span></div>
+        <h3>Catherine Cutler Institute Impact Report (2022-2023)</h3>
+        <p class="doc-meta">Catherine Cutler Institute, Muskie School (USM) &middot; 23 pages &middot; Workforce, Disability, Aging &amp; FY23 Impact</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>230 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (55,388 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 23-page flagship Impact Report covering Long-Term Care Workforce, Disability and Aging, Behavioral Health, Rural Health, and FY23 funding, with a scoped Workforce Training Metrics table, visual-graphics summary region, and linked contacts.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_disability_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc2/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc2/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="youth-families" aria-labelledby="youth-heading">
+    <h2 id="youth-heading">2. Children, Youth &amp; Families Legislative Policy (2 Documents)</h2>
+    <p class="section-intro">Maine legislative testimony and a 41-page statutory report produced by the Catherine Cutler Institute's Youth and Community Engagement Team supporting Maine youth in foster care and extended care.</p>
+    <div class="primary-grid">
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 3 &middot; Maine Legislative Testimony (LD 431)</span><span class="badge">3 MathML /AF</span></div>
+        <h3>Informational Testimony on LD 431: An Act Regarding Driver's Licenses for Individuals in Foster Care</h3>
+        <p class="doc-meta">Shannon Saxby, L.M.S.W., Youth Leadership Advisory Team (USM Cutler Institute, March 2025) &middot; 2 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>5 failed (5 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (16,709 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Accessible legislative testimony delivered to the Maine Legislature Joint Standing Committee on Health and Human Services, featuring clean heading hierarchy, descriptive links, and 3 embedded MathML /AF statistical expressions.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_youth_edu_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Testimony on LD 431 Foster Youth Driver's Licenses</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Testimony on LD 431 Foster Youth Driver's Licenses</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Testimony on LD 431 Foster Youth Driver's Licenses</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Testimony on LD 431 Foster Youth Driver's Licenses</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 4 &middot; Legislative Report (HP 509 / LD 802)</span><span class="badge">2 MathML /AF</span></div>
+        <h3>Designing a Mentoring Program for Youth Who Have Extended Care &amp; Support Agreements with Maine DHHS</h3>
+        <p class="doc-meta">Youth &amp; Community Engagement Team (USM Cutler Institute, June 2026) &middot; 41 pages &middot; 4 scoped tables &middot; 25 refs</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>4,493 failed (9 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (80,281 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 41-page statutory report across 9 sections, 4 scoped tables (Opportunity Passport support, Maine DOE foster-care graduation rates, personnel and operations budgets), 25 descriptive references, an appendix of 13 Maine mentoring programs, and 2 MathML /AF expressions.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_youth_edu_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Mentoring Program for Youth with Extended Care Agreements</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Mentoring Program for Youth with Extended Care Agreements</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Mentoring Program for Youth with Extended Care Agreements</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Mentoring Program for Youth with Extended Care Agreements</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="health-policy" aria-labelledby="health-heading">
+    <h2 id="health-heading">3. Public &amp; Rural Behavioral Health Policy (2 Documents)</h2>
+    <p class="section-intro">Behavioral health workforce credentialing testimony and a multi-column Maine Rural Health Research Center policy brief rebuilt with scoped data tables, linked contacts, and repaired OCR/metadata.</p>
+    <div class="primary-grid">
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 5 &middot; Legislative Testimony (LD 1084)</span><span class="badge">1 MathML /AF</span></div>
+        <h3>Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</h3>
+        <p class="doc-meta">Emily Stultz, Director, Center for Learning (USM Cutler Institute, April 2025) &middot; 2 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>1,073 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (17,634 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 2-page testimony repairing corrupted XMP metadata and scanned OCR errors, structured into 5 semantic sections plus a scoped Statewide Behavioral Health Credentialing Metrics table (81 agencies, 13 colleges, ~15,500 MHRT certifications) and 1 MathML /AF expression.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_health_policy_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Testimony on LD 1084 Behavioral Health Workforce Certifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Testimony on LD 1084 Behavioral Health Workforce Certifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc1/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Testimony on LD 1084 Behavioral Health Workforce Certifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Testimony on LD 1084 Behavioral Health Workforce Certifications</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 6 &middot; MRHRC Policy Brief</span><span class="badge">2 MathML /AF</span></div>
+        <h3>Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</h3>
+        <p class="doc-meta">Lambert, Gale, Bird, &amp; Hartley (Maine Rural Health Research Center / Muskie School, USM) &middot; 4 pages &middot; 2 tables</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>249 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (27,368 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 4-page multi-column rural health policy brief linearized into 5 semantic sections, 2 scoped tables (National Profile Across 22 Study States and MRHRC Working Paper Catalog), linked telephone/TDD contacts, descriptive URLs, and 2 MathML /AF expressions.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_health_policy_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc2/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc2/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <p><strong>AlloFlow Open-Source Accessibility Preview (AGPL-3.0)</strong> &middot; Prepared December 2026 by Aaron Pomeranz, PsyD &middot; Companion kits: USM &amp; UMS (<code>review_kits/usm-2026-12/</code>), USM CS &amp; AIIR Lab (<code>review_kits/usm-aiir-2026-12/</code>), and Flagship STEM MathML (<code>review_kits/roux-stem-2026-12/</code>).</p>
+    <p>Static zero-JavaScript showcase (<code>script-src 'none'</code>). All 6 packages and this showcase page independently verified with local veraPDF 1.30.2 PDF/UA-2 (0 failed checks), axe-core WCAG 2.2 AA (0 violations), and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run (0 fails), held unsigned for human accessibility review.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COS 160: Structured Problem Solving (Java) - Lecture 2: Algorithms, Basic Java Applications, and Example Programs (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.06rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin: 0.5rem 0; }
+  .meta-grid p { margin: 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, -apple-system, sans-serif; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .doc-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1rem 0; }
+  .fig-box { font-family: system-ui, -apple-system, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; color: #334155; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; font-size: 0.84rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-inline { white-space: normal; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; AlloFlow Accessible Rebuild (Unsigned Draft for Practitioner Review)</p>
+  <h1>COS 160: Structured Problem Solving (Java) - Lecture 2: Algorithms, Basic Java Applications, and Example Programs</h1>
+  <div class="meta-grid">
+    <p><strong>Instructor:</strong> Dr. Behrooz Mansouri</p>
+    <p><strong>Course:</strong> COS 160: Structured Problem Solving (Java), Fall 2022</p>
+    <p><strong>Slide Count:</strong> 29 slides faithfully structured</p>
+    <p><strong>Source Slides:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_COS160_22/Lecture%202.pdf">Original USM CS Lecture PDF</a></p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</a></li>
+    <li><a href="#slides">2. Complete Slide-by-Slide Content (Slides 1 to 29)</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="overview" aria-labelledby="overview-h">
+  <h2 id="overview-h">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</h2>
+  <div class="table-wrap">
+  <table id="tab-overview">
+    <caption><strong>Table 1.</strong> Key Topics Covered in This Lecture.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Topic Area</th>
+        <th scope="col">Summary</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Core Concept</th><td>Algorithms as finite step-by-step problem-solving procedures</td></tr>
+<tr><th scope="row">Java Syntax</th><td>Comments, blocks, System.out.println, and escape sequences</td></tr>
+<tr><th scope="row">Build Workflow</th><td>Compiling HelloWorld.java into HelloWorld.class</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Key Expressions (Rendered with Local Temml + SRE ClearSpeak MathML)</h3>
+  <ul>
+    <li><strong>Algorithm step count:</strong> <span class="eq-inline" role="math" aria-label="T of n is greater than or equal to 1" data-allo-latex="T(n) \ge 1" data-allo-spoken="T of n is greater than or equal to 1"><math aria-label="T of n is greater than or equal to 1" alttext="T of n is greater than or equal to 1"><mrow><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>≥</mo><mn>1</mn></mrow></math></span></li>
+  </ul>
+</section>
+
+<section id="slides" aria-labelledby="slides-h">
+  <h2 id="slides-h">2. Complete Slide-by-Slide Content (Slides 1 to 29)</h2>
+  <section id="slide-1" aria-labelledby="slide-1-h">
+<h3 id="slide-1-h">Slide 1: Algorithms &amp;</h3>
+<p>Algorithms &amp;</p>
+<p>Example Programs !</p>
+</section>
+
+<section id="slide-2" aria-labelledby="slide-2-h">
+<h3 id="slide-2-h">Slide 2: Quiz</h3>
+<p>Quiz</p>
+</section>
+
+<section id="slide-3" aria-labelledby="slide-3-h">
+<h3 id="slide-3-h">Slide 3: Quiz</h3>
+<p>Quiz</p>
+</section>
+
+<section id="slide-4" aria-labelledby="slide-4-h">
+<h3 id="slide-4-h">Slide 4: Quiz</h3>
+<p>Quiz</p>
+</section>
+
+<section id="slide-5" aria-labelledby="slide-5-h">
+<h3 id="slide-5-h">Slide 5: Quiz</h3>
+<p>Quiz</p>
+</section>
+
+<section id="slide-6" aria-labelledby="slide-6-h">
+<h3 id="slide-6-h">Slide 6: Grading</h3>
+<p>Grading</p>
+<ul><li>The next quizzes will be taken in the class</li><li>Class Activities should be submitted (within a</li></ul>
+<p>given time) through Slack with team members</p>
+<p>names (only team leader submits)</p>
+<ul><li>Zybooks pre-class reading, and activities</li></ul>
+<p>account for 25% of your grade</p>
+</section>
+
+<section id="slide-7" aria-labelledby="slide-7-h">
+<h3 id="slide-7-h">Slide 7: The Basic Java Application</h3>
+<p>The Basic Java Application</p>
+<ul><li>Program: A sequence of instructions that a computer</li></ul>
+<p>execute for some task</p>
+<ul><li>Programming Languages: Programs are written in a</li></ul>
+<p>programming language that has a set of rules (syntax)</p>
+<ul><li>The basic process:</li></ul>
+<p>1. getting the program text into the computer,</p>
+<p>2. compiling the program, and</p>
+<p>3. running the compiled program.</p>
+</section>
+
+<section id="slide-8" aria-labelledby="slide-8-h">
+<h3 id="slide-8-h">Slide 8: First Example</h3>
+<p>First Example</p>
+<p>Multi-line</p>
+<p>comment</p>
+<p>statement</p>
+<p>Single-line</p>
+<p>comment</p>
+</section>
+
+<section id="slide-9" aria-labelledby="slide-9-h">
+<h3 id="slide-9-h">Slide 9: First Example</h3>
+<p>First Example</p>
+<p>Block 1</p>
+<p>Block 2</p>
+<p>Block 1 is the definition of the program</p>
+<p>Block 2 is a part of the definition which is called the main() method</p>
+<p>curly brackets</p>
+</section>
+
+<section id="slide-10" aria-labelledby="slide-10-h">
+<h3 id="slide-10-h">Slide 10: First Example</h3>
+<p>First Example</p>
+<p>Print the string and going to next line</p>
+<p>Name of</p>
+<p>program</p>
+</section>
+
+<section id="slide-11" aria-labelledby="slide-11-h">
+<h3 id="slide-11-h">Slide 11: First Example</h3>
+<p>First Example</p>
+<p>Special Characters Display</p>
+<p>\' Single quotation mark</p>
+<p>\&quot; Double quotation mark</p>
+<p>\\ Backslash</p>
+<p>\t Tab</p>
+<p>\n Newline</p>
+</section>
+
+<section id="slide-12" aria-labelledby="slide-12-h">
+<h3 id="slide-12-h">Slide 12: What happens?</h3>
+<p>What happens?</p>
+<p>HelloWorld.java HelloWorld.class</p>
+<p>interpretercompiler</p>
+</section>
+
+<section id="slide-13" aria-labelledby="slide-13-h">
+<h3 id="slide-13-h">Slide 13: Second Example</h3>
+<p>Second Example</p>
+<p>Import</p>
+<p>from Library</p>
+<p>scrn will be</p>
+<p>used to read</p>
+<p>inputs</p>
+</section>
+
+<section id="slide-14" aria-labelledby="slide-14-h">
+<h3 id="slide-14-h">Slide 14: Second Example</h3>
+<p>Second Example</p>
+<p>declaring</p>
+<p>two variables</p>
+<p>with type int</p>
+<p>whatever the input number is save it in</p>
+<p>variable named ‘number’</p>
+</section>
+
+<section id="slide-15" aria-labelledby="slide-15-h">
+<h3 id="slide-15-h">Slide 15: Arithmetic Operations in Java</h3>
+<p>Arithmetic Operations in Java</p>
+</section>
+
+<section id="slide-16" aria-labelledby="slide-16-h">
+<h3 id="slide-16-h">Slide 16: Example:</h3>
+<p>Example:</p>
+<p>What is the output of this program?</p>
+</section>
+
+<section id="slide-17" aria-labelledby="slide-17-h">
+<h3 id="slide-17-h">Slide 17: FlowCharts</h3>
+<p>FlowCharts</p>
+</section>
+
+<section id="slide-18" aria-labelledby="slide-18-h">
+<h3 id="slide-18-h">Slide 18: Class Activity (1)</h3>
+<p>Class Activity (1)</p>
+<p>Draw a flowchart and then code</p>
+<p>Program:</p>
+<ul><li>takes in a number 0/1</li></ul>
+<p>(user will insert one of these number)</p>
+<ul><li>If number is 0, print 1</li><li>If number is 1, print 0</li></ul>
+</section>
+
+<section id="slide-19" aria-labelledby="slide-19-h">
+<h3 id="slide-19-h">Slide 19: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>Read number</p>
+<p>number = 1 - number</p>
+<p>Solution</p>
+<p>Print number</p>
+</section>
+
+<section id="slide-20" aria-labelledby="slide-20-h">
+<h3 id="slide-20-h">Slide 20: Class Activity (2)</h3>
+<p>Class Activity (2)</p>
+<p>Draw a flowchart and then code</p>
+<p>Program:</p>
+<ul><li>takes in a number</li><li>If number is even print 1</li><li>Else print 0</li></ul>
+</section>
+
+<section id="slide-21" aria-labelledby="slide-21-h">
+<h3 id="slide-21-h">Slide 21: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>Read number</p>
+<p>remainder = number%2</p>
+<p>Solution</p>
+<p>Print  1-remainder</p>
+</section>
+
+<section id="slide-22" aria-labelledby="slide-22-h">
+<h3 id="slide-22-h">Slide 22: Class Activity (3)</h3>
+<p>Class Activity (3)</p>
+<p>Draw a flowchart</p>
+<p>Program:</p>
+<ul><li>Takes in a number n</li><li>Print summation of numbers from [1,n]</li></ul>
+</section>
+
+<section id="slide-23" aria-labelledby="slide-23-h">
+<h3 id="slide-23-h">Slide 23: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>NO</p>
+<p>Read number summation=0 counter=0</p>
+<p>counter&lt;=number</p>
+<p>counter mod 2 = 0</p>
+<p>counter = counter + 1</p>
+<p>YES</p>
+<p>summation =</p>
+<p>summation + counter</p>
+<p>Print</p>
+<p>summation</p>
+<p>Flowchart</p>
+</section>
+
+<section id="slide-24" aria-labelledby="slide-24-h">
+<h3 id="slide-24-h">Slide 24: Class Activity (4)</h3>
+<p>Class Activity (4)</p>
+<p>Draw a flowchart</p>
+<p>Program:</p>
+<ul><li>Takes in a number If the number is prime print</li></ul>
+<p>“Prime”</p>
+<ul><li>Else print “Not Prime”</li><li>Note: Prime number is a natural number that is</li></ul>
+<p>not a product of two smaller natural number</p>
+</section>
+
+<section id="slide-25" aria-labelledby="slide-25-h">
+<h3 id="slide-25-h">Slide 25: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>Read number counter =2</p>
+<p>Solution</p>
+<p>Print Primecounter&lt;number</p>
+<p>number%counter=0</p>
+<p>Print Not Prime</p>
+<p>counter++</p>
+<p>YES</p>
+<p>YES</p>
+<p>NO</p>
+<p>NO</p>
+</section>
+
+<section id="slide-26" aria-labelledby="slide-26-h">
+<h3 id="slide-26-h">Slide 26: Class Activity (5)</h3>
+<p>Class Activity (5)</p>
+<ul><li>We need a program that takes in number n</li></ul>
+<p>and prints the summation of even numbers</p>
+<p>from [0, n] (0 and n included)</p>
+<ul><li>Draw the flowchart</li></ul>
+</section>
+
+<section id="slide-27" aria-labelledby="slide-27-h">
+<h3 id="slide-27-h">Slide 27: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>NO</p>
+<p>Read number summation=0 counter=0</p>
+<p>counter&lt;=number</p>
+<p>counter mod 2 = 0</p>
+<p>counter = counter + 1</p>
+<p>YES</p>
+<p>summation =</p>
+<p>summation + counter</p>
+<p>YES</p>
+<p>NO</p>
+<p>Print</p>
+<p>summation</p>
+<p>Flowchart</p>
+</section>
+
+<section id="slide-28" aria-labelledby="slide-28-h">
+<h3 id="slide-28-h">Slide 28: Class Activity (6)</h3>
+<p>Class Activity (6)</p>
+<ul><li>We need a program that takes in two numbers</li></ul>
+<p>a and b and prints a^b (b&gt;1)</p>
+<ul><li>Draw the flowchart</li></ul>
+</section>
+
+<section id="slide-29" aria-labelledby="slide-29-h">
+<h3 id="slide-29-h">Slide 29: Start</h3>
+<p>Start</p>
+<p>End</p>
+<p>NO</p>
+<p>Read a</p>
+<p>Read b result=a counter=1</p>
+<p>counter&lt;b</p>
+<p>counter mod 2 = 0</p>
+<p>counter = counter + 1</p>
+<p>YES</p>
+<p>summation = summation * a</p>
+<p>Print</p>
+<p>summation</p>
+<p>Flowchart</p>
+</section>
+</section>
+</main>
+</body>
+</html>

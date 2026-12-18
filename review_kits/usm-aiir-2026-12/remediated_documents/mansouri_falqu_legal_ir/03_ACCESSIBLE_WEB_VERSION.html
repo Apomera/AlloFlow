@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FALQU: Finding Answers to Legal Questions (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 52rem; padding: 2rem 1.25rem 3rem; line-height: 1.62; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-family: system-ui, sans-serif; font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.6rem; }
+  h2 { font-size: 1.32rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.1rem; color: #1e293b; margin-top: 1.4rem; }
+  .authors, .keywords { font-family: system-ui, sans-serif; font-size: 0.92rem; color: #334155; margin: 0.35rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-family: system-ui, sans-serif; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.5rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .group-row th { background: #f1f5f9; color: #0b2545; font-weight: 700; text-align: left; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 1rem; margin: 1.25rem 0; }
+  .fig-box { font-family: system-ui, sans-serif; font-size: 0.9rem; color: #1e293b; margin-bottom: 0.5rem; }
+  figcaption { font-family: system-ui, sans-serif; font-size: 0.88rem; color: #334155; }
+  pre { background: transparent; border: 0; padding: 0.5rem 0; overflow-x: auto; font-size: 0.84rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .eq-inline { white-space: normal; }
+  .refs li { margin-bottom: 0.5rem; font-size: 0.92rem; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="paper-header">
+  <p class="kicker">Open-Access arXiv Preprint (arXiv:2304.05611) &middot; University of Southern Maine &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>FALQU: Finding Answers to Legal Questions</h1>
+  <p class="authors"><strong>Behrooz Mansouri</strong> (University of Southern Maine, Portland, Maine, USA) and <strong>Ricardo Campos</strong> (Polytechnic Institute of Tomar / INESC TEC, Portugal)</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#sec-1">1. FALQU Test Collection</a></li>
+    <li><a href="#sec-2">2. Baseline Models</a></li>
+    <li><a href="#sec-3">3. Conclusion &amp; Acknowledgments</a></li>
+    <li><a href="#footnotes">Footnotes</a></li>
+    <li><a href="#references">References</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+<section id="abstract" aria-labelledby="abstract-h">
+  <h2 id="abstract-h">Abstract</h2>
+  <p>This paper presents a new test collection for Legal IR, FALQU: <strong>F</strong>inding <strong>A</strong>nswers to <strong>L</strong>egal <strong>Q</strong>uestions, where questions and answers were obtained from Law Stack Exchange (LawSE), a Q&amp;A website for legal professionals, and others with experience in law. Much in line with Stack Overflow, Law Stack Exchange has a variety of questions on different topics such as copyright, intellectual property, and criminal laws, making it an interesting source for dataset construction. Questions are also not limited to one country. Often, users of different nationalities may ask questions about laws in different countries and expertise. Therefore, questions in FALQU represent real-world users&rsquo; information needs thus helping to avoid lab-generated questions. Answers on the other side are given by experts in the field. FALQU is the first test collection, to the best of our knowledge, to use LawSE, considering more diverse questions than the questions from the standard legal bar and judicial exams. It contains 9,880 questions and 34,145 answers to legal questions. Alongside our new test collection, we provide different baseline systems that include traditional information retrieval models such as TF-IDF and BM25, and deep neural network search models. The results obtained from the BM25 model achieved the highest effectiveness.</p>
+</section>
+
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. FALQU Test Collection</h2>
+  <p>Despite being a recent research area, legal information retrieval has been at the forefront of research efforts with the surge of a few question-answering legal datasets. The most notable are COLIEE-2015 <a href="#ref-1">[1]</a>, which uses Japanese Legal Bar exams, and JEC-QA <a href="#ref-2">[2]</a>, which uses questions from the National Judicial Examination of China. Notwithstanding the emergence of these initiatives, datasets still lack diversity in terms of the questions posed and the domains addressed. Platforms such as Stack Exchange have proved to be a good solution to this problem by providing community question-answering networks for different domains. Such networks have been used over the years within the context of Code Summarization <a href="#ref-3">[3]</a> and Math Information Retrieval <a href="#ref-4">[4]</a> tasks. However, despite their usefulness, community question-answering websites have never been used for legal information retrieval purposes.</p>
+  <p>In this work, Law Stack Exchange<sup><a href="#fn-1" id="fnref-1">[Footnote 1]</a></sup> (LawSE) is used to build a new test collection for legal information retrieval, a task that is generally understood as the process of finding answers to legal questions or a single answer as is the case in LawSE. This differs from common IR tasks, where the user is usually interested in retrieving the most relevant documents and not a particular one. Such a task can be formally defined as follows: given a legal question, represented by the question&rsquo;s title and body, an IR model should be able to find (search for) and retrieve the relevant answer (qualified as such by the asker) among all the answers (posts) available in the reference dataset. To build our test collection, we used the 08-Oct-2022 snapshot of LawSE obtained from the Internet Archive.<sup><a href="#fn-2" id="fnref-2">[Footnote 2]</a></sup> Such snapshot contains 24,187 law questions, with 10,129 having an accepted answer (qualified by the asker as a relevant one). As a means to eliminate duplicate questions from the dataset, we resorted to the available duplicate links feature. Duplicate links refer to links that point to the same (or almost similar) question that has already been posted. After this curated process, we end up with a collection made of 9,880 questions with an accepted answer.</p>
+  <p>To select the questions for the training and test set, we first split the total set of 9,880 questions into 10 bins based on the questions&rsquo; scores.<sup><a href="#fn-3" id="fnref-3">[Footnote 3]</a></sup> Binning by score can guarantee that questions of training and test set contain questions of similar quality. After binning, from each bin, we randomly (with a fixed seed to guarantee reproducibility) split 90% of questions for the training set (8,892 questions) and the remaining 10% for the test set (988 questions). Each set has a TREC-formatted QREL file in a Tab Separated Value (TSV) file with four columns: <code>query-number 0 document-id relevance-score</code>; where <code>query-number</code> is the question id, <code>document-id</code> is the answer id, and <code>relevance-score</code> is always 1. In our setting, there is only one answer in the QREL for each question. Such answer is considered the relevant one (with a relevance score of 1) as it is the accepted answer qualified as such by the asker. Any other answer not found in the QREL file can be considered non-relevant.</p>
+  <p>After generating the training and test questions, we then compiled all the answers (among all the posts obtained for the 9,880 questions), resulting in 34,145 answers. The compiled answers are provided in TREC format, with tags <code>&lt;DOC&gt;</code>, <code>&lt;DOCNO&gt;</code> which is the actual LawSE answer (post) id, and <code>&lt;TEXT&gt;</code>. Questions are provided in XML format with each question having the <code>&lt;ID&gt;</code> tag that is the actual post id on LawSE, plus the <code>&lt;TITLE&gt;</code> and <code>&lt;BODY&gt;</code> tags having the actual LawSE title and body of the question with its corresponding text. Figure 1 shows a sample question and a sample answer in the FALQU test collection. Both the FALQU test collection and the code to generate it have been made publicly available on GitHub for research purposes.<sup><a href="#fn-4" id="fnref-4">[Footnote 4]</a></sup> For ease of use, we have separated the training and test topics files along with their related QRELs.</p>
+
+  <div id="fig-1" class="paper-fig" role="region" aria-label="Figure 1: Example XML question and TREC document answer from the FALQU test collection files.">
+    <pre><code>&lt;Question&gt;
+  &lt;ID&gt;17243&lt;/ID&gt;
+  &lt;TITLE&gt;Should a lease letter ...&lt;/TITLE&gt;
+  &lt;BODY&gt;I am signing a lease ...&lt;/BODY&gt;
+&lt;/Question&gt;
+
+&lt;DOC&gt;
+  &lt;DOCNO&gt; 12 &lt;/DOCNO&gt;
+  &lt;TEXT&gt; Internationally, according to... &lt;/TEXT&gt;
+&lt;/DOC&gt;</code></pre>
+    <p class="fig-caption"><strong>Figure 1.</strong> Example question and answer in FALQU test collection files.</p>
+  </div>
+
+  <p>A brief analysis of the dataset shows that FALQU questions have a variety of subjects, from simple questions such as &ldquo;If a malicious website steals my credit card info, what happens?&rdquo; to more complex ones involving reasoning and historical knowledge, such as &ldquo;How would the actions of H&auml;nsel and Gretel in the Grimm tale be interpreted in modern law?&rdquo; There are also questions specific to the law of a specific country, such as &ldquo;As an Iranian, can I sign an Independent contractor agreement, and work remotely for a EU company from Iran?&rdquo; Note that all the questions and answers are in English.</p>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Baseline Models</h2>
+  <p>We provide several baseline systems, including traditional IR models such as BM25 and TF-IDF and two BERT-based models, using Sentence-BERT <a href="#ref-5">[5]</a>. For traditional retrieval models, we consider 2 types of queries: (1) Question titles as the query, and (2) Keywords extracted from the question body as a bag of words plus the question title.</p>
+  <p>To extract keywords, we used the YAKE <a href="#ref-6">[6]</a> keyword extraction algorithm. Top-5 keywords were extracted per question. Then, to compute the similarity between questions and answers, we resort to TF-IDF and BM25 PyTerrier <a href="#ref-7">[7]</a> implementation models. For Sentence-BERT, we considered two pre-trained models, <code>all-distilroberta-v1</code> and <code>all-MiniLM-L12-v2</code>. We fine-tuned both models using all the questions in the training set. For each question, the positive pair is the question and its accepted answer, and the negative pair is the question and a random answer (any other answer than the accepted answer) in the collection. We used 100 epochs and split the training data into 90-10 percent training and validation sets. The best parameters minimize the combination of two loss functions, contrastive <a href="#ref-8">[8]</a> and multiple negatives ranking <a href="#ref-9">[9]</a> loss.</p>
+
+  <div class="table-wrap">
+  <table id="tab-1">
+    <caption><strong>Table 1.</strong> Mean Reciprocal Rank (MRR@1000) and Precision@1 for baseline models on test questions.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Model</th>
+        <th scope="col">MRR@1000</th>
+        <th scope="col">P@1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">TF-IDF</th><td>0.352</td><td>0.274</td></tr>
+      <tr><th scope="row">BM25</th><td>0.349</td><td>0.270</td></tr>
+      <tr><th scope="row">TF-IDF (YAKE)</th><td>0.407</td><td>0.313</td></tr>
+      <tr><th scope="row">BM25 (YAKE)</th><td><strong>0.414</strong></td><td><strong>0.323</strong></td></tr>
+      <tr><th scope="row">distilroberta</th><td>0.337</td><td>0.243</td></tr>
+      <tr><th scope="row">all-MiniLM-L12-v2</th><td>0.372</td><td>0.293</td></tr>
+      <tr><th scope="row">distilroberta (Fine-tuned)</th><td>0.368</td><td>0.283</td></tr>
+      <tr><th scope="row">all-MiniLM-L12-v2 (Fine-tuned)</th><td>0.363</td><td>0.276</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>The systems&rsquo; effectiveness is compared using two measures: Mean Reciprocal Rank (MRR@1000) and P@1. We choose top-1000 per TREC run criteria of retrieving top-1000. These two measures fit the purposes of this task as there is only one relevant answer per question. The final results are shown in Table 1 using macro-average values. As shown, the highest MRR@1000 (per TREC tasks standard) and P@1 are achieved using the BM25 model with YAKE, significantly better than all the other baselines, except for TF-IDF with YAKE, using the student t-test with p-value <span class="eq-inline" role="math" aria-label="p is less than 0.05" data-allo-latex="p < 0.05" data-allo-spoken="p is less than 0.05"><math aria-label="p is less than 0.05" alttext="p is less than 0.05"><mrow><mi>p</mi><mo>&lt;</mo><mn>0.05</mn></mrow></math></span>. Looking at BERT-based models, fine-tuning the models could provide a slight improvement for the <code>distilroberta</code> model. Still, both fine-tuned and pre-trained BERT-based models are less effective when compared to the traditional IR models. Table 2 shows two questions for which BM25+YAKE retrieved relevant and non-relevant answers. When looking at the instances where <span class="eq-inline" role="math" aria-label="cap P at 1 equals 0" data-allo-latex="\text{P}@1 = 0" data-allo-spoken="cap P at 1 equals 0"><math aria-label="cap P at 1 equals 0" alttext="cap P at 1 equals 0"><mrow><mtext>P</mtext><mi>@</mi><mn>1</mn><mo>=</mo><mn>0</mn></mrow></math></span>, one can observe that baseline models were able to retrieve answers that might be relevant, but they are not considered as the accepted answer or were answers given to other similar questions. This yields the importance of manual annotation of candidate answers, which will be left for future work.</p>
+
+  <div class="table-wrap">
+  <table id="tab-2">
+    <caption><strong>Table 2.</strong> Sample questions with <span class="eq-inline" role="math" aria-label="cap P at 1 equals 1" data-allo-latex="\text{P}@1 = 1" data-allo-spoken="cap P at 1 equals 1"><math aria-label="cap P at 1 equals 1" alttext="cap P at 1 equals 1"><mrow><mtext>P</mtext><mi>@</mi><mn>1</mn><mo>=</mo><mn>1</mn></mrow></math></span> (+Answer) and <span class="eq-inline" role="math" aria-label="cap P at 1 equals 0" data-allo-latex="\text{P}@1 = 0" data-allo-spoken="cap P at 1 equals 0"><math aria-label="cap P at 1 equals 0" alttext="cap P at 1 equals 0"><mrow><mtext>P</mtext><mi>@</mi><mn>1</mn><mo>=</mo><mn>0</mn></mrow></math></span> (-Answer) using BM25 with YAKE.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Field</th>
+        <th scope="col">Excerpt</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Question 1</th><td>Child Arrangements Order non-biological relative living arrangements</td></tr>
+      <tr><th scope="row">+ Answer (Relevant)</th><td>This means that you have the right to make arrangements to do things like arrange for the child to travel...</td></tr>
+      <tr><th scope="row">Question 2</th><td>Notice period after tenancy agreement runs out</td></tr>
+      <tr><th scope="row">- Answer (Non-Relevant)</th><td>With respect to disciplining its students and employees, a private school can basically do whatever it wants...</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Conclusion &amp; Acknowledgments</h2>
+  <p>In this paper, we introduced and made available FALQU (Finding Answers to Legal Questions), a new test collection which contains 8,892 training and 988 test questions along with a relevant answer for each question. Further to this, we have conducted an experiment with different baselines including TF-IDF, BM25, and Sentence-BERT models for this task. To measure effectiveness, we considered two measures: Precision@1 and Mean Reciprocal Rank@1000. BM25 model with question title and keywords from the question body achieved the highest effectiveness, considering both measures. We hope FALQU can be used in the future by researchers in the legal information retrieval field and extend this test collection for further usage than retrieval, such as legal question answering where an answer is generated rather than being retrieved.</p>
+  <p><strong>Acknowledgments:</strong> Ricardo Campos was financed by National Funds through the FCT - Funda&ccedil;&atilde;o para a Ci&ecirc;ncia e a Tecnologia, I.P. (Portuguese Foundation for Science and Technology) within the project StorySense, with reference 2022.09312.PTDC.</p>
+</section>
+
+<section id="footnotes" aria-labelledby="footnotes-h">
+  <h2 id="footnotes-h">Footnotes</h2>
+  <ol>
+    <li id="fn-1">Law Stack Exchange: <a href="https://law.stackexchange.com/">law.stackexchange.com</a> <a href="#fnref-1" aria-label="Back to footnote 1 reference">&uarr;</a></li>
+    <li id="fn-2">Internet Archive (<a href="https://archive.org">archive.org</a>): The referred collection is, due to Internet Archive policies, granted for scholarship and research purposes. <a href="#fnref-2" aria-label="Back to footnote 2 reference">&uarr;</a></li>
+    <li id="fn-3">This score, which is a feature of LawSE, is computed as the difference between all positive and negative votes given by all users (not specifically the asker), ranging from -9 to 226 in this snapshot. <a href="#fnref-3" aria-label="Back to footnote 3 reference">&uarr;</a></li>
+    <li id="fn-4">FALQU GitHub repository: <a href="https://github.com/AIIRLab/FALQU">GitHub: AIIRLab/FALQU</a> <a href="#fnref-4" aria-label="Back to footnote 4 reference">&uarr;</a></li>
+  </ol>
+</section>
+
+<section id="references" aria-labelledby="refs-h">
+  <h2 id="refs-h">References</h2>
+  <ol class="refs">
+    <li id="ref-1">Mi-Young Kim, Randy Goebel, and S. Ken. COLIEE-2015: Evaluation of Legal Question Answering. In <em>Ninth International Workshop on Juris-informatics (JURISIN 2015)</em>, 2015.</li>
+    <li id="ref-2">Haoxi Zhong, Chaojun Xiao, Cunchao Tu, Tianyang Zhang, Zhiyuan Liu, and Maosong Sun. JEC-QA: a Legal-domain Question Answering Dataset. In <em>Proceedings of the AAAI Conference on Artificial Intelligence</em>, 2020.</li>
+    <li id="ref-3">Srinivasan Iyer, Ioannis Konstas, Alvin Cheung, and Luke Zettlemoyer. Summarizing Source Code Using a Neural Attention Model. In <em>Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics</em>, 2016.</li>
+    <li id="ref-4">Behrooz Mansouri, V&iacute;t Novotn&yacute;, Anurag Agarwal, Douglas W. Oard, and Richard Zanibbi. Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math. In <em>CLEF</em>. Springer, 2022.</li>
+    <li id="ref-5">Nils Reimers and Iryna Gurevych. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. In <em>EMNLP-IJCNLP</em>, 2019.</li>
+    <li id="ref-6">Ricardo Campos, V&iacute;tor Mangaravite, Arian Pasquali, Al&iacute;pio Jorge, C&eacute;lia Nunes, and Adam Jatowt. YAKE! Keyword Extraction from Single Documents using Multiple Local Features. <em>Information Sciences</em>, 2020.</li>
+    <li id="ref-7">Craig Macdonald and Nicola Tonellotto. Declarative Experimentation in Information Retrieval using PyTerrier. In <em>Proceedings of ICTIR 2020</em>, 2020.</li>
+    <li id="ref-8">Xuxing Liu, Xiaoqin Tang, and Shanxiong Chen. Learning a Similarity Metric Discriminatively with Application to Ancient Character Recognition. In <em>KSEM</em>. Springer, 2021.</li>
+    <li id="ref-9">Matthew Henderson et al. Efficient Natural Language Response Suggestion for Smart Reply. <em>arXiv preprint arXiv:1705.00652</em>, 2017.</li>
+  </ol>
+</section>
+</main>
+
+</body>
+</html>

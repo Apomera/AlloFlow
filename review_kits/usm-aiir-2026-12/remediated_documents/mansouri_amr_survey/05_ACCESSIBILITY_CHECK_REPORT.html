@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility Check Report: Survey of Abstract Meaning Representation (arXiv:2505.03229)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  thead th { background: #eef2ff; color: #0b2545; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Accessibility Check Report (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> <em>Survey of Abstract Meaning Representation: Then, Now, Future</em> (Behrooz Mansouri, AIIR Lab, University of Southern Maine; arXiv:2505.03229)</p>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">Original arXiv PDF</th><th scope="col">AlloFlow Clean-Rebuild PDF/UA-2 &amp; HTML</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">veraPDF PDF/UA-2 Failed Checks</th><td>4,520 failed (7 rules)</td><td><strong>0 failed</strong> (328,414 checks passed)</td></tr>
+          <tr><th scope="row">Offline Temml 0.14.1 + SRE 4.1.5 MathML /AF</th><td>0 tagged formulas</td><td><strong>18/18 equations</strong> (11 unique expressions)</td></tr>
+          <tr><th scope="row">axe-core WCAG 2.2 AA (Web HTML)</th><td>Untagged PDF</td><td><strong>0 violations</strong> (39 automated checks passed)</td></tr>
+          <tr><th scope="row">Structure</th><td>Untagged multi-page survey</td><td>8 sections, 3 scoped tables, 10 figure regions, 125 references</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Honest Scope &amp; Human Review Notes</h2>
+      <p>This package is intentionally <strong>unsigned</strong>. Automated tools (veraPDF PDF/UA-2 and axe-core) verify machine-checkable structure only and do not replace human review.</p>
+    </div>
+  </main>
+</body>
+</html>

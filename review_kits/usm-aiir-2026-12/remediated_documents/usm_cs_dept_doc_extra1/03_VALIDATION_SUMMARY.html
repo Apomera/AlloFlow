@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation Summary: Master's Thesis Defense Form (USM Department of Computer Science)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f8fafc; max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem; line-height: 1.55; }
+  h1, h2 { color: #0b2545; }
+  .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  thead th { background: #eef2ff; color: #0b2545; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Validation Summary (Unsigned Working Draft)</h1>
+    <p><strong>Document:</strong> <em>Master&rsquo;s Thesis Defense Form</em> (University of Southern Maine, Department of Computer Science; 3 pages).</p>
+    <p><strong>Public Source:</strong> Linked from the <a href="https://usm.maine.edu/department-computer-science/student-resources/">USM Computer Science Student Resources page</a> (<a href="https://drive.google.com/file/d/1bkfTO4daQIKKumITGbx2Mrg3BmZUJngp/view">Original Master&rsquo;s Thesis Defense Form PDF</a>).</p>
+    <div class="card">
+      <h2>Before vs. After Verification</h2>
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">Original USM PDF (3 pages)</th><th scope="col">AlloFlow Clean-Rebuild PDF/UA-2 &amp; HTML</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">veraPDF PDF/UA-2 Failed Checks</th><td>1,084 failed (5 rules; 2,072 checks passed)</td><td><strong>0 failed</strong> (20,637 checks passed; 1,727 rules passed; compliant: true)</td></tr>
+          <tr><th scope="row">axe-core WCAG 2.2 AA (Web HTML)</th><td>Untagged PDF with underscore-line blank fields</td><td><strong>0 violations</strong> (19 automated checks passed)</td></tr>
+          <tr><th scope="row">Stage 1 Comprehensive QA</th><td>Not applicable</td><td><strong>0 fails, 0 warns</strong></td></tr>
+          <tr><th scope="row">Stage 2 AXTree Speech Dry-Run</th><td>Not applicable</td><td><strong>0 fails, 0 warns</strong></td></tr>
+          <tr><th scope="row">Semantic Structure</th><td>Flat text with repeated underscore characters and broken word spacing</td><td>6 scoped HTML/PDF tables covering Student Information, Committee Roster, 1-5 Evaluation Rubric, Overall Evaluation, Signatures, and Additional Notes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Honest Scope &amp; Human Review Notes</h2>
+      <p>This package covers the complete 3-page Master&rsquo;s Thesis Defense Form and is intentionally <strong>unsigned</strong>. Automated checks (veraPDF PDF/UA-2, axe-core, Stage 1 QA, and Stage 2 Chromium AXTree Speech Dry-Run) verify machine-checkable structure only and do not replace human assistive-technology review.</p>
+    </div>
+  </main>
+</body>
+</html>

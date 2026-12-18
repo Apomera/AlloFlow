@@ -1,0 +1,52 @@
+{
+  "folder": "usm_mansouri_ir_w1_5",
+  "title": "Introduction to Information Retrieval: Session 5 - Indexing and Ranking",
+  "sessionLabel": "Session 5: Indexing and Ranking",
+  "slideCount": 59,
+  "sourceUrl": "https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_IR_22/Introduction%20to%20Information%20Retrieval%20--%20Session%205%20-%20Indexing%20&%20Ranking.pdf",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 2068898,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1721,
+      "failedRules": 6,
+      "passedChecks": 3799,
+      "failedChecks": 2544
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 28986,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 291447,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 32899,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "mathCount": 51,
+    "mathMlAfAttached": 51,
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": [],
+    "mathSummary": {
+      "equationCount": 51,
+      "failedLabels": 0,
+      "speechArtifacts": 0
+    }
+  }
+}

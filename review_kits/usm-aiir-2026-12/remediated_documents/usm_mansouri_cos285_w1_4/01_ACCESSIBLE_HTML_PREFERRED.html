@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Methods: Week 1 - Introduction (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 54rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #1e3a8a; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.2rem; margin-top: 1.6rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.3rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; columns: 2; column-gap: 1.5rem; }
+  .table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .paper-fig { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1.1rem 0; font-size: 0.9rem; }
+  .eq-block { margin: 0.75rem 0; padding: 0.4rem 0.75rem; background: #f8fafc; border-radius: 4px; }
+  ul { padding-left: 1.35rem; }
+  li { margin-bottom: 0.3rem; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } .toc ol { columns: 1; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; COS Research Methods (2023) &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Research Methods: Week 1 - Introduction</h1>
+  <p class="meta"><strong>Instructor:</strong> Dr. Behrooz Mansouri, Assistant Professor of Computer Science, University of Southern Maine (32 slides).</p>
+  <p class="meta"><strong>Public Source:</strong> <a href="https://cs.usm.maine.edu/~behrooz.mansouri/courses/Slides_RM_23/Slides/Research%20Methods%20--%20Week%201%20-%20Introduction.pdf">Original USM Course Slide Deck (Research Methods: Week 1 - Introduction)</a>.</p>
+</header>
+<nav class="toc" aria-label="Slide outline">
+  <h2>Slide Outline (32 Slides)</h2>
+  <ol>
+    <li><a href="#slide-1">Slide 1: Research Methods</a></li>
+    <li><a href="#slide-2">Slide 2: Welcome to Research Methods in IS Course!</a></li>
+    <li><a href="#slide-3">Slide 3: Welcome to Research Methods in IS Course!</a></li>
+    <li><a href="#slide-4">Slide 4: What is Research?</a></li>
+    <li><a href="#slide-5">Slide 5: Class Activity</a></li>
+    <li><a href="#slide-6">Slide 6: Class Activity</a></li>
+    <li><a href="#slide-7">Slide 7: What is Research?</a></li>
+    <li><a href="#slide-8">Slide 8: What is not a Research?</a></li>
+    <li><a href="#slide-9">Slide 9: Why doing Research?</a></li>
+    <li><a href="#slide-10">Slide 10: Why doing Research?</a></li>
+    <li><a href="#slide-11">Slide 11: Who Does Research?</a></li>
+    <li><a href="#slide-12">Slide 12: Who Does Research?</a></li>
+    <li><a href="#slide-13">Slide 13: Objectives of Research</a></li>
+    <li><a href="#slide-14">Slide 14: Type of Research: Descriptive vs. Analytical</a></li>
+    <li><a href="#slide-15">Slide 15: Type of Research: Applied vs. Fundamental</a></li>
+    <li><a href="#slide-16">Slide 16: Type of Research: Conceptual vs. Empirical</a></li>
+    <li><a href="#slide-17">Slide 17: Type of Research: Quantitative vs. Qualitative</a></li>
+    <li><a href="#slide-18">Slide 18: Research in Information/Data/Computer Science</a></li>
+    <li><a href="#slide-19">Slide 19: Research Process Flowchart</a></li>
+    <li><a href="#slide-20">Slide 20: Research Process</a></li>
+    <li><a href="#slide-21">Slide 21: Critical Thinking</a></li>
+    <li><a href="#slide-22">Slide 22: Critical Thinking: Example</a></li>
+    <li><a href="#slide-23">Slide 23: Activity One</a></li>
+    <li><a href="#slide-24">Slide 24: About the Course</a></li>
+    <li><a href="#slide-25">Slide 25: Course Description</a></li>
+    <li><a href="#slide-26">Slide 26: Course Learning Outcomes</a></li>
+    <li><a href="#slide-27">Slide 27: Course Organization</a></li>
+    <li><a href="#slide-28">Slide 28: Week Topic Assignment Due</a></li>
+    <li><a href="#slide-29">Slide 29: Class Policies</a></li>
+    <li><a href="#slide-30">Slide 30</a></li>
+    <li><a href="#slide-31">Slide 31: Next Session</a></li>
+    <li><a href="#slide-32">Slide 32: Research Meetings</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  <div class="paper-fig" role="region" aria-label="Accessible overview of Research Methods: Week 1 - Introduction">
+    <p><strong>Deck Overview:</strong> Introductory lecture on computer science research methodology, formulating research questions, literature review practices, and academic integrity. All 32 slides are linearized below with semantic headings and lists for screen-reader navigation.</p>
+  </div>
+  <section id="slide-1" aria-labelledby="slide-1-h">
+    <h2 id="slide-1-h">Slide 1: Research Methods</h2>
+    <p>in Information Science Week 1: Introduction Instructor: Behrooz Mansouri Fall 2023, University of Southern Maine</p>
+  </section>
+  <section id="slide-2" aria-labelledby="slide-2-h">
+    <h2 id="slide-2-h">Slide 2: Welcome to Research Methods in IS Course!</h2>
+    <p>What is research?</p>
+  </section>
+  <section id="slide-3" aria-labelledby="slide-3-h">
+    <h2 id="slide-3-h">Slide 3: Welcome to Research Methods in IS Course!</h2>
+    <p>What is research?</p>
+    <ul><li>Noun</li><li>Scholarly or scientific investigation or inquiry</li><li>Close, careful study</li><li>Verb</li><li>To study (something) thoroughly so as to present in a detailed, accurate manner</li><li>(Example: researching the effects of acid rain.) Wikipedia</li><li>Research is creative and systematic work undertaken to increase the stock of knowledge</li></ul>
+  </section>
+  <section id="slide-4" aria-labelledby="slide-4-h">
+    <h2 id="slide-4-h">Slide 4: What is Research?</h2>
+    <p>Research is a process of steps used to collect and analyze information to increase our understanding of a topic or issue John W. Creswell</p>
+  </section>
+  <section id="slide-5" aria-labelledby="slide-5-h">
+    <h2 id="slide-5-h">Slide 5: Class Activity</h2>
+    <p>Write down the top-3 reasons you have registered for this course on a paper</p>
+  </section>
+  <section id="slide-6" aria-labelledby="slide-6-h">
+    <h2 id="slide-6-h">Slide 6: Class Activity</h2>
+    <p>Write down the top-3 reasons you have registered for this course on a paper Hypothesis: Students in computer science department at university of southern Maine are interested in research method course, to learn more about research!</p>
+  </section>
+  <section id="slide-7" aria-labelledby="slide-7-h">
+    <h2 id="slide-7-h">Slide 7: What is Research?</h2>
+    <p>Academic research goes beyond “finding things out”, driven by:</p>
+    <ul><li>Questions: Why does something work a particular way?</li><li>Do students prefer online classes?</li><li>Hypothesis: X is influenced by Y in a particular way.</li><li>Students learn better in morning classes</li><li>Ideas: Can we combine two things?</li><li>Can we combine results from ChatGPT and Google search?</li><li>Problems: How can we solve a particular problem?</li><li>Students have a hard time reaching fifth floor in Luther building.</li></ul>
+    <p>Gather evidence to support an idea</p>
+  </section>
+  <section id="slide-8" aria-labelledby="slide-8-h">
+    <h2 id="slide-8-h">Slide 8: What is not a Research?</h2>
+    <ul><li>Playing with technology</li><li>Running models to get the best results without analyzing</li><li>Book reports</li><li>Programming project</li><li>Commercial product development</li><li>Doing what others have already done</li><li>Note that each of these can be done as part of research</li></ul>
+  </section>
+  <section id="slide-9" aria-labelledby="slide-9-h">
+    <h2 id="slide-9-h">Slide 9: Why doing Research?</h2>
+    <p>1. Desire to get a research degree along with its consequential benefits 2. Desire to face the challenge of solving the unsolved problems, i.e., concern over practical problems initiates research 3. Desire to get intellectual joy of doing some creative work 4. Desire to be of service to society 5. Desire to get respectability</p>
+  </section>
+  <section id="slide-10" aria-labelledby="slide-10-h">
+    <h2 id="slide-10-h">Slide 10: Why doing Research?</h2>
+    <p>1. To those students who are to write a master’s or Ph.D. thesis, research may mean a careerism or a way to attain a high position in the social structure 2. To professionals in research methodology, research may mean a source of livelihood 3. To philosophers and thinkers, research may mean the outlet for new ideas and insights 4. To literary people, research may mean the development of new styles and creative work 5. To analysts and intellectuals, research may mean the generalizations of new theories</p>
+  </section>
+  <section id="slide-11" aria-labelledby="slide-11-h">
+    <h2 id="slide-11-h">Slide 11: Who Does Research?</h2>
+    <p>Graduate students:</p>
+    <ul><li>Master’s Degree</li><li>Ph.D. Degree Undergraduate students Researchers at universities:</li><li>Post-Doctoral students</li><li>Faculty members Researchers in industry:</li><li>Research scientists</li><li>Technical workers</li></ul>
+  </section>
+  <section id="slide-12" aria-labelledby="slide-12-h">
+    <h2 id="slide-12-h">Slide 12: Who Does Research?</h2>
+    <p>Team almost always make the process easier</p>
+    <ul><li>Feedback from team members</li><li>Multiple-skill sets and division of labor</li><li>Each member can work to own strengths</li></ul>
+  </section>
+  <section id="slide-13" aria-labelledby="slide-13-h">
+    <h2 id="slide-13-h">Slide 13: Objectives of Research</h2>
+    <p>1. To gain familiarity with a phenomenon or to achieve new insights into it (studies with this object in view are termed as exploratory or formulative research studies) 2. To portray accurately the characteristics of a particular individual, situation, or a group (studies with this object in view are known as descriptive research studies) 3. To determine the frequency with which something occurs or with which it is associated with something else (studies with this object in view are known as diagnostic research studies) 4. To test a hypothesis of a causal relationship between variables (such studies are known as hypothesis-testing research studies)</p>
+  </section>
+  <section id="slide-14" aria-labelledby="slide-14-h">
+    <h2 id="slide-14-h">Slide 14: Type of Research: Descriptive vs. Analytical</h2>
+    <ul><li>Descriptive research includes surveys and fact-finding inquiries of different kinds</li><li>The major purpose of descriptive research is description of the state of affairs as it exists at present</li><li>The main characteristic of this method is that the researcher has no control over the variables; they can only report what has happened or what is happening</li><li>e.g., A survey of students to find out their average GPA</li><li>In analytical research, on the other hand, the researcher has to use facts or information already available, and analyze these to make a critical evaluation of the material</li><li>e.g., A study of the factors that contribute to student success</li></ul>
+  </section>
+  <section id="slide-15" aria-labelledby="slide-15-h">
+    <h2 id="slide-15-h">Slide 15: Type of Research: Applied vs. Fundamental</h2>
+    <ul><li>Applied research aims at finding a solution for an immediate problem facing a society or an industrial/business organization</li><li>Research to identify social, economic or political trends that may affect a particular institution</li><li>e.g, A study to develop a new drug to treat cancer</li><li>Fundamental research is mainly concerned with generalizations and with the formulation of a theory</li><li>Research concerning some natural phenomenon or relating to pure mathematics</li><li>Research studies, concerning human behavior, carried on with a view to make generalizations about human behavior</li><li>e.g, A study to investigate the origins of the universe</li></ul>
+  </section>
+  <section id="slide-16" aria-labelledby="slide-16-h">
+    <h2 id="slide-16-h">Slide 16: Type of Research: Conceptual vs. Empirical</h2>
+    <ul><li>Conceptual research is that related to some abstract idea(s) or theory</li><li>It is generally used by philosophers and thinkers to develop new concepts or to reinterpret existing ones</li><li>e.g., A computer scientist developing a new algorithm for sorting data</li><li>Empirical research relies on experience or observation alone, often without due regard for system and theory</li><li>e.g., A study to test the performance of a new algorithm</li><li>It is data-based research, coming up with conclusions which are capable of being verified by observation or experiment 1. provide a working hypothesis or guess as to the probable results 2. get enough facts (data) to prove or disprove the hypothesis 3. set up experimental designs which will manipulate the persons or the materials concerned to bring forth the desired information</li></ul>
+  </section>
+  <section id="slide-17" aria-labelledby="slide-17-h">
+    <h2 id="slide-17-h">Slide 17: Type of Research: Quantitative vs. Qualitative</h2>
+    <p>Quantitative research is based on the measurement of quantity or amount. It is applicable to phenomena that can be expressed in terms of quantity Qualitative research, on the other hand, is concerned with qualitative phenomenon, i.e., phenomena relating to or involving quality or kind</p>
+    <ul><li>For instance, when we are interested in investigating the reasons for human behavior (i.e., why people think or do certain things), we quite often talk of ‘Motivation Research’, an important type of qualitative research</li></ul>
+  </section>
+  <section id="slide-18" aria-labelledby="slide-18-h">
+    <h2 id="slide-18-h">Slide 18: Research in Information/Data/Computer Science</h2>
+    <ul><li>Improvement: Investigate a known problem, find/compare tools to solve it</li><li>New Problem: Define/Formalize a new problem, solve it</li><li>Build a new tool and test it on private data (Not replicable! Not a good research!)</li><li>Good research ideas always come from investigating previous work!</li></ul>
+  </section>
+  <section id="slide-19" aria-labelledby="slide-19-h">
+    <h2 id="slide-19-h">Slide 19: Research Process Flowchart</h2>
+    <p>Visual slide content (Slide 19: Research Process Flowchart).</p>
+  </section>
+  <section id="slide-20" aria-labelledby="slide-20-h">
+    <h2 id="slide-20-h">Slide 20: Research Process</h2>
+    <ul><li>Formulating the research problem</li><li>Extensive literature survey</li><li>Development of working hypotheses</li><li>Preparing the research design</li><li>Determining sample design</li><li>Collecting the data</li><li>Execution of the project</li><li>Analysis of data</li><li>Hypothesis-testing</li><li>Generalizations and interpretation</li><li>Preparation of the report or the thesis</li></ul>
+  </section>
+  <section id="slide-21" aria-labelledby="slide-21-h">
+    <h2 id="slide-21-h">Slide 21: Critical Thinking</h2>
+    <p>Critical thinking is a kind of thinking in which you question, analyze, interpret, evaluate and make a judgement about what you read, hear, say, or write</p>
+    <ul><li>Analysis is breaking down the problem into parts and finding the relationships between them</li><li>Synthesis is thinking about other ways to solve the problem, either by incorporating new information or combining the parts in a different way</li><li>Evaluation is making a judgement about the results using the evidence at hand Critical thinkers rigorously question ideas and assumptions rather than accepting them at face value</li></ul>
+  </section>
+  <section id="slide-22" aria-labelledby="slide-22-h">
+    <h2 id="slide-22-h">Slide 22: Critical Thinking: Example</h2>
+    <p>Let’s assume we want an egg for breakfast</p>
+    <ul><li>For analysis, the parts of this process might be putting butter in a pan, breaking the egg, and then cooking it</li><li>For synthesis, there are many ways to prepare eggs. For example, we could whisk the egg to make scrambled eggs, or maybe we want hard-boiled eggs instead</li><li>Finally, we need to evaluate our result. There are many criteria for this, such as which one takes the least amount of time, which is the most delicious, which is the healthiest, etc In order to apply critical thinking to this problem, the goals are to understand the problem, find possible solutions, and evaluate the result</li></ul>
+  </section>
+  <section id="slide-23" aria-labelledby="slide-23-h">
+    <h2 id="slide-23-h">Slide 23: Activity One</h2>
+    <p>Think of the way computer science courses are taught at University of Southern Maine Analyze the common approaches: Set of slides, homework, quizzes and … For synthesis, propose a novel approach for teaching a course Propose an evaluation method that will justify whether your proposed approach is useful Write a page of summary and submit it through Brightspace (Before the class; Thursday 09/06). We will discuss your approaches in the class</p>
+  </section>
+  <section id="slide-24" aria-labelledby="slide-24-h">
+    <h2 id="slide-24-h">Slide 24: About the Course</h2>
+    <p>Visual slide content (Slide 24: About the Course).</p>
+  </section>
+  <section id="slide-25" aria-labelledby="slide-25-h">
+    <h2 id="slide-25-h">Slide 25: Course Description</h2>
+    <p>This course delves into mastering the research methodology of information science It spans principles of experiment design, statistics, and diverse aspects such as reading, writing, paper evaluation, and research presentation Assignments throughout the semester enable students to practice covered methodologies. The course also incorporates presentation and writing exercises to boost students' skills.</p>
+  </section>
+  <section id="slide-26" aria-labelledby="slide-26-h">
+    <h2 id="slide-26-h">Slide 26: Course Learning Outcomes</h2>
+    <ul><li>An understanding of the research in information science, critical thinking</li><li>Designing experiments and defining research questions</li><li>Applying qualitative and quantitative research methods</li><li>Finding, annotating, and reading research papers</li><li>Building datasets, scraping web, and doing data visualization</li><li>Presenting research findings</li></ul>
+  </section>
+  <section id="slide-27" aria-labelledby="slide-27-h">
+    <h2 id="slide-27-h">Slide 27: Course Organization</h2>
+    <p>There are 11 Activities, each carrying 5, 8, or 15% of the final grades. There is 10% grade dedicated to in class activities. Details for each activity will be given in the class. All the activities have a one-week deadline.</p>
+    <p>Student hours: Office: Room 224 Science Bldg. M 16:15 - 17:15 and Tu 14:00 - 15:00 Meeting other times: <a href="https://calendly.com/behrooz-mansouri">Schedule Office Hours (Calendly)</a> Email me with Subject: RM-MainMessage e.g., RM-Question About Assignment 1 Emailing the instructor:</p>
+    <ul><li>Emails are responded mostly to during the students hours</li><li>Emails after 4 PM are replied to the earliest by the next day</li><li>Emails after Friday noon are replied to earliest by Monday</li><li>Emails should not be longer than two paragraphs - keep it short and to the point</li></ul>
+  </section>
+  <section id="slide-28" aria-labelledby="slide-28-h">
+    <h2 id="slide-28-h">Slide 28: Week Topic Assignment Due</h2>
+    <p>1 Introduction Activity 1 2 Research Meetings 3 Finding Research Papers Activity 2 4 Reading Research Papers Activity 3 5 Experiment Design Activity 4 6 User Studies Activity 5 7 The Art of Online Search Activity 6 8 Web Scraping Activity 7 9 Building Datasets Activity 8 10 Data Visualization Activity 9 11 Research Presentation and Teaching Skills Presentation Activity 12 Statistics for Research / Writing Skills Writing Activity 13 Class Presentations 14 Thanksgiving 15 TBD</p>
+  </section>
+  <section id="slide-29" aria-labelledby="slide-29-h">
+    <h2 id="slide-29-h">Slide 29: Class Policies</h2>
+    <ul><li>More than 3 absences will lead to elimination from the class - “L” as the grade</li><li>Late submission policy (48 hours): 20% off</li><li>Assignment grade can be disputed within one week after the graded work is handed back</li><li>No late arrivals</li><li>No phone, no laptops at no time</li><li>Plagiarism will result in F and will be dealt with according to the University of Southern Maine policies</li><li>Slack Channel for students’ communication:</li><li><a href="https://join.slack.com/t/researchmetho-8pf6047/shared_invite/zt-224ds6g84-EA5OqyCAdt90Y3cV">Zt 224ds6g84 EA5OqyCAdt90Y3cV (join.slack.com)</a> 8Lt33w</li></ul>
+  </section>
+  <section id="slide-30" aria-labelledby="slide-30-h">
+    <h2 id="slide-30-h">Slide 30</h2>
+    <p>Visual slide content (Slide 30).</p>
+  </section>
+  <section id="slide-31" aria-labelledby="slide-31-h">
+    <h2 id="slide-31-h">Slide 31: Next Session</h2>
+    <p>Visual slide content (Slide 31: Next Session).</p>
+  </section>
+  <section id="slide-32" aria-labelledby="slide-32-h">
+    <h2 id="slide-32-h">Slide 32: Research Meetings</h2>
+    <p>In the next session, we will explore:</p>
+    <ul><li>Ideas for Activity one</li><li>Research Meeting To do:</li><li>For Thursday, watch the following video: The Keys to Critical Thinking</li><li>Activity one</li><li>Search about Critical thinking methods</li></ul>
+  </section>
+</main>
+</body>
+</html>

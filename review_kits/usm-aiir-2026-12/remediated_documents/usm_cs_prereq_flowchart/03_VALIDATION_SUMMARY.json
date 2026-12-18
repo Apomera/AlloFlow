@@ -1,0 +1,108 @@
+{
+  "document": "USM Department of Computer Science: Program Requirements and Prerequisite Flowchart",
+  "sourcePageUrl": "https://usm.maine.edu/department-computer-science/course-prerequisites/",
+  "sourceImageUrl": "https://usm.maine.edu/department-computer-science/wp-content/uploads/sites/88/2025/04/prereqs.png",
+  "sourceFormatNote": "USM publishes this flowchart as a raster PNG (prereqs.png) on the web page rather than a native PDF; 00_ORIGINAL_SOURCE.pdf is an untagged print-to-PDF capture of the live USM webpage for baseline PDF/UA-2 comparison.",
+  "coursesCount": 26,
+  "directedEdgesCount": 21,
+  "categoriesCount": 6,
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 171936,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1721,
+      "failedRules": 6,
+      "passedChecks": 2428,
+      "failedChecks": 1209,
+      "failedRuleDetails": [
+        {
+          "rule": "8.4.4-1",
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        },
+        {
+          "rule": "8.2.1-1",
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "rule": "8.2.2-1",
+          "failedChecks": 1203,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "rule": "8.11.1-2",
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "rule": "8.4.3-1",
+          "failedChecks": 2,
+          "description": "In all cases, where real content maps to Unicode PUA values, an ActualText or Alt entry shall be present"
+        },
+        {
+          "rule": "6.2-1",
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        }
+      ]
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 97990,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 328190,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 79439,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 22,
+      "incomplete": 0
+    },
+    "pdfUaFinalization": {
+      "wrappedContentStreams": 8,
+      "cmapEntriesFixed": 0,
+      "metadataAdded": true,
+      "linkContentsAdded": 10,
+      "listItemsNormalized": 0,
+      "listNumberingAdded": 0,
+      "figureWrappersNormalized": 0,
+      "captionContainersNormalized": 0,
+      "middleCaptionsReordered": 1,
+      "tableBorderMcidsArtifacted": 22,
+      "transparentDocLeavesPromoted": 3,
+      "mathMlAfAttached": 0,
+      "pdf2NamespaceAdded": true,
+      "structDestinationsConverted": 17,
+      "pdfuaIdentifierClaimed": true,
+      "pdfuaPart": 2,
+      "acroFormOverlay": {
+        "enabled": false,
+        "widgetCount": 0,
+        "radioGroupCount": 0,
+        "skippedCount": 0,
+        "truncated": false,
+        "duplicateSentinelsRemoved": 0
+      }
+    }
+  },
+  "qaPolishVerifiedAt": "2026-12-18T07:17:48.439Z",
+  "stage1Qa": {
+    "overallStatus": "ready_for_human_qa",
+    "failCount": 0,
+    "warnCount": 1
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "findingCodes": []
+  }
+}

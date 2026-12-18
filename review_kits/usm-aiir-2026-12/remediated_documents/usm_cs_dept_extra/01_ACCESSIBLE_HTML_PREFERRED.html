@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COS 420/520: Object-Oriented Design (Spring 2025 Syllabus) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.3rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  h3 { font-size: 1.08rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+  .meta-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.9rem 1rem; font-size: 0.92rem; }
+  .meta-card h2 { margin: 0 0 0.5rem; font-size: 1rem; border: 0; padding: 0; }
+  .meta-card p { margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.92rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; padding: 0; font-size: 1rem; }
+  .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  caption { text-align: left; font-size: 0.92rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  tr.total-row th, tr.total-row td { background: #f8fafc; font-weight: 700; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #005a8d; border-radius: 6px; padding: 0.9rem 1rem; margin: 1.25rem 0; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 10pt; }
+    table { font-size: 8.5pt; }
+    th, td { padding: 4px 6px; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Department of Computer Science &middot; Spring 2025 &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>COS 420/520: Object-Oriented Design</h1>
+  <div class="meta-grid">
+    <div class="meta-card">
+      <h2>Instructor Information</h2>
+      <p><strong>Instructor:</strong> Dr. David B. Levine</p>
+      <p><strong>Phone:</strong> <a href="tel:+12072288440">(207) 228-8440</a> (not preferred)</p>
+      <p><strong>Email:</strong> <a href="mailto:david.b.levine@maine.edu">david.b.levine@maine.edu</a></p>
+      <p><strong>Zoom:</strong> Link sent per meeting</p>
+      <p><strong>Office:</strong> Science Building 232 (Portland Campus)</p>
+      <p><strong>Office Hours:</strong> Mon 11:00 a.m. &ndash; 12:00 p.m.; Wed 2:00 p.m. &ndash; 3:00 p.m.</p>
+    </div>
+    <div class="meta-card">
+      <h2>Course Meetings</h2>
+      <p><strong>Lecture:</strong> Mon/Wed 12:30 p.m. &ndash; 1:45 p.m., Luther Bonney 326 (Portland Campus)</p>
+      <p><strong>Lab:</strong> Mon 2:00 p.m. &ndash; 2:50 p.m., Luther Bonney 202 (Portland Campus)</p>
+      <p><strong>Policies Hub:</strong> <a href="https://mycampus.maine.edu/group/usm/common-syllabus">USM Academic Services &amp; Policies</a></p>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Course Information</a></li>
+    <li><a href="#sec-2">2. Coursework &amp; Grading</a></li>
+    <li><a href="#sec-3">3. Class Schedule</a></li>
+    <li><a href="#sec-4">4. Course-Specific Policies</a></li>
+    <li><a href="#sec-5">5. Academic Services &amp; Policies</a></li>
+  </ol>
+</nav>
+
+<main id="main-content">
+
+<section id="sec-1" aria-labelledby="sec-1-h">
+  <h2 id="sec-1-h">1. Course Information</h2>
+  <h3>Course Description</h3>
+  <p>COS 420 is one of two capstone courses in software design required for the undergraduate major in computer science. COS 520 is the graduate version of the course. The focus of the course is on the construction of object-oriented software. Students will learn conceptual models for organizing objects and object hierarchies, object-oriented design notation, and the application of design patterns in software development. This theoretical knowledge will be used to create software products as part of software development teams.</p>
+
+  <h3>Course Materials &amp; Books</h3>
+  <p><strong>Texts:</strong></p>
+  <ul>
+    <li>Larman, Craig, <em>Applying UML and Patterns: An Introduction to Object-Oriented Analysis and Design and Iterative Development</em>, third edition, Pearson Publishing, ISBN 978-0-13-148906-6.</li>
+    <li>For Brightspace tech requirements, see the <a href="https://mycampus.maine.edu/group/usm/common-syllabus#treq">USM Academic Services &amp; Policies Technology Requirements page</a>.</li>
+  </ul>
+  <p><strong>Technology:</strong></p>
+  <ul>
+    <li>Students will write Java code throughout the semester. While the use of the Eclipse IDE is encouraged, students may make use of any IDE of their choice.</li>
+    <li>At different times during the course, students will be expected to make use of AI tools (large language models in particular). Students will be given wide latitude in the choice of tools, including some that require paid subscriptions, but free versions of tools will be sufficient to complete all coursework.</li>
+    <li>Students will be expected to maintain (free) accounts on GitHub. These may be public or private as long as the instructor is granted access to work for evaluation purposes.</li>
+  </ul>
+
+  <h3>Course Format</h3>
+  <p>The course is offered as an in-person course in a lecture/lab format. See attendance policies for the associated rules.</p>
+
+  <h3>Program Learning Outcomes</h3>
+  <p>For primary learning outcomes, see the USM Department of Computer Science website.</p>
+
+  <h3>Course Learning Outcomes</h3>
+  <p>Successful completion of this course will provide students with the ability to:</p>
+  <ul>
+    <li>analyze a problem, and identify and define the computing requirements appropriate to its solution;</li>
+    <li>function effectively on teams to accomplish a common goal;</li>
+    <li>use current techniques, skills, and tools necessary for computing practice;</li>
+    <li>apply design and software development principles in the construction of software systems of varying complexity; and</li>
+    <li>understand different software development methodologies including Agile Development and others.</li>
+  </ul>
+</section>
+
+<section id="sec-2" aria-labelledby="sec-2-h">
+  <h2 id="sec-2-h">2. Coursework &amp; Grading</h2>
+  <h3>Grade Scale</h3>
+  <p>Grades will be assigned roughly according to the following scheme. The instructor reserves the right to adjust an individual student&rsquo;s grade upward on this scale should he believe that extraordinary circumstances merit it. A score would only ever be adjusted downward as a result of adjudicated academic dishonesty.</p>
+  <div class="table-wrap">
+    <table id="tab-scale">
+      <caption><strong>Table 1.</strong> COS 420/520 Letter Grade Scale.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Percentage Range</th>
+          <th scope="col">Letter Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">93% &ndash; 100%</th><td>A</td></tr>
+        <tr><th scope="row">90% &ndash; 92%</th><td>A-</td></tr>
+        <tr><th scope="row">87% &ndash; 89%</th><td>B+</td></tr>
+        <tr><th scope="row">83% &ndash; 86%</th><td>B</td></tr>
+        <tr><th scope="row">80% &ndash; 82%</th><td>B-</td></tr>
+        <tr><th scope="row">77% &ndash; 79%</th><td>C+</td></tr>
+        <tr><th scope="row">73% &ndash; 76%</th><td>C</td></tr>
+        <tr><th scope="row">70% &ndash; 72%</th><td>C-</td></tr>
+        <tr><th scope="row">60% &ndash; 69%</th><td>D</td></tr>
+        <tr><th scope="row"><span class="eq-inline" role="math" aria-label="is less than or equal to 59 percent sign" data-allo-latex="\le 59\%" data-allo-spoken="is less than or equal to 59 percent sign"><math aria-label="is less than or equal to 59 percent sign" alttext="is less than or equal to 59 percent sign"><mrow><mo>≤</mo><mn>59</mn><mi>%</mi></mrow></math></span> (59% or lower)</th><td>F</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Course Grade Breakdown</h3>
+  <div class="table-wrap">
+    <table id="tab-breakdown">
+      <caption><strong>Table 2.</strong> COS 420/520 Assessment Weights.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Assessment Name</th>
+          <th scope="col">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Laboratory and Homework Exercises (some may be done in pairs)</th><td>32%</td></tr>
+        <tr><th scope="row">Project work</th><td>32%</td></tr>
+        <tr><th scope="row">Best five (out of eight) quizzes</th><td>18%</td></tr>
+        <tr><th scope="row">Final Exam</th><td>18%</td></tr>
+        <tr><th scope="row">Other extra credit that may (or may not) be announced during the semester</th><td>Optional (TBD)</td></tr>
+        <tr class="total-row"><th scope="row">Total</th><td>100%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Assessment Descriptions &amp; Requirements</h3>
+  <ul>
+    <li><strong>Coding assignments (three types):</strong>
+      <ul>
+        <li>At the beginning of the semester, there will be a set of three lab exercises involving the use of GitHub; these must be completed individually, but students may use any tools they wish (short of electronic copying of others&rsquo; work) while they complete them.</li>
+        <li>There will be a set of assignments involving a game called <em>Bulldog</em>. These assignments will be used to evaluate the effectiveness of AI tools in software development. These assignments must be completed individually; the degree to which AI (and other) tools may or must be used will be specified in each assignment.</li>
+        <li>The course will involve a group project. For the duration of the project, all members of a given team are considered to be working collaboratively and are considered to be the same individual. AI (and other) tools will be permitted during this assignment, although their use must be properly documented as specified in each stage.</li>
+      </ul>
+    </li>
+    <li><strong>Written code analyses:</strong> There will be several times during the semester when students will be expected to write analyses of code produced by themselves or others; these are to be completed individually (unless explicitly stated otherwise) and must be self-generated, i.e., no use of AI tools. (The use of grammar and spelling checkers that make only minimal changes to text is permitted and need not be cited unless otherwise specified.)</li>
+    <li><strong>Quizzes:</strong> There will be eight quizzes given throughout the semester. The dates for these quizzes will be announced during lecture and through BrightSpace. A student&rsquo;s five best grades will be used to compute their quiz average. Quizzes will take place at the end of the lecture period on the scheduled days and will consist of a combination of short answer questions that may involve vocabulary testing, code tracing, or writing code snippets. Since three quizzes will be dropped for all students, makeup quizzes will not generally be given.</li>
+  </ul>
+
+  <h3>Final Examination</h3>
+  <p>The final examination will be an in-person, written, comprehensive examination. Per the registrar&rsquo;s schedule, it will be given on Monday, May 5, from 11:00 a.m. to 1:00 p.m.</p>
+</section>
+
+<section id="sec-3" aria-labelledby="sec-3-h">
+  <h2 id="sec-3-h">3. Class Schedule</h2>
+  <p>As this version of the course will involve new explorations of the use of AI in software development, it is very challenging (to say the least) to schedule the work of the semester at a fine-grained level. The table below gives an overview of how time is anticipated to be spent.</p>
+  <div class="table-wrap">
+    <table id="tab-schedule">
+      <caption><strong>Table 3.</strong> COS 420/520 Spring 2025 Class Schedule Overview.</caption>
+      <thead>
+        <tr>
+          <th scope="col">When</th>
+          <th scope="col">Topics</th>
+          <th scope="col">Text Coverage</th>
+          <th scope="col">Assessment-Based Work</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Weeks 1&ndash;3</th><td>Design Processes and artifacts</td><td>Larman, Chapters 1&ndash;13</td><td>Git / Bulldog program / Use of AI tools / Short reaction &ldquo;papers&rdquo; / Quizzes</td></tr>
+        <tr><th scope="row">Weeks 4&ndash;8</th><td>Object Design</td><td>Larman, Chapters 14&ndash;26</td><td>Rewriting of Bulldog / Explorations of technologies (e.g., Swing) / Start of group project / Short reaction &ldquo;papers&rdquo; / Quizzes</td></tr>
+        <tr><th scope="row">Weeks 9&ndash;12</th><td>Real world (technological) interfaces</td><td>Various online resources</td><td>Group project work / Short reaction &ldquo;papers&rdquo; / Quizzes</td></tr>
+        <tr><th scope="row">Week 13</th><td>Project Presentations</td><td>N/A</td><td>Oral Presentations / Last Quiz</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="sec-4" aria-labelledby="sec-4-h">
+  <h2 id="sec-4-h">4. Course-Specific Policies</h2>
+  <h3>Attendance</h3>
+  <ul>
+    <li>Lecture meetings will cover most, if not all, of the material in this course. In addition to the technical aspects of the material, there will be considerable discussion of trade-offs and philosophy that will be assessed but not found in any text. There will also be eight days when quizzes are given and those quizzes have no make-ups. In keeping with the belief that you are all mature decision makers, attendance at lecture is not required although strongly encouraged. Note that while PowerPoint presentations given during lecture will be available (after lecture) on BrightSpace, these presentations are not meant to be complete reflections of the material covered; not all material tested on quizzes or exams will be found in these files.</li>
+    <li>At the level of this course, students are expected to have the ability to perform technical work without the direct supervision of faculty. Therefore, lab attendance is generally optional. That said, the course involves a good bit of group work and the lab period represents a time when all students in the class are free, and therefore guarantees that every group has a time (the lab period) when all members can get together. Therefore, although attendance at lab is optional, students should refrain from scheduling other commitments during that hour.</li>
+    <li>During the course of the semester, we will make explicit use of AI tools; indeed, evaluating the effectiveness of such tools will be a direct objective of many assignments.</li>
+    <li>Note that in all cases of a student&rsquo;s absence, it is the student&rsquo;s responsibility, not the instructor&rsquo;s, to get caught up on work. You may borrow or copy notes from another student, ask questions, etc.</li>
+  </ul>
+
+  <h3>Late Work</h3>
+  <p>The fastest way to a poor grade, or even failure, in a computer science course is to fall behind. Studies have shown that falling behind in any mathematics, science, or computing course has a much more deleterious effect on one&rsquo;s grade than doing so in a humanities or social science course. Sadly, significant penalties for late work have been shown to be the best deterrent to students falling behind. Late work that is turned in by midnight of the day after the assignment is due will be subject to a 5% penalty. An additional 5% penalty will be applied for each subsequent day (starting at midnight) that the work is late. Saturday and Sunday (and any adjacent days of break as defined by the USM calendar) together will count as one day for computation of a late penalty. The penalty is also capped at 50%. For example, the penalty is applied to the score earned, so an assignment four days late (20%) that earned a score of 85 points would be recorded as <span class="eq-inline" role="math" aria-label="85 minus open paren 0.20 times 85 close paren equals 85 minus 17 equals 68" data-allo-latex="85 - (0.20 \times 85) = 85 - 17 = 68" data-allo-spoken="85 minus open paren 0.20 times 85 close paren equals 85 minus 17 equals 68"><math aria-label="85 minus open paren 0.20 times 85 close paren equals 85 minus 17 equals 68" alttext="85 minus open paren 0.20 times 85 close paren equals 85 minus 17 equals 68"><mrow><mn>85</mn><mo>−</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mn>0.20</mn><mo>×</mo><mn>85</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mn>85</mn><mo>−</mo><mn>17</mn><mo>=</mo><mn>68</mn></mrow></math></span> points.</p>
+
+  <h3>Lateness &ldquo;Cap&rdquo;</h3>
+  <p>Late penalties will not, in and of themselves, cause a student to fail. Likewise, penalties will be minimized or discounted for students whose &ldquo;raw&rdquo; average is below a C. Students who are likely to be affected by this are encouraged to discuss the details with the professor.</p>
+
+  <h3>Class Cancellation</h3>
+  <p>In the event that personal circumstances unexpectedly cause class to be cancelled, the instructor will, to the best of his ability, place a notice on BrightSpace as soon as he is aware of the cancellation. Cancellations due to professional travel, etc., will be announced in class and published on BrightSpace at least a week in advance, and probably more. Obviously, any announcements from the university about in-person classes being cancelled would apply to both lecture and lab meetings. How any cancellations affect quiz dates or due dates will be posted on BrightSpace as soon as the situation allows.</p>
+
+  <h3>Inclement Weather Contingencies</h3>
+  <p>Nobody should risk life or limb to attend class when it is unsafe to do so. In the event of a major inclement weather situation, class may be cancelled (see above). Should class be held, but situations prevent individual students from attending, accommodations to the above policies will be made.</p>
+
+  <h3>Personal Device Usage in the Classroom</h3>
+  <p>Several studies have shown that use of personal devices during lectures diminishes student learning. The general exception to this rule is if the device is being used actively to support (and even better, in a public way) the lecture. (Clickers used for &ldquo;group poll questions&rdquo; are an example of such a device, although we will not be using them.) The studies also show that knowledge retention is reduced when notes are taken on an electronic device rather than on paper. Once again, I appeal to your judgment as mature students in this matter. Under NO circumstances, however, may you use a device in a manner (e.g., with audible sounds or disturbing images) that negatively affects the learning of those around you.</p>
+
+  <h3>Academic Integrity</h3>
+  <p>The University of Southern Maine has its own academic integrity policy (see the link below), but sometimes students are unsure how it applies to computer science courses. At least for COS 420/520 this semester, the following guidelines may help you understand expectations. For individual assignments, it is permissible to discuss general problems and solutions with others, be they classmates, friends, or experts that you can find either personally or online. If, however, it is necessary for a person to perform a &ldquo;close reading&rdquo; of your code in order to render assistance, then that is inappropriate assistance. Similarly, it is permissible to search general ideas, such as &ldquo;how do I convert between Celsius and Fahrenheit?&rdquo; or &ldquo;how many comparisons does selection sort generally make?&rdquo;, but not specific ones, such as &ldquo;what code will convert total seconds to hh:mm:ss format?&rdquo; or &ldquo;how do I identify SelectionSort in the SortDetective program?&rdquo; In any case, if it is necessary, or even beneficial, to copy/paste code from one source to your answer, then the inquiry would be inappropriate. If there is any concern about what level of assistance is permitted, you should ask the instructor. (Note: persons working in pairs to complete a lab exercise are considered to be the same person for purposes of this discussion.)</p>
+  <p>Borrowing or copying of lecture notes from classmates is expressly permitted as is joint studying for quizzes or exams. During such study sessions, the above restrictions do not apply.</p>
+
+  <h3>AI and Other Aids</h3>
+  <p>As noted above, the course will explicitly study the capabilities of AI tools and you are welcome (and will sometimes be required) to make use of them. That said, ANY time use is made of outside resources, be they large language models, web searches, or personal consultations, it is incumbent upon the party receiving such assistance to acknowledge such aid through some form of citation; specifics will be discussed in class.</p>
+</section>
+
+<section id="sec-5" aria-labelledby="sec-5-h">
+  <h2 id="sec-5-h">5. Academic Services &amp; Policies</h2>
+  <p>For USM&rsquo;s most current information on services available to students and academic policies, see <a href="https://mycampus.maine.edu/group/usm/common-syllabus">The Academic Services &amp; Policies Overview webpage</a>, where you will find specifics on the following:</p>
+  <ul>
+    <li><strong>Services to help you succeed:</strong> Disability Accommodations, Plan for Academic Success, Access Textbooks and Technology, Work with a Trained Peer, Access Wellness Resources, Find Community.</li>
+    <li><strong>University Policies:</strong> Academic Integrity, Disability Accommodations, Acceptable Conduct in Class Settings, Course Evaluations, Covid Face Covering Requirement, Dropping/Withdrawal from the Course, Inclement Weather, Online Conduct, Nondiscrimination Policy and Bias Reporting, Statement on Religious Observance for USM Students, Title IX Statement, and Technology Requirements.</li>
+  </ul>
+  <div class="callout">
+    <p><strong>USM Academic Services &amp; Policies Overview (Accessible Link Replacing Original QR Code):</strong> Visit <a href="https://mycampus.maine.edu/group/usm/common-syllabus">USM Academic Services and Policies (Common Syllabus)</a>.</p>
+  </div>
+</section>
+
+</main>
+
+</body>
+</html>
