@@ -1,6 +1,6 @@
 {
-  "version": "1.40",
-  "canvas_url": "https://share.gemini.google/0hjdI4idSITO",
-  "released": "2026-12-17T21:29:44.361Z",
-  "notes": "Fix teleprompter punctuation, currency-vs-math parsing, Universe fullscreen, Canvas TTS mute/diagnostics, voice persistence, and app language menu"
+  "version": "1.41",
+  "canvas_url": "https://share.gemini.google/Sm8mPz2LiZSg",
+  "released": "2026-12-18T00:19:33.047Z",
+  "notes": "Unify Live Dashboard across P2P/Mailbox/Firebase, add Eyes Up/Lock Room/Hand Chime, fix Mailbox Lite refresh resume, student removal, teacher-led UI, mobile Raise Hand, and synced timer"
 }

@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261218T001933Z_v1_41",
+    "version": "1.41",
+    "canvas_url": "https://share.gemini.google/Sm8mPz2LiZSg",
+    "released": "2026-12-18T00:19:33.047Z",
+    "notes": "Unify Live Dashboard across P2P/Mailbox/Firebase, add Eyes Up/Lock Room/Hand Chime, fix Mailbox Lite refresh resume, student removal, teacher-led UI, mobile Raise Hand, and synced timer"
+  },
+  {
     "id": "rel_20261217T212944Z_v1_40",
     "version": "1.40",
     "canvas_url": "https://share.gemini.google/0hjdI4idSITO",
