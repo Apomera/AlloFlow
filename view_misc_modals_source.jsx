@@ -3849,9 +3849,27 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                         <option value="sd-local">{_alloS2T("misc_modals.ui.sd_turbo_this_computer_no_account", "🏫 SD-Turbo (this computer — no account)")}</option>
                         <option value="sana">{_alloS2T("misc_modals.ui.sana_sprint_local_gpu_token_required", "🎨 SANA-Sprint (Local GPU — token required)")}</option>
                         <option value="imagen">{_alloS2T("misc_modals.ui.imagen_4_0_google_cloud", "🎨 Imagen 4.0 (Google Cloud)")}</option>
+                        <option value="openai">{_alloS2T("misc_modals.ui.openai_images_api_key", "🎨 OpenAI (gpt-image-1 — API key)")}</option>
                         <option value="flux">{_alloS2T("misc_modals.ui.flux_local_port_7860", "🖼️ FLUX (Local — port 7860)")}</option>
                         <option value="off">{_alloS2T("misc_modals.ui.off_disable_image_generation", "🚫 Off (disable image generation)")}</option>
                     </select>
+                    <div className="mt-2">
+                        <label htmlFor="ai-backend-image-apikey" className="block text-[11px] font-bold text-slate-600 mb-1">
+                            {_alloS2T("misc_modals.ui.separate_image_api_key_optional", "Separate Image API Key (optional — e.g. Claude text + Gemini or OpenAI images)")}
+                        </label>
+                        <input
+                            id="ai-backend-image-apikey"
+                            type="password"
+                            autoComplete="off"
+                            defaultValue={readAIBackendConfig().imageApiKey || ''}
+                            placeholder={_alloS2T("misc_modals.ui.separate_image_api_key_placeholder", "Leave blank to reuse your main API key")}
+                            onChange={(e) => {
+                                const current = readAIBackendConfig();
+                                writeAIBackendConfig({ ...current, imageApiKey: e.target.value.trim() }, { preserveValidation: true });
+                            }}
+                            className="w-full min-h-10 px-2.5 py-1.5 border-2 border-slate-200 rounded-xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 outline-none text-xs font-mono text-slate-700 bg-white"
+                        />
+                    </div>
                     <div className="mt-2 bg-amber-50 p-2 rounded-lg border border-amber-100">
                         <p className="text-xs text-amber-900 font-medium leading-relaxed">
                             <strong>{_alloS2T("misc_modals.ui.imagen", "Imagen:")}</strong> {_alloS2T("misc_modals.ui.google_cloud_requires_blaze_plan_high", "Google Cloud (requires Blaze plan). High quality, fast.")}</p>

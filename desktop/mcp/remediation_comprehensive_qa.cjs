@@ -1,0 +1,467 @@
+'use strict';
+
+/**
+ * AlloFlow — Formal 3-Stage Post-Remediation Comprehensive QA Pass
+ *
+ * Bridges the gap between deterministic checkers (veraPDF, axe-core, IBM Equal Access)
+ * and human assistive-technology review across 3 layered stages:
+ *
+ *   Stage 1 — Enhanced 4-Pillar Content & Structure Pre-Screen (fast, deterministic):
+ *     Pillar 1: Visual & Alt-Text Quality (generic/filename alt text, brief chart/map alt)
+ *     Pillar 2: Reading Order & Flow (skipped/empty headings, leftover "Page X of Y",
+ *               hyphenation splits, multi-column fragmentation, long ALL-CAPS blocks,
+ *               source-to-output number retention parity)
+ *     Pillar 3: Screen-Reader Speech & Complex Tables (captions, <th> headers, uneven
+ *               row column parity, wide 7+ col tables, bare raw URLs, generic links,
+ *               duplicate link text -> different URLs, unlinked phone numbers, unexplained
+ *               district acronyms)
+ *     Pillar 4: Multilingual & Cultural Review Readiness (numeric/link/structure parity,
+ *               dir="rtl", community-review priority tiering)
+ *
+ *   Stage 2 — Live Chromium Accessibility Tree & Screen-Reader Speech Dry-Run
+ *     (accessibility_tree_speech_dryrun.cjs: real AXTree roles, table headers, speech)
+ *
+ *   Stage 3 — Multimodal Rendered-PDF Vision QA (ON by default when a vision bridge is
+ *     available; opt-out via skipVisionQa: true for large unattended batch sweeps).
+ *
+ * Honesty contract: Advisory pre-screen only — catches defects early so human reviewers
+ * focus on genuine judgment calls. Never replaces human AT testing or native-speaker sign-off.
+ */
+
+const TranslationKit = require('./multilingual_translation_kit.cjs');
+const SpeechDryRun = require('./accessibility_tree_speech_dryrun.cjs');
+
+const GENERIC_ALT_RE = /^(?:image|img|photo|picture|graphic|figure|chart|graph|map|diagram|table|screenshot|icon|banner|slide|page|untitled|dsc_?\d+|img_?\d+|\d+\.(?:png|jpe?g|gif|webp|svg))$/i;
+const BARE_URL_LINK_RE = /^https?:\/\/\S{24,}$/i;
+const LEFTOVER_PAGE_NUM_RE = /^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s*\/\s*\d+|-\s*\d+\s*-)$/i;
+const HYPHEN_SPLIT_RE = /\b[a-z]{3,}-\s+[a-z]{3,}\b/;
+const PHONE_RE = /(?:\(\d{3}\)\s*|\b\d{3}[-.])\d{3}[-.]\d{4}\b/g;
+const DISTRICT_ACRONYMS = ['IEP', 'FAPE', 'LRE', 'ESSA', 'FERPA', 'IDEA', 'ELL', 'MLL', 'PBIS', 'MTSS', 'SBHC', 'CIP', 'CBA', 'MOU'];
+
+function stripTags(html) {
+  return String(html || '')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractSignificantNumbers(text) {
+  const matches = String(text || '').match(/(?:\$\d[\d,]*(?:\.\d+)?|\b\d{4}\b|\b\d{1,3}(?:,\d{3})+\b|\b\d+\.\d+%?)/g) || [];
+  return Array.from(new Set(matches.map((m) => m.replace(/,/g, ''))));
+}
+
+function auditAltTextPillar(html) {
+  const findings = [];
+  const imgRe = /<img\b([^>]*)>/gi;
+  let totalImages = 0;
+  let decorativeImages = 0;
+  let m;
+  while ((m = imgRe.exec(html)) !== null) {
+    totalImages += 1;
+    const attrs = m[1] || '';
+    const altM = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const roleM = /\brole\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const ariaHidden = /\baria-hidden\s*=\s*(?:"true"|'true')/i.test(attrs);
+    if (!altM) {
+      findings.push({ severity: 'fail', code: 'missing-alt-attribute', detail: 'Image is missing an alt attribute.' });
+      continue;
+    }
+    const alt = (altM[1] !== undefined ? altM[1] : altM[2] || '').trim();
+    if (alt === '' && (ariaHidden || (roleM && /presentation|none/i.test(roleM[1] || roleM[2] || '')))) {
+      decorativeImages += 1;
+      continue;
+    }
+    if (alt === '') {
+      decorativeImages += 1;
+      continue;
+    }
+    if (GENERIC_ALT_RE.test(alt) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(alt)) {
+      findings.push({ severity: 'fail', code: 'generic-or-filename-alt', detail: `Non-descriptive alt text: "${alt.slice(0, 80)}"` });
+    } else if (/^(?:chart|graph|map|diagram|infographic)\b/i.test(alt) && alt.length < 45) {
+      findings.push({ severity: 'warn', code: 'brief-complex-graphic-alt', detail: `Complex graphic alt text may omit key data/trends (${alt.length} chars): "${alt}"` });
+    }
+  }
+  return {
+    pillar: 'visual_and_alt_text',
+    status: findings.some((f) => f.severity === 'fail') ? 'needs_fix' : (findings.length ? 'review' : 'pass'),
+    metrics: { totalImages, decorativeImages, informativeImages: totalImages - decorativeImages },
+    findings,
+    visionQaRecommended: totalImages > 0,
+  };
+}
+
+function auditReadingOrderPillar(html, opts) {
+  const o = opts || {};
+  const findings = [];
+  const headingRe = /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi;
+  let lastLevel = 0;
+  let headingCount = 0;
+  let h1Count = 0;
+  let longAllCapsCount = 0;
+  let m;
+  while ((m = headingRe.exec(html)) !== null) {
+    const lvl = Number(m[1]);
+    const txt = stripTags(m[2]);
+    headingCount += 1;
+    if (lvl === 1) h1Count += 1;
+    if (lastLevel > 0 && lvl > lastLevel + 1) {
+      findings.push({ severity: 'fail', code: 'skipped-heading-level', detail: `Heading skipped from H${lastLevel} to H${lvl}: "${txt.slice(0, 60)}"` });
+    }
+    if (!txt) {
+      findings.push({ severity: 'fail', code: 'empty-heading', detail: `Empty <h${lvl}> element found.` });
+    } else if (txt.length >= 40 && /[A-Z]{4,}/.test(txt) && txt === txt.toUpperCase() && !/[a-z]/.test(txt)) {
+      longAllCapsCount += 1;
+    }
+    lastLevel = lvl;
+  }
+  if (h1Count === 0) {
+    findings.push({ severity: 'fail', code: 'missing-h1', detail: 'Document has no <h1> title heading.' });
+  } else if (h1Count > 1) {
+    findings.push({ severity: 'warn', code: 'multiple-h1', detail: `Document has ${h1Count} <h1> elements; verify single main title.` });
+  }
+
+  const pRe = /<p\b[^>]*>([\s\S]*?)<\/p>/gi;
+  let totalParas = 0;
+  let tinyFragCount = 0;
+  let leftoverPageNums = 0;
+  let hyphenSplits = 0;
+  while ((m = pRe.exec(html)) !== null) {
+    const txt = stripTags(m[1]);
+    if (!txt) continue;
+    totalParas += 1;
+    if (LEFTOVER_PAGE_NUM_RE.test(txt)) leftoverPageNums += 1;
+    if (HYPHEN_SPLIT_RE.test(txt)) hyphenSplits += 1;
+    if (txt.length > 0 && txt.length < 28 && !/[.!?:"']$/.test(txt)) tinyFragCount += 1;
+    if (txt.length >= 45 && /[A-Z]{6,}/.test(txt) && txt === txt.toUpperCase() && !/[a-z]/.test(txt)) longAllCapsCount += 1;
+  }
+  if (leftoverPageNums > 0) {
+    findings.push({ severity: 'warn', code: 'leftover-page-numbers', detail: `${leftoverPageNums} paragraph(s) look like leftover running page numbers ("Page X of Y").` });
+  }
+  if (hyphenSplits >= 3) {
+    findings.push({ severity: 'warn', code: 'hyphenated-line-breaks', detail: `${hyphenSplits} paragraph(s) contain mid-word hyphenation breaks ("word- split") that disrupt screen-reader pronunciation.` });
+  }
+  if (longAllCapsCount > 0) {
+    findings.push({ severity: 'warn', code: 'long-all-caps-block', detail: `${longAllCapsCount} long ALL-CAPS heading/paragraph block(s) may be read letter-by-letter by some screen readers.` });
+  }
+  const tinyRatio = totalParas >= 12 ? tinyFragCount / totalParas : 0;
+  if (tinyRatio > 0.45) {
+    findings.push({ severity: 'warn', code: 'possible-multicolumn-fragmentation', detail: `${Math.round(tinyRatio * 100)}% of paragraphs (${tinyFragCount}/${totalParas}) are short unpunctuated fragments — verify multi-column reading order.` });
+  }
+
+  // Source-to-output number retention parity (when sourceText is supplied)
+  let missingSourceNumbers = [];
+  if (typeof o.sourceText === 'string' && o.sourceText.trim().length >= 80) {
+    const srcNums = extractSignificantNumbers(o.sourceText);
+    const outPlain = stripTags(html).replace(/,/g, '');
+    missingSourceNumbers = srcNums.filter((n) => !outPlain.includes(n));
+    if (missingSourceNumbers.length > 0) {
+      findings.push({
+        severity: missingSourceNumbers.length >= 3 ? 'fail' : 'warn',
+        code: 'source-number-retention-loss',
+        detail: `${missingSourceNumbers.length} significant number/year/dollar token(s) from source text were not found in remediated HTML (sample: ${missingSourceNumbers.slice(0, 5).join(', ')}).`,
+      });
+    }
+  }
+
+  return {
+    pillar: 'reading_order_and_flow',
+    status: findings.some((f) => f.severity === 'fail') ? 'needs_fix' : (findings.length ? 'review' : 'pass'),
+    metrics: {
+      headingCount,
+      h1Count,
+      totalParas,
+      leftoverPageNums,
+      hyphenSplits,
+      longAllCapsCount,
+      tinyFragPct: Math.round(tinyRatio * 100),
+      missingSourceNumberCount: missingSourceNumbers.length,
+    },
+    findings,
+  };
+}
+
+function countRowColumns(trHtml) {
+  const cellRe = /<(?:th|td)\b([^>]*)>/gi;
+  let cols = 0;
+  let cm;
+  while ((cm = cellRe.exec(trHtml)) !== null) {
+    const spanM = /\bcolspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(cm[1] || '');
+    const span = spanM ? Math.max(1, Math.min(40, Number(spanM[1] || spanM[2] || spanM[3]) || 1)) : 1;
+    cols += span;
+  }
+  return cols;
+}
+
+function auditScreenReaderAndTablesPillar(html) {
+  const findings = [];
+  const tableRe = /<table\b[^>]*>([\s\S]*?)<\/table>/gi;
+  let tableCount = 0;
+  let wideTables = 0;
+  let missingCaption = 0;
+  let missingHeaders = 0;
+  let unevenTables = 0;
+  let m;
+  while ((m = tableRe.exec(html)) !== null) {
+    tableCount += 1;
+    const body = m[1] || '';
+    if (!/<caption\b/i.test(body)) missingCaption += 1;
+    if (!/<th\b/i.test(body)) missingHeaders += 1;
+    const rows = body.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || [];
+    if (rows.length > 0) {
+      const firstCols = countRowColumns(rows[0]);
+      if (firstCols >= 7) wideTables += 1;
+      let hasUneven = false;
+      for (let i = 1; i < Math.min(rows.length, 60); i++) {
+        const c = countRowColumns(rows[i]);
+        if (c > 0 && c !== firstCols) {
+          hasUneven = true;
+          break;
+        }
+      }
+      if (hasUneven) unevenTables += 1;
+    }
+  }
+  if (missingHeaders > 0) {
+    findings.push({ severity: 'fail', code: 'table-missing-th', detail: `${missingHeaders} of ${tableCount} table(s) have no <th> header cells (screen readers cannot announce column/row context).` });
+  }
+  if (unevenTables > 0) {
+    findings.push({ severity: 'warn', code: 'table-uneven-column-count', detail: `${unevenTables} table(s) have rows whose column count differs from the header row — verify NVDA/JAWS column announcements.` });
+  }
+  if (missingCaption > 0) {
+    findings.push({ severity: 'warn', code: 'table-missing-caption', detail: `${missingCaption} of ${tableCount} table(s) lack a <caption> describing the table's purpose.` });
+  }
+  if (wideTables > 0) {
+    findings.push({ severity: 'warn', code: 'wide-table-cognitive-load', detail: `${wideTables} table(s) have 7+ columns; verify NVDA/JAWS/VoiceOver cell-header announcements.` });
+  }
+
+  // Link audit: bare URLs, generic labels, duplicate text -> different destinations
+  const aRe = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  let totalLinks = 0;
+  let bareUrlLinks = 0;
+  let genericLinks = 0;
+  const linkTargetsByText = new Map();
+  while ((m = aRe.exec(html)) !== null) {
+    totalLinks += 1;
+    const attrs = m[1] || '';
+    const hrefM = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    const href = (hrefM ? (hrefM[1] !== undefined ? hrefM[1] : hrefM[2]) : '').trim();
+    const txt = stripTags(m[2]);
+    if (BARE_URL_LINK_RE.test(txt)) bareUrlLinks += 1;
+    else if (/^(?:click here|here|link|more|read more|download)$/i.test(txt)) genericLinks += 1;
+    if (txt && href && !href.startsWith('#')) {
+      const key = txt.toLowerCase();
+      if (!linkTargetsByText.has(key)) linkTargetsByText.set(key, new Set());
+      linkTargetsByText.get(key).add(href);
+    }
+  }
+  let duplicateAmbiguousLinks = 0;
+  for (const [, hrefs] of linkTargetsByText.entries()) {
+    if (hrefs.size > 1) duplicateAmbiguousLinks += 1;
+  }
+  if (bareUrlLinks > 0) {
+    findings.push({ severity: 'warn', code: 'bare-url-link-text', detail: `${bareUrlLinks} link(s) use raw URLs as visible link text; replace with descriptive link labels where practical.` });
+  }
+  if (genericLinks > 0) {
+    findings.push({ severity: 'warn', code: 'generic-link-text', detail: `${genericLinks} link(s) use generic labels ("click here" / "more") that lose meaning in screen-reader link lists.` });
+  }
+  if (duplicateAmbiguousLinks > 0) {
+    findings.push({ severity: 'warn', code: 'duplicate-ambiguous-link-text', detail: `${duplicateAmbiguousLinks} link label(s) are reused for different destination URLs (WCAG 2.4.4).` });
+  }
+
+  // Unlinked plain-text phone numbers outside <a> tags
+  const htmlNoLinks = String(html || '').replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, ' ');
+  const plainNoLinks = stripTags(htmlNoLinks);
+  const unlinkedPhones = Array.from(new Set(plainNoLinks.match(PHONE_RE) || []));
+  if (unlinkedPhones.length > 0) {
+    findings.push({ severity: 'warn', code: 'unlinked-phone-number', detail: `${unlinkedPhones.length} plain-text phone number(s) not wrapped in tel: links (sample: ${unlinkedPhones.slice(0, 3).join(', ')}).` });
+  }
+
+  // Unexplained K-12 acronyms on family-facing English docs
+  const fullPlain = stripTags(html);
+  const unexplainedAcronyms = [];
+  for (const acr of DISTRICT_ACRONYMS) {
+    const usedRe = new RegExp(`\\b${acr}\\b`);
+    const definedRe = new RegExp(`\\(${acr}\\)|${acr}\\s*\\(`);
+    if (usedRe.test(fullPlain) && !definedRe.test(fullPlain)) {
+      unexplainedAcronyms.push(acr);
+    }
+  }
+  if (unexplainedAcronyms.length >= 3) {
+    findings.push({ severity: 'info', code: 'unexplained-district-acronyms', detail: `Acronyms used without parenthetical expansion: ${unexplainedAcronyms.slice(0, 6).join(', ')}. Consider expanding on first use for families.` });
+  }
+
+  return {
+    pillar: 'screen_reader_and_tables',
+    status: findings.some((f) => f.severity === 'fail') ? 'needs_fix' : (findings.some((f) => f.severity === 'warn') ? 'review' : 'pass'),
+    metrics: {
+      tableCount,
+      wideTables,
+      unevenTables,
+      missingCaption,
+      missingHeaders,
+      totalLinks,
+      bareUrlLinks,
+      genericLinks,
+      duplicateAmbiguousLinks,
+      unlinkedPhoneCount: unlinkedPhones.length,
+      unexplainedAcronymCount: unexplainedAcronyms.length,
+    },
+    findings,
+  };
+}
+
+function auditMultilingualPillar(html, opts) {
+  const o = opts || {};
+  const langMatch = /<html\b[^>]*\blang\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(html);
+  const lang = (o.lang || (langMatch && (langMatch[1] || langMatch[2])) || 'en').toLowerCase().split('-')[0];
+  if (lang === 'en') {
+    return {
+      pillar: 'multilingual_and_cultural',
+      status: 'not_applicable',
+      metrics: { lang: 'en' },
+      findings: [],
+    };
+  }
+  const findings = [];
+  let fidelity = null;
+  if (typeof o.sourceEnglishHtml === 'string' && o.sourceEnglishHtml.trim()) {
+    fidelity = TranslationKit.checkTranslationAccuracy(o.sourceEnglishHtml, html, lang);
+    for (const f of fidelity.findings || []) findings.push(f);
+  }
+  const info = TranslationKit.getLanguageInfo(lang);
+  if (info && info.dir === 'rtl' && !/<html\b[^>]*\bdir\s*=\s*(?:"rtl"|'rtl')/i.test(html)) {
+    findings.push({ severity: 'fail', code: 'missing-rtl-dir', detail: `RTL language "${lang}" is missing dir="rtl" on <html>.` });
+  }
+  return {
+    pillar: 'multilingual_and_cultural',
+    status: findings.some((f) => f.severity === 'fail') ? 'needs_fix' : 'review',
+    metrics: { lang, reviewTier: info ? info.reviewTier : 'standard', fidelityStatus: fidelity ? fidelity.status : 'unchecked_no_source' },
+    findings,
+    humanBilingualSignOffRequired: true,
+  };
+}
+
+function runComprehensiveQaPass(html, opts) {
+  const o = opts || {};
+  const p1 = auditAltTextPillar(html);
+  const p2 = auditReadingOrderPillar(html, o);
+  const p3 = auditScreenReaderAndTablesPillar(html);
+  const p4 = auditMultilingualPillar(html, o);
+
+  const pillars = [p1, p2, p3, p4];
+  const allFindings = pillars.flatMap((p) => p.findings.map((f) => ({ pillar: p.pillar, ...f })));
+  const failCount = allFindings.filter((f) => f.severity === 'fail').length;
+  const warnCount = allFindings.filter((f) => f.severity === 'warn').length;
+
+  const overallStatus = failCount > 0 ? 'needs_fix' : (warnCount > 0 ? 'ready_for_human_qa' : 'clean_for_human_qa');
+
+  return {
+    stage: 'stage_1_deterministic_4_pillar',
+    overallStatus,
+    failCount,
+    warnCount,
+    pillars: {
+      visual_and_alt_text: p1,
+      reading_order_and_flow: p2,
+      screen_reader_and_tables: p3,
+      multilingual_and_cultural: p4,
+    },
+    findings: allFindings,
+    honestyScope: 'Advisory 4-pillar pre-screen covering alt-text descriptiveness, reading-order cues, screen-reader/table naturalness, and multilingual fidelity. Does not certify legal compliance or replace human assistive-technology testing and native-speaker review.',
+  };
+}
+
+/**
+ * Full 3-Stage Post-Remediation Comprehensive QA Orchestrator:
+ *   Stage 1: Enhanced 4-Pillar Deterministic Pre-Screen (always runs)
+ *   Stage 2: Live Chromium Accessibility Tree & Screen-Reader Speech Dry-Run (runs unless skipSpeechDryRun: true)
+ *   Stage 3: Multimodal Rendered-PDF Vision QA (ON by default when visionQaCallback or precomputed aiVisualQa is present; opt-out via skipVisionQa: true)
+ */
+async function runFullThreeStageQa(opts) {
+  const o = opts || {};
+  const html = String(o.html || '');
+  const stage1 = runComprehensiveQaPass(html, {
+    lang: o.lang,
+    sourceEnglishHtml: o.sourceEnglishHtml,
+    sourceText: o.sourceText,
+  });
+
+  // Stage 2: Live Chromium AXTree & Speech Dry-Run
+  let stage2 = { ran: false, reason: 'skipped' };
+  if (o.skipSpeechDryRun !== true && html.trim()) {
+    try {
+      const dry = await SpeechDryRun.runAccessibilityTreeSpeechDryRun({
+        html,
+        pdfPath: o.pdfPath,
+        pdfBase64: o.pdfBase64,
+        assetsRoot: o.assetsRoot,
+      });
+      stage2 = {
+        ran: true,
+        status: dry && dry.status ? dry.status : 'completed',
+        issueCount: dry && Array.isArray(dry.issues) ? dry.issues.length : 0,
+        issues: dry && Array.isArray(dry.issues) ? dry.issues.slice(0, 20) : [],
+        summary: dry && dry.summary ? dry.summary : undefined,
+      };
+    } catch (err) {
+      stage2 = { ran: false, reason: `speech_dry_run_unavailable: ${String((err && err.message) || err).slice(0, 120)}` };
+    }
+  }
+
+  // Stage 3: Multimodal Rendered-PDF Vision QA (ON by default unless skipVisionQa === true)
+  let stage3 = { ran: false, reason: 'no_vision_bridge_configured' };
+  if (o.skipVisionQa === true) {
+    stage3 = { ran: false, reason: 'opted_out_via_skipVisionQa' };
+  } else if (o.aiVisualQa && typeof o.aiVisualQa === 'object') {
+    stage3 = {
+      ran: true,
+      status: o.aiVisualQa.status || 'completed',
+      pagesInspected: o.aiVisualQa.pagesInspected || 0,
+      totalPdfPages: o.aiVisualQa.totalPdfPages || o.aiVisualQa.totalPages || 0,
+      samplingStrategy: o.aiVisualQa.samplingStrategy || 'full',
+      findings: Array.isArray(o.aiVisualQa.findings) ? o.aiVisualQa.findings : [],
+    };
+  } else if (typeof o.visionQaCallback === 'function') {
+    try {
+      const vOut = await o.visionQaCallback();
+      stage3 = Object.assign({ ran: true }, vOut || {});
+    } catch (err) {
+      stage3 = { ran: false, reason: `vision_qa_error: ${String((err && err.message) || err).slice(0, 120)}` };
+    }
+  }
+
+  const totalFails = stage1.failCount
+    + (stage2.ran && Array.isArray(stage2.issues) ? stage2.issues.filter((i) => i.severity === 'error' || i.severity === 'fail').length : 0)
+    + (stage3.ran && Array.isArray(stage3.findings) ? stage3.findings.filter((f) => f.severity === 'error' || f.severity === 'fail' || f.severity === 'high').length : 0);
+
+  return {
+    overallStatus: totalFails > 0 ? 'needs_fix' : (stage1.warnCount > 0 ? 'ready_for_human_qa' : 'clean_for_human_qa'),
+    stagesCompleted: [
+      'stage_1_deterministic_4_pillar',
+      ...(stage2.ran ? ['stage_2_axtree_speech_dry_run'] : []),
+      ...(stage3.ran ? ['stage_3_multimodal_vision_qa'] : []),
+    ],
+    visionQaRan: Boolean(stage3.ran),
+    visionQaReason: stage3.ran ? 'completed' : stage3.reason,
+    stage1,
+    stage2,
+    stage3,
+    honestyScope: stage1.honestyScope,
+  };
+}
+
+module.exports = {
+  runComprehensiveQaPass,
+  runFullThreeStageQa,
+  auditAltTextPillar,
+  auditReadingOrderPillar,
+  auditScreenReaderAndTablesPillar,
+  auditMultilingualPillar,
+};

@@ -714,6 +714,11 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
     }
   }
 
+  // Strip non-printable control characters, replacement char U+FFFD, and Private Use Area
+  // glyphs (U+E000–U+F8FF, e.g. Wingdings bullets from PDF text extraction) that lack font
+  // glyphs in system fonts and cause Chromium to emit .notdef (ISO 14289-2 8.4.5.8 / 8.4.5.9).
+  html = html.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFFFD\uE000-\uF8FF]/g, '');
+
   const existingLang = extractHtmlLang(html);
   const requestedLang = typeof o.lang === 'string' && /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(o.lang.trim())
     ? o.lang.trim()
@@ -764,7 +769,7 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
   // section headings alone at a page foot (FPPS FY19, 2026-12-16), and is never split: Chromium broke a
   // two-line heading across pages rather than move it (FPPS FY18). A document's own rule still wins.
   if (!/data-allo-default-page-margin/i.test(html)) {
-    html = html.replace(/<head\b[^>]*>/i, (open) => open + '<style data-allo-default-page-margin="1">@page{margin:0.5in;}@media print{h1,h2,h3,h4,h5,h6{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid;}}</style>');
+    html = html.replace(/<head\b[^>]*>/i, (open) => open + '<style data-allo-default-page-margin="1">@page{margin:0.5in;}thead th a{color:inherit;text-decoration:underline;}@media print{thead{display:table-row-group;}body,main,.page-shell,.doc-wrap,.container{padding-bottom:0;margin-bottom:0;}h1,h2,h3,h4,h5,h6{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid;}}</style>');
   }
 
   // Prevent Chromium print-to-PDF from clipping columns of wide tables (7+ columns) off the right

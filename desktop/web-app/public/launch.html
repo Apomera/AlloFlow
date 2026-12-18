@@ -96,9 +96,14 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
       gap: 1.25rem;
+      align-items: stretch;
+    }
+    .paths:has(.ai-access-details[open]) {
       align-items: start;
     }
     .path {
+      display: flex;
+      flex-direction: column;
       background: #ffffff;
       border: 1px solid #d7dee8;
       border-radius: 1rem;
@@ -254,12 +259,15 @@
           <summary>How to add your own AI key (optional)</summary>
           <div class="ai-access-details-content">
             <p>
-              In the browser app, open <strong>AI Settings</strong> and choose Google Gemini.
-              The guided setup explains how to add an API key. <strong>The browser stores this key without encryption.</strong> Use only an approved private device, never a shared or student device. Remove the key after use.
+              In the browser app, open <strong>AI Settings</strong> to add your own API key — including
+              <strong>Google Gemini</strong>, <strong>OpenAI</strong>, <strong>Anthropic (Claude)</strong>,
+              or an <strong>OpenAI-compatible / custom endpoint</strong> (browser use depends on each provider's CORS support; AlloFlow Desktop also supports local models and proxied endpoints).
+              <strong>The browser stores this key without encryption.</strong> Use only an approved private device, never a shared or student device. Remove the key after use.
             </p>
             <p>
-              Google currently offers a free developer tier for some models and regions;
-              availability and limits can change. Follow school or district policy.
+              Google currently offers a free developer tier for some text models and regions;
+              image generation requires a billed provider key (such as Google Gemini or OpenAI) or AlloFlow Desktop’s local image generator.
+              Availability and limits can change. Follow school or district policy.
             </p>
             <p>
               <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a Gemini API key</a>

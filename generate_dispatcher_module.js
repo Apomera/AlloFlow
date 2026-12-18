@@ -5820,7 +5820,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               ${levelContext}
               ${localLangInstruction}
               ${effGlossaryInstructions ? `Prioritize these terms or concepts if they appear: "${effGlossaryInstructions}".` : ''}
-              ${includeExampleSentence ? 'For each term, also include "example": ONE clear, natural, grade-appropriate model sentence using the term in the defined sense (max 25 words), distinct from "contextSentence".' : ''}
+              ${includeExampleSentence ? 'For each term, also include "example": ONE clear, natural, grade-appropriate model sentence using the term in the defined sense (max 25 words), distinct from "contextSentence". Vary sentence structures and everyday contexts across terms rather than repeating one template.' : ''}
               ${useEmojis ? 'Include a helpful emoji only when it clarifies the term, and put it in the separate "emoji" field, never inside "term".' : 'Do not use emojis.'}
               ${standardsDirective}
               ${dokDirective}
@@ -5858,7 +5858,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               1. An English definition of the word as it is used in this text. ${levelContext}
               2. The Tier category ("Academic" or "Domain-Specific").
               3. Translations into: ${langsReq.join(', ')}.
-              ${includeExampleSentence ? `4. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source).` : ''}
+              ${includeExampleSentence ? `4. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source), and vary contexts and sentence structures across terms.` : ''}
               ${includeEtymology ? `
               4. Etymology / Word Roots for EVERY term (Academic AND Domain-Specific):
                  Provide 2-4 plain sentences on the word's origin, appropriate for a ${effectiveGrade} student.
@@ -5903,7 +5903,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               For each term, provide:
               1. An English definition of the word as it is used in this text. ${levelContext}
               2. The Tier category ("Academic" or "Domain-Specific").
-              ${includeExampleSentence ? `3. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source).` : ''}
+              ${includeExampleSentence ? `3. Example Sentence for EVERY term: provide an "example" field containing ONE clear, natural, grade-appropriate English sentence (max 25 words) using the term (or a natural inflected form) in the sense defined. Keep "example" distinct from "contextSentence" (the exact quote from the source), and vary contexts and sentence structures across terms.` : ''}
               ${includeEtymology ? `
               3. Etymology / Word Roots for EVERY term (Academic AND Domain-Specific):
                  Provide 2-4 plain sentences on the word's origin, appropriate for a ${effectiveGrade} student.
@@ -6564,6 +6564,7 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               ${lengthInstruction}
               ${formatInstruction}
               INSTRUCTIONAL PURPOSE: Create an adapted companion that supports reading the original. Preserve the original as the primary reading reference; do not claim this rewrite replaces it or is an unchanged original. This guidance applies even when no standards are attached.
+              - SOURCE GROUNDING (REQUIRED): Every factual claim, number, date, quantity, and unit must come from the source text. Do not invent statistics, examples with made-up figures, or background facts absent from the source.${usesLocalTextBackend ? ' LOCAL-MODEL CONSTRAINT: Simplify sentence structure and word choice paragraph-by-paragraph without adding commentary, extra facts, or unsupported details.' : ''}
               ${glossaryKeepInstruction(chunks[i], requiredTerms)}
               ${termMappingInstruction(termPairs)}
               ${!sameLanguage(sourceLanguage, effectiveLanguage) ? `Translate other source vocabulary naturally into ${effectiveLanguage} in context. Preserve appropriate proper names and the instructional intent.` : ''}
@@ -6794,6 +6795,14 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
               };
           }
       }
+      const _sourceFidelity = computeAdaptationSourceFidelity(textWithoutRefs, fullTargetText, {
+          textFormat,
+          sameLanguage: sameLanguage(sourceLanguage, effectiveLanguage)
+      });
+      finalAdaptedItem = {
+          ...finalAdaptedItem,
+          config: { ...(finalAdaptedItem.config || _itemConfig), sourceFidelity: _sourceFidelity }
+      };
       // --- Automatic level check (judge once, re-level only on agreement) ------
       // Runs right after the adaptation, before the teacher sees it, so the
       // triangulated verdict (local Flesch-Kincaid + ONE model review, merged
@@ -12034,6 +12043,98 @@ Return ONLY JSON:
     }
 };
 
+const _FIDELITY_STOPWORDS = new Set([
+  'about','above','after','again','against','being','below','between','could','doing','during',
+  'every','first','found','great','house','large','might','never','other','place','point','right',
+  'shall','should','since','small','sound','still','study','their','there','these','thing','think',
+  'those','three','through','under','until','using','water','where','which','while','world','would',
+  'write','years','young','because','before','people','different','important','without'
+]);
+const _FIDELITY_COMMON_CAPS = new Set([
+  'Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday',
+  'January','February','March','April','May','June','July','August','September','October','November','December',
+  'English','Spanish','French','German','Chinese','Arabic','Table','Figure','Section','Chapter','Part','Step','Note'
+]);
+
+function computeAdaptationSourceFidelity(sourceText, adaptedText, options = {}) {
+  const srcRaw = String(sourceText || '').trim();
+  const adpRaw = String(adaptedText || '').trim();
+  if (!srcRaw || !adpRaw) {
+    return { version: 1, status: 'unavailable', reason: 'empty-input', flags: [] };
+  }
+  if (options && options.sameLanguage === false) {
+    return { version: 1, status: 'unavailable', reason: 'cross-language', flags: [] };
+  }
+  const clean = (s) => String(s || '')
+    .replace(/⟦ALLOFLOW_CITATION_\d+⟧/g, ' ')
+    .replace(/\[\[CHART:[\s\S]*?\]\]/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[`*_#>~]/g, ' ');
+  const src = clean(srcRaw);
+  const adp = clean(adpRaw);
+
+  const extractNums = (s) => {
+    const out = new Set();
+    const matches = s.match(/\b\d+(?:[.,]\d+)?(?:%|(?=\b))/g) || [];
+    for (const m of matches) out.add(m.replace(/,/g, ''));
+    return out;
+  };
+  const srcNums = extractNums(src);
+  const adpNums = extractNums(adp);
+  const missingNumbers = [...srcNums].filter(n => !adpNums.has(n)).slice(0, 12);
+  const novelNumbers = [...adpNums].filter(n => !srcNums.has(n)).slice(0, 12);
+
+  const fmt = String((options && options.textFormat) || 'Standard Text');
+  const checkEntities = fmt === 'Standard Text' || fmt === 'Keep Source Format and Tone';
+  const extractMidCaps = (s) => {
+    const out = new Set();
+    const re = /(?:[a-z,;:])\s+([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?)/g;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      const token = m[1].trim();
+      if (!_FIDELITY_COMMON_CAPS.has(token)) out.add(token);
+    }
+    return out;
+  };
+  const srcLower = src.toLowerCase();
+  const novelEntities = checkEntities
+    ? [...extractMidCaps(adp)].filter(ent => !srcLower.includes(ent.toLowerCase())).slice(0, 10)
+    : [];
+
+  const extractKeyWords = (s) => {
+    const words = (s.toLowerCase().match(/[a-z]{5,}/g) || [])
+      .filter(w => !_FIDELITY_STOPWORDS.has(w));
+    return [...new Set(words)];
+  };
+  const srcWords = extractKeyWords(src);
+  const adpWordSet = new Set(extractKeyWords(adp));
+  let matched = 0;
+  for (const w of srcWords) {
+    if (adpWordSet.has(w) || (w.length >= 6 && [...adpWordSet].some(a => a.startsWith(w.slice(0, 5)) || w.startsWith(a.slice(0, 5))))) {
+      matched++;
+    }
+  }
+  const keyTermOverlap = srcWords.length ? Math.round((matched / srcWords.length) * 100) / 100 : 1;
+
+  const flags = [];
+  if (novelNumbers.length > 0) flags.push('novel-numbers');
+  if (srcNums.size > 0 && missingNumbers.length >= Math.max(2, Math.ceil(srcNums.size * 0.5))) flags.push('missing-numbers');
+  if (novelEntities.length >= 2) flags.push('novel-entities');
+  if (srcWords.length >= 12 && keyTermOverlap < 0.25) flags.push('low-source-overlap');
+
+  return {
+    version: 1,
+    status: flags.length ? 'review-recommended' : 'grounded',
+    flags,
+    numberCountSource: srcNums.size,
+    numberCountAdapted: adpNums.size,
+    missingNumbers,
+    novelNumbers,
+    novelEntities,
+    keyTermOverlap
+  };
+}
+
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.GenDispatcher = {
   handleGenerate,
@@ -12100,7 +12201,8 @@ window.AlloModules.GenDispatcher = {
   resolveGlossaryLanguagePlan,
   stampNativeGlossaryTerms,
   buildNativeGlossaryPrompt,
-  normalizeFaqItems
+  normalizeFaqItems,
+  computeAdaptationSourceFidelity
 };
 
 window.AlloModules.GenDispatcherModule = true;

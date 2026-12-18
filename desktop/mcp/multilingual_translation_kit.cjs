@@ -33,6 +33,7 @@ const PPS_MAJOR_LANGUAGES = Object.freeze([
   { code: 'ach', name: 'Acholi', nativeName: 'Leb Acoli', dir: 'ltr', script: 'latin', reviewTier: 'community_review_priority' },
   { code: 'ln', name: 'Lingala', nativeName: 'Lingála', dir: 'ltr', script: 'latin', reviewTier: 'community_review_priority' },
   { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', script: 'latin', reviewTier: 'community_review_priority' },
+  { code: 'fa', name: 'Persian / Dari', nativeName: 'فارسی / دری', dir: 'rtl', script: 'arabic', reviewTier: 'community_review_priority' },
 ]);
 
 const RTL_LANG_RE = /^(?:ar|he|iw|fa|prs|ps|ur|yi|ku|dv|sd|ug)(?:-|$)/i;

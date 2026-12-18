@@ -6,7 +6,7 @@
  * that text to Gemini, Kokoro, Piper, an OpenAI-compatible provider, or browser
  * speech synthesis.
  *
- * Offline-first: pinned SRE 4.1.4, locale maps, and Temml 0.10.34 assets ship
+ * Offline-first: pinned SRE 4.1.5, locale maps, and Temml 0.14.1 assets ship
  * in ./sre-assets. Pinned CDN URLs are optional recovery sources for incomplete
  * web deployments and can be disabled with configure().
  *
@@ -19,8 +19,8 @@
   if (window.AlloMathRenderer && typeof window.AlloMathRenderer.renderToString === 'function' &&
       window.AlloMathSpeech && typeof window.AlloMathSpeech.toSpeech === 'function') return;
 
-  var SRE_VERSION = '4.1.4';
-  var TEMML_VERSION = '0.10.34';
+  var SRE_VERSION = '4.1.5';
+  var TEMML_VERSION = '0.14.1';
   var SETTINGS_KEY = 'alloflow_math_speech_v1';
 
   function loaderBaseUrl() {
@@ -35,23 +35,23 @@
   var LOCAL_ASSET_BASE = loaderBaseUrl() + 'sre-assets/';
   var SRE_URLS = [
     LOCAL_ASSET_BASE + 'sre.js',
-    'https://cdn.jsdelivr.net/npm/speech-rule-engine@4.1.4/lib/sre.js',
-    'https://unpkg.com/speech-rule-engine@4.1.4/lib/sre.js'
+    'https://cdn.jsdelivr.net/npm/speech-rule-engine@4.1.5/lib/sre.js',
+    'https://unpkg.com/speech-rule-engine@4.1.5/lib/sre.js'
   ];
   var MATHMAPS_URLS = [
     LOCAL_ASSET_BASE + 'mathmaps',
-    'https://cdn.jsdelivr.net/npm/speech-rule-engine@4.1.4/lib/mathmaps',
-    'https://unpkg.com/speech-rule-engine@4.1.4/lib/mathmaps'
+    'https://cdn.jsdelivr.net/npm/speech-rule-engine@4.1.5/lib/mathmaps',
+    'https://unpkg.com/speech-rule-engine@4.1.5/lib/mathmaps'
   ];
   var TEMML_URLS = [
     LOCAL_ASSET_BASE + 'temml.min.js',
-    'https://cdn.jsdelivr.net/npm/temml@0.10.34/dist/temml.min.js',
-    'https://unpkg.com/temml@0.10.34/dist/temml.min.js'
+    'https://cdn.jsdelivr.net/npm/temml@0.14.1/dist/temml.min.js',
+    'https://unpkg.com/temml@0.14.1/dist/temml.min.js'
   ];
   var TEMML_CSS_URLS = [
     LOCAL_ASSET_BASE + 'Temml-Local.css',
-    'https://cdn.jsdelivr.net/npm/temml@0.10.34/dist/Temml-Local.css',
-    'https://unpkg.com/temml@0.10.34/dist/Temml-Local.css'
+    'https://cdn.jsdelivr.net/npm/temml@0.14.1/dist/Temml-Local.css',
+    'https://unpkg.com/temml@0.14.1/dist/Temml-Local.css'
   ];
 
   // Every speech locale included in the pinned SRE release.

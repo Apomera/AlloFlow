@@ -32,6 +32,7 @@ const path = require('path');
 const os = require('os');       // self-test scratch dir
 const http = require('http');   // self-test loopback model (127.0.0.1, no listener beyond the run)
 const { zipFileMap } = require('./zip_writer.cjs'); // ePub/DAISY packaging, no CDN, works offline
+const ComprehensiveQa = require('./remediation_comprehensive_qa.cjs');
 const {
   EXPORT_MODULE,
   resolveExportModule,
@@ -3420,6 +3421,23 @@ function createDriver(options) {
         }
       }
     }
+    // Automatic post-remediation 3-stage Comprehensive QA pass (Stage 1 4-pillar + Stage 2 AXTree + Stage 3 Vision summary)
+    if (runOut && typeof runOut === 'object' && opts.skipComprehensiveQa !== true) {
+      const qaHtml = runOut.html || runOut.accessibleHtml || (runOut.result && runOut.result.html) || '';
+      if (typeof qaHtml === 'string' && qaHtml.trim()) {
+        try {
+          runOut.comprehensiveQa = await ComprehensiveQa.runFullThreeStageQa({
+            html: qaHtml,
+            pdfBase64: runOut.taggedPdfBase64 || undefined,
+            aiVisualQa: runOut.aiVisualQa || undefined,
+            skipSpeechDryRun: opts.skipSpeechDryRun === true,
+            skipVisionQa: opts.skipVisionQa === true,
+          });
+        } catch (qaErr) {
+          (opts.onLog || log)('remediate: comprehensive QA warning (' + ((qaErr && qaErr.message) || qaErr) + ')');
+        }
+      }
+    }
     return runOut;
   }
 
@@ -6065,6 +6083,23 @@ function createDriver(options) {
         } catch (visErr) {
           if (o.signal && o.signal.aborted) throw visErr;
           (o.onLog || log)('finalize: AI Vision QA skipped (' + ((visErr && visErr.message) || visErr) + ')');
+        }
+      }
+    }
+    // Automatic post-remediation 3-stage Comprehensive QA pass (Stage 1 4-pillar + Stage 2 AXTree + Stage 3 Vision summary)
+    if (out && typeof out === 'object' && o.skipComprehensiveQa !== true) {
+      const qaHtml = out.html || html || '';
+      if (typeof qaHtml === 'string' && qaHtml.trim()) {
+        try {
+          out.comprehensiveQa = await ComprehensiveQa.runFullThreeStageQa({
+            html: qaHtml,
+            pdfBase64: out.taggedPdfBase64 || undefined,
+            aiVisualQa: out.aiVisualQa || undefined,
+            skipSpeechDryRun: o.skipSpeechDryRun === true,
+            skipVisionQa: o.skipVisionQa === true,
+          });
+        } catch (qaErr) {
+          (o.onLog || log)('finalize: comprehensive QA warning (' + ((qaErr && qaErr.message) || qaErr) + ')');
         }
       }
     }

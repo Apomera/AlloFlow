@@ -2193,6 +2193,7 @@ const handleGenerateMath = async (inputOverride = null, switchView = true, modeO
                 - Any thematic context they requested
                 
                 If the teacher's request is vague (e.g. "5 mixed problems for grade 3"), create a diverse set spanning multiple math domains appropriate for that level.
+                REPRESENTATION DIVERSITY: Vary numerical structures, problem framings (concrete, visual, symbolic), and real-world contexts across problems so no two problems or "realWorld" notes repeat the same scenario.
                 
                 Return ONLY JSON in the following format:
                 {
@@ -2222,7 +2223,7 @@ const handleGenerateMath = async (inputOverride = null, switchView = true, modeO
                 Instruction: Create EXACTLY ${requestedCount} problems, matching the requested skill, types, and difficulty.
                 ${_isSpiralSet ? 'This is a SPIRAL REVIEW (mixed, cumulative practice) of the skills listed above. Rotate through every listed skill; never place two problems on the same skill next to each other. Mix difficulty ("easy", "medium", "hard") roughly evenly. Put the exact skill name from the list in "skill" and the level in "difficulty".'
                   : _isLadderSet ? 'This is a DIFFICULTY LADDER on the one skill above. Order the problems strictly from easiest to hardest: start with a one-step entry problem, then add steps, then add a twist (missing information, a word problem, a non-integer), and end with one stretch problem. Set "difficulty" to "easy", "medium", "hard" or "stretch" for each, and "skill" to the skill name.' : ''}
-                ${_isSpiralSet || _isLadderSet ? 'Vary numbers and contexts; no two problems may be near-duplicates.' : ''}
+                ${_isSpiralSet || _isLadderSet ? 'Vary numbers and contexts; no two problems may be near-duplicates.' : 'Vary numbers, representations (concrete, visual, symbolic), and real-world contexts across problems; no two problems or "realWorld" notes may be near-duplicates.'}
                 Context Usage: Frame the word problems using characters, settings, or themes from the Source Context. Use names/concepts from the Student Interests.
                 Output Format:
                 Return a JSON object with a "problems" array.
@@ -2260,9 +2261,10 @@ const handleGenerateMath = async (inputOverride = null, switchView = true, modeO
                 ${mathContextPrompt}
                 Instructions:
                 Solve the problem or explain the concept based on the selected mode.
+                - SYMBOL & NOTATION DISAMBIGUATION: Interpret variables, symbols, and shorthand (e.g., i, e, P, lambda, delta, f(x)) strictly within Subject (${safeSubject}) and the provided Context. If any symbol or notation in the input is ambiguous across domains or underspecified, briefly state the assumed meaning for ${safeSubject} in Step 1 before solving.
                 - If "Step-by-Step": Provide a clear, numbered sequence of steps to reach the solution. Show work for every calculation.
-                - If "Conceptual": Explain the "Why" and "How" behind the concept. Use analogies.
-                - If "Real-World Application": Explain how this specific concept is used in real life (engineering, finance, nature, etc.).
+                - If "Conceptual": Explain the "Why" and "How" behind the concept using at least two distinct representations (e.g., a concrete everyday analogy AND the underlying symbolic/structural reasoning) rather than repeating the same explanation in similar words.
+                - If "Real-World Application": Explain how this specific concept is used in real life (engineering, finance, nature, etc.) with a concrete scenario AND the math link connecting the scenario back to the formula/concept.
                 ${useMathSourceContext ? 'Relate the explanation to the Source Context concepts.' : ''}
                 ${isMathGraphEnabled ? `
                     VISUALS REQUIRED:

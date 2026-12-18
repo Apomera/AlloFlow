@@ -3899,6 +3899,7 @@ function _installLocalTextBridgeFromStorage() {
         models: userConfig.models || (typeof window !== 'undefined' ? window.GEMINI_MODELS : undefined),
         ttsProvider: userConfig.ttsProvider || 'auto',
         imageProvider: userConfig.imageProvider || 'auto',
+        imageApiKey: userConfig.imageApiKey || '',
         localModelProfile: userConfig.localModelProfile,
         localFallback: userConfig.localFallback,
         fetchWithRetry: (...a) => fetchWithExponentialBackoff(...a), // late-bound (2026-08-16): the direct reference froze the boot STUB when this factory won the CDN race against UtilsPure — see the note at _upgradeGeminiAPI
@@ -15056,12 +15057,45 @@ const AlloFlowContent = () => {
   // A click that lands before its module waits for it (promoted past the parked
   // queue) instead of throwing; a failed or timed-out wait says so, nothing changed.
   // [registry name, AlloModules key, soft]: a soft module that failed does not block.
+  const _alloSetModuleWaitIndicator = (label, active) => {
+    try {
+      if (typeof document === 'undefined' || !document.body) return;
+      const w = window.__alloModuleWaitLabels || (window.__alloModuleWaitLabels = new Set());
+      if (active) w.add(label || 'this tool'); else w.delete(label || 'this tool');
+      let el = document.getElementById('allo-module-loading-pill');
+      if (!w.size) {
+        if (el) el.remove();
+        if (document.body.dataset.alloWaitCursor === '1') { document.body.style.cursor = ''; delete document.body.dataset.alloWaitCursor; }
+        return;
+      }
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'allo-module-loading-pill';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        el.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99999;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#1e1b4b;color:#fff;font:600 13px/1.2 system-ui,sans-serif;box-shadow:0 10px 28px rgba(15,23,42,.35);pointer-events:none';
+        const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const spin = document.createElement('span');
+        spin.setAttribute('aria-hidden', 'true');
+        spin.style.cssText = 'width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;display:inline-block;' + (reduce ? '' : 'animation:spin 0.8s linear infinite');
+        const txt = document.createElement('span');
+        txt.id = 'allo-module-loading-pill-text';
+        el.appendChild(spin); el.appendChild(txt);
+        document.body.appendChild(el);
+      }
+      const txtEl = el.querySelector('#allo-module-loading-pill-text');
+      const current = Array.from(w)[w.size - 1];
+      if (txtEl) txtEl.textContent = t('toasts.getting_ready', { name: current }) || ('Loading ' + current + '…');
+      document.body.dataset.alloWaitCursor = '1';
+      document.body.style.cursor = 'progress';
+    } catch (_) {}
+  };
   const _alloAwaitModules = (mods, label, diagnosticId) => {
     const settled = m => !!(window.AlloModules && window.AlloModules[m[1]]) || (m[2] && window.__alloModuleRegistry?.[m[0]]?.status === 'failed');
     const missing = mods.filter(m => !settled(m));
     if (!missing.length) return Promise.resolve();
     const waits = window.__alloModuleWaitToasts || (window.__alloModuleWaitToasts = {});
-    const done = () => { delete waits[label]; };
+    const done = () => { delete waits[label]; _alloSetModuleWaitIndicator(label, false); };
     const fail = error => {
       done();
       const message = 'Could not finish loading ' + label + '. Nothing was changed. Check the connection, then try again.';
@@ -15070,6 +15104,7 @@ const AlloFlowContent = () => {
     };
     const ensure = window.__alloEnsureLazyModule;
     if (typeof ensure !== 'function') return Promise.reject(new Error('Module loader unavailable')).catch(fail);
+    _alloSetModuleWaitIndicator(label, true);
     if (!waits[label]) { waits[label] = true; try { addToast(t('toasts.getting_ready', { name: label }) || ('Getting ' + label + ' ready…'), 'info'); } catch (_) {} }
     return Promise.all(missing.map(m => ensure(m[0], () => window.__alloPromoteModule && window.__alloPromoteModule(m[0]), m[1], diagnosticId)
       .catch(error => { if (!m[2]) throw error; }))).then(done, fail);

@@ -4,7 +4,7 @@
 > **Canonical architecture reference.** This is the authoritative document for the remediation pipeline. `PDF_Pipeline_Architecture.md` is a deprecated historical snapshot and should not be used for new work.
 
 **Author:** Aaron Pomeranz, PsyD
-**Version:** July 2026 status refresh (covers native tagged-PDF emit, PDF/UA structural self-checks, optional veraPDF QA paths, font-embedding tier, dual-engine OCR, and autonomous retry)
+**Version:** December 2026 status refresh (covers native tagged-PDF emit, PDF/UA structural self-checks, optional veraPDF QA paths, font-embedding tier, dual-engine OCR, MathML/OMML & multi-format exports, PII redaction, AcroForms, and autonomous retry)
 **Status:** Canonical
 **Purpose:** This document explains how the remediation pipeline works in plain language so that accessibility experts, learning designers, and institutional partners can understand, evaluate, and help improve the system.
 
@@ -255,11 +255,15 @@ A professional PDF-ready report containing:
 - Standards compliance references (WCAG 2.2 AA, ADA Title II, Section 508, EN 301 549)
 - "Where to get expert help": a neutral directory of organizations for documents needing expert human review
 
-### Alternative Formats
-- **ePub 3.0** — read-along EPUB3 with Media Overlays, for e-readers / mobile devices
-- **DAISY** — Digital Accessible Information System, for dedicated assistive readers
+### Alternative Formats & Specialized Outputs
+- **Accessible Word (`.docx`)** — semantic headings, table headers, alt text, and **MathML → OMML** conversion for editable equations in Word / Google Docs
+- **ePub 3.0** — read-along EPUB3 with Media Overlays and MathML support for e-readers / mobile devices
+- **DAISY 3** — Digital Accessible Information System, for dedicated assistive readers
 - **ODT** — OpenDocument Text (LibreOffice / Google Docs)
-- **Accessible PDF** and **HTML** — the primary outputs (see "How the Output Works")
+- **Audio Narration & Grade-1 Braille (BRF)** — screen-reader-style or standard audio narration, plus tactile BRF export (with explicit warnings when visual math or diagrams require verification)
+- **Markdown (`.md`) & Plain Text (`.txt`)** — lightweight exports for wikis and LMS pages
+- **PII Redaction & Fillable AcroForms** — true text-removal redaction and accessible fillable worksheet exports
+- **Accessible PDF** and **Tagged HTML** — the primary outputs (see "How the Output Works"), including LaTeX → **MathML** (`<math>`) rendering for equations
 
 ### Batch Processing
 - Process multiple PDFs in sequence with automatic retry
@@ -288,10 +292,10 @@ The AI diagnosis prompt determines which micro-tools get called. An expert can r
 **How to adjust:** Edit the diagnosis prompt text to emphasize specific violation types or add institution-specific context.
 
 ### 4. Post-Remediation Review Points
-The pipeline flags documents that may need expert review:
-- Score below 70 after remediation
-- Critical axe-core violations remaining
-- Complex elements (forms, interactive content, deeply nested structures)
+The pipeline flags documents that may need human or expert review at two thresholds:
+- **Expert-review card (`needsExpertReview`):** Triggered when the remediated score is **below 50**, when confirmed critical `axe-core` or Equal Access failures remain, or when content-fidelity limits are detected
+- **Batch "needs attention" summary:** Flags documents scoring **below 70** in batch dashboards for manual follow-up
+- **Complex elements:** Unverified visual math expressions, complex forms, embedded multimedia, and deeply nested tables
 
 An expert can define additional triggers for their institution's specific compliance requirements.
 
@@ -321,7 +325,7 @@ The pipeline uses HTML as its working format internally because HTML provides fu
 
 - **PDF in → PDF out, as a *native tagged PDF*.** The remediated HTML is converted to a real accessible PDF by `createTaggedPdf()` (using **pdf-lib**) — **not** a browser print-to-PDF. It builds an actual PDF `/StructTreeRoot` from the remediated structure (headings, lists, tables with cell `/Scope`, figures with `/Alt`), sets `MarkInfo/Marked`, document `/Lang`, and title, and tags link annotations. `window.print()` survives only as an optional preview, not the export path.
 - **Fonts are embedded (PDF/UA §7.21.4.1).** A dedicated stage substitutes metric-compatible embeddable fonts (Liberation/DejaVu), subsets them via **fontkit**, and writes `FontFile2` into the font dictionary. Non-embedded fonts are treated as a first-class veto on the PDF/UA pass claim.
-- **Multiple output formats available.** The same remediated document can also be downloaded as read-along **ePub 3.0**, **DAISY**, **ODT**, accessible PDF, or kept as HTML.
+- **Multiple output formats available.** The same remediated document can also be downloaded as **Accessible Word (`.docx` with OMML math)**, read-along **ePub 3.0**, **DAISY 3**, **ODT**, **Audio narration**, **Grade-1 Braille (BRF)**, **Markdown/Plain Text**, accessible PDF, or Tagged HTML.
 - **The original PDF is not modified.** The pipeline creates a new, accessible version rather than editing the original file. This preserves the original for reference.
 - **Provenance disclosure.** Remediated output carries a machine-generated disclosure (original filename, page count, transform date, WCAG 2.2 AA); content-altering PDF/UA repairs (font substitution, artifact-marking) are surfaced as "REVIEW" notices.
 
@@ -346,6 +350,18 @@ The practical rule: AlloFlow can provide structural self-checks and optional ver
 2. **Complex interactive content** — Forms with complex validation logic, embedded multimedia players, and JavaScript-dependent widgets may need manual remediation.
 
 3. **Scanned image-only PDFs** — PDFs that are purely scanned images (no text layer) require OCR first. The pipeline detects this (low text density per page) and OCRs client-side via **Tesseract.js** (deterministic, on-device, no hallucination) in parallel with **Gemini Vision**, then reconciles the two **page by page** (winner-take-all per page with junk-ratio and confidence overrides — not word-level token merging; page boundaries come from a model-emitted sentinel with an equal-split fallback). Document language is auto-detected first. OCR accuracy still depends on scan quality, and low-confidence pages are flagged for review.
+
+4. **Visual mathematics in scanned or complex STEM PDFs** — While the pipeline preserves author-supplied math metadata and exports LaTeX → **MathML** (HTML/EPUB 3) and **OMML** (`.docx`), extracting dense symbolic notation, fractions, signs, and diagrams from image-only or complex PDFs via general vision models can still introduce subtle errors. Export surfaces explicitly warn users when math is unverified (`listen-unverified-math`) so equations can be spot-checked before audio or Braille delivery.
+
+---
+
+## Open Research & Empirical Validation Questions
+
+For academic and institutional collaborators evaluating the pipeline, several high-value empirical questions remain open:
+- **Layer-by-layer ablation:** Measuring what share of WCAG/PDF-UA violations are resolved by Layer 1 (deterministic rules) vs. Layer 2 (surgical AI micro-tools) vs. Layer 3 (full AI rewrite) across diverse K–12 and university PDFs.
+- **LLM-as-a-Judge calibration:** Comparing the 2–10 perspective triangulated AI auditor (and its agreement metrics) against human WCAG / JAWS / NVDA evaluators.
+- **Semantic & information fidelity:** Measuring whether automated remediation preserves reading order, table relationships, alt-text accuracy, and source meaning without dropping or distorting content.
+- **Visual-math verification:** Benchmarking and hardening formula extraction and spoken-math clarity on complex K–12 and higher-ed STEM worksheets.
 
 ---
 
@@ -396,10 +412,15 @@ Output: Native tagged PDF + Accessible HTML + Audit Report + ePub3/DAISY/ODT
 
 | File | Size | Purpose |
 |------|------|---------|
-| `doc_pipeline_source.jsx` | ~29,900 lines | Core pipeline logic — auditing, fixes, scoring, native tagged-PDF emit, font embedding, OCR, reports, exports |
+| `doc_pipeline_source.jsx` | ~77,800 lines | Core pipeline logic — auditing, fixes, surgical tools, scoring, native tagged-PDF emit, font embedding, OCR, reports |
 | `doc_pipeline_module.js` | compiled | Browser-ready version loaded via CDN |
-| `view_pdf_audit_source.jsx` | ~14,700 lines | Audit/remediation UI, tagging export, optional browser veraPDF QA, format exports |
+| `view_pdf_audit_source.jsx` | ~27,000 lines | Audit/remediation UI, tagging export, optional browser veraPDF QA, review workflows |
+| `document_exporters_module.js` | ~4,800 lines | React-free multi-format exporters (`.docx` with MathML→OMML, EPUB 3, DAISY 3, ODT, BRF, HTML) |
+| `pdf_remediation_module.js` | ~500 lines | Standalone remediation helper & source math/alt-text preservation |
+| `pdf_tagging_module.js` | compiled | Tagged-PDF structure and metadata helper |
+| `remediation_audio_module.js` | ~200 lines | Screen-reader-style and standard audio narration export |
 | `view_pdf_validator_module.js` | module | In-browser post-export PDF/UA structural self-check (Conformance Report) |
+| `agent_skills/alloflow-pdf-remediation/SKILL.md` | skill | Portable agent skill & local MCP connector workflow for headless remediation |
 | `AlloFlowANTI.txt` (pipeline UI sections) | ~3,500 lines | Score display, audit panels, preview, style seed picker, AI restyle, settings |
 
 ---

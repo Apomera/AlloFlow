@@ -824,26 +824,50 @@ const createTTS = (deps) => {
     // returned untouched, so the worst case is exactly today's behaviour.
     const DELIMITED_MATH_SEGMENT_RE = /\$\$([^$]{1,400}?)\$\$|\\\[([\s\S]{1,400}?)\\\]|\\\(([\s\S]{1,300}?)\\\)|\$([^$\n]{1,200}?)\$/g;
     const MATHML_SEGMENT_RE = /<math\b[\s\S]{1,12000}?<\/math>/gi;
-    // Currency guard: "$5 and $10" pairs into a bogus segment. Only treat a
-    // delimited segment as math when it carries a LaTeX command, a super/subscript,
-    // or a short equation. Actual MathML elements are always eligible.
+    // High-confidence undelimited plain-text math (equations with an operator + '=',
+    // or fraction arithmetic like "1/2 + 3/4"). Tight boundaries avoid dates ("12/17/2026"),
+    // grade bands ("K-12"), hyphenated words ("3-step"), prose slashes ("and/or"), and URLs.
+    const UNDELIMITED_EQUATION_RE = /(?:^|[\s(])((?:\d+(?:\.\d+)?[a-zA-Z]|[a-zA-Z]|\d+(?:\/\d+)?)\s*[+\-×÷*]\s*(?:\d+(?:\.\d+)?[a-zA-Z]|[a-zA-Z]|\d+(?:\/\d+)?)\s*=\s*-?(?:\d+(?:\.\d+)?[a-zA-Z]|[a-zA-Z]|\d+(?:\/\d+)?)|[a-zA-Z]\s*=\s*-?(?:\d+(?:\.\d+)?[a-zA-Z]|\d+)\s*[+\-×÷*]\s*(?:\d+(?:\.\d+)?[a-zA-Z]|[a-zA-Z]|\d+))(?=[\s.,;:!?)]|$)/g;
+    const UNDELIMITED_FRACTION_OP_RE = /(?:^|[\s(])(\d+\/\d+\s+[+\-×÷*]\s+\d+\/\d+(?:\s*=\s*\d+\/\d+)?)(?=[\s.,;:!?)]|$)/g;
+    // Currency guard: "$5 and $10" or "$12.50 - $4.00" pairs into a bogus segment.
+    // Accept delimited math carrying a LaTeX command, super/subscript, short '=',
+    // or a short binary expression with no 3+ letter prose words.
     const _mathLooksReal = (content) => /\\[a-zA-Z]+|[\^_]/.test(content)
-        || (/=/.test(content) && content.length <= 80);
+        || (/=/.test(content) && content.length <= 80)
+        || (content.length <= 40 && !/[a-zA-Z]{3,}/.test(content) && /(?:[0-9a-zA-Z)\]])\s*[+\-*/<>≤≥≠×÷]\s*(?:[0-9a-zA-Z(\[])/.test(content));
+    const _insideHtmlTag = (src, pos) => {
+        const lt = src.lastIndexOf('<', pos);
+        if (lt === -1) return false;
+        const gt = src.lastIndexOf('>', pos);
+        return lt > gt;
+    };
     const _collectMathSpeechJobs = (src) => {
         const jobs = [];
         DELIMITED_MATH_SEGMENT_RE.lastIndex = 0;
         let match;
         while ((match = DELIMITED_MATH_SEGMENT_RE.exec(src))) {
             const body = (match[1] || match[2] || match[3] || match[4] || '').trim();
-            if (body && _mathLooksReal(body)) jobs.push({ raw: match[0], body, off: match.index, end: match.index + match[0].length });
+            if (body && _mathLooksReal(body)) jobs.push({ raw: match[0], body, off: match.index, end: match.index + match[0].length, priority: 2 });
             if (match[0] === '') DELIMITED_MATH_SEGMENT_RE.lastIndex += 1;
         }
         MATHML_SEGMENT_RE.lastIndex = 0;
         while ((match = MATHML_SEGMENT_RE.exec(src))) {
-            jobs.push({ raw: match[0], body: match[0], off: match.index, end: match.index + match[0].length });
+            jobs.push({ raw: match[0], body: match[0], off: match.index, end: match.index + match[0].length, priority: 3 });
             if (match[0] === '') MATHML_SEGMENT_RE.lastIndex += 1;
         }
-        jobs.sort((a, b) => a.off - b.off || b.end - a.end);
+        for (const re of [UNDELIMITED_EQUATION_RE, UNDELIMITED_FRACTION_OP_RE]) {
+            re.lastIndex = 0;
+            while ((match = re.exec(src))) {
+                const expr = (match[1] || '').trim();
+                if (!expr) continue;
+                const exprOff = match.index + match[0].indexOf(expr);
+                if (!_insideHtmlTag(src, exprOff)) {
+                    jobs.push({ raw: expr, body: expr, off: exprOff, end: exprOff + expr.length, priority: 1 });
+                }
+                if (match[0] === '') re.lastIndex += 1;
+            }
+        }
+        jobs.sort((a, b) => a.off - b.off || (b.priority - a.priority) || (b.end - a.end));
         const nonOverlapping = [];
         let coveredUntil = -1;
         jobs.forEach((job) => {

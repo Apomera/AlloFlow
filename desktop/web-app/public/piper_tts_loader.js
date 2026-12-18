@@ -81,6 +81,7 @@
         // Latin American Spanish: the app's Spanish users are US school
         // families. es_ES-davefx-medium (peninsular) is the alternative.
         'es': { name: 'Spanish (Ald)',           voiceId: 'es_MX-ald-medium' },
+        'fa': { name: 'Persian / Dari (Amir)',   voiceId: 'fa_IR-amir-medium' },
         'fi': { name: 'Finnish (Harri)',         voiceId: 'fi_FI-harri-medium' },
         'fr': { name: 'French (Siwis)',          voiceId: 'fr_FR-siwis-medium' },
         'hu': { name: 'Hungarian (Anna)',        voiceId: 'hu_HU-anna-medium' },
