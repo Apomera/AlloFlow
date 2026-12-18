@@ -1,0 +1,47 @@
+{
+  "folder": "usm_ops_18",
+  "title": "Text-to-911 Frequently Asked Questions",
+  "pages": 20,
+  "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2025/02/text-to-911.pdf",
+  "sourceLabel": "USM Public Safety Text-to-911 FAQ Guide (text-to-911.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 359362,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1719,
+      "failedRules": 8,
+      "passedChecks": 15030,
+      "failedChecks": 45
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 11447,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 126195,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 27018,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "violationIds": []
+    },
+    "stage1Status": "ready_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 1,
+    "stage1Findings": [
+      "warn:duplicate-ambiguous-link-text"
+    ],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

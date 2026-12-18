@@ -1,0 +1,83 @@
+{
+  "document": {
+    "title": "USM Department of Public Safety Annual Report 2025",
+    "department": "Department of Public Safety, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2026/03/USM-PD-Annual-Report-2025-C.pdf",
+    "originalPages": 37
+  },
+  "generatedAt": "2026-12-18T20:10:40.872Z",
+  "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 75302,
+      "failedChecks": 2274,
+      "passedRules": 1722,
+      "failedRules": 5,
+      "failedSummaries": [
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 2050,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used"
+        },
+        {
+          "clause": "8.2.5.28.2",
+          "testNumber": 1,
+          "failedChecks": 221,
+          "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 30257,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCore": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 1,
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  },
+  "structure": {
+    "sections": 5,
+    "tables": 2
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

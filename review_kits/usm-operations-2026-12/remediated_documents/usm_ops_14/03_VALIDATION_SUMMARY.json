@@ -1,0 +1,117 @@
+{
+  "document": {
+    "title": "USM Application for Senior Citizen Tuition Waiver",
+    "office": "Student Financial Services, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/student-financial-services/wp-content/uploads/sites/427/2026/06/senior-waiver-application.pdf",
+    "originalPages": 1,
+    "structure": "4 sections, 2 scoped tables (Applicant Information & Office Use Only replacing visual underscores), tel: link on fax (207) 780-5143 and mailto: link",
+    "signed": false
+  },
+  "verapdfUa2": {
+    "before": {
+      "compliant": false,
+      "passedChecks": 3886,
+      "failedChecks": 47,
+      "passedRules": 1716,
+      "failedRules": 11,
+      "failedSummaries": [
+        {
+          "clause": "Table 5. StructTreeRoot-Part",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall not contain <Part>"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child, as specified in ISO 32000-2:2020, Annex L and ISO/TS 32005"
+        },
+        {
+          "clause": "Table 5. Sect-Span",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "<Sect> shall not contain <Span>"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Figure",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall not contain <Figure>"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The Metadata stream as specified in ISO 32000-2:2020, 14.3 in the document catalog dictionary shall contain a dc:title entry"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Sect",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall not contain <Sect>"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Document",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall contain exactly one <Document>"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-P",
+          "testNumber": 1,
+          "failedChecks": 34,
+          "description": "StructTreeRoot shall not contain <P>"
+        },
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 1,
+          "failedChecks": 4,
+          "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-2:2020, 9.9"
+        }
+      ]
+    },
+    "after": {
+      "compliant": true,
+      "passedChecks": 13736,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 33,
+    "incomplete": 0,
+    "details": []
+  },
+  "stage1ComprehensiveQa": {
+    "fails": 0,
+    "warns": 0
+  },
+  "stage2SpeechDryRun": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

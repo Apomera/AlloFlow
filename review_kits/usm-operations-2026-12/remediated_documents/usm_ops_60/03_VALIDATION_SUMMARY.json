@@ -1,0 +1,46 @@
+{
+  "id": "usm_ops_60",
+  "title": "How to Use USM Carpool Spaces (Step-by-Step Guide)",
+  "shortTitle": "How to Use USM Carpool Spaces (14-Slide Guide)",
+  "office": "Office of Sustainability in Collaboration with Parking Services",
+  "pages": 14,
+  "sourceUrl": "https://usm.maine.edu/parking-transportation/wp-content/uploads/sites/379/2024/09/How-to-Use-Carpool-Spaces_v3_Acc.pdf",
+  "generatedAt": "2026-12-18T20:45:57.107Z",
+  "baseline": {
+    "bytes": 1080465,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 49,
+    "passedRules": 1720,
+    "passedChecks": 16808
+  },
+  "remediated": {
+    "htmlBytes": 12600,
+    "pdfBytes": 136416,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 21774,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

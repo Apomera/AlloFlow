@@ -1,0 +1,82 @@
+{
+  "document": {
+    "title": "USM Libraries & Learning Strategic Plan: Positioning for the Future (2025-2030)",
+    "sourceUrl": "https://usm.maine.edu/library/wp-content/uploads/sites/331/2025/12/LibrariesLearning-Strategic-Plan-2025-2030.pdf",
+    "originalPages": 12
+  },
+  "generatedAt": "2026-12-18T20:42:47.865Z",
+  "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 43475,
+      "failedChecks": 245,
+      "passedRules": 1722,
+      "failedRules": 5,
+      "failedSummaries": [
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 157,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 18,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 2,
+          "failedChecks": 68,
+          "description": "Any real content within an LI structure element that is not enclosed in an Lbl structure element shall be enclosed in an LBody structure element"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 13391,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCore": {
+    "violations": 0,
+    "passes": 28,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  },
+  "structure": {
+    "sections": 4,
+    "tables": 0
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

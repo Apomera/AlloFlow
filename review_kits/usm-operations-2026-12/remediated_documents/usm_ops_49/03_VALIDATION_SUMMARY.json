@@ -1,0 +1,45 @@
+{
+  "folder": "usm_ops_49",
+  "title": "How to Complete Form I-9 Employment Eligibility Verification via Employee Self-Service",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/campus-human-resource-services/wp-content/uploads/sites/235/2026/11/How-to-Complete-Form-I-9-Employment-Eligibility-Verification-via-Employee-Self-Service.pdf",
+  "sourceLabel": "USM HR Form I-9 Employee Self-Service Guide (PDF)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 56597,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1721,
+      "failedRules": 6,
+      "passedChecks": 24030,
+      "failedChecks": 54
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 9670,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 120322,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 21660,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

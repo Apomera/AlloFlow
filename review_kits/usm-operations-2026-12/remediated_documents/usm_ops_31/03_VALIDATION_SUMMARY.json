@@ -1,0 +1,123 @@
+{
+  "document": {
+    "title": "Applying for a Graduate Assistantship (GA/RA/TA) Guide (March 2026)",
+    "affiliation": "University of Southern Maine",
+    "venue": "USM Office of Graduate Studies (Updated March 2026, 3 pages)",
+    "sourceUrl": "https://usm.maine.edu/graduate-studies/wp-content/uploads/sites/307/2026/03/Applying-for-a-Graduate-Assistantship-Guide-2026.pdf"
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "structure": {
+    "sections": 3,
+    "tables": 0,
+    "pages": 3,
+    "mathExpressionsHtml": 0,
+    "mathMlAfAttached": 0
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 12582,
+      "failedChecks": 49,
+      "passedRules": 1715,
+      "failedRules": 12,
+      "failedSummaries": [
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child, as specified in ISO 32000-2:2020, Annex L and ISO/TS 32005"
+        },
+        {
+          "clause": "Table 5. LI-Link",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "<LI> shall not contain <Link>"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-P",
+          "testNumber": 1,
+          "failedChecks": 9,
+          "description": "StructTreeRoot shall not contain <P>"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 14,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-L",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall not contain <L>"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Part",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "StructTreeRoot shall not contain <Part>"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Hn",
+          "testNumber": 1,
+          "failedChecks": 8,
+          "description": "StructTreeRoot shall not contain <Hn>"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 1,
+          "failedChecks": 4,
+          "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Document",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall contain exactly one <Document>"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 5,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Figure",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall not contain <Figure>"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 10518,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 29,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2Status": "passed",
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  }
+}

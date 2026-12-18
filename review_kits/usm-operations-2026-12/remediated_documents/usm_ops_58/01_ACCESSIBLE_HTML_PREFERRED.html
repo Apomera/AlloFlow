@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USM Bicycle Policy</title>
+  <style>
+  :root {
+    --ink: #111827;
+    --muted: #374151;
+    --accent: #003366;
+    --accent-soft: #eff6ff;
+    --border: #cbd5e1;
+    --bg: #ffffff;
+    --row-alt: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 16px; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem 2.5rem;
+  }
+  a.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--accent);
+    color: #ffffff;
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; }
+  a { color: #004488; text-decoration: underline; }
+  a:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  header.doc-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 0.35rem;
+  }
+  h1 { font-size: 1.85rem; line-height: 1.25; margin: 0 0 0.5rem; color: var(--accent); }
+  h2 { font-size: 1.35rem; line-height: 1.3; margin: 1.75rem 0 0.65rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+  h3 { font-size: 1.1rem; line-height: 1.35; margin: 1.2rem 0 0.45rem; color: #1e3a5f; }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 0.95rem 1.35rem; padding: 0; }
+  li { margin-bottom: 0.35rem; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.5rem 1.25rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.94rem;
+  }
+  .meta-grid p { margin: 0; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 0.85rem 1rem;
+    margin: 1rem 0 1.25rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.85rem 0 1.35rem;
+    font-size: 0.94rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.65rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  figure {
+    margin: 1rem 0 1.35rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #f8fafc;
+  }
+  figcaption {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+  footer.doc-footer {
+    margin-top: 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    a.skip-link { display: none; }
+    tr, .callout, figure { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="doc-header">
+    <p class="eyebrow">University of Southern Maine | Parking and Transportation Services</p>
+    <h1>USM Bicycle Policy</h1>
+    <p>Campus bicycle registration, indoor bike room access and space allocation, e-bike safety restrictions, outdoor rack usage, and abandoned bicycle impoundment procedures.</p>
+    
+        <div class="meta-grid">
+          <p><strong>Last Updated:</strong> September 9, 2024</p>
+          <p><strong>Cabinet Approval:</strong> November 13, 2024</p>
+          <p><strong>Campuses Covered:</strong> Portland, Gorham, and Lewiston</p>
+        </div>
+  </header>
+  <main id="main-content">
+    
+        <section aria-labelledby="bike-registration">
+          <h2 id="bike-registration">Bicycle Registration</h2>
+          <ul>
+            <li>Bike registrations are strongly encouraged for all three campuses: Portland, Gorham, and Lewiston.</li>
+            <li>Bike registration is a mandatory requirement for parking in indoor bike rooms, such as those in Portland Commons and the Parking Garage on the Portland campus.</li>
+            <li>Registration is done through an online form managed by the Parking Office and Office of Sustainability. Two forms exist: the stand-alone bike registration form and the buyout intake form (for those who are taking a motor vehicle buyout instead of obtaining a motor vehicle pass).</li>
+            <li>Upon confirmation of registration, bike owners will need to pick up stickers or decals to place on their bikes from the Parking Office.</li>
+            <li>Bike registrations may be integrated into the motor vehicle parking registration system upon processing.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="indoor-parking">
+          <h2 id="indoor-parking">Indoor Bicycle Parking</h2>
+          <ul>
+            <li>Since indoor bicycle parking is secured behind key card access, these facilities are designated for students, staff, and faculty of the University of Southern Maine, and for students from other schools living on campus through an academic year-length arrangement, such as Maine Law or Southern Maine Community College students living in Portland Commons, or Unity Environmental University students living on the Gorham campus. Visitors and the general public are not permitted in these rooms.</li>
+            <li>Key card access to the bike room can only be obtained through successfully completing a bicycle registration, receiving confirmation from Parking Services or the Office of Sustainability that the registration is valid, and being granted card access through the card system.</li>
+            <li>Bicycles parked in indoor bike rooms must display a current, valid University-issued bike registration decal.</li>
+            <li>There is no charge for parking in the bike rooms when done in compliance with this policy.</li>
+          </ul>
+
+          <h3>Allocation of Spaces by Bike Room Location</h3>
+          <table>
+            <caption>Indoor Bike Room Space Allocation Priority</caption>
+            <thead>
+              <tr>
+                <th scope="col">Bike Room Location</th>
+                <th scope="col">Priority Allocation Order</th>
+                <th scope="col">Space Assignment and Limits</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Portland Commons Bike Room</th>
+                <td>1st: Residential non-student staff in Portland Commons. 2nd: Students who take the motor vehicle buyout (via drawing). 3rd: Anyone else living in the building (first-come, first-served).</td>
+                <td>Assigned spaces required; limit of one registered bike per person. No e-bikes or battery-assisted bikes allowed.</td>
+              </tr>
+              <tr>
+                <th scope="row">Portland Parking Garage Bike Room</th>
+                <td>1st: Students who take the motor vehicle buyout. 2nd: USM students, staff, and faculty requesting access, plus eligible non-USM on-campus academic-year residents (USM affiliates prioritized if space constraints occur).</td>
+                <td>First-come, first-served (unassigned). Ground-mounted hitching-posts and U-racks reserved for ADA-accommodated bikes, e-bikes, fat-tire bikes, and riders with disabilities preventing lifting. Registration cap updated periodically by Parking Services and Office of Sustainability.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>E-Bike Safety, Space Rules, and Enforcement</h3>
+          <ul>
+            <li>Authorized users of the Portland Commons bike room must park bikes in designated, assigned spaces.</li>
+            <li>E-bikes, pedal-assist bikes, or any bike with battery-assisted power are not allowed in the Portland Commons bike room, nor are they allowed in any conditioned building on campus. If found in a conditioned building, they will be subject to prompt removal by University staff.</li>
+            <li>Authorized users of the Parking Garage bike room do not receive assigned spaces; spaces are first-come, first-served. The exception is that ground-mounted spaces such as hitching-posts and U-racks should only be used by ADA-accommodated bicycles, e-bikes, bikes with fat tires, and/or by people who have a disability preventing them from lifting their bicycle.</li>
+            <li>Unauthorized bikes in a bike room may be ticketed at $5 per day, or may be subject to immediate removal if posing a safety hazard. Parking enforcement will periodically check these rooms.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="outdoor-and-improper">
+          <h2 id="outdoor-and-improper">Outdoor Bicycle Parking and Prohibited Structures</h2>
+          <h3>Outdoor Bicycle Parking</h3>
+          <ul>
+            <li>Outdoor bicycle parking on bicycle racks shall be open and free to students, staff, faculty, and visitors to campus.</li>
+            <li>Outdoor racks are designed for temporary parking of bikes in active use, not for long-term storage.</li>
+          </ul>
+          <h3>Improper Bike Parking on Non-Bike Structures</h3>
+          <p>Use of sign posts, hand rails, furniture, and other non-bike racks for bike parking is prohibited. Bicycles affixed to or leaning on these structures are subject to impoundment. Impoundment may be expedited if the bicycle is parked in a manner blocking ADA access, exits, fire lanes, or otherwise jeopardizing public safety.</p>
+        </section>
+
+        <section aria-labelledby="abandoned-bikes">
+          <h2 id="abandoned-bikes">Abandoned Bicycles and Impoundment Procedures</h2>
+          <p>Abandoned bicycles reduce the number of spaces available for others and can cause safety, accessibility, and aesthetic problems. Therefore, they are subject to removal.</p>
+
+          <h3>Conditions Defining an Abandoned Bicycle on Outdoor Racks</h3>
+          <ul>
+            <li>When a bicycle is found under circumstances indicating it has been abandoned (that is, it appears to be inoperable and/or has not been moved for an extended period of time).</li>
+            <li>When a bicycle is suspected of being stolen.</li>
+            <li>During announced abandoned bike sweeps targeted to remove abandoned bikes from community racks, coordinated with Facilities Management.</li>
+          </ul>
+
+          <h3>Conditions Defining an Abandoned Bicycle on Indoor Racks</h3>
+          <ul>
+            <li>If the registration number on the bicycle is associated with an owner who is no longer enrolled at the University.</li>
+            <li>If the registration number on the bicycle is associated with an owner who does not hold a current, valid bicycle registration.</li>
+            <li>If the registration number does not match the description of the bicycle on file.</li>
+            <li>If there is no registration number on the bicycle.</li>
+            <li>When a bicycle is found under circumstances indicating it has been abandoned (inoperable and/or unmoved for an extended period).</li>
+            <li>When a bicycle is suspected of being stolen.</li>
+            <li>During announced abandoned bike sweeps coordinated with Facilities Management.</li>
+          </ul>
+
+          <h3>Removal, Impoundment, and Retrieval Steps</h3>
+          <ol>
+            <li><strong>Owner Contact:</strong> Parking Services, the Office of Sustainability, or the Department of Public Safety shall make a good faith effort to contact the registered owner so that they may reclaim their bicycle in a reasonable timeframe, defined by the University.</li>
+            <li><strong>Notice of Impoundment:</strong> If the owner does not remove their bicycle in a reasonable timeframe and/or cannot be contacted, Parking Services, the Office of Sustainability, or the Department of Public Safety is authorized to attach a notice of impoundment.</li>
+            <li><strong>Removal After 10 Days:</strong> If the bicycle remains in the same position for more than 10 days after notice of impoundment is attached, Parking Services, the Office of Sustainability, the Department of Public Safety, or Facilities Management are authorized to remove and impound bicycles and bicycle parts (such as wheels) from University property.</li>
+            <li><strong>90-Day Claim Period:</strong> If a bicycle is impounded, the owner has 90 days to claim it from the Department of Property Management (within Facilities Management) and pay any relevant citation, storage, and impoundment fees.</li>
+            <li><strong>Proof of Ownership:</strong> Claimants must provide proof of ownership or a reasonably accurate description of the bicycle and the location of abandonment to retrieve it from University custody. The Department of Public Safety has sole authority to determine the sufficiency of such evidence, and the determination shall not be subject to protest, appeal, or review.</li>
+            <li><strong>Surplus Disposition:</strong> Bicycles not returned to the owner after 90 days will be processed by the University's Surplus Program to be resold, donated, recycled, or treated as solid waste.</li>
+          </ol>
+
+          <div class="callout">
+            <p><strong>Additional Liability Terms:</strong> Abandoned bicycles are subject to impoundment even if parked in a legitimate space. The University of Southern Maine is not responsible for loss or damage to locks or security devices removed for bicycle impoundment or when a rack needs to be moved or disposed of.</p>
+          </div>
+        </section>
+      
+  </main>
+  <footer class="doc-footer">
+    <p>Source: University of Southern Maine, Parking and Transportation Services and Office of Sustainability (Last Updated September 9, 2024; Approved by Cabinet November 13, 2024). Remediated to WCAG 2.2 AA HTML and PDF/UA-2 via the AlloFlow remediation pipeline.</p>
+  </footer>
+</body>
+</html>

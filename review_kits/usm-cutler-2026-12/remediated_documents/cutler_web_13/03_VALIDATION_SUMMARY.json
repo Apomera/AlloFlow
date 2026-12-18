@@ -1,0 +1,47 @@
+{
+  "folder": "cutler_web_13",
+  "title": "MDS-ALS Discharge Record File Specifications",
+  "pages": 4,
+  "sourceUrl": "https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/ALS_DiscFileSpecs.pdf",
+  "sourceLabel": "USM Cutler Institute MDS-ALS Discharge File Specifications (ALS_DiscFileSpecs.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 20123,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "passedChecks": 1262,
+      "failedChecks": 260
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 13512,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 208012,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 44930,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "mathCount": 0,
+    "mathMlAfAttached": 0,
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "document": {
+    "title": "USM Payroll Deduction Authorization: Payment for Tuition and Fees",
+    "department": "Student Financial Services, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/student-financial-services/wp-content/uploads/sites/427/2022/12/payroll-deduction-form_.pdf",
+    "originalPages": 1
+  },
+  "generatedAt": "2026-12-18T19:54:24.913Z",
+  "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 4605,
+      "failedChecks": 56,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "failedSummaries": [
+        {
+          "clause": "Table 5. StructTreeRoot-P",
+          "testNumber": 1,
+          "failedChecks": 50,
+          "description": "StructTreeRoot shall not contain <P>"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Document",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall contain exactly one <Document>"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child, as specified in ISO 32000-2:2020, Annex L and ISO/TS 32005"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Part",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall not contain <Part>"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The Metadata stream as specified in ISO 32000-2:2020, 14.3 in the document catalog dictionary shall contain a dc:title entry"
+        },
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 13260,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCore": {
+    "violations": 0,
+    "passes": 33,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  },
+  "mathAccessibility": {
+    "htmlFormulasRendered": 0,
+    "pdfFormulaAfAttached": 0
+  },
+  "structure": {
+    "sections": 3,
+    "tables": 3
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

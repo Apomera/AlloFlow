@@ -1,0 +1,49 @@
+{
+  "documentTitle": "Training Manual for Maine MDS-RCA and MDS-ALS Assessment Tools (March 2026, Structured Reference Edition)",
+  "sourceUrl": "https://usm.maine.edu/cutler/wp-content/uploads/sites/478/2026/05/MDS_ALS-RCA_Manual_Mar2026-final.pdf",
+  "generatedAt": "2026-12-18T16:35:09.922Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 149,
+  "originalPdfBytes": 1985335,
+  "remediatedPdfBytes": 373030,
+  "accessibleHtmlBytes": 49700,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 756663,
+      "failedChecks": 339,
+      "passedRules": 1721,
+      "failedRules": 6
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 115254,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "ready_for_human_qa",
+    "failCount": 0,
+    "warnCount": 1,
+    "codes": [
+      "warn:long-all-caps-block"
+    ]
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 0,
+    "attachedPdfAfCount": 0
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "document": {
+    "title": "USM 2026-2027 Early College Registration Dates & Deadlines",
+    "sourceUrl": "https://usm.maine.edu/early-college/wp-content/uploads/sites/283/2026/03/USM-Early-College-Deadlines-AY-26-27-1.pdf",
+    "originalPages": 2
+  },
+  "generatedAt": "2026-12-18T20:44:05.086Z",
+  "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 18504,
+      "failedChecks": 86,
+      "passedRules": 1723,
+      "failedRules": 4,
+      "failedSummaries": [
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 82,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 2,
+          "failedChecks": 2,
+          "description": "Any real content within an LI structure element that is not enclosed in an Lbl structure element shall be enclosed in an LBody structure element"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 16049,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCore": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 1,
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  },
+  "structure": {
+    "sections": 2,
+    "tables": 2
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

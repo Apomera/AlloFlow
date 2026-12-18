@@ -1,0 +1,75 @@
+{
+  "document": {
+    "title": "USM Add/Drop and Withdrawal Financial Adjustments Policy: Spring 2027",
+    "affiliation": "University of Southern Maine / University of Maine System",
+    "venue": "USM Student Financial Services (Spring 2027 Policy, 3 pages)",
+    "sourceUrl": "https://usm.maine.edu/student-financial-services/wp-content/uploads/sites/427/2026/10/2720-financial-adjustment-complete-policy.pdf"
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "structure": {
+    "sections": 3,
+    "tables": 5,
+    "pages": 3,
+    "mathExpressionsHtml": 14,
+    "mathMlAfAttached": 14
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 13795,
+      "failedChecks": 42,
+      "passedRules": 1723,
+      "failedRules": 4,
+      "failedSummaries": [
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 36,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "Table 5. Art-content",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "<Art> shall not contain content items"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 2,
+          "failedChecks": 2,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 31140,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2Status": "passed",
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  }
+}

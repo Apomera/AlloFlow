@@ -1,0 +1,46 @@
+{
+  "id": "usm_ops_61",
+  "title": "USM Portland Residential Parking Policy",
+  "shortTitle": "USM Portland Residential Parking Policy",
+  "office": "Parking Services",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/parking-services/wp-content/uploads/sites/382/2024/11/USMPolicy_PortlandResidentialParking.pdf",
+  "generatedAt": "2026-12-18T20:46:03.264Z",
+  "baseline": {
+    "bytes": 95169,
+    "compliant": false,
+    "failedRules": 5,
+    "failedChecks": 15,
+    "passedRules": 1722,
+    "passedChecks": 7386
+  },
+  "remediated": {
+    "htmlBytes": 10483,
+    "pdfBytes": 98265,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 15558,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

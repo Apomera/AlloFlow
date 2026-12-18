@@ -1,0 +1,45 @@
+{
+  "folder": "usm_ops_21",
+  "title": "USM Opioid Overdose Prevention and Awareness Policy (Naloxone)",
+  "pages": 5,
+  "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2025/12/USM-Naloxone-Policy.pdf",
+  "sourceLabel": "USM Opioid Overdose Prevention and Awareness Policy (USM-Naloxone-Policy.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 241152,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "passedChecks": 1183,
+      "failedChecks": 378
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 12056,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 145202,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 29228,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

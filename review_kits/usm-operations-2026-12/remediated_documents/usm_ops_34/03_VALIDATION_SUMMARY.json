@@ -1,0 +1,45 @@
+{
+  "folder": "usm_ops_34",
+  "title": "Use of University Facilities & Grounds Policy",
+  "pages": 17,
+  "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2025/12/USM-Facilities-Grounds-Policy.pdf",
+  "sourceLabel": "USM Use of University Facilities & Grounds Policy (USM-Facilities-Grounds-Policy.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 256444,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1722,
+      "failedRules": 5,
+      "passedChecks": 86195,
+      "failedChecks": 29
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 47490,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 408814,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 134506,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

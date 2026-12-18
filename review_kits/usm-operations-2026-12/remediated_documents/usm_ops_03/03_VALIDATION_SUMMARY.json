@@ -1,0 +1,76 @@
+{
+  "document": {
+    "title": "USM Disability Services Center: Examples of Documentation by Disability",
+    "organization": "University of Southern Maine / University of Maine System Disability Services Center",
+    "sourceUrl": "https://usm.maine.edu/disability-services-center/wp-content/uploads/sites/280/2022/07/Examples-of-Documentation-by-Disability.pdf",
+    "originalPages": 1
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local verification (veraPDF 1.30.2, axe-core, 2-stage QA)",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 1610,
+      "failedChecks": 8,
+      "passedRules": 1721,
+      "failedRules": 6,
+      "failedSummaries": [
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child, as specified in ISO 32000-2:2020, Annex L and ISO/TS 32005"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-P",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "StructTreeRoot shall not contain <P>"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Document",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall contain exactly one <Document>"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Hn",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall not contain <Hn>"
+        },
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-2:2020, 9.9"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 11637,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 31
+  },
+  "comprehensiveQa": {
+    "stage1Fails": [],
+    "stage1Warns": [],
+    "stage2Findings": []
+  }
+}

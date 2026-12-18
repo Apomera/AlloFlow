@@ -1,0 +1,99 @@
+{
+  "document": {
+    "title": "Maine MDS RUG-III Codes (Model Version 5.20 ME for MDS 3.0)",
+    "affiliation": "Catherine Cutler Institute / Muskie School of Public Service, University of Southern Maine",
+    "venue": "Maine MDS Technical Resources, Muskie School / Catherine Cutler Institute, USM (11/03/2010; 3 pages)",
+    "sourceUrl": "https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/RUGIIICategories_MDS30_1.pdf"
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "structure": {
+    "sections": 2,
+    "tables": 1,
+    "pages": 3,
+    "mathExpressionsHtml": 6,
+    "mathMlAfAttached": 6
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 1752,
+      "failedChecks": 883,
+      "passedRules": 1719,
+      "failedRules": 8,
+      "failedSummaries": [
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        },
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        },
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-2:2020, 9.9"
+        },
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.4.5.3.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "All embedded Type 2 CIDFonts in the CIDFont dictionary shall contain a CIDToGIDMap entry that shall be a stream mapping from CIDs to glyph indices or the name Identity, as described in ISO 32000-2:2020, Table 115"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 874,
+          "description": "Content that is not considered real shall be an artifact"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 48404,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 1,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2Status": "passed",
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  }
+}

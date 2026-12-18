@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDS-RCA Header File Specifications (Maine RCF) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 64rem; padding: 2rem 1.25rem 3rem; line-height: 1.55; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.25rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; padding: 0; font-size: 1rem; }
+  .toc ul { columns: 2; column-gap: 1.5rem; margin: 0; padding-left: 1.2rem; }
+  .table-wrap { overflow-x: auto; margin: 1.15rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .details-cell p { margin: 0.2rem 0; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    .toc ul { columns: 1; }
+    table { font-size: 7.5pt; }
+    th, td { padding: 3px 4px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Catherine Cutler Institute / Edmund S. Muskie School of Public Service &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>MDS-RCA Header File Specifications (Maine RCF)</h1>
+  <p class="meta"><strong>Original Publication:</strong> Edmund S. Muskie School of Public Service, University of Southern Maine (March 17, 2004) &middot; 3 pages &middot; 28 fixed-width fields</p>
+  <p class="meta"><strong>Record Layout:</strong> Submission Header Record (Record ID A1; 1,627-byte fixed-width layout)</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ul>
+    <li><a href="#sec-overview">Record Overview</a></li>
+    <li><a href="#sec-fields">Field Specifications (28 fields)</a></li>
+  </ul>
+</nav>
+
+<main id="main-content">
+<section id="sec-overview" aria-labelledby="sec-overview-h">
+  <h2 id="sec-overview-h">Record Overview</h2>
+  <p>This document specifies the fixed-width electronic file submission layout for Maine Residential Care Facility (RCF) Minimum Data Set (MDS-RCA) reporting maintained by the Edmund S. Muskie School of Public Service and Catherine Cutler Institute at the University of Southern Maine. Every record occupies 1,627 bytes, ending with the data terminator character <code>%</code> (byte 1625), Carriage Return <code>ASCII (013)</code> (byte 1626), and Line Feed <code>ASCII (010)</code> (byte 1627).</p>
+  <p>All 28 fields from the original 3-page specification PDF are preserved below with scoped table headers (<code>Order</code>, <code>Field</code>, <code>Picture</code>, <code>Description</code>, <code>Bytes</code>, and <code>Allowed Values, Notes &amp; Edit Rules</code>) for screen-reader navigation.</p>
+</section>
+
+<section id="sec-fields" aria-labelledby="sec-fields-h">
+  <h2 id="sec-fields-h">Field Specifications (28 Fields)</h2>
+  <div class="table-wrap">
+  <table id="tab-1">
+    <caption><strong>Table 1.</strong> Complete MDS-RCA Header File Specifications (Maine RCF) (28 fixed-width fields, bytes 1&ndash;1627).</caption>
+    <thead>
+      <tr>
+        <th scope="col">Order</th>
+        <th scope="col">Field</th>
+        <th scope="col">Picture</th>
+        <th scope="col">Description</th>
+        <th scope="col">Bytes (Len / Start&ndash;End)</th>
+        <th scope="col">Allowed Values, Notes &amp; Edit Rules</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">1</th>
+        <td><code>REC_ID</code></td>
+        <td><code>A2</code></td>
+        <td>Type of Record - header (A1)</td>
+        <td>2 (1&ndash;2)</td>
+        <td class="details-cell"><p><strong>Values:</strong> A1</p></td>
+      </tr>
+<tr>
+        <th scope="row">2</th>
+        <td><code>ST_ID</code></td>
+        <td><code>A9</code></td>
+        <td>Facility Provider Number</td>
+        <td>9 (3&ndash;11)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, no embedded dashes or spaces, any letters must be upper case. + 1st char = pending</p></td>
+      </tr>
+<tr>
+        <th scope="row">3</th>
+        <td><code>FAC_NAME</code></td>
+        <td><code>A30</code></td>
+        <td>Facility Name</td>
+        <td>30 (12&ndash;41)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">4</th>
+        <td><code>FAC_ADDR1</code></td>
+        <td><code>A30</code></td>
+        <td>Facility Address</td>
+        <td>30 (42&ndash;71)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">5</th>
+        <td><code>FAC_ADDR2</code></td>
+        <td><code>A30</code></td>
+        <td>Facility Address 2</td>
+        <td>30 (72&ndash;101)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">6</th>
+        <td><code>FAC_CITY</code></td>
+        <td><code>A20</code></td>
+        <td>Facility City</td>
+        <td>20 (102&ndash;121)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">7</th>
+        <td><code>FAC_STATE</code></td>
+        <td><code>A2</code></td>
+        <td>Facility State</td>
+        <td>2 (122&ndash;123)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, upper case, valid 2 character state code</p></td>
+      </tr>
+<tr>
+        <th scope="row">8</th>
+        <td><code>FAC_ZIP</code></td>
+        <td><code>A11</code></td>
+        <td>Facility Zip</td>
+        <td>11 (124&ndash;134)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid numeric zip code, left justified no embedded dashes or spaces</p></td>
+      </tr>
+<tr>
+        <th scope="row">9</th>
+        <td><code>FAC_CNTCT</code></td>
+        <td><code>A30</code></td>
+        <td>Contact person's name</td>
+        <td>30 (135&ndash;164)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">10</th>
+        <td><code>FAC_PHONE</code></td>
+        <td><code>A10</code></td>
+        <td>Facility Phone Number including Area Code</td>
+        <td>10 (165&ndash;174)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid phone number, Area Code included, no embedded nonnumeric characters</p></td>
+      </tr>
+<tr>
+        <th scope="row">11</th>
+        <td><code>FAC_EXTEN</code></td>
+        <td><code>A5</code></td>
+        <td>Contact person's extension</td>
+        <td>5 (175&ndash;179)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid extension, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">12</th>
+        <td><code>FAC_ID</code></td>
+        <td><code>A9</code></td>
+        <td>Facility federal tax id (EIN)</td>
+        <td>9 (180&ndash;188)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid federal tax ID (EIN), no embedded dashes or spaces</p></td>
+      </tr>
+<tr>
+        <th scope="row">13</th>
+        <td><code>SFW_NAME</code></td>
+        <td><code>A30</code></td>
+        <td>RCA Software Company's name</td>
+        <td>30 (189&ndash;218)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">14</th>
+        <td><code>SFW_ID</code></td>
+        <td><code>A9</code></td>
+        <td>RCA Software Co.'s federal tax id (EIN)</td>
+        <td>9 (219&ndash;227)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid federal tax ID (EIN), no embedded dashes or spaces</p></td>
+      </tr>
+<tr>
+        <th scope="row">15</th>
+        <td><code>SFW_Addr_1</code></td>
+        <td><code>A30</code></td>
+        <td>RCA Software Co.'s address1</td>
+        <td>30 (228&ndash;257)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">16</th>
+        <td><code>SFW_Addr_2</code></td>
+        <td><code>A30</code></td>
+        <td>RCA Software Co.'s address2</td>
+        <td>30 (258&ndash;287)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">17</th>
+        <td><code>SFW_City</code></td>
+        <td><code>A20</code></td>
+        <td>RCA Software Co.'s City</td>
+        <td>20 (288&ndash;307)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">18</th>
+        <td><code>SFW_State</code></td>
+        <td><code>A2</code></td>
+        <td>RCA Software Co.'s State</td>
+        <td>2 (308&ndash;309)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, upper case, valid 2 character state code</p></td>
+      </tr>
+<tr>
+        <th scope="row">19</th>
+        <td><code>SFW_Zip</code></td>
+        <td><code>A11</code></td>
+        <td>RCA Software Co.'s Zip code</td>
+        <td>11 (310&ndash;320)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid numeric zip code, left justified no embedded dashes or spaces</p></td>
+      </tr>
+<tr>
+        <th scope="row">20</th>
+        <td><code>SFW_CNTCT</code></td>
+        <td><code>A30</code></td>
+        <td>RCA Software Co.'s Contact person</td>
+        <td>30 (321&ndash;350)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">21</th>
+        <td><code>SFW_PHONE</code></td>
+        <td><code>A10</code></td>
+        <td>RCA Software Co.'s phone number including Area Code</td>
+        <td>10 (351&ndash;360)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid phone number, Area Code included, no embedded nonnumeric characters</p></td>
+      </tr>
+<tr>
+        <th scope="row">22</th>
+        <td><code>SFW_EXTEN</code></td>
+        <td><code>A5</code></td>
+        <td>RCA Software Co.'s Contact person extension</td>
+        <td>5 (361&ndash;365)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid extension, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">23</th>
+        <td><code>SFW_VERSION</code></td>
+        <td><code>A10</code></td>
+        <td>RCA Software Co.'s version number</td>
+        <td>10 (366&ndash;375)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Left justified, any letters must be upper case</p></td>
+      </tr>
+<tr>
+        <th scope="row">24</th>
+        <td><code>FILE_DT</code></td>
+        <td><code>D</code></td>
+        <td>File Creation Date</td>
+        <td>8 (376&ndash;383)</td>
+        <td class="details-cell"><p><strong>Values:</strong> YYYYMMDD</p><p><strong>Notes:</strong> Valid Date</p></td>
+      </tr>
+<tr>
+        <th scope="row">25</th>
+        <td><code>HDR_FL</code></td>
+        <td><code>A1241</code></td>
+        <td>Blank filler</td>
+        <td>1241 (384&ndash;1624)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Blank filled</p></td>
+      </tr>
+<tr>
+        <th scope="row">26</th>
+        <td><code>DATA_END</code></td>
+        <td><code>A1</code></td>
+        <td>End of data terminator code</td>
+        <td>1 (1625&ndash;1625)</td>
+        <td class="details-cell"><p><strong>Values:</strong> %</p><p><strong>Notes:</strong> Must always equal %</p></td>
+      </tr>
+<tr>
+        <th scope="row">27</th>
+        <td><code>CRG_RTN</code></td>
+        <td><code>A1</code></td>
+        <td>Carriage Return [ASCII (013)]</td>
+        <td>1 (1626&ndash;1626)</td>
+        <td class="details-cell"><p><strong>Values:</strong> ASCII (013)</p><p><strong>Notes:</strong> must always be a carriage return</p></td>
+      </tr>
+<tr>
+        <th scope="row">28</th>
+        <td><code>LN_FD</code></td>
+        <td><code>A1</code></td>
+        <td>Line feed [ASCII (010)]</td>
+        <td>1 (1627&ndash;1627)</td>
+        <td class="details-cell"><p><strong>Values:</strong> ASCII (010)</p><p><strong>Notes:</strong> must always be a line feed</p></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+</main>
+</body>
+</html>

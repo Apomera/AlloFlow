@@ -1,0 +1,46 @@
+{
+  "id": "usm_ops_45",
+  "title": "USM Libraries Gift Policy and Material Donation Guide",
+  "shortTitle": "USM Libraries Gift Policy & Donation Pamphlet",
+  "office": "University Libraries & Learning",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/library/wp-content/uploads/sites/331/2022/07/USM-Library-Gift-Pamphlet-2023.pdf",
+  "generatedAt": "2026-12-18T20:33:15.564Z",
+  "baseline": {
+    "bytes": 259427,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 18,
+    "passedRules": 1721,
+    "passedChecks": 12609
+  },
+  "remediated": {
+    "htmlBytes": 11717,
+    "pdfBytes": 120409,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 18656,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

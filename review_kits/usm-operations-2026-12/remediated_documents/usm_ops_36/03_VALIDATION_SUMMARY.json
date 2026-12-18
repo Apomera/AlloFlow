@@ -1,0 +1,47 @@
+{
+  "folder": "usm_ops_36",
+  "title": "Fieldwork Safety Training Guide (Maine & New England)",
+  "pages": 35,
+  "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2025/06/Fieldwork-Safety-Training-Guide.pdf",
+  "sourceLabel": "USM Safety Management Fieldwork Safety Training Guide (Fieldwork-Safety-Training-Guide.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 482352,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1718,
+      "failedRules": 9,
+      "passedChecks": 125416,
+      "failedChecks": 92
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 72342,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 594852,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 205718,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "violationIds": []
+    },
+    "stage1Status": "ready_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 1,
+    "stage1Findings": [
+      "warn:duplicate-ambiguous-link-text"
+    ],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "folder": "usm_ops_08",
+  "title": "USM Lewiston-Auburn Campus (LAC) Accessibility Map (2024)",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/disability-services-center/wp-content/uploads/sites/280/2024/11/Campus-Map-2024_Accessible_LAC.pdf",
+  "sourceLabel": "USM Disability Services Center Lewiston-Auburn Campus Map (Campus-Map-2024_Accessible_LAC.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 156244,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1724,
+      "failedRules": 3,
+      "passedChecks": 7615,
+      "failedChecks": 4
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 11702,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 144844,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 27896,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

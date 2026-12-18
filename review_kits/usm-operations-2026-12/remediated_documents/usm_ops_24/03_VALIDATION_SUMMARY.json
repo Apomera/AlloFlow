@@ -1,0 +1,71 @@
+{
+  "document": {
+    "title": "USM Policy on the Possession and Use of Defensive Sprays for Self-Defense",
+    "department": "Department of Public Safety, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2025/12/USM-Policy-on-the-Possession-and-Use-of-Defensive-Sprays-for-Self-Defense-Google-Docs-1.pdf",
+    "originalPages": 2
+  },
+  "generatedAt": "2026-12-18T20:07:57.464Z",
+  "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 2871,
+      "failedChecks": 3,
+      "passedRules": 1724,
+      "failedRules": 3,
+      "failedSummaries": [
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "Table 5. Document-content",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "<Document> shall not contain content items"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 9757,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCore": {
+    "violations": 0,
+    "passes": 33,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  },
+  "structure": {
+    "sections": 3,
+    "tables": 1
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

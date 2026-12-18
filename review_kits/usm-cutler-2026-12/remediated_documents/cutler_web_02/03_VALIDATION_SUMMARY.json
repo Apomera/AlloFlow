@@ -1,0 +1,119 @@
+{
+  "document": {
+    "title": "Training Manual for the Minimum Data Set Assessment Tools for Assisted Housing (MDS-AH, v10.08.24)",
+    "organization": "Catherine Cutler Institute, Muskie School of Public Service, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/cutler/wp-content/uploads/sites/478/2024/10/MDS-AH_Manual-v_10.08.24.pdf",
+    "originalPages": 263,
+    "scopeNote": "Structured remediation of the 263-page MDS-AH Training Manual (v10.08.24): complete frontmatter, Table of Contents, and introductory chapters (Pages 1-24) rendered verbatim plus a scoped section-by-section index covering Pages 25-263. Full original 263-page PDF is preserved alongside."
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local verification (veraPDF 1.30.2, axe-core, 2-stage QA)",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 1202707,
+      "failedChecks": 977,
+      "passedRules": 1714,
+      "failedRules": 13,
+      "failedSummaries": [
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 66,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.2.5.28.2",
+          "testNumber": 1,
+          "failedChecks": 145,
+          "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element"
+        },
+        {
+          "clause": "Table 5. L-LBody",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "<L> shall not contain <LBody>"
+        },
+        {
+          "clause": "8.2.5.8",
+          "testNumber": 1,
+          "failedChecks": 183,
+          "description": "Each TOCI in the table of contents shall identify the target of the reference using the Ref entry, either directly on the TOCI structure element itself or on one of its child structure elements"
+        },
+        {
+          "clause": "8.2.5.26",
+          "testNumber": 4,
+          "failedChecks": 1,
+          "description": "Tables shall be regular. Table rows shall have the same number of columns (taking into account column spans)"
+        },
+        {
+          "clause": "8.2.5.14",
+          "testNumber": 1,
+          "failedChecks": 6,
+          "description": "The Note standard structure type shall not be present in conforming documents unless role mapped to a structure element in the PDF 2.0 namespace"
+        },
+        {
+          "clause": "Table 5. LI-Figure",
+          "testNumber": 1,
+          "failedChecks": 6,
+          "description": "<LI> shall not contain <Figure>"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 2,
+          "failedChecks": 370,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "Table 5. TOCI-content",
+          "testNumber": 1,
+          "failedChecks": 183,
+          "description": "<TOCI> shall not contain content items"
+        },
+        {
+          "clause": "8.2.5.26",
+          "testNumber": 3,
+          "failedChecks": 1,
+          "description": "Tables shall be regular. Table rows shall have the same number of columns (taking into account column spans)"
+        },
+        {
+          "clause": "8.4.3",
+          "testNumber": 1,
+          "failedChecks": 12,
+          "description": "In all cases, where real content maps to Unicode PUA values, an ActualText or Alt entry shall be present"
+        },
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 94129,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 37
+  },
+  "comprehensiveQa": {
+    "stage1Fails": [],
+    "stage1Warns": [],
+    "stage2Findings": []
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "folder": "usm_ops_07",
+  "title": "USM Gorham Campus Accessibility Map (2024)",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/disability-services-center/wp-content/uploads/sites/280/2024/11/Campus-Map-2024_Accessible_Gorham.pdf",
+  "sourceLabel": "USM Disability Services Center Gorham Campus Map (Campus-Map-2024_Accessible_Gorham.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 1160675,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1724,
+      "failedRules": 3,
+      "passedChecks": 80318,
+      "failedChecks": 8
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 15659,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 179624,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 46595,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "document": {
+    "title": "USM GRS Enrollment Approval Form",
+    "affiliation": "University of Southern Maine",
+    "venue": "USM Office of Graduate Studies (1 page)",
+    "sourceUrl": "https://usm.maine.edu/graduate-studies/wp-content/uploads/sites/307/2023/04/GRS-Enrollment-Fillable-Form.pdf"
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "structure": {
+    "sections": 3,
+    "tables": 3,
+    "pages": 1,
+    "mathExpressionsHtml": 0,
+    "mathMlAfAttached": 0
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 6268,
+      "failedChecks": 77,
+      "passedRules": 1716,
+      "failedRules": 11,
+      "failedSummaries": [
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-2:2020, 9.9"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 6,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child, as specified in ISO 32000-2:2020, Annex L and ISO/TS 32005"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Document",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall contain exactly one <Document>"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Figure",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "StructTreeRoot shall not contain <Figure>"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "Table 5. StructTreeRoot-Sect",
+          "testNumber": 1,
+          "failedChecks": 4,
+          "description": "StructTreeRoot shall not contain <Sect>"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 19,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.10.1",
+          "testNumber": 1,
+          "failedChecks": 21,
+          "description": "Each widget annotation shall be enclosed by a Form structure element unless the widget annotation is an artifact"
+        },
+        {
+          "clause": "8.10.2.3",
+          "testNumber": 1,
+          "failedChecks": 21,
+          "description": "If a label for a widget annotation is not present, a Contents entry shall be provided to supply description and context for the widget"
+        },
+        {
+          "clause": "8.4.5.8",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The Font dictionary of all fonts shall define the map of all used character codes to Unicode values, either via a ToUnicode entry, or other mechanisms as defined in ISO 14289-2, 8.4.5.8"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 14269,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2Status": "passed",
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "usm_ops_44",
+  "title": "USM President Jacqueline Edmondson Direct Reports Organizational Chart",
+  "shortTitle": "USM President Direct Reports Org Chart (Jan 2026)",
+  "office": "Campus Human Resource Services / Office of the President",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/campus-human-resource-services/wp-content/uploads/sites/235/2022/07/USM-President-Edmondson-Direct-Reports-Org.-Chart-01.30.2026-3-1.pdf",
+  "generatedAt": "2026-12-18T20:32:48.390Z",
+  "baseline": {
+    "bytes": 1060936,
+    "compliant": false,
+    "failedRules": 4,
+    "failedChecks": 4433,
+    "passedRules": 1723,
+    "passedChecks": 27270
+  },
+  "remediated": {
+    "htmlBytes": 17861,
+    "pdfBytes": 179673,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 45876,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

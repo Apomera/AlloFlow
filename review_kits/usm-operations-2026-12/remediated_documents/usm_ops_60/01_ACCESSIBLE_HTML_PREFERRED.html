@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Use USM Carpool Spaces</title>
+  <style>
+  :root {
+    --ink: #111827;
+    --muted: #374151;
+    --accent: #003366;
+    --accent-soft: #eff6ff;
+    --border: #cbd5e1;
+    --bg: #ffffff;
+    --row-alt: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 16px; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem 2.5rem;
+  }
+  a.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--accent);
+    color: #ffffff;
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; }
+  a { color: #004488; text-decoration: underline; }
+  a:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  header.doc-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 0.35rem;
+  }
+  h1 { font-size: 1.85rem; line-height: 1.25; margin: 0 0 0.5rem; color: var(--accent); }
+  h2 { font-size: 1.35rem; line-height: 1.3; margin: 1.75rem 0 0.65rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+  h3 { font-size: 1.1rem; line-height: 1.35; margin: 1.2rem 0 0.45rem; color: #1e3a5f; }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 0.95rem 1.35rem; padding: 0; }
+  li { margin-bottom: 0.35rem; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.5rem 1.25rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.94rem;
+  }
+  .meta-grid p { margin: 0; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 0.85rem 1rem;
+    margin: 1rem 0 1.25rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.85rem 0 1.35rem;
+    font-size: 0.94rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.65rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  figure {
+    margin: 1rem 0 1.35rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #f8fafc;
+  }
+  figcaption {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+  footer.doc-footer {
+    margin-top: 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    a.skip-link { display: none; }
+    tr, .callout, figure { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="doc-header">
+    <p class="eyebrow">University of Southern Maine | Office of Sustainability & Parking Services</p>
+    <h1>How to Use USM Carpool Spaces</h1>
+    <p>Complete step-by-step instructions for registering Driver and Rider-Only Carpool Passes in the ParkEngage portal, printing scannable QR codes, and displaying passes on campus (Version 3).</p>
+    
+        <div class="meta-grid">
+          <p><strong>Portal:</strong> <a href="https://customerportal.parkengage.com/usm">USM ParkEngage Customer Portal</a></p>
+          <p><strong>Emergency Ride Home:</strong> <a href="https://gomaine.org/">Go Maine Commuter Program</a></p>
+          <p><strong>Source Format:</strong> 14-slide instructional presentation converted to linear accessible workflow</p>
+        </div>
+  </header>
+  <main id="main-content">
+    
+        <section aria-labelledby="annual-registration">
+          <h2 id="annual-registration">Step 1: Register Annually in the ParkEngage Portal (Slides 1 to 3)</h2>
+          <ul>
+            <li>Sign in or create an account in the <a href="https://customerportal.parkengage.com/usm">USM ParkEngage Parking Portal</a>.</li>
+            <li>This is the same portal that students, staff, and faculty use to acquire their motor vehicle parking permit allowing them to park on campus.</li>
+            <li>Even if you do not own a vehicle or do not plan to register a vehicle, you still use this portal to obtain your Rider-Only Carpool Pass. You will not need to enter vehicle information in that case.</li>
+          </ul>
+          <div class="callout">
+            <p><strong>Choosing Your Registration Path:</strong></p>
+            <ul>
+              <li><strong>Drivers registering a new parking permit:</strong> Follow Step 2A below (Slides 4 to 6). Note that registering as a driver with your vehicle also allows you to use your pass as a rider carpool pass when riding as a passenger with another driver.</li>
+              <li><strong>Drivers who already bought a regular parking permit:</strong> Follow Step 2B below (Slides 7 to 8) to toggle Carpool Access on.</li>
+              <li><strong>Passengers who will not register a vehicle:</strong> Follow Step 2C below (Slides 9 to 12) for a free Rider-Only Carpool Pass.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="driver-new-permit">
+          <h2 id="driver-new-permit">Step 2A: Adding Carpool Privileges When Buying a Regular Permit (Slides 4 to 6)</h2>
+          <ol>
+            <li><strong>Select Permit Category and Type (Slide 4):</strong> Make a selection under <em>Permit Category</em>, then select your desired regular parking permit under <em>Permit Type</em>.</li>
+            <li><strong>Add Carpool Access (Slide 4):</strong> Select <em>Carpool Access</em> under <em>Permit Services</em> to add the carpool privilege, fill out the remaining fields on the screen, and select <em>Next</em>.</li>
+            <li><strong>Enter Account Information (Slide 5):</strong> Fill out your personal information on the <em>Account Information</em> page, then select <em>Next</em>.</li>
+            <li><strong>Confirm Details and Checkout (Slide 6):</strong> Confirm your details on the <em>Confirm Your Details</em> page. Your regular parking permit cost will appear here (unless you are a USM student obtaining a non-premium permit). There is no cost specifically for the carpool pass, which is a free add-on.</li>
+            <li><strong>Save Registration Number (Slide 6):</strong> Select <em>Next</em> to proceed to payment and checkout. On the confirmation page, record your registration number for safekeeping, then proceed to Step 3 to print your pass.</li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="driver-existing-permit">
+          <h2 id="driver-existing-permit">Step 2B: Adding Carpool Privileges to an Existing Permit (Slides 7 to 8)</h2>
+          <ol>
+            <li><strong>Log In (Slide 7):</strong> Sign in to the <a href="https://customerportal.parkengage.com/usm">USM ParkEngage Parking Portal</a>.</li>
+            <li><strong>Open Permit Account (Slide 8):</strong> Select <em>Permit Account</em> in the left-hand navigation if it is not already selected.</li>
+            <li><strong>Toggle Carpool Access On (Slide 8):</strong> On the right-hand side of the screen, toggle <em>Carpool Access</em> on. Confirm that the status immediately reads <em>carpool access added</em>. If it reads <em>carpool access removed</em>, toggle it back on.</li>
+            <li><strong>Print Your Pass:</strong> Proceed to Step 3 below to download and print your QR code pass.</li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="rider-only">
+          <h2 id="rider-only">Step 2C: Obtaining a Rider-Only Carpool Pass (Slides 9 to 12)</h2>
+          <ol>
+            <li><strong>Select Permit Category and Rider-Only Type (Slide 9):</strong> First, select your <em>Permit Category</em>. Then, select <em>Carpool Rider Only</em> under <em>Permit Type</em>.</li>
+            <li><strong>Enter Campus ID (Slide 10):</strong> Upon selecting <em>Carpool Rider Only</em>, the Vehicle Information fields disappear. Fill in your Student, Staff, or Faculty ID and click <em>Next</em> to proceed.</li>
+            <li><strong>Create Account Information (Slide 11):</strong> Fill out your personal information on the <em>Account Information</em> page, create a password, and select <em>Next</em>.</li>
+            <li><strong>Verify $0.00 Cost and Submit (Slide 12):</strong> Confirm that the total cost is <strong>$0.00</strong>, click <em>Submit</em>, and record your permit number on the next screen for safekeeping.</li>
+          </ol>
+          <p>Remember that a Rider-Only Carpool Pass provides carpool riding privileges so the driver can park in carpool-only spaces on campus. The driver must still have purchased a regular USM parking permit and added carpool privileges to their permit.</p>
+        </section>
+
+        <section aria-labelledby="print-and-park">
+          <h2 id="print-and-park">Step 3: Printing and Displaying Your Carpool Pass (Slides 13 to 14)</h2>
+          <h3>How to Print Your Pass (Slide 13)</h3>
+          <ol>
+            <li>Log in to your account on the <a href="https://customerportal.parkengage.com/usm">USM ParkEngage Parking Portal</a>.</li>
+            <li>Select <em>Permit Account</em> in the left-hand column if it is not already selected.</li>
+            <li>Click <em>Download QR</em>, print the pass, and place it on the dashboard of the vehicle you are carpooling in. It must be scannable by a parking enforcer, who can look up your credentials to verify your carpool pass privilege.</li>
+            <li>Your carpool pass uses the same QR code as your regular parking permit.</li>
+          </ol>
+
+          <h3>When Parking in a Carpool Pass Spot (Slide 14)</h3>
+          <figure aria-label="Diagram of a vehicle dashboard viewed through the windshield showing two separate printed QR carpool passes placed side by side so an enforcer can scan both from outside the vehicle">
+            <p><strong>Dashboard Display Layout:</strong> Place the 1st Person's Printed QR Pass and the 2nd Person's Printed QR Pass side by side on the dashboard, close enough to the windshield for both QR codes to be scanned from outside the vehicle.</p>
+            <figcaption>Text equivalent of Slide 14 dashboard illustration (original photo credited to <a href="https://commons.wikimedia.org/wiki/File:Vintage_car_dashboard_%28Unsplash%29.jpg">Wikimedia Commons Vintage Car Dashboard</a> under <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0 1.0 Universal Public Domain Dedication</a>).</figcaption>
+          </figure>
+          <ul>
+            <li>Place your printed pass on the dashboard of the vehicle, close enough to the windshield to be scanned by an enforcer outside the vehicle.</li>
+            <li>The person carpooling with you must also place their printed pass on the dashboard.</li>
+            <li>The two passes displayed must belong to two different people.</li>
+            <li>Two people must arrive in the vehicle together when parking. If one person needs to find an alternate ride home later, that is permitted.</li>
+            <li>If you have an emergency and must leave before the other carpooler, you may be eligible for reimbursed taxi or rideshare rides home through the <a href="https://gomaine.org/">Go Maine Emergency Ride Home Program</a> if you regularly log trips using the Go Maine app. The reimbursement program is not administered by the University; contact Go Maine directly for program details.</li>
+          </ul>
+        </section>
+      
+  </main>
+  <footer class="doc-footer">
+    <p>Source: University of Southern Maine, Office of Sustainability in Collaboration with Parking Services (Version 3, September 2024). Remediated to WCAG 2.2 AA HTML and PDF/UA-2 via the AlloFlow remediation pipeline.</p>
+  </footer>
+</body>
+</html>

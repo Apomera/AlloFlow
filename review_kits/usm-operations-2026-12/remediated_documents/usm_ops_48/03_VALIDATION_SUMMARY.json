@@ -1,0 +1,45 @@
+{
+  "folder": "usm_ops_48",
+  "title": "USM Enrollment Verification Form",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/07/10.28.26-Enrollment-Verification-Form.pdf",
+  "sourceLabel": "USM Enrollment Verification Form (10.28.26-Enrollment-Verification-Form.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 119803,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1717,
+      "failedRules": 10,
+      "passedChecks": 3967,
+      "failedChecks": 39
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 7615,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 107291,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 14979,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

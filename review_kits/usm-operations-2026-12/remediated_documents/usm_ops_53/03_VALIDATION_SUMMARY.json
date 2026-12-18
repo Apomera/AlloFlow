@@ -1,0 +1,106 @@
+{
+  "document": {
+    "title": "UMS Early College Application Status Flow: Understanding Your Application Status",
+    "sourceUrl": "https://www.maine.edu/early-college/wp-content/uploads/sites/203/2026/07/EC_Application_Status_Flow_Accessible.pdf",
+    "originalPages": 1
+  },
+  "generatedAt": "2026-12-18T20:44:28.638Z",
+  "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 13254,
+      "failedChecks": 40,
+      "passedRules": 1718,
+      "failedRules": 9,
+      "failedSummaries": [
+        {
+          "clause": "5",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms"
+        },
+        {
+          "clause": "Table 5. Sect-Span",
+          "testNumber": 1,
+          "failedChecks": 14,
+          "description": "<Sect> shall not contain <Span>"
+        },
+        {
+          "clause": "8.9.4.2",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "Where an annotation has a Contents entry and the directly enclosing structure element has an Alt entry, the values of Alt and Contents shall be identical"
+        },
+        {
+          "clause": "8.2.5.20",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "A link annotation and its associated content shall be enclosed in either a Link or Reference structure element"
+        },
+        {
+          "clause": "Table 5. Hn-Hn",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "<Hn> shall not contain <Hn>"
+        },
+        {
+          "clause": "Table 5. Document-Span",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "<Document> shall not contain <Span>"
+        },
+        {
+          "clause": "5",
+          "testNumber": 5,
+          "failedChecks": 1,
+          "description": "The value of \"pdfuaid:rev\" shall be \"2024\""
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 16,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 22046,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCore": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  },
+  "structure": {
+    "sections": 4,
+    "tables": 3
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

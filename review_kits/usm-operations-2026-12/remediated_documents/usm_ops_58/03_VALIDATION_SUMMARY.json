@@ -1,0 +1,46 @@
+{
+  "id": "usm_ops_58",
+  "title": "USM Bicycle Policy",
+  "shortTitle": "USM Bicycle Policy (Cabinet Approved Nov 2024)",
+  "office": "Parking and Transportation Services / Office of Sustainability",
+  "pages": 4,
+  "sourceUrl": "https://usm.maine.edu/parking-transportation/wp-content/uploads/sites/379/2024/11/Bike-Policy-Final-11-13-24-Appr-by-Cabinet_Acc.pdf",
+  "generatedAt": "2026-12-18T20:45:44.567Z",
+  "baseline": {
+    "bytes": 141833,
+    "compliant": false,
+    "failedRules": 4,
+    "failedChecks": 19,
+    "passedRules": 1723,
+    "passedChecks": 18483
+  },
+  "remediated": {
+    "htmlBytes": 14484,
+    "pdfBytes": 121246,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 20538,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

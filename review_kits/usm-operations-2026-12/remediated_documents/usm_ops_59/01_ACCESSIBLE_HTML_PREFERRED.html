@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>USM Carpool Policy</title>
+  <style>
+  :root {
+    --ink: #111827;
+    --muted: #374151;
+    --accent: #003366;
+    --accent-soft: #eff6ff;
+    --border: #cbd5e1;
+    --bg: #ffffff;
+    --row-alt: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 16px; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 1.75rem 1.5rem 2.5rem;
+  }
+  a.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--accent);
+    color: #ffffff;
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; }
+  a { color: #004488; text-decoration: underline; }
+  a:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  header.doc-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 0.35rem;
+  }
+  h1 { font-size: 1.85rem; line-height: 1.25; margin: 0 0 0.5rem; color: var(--accent); }
+  h2 { font-size: 1.35rem; line-height: 1.3; margin: 1.75rem 0 0.65rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+  h3 { font-size: 1.1rem; line-height: 1.35; margin: 1.2rem 0 0.45rem; color: #1e3a5f; }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 0.95rem 1.35rem; padding: 0; }
+  li { margin-bottom: 0.35rem; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.5rem 1.25rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.94rem;
+  }
+  .meta-grid p { margin: 0; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 0.85rem 1rem;
+    margin: 1rem 0 1.25rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.85rem 0 1.35rem;
+    font-size: 0.94rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.65rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  figure {
+    margin: 1rem 0 1.35rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #f8fafc;
+  }
+  figcaption {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+  footer.doc-footer {
+    margin-top: 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    a.skip-link { display: none; }
+    tr, .callout, figure { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="doc-header">
+    <p class="eyebrow">University of Southern Maine | Parking and Transportation Services</p>
+    <h1>USM Carpool Policy</h1>
+    <p>Eligibility, carpool-only parking space requirements, Driver and Rider-Only Carpool Passes, QR display rules, and program costs across Portland and Gorham campuses.</p>
+    
+        <div class="meta-grid">
+          <p><strong>Last Updated:</strong> September 7, 2024</p>
+          <p><strong>Campuses Covered:</strong> Portland and Gorham (designated Carpool Parking spaces)</p>
+          <p><strong>Carpool Pass Cost:</strong> Free add-on (valid USM motor vehicle parking permit still required for vehicle)</p>
+        </div>
+  </header>
+  <main id="main-content">
+    
+        <section aria-labelledby="carpool-def">
+          <h2 id="carpool-def">Carpool Definition</h2>
+          <p>Carpooling, also known as ridesharing, is the process of taking a trip by motor vehicle with more than one person in the vehicle. It applies to any street-legal motor vehicle in the context of this policy, including cars, trucks, vans, or motorcycles. It does not apply to bicycles or scooters.</p>
+        </section>
+
+        <section aria-labelledby="carpool-platform">
+          <h2 id="carpool-platform">Carpool Matching Platform</h2>
+          <p>The University does not have a private rideshare matching platform. Students, staff, faculty, affiliates, and visitors may choose to use <a href="https://gomaine.org/">Go Maine Rideshare Matching Service</a> if they would like to, which is a free service currently run by the Maine Department of Transportation (MaineDOT) and the Maine Turnpike Authority. All external rideshare matching services, such as Go Maine and others, are not overseen by the University, and the risk of participating in them falls upon the individual person choosing to participate.</p>
+        </section>
+
+        <section aria-labelledby="carpool-spaces">
+          <h2 id="carpool-spaces">Carpool-Only Spaces</h2>
+          <p>The University has carpool-only spaces across the Portland and Gorham campuses in convenient locations to incentivize more people to carpool. These spaces are designated by Carpool Parking signs.</p>
+          <p>In order to park in a carpool space without being issued a citation, the following rules must be followed:</p>
+          <ul>
+            <li>Only vehicles with two or more students, faculty, or staff may park in these spaces. Non-University affiliated people may carpool in the same vehicle, but do not count toward the two-person minimum.</li>
+            <li>Two current, valid Carpool Passes must be displayed in the vehicle to avoid citation (both should be displayed on the dashboard with the QR code close enough to the windshield to be scanned from the outside).</li>
+            <li>The two Carpool Passes must belong to two different people.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="carpool-passes">
+          <h2 id="carpool-passes">Carpool Passes</h2>
+          <p>Carpool Passes on their own are not considered full Vehicle Parking Permits. Rather, they are only used for the purpose of utilizing a carpool-only space after the driver has already acquired a Parking Permit allowing them to be in the parking lot or parking garage in the first place.</p>
+          <p>There are two types of Carpool Passes, both of which can be applied for through the <a href="https://customerportal.parkengage.com/usm">USM ParkEngage Parking Management Portal</a> (the same system used to acquire normal parking permits):</p>
+
+          <table>
+            <caption>Comparison of USM Carpool Pass Types</caption>
+            <thead>
+              <tr>
+                <th scope="col">Pass Type</th>
+                <th scope="col">Intended User and Eligibility</th>
+                <th scope="col">Relationship to Vehicle Parking Permit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Driver Carpool Pass</th>
+                <td>Students, staff, or faculty who want to carpool with their vehicle at least some of the time and hold a current, valid USM Parking Permit.</td>
+                <td>Acquired during or after purchasing a regular Parking Permit; shares the same permit number and QR code as the Parking Permit.</td>
+              </tr>
+              <tr>
+                <th scope="row">Rider-Only Carpool Pass</th>
+                <td>Students, staff, or faculty who want to carpool and either (1) do not have and do not plan to buy a USM motor vehicle parking permit in the current academic year, or (2) do not own a motor vehicle.</td>
+                <td>Does not allow parking on its own; must be displayed on the dashboard alongside a valid Parking Permit and Driver Carpool Pass.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout">
+            <p><strong>Printed QR Code Requirement:</strong> After registering for a Driver Carpool Pass or Rider-Only Carpool Pass, a copy of the QR code representing it must be printed from the parking management system and displayed on the vehicle dashboard when parking in designated carpool spaces on campus. Failure to do so will be considered a parking violation, even if the individual(s) hold a valid virtual pass.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="carpool-cost">
+          <h2 id="carpool-cost">Cost to Participate</h2>
+          <p>There is no cost to acquire either of the Carpool Pass types. However, a motor vehicle parking permit is required to park on campus regardless of carpool status, and that cost varies between students, staff, and faculty, as well as the specific permits purchased. See the <a href="https://usm.maine.edu/parking-services/">USM Parking Services Website</a> for current rates.</p>
+        </section>
+      
+  </main>
+  <footer class="doc-footer">
+    <p>Source: University of Southern Maine, Parking and Transportation Services (Last Updated September 7, 2024; Approved by Cabinet). Remediated to WCAG 2.2 AA HTML and PDF/UA-2 via the AlloFlow remediation pipeline.</p>
+  </footer>
+</body>
+</html>

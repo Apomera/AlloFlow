@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDS-RCA Discharge Tracking File Specifications (Maine RCF) (Accessible Rebuild)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 64rem; padding: 2rem 1.25rem 3rem; line-height: 1.55; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .doc-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.45rem; }
+  h2 { font-size: 1.25rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 2rem; }
+  .meta { font-size: 0.92rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; padding: 0; font-size: 1rem; }
+  .toc ul { columns: 2; column-gap: 1.5rem; margin: 0; padding-left: 1.2rem; }
+  .table-wrap { overflow-x: auto; margin: 1.15rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .details-cell p { margin: 0.2rem 0; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; font-size: 9.5pt; }
+    .toc ul { columns: 1; }
+    table { font-size: 7.5pt; }
+    th, td { padding: 3px 4px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="doc-header">
+  <p class="kicker">University of Southern Maine &middot; Catherine Cutler Institute / Edmund S. Muskie School of Public Service &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>MDS-RCA Discharge Tracking File Specifications (Maine RCF)</h1>
+  <p class="meta"><strong>Original Publication:</strong> Edmund S. Muskie School of Public Service, University of Southern Maine (March 17, 2004) &middot; 8 pages &middot; 62 fixed-width fields</p>
+  <p class="meta"><strong>Record Layout:</strong> Discharge Tracking Record (Record IDs D1 active, X1 inactivation; 1,627-byte fixed-width layout)</p>
+</header>
+
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ul>
+    <li><a href="#sec-overview">Record Overview</a></li>
+    <li><a href="#sec-fields">Field Specifications (62 fields)</a></li>
+  </ul>
+</nav>
+
+<main id="main-content">
+<section id="sec-overview" aria-labelledby="sec-overview-h">
+  <h2 id="sec-overview-h">Record Overview</h2>
+  <p>This document specifies the fixed-width electronic file submission layout for Maine Residential Care Facility (RCF) Minimum Data Set (MDS-RCA) reporting maintained by the Edmund S. Muskie School of Public Service and Catherine Cutler Institute at the University of Southern Maine. Every record occupies 1,627 bytes, ending with the data terminator character <code>%</code> (byte 1625), Carriage Return <code>ASCII (013)</code> (byte 1626), and Line Feed <code>ASCII (010)</code> (byte 1627).</p>
+  <p>All 62 fields from the original 8-page specification PDF are preserved below with scoped table headers (<code>Order</code>, <code>Field</code>, <code>Picture</code>, <code>Description</code>, <code>Bytes</code>, and <code>Allowed Values, Notes &amp; Edit Rules</code>) for screen-reader navigation.</p>
+</section>
+
+<section id="sec-fields" aria-labelledby="sec-fields-h">
+  <h2 id="sec-fields-h">Field Specifications (62 Fields)</h2>
+  <div class="table-wrap">
+  <table id="tab-1">
+    <caption><strong>Table 1.</strong> Complete MDS-RCA Discharge Tracking File Specifications (Maine RCF) (62 fixed-width fields, bytes 1&ndash;1627).</caption>
+    <thead>
+      <tr>
+        <th scope="col">Order</th>
+        <th scope="col">Field</th>
+        <th scope="col">Picture</th>
+        <th scope="col">Description</th>
+        <th scope="col">Bytes (Len / Start&ndash;End)</th>
+        <th scope="col">Allowed Values, Notes &amp; Edit Rules</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">1</th>
+        <td><code>rec_id</code></td>
+        <td><code>A2</code></td>
+        <td>Record Indentifier</td>
+        <td>2 (1&ndash;2)</td>
+        <td class="details-cell"><p><strong>Values:</strong> D1, X1</p><p><strong>Notes:</strong> REQUIRED. D1 indicates an active discharge record. X1 indicates it is a correction request form to inactivate a record.</p><p><strong>Edits:</strong> If rec_id = X1 then AT2 = 2. If AT2 = 1 or AT2 is blank, then rec_id &lt;&gt; X1.</p></td>
+      </tr>
+<tr>
+        <th scope="row">2</th>
+        <td><code>AA1a</code></td>
+        <td><code>A12</code></td>
+        <td>First name</td>
+        <td>12 (3&ndash;14)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">3</th>
+        <td><code>AA1b</code></td>
+        <td><code>A1</code></td>
+        <td>Middle initial</td>
+        <td>1 (15&ndash;15)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">4</th>
+        <td><code>AA1c</code></td>
+        <td><code>A18</code></td>
+        <td>Last name</td>
+        <td>18 (16&ndash;33)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">5</th>
+        <td><code>AA1d</code></td>
+        <td><code>A3</code></td>
+        <td>Name suffix</td>
+        <td>3 (34&ndash;36)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">6</th>
+        <td><code>AA2</code></td>
+        <td><code>A1</code></td>
+        <td>Gender</td>
+        <td>1 (37&ndash;37)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 1,2,-</p></td>
+      </tr>
+<tr>
+        <th scope="row">7</th>
+        <td><code>AA3</code></td>
+        <td><code>A8</code></td>
+        <td>Birthdate</td>
+        <td>8 (38&ndash;45)</td>
+        <td class="details-cell"><p><strong>Values:</strong> yyyymmdd</p><p><strong>Notes:</strong> Valid date</p><p><strong>Edits:</strong> Birthdate (D1_3) must be equal to or less than today, date of entry (D2_1) and discharge date (D3_2).</p></td>
+      </tr>
+<tr>
+        <th scope="row">8</th>
+        <td><code>AA4</code></td>
+        <td><code>A1</code></td>
+        <td>Race</td>
+        <td>1 (46&ndash;46)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 1 thru 6,-</p></td>
+      </tr>
+<tr>
+        <th scope="row">9</th>
+        <td><code>AA5a</code></td>
+        <td><code>A9</code></td>
+        <td>Social Security</td>
+        <td>9 (47&ndash;55)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid SSN, no spaces or special characters, REQUIRED</p></td>
+      </tr>
+<tr>
+        <th scope="row">10</th>
+        <td><code>AA5b</code></td>
+        <td><code>A12</code></td>
+        <td>Medicare number</td>
+        <td>12 (56&ndash;67)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid Medicare number, no spaces or special characters, "C" left Justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">11</th>
+        <td><code>AA6a</code></td>
+        <td><code>A30</code></td>
+        <td>Facility name</td>
+        <td>30 (68&ndash;97)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">12</th>
+        <td><code>AA6b</code></td>
+        <td><code>A9</code></td>
+        <td>Facility provider no.</td>
+        <td>9 (98&ndash;106)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> REQUIRED, left justified with trailing blanks, no hyphens, spaces or special characters.</p></td>
+      </tr>
+<tr>
+        <th scope="row">13</th>
+        <td><code>AA7</code></td>
+        <td><code>A9</code></td>
+        <td>MaineCare number</td>
+        <td>9 (107&ndash;115)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid Medicaid number, "+" or "N" left justified.</p></td>
+      </tr>
+<tr>
+        <th scope="row">14</th>
+        <td><code>AA8</code></td>
+        <td><code>A8</code></td>
+        <td>Signature Completion date</td>
+        <td>8 (116&ndash;123)</td>
+        <td class="details-cell"><p><strong>Values:</strong> yyyymmdd</p><p><strong>Notes:</strong> Valid date</p></td>
+      </tr>
+<tr>
+        <th scope="row">15</th>
+        <td><code>D1_f</code></td>
+        <td><code>A12</code></td>
+        <td>First name (D1_1a)</td>
+        <td>12 (124&ndash;135)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">16</th>
+        <td><code>D1_m</code></td>
+        <td><code>A1</code></td>
+        <td>Middle initial ((D1_1b)</td>
+        <td>1 (136&ndash;136)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">17</th>
+        <td><code>D1_l</code></td>
+        <td><code>A18</code></td>
+        <td>Last name ((D1_1c)</td>
+        <td>18 (137&ndash;154)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">18</th>
+        <td><code>D1_s</code></td>
+        <td><code>A3</code></td>
+        <td>Name suffix (D1_1d)</td>
+        <td>3 (155&ndash;157)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">19</th>
+        <td><code>D1_2</code></td>
+        <td><code>A1</code></td>
+        <td>Gender</td>
+        <td>1 (158&ndash;158)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 1,2,-</p></td>
+      </tr>
+<tr>
+        <th scope="row">20</th>
+        <td><code>D1_3</code></td>
+        <td><code>A8</code></td>
+        <td>Birthdate</td>
+        <td>8 (159&ndash;166)</td>
+        <td class="details-cell"><p><strong>Values:</strong> yyyymmdd</p><p><strong>Notes:</strong> Valid date</p><p><strong>Edits:</strong> Birthdate (D1_3) must be equal to or less than today, date of entry (D2_1) and discharge date (D3_2).</p></td>
+      </tr>
+<tr>
+        <th scope="row">21</th>
+        <td><code>D1_4</code></td>
+        <td><code>A1</code></td>
+        <td>Race</td>
+        <td>1 (167&ndash;167)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 1 thru 6,-</p></td>
+      </tr>
+<tr>
+        <th scope="row">22</th>
+        <td><code>D1_5a</code></td>
+        <td><code>A9</code></td>
+        <td>Social Security</td>
+        <td>9 (168&ndash;176)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid SSN, no spaces or special characters, REQUIRED</p></td>
+      </tr>
+<tr>
+        <th scope="row">23</th>
+        <td><code>D1_5b</code></td>
+        <td><code>A12</code></td>
+        <td>Medicare number</td>
+        <td>12 (177&ndash;188)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid Medicare number, no spaces or special characters, "C" left Justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">24</th>
+        <td><code>D1_6a</code></td>
+        <td><code>A30</code></td>
+        <td>Facility name</td>
+        <td>30 (189&ndash;218)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified</p></td>
+      </tr>
+<tr>
+        <th scope="row">25</th>
+        <td><code>D1_6b</code></td>
+        <td><code>A9</code></td>
+        <td>Facility provider no.</td>
+        <td>9 (219&ndash;227)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> REQUIRED, left justified with trailing blanks, no hyphens, spaces or special characters.</p></td>
+      </tr>
+<tr>
+        <th scope="row">26</th>
+        <td><code>D1_7</code></td>
+        <td><code>A9</code></td>
+        <td>MaineCare number</td>
+        <td>9 (228&ndash;236)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid MaineCare number, "+" or "N" left justified.</p></td>
+      </tr>
+<tr>
+        <th scope="row">27</th>
+        <td><code>D1_8</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for assessment</td>
+        <td>1 (237&ndash;237)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 6,7</p></td>
+      </tr>
+<tr>
+        <th scope="row">28</th>
+        <td><code>D2_1</code></td>
+        <td><code>A8</code></td>
+        <td>Date of entry</td>
+        <td>8 (238&ndash;245)</td>
+        <td class="details-cell"><p><strong>Values:</strong> yyyymmdd</p><p><strong>Notes:</strong> Valid date</p><p><strong>Edits:</strong> Date of entry (D2_1) must be less than or equal to discharge date (D3_2).</p></td>
+      </tr>
+<tr>
+        <th scope="row">29</th>
+        <td><code>D2_2</code></td>
+        <td><code>A1</code></td>
+        <td>Admitted from at entry</td>
+        <td>1 (246&ndash;246)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 1 thru 8,-</p><p><strong>Notes:</strong> When 8, enter specific in D2_2oth field</p></td>
+      </tr>
+<tr>
+        <th scope="row">30</th>
+        <td><code>D2_2oth</code></td>
+        <td><code>A15</code></td>
+        <td>Admitted from other (specify)</td>
+        <td>15 (247&ndash;261)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified, Only entered when D2_2=8</p></td>
+      </tr>
+<tr>
+        <th scope="row">31</th>
+        <td><code>D3_1</code></td>
+        <td><code>A1</code></td>
+        <td>Discharge status</td>
+        <td>1 (262&ndash;262)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 1 thru 9,-</p><p><strong>Notes:</strong> When D3_1oth = 3, 4 or 9, enter specific in D3_1oth</p></td>
+      </tr>
+<tr>
+        <th scope="row">32</th>
+        <td><code>D3_1oth</code></td>
+        <td><code>A15</code></td>
+        <td>Discharge status (specify)</td>
+        <td>15 (263&ndash;277)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified, only entered when d3_1oth = 3,4, or 9</p></td>
+      </tr>
+<tr>
+        <th scope="row">33</th>
+        <td><code>D3_2</code></td>
+        <td><code>A8</code></td>
+        <td>Discharge date</td>
+        <td>8 (278&ndash;285)</td>
+        <td class="details-cell"><p><strong>Values:</strong> yyyymmdd</p><p><strong>Notes:</strong> Valid date</p><p><strong>Edits:</strong> Discharge date (D3_2) must be greater than or equal to date of entry (D2_1), and birthdate (D1_3).</p></td>
+      </tr>
+<tr>
+        <th scope="row">34</th>
+        <td><code>D3_3</code></td>
+        <td><code>A8</code></td>
+        <td>Signature Completion date</td>
+        <td>8 (286&ndash;293)</td>
+        <td class="details-cell"><p><strong>Values:</strong> yyyymmdd</p><p><strong>Notes:</strong> Valid date</p></td>
+      </tr>
+<tr>
+        <th scope="row">35</th>
+        <td><code>Disc_Fill</code></td>
+        <td><code>A1208</code></td>
+        <td>Blank Fill</td>
+        <td>1208 (302&ndash;1501)</td>
+        <td class="details-cell"><p><strong>Values:</strong> Blank</p><p><strong>Notes:</strong> Not currently used, inactive</p></td>
+      </tr>
+<tr>
+        <th scope="row">36</th>
+        <td><code>Prior_AA1a</code></td>
+        <td><code>A12</code></td>
+        <td>Prior_FirstName</td>
+        <td>12 (1502&ndash;1513)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified. The Prior_AA1a is required to be submitted whenever the current MDS-RCA record includes a request for correction of a prior record in the State database (i.e., a record previously submitted by the facility and accepted into the State database). When a prior record (assessment or tracking form) in the State database is determined to be in error, then the facility will request a correction to either (1) modify the record or (2) inactivate the record. The Prior_AA1a contains a key identification field for the MDS assessment or tracking form to be corrected.</p><p><strong>Edits:</strong> If AT2 is blank (no correction requested) then this value must be blank. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request), then this value must match the value of AA1a submitted on the prior record, the record for which the corrrection request is being submitted.</p></td>
+      </tr>
+<tr>
+        <th scope="row">37</th>
+        <td><code>Prior_AA1c</code></td>
+        <td><code>A18</code></td>
+        <td>Prior_Last Name</td>
+        <td>18 (1514&ndash;1531)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> All caps, left justified. The Prior_AA1c is required to be submitted whenever the current MDS-RCA record includes a request for correction of a prior record in the State database (i.e., a record previously submitted by the facility and accepted into the State database). When a prior record (assessment or tracking form) in the State database is determined to be in error, then the facility will request a correction to either (1) modify the record or (2) inactivate the record. The Prior_AA1c contains a key identification field for the MDS assessment or tracking form to be corrected.</p><p><strong>Edits:</strong> If AT2 is blank (no Correction requested) then this value must be blank. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request), then this value must match the value of AA1c submitted on the prior record, the record for which the corrrection request is being submitted.</p></td>
+      </tr>
+<tr>
+        <th scope="row">38</th>
+        <td><code>Prior_AA2</code></td>
+        <td><code>A1</code></td>
+        <td>Prior_Gender</td>
+        <td>1 (1532&ndash;1532)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 1,2,-</p><p><strong>Notes:</strong> All caps, left justified. The Prior_AA2 is required to be submitted whenever the current MDS-RCA record includes a request for correction of a prior record in the State database (i.e., a record previously submitted by the facility and accepted into the State database). When a prior record (assessment or tracking form) in the State database is determined to be in error, then the facility will request a correction to either (1) modify the record or (2) inactivate the record. The Prior_AA2 contains a key identification field for the MDS assessment or tracking form to be corrected.</p><p><strong>Edits:</strong> If AT2 is blank (no correction requested) then this value must be blank. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request), then this value must match the value of AA2 submitted on the prior record, the record for which the corrrection request is being submitted.</p></td>
+      </tr>
+<tr>
+        <th scope="row">39</th>
+        <td><code>Prior_AA3</code></td>
+        <td><code>A8</code></td>
+        <td>Prior_Birthdate</td>
+        <td>8 (1533&ndash;1540)</td>
+        <td class="details-cell"><p><strong>Values:</strong> Valid date</p><p><strong>Notes:</strong> Valid date, yyyymmdd. The Prior_AA3 is required to be submitted whenever the current MDS-RCA record includes a request for correction of a prior record in the State database (i.e., a record previously submitted by the facility and accepted into the State database). When a prior record (assessment or tracking form) in the State database is determined to be in error, then the facility will request a correction to either (1) modify the record or (2) inactivate the record. The Prior_AA3 contains a key identification field for the MDS assessment or tracking form to be corrected.</p><p><strong>Edits:</strong> If AT2 is blank (no correction requested) then this value must be blank. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request), then this value must match the value of AA3 submitted on the prior record, the record for which the corrrection request is being submitted.</p></td>
+      </tr>
+<tr>
+        <th scope="row">40</th>
+        <td><code>Prior_AA5a</code></td>
+        <td><code>A9</code></td>
+        <td>Prior Social Security</td>
+        <td>9 (1541&ndash;1549)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Valid SSN, no hyphens, no spaces or special characters. The Prior_AA5a is required to be submitted whenever the current MDS-RCA record includes a request for correction of a prior record in the State database (i.e., a record previously submitted by the facility and accepted into the State database). When a prior record (assessment or tracking form) in the State database is determined to be in error, then the facility will request a correction to either (1) modify the record or (2) inactivate the record. The Prior_AA5a contains a key identification field for the MDS assessment or tracking form to be corrected.</p><p><strong>Edits:</strong> If AT2 is blank (no correction requested) then this value must be blank. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request), then this value must match the value of AA5a submitted on the prior record, the record for which the corrrection request is being submitted.</p></td>
+      </tr>
+<tr>
+        <th scope="row">41</th>
+        <td><code>Prior_Reason_Assess</code></td>
+        <td><code>A1</code></td>
+        <td>Prior Reason for assessment (A6 for B1 record or D1.8 for D1 record)</td>
+        <td>1 (1550&ndash;1550)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 1 thru 7</p><p><strong>Notes:</strong> The Prior_Reason_Assess is required to be submitted whenever the current MDS-RCA record includes a request for correction of a prior record in the State database (i.e., a record previously submitted by the facility and accepted into the State database). When a prior record (assessment or tracking form) in the State database is determined to be in error, then the facility will request a correction to either (1) modify the record or (2) inactivate the record. The Prior_Reason_Assess contains a key identification field for the MDS assessment or tracking form to be corrected.</p><p><strong>Edits:</strong> If AT2 is blank (no correction requested) then this value must be blank. If (AT2 = 1 or AT2 = 2) and rec_id (on the prior record) = 'B1', then Prior_Reason_Assess must match A6. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request) and rec_id (on the prior record) = 'D1' from prior record, then Prior_Reason_Assess = D1.8.</p></td>
+      </tr>
+<tr>
+        <th scope="row">42</th>
+        <td><code>Prior_A5</code></td>
+        <td><code>A8</code></td>
+        <td>Prior Assessment Date</td>
+        <td>8 (1551&ndash;1558)</td>
+        <td class="details-cell"><p><strong>Values:</strong> Valid date</p><p><strong>Notes:</strong> Valid date, yyyymmdd. The Prior_A5 is required to be submitted whenever the current MDS-RCA record (RCA Assessment) includes a request for correction of a prior record in the State database (i.e., a record previously submitted by the facility and accepted into the State database). When a prior record (assessment or tracking form) in the State database is determined to be in error, then the facility will request a correction to either (1) modify the record or (2) inactivate the record. The Prior_A5 contains a key identification field for the MDS assessment or tracking form to be corrected.</p><p><strong>Edits:</strong> If AT2 is blank (no correction requested) then this value must be blank. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request) and rec_id (on the piror record) = 'B1', then this value must match the value of A5. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request) and rec_id (on the piror record) = 'D1', then this value must match the value of D3.2.</p></td>
+      </tr>
+<tr>
+        <th scope="row">43</th>
+        <td><code>Prior_D3.2</code></td>
+        <td><code>A8</code></td>
+        <td>Prior Discharge Date</td>
+        <td>8 (1559&ndash;1566)</td>
+        <td class="details-cell"><p><strong>Values:</strong> Valid date</p><p><strong>Notes:</strong> Valid date, yyyymmdd</p><p><strong>Edits:</strong> If AT2 is blank (no correction requested) then this value must be blank. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request) and rec_id (on the piror record) = 'B1', then this value must match the value of A5. If AT2 = 1 (modification request) or AT2 = 2 (inactivation request) and rec_id (on the piror record) = 'D1', then this value must match the value of D3.2.</p></td>
+      </tr>
+<tr>
+        <th scope="row">44</th>
+        <td><code>AT1</code></td>
+        <td><code>A2</code></td>
+        <td>Attestation Sequence Number</td>
+        <td>2 (1567&ndash;1568)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 01 thru 99, sp(2)</p><p><strong>Notes:</strong> Right justified and leading zero filled number or blank</p><p><strong>Edits:</strong> If AT2 = 1 or 2, must have a value &gt;= 01. If AT2 is blank (spaces), AT1 must be blank. If previous corrections have already been processed for a record and a new correction is being requested, then At1 for the new correction must exceed AT1 for the immediately preceding request.</p></td>
+      </tr>
+<tr>
+        <th scope="row">45</th>
+        <td><code>AT2</code></td>
+        <td><code>A1</code></td>
+        <td>Action Request</td>
+        <td>1 (1569&ndash;1569)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 1,2, sp(1)</p><p><strong>Notes:</strong> AT2 is a critical field that indicates whether a correction request is being submitted. If AT2 is blank, then the current record is a new MDS record being submitted and no correction request is being made. If AT2 = 1 then the current record is a request to modify an existing MDS record in the State database. If AT2 = 2, then the current record is a request to inactivate an existing MDS record in the State Database.</p><p><strong>Edits:</strong> If AT2 = 1 or 2, there must be an existing record in the State database.</p></td>
+      </tr>
+<tr>
+        <th scope="row">46</th>
+        <td><code>AT3a</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for modification: Transcription error</td>
+        <td>1 (1570&ndash;1570)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 0,1,sp(1)</p><p><strong>Edits:</strong> If AT2 = 1, then AT3a must be 0 or 1. If AT2 is blank or AT2 = 2 then AT3a must be blank (space). If AT2 = 1, then at least one item AT3a thru AT3e must = 1</p></td>
+      </tr>
+<tr>
+        <th scope="row">47</th>
+        <td><code>AT3b</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for modification: Data Entry error</td>
+        <td>1 (1571&ndash;1571)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 0,1,sp(1)</p><p><strong>Edits:</strong> If AT2 = 1, then AT3b must be 0 or 1. If AT2 is blank or AT2 = 2 then AT3b must be blank (space). If AT2 = 1, then at least one item AT3a thru AT3e must = 1</p></td>
+      </tr>
+<tr>
+        <th scope="row">48</th>
+        <td><code>AT3c</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for modification: Software Product error</td>
+        <td>1 (1572&ndash;1572)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 0,1,sp(1)</p><p><strong>Edits:</strong> If AT2 = 1, then AT3c must be 0 or 1. If AT2 is blank or AT2 = 2 then AT3c must be blank (space). If AT2 = 1, then at least one item AT3a thru AT3e must = 1</p></td>
+      </tr>
+<tr>
+        <th scope="row">49</th>
+        <td><code>AT3d</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for modification: Item Coding error</td>
+        <td>1 (1573&ndash;1573)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 0,1,sp(1)</p><p><strong>Edits:</strong> If AT2 = 1, then AT3d must be 0 or 1. If AT2 is blank or AT2 = 2 then AT3d must be blank (space). If AT2 = 1, then at least one item AT3a thru AT3e must = 1</p></td>
+      </tr>
+<tr>
+        <th scope="row">50</th>
+        <td><code>AT3e</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for modification: Other error</td>
+        <td>1 (1574&ndash;1574)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 0,1,sp(1)</p><p><strong>Edits:</strong> If AT2 = 1, then AT3e must be 0 or 1. If AT2 is blank or AT2 = 2 then AT3e must be blank (space). If AT2 = 1, then at least one item AT3a thru AT3e must = 1</p></td>
+      </tr>
+<tr>
+        <th scope="row">51</th>
+        <td><code>AT4a</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for Inactivation: Test Record submitted as Production Record</td>
+        <td>1 (1575&ndash;1575)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 0,1,sp(1)</p><p><strong>Edits:</strong> If AT2 = 2, then AT4a must be 0 or 1. If AT2 is blank or AT2 = 1 then AT4a must be blank (space). If AT2 = 2, then at least one item AT4a thru AT4d must = 1</p></td>
+      </tr>
+<tr>
+        <th scope="row">52</th>
+        <td><code>AT4b</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for Inactivation: Event did not occur</td>
+        <td>1 (1576&ndash;1576)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 0,1,sp(1)</p><p><strong>Edits:</strong> If AT2 = 2, then AT4b must be 0 or 1. If AT2 is blank or AT2 = 1 then AT4b must be blank (space). If AT2 = 2, then at least one item AT4a thru AT4d must = 1</p></td>
+      </tr>
+<tr>
+        <th scope="row">53</th>
+        <td><code>AT4c</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for Inactivation: Inadvertent submission of non-required record</td>
+        <td>1 (1577&ndash;1577)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 0,1,sp(1)</p><p><strong>Edits:</strong> If AT2 = 2, then AT4c must be 0 or 1. If AT2 is blank or AT2 = 1 then AT4c must be blank (space). If AT2 = 2, then at least one item AT4a thru AT4d must = 1</p></td>
+      </tr>
+<tr>
+        <th scope="row">54</th>
+        <td><code>AT4d</code></td>
+        <td><code>A1</code></td>
+        <td>Reason for Inactivation: Other reason requiring inactivation</td>
+        <td>1 (1578&ndash;1578)</td>
+        <td class="details-cell"><p><strong>Values:</strong> 0,1,sp(1)</p><p><strong>Edits:</strong> If AT2 = 2, then AT4d must be 0 or 1. If AT2 is blank or AT2 = 1 then AT4d must be blank (space). If AT2 = 2, then at least one item AT4a thru AT4d must = 1</p></td>
+      </tr>
+<tr>
+        <th scope="row">55</th>
+        <td><code>AT5a</code></td>
+        <td><code>A12</code></td>
+        <td>First Name</td>
+        <td>12 (1579&ndash;1590)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Upper Case, left justified</p><p><strong>Edits:</strong> If AT2 is blank, then AT5a must be blank. If AT2 = 1 or 2, then AT5a must not be blank</p></td>
+      </tr>
+<tr>
+        <th scope="row">56</th>
+        <td><code>AT5b</code></td>
+        <td><code>A18</code></td>
+        <td>Last Name</td>
+        <td>18 (1591&ndash;1608)</td>
+        <td class="details-cell"><p><strong>Notes:</strong> Upper Case, left justified</p><p><strong>Edits:</strong> If AT2 is blank, then AT5b must be blank. If AT2 = 1 or 2, then AT5b must not be blank</p></td>
+      </tr>
+<tr>
+        <th scope="row">57</th>
+        <td><code>AT6</code></td>
+        <td><code>A8</code></td>
+        <td>Correction Date</td>
+        <td>8 (1609&ndash;1616)</td>
+        <td class="details-cell"><p><strong>Values:</strong> Valid date</p><p><strong>Notes:</strong> Valid date, yyyymmdd</p><p><strong>Edits:</strong> If AT2 is blank, then AT6 must be blank. If AT2 = 1 or 2, then AT6 must not be blank. If present, this date must also be earlier or the same as the current date. Other date edits for Discharge Assessment: AT6 &gt;= D1.3, AT6 &gt;= D2.1, AT6 &gt;= D3.2, AT6 &gt;= D3.3. If A6=1 then AT6 &gt;= AD2</p></td>
+      </tr>
+<tr>
+        <th scope="row">58</th>
+        <td><code>AT_SRC</code></td>
+        <td><code>A1</code></td>
+        <td>Attestation correction request source</td>
+        <td>1 (1617&ndash;1617)</td>
+        <td class="details-cell"><p><strong>Values:</strong> sp(1)</p><p><strong>Notes:</strong> Not currently used, inactive</p></td>
+      </tr>
+<tr>
+        <th scope="row">59</th>
+        <td><code>Vdate</code></td>
+        <td><code>A7</code></td>
+        <td>Version date</td>
+        <td>7 (1618&ndash;1624)</td>
+        <td class="details-cell"><p><strong>Values:</strong> V120103, V103001, V0700, V093098, V021396</p><p><strong>Edits:</strong> If Vdate = V021396 then Adate (A5) must be &lt;= 09/30/1998. If Vdate = V093098 then Adate (A5) must be &gt;= 10/01/1998 and &lt;= 06/30/2000. If Vdate = V0700 then Adate (A5) &gt; 06/30/2000 and &lt;= 10/30/01. If Vdate = V103001 then Adate (A5) &lt; 06/15/04 and &gt; 10/30/01. If Vdate = V120103 then Adate (A5) &gt;= 06/15/2004.</p></td>
+      </tr>
+<tr>
+        <th scope="row">60</th>
+        <td><code>Data_end</code></td>
+        <td><code>A1</code></td>
+        <td>End of data terminator</td>
+        <td>1 (1625&ndash;1625)</td>
+        <td class="details-cell"><p><strong>Values:</strong> %</p></td>
+      </tr>
+<tr>
+        <th scope="row">61</th>
+        <td><code>Crg_Rtn</code></td>
+        <td><code>A1</code></td>
+        <td>Carriage Return</td>
+        <td>1 (1626&ndash;1626)</td>
+        <td class="details-cell"><p><strong>Values:</strong> ASCII(013)</p></td>
+      </tr>
+<tr>
+        <th scope="row">62</th>
+        <td><code>Ln_Fd</code></td>
+        <td><code>A1</code></td>
+        <td>Line feed</td>
+        <td>1 (1627&ndash;1627)</td>
+        <td class="details-cell"><p><strong>Values:</strong> ASCII(010)</p></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+</main>
+</body>
+</html>

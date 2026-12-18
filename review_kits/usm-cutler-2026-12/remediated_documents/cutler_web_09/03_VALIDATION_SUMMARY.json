@@ -1,0 +1,51 @@
+{
+  "documentTitle": "Minimum Data Set (MDS) Residential Care Assessment (RCA) Basic Assessment Tracking Form (MDS-RCA ME)",
+  "sourceUrl": "https://usm.maine.edu/cutler/wp-content/uploads/sites/478/2026/05/RCF_Form.pdf",
+  "generatedAt": "2026-12-18T16:36:03.168Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 11,
+  "originalPdfBytes": 6348153,
+  "remediatedPdfBytes": 758247,
+  "accessibleHtmlBytes": 78354,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 7654,
+      "failedChecks": 4792,
+      "passedRules": 1721,
+      "failedRules": 6
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 247207,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "ready_for_human_qa",
+    "failCount": 0,
+    "warnCount": 3,
+    "codes": [
+      "warn:leftover-page-numbers",
+      "warn:long-all-caps-block",
+      "warn:possible-multicolumn-fragmentation"
+    ]
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 0,
+    "attachedPdfAfCount": 0
+  }
+}

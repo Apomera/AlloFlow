@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDS-ALS Header Record Specifications</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.6; overflow-wrap: break-word; }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #fff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.62rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.22rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.7rem; }
+  h3 { font-size: 1.04rem; color: #1e293b; margin-top: 1.1rem; }
+  .subtitle { font-size: 0.92rem; color: #334155; margin: 0.2rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.88rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  caption { text-align: left; font-size: 0.88rem; color: #0b2545; margin-bottom: 0.4rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  .page-record { border: 1px solid #cbd5e1; border-radius: 5px; padding: 0.6rem 0.8rem; margin: 0.75rem 0; background: #f8fafc; }
+  .page-label { margin: 0 0 0.35rem; font-size: 0.85rem; color: #0b2545; }
+  pre.form-text { margin: 0; white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace; font-size: 0.74rem; line-height: 1.38; color: #111827; }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    .skip-link { display: none; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">University of Southern Maine · Catherine Cutler Institute / Edmund S. Muskie School of Public Service · AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>MDS-ALS Header Record Specifications</h1>
+  <p class="subtitle">Published August 16, 2004 · 3-Page Electronic Submission Specification</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-overview">Overview</a></li>
+    <li><a href="#sec-fields">Header Record Field Specifications (28 Fields)</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+  
+  <section id="sec-overview" aria-labelledby="h-ov">
+    <h2 id="h-ov">Overview</h2>
+    <p>This specification defines the fixed-width 1,503-byte Header Record format (28 fields) for Maine MDS-ALS (Minimum Data Set - Assisted Living Services) electronic data submissions, published by the Edmund S. Muskie School of Public Service (August 16, 2004).</p>
+  </section>
+  <section id="sec-fields" aria-labelledby="h-fields">
+    <h2 id="h-fields">Header Record Field Specifications</h2>
+    <div class="table-wrap">
+      <table id="tab-header-specs">
+        <caption><strong>Table 1.</strong> MDS-ALS Header Record fixed-width field layout (28 fields, bytes 1 through 1,503).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Field</th>
+            <th scope="col">Picture</th>
+            <th scope="col">Description</th>
+            <th scope="col">Length</th>
+            <th scope="col">Start</th>
+            <th scope="col">End</th>
+            <th scope="col">Values</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">1</th><td><code>REC_ID</code></td><td><code>A2</code></td><td>Type of Record - header (A1)</td><td class="num">2</td><td class="num">1</td><td class="num">2</td><td><code>A1</code></td><td>Header record identifier.</td></tr>
+          <tr><th scope="row">2</th><td><code>ST_ID</code></td><td><code>A9</code></td><td>Facility Provider Number</td><td class="num">9</td><td class="num">3</td><td class="num">11</td><td><code>Alphanumeric</code></td><td>Left justified, no embedded dashes or spaces, any letters must be upper case. + in 1st character = pending.</td></tr>
+          <tr><th scope="row">3</th><td><code>FAC_NAME</code></td><td><code>A30</code></td><td>Facility Name</td><td class="num">30</td><td class="num">12</td><td class="num">41</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">4</th><td><code>FAC_ADDR1</code></td><td><code>A30</code></td><td>Facility Address</td><td class="num">30</td><td class="num">42</td><td class="num">71</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">5</th><td><code>FAC_ADDR2</code></td><td><code>A30</code></td><td>Facility Address 2</td><td class="num">30</td><td class="num">72</td><td class="num">101</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">6</th><td><code>FAC_CITY</code></td><td><code>A20</code></td><td>Facility City</td><td class="num">20</td><td class="num">102</td><td class="num">121</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">7</th><td><code>FAC_STATE</code></td><td><code>A2</code></td><td>Facility State</td><td class="num">2</td><td class="num">122</td><td class="num">123</td><td><code>State code</code></td><td>Left justified, upper case, valid 2-character state code.</td></tr>
+          <tr><th scope="row">8</th><td><code>FAC_ZIP</code></td><td><code>A11</code></td><td>Facility Zip</td><td class="num">11</td><td class="num">124</td><td class="num">134</td><td><code>Numeric</code></td><td>Valid numeric zip code, left justified, no embedded dashes or spaces.</td></tr>
+          <tr><th scope="row">9</th><td><code>FAC_CNTCT</code></td><td><code>A30</code></td><td>Contact person's name</td><td class="num">30</td><td class="num">135</td><td class="num">164</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">10</th><td><code>FAC_PHONE</code></td><td><code>A10</code></td><td>Facility Phone Number including Area Code</td><td class="num">10</td><td class="num">165</td><td class="num">174</td><td><code>Numeric</code></td><td>Valid phone number, Area Code included, no embedded nonnumeric characters.</td></tr>
+          <tr><th scope="row">11</th><td><code>FAC_EXTEN</code></td><td><code>A5</code></td><td>Contact person's extension</td><td class="num">5</td><td class="num">175</td><td class="num">179</td><td><code>Numeric</code></td><td>Valid extension, left justified.</td></tr>
+          <tr><th scope="row">12</th><td><code>FAC_ID</code></td><td><code>A9</code></td><td>Facility federal tax id (EIN)</td><td class="num">9</td><td class="num">180</td><td class="num">188</td><td><code>Numeric</code></td><td>Valid federal tax ID (EIN), no embedded dashes or spaces.</td></tr>
+          <tr><th scope="row">13</th><td><code>SFW_NAME</code></td><td><code>A30</code></td><td>RCA Software Company's name</td><td class="num">30</td><td class="num">189</td><td class="num">218</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">14</th><td><code>SFW_ID</code></td><td><code>A9</code></td><td>RCA Software Co.'s federal tax id (EIN)</td><td class="num">9</td><td class="num">219</td><td class="num">227</td><td><code>Numeric</code></td><td>Valid federal tax ID (EIN), no embedded dashes or spaces.</td></tr>
+          <tr><th scope="row">15</th><td><code>SFW_Addr_1</code></td><td><code>A30</code></td><td>RCA Software Co.'s address1</td><td class="num">30</td><td class="num">228</td><td class="num">257</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">16</th><td><code>SFW_Addr_2</code></td><td><code>A30</code></td><td>RCA Software Co.'s address2</td><td class="num">30</td><td class="num">258</td><td class="num">287</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">17</th><td><code>SFW_City</code></td><td><code>A20</code></td><td>RCA Software Co.'s City</td><td class="num">20</td><td class="num">288</td><td class="num">307</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">18</th><td><code>SFW_State</code></td><td><code>A2</code></td><td>RCA Software Co.'s State</td><td class="num">2</td><td class="num">308</td><td class="num">309</td><td><code>State code</code></td><td>Left justified, upper case, valid 2-character state code.</td></tr>
+          <tr><th scope="row">19</th><td><code>SFW_Zip</code></td><td><code>A11</code></td><td>RCA Software Co.'s Zip code</td><td class="num">11</td><td class="num">310</td><td class="num">320</td><td><code>Numeric</code></td><td>Valid numeric zip code, left justified, no embedded dashes or spaces.</td></tr>
+          <tr><th scope="row">20</th><td><code>SFW_CNTCT</code></td><td><code>A30</code></td><td>RCA Software Co.'s Contact person</td><td class="num">30</td><td class="num">321</td><td class="num">350</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">21</th><td><code>SFW_PHONE</code></td><td><code>A10</code></td><td>RCA Software Co.'s phone number including Area Code</td><td class="num">10</td><td class="num">351</td><td class="num">360</td><td><code>Numeric</code></td><td>Valid phone number, Area Code included, no embedded nonnumeric characters.</td></tr>
+          <tr><th scope="row">22</th><td><code>SFW_EXTEN</code></td><td><code>A5</code></td><td>RCA Software Co.'s Contact person extension</td><td class="num">5</td><td class="num">361</td><td class="num">365</td><td><code>Numeric</code></td><td>Valid extension, left justified.</td></tr>
+          <tr><th scope="row">23</th><td><code>SFW_VERSION</code></td><td><code>A10</code></td><td>RCA Software Co.'s version number</td><td class="num">10</td><td class="num">366</td><td class="num">375</td><td><code>Text</code></td><td>Left justified, any letters must be upper case.</td></tr>
+          <tr><th scope="row">24</th><td><code>FILE_DT</code></td><td><code>D</code></td><td>File Creation Date</td><td class="num">8</td><td class="num">376</td><td class="num">383</td><td><code>YYYYMMDD</code></td><td>Valid Date.</td></tr>
+          <tr><th scope="row">25</th><td><code>HDR_FL</code></td><td><code>A997</code></td><td>Blank filler</td><td class="num">1117</td><td class="num">384</td><td class="num">1500</td><td><code>Blank</code></td><td>Blank filled.</td></tr>
+          <tr><th scope="row">26</th><td><code>DATA_END</code></td><td><code>A1</code></td><td>End of data terminator code</td><td class="num">1</td><td class="num">1501</td><td class="num">1501</td><td><code>%</code></td><td>Must always equal %.</td></tr>
+          <tr><th scope="row">27</th><td><code>CRG_RTN</code></td><td><code>A1</code></td><td>Carriage Return [ASCII (013)]</td><td class="num">1</td><td class="num">1502</td><td class="num">1502</td><td><code>ASCII (013)</code></td><td>Must always be a carriage return.</td></tr>
+          <tr><th scope="row">28</th><td><code>LN_FD</code></td><td><code>A1</code></td><td>Line feed [ASCII (010)]</td><td class="num">1</td><td class="num">1503</td><td class="num">1503</td><td><code>ASCII (010)</code></td><td>Must always be a line feed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "id": "usm_ops_42",
+  "title": "USM 2025-2026 Academic Year Calendar",
+  "shortTitle": "USM Academic Year Calendar (2025-2026)",
+  "office": "Office of Registration & Scheduling Services",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/07/1.20.26-Academic-Calendar-25-26-ALT-VERSION-pdf-xport-1.pdf",
+  "generatedAt": "2026-12-18T20:31:46.125Z",
+  "baseline": {
+    "bytes": 206714,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 59,
+    "passedRules": 1720,
+    "passedChecks": 26416
+  },
+  "remediated": {
+    "htmlBytes": 13451,
+    "pdfBytes": 142143,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 32769,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

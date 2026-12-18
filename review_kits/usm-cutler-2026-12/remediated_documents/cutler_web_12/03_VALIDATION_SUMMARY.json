@@ -1,0 +1,47 @@
+{
+  "folder": "cutler_web_12",
+  "title": "Minimum Data Set (MDS) Assisted Living Services (ALS): Sample Assessment and Discharge Test Packet",
+  "pages": 42,
+  "sourceUrl": "https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/ALS_Assess.pdf",
+  "sourceLabel": "USM Cutler Institute MDS-ALS Sample Assessment Packet (ALS_Assess.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 1981677,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1719,
+      "failedRules": 8,
+      "passedChecks": 34567,
+      "failedChecks": 23068
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 371268,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 5836392,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 1696379,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "mathCount": 0,
+    "mathMlAfAttached": 0,
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

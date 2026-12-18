@@ -1,0 +1,87 @@
+{
+  "document": {
+    "title": "University of Maine System Residency Review Request Form",
+    "affiliation": "University of Southern Maine / University of Maine System",
+    "venue": "University of Maine System Administrative Practice Letters / Student Financial Services (7 pages)",
+    "sourceUrl": "https://www.maine.edu/apls/wp-content/uploads/sites/42/2026/08/Residency-Review-Request-Form-University-of-Maine-System.pdf"
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "structure": {
+    "sections": 4,
+    "tables": 3,
+    "pages": 7,
+    "mathExpressionsHtml": 2,
+    "mathMlAfAttached": 2
+  },
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 58952,
+      "failedChecks": 87,
+      "passedRules": 1721,
+      "failedRules": 6,
+      "failedSummaries": [
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "5",
+          "testNumber": 5,
+          "failedChecks": 1,
+          "description": "The value of \"pdfuaid:rev\" shall be \"2024\""
+        },
+        {
+          "clause": "5",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms"
+        },
+        {
+          "clause": "8.10.2.3",
+          "testNumber": 1,
+          "failedChecks": 45,
+          "description": "If a label for a widget annotation is not present, a Contents entry shall be provided to supply description and context for the widget"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 1,
+          "failedChecks": 38,
+          "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 35926,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 0,
+    "details": []
+  },
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2Status": "passed",
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  }
+}

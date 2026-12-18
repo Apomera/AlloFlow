@@ -1,0 +1,47 @@
+{
+  "folder": "cutler_web_14",
+  "title": "MDS-ALS Assessment Record File Specifications",
+  "pages": 65,
+  "sourceUrl": "https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/ALS_FileSpecs.pdf",
+  "sourceLabel": "USM Cutler Institute MDS-ALS Assessment File Specifications (ALS_FileSpecs.pdf)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 177268,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "passedChecks": 6245,
+      "failedChecks": 4924
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 171664,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 2368375,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 737525,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "mathCount": 0,
+    "mathMlAfAttached": 0,
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

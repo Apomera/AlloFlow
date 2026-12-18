@@ -1,0 +1,47 @@
+{
+  "documentTitle": "USM Portland Campus Accessibility Map & Building Directory (2024)",
+  "sourceUrl": "https://usm.maine.edu/disability-services-center/wp-content/uploads/sites/280/2024/11/Campus-Map-2024_Accessible_Portland.pdf",
+  "generatedAt": "2026-12-18T19:54:24.945Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 1,
+  "originalPdfBytes": 272613,
+  "remediatedPdfBytes": 178061,
+  "accessibleHtmlBytes": 14177,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 26748,
+      "failedChecks": 8,
+      "passedRules": 1724,
+      "failedRules": 3
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 38764,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 34,
+    "incomplete": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 0,
+    "attachedPdfAfCount": 0
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "documentTitle": "MaineCare Approved Software Vendors for MDS-RCA and MDS-ALS (March 2026)",
+  "sourceUrl": "https://usm.maine.edu/cutler/wp-content/uploads/sites/478/2026/05/Vendor-List_3-2026.pdf",
+  "generatedAt": "2026-12-18T16:36:42.787Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 1,
+  "originalPdfBytes": 197668,
+  "remediatedPdfBytes": 110792,
+  "accessibleHtmlBytes": 6168,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 10796,
+      "failedChecks": 2,
+      "passedRules": 1725,
+      "failedRules": 2
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 10645,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 0,
+    "attachedPdfAfCount": 0
+  }
+}

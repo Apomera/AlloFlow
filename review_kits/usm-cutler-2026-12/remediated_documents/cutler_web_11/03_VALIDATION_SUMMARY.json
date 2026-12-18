@@ -1,0 +1,47 @@
+{
+  "folder": "cutler_web_11",
+  "title": "Adult Family Care Home RUG and Classification Group Calculator Worksheet",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/AFCH-RUG-Calculator-Worksheet-062220.pdf",
+  "sourceLabel": "USM Cutler Institute AFCH RUG Calculator Worksheet (PDF)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 138531,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1715,
+      "failedRules": 12,
+      "passedChecks": 47080,
+      "failedChecks": 100
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 16711,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 202461,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 38329,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "mathCount": 5,
+    "mathMlAfAttached": 5,
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

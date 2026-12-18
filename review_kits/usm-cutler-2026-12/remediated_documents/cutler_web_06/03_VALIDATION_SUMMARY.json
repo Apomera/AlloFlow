@@ -1,0 +1,47 @@
+{
+  "documentTitle": "Maine MDS Submission Management System (SMS) Corporate User Registration Sheet (MDS-RCA / MDS-ALS, May 2025)",
+  "sourceUrl": "https://usm.maine.edu/cutler/wp-content/uploads/sites/478/2025/06/SMS_RCA_ALS_Corporate-user-registration.pdf",
+  "generatedAt": "2026-12-18T16:32:22.170Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 1,
+  "originalPdfBytes": 125982,
+  "remediatedPdfBytes": 120744,
+  "accessibleHtmlBytes": 6805,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 6864,
+      "failedChecks": 3,
+      "passedRules": 1724,
+      "failedRules": 3
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 10977,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 1,
+    "attachedPdfAfCount": 1
+  }
+}

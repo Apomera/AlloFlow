@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pseudocode for MDS-RCA State of Maine Group (Version 2000)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.58; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.66rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.24rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
+  h3 { font-size: 1.05rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .eq-block { margin: 0.85rem 0; padding: 0.55rem 0.85rem; background: #f8fafc; border-left: 3px solid #0b2545; text-align: center; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.85rem 1rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.42; white-space: pre-wrap; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">Catherine Cutler Institute, University of Southern Maine &middot; MDS Technical Documentation &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Pseudocode for MDS-RCA State of Maine Group (Version 2000)</h1>
+  <p class="meta"><strong>Source Document:</strong> <a href="https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/RCF_Pseudocode.pdf">USM Cutler MDS-RCA RCF Pseudocode PDF</a> (State of Maine MDS-RCA Technical Documentation (Updated September 2002, 14 pages))</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. Calculation Types and RUG Group Table</a></li>
+    <li><a href="#sec-2">2. Pseudocode Syntax and Pre-Processing Rules</a></li>
+    <li><a href="#sec-3">3. MDS-RCA Input Fields Used in Grouper</a></li>
+    <li><a href="#sec-4">4. Grouper Logic Summary and Complete Vendor Pseudocode</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-1" aria-labelledby="sec-1-h">
+    <h2 id="sec-1-h">1. Calculation Types and RUG Group Table</h2>
+    <p>This specification provides vendor pseudocode for the State of Maine MDS-RCA Residential Care Grouper (Version 2000, last updated September 2002). It defines 15 Resource Utilization Group (RUG) classifications using two calculation types:</p>
+    <ul>
+      <li><strong>Hierarchical Type (<code>strClinicalGroup</code>, <code>dblClinicMedicaidWgt</code>):</strong> A resident is placed in the first qualifying group in precedence order: (1) Impaired, (2) Complex, (3) Behavioral Health, (4) Physical, and (5) Not Classified (<code>BC1</code>).</li>
+      <li><strong>Index Maximizing Type (<code>strPaymentGroup</code>, <code>dblPayMedicaidWgt</code>):</strong> No order of precedence applies; all qualifying groups are evaluated and the resident is assigned to the group with the highest Medicaid Case Mix Index (CMI) weight.</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table id="tab-rug-groups">
+        <caption><strong>Table 1.</strong> State of Maine MDS-RCA 15 RUG Group Classifications and Medicaid Case Mix Index (CMI) Weights.</caption>
+        <thead>
+          <tr><th scope="col">RUG Group</th><th scope="col">Hierarchy Category</th><th scope="col">Hier Order</th><th scope="col">Order</th><th scope="col">Short Description</th><th scope="col">Medicaid Weight (CMI)</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">IC1</th><td>Impaired</td><td>1</td><td>1</td><td>Impaired 15&ndash;28</td><td>2.250</td></tr>
+          <tr><th scope="row">IB1</th><td>Impaired</td><td>1</td><td>2</td><td>Impaired 12&ndash;14</td><td>1.568</td></tr>
+          <tr><th scope="row">IA1</th><td>Impaired</td><td>1</td><td>3</td><td>Impaired 0&ndash;11</td><td>1.144</td></tr>
+          <tr><th scope="row">CD1</th><td>Complex</td><td>2</td><td>4</td><td>Complex 12+</td><td>1.944</td></tr>
+          <tr><th scope="row">CC1</th><td>Complex</td><td>2</td><td>5</td><td>Complex 7&ndash;11</td><td>1.593</td></tr>
+          <tr><th scope="row">CB1</th><td>Complex</td><td>2</td><td>6</td><td>Complex 2&ndash;6</td><td>1.205</td></tr>
+          <tr><th scope="row">CA1</th><td>Complex</td><td>2</td><td>7</td><td>Complex 0&ndash;1</td><td>0.938</td></tr>
+          <tr><th scope="row">MC1</th><td>Behavioral Health</td><td>3</td><td>8</td><td>Behavioral Health 16+</td><td>1.916</td></tr>
+          <tr><th scope="row">MB1</th><td>Behavioral Health</td><td>3</td><td>9</td><td>Behavioral Health 5&ndash;15</td><td>1.377</td></tr>
+          <tr><th scope="row">MA1</th><td>Behavioral Health</td><td>3</td><td>10</td><td>Behavioral Health 0&ndash;4</td><td>0.980</td></tr>
+          <tr><th scope="row">PD1</th><td>Physical</td><td>4</td><td>11</td><td>Physical 11+</td><td>1.418</td></tr>
+          <tr><th scope="row">PC1</th><td>Physical</td><td>4</td><td>12</td><td>Physical 8&ndash;10</td><td>1.019</td></tr>
+          <tr><th scope="row">PB1</th><td>Physical</td><td>4</td><td>13</td><td>Physical 4&ndash;7</td><td>1.004</td></tr>
+          <tr><th scope="row">PA1</th><td>Physical</td><td>4</td><td>14</td><td>Physical 0&ndash;3</td><td>0.731</td></tr>
+          <tr><th scope="row">BC1</th><td>Not Classified</td><td>5</td><td>15</td><td>Not Classified</td><td>0.731</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-2" aria-labelledby="sec-2-h">
+    <h2 id="sec-2-h">2. Pseudocode Syntax and Pre-Processing Rules</h2>
+    <ul>
+      <li>Lines beginning with <code>**</code> are documentation/comment lines; lines ending with <code>_</code> continue onto the next line.</li>
+      <li>MDS-RCA fields use the prefix <code>r_</code> (all required to be character variables, e.g., <code>r_B3</code>). Local variables use prefixes <code>str</code> (string), <code>int</code> (integer), <code>dbl</code> (double), and <code>bol</code> (boolean).</li>
+      <li>Supported commands: <code>IF ... THEN ... ELSEIF ... ENDIF</code>, <code>FOR ... NEXT</code>, <code>VAL(str_var)</code>, <code>RETURN</code>, logical operators (<code>=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>NOT</code>), and relational operators (<code>AND</code>, <code>OR</code>).</li>
+      <li><strong>Required Pre-Processing:</strong> Run edit checks on MDS-RCA records first and replace any invalid field value with <code>*</code>. Any record with <code>*</code> in any required MDS-RCA field is assigned to <code>BC1</code> (Not Classified) and skips classification logic.</li>
+    </ul>
+  </section>
+
+  <section id="sec-3" aria-labelledby="sec-3-h">
+    <h2 id="sec-3-h">3. MDS-RCA Input Fields Used in Grouper</h2>
+    <div class="table-wrap">
+      <table id="tab-fields">
+        <caption><strong>Table 2.</strong> MDS-RCA Assessment Domains and Variables Referenced by the Grouper.</caption>
+        <thead><tr><th scope="col">Domain</th><th scope="col">MDS-RCA Items</th><th scope="col">Description</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Cognitive Skills</th><td><code>B3</code></td><td>Cognitive skills for daily decision making (<code>B3 = 3</code> triggers Impaired group)</td></tr>
+          <tr><th scope="row">Mood and Anxiety Indicators</th><td><code>E1a</code>&ndash;<code>E1r</code> (18 items)</td><td>Negative statements, repetitive questions/verbalizations, persistent anger, self-deprecation, unrealistic fears, recurrent bad-event statements, health/anxious complaints, unpleasant morning mood, insomnia, sad expressions, crying, repetitive movements, withdrawal, reduced social interaction, inflated self-worth, motor excitation</td></tr>
+          <tr><th scope="row">Physical Functioning (ADLs)</th><td><code>G1aa</code>&ndash;<code>G1ga</code> (7 items)</td><td>Bed mobility, Transfer, Locomotion out of room, Dressing, Eating, Toilet use, Personal hygiene (score <code>8</code> recoded to <code>4</code>)</td></tr>
+          <tr><th scope="row">Diagnoses</th><td><code>I1a, I1r, I1s, I1v, I1w, I1z, I1ww</code></td><td>Diabetes mellitus, aphasia, cerebral palsy, hemiplegia/hemiparesis, multiple sclerosis, quadriplegia, explicit terminal prognosis</td></tr>
+          <tr><th scope="row">Health Conditions</th><td><code>J1e, J1f</code></td><td>Delusions and hallucinations</td></tr>
+          <tr><th scope="row">Skin and Ulcers</th><td><code>M1b, M2a</code>&ndash;<code>M2d</code></td><td>Burns; Stage 1 through Stage 4 ulcers</td></tr>
+          <tr><th scope="row">Injections and Treatments</th><td><code>O4ag, P1aa, P1ab, P1bda</code></td><td>Daily injections (7 days with diabetes), chemotherapy/radiation, oxygen, respiratory therapy (<span class="eq-inline" role="math" aria-label="is greater than or equal to 5" data-allo-latex="\ge 5" data-allo-spoken="is greater than or equal to 5"><math aria-label="is greater than or equal to 5" alttext="is greater than or equal to 5"><mrow><mo>≥</mo><mn>5</mn></mrow></math></span> days)</td></tr>
+          <tr><th scope="row">Behavioral Interventions</th><td><code>P2a</code>&ndash;<code>P2j</code> (10 items)</td><td>Behavior evaluation/management, licensed mental health evaluation (90 days), group therapy, environmental changes, reorientation, validation/redirection, crisis intervention, crisis stabilization unit, other</td></tr>
+          <tr><th scope="row">Ongoing Monitoring and Orders</th><td><code>P3a, P3b, P10</code></td><td>Acute physical/psychiatric condition monitoring, new treatment/medication monitoring, physician orders in last 14 days (<span class="eq-inline" role="math" aria-label="is greater than or equal to 4" data-allo-latex="\ge 4" data-allo-spoken="is greater than or equal to 4"><math aria-label="is greater than or equal to 4" alttext="is greater than or equal to 4"><mrow><mo>≥</mo><mn>4</mn></mrow></math></span>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-4" aria-labelledby="sec-4-h">
+    <h2 id="sec-4-h">4. Grouper Logic Summary and Complete Vendor Pseudocode</h2>
+    <p>For each valid record, total ADL score is computed across all 7 Section G items (recoding <code>8</code> to <code>4</code>):</p>
+    <div class="eq-block"><span class="eq-display" role="math" aria-label="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" data-allo-latex="\mathrm{intADL} = \mathrm{Bed} + \mathrm{Transfer} + \mathrm{Locomotion} + \mathrm{Dressing} + \mathrm{Eating} + \mathrm{Toilet} + \mathrm{Hygiene}" data-allo-spoken="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene"><math aria-label="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" alttext="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" display="block" class="tml-display" style="display:block math;"><mrow><mpadded lspace="0"><mi>intADL</mi></mpadded><mo>=</mo><mpadded lspace="0"><mi>Bed</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Transfer</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Locomotion</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Dressing</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Eating</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Toilet</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Hygiene</mi></mpadded></mrow></math></span></div>
+    <p>Mood/Behavioral Health (<code>bolMood = TRUE</code>) is triggered when <span class="eq-inline" role="math" aria-label="intE 1 Count is greater than 1" data-allo-latex="\mathrm{intE1Count} &gt; 1" data-allo-spoken="intE 1 Count is greater than 1"><math aria-label="intE 1 Count is greater than 1" alttext="intE 1 Count is greater than 1"><mrow><mpadded lspace="0"><mi>intE1Count</mi></mpadded><mo>&gt;</mo><mn>1</mn></mrow></math></span>, <span class="eq-inline" role="math" aria-label="intP 2 Count is greater than 2" data-allo-latex="\mathrm{intP2Count} &gt; 2" data-allo-spoken="intP 2 Count is greater than 2"><math aria-label="intP 2 Count is greater than 2" alttext="intP 2 Count is greater than 2"><mrow><mpadded lspace="0"><mi>intP2Count</mi></mpadded><mo>&gt;</mo><mn>2</mn></mrow></math></span>, <code>r_J1e = "1"</code>, or <code>r_J1f = "1"</code>. The complete vendor pseudocode from Pages 5&ndash;14 is preserved verbatim below:</p>
+    <pre><code>**********************************************BEGINNING OF PSEUDOCODE****************************************
+intRsCount = number of records to be grouped
+move to the first record
+** loop through records one at a time and execute code
+FOR &lt;each record&gt;
+** assigns starting values to rugiii variables
+
+strFieldPutInComplex = ""
+strFieldPutInUnclassified = ""
+strFieldPutInBehavioral = ""
+strFieldPutInImpaired = ""
+strClinicalGroup = "BC1"
+strPaymentGroup = "BC1"
+dblPayMedicaidWgt = -999.9
+dblClinicMedicaidWgt = -999.9
+bolComplex = FALSE
+bolMood = FALSE
+intADL_Bed = 0
+intADL_Transfer = 0
+intADL_Locomotion = 0
+intADL_Dressing = 0
+intADL_Eating = 0
+intADL_Toilet = 0
+intADL_Hygiene = 0
+intADL = 0
+intE1Count = 0
+intP2Count = 0
+**************************************************************************
+** Catch stars for unclassified here (records with invalid values)
+**************************************************************************
+IF &lt;r_B3&gt; = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1a = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1b = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1c = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1d = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1e = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1f = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1g = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1h = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1i = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1j = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1k = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1l = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1m = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1n = "*" THEN
+
+bolUnclassified = TRUE
+ELSEIF r_E1o = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1p = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1q = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_E1r = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_G1aa = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_G1ba = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_G1ca = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_G1da = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_G1ea = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_G1fa = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_G1ga = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_I1a = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_I1r = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_I1s = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_I1v = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_I1w = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_I1z = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_I1ww = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_J1e = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_J1f = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_M1b = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_M2a = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_M2b = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_M2c = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_M2d = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_O4ag = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P1aa = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P1ab = "*" THEN
+
+bolUnclassified = TRUE
+ELSEIF r_P1bda = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2a = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2b = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2c = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2d = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2e = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2f = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2g = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2h = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2i = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P2j = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P3a = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P3b = "*" THEN
+bolUnclassified = TRUE
+ELSEIF r_P10 = "**" Or r_P10 = "*" THEN
+bolUnclassified = TRUE
+End IF
+IF bolUnclassified = TRUE THEN
+strClinical Group = "BC1"
+strPaymentGroup = "BC1"
+dblClinicMedicaidWgt = CMI for BC1 rug group
+dblPayMedicaidWgt = CMI for BC1 rug group
+ELSE ' if all valid values then do the following
+************************************************************************
+** Calculate ADL scores
+************************************************************************
+IF r_G1aa = "0" THEN
+intADL_Bed = 0
+ELSEIF r_G1aa = "1" THEN
+intADL_Bed = 1
+ELSEIF r_G1aa = "2" THEN
+intADL_Bed = 2
+ELSEIF r_G1aa = "3" THEN
+intADL_Bed = 3
+ELSEIF (r_G1aa = "4" Or r_G1aa = "8") THEN
+intADL_Bed = 4
+End IF
+
+**ADL SCORE FOR TRANSFER
+IF r_G1ba = "0" THEN
+intADL_Transfer = 0
+ELSEIF r_G1ba = "1" THEN
+intADL_Transfer = 1
+ELSEIF r_G1ba = "2" THEN
+intADL_Transfer = 2
+ELSEIF r_G1ba = "3" THEN
+intADL_Transfer = 3
+ELSEIF (r_G1ba = "4" Or r_G1ba = "8") THEN
+intADL_Transfer = 4
+End IF
+**ADL SCORE FOR LOCOMOTION
+IF r_G1ca = "0" THEN
+intADL_Locomotion = 0
+ELSEIF r_G1ca = "1" THEN
+intADL_Locomotion = 1
+ELSEIF r_G1ca = "2" THEN
+intADL_Locomotion = 2
+ELSEIF r_G1ca = "3" THEN
+intADL_Locomotion = 3
+ELSEIF (r_G1ca = "4" Or r_G1ca = "8") THEN
+intADL_Locomotion = 4
+End IF
+**ADL SCORE FOR DRESSING
+IF r_G1da = "0" THEN
+intADL_Dressing = 0
+ELSEIF r_G1da = "1" THEN
+intADL_Dressing = 1
+ELSEIF r_G1da = "2" THEN
+intADL_Dressing = 2
+ELSEIF r_G1da = "3" THEN
+intADL_Dressing = 3
+ELSEIF (r_G1da = "4" Or r_G1da = "8") THEN
+intADL_Dressing = 4
+End IF
+**ADL SCORE FOR EATING
+IF r_G1ea = "0" THEN
+intADL_Eating = 0
+ELSEIF r_G1ea = "1" THEN
+intADL_Eating = 1
+ELSEIF r_G1ea = "2" THEN
+intADL_Eating = 2
+ELSEIF r_G1ea = "3" THEN
+intADL_Eating = 3
+ELSEIF (r_G1ea = "4" Or r_G1ea = "8") THEN
+intADL_Eating = 4
+End IF
+
+**ADL SCORE FOR TOILET
+IF r_G1fa = "0" THEN
+intADL_Toilet = 0
+ELSEIF r_G1fa = "1" THEN
+intADL_Toilet = 1
+ELSEIF r_G1fa = "2" THEN
+intADL_Toilet = 2
+ELSEIF r_G1fa = "3" THEN
+intADL_Toilet = 3
+ELSEIF (r_G1fa = "4" Or r_G1fa = "8") THEN
+intADL_Toilet = 4
+End IF
+**ADL SCORE FOR HYGIENE
+IF r_G1ga = "0" THEN
+intADL_Hygiene = 0
+ELSEIF r_G1ga = "1" THEN
+intADL_Hygiene = 1
+ELSEIF r_G1ga = "2" THEN
+intADL_Hygiene = 2
+ELSEIF r_G1ga = "3" THEN
+intADL_Hygiene = 3
+ELSEIF (r_G1ga = "4" Or r_G1ga = "8") THEN
+intADL_Hygiene = 4
+End IF
+**************************************************************************
+** get total ADL SCORE
+**************************************************************************
+intADL = intADL_Bed + intADL_Transfer + intADL_Locomotion + intADL_Dressing
+intADL = intADL + intADL_Eating + intADL_Toilet + intADL_Hygiene
+***************************************************************************
+**SET COMPLEX FLAG
+***************************************************************************
+IF r_I1a = "1" And r_O4ag = "7" THEN
+bolComplex = TRUE
+ELSEIF r_I1r = "1" Or r_I1s = "1" Or r_I1v = "1" THEN
+bolComplex = TRUE
+ELSEIF r_I1w = "1" Or r_I1ww = "1" Or r_I1z = "1" _
+Or r_M1b = "1" THEN
+bolComplex = TRUE
+ELSEIF r_P3a = "1" Or r_P3a = "2" _
+Or r_P3a = "3" THEN
+bolComplex = TRUE
+ELSEIF r_P3b = "1" Or r_P3b = "2" _
+Or r_P3b = "3" THEN
+bolComplex = TRUE
+ELSEIF r_P1aa = "1" Or r_P1ab = "1" THEN
+
+bolComplex = TRUE
+ELSEIF VAL(r_P1bda) &gt;= 5 Or VAL(r_P10) &gt;= 4 THEN
+bolComplex = TRUE
+ELSEIF r_M2a &gt; "0" Or r_M2b &gt; "0" Or r_M2c &gt; "0" Or r_M2d &gt; "0" THEN
+bolComplex = TRUE
+End IF
+** end SET complex flag
+**Calculate BEHAVIOR COUNTS
+IF r_E1a &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1b &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1c &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1d &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1e &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1f &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1g &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1h &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1i &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1j &gt; "0" THEN
+intE1Count = intE1Count + 1
+IF r_E1k &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1l &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1m &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1n &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1o &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+
+IF r_E1p &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1q &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_E1r &gt; "0" THEN
+intE1Count = intE1Count + 1
+End IF
+IF r_P2a = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+IF r_P2b = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+IF r_P2c = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+IF r_P2d = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+IF r_P2e = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+IF r_P2f = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+IF r_P2g = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+IF r_P2h = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+IF r_P2i = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+IF r_P2j = "1" THEN
+intP2Count = intP2Count + 1
+End IF
+** sets mood indicated to TRUE if condition is met
+IF intE1Count &gt; 1 Or intP2Count &gt; 2 THEN
+bolMood = TRUE
+End IF
+IF r_J1e = "1" THEN
+bolMood = TRUE
+End IF
+IF r_J1f = "1" THEN
+bolMood = TRUE
+End IF
+
+**************************************************************************************************************
+** CALCULATE CLINICAL GROUP and PAYMENT GROUP
+***************************************************************************************************************
+** checks if B3 equals 3 then record falls into the Impaired Hier group for the Hierarchical Group
+IF r_B3 = "3" THEN
+** checks ADL score to determine which of the Impair subgroups will the record fall into
+IF intADL &gt;= 15 THEN
+strClinicalGroup = "IC1"
+strPaymentGroup = "IC1"
+dblPayMedicaidWgt = CMI for the IC1 group
+dblClinicMedicaidWgt = CMI for the IC1 group
+ELSEIF intADL &gt;= 12 And intADL &lt;= 14 THEN
+strClinicalGroup = "IB1"
+strPaymentGroup = "IB1"
+dblPayMedicaidWgt = CMI for the IB1 group
+dblClinicMedicaidWgt = CMI for the IB1 group
+ELSEIF intADL &gt;= 0 And intADL &lt;= 11 THEN
+strClinicalGroup = "IA1"
+strPaymentGroup = "IA1"
+dblPayMedicaidWgt = CMI for the IA1 group
+dblClinicMedicaidWgt = CMI for the IA1 group
+End IF ** intADL &gt;=15
+End IF ** b3 = 3
+** checks for complex flag if TRUE then using ADL score determines which of the Complex subgroup the record falls into
+** for the Hierarchical Group then checks the CMI to see if its lower than the current CMI if it is then the dblPayMedicaidWgt
+** is set to the current CMI
+IF bolComplex = TRUE THEN
+IF intADL &gt;= 12 THEN
+IF strClinicalGroup = "BC1" THEN ** clinical group has not been previously set by qualifying for a rug group thus far
+strClinicalGroup = "CD1"
+dblClinicMedicaidWgt = CMI for the CD1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; dblClinicMedicaidWgt THEN
+dblPayMedicaidWgt = CMI for the CD1 rug group
+strPaymentGroup = "CD1"
+End IF
+ELSEIF intADL &gt;= 7 And intADL &lt;= 11 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "CC1"
+dblClinicMedicaidWgt = CMI for the CC1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; CMI for the CC1 rug group THEN
+dblPayMedicaidWgt = CMI for the CC1 rug group
+strPaymentGroup = "CC1"
+End IF
+
+ELSEIF intADL &gt;= 2 And intADL &lt;= 6 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "CB1"
+dblClinicMedicaidWgt = CMI for the CB1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; CMI for the CB1 rug group THEN
+dblPayMedicaidWgt = CMI for the CB1 rug group
+strPaymentGroup = "CB1"
+End IF
+ELSEIF intADL &gt;= 0 And intADL &lt;= 1 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "CA1"
+dblClinicMedicaidWgt = CMI for the CA1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; CMI for the CA1 rug group THEN
+dblPayMedicaidWgt = CMI for the CA1 rug group
+strPaymentGroup = "CA1"
+End IF
+End IF ** intADL &gt;= 12
+End IF ** end complex group
+** checks for mood flag if TRUE then using ADL score determines which of the mod subgroup the record falls into for the
+** Hierarchical group
+IF bolMood = TRUE THEN
+IF intADL &gt;= 16 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "MC1"
+dblClinicMedicaidWgt = CMI for the MC1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; CMI for the MC1 rug group THEN
+dblPayMedicaidWgt = CMI for the MC1 rug group
+strPaymentGroup = "MC1"
+End IF
+ELSEIF intADL &gt;= 5 And intADL &lt;= 15 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "MB1"
+dblClinicMedicaidWgt = CMI for the MB1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; CMI for the MB1 rug group THEN
+dblPayMedicaidWgt = CMI for the MB1 rug group
+strPaymentGroup = "MB1"
+End IF
+ELSEIF intADL &gt;= 0 And intADL &lt;= 4 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "MA1"
+dblClinicMedicaidWgt = CMI for the MA1 rug group
+End IF
+IF dblPayMedicaidWgt CMI for the MA1 rug group THEN
+dblPayMedicaidWgt = CMI for the MA1 rug group
+strPaymentGroup = "MA1"
+End IF
+End IF ** intadl&gt;=16
+End IF **end bolMood = TRUE
+** sets to which physical group dependent on adl score
+
+IF intADL &gt;= 11 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "PD1"
+dblClinicMedicaidWgt = CMI for the PD1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; CMI for the PD1 rug group THEN
+dblPayMedicaidWgt = CMI for the PD1 rug group
+strPaymentGroup = "PD1"
+End IF
+ELSEIF intADL &gt;= 8 And intADL &lt;= 10 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "PC1"
+dblClinicMedicaidWgt = CMI for the PC1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; CMI for the PC1 rug group THEN
+dblPayMedicaidWgt CMI for the PC1 rug group
+strPaymentGroup = "PC1"
+End IF
+ELSEIF intADL &gt;= 4 And intADL &lt;= 7 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "PB1"
+dblClinicMedicaidWgt = CMI for the PB1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; CMI for the PB1 rug group THEN
+dblPayMedicaidWgt = CMI for the PB1 rug group
+strPaymentGroup = "PB1"
+End IF
+ELSEIF intADL &gt;= 0 And intADL &lt;= 3 THEN
+IF strClinicalGroup = "BC1" THEN
+strClinicalGroup = "PA1"
+dblClinicMedicaidWgt = CMI for the PA1 rug group
+End IF
+IF dblPayMedicaidWgt &lt; CMI for the PA1 rug group THEN
+dblPayMedicaidWgt = CMI for the PA1 rug group
+strPaymentGroup = "PA1"
+End IF
+End IF **int adl &gt;=11
+End IF ** end IF strFieldPutInUnclassified &lt;&gt; ""
+** Update the following:
+Hierarchical Type Rug Group = strClinicalGroup
+Hierarchical Type CMI = dblClinicMedicaidWgt
+Index type Rug Group = strPaymentGroup
+Index type CMI = dblPayMedicaidWgt
+** move to next record
+NEXT intI
+** end after last record processed
+RETURN</code></pre>
+  </section>
+
+</main>
+</body>
+</html>

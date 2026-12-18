@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maine Residential Care PNMI RUG Group Model (RCA-RUG Classification and Weights)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #ffffff; margin: 0 auto; max-width: 56rem; padding: 2rem 1.25rem 3rem; line-height: 1.58; overflow-wrap: break-word; }
+  @media print { body { padding: 0; margin: 0; max-width: none; } }
+  a { color: #1e3a8a; text-underline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 14px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 10px; top: 10px; z-index: 100; }
+  .paper-header { border-bottom: 3px solid #0b2545; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .kicker { font-size: 0.82rem; font-weight: 700; color: #0f766e; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.4rem; }
+  h1 { font-size: 1.66rem; line-height: 1.25; color: #0b2545; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.24rem; color: #0b2545; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.25rem; margin-top: 1.8rem; }
+  h3 { font-size: 1.05rem; color: #1e293b; margin-top: 1.25rem; }
+  .meta { font-size: 0.9rem; color: #334155; margin: 0.25rem 0; }
+  .toc { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0b2545; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .toc h2 { margin: 0 0 0.5rem; border: 0; font-size: 1rem; }
+  .toc ol { margin: 0; padding-left: 1.25rem; }
+  .table-wrap { overflow-x: auto; margin: 1.2rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  caption { text-align: left; font-size: 0.9rem; color: #0b2545; margin-bottom: 0.45rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  thead th { background: #eef2ff; color: #0b2545; font-weight: 700; }
+  .eq-block { margin: 0.85rem 0; padding: 0.55rem 0.85rem; background: #f8fafc; border-left: 3px solid #0b2545; text-align: center; }
+  pre { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.85rem 1rem; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; line-height: 1.42; white-space: pre-wrap; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre code { background: transparent; padding: 0; }
+  .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="paper-header">
+  <p class="kicker">Catherine Cutler Institute, University of Southern Maine &middot; MDS Technical Documentation &middot; AlloFlow Accessible Rebuild (Unsigned Draft)</p>
+  <h1>Maine Residential Care PNMI RUG Group Model (RCA-RUG Classification and Weights)</h1>
+  <p class="meta"><strong>Source Document:</strong> <a href="https://usm.maine.edu/directories/wp-content/uploads/sites/49/2022/12/RCFRUG_Model.pdf">USM Cutler Maine Residential Care PNMI RUG Group Model PDF</a> (Muskie School of Public Service / Catherine Cutler Institute, USM (2 pages))</p>
+</header>
+<nav class="toc" aria-label="Table of contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#sec-1">1. RCA-RUG Classification Tree</a></li>
+    <li><a href="#sec-2">2. RCA-RUG ADL Score Calculation</a></li>
+    <li><a href="#sec-3">3. MaineCare RCF Resource Group Weights and Payment Facts</a></li>
+  </ol>
+</nav>
+<main id="main-content">
+
+  <section id="sec-1" aria-labelledby="sec-1-h">
+    <h2 id="sec-1-h">1. RCA-RUG Classification Tree</h2>
+    <div class="table-wrap">
+      <table id="tab-tree">
+        <caption><strong>Table 1.</strong> Clinical Indicators Identifying the Maine Residential Care PNMI RCA-RUG Classification.</caption>
+        <thead><tr><th scope="col">Group</th><th scope="col">ADL Splits</th><th scope="col">Qualifying MDS-RCA Clinical Indicators</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Impaired Cognition</th><td>0&ndash;11; 12&ndash;14; 15&ndash;28</td><td>Severely Impaired Decision Making (<code>B3 = 3</code>).</td></tr>
+          <tr><th scope="row">Clinically Complex</th><td>0&ndash;1; 2&ndash;6; 7&ndash;11; 12&ndash;28</td><td>Any of the following 14 conditions: ulcers due to any cause (<code>M2a, M2b, M2c, or M2d &gt; 0</code>); quadriplegia (<code>I1z</code>); burns (<code>M1b</code>); multiple sclerosis (<code>I1w</code>); radiation/chemotherapy (<code>P1aa</code>); hemiplegia/hemiparesis (<code>I1v</code>); 4 or more physician order changes (<code>P10 &gt;= 4</code>); aphasia (<code>I1r</code>); explicit terminal prognosis (<code>I1ww</code>); monitoring for acute conditions (<code>P3a</code> or <code>P3b</code> in <code>{1, 2, 3}</code>); oxygen (<code>P1ab</code>); respiratory therapy <span class="eq-inline" role="math" aria-label="is greater than or equal to 5" data-allo-latex="\ge 5" data-allo-spoken="is greater than or equal to 5"><math aria-label="is greater than or equal to 5" alttext="is greater than or equal to 5"><mrow><mo>≥</mo><mn>5</mn></mrow></math></span> days/week (<code>P1bda &gt;= 5</code>); cerebral palsy (<code>I1s</code>); diabetics receiving daily injections (<code>I1a = 1</code> and <code>O4ag = 7</code>).</td></tr>
+          <tr><th scope="row">Behavioral Health</th><td>0&ndash;4; 5&ndash;15; 16&ndash;28</td><td>Two or more indicators of depression, anxiety, or sad mood (count of <code>E1a</code>&ndash;<code>E1r &gt; 0</code> is <span class="eq-inline" role="math" aria-label="is greater than or equal to 2" data-allo-latex="\ge 2" data-allo-spoken="is greater than or equal to 2"><math aria-label="is greater than or equal to 2" alttext="is greater than or equal to 2"><mrow><mo>≥</mo><mn>2</mn></mrow></math></span>); OR three or more mood/behavior/cognitive intervention programs (<code>P2a</code>&ndash;<code>P2j</code> checked <span class="eq-inline" role="math" aria-label="is greater than or equal to 3" data-allo-latex="\ge 3" data-allo-spoken="is greater than or equal to 3"><math aria-label="is greater than or equal to 3" alttext="is greater than or equal to 3"><mrow><mo>≥</mo><mn>3</mn></mrow></math></span>); OR delusions (<code>J1e</code>) or hallucinations (<code>J1f</code>).</td></tr>
+          <tr><th scope="row">Physical</th><td>0&ndash;3; 4&ndash;7; 8&ndash;10; 11&ndash;28</td><td>Residents not qualifying for Impaired Cognition, Clinically Complex, or Behavioral Health.</td></tr>
+          <tr><th scope="row">Not Classifiable</th><td>n/a</td><td>MDS-RCA assessment RUG items contain invalid or missing data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-2" aria-labelledby="sec-2-h">
+    <h2 id="sec-2-h">2. RCA-RUG ADL Score Calculation</h2>
+    <p><strong>Directions:</strong> (1) Refer to the MDS-RCA Section G Self-Performance Scores (Column A); (2) Recode any <code>8</code> ("Did not occur") to <code>4</code>; (3) Sum all 7 items to obtain the Total ADL Score (range <span class="eq-inline" role="math" aria-label="0" data-allo-latex="0" data-allo-spoken="0"><math aria-label="0" alttext="0"><mn>0</mn></math></span> to <span class="eq-inline" role="math" aria-label="28" data-allo-latex="28" data-allo-spoken="28"><math aria-label="28" alttext="28"><mn>28</mn></math></span>).</p>
+    <div class="table-wrap">
+      <table id="tab-adl">
+        <caption><strong>Table 2.</strong> Section G Physical Functioning Items Included in Total ADL Score (Recode 8 to 4).</caption>
+        <thead><tr><th scope="col">MDS-RCA Item</th><th scope="col">Activity of Daily Living</th><th scope="col">Score Range (After Recoding)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>G1aa</code></th><td>Bed Mobility</td><td>0&ndash;4</td></tr>
+          <tr><th scope="row"><code>G1ba</code></th><td>Transfer</td><td>0&ndash;4</td></tr>
+          <tr><th scope="row"><code>G1ca</code></th><td>Locomotion</td><td>0&ndash;4</td></tr>
+          <tr><th scope="row"><code>G1da</code></th><td>Dressing</td><td>0&ndash;4</td></tr>
+          <tr><th scope="row"><code>G1ea</code></th><td>Eating</td><td>0&ndash;4</td></tr>
+          <tr><th scope="row"><code>G1fa</code></th><td>Toilet Use</td><td>0&ndash;4</td></tr>
+          <tr><th scope="row"><code>G1ga</code></th><td>Personal Hygiene</td><td>0&ndash;4</td></tr>
+          <tr><th scope="row">TOTAL</th><td>Sum of all 7 Section G items</td><td>0&ndash;28</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sec-3" aria-labelledby="sec-3-h">
+    <h2 id="sec-3-h">3. MaineCare RCF Resource Group Weights and Payment Facts</h2>
+    <div class="table-wrap">
+      <table id="tab-weights">
+        <caption><strong>Table 3.</strong> MaineCare Residential Care Facility (RCF) Resource Group Weights.</caption>
+        <thead><tr><th scope="col">Group</th><th scope="col">Order</th><th scope="col">Short Description</th><th scope="col">MaineCare Weight</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">IC1</th><td>1</td><td>Impaired 15&ndash;28</td><td>2.250</td></tr>
+          <tr><th scope="row">IB1</th><td>2</td><td>Impaired 12&ndash;14</td><td>1.568</td></tr>
+          <tr><th scope="row">IA1</th><td>3</td><td>Impaired 0&ndash;11</td><td>1.144</td></tr>
+          <tr><th scope="row">CD1</th><td>4</td><td>Complex 12&ndash;28</td><td>1.944</td></tr>
+          <tr><th scope="row">CC1</th><td>5</td><td>Complex 7&ndash;11</td><td>1.593</td></tr>
+          <tr><th scope="row">CB1</th><td>6</td><td>Complex 2&ndash;6</td><td>1.205</td></tr>
+          <tr><th scope="row">CA1</th><td>7</td><td>Complex 0&ndash;1</td><td>0.938</td></tr>
+          <tr><th scope="row">MC1</th><td>8</td><td>Behavioral Health 16&ndash;28</td><td>1.916</td></tr>
+          <tr><th scope="row">MB1</th><td>9</td><td>Behavioral Health 5&ndash;15</td><td>1.377</td></tr>
+          <tr><th scope="row">MA1</th><td>10</td><td>Behavioral Health 0&ndash;4</td><td>0.980</td></tr>
+          <tr><th scope="row">PD1</th><td>11</td><td>Physical 11&ndash;28</td><td>1.418</td></tr>
+          <tr><th scope="row">PC1</th><td>12</td><td>Physical 8&ndash;10</td><td>1.019</td></tr>
+          <tr><th scope="row">PB1</th><td>13</td><td>Physical 4&ndash;7</td><td>1.004</td></tr>
+          <tr><th scope="row">PA1</th><td>14</td><td>Physical 0&ndash;3</td><td>0.731</td></tr>
+          <tr><th scope="row">BC1</th><td>15</td><td>Not Classified</td><td>0.731</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p><strong>MaineCare Payment Facts:</strong> MaineCare residents are included in the rate-setting case mix index calculation (determined by checking MDS-RCA item <code>A8a</code>, MaineCare/state assistance, as of assessment date <code>A5</code>). Payment rosters are generated twice per year using the most recent assessments on <strong>March 15</strong> and <strong>September 15</strong>. Roster questions can be directed to <strong>Catherine Gunn</strong>, Muskie School of Public Service, at <a href="tel:+12077805576">207-780-5576</a>.</p>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
-<title>AlloFlow Accessibility Preview: USM Catherine Cutler Institute (6 Public Policy Documents)</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; media-src 'self'; object-src 'none';">
+<title>AlloFlow Accessibility Preview: USM Catherine Cutler Institute (32 Public Policy &amp; MDS Documents)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #f8fafc; margin: 0; padding: 0; line-height: 1.56; overflow-wrap: break-word; }
@@ -25,7 +25,7 @@
   main { padding: 26px 20px 48px; }
   section { margin-bottom: 36px; scroll-margin-top: 16px; }
   h2 { color: #0b2545; font-size: 1.4rem; border-left: 5px solid #005a8d; padding-left: 12px; margin: 0 0 10px; }
-  h3 { color: #0b2545; font-size: 1.12rem; margin: 0 0 6px; line-height: 1.3; }
+  h3 { color: #0b2545; font-size: 1.1rem; margin: 0 0 6px; line-height: 1.3; }
   p { margin: 0 0 12px; }
   .section-intro { color: #334155; font-size: 0.94rem; max-width: 920px; margin-bottom: 16px; }
   .notice { background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #005a8d; border-radius: 8px; padding: 16px 20px; margin-bottom: 22px; }
@@ -37,9 +37,10 @@
   .primary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
   .doc-card { background: #ffffff; border: 2px solid #0b2545; border-radius: 10px; padding: 20px; box-shadow: 0 3px 10px rgba(11, 37, 69, 0.08); display: flex; flex-direction: column; }
   .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .badge { display: inline-block; align-self: flex-start; background: #e0f2fe; color: #0b2545; border: 1px solid #7dd3fc; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 9px; border-radius: 999px; }
+  .badge { display: inline-block; align-self: flex-start; background: #e0f2fe; color: #0b2545; border: 1px solid #7dd3fc; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 9px; border-radius: 999px; }
   .badge.policy { background: #dcfce7; color: #14532d; border-color: #86efac; }
-  .doc-meta { margin: 0 0 10px; color: #475569; font-size: 0.85rem; font-weight: 600; }
+  .badge.preview { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
+  .doc-meta { margin: 0 0 10px; color: #475569; font-size: 0.84rem; font-weight: 600; }
   .ba-strip { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; flex-wrap: wrap; }
   .ba-before, .ba-after { flex: 1; min-width: 120px; }
   .ba-before span, .ba-after span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
@@ -48,7 +49,20 @@
   .ba-after span { color: #166534; }
   .ba-after strong { color: #14532d; font-size: 0.89rem; }
   .ba-arrow { font-size: 1.3rem; color: #475569; font-weight: 700; }
-  .doc-summary { font-size: 0.89rem; color: #1e293b; margin: 0 0 12px; }
+  .doc-summary { font-size: 0.88rem; color: #1e293b; margin: 0 0 12px; }
+  .mode-note { font-size: 0.83rem; color: #334155; background: #f1f5f9; border-left: 3px solid #475569; padding: 8px 10px; border-radius: 4px; margin: 0 0 14px; }
+  .mode-note.preview { background: #fef3c7; border-left-color: #b45309; color: #78350f; }
+  .alt-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+  .alt-box-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #0b2545; margin: 0 0 8px; }
+  .alt-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .btn.alt { padding: 5px 9px; font-size: 0.79rem; min-height: 32px; background: #ffffff; border-color: #94a3b8; }
+  .audio-wrap { margin-top: 4px; }
+  .audio-label { display: block; font-size: 0.78rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+  audio { width: 100%; max-width: 100%; height: 36px; display: block; }
+  .callout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin-top: 12px; }
+  .callout-card { background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #166534; border-radius: 8px; padding: 14px 16px; }
+  .callout-card h3 { font-size: 1rem; margin: 0 0 6px; }
+  .callout-card p { font-size: 0.87rem; color: #334155; margin: 0; }
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
   .btn { display: inline-flex; align-items: center; text-decoration: none; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #0b2545; padding: 8px 11px; font-size: 0.84rem; min-height: 36px; }
   .btn:hover { background: #eff6ff; border-color: #005a8d; text-decoration: underline; }
@@ -76,64 +90,48 @@
 <header class="hero">
   <div class="inner">
     <p class="hero-kicker">Prepared for USM Catherine Cutler Institute &amp; Muskie School of Public Service &middot; Open-Source AGPL-3.0 Preview &middot; Dec 2026</p>
-    <h1>AlloFlow Accessibility Preview: 6 USM Catherine Cutler Institute Documents</h1>
-    <p>Local-first PDF/UA-2 and WCAG 2.2 AA remediations of 6 publicly posted Catherine Cutler Institute legislative reports, policy briefs, testimonies, and institutional impact reports (123 total pages). Verified independently with local veraPDF 1.30.2 at <strong>6,229 &rarr; 0 failed PDF/UA-2 checks</strong> (<strong>274,123 checks passed</strong>), <strong>0 axe-core violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
+    <h1>AlloFlow Accessibility Preview: 32 USM Catherine Cutler Institute Documents</h1>
+    <p>Local-first PDF/UA-2 and WCAG 2.2 AA remediations of 32 publicly posted Catherine Cutler Institute documents (969 total source pages), covering <strong>100% (27/27) of publicly hosted PDFs</strong> discovered across the 97-page crawl of <code>usm.maine.edu/cutler/</code> plus 5 Maine Legislature and Maine Rural Health Research Center Cutler publications. Verified independently with local veraPDF 1.30.2 at <strong>102,538 &rarr; 0 failed PDF/UA-2 checks</strong> (<strong>6,114,096 checks passed</strong>), <strong>37 embedded MathML <code>/Formula /AF</code> streams</strong>, <strong>0 axe-core violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
     <nav class="hero-actions" aria-label="Document category navigation">
-      <a class="btn hero-btn" href="#disability-aging">1. Disability, Aging &amp; Impact (2)</a>
-      <a class="btn hero-btn-ghost" href="#youth-families">2. Children, Youth &amp; Families (2)</a>
-      <a class="btn hero-btn-ghost" href="#health-policy">3. Public &amp; Rural Health Policy (2)</a>
+      <a class="btn hero-btn" href="#policy-impact">1. Impact &amp; Legislative Policy (7)</a>
+      <a class="btn hero-btn-ghost" href="#mds-manuals-forms">2. MDS Manuals &amp; Forms (9)</a>
+      <a class="btn hero-btn-ghost" href="#file-specs-billing">3. File Specs &amp; Billing (12)</a>
+      <a class="btn hero-btn-ghost" href="#rug-models-qi">4. RUG Models &amp; QI Matrix (4)</a>
+      <a class="btn hero-btn-ghost" href="#braille-review">5. Braille Review Guide</a>
     </nav>
   </div>
 </header>
 
 <main id="main-content">
   <div class="notice">
-    <strong>Honest Verification Scope &amp; Unsigned Review Policy:</strong> Every package was built from publicly posted Maine Legislature, USM Catherine Cutler Institute, and Maine Rural Health Research Center PDFs with zero private, client, or confidential data. Every deliverable arrives intentionally <strong>unsigned</strong> and held for human assistive-technology review. Automated checks (local veraPDF 1.30.2 PDF/UA-2, axe-core WCAG 2.2 AA, and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run) verify machine-checkable structure only and do not replace human review or constitute formal legal conformance certification.
+    <strong>Honest Verification Scope &amp; Unsigned Review Policy:</strong> Every package was built from publicly posted USM Catherine Cutler Institute, Maine Legislature, and Maine Rural Health Research Center PDFs with zero private, client, or confidential data. Every deliverable arrives intentionally <strong>unsigned</strong> and held for human assistive-technology review. Automated checks (local veraPDF 1.30.2 PDF/UA-2, axe-core WCAG 2.2 AA, and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run) verify machine-checkable structure only and do not replace human review or constitute formal legal conformance certification. Honest scope notes: Doc 8 (263-page MDS-AH Training Manual) and Doc 14 (149-page MDS-RCA &amp; MDS-ALS Training Manual) are clearly labeled as structured reference editions with their complete original PDFs preserved alongside.
   </div>
 
   <div class="kpi-row" role="region" aria-label="Independent verification highlights">
     <div class="kpi">
-      <div class="kpi-val">6,229 &rarr; 0 Failed</div>
-      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across all 6 documents (274,123 checks passed; 6/6 compliant)</div>
+      <div class="kpi-val">102,538 &rarr; 0 Failed</div>
+      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across all 32 documents (6,114,096 checks passed; 32/32 compliant)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">123 Public Pages</div>
-      <div class="kpi-lbl">Legislative reports, policy testimonies, rural health briefs, and institutional impact publications</div>
+      <div class="kpi-val">969 Source Pages</div>
+      <div class="kpi-lbl">100% of usm.maine.edu/cutler/ public PDFs (27/27) plus 5 Maine Legislature &amp; MRHRC Cutler reports</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">0 axe / 0 QA Fails</div>
-      <div class="kpi-lbl">WCAG 2.2 AA axe-core and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run across all 6 docs and this page</div>
+      <div class="kpi-lbl">WCAG 2.2 AA axe-core and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run across all 32 docs and this page</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">8 MathML /AF</div>
-      <div class="kpi-lbl">Local Temml 0.14.1 + SRE 4.1.5 statistical expressions embedded as ISO 14289-2 /Formula /AF streams</div>
+      <div class="kpi-val">37 MathML /AF</div>
+      <div class="kpi-lbl">Local Temml 0.14.1 + SRE 4.1.5 scoring and statistical formulas embedded as ISO 14289-2 /Formula /AF streams</div>
     </div>
   </div>
 
-  <section id="disability-aging" aria-labelledby="disability-heading">
-    <h2 id="disability-heading">1. Disability, Aging &amp; Institutional Impact (2 Documents)</h2>
-    <p class="section-intro">Major Catherine Cutler Institute reports covering Maine Long-Term Services and Supports (LTSS) for older adults and adults with physical disabilities, plus the Institute's flagship 2022-2023 Impact Report.</p>
+  <section id="policy-impact" aria-labelledby="policy-impact-heading">
+    <h2 id="policy-impact-heading">1. Institutional Impact, Disability, Aging &amp; Legislative Policy Reports (7 Documents)</h2>
+    <p class="section-intro">Flagship Catherine Cutler Institute institutional impact reports, Maine DHHS Long-Term Services and Supports (LTSS) and Residential Care studies, Maine legislative testimonies, and rural behavioral health policy briefs.</p>
     <div class="primary-grid">
       <article class="doc-card">
-        <div class="badge-row"><span class="badge policy">Doc 1 &middot; Maine DHHS / LTSS 4-Year Report</span></div>
-        <h3>Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)</h3>
-        <p class="doc-meta">Catherine Cutler Institute, Muskie School (USM) &middot; 51 pages &middot; 22 M.R.S. &sect;50 / PL 2019, c. 612</p>
-        <div class="ba-strip">
-          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>179 failed (15 rules)</strong></div>
-          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (76,743 passed)</strong></div>
-        </div>
-        <p class="doc-summary">Complete 51-page legislative report rebuilt with a scoped 24-row Abbreviations table, accessible visual-chart summary region, descriptive link labels, linked telephone contacts, and all demographic and policy sections preserved.</p>
-        <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/cutler_disability_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
-          <a class="btn" href="remediated_documents/cutler_disability_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
-          <a class="btn" href="remediated_documents/cutler_disability_doc1/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
-          <a class="btn" href="remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
-        </div>
-      </article>
-
-      <article class="doc-card">
-        <div class="badge-row"><span class="badge policy">Doc 2 &middot; Institutional Impact Report</span></div>
+        <div class="badge-row"><span class="badge policy">Doc 1 &middot; Institutional Impact Report</span></div>
         <h3>Catherine Cutler Institute Impact Report (2022-2023)</h3>
         <p class="doc-meta">Catherine Cutler Institute, Muskie School (USM) &middot; 23 pages &middot; Workforce, Disability, Aging &amp; FY23 Impact</p>
         <div class="ba-strip">
@@ -141,23 +139,76 @@
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (55,388 passed)</strong></div>
         </div>
-        <p class="doc-summary">Complete 23-page flagship Impact Report covering Long-Term Care Workforce, Disability and Aging, Behavioral Health, Rural Health, and FY23 funding, with a scoped Workforce Training Metrics table, visual-graphics summary region, and linked contacts.</p>
+        <p class="doc-summary">Complete 23-page flagship Impact Report covering Long-Term Care Workforce, Disability and Aging, Behavioral Health, Rural Health, and FY23 funding, with a scoped Workforce Training Metrics table and linked contacts.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_disability_doc2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_disability_doc2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_disability_doc2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_disability_doc2/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_disability_doc2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (45:57)<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Catherine Cutler Institute Impact Report 2022-2023">
+            <span class="audio-label">Full-document local Piper TTS (45:57, 15.77 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Catherine Cutler Institute Impact Report 2022-2023 (45 minutes 57 seconds)" src="remediated_documents/cutler_disability_doc2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/cutler_disability_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
-          <a class="btn" href="remediated_documents/cutler_disability_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
-          <a class="btn" href="remediated_documents/cutler_disability_doc2/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
-          <a class="btn" href="remediated_documents/cutler_disability_doc2/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Catherine Cutler Institute Impact Report 2022-2023</span></a>
+          <a class="btn primary" href="remediated_documents/cutler_disability_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Catherine Cutler Institute Impact Report (2022-2023)</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Catherine Cutler Institute Impact Report (2022-2023)</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc2/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Catherine Cutler Institute Impact Report (2022-2023)</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc2/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Catherine Cutler Institute Impact Report (2022-2023)</span></a>
         </div>
       </article>
-    </div>
-  </section>
 
-  <section id="youth-families" aria-labelledby="youth-heading">
-    <h2 id="youth-heading">2. Children, Youth &amp; Families Legislative Policy (2 Documents)</h2>
-    <p class="section-intro">Maine legislative testimony and a 41-page statutory report produced by the Catherine Cutler Institute's Youth and Community Engagement Team supporting Maine youth in foster care and extended care.</p>
-    <div class="primary-grid">
       <article class="doc-card">
-        <div class="badge-row"><span class="badge">Doc 3 &middot; Maine Legislative Testimony (LD 431)</span><span class="badge">3 MathML /AF</span></div>
+        <div class="badge-row"><span class="badge policy">Doc 2 &middot; Maine DHHS / LTSS 4-Year Report</span></div>
+        <h3>Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)</h3>
+        <p class="doc-meta">Catherine Cutler Institute, Muskie School (USM) &middot; 51 pages &middot; 22 M.R.S. §50 / PL 2019, c. 612</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>179 failed (15 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (76,743 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 51-page legislative report rebuilt with a scoped 24-row Abbreviations table, accessible visual-chart summary region, descriptive link labels, linked telephone contacts, and all demographic and policy sections preserved.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (4 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_disability_doc1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_disability_doc1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_disability_doc1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_disability_doc1/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: LTSS 4-Year Report Spring 2025</span></a>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_disability_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc1/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)</span></a>
+          <a class="btn" href="remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Long-Term Services and Supports (LTSS): Older Adults and Adults with Physical Disabilities 4-Year Report (Spring 2025)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 3 &middot; Maine RCF Time Study</span></div>
+        <h3>Maine Residential Care Time Study (Final Report)</h3>
+        <p class="doc-meta">Catherine Cutler Institute (USM, March 2024) &middot; 23 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>19 failed (8 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (56,245 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 23-page Maine Residential Care Facility staffing and care-time study rebuilt with scoped data tables, clean reading order, and linked contacts.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_01/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_01/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_01/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_01/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 4 &middot; Maine Legislative Testimony (LD 431)</span><span class="badge">3 MathML /AF</span></div>
         <h3>Informational Testimony on LD 431: An Act Regarding Driver's Licenses for Individuals in Foster Care</h3>
         <p class="doc-meta">Shannon Saxby, L.M.S.W., Youth Leadership Advisory Team (USM Cutler Institute, March 2025) &middot; 2 pages</p>
         <div class="ba-strip">
@@ -167,15 +218,15 @@
         </div>
         <p class="doc-summary">Accessible legislative testimony delivered to the Maine Legislature Joint Standing Committee on Health and Human Services, featuring clean heading hierarchy, descriptive links, and 3 embedded MathML /AF statistical expressions.</p>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/cutler_youth_edu_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Testimony on LD 431 Foster Youth Driver's Licenses</span></a>
-          <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Testimony on LD 431 Foster Youth Driver's Licenses</span></a>
-          <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Testimony on LD 431 Foster Youth Driver's Licenses</span></a>
-          <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Testimony on LD 431 Foster Youth Driver's Licenses</span></a>
+          <a class="btn primary" href="remediated_documents/cutler_youth_edu_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Informational Testimony on LD 431: An Act Regarding Driver's Licenses for Individuals in Foster Care</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Informational Testimony on LD 431: An Act Regarding Driver's Licenses for Individuals in Foster Care</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Informational Testimony on LD 431: An Act Regarding Driver's Licenses for Individuals in Foster Care</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Informational Testimony on LD 431: An Act Regarding Driver's Licenses for Individuals in Foster Care</span></a>
         </div>
       </article>
 
       <article class="doc-card">
-        <div class="badge-row"><span class="badge">Doc 4 &middot; Legislative Report (HP 509 / LD 802)</span><span class="badge">2 MathML /AF</span></div>
+        <div class="badge-row"><span class="badge">Doc 5 &middot; Legislative Report (HP 509 / LD 802)</span><span class="badge">2 MathML /AF</span></div>
         <h3>Designing a Mentoring Program for Youth Who Have Extended Care &amp; Support Agreements with Maine DHHS</h3>
         <p class="doc-meta">Youth &amp; Community Engagement Team (USM Cutler Institute, June 2026) &middot; 41 pages &middot; 4 scoped tables &middot; 25 refs</p>
         <div class="ba-strip">
@@ -183,23 +234,17 @@
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (80,281 passed)</strong></div>
         </div>
-        <p class="doc-summary">Complete 41-page statutory report across 9 sections, 4 scoped tables (Opportunity Passport support, Maine DOE foster-care graduation rates, personnel and operations budgets), 25 descriptive references, an appendix of 13 Maine mentoring programs, and 2 MathML /AF expressions.</p>
+        <p class="doc-summary">Complete 41-page statutory report across 9 sections, 4 scoped tables (Opportunity Passport support, Maine DOE foster-care graduation rates, budgets), 25 descriptive references, and an appendix of 13 Maine mentoring programs.</p>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/cutler_youth_edu_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Mentoring Program for Youth with Extended Care Agreements</span></a>
-          <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Mentoring Program for Youth with Extended Care Agreements</span></a>
-          <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Mentoring Program for Youth with Extended Care Agreements</span></a>
-          <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Mentoring Program for Youth with Extended Care Agreements</span></a>
+          <a class="btn primary" href="remediated_documents/cutler_youth_edu_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Designing a Mentoring Program for Youth Who Have Extended Care &amp; Support Agreements with Maine DHHS</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Designing a Mentoring Program for Youth Who Have Extended Care &amp; Support Agreements with Maine DHHS</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Designing a Mentoring Program for Youth Who Have Extended Care &amp; Support Agreements with Maine DHHS</span></a>
+          <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Designing a Mentoring Program for Youth Who Have Extended Care &amp; Support Agreements with Maine DHHS</span></a>
         </div>
       </article>
-    </div>
-  </section>
 
-  <section id="health-policy" aria-labelledby="health-heading">
-    <h2 id="health-heading">3. Public &amp; Rural Behavioral Health Policy (2 Documents)</h2>
-    <p class="section-intro">Behavioral health workforce credentialing testimony and a multi-column Maine Rural Health Research Center policy brief rebuilt with scoped data tables, linked contacts, and repaired OCR/metadata.</p>
-    <div class="primary-grid">
       <article class="doc-card">
-        <div class="badge-row"><span class="badge">Doc 5 &middot; Legislative Testimony (LD 1084)</span><span class="badge">1 MathML /AF</span></div>
+        <div class="badge-row"><span class="badge">Doc 6 &middot; Legislative Testimony (LD 1084)</span><span class="badge">1 MathML /AF</span></div>
         <h3>Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</h3>
         <p class="doc-meta">Emily Stultz, Director, Center for Learning (USM Cutler Institute, April 2025) &middot; 2 pages</p>
         <div class="ba-strip">
@@ -207,17 +252,17 @@
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (17,634 passed)</strong></div>
         </div>
-        <p class="doc-summary">Complete 2-page testimony repairing corrupted XMP metadata and scanned OCR errors, structured into 5 semantic sections plus a scoped Statewide Behavioral Health Credentialing Metrics table (81 agencies, 13 colleges, ~15,500 MHRT certifications) and 1 MathML /AF expression.</p>
+        <p class="doc-summary">Complete 2-page testimony repairing corrupted XMP metadata and scanned OCR errors, structured into 5 semantic sections plus a scoped Statewide Behavioral Health Credentialing Metrics table.</p>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/cutler_health_policy_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Testimony on LD 1084 Behavioral Health Workforce Certifications</span></a>
-          <a class="btn" href="remediated_documents/cutler_health_policy_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Testimony on LD 1084 Behavioral Health Workforce Certifications</span></a>
-          <a class="btn" href="remediated_documents/cutler_health_policy_doc1/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Testimony on LD 1084 Behavioral Health Workforce Certifications</span></a>
-          <a class="btn" href="remediated_documents/cutler_health_policy_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Testimony on LD 1084 Behavioral Health Workforce Certifications</span></a>
+          <a class="btn primary" href="remediated_documents/cutler_health_policy_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc1/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc1/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
         </div>
       </article>
 
       <article class="doc-card">
-        <div class="badge-row"><span class="badge">Doc 6 &middot; MRHRC Policy Brief</span><span class="badge">2 MathML /AF</span></div>
+        <div class="badge-row"><span class="badge">Doc 7 &middot; MRHRC Policy Brief</span><span class="badge">2 MathML /AF</span></div>
         <h3>Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</h3>
         <p class="doc-meta">Lambert, Gale, Bird, &amp; Hartley (Maine Rural Health Research Center / Muskie School, USM) &middot; 4 pages &middot; 2 tables</p>
         <div class="ba-strip">
@@ -225,14 +270,499 @@
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (27,368 passed)</strong></div>
         </div>
-        <p class="doc-summary">Complete 4-page multi-column rural health policy brief linearized into 5 semantic sections, 2 scoped tables (National Profile Across 22 Study States and MRHRC Working Paper Catalog), linked telephone/TDD contacts, descriptive URLs, and 2 MathML /AF expressions.</p>
+        <p class="doc-summary">Complete 4-page multi-column rural health policy brief linearized into 5 semantic sections, 2 scoped tables (National Profile Across 22 Study States and Working Paper Catalog), linked telephone/TDD contacts, and 2 MathML /AF expressions.</p>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/cutler_health_policy_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas</span></a>
-          <a class="btn" href="remediated_documents/cutler_health_policy_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas</span></a>
-          <a class="btn" href="remediated_documents/cutler_health_policy_doc2/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas</span></a>
-          <a class="btn" href="remediated_documents/cutler_health_policy_doc2/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas</span></a>
+          <a class="btn primary" href="remediated_documents/cutler_health_policy_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc2/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
+          <a class="btn" href="remediated_documents/cutler_health_policy_doc2/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
         </div>
       </article>
+    </div>
+  </section>
+
+  <section id="mds-manuals-forms" aria-labelledby="mds-manuals-heading">
+    <h2 id="mds-manuals-heading">2. MaineCare MDS Training Manuals, Assessment Forms &amp; Registration Sheets (9 Documents)</h2>
+    <p class="section-intro">MaineCare Minimum Data Set (MDS-AH, MDS-ALS, MDS-RCA) training manuals, clinical assessment instruments, SMS portal registration sheets, and the March 2026 approved software vendor directory.</p>
+    <div class="primary-grid">
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 8 &middot; MDS-AH Training Manual (v10.08.24)</span></div>
+        <h3>MDS Assisted Housing (MDS-AH) Training Manual v10.08.24</h3>
+        <p class="doc-meta">Catherine Cutler Institute / Maine DHHS (Oct 2024) &middot; 263 original pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>977 failed (13 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (94,129 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Accessible structured reference rebuild preserving pages 1-24 verbatim plus a complete section-by-section index covering pages 25-263, with the full 263-page original manual preserved alongside.</p>
+        <p class="mode-note preview"><strong>Structured Reference Scope:</strong> Pages 1-24 are preserved verbatim with a complete section index for pages 25-263; the complete 263-page original PDF is preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_02/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS Assisted Housing (MDS-AH) Training Manual v10.08.24</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_02/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS Assisted Housing (MDS-AH) Training Manual v10.08.24</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_02/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS Assisted Housing (MDS-AH) Training Manual v10.08.24</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_02/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS Assisted Housing (MDS-AH) Training Manual v10.08.24</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 9 &middot; MDS-AH Assessment Form</span></div>
+        <h3>MDS Assisted Housing Assessment Instrument v10.8.24</h3>
+        <p class="doc-meta">Catherine Cutler Institute / Maine DHHS (Oct 2024) &middot; 50 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>73 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (76,184 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 50-page MDS Assisted Housing assessment instrument rebuilt with structured sections, scoped item tables, and clean screen-reader reading order.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_03/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS Assisted Housing Assessment Instrument v10.8.24</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_03/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS Assisted Housing Assessment Instrument v10.8.24</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_03/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS Assisted Housing Assessment Instrument v10.8.24</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_03/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS Assisted Housing Assessment Instrument v10.8.24</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 10 &middot; MDS-ALS Assessment Form</span></div>
+        <h3>MDS Assisted Living Services (ALS) Assessment Form</h3>
+        <p class="doc-meta">Catherine Cutler Institute / Maine DHHS (Dec 2024) &middot; 9 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>4,546 failed (6 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (36,587 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 9-page Assisted Living Services clinical assessment form rebuilt from 4,546 baseline PDF/UA-2 failures to 0 failures with scoped item grids.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_04/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS Assisted Living Services (ALS) Assessment Form</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_04/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS Assisted Living Services (ALS) Assessment Form</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_04/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS Assisted Living Services (ALS) Assessment Form</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_04/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS Assisted Living Services (ALS) Assessment Form</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 11 &middot; SMS Registration Sheet</span></div>
+        <h3>Maine MDS SMS Nursing Home Facility Registration Sheet</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare (June 2025) &middot; 1 page</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>3 failed (3 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (5,103 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Accessible 1-page Nursing Home facility user-registration sheet with clean headings, scoped field tables, and linked support contacts.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_05/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Maine MDS SMS Nursing Home Facility Registration Sheet</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_05/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Maine MDS SMS Nursing Home Facility Registration Sheet</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_05/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Maine MDS SMS Nursing Home Facility Registration Sheet</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_05/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Maine MDS SMS Nursing Home Facility Registration Sheet</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 12 &middot; SMS Registration Sheet</span><span class="badge">1 MathML /AF</span></div>
+        <h3>Maine MDS SMS Corporate User Registration Sheet (RCA &amp; ALS)</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare (June 2025) &middot; 1 page</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>3 failed (3 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (10,977 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Accessible 1-page corporate user-registration sheet for Maine MDS-RCA and MDS-ALS submission portal access with linked telephone contacts.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_06/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Maine MDS SMS Corporate User Registration Sheet (RCA &amp; ALS)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_06/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Maine MDS SMS Corporate User Registration Sheet (RCA &amp; ALS)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_06/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Maine MDS SMS Corporate User Registration Sheet (RCA &amp; ALS)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_06/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Maine MDS SMS Corporate User Registration Sheet (RCA &amp; ALS)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 13 &middot; SMS Registration Sheet</span><span class="badge">1 MathML /AF</span></div>
+        <h3>Maine MDS SMS Facility Registration Sheet (RCA &amp; ALS)</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare (June 2025) &middot; 1 page</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>3 failed (3 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (9,881 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Accessible 1-page facility user-registration sheet for Maine MDS-RCA and MDS-ALS portal submission with linked contacts.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_07/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Maine MDS SMS Facility Registration Sheet (RCA &amp; ALS)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_07/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Maine MDS SMS Facility Registration Sheet (RCA &amp; ALS)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_07/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Maine MDS SMS Facility Registration Sheet (RCA &amp; ALS)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_07/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Maine MDS SMS Facility Registration Sheet (RCA &amp; ALS)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 14 &middot; MDS-RCA &amp; ALS Manual (Mar 2026)</span></div>
+        <h3>MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</h3>
+        <p class="doc-meta">Catherine Cutler Institute / Maine DHHS (March 2026) &middot; 149 original pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>339 failed (6 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (115,254 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured reference edition preserving the complete Table of Contents, introductory sections, and full section directory across all 149 pages, with the complete original manual preserved alongside.</p>
+        <p class="mode-note preview"><strong>Structured Reference Scope:</strong> Preserves the complete TOC, introduction, and section directory across all 149 pages; the complete 149-page original PDF is preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_08/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_08/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_08/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_08/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 15 &middot; MDS-RCA Assessment Form</span></div>
+        <h3>MDS-RCA Basic Assessment Tracking Form (Rev 12/03)</h3>
+        <p class="doc-meta">Catherine Cutler Institute / Maine DHHS &middot; 11 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>4,792 failed (6 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (247,207 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 11-page Residential Care Assessment tracking form rebuilt from 4,792 baseline PDF/UA-2 failures to 0 failures with 247,207 passed checks.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_09/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-RCA Basic Assessment Tracking Form (Rev 12/03)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_09/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-RCA Basic Assessment Tracking Form (Rev 12/03)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_09/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-RCA Basic Assessment Tracking Form (Rev 12/03)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_09/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-RCA Basic Assessment Tracking Form (Rev 12/03)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 16 &middot; Approved Software Vendors</span></div>
+        <h3>MaineCare Approved Software Vendors for MDS-RCA &amp; MDS-ALS (March 2026)</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare (March 2026) &middot; 1 page</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>2 failed (2 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (10,645 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Accessible 1-page directory of MaineCare-approved MDS-RCA and MDS-ALS software vendors with scoped contact table, linked phone numbers, and descriptive links.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_10/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MaineCare Approved Software Vendors for MDS-RCA &amp; MDS-ALS (March 2026)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_10/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MaineCare Approved Software Vendors for MDS-RCA &amp; MDS-ALS (March 2026)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_10/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MaineCare Approved Software Vendors for MDS-RCA &amp; MDS-ALS (March 2026)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_10/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MaineCare Approved Software Vendors for MDS-RCA &amp; MDS-ALS (March 2026)</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="file-specs-billing" aria-labelledby="file-specs-heading">
+    <h2 id="file-specs-heading">3. MDS-ALS &amp; MDS-RCA Electronic File Specifications &amp; Billing (12 Documents)</h2>
+    <p class="section-intro">Complete electronic submission file specifications (header, assessment, discharge, and trailer records totaling 1,488+ fixed-width fields), vendor validation test packets, AFCH RUG calculator worksheet, and billing schedules.</p>
+    <div class="primary-grid">
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 17 &middot; AFCH RUG Worksheet</span><span class="badge">5 MathML /AF</span></div>
+        <h3>Adult Family Care Home RUG &amp; Classification Group Calculator Worksheet</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 2 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>100 failed (12 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (38,329 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 2-page RUG classification calculator worksheet with scoped scoring tables and 5 embedded MathML /AF classification expressions.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_11/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Adult Family Care Home RUG &amp; Classification Group Calculator Worksheet</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_11/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Adult Family Care Home RUG &amp; Classification Group Calculator Worksheet</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_11/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Adult Family Care Home RUG &amp; Classification Group Calculator Worksheet</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_11/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Adult Family Care Home RUG &amp; Classification Group Calculator Worksheet</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 18 &middot; MDS-ALS Test Packet</span></div>
+        <h3>MDS-ALS Sample Assessment &amp; Discharge Vendor Test Packet</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 42 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>23,068 failed (8 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (1,696,379 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 42-page vendor test packet rebuilt from 23,068 baseline PDF/UA-2 failures to 0 failures (1,696,379 passed checks).</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_12/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-ALS Sample Assessment &amp; Discharge Vendor Test Packet</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_12/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-ALS Sample Assessment &amp; Discharge Vendor Test Packet</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_12/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-ALS Sample Assessment &amp; Discharge Vendor Test Packet</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_12/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-ALS Sample Assessment &amp; Discharge Vendor Test Packet</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 19 &middot; MDS-ALS File Spec</span></div>
+        <h3>MDS-ALS Discharge Record File Specifications</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 4 pages &middot; 38 fixed-width fields</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>260 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (44,930 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 4-page electronic submission specification detailing all 38 fixed-width MDS-ALS discharge record fields in scoped tables.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_13/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-ALS Discharge Record File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_13/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-ALS Discharge Record File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_13/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-ALS Discharge Record File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_13/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-ALS Discharge Record File Specifications</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 20 &middot; MDS-ALS File Spec</span></div>
+        <h3>MDS-ALS Assessment Record File Specifications</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 65 pages &middot; 640 fixed-width fields</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>4,924 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (737,525 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 65-page electronic submission specification documenting all 640 fixed-width MDS-ALS assessment record fields (737,525 passed checks).</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_14/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-ALS Assessment Record File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_14/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-ALS Assessment Record File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_14/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-ALS Assessment Record File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_14/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-ALS Assessment Record File Specifications</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 21 &middot; MDS-ALS File Spec</span></div>
+        <h3>MDS-ALS Trailer Record Specifications</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 1 page</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>54 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (11,145 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 1-page MDS-ALS trailer/footer record field specification with scoped column headers and byte-position tables.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_15/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-ALS Trailer Record Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_15/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-ALS Trailer Record Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_15/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-ALS Trailer Record Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_15/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-ALS Trailer Record Specifications</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 22 &middot; MDS-ALS File Spec</span></div>
+        <h3>MDS-ALS Header Record Specifications</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 3 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>202 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (36,409 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 3-page MDS-ALS header record specification detailing facility, submission, and software metadata fields.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_16/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-ALS Header Record Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_16/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-ALS Header Record Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_16/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-ALS Header Record Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_16/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-ALS Header Record Specifications</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 23 &middot; ALS / AFCH Billing Rules</span></div>
+        <h3>Overview of Rules and Schedule for Assisted Living &amp; Adult Family Care Home Billing</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 4 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>749 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (21,741 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 4-page billing schedule and submission rules guide for Maine Assisted Living and Adult Family Care Homes with linked support contacts.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_17/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Overview of Rules and Schedule for Assisted Living &amp; Adult Family Care Home Billing</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_17/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Overview of Rules and Schedule for Assisted Living &amp; Adult Family Care Home Billing</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_17/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Overview of Rules and Schedule for Assisted Living &amp; Adult Family Care Home Billing</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_17/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Overview of Rules and Schedule for Assisted Living &amp; Adult Family Care Home Billing</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 24 &middot; MDS-RCA Test Packet</span></div>
+        <h3>MDS-RCA (Rev 12/03) Residential Care Assessment Sample Test Cases</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 102 pages &middot; 13 synthetic vendor test packets</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>48,222 failed (8 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (1,393,276 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 102-page vendor validation suite covering all 13 synthetic MDS-RCA test cases, eliminating 48,222 baseline PDF/UA-2 failures (1,393,276 passed checks).</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_18/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-RCA (Rev 12/03) Residential Care Assessment Sample Test Cases</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_18/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-RCA (Rev 12/03) Residential Care Assessment Sample Test Cases</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_18/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-RCA (Rev 12/03) Residential Care Assessment Sample Test Cases</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_18/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-RCA (Rev 12/03) Residential Care Assessment Sample Test Cases</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 25 &middot; MDS-RCA File Spec</span></div>
+        <h3>MDS-RCA Assessment Tracking File Specifications</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 70 pages &middot; 714 fixed-width fields</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>5,298 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (878,299 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 70-page electronic submission specification extracting all 714 fixed-width MDS-RCA assessment fields (878,299 passed checks).</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_19/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-RCA Assessment Tracking File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_19/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-RCA Assessment Tracking File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_19/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-RCA Assessment Tracking File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_19/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-RCA Assessment Tracking File Specifications</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 26 &middot; MDS-RCA File Spec</span></div>
+        <h3>MDS-RCA Discharge Tracking File Specifications</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 8 pages &middot; 62 fixed-width fields</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>607 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (77,881 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 8-page electronic submission specification documenting all 62 fixed-width MDS-RCA discharge record fields.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_20/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-RCA Discharge Tracking File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_20/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-RCA Discharge Tracking File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_20/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-RCA Discharge Tracking File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_20/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-RCA Discharge Tracking File Specifications</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 27 &middot; MDS-RCA File Spec</span></div>
+        <h3>MDS-RCA Trailer (Footer) File Specifications</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 1 page &middot; 6 fixed-width fields</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>40 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (14,044 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 1-page MDS-RCA trailer record specification detailing all 6 fixed-width summary fields.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_21/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-RCA Trailer (Footer) File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_21/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-RCA Trailer (Footer) File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_21/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-RCA Trailer (Footer) File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_21/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-RCA Trailer (Footer) File Specifications</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 28 &middot; MDS-RCA File Spec</span></div>
+        <h3>MDS-RCA Header File Specifications</h3>
+        <p class="doc-meta">Catherine Cutler Institute / MaineCare &middot; 3 pages &middot; 28 fixed-width fields</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>145 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (35,150 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 3-page MDS-RCA header record specification documenting all 28 fixed-width facility and batch fields.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_22/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-RCA Header File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_22/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-RCA Header File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_22/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: MDS-RCA Header File Specifications</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_22/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: MDS-RCA Header File Specifications</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="rug-models-qi" aria-labelledby="rug-models-heading">
+    <h2 id="rug-models-heading">4. RUG Classification Models, Pseudocode &amp; Quality Indicator Matrix (4 Documents)</h2>
+    <p class="section-intro">Technical case-mix grouper pseudocode, Maine PNMI and MDS 3.0 RUG-III classification models, and the Residential Care Quality Indicator Matrix with 22 embedded MathML /AF scoring rules.</p>
+    <div class="primary-grid">
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 29 &middot; MDS-RCA Pseudocode</span><span class="badge">5 MathML /AF</span></div>
+        <h3>Pseudocode for MDS-RCA State of Maine Group v2000</h3>
+        <p class="doc-meta">Catherine Cutler Institute / Maine DHHS &middot; 14 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>832 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (65,175 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 14-page grouper pseudocode specification rebuilt with accessible code blocks, scoped logic tables, and 5 MathML /AF scoring expressions.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_23/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Pseudocode for MDS-RCA State of Maine Group v2000</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_23/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Pseudocode for MDS-RCA State of Maine Group v2000</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_23/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Pseudocode for MDS-RCA State of Maine Group v2000</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_23/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Pseudocode for MDS-RCA State of Maine Group v2000</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 30 &middot; Quality Indicator Matrix</span><span class="badge">6 MathML /AF</span></div>
+        <h3>Quality Indicator Matrix for Residential Care Facilities (v6/2018)</h3>
+        <p class="doc-meta">Catherine Cutler Institute / Maine DHHS &middot; 13 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>77 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (50,202 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 13-page Residential Care quality indicator matrix with scoped numerator/denominator definitions and 6 embedded MathML /AF expressions.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_24/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_24/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_24/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_24/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 31 &middot; PNMI RUG Model</span><span class="badge">5 MathML /AF</span></div>
+        <h3>Maine Residential Care PNMI RUG Group Model</h3>
+        <p class="doc-meta">Catherine Cutler Institute / Maine DHHS &middot; 2 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>91 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (28,872 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 2-page Maine Residential Care Private Non-Medical Institution (PNMI) RUG classification hierarchy with 5 embedded MathML /AF rules.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_25/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Maine Residential Care PNMI RUG Group Model</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_25/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Maine Residential Care PNMI RUG Group Model</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_25/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Maine Residential Care PNMI RUG Group Model</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_25/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Maine Residential Care PNMI RUG Group Model</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 32 &middot; MDS 3.0 RUG-III Model</span><span class="badge">6 MathML /AF</span></div>
+        <h3>Maine MDS RUG-III Codes Model v5.20 ME for MDS 3.0</h3>
+        <p class="doc-meta">Catherine Cutler Institute / Maine DHHS &middot; 3 pages</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>883 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (48,404 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 3-page Maine RUG-III v5.20 classification table for MDS 3.0 with scoped case-mix groups and 6 embedded MathML /AF expressions.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_web_26/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Maine MDS RUG-III Codes Model v5.20 ME for MDS 3.0</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_26/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Maine MDS RUG-III Codes Model v5.20 ME for MDS 3.0</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_26/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Maine MDS RUG-III Codes Model v5.20 ME for MDS 3.0</span></a>
+          <a class="btn" href="remediated_documents/cutler_web_26/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Maine MDS RUG-III Codes Model v5.20 ME for MDS 3.0</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="braille-review" aria-labelledby="braille-heading">
+    <h2 id="braille-heading">5. How to Review the Braille (.brf) Files</h2>
+    <p class="section-intro">The spotlight <code>09_BRAILLE_DRAFT.brf</code> deliverables on Doc 1 (2022-2023 Impact Report) and Doc 2 (51-page LTSS 4-Year Report) are strictly 7-bit North American ASCII Braille files wrapped at 40 cells per line (CRLF), held unsigned for human tactile transcription review.</p>
+    <div class="callout-grid">
+      <div class="callout-card">
+        <h3>Honest Grade-1 Prose Scope</h3>
+        <p>English prose is exported as <strong>Grade-1 (uncontracted) ASCII Braille</strong> wrapped at 40 cells per line (not Grade-2 UEB contracted via Liblouis) and remains a draft export pending transcriber review.</p>
+      </div>
+      <div class="callout-card">
+        <h3>Recommended TVI / Transcriber Inspection</h3>
+        <p>Open <code>09_BRAILLE_DRAFT.brf</code> in <strong>BrailleBlaster</strong> (free from APH) or <strong>Duxbury</strong> to verify 40-cell wrapping and tactile page layout, and obtain sign-off from a Teacher of Students with Visual Impairments (TVI) or certified transcriber before distribution.</p>
+      </div>
     </div>
   </section>
 </main>
@@ -240,7 +770,7 @@
 <footer>
   <div class="inner">
     <p><strong>AlloFlow Open-Source Accessibility Preview (AGPL-3.0)</strong> &middot; Prepared December 2026 by Aaron Pomeranz, PsyD &middot; Companion kits: USM &amp; UMS (<code>review_kits/usm-2026-12/</code>), USM CS &amp; AIIR Lab (<code>review_kits/usm-aiir-2026-12/</code>), and Flagship STEM MathML (<code>review_kits/roux-stem-2026-12/</code>).</p>
-    <p>Static zero-JavaScript showcase (<code>script-src 'none'</code>). All 6 packages and this showcase page independently verified with local veraPDF 1.30.2 PDF/UA-2 (0 failed checks), axe-core WCAG 2.2 AA (0 violations), and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run (0 fails), held unsigned for human accessibility review.</p>
+    <p>Static zero-JavaScript showcase (<code>script-src 'none'; media-src 'self'</code>). All 32 packages and this showcase page independently verified with local veraPDF 1.30.2 PDF/UA-2 (0 failed checks), axe-core WCAG 2.2 AA (0 violations), and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run (0 fails), held unsigned for human accessibility review.</p>
   </div>
 </footer>
 </body>

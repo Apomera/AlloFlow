@@ -1,0 +1,89 @@
+{
+  "document": {
+    "title": "Maine Residential Care Time Study (Final Report)",
+    "organization": "Catherine Cutler Institute, Muskie School of Public Service, University of Southern Maine",
+    "sourceUrl": "https://usm.maine.edu/cutler/wp-content/uploads/sites/478/2024/03/MeTimeStudy_RCF_final.pdf",
+    "originalPages": 23,
+    "scopeNote": "Complete 23-page Maine Residential Care Facility (RCF) Time Study prepared by the Catherine Cutler Institute for Maine DHHS, linearized with semantic headings, lists, and accessible links."
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local verification (veraPDF 1.30.2, axe-core, 2-stage QA)",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 121523,
+      "failedChecks": 19,
+      "passedRules": 1719,
+      "failedRules": 8,
+      "failedSummaries": [
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.14",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The Note standard structure type shall not be present in conforming documents unless role mapped to a structure element in the PDF 2.0 namespace"
+        },
+        {
+          "clause": "Table 5. P-Sect",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "<P> shall not contain <Sect>"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.2.5.26",
+          "testNumber": 3,
+          "failedChecks": 6,
+          "description": "Tables shall be regular. Table rows shall have the same number of columns (taking into account column spans)"
+        },
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 1,
+          "failedChecks": 6,
+          "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-2:2020, 9.9"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 1,
+          "failedChecks": 2,
+          "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used"
+        },
+        {
+          "clause": "Table 5. Sect-content",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "<Sect> shall not contain content items"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 56245,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 32
+  },
+  "comprehensiveQa": {
+    "stage1Fails": [],
+    "stage1Warns": [],
+    "stage2Findings": []
+  }
+}

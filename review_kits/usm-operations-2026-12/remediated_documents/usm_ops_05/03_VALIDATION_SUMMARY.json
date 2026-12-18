@@ -1,0 +1,47 @@
+{
+  "documentTitle": "Unlocking Accessibility: Practical Tips for Inclusive Presentations (USM DSC Resource)",
+  "sourceUrl": "https://usm.maine.edu/disability-services-center/wp-content/uploads/sites/280/2025/11/partners-accessible-presentations013025-1.pdf",
+  "generatedAt": "2026-12-18T19:54:14.938Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 8,
+  "originalPdfBytes": 964521,
+  "remediatedPdfBytes": 204439,
+  "accessibleHtmlBytes": 13944,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 63557,
+      "failedChecks": 41,
+      "passedRules": 1721,
+      "failedRules": 6
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 26323,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 0
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "mathml": {
+    "engine": "Local Temml 0.14.1 + Speech Rule Engine 4.1.5 (ClearSpeak)",
+    "renderedFormulas": 2,
+    "attachedPdfAfCount": 2
+  }
+}

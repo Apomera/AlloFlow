@@ -1,0 +1,46 @@
+{
+  "id": "usm_ops_43",
+  "title": "USM Electric Vehicle Charging Policy",
+  "shortTitle": "USM Electric Vehicle Charging Policy",
+  "office": "Parking and Transportation Services",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/parking-transportation/wp-content/uploads/sites/379/2026/07/EV-Charging-Policy_7_13_2026_Final_Acc.pdf",
+  "generatedAt": "2026-12-18T20:32:28.528Z",
+  "baseline": {
+    "bytes": 130111,
+    "compliant": false,
+    "failedRules": 3,
+    "failedChecks": 3,
+    "passedRules": 1724,
+    "passedChecks": 6068
+  },
+  "remediated": {
+    "htmlBytes": 11727,
+    "pdfBytes": 93612,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 14242,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}
