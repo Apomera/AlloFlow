@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_157",
+  "folder": "usm_ops_157",
+  "title": "USM School of Social Work Graduate Thesis Manual",
+  "shortTitle": "SSW Graduate Thesis Manual (Feb 2024)",
+  "office": "USM School of Social Work",
+  "pages": 17,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2022/07/SSW-Thesis-Manual_2.29.24.pdf",
+  "sourceLabel": "USM School of Social Work Graduate Thesis Manual (PDF)",
+  "generatedAt": "2026-12-18T23:26:05.204Z",
+  "baseline": {
+    "bytes": 227189,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 9349,
+    "passedRules": 1720,
+    "passedChecks": 18316
+  },
+  "remediated": {
+    "htmlBytes": 26018,
+    "pdfBytes": 211050,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 50205,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

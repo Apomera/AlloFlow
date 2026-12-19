@@ -34,6 +34,9 @@
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
   pre code { background: transparent; padding: 0; }
   .eq-inline { white-space: normal; }
+
+  .table-wrap, pre, .eq-block, .math-block, figure { overflow-x: auto; max-width: 100%; }
+  img, svg { max-width: 100%; height: auto; }
 </style>
 </head>
 <body>
@@ -150,7 +153,7 @@
     <li><strong>Can we instantiate an interface?</strong> No.</li>
     <li><strong>Can we declare a variable that has an interface type?</strong> Yes. This is permitted if the variable references an object of a class type that implements the interface.</li>
   </ul>
-  <pre><code>ATM ATM1 = new ATMbankAmerica(); // valid statement
+  <pre tabindex="0"><code>ATM ATM1 = new ATMbankAmerica(); // valid statement
 ATM ATM2 = new ATMforAllBanks(); // valid statement</code></pre>
   <p>After these statements are executed, variable <code>ATM1</code> references an <code>ATMbankAmerica</code> object, and variable <code>ATM2</code> references an <code>ATMforAllBanks</code> object, while both <code>ATM1</code> and <code>ATM2</code> have declared type <code>ATM</code>.</p>
 
@@ -205,7 +208,7 @@ ATM ATM2 = new ATMforAllBanks(); // valid statement</code></pre>
   <p><strong>Textbook:</strong> <em>Data Structures: Abstraction and Design Using Java</em>, Fourth Edition, by Elliot B. Koffman and Paul A. T. Wolfgang.</p>
 
   <h3>Logical Data Collections vs. Physical Data Structures (Slides 21 to 22)</h3>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1 (Slide 22). Logical Data Collections and Physical Data Structures Covered in COS 285.">
   <table id="tab-ds-catalog">
     <caption><strong>Table 1 (Slide 22).</strong> Logical Data Collections and Physical Data Structures Covered in COS 285.</caption>
     <thead>
@@ -236,7 +239,7 @@ ATM ATM2 = new ATMforAllBanks(); // valid statement</code></pre>
   </div>
 
   <h3>Course Syllabus Schedule (Slide 23)</h3>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2 (Slide 23). COS 285 Fall 2023 First-Half Schedule (August 28 through October 18).">
   <table id="tab-cos285-schedule">
     <caption><strong>Table 2 (Slide 23).</strong> COS 285 Fall 2023 First-Half Schedule (August 28 through October 18).</caption>
     <thead>
@@ -281,7 +284,7 @@ ATM ATM2 = new ATMforAllBanks(); // valid statement</code></pre>
     <li>Class activities are done only in class; missing class means a missing grade for that class activity.</li>
     <li>This is a 4-credit course; 12 hours of studying per week is expected.</li>
   </ul>
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 3 (Slide 24). COS 285 Course Grade Weights.">
   <table id="tab-cos285-eval">
     <caption><strong>Table 3 (Slide 24).</strong> COS 285 Course Grade Weights.</caption>
     <thead>

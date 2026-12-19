@@ -6597,10 +6597,14 @@
               : h('span', { className: 'wf-telemetry-pill' }, __alloT('stem.wheelandfire.pill_coils', 'Seams'), ' ', h('strong', null, coilJointProfile.jointCount + ' tracked'))
           ),
           h('div', { className: 'wf-preset-bar', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_studio_presets', 'Quick studio presets') },
-            h('span', { className: 'text-xs font-extrabold uppercase tracking-wider text-amber-200 mr-1' }, __alloT('stem.wheelandfire.presets_label', 'Starter studies:')),
-            STUDIO_PRESETS.map(function (preset) {
-              return h('button', { key: preset.id, type: 'button', onClick: preset.apply, className: 'wf-preset-chip' }, preset.icon + ' ' + preset.label);
-            })
+            h('details', { 'data-wf-starter-studies': 'true', style: { width: '100%' } },
+              h('summary', { className: 'cursor-pointer select-none text-xs font-extrabold uppercase tracking-wider text-amber-200', style: { listStylePosition: 'inside' } }, __alloT('stem.wheelandfire.presets_label', 'Starter studies:') + ' (' + STUDIO_PRESETS.length + ')'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
+                STUDIO_PRESETS.map(function (preset) {
+                  return h('button', { key: preset.id, type: 'button', onClick: preset.apply, className: 'wf-preset-chip' }, preset.icon + ' ' + preset.label);
+                })
+              )
+            )
           ),
           h('div', { className: 'mt-3' }, stageStrip())
         ),

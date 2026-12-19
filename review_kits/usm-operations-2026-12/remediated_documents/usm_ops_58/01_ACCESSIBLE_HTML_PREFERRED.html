@@ -126,6 +126,14 @@
     tr, .callout, figure { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
   }
+
+/* Wave 7B responsive 320px containment */
+.table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+pre, .eq-block, .eq-display, .math-block, .equation, .equation-block, .formula-block { max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+.eq-inline { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; }
+math { max-width: 100%; overflow-x: auto; }
+math[display="block"] { display: block; max-width: 100%; overflow-x: auto; }
+p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -164,7 +172,8 @@
           </ul>
 
           <h3>Allocation of Spaces by Bike Room Location</h3>
-          <table>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Indoor Bike Room Space Allocation Priority">
+<table>
             <caption>Indoor Bike Room Space Allocation Priority</caption>
             <thead>
               <tr>
@@ -186,6 +195,7 @@
               </tr>
             </tbody>
           </table>
+</div>
 
           <h3>E-Bike Safety, Space Rules, and Enforcement</h3>
           <ul>

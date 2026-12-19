@@ -337,7 +337,7 @@ describe('the pages as files', () => {
     const coreHrefs = hrefs.filter((h) => !h.startsWith('packets-packs.html#pack='));
     expect(pairs(doc, '.guide-links a[href="packets-class.html"]')).toEqual([['Make for my class', 'packets-class.html']]);
     expect([...new Set(coreHrefs)].sort()).toEqual(['#check', '#main', '#start', '#practice', '#progress', '#teach', '#results', '#tools', './', 'https://github.com/Apomera/AlloFlow', 'packets-about.html', 'packets-check.html', 'packets-it.html',
-      'packets-make.html#help=standard', 'packets-math-practice.html', 'packets-open.html', 'packets-pictures.html', 'packets-present-export.html', 'packets-qr.html', 'packets-read-along.html',
+      'packets-make.html#help=standard', 'packets-math-practice.html', 'packets-open.html', 'packets-pictures.html', 'packets-present-export.html', 'packets-qr.html', 'packets-quiz-export.html', 'packets-read-along.html',
       'packets-results.html', 'packets-rti.html', 'packets-symbol-runner.html#check-mode', 'packets-symbol-runner.html#practice-mode', 'packets-verify.html', 'packets-vocab.html#check-mode',
       // 2026-11-23: and the footer's Send feedback, with this page chosen.
       'packets-vocab.html#practice-mode', 'packets-voice.html', 'packets.html', 'packets-feedback.html#from-packets',
@@ -356,7 +356,7 @@ describe('the pages as files', () => {
       'packets-math-studio.html', 'packets-research.html',
       // 2026-12-13 (Wave 56): Live Direct Instruction studios & lesson planners indexed in #more-words, #more-math, #more-packs.
       'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
-      'packets-fluency-teach.html', 'packets-fraction-teach.html', 'packets-lesson-block.html',
+      'packets-fluency-teach.html', 'packets-fraction-teach.html', 'packets-lesson-block.html', 'packets-lesson-block.html#triage',
       'packets-math-teach.html', 'packets-morphology-teach.html', 'packets-number-line-teach.html',
       'packets-place-value-teach.html', 'packets-sentence-teach.html', 'packets-spelling-teach.html',
       'packets-time-teach.html', 'packets-vocab-teach.html', 'packets-week-planner.html',
@@ -432,6 +432,7 @@ describe('the pages as files', () => {
       [
         ['Small-Group Lesson Block Runner', 'packets-lesson-block.html'],
         ['Weekly Small-Group Rotation Planner', 'packets-week-planner.html'],
+        ['Offline Quiz & Paper Exit Ticket', 'packets-quiz-export.html'],
         ['Starter Pack Library', 'packets-packs.html'],
         ['Unit Playlists', 'packets-playlist.html'],
         ['Turn an AlloFlow activity into a packet', 'packets-compile.html'],

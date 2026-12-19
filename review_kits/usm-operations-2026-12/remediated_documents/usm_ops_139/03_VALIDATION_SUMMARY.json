@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_139",
+  "title": "University of Southern Maine Economic Contribution Analysis 2025",
+  "shortTitle": "USM Economic Contribution Analysis (2025)",
+  "office": "USM Office of the President",
+  "pages": 38,
+  "sourceUrl": "https://usm.maine.edu/president/wp-content/uploads/sites/367/2022/07/USM-Economic-contribution-study_103125_accessible-Updated-9_10_26.pdf",
+  "generatedAt": "2026-12-18T23:26:35.886Z",
+  "baseline": {
+    "bytes": 2315623,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 139,
+    "passedRules": 1718,
+    "passedChecks": 215170
+  },
+  "remediated": {
+    "htmlBytes": 41263,
+    "pdfBytes": 389917,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 97098,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 40,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

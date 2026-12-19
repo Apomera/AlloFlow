@@ -12953,10 +12953,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           })
         )
       ),
-      // Topic shortcuts
-      h('div', null,
-        h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--op-accent-text, #7dd3fc)', marginBottom: 8 } }, '🎯 Or jump to a topic'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10 } },
+      // Topic shortcuts (progressive disclosure — mirrors the core tab strip above)
+      h('details', {
+        'data-optics-topic-shortcuts': 'true',
+        style: {
+          background: 'rgba(56,189,248,0.06)',
+          border: '1px solid rgba(56,189,248,0.30)',
+          borderRadius: 10, padding: '10px 12px'
+        }
+      },
+        h('summary', {
+          style: { cursor: 'pointer', fontSize: 13, fontWeight: 800, color: 'var(--op-accent-text, #7dd3fc)', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }
+        },
+          h('span', null, '🎯 Or jump directly to a topic (7 benches)'),
+          h('span', { style: { fontSize: 12, fontWeight: 700, opacity: 0.85 } }, 'Expand ▾')
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
           [
             { mode: 'reflection', icon: '🪞', label: 'Reflection', sub: 'Plane + curved mirrors' },
             { mode: 'refraction', icon: '🌊', label: 'Refraction + TIR', sub: "Snell's law" },
@@ -14173,18 +14185,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // "Try this" experiment prompt — concrete thing to do with the sim. Each
       // topic has a curated prompt that turns "click around" into a directed
       // exploration with a predict-then-verify loop.
-      h('div', { className: 'opticslab-preset-bar', role: 'group', 'aria-label': tab + ' experiment setups' },
-        h('span', { className: 'opticslab-preset-label' }, 'Quick setups'),
-        (OPTICS_TOPIC_PRESETS[tab] || []).map(function(preset) {
-          return h('button', {
-            key: preset.label, type: 'button', className: 'opticslab-preset-button',
-            'data-op-focusable': 'true', onClick: function() { applyTopicPreset(preset); }
-          }, preset.label);
-        }),
-        h('button', {
-          type: 'button', className: 'opticslab-reset-button',
-          'data-op-focusable': 'true', onClick: resetTopicExperiment
-        }, '↺ Reset experiment')
+      h('details', {
+        'data-optics-quick-setups': 'true',
+        className: 'opticslab-prelab-drawer',
+        style: { marginBottom: 10 }
+      },
+        h('summary', null, '⚡ Quick setups & Reset experiment (' + ((OPTICS_TOPIC_PRESETS[tab] || []).length) + ' presets)'),
+        h('div', { className: 'opticslab-preset-bar', role: 'group', 'aria-label': tab + ' experiment setups', style: { marginTop: 8, marginBottom: 0 } },
+          h('span', { className: 'opticslab-preset-label' }, 'Quick setups'),
+          (OPTICS_TOPIC_PRESETS[tab] || []).map(function(preset) {
+            return h('button', {
+              key: preset.label, type: 'button', className: 'opticslab-preset-button',
+              'data-op-focusable': 'true', onClick: function() { applyTopicPreset(preset); }
+            }, preset.label);
+          }),
+          h('button', {
+            type: 'button', className: 'opticslab-reset-button',
+            'data-op-focusable': 'true', onClick: resetTopicExperiment
+          }, '↺ Reset experiment')
+        )
       ),
       _renderOpticsMission(tab, d, upd, h),
       meta.tryThis && h('details', { id: 'op-prelab-' + tab, className: 'opticslab-prelab-drawer' },

@@ -8329,12 +8329,13 @@
               );
             })(),
             // Deterministic auto-balancer (moved below the practice card so feedback sits under Check)
-            h('div', { className: 'mt-3 bg-gradient-to-br from-indigo-50 to-slate-50 rounded-xl p-4 border-2 border-indigo-200 text-left' },
-              h('div', { className: 'flex items-center gap-2 mb-1 flex-wrap' },
+            h('details', { 'data-chembalance-autobalancer': 'true', className: 'mt-3 bg-gradient-to-br from-indigo-50 to-slate-50 rounded-xl p-4 border-2 border-indigo-200 text-left' },
+              h('summary', { className: 'cursor-pointer select-none flex items-center gap-2 flex-wrap font-bold text-slate-800 text-sm' },
                 h('span', { 'aria-hidden': 'true', className: 'text-lg' }, '🧮'),
-                h('h4', { className: 'font-bold text-slate-800 text-sm' }, __alloT('stem.chembalance.autobalance_title', 'Balance any equation')),
+                h('span', null, __alloT('stem.chembalance.autobalance_title', 'Balance any equation')),
                 h('span', { className: 'ml-auto text-xs font-bold uppercase tracking-wide text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full' }, __alloT('stem.chembalance.calc_badge', 'Calculated · not AI'))
               ),
+              h('div', { className: 'mt-2' },
               h('p', { className: 'text-xs text-slate-500 mb-2' }, __alloT('stem.chembalance.autobalance_hint', 'Type a neutral molecular equation. Solved exactly by atom-conservation math - the AI tutor is never the authority on coefficients. Ionic equations require separate charge conservation and are not supported here.')),
               h('div', { className: 'flex flex-col gap-2 sm:flex-row' },
                 h('input', { type: 'text', value: d._balanceInput || '', onChange: function(e) { updMulti({ _balanceInput: e.target.value, _balanceResult: null }); }, onKeyDown: function(e) { if (e.key === 'Enter') runAutoBalance(); }, placeholder: 'H2 + O2 -> H2O', 'aria-label': __alloT('stem.chembalance.equation_to_balance', 'Equation to balance'), className: 'min-w-0 flex-1 px-3 py-2 text-sm font-mono border border-indigo-300 rounded-lg focus:border-indigo-500 focus:outline-none' }),
@@ -8365,6 +8366,7 @@
                 );
               })(),
               _balRes && !_balRes.ok && h('div', { role: 'alert', 'aria-live': 'assertive', className: 'mt-3 bg-rose-50 rounded-lg p-3 border border-rose-200 text-sm text-rose-700' }, '⚠ ' + _balRes.error)
+              )
             ),
             // ── Predict-Before-Balance Check (optional pre-check commitment) ──
             (function() {
@@ -8384,12 +8386,14 @@
                 'data-testid': 'chem-predict-balance',
                 className: 'mt-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 text-left'
               },
-                h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-1.5' },
-                  h('h4', { id: 'chem-predict-balance-title', className: 'text-xs font-black uppercase tracking-wide text-indigo-900' },
+                h('details', { 'data-chembalance-predict': 'true' },
+                h('summary', { className: 'cursor-pointer select-none flex flex-wrap items-center justify-between gap-2' },
+                  h('span', { id: 'chem-predict-balance-title', className: 'text-xs font-black uppercase tracking-wide text-indigo-900' },
                     t('stem.chembalance.predict_before_balance_title', '\uD83C\uDFAF Predict Before You Balance (Optional Check)')),
                   predictXpKeys.indexOf(predictKey) !== -1 && h('span', { className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300' },
                     t('stem.chembalance.predict_mastered_badge', '\u2713 Checked (+5 XP)'))
                 ),
+                h('div', { className: 'mt-2' },
                 h('p', { className: 'text-xs text-slate-700 mb-2' },
                   t('stem.chembalance.predict_before_balance_desc', 'Commit to the reaction pattern and atom-conservation rule before finalizing coefficients.')),
                 hasRtype && h('div', { className: 'mb-2.5' },
@@ -8471,6 +8475,8 @@
                   'data-testid': 'chem-predict-feedback',
                   className: 'mt-2 rounded-lg p-2.5 text-xs font-medium border ' + (predEval.allCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-950')
                 }, predEval.summary)
+                )
+                )
               );
             })(),
             // ── Step-by-Step Conservation Matrix Tutor ("Balance by Inspection vs Algebra") ──

@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_132",
+  "title": "Transfer Map: KVCC AAS in Health Information Management to USM BS in Health Sciences",
+  "shortTitle": "KVCC AAS Health Information Management to USM BS Health Sciences Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/01/Transfer-Map-KVCC-AAS-Health-Info-Mgmt-to-USM-BS-Health-Sciences.pdf",
+  "generatedAt": "2026-12-18T23:03:15.666Z",
+  "baseline": {
+    "bytes": 285108,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 12,
+    "passedRules": 1720,
+    "passedChecks": 39986
+  },
+  "remediated": {
+    "htmlBytes": 13361,
+    "pdfBytes": 171159,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 38822,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 21,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 22,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

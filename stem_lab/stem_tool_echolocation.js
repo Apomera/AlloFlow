@@ -4005,26 +4005,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { width: '100%', height: 'auto', borderRadius: '8px', display: 'block', background: isDark ? '#0f172a' : '#f8fafc' }
             }),
             // Frequency presets + live ultrasonic spectrum band gauge
-            h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-3', role: 'group', 'aria-label': t('stem.echolocation.wave_presets_group', 'Acoustic frequency presets') },
-              h('span', { className: 'text-[0.6875rem] font-bold ' + (isContrast ? 'text-white' : (isDark ? 'text-indigo-200' : 'text-slate-700')) }, t('stem.echolocation.quick_presets', 'Presets:')),
-              [
-                { label: t('stem.echolocation.preset_whale', 'Blue Whale 20 Hz'), hz: 20 },
-                { label: t('stem.echolocation.preset_middle_c', 'Middle C 262 Hz'), hz: 262 },
-                { label: t('stem.echolocation.preset_speech', 'Speech 1 kHz'), hz: 1000 },
-                { label: t('stem.echolocation.preset_brown_bat', 'Little Brown Bat 45 kHz'), hz: 45000 },
-                { label: t('stem.echolocation.preset_horseshoe', 'Horseshoe Bat 85 kHz'), hz: 85000 }
-              ].map(function(pr) {
-                var activeP = Math.abs(waveFreq - pr.hz) <= 15;
-                return h('button', {
-                  key: pr.hz, type: 'button',
-                  'aria-pressed': activeP ? 'true' : 'false',
-                  onClick: function() { upd('waveFreq', pr.hz); },
-                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
-                    (activeP
-                      ? 'bg-indigo-600 text-white border-indigo-500'
-                      : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
-                }, pr.label);
-              })
+            h('details', { 'data-echolocation-wave-presets': 'true', className: 'mt-3' },
+              h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold py-0.5 ' + (isContrast ? 'text-white' : (isDark ? 'text-indigo-200' : 'text-slate-700')) }, t('stem.echolocation.quick_presets', 'Presets:') + ' (5)'),
+              h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5', role: 'group', 'aria-label': t('stem.echolocation.wave_presets_group', 'Acoustic frequency presets') },
+                [
+                  { label: t('stem.echolocation.preset_whale', 'Blue Whale 20 Hz'), hz: 20 },
+                  { label: t('stem.echolocation.preset_middle_c', 'Middle C 262 Hz'), hz: 262 },
+                  { label: t('stem.echolocation.preset_speech', 'Speech 1 kHz'), hz: 1000 },
+                  { label: t('stem.echolocation.preset_brown_bat', 'Little Brown Bat 45 kHz'), hz: 45000 },
+                  { label: t('stem.echolocation.preset_horseshoe', 'Horseshoe Bat 85 kHz'), hz: 85000 }
+                ].map(function(pr) {
+                  var activeP = Math.abs(waveFreq - pr.hz) <= 15;
+                  return h('button', {
+                    key: pr.hz, type: 'button',
+                    'aria-pressed': activeP ? 'true' : 'false',
+                    onClick: function() { upd('waveFreq', pr.hz); },
+                    className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
+                      (activeP
+                        ? 'bg-indigo-600 text-white border-indigo-500'
+                        : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
+                  }, pr.label);
+                })
+              )
             ),
             (function() {
               var clampedF = Math.max(20, Math.min(200000, waveFreq));
@@ -4789,25 +4791,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { width: '100%', height: 'auto', borderRadius: '8px', display: 'block', background: '#0a0a1a' }
             }),
             // Doppler motion presets + live shift meter SVG
-            h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-3', role: 'group', 'aria-label': t('stem.echolocation.doppler_presets_group', 'Doppler motion presets') },
-              h('span', { className: 'text-[0.6875rem] font-bold ' + (isContrast ? 'text-white' : (isDark ? 'text-indigo-200' : 'text-slate-700')) }, t('stem.echolocation.motion_presets', 'Motion presets:')),
-              [
-                { label: t('stem.echolocation.doppler_fast_in_v2', 'Darting in (8 m/s)'), spd: -8 },
-                { label: t('stem.echolocation.doppler_hover_v2', 'Hovering (0 m/s)'), spd: 0 },
-                { label: t('stem.echolocation.doppler_away_v2', 'Cruising away (5 m/s)'), spd: 5 },
-                { label: t('stem.echolocation.doppler_flee_v2', 'Fleeing fast (10 m/s)'), spd: 10 }
-              ].map(function(dp) {
-                var activeD = mothSpeed === dp.spd;
-                return h('button', {
-                  key: dp.spd, type: 'button',
-                  'aria-pressed': activeD ? 'true' : 'false',
-                  onClick: function() { upd('mothSpeed', dp.spd); },
-                  className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
-                    (activeD
-                      ? 'bg-indigo-600 text-white border-indigo-500'
-                      : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
-                }, dp.label);
-              })
+            h('details', { 'data-echolocation-doppler-presets': 'true', className: 'mt-3' },
+              h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold py-0.5 ' + (isContrast ? 'text-white' : (isDark ? 'text-indigo-200' : 'text-slate-700')) }, t('stem.echolocation.motion_presets', 'Motion presets:') + ' (4)'),
+              h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5', role: 'group', 'aria-label': t('stem.echolocation.doppler_presets_group', 'Doppler motion presets') },
+                [
+                  { label: t('stem.echolocation.doppler_fast_in_v2', 'Darting in (8 m/s)'), spd: -8 },
+                  { label: t('stem.echolocation.doppler_hover_v2', 'Hovering (0 m/s)'), spd: 0 },
+                  { label: t('stem.echolocation.doppler_away_v2', 'Cruising away (5 m/s)'), spd: 5 },
+                  { label: t('stem.echolocation.doppler_flee_v2', 'Fleeing fast (10 m/s)'), spd: 10 }
+                ].map(function(dp) {
+                  var activeD = mothSpeed === dp.spd;
+                  return h('button', {
+                    key: dp.spd, type: 'button',
+                    'aria-pressed': activeD ? 'true' : 'false',
+                    onClick: function() { upd('mothSpeed', dp.spd); },
+                    className: 'echo-preset-chip px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
+                      (activeD
+                        ? 'bg-indigo-600 text-white border-indigo-500'
+                        : (isDark ? 'bg-slate-900/70 text-indigo-200 border-indigo-700/60 hover:bg-indigo-900/60' : 'bg-indigo-50 text-indigo-800 border-indigo-300 hover:bg-indigo-100'))
+                  }, dp.label);
+                })
+              )
             ),
             (function() {
               var midX = 180;
@@ -6255,9 +6259,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
 
             // Did You Know? Sound facts
-            h('div', { className: 'rounded-xl p-4 ' + (isDark ? 'bg-slate-800/60 border border-slate-700/50' : 'bg-white border border-slate-400') },
-              h('div', { className: 'text-sm font-bold mb-3 ' + (isDark ? 'text-indigo-300' : 'text-indigo-700') }, t('stem.echolocation.did_you_know_amazing_sound_facts', '\uD83D\uDCA1 Did You Know? \u2014 Amazing Sound Facts')),
-              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+            h('details', { 'data-echolocation-sound-facts': 'true', className: 'rounded-xl p-4 ' + (isDark ? 'bg-slate-800/60 border border-slate-700/50' : 'bg-white border border-slate-400') },
+              h('summary', { className: 'cursor-pointer select-none text-sm font-bold ' + (isDark ? 'text-indigo-300' : 'text-indigo-700') }, t('stem.echolocation.did_you_know_amazing_sound_facts', '\uD83D\uDCA1 Did You Know? \u2014 Amazing Sound Facts')),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3' },
                 [
                   // Source audit 2026-11-23: snapping-shrimp bubble >= 5,000 K (~4,700 C), Lohse et al. 2001 Nature 413:477;
                   // "218 dB" could not be confirmed and underwater dB cannot be compared with a gunshot in air. Elephant

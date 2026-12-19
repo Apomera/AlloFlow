@@ -30,6 +30,14 @@
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
   pre code { background: transparent; padding: 0; }
   .callout { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: 0.85rem 1rem; margin: 1rem 0; font-size: 0.9rem; }
+
+/* Wave 7B responsive 320px containment */
+.table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+pre, .eq-block, .eq-display, .math-block, .equation, .equation-block, .formula-block { max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+.eq-inline { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; }
+math { max-width: 100%; overflow-x: auto; }
+math[display="block"] { display: block; max-width: 100%; overflow-x: auto; }
+p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -58,7 +66,7 @@
       <li><strong>Index Maximizing Type (<code>strPaymentGroup</code>, <code>dblPayMedicaidWgt</code>):</strong> No order of precedence applies; all qualifying groups are evaluated and the resident is assigned to the group with the highest Medicaid Case Mix Index (CMI) weight.</li>
     </ul>
 
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. State of Maine MDS-RCA 15 RUG Group Classifications and Medicaid Case Mix Index (CMI) Weights.">
       <table id="tab-rug-groups">
         <caption><strong>Table 1.</strong> State of Maine MDS-RCA 15 RUG Group Classifications and Medicaid Case Mix Index (CMI) Weights.</caption>
         <thead>
@@ -97,7 +105,7 @@
 
   <section id="sec-3" aria-labelledby="sec-3-h">
     <h2 id="sec-3-h">3. MDS-RCA Input Fields Used in Grouper</h2>
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. MDS-RCA Assessment Domains and Variables Referenced by the Grouper.">
       <table id="tab-fields">
         <caption><strong>Table 2.</strong> MDS-RCA Assessment Domains and Variables Referenced by the Grouper.</caption>
         <thead><tr><th scope="col">Domain</th><th scope="col">MDS-RCA Items</th><th scope="col">Description</th></tr></thead>
@@ -108,9 +116,9 @@
           <tr><th scope="row">Diagnoses</th><td><code>I1a, I1r, I1s, I1v, I1w, I1z, I1ww</code></td><td>Diabetes mellitus, aphasia, cerebral palsy, hemiplegia/hemiparesis, multiple sclerosis, quadriplegia, explicit terminal prognosis</td></tr>
           <tr><th scope="row">Health Conditions</th><td><code>J1e, J1f</code></td><td>Delusions and hallucinations</td></tr>
           <tr><th scope="row">Skin and Ulcers</th><td><code>M1b, M2a</code>&ndash;<code>M2d</code></td><td>Burns; Stage 1 through Stage 4 ulcers</td></tr>
-          <tr><th scope="row">Injections and Treatments</th><td><code>O4ag, P1aa, P1ab, P1bda</code></td><td>Daily injections (7 days with diabetes), chemotherapy/radiation, oxygen, respiratory therapy (<span class="eq-inline" role="math" aria-label="is greater than or equal to 5" data-allo-latex="\ge 5" data-allo-spoken="is greater than or equal to 5"><math aria-label="is greater than or equal to 5" alttext="is greater than or equal to 5"><mrow><mo>≥</mo><mn>5</mn></mrow></math></span> days)</td></tr>
+          <tr><th scope="row">Injections and Treatments</th><td><code>O4ag, P1aa, P1ab, P1bda</code></td><td>Daily injections (7 days with diabetes), chemotherapy/radiation, oxygen, respiratory therapy (<span class="eq-inline" role="math" aria-label="is greater than or equal to 5" data-allo-latex="\ge 5" data-allo-spoken="is greater than or equal to 5" tabindex="0"><math aria-label="is greater than or equal to 5" alttext="is greater than or equal to 5" tabindex="0"><mrow><mo>≥</mo><mn>5</mn></mrow></math></span> days)</td></tr>
           <tr><th scope="row">Behavioral Interventions</th><td><code>P2a</code>&ndash;<code>P2j</code> (10 items)</td><td>Behavior evaluation/management, licensed mental health evaluation (90 days), group therapy, environmental changes, reorientation, validation/redirection, crisis intervention, crisis stabilization unit, other</td></tr>
-          <tr><th scope="row">Ongoing Monitoring and Orders</th><td><code>P3a, P3b, P10</code></td><td>Acute physical/psychiatric condition monitoring, new treatment/medication monitoring, physician orders in last 14 days (<span class="eq-inline" role="math" aria-label="is greater than or equal to 4" data-allo-latex="\ge 4" data-allo-spoken="is greater than or equal to 4"><math aria-label="is greater than or equal to 4" alttext="is greater than or equal to 4"><mrow><mo>≥</mo><mn>4</mn></mrow></math></span>)</td></tr>
+          <tr><th scope="row">Ongoing Monitoring and Orders</th><td><code>P3a, P3b, P10</code></td><td>Acute physical/psychiatric condition monitoring, new treatment/medication monitoring, physician orders in last 14 days (<span class="eq-inline" role="math" aria-label="is greater than or equal to 4" data-allo-latex="\ge 4" data-allo-spoken="is greater than or equal to 4" tabindex="0"><math aria-label="is greater than or equal to 4" alttext="is greater than or equal to 4" tabindex="0"><mrow><mo>≥</mo><mn>4</mn></mrow></math></span>)</td></tr>
         </tbody>
       </table>
     </div>
@@ -119,9 +127,9 @@
   <section id="sec-4" aria-labelledby="sec-4-h">
     <h2 id="sec-4-h">4. Grouper Logic Summary and Complete Vendor Pseudocode</h2>
     <p>For each valid record, total ADL score is computed across all 7 Section G items (recoding <code>8</code> to <code>4</code>):</p>
-    <div class="eq-block"><span class="eq-display" role="math" aria-label="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" data-allo-latex="\mathrm{intADL} = \mathrm{Bed} + \mathrm{Transfer} + \mathrm{Locomotion} + \mathrm{Dressing} + \mathrm{Eating} + \mathrm{Toilet} + \mathrm{Hygiene}" data-allo-spoken="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene"><math aria-label="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" alttext="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" display="block" class="tml-display" style="display:block math;"><mrow><mpadded lspace="0"><mi>intADL</mi></mpadded><mo>=</mo><mpadded lspace="0"><mi>Bed</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Transfer</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Locomotion</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Dressing</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Eating</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Toilet</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Hygiene</mi></mpadded></mrow></math></span></div>
-    <p>Mood/Behavioral Health (<code>bolMood = TRUE</code>) is triggered when <span class="eq-inline" role="math" aria-label="intE 1 Count is greater than 1" data-allo-latex="\mathrm{intE1Count} &gt; 1" data-allo-spoken="intE 1 Count is greater than 1"><math aria-label="intE 1 Count is greater than 1" alttext="intE 1 Count is greater than 1"><mrow><mpadded lspace="0"><mi>intE1Count</mi></mpadded><mo>&gt;</mo><mn>1</mn></mrow></math></span>, <span class="eq-inline" role="math" aria-label="intP 2 Count is greater than 2" data-allo-latex="\mathrm{intP2Count} &gt; 2" data-allo-spoken="intP 2 Count is greater than 2"><math aria-label="intP 2 Count is greater than 2" alttext="intP 2 Count is greater than 2"><mrow><mpadded lspace="0"><mi>intP2Count</mi></mpadded><mo>&gt;</mo><mn>2</mn></mrow></math></span>, <code>r_J1e = "1"</code>, or <code>r_J1f = "1"</code>. The complete vendor pseudocode from Pages 5&ndash;14 is preserved verbatim below:</p>
-    <pre><code>**********************************************BEGINNING OF PSEUDOCODE****************************************
+    <div class="eq-block" tabindex="0"><span class="eq-display" role="math" aria-label="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" data-allo-latex="\mathrm{intADL} = \mathrm{Bed} + \mathrm{Transfer} + \mathrm{Locomotion} + \mathrm{Dressing} + \mathrm{Eating} + \mathrm{Toilet} + \mathrm{Hygiene}" data-allo-spoken="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" tabindex="0"><math aria-label="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" alttext="intADL equals Bed plus Transfer plus Locomotion plus Dressing plus Eating plus Toilet plus Hygiene" display="block" class="tml-display" style="display:block math;" tabindex="0"><mrow><mpadded lspace="0"><mi>intADL</mi></mpadded><mo>=</mo><mpadded lspace="0"><mi>Bed</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Transfer</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Locomotion</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Dressing</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Eating</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Toilet</mi></mpadded><mo>+</mo><mpadded lspace="0"><mi>Hygiene</mi></mpadded></mrow></math></span></div>
+    <p>Mood/Behavioral Health (<code>bolMood = TRUE</code>) is triggered when <span class="eq-inline" role="math" aria-label="intE 1 Count is greater than 1" data-allo-latex="\mathrm{intE1Count} &gt; 1" data-allo-spoken="intE 1 Count is greater than 1" tabindex="0"><math aria-label="intE 1 Count is greater than 1" alttext="intE 1 Count is greater than 1" tabindex="0"><mrow><mpadded lspace="0"><mi>intE1Count</mi></mpadded><mo>&gt;</mo><mn>1</mn></mrow></math></span>, <span class="eq-inline" role="math" aria-label="intP 2 Count is greater than 2" data-allo-latex="\mathrm{intP2Count} &gt; 2" data-allo-spoken="intP 2 Count is greater than 2" tabindex="0"><math aria-label="intP 2 Count is greater than 2" alttext="intP 2 Count is greater than 2" tabindex="0"><mrow><mpadded lspace="0"><mi>intP2Count</mi></mpadded><mo>&gt;</mo><mn>2</mn></mrow></math></span>, <code>r_J1e = "1"</code>, or <code>r_J1f = "1"</code>. The complete vendor pseudocode from Pages 5&ndash;14 is preserved verbatim below:</p>
+    <pre tabindex="0"><code>**********************************************BEGINNING OF PSEUDOCODE****************************************
 intRsCount = number of records to be grouped
 move to the first record
 ** loop through records one at a time and execute code

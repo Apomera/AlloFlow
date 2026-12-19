@@ -1,0 +1,1107 @@
+// AlloFlow Packets: 3-Step Intervention Pathway Triage (2026-12-18).
+// Zero AI, zero accounts, zero external hosts (connect-src 'none').
+// Pure teacher judgment guide (not a diagnostic test). Strict CSP: zero innerHTML,
+// zero inline styles, zero inline event handlers.
+(function (root) {
+  'use strict';
+
+  var SCOPE_NOTE = 'Teacher judgment guide — not a diagnostic test.';
+  var DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+
+  var AREAS = [
+    {
+      id: 'reading-phonics',
+      label: 'Reading & sounds',
+      summary: 'Phonemic blending, decoding patterns, spelling dictation, or long words'
+    },
+    {
+      id: 'fluency-comp',
+      label: 'Fluency & comprehension',
+      summary: 'Pacing, phrasing, expression, or holding onto meaning while reading'
+    },
+    {
+      id: 'vocab-writing',
+      label: 'Vocabulary & writing',
+      summary: 'Word meanings, academic language, or building complete sentences'
+    },
+    {
+      id: 'math',
+      label: 'Math & pre-algebra',
+      summary: 'Facts, regrouping, area models, fractions, number lines, clocks, schemas, or equations'
+    }
+  ];
+
+  var INTENSITIES = [
+    {
+      id: 'quick-10',
+      label: '10-min quick hit',
+      summary: 'Tight warm-up + 1 core model (2–3 steps)'
+    },
+    {
+      id: 'block-20',
+      label: '20-min small-group block',
+      summary: 'Full Direct Instruction routine with check (3–4 steps)'
+    },
+    {
+      id: 'week-5day',
+      label: '5-day Mon–Fri rotation',
+      summary: 'Ready weekly schedule with spiral practice and end-of-week check'
+    }
+  ];
+
+  // Studio metadata matching packets_lesson_block.js STUDIO_CATALOG and packets_week_planner.js STUDIO_MAP.
+  var STUDIO_INFO = {
+    phonics: { label: 'Phonics & Sounds Studio', href: 'packets-make.html#teach=1', supportsLearners: false, supportsWords: false, wordsParam: 'rehearse' },
+    sound_check: { label: 'Sound Skills Check', href: 'packets-sound-check.html', supportsLearners: false, supportsWords: false },
+    cat: { label: 'Word Reading Check', href: 'packets-cat.html', supportsLearners: false, supportsWords: false },
+    maze: { label: 'Maze Reading', href: 'packets-maze.html', supportsLearners: false, supportsWords: false },
+    choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', supportsLearners: false, supportsWords: false },
+    chain: { label: 'Word-Chain Studio', href: 'packets-chain-teach.html', supportsLearners: true, supportsWords: true },
+    spelling: { label: 'Spelling & Dictation Studio', href: 'packets-spelling-teach.html', supportsLearners: true, supportsWords: true },
+    morphology: { label: 'Morphology & Multisyllabic Studio', href: 'packets-morphology-teach.html', supportsLearners: true, supportsWords: true },
+    vocab: { label: 'Vocabulary Studio', href: 'packets-vocab-teach.html', supportsLearners: true, supportsWords: true },
+    fluency: { label: 'Fluency & Echo-Reading Studio', href: 'packets-fluency-teach.html', supportsLearners: true, supportsWords: false },
+    sentence: { label: 'Sentence Building Studio', href: 'packets-sentence-teach.html', supportsLearners: true, supportsWords: false },
+    math: { label: 'Math Facts Studio', href: 'packets-math-teach.html', supportsLearners: true, supportsWords: false },
+    place_value: { label: 'Place Value & Regrouping Studio', href: 'packets-place-value-teach.html', supportsLearners: true, supportsWords: false },
+    area_model: { label: 'Multiplication Area-Model Studio', href: 'packets-area-model-teach.html', supportsLearners: true, supportsWords: false },
+    time: { label: 'Analog Clock & Elapsed Time Studio', href: 'packets-time-teach.html', supportsLearners: true, supportsWords: false },
+    balance: { label: 'Balance-Scale Equations Studio', href: 'packets-balance-teach.html', supportsLearners: true, supportsWords: false },
+    number_line: { label: 'Open Number-Line & Integers Studio', href: 'packets-number-line-teach.html', supportsLearners: true, supportsWords: false },
+    word_problem: { label: 'Word-Problem Schema Studio', href: 'packets-word-problem-teach.html', supportsLearners: true, supportsWords: false },
+    fractions: { label: 'Fraction Comparison Studio', href: 'packets-fraction-teach.html', supportsLearners: true, supportsWords: false },
+    manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', supportsLearners: false, supportsWords: false },
+    math_check: { label: '1-Minute Math Quick Check', href: 'packets-check.html', supportsLearners: true, supportsWords: false },
+    read_along: { label: 'Read-Along Practice Maker', href: 'packets-read-along.html', supportsLearners: false, supportsWords: false },
+    vocab_practice: { label: 'Vocabulary Practice Maker', href: 'packets-vocab.html#practice-mode', supportsLearners: false, supportsWords: false },
+    orf: { label: 'Reading Fluency Check (ORF)', href: 'packets-literacy-cbm.html', supportsLearners: true, supportsWords: false }
+  };
+
+  var SIGNALS = [
+    // Area 1: Reading & sounds (4)
+    {
+      id: 'sound-blending',
+      areaId: 'reading-phonics',
+      label: 'Guesses at sounds or struggles to blend phonemes',
+      shortName: 'Sound Blending',
+      groupLabel: 'Triage · Sound Blending',
+      why: 'Pinpoint which sounds are shaky with a quick check, then model slow-to-fast blending and one-sound swaps.',
+      contrastTip: 'Put two nearly identical words side by side (sat vs sit vs sip) and point to the single letter that changes the sound before blending.',
+      suggestedWords: ['map', 'mat', 'sat', 'sit', 'sip', 'ship'],
+      quick10: [
+        { minutes: 4, title: 'Quick Sound Skills Check', studio: 'sound_check', note: 'Sample phoneme blending/segmenting before teaching.' },
+        { minutes: 6, title: 'Phonics & Sound Blending Model', studio: 'phonics', note: 'Model continuous blending on 4–5 target words.' }
+      ],
+      block20: [
+        { minutes: 4, title: 'Quick Sound Skills Check', studio: 'sound_check', note: 'Spot 1–2 sound gaps to target today.' },
+        { minutes: 6, title: 'Phonics & Sound Blending Model', studio: 'phonics', note: 'My turn, our turn, your turn on continuous sounds.' },
+        { minutes: 5, title: 'One-Sound Word Chain', studio: 'chain', note: 'Swap one grapheme at a time (map -> mat -> sat -> sit).' },
+        { minutes: 5, title: 'Sound-Box Check & Dictation', studio: 'spelling', note: 'Tap boxes, cover the word, write from sound.' }
+      ],
+      weekDays: ['sound_check', 'phonics', 'chain', 'spelling', 'block:literacy_k3_20']
+    },
+    {
+      id: 'single-sound-swap',
+      areaId: 'reading-phonics',
+      label: 'Mixes up short/long vowels, digraphs, or similar words',
+      shortName: 'Vowel & Digraph Swaps',
+      groupLabel: 'Triage · Sound Swaps',
+      why: 'Minimal-pair word chaining forces eyes onto every letter so students stop guessing from first letters.',
+      contrastTip: 'Contrast minimal pairs directly (cap vs cape, chip vs ship) and underline the exact grapheme that switches the vowel or digraph.',
+      suggestedWords: ['cap', 'cape', 'tap', 'tape', 'chip', 'ship'],
+      quick10: [
+        { minutes: 6, title: 'Minimal-Pair Word Chaining', studio: 'chain', note: 'Change one sound/pattern per step and read aloud.' },
+        { minutes: 4, title: 'Target Pattern Phonics Practice', studio: 'phonics', note: 'Blend 4 contrastive words together.' }
+      ],
+      block20: [
+        { minutes: 4, title: 'Word Reading Check Warm-Up', studio: 'cat', note: 'Quickly sample which patterns break down.' },
+        { minutes: 6, title: 'Minimal-Pair Word Chaining', studio: 'chain', note: 'Build first, underline the changed letter, read fast.' },
+        { minutes: 5, title: 'Phonics Pattern Reinforcement', studio: 'phonics', note: 'Contrast target pattern against look-alike pattern.' },
+        { minutes: 5, title: 'Dictation Transfer Check', studio: 'spelling', note: 'Dictate 3–4 words from the chain without peeking.' }
+      ],
+      weekDays: ['cat', 'chain', 'phonics', 'chain', 'spelling']
+    },
+    {
+      id: 'encoding-dictation',
+      areaId: 'reading-phonics',
+      label: 'Reads words aloud okay, but drops letters when spelling',
+      shortName: 'Spelling & Dictation',
+      groupLabel: 'Triage · Spelling',
+      why: 'Elkonin sound-box dictation links each heard sound to its exact spelling pattern before hiding the model.',
+      contrastTip: 'Contrast sound count with letter count aloud (sh-i-p = 3 sounds, 4 letters; f-l-oa-t = 4 sounds, 5 letters) before students write.',
+      suggestedWords: ['ship', 'shop', 'marsh', 'shine', 'float', 'train'],
+      quick10: [
+        { minutes: 7, title: 'Elkonin Sound-Box Dictation', studio: 'spelling', note: 'Say, tap boxes, hide model, write, check immediately.' },
+        { minutes: 3, title: 'One-Sound Swap Review', studio: 'chain', note: 'Swap one spelling pattern across 3 words.' }
+      ],
+      block20: [
+        { minutes: 4, title: 'Sound Pattern Warm-Up', studio: 'phonics', note: 'Preview today’s target digraph or vowel team.' },
+        { minutes: 7, title: 'Elkonin Sound-Box Dictation', studio: 'spelling', note: 'Tap every sound, hide spelling, write on boards.' },
+        { minutes: 4, title: 'Contrastive Word Chain', studio: 'chain', note: 'Change one letter team and re-read.' },
+        { minutes: 5, title: 'Sort & Write Check', studio: 'choice', note: 'Sort target spellings into pattern columns.' }
+      ],
+      weekDays: ['spelling', 'chain', 'spelling', 'choice', 'block:rapid_firmup_10']
+    },
+    {
+      id: 'big-words',
+      areaId: 'reading-phonics',
+      label: 'Stalls on multisyllabic words or skips prefixes and suffixes',
+      shortName: 'Morphology & Long Words',
+      groupLabel: 'Triage · Morphology',
+      why: 'Peeling prefixes, roots, and suffixes turns intimidating long words into familiar, meaningful chunks.',
+      contrastTip: 'Keep the base word constant while flipping only the prefix (pack -> unpack vs repack) and ask how the meaning changed.',
+      suggestedWords: ['unhelpful', 'replay', 'preview', 'transport', 'comfortable', 'misread'],
+      quick10: [
+        { minutes: 7, title: 'Peel Prefix, Root & Suffix Tiles', studio: 'morphology', note: 'Mark affixes, scoop syllables, blend the whole word.' },
+        { minutes: 3, title: 'Word Reading Quick Sample', studio: 'cat', note: 'Spot 2 long words to carry into tomorrow.' }
+      ],
+      block20: [
+        { minutes: 7, title: 'Peel Prefix, Root & Suffix Tiles', studio: 'morphology', note: 'Build a word matrix with one shared root.' },
+        { minutes: 5, title: 'Explicit Word Meaning Tie-In', studio: 'vocab', note: 'Connect affix meaning directly to context.' },
+        { minutes: 4, title: 'Multisyllabic Fluency Read', studio: 'fluency', note: 'Read target words smoothly inside short sentences.' },
+        { minutes: 4, title: 'Word Reading Check', studio: 'cat', note: 'Check transfer on unfamiliar multisyllabic words.' }
+      ],
+      weekDays: ['morphology', 'vocab', 'morphology', 'fluency', 'block:morphology_upper_20']
+    },
+
+    // Area 2: Fluency & comprehension (2)
+    {
+      id: 'choppy-reading',
+      areaId: 'fluency-comp',
+      label: 'Reads word-by-word, skips punctuation, or rushes past errors',
+      shortName: 'Fluency & Phrasing',
+      groupLabel: 'Triage · Fluency',
+      why: 'Hearing modeled phrasing right before echo reading and a calm 60-second check builds smooth, accurate pacing.',
+      contrastTip: 'Model one choppy, word-by-word read next to one phrased read that pauses at punctuation, then ask which sounded like talking.',
+      suggestedWords: ['marsh', 'ripple', 'glide', 'shelter'],
+      quick10: [
+        { minutes: 6, title: 'Model & Echo Reading', studio: 'fluency', note: 'Model phrasing, echo read, then check 1 sentence.' },
+        { minutes: 4, title: 'Read-Along Audio Support', studio: 'read_along', note: 'Track print smoothly while listening to natural pacing.' }
+      ],
+      block20: [
+        { minutes: 7, title: 'Model, Echo & Prosody Rubric', studio: 'fluency', note: 'Model -> echo -> partner read focusing on punctuation pauses.' },
+        { minutes: 5, title: 'Guided Read-Along Practice', studio: 'read_along', note: 'Re-read passage with tracked pacing support.' },
+        { minutes: 4, title: 'Sticky-Word Quick Chain', studio: 'chain', note: 'Smooth out 3–4 words that caused hesitations.' },
+        { minutes: 4, title: '1-Minute Fluency Check (ORF)', studio: 'orf', note: 'Record quick WCPM and accuracy snapshot.' }
+      ],
+      weekDays: ['fluency', 'read_along', 'fluency', 'read_along', 'orf']
+    },
+    {
+      id: 'comprehension-drift',
+      areaId: 'fluency-comp',
+      label: 'Reads aloud smoothly, but loses track of meaning across sentences',
+      shortName: 'Comprehension & Meaning',
+      groupLabel: 'Triage · Comprehension',
+      why: 'Combining chunked Read-Along support with sentence-level Maze choices keeps students monitoring meaning as they read.',
+      contrastTip: 'Pair the right context word beside one look-alike distractor and have students point to the exact clue word in the sentence that proves the fit.',
+      suggestedWords: ['habitat', 'adapt', 'evidence', 'migrate'],
+      quick10: [
+        { minutes: 5, title: 'Guided Read-Along Check', studio: 'read_along', note: 'Pause after 2–3 sentences for a quick gist check.' },
+        { minutes: 5, title: 'Maze Meaning Check', studio: 'maze', note: 'Pick the word that fits the sentence context.' }
+      ],
+      block20: [
+        { minutes: 6, title: 'Read-Along Passage With Pauses', studio: 'read_along', note: 'Read in short chunks and retell the main idea.' },
+        { minutes: 5, title: 'Maze Reading Context Check', studio: 'maze', note: 'Justify why each chosen word fits the clue.' },
+        { minutes: 5, title: 'Fluency & 10-Word Gist', studio: 'fluency', note: 'Re-read for expression and state a 10-word summary.' },
+        { minutes: 4, title: 'Quick Fluency Snapshot (ORF)', studio: 'orf', note: 'Verify reading rate is not pulling focus off meaning.' }
+      ],
+      weekDays: ['read_along', 'maze', 'fluency', 'maze', 'orf']
+    },
+
+    // Area 3: Vocabulary & writing (2)
+    {
+      id: 'word-meaning',
+      areaId: 'vocab-writing',
+      label: 'Reads unit words but cannot explain or use them accurately',
+      shortName: 'Vocabulary Meaning',
+      groupLabel: 'Triage · Vocabulary',
+      why: 'Explicit say-see-talk instruction followed by examples vs. non-examples turns passive recognition into usable knowledge.',
+      contrastTip: 'Place one true example next to one close non-example (e.g., adapting over time vs wearing a coat once) and ask students to explain the difference.',
+      suggestedWords: ['habitat', 'adapt', 'migrate', 'shelter', 'preserve', 'scarce'],
+      quick10: [
+        { minutes: 6, title: 'Explicit Vocabulary Routine', studio: 'vocab', note: 'Say & see -> partner talk -> 3-second meaning check.' },
+        { minutes: 4, title: 'Vocabulary Practice Set', studio: 'vocab_practice', note: 'Assign 2 quick follow-up meaning items.' }
+      ],
+      block20: [
+        { minutes: 6, title: 'Explicit Vocabulary Routine', studio: 'vocab', note: 'Teach 3–4 words with kid-friendly meanings.' },
+        { minutes: 5, title: 'Peel Word Parts (Morphology)', studio: 'morphology', note: 'Connect roots and affixes to lock in meaning.' },
+        { minutes: 5, title: 'Examples Sort & Write', studio: 'choice', note: 'Sort examples vs non-examples and write 1 short clue.' },
+        { minutes: 4, title: 'Independent Vocab Practice', studio: 'vocab_practice', note: 'Send offline practice or follow-up check.' }
+      ],
+      weekDays: ['vocab', 'vocab_practice', 'morphology', 'choice', 'block:literacy_upper_20']
+    },
+    {
+      id: 'short-sentences',
+      areaId: 'vocab-writing',
+      label: 'Writes fragments, run-ons, or repetitive short sentences',
+      shortName: 'Sentence Building',
+      groupLabel: 'Triage · Sentences',
+      why: 'Oral rehearsal with because, but, and so helps students turn brief ideas into complete, connected written sentences.',
+      contrastTip: 'Keep the same starter clause three times—with because (reason), but (turn), and so (effect)—to show how one conjunction redirects the thought.',
+      suggestedWords: ['because', 'but', 'so', 'although'],
+      quick10: [
+        { minutes: 7, title: 'Because / But / So Oral & Write', studio: 'sentence', note: 'Rehearse aloud first, then write 1–2 polished sentences.' },
+        { minutes: 3, title: 'Quick Sort or Write Frame', studio: 'choice', note: 'Pick the conjunction that matches the idea.' }
+      ],
+      block20: [
+        { minutes: 5, title: 'Anchor Unit Vocabulary', studio: 'vocab', note: 'Pull 2–3 exact words students will use in writing.' },
+        { minutes: 7, title: 'Sentence Expansion & Combining', studio: 'sentence', note: 'Build complete clauses with because/but/so orally, then write.' },
+        { minutes: 4, title: 'Choice, Sort & Write Prompt', studio: 'choice', note: 'Students pick a prompt and apply one target conjunction.' },
+        { minutes: 4, title: 'Read Aloud for Punctuation', studio: 'fluency', note: 'Read finished sentences smoothly to check pauses.' }
+      ],
+      weekDays: ['vocab', 'sentence', 'choice', 'sentence', 'fluency']
+    },
+
+    // Area 4: Math & pre-algebra (8 — covering all 8 math DI studios cleanly)
+    {
+      id: 'math-facts-slow',
+      areaId: 'math',
+      label: 'Counts on fingers or guesses basic add, subtract, multiply, or divide facts',
+      shortName: 'Math Fact Strategy',
+      groupLabel: 'Triage · Math Facts',
+      why: 'Pairing visual strategy cues with a 3-second cover-and-ask routine moves students from counting to fast retrieval.',
+      contrastTip: 'Show a hard fact directly beside its helper fact (7 + 8 next to 7 + 7, or 6 × 7 next to 5 × 7) so students name the one-step jump.',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 6, title: 'Strategy-Cue Fact Teaching', studio: 'math', note: 'Cue -> say together -> 3s cover & ask.' },
+        { minutes: 4, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Sample speed and accuracy on taught facts.' }
+      ],
+      block20: [
+        { minutes: 6, title: 'Strategy-Cue Fact Teaching', studio: 'math', note: 'Teach 4 target facts with delayed return.' },
+        { minutes: 8, title: 'Visual Manipulatives Model', studio: 'manipulatives', note: 'See make-10 or equal-groups structure hands-on.' },
+        { minutes: 6, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Track fluency progress on today’s set.' }
+      ],
+      weekDays: ['math', 'manipulatives', 'math', 'math', 'math_check']
+    },
+    {
+      id: 'regrouping-place-value',
+      areaId: 'math',
+      label: 'Loses track of tens/ones or skips trading when regrouping',
+      shortName: 'Place Value & Regrouping',
+      groupLabel: 'Triage · Place Value',
+      why: 'Seeing the 10-for-1 Base-10 trade live makes carrying and borrowing concrete instead of a memorized trick.',
+      contrastTip: 'Place a regrouping problem beside a non-regrouping one (34 + 8 vs 34 + 3) and ask students to spot which one fills a ten.',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 6, title: 'Base-10 Trade & Regroup Model', studio: 'place_value', note: 'Expand tens/ones and animate the 10-for-1 trade.' },
+        { minutes: 4, title: 'Hands-On Base-10 Check', studio: 'manipulatives', note: 'Students build and trade one problem.' }
+      ],
+      block20: [
+        { minutes: 4, title: 'Make-10 Fact Warm-Up', studio: 'math', note: 'Warm up friendly-ten combinations.' },
+        { minutes: 7, title: 'Base-10 Trade & Regroup Model', studio: 'place_value', note: 'Model expand -> trade -> record standard algorithm.' },
+        { minutes: 5, title: 'Hands-On Manipulatives Practice', studio: 'manipulatives', note: 'Build one regroup and one no-regroup pair.' },
+        { minutes: 4, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Wrap with a short accuracy check.' }
+      ],
+      weekDays: ['place_value', 'manipulatives', 'place_value', 'number_line', 'math_check']
+    },
+    {
+      id: 'multi-digit-multiply',
+      areaId: 'math',
+      label: 'Struggles with multi-digit multiplication or drops partial products',
+      shortName: 'Area Models',
+      groupLabel: 'Triage · Area Models',
+      why: 'Proportional area boxes guarantee every tens-by-tens, tens-by-ones, and ones-by-ones product stays visible.',
+      contrastTip: 'Contrast all 4 area boxes for 23 × 14 against the common shortcut error of multiplying only 20 × 10 and 3 × 4 (leaving out the middle boxes).',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 7, title: 'Multiplication Area-Model Boxes', studio: 'area_model', note: 'Decompose both factors and sum all partial products.' },
+        { minutes: 3, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Verify core multiplication facts behind the boxes.' }
+      ],
+      block20: [
+        { minutes: 4, title: '×10 & Core Fact Warm-Up', studio: 'math', note: 'Brush up on basic facts and trailing-zero patterns.' },
+        { minutes: 7, title: 'Multiplication Area-Model Boxes', studio: 'area_model', note: 'Decompose -> fill proportional SVG boxes -> sum.' },
+        { minutes: 5, title: 'Manipulatives / Array Verification', studio: 'manipulatives', note: 'Build a compact array to prove the box sum.' },
+        { minutes: 4, title: 'Equal-Groups Story Transfer', studio: 'word_problem', note: 'Apply area thinking to one word problem.' }
+      ],
+      weekDays: ['area_model', 'manipulatives', 'area_model', 'word_problem', 'block:area_model_20']
+    },
+    {
+      id: 'fractions-compare',
+      areaId: 'math',
+      label: 'Thinks a bigger denominator always makes a bigger fraction',
+      shortName: 'Fraction Comparison',
+      groupLabel: 'Triage · Fractions',
+      why: 'Equal-whole strips lined up directly over a 0–1 number line replace numerator/denominator guessing with visual size.',
+      contrastTip: 'Align 1/4 directly above 1/8 on identical wholes so students see more cuts create smaller pieces, not larger ones.',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 7, title: 'Equal-Whole Fraction Strips', studio: 'fractions', note: 'Estimate first, reveal aligned strips, justify with 1/2.' },
+        { minutes: 3, title: 'Interactive Fraction Bars Check', studio: 'manipulatives', note: 'Build one equivalent fraction pair hands-on.' }
+      ],
+      block20: [
+        { minutes: 8, title: 'Fraction Comparison & Benchmarks', studio: 'fractions', note: 'Estimate -> reveal equal-whole strips & 0–1 line -> explain.' },
+        { minutes: 4, title: 'Number-Line Placement', studio: 'number_line', note: 'Place fractions around 0, 1/2, and 1.' },
+        { minutes: 4, title: 'Hands-On Fraction Bars', studio: 'manipulatives', note: 'Prove equivalence with movable bars.' },
+        { minutes: 4, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Quick fluency wrap-up.' }
+      ],
+      weekDays: ['fractions', 'manipulatives', 'number_line', 'fractions', 'block:fractions_mastery_20']
+    },
+    {
+      id: 'number-line-integers',
+      areaId: 'math',
+      label: 'Gets stuck jumping across 10, decimals, or negative numbers near 0',
+      shortName: 'Number Lines & Integers',
+      groupLabel: 'Triage · Number Lines',
+      why: 'Drawing explicit landmark jumps to 10, 1, or 0 turns tricky mental hops and sign changes into clear visual steps.',
+      contrastTip: 'Put -3 + 5 (crosses zero into positives) beside -3 + (-5) (moves further left) and have students predict the direction arrow first.',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 7, title: 'Open Number-Line Landmark Jumps', studio: 'number_line', note: 'Predict direction first, trace landmark hop, land.' },
+        { minutes: 3, title: 'Interactive Number-Line Check', studio: 'manipulatives', note: 'Show one jump sequence hands-on.' }
+      ],
+      block20: [
+        { minutes: 4, title: 'Friendly-Ten Fact Warm-Up', studio: 'math', note: 'Rehearse quick jumps to 10 or 0.' },
+        { minutes: 7, title: 'Open Number-Line Landmark Jumps', studio: 'number_line', note: 'Bridge across 10, 1.0, or 0 with labeled arcs.' },
+        { minutes: 5, title: 'Hands-On Number-Line Transfer', studio: 'manipulatives', note: 'Test two problems with student-drawn arcs.' },
+        { minutes: 4, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Quick check on core add/sub fluency.' }
+      ],
+      weekDays: ['number_line', 'manipulatives', 'number_line', 'math', 'math_check']
+    },
+    {
+      id: 'clocks-elapsed-time',
+      areaId: 'math',
+      label: 'Misreads near-hour hands or jumps past :60 on elapsed-time problems',
+      shortName: 'Clocks & Elapsed Time',
+      groupLabel: 'Triage · Clocks & Time',
+      why: 'Bridging across the friendly :00 hour on a number line prevents base-100 subtraction mistakes like 4:10 − 3:45 = 65.',
+      contrastTip: 'Show 3:55 (hour hand almost on 4, still in the 3 o’clock zone) next to 4:05 before jumping across :00 with hills and rocks.',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 7, title: 'Near-Hour Clocks & Elapsed Jumps', studio: 'time', note: 'Check hour zone first, then jump to friendly :00.' },
+        { minutes: 3, title: 'Hands-On Clock Check', studio: 'manipulatives', note: 'Set start and end times directly on the clock.' }
+      ],
+      block20: [
+        { minutes: 5, title: 'Analog Hour-Zone Warm-Up', studio: 'time', note: 'Contrast near-hour times (:50, :55) with :05.' },
+        { minutes: 7, title: 'Elapsed Time Mountains & Hills', studio: 'time', note: 'Hop to :00, add hours, then finish minutes.' },
+        { minutes: 4, title: 'Interactive Clock Manipulative', studio: 'manipulatives', note: 'Students spin and justify elapsed duration.' },
+        { minutes: 4, title: 'Schedule Story Check', studio: 'word_problem', note: 'Solve one short schedule word problem.' }
+      ],
+      weekDays: ['time', 'manipulatives', 'time', 'word_problem', 'math_check']
+    },
+    {
+      id: 'word-problems-schemas',
+      areaId: 'math',
+      label: 'Grabs random numbers and guesses which operation to use in word problems',
+      shortName: 'Word-Problem Schemas',
+      groupLabel: 'Triage · Schemas',
+      why: 'Naming the story structure and mapping a bar diagram before computing stops keyword guessing.',
+      contrastTip: 'Contrast two stories with the exact same numbers (e.g., 12 and 4): one joining total parts vs one comparing how many more.',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 7, title: 'Schema & Bar-Model Routine', studio: 'word_problem', note: 'Read -> name schema -> map tape diagram -> equation + unit.' },
+        { minutes: 3, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Confirm calculation fluency is ready.' }
+      ],
+      block20: [
+        { minutes: 4, title: 'Math Fact Strategy Warm-Up', studio: 'math', note: 'Quick retrieval warm-up for story numbers.' },
+        { minutes: 8, title: 'Schema & Bar-Model Routine', studio: 'word_problem', note: 'Compare 2 schemas and map SVG tape diagrams.' },
+        { minutes: 4, title: 'Manipulatives Representation Check', studio: 'manipulatives', note: 'Model part-whole or comparison bars hands-on.' },
+        { minutes: 4, title: '1-Minute Math Quick Check', studio: 'math_check', note: 'Wrap with fluency progress check.' }
+      ],
+      weekDays: ['word_problem', 'manipulatives', 'word_problem', 'block:math_schema_20', 'math_check']
+    },
+    {
+      id: 'equations-balance',
+      areaId: 'math',
+      label: 'Changes only one side or misses the inverse step in equations',
+      shortName: 'Balance-Scale Equations',
+      groupLabel: 'Triage · Equations',
+      why: 'Seeing both sides of a live balance scale tilt when an action is unequal builds true equality intuition.',
+      contrastTip: 'Show removing 3 from only the left pan (scale tips) versus removing 3 from BOTH pans (stays level) before writing the inverse step.',
+      suggestedWords: [],
+      quick10: [
+        { minutes: 7, title: 'Two-Pan Balance Equation Model', studio: 'balance', note: 'Act on BOTH pans -> isolate x -> substitute to verify.' },
+        { minutes: 3, title: 'Signed Jump Verification', studio: 'number_line', note: 'Check integer sign direction on the open line.' }
+      ],
+      block20: [
+        { minutes: 4, title: 'Inverse Fact-Family Warm-Up', studio: 'math', note: 'Link add/sub and mult/div inverse pairs.' },
+        { minutes: 8, title: 'Two-Pan Balance Equation Model', studio: 'balance', note: 'Remove/divide on BOTH pans and substitute back.' },
+        { minutes: 4, title: 'Interactive Balance Scale Practice', studio: 'manipulatives', note: 'Students balance one target equation hands-on.' },
+        { minutes: 4, title: 'Signed Check on Number Line', studio: 'number_line', note: 'Double-check negative solution steps visually.' }
+      ],
+      weekDays: ['balance', 'manipulatives', 'number_line', 'balance', 'block:algebra_balance_20']
+    }
+  ];
+
+  function cleanStr(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 200);
+  }
+
+  function cleanCodeName(raw) {
+    var t = String(raw == null ? '' : raw);
+    try {
+      t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), '');
+    } catch (_) {
+      t = t.replace(/[^\w .-]+/g, '');
+    }
+    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  }
+
+  function parseLearners(raw) {
+    var arr = Array.isArray(raw) ? raw : String(raw || '').split(/[\r\n,;]+/);
+    var out = [];
+    for (var i = 0; i < arr.length && out.length < 6; i++) {
+      var c = cleanCodeName(arr[i]);
+      if (c && c !== 'SmallGroup' && out.indexOf(c) < 0) out.push(c);
+    }
+    return out;
+  }
+
+  function escHtml(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  var ACTIVITY_TO_TRIAGE = Object.create(null);
+  ACTIVITY_TO_TRIAGE.manipulation = { areaId: 'reading-phonics', signalId: 'single-sound-swap', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.blending = { areaId: 'reading-phonics', signalId: 'sound-blending', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.counting = { areaId: 'reading-phonics', signalId: 'sound-blending', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.isolation = { areaId: 'reading-phonics', signalId: 'sound-blending', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.segmentation = { areaId: 'reading-phonics', signalId: 'sound-blending', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.spelling_bee = { areaId: 'reading-phonics', signalId: 'encoding-dictation', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.orthography = { areaId: 'reading-phonics', signalId: 'encoding-dictation', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.syllable_blending = { areaId: 'reading-phonics', signalId: 'big-words', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.vocab_meaning = { areaId: 'vocab-writing', signalId: 'word-meaning', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.tiered_writing = { areaId: 'vocab-writing', signalId: 'short-sentences', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.read_along = { areaId: 'fluency-comp', signalId: 'choppy-reading', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.maze = { areaId: 'fluency-comp', signalId: 'comprehension-drift', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.orf = { areaId: 'fluency-comp', signalId: 'choppy-reading', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.nwf = { areaId: 'reading-phonics', signalId: 'sound-blending', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_ccc = { areaId: 'math', signalId: 'math-facts-slow', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_fluency = { areaId: 'math', signalId: 'math-facts-slow', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_rehearsal = { areaId: 'math', signalId: 'math-facts-slow', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_computation = { areaId: 'math', signalId: 'math-facts-slow', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.manip_base_ten = { areaId: 'math', signalId: 'regrouping-place-value', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.manip_fraction_bars = { areaId: 'math', signalId: 'fractions-compare', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.manip_number_line = { areaId: 'math', signalId: 'number-line-integers', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.manip_area_model = { areaId: 'math', signalId: 'multi-digit-multiply', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.manip_balance = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.manip_balance_scale = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.manip_clock = { areaId: 'math', signalId: 'clocks-elapsed-time', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.word_problem = { areaId: 'math', signalId: 'word-problems-schemas', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_studio_worksheet = { areaId: 'math', signalId: 'word-problems-schemas', intensityId: 'block-20' };
+
+  function parseTriageHash(hashStr) {
+    var raw = String(hashStr || '').replace(/^#/, '').trim();
+    if (!raw) return null;
+    var parts = raw.split('&');
+    var isTriage = false;
+    var areaRaw = '';
+    var signalRaw = '';
+    var intensityRaw = '';
+    var learnersRaw = '';
+    var wordsRaw = '';
+    for (var i = 0; i < parts.length; i++) {
+      var seg = String(parts[i] || '').trim();
+      if (!seg) continue;
+      var eq = seg.indexOf('=');
+      if (eq < 0) {
+        if (seg.toLowerCase() === 'triage') isTriage = true;
+        continue;
+      }
+      var key = seg.slice(0, eq).trim().toLowerCase();
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+      var rawVal = seg.slice(eq + 1);
+      var val = '';
+      try { val = decodeURIComponent(rawVal.replace(/\+/g, ' ')); } catch (_) { val = rawVal; }
+      val = cleanStr(val, 240);
+      if (key === 'triage') isTriage = true;
+      else if (key === 'area') areaRaw = val.toLowerCase();
+      else if (key === 'signal') signalRaw = val.toLowerCase();
+      else if (key === 'intensity') intensityRaw = val.toLowerCase();
+      else if (key === 'learners') learnersRaw = val;
+      else if (key === 'words') wordsRaw = val;
+    }
+    if (!isTriage) return null;
+    var area = getArea(areaRaw);
+    var signal = area ? getSignal(signalRaw, area.id) : getSignal(signalRaw);
+    if (!area && signal) area = getArea(signal.areaId);
+    var intensity = getIntensity(intensityRaw);
+    return {
+      isTriage: true,
+      areaId: area ? area.id : '',
+      signalId: signal ? signal.id : '',
+      intensityId: intensity ? intensity.id : '',
+      learners: parseLearners(learnersRaw),
+      words: parseWords(wordsRaw)
+    };
+  }
+
+  function recommendFromActivity(activityId, opts) {
+    var key = String(activityId || '').trim().toLowerCase();
+    if (!key || !Object.prototype.hasOwnProperty.call(ACTIVITY_TO_TRIAGE, key)) return null;
+    var entry = ACTIVITY_TO_TRIAGE[key];
+    var o = opts || {};
+    var inten = getIntensity(o.intensityId) ? o.intensityId : entry.intensityId;
+    var learners = parseLearners(o.learners);
+    var words = parseWords(o.words);
+    var parts = ['triage', 'area=' + encodeURIComponent(entry.areaId), 'signal=' + encodeURIComponent(entry.signalId)];
+    if (inten && inten !== 'block-20') parts.push('intensity=' + encodeURIComponent(inten));
+    if (learners.length) parts.push('learners=' + encodeURIComponent(learners.join(',')));
+    if (words.length) parts.push('words=' + encodeURIComponent(words.slice(0, 12).join(',')));
+    return {
+      areaId: entry.areaId,
+      signalId: entry.signalId,
+      intensityId: inten,
+      href: 'packets-lesson-block.html#' + parts.join('&')
+    };
+  }
+
+  function buildTriageReferenceCardHtml() {
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    var css = [
+      '@page{size:letter landscape;margin:7mm}',
+      '*{box-sizing:border-box}',
+      'body{margin:0;padding:7mm;font-family:Arial,Helvetica,sans-serif;font-size:9px;line-height:1.28;color:#142422;background:#fff}',
+      'header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #124e45;padding-bottom:3px;margin-bottom:6px}',
+      'h1{margin:0;font-size:14px;color:#124e45}',
+      '.scope{font-size:8.5px;color:#475569;margin:0}',
+      '.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}',
+      '.area{border:1px solid #b6cbc7;border-radius:4px;padding:4px 5px;break-inside:avoid}',
+      '.area h2{margin:0 0 3px;font-size:10.5px;color:#124e45;border-bottom:1px solid #dce8e5;padding-bottom:1px}',
+      'table{width:100%;border-collapse:collapse;font-size:8px}',
+      'th,td{border:1px solid #d5e0dd;padding:2px 3px;text-align:left;vertical-align:top}',
+      'th{background:#eef5f3;font-weight:700}',
+      '.sig{font-weight:700;color:#142422}',
+      'footer{margin-top:5px;font-size:8px;color:#475569;display:flex;justify-content:space-between}',
+      '@media print{body{padding:0}}'
+    ].join('');
+
+    var sections = AREAS.map(function (area) {
+      var rows = getSignalsForArea(area.id).map(function (sig) {
+        var b20 = sig.block20.map(function (st) {
+          var info = Object.prototype.hasOwnProperty.call(STUDIO_INFO, st.studio) ? STUDIO_INFO[st.studio] : null;
+          return st.minutes + 'm ' + (info ? info.label.replace(/ Studio$/, '') : st.studio);
+        }).join(' → ');
+        var wk = sig.weekDays.map(function (tok, i) {
+          return DAY_NAMES[i] + ':' + resolveWeekTokenLabel(tok).replace(/ Studio$/, '');
+        }).join(' · ');
+        return '<tr>'
+          + '<td><span class="sig">' + escHtml(sig.shortName) + '</span><br>' + escHtml(sig.label) + '</td>'
+          + '<td>' + escHtml(b20) + '<br><em>5-day:</em> ' + escHtml(wk) + '</td>'
+          + '<td>' + escHtml(sig.contrastTip) + '</td>'
+          + '</tr>';
+      }).join('');
+      return '<section class="area">'
+        + '<h2>' + escHtml(area.label) + '</h2>'
+        + '<table><thead><tr><th>Signal (What You Notice)</th><th>20-Min Block &amp; 5-Day Pathway</th><th>DI Contrast Tip</th></tr></thead>'
+        + '<tbody>' + rows + '</tbody></table>'
+        + '</section>';
+    }).join('');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n'
+      + '<meta charset="utf-8">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n'
+      + '<title>AlloFlow Packets — Intervention Decision-Tree &amp; DI Contrast Desk Card</title>\n'
+      + '<style>' + css + '</style>\n</head>\n<body>\n'
+      + '<header><h1>AlloFlow Packets — Intervention Decision-Tree &amp; DI Contrast Desk Card</h1>'
+      + '<p class="scope">' + escHtml(SCOPE_NOTE) + '</p></header>\n'
+      + '<div class="grid">' + sections + '</div>\n'
+      + '<footer><span>Zero AI · Zero accounts · Code names only · Print landscape on 1 sheet</span>'
+      + '<span>4 areas · ' + SIGNALS.length + ' signals · Interactive triage: packets-lesson-block.html#triage</span></footer>\n'
+      + '</body>\n</html>\n';
+  }
+
+  function parseWords(raw) {
+    var arr = Array.isArray(raw) ? raw : String(raw || '').split(/[\r\n,;]+/);
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < arr.length && out.length < 16; i++) {
+      var w = cleanStr(arr[i], 40).replace(/[^A-Za-z'-]/g, '');
+      if (!w) continue;
+      var k = w.toLowerCase();
+      if (!seen[k]) {
+        seen[k] = true;
+        out.push(w);
+      }
+    }
+    return out;
+  }
+
+  function getArea(areaId) {
+    for (var i = 0; i < AREAS.length; i++) {
+      if (AREAS[i].id === areaId) return AREAS[i];
+    }
+    return null;
+  }
+
+  function getSignal(signalId, areaId) {
+    for (var i = 0; i < SIGNALS.length; i++) {
+      if (SIGNALS[i].id === signalId && (!areaId || SIGNALS[i].areaId === areaId)) return SIGNALS[i];
+    }
+    return null;
+  }
+
+  function getSignalsForArea(areaId) {
+    return SIGNALS.filter(function (s) { return s.areaId === areaId; });
+  }
+
+  function getIntensity(intensityId) {
+    for (var i = 0; i < INTENSITIES.length; i++) {
+      if (INTENSITIES[i].id === intensityId) return INTENSITIES[i];
+    }
+    return null;
+  }
+
+  function buildStudioHref(studioKey, learners, words) {
+    var key = String(studioKey || '').trim().toLowerCase();
+    var info = Object.prototype.hasOwnProperty.call(STUDIO_INFO, key) ? STUDIO_INFO[key] : null;
+    if (!info) return { key: key, label: 'Packets Home', href: 'packets.html' };
+    var parts = [];
+    if (info.supportsLearners && learners.length) {
+      parts.push('learners=' + encodeURIComponent(learners.join(',')));
+    }
+    if (info.supportsWords && words.length) {
+      parts.push('words=' + encodeURIComponent(words.join(',')));
+    }
+    if (info.wordsParam && words.length) {
+      parts.push(info.wordsParam + '=' + encodeURIComponent(words.slice(0, 12).join(',')));
+    }
+    var sep = info.href.indexOf('#') >= 0 ? '&' : '#';
+    return {
+      key: key,
+      label: info.label,
+      href: parts.length ? (info.href + sep + parts.join('&')) : info.href
+    };
+  }
+
+  function recommendPathway(areaId, signalId, intensityId, opts) {
+    var o = opts || {};
+    var area = getArea(areaId) || AREAS[0];
+    var signal = getSignal(signalId, area.id) || getSignalsForArea(area.id)[0] || SIGNALS[0];
+    var intensity = getIntensity(intensityId) || INTENSITIES[1];
+
+    var rawSteps = intensity.id === 'quick-10' ? signal.quick10 : signal.block20;
+    var steps = rawSteps.map(function (st) {
+      return {
+        minutes: st.minutes,
+        title: st.title,
+        studio: st.studio,
+        note: st.note
+      };
+    });
+    var totalMinutes = steps.reduce(function (sum, s) { return sum + (Number(s.minutes) || 0); }, 0);
+    var learners = parseLearners(o.learners);
+    var words = parseWords(o.words);
+    var effectiveWords = words.length ? words : signal.suggestedWords.slice();
+    var firstStep = steps[0] || { studio: 'phonics' };
+    var firstStudio = buildStudioHref(firstStep.studio, learners, effectiveWords);
+
+    var prefix = intensity.id === 'quick-10'
+      ? '10-Min '
+      : (intensity.id === 'week-5day' ? '5-Day ' : '20-Min ');
+
+    return {
+      areaId: area.id,
+      areaLabel: area.label,
+      signalId: signal.id,
+      signalLabel: signal.label,
+      intensityId: intensity.id,
+      intensityLabel: intensity.label,
+      title: prefix + signal.shortName + ' Pathway',
+      groupLabel: signal.groupLabel,
+      totalMinutes: totalMinutes,
+      why: signal.why,
+      scopeNote: SCOPE_NOTE,
+      contrastTip: signal.contrastTip,
+      steps: steps,
+      weekDays: signal.weekDays.slice(0, 5),
+      suggestedWords: signal.suggestedWords.slice(),
+      firstStudio: firstStudio
+    };
+  }
+
+  function resolveWeekTokenLabel(token) {
+    var tok = String(token || '').trim().toLowerCase();
+    if (tok.indexOf('block:') === 0) {
+      return 'Block: ' + tok.slice(6).replace(/_/g, ' ');
+    }
+    var info = Object.prototype.hasOwnProperty.call(STUDIO_INFO, tok) ? STUDIO_INFO[tok] : null;
+    return info ? info.label : tok;
+  }
+
+  function mountTriageTree(containerEl, opts) {
+    if (!containerEl || !containerEl.ownerDocument) return null;
+    var doc = containerEl.ownerDocument;
+    var o = opts || {};
+    var state = {
+      step: 1, // 1=area, 2=signal, 3=intensity, 4=result
+      areaId: '',
+      signalId: '',
+      intensityId: ''
+    };
+    var initSel = o.initialSelection && typeof o.initialSelection === 'object' ? o.initialSelection : null;
+    if (initSel && initSel.areaId && initSel.signalId) {
+      var initArea = getArea(initSel.areaId);
+      var initSig = initArea ? getSignal(initSel.signalId, initArea.id) : null;
+      if (initArea && initSig) {
+        state.areaId = initArea.id;
+        state.signalId = initSig.id;
+        var initInten = getIntensity(initSel.intensityId)
+          || getIntensity(o.defaultIntensity)
+          || getIntensity(o.mode === 'week' ? 'week-5day' : 'block-20');
+        state.intensityId = initInten ? initInten.id : 'block-20';
+        state.step = 4;
+      }
+    }
+
+    function liveLearners() {
+      return typeof o.getLearners === 'function' ? o.getLearners() : '';
+    }
+    function liveWords() {
+      return typeof o.getWords === 'function' ? o.getWords() : '';
+    }
+
+    containerEl.replaceChildren();
+    var rootWrap = doc.createElement('div');
+    rootWrap.className = 'tr-tree';
+
+    var introNote = doc.createElement('p');
+    introNote.className = 'tr-scope-note';
+    introNote.textContent = SCOPE_NOTE + ' Pick what you notice in class to get a ready starting routine.';
+    rootWrap.appendChild(introNote);
+
+    var utilityRow = doc.createElement('div');
+    utilityRow.className = 'tr-utility actions';
+    var cardBtn = doc.createElement('button');
+    cardBtn.type = 'button';
+    cardBtn.className = 'btn btn-small';
+    cardBtn.setAttribute('data-tr-action', 'download-card');
+    cardBtn.textContent = 'Download 1-page decision-tree desk card (.html)';
+    cardBtn.addEventListener('click', function () {
+      var win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+      if (!win || typeof win.Blob !== 'function' || !win.URL || typeof win.URL.createObjectURL !== 'function') {
+        liveStatus.textContent = 'Download unavailable in this browser.';
+        return;
+      }
+      var html = buildTriageReferenceCardHtml();
+      var blob = new win.Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = win.URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = 'AlloFlow-Packets-Decision-Tree-Desk-Card.html';
+      doc.body.appendChild(a);
+      a.click();
+      a.remove();
+      win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      liveStatus.textContent = 'Downloaded 1-page Decision-Tree & DI Contrast Desk Card (.html).';
+    });
+    utilityRow.appendChild(cardBtn);
+    rootWrap.appendChild(utilityRow);
+
+    var progressEl = doc.createElement('p');
+    progressEl.className = 'tr-progress';
+    rootWrap.appendChild(progressEl);
+
+    var bodyEl = doc.createElement('div');
+    bodyEl.className = 'tr-body';
+    rootWrap.appendChild(bodyEl);
+
+    var liveStatus = doc.createElement('p');
+    liveStatus.className = 'tr-status hint';
+    liveStatus.setAttribute('role', 'status');
+    liveStatus.setAttribute('aria-live', 'polite');
+    rootWrap.appendChild(liveStatus);
+
+    containerEl.appendChild(rootWrap);
+
+    function makeHeading(text) {
+      var h = doc.createElement('h3');
+      h.className = 'tr-heading';
+      h.setAttribute('tabindex', '-1');
+      h.textContent = text;
+      return h;
+    }
+
+    function makeNavBar(showBack) {
+      var nav = doc.createElement('div');
+      nav.className = 'tr-nav actions';
+      if (showBack) {
+        var backBtn = doc.createElement('button');
+        backBtn.type = 'button';
+        backBtn.className = 'btn btn-small';
+        backBtn.setAttribute('data-tr-nav', 'back');
+        backBtn.textContent = 'Back';
+        backBtn.addEventListener('click', function () {
+          state.step = Math.max(1, state.step - 1);
+          render(true);
+        });
+        nav.appendChild(backBtn);
+      }
+      var resetBtn = doc.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'btn btn-small';
+      resetBtn.setAttribute('data-tr-nav', 'reset');
+      resetBtn.textContent = 'Start over';
+      resetBtn.addEventListener('click', function () {
+        state.step = 1;
+        state.areaId = '';
+        state.signalId = '';
+        state.intensityId = '';
+        render(true);
+      });
+      nav.appendChild(resetBtn);
+      return nav;
+    }
+
+    function makeChoiceCard(titleText, subText, pressed, attrs, onClick) {
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tr-card';
+      btn.setAttribute('aria-pressed', String(!!pressed));
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) { btn.setAttribute(k, attrs[k]); });
+      }
+      var st = doc.createElement('strong');
+      st.className = 'tr-card-title';
+      st.textContent = titleText;
+      btn.appendChild(st);
+      if (subText) {
+        var sp = doc.createElement('span');
+        sp.className = 'tr-card-sub';
+        sp.textContent = subText;
+        btn.appendChild(sp);
+      }
+      btn.addEventListener('click', onClick);
+      return btn;
+    }
+
+    function render(moveFocus) {
+      bodyEl.replaceChildren();
+      var heading = null;
+
+      if (state.step === 1) {
+        progressEl.textContent = 'Step 1 of 3 · Area';
+        heading = makeHeading('Which area do students need support with?');
+        bodyEl.appendChild(heading);
+
+        var grid1 = doc.createElement('div');
+        grid1.className = 'tr-card-grid';
+        AREAS.forEach(function (area) {
+          grid1.appendChild(makeChoiceCard(
+            area.label,
+            area.summary,
+            state.areaId === area.id,
+            { 'data-tr-area': area.id },
+            function () {
+              state.areaId = area.id;
+              state.signalId = '';
+              state.step = 2;
+              render(true);
+            }
+          ));
+        });
+        bodyEl.appendChild(grid1);
+        liveStatus.textContent = moveFocus ? 'Step 1: Choose an area.' : '';
+      } else if (state.step === 2) {
+        var curArea = getArea(state.areaId) || AREAS[0];
+        progressEl.textContent = 'Step 2 of 3 · ' + curArea.label;
+        heading = makeHeading('What are you seeing in class?');
+        bodyEl.appendChild(heading);
+
+        var grid2 = doc.createElement('div');
+        grid2.className = 'tr-card-grid';
+        getSignalsForArea(curArea.id).forEach(function (sig) {
+          grid2.appendChild(makeChoiceCard(
+            sig.label,
+            sig.shortName,
+            state.signalId === sig.id,
+            { 'data-tr-signal': sig.id },
+            function () {
+              state.signalId = sig.id;
+              state.step = 3;
+              render(true);
+            }
+          ));
+        });
+        bodyEl.appendChild(grid2);
+        bodyEl.appendChild(makeNavBar(true));
+        liveStatus.textContent = 'Step 2: Choose what you notice for ' + curArea.label + '.';
+      } else if (state.step === 3) {
+        var curArea3 = getArea(state.areaId) || AREAS[0];
+        var curSig3 = getSignal(state.signalId, curArea3.id) || getSignalsForArea(curArea3.id)[0];
+        progressEl.textContent = 'Step 3 of 3 · ' + curSig3.shortName;
+        heading = makeHeading('How much time do you have?');
+        bodyEl.appendChild(heading);
+
+        var grid3 = doc.createElement('div');
+        grid3.className = 'tr-card-grid';
+        INTENSITIES.forEach(function (inten) {
+          var sub = inten.summary;
+          if (o.defaultIntensity && o.defaultIntensity === inten.id) {
+            sub = 'Recommended here · ' + inten.summary;
+          }
+          grid3.appendChild(makeChoiceCard(
+            inten.label,
+            sub,
+            state.intensityId === inten.id,
+            { 'data-tr-intensity': inten.id },
+            function () {
+              state.intensityId = inten.id;
+              state.step = 4;
+              render(true);
+            }
+          ));
+        });
+        bodyEl.appendChild(grid3);
+        bodyEl.appendChild(makeNavBar(true));
+        liveStatus.textContent = 'Step 3: Choose a time or schedule format.';
+      } else {
+        var rec = recommendPathway(state.areaId, state.signalId, state.intensityId, {
+          learners: liveLearners(),
+          words: liveWords()
+        });
+        progressEl.textContent = 'Recommended Pathway · ' + rec.areaLabel + ' · ' + rec.intensityLabel;
+        var card = doc.createElement('div');
+        card.className = 'tr-result-card';
+        card.setAttribute('data-tr-result', rec.signalId);
+
+        heading = makeHeading(rec.title);
+        card.appendChild(heading);
+
+        var whyP = doc.createElement('p');
+        whyP.className = 'tr-why';
+        whyP.textContent = rec.why;
+        card.appendChild(whyP);
+
+        var scopeP = doc.createElement('p');
+        scopeP.className = 'tr-scope-badge';
+        scopeP.textContent = rec.scopeNote;
+        card.appendChild(scopeP);
+
+        var stepsLabel = doc.createElement('p');
+        stepsLabel.className = 'tr-subhead';
+        stepsLabel.textContent = rec.intensityId === 'week-5day'
+          ? 'Mon–Fri rotation'
+          : ('Lesson steps (' + rec.totalMinutes + ' min total)');
+        card.appendChild(stepsLabel);
+
+        var pillWrap = doc.createElement('ul');
+        pillWrap.className = 'tr-pill-list';
+        if (rec.intensityId === 'week-5day') {
+          rec.weekDays.forEach(function (tok, di) {
+            var li = doc.createElement('li');
+            li.className = 'tr-pill';
+            li.textContent = DAY_NAMES[di] + ': ' + resolveWeekTokenLabel(tok);
+            pillWrap.appendChild(li);
+          });
+        } else {
+          rec.steps.forEach(function (st, idx) {
+            var li = doc.createElement('li');
+            li.className = 'tr-pill';
+            var stInfo = Object.prototype.hasOwnProperty.call(STUDIO_INFO, st.studio) ? STUDIO_INFO[st.studio] : null;
+            li.textContent = (idx + 1) + '. ' + st.minutes + 'm · ' + (stInfo ? stInfo.label : st.studio);
+            pillWrap.appendChild(li);
+          });
+        }
+        card.appendChild(pillWrap);
+
+        var tipBox = doc.createElement('div');
+        tipBox.className = 'tr-contrast-tip';
+        var tipStrong = doc.createElement('strong');
+        tipStrong.textContent = 'Direct Instruction contrast tip: ';
+        tipBox.appendChild(tipStrong);
+        tipBox.appendChild(doc.createTextNode(rec.contrastTip));
+        card.appendChild(tipBox);
+
+        var ctaRow = doc.createElement('div');
+        ctaRow.className = 'actions tr-ctas';
+
+        if (typeof o.onApplyBlock === 'function') {
+          var applyBlockBtn = doc.createElement('button');
+          applyBlockBtn.type = 'button';
+          applyBlockBtn.className = 'btn btn-primary';
+          applyBlockBtn.setAttribute('data-tr-action', 'apply-block');
+          applyBlockBtn.textContent = 'Load into my Lesson Block';
+          applyBlockBtn.addEventListener('click', function () {
+            var fresh = recommendPathway(state.areaId, state.signalId, state.intensityId, {
+              learners: liveLearners(),
+              words: liveWords()
+            });
+            o.onApplyBlock(fresh);
+            liveStatus.textContent = 'Loaded "' + fresh.title + '" into your Lesson Block.';
+          });
+          ctaRow.appendChild(applyBlockBtn);
+        }
+
+        if (typeof o.onApplyWeek === 'function') {
+          var applyWeekBtn = doc.createElement('button');
+          applyWeekBtn.type = 'button';
+          applyWeekBtn.className = 'btn btn-primary';
+          applyWeekBtn.setAttribute('data-tr-action', 'apply-week');
+          applyWeekBtn.textContent = 'Add Mon–Fri group';
+          applyWeekBtn.addEventListener('click', function () {
+            var fresh = recommendPathway(state.areaId, state.signalId, state.intensityId, {
+              learners: liveLearners(),
+              words: liveWords()
+            });
+            var ok = o.onApplyWeek(fresh);
+            liveStatus.textContent = ok === false
+              ? 'Could not add group — schedule is at the maximum limit.'
+              : ('Added "' + fresh.groupLabel + '" to your Mon–Fri rotation.');
+          });
+          ctaRow.appendChild(applyWeekBtn);
+        }
+
+        var openStep1 = doc.createElement('a');
+        openStep1.className = 'btn';
+        openStep1.setAttribute('data-tr-action', 'open-step1');
+        openStep1.target = '_blank';
+        openStep1.rel = 'noopener noreferrer';
+        openStep1.href = rec.firstStudio.href;
+        openStep1.textContent = 'Open Step 1 Studio now (' + rec.firstStudio.label + ')';
+        function refreshStep1Href() {
+          var fresh = recommendPathway(state.areaId, state.signalId, state.intensityId, {
+            learners: liveLearners(),
+            words: liveWords()
+          });
+          openStep1.href = fresh.firstStudio.href;
+        }
+        openStep1.addEventListener('click', refreshStep1Href);
+        openStep1.addEventListener('focus', refreshStep1Href);
+        ctaRow.appendChild(openStep1);
+
+        card.appendChild(ctaRow);
+        bodyEl.appendChild(card);
+        bodyEl.appendChild(makeNavBar(true));
+        liveStatus.textContent = 'Ready: ' + rec.title + '.';
+      }
+
+      if (moveFocus && heading && typeof heading.focus === 'function') {
+        try { heading.focus(); } catch (_) {}
+      }
+    }
+
+    render(false);
+    return {
+      reset: function () {
+        state.step = 1;
+        state.areaId = '';
+        state.signalId = '';
+        state.intensityId = '';
+        render(false);
+      },
+      getState: function () { return Object.assign({}, state); }
+    };
+  }
+
+  var api = {
+    SCOPE_NOTE: SCOPE_NOTE,
+    AREAS: AREAS,
+    SIGNALS: SIGNALS,
+    INTENSITIES: INTENSITIES,
+    STUDIO_INFO: STUDIO_INFO,
+    getSignalsForArea: getSignalsForArea,
+    parseTriageHash: parseTriageHash,
+    recommendFromActivity: recommendFromActivity,
+    buildTriageReferenceCardHtml: buildTriageReferenceCardHtml,
+    recommendPathway: recommendPathway,
+    mountTriageTree: mountTriageTree
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.AlloPacketDiTriage = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -5813,45 +5813,56 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
             reduceMotion: reduceMotion,
             t: t
           }),
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
-            PBIS_TIERS.map(function(pt) {
-              return h('div', { key: 'pbis-' + pt.tier,
-                style: {
-                  background: hcMode ? '#000000' : 'rgba(15,23,42,0.6)', borderRadius: 10, padding: '12px 14px',
-                  borderTop: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(100,116,139,0.25)'),
-                  borderRight: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(100,116,139,0.25)'),
-                  borderBottom: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(100,116,139,0.25)'),
-                  borderLeft: '4px solid ' + (hcMode ? '#ffff00' : pt.color)
-                } },
-                h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 } },
-                  h('div', { 'aria-hidden': 'true',
-                    style: { width: 36, height: 36, borderRadius: '50%', background: hcMode ? '#000000' : pt.color + '22', border: '1.5px solid ' + (hcMode ? '#ffff00' : pt.color),
-                      display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, color: hcMode ? '#ffff00' : pt.color, fontFamily: 'ui-monospace, Menlo, monospace', flexShrink: 0 }
-                  }, pt.tier),
-                  h('div', { style: { fontSize: 18, lineHeight: 1, flexShrink: 0 } }, pt.icon),
-                  h('div', { style: { flex: 1 } },
-                    h('div', { style: { fontSize: 13, fontWeight: 800, color: hcMode ? '#ffff00' : pt.color, lineHeight: 1.2 } }, pt.name),
-                    h('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 2, fontStyle: 'italic' } }, pt.percent)
-                  )
-                ),
-                h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, marginBottom: 8 } },
-                  h('b', { style: { color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.schoolbehaviortoolkit.who_it_serves', 'Who it serves: ')), pt.who),
-                h('div', null,
-                  h('div', { style: { fontSize: 9, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 } }, __alloT('stem.schoolbehaviortoolkit.concrete_examples', 'Concrete examples')),
-                  h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, marginBottom: 8 } }, pt.examples)
-                ),
-                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 } },
-                  h('div', { style: { padding: 8, borderRadius: 6, background: hcMode ? '#000000' : 'rgba(96,165,250,0.06)', border: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(96,165,250,0.20)') } },
-                    h('div', { style: { fontSize: 9, fontWeight: 800, color: hcMode ? '#ffff00' : '#60a5fa', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 } }, __alloT('stem.schoolbehaviortoolkit.data_signal', '📊 Data signal')),
-                    h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } }, pt.data)
+          h('details', {
+            'data-sbt-pbis-reference': 'true',
+            style: { marginTop: 12, padding: '10px 12px', borderRadius: 10, border: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(100,116,139,0.35)'), background: hcMode ? '#000000' : 'rgba(15,23,42,0.45)' }
+          },
+            h('summary', {
+              style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 12.5, fontWeight: 800, color: hcMode ? '#ffff00' : 'var(--allo-stem-text, #e2e8f0)' }
+            },
+              h('span', null, '📚 ' + __alloT('stem.schoolbehaviortoolkit.pbis_ref_summary', 'Tier 1–3 Detailed Reference Guide (Examples, Data Signals & Escalation)')),
+              h('span', { style: { fontSize: 11, opacity: 0.85 } }, '▾')
+            ),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 } },
+              PBIS_TIERS.map(function(pt) {
+                return h('div', { key: 'pbis-' + pt.tier,
+                  style: {
+                    background: hcMode ? '#000000' : 'rgba(15,23,42,0.6)', borderRadius: 10, padding: '12px 14px',
+                    borderTop: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(100,116,139,0.25)'),
+                    borderRight: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(100,116,139,0.25)'),
+                    borderBottom: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(100,116,139,0.25)'),
+                    borderLeft: '4px solid ' + (hcMode ? '#ffff00' : pt.color)
+                  } },
+                  h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 } },
+                    h('div', { 'aria-hidden': 'true',
+                      style: { width: 36, height: 36, borderRadius: '50%', background: hcMode ? '#000000' : pt.color + '22', border: '1.5px solid ' + (hcMode ? '#ffff00' : pt.color),
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, color: hcMode ? '#ffff00' : pt.color, fontFamily: 'ui-monospace, Menlo, monospace', flexShrink: 0 }
+                    }, pt.tier),
+                    h('div', { style: { fontSize: 18, lineHeight: 1, flexShrink: 0 } }, pt.icon),
+                    h('div', { style: { flex: 1 } },
+                      h('div', { style: { fontSize: 13, fontWeight: 800, color: hcMode ? '#ffff00' : pt.color, lineHeight: 1.2 } }, pt.name),
+                      h('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 2, fontStyle: 'italic' } }, pt.percent)
+                    )
                   ),
-                  h('div', { style: { padding: 8, borderRadius: 6, background: hcMode ? '#000000' : 'rgba(251,146,60,0.06)', border: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(251,146,60,0.20)') } },
-                    h('div', { style: { fontSize: 9, fontWeight: 800, color: hcMode ? '#00ff00' : '#fb923c', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 } }, __alloT('stem.schoolbehaviortoolkit.when_to_escalate', '⏫ When to escalate')),
-                    h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } }, pt.escalate)
+                  h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, marginBottom: 8 } },
+                    h('b', { style: { color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.schoolbehaviortoolkit.who_it_serves', 'Who it serves: ')), pt.who),
+                  h('div', null,
+                    h('div', { style: { fontSize: 9, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 } }, __alloT('stem.schoolbehaviortoolkit.concrete_examples', 'Concrete examples')),
+                    h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, marginBottom: 8 } }, pt.examples)
+                  ),
+                  h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 } },
+                    h('div', { style: { padding: 8, borderRadius: 6, background: hcMode ? '#000000' : 'rgba(96,165,250,0.06)', border: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(96,165,250,0.20)') } },
+                      h('div', { style: { fontSize: 9, fontWeight: 800, color: hcMode ? '#ffff00' : '#60a5fa', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 } }, __alloT('stem.schoolbehaviortoolkit.data_signal', '📊 Data signal')),
+                      h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } }, pt.data)
+                    ),
+                    h('div', { style: { padding: 8, borderRadius: 6, background: hcMode ? '#000000' : 'rgba(251,146,60,0.06)', border: '1px solid ' + (hcMode ? '#fbbf24' : 'rgba(251,146,60,0.20)') } },
+                      h('div', { style: { fontSize: 9, fontWeight: 800, color: hcMode ? '#00ff00' : '#fb923c', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 3 } }, __alloT('stem.schoolbehaviortoolkit.when_to_escalate', '⏫ When to escalate')),
+                      h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } }, pt.escalate)
+                    )
                   )
-                )
-              );
-            })
+                );
+              })
+            )
           ),
           sourceFooter('🎯 The PBIS rule of thumb: a building where Tier 1 is weak will need MORE Tier 2 and Tier 3 capacity than the staffing model can support — and Tier 3 plans will fail because they are trying to compensate for missing universal supports. Strong Tier 1 is the highest-leverage school-psych work there is.')
         );
@@ -6361,11 +6372,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
             )
           ),
 
-          // ── Pitfalls ──
-          h('div', { style: { marginTop: 16 } },
-            h('div', { style: { fontSize: 12.5, fontWeight: 800, color: '#fb923c', marginBottom: 8 } },
-              __alloT('stem.schoolbehaviortoolkit.tk_pitfalls_h', '⚠️ Where token boards go wrong')),
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+          // ── Pitfalls (progressive disclosure) ──
+          h('details', {
+            'data-sbt-token-pitfalls': 'true',
+            style: { marginTop: 16, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(251,146,60,0.30)', background: 'rgba(251,146,60,0.04)' }
+          },
+            h('summary', {
+              style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 12.5, fontWeight: 800, color: '#fb923c' }
+            },
+              h('span', null, __alloT('stem.schoolbehaviortoolkit.tk_pitfalls_h', '⚠️ Where token boards go wrong') + ' (5 pitfalls)'),
+              h('span', { style: { fontSize: 11, opacity: 0.85 } }, '▾')
+            ),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 } },
               [
                 __alloT('stem.schoolbehaviortoolkit.tk_pit1', 'Paying for what the student already does reliably. That is not reinforcement, it is a wage — and it can reduce the behaviour once the wage stops.'),
                 __alloT('stem.schoolbehaviortoolkit.tk_pit2', 'An exchange ratio nobody can reach. If the cheapest item is days away, the token stops predicting anything and stops working.'),

@@ -1510,17 +1510,19 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               );
             })
           ),
-          h('div', { style: { marginTop: 4, background: P.panel, border: '1px solid ' + P.line, borderRadius: 14, padding: 14 } },
-            h('h3', { style: { margin: '0 0 6px', fontSize: '0.84rem', fontWeight: 800, color: P.text } }, '🔗 ' + W('custom_heading')),
-            h('p', { style: { margin: '0 0 10px', fontSize: '0.75rem', color: P.dim, lineHeight: 1.5 } }, W('custom_help')),
-            h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
-              h('input', { type: 'url', value: customUrl, placeholder: W('custom_placeholder'), 'aria-label': t('stem.zoomGallery.custom_input_aria', WIN.custom_input_aria),
-                onChange: function (e) { setCustomUrl(e.target.value); },
-                onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); openCustom(); } },
-                style: { flex: '1 1 260px', minWidth: 0, background: P.bg, color: P.text, border: '1px solid ' + P.line, borderRadius: 8, padding: '8px 10px', fontSize: '0.8125rem' } }),
-              h('button', { type: 'button', onClick: openCustom, style: goBtn }, W('custom_open'))
-            ),
-            customErr ? h('div', { role: 'alert', style: { color: P.warn, fontSize: '0.75rem', marginTop: 6, fontWeight: 600 } }, customErr) : null
+          h('details', { 'data-zoomgallery-custom-url': 'true', style: { marginTop: 4, background: P.panel, border: '1px solid ' + P.line, borderRadius: 14, padding: 14 } },
+            h('summary', { style: { cursor: 'pointer', fontSize: '0.84rem', fontWeight: 800, color: P.text, listStylePosition: 'inside' } }, '🔗 ' + W('custom_heading')),
+            h('div', { style: { marginTop: 8 } },
+              h('p', { style: { margin: '0 0 10px', fontSize: '0.75rem', color: P.dim, lineHeight: 1.5 } }, W('custom_help')),
+              h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+                h('input', { type: 'url', value: customUrl, placeholder: W('custom_placeholder'), 'aria-label': t('stem.zoomGallery.custom_input_aria', WIN.custom_input_aria),
+                  onChange: function (e) { setCustomUrl(e.target.value); },
+                  onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); openCustom(); } },
+                  style: { flex: '1 1 260px', minWidth: 0, background: P.bg, color: P.text, border: '1px solid ' + P.line, borderRadius: 8, padding: '8px 10px', fontSize: '0.8125rem' } }),
+                h('button', { type: 'button', onClick: openCustom, style: goBtn }, W('custom_open'))
+              ),
+              customErr ? h('div', { role: 'alert', style: { color: P.warn, fontSize: '0.75rem', marginTop: 6, fontWeight: 600 } }, customErr) : null
+            )
           )
         );
       }

@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_74",
+  "title": "Transfer Agreement: SMCC AS in Engineering to USM BS in Industrial Engineering",
+  "shortTitle": "SMCC AS Engineering to USM BS Industrial Engineering Transfer Agreement",
+  "office": "USM Transfer & Articulation / Department of Engineering",
+  "pages": 4,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2023/05/2023-SMCC-AS-Engineering-to-USM-BS-IE-version-2.pdf",
+  "generatedAt": "2026-12-18T21:21:45.265Z",
+  "baseline": {
+    "bytes": 780044,
+    "compliant": false,
+    "failedRules": 15,
+    "failedChecks": 103,
+    "passedRules": 1712,
+    "passedChecks": 49622
+  },
+  "remediated": {
+    "htmlBytes": 18936,
+    "pdfBytes": 202997,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 47576,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 21,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

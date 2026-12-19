@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const Planner = require('./remediation_narration_plan.cjs');
+const GeminiTts = require('./remediation_gemini_tts.cjs');
 const EpubValidation = require('./remediation_epub_validation.cjs');
 const { OFFLINE_REACT_STUB, resolveExportModule } = require('./offline_export_shims.cjs');
 let NodeExporters = null;
@@ -172,6 +173,7 @@ function pruneClipCache(stateDir, options = {}) {
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const IMPLEMENTATION_HASH = hash(fs.readFileSync(__filename));
 const PLAN_HASH = hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')));
+const GEMINI_TTS_HASH = hash(fs.readFileSync(require.resolve('./remediation_gemini_tts.cjs')));
 const MAX_SOURCE_HTML_BYTES = 32 * 1024 * 1024;
 const MAX_CLIP_META_BYTES = 16 * 1024;
 const MAX_CLIP_AUDIO_BYTES = 64 * 1024 * 1024;
@@ -312,7 +314,7 @@ function mp3DurationFromBytes(buf) {
 }
 
 function completionFingerprint(o, sourceHash, runtimeHash) {
-  return hash(JSON.stringify({sourceHash,runtimeHash,implementationHash:IMPLEMENTATION_HASH,planHash:PLAN_HASH,epubValidationHash:o.epub!==false?EpubValidation.fingerprint():null,
+  return hash(JSON.stringify({sourceHash,runtimeHash,implementationHash:IMPLEMENTATION_HASH,planHash:PLAN_HASH,geminiTtsHash:GEMINI_TTS_HASH,epubValidationHash:o.epub!==false?EpubValidation.fingerprint():null,
     sourceCoverage:o.sourceCoverage||null,sourcePath:path.resolve(o.filePath),outputDir:path.resolve(o.outputDir),mode:o.mode||'accessible',
     language:Planner.normalizeLanguage(o.language),provider:o.provider||'auto',voice:o.voice||'auto',epub:o.epub!==false,repeatTableHeaders:Boolean(o.repeatTableHeaders||o.announceTableHeaders)}));
 }
@@ -402,8 +404,16 @@ async function preflight(o) {
           continue;
         }
         const routing = Planner.routePlan(plan, o, catalog, voices);
+        const usesGemini = routing.voices.some(v => v.provider === 'gemini');
+        const allGemini = usesGemini && routing.voices.every(v => v.provider === 'gemini');
+        const hasGeminiKey = Boolean(String(o.geminiApiKey || process.env.GEMINI_API_KEY || '').trim() || typeof o.synthesizeGeminiTts === 'function');
         const cachedSections = o.stateDir ? plan.segments.filter((segment, index) => readClipCache(clipCachePath(o.stateDir, runtimeHash, o.mode || 'accessible', segment, routing.routes[index]))).length : null;
-        rows.push({ file, ready: true, sourceSha256, contentCoverage: plan.contentCoverage, cachedSections, sectionsToSynthesize: cachedSections === null ? null : plan.segments.length - cachedSections, language: plan.lang, languages: plan.languages, sections: plan.segments.length, characters: routing.characters, voices: routing.voices, estimatedSpokenMinutes: routing.estimatedSpokenMinutes, warnings: plan.warnings, modelsTested: false, downloadsMayBeRequired: true, ...(o.includePlan ? { plan, routing } : {}) });
+        if (usesGemini && !hasGeminiKey && (cachedSections === null || cachedSections < plan.segments.length)) {
+          rows.push({ file, ready: false, sourceSha256, contentCoverage: plan.contentCoverage, cachedSections, sectionsToSynthesize: cachedSections === null ? null : plan.segments.length - cachedSections, language: plan.lang, languages: plan.languages, sections: plan.segments.length, characters: routing.characters, voices: routing.voices, cloudEgressRequired: true, error: 'GEMINI_API_KEY is required when narration_provider is "gemini". Configure GEMINI_API_KEY or switch narration_provider to "auto" for local Kokoro/Piper narration.', modelsTested: false });
+          continue;
+        }
+        const rowWarnings = usesGemini ? [...plan.warnings, 'Opt-in Gemini TTS sends narration segment text to Google\'s Gemini API under your configured GEMINI_API_KEY.'] : plan.warnings;
+        rows.push({ file, ready: true, sourceSha256, contentCoverage: plan.contentCoverage, cachedSections, sectionsToSynthesize: cachedSections === null ? null : plan.segments.length - cachedSections, language: plan.lang, languages: plan.languages, sections: plan.segments.length, characters: routing.characters, voices: routing.voices, estimatedSpokenMinutes: routing.estimatedSpokenMinutes, warnings: rowWarnings, modelsTested: false, downloadsMayBeRequired: !allGemini, ...(usesGemini ? { cloudEgressRequired: true } : {}), ...(o.includePlan ? { plan, routing } : {}) });
       } catch (error) {
         if (o.signal?.aborted) throw Error('Narration cancelled');
         rows.push({ file, ready: false, error: error.message || String(error), modelsTested: false });
@@ -438,8 +448,13 @@ async function preflight(o) {
         const plan=await page.evaluate(Planner.planDocument,{html:bytes.toString('utf8'),mode:o.mode||'accessible',language:Planner.normalizeLanguage(o.language),labels:Planner.LABELS,repeatTableHeaders:Boolean(o.repeatTableHeaders||o.announceTableHeaders)});
         if(plan.contentCoverage.status==='blocked'){rows.push({file,ready:false,sourceSha256,contentCoverage:plan.contentCoverage,error:'Narration coverage is incomplete: '+plan.contentCoverage.missingUnits+' text units omitted; '+plan.contentCoverage.unresolvedVisuals+' visuals need spoken descriptions. Check contentCoverage.issues.',modelsTested:false});continue;}
         const routing=Planner.routePlan(plan,o,catalog,voices);
+        const usesGemini=routing.voices.some(v=>v.provider==='gemini');
+        const allGemini=usesGemini&&routing.voices.every(v=>v.provider==='gemini');
+        const hasGeminiKey=Boolean(String(o.geminiApiKey||process.env.GEMINI_API_KEY||'').trim()||typeof o.synthesizeGeminiTts==='function');
         const cachedSections=o.stateDir?plan.segments.filter((segment,index)=>readClipCache(clipCachePath(o.stateDir,runtimeHash,o.mode||'accessible',segment,routing.routes[index]))).length:null;
-        rows.push({file,ready:true,sourceSha256,contentCoverage:plan.contentCoverage,cachedSections,sectionsToSynthesize:cachedSections===null?null:plan.segments.length-cachedSections,language:plan.lang,languages:plan.languages,sections:plan.segments.length,characters:routing.characters,voices:routing.voices,estimatedSpokenMinutes:routing.estimatedSpokenMinutes,warnings:plan.warnings,modelsTested:false,downloadsMayBeRequired:true,...(o.includePlan?{plan,routing}:{})});
+        if(usesGemini&&!hasGeminiKey&&(cachedSections===null||cachedSections<plan.segments.length)){rows.push({file,ready:false,sourceSha256,contentCoverage:plan.contentCoverage,cachedSections,sectionsToSynthesize:cachedSections===null?null:plan.segments.length-cachedSections,language:plan.lang,languages:plan.languages,sections:plan.segments.length,characters:routing.characters,voices:routing.voices,cloudEgressRequired:true,error:'GEMINI_API_KEY is required when narration_provider is "gemini". Configure GEMINI_API_KEY or switch narration_provider to "auto" for local Kokoro/Piper narration.',modelsTested:false});continue;}
+        const rowWarnings=usesGemini?[...plan.warnings,'Opt-in Gemini TTS sends narration segment text to Google\'s Gemini API under your configured GEMINI_API_KEY.']:plan.warnings;
+        rows.push({file,ready:true,sourceSha256,contentCoverage:plan.contentCoverage,cachedSections,sectionsToSynthesize:cachedSections===null?null:plan.segments.length-cachedSections,language:plan.lang,languages:plan.languages,sections:plan.segments.length,characters:routing.characters,voices:routing.voices,estimatedSpokenMinutes:routing.estimatedSpokenMinutes,warnings:rowWarnings,modelsTested:false,downloadsMayBeRequired:!allGemini,...(usesGemini?{cloudEgressRequired:true}:{}),...(o.includePlan?{plan,routing}:{})});
       }catch(error){if(o.signal?.aborted)throw Error('Narration cancelled');rows.push({file,ready:false,error:error.message||String(error),modelsTested:false});}
     }
     return {epubVerification:await EpubValidation.capabilitiesAsync({signal:o.signal}),files:rows,total:rows.length,ready:rows.filter(row=>row.ready).length,blocked:rows.filter(row=>!row.ready).length,note:'Local planning only: no model downloads, synthesis or accessibility certification. Language selection relies on document metadata, not automatic language detection. Processing time is not estimated.'};
@@ -486,6 +501,7 @@ async function narrate(o) {
   const {plan,routing}=checked.files[0];
   if(sourceHash!==checked.files[0].sourceSha256)throw Error('Source changed during narration preflight; retry');
   const needsSynthesis=plan.segments.some((seg,idx)=>!readClipCache(clipCachePath(o.stateDir,runtimeHash,mode,seg,routing.routes[idx])));
+  const needsLocalSynthesis=plan.segments.some((seg,idx)=>routing.routes[idx].provider!=='gemini'&&!readClipCache(clipCachePath(o.stateDir,runtimeHash,mode,seg,routing.routes[idx])));
   const useNodeCacheFast = !needsSynthesis
     && o.preferChromium !== true
     && o.disableNodeFastPath !== true
@@ -544,7 +560,7 @@ async function narrate(o) {
     }
     const epubValidation = files.readalongEpub ? await EpubValidation.validate(files.readalongEpub, { stateDir: o.stateDir, resolveChromium: o.resolveChromium, claimPath: o.claimPath, onLog: o.onLog, signal: o.signal }) : undefined;
     if (epubValidation) Object.assign(files, epubValidation.files);
-    const result = { status: 'completed', executionEngine: 'node-fast', deliveryStatus: epubValidation?.status || 'complete-for-tested-scope', reviewRequired: epubValidation?.reviewRequired || false, audioAuditVerified: false, sourceCoverage: o.sourceCoverage || null, contentCoverage: plan.contentCoverage, reusedSections: coverage.length, generatedSections: 0, provider: provider === 'mixed-local' ? provider : provider + '-browser', mode, voice, language: plan.lang, languages: plan.languages, voices: selected, sampleRate: 24000, coverage, warnings: plan.warnings, sourceSha256: sourceHash, totalSections: plan.segments.length, completedSections: completed.length, durationSeconds: duration, files, epubValidation };
+    const result = { status: 'completed', executionEngine: 'node-fast', deliveryStatus: epubValidation?.status || 'complete-for-tested-scope', reviewRequired: epubValidation?.reviewRequired || false, audioAuditVerified: false, sourceCoverage: o.sourceCoverage || null, contentCoverage: plan.contentCoverage, reusedSections: coverage.length, generatedSections: 0, provider: provider === 'gemini' ? 'gemini-api' : (provider === 'mixed-local' ? (providers.includes('gemini') ? 'mixed-local-and-gemini' : provider) : provider + '-browser'), mode, voice, language: plan.lang, languages: plan.languages, voices: selected, sampleRate: 24000, coverage, warnings: plan.warnings, sourceSha256: sourceHash, totalSections: plan.segments.length, completedSections: completed.length, durationSeconds: duration, files, epubValidation };
     files.narrationReport = o.claimPath(title + '-' + mode + '-narration.json');
     result.artifacts = Object.entries(files).filter(([role]) => role !== 'narrationReport').map(([role, file]) => ({ role, path: file, sizeBytes: fs.statSync(file).size, sha256: hashFile(file) }));
     atomic(files.narrationReport, JSON.stringify(result, null, 2));
@@ -561,7 +577,7 @@ async function narrate(o) {
   const wallTimer=setTimeout(abort,Math.min(180,Math.max(1,Number(o.maxRunMinutes)||180))*60000);wallTimer.unref?.();
   try {
     if(o.signal?.aborted) throw Error('Narration cancelled');
-    if(needsSynthesis){
+    if(needsLocalSynthesis){
       const profile=path.join(o.stateDir,'kokoro-browser'); fs.mkdirSync(profile,{recursive:true});
       context=await res.chromium.launchPersistentContext(profile,{headless:true,serviceWorkers:'block',args:CHROMIUM_PRIVACY_ARGS.slice()});
     }else if(typeof o.openManagedContext==='function'){
@@ -582,7 +598,7 @@ async function narrate(o) {
     // kokoro_tts_loader.js and piper_tts_loader.js get __alloCreateVerifiedWorker / __alloLoadVerifiedRuntime.
     let engineManifest=null;
     const engineAssetFiles=new Map();
-    if(needsSynthesis){
+    if(needsLocalSynthesis){
       const manifestPath=path.join(o.assetsRoot,'engine_runtime_integrity.json');
       if(fs.existsSync(manifestPath)){
         engineManifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'),(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v);
@@ -611,7 +627,7 @@ async function narrate(o) {
       let url;
       try{url=new URL(rawUrl);}catch(_){return route.abort();}
       if(url.href===boot) return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><head></head><body></body></html>'});
-      if(!needsSynthesis) return route.abort();
+      if(!needsLocalSynthesis) return route.abort();
       if(request.method()==='GET' && url.origin==='http://127.0.0.1' && url.pathname.startsWith('/runtime_assets/engine/')){
         const localAsset=engineAssetFiles.get(url.pathname);
         if(localAsset) return route.fulfill({status:200,contentType:localAsset.contentType,body:localAsset.body});
@@ -660,21 +676,43 @@ async function narrate(o) {
         let last;
         for(let attempt=0;attempt<3;attempt++) {
           try {
-            const clip=await page.evaluate(async ({seg,voice,provider,language})=>{
-              const K=provider==='piper'?window._piperTTS:window._kokoroTTS;
-              const ready=provider==='piper'?await K.init(language):await K.init();
-              if(provider==='piper'&&!ready)throw Error(K.lastError||'Piper model initialization failed');
-              const A=window.AlloModules;
-              const service=A.createReadAloudArtifactAudio({callTTS:(text,v,s,options)=>K.speak(text,provider==='piper'?language:v,s,options)});
-              const prepared=await service.prepare({ownerApproved:true,segments:[{...seg,voice,language,speed:1}],provider:provider+'-browser',defaultVoice:voice,maxRetries:0});
-              const entry=prepared.audioBySegmentId[seg.segmentId];
-              if(!entry||prepared.failed)throw Error((K.lastError||provider)+' did not produce the complete section');
-              const normalized=await window.normalizeNarrationClip(entry.base64);
-              const raw=new Blob([Uint8Array.from(atob(normalized),c=>c.charCodeAt(0))],{type:'audio/wav'});
-              const mp3=await A.DocumentNarrationExports.epubAudio(raw);if(!mp3)throw Error('MP3 encoding failed');
-              const bytes=new Uint8Array(await mp3.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
-              return {wav:normalized,mp3:btoa(binary)};
-            },{seg,voice:route.voice,provider:route.provider,language:route.language});
+            let clip;
+            if(route.provider==='gemini'){
+              const synthFn=typeof o.synthesizeGeminiTts==='function'?o.synthesizeGeminiTts:GeminiTts.synthesizeGeminiTtsWav;
+              const gemAudio=await synthFn({
+                text:seg.text,
+                voice:route.voice,
+                apiKey:o.geminiApiKey,
+                model:o.geminiTtsModel,
+                signal:o.signal,
+              });
+              const rawAudioB64=Buffer.isBuffer(gemAudio&&gemAudio.bytes)?gemAudio.bytes.toString('base64'):String(gemAudio&&gemAudio.base64||'');
+              if(!rawAudioB64)throw Error('Gemini TTS did not return audio bytes');
+              clip=await page.evaluate(async ({rawAudioB64})=>{
+                const A=window.AlloModules;
+                const normalized=await window.normalizeNarrationClip(rawAudioB64);
+                const raw=new Blob([Uint8Array.from(atob(normalized),c=>c.charCodeAt(0))],{type:'audio/wav'});
+                const mp3=await A.DocumentNarrationExports.epubAudio(raw);if(!mp3)throw Error('MP3 encoding failed');
+                const bytes=new Uint8Array(await mp3.arrayBuffer());let binary='';for(let k=0;k<bytes.length;k+=8192)binary+=String.fromCharCode(...bytes.subarray(k,k+8192));
+                return {wav:normalized,mp3:btoa(binary)};
+              },{rawAudioB64});
+            }else{
+              clip=await page.evaluate(async ({seg,voice,provider,language})=>{
+                const K=provider==='piper'?window._piperTTS:window._kokoroTTS;
+                const ready=provider==='piper'?await K.init(language):await K.init();
+                if(provider==='piper'&&!ready)throw Error(K.lastError||'Piper model initialization failed');
+                const A=window.AlloModules;
+                const service=A.createReadAloudArtifactAudio({callTTS:(text,v,s,options)=>K.speak(text,provider==='piper'?language:v,s,options)});
+                const prepared=await service.prepare({ownerApproved:true,segments:[{...seg,voice,language,speed:1}],provider:provider+'-browser',defaultVoice:voice,maxRetries:0});
+                const entry=prepared.audioBySegmentId[seg.segmentId];
+                if(!entry||prepared.failed)throw Error((K.lastError||provider)+' did not produce the complete section');
+                const normalized=await window.normalizeNarrationClip(entry.base64);
+                const raw=new Blob([Uint8Array.from(atob(normalized),c=>c.charCodeAt(0))],{type:'audio/wav'});
+                const mp3=await A.DocumentNarrationExports.epubAudio(raw);if(!mp3)throw Error('MP3 encoding failed');
+                const bytes=new Uint8Array(await mp3.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+                return {wav:normalized,mp3:btoa(binary)};
+              },{seg,voice:route.voice,provider:route.provider,language:route.language});
+            }
             const w=Buffer.from(clip.wav,'base64'),m=Buffer.from(clip.mp3,'base64');info=wavInfo(w);
             if(m.length<32)throw Error('Empty MP3 narration');
             atomic(wav,w);atomic(mp3,m);atomic(meta,JSON.stringify({wav:hash(w),mp3:hash(m)}));last=null;break;
@@ -878,7 +916,7 @@ async function narrate(o) {
     if(ownsBrowser&&browser){await browser.close().catch(()=>{});browser=null;}
     const epubValidation=files.readalongEpub?await EpubValidation.validate(files.readalongEpub,{stateDir:o.stateDir,resolveChromium:o.resolveChromium,claimPath:o.claimPath,onLog:o.onLog,signal:wallController?wallController.signal:o.signal}):undefined;
     if(epubValidation)Object.assign(files,epubValidation.files);
-    const result={status:'completed',deliveryStatus:epubValidation?.status||'complete-for-tested-scope',reviewRequired:epubValidation?.reviewRequired||false,audioAuditVerified:false,sourceCoverage:o.sourceCoverage||null,contentCoverage:plan.contentCoverage,reusedSections:coverage.filter(section=>section.reused).length,generatedSections:coverage.filter(section=>!section.reused).length,provider:provider==='mixed-local'?provider:provider+'-browser',mode,voice,language:plan.lang,languages:plan.languages,voices:selected,sampleRate:24000,coverage,warnings:plan.warnings,sourceSha256:sourceHash,totalSections:plan.segments.length,completedSections:completed.length,durationSeconds:duration,files,epubValidation};
+    const result={status:'completed',deliveryStatus:epubValidation?.status||'complete-for-tested-scope',reviewRequired:epubValidation?.reviewRequired||false,audioAuditVerified:false,sourceCoverage:o.sourceCoverage||null,contentCoverage:plan.contentCoverage,reusedSections:coverage.filter(section=>section.reused).length,generatedSections:coverage.filter(section=>!section.reused).length,provider:provider==='gemini'?'gemini-api':(provider==='mixed-local'?(providers.includes('gemini')?'mixed-local-and-gemini':provider):provider+'-browser'),mode,voice,language:plan.lang,languages:plan.languages,voices:selected,sampleRate:24000,coverage,warnings:plan.warnings,sourceSha256:sourceHash,totalSections:plan.segments.length,completedSections:completed.length,durationSeconds:duration,files,epubValidation};
     files.narrationReport=o.claimPath(title+'-'+mode+'-narration.json');
     result.artifacts=Object.entries(files).filter(([role])=>role!=='narrationReport').map(([role,file])=>({role,path:file,sizeBytes:fs.statSync(file).size,sha256:hashFile(file)}));
     atomic(files.narrationReport,JSON.stringify(result,null,2));if(completionFile)saveCompletion(completionFile,fingerprint,result);

@@ -4950,14 +4950,15 @@ window.StemLab = window.StemLab || {
                   marginTop: 12
                 }
               },
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 } },
-                  h('h4', { style: { margin: 0, fontSize: 14, fontWeight: 800, color: w42AccentCol } },
-                    tr('stem.money.w42_coach_heading', 'Offline Financial Math Coach (Deterministic \u2014 0 AI calls)')
+                h('details', { 'data-money-w42-coach-details': slotId },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 14, fontWeight: 800, color: w42AccentCol, listStylePosition: 'inside' } },
+                    tr('stem.money.w42_coach_heading', 'Offline Financial Math Coach (Deterministic \u2014 0 AI calls)'),
+                    ' ',
+                    h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: w42SubBg, color: w42MutedInk, border: '1px solid ' + w42BorderCol, marginLeft: 6 } },
+                      tr('stem.money.w42_coach_badge', 'Works 100% offline')
+                    )
                   ),
-                  h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: w42SubBg, color: w42MutedInk, border: '1px solid ' + w42BorderCol } },
-                    tr('stem.money.w42_coach_badge', 'Works 100% offline')
-                  )
-                ),
+                  h('div', { style: { marginTop: 10 } },
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
                   quickPrompts.map(function (qp, qi) {
                     return h('button', {
@@ -5023,6 +5024,8 @@ window.StemLab = window.StemLab || {
                     w42CoachReply.steps.map(function (st, si) { return h('li', { key: 'st-' + si }, st); })
                   )
                 )
+                  )
+                )
               );
             };
 
@@ -5061,9 +5064,11 @@ window.StemLab = window.StemLab || {
                   marginTop: 14
                 }
               },
-                h('h3', { style: { margin: '0 0 4px 0', fontSize: 16, fontWeight: 800, color: w42AccentCol } },
-                  tr('stem.money.w42_comp_title', 'Compound vs. Simple Interest & Rule-of-72 Growth Lab')
-                ),
+                h('details', { 'data-money-w42-compound-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: w42AccentCol, listStylePosition: 'inside' } },
+                    tr('stem.money.w42_comp_title', 'Compound vs. Simple Interest & Rule-of-72 Growth Lab')
+                  ),
+                  h('div', { style: { marginTop: 10 } },
                 h('p', { style: { margin: '0 0 12px 0', fontSize: 12, color: w42MutedInk } },
                   tr('stem.money.w42_comp_sub', 'Compare A_simple = P(1 + rt) against A_compound = P(1 + r/n)^(nt) and verify the Rule of 72 doubling estimate.')
                 ),
@@ -5224,6 +5229,8 @@ window.StemLab = window.StemLab || {
                     w42CompXpMsg && h('p', { style: { margin: 0, fontWeight: 800, color: w42GreenCol } }, w42CompXpMsg)
                   )
                 )
+                  )
+                )
               );
             };
 
@@ -5272,9 +5279,11 @@ window.StemLab = window.StemLab || {
                   marginTop: 14
                 }
               },
-                h('h3', { style: { margin: '0 0 4px 0', fontSize: 16, fontWeight: 800, color: w42AccentCol } },
-                  tr('stem.money.w42_ut_title', 'Unit-Price, Percent-Off & Tax-Order Equivalence Lab')
-                ),
+                h('details', { 'data-money-w42-unit-tax-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: w42AccentCol, listStylePosition: 'inside' } },
+                    tr('stem.money.w42_ut_title', 'Unit-Price, Percent-Off & Tax-Order Equivalence Lab')
+                  ),
+                  h('div', { style: { marginTop: 10 } },
                 h('p', { style: { margin: '0 0 12px 0', fontSize: 12, color: w42MutedInk } },
                   tr('stem.money.w42_ut_sub', 'Prove why discount before vs. after tax gives the exact same total ((1 \u2212 d)(1 + t) = (1 + t)(1 \u2212 d)), while stacked discounts 20% + 20% equal 36% off (not 40% off!).')
                 ),
@@ -5464,6 +5473,8 @@ window.StemLab = window.StemLab || {
                   },
                     h('p', { style: { margin: '0 0 6px 0', fontWeight: 700 } }, _safeOwnGet(sc.whyNot, w42UnitPick, sc.whyNot['36pct'])),
                     w42UnitXpMsg && h('p', { style: { margin: 0, fontWeight: 800, color: w42GreenCol } }, w42UnitXpMsg)
+                  )
+                )
                   )
                 )
               );

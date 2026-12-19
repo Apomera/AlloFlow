@@ -146,9 +146,9 @@
     'https://cdn.jsdelivr.net/npm/temml@0.10.34/dist/Temml-Local.css': 'sha384-xx094ITgUB4ApCj202/MtYiB+v/Be6wjvY5B9h5hUYuLQxcFzQTqe6Sr2kH9OvIJ',
     'https://unpkg.com/temml@0.10.34/dist/Temml-Local.css': 'sha384-xx094ITgUB4ApCj202/MtYiB+v/Be6wjvY5B9h5hUYuLQxcFzQTqe6Sr2kH9OvIJ'
   });
-  CDN_SRI_BY_URL[LOCAL_ASSET_BASE + 'sre.js'] = 'sha384-RFEHlLg7RolVm5zsqvYvmFpV0NW1O62ov3t5grZyMEdgfyizSH9R2UuIcEFIme6q';
-  CDN_SRI_BY_URL[LOCAL_ASSET_BASE + 'temml.min.js'] = 'sha384-ISVKFwYYJAOKPcfkYhBVHjUVYLIiuwCEo/+yfuDsetu3KNavSmw5JEelaaIEItLj';
-  CDN_SRI_BY_URL[LOCAL_ASSET_BASE + 'Temml-Local.css'] = 'sha384-g7aaXcm3/LcshOWPkahv28esuvlffTucwvT79MJEaWF96iHphnpUD51XI3zWihUI';
+  CDN_SRI_BY_URL[LOCAL_ASSET_BASE + 'sre.js'] = 'sha384-V6pm6tmsS6X3JRrqBMUp1aiYPpyJw3PJGy2mJEyN0cQ60kQaa0gO3v2xO8XPS8YB';
+  CDN_SRI_BY_URL[LOCAL_ASSET_BASE + 'temml.min.js'] = 'sha384-rrgXoAeRkjyrFF8sChql+YEBo5IEpurNPomZGI9Wm2M2/ej1uTcA/K7oGIT4tae6';
+  CDN_SRI_BY_URL[LOCAL_ASSET_BASE + 'Temml-Local.css'] = 'sha384-wrAonPpTrJ/7uzMC8LnKSeFSXi7NiAzdpkDAI+GD2Y5mFH9JFCJdHlscsQRFVr7x';
 
   function loadScriptChain(urls, isReady) {
     return new Promise(function (resolve, reject) {

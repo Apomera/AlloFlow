@@ -1,0 +1,89 @@
+{
+  "document": {
+    "title": "Transfer Map: SMCC AA Liberal Studies to USM BA in Social and Behavioral Sciences (SBS)",
+    "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/04/24SBSMapFinal.pdf",
+    "originalPages": 2
+  },
+  "generatedAt": "2026-12-18T21:21:16.813Z",
+  "status": "UNSIGNED_DRAFT_HELD_FOR_HUMAN_REVIEW",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 29322,
+      "failedChecks": 9,
+      "passedRules": 1721,
+      "failedRules": 6,
+      "failedSummaries": [
+        {
+          "clause": "8.2.5.26",
+          "testNumber": 4,
+          "failedChecks": 2,
+          "description": "Tables shall be regular. Table rows shall have the same number of columns (taking into account column spans)"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.5.25",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The Metadata stream as specified in ISO 32000-2:2020, 14.3 in the document catalog dictionary shall contain a dc:title entry"
+        },
+        {
+          "clause": "8.4.5.5.1",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "The font programs for all fonts used for rendering within a conforming file shall be embedded within that file, as defined in ISO 32000-2:2020, 9.9"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 40194,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCore": {
+    "violations": 0,
+    "passes": 39,
+    "incomplete": 1,
+    "details": []
+  },
+  "overflow320px": 0,
+  "comprehensiveQa": {
+    "stage1FailCount": 0,
+    "stage1WarnCount": 0,
+    "stage2FailCount": 0,
+    "stage2WarnCount": 0,
+    "stage2Findings": []
+  },
+  "structure": {
+    "sections": 3,
+    "tables": 3
+  },
+  "deliverables": {
+    "originalSourcePdf": "00_ORIGINAL_SOURCE.pdf",
+    "accessibleHtmlPreferred": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdfUa2": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "validationSummaryJson": "03_VALIDATION_SUMMARY.json",
+    "validationSummaryHtml": "03_VALIDATION_SUMMARY.html"
+  }
+}

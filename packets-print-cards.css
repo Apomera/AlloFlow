@@ -555,6 +555,7 @@ body.pc-on > :not(.pc) { display: none !important; }
   html[data-pc-page-size="letter"] .pc-sheet,
   html[data-pc-page-size="letter"] .pc-ws-sheet { page: pc-letter; }
   body.pc-on, body.pc-on.paper-on { background: #ffffff; color: #000000; }
+  .pc-sheet, .pc-sheet *, .pc-ws-sheet, .pc-ws-sheet *, .pc-di-sheet, .pc-di-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   body.pc-on.paper-on #paper { display: none !important; }
   body.pc-on.paper-on > #print-di-script-view:not([hidden]),
   body.pc-on.paper-on > #print-read-along-worksheet-view:not([hidden]),

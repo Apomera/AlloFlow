@@ -34,6 +34,14 @@
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
   pre code { background: transparent; padding: 0; }
   .eq-inline { white-space: normal; }
+
+/* Wave 7B responsive 320px containment */
+.table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+pre, .eq-block, .eq-display, .math-block, .equation, .equation-block, .formula-block { max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+.eq-inline { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; }
+math { max-width: 100%; overflow-x: auto; }
+math[display="block"] { display: block; max-width: 100%; overflow-x: auto; }
+p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -60,7 +68,7 @@
 <main id="main-content">
 <section id="overview" aria-labelledby="overview-h">
   <h2 id="overview-h">1. Lecture Overview &amp; Key Mathematical / Symbolic Expressions</h2>
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Key Topics Covered in This Lecture.">
   <table id="tab-overview">
     <caption><strong>Table 1.</strong> Key Topics Covered in This Lecture.</caption>
     <thead>
@@ -78,7 +86,7 @@
   </div>
   <h3>Key Expressions (Rendered with Local Temml + SRE ClearSpeak MathML)</h3>
   <ul>
-    <li><strong>Program execution flow:</strong> <span class="eq-inline" role="math" aria-label="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren" data-allo-latex="\text{Source (.java)} \rightarrow \text{Compiler} \rightarrow \text{Bytecode (.class)}" data-allo-spoken="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren"><math aria-label="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren" alttext="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren"><mrow><mtext>Source (.java)</mtext><mo stretchy="false">→</mo><mtext>Compiler</mtext><mo stretchy="false">→</mo><mtext>Bytecode (.class)</mtext></mrow></math></span></li>
+    <li><strong>Program execution flow:</strong> <span class="eq-inline" role="math" aria-label="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren" data-allo-latex="\text{Source (.java)} \rightarrow \text{Compiler} \rightarrow \text{Bytecode (.class)}" data-allo-spoken="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren" tabindex="0"><math aria-label="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren" alttext="Source open paren period java close paren right arrow Compiler right arrow Bytecode open paren period class close paren" tabindex="0"><mrow><mtext>Source (.java)</mtext><mo stretchy="false">→</mo><mtext>Compiler</mtext><mo stretchy="false">→</mo><mtext>Bytecode (.class)</mtext></mrow></math></span></li>
   </ul>
 </section>
 
@@ -223,11 +231,11 @@
 <p>Note</p>
 <p>Remember the trade off between clarity and</p>
 <p>compile time;</p>
-<pre><code>System.out.println(&quot;A\t\tB&quot;)
+<pre tabindex="0"><code>System.out.println(&quot;A\t\tB&quot;)
 System.out.println(&quot;C\t\tD&quot;)
 System.out.println(&quot;E\t\tF&quot;)</code></pre>
 <p>vs.</p>
-<pre><code>System.out.println(&quot;A\t\tB\nC\t\tD\nE\t\tF&quot;)</code></pre>
+<pre tabindex="0"><code>System.out.println(&quot;A\t\tB\nC\t\tD\nE\t\tF&quot;)</code></pre>
 </section>
 
 <section id="slide-20" aria-labelledby="slide-20-h">
@@ -342,7 +350,7 @@ System.out.println(&quot;E\t\tF&quot;)</code></pre>
 <section id="slide-29" aria-labelledby="slide-29-h">
 <h3 id="slide-29-h">Slide 29: Algorithm</h3>
 <p>Algorithm</p>
-<ul><li>Read Number</li><li>summation  0, counter  0</li><li>if counter &lt;= number</li><li>Yes: if counter mod 2 = 0</li><li>Yes: summation  summation + counter</li><li>No: do nothing</li><li>counter  counter + 1</li><li>No: print summation</li></ul>
+<ul><li>Read Number</li><li>summation ← 0, counter ← 0</li><li>if counter &lt;= number</li><li>Yes: if counter mod 2 = 0</li><li>Yes: summation ← summation + counter</li><li>No: do nothing</li><li>counter ← counter + 1</li><li>No: print summation</li></ul>
 </section>
 </section>
 </main>

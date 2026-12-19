@@ -7,7 +7,7 @@ const Core = require('../desktop/mcp/remediation_pdf_core.cjs');
 // The tagged-PDF printer passes no margins to Chromium. A document with no @page rule (for example a
 // template that zeroes .page-shell padding in @media print) printed with its text against the paper edge.
 // It also keeps each heading with the text after it in print.
-const MARKER = '<style data-allo-default-page-margin="1">@page{margin:0.5in;}@media print{h1,h2,h3,h4,h5,h6{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid;}}</style>';
+const MARKER = '<style data-allo-default-page-margin="1">@page{margin:0.5in;}thead th a{color:inherit;text-decoration:underline;}@media print{thead{display:table-row-group;}body,main,.page-shell,.doc-wrap,.container{padding-bottom:0;margin-bottom:0;}h1,h2,h3,h4,h5,h6{break-after:avoid;page-break-after:avoid;break-inside:avoid;page-break-inside:avoid;}}</style>';
 
 describe('tagged PDF default page margin', () => {
   it('puts a 0.5in @page default first in <head> of a document that has none', () => {

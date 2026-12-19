@@ -4182,31 +4182,35 @@ window.StemLab = window.StemLab || {
             onClick: function() { extUpd({ difficulty: 'adaptive' }); nextProblem({ difficulty: 'adaptive' }); },
             className: 'mt-2 px-3 rounded-full bg-purple-100 text-purple-800 hover:bg-purple-200 border border-purple-700 text-xs font-bold', style: CHIP }, t('stem.multtable.coach_practise', 'Practise my trickiest facts')),
           h('div', { className: 'mt-3 pt-3 border-t border-purple-200 space-y-2', 'data-mt-offline-coach': 'true' },
-            h('p', { className: 'text-xs font-bold text-purple-900' }, t('stem.multtable.offline_coach_heading', 'Offline strategy Q&A')),
-            h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.multtable.coach_quick_topics', 'Quick strategy topics') },
-              quickTopics.map(function(tp) {
-                return h('button', { key: tp.id, type: 'button', onClick: function() { askOfflineCoach(tp.q); },
-                  className: 'px-2.5 rounded-full border border-purple-700 bg-white text-purple-900 text-xs font-bold hover:bg-purple-100', style: chipInk(CHIP)
-                }, tp.label);
-              })
-            ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center' },
-              h('input', { type: 'text', id: 'mt-coach-input', value: coachQuery,
-                'aria-label': t('stem.multtable.coach_ask_label', 'Ask the offline strategy coach'),
-                placeholder: t('stem.multtable.coach_ask_placeholder', 'Try: 7 × 8, 9s trick, division, or prime'),
-                onChange: function(e) { setL({ coachQuery: e.target.value }); },
-                onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); askOfflineCoach(coachQuery); } },
-                className: 'flex-1 min-w-0 px-2.5 py-1.5 text-sm border border-purple-700 rounded-lg bg-white text-slate-900', style: { minHeight: 36 } }),
-              h('button', { type: 'button', onClick: function() { askOfflineCoach(coachQuery); },
-                className: 'px-3 rounded-lg bg-purple-700 text-white font-bold text-xs hover:bg-purple-800', style: CHIP
-              }, t('stem.multtable.coach_ask_btn', 'Ask coach'))
-            ),
-            coachReply && h('div', { role: 'status', 'aria-live': 'polite', 'data-mt-coach-reply': coachReply.topic, className: 'rounded-lg border border-purple-300 bg-white p-2.5 text-xs text-slate-900 space-y-1', style: cardStyle() },
-              h('p', { className: 'font-bold text-purple-900', style: cardInk('head') }, coachReply.title),
-              coachReply.spoilerProtected && h('p', { className: 'text-[0.6875rem] font-semibold text-amber-900', style: cardInk('head') }, t('stem.multtable.coach_no_spoiler', 'Active answer stays hidden until you solve or reveal.')),
-              h('p', { style: cardInk('text') }, coachReply.reply),
-              Array.isArray(coachReply.steps) && coachReply.steps.length > 0 && h('ul', { className: 'list-disc pl-4 space-y-0.5', style: cardInk('text') },
-                coachReply.steps.map(function(stLine, si) { return h('li', { key: si }, stLine); }))
+            h('details', { 'data-mt-offline-coach-details': 'true' },
+              h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-purple-900', style: { listStylePosition: 'inside' } }, t('stem.multtable.offline_coach_heading', 'Offline strategy Q&A')),
+              h('div', { className: 'mt-2 space-y-2' },
+                h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.multtable.coach_quick_topics', 'Quick strategy topics') },
+                  quickTopics.map(function(tp) {
+                    return h('button', { key: tp.id, type: 'button', onClick: function() { askOfflineCoach(tp.q); },
+                      className: 'px-2.5 rounded-full border border-purple-700 bg-white text-purple-900 text-xs font-bold hover:bg-purple-100', style: chipInk(CHIP)
+                    }, tp.label);
+                  })
+                ),
+                h('div', { className: 'flex flex-wrap gap-2 items-center' },
+                  h('input', { type: 'text', id: 'mt-coach-input', value: coachQuery,
+                    'aria-label': t('stem.multtable.coach_ask_label', 'Ask the offline strategy coach'),
+                    placeholder: t('stem.multtable.coach_ask_placeholder', 'Try: 7 × 8, 9s trick, division, or prime'),
+                    onChange: function(e) { setL({ coachQuery: e.target.value }); },
+                    onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); askOfflineCoach(coachQuery); } },
+                    className: 'flex-1 min-w-0 px-2.5 py-1.5 text-sm border border-purple-700 rounded-lg bg-white text-slate-900', style: { minHeight: 36 } }),
+                  h('button', { type: 'button', onClick: function() { askOfflineCoach(coachQuery); },
+                    className: 'px-3 rounded-lg bg-purple-700 text-white font-bold text-xs hover:bg-purple-800', style: CHIP
+                  }, t('stem.multtable.coach_ask_btn', 'Ask coach'))
+                ),
+                coachReply && h('div', { role: 'status', 'aria-live': 'polite', 'data-mt-coach-reply': coachReply.topic, className: 'rounded-lg border border-purple-300 bg-white p-2.5 text-xs text-slate-900 space-y-1', style: cardStyle() },
+                  h('p', { className: 'font-bold text-purple-900', style: cardInk('head') }, coachReply.title),
+                  coachReply.spoilerProtected && h('p', { className: 'text-[0.6875rem] font-semibold text-amber-900', style: cardInk('head') }, t('stem.multtable.coach_no_spoiler', 'Active answer stays hidden until you solve or reveal.')),
+                  h('p', { style: cardInk('text') }, coachReply.reply),
+                  Array.isArray(coachReply.steps) && coachReply.steps.length > 0 && h('ul', { className: 'list-disc pl-4 space-y-0.5', style: cardInk('text') },
+                    coachReply.steps.map(function(stLine, si) { return h('li', { key: si }, stLine); }))
+                )
+              )
             )
           )
         );
@@ -5867,9 +5871,13 @@ window.StemLab = window.StemLab || {
 
         // ── Related tools ──
         h('nav', { 'aria-label': t('stem.multtable.related_tools', 'Related tools'), className: 'flex flex-wrap items-center gap-2' },
-          h('span', { className: 'text-[0.6875rem] font-bold text-slate-800' }, t('stem.multtable.related_tools', 'Related tools')),
-          h('button', { type: 'button', onClick: function() { openTool('areamodel'); }, className: 'px-3 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-400', style: CHIP }, t('stem.multtable.link_area_model', 'Area Model: split big facts')),
-          h('button', { type: 'button', onClick: function() { openTool('arithmeticStudio'); }, className: 'px-3 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-400', style: CHIP }, t('stem.multtable.link_arithmetic', 'Arithmetic Strategy Studio'))
+          h('details', { 'data-mt-related-tools': 'true', className: 'w-full' },
+            h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold text-slate-800', style: { listStylePosition: 'inside' } }, t('stem.multtable.related_tools', 'Related tools') + ' (2)'),
+            h('div', { className: 'flex flex-wrap items-center gap-2 mt-2' },
+              h('button', { type: 'button', onClick: function() { openTool('areamodel'); }, className: 'px-3 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-400', style: CHIP }, t('stem.multtable.link_area_model', 'Area Model: split big facts')),
+              h('button', { type: 'button', onClick: function() { openTool('arithmeticStudio'); }, className: 'px-3 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-400', style: CHIP }, t('stem.multtable.link_arithmetic', 'Arithmetic Strategy Studio'))
+            )
+          )
         ),
 
         // ── Keyboard shortcuts legend ──

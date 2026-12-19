@@ -17,6 +17,7 @@
 <script src="packets_family_note.js" defer></script>
 <script src="packets_zip.js" defer></script>
 <script src="packets_docx.js" defer></script>
+<script src="packets_di_triage.js" defer></script>
 <script src="packets_week_planner.js" defer></script>
 </head>
 <body>
@@ -28,6 +29,72 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
       <span id="product-name">AlloFlow Packets</span>
     </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                <a href="packets-make.html">Phonics &amp; Sounds</a>
+                <a href="packets-sound-check.html">Sound Skills Check</a>
+                <a href="packets-cat.html">Word Reading Check</a>
+                <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                <a href="packets-symbol-runner.html">Quick Naming</a>
+                <a href="packets-maze.html">Maze Reading</a>
+                <a href="packets-read-along.html">Read-Along</a>
+                <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                <a href="packets-vocab.html">Vocabulary</a>
+                <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                <a href="packets-present-export.html">Present &amp; print</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                <a href="packets-math-practice.html">Math Fact Practice</a>
+                <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                <a href="packets-check.html">Math Check</a>
+                <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                <a href="packets-math-studio.html">Math Intervention Studio</a>
+                <a href="packets-stem-lab.html">STEM Quick Checks</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                <a href="packets-aac.html">AAC Boards</a>
+                <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                <a href="packets-class.html">Make for my class</a>
+                <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                <a href="packets-week-planner.html" aria-current="page">Weekly Rotation Planner</a>
+                <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                <a href="packets-packs.html">Starter Pack Library</a>
+                <a href="packets-playlist.html">Unit Playlists</a>
+                <a href="packets-compile.html">Bring In from AlloFlow</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                <span class="top-menu-label" id="top-menu-g6">Results</span>
+                <a href="packets-results.html">Add up results</a>
+                <a href="packets-rti.html">RTI studies and local norms</a>
+                <a href="packets-qr.html">Collect results by QR code</a>
+              </div>
+                        </nav>
+    </details>
     <a class="top-link" href="packets-lesson-block.html">Lesson Block Runner</a>
   </div>
 <details class="proof">
@@ -39,7 +106,7 @@
   <div class="wrap wrap-narrow proof-body">
     <ul>
       <li>Every schedule grid, studio launch link, sub-ready printable binder sheet, portable <code>.json</code> plan, and CSV export runs offline in your browser (<code>connect-src 'none'</code>).</li>
-      <li>Nothing is stored unless you press Save. Always use code names only — never enter student real names.</li>
+      <li>This page reads anonymous 1-minute firm-up queue counts from this browser’s local storage (no student names stored). Your weekly schedule itself is saved only when you press Save. Always use code names only — never enter student real names.</li>
       <li>Clicking any day’s studio cell launches that teaching studio or Lesson Block pre-filled with that group’s code names and focus words via temporary URL fragments that clear on load.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -56,6 +123,10 @@
 
     <section class="strand wk-hide-board" id="wk-setup" aria-labelledby="wk-setup-title">
       <h2 id="wk-setup-title">1. Build or load your weekly rotation</h2>
+      <details id="wk-triage-fold" class="wk-triage-fold">
+        <summary>Not sure which studios to schedule? 3-step Pathway Triage</summary>
+        <div id="wk-triage-host"></div>
+      </details>
       <div class="field">
         <label for="wk-preset">Ready Monday–Friday rotation template</label>
         <select id="wk-preset"></select>
@@ -101,9 +172,18 @@
         </div>
       </details>
       <div class="field">
-        <label for="wk-rows">Groups (one per line: <code>Group Label | Time | Code Names | Focus Words | Mon | Tue | Wed | Thu | Fri</code> — use studio keys like <code>chain</code>, <code>spelling</code>, <code>morphology</code>, <code>vocab</code>, <code>fluency</code>, <code>sentence</code>, <code>math</code>, <code>place_value</code>, <code>number_line</code>, <code>area_model</code>, <code>time</code>, <code>word_problem</code>, <code>fractions</code>, <code>balance</code>, <code>block:literacy_k3_20</code>, or <code>-</code>)</label>
-        <textarea id="wk-rows" rows="6" spellcheck="false"></textarea>
+        <div id="wk-rows-editor" class="wk-rows-editor" role="group" aria-label="Visual weekly small-group editor"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-small" id="wk-add-empty-group">+ Add group</button>
+        </div>
         <p id="wk-rows-hint" class="hint" role="status" aria-live="polite"></p>
+        <details id="wk-rows-pipe-fold" class="wk-pipe-fold">
+          <summary>Advanced: edit raw pipe text (<code>Group | Time | Code Names | Focus Words | Mon–Fri</code>)</summary>
+          <div class="field">
+            <label for="wk-rows">Groups (one per line: <code>Group Label | Time | Code Names | Focus Words | Mon | Tue | Wed | Thu | Fri</code> — use studio keys like <code>chain</code>, <code>spelling</code>, <code>morphology</code>, <code>vocab</code>, <code>fluency</code>, <code>sentence</code>, <code>math</code>, <code>place_value</code>, <code>number_line</code>, <code>area_model</code>, <code>time</code>, <code>word_problem</code>, <code>fractions</code>, <code>balance</code>, <code>block:literacy_k3_20</code>, or <code>-</code>)</label>
+            <textarea id="wk-rows" rows="6" spellcheck="false"></textarea>
+          </div>
+        </details>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="wk-print-grid">Download sub-ready weekly schedule (.html)</button>
@@ -147,6 +227,7 @@
         <a class="btn" id="wk-build-quiz" href="packets-quiz-export.html">Build Weekly Exit Ticket Quiz</a>
       </div>
       <p class="wk-kbd-hint">Keys: <code>B</code>/<code>Esc</code> Board mode · Click any cell button to open that studio with the group’s code names pre-filled.</p>
+      <label class="ack wk-shortcut-opt"><input type="checkbox" id="wk-disable-shortcuts"> <span>Disable single-key shortcut (<code>B</code>) — keeps buttons and <code>Esc</code> active</span></label>
     </section>
 
     <p class="actions wk-hide-board">

@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_09",
+  "folder": "cutler_mrhrc_09",
+  "title": "Out-of-Pocket Health Care Spending and the Rural Underinsured (MRHRC Working Paper #33)",
+  "shortTitle": "Rural Underinsured & Out-of-Pocket Spending (WP #33)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 36,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/2/201/wp33.pdf",
+  "sourceLabel": "MRHRC Working Paper #33: Out-of-Pocket Health Care Spending and the Rural Underinsured (PDF)",
+  "generatedAt": "2026-12-19T00:18:59.592Z",
+  "baseline": {
+    "bytes": 347739,
+    "compliant": false,
+    "failedRules": 16,
+    "failedChecks": 206,
+    "passedRules": 1711,
+    "passedChecks": 174092
+  },
+  "remediated": {
+    "htmlBytes": 8528,
+    "pdfBytes": 101232,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 14235,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

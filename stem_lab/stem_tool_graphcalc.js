@@ -2953,18 +2953,27 @@
                 h('button', { type: 'button', onClick: function() { upd('showDeriv', !d.showDeriv); if (!d.showDeriv) { upd('_usedDeriv', true); if (d.derivX == null) upd('derivX', 0); } }, style: Object.assign({ flex: '1 0 45%', padding: '5px', borderRadius: '6px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }, gcButtonStyle(!!d.showDeriv)) }, __alloT('stem.graphcalc.f_x', "\u2202 f'(x)")),
                 h('button', { type: 'button', 'aria-label': __alloT('stem.graphcalc.sliders', 'Sliders'), onClick: function() { upd('showSliders', !showSliders); if (!showSliders) { upd('_usedSliders', true); if (d.sliderA == null) upd('sliderA', 1); if (d.sliderB == null) upd('sliderB', 0); if (d.sliderC == null) upd('sliderC', 0); } }, style: Object.assign({ flex: '1 0 45%', padding: '5px', borderRadius: '6px', fontSize: '10px', fontWeight: 'bold', cursor: 'pointer' }, gcButtonStyle(showSliders)) }, __alloT('stem.graphcalc.sliders_2', '\uD83C\uDFA8 Sliders'))
               ),
-              // Stage B panels for the selected function (shown under the graph).
-              h('div', { role: 'group', 'aria-label': __alloT('stem.graphcalc.panels_group', 'Study the selected function'), style: { padding: '8px 12px', borderTop: '1px solid ' + gcBorder, display: 'flex', flexWrap: 'wrap', gap: '4px' } },
-                gcToggleButton('roc', gcRoc.on, __alloT('stem.graphcalc.panel_rate', 'Rate of change')),
-                gcToggleButton('kf', gcKf.on, __alloT('stem.graphcalc.panel_features', 'Key features')),
-                gcToggleButton('inv', gcInv.on, __alloT('stem.graphcalc.panel_inverse', 'Inverse')),
-                gcToggleButton('pw', gcPw.on, __alloT('stem.graphcalc.panel_piecewise', 'Piecewise')),
-                gcToggleButton('data', gcData.on, __alloT('stem.graphcalc.panel_data', 'Data and fit'))
+              // Stage B panels for the selected function (progressive disclosure).
+              h('details', { 'data-graphcalc-study-panels': 'true', style: { padding: '6px 12px', borderTop: '1px solid ' + gcBorder } },
+                h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px', color: gcText, fontWeight: 'bold' } },
+                  h('span', null, '📐 ' + __alloT('stem.graphcalc.panels_group', 'Study the selected function')),
+                  h('span', { style: { color: gcAccent, fontSize: '10px' } }, '▾')
+                ),
+                h('div', { role: 'group', 'aria-label': __alloT('stem.graphcalc.panels_group', 'Study the selected function'), style: { paddingTop: '6px', display: 'flex', flexWrap: 'wrap', gap: '4px' } },
+                  gcToggleButton('roc', gcRoc.on, __alloT('stem.graphcalc.panel_rate', 'Rate of change')),
+                  gcToggleButton('kf', gcKf.on, __alloT('stem.graphcalc.panel_features', 'Key features')),
+                  gcToggleButton('inv', gcInv.on, __alloT('stem.graphcalc.panel_inverse', 'Inverse')),
+                  gcToggleButton('pw', gcPw.on, __alloT('stem.graphcalc.panel_piecewise', 'Piecewise')),
+                  gcToggleButton('data', gcData.on, __alloT('stem.graphcalc.panel_data', 'Data and fit'))
+                )
               ),
-              // Zoom presets
-              h('div', { style: { padding: '6px 12px 10px', borderTop: '1px solid ' + gcBorder } },
-                h('div', { style: { fontSize: '11px', color: gcText, marginBottom: '4px', fontWeight: 'bold' } }, __alloT('stem.graphcalc.zoom_presets', 'ZOOM PRESETS')),
-                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '3px' } },
+              // Zoom presets (progressive disclosure)
+              h('details', { 'data-graphcalc-zoom-presets': 'true', style: { padding: '6px 12px 10px', borderTop: '1px solid ' + gcBorder } },
+                h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px', color: gcText, fontWeight: 'bold' } },
+                  h('span', null, '🔎 ' + __alloT('stem.graphcalc.zoom_presets', 'ZOOM PRESETS')),
+                  h('span', { style: { color: gcAccent, fontSize: '10px' } }, '▾')
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '3px', paddingTop: '6px' } },
                   ZOOM_PRESETS.map(function(z) {
                     return h('button', { type: 'button', 'aria-label': gcFill(t('stem.graphcalc.aria_zoom_preset', '{name} zoom preset'), { name: z.name }), key: z.name, onClick: function() { SOUNDS.zoomPreset(); applyWindow({ xmin: z.xmin, xmax: z.xmax, ymin: z.ymin, ymax: z.ymax }); }, style: { padding: '3px 7px', borderRadius: '4px', background: gcButtonBg, color: gcButtonText, border: '1px solid ' + gcBorder, fontSize: '11px', fontWeight: 700, cursor: 'pointer' } }, z.name);
                   })

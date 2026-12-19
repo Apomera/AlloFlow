@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_116",
+  "title": "MaineStreet Tutorial: Student Placing Self on Course Waitlist",
+  "shortTitle": "Add to a Course Waitlist in MaineStreet",
+  "office": "USM Office of Registration & Scheduling Services",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/09/Add-To-A-Waitlist.pdf",
+  "generatedAt": "2026-12-18T23:07:44.146Z",
+  "baseline": {
+    "bytes": 185966,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 293,
+    "passedRules": 1721,
+    "passedChecks": 1251
+  },
+  "remediated": {
+    "htmlBytes": 7698,
+    "pdfBytes": 109586,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 13794,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 29,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 29,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

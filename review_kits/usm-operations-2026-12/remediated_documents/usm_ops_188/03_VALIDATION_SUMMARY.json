@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_188",
+  "folder": "usm_ops_188",
+  "title": "NEASC/CIHE Reaccreditation Action Letter to President Selma Botman and Public Disclosure Policy (November 29, 2011)",
+  "shortTitle": "NEASC 2011 Reaccreditation Action Letter (11 pp.)",
+  "office": "USM Institutional Accreditation (NECHE/NEASC)",
+  "pages": 11,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_neasc-accreditation-follow-up.pdf",
+  "sourceLabel": "NEASC November 29, 2011 Reaccreditation Action Letter (PDF, 11 Pages)",
+  "generatedAt": "2026-12-18T23:59:16.297Z",
+  "baseline": {
+    "bytes": 440596,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 4317,
+    "passedRules": 1719,
+    "passedChecks": 24742
+  },
+  "remediated": {
+    "htmlBytes": 9134,
+    "pdfBytes": 94468,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 12554,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 19,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; media-src 'self'; object-src 'none';">
-<title>AlloFlow Accessibility Preview: USM Catherine Cutler Institute (32 Public Policy &amp; MDS Documents)</title>
+<title>AlloFlow Accessibility Preview: USM Catherine Cutler Institute (50 Public Policy, MRHRC &amp; MDS Documents)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #f8fafc; margin: 0; padding: 0; line-height: 1.56; overflow-wrap: break-word; }
@@ -15,6 +15,12 @@
   .skip-link:focus { position: fixed; left: 12px; top: 12px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
   a:focus-visible { outline: 3px solid #005a8d; outline-offset: 2px; border-radius: 3px; }
   header.hero a:focus-visible, footer a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+  nav.kit-bar { background: #071a33; border-bottom: 1px solid #1e3a5f; padding: 10px 20px; }
+  nav.kit-bar .inner { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  nav.kit-bar a { color: #ffffff; text-decoration: none; font-size: 0.83rem; font-weight: 600; padding: 6px 11px; border-radius: 6px; border: 1px solid #335580; background: #0d2b52; }
+  nav.kit-bar a:hover { background: #ffffff; color: #0b2545; border-color: #ffffff; text-decoration: underline; }
+  nav.kit-bar a[aria-current="page"] { background: #ffd166; color: #0b2545; border-color: #ffd166; font-weight: 800; }
+  nav.kit-bar a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
   header.hero { background: #0b2545; color: #ffffff; padding: 32px 20px; border-bottom: 5px solid #f4c44e; }
   header.hero .inner, main, footer .inner { max-width: 1180px; margin: 0 auto; }
   .hero-kicker { margin: 0 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fde68a; }
@@ -24,6 +30,10 @@
   .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   main { padding: 26px 20px 48px; }
   section { margin-bottom: 36px; scroll-margin-top: 16px; }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+  .sec-head h2 { margin: 0; }
+  .back-top { display: inline-flex; align-items: center; text-decoration: none; font-size: 0.8rem; font-weight: 700; color: #0b2545; background: #ffffff; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
+  .back-top:hover { background: #eff6ff; border-color: #005a8d; text-decoration: underline; }
   h2 { color: #0b2545; font-size: 1.4rem; border-left: 5px solid #005a8d; padding-left: 12px; margin: 0 0 10px; }
   h3 { color: #0b2545; font-size: 1.1rem; margin: 0 0 6px; line-height: 1.3; }
   p { margin: 0 0 12px; }
@@ -77,7 +87,7 @@
   footer code { background: #14365f; color: #fde68a; padding: 1px 5px; border-radius: 4px; }
   @media print {
     body { background: #ffffff; color: #000000; padding: 0; margin: 0; }
-    .skip-link, .hero-actions { display: none !important; }
+    .skip-link, .hero-actions, nav.kit-bar, .back-top { display: none !important; }
     header.hero { background: #ffffff; color: #0b2545; border-bottom: 3px solid #0b2545; padding: 12px 0; }
     header.hero h1, header.hero p, .hero-kicker { color: #0b2545; }
     .doc-card, .notice, .kpi { break-inside: avoid; box-shadow: none; }
@@ -87,38 +97,48 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<header class="hero">
+<nav class="kit-bar" aria-label="USM Accessibility Showcases">
+  <div class="inner">
+      <a href="../usm-portfolio-2026-12/index.html">USM Executive Hub (314 Docs)</a>
+      <a href="../usm-aiir-2026-12/index.html">AIIR Lab &amp; CS/STEM (59 Docs)</a>
+      <a href="../usm-cutler-2026-12/index.html" aria-current="page">Catherine Cutler Institute (50 Docs)</a>
+      <a href="../usm-operations-2026-12/index.html">Public Operations &amp; Transfer (205 Docs)</a>
+  </div>
+</nav>
+
+<header id="top" class="hero">
   <div class="inner">
     <p class="hero-kicker">Prepared for USM Catherine Cutler Institute &amp; Muskie School of Public Service &middot; Open-Source AGPL-3.0 Preview &middot; Dec 2026</p>
-    <h1>AlloFlow Accessibility Preview: 32 USM Catherine Cutler Institute Documents</h1>
-    <p>Local-first PDF/UA-2 and WCAG 2.2 AA remediations of 32 publicly posted Catherine Cutler Institute documents (969 total source pages), covering <strong>100% (27/27) of publicly hosted PDFs</strong> discovered across the 97-page crawl of <code>usm.maine.edu/cutler/</code> plus 5 Maine Legislature and Maine Rural Health Research Center Cutler publications. Verified independently with local veraPDF 1.30.2 at <strong>102,538 &rarr; 0 failed PDF/UA-2 checks</strong> (<strong>6,114,096 checks passed</strong>), <strong>37 embedded MathML <code>/Formula /AF</code> streams</strong>, <strong>0 axe-core violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
+    <h1>AlloFlow Accessibility Preview: 50 USM Catherine Cutler Institute Documents</h1>
+    <p>Local-first PDF/UA-2 and WCAG 2.2 AA remediations of 50 publicly posted Catherine Cutler Institute documents (1,508 total source pages), covering <strong>100% (27/27) of publicly hosted PDFs</strong> discovered across the 97-page crawl of <code>usm.maine.edu/cutler/</code> plus 23 Maine Legislature, Maine Rural Health Research Center (MRHRC), and Flex Monitoring Team Cutler publications. Verified independently with local veraPDF 1.30.2 at <strong>127,032 &rarr; 0 failed PDF/UA-2 checks</strong> (<strong>6,438,225 checks passed</strong>), <strong>37 embedded MathML <code>/Formula /AF</code> streams</strong>, <strong>49 spotlight multi-format exports across 10 flagship docs</strong> (incl. <strong>4h 6m</strong> local Piper TTS across 9 players), <strong>0 axe-core violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
     <nav class="hero-actions" aria-label="Document category navigation">
       <a class="btn hero-btn" href="#policy-impact">1. Impact &amp; Legislative Policy (7)</a>
       <a class="btn hero-btn-ghost" href="#mds-manuals-forms">2. MDS Manuals &amp; Forms (9)</a>
       <a class="btn hero-btn-ghost" href="#file-specs-billing">3. File Specs &amp; Billing (12)</a>
       <a class="btn hero-btn-ghost" href="#rug-models-qi">4. RUG Models &amp; QI Matrix (4)</a>
-      <a class="btn hero-btn-ghost" href="#braille-review">5. Braille Review Guide</a>
+      <a class="btn hero-btn-ghost" href="#mrhrc-flex">5. MRHRC &amp; Flex Series (18)</a>
+      <a class="btn hero-btn-ghost" href="#braille-review">6. Braille Review Guide</a>
     </nav>
   </div>
 </header>
 
 <main id="main-content">
   <div class="notice">
-    <strong>Honest Verification Scope &amp; Unsigned Review Policy:</strong> Every package was built from publicly posted USM Catherine Cutler Institute, Maine Legislature, and Maine Rural Health Research Center PDFs with zero private, client, or confidential data. Every deliverable arrives intentionally <strong>unsigned</strong> and held for human assistive-technology review. Automated checks (local veraPDF 1.30.2 PDF/UA-2, axe-core WCAG 2.2 AA, and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run) verify machine-checkable structure only and do not replace human review or constitute formal legal conformance certification. Honest scope notes: Doc 8 (263-page MDS-AH Training Manual) and Doc 14 (149-page MDS-RCA &amp; MDS-ALS Training Manual) are clearly labeled as structured reference editions with their complete original PDFs preserved alongside.
+    <strong>Honest Verification Scope &amp; Unsigned Review Policy:</strong> Every package was built from publicly posted USM Catherine Cutler Institute, Maine Legislature, and Maine Rural Health Research Center PDFs with zero private, client, or confidential data. Every deliverable arrives intentionally <strong>unsigned</strong> and held for human assistive-technology review. Automated checks (local veraPDF 1.30.2 PDF/UA-2, axe-core WCAG 2.2 AA, and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run) verify machine-checkable structure only and do not replace human review or constitute formal legal conformance certification. Honest scope notes: Doc 8 (263-page MDS-AH Training Manual), Doc 14 (149-page MDS-RCA &amp; MDS-ALS Training Manual), and long MRHRC/Flex working papers (<code>cutler_mrhrc_05..07</code>, <code>09..14</code>, <code>16</code>, and <code>18</code>) are clearly labeled as Structured Reference Editions with their complete original PDFs preserved alongside; 20-page scanned report <code>cutler_mrhrc_03</code> is visually transcribed in full.
   </div>
 
   <div class="kpi-row" role="region" aria-label="Independent verification highlights">
     <div class="kpi">
-      <div class="kpi-val">102,538 &rarr; 0 Failed</div>
-      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across all 32 documents (6,114,096 checks passed; 32/32 compliant)</div>
+      <div class="kpi-val">127,032 &rarr; 0 Failed</div>
+      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across all 50 documents (6,438,225 checks passed; 50/50 compliant)</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">969 Source Pages</div>
-      <div class="kpi-lbl">100% of usm.maine.edu/cutler/ public PDFs (27/27) plus 5 Maine Legislature &amp; MRHRC Cutler reports</div>
+      <div class="kpi-val">1,508 Source Pages</div>
+      <div class="kpi-lbl">100% of usm.maine.edu/cutler/ public PDFs (27/27) plus 23 Maine Legislature, MRHRC &amp; Flex Monitoring Team Cutler reports</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">0 axe / 0 QA Fails</div>
-      <div class="kpi-lbl">WCAG 2.2 AA axe-core and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run across all 32 docs and this page</div>
+      <div class="kpi-lbl">WCAG 2.2 AA axe-core and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run across all 50 docs and this page</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">37 MathML /AF</div>
@@ -126,8 +146,12 @@
     </div>
   </div>
 
+  <div class="notice">
+    <strong>Spotlight Multi-Format Exports (49 Files Across 10 Flagship Docs):</strong> Ten flagship Cutler Institute documents (2022-2023 Impact Report, 51-page LTSS 4-Year Report, LD 1084 Behavioral Health Workforce Testimony, Rural Medicaid Managed Behavioral Health Brief, Maine Residential Care Time Study Final Report, March 2026 MDS-RCA/MDS-ALS Training Manual, LD 431 Foster Care Youth Testimony, Designing a Mentoring Program for Youth, Assisted Living &amp; AFCH Rules Overview, and Residential Care Quality Indicator Matrix) include Word (<code>.docx</code>), EPUB 3 (<code>.epub</code>), Markdown (<code>.md</code>), Grade-1/Nemeth Braille (<code>.brf</code>), and <strong>4h 6m of local Piper TTS MP3 narration</strong> across 9 audio-enabled reports (<code>en_US-amy-medium</code>).
+  </div>
+
   <section id="policy-impact" aria-labelledby="policy-impact-heading">
-    <h2 id="policy-impact-heading">1. Institutional Impact, Disability, Aging &amp; Legislative Policy Reports (7 Documents)</h2>
+    <div class="sec-head"><h2 id="policy-impact-heading">1. Institutional Impact, Disability, Aging &amp; Legislative Policy Reports (7 Documents)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
     <p class="section-intro">Flagship Catherine Cutler Institute institutional impact reports, Maine DHHS Long-Term Services and Supports (LTSS) and Residential Care studies, Maine legislative testimonies, and rural behavioral health policy briefs.</p>
     <div class="primary-grid">
       <article class="doc-card">
@@ -199,6 +223,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (56,245 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 23-page Maine Residential Care Facility staffing and care-time study rebuilt with scoped data tables, clean reading order, and linked contacts.</p>
+                <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_web_01/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_01/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_01/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_01/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_01/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (58:55)<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Maine Residential Care Time Study (Final Report)">
+            <span class="audio-label">Full-document local Piper TTS (58:55, 20.23 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Maine Residential Care Time Study (Final Report) (58 minutes 55 seconds)" src="remediated_documents/cutler_web_01/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/cutler_web_01/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
           <a class="btn" href="remediated_documents/cutler_web_01/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Maine Residential Care Time Study (Final Report)</span></a>
@@ -217,6 +255,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (16,709 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible legislative testimony delivered to the Maine Legislature Joint Standing Committee on Health and Human Services, featuring clean heading hierarchy, descriptive links, and 3 embedded MathML /AF statistical expressions.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Legislative Testimony on LD 431: Driver's Licenses for Youth in Foster Care</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Legislative Testimony on LD 431: Driver's Licenses for Youth in Foster Care</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Legislative Testimony on LD 431: Driver's Licenses for Youth in Foster Care</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc1/09_BRAILLE_DRAFT.brf">Nemeth .brf (3 blocks)<span class="sr-only">: Legislative Testimony on LD 431: Driver's Licenses for Youth in Foster Care</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (9:58)<span class="sr-only">: Legislative Testimony on LD 431: Driver's Licenses for Youth in Foster Care</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: LD 431 Foster Care Youth Testimony">
+            <span class="audio-label">Full-document local Piper TTS (9:58, 3.42 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Legislative Testimony on LD 431: Driver's Licenses for Youth in Foster Care (9 minutes 58 seconds)" src="remediated_documents/cutler_youth_edu_doc1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/cutler_youth_edu_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Informational Testimony on LD 431: An Act Regarding Driver's Licenses for Individuals in Foster Care</span></a>
           <a class="btn" href="remediated_documents/cutler_youth_edu_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Informational Testimony on LD 431: An Act Regarding Driver's Licenses for Individuals in Foster Care</span></a>
@@ -235,6 +287,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (80,281 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 41-page statutory report across 9 sections, 4 scoped tables (Opportunity Passport support, Maine DOE foster-care graduation rates, budgets), 25 descriptive references, and an appendix of 13 Maine mentoring programs.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Designing a Mentoring Program for Youth</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Designing a Mentoring Program for Youth</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Designing a Mentoring Program for Youth</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc2/09_BRAILLE_DRAFT.brf">Nemeth .brf (2 blocks)<span class="sr-only">: Designing a Mentoring Program for Youth</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_youth_edu_doc2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (35:15)<span class="sr-only">: Designing a Mentoring Program for Youth</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Designing a Mentoring Program for Youth">
+            <span class="audio-label">Full-document local Piper TTS (35:15, 12.10 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Designing a Mentoring Program for Youth (35 minutes 15 seconds)" src="remediated_documents/cutler_youth_edu_doc2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/cutler_youth_edu_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Designing a Mentoring Program for Youth Who Have Extended Care &amp; Support Agreements with Maine DHHS</span></a>
           <a class="btn" href="remediated_documents/cutler_youth_edu_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Designing a Mentoring Program for Youth Who Have Extended Care &amp; Support Agreements with Maine DHHS</span></a>
@@ -253,6 +319,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (17,634 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 2-page testimony repairing corrupted XMP metadata and scanned OCR errors, structured into 5 semantic sections plus a scoped Statewide Behavioral Health Credentialing Metrics table.</p>
+                <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc1/06_ACCESSIBLE_WORD_OMML.docx">Word OMML (1 eq)<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (1)<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc1/09_BRAILLE_DRAFT.brf">Braille .brf (1 Nemeth)<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (10:35)<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications">
+            <span class="audio-label">Full-document local Piper TTS (10:35, 3.63 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications (10 minutes 35 seconds)" src="remediated_documents/cutler_health_policy_doc1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/cutler_health_policy_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
           <a class="btn" href="remediated_documents/cutler_health_policy_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Catherine Cutler Institute Testimony on LD 1084: Behavioral Health Workforce Certifications</span></a>
@@ -271,6 +351,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (27,368 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 4-page multi-column rural health policy brief linearized into 5 semantic sections, 2 scoped tables (National Profile Across 22 Study States and Working Paper Catalog), linked telephone/TDD contacts, and 2 MathML /AF expressions.</p>
+                <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc2/06_ACCESSIBLE_WORD_OMML.docx">Word OMML (2 eq)<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (2)<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc2/09_BRAILLE_DRAFT.brf">Braille .brf (2 Nemeth)<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_health_policy_doc2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (13:11)<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)">
+            <span class="audio-label">Full-document local Piper TTS (13:11, 4.53 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief) (13 minutes 11 seconds)" src="remediated_documents/cutler_health_policy_doc2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/cutler_health_policy_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
           <a class="btn" href="remediated_documents/cutler_health_policy_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Medicaid Managed Behavioral Health Programs in Rural Areas (Research &amp; Policy Brief)</span></a>
@@ -282,7 +376,7 @@
   </section>
 
   <section id="mds-manuals-forms" aria-labelledby="mds-manuals-heading">
-    <h2 id="mds-manuals-heading">2. MaineCare MDS Training Manuals, Assessment Forms &amp; Registration Sheets (9 Documents)</h2>
+    <div class="sec-head"><h2 id="mds-manuals-heading">2. MaineCare MDS Training Manuals, Assessment Forms &amp; Registration Sheets (9 Documents)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
     <p class="section-intro">MaineCare Minimum Data Set (MDS-AH, MDS-ALS, MDS-RCA) training manuals, clinical assessment instruments, SMS portal registration sheets, and the March 2026 approved software vendor directory.</p>
     <div class="primary-grid">
       <article class="doc-card">
@@ -405,6 +499,20 @@
         </div>
         <p class="doc-summary">Structured reference edition preserving the complete Table of Contents, introductory sections, and full section directory across all 149 pages, with the complete original manual preserved alongside.</p>
         <p class="mode-note preview"><strong>Structured Reference Scope:</strong> Preserves the complete TOC, introduction, and section directory across all 149 pages; the complete 149-page original PDF is preserved alongside.</p>
+                <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_web_08/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_08/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_08/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_08/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_08/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (49:49)<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)">
+            <span class="audio-label">Full-document local Piper TTS (49:49, 17.10 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition) (49 minutes 49 seconds)" src="remediated_documents/cutler_web_08/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/cutler_web_08/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
           <a class="btn" href="remediated_documents/cutler_web_08/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: MDS-RCA &amp; MDS-ALS Training Manual (March 2026 Structured Reference Edition)</span></a>
@@ -452,7 +560,7 @@
   </section>
 
   <section id="file-specs-billing" aria-labelledby="file-specs-heading">
-    <h2 id="file-specs-heading">3. MDS-ALS &amp; MDS-RCA Electronic File Specifications &amp; Billing (12 Documents)</h2>
+    <div class="sec-head"><h2 id="file-specs-heading">3. MDS-ALS &amp; MDS-RCA Electronic File Specifications &amp; Billing (12 Documents)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
     <p class="section-intro">Complete electronic submission file specifications (header, assessment, discharge, and trailer records totaling 1,488+ fixed-width fields), vendor validation test packets, AFCH RUG calculator worksheet, and billing schedules.</p>
     <div class="primary-grid">
       <article class="doc-card">
@@ -573,6 +681,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (21,741 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 4-page billing schedule and submission rules guide for Maine Assisted Living and Adult Family Care Homes with linked support contacts.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_web_17/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Overview of Rules and Schedule for Assisted Living and Adult Family Care Home Facilities</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_17/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Overview of Rules and Schedule for Assisted Living and Adult Family Care Home Facilities</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_17/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Overview of Rules and Schedule for Assisted Living and Adult Family Care Home Facilities</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_17/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: Overview of Rules and Schedule for Assisted Living and Adult Family Care Home Facilities</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_17/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (8:16)<span class="sr-only">: Overview of Rules and Schedule for Assisted Living and Adult Family Care Home Facilities</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Assisted Living and AFCH Rules Overview">
+            <span class="audio-label">Full-document local Piper TTS (8:16, 2.84 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Overview of Rules and Schedule for Assisted Living and Adult Family Care Home Facilities (8 minutes 16 seconds)" src="remediated_documents/cutler_web_17/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/cutler_web_17/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Overview of Rules and Schedule for Assisted Living &amp; Adult Family Care Home Billing</span></a>
           <a class="btn" href="remediated_documents/cutler_web_17/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Overview of Rules and Schedule for Assisted Living &amp; Adult Family Care Home Billing</span></a>
@@ -674,7 +796,7 @@
   </section>
 
   <section id="rug-models-qi" aria-labelledby="rug-models-heading">
-    <h2 id="rug-models-heading">4. RUG Classification Models, Pseudocode &amp; Quality Indicator Matrix (4 Documents)</h2>
+    <div class="sec-head"><h2 id="rug-models-heading">4. RUG Classification Models, Pseudocode &amp; Quality Indicator Matrix (4 Documents)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
     <p class="section-intro">Technical case-mix grouper pseudocode, Maine PNMI and MDS 3.0 RUG-III classification models, and the Residential Care Quality Indicator Matrix with 22 embedded MathML /AF scoring rules.</p>
     <div class="primary-grid">
       <article class="doc-card">
@@ -705,6 +827,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (50,202 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 13-page Residential Care quality indicator matrix with scoped numerator/denominator definitions and 6 embedded MathML /AF expressions.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/cutler_web_24/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_24/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_24/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_24/09_BRAILLE_DRAFT.brf">Nemeth .brf (6 blocks)<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
+            <a class="btn alt" href="remediated_documents/cutler_web_24/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (14:30)<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Residential Care Quality Indicator Matrix">
+            <span class="audio-label">Full-document local Piper TTS (14:30, 4.98 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Quality Indicator Matrix for Residential Care Facilities (v6/2018) (14 minutes 30 seconds)" src="remediated_documents/cutler_web_24/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/cutler_web_24/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
           <a class="btn" href="remediated_documents/cutler_web_24/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Quality Indicator Matrix for Residential Care Facilities (v6/2018)</span></a>
@@ -751,9 +887,350 @@
     </div>
   </section>
 
+  <section id="mrhrc-flex" aria-labelledby="mrhrc-flex-heading">
+    <div class="sec-head"><h2 id="mrhrc-flex-heading">5. Maine Rural Health Research Center (MRHRC) &amp; Flex Monitoring Team Series (18 Documents)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
+    <p class="section-intro">18 national rural health policy briefs, working papers, and Critical Access Hospital toolkits authored by USM's Catherine Cutler Institute / Maine Rural Health Research Center and the Flex Monitoring Team (539 source pages, including full visual transcription of the 20-page scanned primary-care integration report <code>cutler_mrhrc_03</code> and clearly disclosed Structured Reference Editions for long working papers).</p>
+    <div class="primary-grid">
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 33 &middot; MRHRC Policy Brief</span></div>
+        <h3>Rural Adults Face Parity Problems and Other Barriers to Appropriate Mental Health Care</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 2 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>588 failed (6 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (14,331 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 2-page MRHRC brief examining mental health parity barriers and behavioral health access disparities among rural adults.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_01/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Rural Adults Face Parity Problems and Other Barriers to Appropriate Mental Health Care</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_01/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Rural Adults Face Parity Problems and Other Barriers to Appropriate Mental Health Care</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_01/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Rural Adults Face Parity Problems and Other Barriers to Appropriate Mental Health Care</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_01/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Rural Adults Face Parity Problems and Other Barriers to Appropriate Mental Health Care</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 34 &middot; MRHRC Policy Brief</span></div>
+        <h3>Rural Inpatient Psychiatric Units Improve Access to Community-Based Mental Health Services, but Medicare Payment Policy Is a Barrier</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 2 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>358 failed (6 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (12,942 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 2-page MRHRC brief analyzing how rural inpatient psychiatric units improve access and how Medicare payment policy creates sustainability barriers.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_02/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Rural Inpatient Psychiatric Units Improve Access to Community-Based Mental Health Services, but Medicare Payment Policy Is a Barrier</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_02/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Rural Inpatient Psychiatric Units Improve Access to Community-Based Mental Health Services, but Medicare Payment Policy Is a Barrier</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_02/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Rural Inpatient Psychiatric Units Improve Access to Community-Based Mental Health Services, but Medicare Payment Policy Is a Barrier</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_02/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Rural Inpatient Psychiatric Units Improve Access to Community-Based Mental Health Services, but Medicare Payment Policy Is a Barrier</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 35 &middot; MRHRC Scanned Transcription</span></div>
+        <h3>Integrating Primary Care and Mental Health Services: Current Practices in Rural Areas</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler, Scanned OCR) &middot; 20 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>25 failed (6 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (23,038 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Full visual transcription of the 20-page scanned MRHRC report covering all 4 primary care / mental health integration models, 5 rural case studies, discussion themes, and references.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_03/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Integrating Primary Care and Mental Health Services: Current Practices in Rural Areas</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_03/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Integrating Primary Care and Mental Health Services: Current Practices in Rural Areas</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_03/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Integrating Primary Care and Mental Health Services: Current Practices in Rural Areas</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_03/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Integrating Primary Care and Mental Health Services: Current Practices in Rural Areas</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 36 &middot; MRHRC Brief #32</span></div>
+        <h3>Smallest Rural Hospitals Treat Mental Health Emergencies</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 2 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>362 failed (7 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (13,516 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 2-page MRHRC Research &amp; Policy Brief #32 analyzing emergency mental health treatment in the smallest rural hospitals.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_04/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Smallest Rural Hospitals Treat Mental Health Emergencies</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_04/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Smallest Rural Hospitals Treat Mental Health Emergencies</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_04/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Smallest Rural Hospitals Treat Mental Health Emergencies</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_04/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Smallest Rural Hospitals Treat Mental Health Emergencies</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 37 &middot; MRHRC WP #30 (Structured Ref)</span></div>
+        <h3>The Role of Community Mental Health Centers as Rural Safety Net Providers (Working Paper #30)</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 47 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>2,901 failed (9 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (14,218 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of MRHRC Working Paper #30 (eliminating 2,901 baseline PDF/UA-2 failures) examining Community Mental Health Centers as rural safety-net providers.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 47-page MRHRC Working Paper #30 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_05/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: The Role of Community Mental Health Centers as Rural Safety Net Providers (Working Paper #30)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_05/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: The Role of Community Mental Health Centers as Rural Safety Net Providers (Working Paper #30)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_05/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: The Role of Community Mental Health Centers as Rural Safety Net Providers (Working Paper #30)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_05/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: The Role of Community Mental Health Centers as Rural Safety Net Providers (Working Paper #30)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 38 &middot; MRHRC WP #29 (Structured Ref)</span></div>
+        <h3>State Licensure Laws and the Mental Health Professions: Implications for the Rural Mental Health Workforce (Working Paper #29)</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 60 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>13,282 failed (10 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (15,812 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of MRHRC Working Paper #29 (eliminating 13,282 baseline PDF/UA-2 failures) analyzing state licensure laws across mental health professions.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 60-page MRHRC Working Paper #29 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_06/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: State Licensure Laws and the Mental Health Professions: Implications for the Rural Mental Health Workforce (Working Paper #29)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_06/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: State Licensure Laws and the Mental Health Professions: Implications for the Rural Mental Health Workforce (Working Paper #29)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_06/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: State Licensure Laws and the Mental Health Professions: Implications for the Rural Mental Health Workforce (Working Paper #29)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_06/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: State Licensure Laws and the Mental Health Professions: Implications for the Rural Mental Health Workforce (Working Paper #29)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 39 &middot; MRHRC WP #23 (Structured Ref)</span></div>
+        <h3>Addressing Mental Health Workforce Needs in Underserved Rural Areas: Accomplishments and Challenges (Working Paper #23)</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 60 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>944 failed (15 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (18,400 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of MRHRC Working Paper #23 addressing mental health workforce needs in underserved rural areas.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 60-page MRHRC Working Paper #23 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_07/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Addressing Mental Health Workforce Needs in Underserved Rural Areas: Accomplishments and Challenges (Working Paper #23)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_07/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Addressing Mental Health Workforce Needs in Underserved Rural Areas: Accomplishments and Challenges (Working Paper #23)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_07/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Addressing Mental Health Workforce Needs in Underserved Rural Areas: Accomplishments and Challenges (Working Paper #23)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_07/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Addressing Mental Health Workforce Needs in Underserved Rural Areas: Accomplishments and Challenges (Working Paper #23)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 40 &middot; Rural Veterans Health</span></div>
+        <h3>Rural Vets: Their Barriers, Problems, Needs</h3>
+        <p class="doc-meta">USM Cutler / Health Progress &middot; 5 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>22 failed (9 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (13,367 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 5-page article on rural veterans' health care barriers, access challenges, and VA/community coordination needs.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_08/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Rural Vets: Their Barriers, Problems, Needs</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_08/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Rural Vets: Their Barriers, Problems, Needs</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_08/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Rural Vets: Their Barriers, Problems, Needs</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_08/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Rural Vets: Their Barriers, Problems, Needs</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 41 &middot; MRHRC WP #33 (Structured Ref)</span></div>
+        <h3>Out-of-Pocket Health Care Spending and the Rural Underinsured (MRHRC Working Paper #33)</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 36 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>206 failed (16 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (14,235 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of MRHRC Working Paper #33 on out-of-pocket health care spending and the rural underinsured.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 36-page MRHRC Working Paper #33 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_09/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Out-of-Pocket Health Care Spending and the Rural Underinsured (MRHRC Working Paper #33)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_09/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Out-of-Pocket Health Care Spending and the Rural Underinsured (MRHRC Working Paper #33)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_09/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Out-of-Pocket Health Care Spending and the Rural Underinsured (MRHRC Working Paper #33)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_09/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Out-of-Pocket Health Care Spending and the Rural Underinsured (MRHRC Working Paper #33)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 42 &middot; MRHRC WP #28 (Structured Ref)</span></div>
+        <h3>Diabetes and the Rural Safety Net (MRHRC Working Paper #28): Structured Reference Edition</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 51 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>93 failed (14 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (13,426 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of MRHRC Working Paper #28 analyzing diabetes care and the rural health safety net.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 51-page MRHRC Working Paper #28 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_10/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Diabetes and the Rural Safety Net (MRHRC Working Paper #28): Structured Reference Edition</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_10/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Diabetes and the Rural Safety Net (MRHRC Working Paper #28): Structured Reference Edition</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_10/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Diabetes and the Rural Safety Net (MRHRC Working Paper #28): Structured Reference Edition</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_10/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Diabetes and the Rural Safety Net (MRHRC Working Paper #28): Structured Reference Edition</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 43 &middot; MRHRC WP #26 (Structured Ref)</span></div>
+        <h3>Patterns of Health Insurance Coverage Among Rural and Urban Children (MRHRC Working Paper #26)</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 32 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>226 failed (14 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (14,142 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of MRHRC Working Paper #26 comparing health insurance coverage patterns among rural and urban children.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 32-page MRHRC Working Paper #26 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_11/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Patterns of Health Insurance Coverage Among Rural and Urban Children (MRHRC Working Paper #26)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_11/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Patterns of Health Insurance Coverage Among Rural and Urban Children (MRHRC Working Paper #26)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_11/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Patterns of Health Insurance Coverage Among Rural and Urban Children (MRHRC Working Paper #26)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_11/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Patterns of Health Insurance Coverage Among Rural and Urban Children (MRHRC Working Paper #26)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 44 &middot; MRHRC WP #25 (Structured Ref)</span></div>
+        <h3>Admission Severity and Mortality Rates Among Rural and Urban Nursing Facility Residents with Dementia (MRHRC Working Paper #25)</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 27 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>1,334 failed (9 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (11,688 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of MRHRC Working Paper #25 (eliminating 1,334 baseline PDF/UA-2 failures) on admission severity and mortality among rural and urban nursing facility residents with dementia.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 27-page MRHRC Working Paper #25 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_12/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Admission Severity and Mortality Rates Among Rural and Urban Nursing Facility Residents with Dementia (MRHRC Working Paper #25)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_12/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Admission Severity and Mortality Rates Among Rural and Urban Nursing Facility Residents with Dementia (MRHRC Working Paper #25)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_12/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Admission Severity and Mortality Rates Among Rural and Urban Nursing Facility Residents with Dementia (MRHRC Working Paper #25)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_12/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Admission Severity and Mortality Rates Among Rural and Urban Nursing Facility Residents with Dementia (MRHRC Working Paper #25)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 45 &middot; Flex BP #24 (Structured Ref)</span></div>
+        <h3>Community Benefits of Critical Access Hospitals: A Review of the Data (Flex Monitoring Team Briefing Paper No. 24)</h3>
+        <p class="doc-meta">Flex Monitoring Team / USM Cutler &middot; 30 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>252 failed (15 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (14,540 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of Flex Monitoring Team Briefing Paper #24 reviewing community benefits of Critical Access Hospitals.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 30-page Flex Briefing Paper #24 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_13/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Community Benefits of Critical Access Hospitals: A Review of the Data (Flex Monitoring Team Briefing Paper No. 24)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_13/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Community Benefits of Critical Access Hospitals: A Review of the Data (Flex Monitoring Team Briefing Paper No. 24)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_13/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Community Benefits of Critical Access Hospitals: A Review of the Data (Flex Monitoring Team Briefing Paper No. 24)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_13/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Community Benefits of Critical Access Hospitals: A Review of the Data (Flex Monitoring Team Briefing Paper No. 24)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 46 &middot; Flex Toolkit (Structured Ref)</span></div>
+        <h3>Creating Program Logic Models: A Toolkit for State Flex Programs (Structured Reference Edition)</h3>
+        <p class="doc-meta">Flex Monitoring Team / USM Cutler &middot; 62 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>1,538 failed (17 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (21,473 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of the 62-page Creating Program Logic Models Toolkit for State Flex Programs (eliminating 1,538 baseline PDF/UA-2 failures).</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 62-page Flex Program Logic Models Toolkit with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_14/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Creating Program Logic Models: A Toolkit for State Flex Programs (Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_14/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Creating Program Logic Models: A Toolkit for State Flex Programs (Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_14/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Creating Program Logic Models: A Toolkit for State Flex Programs (Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_14/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Creating Program Logic Models: A Toolkit for State Flex Programs (Structured Reference Edition)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 47 &middot; Flex Policy Brief #13</span></div>
+        <h3>Monitoring the Community Benefits of Critical Access Hospitals: A Review of the Data</h3>
+        <p class="doc-meta">Flex Monitoring Team / USM Cutler &middot; 3 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>16 failed (8 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (14,290 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 3-page Flex Monitoring Team Policy Brief #13 reviewing community benefit reporting data across Critical Access Hospitals.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_15/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Monitoring the Community Benefits of Critical Access Hospitals: A Review of the Data</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_15/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Monitoring the Community Benefits of Critical Access Hospitals: A Review of the Data</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_15/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Monitoring the Community Benefits of Critical Access Hospitals: A Review of the Data</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_15/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Monitoring the Community Benefits of Critical Access Hospitals: A Review of the Data</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 48 &middot; Flex BP #12 (Structured Ref)</span></div>
+        <h3>Quality and Performance Improvement Grant Activities Under the Flex Program (Structured Reference Edition)</h3>
+        <p class="doc-meta">Flex Monitoring Team / USM Cutler &middot; 48 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>468 failed (18 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (33,777 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of the 48-page Flex Briefing Paper No. 12 on Quality and Performance Improvement Grant Activities under the Flex Program.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 48-page Flex Briefing Paper No. 12 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_16/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Quality and Performance Improvement Grant Activities Under the Flex Program (Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_16/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Quality and Performance Improvement Grant Activities Under the Flex Program (Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_16/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Quality and Performance Improvement Grant Activities Under the Flex Program (Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_16/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Quality and Performance Improvement Grant Activities Under the Flex Program (Structured Reference Edition)</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge policy">Doc 49 &middot; Flex Briefing Paper #5</span></div>
+        <h3>Scope of Services Offered by Critical Access Hospitals: Results of the 2004 National CAH Survey</h3>
+        <p class="doc-meta">Flex Monitoring Team / USM Cutler &middot; 18 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>578 failed (12 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (42,770 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Complete 18-page Flex Briefing Paper No. 5 analyzing Scope of Services Offered by Critical Access Hospitals from the 2004 National CAH Survey.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_17/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Scope of Services Offered by Critical Access Hospitals: Results of the 2004 National CAH Survey</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_17/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Scope of Services Offered by Critical Access Hospitals: Results of the 2004 National CAH Survey</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_17/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Scope of Services Offered by Critical Access Hospitals: Results of the 2004 National CAH Survey</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_17/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Scope of Services Offered by Critical Access Hospitals: Results of the 2004 National CAH Survey</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge preview">Doc 50 &middot; MRHRC WP #24 (Structured Ref)</span></div>
+        <h3>Medicaid Managed Behavioral Health in Rural Areas (Structured Reference Edition)</h3>
+        <p class="doc-meta">Maine Rural Health Research Center (Cutler) &middot; 34 pages &middot; 0 px @ 320px</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2)</span><strong>1,301 failed (9 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (18,164 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Structured Reference Edition of MRHRC Working Paper #24 (eliminating 1,301 baseline PDF/UA-2 failures) on Medicaid Managed Behavioral Health in Rural Areas.</p>
+        <p class="mode-note preview"><strong>Scope Disclosure:</strong> Structured Reference Edition summarizing the 34-page MRHRC Working Paper #24 with the complete original PDF preserved alongside.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/cutler_mrhrc_18/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Medicaid Managed Behavioral Health in Rural Areas (Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_18/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Medicaid Managed Behavioral Health in Rural Areas (Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_18/00_ORIGINAL_SOURCE.pdf">Original PDF<span class="sr-only">: Medicaid Managed Behavioral Health in Rural Areas (Structured Reference Edition)</span></a>
+          <a class="btn" href="remediated_documents/cutler_mrhrc_18/01_ACCESSIBLE_HTML_PREFERRED.html">Accessible HTML<span class="sr-only">: Medicaid Managed Behavioral Health in Rural Areas (Structured Reference Edition)</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section id="braille-review" aria-labelledby="braille-heading">
-    <h2 id="braille-heading">5. How to Review the Braille (.brf) Files</h2>
-    <p class="section-intro">The spotlight <code>09_BRAILLE_DRAFT.brf</code> deliverables on Doc 1 (2022-2023 Impact Report) and Doc 2 (51-page LTSS 4-Year Report) are strictly 7-bit North American ASCII Braille files wrapped at 40 cells per line (CRLF), held unsigned for human tactile transcription review.</p>
+    <div class="sec-head"><h2 id="braille-heading">6. How to Review the Braille (.brf) Files</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
+    <p class="section-intro">All 10 spotlight <code>09_BRAILLE_DRAFT.brf</code> deliverables across this showcase (including Nemeth math blocks via local SRE 4.1.5 on LD 431, Mentoring Program, and the Quality Indicator Matrix) are strictly 7-bit North American ASCII Braille files wrapped at 40 cells per line (CRLF), held unsigned for human tactile transcription review.</p>
     <div class="callout-grid">
       <div class="callout-card">
         <h3>Honest Grade-1 Prose Scope</h3>
@@ -770,7 +1247,7 @@
 <footer>
   <div class="inner">
     <p><strong>AlloFlow Open-Source Accessibility Preview (AGPL-3.0)</strong> &middot; Prepared December 2026 by Aaron Pomeranz, PsyD &middot; Companion kits: USM &amp; UMS (<code>review_kits/usm-2026-12/</code>), USM CS &amp; AIIR Lab (<code>review_kits/usm-aiir-2026-12/</code>), and Flagship STEM MathML (<code>review_kits/roux-stem-2026-12/</code>).</p>
-    <p>Static zero-JavaScript showcase (<code>script-src 'none'; media-src 'self'</code>). All 32 packages and this showcase page independently verified with local veraPDF 1.30.2 PDF/UA-2 (0 failed checks), axe-core WCAG 2.2 AA (0 violations), and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run (0 fails), held unsigned for human accessibility review.</p>
+    <p>Static zero-JavaScript showcase (<code>script-src 'none'; media-src 'self'</code>). All 50 packages and this showcase page independently verified with local veraPDF 1.30.2 PDF/UA-2 (0 failed checks), axe-core WCAG 2.2 AA (0 violations), and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run (0 fails), held unsigned for human accessibility review.</p>
   </div>
 </footer>
 </body>

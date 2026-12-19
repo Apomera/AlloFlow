@@ -1,0 +1,48 @@
+{
+  "documentTitle": "Transfer Map: SMCC A.S. in Health Science to USM B.S. in Health Sciences, Pre-Professional Track (September 2024)",
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/09/SMCC-AS-Health-Sciences-to-USM-BS-Health-Sciences-Pre-Professional-Track.pdf",
+  "generatedAt": "2026-12-18T21:31:21.605Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 3,
+  "originalPdfBytes": 302724,
+  "remediatedPdfBytes": 154600,
+  "accessibleHtmlBytes": 12337,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 43591,
+      "failedChecks": 14,
+      "passedRules": 1720,
+      "failedRules": 7
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 26604,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "desktop": {
+      "violations": 0,
+      "passes": 35
+    },
+    "mobile320": {
+      "overflowPx": 0,
+      "violations": 0,
+      "passes": 35
+    }
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  }
+}

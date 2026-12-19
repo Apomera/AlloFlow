@@ -106,7 +106,7 @@ describe('Sprint 17: Small-Group Lesson Block Runner, #learners= Studio Pre-Fill
       {
         file: 'packets-vocab-teach.html',
         hash: '#learners=BlueFox%2CRedPanda&words=marsh,glide',
-        scripts: ['packets-page.js', 'packets_vocab_bank_en.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_vocab_teach_studio.js'],
+        scripts: ['packets-page.js', 'packets_vocab_bank_en.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_vocab_teach_studio.js'],
         learnerId: 'vt-learner',
         wordsId: 'vt-words',
         wordExpect: 'marsh'
@@ -114,7 +114,7 @@ describe('Sprint 17: Small-Group Lesson Block Runner, #learners= Studio Pre-Fill
       {
         file: 'packets-spelling-teach.html',
         hash: '#learners=BlueFox%2CRedPanda&words=ship,shine',
-        scripts: ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_spelling_teach_studio.js'],
+        scripts: ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_spelling_teach_studio.js'],
         learnerId: 'st-learner',
         wordsId: 'st-words',
         wordExpect: 'sh-i-p'
@@ -122,13 +122,13 @@ describe('Sprint 17: Small-Group Lesson Block Runner, #learners= Studio Pre-Fill
       {
         file: 'packets-fluency-teach.html',
         hash: '#learners=BlueFox%2CRedPanda',
-        scripts: ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_fluency_teach_studio.js'],
+        scripts: ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_fluency_teach_studio.js'],
         learnerId: 'ft-learner'
       },
       {
         file: 'packets-sentence-teach.html',
         hash: '#learners=BlueFox%2CRedPanda',
-        scripts: ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_sentence_teach_studio.js'],
+        scripts: ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_sentence_teach_studio.js'],
         learnerId: 'se-learner'
       }
     ];

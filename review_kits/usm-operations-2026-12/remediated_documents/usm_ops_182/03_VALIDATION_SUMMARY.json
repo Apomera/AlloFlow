@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_182",
+  "title": "University of Maine System Student Military Mobilization and Activation Policy",
+  "shortTitle": "UMS Student Military Mobilization and Activation Policy",
+  "office": "University of Maine System / Student Affairs",
+  "pages": 3,
+  "sourceUrl": "https://www.maine.edu/students/wp-content/uploads/sites/26/2020/01/FINAL-UMS-Student-Activation-and-Mobilization-Policy-11_01_2019-Accessible.pdf",
+  "generatedAt": "2026-12-18T23:54:33.256Z",
+  "baseline": {
+    "bytes": 145834,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 17,
+    "passedRules": 1719,
+    "passedChecks": 10433
+  },
+  "remediated": {
+    "htmlBytes": 13138,
+    "pdfBytes": 85418,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 11466,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 19,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -13218,57 +13218,62 @@ function updateCoreRig3d(dt3d) {
               h('span', { className: 'geo-telemetry-pill bg-slate-950 text-emerald-100' }, '\uD83E\uDEA8 ' + identifiedCount + ' ' + t('stem.geology.metric.materials', 'Materials')),
               sceneFindCatalog.length > 0 && h('span', { className: 'geo-telemetry-pill bg-slate-950 text-violet-100' }, '\uD83D\uDC8E ' + sceneFindsFound + '/' + sceneFindCatalog.length)
             ),
-            // Stratigraphic & Rock-Cycle Inquiry Schematic (inline SVG, >=10.5px labels, reactive stage highlight)
-            h('div', { className: 'geo-cycle-strip' },
-              h('svg', {
-                viewBox: '0 0 580 60', role: 'img',
-                'aria-label': t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway'),
-                style: { width: '100%', maxHeight: 62, height: 'auto', display: 'block' }
-              },
-                h('line', { x1: 174, y1: 30, x2: 208, y2: 30, stroke: '#fbbf24', strokeWidth: 2 }),
-                h('line', { x1: 372, y1: 30, x2: 406, y2: 30, stroke: '#a78bfa', strokeWidth: 2 }),
-                h('rect', { x: 8, y: 8, width: 166, height: 44, rx: 10, fill: mode === 'explore' ? 'rgba(245,158,11,0.3)' : 'rgba(28,25,23,0.72)', stroke: mode === 'explore' ? '#fbbf24' : '#57534e', strokeWidth: mode === 'explore' ? 2 : 1.3 }),
-                h('text', { x: 91, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '1. ' + t('stem.geology.ui.observe', 'Observe')),
-                h('text', { x: 91, y: 42, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, '3D Voxels · Cross-Section'),
-                h('rect', { x: 208, y: 8, width: 164, height: 44, rx: 10, fill: mode === 'investigate' ? 'rgba(56,189,248,0.28)' : 'rgba(28,25,23,0.72)', stroke: mode === 'investigate' ? '#38bdf8' : '#57534e', strokeWidth: mode === 'investigate' ? 2 : 1.3 }),
-                h('text', { x: 290, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '2. ' + t('stem.geology.ui.compare', 'Compare')),
-                h('text', { x: 290, y: 42, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, 'Cores · Fossils · Decay'),
-                h('rect', { x: 406, y: 8, width: 166, height: 44, rx: 10, fill: mode === 'assess' ? 'rgba(167,139,250,0.32)' : 'rgba(28,25,23,0.72)', stroke: mode === 'assess' ? '#a78bfa' : '#57534e', strokeWidth: mode === 'assess' ? 2 : 1.3 }),
-                h('text', { x: 489, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '3. ' + t('stem.geology.ui.reconstruct', 'Reconstruct')),
-                h('text', { x: 489, y: 42, textAnchor: 'middle', fill: '#ddd6fe', fontSize: 10.5 }, 'Compare · Sequence · Claim')
+            h('details', { 'data-geology-pathway': 'true', className: 'mt-3 rounded-xl border border-white/15 bg-slate-900/70 p-2.5' },
+              h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-amber-100 hover:text-white' }, t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway')),
+              h('div', { className: 'mt-2 space-y-2' },
+                // Stratigraphic & Rock-Cycle Inquiry Schematic (inline SVG, >=10.5px labels, reactive stage highlight)
+                h('div', { className: 'geo-cycle-strip' },
+                  h('svg', {
+                    viewBox: '0 0 580 60', role: 'img',
+                    'aria-label': t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway'),
+                    style: { width: '100%', maxHeight: 62, height: 'auto', display: 'block' }
+                  },
+                    h('line', { x1: 174, y1: 30, x2: 208, y2: 30, stroke: '#fbbf24', strokeWidth: 2 }),
+                    h('line', { x1: 372, y1: 30, x2: 406, y2: 30, stroke: '#a78bfa', strokeWidth: 2 }),
+                    h('rect', { x: 8, y: 8, width: 166, height: 44, rx: 10, fill: mode === 'explore' ? 'rgba(245,158,11,0.3)' : 'rgba(28,25,23,0.72)', stroke: mode === 'explore' ? '#fbbf24' : '#57534e', strokeWidth: mode === 'explore' ? 2 : 1.3 }),
+                    h('text', { x: 91, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '1. ' + t('stem.geology.ui.observe', 'Observe')),
+                    h('text', { x: 91, y: 42, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, '3D Voxels · Cross-Section'),
+                    h('rect', { x: 208, y: 8, width: 164, height: 44, rx: 10, fill: mode === 'investigate' ? 'rgba(56,189,248,0.28)' : 'rgba(28,25,23,0.72)', stroke: mode === 'investigate' ? '#38bdf8' : '#57534e', strokeWidth: mode === 'investigate' ? 2 : 1.3 }),
+                    h('text', { x: 290, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '2. ' + t('stem.geology.ui.compare', 'Compare')),
+                    h('text', { x: 290, y: 42, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, 'Cores · Fossils · Decay'),
+                    h('rect', { x: 406, y: 8, width: 166, height: 44, rx: 10, fill: mode === 'assess' ? 'rgba(167,139,250,0.32)' : 'rgba(28,25,23,0.72)', stroke: mode === 'assess' ? '#a78bfa' : '#57534e', strokeWidth: mode === 'assess' ? 2 : 1.3 }),
+                    h('text', { x: 489, y: 26, textAnchor: 'middle', fill: '#ffffff', fontSize: 11.5, fontWeight: 800 }, '3. ' + t('stem.geology.ui.reconstruct', 'Reconstruct')),
+                    h('text', { x: 489, y: 42, textAnchor: 'middle', fill: '#ddd6fe', fontSize: 10.5 }, 'Compare · Sequence · Claim')
+                  )
+                ),
+                // One-click Geological World Starters (44px touch targets, hidden during assess/quiz/lock)
+                (!inAssessment && !quizOn && !geoLocked) && h('div', { className: 'geo-starter-bar', role: 'group', 'aria-label': t('stem.geology.scene', 'Scene') },
+                  h('span', { className: 'text-[10.5px] font-black uppercase tracking-wider text-amber-200' }, t('stem.geology.scene', 'Scene') + ':'),
+                  [
+                    { id: 'crust', icon: '🪨' },
+                    { id: 'geode', icon: '💎' },
+                    { id: 'deepEarth', icon: '🌋' },
+                    { id: 'subduction', icon: '🌊' },
+                    { id: 'ridge', icon: '⛰️' },
+                    { id: 'collision', icon: '🏔️' }
+                  ].filter(function (st) { return !!SCENES[st.id]; }).map(function (st) {
+                    var activeStarter = scene === st.id;
+                    return h('button', {
+                      key: 'geo-st-' + st.id, type: 'button',
+                      className: 'geo-starter-chip ' + (activeStarter ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-amber-50 hover:bg-slate-800'),
+                      'data-active': activeStarter ? 'true' : 'false',
+                      onClick: function () { switchScene(st.id); }
+                    }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, SCENES[st.id].label));
+                  })
+                ),
+                h('ol', { className: 'mt-4 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway') },
+                  [
+                    { n: '1', title: t('stem.geology.ui.observe', 'Observe'), detail: t('stem.geology.ui.path_observe', 'Explore a world and select material.') },
+                    { n: '2', title: t('stem.geology.ui.compare', 'Compare'), detail: t('stem.geology.ui.path_compare', 'Connect layers, depth, and processes.') },
+                    { n: '3', title: t('stem.geology.ui.reconstruct', 'Reconstruct'), detail: t('stem.geology.ui.path_reconstruct', 'Use evidence to explain its history.') }
+                  ].map(function (step) {
+                    return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900 p-2.5' },
+                      h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-300 font-black text-slate-950' }, step.n),
+                      h('span', null, h('strong', { className: 'block text-white' }, step.title), h('span', { className: 'text-stone-300' }, step.detail))
+                    );
+                  })
+                )
               )
-            ),
-            // One-click Geological World Starters (44px touch targets, hidden during assess/quiz/lock)
-            (!inAssessment && !quizOn && !geoLocked) && h('div', { className: 'geo-starter-bar', role: 'group', 'aria-label': t('stem.geology.scene', 'Scene') },
-              h('span', { className: 'text-[10.5px] font-black uppercase tracking-wider text-amber-200' }, t('stem.geology.scene', 'Scene') + ':'),
-              [
-                { id: 'crust', icon: '🪨' },
-                { id: 'geode', icon: '💎' },
-                { id: 'deepEarth', icon: '🌋' },
-                { id: 'subduction', icon: '🌊' },
-                { id: 'ridge', icon: '⛰️' },
-                { id: 'collision', icon: '🏔️' }
-              ].filter(function (st) { return !!SCENES[st.id]; }).map(function (st) {
-                var activeStarter = scene === st.id;
-                return h('button', {
-                  key: 'geo-st-' + st.id, type: 'button',
-                  className: 'geo-starter-chip ' + (activeStarter ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-amber-50 hover:bg-slate-800'),
-                  'data-active': activeStarter ? 'true' : 'false',
-                  onClick: function () { switchScene(st.id); }
-                }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, SCENES[st.id].label));
-              })
-            ),
-            h('ol', { className: 'mt-4 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway') },
-              [
-                { n: '1', title: t('stem.geology.ui.observe', 'Observe'), detail: t('stem.geology.ui.path_observe', 'Explore a world and select material.') },
-                { n: '2', title: t('stem.geology.ui.compare', 'Compare'), detail: t('stem.geology.ui.path_compare', 'Connect layers, depth, and processes.') },
-                { n: '3', title: t('stem.geology.ui.reconstruct', 'Reconstruct'), detail: t('stem.geology.ui.path_reconstruct', 'Use evidence to explain its history.') }
-              ].map(function (step) {
-                return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900 p-2.5' },
-                  h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-300 font-black text-slate-950' }, step.n),
-                  h('span', null, h('strong', { className: 'block text-white' }, step.title), h('span', { className: 'text-stone-300' }, step.detail))
-                );
-              })
             )
           )
         ),

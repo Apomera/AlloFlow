@@ -56,7 +56,7 @@ const MCPB_CLI_VERSION = '2.1.2';
 
 // zip_writer.cjs is required by the driver at load time — omitting it makes the packaged server
 // fail to start, not merely lose a feature.
-const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
+const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_comprehensive_qa.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_gemini_tts.cjs', 'remediation_active_content_sanitizer.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
 // The driver resolves this beside itself and verifies every byte against vendor/manifest.json.
 // Omitting it produces a bundle that starts but fails as soon as a browser-backed tool runs.
 const SERVER_DIRS = ['vendor'];
@@ -131,7 +131,7 @@ function buildManifest() {
     { name: 'pdf_batch_remediate_start', description: 'Background job remediating every PDF in a folder, continuing past per-file failures.' },
     { name: 'pdf_remediate_from_scoreboard_start', description: 'Remediate only the documents a triage scoreboard flagged (default: the needs-work band).' },
     { name: 'export_accessible_office', description: 'Convert accessible HTML into an accessible Word (.docx) or OpenDocument (.odt) file. No API key.' },
-    { name: 'export_alt_format', description: 'Convert accessible HTML into an ePub 3 ebook, a DAISY 3 talking-book package, or an uncontracted Braille BRF file. No API key, packages offline.' },
+    { name: 'export_alt_format', description: 'Convert accessible HTML into ePub 3, DAISY 3, Grade 1 Braille (.brf), a Before/After screen-reader diff, or a multi-format accessible bundle. No API key, packages offline.' },
     { name: 'fix_contrast', description: 'Deterministic WCAG colour-contrast repair on accessible HTML. No API key.' },
     { name: 'generate_conformance_report', description: "AlloFlow's own Accessibility Conformance Report as HTML, from an axe audit and an optional veraPDF verdict. No API key." },
     { name: 'transcribe_media', description: 'Transcribe local audio/video into an accessible transcript (speech, visual, dual or synthesis). Needs an API key.' },
@@ -158,12 +158,12 @@ function buildManifest() {
     {name:'document_narration_preflight',description:'Check local narration language routes and readiness for a document or folder without model downloads.'},
     {name:'document_narration_voices',description:'Discover local voices, languages, localized narration modes and model cards.'},
     {name:'remediation_agent_runs',description:'Find saved keyless and narration runs for recovery after restart.'},
-    {name:'document_narrate_start',description:'Complete Kokoro/Piper narration: accessible or natural, with audio files, HTML playback and read-along EPUB.'},
+    {name:'document_narrate_start',description:'Complete Kokoro/Piper local narration (or opt-in Gemini TTS): accessible or natural, with audio files, HTML playback and read-along EPUB.'},
     {name:'remediation_agent_resume',description:'Resume a saved keyless document, folder or narration run.'},
     {name:'remediation_agent_respond_batch',description:'Answer several pending client-model requests and fetch the next work.'},
     {name:'check_document_facts',description:'Extract numbered blocks, privacy sensitivity and arithmetic/date flags from accessible HTML, or validate and save candidate fact flags for human review. No API key.'},
     {name:'apply_text_correction',description:'Apply one human-confirmed wording correction to accessible HTML and write a hash-bound edit log. Requires explicit person confirmation or elicitation. No API key.'},
-    {name:'pdf_remediate_build_batch_index',description:'Generate a self-contained WCAG 2.2 AA searchable Batch Review Hub (00_START_HERE.html + index.html + README.txt) directly from remediated documents on disk. Offline; no API key.'}
+    {name:'pdf_remediate_build_batch_index',description:'Generate a self-contained WCAG 2.2 AA searchable Batch Review Hub (00_START_HERE.html + index.html + README.txt, plus optional BEFORE_AFTER_DEMO.html and REQUEST_ACCESSIBLE_COPY.html) from remediated documents on disk. Offline; no API key.'}
   );
   return {
     $schema: 'https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json',

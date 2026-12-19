@@ -1,0 +1,52 @@
+{
+  "id": "cutler_mrhrc_06",
+  "title": "State Licensure Laws and the Mental Health Professions: Implications for the Rural Mental Health Workforce (Working Paper #29)",
+  "shortTitle": "MRHRC WP #29: State Licensure Laws & Rural Mental Health Workforce (60 pp.)",
+  "office": "Catherine Cutler Institute / Maine Rural Health Research Center (MRHRC)",
+  "pages": 60,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/1/193/wp29.pdf",
+  "generatedAt": "2026-12-19T00:23:40.303Z",
+  "baseline": {
+    "bytes": 245948,
+    "compliant": false,
+    "failedRules": 10,
+    "failedChecks": 13282,
+    "passedRules": 1717,
+    "passedChecks": 15955
+  },
+  "remediated": {
+    "htmlBytes": 11242,
+    "pdfBytes": 112075,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 15812,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 22,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_110",
+  "title": "University Withdrawal Form",
+  "shortTitle": "University Withdrawal Form",
+  "office": "USM Office of Registration & Scheduling Services",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2026/11/University-Withdrawal-Form.pdf",
+  "generatedAt": "2026-12-18T23:06:37.219Z",
+  "baseline": {
+    "bytes": 157324,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 54,
+    "passedRules": 1718,
+    "passedChecks": 5852
+  },
+  "remediated": {
+    "htmlBytes": 10591,
+    "pdfBytes": 136660,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 22175,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 40,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -11106,33 +11106,38 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 'aria-labelledby': 'physics-bridges-heading',
                 className: 'phys-tier3-panel mt-3'
               },
-                React.createElement('div', { className: 'flex items-center justify-between flex-wrap gap-2 mb-2' },
-                  React.createElement('h4', { id: 'physics-bridges-heading', className: 'text-xs font-bold uppercase tracking-wider m-0' }, '🧭 ' + __alloT('stem.physics.bridges_title', 'STEAM Atlas Mastery & Cross-Tool Bridges')),
-                  React.createElement('span', { 'data-physics-mastery-count': true, className: 'text-xs font-bold phys-tier3-accent' },
-                    masteryCount + ' / ' + PHYS_MASTERY_TOTAL + ' ' + __alloT('stem.physics.mastered_short', 'mastered')
+                React.createElement('details', { 'data-physics-bridges-details': 'true' },
+                  React.createElement('summary', { className: 'cursor-pointer select-none', style: { listStylePosition: 'inside' } },
+                    React.createElement('span', { id: 'physics-bridges-heading', className: 'text-xs font-bold uppercase tracking-wider' }, '🧭 ' + __alloT('stem.physics.bridges_title', 'STEAM Atlas Mastery & Cross-Tool Bridges')),
+                    ' · ',
+                    React.createElement('span', { 'data-physics-mastery-count': true, className: 'text-xs font-bold phys-tier3-accent' },
+                      masteryCount + ' / ' + PHYS_MASTERY_TOTAL + ' ' + __alloT('stem.physics.mastered_short', 'mastered')
+                    )
+                  ),
+                  React.createElement('div', { className: 'mt-2' },
+                    React.createElement('p', { className: 'text-xs phys-tier3-muted mb-2' },
+                      __alloT('stem.physics.bridges_intro', 'Your Projectile Lab investigations sync live to the STEAM Mastery Atlas. Jump directly to companion labs sharing kinematics, RK4 simulation, and launcher mechanics:')
+                    ),
+                    React.createElement('div', { className: 'phys-tier3-grid' },
+                      bridges.map(function (br) {
+                        return React.createElement('button', {
+                          key: br.id,
+                          type: 'button',
+                          'data-physics-bridge': br.id,
+                          'aria-label': br.aria,
+                          className: 'phys-tier3-card',
+                          onClick: function () {
+                            if (typeof setStemLabTool === 'function') setStemLabTool(br.id);
+                            else if (addToast) addToast(__alloT('stem.physics.bridge_unavailable', 'Open the STEM Lab menu to switch to ') + br.title, 'info');
+                          }
+                        },
+                          React.createElement('span', { className: 'block text-xs font-bold' }, br.emoji + ' ' + br.title),
+                          React.createElement('span', { className: 'block text-xs phys-tier3-muted mt-1' }, br.desc),
+                          React.createElement('span', { className: 'block text-xs font-bold phys-tier3-accent mt-1' }, br.cta)
+                        );
+                      })
+                    )
                   )
-                ),
-                React.createElement('p', { className: 'text-xs phys-tier3-muted mb-2' },
-                  __alloT('stem.physics.bridges_intro', 'Your Projectile Lab investigations sync live to the STEAM Mastery Atlas. Jump directly to companion labs sharing kinematics, RK4 simulation, and launcher mechanics:')
-                ),
-                React.createElement('div', { className: 'phys-tier3-grid' },
-                  bridges.map(function (br) {
-                    return React.createElement('button', {
-                      key: br.id,
-                      type: 'button',
-                      'data-physics-bridge': br.id,
-                      'aria-label': br.aria,
-                      className: 'phys-tier3-card',
-                      onClick: function () {
-                        if (typeof setStemLabTool === 'function') setStemLabTool(br.id);
-                        else if (addToast) addToast(__alloT('stem.physics.bridge_unavailable', 'Open the STEM Lab menu to switch to ') + br.title, 'info');
-                      }
-                    },
-                      React.createElement('span', { className: 'block text-xs font-bold' }, br.emoji + ' ' + br.title),
-                      React.createElement('span', { className: 'block text-xs phys-tier3-muted mt-1' }, br.desc),
-                      React.createElement('span', { className: 'block text-xs font-bold phys-tier3-accent mt-1' }, br.cta)
-                    );
-                  })
                 )
               );
             })(),
@@ -11155,11 +11160,14 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 'aria-labelledby': 'physics-offline-coach-heading',
                 style: { marginTop: 12, padding: 14, borderRadius: 14, background: pal.bg, color: pal.ink, border: '1px solid ' + pal.border }
               },
-                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
-                  h('h4', { id: 'physics-offline-coach-heading', style: { margin: 0, fontSize: 15, fontWeight: 800, color: pal.accent } },
-                    '🧭 ' + t('stem.physics.offline_coach_title', 'Deterministic Offline Physics Coach')),
-                  physSpeakButton('offline-coach', coach.summary, t('stem.physics.offline_coach_speak_aria', 'Read offline physics coach diagnosis aloud'))
-                ),
+                h('details', { 'data-physics-offline-coach-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: pal.accent, listStylePosition: 'inside' } },
+                    h('span', { id: 'physics-offline-coach-heading' }, '🧭 ' + t('stem.physics.offline_coach_title', 'Deterministic Offline Physics Coach'))
+                  ),
+                  h('div', { style: { marginTop: 10 } },
+                    h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginBottom: 8 } },
+                      physSpeakButton('offline-coach', coach.summary, t('stem.physics.offline_coach_speak_aria', 'Read offline physics coach diagnosis aloud'))
+                    ),
                 h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, marginBottom: 10 } },
                   [
                     [t('stem.physics.coach_dr_dv', 'Speed sensitivity ∂R/∂v₀'), coach.dR_dv.toFixed(2) + ' m/(m/s)'],
@@ -11192,6 +11200,8 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                   role: 'alert', 'data-physics-safety-alert': 'coach',
                   style: { margin: '8px 0 0', padding: 10, borderRadius: 8, fontSize: 12, fontWeight: 700, background: pal.alertBg, color: pal.alertInk, border: '2px solid ' + pal.border }
                 }, d.aiSafetyAlert)
+                  )
+                )
               );
             })(),
 

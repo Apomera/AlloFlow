@@ -867,17 +867,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
 
       // ── The badge legend — teachable on its own ──
       function badgeLegend() {
-        return h('div', { className: 'rounded-2xl p-4 mb-4', style: { background: pal.card, border: '1px solid ' + pal.border } },
-          h('h3', { className: 'text-sm font-black mb-1', style: { color: pal.text, background: isDark ? '#0f172a' : undefined, borderRadius: isDark ? 12 : undefined } }, __alloT('stem.parentingLab.legend_title', 'How to read the badges')),
-          h('p', { className: 'text-xs mb-3', style: { color: pal.muted } }, __alloT('stem.parentingLab.legend_sub', 'Every claim in this lab carries one. Parenting advice rarely tells you which tier it comes from — that is the skill this tool teaches.')),
-          h('div', { className: 'grid gap-2 sm:grid-cols-2' },
-            Object.keys(BADGES).map(function(k) {
-              var b = BADGES[k];
-              return h('div', { key: k, className: 'flex flex-col gap-1 rounded-xl p-3', style: { background: pal.panel, border: '1px solid ' + pal.border } },
-                badgeChip(k),
-                h('span', { className: 'text-[0.6875rem] leading-snug', style: { color: pal.muted } }, b.meaning)
-              );
-            })
+        return h('details', { 'data-parentinglab-badge-legend': 'true', className: 'rounded-2xl p-4 mb-4', style: { background: pal.card, border: '1px solid ' + pal.border } },
+          h('summary', { className: 'cursor-pointer select-none text-sm font-black', style: { color: pal.text, background: isDark ? '#0f172a' : undefined, borderRadius: isDark ? 12 : undefined, listStylePosition: 'inside' } }, __alloT('stem.parentingLab.legend_title', 'How to read the badges')),
+          h('div', { className: 'mt-2' },
+            h('p', { className: 'text-xs mb-3', style: { color: pal.muted } }, __alloT('stem.parentingLab.legend_sub', 'Every claim in this lab carries one. Parenting advice rarely tells you which tier it comes from — that is the skill this tool teaches.')),
+            h('div', { className: 'grid gap-2 sm:grid-cols-2' },
+              Object.keys(BADGES).map(function(k) {
+                var b = BADGES[k];
+                return h('div', { key: k, className: 'flex flex-col gap-1 rounded-xl p-3', style: { background: pal.panel, border: '1px solid ' + pal.border } },
+                  badgeChip(k),
+                  h('span', { className: 'text-[0.6875rem] leading-snug', style: { color: pal.muted } }, b.meaning)
+                );
+              })
+            )
           )
         );
       }

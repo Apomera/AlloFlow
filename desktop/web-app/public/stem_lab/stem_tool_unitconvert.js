@@ -5418,31 +5418,33 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               ),
 
               // Quick starter conversions (placed after #unitconvert-value to preserve keyboard tab-stop budget)
-              h('div', { className: 'mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-center gap-1.5' },
-                h('span', { className: 'text-xs font-bold text-slate-600' }, t('stem.unitconvert.quick_presets', 'Quick conversions:')),
-                [
-                  { cat: 'length', from: 'm', to: 'cm', val: 1, tag: '1 m → cm' },
-                  { cat: 'length', from: 'km', to: 'mi', val: 5, tag: '5 km → mi' },
-                  { cat: 'weight', from: 'kg', to: 'lb', val: 1, tag: '1 kg → lb' },
-                  { cat: 'temperature', from: '°C', to: '°F', val: 20, tag: '20 °C → °F' },
-                  { cat: 'volume', from: 'gal', to: 'L', val: 1, tag: '1 gal → L' },
-                  { cat: 'time', from: 'hr', to: 'sec', val: 1, tag: '1 hr → sec' }
-                ].map(function(pr) {
-                  var active = d.category === pr.cat && d.fromUnit === pr.from && d.toUnit === pr.to && Number(conversionValue) === pr.val;
-                  return h('button', {
-                    key: pr.tag, type: 'button', 'aria-pressed': active,
-                    onClick: function() {
-                      stemBeep && stemBeep(520, 0.05);
-                      upd(Object.assign({ category: pr.cat, fromUnit: pr.from, toUnit: pr.to, value: pr.val, valueDraft: null, conversionRevealSignature: null }, pr.cat !== d.category ? { stack: null } : {}));
-                    },
-                    className: 'min-h-[2.75rem] px-3 py-1.5 rounded-full text-xs font-bold border transition',
-                    style: isContrast
-                      ? { background: '#000000', color: active ? '#00ff00' : '#ffff00', borderColor: active ? '#00ff00' : '#ffff00', fontVariantNumeric: 'tabular-nums' }
-                      : active
-                        ? { background: isDarkUI ? '#0e7490' : '#0e7490', color: '#ffffff', borderColor: '#0e7490', fontVariantNumeric: 'tabular-nums' }
-                        : { background: isDarkUI ? '#1e293b' : '#f8fafc', color: isDarkUI ? '#e2e8f0' : '#0f172a', borderColor: isDarkUI ? '#475569' : '#cbd5e1', fontVariantNumeric: 'tabular-nums' }
-                  }, pr.tag);
-                })
+              h('details', { 'data-unitconvert-quick-presets': 'true', className: 'mt-3 pt-3 border-t border-slate-200' },
+                h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-slate-600 text-center', style: { listStylePosition: 'inside' } }, t('stem.unitconvert.quick_presets', 'Quick conversions:') + ' (6)'),
+                h('div', { className: 'mt-2 flex flex-wrap items-center justify-center gap-1.5' },
+                  [
+                    { cat: 'length', from: 'm', to: 'cm', val: 1, tag: '1 m → cm' },
+                    { cat: 'length', from: 'km', to: 'mi', val: 5, tag: '5 km → mi' },
+                    { cat: 'weight', from: 'kg', to: 'lb', val: 1, tag: '1 kg → lb' },
+                    { cat: 'temperature', from: '°C', to: '°F', val: 20, tag: '20 °C → °F' },
+                    { cat: 'volume', from: 'gal', to: 'L', val: 1, tag: '1 gal → L' },
+                    { cat: 'time', from: 'hr', to: 'sec', val: 1, tag: '1 hr → sec' }
+                  ].map(function(pr) {
+                    var active = d.category === pr.cat && d.fromUnit === pr.from && d.toUnit === pr.to && Number(conversionValue) === pr.val;
+                    return h('button', {
+                      key: pr.tag, type: 'button', 'aria-pressed': active,
+                      onClick: function() {
+                        stemBeep && stemBeep(520, 0.05);
+                        upd(Object.assign({ category: pr.cat, fromUnit: pr.from, toUnit: pr.to, value: pr.val, valueDraft: null, conversionRevealSignature: null }, pr.cat !== d.category ? { stack: null } : {}));
+                      },
+                      className: 'min-h-[2.75rem] px-3 py-1.5 rounded-full text-xs font-bold border transition',
+                      style: isContrast
+                        ? { background: '#000000', color: active ? '#00ff00' : '#ffff00', borderColor: active ? '#00ff00' : '#ffff00', fontVariantNumeric: 'tabular-nums' }
+                        : active
+                          ? { background: isDarkUI ? '#0e7490' : '#0e7490', color: '#ffffff', borderColor: '#0e7490', fontVariantNumeric: 'tabular-nums' }
+                          : { background: isDarkUI ? '#1e293b' : '#f8fafc', color: isDarkUI ? '#e2e8f0' : '#0f172a', borderColor: isDarkUI ? '#475569' : '#cbd5e1', fontVariantNumeric: 'tabular-nums' }
+                    }, pr.tag);
+                  })
+                )
               )
             ),
 
@@ -5464,9 +5466,9 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             // in renderTwinFigure shows the same reading against both scales.)
 
             // Real-world reference
-            !hideConversionResult && refText && h('div', { className: 'mt-3 bg-amber-50 rounded-xl border border-amber-200 p-3 text-center' },
-              h('p', { className: 'text-[0.6875rem] font-bold text-amber-800 uppercase tracking-wider mb-1' }, t('stem.unitconvert.real_world_reference', '🌍 Real-World Reference')),
-              h('p', { className: 'text-sm font-bold text-amber-800' }, refText)
+            !hideConversionResult && refText && h('details', { 'data-unitconvert-reference': 'true', className: 'mt-3 bg-amber-50 rounded-xl border border-amber-200 p-3 text-center' },
+              h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold text-amber-800 uppercase tracking-wider', style: { listStylePosition: 'inside' } }, t('stem.unitconvert.real_world_reference', '🌍 Real-World Reference')),
+              h('p', { className: 'text-sm font-bold text-amber-800 mt-1.5' }, refText)
             ),
 
             // Fun fact

@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_186",
+  "folder": "usm_ops_186",
+  "title": "NEASC/CIHE Action Letter to USM President David T. Flanagan and Procedural Enclosures (April 13, 2015)",
+  "shortTitle": "NEASC Action Letter & Enclosures (Apr 2015)",
+  "office": "USM Institutional Accreditation (NECHE/NEASC)",
+  "pages": 9,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_4-17-15-NEASC-Report.pdf",
+  "sourceLabel": "NEASC April 13, 2015 Action Letter and Enclosures (PDF, 9 Pages)",
+  "generatedAt": "2026-12-18T23:58:08.366Z",
+  "baseline": {
+    "bytes": 430773,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 16,
+    "passedRules": 1719,
+    "passedChecks": 19
+  },
+  "remediated": {
+    "htmlBytes": 9929,
+    "pdfBytes": 104594,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 14223,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 19,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

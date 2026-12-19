@@ -6,6 +6,7 @@
 // standard alloflow-packet-result/1 CSV export, and printable zero-script desk script.
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
 
   var FIRMUP_KIND = 'alloflow-vocab-firmup/1';
   var STORE_KEY = 'alloflow-vocab-teach-firmup/1';
@@ -50,45 +51,19 @@
     }
   ];
 
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return d.toISOString().slice(0, 10);
-  }
+  function todayIso(now) { return CORE.todayIso(now, { utc: true }); }
 
-  function safeParseJson(raw) {
-    try {
-      return JSON.parse(String(raw || ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
-    } catch (_) {
-      return null;
-    }
-  }
+  function safeParseJson(raw) { return CORE.safeParseJson(raw); }
 
-  function escHtml(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  function escHtml(v) { return CORE.escHtml(v); }
 
   function wordKey(word) {
     return String(word == null ? '' : word).trim().toLowerCase();
   }
 
-  function cleanCodeName(raw) {
-    var t = String(raw == null ? '' : raw);
-    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-  }
+  function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
 
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
-    var out = [];
-    for (var i = 0; i < parts.length && out.length < 6; i++) {
-      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
-    }
-    return out.length ? out : ['SmallGroup'];
-  }
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function parseVocabLines(text) {
     var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
@@ -429,11 +404,7 @@
     };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    return '"' + s.replace(/"/g, '""') + '"';
-  }
+  function csvCell(v) { return CORE.csvCell(v, { alwaysQuote: true, flattenNewlines: true }); }
 
   function buildVocabResultCsv(summary, opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
@@ -654,69 +625,9 @@
     return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
   }
 
-  function downloadBlob(doc, win, fileName, text, mime) {
-    var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
-    if (!url) return false;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-    return true;
-  }
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
-  function copyTextViaTextarea(doc, text) {
-    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-    var ta = doc.createElement('textarea');
-    ta.value = String(text == null ? '' : text);
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    ta.style.top = '0';
-    ta.style.opacity = '0';
-    var prev = doc.activeElement;
-    doc.body.appendChild(ta);
-    var ok = false;
-    try {
-      ta.focus();
-      ta.select();
-      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
-      ok = !!doc.execCommand('copy');
-    } catch (_) {
-      ok = false;
-    } finally {
-      if (ta.parentNode) ta.parentNode.removeChild(ta);
-      if (prev && typeof prev.focus === 'function') {
-        try { prev.focus(); } catch (_) {}
-      }
-    }
-    return ok;
-  }
-
-  function copyTextOffline(doc, win, text, onOk, onFail) {
-    var payload = String(text == null ? '' : text);
-    var fallback = function () {
-      if (copyTextViaTextarea(doc, payload)) {
-        if (typeof onOk === 'function') onOk();
-      } else if (typeof onFail === 'function') {
-        onFail();
-      }
-    };
-    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-      try {
-        var p = win.navigator.clipboard.writeText(payload);
-        if (p && typeof p.then === 'function') {
-          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
-          return;
-        }
-      } catch (_) {}
-    }
-    fallback();
-  }
+  function copyTextOffline(doc, win, text, onOk, onFail) { return CORE.copyTextOffline(doc, win, text, onOk, onFail); }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('vt-start')) return;
@@ -791,6 +702,34 @@
       $('vt-words').value = formatVocabLines(found.entries);
       $('vt-words-hint').textContent = 'Loaded ' + found.entries.length + ' words. Edit meanings or examples freely.';
     });
+
+    // Optional deterministic vocabulary builder (graceful no-op if AlloPacketDiBuilder absent)
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && typeof diBuilder.buildVocabSet === 'function' && $('vt-custom-builder') && $('vt-gen-build') && $('vt-gen-next')) {
+      var vtGenSeed = 20261218;
+      var runVocabGen = function (nextVar) {
+        if (nextVar) vtGenSeed += 1;
+        var res = diBuilder.buildVocabSet({
+          domain: $('vt-gen-domain') ? $('vt-gen-domain').value : 'science',
+          count: $('vt-gen-count') ? Math.max(4, Math.min(10, Math.round(Number($('vt-gen-count').value) || 5))) : 5,
+          seed: vtGenSeed
+        });
+        if (!res || !res.lines) {
+          if ($('vt-gen-status')) $('vt-gen-status').textContent = 'Could not build a vocabulary set with those settings.';
+          return;
+        }
+        presetSel.value = '';
+        $('vt-words').value = res.lines;
+        if (typeof win.Event === 'function') {
+          $('vt-words').dispatchEvent(new win.Event('input', { bubbles: true }));
+        }
+        var parsedCount = parseVocabLines(res.lines).length;
+        if ($('vt-words-hint')) $('vt-words-hint').textContent = 'Loaded ' + parsedCount + ' custom words. Edit meanings or examples freely.';
+        if ($('vt-gen-status')) $('vt-gen-status').textContent = 'Built: ' + (res.summary || 'Custom vocabulary set loaded.');
+      };
+      $('vt-gen-build').addEventListener('click', function () { vtGenSeed = 20261218; runVocabGen(false); });
+      $('vt-gen-next').addEventListener('click', function () { runVocabGen(true); });
+    }
     var rawHash = win.location && win.location.hash;
     var handedLearners = parseHashLearners(rawHash);
     if (handedLearners.length && $('vt-learner')) {
@@ -1167,6 +1106,7 @@
         renderLive();
       });
     }
+    CORE.mountShortcutToggle(doc, $('vt-board-toggle') && $('vt-board-toggle').parentNode, { toggleId: 'vt-board-toggle' });
     $('vt-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('vt-board-mode');
       $('vt-board-toggle').setAttribute('aria-pressed', String(on));
@@ -1187,7 +1127,8 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('vt-board-mode')) { ev.preventDefault(); $('vt-board-toggle').click(); return; }
+      if (k === 'escape' && doc.body.classList.contains('vt-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'vt-board-toggle' }); return; }
+      if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'b') { ev.preventDefault(); $('vt-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === ' ' || k === 'enter') {
@@ -1360,28 +1301,11 @@
     }).join('\n');
   }
 
-  function buildDriveFormHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Vocabulary Quick Check').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Vocabulary Quick Check"); }
 
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Vocabulary Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, "Vocabulary Exit Ticket"); }
 
-  function buildLessonBlockHandoffHref(learners, words) {
-    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
-    var wList = (Array.isArray(words) ? words : []).map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 12);
-    var parts = ['preset=literacy_upper_20'];
-    if (lList.length) parts.push('learners=' + encodeURIComponent(lList.join(',')));
-    if (wList.length) parts.push('words=' + encodeURIComponent(wList.join(',')));
-    return 'packets-lesson-block.html#' + parts.join('&');
-  }
+  function buildLessonBlockHandoffHref(learners, words) { return CORE.buildLessonBlockHandoffHref("literacy_upper_20", learners, words); }
 
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,

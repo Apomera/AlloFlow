@@ -15980,10 +15980,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
 
             // Quick reference: breathing diagram
-            h('div', { className: cardClass },
-              h('h3', { className: headingClass + ' text-sm mb-2 flex items-center gap-2' },
-                '\uD83C\uDF2C\uFE0F', t('stem.singing.breathing_for_singing', 'Breathing for Singing')),
-              h('div', { className: 'grid grid-cols-3 gap-3 text-center' },
+            h('details', { 'data-singing-breathing': 'true', className: cardClass },
+              h('summary', { className: headingClass + ' text-sm cursor-pointer select-none' },
+                '\uD83C\uDF2C\uFE0F ' + t('stem.singing.breathing_for_singing', 'Breathing for Singing')),
+              h('div', { className: 'grid grid-cols-3 gap-3 text-center mt-2' },
                 h('div', {
                   className: 'p-3 rounded-lg ' + (isDark ? 'bg-blue-900/30' : 'bg-blue-50')
                 },
@@ -16006,10 +16006,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
 
             // Posture tips
-            h('div', { className: cardClass },
-              h('h3', { className: headingClass + ' text-sm mb-2 flex items-center gap-2' },
-                '\uD83E\uDDD1\u200D\uD83C\uDFA4', t('stem.singing.singing_posture', 'Singing Posture')),
-              h('div', { className: 'space-y-2' },
+            h('details', { 'data-singing-posture': 'true', className: cardClass },
+              h('summary', { className: headingClass + ' text-sm cursor-pointer select-none' },
+                '\uD83E\uDDD1\u200D\uD83C\uDFA4 ' + t('stem.singing.singing_posture', 'Singing Posture')),
+              h('div', { className: 'space-y-2 mt-2' },
                 h('div', { className: 'flex items-start gap-2' },
                   h('span', null, '\u2705'),
                   h('span', { className: 'text-xs ' + (isDark ? 'text-slate-300' : 'text-slate-600') },

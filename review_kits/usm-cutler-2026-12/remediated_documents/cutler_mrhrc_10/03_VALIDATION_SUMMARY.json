@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_10",
+  "folder": "cutler_mrhrc_10",
+  "title": "Diabetes and the Rural Safety Net (MRHRC Working Paper #28): Structured Reference Edition",
+  "shortTitle": "Diabetes and the Rural Safety Net (WP #28, 51 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 51,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/0/46/WP28.pdf",
+  "sourceLabel": "MRHRC Working Paper #28: Diabetes and the Rural Safety Net (PDF, 51 Pages)",
+  "generatedAt": "2026-12-19T00:19:36.205Z",
+  "baseline": {
+    "bytes": 523988,
+    "compliant": false,
+    "failedRules": 14,
+    "failedChecks": 93,
+    "passedRules": 1713,
+    "passedChecks": 124724
+  },
+  "remediated": {
+    "htmlBytes": 8604,
+    "pdfBytes": 97455,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 13426,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

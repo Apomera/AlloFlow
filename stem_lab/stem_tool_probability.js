@@ -6712,13 +6712,16 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
 
             ),
 
-            // ── Did You Know? — Pedagogical Insights ──
+            // ── Did You Know? — Pedagogical Insights (progressive disclosure) ──
 
-            d.trials >= 10 && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && React.createElement("div", { className: "rounded-xl p-3 mb-3", style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.06)' : '#fffbeb', border: '1px solid ' + (isContrast ? '#ffff00' : isDark ? 'rgba(251,191,36,0.2)' : '#fde68a') } },
+            d.trials >= 10 && d.mode !== 'birthday' && d.mode !== 'monty' && d.mode !== 'galton' && d.mode !== 'volume3d' && React.createElement("details", { 'data-prob-did-you-know': 'true', className: "rounded-xl p-3 mb-3", style: { background: isContrast ? '#000000' : isDark ? 'rgba(251,191,36,0.06)' : '#fffbeb', border: '1px solid ' + (isContrast ? '#ffff00' : isDark ? 'rgba(251,191,36,0.2)' : '#fde68a') } },
 
-              React.createElement("p", { className: "text-xs font-bold mb-1", style: { color: isContrast ? '#ffff00' : isDark ? '#fbbf24' : '#b45309' } }, t('stem.probability.did_you_know', "\uD83D\uDCA1 Did You Know?")),
+              React.createElement("summary", { className: "cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold list-none", style: { color: isContrast ? '#ffff00' : isDark ? '#fbbf24' : '#b45309' } },
+                React.createElement("span", null, t('stem.probability.did_you_know', "\uD83D\uDCA1 Did You Know?")),
+                React.createElement("span", null, "▾")
+              ),
 
-              React.createElement("p", { className: "text-xs leading-relaxed", style: { color: isContrast ? '#ffff00' : isDark ? '#fde68a' : '#92400e' } },
+              React.createElement("p", { className: "text-xs leading-relaxed mt-2", style: { color: isContrast ? '#ffff00' : isDark ? '#fde68a' : '#92400e' } },
 
                 d.trials < 30 ? 'The Law of Large Numbers says observed frequencies get closer to expected probabilities as you run more trials. Try 100+ to see it in action!'
 

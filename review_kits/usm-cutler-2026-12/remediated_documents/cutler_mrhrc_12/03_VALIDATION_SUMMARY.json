@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_12",
+  "folder": "cutler_mrhrc_12",
+  "title": "Admission Severity and Mortality Rates Among Rural and Urban Nursing Facility Residents with Dementia (MRHRC Working Paper #25)",
+  "shortTitle": "Rural Nursing Facility Residents with Dementia (WP #25)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 27,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/0/33/wp25.pdf",
+  "sourceLabel": "MRHRC Working Paper #25: Admission Severity and Mortality Rates Among Nursing Facility Residents with Dementia (PDF)",
+  "generatedAt": "2026-12-19T00:20:35.308Z",
+  "baseline": {
+    "bytes": 147456,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 1334,
+    "passedRules": 1718,
+    "passedChecks": 3539
+  },
+  "remediated": {
+    "htmlBytes": 7799,
+    "pdfBytes": 92575,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 11688,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

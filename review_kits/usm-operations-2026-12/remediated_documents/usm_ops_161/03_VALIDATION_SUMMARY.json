@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_161",
+  "folder": "usm_ops_161",
+  "title": "Quick Advising Guide: USM MSW Students Seeking Clinical Licensure in Maine",
+  "shortTitle": "Quick Guide for MSW Clinical Licensure",
+  "office": "USM School of Social Work",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2022/09/Quick-Guide-for-MSW-Students-Seeking-Clinical-Licensure-1.pdf",
+  "sourceLabel": "Quick Advising Guide: USM MSW Students Seeking Clinical Licensure in Maine (PDF)",
+  "generatedAt": "2026-12-18T23:27:35.728Z",
+  "baseline": {
+    "bytes": 400456,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 58,
+    "passedRules": 1719,
+    "passedChecks": 9840
+  },
+  "remediated": {
+    "htmlBytes": 8662,
+    "pdfBytes": 96652,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 15025,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

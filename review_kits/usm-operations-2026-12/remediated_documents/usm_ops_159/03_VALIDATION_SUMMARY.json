@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_159",
+  "folder": "usm_ops_159",
+  "title": "Social Work Licensure in Maine: An Overview for MSW Graduates (2026)",
+  "shortTitle": "MSW 2026 Maine Licensure Presentation",
+  "office": "USM School of Social Work",
+  "pages": 22,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2026/02/MSW-2026-Pursuing-Social-Work-Licensure-in-Maine-Presentation.pdf",
+  "sourceLabel": "MSW 2026 Pursuing Social Work Licensure in Maine Presentation (PDF)",
+  "generatedAt": "2026-12-18T23:26:58.962Z",
+  "baseline": {
+    "bytes": 214654,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 633,
+    "passedRules": 1720,
+    "passedChecks": 2160
+  },
+  "remediated": {
+    "htmlBytes": 12146,
+    "pdfBytes": 132504,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 24154,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

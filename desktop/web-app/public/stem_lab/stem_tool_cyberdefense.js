@@ -4806,14 +4806,19 @@
                       el('span', { className: 'cyberd-learning-brief__start-label' }, 'Start here'),
                       activeCyberBrief.firstMove)
                 ),
-                el('div', { className: 'cyberd-learning-brief__meta', 'aria-label': tr('stem.cyberdefense.mission_transfer_cues','Mission transfer cues') },
-                  el('span', { className: 'cyberd-learning-brief__chip' }, el('strong', null, 'Look for: '), activeCyberBrief.evidence),
-                  el('span', { className: 'cyberd-learning-brief__chip' }, el('strong', null, 'Take away: '), activeCyberBrief.transfer)
-                ),
-                renderCyberReasoningFlow(),
-                el('div', { id: 'cyberd-learning-brief-decision', className: 'cyberd-learning-brief__decision', role: 'note', 'aria-label': tr('stem.cyberdefense.decision_lens','Decision lens') },
-                  el('span', { className: 'cyberd-learning-brief__decision-label' }, 'Decision lens'),
-                  activeCyberBrief.decision)
+                el('details', { 'data-cyberd-brief-details': 'true', style: { marginTop: 8 } },
+                  el('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#a5b4fc', listStylePosition: 'inside' } }, tr('stem.cyberdefense.mission_transfer_cues', 'Mission transfer cues')),
+                  el('div', { style: { marginTop: 8 } },
+                    el('div', { className: 'cyberd-learning-brief__meta', 'aria-label': tr('stem.cyberdefense.mission_transfer_cues','Mission transfer cues') },
+                      el('span', { className: 'cyberd-learning-brief__chip' }, el('strong', null, 'Look for: '), activeCyberBrief.evidence),
+                      el('span', { className: 'cyberd-learning-brief__chip' }, el('strong', null, 'Take away: '), activeCyberBrief.transfer)
+                    ),
+                    renderCyberReasoningFlow(),
+                    el('div', { id: 'cyberd-learning-brief-decision', className: 'cyberd-learning-brief__decision', role: 'note', 'aria-label': tr('stem.cyberdefense.decision_lens','Decision lens') },
+                      el('span', { className: 'cyberd-learning-brief__decision-label' }, 'Decision lens'),
+                      activeCyberBrief.decision)
+                  )
+                )
               ),
 
               // ═══════ CYBER DETECTIVE ═══════
@@ -8383,8 +8388,9 @@
                   lost:      { label: tr('stem.cyberdefense.compromise_data_lost', '⚫ Compromise (data lost)'), color: '#1e293b', bg: '#f1f5f9', border: '#475569', desc: tr('stem.cyberdefense.defenses_insufficient_major_incident', 'Defenses insufficient. Major incident.') }
                 }[state];
                 return el('div', { style: { padding: 24 } },
-                  el('div', { style: { padding: 16, background: 'rgba(15,23,42,0.6)', borderRadius: 10, border: '1px solid rgba(99,102,241,0.3)', color: '#e2e8f0' } },
-                    el('h3', { style: { fontSize: 14, fontWeight: 800, color: '#a5b4fc', margin: '0 0 6px 0' } }, '🛡️ Defense metrics discovery'),
+                  el('details', { 'data-cyberd-defense-metrics': 'true', style: { padding: 16, background: 'rgba(15,23,42,0.6)', borderRadius: 10, border: '1px solid rgba(99,102,241,0.3)', color: '#e2e8f0' } },
+                    el('summary', { style: { fontSize: 14, fontWeight: 800, color: '#a5b4fc', cursor: 'pointer', listStylePosition: 'inside' } }, '🛡️ Defense metrics discovery'),
+                    el('div', { style: { marginTop: 8 } },
                     el('p', { style: { fontSize: 12, color: '#cbd5e1', lineHeight: 1.5, marginBottom: 6 } }, 'Change one capability at a time, log the outcome, and compare evidence.'),
                     el('p', { role: 'note', style: { fontSize: 11, color: '#bfdbfe', lineHeight: 1.5, margin: '0 0 12px', padding: 9, borderRadius: 6, background: 'rgba(96,165,250,0.08)', border: '1px solid rgba(96,165,250,0.22)' } }, 'Sandbox assumption: the weakest capability sets the outcome band. This is a systems-thinking model, not a real organizational risk score.'),
                     el('div', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Modeled defense outcome: ' + String(sm.label).replace(/[^A-Za-z ()]/g, ''), style: { padding: 12, borderRadius: 8, textAlign: 'center', background: sm.bg, border: '2px solid ' + sm.border, marginBottom: 12 } },
@@ -8429,6 +8435,7 @@
                       el('textarea', { id: 'dh-explanation', value: iq.explanation || '', onChange: function(e) { setIQ({ explanation: e.target.value }); }, placeholder: tr('stem.cyberdefense.explain_how_detection_response_and_tra', 'Use evidence from at least two logged observations.'),
                         style: { width: '100%', minHeight: 60, padding: 6, background: '#1e293b', color: '#e2e8f0', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 4, fontSize: 12, fontFamily: 'monospace' }, rows: 3 })),
                     el('div', { style: { marginTop: 8, fontSize: 10, fontStyle: 'italic', color: '#94a3b8' } }, 'Four transparent outcome bands based on the weakest capability; no hidden weighted score and no single “correct” slider setting.')
+                    )
                   )
                 );
               })(),

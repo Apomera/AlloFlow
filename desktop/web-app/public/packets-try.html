@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- "Try it" on either maker opens this page. It shows the file that maker has just built: a practice file
-     or a math check. Such a file carries its script and its styles inside itself, and a browser hands this page's
-     rule down to the file it shows. So this page, and only this page, has to allow inline script and style.
+<!-- "Try it" on the makers opens this page. It shows the file that maker has just built: a practice file
+     or a check. Such a file carries its script and its styles inside itself, and a browser hands this page's
+     rule down to the file it shows. Like packets-open.html and packets-lesson.html, this page has to allow
+     inline script and style so sandboxed student packets can run inside their isolated frame.
      The file runs in a sandboxed frame: it cannot read anything this site keeps in the browser.
      connect-src blob: lets the page read the built file from the maker tab; frame-src blob: lets it show it.
      Nothing on this page can reach the network. -->

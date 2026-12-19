@@ -1,0 +1,84 @@
+{
+  "document": {
+    "title": "2026 Transfer Map: SMCC AAS Fire Science to USM BA Leadership Studies",
+    "pathway": "Southern Maine Community College (AAS Fire Science) to USM (BA Leadership Studies)",
+    "organization": "University of Southern Maine Transfer Admissions",
+    "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2026/12/2026-Transfer-Map-SMCC-AAS-Fire-Science-to-USM-BA-Leadership-Studies.pdf",
+    "originalPages": 4
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local verification (veraPDF 1.30.2, axe-core, 2-stage QA)",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 6258,
+      "failedChecks": 3036,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "failedSummaries": [
+        {
+          "clause": "6.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The document catalog dictionary shall include a MarkInfo dictionary containing an entry, Marked, whose value shall be true"
+        },
+        {
+          "clause": "8.4.4",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The default natural language for content and text strings shall be specified using the Lang entry, with a non-empty value, in the catalog dictionary"
+        },
+        {
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 3028,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.9.3.3",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "Every page that includes an annotation shall contain a Tabs entry in its page dictionary in accordance with ISO 32000-2:2020, Table 31, and its value shall be A, W or S"
+        },
+        {
+          "clause": "8.2.1",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The logical structure of the conforming file shall be described by a structure hierarchy rooted in the StructTreeRoot entry of the document catalog dictionary, as described in ISO 32000-2:2020, 14.7"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 47263,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa320px": {
+    "violations": 0,
+    "passes": 36
+  },
+  "overflow320px": 0,
+  "comprehensiveQa": {
+    "stage1Fails": [],
+    "stage1Warns": [],
+    "stage2Findings": []
+  }
+}

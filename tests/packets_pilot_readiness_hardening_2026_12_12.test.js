@@ -65,7 +65,7 @@ describe('Packets pilot readiness & configuration hardening (2026-12-12)', () =>
     for (const shard of ['/packets_vocab/*', '/packets_vocab_ext/*', '/packets_cat_pools/*', '/word_sounds_symbols/*', '/packets_meaning_audio/*']) {
       expect(blocks.get(shard) || [], shard).toContain('Cache-Control: public, max-age=31536000, immutable');
     }
-    expect(blocks.get('/packets*.js') || []).toContain('Cache-Control: public, max-age=86400, stale-while-revalidate=604800');
+    expect(blocks.get('/packets*.js') || []).toContain('Cache-Control: public, max-age=0, must-revalidate');
   });
 
   it('adds HSTS, Cache-Control, --offline-only, and --district-rti-key injection to dev-tools/build_packets_site.cjs', () => {
@@ -75,7 +75,7 @@ describe('Packets pilot readiness & configuration hardening (2026-12-12)', () =>
     expect(blocks.get('/*')).toContain('Strict-Transport-Security: max-age=31536000; includeSubDomains');
     expect(blocks.get('/packets')).toContain('Cache-Control: no-cache');
     expect(blocks.get('/word_audio_shards/*')).toContain('Cache-Control: public, max-age=31536000, immutable');
-    expect(blocks.get('/*.js')).toContain('Cache-Control: public, max-age=86400, stale-while-revalidate=604800');
+    expect(blocks.get('/*.js')).toContain('Cache-Control: public, max-age=0, must-revalidate');
 
     const offlinePlan = site.plan({ offlineOnly: true });
     for (const optPage of site.OUTBOUND_OPTIONAL_PAGES) {

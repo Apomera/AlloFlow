@@ -2171,15 +2171,17 @@ window.StemLab = window.StemLab || {
             // ---- Start here: pick a level, play it, change one thing, play again ----
             h('div', { className: 'gs-panel p-3 rounded-xl border border-rose-200 bg-white space-y-2.5' },
               h('p', { className: 'text-xs font-bold text-rose-900 m-0' }, __alloT('stem.gamestudio.start_steps', '1. Pick a level  →  2. Play it  →  3. Change one thing  →  4. Play again')),
-              h('div', { className: 'flex flex-wrap items-center gap-2' },
-                h('span', { className: 'text-xs font-extrabold text-rose-900' }, __alloT('stem.gamestudio.quick_load', 'Quick-Load Level:')),
-                STARTERS.map(function(st) {
-                  return h('button', { key: st.name, type: 'button',
-                    onClick: function() { setTiles(Object.assign({}, st.tiles), { extra: { projectName: st.name, gameType: st.type, gridW: 16, gridH: 12 } }); if (addToast) addToast('🎮 Loaded "' + st.name + '"!', 'success'); },
-                    style: { minHeight: '44px' },
-                    className: 'px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-900 border border-rose-500 hover:border-rose-600 hover:bg-rose-100 transition-colors motion-reduce:transition-none cursor-pointer'
-                  }, st.icon + ' ' + st.name);
-                })
+              h('details', { 'data-gamestudio-quick-load': 'true' },
+                h('summary', { className: 'text-xs font-extrabold text-rose-900 cursor-pointer py-1' }, __alloT('stem.gamestudio.quick_load', 'Quick-Load Level:') + ' (' + STARTERS.length + ')'),
+                h('div', { className: 'flex flex-wrap items-center gap-2 mt-2' },
+                  STARTERS.map(function(st) {
+                    return h('button', { key: st.name, type: 'button',
+                      onClick: function() { setTiles(Object.assign({}, st.tiles), { extra: { projectName: st.name, gameType: st.type, gridW: 16, gridH: 12 } }); if (addToast) addToast('🎮 Loaded "' + st.name + '"!', 'success'); },
+                      style: { minHeight: '44px' },
+                      className: 'px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-900 border border-rose-500 hover:border-rose-600 hover:bg-rose-100 transition-colors motion-reduce:transition-none cursor-pointer'
+                    }, st.icon + ' ' + st.name);
+                  })
+                )
               ),
               h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('button', { type: 'button', onClick: function() { startGame({ tab: 'play' }); },

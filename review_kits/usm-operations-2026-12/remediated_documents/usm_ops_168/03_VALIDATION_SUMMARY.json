@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_168",
+  "title": "USM Accreditation Self-Study Writing Guidelines (January 2009)",
+  "shortTitle": "USM Accreditation Self-Study Writing Guidelines",
+  "office": "USM Institutional Accreditation (NECHE / NEASC)",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_Writing_Guidelines.pdf",
+  "generatedAt": "2026-12-18T23:39:08.999Z",
+  "baseline": {
+    "bytes": 24548,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 139,
+    "passedRules": 0,
+    "passedChecks": 732
+  },
+  "remediated": {
+    "htmlBytes": 9481,
+    "pdfBytes": 97184,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 15624,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "violationIds": [],
+      "overflowPx": 0
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

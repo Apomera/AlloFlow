@@ -1037,8 +1037,9 @@ describe('the page, run in jsdom with the scripts it names', () => {
     await page.made();
 
     // Keep one primary action per route. The print path uses secondary actions.
+    // (.save-near is the phone-layout mirror of #save added in packets-page.js.)
     for (const s of page.d.querySelectorAll('section.sheet')) {
-      expect(s.querySelectorAll('.btn-primary:not(.output-together *)').length, s.id).toBeLessThanOrEqual(1);
+      expect(s.querySelectorAll('.btn-primary:not(.output-together *):not(.save-near)').length, s.id).toBeLessThanOrEqual(1);
     }
     const sheet = page.$('step-3');
     expect(sheet.dataset.output).toBe('device');

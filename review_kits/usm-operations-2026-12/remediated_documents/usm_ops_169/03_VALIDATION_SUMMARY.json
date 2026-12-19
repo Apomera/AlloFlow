@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_169",
+  "title": "University of Southern Maine 2019 Progress Report to NECHE (August 15, 2019) - Structured Reference Edition",
+  "shortTitle": "USM 2019 Progress Report to NECHE",
+  "office": "USM Institutional Accreditation (NECHE / NEASC)",
+  "pages": 63,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_2019-Progress-Report.pdf",
+  "generatedAt": "2026-12-18T23:39:19.579Z",
+  "baseline": {
+    "bytes": 3178110,
+    "compliant": false,
+    "failedRules": 11,
+    "failedChecks": 155,
+    "passedRules": 0,
+    "passedChecks": 141002
+  },
+  "remediated": {
+    "htmlBytes": 55844,
+    "pdfBytes": 195810,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 33827,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 1,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 25,
+      "violationIds": [],
+      "overflowPx": 0
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -7951,34 +7951,40 @@ return React.createElement("div", {
 
   // ── Preset Buttons (visible on titrate tab) ──
 
-  labTab === 'titrate' && React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" },
+  labTab === 'titrate' && React.createElement("details", { 'data-titration-presets': 'true', className: "rounded-xl border overflow-hidden", style: Object.assign({}, glass, { background: 'rgba(5,30,45,0.75)', borderColor: 'rgba(100,116,139,0.25)' }) },
 
-    presets.map(function (p) {
+    React.createElement("summary", { className: "px-4 py-2.5 cursor-pointer select-none text-xs font-bold text-slate-200 hover:text-white transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" }, preset.icon + ' ' + preset.label + ' (' + presets.length + ')'),
 
-      var active = p.id === presetId;
+    React.createElement("div", { className: "px-3 pb-3 flex flex-wrap gap-2 justify-center" },
 
-      return React.createElement("button", { type: "button", "aria-label": "Select titration preset: " + p.label, "aria-pressed": active,
+      presets.map(function (p) {
 
-        key: p.id,
+        var active = p.id === presetId;
 
-        onClick: function () {
+        return React.createElement("button", { type: "button", "aria-label": "Select titration preset: " + p.label, "aria-pressed": active,
 
-          // "Try 2 titration setups" counts presetsUsed, which nothing wrote. The setup
-          // being left counts too, so starting on the default and switching makes two.
-          var used = _safePlainCopy(d.presetsUsed); if (_isSafeKey(presetId)) used[presetId] = true; if (_isSafeKey(p.id)) used[p.id] = true;
-          awardTitrationXPOnce('preset-loaded-' + p.id, 'titrationLab', 3, 'Preset loaded', { presetId: p.id, presetsUsed: used, volumeAdded: 0, _reachedEquiv: false, _prevVolume: 0, additionAnimating: false });
+          key: p.id,
 
-        },
+          onClick: function () {
 
-        className: "min-h-[44px] px-3 py-2 rounded-full text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
+            // "Try 2 titration setups" counts presetsUsed, which nothing wrote. The setup
+            // being left counts too, so starting on the default and switching makes two.
+            var used = _safePlainCopy(d.presetsUsed); if (_isSafeKey(presetId)) used[presetId] = true; if (_isSafeKey(p.id)) used[p.id] = true;
+            awardTitrationXPOnce('preset-loaded-' + p.id, 'titrationLab', 3, 'Preset loaded', { presetId: p.id, presetsUsed: used, volumeAdded: 0, _reachedEquiv: false, _prevVolume: 0, additionAnimating: false });
 
-          (active ? "shadow-lg" : "transition-colors motion-reduce:transition-none text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600 active:scale-[0.97]"),
+          },
 
-        style: active ? { background: p.color, color: titrOnColor(p.color), boxShadow: '0 0 12px ' + p.color + '60' } : {}
+          className: "min-h-[44px] px-3 py-2 rounded-full text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
 
-      }, p.icon + " " + p.label);
+            (active ? "shadow-lg" : "transition-colors motion-reduce:transition-none text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600 active:scale-[0.97]"),
 
-    })
+          style: active ? { background: p.color, color: titrOnColor(p.color), boxShadow: '0 0 12px ' + p.color + '60' } : {}
+
+        }, p.icon + " " + p.label);
+
+      })
+
+    )
 
   ),
 
@@ -7990,27 +7996,31 @@ return React.createElement("div", {
     ? React.createElement("div", { className: "max-w-2xl mx-auto rounded-xl border border-fuchsia-500/40 bg-fuchsia-950/20 px-4 py-3 text-xs text-fuchsia-100", role: "note" },
         React.createElement("span", { className: "font-black" }, "ENDPOINT METHOD: "),
         "Permanganate is self-indicating; the platinum electrode potential supplies the instrumental trace. No acid–base indicator is added.")
-    : React.createElement("div", { className: "flex flex-wrap gap-2 justify-center" },
+    : React.createElement("details", { 'data-titration-indicators': 'true', className: "rounded-xl border overflow-hidden", style: Object.assign({}, glass, { background: 'rgba(5,30,45,0.75)', borderColor: 'rgba(100,116,139,0.25)' }) },
 
-    React.createElement("span", { className: "text-xs text-slate-200 font-bold self-center mr-1" }, "INDICATOR:"),
+    React.createElement("summary", { className: "px-4 py-2.5 cursor-pointer select-none text-xs font-bold text-slate-200 hover:text-white transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" }, '\uD83C\uDFA8 ' + __alloT('stem.titration.indicator_label', 'Indicator') + ': ' + indicator.label + ' (' + indicators.length + ')'),
 
-    indicators.map(function (ind) {
+    React.createElement("div", { className: "px-3 pb-3 flex flex-wrap gap-2 justify-center" },
 
-      var active = ind.id === indicatorId;
+      indicators.map(function (ind) {
 
-      return React.createElement("button", { type: "button", "aria-label": "Select indicator: " + ind.label, "aria-pressed": active,
+        var active = ind.id === indicatorId;
 
-        key: ind.id,
+        return React.createElement("button", { type: "button", "aria-label": "Select indicator: " + ind.label, "aria-pressed": active,
 
-        onClick: function () { upd('indicator', ind.id); },
+          key: ind.id,
 
-        className: "min-h-[44px] px-3 py-2 rounded-full text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
+          onClick: function () { upd('indicator', ind.id); },
 
-          (active ? "text-white bg-slate-700 ring-2 ring-cyan-400" : "transition-colors motion-reduce:transition-none text-slate-200 bg-slate-800/50 hover:bg-slate-700/60 border border-slate-700 active:scale-[0.97]")
+          className: "min-h-[44px] px-3 py-2 rounded-full text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
 
-      }, ind.label);
+            (active ? "text-white bg-slate-700 ring-2 ring-cyan-400" : "transition-colors motion-reduce:transition-none text-slate-200 bg-slate-800/50 hover:bg-slate-700/60 border border-slate-700 active:scale-[0.97]")
 
-    })
+        }, ind.label);
+
+      })
+
+    )
 
   )),
 

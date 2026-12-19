@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_184",
+  "folder": "usm_ops_184",
+  "title": "University of Southern Maine 2018 Progress Report to NEASC",
+  "shortTitle": "NEASC 2018 Progress Report (Jan 2018)",
+  "office": "USM Institutional Accreditation (NECHE/NEASC)",
+  "pages": 37,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_NEASC-2018-Progress-Report-Final.pdf",
+  "sourceLabel": "USM 2018 NEASC Progress Report (PDF)",
+  "generatedAt": "2026-12-18T23:56:30.446Z",
+  "baseline": {
+    "bytes": 5593807,
+    "compliant": false,
+    "failedRules": 11,
+    "failedChecks": 12590,
+    "passedRules": 1716,
+    "passedChecks": 458007
+  },
+  "remediated": {
+    "htmlBytes": 14088,
+    "pdfBytes": 149047,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 27340,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

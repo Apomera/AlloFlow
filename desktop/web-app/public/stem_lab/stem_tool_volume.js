@@ -6609,161 +6609,178 @@ window.StemLab = window.StemLab || {
           builderFeedback && h('p', { className: 'text-sm font-bold mt-2 ' + (builderFeedback.correct ? 'text-green-600' : 'text-red-600') }, builderFeedback.msg)
         ),
 
-        // ── v4: Tools row — units, fractional, save/load, export ──
-        !isDisplacement && h('div', { className: 'bg-white rounded-xl p-3 border border-emerald-200 space-y-2' },
-          h('div', { className: 'flex flex-wrap items-center gap-2' },
-            // Real-world unit selector
-            h('label', { className: 'text-[0.6875rem] font-bold text-emerald-700 mr-1' }, __alloT('stem.volume.display_as', '📏 Display as:')),
-            h('select', {
-              value: unitId,
-              onChange: function(e) {
-                upd({ unitId: e.target.value });
-                announceToSR('Display unit changed to ' + (REAL_UNITS.find(function(u) { return u.id === e.target.value; }) || {}).long);
-              },
-              'aria-label': __alloT('stem.volume.real_world_unit_selector', 'Real-world unit selector'),
-              className: 'text-[0.6875rem] px-2 py-1 rounded border border-emerald-600 bg-emerald-50 text-emerald-800 font-mono'
-            }, REAL_UNITS.map(function(u) {
-              return h('option', { key: u.id, value: u.id, title: u.desc }, u.short + ' — ' + u.long);
-            })),
-            // Fractional toggle (slider mode only)
-            isSlider && h('label', { className: 'flex items-center gap-1.5 text-[0.6875rem] font-bold text-emerald-700 cursor-pointer' },
-              h('input', {
-                type: 'checkbox',
-                checked: allowFractional,
+        // ── v4: Tools row — units, fractional, save/load, export (progressive disclosure) ──
+        !isDisplacement && h('details', {
+          'data-volume-tools-panel': 'true',
+          className: 'bg-white rounded-xl p-3 border border-emerald-200'
+        },
+          h('summary', {
+            className: 'cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-emerald-800 list-none'
+          },
+            h('span', null, '🛠️ ' + __alloT('stem.volume.tools_summary', 'Units, Save/Load & Export PNG') + ' · ' + (unit && unit.short ? unit.short : unitId) + ' · ' + Object.keys(saved).length + ' saved'),
+            h('span', { className: 'text-[0.6875rem] text-emerald-700' }, __alloT('stem.volume.tools_expand', 'Expand tools ▾'))
+          ),
+          h('div', { className: 'mt-2.5 pt-2.5 border-t border-emerald-100 space-y-2' },
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
+              // Real-world unit selector
+              h('label', { className: 'text-[0.6875rem] font-bold text-emerald-700 mr-1' }, __alloT('stem.volume.display_as', '📏 Display as:')),
+              h('select', {
+                value: unitId,
                 onChange: function(e) {
-                  var on = e.target.checked;
-                  upd({ allowFractional: on });
-                  announceToSR(on ? 'Fractional dimensions enabled, 0.5 increments' : 'Integer dimensions only');
+                  upd({ unitId: e.target.value });
+                  announceToSR('Display unit changed to ' + (REAL_UNITS.find(function(u) { return u.id === e.target.value; }) || {}).long);
                 },
-                'aria-label': __alloT('stem.volume.allow_fractional_dimensions', 'Allow fractional dimensions'),
-                className: 'accent-emerald-600'
-              }),
-              __alloT('stem.volume.fractional_dims', '½ Fractional dims')
-            ),
-            // Spacer
-            h('div', { className: 'flex-1' }),
-            // Save current construction
-            h('button', {
-              type: 'button',
-              onClick: async function() {
-                // AlloFlowUX.prompt may use a native fallback during startup.
-                // Require the real accessible dialog and fail closed instead.
-                var dialogModule = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PromptDialog && window.AlloModules.PromptDialog.PromptDialog;
-                var promptApi = typeof window !== 'undefined' && window.AlloFlowUX && window.AlloFlowUX.prompt;
-                if (typeof dialogModule !== 'function' || typeof promptApi !== 'function') {
-                  var unavailable = __alloT('stem.volume.save_name_dialog_unavailable', 'The save-name dialog is unavailable, so this construction was not saved.');
-                  if (addToast) addToast(unavailable, 'warning');
-                  if (announceToSR) announceToSR(unavailable);
-                  return;
-                }
-                var name = null;
-                try {
-                  name = await promptApi(
-                    __alloT('stem.volume.name_this_construction', 'Name this construction.'),
-                    __alloT('stem.volume.default_construction_name', 'My build') + ' ' + new Date().toLocaleDateString(),
-                    {
-                      title: __alloT('stem.volume.save_construction_title', 'Save construction'),
-                      placeholder: __alloT('stem.volume.construction_name_placeholder', 'Construction name'),
-                      confirmText: __alloT('stem.volume.save_construction_confirm', 'Save construction'),
-                      cancelText: __alloT('common.cancel', 'Cancel'),
-                      maxLength: 40
-                    }
-                  );
-                } catch (err) {
-                  var failed = __alloT('stem.volume.save_name_dialog_failed', 'The save-name dialog could not open, so this construction was not saved.');
-                  if (addToast) addToast(failed, 'warning');
-                  if (announceToSR) announceToSR(failed);
-                  return;
-                }
-                if (name === null) {
-                  if (announceToSR) announceToSR(__alloT('stem.volume.save_cancelled', 'Save cancelled.'));
-                  return;
-                }
-                name = String(name).trim();
-                if (!name) {
-                  if (announceToSR) announceToSR(__alloT('stem.volume.save_name_required', 'Enter a name before saving this construction.'));
-                  return;
-                }
-                saveCurrent(name);
-              },
-              'aria-label': __alloT('stem.volume.save_current_construction', 'Save current construction'),
-              title: __alloT('stem.volume.save_current_dims_cubes_with_a_name', 'Save current dims + cubes with a name'),
-              className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100'
-            }, __alloT('stem.volume.save', '💾 Save')),
-            // Toggle saved-list panel
-            h('button', { type: 'button',
-              id: 'volume-saved-toggle',
-              onClick: function() { upd({ showSaved: !showSaved }); },
-              'aria-expanded': showSaved,
-              'aria-label': __alloT('stem.volume.show_saved_constructions', 'Show saved constructions'),
-              title: 'Saved constructions (' + Object.keys(saved).length + ')',
-              className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100'
-            }, '📂 Load (' + Object.keys(saved).length + ')'),
-            // Export PNG
-            h('button', { type: 'button',
-              onClick: function() {
-                // Simple SVG export: serialize the cube grid as SVG with isometric projection.
-                // Pure JS, no html2canvas dependency. Downloads as PNG via a Blob URL.
-                exportConstructionPNG(positions, dims, isFreeform, unit, volume, surfaceArea, layerColors);
-              },
-              'aria-label': __alloT('stem.volume.export_current_construction_as_png_ima', 'Export current construction as PNG image'),
-              title: __alloT('stem.volume.download_a_png_snapshot_of_the_current', 'Download a PNG snapshot of the current build'),
-              className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'
-            }, __alloT('stem.volume.export_png', '🖼 Export PNG'))
-          ),
-          // Real-world unit display strip
-          unitId !== 'unit' && h('div', { className: 'bg-emerald-50 rounded-md p-2 border border-emerald-200 text-[0.6875rem] text-emerald-800' },
-            __alloT('stem.volume.in_real_world_units_volume', '🌍 In real-world units: Volume = '), h('b', null, answerMasked ? '?' : formatVolumeWithUnit(volume)),
-            __alloT('stem.volume.surface_area_2', ' · Surface area = '), h('b', null, ((isSlider && challenge && !feedback) || (isFreeform && builderChallenge && builderChallenge.type === 'volume')) ? '?' : surfaceShown + ' ' + unit.short.replace('³', '²'))
-          ),
-          // Saved constructions list
-          showSaved && h('div', { className: 'border-t border-emerald-100 pt-2' },
-            h('p', { className: 'text-[0.6875rem] font-bold text-indigo-700 mb-1' }, '📂 Saved constructions (' + Object.keys(saved).length + '):'),
-            Object.keys(saved).length === 0
-              ? h('p', { className: 'text-[0.6875rem] text-slate-600 italic' }, __alloT('stem.volume.nothing_saved_yet_build_something_and_', 'Nothing saved yet. Build something and click 💾 Save.'))
-              : h('div', { className: 'space-y-1 max-h-48 overflow-y-auto' },
-                  Object.keys(saved).sort(function(a, b) {
-                    return (saved[b].createdAt || 0) - (saved[a].createdAt || 0);
-                  }).map(function(name) {
-                    var entry = saved[name];
-                    var label = entry.mode === 'freeform'
-                      ? (entry.positions.length + ' cubes')
-                      : (entry.dims.l + '×' + entry.dims.w + '×' + entry.dims.h);
-                    return h('div', { key: name, className: 'flex items-center gap-2 bg-indigo-50 rounded-md p-1.5 border border-indigo-100' },
-                      h('span', { className: 'text-[0.6875rem] font-bold text-indigo-800 flex-1 truncate', title: name }, name),
-                      h('span', { className: 'text-[0.625rem] text-indigo-600 font-mono' }, label),
-                      h('button', { type: 'button',
-                        onClick: function() { loadSaved(name); },
-                        'aria-label': 'Load ' + name,
-                        title: __alloT('stem.volume.load_this_construction', 'Load this construction'),
-                        className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold bg-white text-indigo-700 border border-indigo-300 hover:bg-indigo-100'
-                      }, __alloT('stem.volume.load', 'Load')),
-                      h('button', { type: 'button',
-                        onClick: function() { requestDeleteSaved(name); },
-                        'aria-label': 'Delete ' + name,
-                        title: __alloT('stem.volume.delete_this_construction', 'Delete this construction'),
-                        className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold bg-white text-rose-700 border border-rose-300 hover:bg-rose-100'
-                      }, '×')
+                'aria-label': __alloT('stem.volume.real_world_unit_selector', 'Real-world unit selector'),
+                className: 'text-[0.6875rem] px-2 py-1 rounded border border-emerald-600 bg-emerald-50 text-emerald-800 font-mono'
+              }, REAL_UNITS.map(function(u) {
+                return h('option', { key: u.id, value: u.id, title: u.desc }, u.short + ' — ' + u.long);
+              })),
+              // Fractional toggle (slider mode only)
+              isSlider && h('label', { className: 'flex items-center gap-1.5 text-[0.6875rem] font-bold text-emerald-700 cursor-pointer' },
+                h('input', {
+                  type: 'checkbox',
+                  checked: allowFractional,
+                  onChange: function(e) {
+                    var on = e.target.checked;
+                    upd({ allowFractional: on });
+                    announceToSR(on ? 'Fractional dimensions enabled, 0.5 increments' : 'Integer dimensions only');
+                  },
+                  'aria-label': __alloT('stem.volume.allow_fractional_dimensions', 'Allow fractional dimensions'),
+                  className: 'accent-emerald-600'
+                }),
+                __alloT('stem.volume.fractional_dims', '½ Fractional dims')
+              ),
+              // Spacer
+              h('div', { className: 'flex-1' }),
+              // Save current construction
+              h('button', {
+                type: 'button',
+                onClick: async function() {
+                  // AlloFlowUX.prompt may use a native fallback during startup.
+                  // Require the real accessible dialog and fail closed instead.
+                  var dialogModule = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PromptDialog && window.AlloModules.PromptDialog.PromptDialog;
+                  var promptApi = typeof window !== 'undefined' && window.AlloFlowUX && window.AlloFlowUX.prompt;
+                  if (typeof dialogModule !== 'function' || typeof promptApi !== 'function') {
+                    var unavailable = __alloT('stem.volume.save_name_dialog_unavailable', 'The save-name dialog is unavailable, so this construction was not saved.');
+                    if (addToast) addToast(unavailable, 'warning');
+                    if (announceToSR) announceToSR(unavailable);
+                    return;
+                  }
+                  var name = null;
+                  try {
+                    name = await promptApi(
+                      __alloT('stem.volume.name_this_construction', 'Name this construction.'),
+                      __alloT('stem.volume.default_construction_name', 'My build') + ' ' + new Date().toLocaleDateString(),
+                      {
+                        title: __alloT('stem.volume.save_construction_title', 'Save construction'),
+                        placeholder: __alloT('stem.volume.construction_name_placeholder', 'Construction name'),
+                        confirmText: __alloT('stem.volume.save_construction_confirm', 'Save construction'),
+                        cancelText: __alloT('common.cancel', 'Cancel'),
+                        maxLength: 40
+                      }
                     );
-                  })
-                )
+                  } catch (err) {
+                    var failed = __alloT('stem.volume.save_name_dialog_failed', 'The save-name dialog could not open, so this construction was not saved.');
+                    if (addToast) addToast(failed, 'warning');
+                    if (announceToSR) announceToSR(failed);
+                    return;
+                  }
+                  if (name === null) {
+                    if (announceToSR) announceToSR(__alloT('stem.volume.save_cancelled', 'Save cancelled.'));
+                    return;
+                  }
+                  name = String(name).trim();
+                  if (!name) {
+                    if (announceToSR) announceToSR(__alloT('stem.volume.save_name_required', 'Enter a name before saving this construction.'));
+                    return;
+                  }
+                  saveCurrent(name);
+                },
+                'aria-label': __alloT('stem.volume.save_current_construction', 'Save current construction'),
+                title: __alloT('stem.volume.save_current_dims_cubes_with_a_name', 'Save current dims + cubes with a name'),
+                className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100'
+              }, __alloT('stem.volume.save', '💾 Save')),
+              // Toggle saved-list panel
+              h('button', { type: 'button',
+                id: 'volume-saved-toggle',
+                onClick: function() { upd({ showSaved: !showSaved }); },
+                'aria-expanded': showSaved,
+                'aria-label': __alloT('stem.volume.show_saved_constructions', 'Show saved constructions'),
+                title: 'Saved constructions (' + Object.keys(saved).length + ')',
+                className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100'
+              }, '📂 Load (' + Object.keys(saved).length + ')'),
+              // Export PNG
+              h('button', { type: 'button',
+                onClick: function() {
+                  // Simple SVG export: serialize the cube grid as SVG with isometric projection.
+                  // Pure JS, no html2canvas dependency. Downloads as PNG via a Blob URL.
+                  exportConstructionPNG(positions, dims, isFreeform, unit, volume, surfaceArea, layerColors);
+                },
+                'aria-label': __alloT('stem.volume.export_current_construction_as_png_ima', 'Export current construction as PNG image'),
+                title: __alloT('stem.volume.download_a_png_snapshot_of_the_current', 'Download a PNG snapshot of the current build'),
+                className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'
+              }, __alloT('stem.volume.export_png', '🖼 Export PNG'))
+            ),
+            // Real-world unit display strip
+            unitId !== 'unit' && h('div', { className: 'bg-emerald-50 rounded-md p-2 border border-emerald-200 text-[0.6875rem] text-emerald-800' },
+              __alloT('stem.volume.in_real_world_units_volume', '🌍 In real-world units: Volume = '), h('b', null, answerMasked ? '?' : formatVolumeWithUnit(volume)),
+              __alloT('stem.volume.surface_area_2', ' · Surface area = '), h('b', null, ((isSlider && challenge && !feedback) || (isFreeform && builderChallenge && builderChallenge.type === 'volume')) ? '?' : surfaceShown + ' ' + unit.short.replace('³', '²'))
+            ),
+            // Saved constructions list
+            showSaved && h('div', { className: 'border-t border-emerald-100 pt-2' },
+              h('p', { className: 'text-[0.6875rem] font-bold text-indigo-700 mb-1' }, '📂 Saved constructions (' + Object.keys(saved).length + '):'),
+              Object.keys(saved).length === 0
+                ? h('p', { className: 'text-[0.6875rem] text-slate-600 italic' }, __alloT('stem.volume.nothing_saved_yet_build_something_and_', 'Nothing saved yet. Build something and click 💾 Save.'))
+                : h('div', { className: 'space-y-1 max-h-48 overflow-y-auto' },
+                    Object.keys(saved).sort(function(a, b) {
+                      return (saved[b].createdAt || 0) - (saved[a].createdAt || 0);
+                    }).map(function(name) {
+                      var entry = saved[name];
+                      var label = entry.mode === 'freeform'
+                        ? (entry.positions.length + ' cubes')
+                        : (entry.dims.l + '×' + entry.dims.w + '×' + entry.dims.h);
+                      return h('div', { key: name, className: 'flex items-center gap-2 bg-indigo-50 rounded-md p-1.5 border border-indigo-100' },
+                        h('span', { className: 'text-[0.6875rem] font-bold text-indigo-800 flex-1 truncate', title: name }, name),
+                        h('span', { className: 'text-[0.625rem] text-indigo-600 font-mono' }, label),
+                        h('button', { type: 'button',
+                          onClick: function() { loadSaved(name); },
+                          'aria-label': 'Load ' + name,
+                          title: __alloT('stem.volume.load_this_construction', 'Load this construction'),
+                          className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold bg-white text-indigo-700 border border-indigo-300 hover:bg-indigo-100'
+                        }, __alloT('stem.volume.load', 'Load')),
+                        h('button', { type: 'button',
+                          onClick: function() { requestDeleteSaved(name); },
+                          'aria-label': 'Delete ' + name,
+                          title: __alloT('stem.volume.delete_this_construction', 'Delete this construction'),
+                          className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold bg-white text-rose-700 border border-rose-300 hover:bg-rose-100'
+                        }, '×')
+                      );
+                    })
+                  )
+            )
           )
         ),
 
-        // ── Keyboard shortcuts legend ──
-        !isDisplacement && h('div', { className: 'text-[0.6875rem] text-slate-600 text-center space-x-3' },
-          h('span', null, __alloT('stem.volume.s_slider', 'S Slider')),
-          h('span', null, __alloT('stem.volume.f_freeform', 'F Freeform')),
-          h('span', null, __alloT('stem.volume.w_word', 'W Word')),
-          h('span', null, 'D Displacement'),
-          h('span', null, __alloT('stem.volume.n_challenge', 'N Challenge')),
-          h('span', null, __alloT('stem.volume.p_paint', 'P Paint')),
-          h('span', null, __alloT('stem.volume.b_badges', 'B Badges')),
-          h('span', null, __alloT('stem.volume.u_undo', 'U Undo')),
-          h('span', null, __alloT('stem.volume.rotate', '↑↓←→ Rotate')),
-          h('span', null, __alloT('stem.volume.zoom', '+/- Zoom')),
-          h('span', null, __alloT('stem.volume.r_reset_view', 'R Reset view')),
-          h('span', null, __alloT('stem.volume.ai_2', '? AI'))
+        // ── Keyboard shortcuts legend (progressive disclosure) ──
+        !isDisplacement && h('details', {
+          'data-volume-shortcuts': 'true',
+          className: 'text-[0.6875rem] text-slate-600 text-center'
+        },
+          h('summary', { className: 'cursor-pointer select-none font-bold text-slate-600 list-none inline-block px-2 py-1' }, '⌨️ ' + __alloT('stem.volume.shortcuts_summary', 'Keyboard Shortcuts ▾')),
+          h('div', { className: 'mt-1 space-x-3 flex flex-wrap justify-center gap-y-1' },
+            h('span', null, __alloT('stem.volume.s_slider', 'S Slider')),
+            h('span', null, __alloT('stem.volume.f_freeform', 'F Freeform')),
+            h('span', null, __alloT('stem.volume.w_word', 'W Word')),
+            h('span', null, 'D Displacement'),
+            h('span', null, __alloT('stem.volume.n_challenge', 'N Challenge')),
+            h('span', null, __alloT('stem.volume.p_paint', 'P Paint')),
+            h('span', null, __alloT('stem.volume.b_badges', 'B Badges')),
+            h('span', null, __alloT('stem.volume.u_undo', 'U Undo')),
+            h('span', null, __alloT('stem.volume.rotate', '↑↓←→ Rotate')),
+            h('span', null, __alloT('stem.volume.zoom', '+/- Zoom')),
+            h('span', null, __alloT('stem.volume.r_reset_view', 'R Reset view')),
+            h('span', null, __alloT('stem.volume.ai_2', '? AI'))
+          )
         ),
 
         // ═══════════════════════════════════════════════════════

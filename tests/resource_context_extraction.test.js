@@ -74,7 +74,8 @@ it('keeps navigation available on failure, honors synchronization and shows teac
     act(() => next.click());
     expect(props.handleNavigateResource).toHaveBeenCalledWith('next');
     render({ isSyncMode: true });
-    expect(next.disabled).toBe(true);
+    expect(el.textContent).toContain("Following teacher's screen");
+    expect(el.querySelectorAll('button')).toHaveLength(1);
     act(() => retry.click());
     expect(window.__alloLazyResourceContext).toHaveBeenCalledTimes(2);
     new Function(moduleText)();

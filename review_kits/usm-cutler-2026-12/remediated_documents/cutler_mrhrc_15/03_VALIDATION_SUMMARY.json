@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_15",
+  "folder": "cutler_mrhrc_15",
+  "title": "Monitoring the Community Benefits of Critical Access Hospitals: A Review of the Data",
+  "shortTitle": "Flex Policy Brief #13: Monitoring Community Benefits of CAHs (3 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 3,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/policybrief13-community-benefits-cahs1.pdf",
+  "sourceLabel": "Flex Monitoring Team Policy Brief #13: Monitoring the Community Benefits of Critical Access Hospitals (PDF, 3 Pages)",
+  "generatedAt": "2026-12-19T00:59:19.989Z",
+  "baseline": {
+    "bytes": 170981,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 16,
+    "passedRules": 1719,
+    "passedChecks": 30604
+  },
+  "remediated": {
+    "htmlBytes": 14411,
+    "pdfBytes": 109834,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 14290,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

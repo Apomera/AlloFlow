@@ -8820,12 +8820,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('strong', null, __alloT('stem.assessmentliteracy.design_principle', 'Design principle: ')), __alloT('stem.assessmentliteracy.every_inventory_here_is_for_education_', 'Every inventory here is for education and self-reflection, not diagnosis. Real clinical/educational decisions require a qualified professional administering a full validated battery.')
             )
           ),
-          h('section', { className: 'al-spectrum-stage', 'aria-label': __alloT('stem.assessmentliteracy.reliability_spectrum_section', 'Psychometric reliability reference scale') },
-            h('div', { className: 'al-spectrum-head' },
+          h('details', { 'data-al-reliability-spectrum': 'true', className: 'al-spectrum-stage', 'aria-label': __alloT('stem.assessmentliteracy.reliability_spectrum_section', 'Psychometric reliability reference scale') },
+            h('summary', { className: 'al-spectrum-head cursor-pointer select-none list-none' },
               h('span', { className: 'al-spectrum-title' }, '\uD83D\uDCCF ' + __alloT('stem.assessmentliteracy.reliability_reference_title', 'Measurement Reliability & Decision-Stakes Spectrum')),
-              h('span', { className: 'al-spectrum-meta' }, __alloT('stem.assessmentliteracy.ctt_relation_badge', 'Classical Test Theory · SEM = SD × √(1−r)'))
+              h('span', { className: 'al-spectrum-meta' }, __alloT('stem.assessmentliteracy.ctt_relation_badge', 'Classical Test Theory · SEM = SD × √(1−r)') + ' ▾')
             ),
-            h('div', { className: 'al-spectrum-track' },
+            h('div', { className: 'al-spectrum-track', style: { marginTop: 8 } },
               reliabilityBands.map(function(band) {
                 return h('div', {
                   key: band.range,

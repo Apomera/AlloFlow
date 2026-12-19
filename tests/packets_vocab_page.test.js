@@ -81,7 +81,11 @@ describe('the page as a file', () => {
 
   it('speaks plainly: American spelling, "student" and "check" in its own words, and AI only to say there is none', () => {
     for (const file of [PAGE, SCRIPT, 'packets-vocab.css', 'packet_vocab_builder.js']) expect(BRITISH.exec(read(file)), file).toBeNull();
-    const visible = doc.body.textContent + ' ' + doc.title + ' ' + doc.querySelector('meta[name="description"]').getAttribute('content');
+    // 2026-12-18: the synced site-wide <details class="top-menu"> dropdown names "Offline Quiz & Paper Exit Ticket";
+    // strip only that shared menu chrome when checking this page's own words.
+    const bodyClone = doc.body.cloneNode(true);
+    bodyClone.querySelectorAll('details.top-menu').forEach((n) => n.remove());
+    const visible = bodyClone.textContent + ' ' + doc.title + ' ' + doc.querySelector('meta[name="description"]').getAttribute('content');
     // 2026-11-14 (T1/makers2): #learner-tip quotes the URL hash literal "#learner=CodeName" / "#learner=BlueHeron7"
     // (as packets_verify_page.test.js strips /#learner=\w*/g); visible prose itself still uses "student".
     expect(visible.replace(/#learner=\w*/g, '')).not.toMatch(/\blearners?\b|\btests?\b|\bquiz|\bassessment|\bexam\b|reviewed by|\bsecure\b/i);

@@ -7233,31 +7233,30 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
              Badges Section (always visible)
              ═══════════════════════════════════════════════════ */
           h('div', { className: 'border-t border-slate-200 pt-3 mt-4 mb-3' },
-            h('div', { className: 'flex items-center gap-2 mb-2' },
-              h('span', { className: 'text-sm font-bold text-slate-700' + onHostInk }, '\uD83C\uDFC5 Badges'),
-              h('span', { className: 'text-xs text-slate-600' + onHostInk },
-                badges.length + ' / ' + BADGES.length + ' earned'
+            h('details', { 'data-decomposer-badges': 'true', className: 'mb-2' },
+              h('summary', { className: 'cursor-pointer select-none text-sm font-bold text-slate-700' + onHostInk },
+                '\uD83C\uDFC5 Badges · ' + badges.length + ' / ' + BADGES.length + ' earned'
+              ),
+              h('div', { className: 'grid gap-1.5 mt-2', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,8em),1fr))' } },
+                BADGES.map(function(b) {
+                  var earned = badges.indexOf(b.id) >= 0;
+                  return h('div', {
+                    key: b.id,
+                    style: { minWidth: 0, overflowWrap: 'anywhere' },
+                    className: 'rounded-xl border p-2 text-center transition-all '
+                      + (earned
+                        ? 'bg-amber-50 border-amber-300 shadow-sm'
+                        : 'bg-slate-50 border-slate-300'),
+                    title: b.desc
+                  },
+                    h('div', { className: 'text-xl' }, earned ? b.icon : '\uD83D\uDD12'),
+                    h('div', { className: 'text-[0.6875rem] font-bold mt-0.5 ' + (earned ? 'text-amber-700' : 'text-slate-600') },
+                      b.label
+                    ),
+                    earned && h('div', { className: 'text-[0.6875rem] text-amber-700 font-bold' }, '+' + b.xp + ' XP')
+                  );
+                })
               )
-            ),
-            h('div', { className: 'grid gap-1.5', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,8em),1fr))' } },
-              BADGES.map(function(b) {
-                var earned = badges.indexOf(b.id) >= 0;
-                return h('div', {
-                  key: b.id,
-                  style: { minWidth: 0, overflowWrap: 'anywhere' },
-                  className: 'rounded-xl border p-2 text-center transition-all '
-                    + (earned
-                      ? 'bg-amber-50 border-amber-300 shadow-sm'
-                      : 'bg-slate-50 border-slate-300'),
-                  title: b.desc
-                },
-                  h('div', { className: 'text-xl' }, earned ? b.icon : '\uD83D\uDD12'),
-                  h('div', { className: 'text-[0.6875rem] font-bold mt-0.5 ' + (earned ? 'text-amber-700' : 'text-slate-600') },
-                    b.label
-                  ),
-                  earned && h('div', { className: 'text-[0.6875rem] text-amber-700 font-bold' }, '+' + b.xp + ' XP')
-                );
-              })
             ),
             renderGoalDetails('badges')
           ),

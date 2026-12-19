@@ -10,11 +10,11 @@
   var MAX_GROUPS = 6;
 
   var STUDIO_MAP = {
-    chain: { label: 'Word Chaining', href: 'packets-chain-teach.html', learners: true, words: true, firmKey: '' },
+    chain: { label: 'Word Chaining', href: 'packets-chain-teach.html', learners: true, words: true, firmKey: 'alloflow-chain-teach-firmup/1' },
     spelling: { label: 'Spelling & Dictation', href: 'packets-spelling-teach.html', learners: true, words: true, firmKey: 'alloflow-spelling-teach-firmup/1' },
     morphology: { label: 'Morphology & Multisyllabic', href: 'packets-morphology-teach.html', learners: true, words: true, firmKey: 'alloflow-morph-teach-firmup/1' },
     vocab: { label: 'Vocabulary', href: 'packets-vocab-teach.html', learners: true, words: true, firmKey: 'alloflow-vocab-teach-firmup/1' },
-    fluency: { label: 'Fluency & Echo', href: 'packets-fluency-teach.html', learners: true, words: false, firmKey: '' },
+    fluency: { label: 'Fluency & Echo', href: 'packets-fluency-teach.html', learners: true, words: false, firmKey: 'alloflow-fluency-teach-firmup/1' },
     sentence: { label: 'Sentence Building', href: 'packets-sentence-teach.html', learners: true, words: false, firmKey: 'alloflow-sentence-teach-firmup/1' },
     math: { label: 'Math Facts', href: 'packets-math-teach.html', learners: true, words: false, firmKey: 'alloflow-math-teach-firmup/1' },
     place_value: { label: 'Place Value & Regroup', href: 'packets-place-value-teach.html', learners: true, words: false, firmKey: 'alloflow-placeval-teach-firmup/1' },
@@ -24,8 +24,17 @@
     word_problem: { label: 'Word-Problem Schemas', href: 'packets-word-problem-teach.html', learners: true, words: false, firmKey: 'alloflow-wordprob-teach-firmup/1' },
     fractions: { label: 'Fraction Comparison', href: 'packets-fraction-teach.html', learners: true, words: false, firmKey: 'alloflow-fraction-teach-firmup/1' },
     balance: { label: 'Balance-Scale Equations', href: 'packets-balance-teach.html', learners: true, words: false, firmKey: 'alloflow-balance-teach-firmup/1' },
-    math_check: { label: '1-Min Math Check', href: 'packets-check.html', learners: false, words: false, firmKey: '' },
-    orf: { label: 'Fluency Check (ORF)', href: 'packets-literacy-cbm.html', learners: false, words: false, firmKey: '' }
+    math_check: { label: '1-Min Math Check', href: 'packets-check.html', learners: true, words: false, firmKey: '' },
+    orf: { label: 'Fluency Check (ORF)', href: 'packets-literacy-cbm.html', learners: true, words: false, firmKey: '' },
+    phonics: { label: 'Phonics & Sounds Studio', href: 'packets-make.html#teach=1', learners: false, words: false, firmKey: '' },
+    sound_check: { label: 'Sound Skills Check', href: 'packets-sound-check.html', learners: false, words: false, firmKey: '' },
+    cat: { label: 'Word Reading Check', href: 'packets-cat.html', learners: false, words: false, firmKey: '' },
+    maze: { label: 'Maze Reading', href: 'packets-maze.html', learners: false, words: false, firmKey: '' },
+    read_along: { label: 'Read-Along Practice', href: 'packets-read-along.html', learners: false, words: false, firmKey: '' },
+    vocab_practice: { label: 'Vocabulary Practice', href: 'packets-vocab.html#practice-mode', learners: false, words: false, firmKey: '' },
+    choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', learners: false, words: false, firmKey: '' },
+    manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', learners: false, words: false, firmKey: '' },
+    story_trail: { label: "Wordwright's Cottage (Story Trail)", href: 'packets-story-trail.html', learners: false, words: true, firmKey: '' }
   };
 
   var PRESETS = [
@@ -308,10 +317,11 @@
     if (!info) return null;
     if (info.learners && hasCustomLearners) hashParts.push('learners=' + encodeURIComponent(learners.join(',')));
     if (info.words && Array.isArray(words) && words.length) hashParts.push('words=' + encodeURIComponent(words.join(',')));
+    var sep = info.href.indexOf('#') >= 0 ? '&' : '#';
     return {
       key: key,
       label: info.label,
-      href: hashParts.length ? (info.href + '#' + hashParts.join('&')) : info.href,
+      href: hashParts.length ? (info.href + sep + hashParts.join('&')) : info.href,
       firmKey: info.firmKey || ''
     };
   }
@@ -738,12 +748,13 @@
       return buildWeekPlanObject($('wk-title').value, parseWeekRows($('wk-rows').value));
     }
 
-    function renderGrid() {
+    function renderGrid(opts) {
       var plan = currentPlan();
       var groups = plan.groups;
       $('wk-rows-hint').textContent = groups.length
         ? (groups.length + (groups.length === 1 ? ' small group scheduled across Mon–Fri.' : ' small groups scheduled across Mon–Fri.'))
         : 'Add at least one group row using Group | Time | Code Names | Focus Words | Mon | Tue | Wed | Thu | Fri.';
+      if ((!opts || !opts.skipEditorRender) && typeof renderRowsEditor === 'function') renderRowsEditor();
 
       var filterVal = $('wk-day-filter') ? $('wk-day-filter').value : 'all';
       var dayIndices = filterVal === 'all' ? [0, 1, 2, 3, 4] : [Math.max(0, Math.min(4, Number(filterVal) || 0))];
@@ -852,6 +863,185 @@
         opt.value = pair[0];
         opt.textContent = pair[1];
         selDay.appendChild(opt);
+      });
+    }
+
+    function commitEditorGroups(groups, opts) {
+      var list = (Array.isArray(groups) ? groups : []).slice(0, MAX_GROUPS);
+      presetSel.value = '__custom__';
+      $('wk-rows').value = formatWeekRows(list);
+      renderGrid({ skipEditorRender: !!(opts && opts.skipEditorRender) });
+    }
+
+    function renderRowsEditor() {
+      var host = $('wk-rows-editor');
+      if (!host) return;
+      var groups = parseWeekRows($('wk-rows').value);
+      host.replaceChildren();
+      if (!groups.length) {
+        var empty = doc.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = 'No small groups yet. Press + Add group or choose a template above.';
+        host.appendChild(empty);
+        return;
+      }
+      var choiceKeys = QUICK_CHOICES.map(function (p) { return p[0]; });
+      groups.forEach(function (g, idx) {
+        var card = doc.createElement('div');
+        card.className = 'wk-group-edit-card';
+        card.setAttribute('data-wk-group-idx', String(idx));
+
+        var head = doc.createElement('div');
+        head.className = 'wk-group-edit-head';
+        var titleSt = doc.createElement('strong');
+        titleSt.textContent = g.label || ('Group ' + (idx + 1));
+        head.appendChild(titleSt);
+
+        var actions = doc.createElement('div');
+        actions.className = 'wk-group-edit-actions';
+        var upBtn = doc.createElement('button');
+        upBtn.type = 'button'; upBtn.className = 'btn btn-small'; upBtn.textContent = 'Up';
+        upBtn.setAttribute('aria-label', 'Move group ' + (idx + 1) + ' up');
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', function () {
+          var cur = parseWeekRows($('wk-rows').value);
+          if (idx <= 0 || idx >= cur.length) return;
+          var tmp = cur[idx - 1]; cur[idx - 1] = cur[idx]; cur[idx] = tmp;
+          commitEditorGroups(cur);
+        });
+        var dnBtn = doc.createElement('button');
+        dnBtn.type = 'button'; dnBtn.className = 'btn btn-small'; dnBtn.textContent = 'Down';
+        dnBtn.setAttribute('aria-label', 'Move group ' + (idx + 1) + ' down');
+        dnBtn.disabled = idx >= groups.length - 1;
+        dnBtn.addEventListener('click', function () {
+          var cur = parseWeekRows($('wk-rows').value);
+          if (idx < 0 || idx + 1 >= cur.length) return;
+          var tmp = cur[idx + 1]; cur[idx + 1] = cur[idx]; cur[idx] = tmp;
+          commitEditorGroups(cur);
+        });
+        var rmBtn = doc.createElement('button');
+        rmBtn.type = 'button'; rmBtn.className = 'btn btn-small'; rmBtn.textContent = 'Remove';
+        rmBtn.setAttribute('aria-label', 'Remove group ' + (idx + 1));
+        rmBtn.addEventListener('click', function () {
+          var cur = parseWeekRows($('wk-rows').value);
+          if (idx < 0 || idx >= cur.length) return;
+          cur.splice(idx, 1);
+          commitEditorGroups(cur);
+        });
+        actions.appendChild(upBtn); actions.appendChild(dnBtn); actions.appendChild(rmBtn);
+        head.appendChild(actions);
+        card.appendChild(head);
+
+        function makeField(labelText, el, key) {
+          var wrap = doc.createElement('div');
+          wrap.className = 'field';
+          var lbl = doc.createElement('label');
+          lbl.textContent = labelText;
+          var id = 'wk-g-' + idx + '-' + key;
+          el.id = id;
+          lbl.setAttribute('for', id);
+          el.setAttribute('data-wk-field', key);
+          wrap.appendChild(lbl);
+          wrap.appendChild(el);
+          return wrap;
+        }
+
+        var metaGrid = doc.createElement('div');
+        metaGrid.className = 'wk-add-grid';
+
+        var lblInp = doc.createElement('input');
+        lblInp.type = 'text'; lblInp.maxLength = 80; lblInp.value = g.label;
+        lblInp.addEventListener('input', function () {
+          var cur = parseWeekRows($('wk-rows').value);
+          if (!cur[idx]) return;
+          cur[idx].label = lblInp.value.replace(/\|/g, '-').trim() || ('Group ' + (idx + 1));
+          titleSt.textContent = cur[idx].label;
+          commitEditorGroups(cur, { skipEditorRender: true });
+        });
+
+        var timeInp = doc.createElement('input');
+        timeInp.type = 'text'; timeInp.maxLength = 40; timeInp.value = g.time;
+        timeInp.addEventListener('input', function () {
+          var cur = parseWeekRows($('wk-rows').value);
+          if (!cur[idx]) return;
+          cur[idx].time = timeInp.value.replace(/\|/g, '-').trim();
+          commitEditorGroups(cur, { skipEditorRender: true });
+        });
+
+        var codesInp = doc.createElement('input');
+        codesInp.type = 'text'; codesInp.maxLength = 160; codesInp.spellcheck = false;
+        codesInp.value = (g.learners || []).join(', ');
+        codesInp.addEventListener('input', function () {
+          var cur = parseWeekRows($('wk-rows').value);
+          if (!cur[idx]) return;
+          cur[idx].learners = parseLearners(codesInp.value);
+          commitEditorGroups(cur, { skipEditorRender: true });
+        });
+
+        var wordsInp = doc.createElement('input');
+        wordsInp.type = 'text'; wordsInp.maxLength = 160;
+        wordsInp.value = (g.words || []).join(', ');
+        wordsInp.addEventListener('input', function () {
+          var cur = parseWeekRows($('wk-rows').value);
+          if (!cur[idx]) return;
+          cur[idx].words = parseWords(wordsInp.value);
+          commitEditorGroups(cur, { skipEditorRender: true });
+        });
+
+        metaGrid.appendChild(makeField('Group name', lblInp, 'label'));
+        metaGrid.appendChild(makeField('Time slot', timeInp, 'time'));
+        metaGrid.appendChild(makeField('Code names', codesInp, 'codes'));
+        metaGrid.appendChild(makeField('Focus words', wordsInp, 'words'));
+        card.appendChild(metaGrid);
+
+        var dayGrid = doc.createElement('div');
+        dayGrid.className = 'wk-day-selects';
+        DAYS.forEach(function (dayLabel, di) {
+          var sel = doc.createElement('select');
+          var val = (g.days && g.days[di]) || '-';
+          QUICK_CHOICES.forEach(function (pair) {
+            var opt = doc.createElement('option');
+            opt.value = pair[0];
+            opt.textContent = pair[1];
+            sel.appendChild(opt);
+          });
+          if (val && choiceKeys.indexOf(val) < 0) {
+            var custom = doc.createElement('option');
+            custom.value = val;
+            custom.textContent = 'Custom: ' + val;
+            sel.appendChild(custom);
+          }
+          sel.value = val;
+          sel.addEventListener('change', function () {
+            var cur = parseWeekRows($('wk-rows').value);
+            if (!cur[idx]) return;
+            cur[idx].days = cur[idx].days ? cur[idx].days.slice(0, 5) : ['-', '-', '-', '-', '-'];
+            cur[idx].days[di] = sel.value;
+            commitEditorGroups(cur, { skipEditorRender: true });
+          });
+          dayGrid.appendChild(makeField(dayLabel, sel, 'd' + di));
+        });
+        card.appendChild(dayGrid);
+        host.appendChild(card);
+      });
+    }
+
+    if ($('wk-add-empty-group')) {
+      $('wk-add-empty-group').addEventListener('click', function () {
+        var cur = parseWeekRows($('wk-rows').value);
+        if (cur.length >= MAX_GROUPS) {
+          $('wk-status').textContent = 'Schedule already has the maximum ' + MAX_GROUPS + ' small groups. Edit or remove a group to add another.';
+          return;
+        }
+        cur.push({
+          label: 'Group ' + (cur.length + 1),
+          time: '',
+          learners: ['SmallGroup'],
+          words: [],
+          days: ['-', '-', '-', '-', '-']
+        });
+        commitEditorGroups(cur);
+        $('wk-status').textContent = 'Added Group ' + cur.length + ' to your Mon–Fri rotation.';
       });
     }
     if ($('wk-add-btn')) {
@@ -1091,11 +1281,13 @@
       var tag = tgt && tgt.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      if (k === 'escape' && doc.body.classList.contains('wk-board-mode')) { ev.preventDefault(); $('wk-board-toggle').click(); }
-      else if (k === 'b') { ev.preventDefault(); $('wk-board-toggle').click(); }
+      if (k === 'escape' && doc.body.classList.contains('wk-board-mode')) { ev.preventDefault(); $('wk-board-toggle').click(); if ($('wk-board-toggle').focus) try { $('wk-board-toggle').focus(); } catch (_) {} return; }
+      if ($('wk-disable-shortcuts') && $('wk-disable-shortcuts').checked) return;
+      if (k === 'b') { ev.preventDefault(); $('wk-board-toggle').click(); }
     });
 
-    var incoming = parseIncomingWeekHash(win && win.location ? win.location.hash : '');
+    var rawWkHash = win && win.location ? String(win.location.hash || '') : '';
+    var incoming = parseIncomingWeekHash(rawWkHash);
     if (incoming && incoming.groups.length) {
       presetSel.value = '__custom__';
       $('wk-title').value = incoming.title;
@@ -1107,6 +1299,70 @@
       }
     } else {
       applyPreset(PRESETS[0].id);
+    }
+
+    // Optional 3-step Pathway Triage (graceful no-op if module absent)
+    var wkTriageFold = $('wk-triage-fold');
+    var wkTriageHost = $('wk-triage-host');
+    var triageApi = win && win.AlloPacketDiTriage;
+    var wkTriageInit = (triageApi && typeof triageApi.parseTriageHash === 'function') ? triageApi.parseTriageHash(rawWkHash) : null;
+    if (wkTriageHost && triageApi && typeof triageApi.mountTriageTree === 'function') {
+      if (wkTriageInit && wkTriageInit.isTriage) {
+        if (wkTriageFold) wkTriageFold.open = true;
+        if (wkTriageInit.learners && wkTriageInit.learners.length && $('wk-add-codes') && !String($('wk-add-codes').value || '').trim()) {
+          $('wk-add-codes').value = wkTriageInit.learners.join(', ');
+        }
+        if (wkTriageInit.words && wkTriageInit.words.length && $('wk-add-words') && !String($('wk-add-words').value || '').trim()) {
+          $('wk-add-words').value = wkTriageInit.words.join(', ');
+        }
+        if (win && win.history && typeof win.history.replaceState === 'function' && win.location && /learners=|words=/i.test(rawWkHash)) {
+          try { win.history.replaceState(null, '', win.location.pathname + (win.location.search || '')); } catch (_) {}
+        }
+      } else if (wkTriageFold && rawWkHash.toLowerCase() === '#triage') {
+        wkTriageFold.open = true;
+      }
+      triageApi.mountTriageTree(wkTriageHost, {
+        mode: 'week',
+        defaultIntensity: 'week-5day',
+        initialSelection: wkTriageInit && wkTriageInit.isTriage ? wkTriageInit : null,
+        getLearners: function () { return $('wk-add-codes') ? $('wk-add-codes').value : ''; },
+        getWords: function () { return $('wk-add-words') ? $('wk-add-words').value : ''; },
+        onApplyWeek: function (rec) {
+          if (!rec || !Array.isArray(rec.weekDays)) return false;
+          var cur = parseWeekRows($('wk-rows').value);
+          if (cur.length >= MAX_GROUPS) {
+            if ($('wk-status')) {
+              $('wk-status').textContent = 'Schedule already has the maximum ' + MAX_GROUPS + ' small groups. Edit or remove a group to add this pathway.';
+            }
+            return false;
+          }
+          var codes = $('wk-add-codes') ? parseLearners($('wk-add-codes').value) : ['SmallGroup'];
+          var rawWords = $('wk-add-words') ? String($('wk-add-words').value || '').trim() : '';
+          var words = rawWords ? parseWords(rawWords) : (Array.isArray(rec.suggestedWords) ? rec.suggestedWords.slice() : []);
+          var newGroup = {
+            label: cleanStr(rec.groupLabel || rec.title || ('Group ' + (cur.length + 1)), 80),
+            time: $('wk-add-time') ? cleanStr($('wk-add-time').value, 40) : '',
+            learners: codes,
+            words: words,
+            days: rec.weekDays.slice(0, 5)
+          };
+          cur.push(newGroup);
+          commitEditorGroups(cur);
+          if ($('wk-status')) {
+            $('wk-status').textContent = 'Added "' + newGroup.label + '" (Mon–Fri) from Pathway Triage.';
+          }
+          var newCard = doc.querySelector('.wk-group-edit-card[data-wk-group-idx="' + (cur.length - 1) + '"] [data-wk-field="label"]');
+          if (newCard) {
+            if (typeof newCard.scrollIntoView === 'function') {
+              try { newCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+            }
+            if (typeof newCard.focus === 'function') {
+              try { newCard.focus(); } catch (_) {}
+            }
+          }
+          return true;
+        }
+      });
     }
   }
 

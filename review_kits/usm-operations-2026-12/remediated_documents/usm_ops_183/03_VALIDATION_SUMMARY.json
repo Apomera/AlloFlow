@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_183",
+  "title": "Edmund S. Muskie and the Muskie School of Public Service",
+  "shortTitle": "Edmund S. Muskie and the Muskie School of Public Service (Don Nicoll)",
+  "office": "Office of Graduate Studies / Muskie School of Public Service",
+  "pages": 5,
+  "sourceUrl": "https://usm.maine.edu/graduate-studies/wp-content/uploads/sites/307/2023/10/Muskie-article.pdf",
+  "generatedAt": "2026-12-18T23:55:12.613Z",
+  "baseline": {
+    "bytes": 3545685,
+    "compliant": false,
+    "failedRules": 11,
+    "failedChecks": 40,
+    "passedRules": 1716,
+    "passedChecks": 11034
+  },
+  "remediated": {
+    "htmlBytes": 16407,
+    "pdfBytes": 134060,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 20636,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

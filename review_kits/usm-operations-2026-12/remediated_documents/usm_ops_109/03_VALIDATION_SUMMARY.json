@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_109",
+  "title": "Transfer Map: YCCC AAS in Architectural and Engineering Design to USM BS in Technology Management",
+  "shortTitle": "YCCC AAS Architectural & Eng. Design to USM BS Tech Mgmt Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2023/11/2023-MAP-YCCC-AAS-Architectural-and-Engineering-Design-to-USM-BS-Technology-Mgmt-new-curriculum.pdf",
+  "generatedAt": "2026-12-18T21:33:19.492Z",
+  "baseline": {
+    "bytes": 355173,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 12,
+    "passedRules": 1720,
+    "passedChecks": 41016
+  },
+  "remediated": {
+    "htmlBytes": 14233,
+    "pdfBytes": 166769,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 37805,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 19,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

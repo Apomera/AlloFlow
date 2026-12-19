@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_191",
+  "title": "AACSB Continuous Improvement Review Committee (CIRC) Decision Letter (March 2, 2020)",
+  "shortTitle": "AACSB CIRC Accreditation Decision Letter (2020)",
+  "office": "USM School of Business (AACSB Accreditation)",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/school-business/wp-content/uploads/sites/187/2022/09/AACSB-CIRC-Decision-Letter-University-of-Southern-Maine.pdf",
+  "generatedAt": "2026-12-19T00:18:11.465Z",
+  "baseline": {
+    "bytes": 149514,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 28,
+    "passedRules": 1718,
+    "passedChecks": 9022
+  },
+  "remediated": {
+    "htmlBytes": 12556,
+    "pdfBytes": 109010,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 15484,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 40,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -6266,25 +6266,27 @@ window.StemLab = window.StemLab || {
                 h('text', { x: 538, y: 50, textAnchor: 'middle', fill: ctx.isContrast ? '#ffff00' : '#15803d', fontSize: 11, fontWeight: 'bold' }, vaccRate + '% vax → ' + (sirData.length ? sirData[sirData.length - 1].R.toFixed(0) : vaccRate) + '%')
               );
               } }),
-            h('div', { className: 'flex flex-wrap items-center gap-1.5', 'data-epidemic-quick-scenarios': 'true' },
-              h('span', { className: 'text-[0.6875rem] font-bold uppercase tracking-wide text-slate-600 mr-1' }, __alloT('stem.epidemic.try_scenario', 'Try regime:')),
-              [
-                { id: 'flatten', label: __alloT('stem.epidemic.regime_flatten', '📉 Flatten (R₀=2.5, 50% Vax)'), r0: 2.5, vaccRate: 50, infectPeriod: 10 },
-                { id: 'herd', label: __alloT('stem.epidemic.regime_herd', '🛡️ Herd Shield (R₀=2.5, 65% Vax)'), r0: 2.5, vaccRate: 65, infectPeriod: 10 },
-                { id: 'surge', label: __alloT('stem.epidemic.regime_surge', '🔥 Unmitigated Surge (R₀=5.0)'), r0: 5.0, vaccRate: 0, infectPeriod: 12 },
-                { id: 'sub', label: __alloT('stem.epidemic.regime_sub', '✅ Sub-Threshold (R₀=0.8)'), r0: 0.8, vaccRate: 0, infectPeriod: 8 }
-              ].map(function(sc) {
-                return h('button', {
-                  key: sc.id, type: 'button',
-                  onClick: function() { updMulti({ r0: sc.r0, vaccRate: sc.vaccRate, infectPeriod: sc.infectPeriod, hoverDay: null, sirRunNote: null, stochasticSummary: null }); },
-                  className: 'epi-preset-chip'
-                }, sc.label);
-              })
+            h('details', { 'data-epidemic-quick-scenarios': 'true', className: 'mt-1' },
+              h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold uppercase tracking-wide text-slate-600 py-0.5' }, __alloT('stem.epidemic.try_scenario', 'Try regime:') + ' (4)'),
+              h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5' },
+                [
+                  { id: 'flatten', label: __alloT('stem.epidemic.regime_flatten', '📉 Flatten (R₀=2.5, 50% Vax)'), r0: 2.5, vaccRate: 50, infectPeriod: 10 },
+                  { id: 'herd', label: __alloT('stem.epidemic.regime_herd', '🛡️ Herd Shield (R₀=2.5, 65% Vax)'), r0: 2.5, vaccRate: 65, infectPeriod: 10 },
+                  { id: 'surge', label: __alloT('stem.epidemic.regime_surge', '🔥 Unmitigated Surge (R₀=5.0)'), r0: 5.0, vaccRate: 0, infectPeriod: 12 },
+                  { id: 'sub', label: __alloT('stem.epidemic.regime_sub', '✅ Sub-Threshold (R₀=0.8)'), r0: 0.8, vaccRate: 0, infectPeriod: 8 }
+                ].map(function(sc) {
+                  return h('button', {
+                    key: sc.id, type: 'button',
+                    onClick: function() { updMulti({ r0: sc.r0, vaccRate: sc.vaccRate, infectPeriod: sc.infectPeriod, hoverDay: null, sirRunNote: null, stochasticSummary: null }); },
+                    className: 'epi-preset-chip'
+                  }, sc.label);
+                })
+              )
             )
           ),
-          h('div', { role: 'note', style: { padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(217,119,6,0.35)', color: ctx.isContrast ? '#fde68a' : '#78350f', fontSize: 11.5, lineHeight: 1.5 } },
-            h('strong', null, 'Model boundary: '),
-            'This deterministic, closed-population SIR model assumes homogeneous mixing, lasting recovery, no births or deaths, and immediate complete immunity for the vaccinated percentage. Presets are teaching estimates, not forecasts or medical guidance.'
+          h('details', { 'data-epidemic-model-boundary': 'true', role: 'note', style: { padding: '8px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(217,119,6,0.35)', color: ctx.isContrast ? '#fde68a' : '#78350f', fontSize: 11.5, lineHeight: 1.5 } },
+            h('summary', { style: { cursor: 'pointer', fontWeight: 700, listStylePosition: 'inside' } }, 'Model boundary'),
+            h('p', { style: { margin: '6px 0 0' } }, 'This deterministic, closed-population SIR model assumes homogeneous mixing, lasting recovery, no births or deaths, and immediate complete immunity for the vaccinated percentage. Presets are teaching estimates, not forecasts or medical guidance.')
           ),
           historySimulationNote && h('div', { role: 'note', className: glassCard + ' text-xs text-slate-700' }, historySimulationNote),
           // Chart

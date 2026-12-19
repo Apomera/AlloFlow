@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_181",
+  "title": "USM Add/Drop and Withdrawal Financial Adjustments Policy (Spring 2025)",
+  "shortTitle": "USM Add/Drop & Withdrawal Financial Adjustments Policy: Spring 2025",
+  "office": "Student Financial Services",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/student-financial-services/wp-content/uploads/sites/427/2024/11/2520-financial-adjustment-complete-policy.pdf",
+  "generatedAt": "2026-12-18T23:53:54.093Z",
+  "baseline": {
+    "bytes": 142500,
+    "compliant": false,
+    "failedRules": 5,
+    "failedChecks": 9,
+    "passedRules": 1722,
+    "passedChecks": 14522
+  },
+  "remediated": {
+    "htmlBytes": 14362,
+    "pdfBytes": 133605,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 30864,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 21,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 21,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

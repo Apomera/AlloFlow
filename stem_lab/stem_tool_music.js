@@ -5444,29 +5444,44 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               );
             })(),
 
-            // ── EDM Preset Bar ──
-            React.createElement("div", { className: "flex gap-1 mb-3 overflow-x-auto pb-1 bg-gradient-to-r from-slate-900 to-purple-900 rounded-xl p-2 border border-purple-500/30" },
-              React.createElement("span", { className: "text-[0.6875rem] font-bold text-purple-200 uppercase tracking-wider self-center px-1 shrink-0" }, __alloT('stem.music.presets_heading', "PRESETS")),
-              EDM_PRESETS.map(function(preset) {
-                var isActive = d.activePreset === preset.name;
-                return React.createElement("button", { type: 'button', key: preset.id, title: preset.desc,
-                  'aria-pressed': isActive,
-                  onClick: function() { applyPreset(preset); },
-                  className: "shrink-0 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all " + (isActive ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30 scale-105' : 'bg-white/10 text-purple-200 hover:bg-white/20 hover:text-white')
-                }, preset.icon + ' ' + preset.name);
-              }),
-              // Engine selector
-              React.createElement("div", { className: "shrink-0 ml-auto flex gap-1 items-center border-l border-purple-500/30 pl-2" },
-                React.createElement("span", { className: "text-[0.6875rem] text-purple-200 font-bold" }, __alloT('stem.music.engine_heading', "ENGINE:")),
-                [{ id: 'standard', label: __alloT('stem.music.wave', '\u223F Wave') }, { id: 'supersaw', label: __alloT('stem.music.super', '\u26A1 Super') }, { id: 'fm', label: __alloT('stem.music.fm', '\uD83C\uDF1F FM') }, { id: 'sub', label: __alloT('stem.music.sub', '\uD83C\uDF0A Sub') }, { id: 'pad', label: __alloT('stem.music.pad', '\u2601 Pad') }, { id: 'plucked', label: __alloT('stem.music.pluck_2', '\uD83C\uDFB8 Pluck') }].map(function(eng) {
-                  return React.createElement("button", { type: 'button', key: eng.id,
-                    'aria-pressed': (['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard') === eng.id,
-                    onClick: function() { upd('synthEngine', eng.id); upd('activePreset', null); },
-                    className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold transition-all " + ((['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard') === eng.id ? 'bg-purple-600 text-white' : 'text-purple-200 hover:text-white hover:bg-purple-500/30')
-                  }, eng.label);
-                })
-              )
-            ),
+            // ── EDM Preset Bar (progressive disclosure) ──
+            (function () {
+              var activeEngId = ['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard';
+              var engLabels = { standard: __alloT('stem.music.wave', '\u223F Wave'), supersaw: __alloT('stem.music.super', '\u26A1 Super'), fm: __alloT('stem.music.fm', '\uD83C\uDF1F FM'), sub: __alloT('stem.music.sub', '\uD83C\uDF0A Sub'), pad: __alloT('stem.music.pad', '\u2601 Pad'), plucked: __alloT('stem.music.pluck_2', '\uD83C\uDFB8 Pluck') };
+              return React.createElement("details", {
+                'data-music-preset-bar': 'true',
+                className: "mb-3 bg-gradient-to-r from-slate-900 to-purple-900 rounded-xl border border-purple-500/30"
+              },
+                React.createElement("summary", {
+                  className: "cursor-pointer select-none px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[0.6875rem] font-bold text-purple-100 list-none"
+                },
+                  React.createElement("span", { className: "uppercase tracking-wider" }, '\uD83C\uDF9B\uFE0F ' + __alloT('stem.music.presets_heading', "PRESETS") + ' & ' + __alloT('stem.music.engine_heading', "ENGINE:") + ' ' + (d.activePreset ? (d.activePreset + ' \u00B7 ') : '') + (engLabels[activeEngId] || activeEngId)),
+                  React.createElement("span", { className: "text-purple-200 normal-case" }, __alloT('stem.music.change_preset_engine', 'Change preset or synth engine \u25BE'))
+                ),
+                React.createElement("div", { className: "flex gap-1 overflow-x-auto px-2 pb-2 pt-1.5 border-t border-purple-500/30" },
+                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-purple-200 uppercase tracking-wider self-center px-1 shrink-0" }, __alloT('stem.music.presets_heading', "PRESETS")),
+                  EDM_PRESETS.map(function(preset) {
+                    var isActive = d.activePreset === preset.name;
+                    return React.createElement("button", { type: 'button', key: preset.id, title: preset.desc,
+                      'aria-pressed': isActive,
+                      onClick: function() { applyPreset(preset); },
+                      className: "shrink-0 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold transition-all " + (isActive ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30 scale-105' : 'bg-white/10 text-purple-200 hover:bg-white/20 hover:text-white')
+                    }, preset.icon + ' ' + preset.name);
+                  }),
+                  // Engine selector
+                  React.createElement("div", { className: "shrink-0 ml-auto flex gap-1 items-center border-l border-purple-500/30 pl-2" },
+                    React.createElement("span", { className: "text-[0.6875rem] text-purple-200 font-bold" }, __alloT('stem.music.engine_heading', "ENGINE:")),
+                    [{ id: 'standard', label: __alloT('stem.music.wave', '\u223F Wave') }, { id: 'supersaw', label: __alloT('stem.music.super', '\u26A1 Super') }, { id: 'fm', label: __alloT('stem.music.fm', '\uD83C\uDF1F FM') }, { id: 'sub', label: __alloT('stem.music.sub', '\uD83C\uDF0A Sub') }, { id: 'pad', label: __alloT('stem.music.pad', '\u2601 Pad') }, { id: 'plucked', label: __alloT('stem.music.pluck_2', '\uD83C\uDFB8 Pluck') }].map(function(eng) {
+                      return React.createElement("button", { type: 'button', key: eng.id,
+                        'aria-pressed': activeEngId === eng.id,
+                        onClick: function() { upd('synthEngine', eng.id); upd('activePreset', null); },
+                        className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold transition-all " + (activeEngId === eng.id ? 'bg-purple-600 text-white' : 'text-purple-200 hover:text-white hover:bg-purple-500/30')
+                      }, eng.label);
+                    })
+                  )
+                )
+              );
+            })(),
 
             // ── Oscilloscope ──
             React.createElement("div", { className: "rounded-xl overflow-hidden border-2 border-purple-300/60 bg-[#0f0a1e] mb-3 shadow-md" },
@@ -5740,46 +5755,57 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 );
               })(),
 
-              // ── Chord Buttons ──
-              React.createElement("div", { className: "mb-3" },
-                React.createElement("div", { className: "flex items-center gap-2 mb-1.5" },
-                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase" }, __alloT('stem.music.chords', "Chords")),
-                  React.createElement("select", {
-                    'aria-label': __alloT('stem.music.chord_root_note', 'Chord root note'),
-                    value: chordRoot,
-                    onChange: function (e) { upd('chordRoot', e.target.value); },
-                    className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold bg-slate-100 border-0"
-                  }, NOTE_NAMES.map(function (n) { return React.createElement("option", { key: n, value: n }, n); })),
-                  React.createElement("div", { className: "flex gap-0.5" },
-                    [0, 1, 2].map(function (inv) {
-                      return React.createElement("button", { type: 'button', key: inv,
-                        'aria-pressed': chordInversion === inv,
-                        onClick: function () { upd('chordInversion', inv); },
-                        className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold " + (chordInversion === inv ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600')
-                      }, inv === 0 ? 'Root' : inv === 1 ? '1st Inv' : '2nd Inv');
+              // ── Chord Buttons (progressive disclosure) ──
+              React.createElement("details", {
+                'data-music-chords-panel': 'true',
+                className: "mb-3 rounded-xl border border-slate-200 bg-white/80 px-3 py-2"
+              },
+                React.createElement("summary", {
+                  className: "cursor-pointer select-none flex items-center justify-between gap-2 text-[0.6875rem] font-bold text-slate-700 uppercase list-none"
+                },
+                  React.createElement("span", null, '\uD83C\uDFB6 ' + __alloT('stem.music.chords', "Chords") + ' \u00B7 ' + chordRoot + (selectedChord && _safeOwnGet(CHORDS, selectedChord, null) ? _safeOwnGet(CHORDS, selectedChord, {}).symbol : '')),
+                  React.createElement("span", { className: "normal-case text-purple-700" }, __alloT('stem.music.expand_chords', 'Chord buttons & inversions \u25BE'))
+                ),
+                React.createElement("div", { className: "mt-2 pt-2 border-t border-slate-200" },
+                  React.createElement("div", { className: "flex items-center gap-2 mb-1.5 flex-wrap" },
+                    React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-600 uppercase" }, __alloT('stem.music.chords', "Chords")),
+                    React.createElement("select", {
+                      'aria-label': __alloT('stem.music.chord_root_note', 'Chord root note'),
+                      value: chordRoot,
+                      onChange: function (e) { upd('chordRoot', e.target.value); },
+                      className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold bg-slate-100 border-0"
+                    }, NOTE_NAMES.map(function (n) { return React.createElement("option", { key: n, value: n }, n); })),
+                    React.createElement("div", { className: "flex gap-0.5" },
+                      [0, 1, 2].map(function (inv) {
+                        return React.createElement("button", { type: 'button', key: inv,
+                          'aria-pressed': chordInversion === inv,
+                          onClick: function () { upd('chordInversion', inv); },
+                          className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold " + (chordInversion === inv ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600')
+                        }, inv === 0 ? 'Root' : inv === 1 ? '1st Inv' : '2nd Inv');
+                      })
+                    ),
+                    React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.jazz_mode', "Jazz Mode"),
+                      'aria-pressed': !!jazzMode,
+                      onClick: function () { upd('jazzMode', !jazzMode); },
+                      className: "px-2 py-0.5 rounded text-[0.6875rem] font-bold ml-auto " + (jazzMode ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600')
+                    }, __alloT('stem.music.jazz_mode_2', "\uD83C\uDFB7 Jazz Mode"))
+                  ),
+                  React.createElement("div", { className: "flex flex-wrap gap-1" },
+                    (jazzMode ? ['Maj7', 'Min7', 'Dom7', 'dim7', 'Min9', 'Maj9', '9', '13', '6', 'min6'] : ['Major', 'Minor', 'Diminished', 'Augmented', 'Sus2', 'Sus4', 'Power', 'Dom7', 'Maj7', 'Min7']).map(function (chType) {
+                      var chord = CHORDS[chType]; if (!chord) return null;
+                      return React.createElement("button", { type: 'button', key: chType,
+                        'aria-pressed': selectedChord === chType,
+                        onClick: function () { upd('selectedChord', chType); playChord(chordRoot, chType, chordInversion); },
+                        className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (selectedChord === chType ? 'bg-purple-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-600')
+                      }, chordRoot + chord.symbol);
                     })
                   ),
-                  React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.jazz_mode', "Jazz Mode"),
-                    'aria-pressed': !!jazzMode,
-                    onClick: function () { upd('jazzMode', !jazzMode); },
-                    className: "px-2 py-0.5 rounded text-[0.6875rem] font-bold ml-auto " + (jazzMode ? 'bg-amber-700 text-white' : 'bg-slate-100 text-slate-600')
-                  }, __alloT('stem.music.jazz_mode_2', "\uD83C\uDFB7 Jazz Mode"))
-                ),
-                React.createElement("div", { className: "flex flex-wrap gap-1" },
-                  (jazzMode ? ['Maj7', 'Min7', 'Dom7', 'dim7', 'Min9', 'Maj9', '9', '13', '6', 'min6'] : ['Major', 'Minor', 'Diminished', 'Augmented', 'Sus2', 'Sus4', 'Power', 'Dom7', 'Maj7', 'Min7']).map(function (chType) {
-                    var chord = CHORDS[chType]; if (!chord) return null;
-                    return React.createElement("button", { type: 'button', key: chType,
-                      'aria-pressed': selectedChord === chType,
-                      onClick: function () { upd('selectedChord', chType); playChord(chordRoot, chType, chordInversion); },
-                      className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all " + (selectedChord === chType ? 'bg-purple-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-600')
-                    }, chordRoot + chord.symbol);
-                  })
-                ),
-                // Chord info badge
-                selectedChord && _safeOwnGet(CHORDS, selectedChord, null) && React.createElement("div", { className: "mt-1 px-2.5 py-1 bg-purple-50 rounded-lg text-[0.6875rem] text-purple-700" },
-                  React.createElement("span", { className: "font-bold" }, chordRoot + _safeOwnGet(CHORDS, selectedChord, {}).symbol + ": "),
-                  React.createElement("span", null, (_safeOwnGet(CHORDS, selectedChord, {}).intervals || []).map(function (i) { return NOTE_NAMES[(NOTE_NAMES.indexOf(chordRoot) + i) % 12]; }).join(' \u2022 ')),
-                  React.createElement("span", { className: "ml-2 text-purple-700 italic" }, _safeOwnGet(CHORDS, selectedChord, {}).desc || '')
+                  // Chord info badge
+                  selectedChord && _safeOwnGet(CHORDS, selectedChord, null) && React.createElement("div", { className: "mt-1 px-2.5 py-1 bg-purple-50 rounded-lg text-[0.6875rem] text-purple-700" },
+                    React.createElement("span", { className: "font-bold" }, chordRoot + _safeOwnGet(CHORDS, selectedChord, {}).symbol + ": "),
+                    React.createElement("span", null, (_safeOwnGet(CHORDS, selectedChord, {}).intervals || []).map(function (i) { return NOTE_NAMES[(NOTE_NAMES.indexOf(chordRoot) + i) % 12]; }).join(' \u2022 ')),
+                    React.createElement("span", { className: "ml-2 text-purple-700 italic" }, _safeOwnGet(CHORDS, selectedChord, {}).desc || '')
+                  )
                 )
               ),
 

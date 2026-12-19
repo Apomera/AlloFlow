@@ -381,9 +381,9 @@ function verifyDocumentRuntime() {
 }
 let mathSpeechRuntimeCache = null;
 const MATH_SPEECH_PINNED_SRI = Object.freeze({
-  'sre-assets/sre.js': 'sha384-RFEHlLg7RolVm5zsqvYvmFpV0NW1O62ov3t5grZyMEdgfyizSH9R2UuIcEFIme6q',
-  'sre-assets/temml.min.js': 'sha384-ISVKFwYYJAOKPcfkYhBVHjUVYLIiuwCEo/+yfuDsetu3KNavSmw5JEelaaIEItLj',
-  'sre-assets/Temml-Local.css': 'sha384-g7aaXcm3/LcshOWPkahv28esuvlffTucwvT79MJEaWF96iHphnpUD51XI3zWihUI',
+  'sre-assets/sre.js': 'sha384-V6pm6tmsS6X3JRrqBMUp1aiYPpyJw3PJGy2mJEyN0cQ60kQaa0gO3v2xO8XPS8YB',
+  'sre-assets/temml.min.js': 'sha384-rrgXoAeRkjyrFF8sChql+YEBo5IEpurNPomZGI9Wm2M2/ej1uTcA/K7oGIT4tae6',
+  'sre-assets/Temml-Local.css': 'sha384-wrAonPpTrJ/7uzMC8LnKSeFSXi7NiAzdpkDAI+GD2Y5mFH9JFCJdHlscsQRFVr7x',
 });
 function mathAssetContentType(relPath) {
   const low = String(relPath || '').toLowerCase();
@@ -3421,14 +3421,34 @@ function createDriver(options) {
         }
       }
     }
-    // Automatic post-remediation 3-stage Comprehensive QA pass (Stage 1 4-pillar + Stage 2 AXTree + Stage 3 Vision summary)
+    // Original-layout Matterhorn post-pass: safely patch any missing /Tabs /S, /TH /Scope,
+    // /Link /F 4, /Lang, or /DisplayDocTitle on original-layout tagged PDFs without touching streams/XMP.
+    if (runOut && typeof runOut === 'object' && runOut.taggedPdfExportMode === 'original_layout') {
+      const patchLang = (runOut.documentLanguage || (opts && opts.ocrLanguage) || 'en');
+      const applyOriginalMatterhornPatch = (b64Str) => {
+        if (typeof b64Str !== 'string' || !b64Str) return b64Str;
+        try {
+          const patched = ChromiumPdf.patchPdfMatterhornAttributes(Buffer.from(b64Str, 'base64'), { lang: patchLang });
+          if (patched && patched.modified && patched.bytes) {
+            (opts.onLog || log)('remediate: applied original-layout Matterhorn patches ' + JSON.stringify(patched.summary));
+            return patched.bytes.toString('base64');
+          }
+        } catch (_) { /* fail safe: keep original tagged PDF bytes */ }
+        return b64Str;
+      };
+      if (runOut.taggedPdfB64) runOut.taggedPdfB64 = applyOriginalMatterhornPatch(runOut.taggedPdfB64);
+      if (runOut.taggedPdfHeld && runOut.taggedPdfHeld.b64) {
+        runOut.taggedPdfHeld.b64 = applyOriginalMatterhornPatch(runOut.taggedPdfHeld.b64);
+      }
+    }
+    // Automatic post-remediation 3-stage Comprehensive QA pass (Stage 1 4-pillar + Stage 1B PDF Matterhorn + Stage 2 AXTree + Stage 3 Vision summary)
     if (runOut && typeof runOut === 'object' && opts.skipComprehensiveQa !== true) {
       const qaHtml = runOut.html || runOut.accessibleHtml || (runOut.result && runOut.result.html) || '';
       if (typeof qaHtml === 'string' && qaHtml.trim()) {
         try {
           runOut.comprehensiveQa = await ComprehensiveQa.runFullThreeStageQa({
             html: qaHtml,
-            pdfBase64: runOut.taggedPdfBase64 || undefined,
+            pdfBase64: runOut.taggedPdfB64 || runOut.taggedPdfBase64 || (runOut.taggedPdfHeld && runOut.taggedPdfHeld.b64) || undefined,
             aiVisualQa: runOut.aiVisualQa || undefined,
             skipSpeechDryRun: opts.skipSpeechDryRun === true,
             skipVisionQa: opts.skipVisionQa === true,
@@ -6086,14 +6106,30 @@ function createDriver(options) {
         }
       }
     }
-    // Automatic post-remediation 3-stage Comprehensive QA pass (Stage 1 4-pillar + Stage 2 AXTree + Stage 3 Vision summary)
+    // Original-layout Matterhorn post-pass for finalizeEdited
+    if (out && typeof out === 'object' && out.taggedPdfExportMode === 'original_layout') {
+      const applyFinPatch = (b64Str) => {
+        if (typeof b64Str !== 'string' || !b64Str) return b64Str;
+        try {
+          const patched = ChromiumPdf.patchPdfMatterhornAttributes(Buffer.from(b64Str, 'base64'), { lang: 'en' });
+          if (patched && patched.modified && patched.bytes) {
+            (o.onLog || log)('finalize: applied original-layout Matterhorn patches ' + JSON.stringify(patched.summary));
+            return patched.bytes.toString('base64');
+          }
+        } catch (_) { /* keep original tagged PDF bytes */ }
+        return b64Str;
+      };
+      if (out.taggedPdfB64) out.taggedPdfB64 = applyFinPatch(out.taggedPdfB64);
+      if (out.taggedPdfHeld && out.taggedPdfHeld.b64) out.taggedPdfHeld.b64 = applyFinPatch(out.taggedPdfHeld.b64);
+    }
+    // Automatic post-remediation 3-stage Comprehensive QA pass (Stage 1 4-pillar + Stage 1B PDF Matterhorn + Stage 2 AXTree + Stage 3 Vision summary)
     if (out && typeof out === 'object' && o.skipComprehensiveQa !== true) {
       const qaHtml = out.html || html || '';
       if (typeof qaHtml === 'string' && qaHtml.trim()) {
         try {
           out.comprehensiveQa = await ComprehensiveQa.runFullThreeStageQa({
             html: qaHtml,
-            pdfBase64: out.taggedPdfBase64 || undefined,
+            pdfBase64: out.taggedPdfB64 || out.taggedPdfBase64 || (out.taggedPdfHeld && out.taggedPdfHeld.b64) || undefined,
             aiVisualQa: out.aiVisualQa || undefined,
             skipSpeechDryRun: o.skipSpeechDryRun === true,
             skipVisionQa: o.skipVisionQa === true,
@@ -6357,6 +6393,7 @@ function createDriver(options) {
       wideTableMinCols: o.wideTableMinCols,
       includeToc: o.includeToc,
       tocMinHeadings: o.tocMinHeadings,
+      mergeSplitTables: o.mergeSplitTables !== false,
     };
     const fnSrc = AccessibleHtmlEdit.stitchRemediatedHtmlSections.toString();
     return withHtmlPage(false, async (page) => page.evaluate(({ parts: pList, opts: sOpts, src }) => {

@@ -1694,6 +1694,27 @@
       });
     }
   }
+  function syncMathStoryTrailLink(factList, titleStr) {
+    var tryEl = $('try');
+    if (!tryEl || !tryEl.parentNode) return;
+    var link = $('mp-story-trail-link');
+    var clean = Array.isArray(factList) ? factList.filter(Boolean).slice(0, 24) : [];
+    if (!clean.length) {
+      if (link) link.hidden = true;
+      return;
+    }
+    if (!link) {
+      link = el('a', 'btn', 'Open in Story Trail');
+      link.id = 'mp-story-trail-link';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('data-mp-story-trail', '1');
+      if (tryEl.nextSibling) tryEl.parentNode.insertBefore(link, tryEl.nextSibling);
+      else tryEl.parentNode.appendChild(link);
+    }
+    link.href = 'packets-story-trail.html#subject=math&title=' + encodeURIComponent(String(titleStr || 'Math Fact Practice').slice(0, 64)) + '&words=' + encodeURIComponent(clean.join(','));
+    link.hidden = false;
+  }
   function applySingleCodeName() {
     if (!built || !built.baseHtml) return;
     var single = activeSingleCode();
@@ -1773,6 +1794,7 @@
     show('view-di-script', true);
     if ($('teach-facts-live')) {
       var liveFactList = activeFacts.slice(0, 12).map(word);
+      syncMathStoryTrailLink(activeFacts.slice(0, 24).map(word), result.lesson.title || 'Math Fact Practice');
       $('teach-facts-live').href = liveFactList.length
         ? ('packets-math-teach.html#rehearse=' + encodeURIComponent(liveFactList.join(',')) + (state.learner ? ('&learner=' + encodeURIComponent(state.learner)) : ''))
         : 'packets-math-teach.html';
@@ -3298,6 +3320,56 @@
     }
   }
 
+  var MP_QUICK_RECIPES = [
+    { id: 'make-10-ccc', label: 'Make-10 Addition (CCC)', kind: 'add', setId: 'add-make-10', method: 'ccc', sub: 'Pairs that make 10, with cover, copy, compare.' },
+    { id: 'doubles-rehearsal', label: 'Doubles & Near-Doubles (Rehearsal)', kind: 'add', setId: 'add-near-doubles', method: 'rehearsal', sub: 'Near-doubles facts after the doubles and make-10 facts a student already knows.' },
+    { id: 'times-rehearsal', label: 'Times Tables: \u00d7 6 (Rehearsal)', kind: 'mul', setId: 'mul-6', method: 'rehearsal', sub: 'The \u00d7 6 table, building on the earlier tables a student already knows.' },
+    { id: 'sub-20-ccc', label: 'Subtraction Within 20 (CCC)', kind: 'sub', setId: 'sub-rest-20', method: 'ccc', sub: 'Take-away facts from 11 to 16, with cover, copy, compare.' }
+  ];
+  function mountMpQuickRecipes() {
+    var step1 = $('step-1');
+    if (!step1 || $('mp-quick-recipes')) return;
+    var anchor = step1.querySelector('fieldset');
+    var wrap = el('div', 'quick-classroom-recipes mp-quick-recipes');
+    wrap.id = 'mp-quick-recipes';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Quick-start classroom recipes');
+    wrap.appendChild(el('span', 'quick-classroom-recipes-head', 'Quick-start classroom recipes'));
+    var row = el('div', 'quick-classroom-recipes-row');
+    var status = el('p', 'hint quick-classroom-recipes-status');
+    status.id = 'mp-quick-recipes-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    var btns = [];
+    MP_QUICK_RECIPES.forEach(function (rec) {
+      if (!setRow(rec.setId) || METHOD_IDS.indexOf(rec.method) < 0) return;
+      var btn = el('button', 'btn btn-small', rec.label);
+      btn.type = 'button';
+      btn.setAttribute('data-mp-recipe', rec.id);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.title = rec.sub;
+      btn.addEventListener('click', function () {
+        state.kind = rec.kind;
+        state.sets[rec.kind] = rec.setId;
+        state.method = rec.method;
+        state.recallFirst = false;
+        resetPreview(false);
+        remember();
+        setText('step-1-problem', '');
+        drawStep1();
+        btns.forEach(function (other) { other.setAttribute('aria-pressed', String(other === btn)); });
+        status.textContent = 'Loaded recipe: ' + rec.label + '. ' + rec.sub + ' Press Next to review how to practice.';
+      });
+      btns.push(btn);
+      row.appendChild(btn);
+    });
+    if (!btns.length) return;
+    wrap.appendChild(row);
+    wrap.appendChild(status);
+    if (anchor) step1.insertBefore(wrap, anchor);
+    else step1.appendChild(wrap);
+  }
+
   function wire() {
     Array.prototype.forEach.call(doc.querySelectorAll('.step-tab'), function (tab) {
       tab.addEventListener('click', function () { goTo(Number(tab.getAttribute('data-go'))); });
@@ -3319,6 +3391,7 @@
     $('back-3').addEventListener('click', function () { goTo(2); });
     $('fix-choices').addEventListener('click', function () { goTo(2); });
     $('retry').addEventListener('click', function () { makeSoon(30); });
+    mountMpQuickRecipes();
     mountQuickFactBar();
     $('f-facts').addEventListener('input', function () {
       state.facts = this.value.slice(0, MAX_TYPED);

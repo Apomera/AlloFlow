@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_165",
+  "title": "NEASC CIHE Acceptance of Fifth-Year Interim Report (November 30, 2016)",
+  "shortTitle": "NEASC CIHE Acceptance of Fifth-Year Interim Report (2016)",
+  "office": "USM Institutional Accreditation (NECHE / NEASC)",
+  "pages": 5,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_NEASC-Letter-Nov.-30-2016.pdf",
+  "generatedAt": "2026-12-18T23:38:36.257Z",
+  "baseline": {
+    "bytes": 479763,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 18,
+    "passedRules": 0,
+    "passedChecks": 18
+  },
+  "remediated": {
+    "htmlBytes": 12218,
+    "pdfBytes": 105578,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 16772,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "violationIds": [],
+      "overflowPx": 0
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

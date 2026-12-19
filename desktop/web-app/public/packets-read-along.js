@@ -6734,6 +6734,61 @@
       setText('passage-problem', '');
       sel.value = '';
     });
+    mountRaQuickRecipes(sel);
+  }
+
+  function mountRaQuickRecipes(sel) {
+    var step1 = doc.querySelector('section.sheet[aria-labelledby="text-title"]');
+    if (!step1 || $('ra-quick-recipes') || !sel) return;
+    var anchor = step1.querySelector('.field');
+    var RA_RECIPES = [
+      { id: 'g12-story', starterId: 'ra_g12_garden_seed', label: 'Gr 1–2 Short Story Read-Along', sub: 'The Garden Seed · English, sentence highlighting' },
+      { id: 'g34-science', starterId: 'ra_g23_rain_clouds', label: 'Gr 3–4 Science Passage + Comprehension', sub: 'How Rain Clouds Form · ready for check questions' },
+      { id: 'g56-info', starterId: 'ra_g68_ocean_vents', label: 'Gr 5–6 Informational Passage + Vocabulary', sub: 'Life Near Deep Ocean Vents · academic words' },
+      { id: 'el-highlight', starterId: 'ra_es_jardin_escuela', label: 'EL Read-Along with Sentence Highlighting', sub: 'El jardín de la escuela · Español + glossary' },
+    ];
+    var wrap = el('div', 'ra-quick-recipes');
+    wrap.id = 'ra-quick-recipes';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Quick-start classroom recipes');
+    var head = el('span', 'ra-quick-recipes-head', 'Quick-start classroom recipes');
+    var grid = el('div', 'ra-quick-recipes-grid');
+    var status = el('p', 'hint ra-quick-recipes-status');
+    status.id = 'ra-quick-recipes-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+
+    var btns = [];
+    RA_RECIPES.forEach(function (rec) {
+      var exists = STARTER_PASSAGES.some(function (st) { return st.id === rec.starterId; });
+      if (!exists) return;
+      var btn = el('button', 'ra-quick-btn');
+      btn.type = 'button';
+      btn.setAttribute('data-ra-recipe', rec.id);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.appendChild(el('strong', 'ra-quick-btn-title', rec.label));
+      btn.appendChild(el('span', 'ra-quick-btn-sub', rec.sub));
+      btn.addEventListener('click', function () {
+        sel.value = rec.starterId;
+        sel.dispatchEvent(new win.Event('change', { bubbles: true }));
+        if ($('f-page-mode')) {
+          $('f-page-mode').value = 'auto';
+          $('f-page-mode').dispatchEvent(new win.Event('change', { bubbles: true }));
+        }
+        btns.forEach(function (other) {
+          other.setAttribute('aria-pressed', String(other === btn));
+        });
+        status.textContent = 'Loaded recipe: ' + rec.label + '. Adjust the passage, add voice, or save your file below.';
+      });
+      btns.push(btn);
+      grid.appendChild(btn);
+    });
+    if (!btns.length) return;
+    wrap.appendChild(head);
+    wrap.appendChild(grid);
+    wrap.appendChild(status);
+    if (anchor) step1.insertBefore(wrap, anchor);
+    else step1.appendChild(wrap);
   }
 
   win.AlloPacketReadAlongPage = { state: state, starterPassages: function () { return STARTER_PASSAGES.slice(); }, reopen: reopen, importDraft: importDraft, takeHanded: takeHanded, currentReadAlongPreviewPayload: currentReadAlongPreviewPayload, downloadReadAlongDocx: downloadReadAlongDocx };

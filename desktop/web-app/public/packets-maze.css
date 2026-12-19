@@ -159,6 +159,8 @@
 }
 
 @media (forced-colors: active) {
+  .maze-quick-recipes { border: 2px solid CanvasText; }
+  .maze-quick-recipes .btn[aria-pressed="true"] { border: 2px solid Highlight; }
   .band-pill[aria-pressed="true"] { forced-color-adjust: none; border: 2px solid Highlight; background: Highlight; color: HighlightText; }
   .template-card[aria-pressed="true"],
   .maze-target-row.is-active,

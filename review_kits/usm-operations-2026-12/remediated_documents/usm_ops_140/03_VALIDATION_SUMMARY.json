@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_140",
+  "title": "2026 Commencement Complete Robing Area Map and Directory",
+  "shortTitle": "2026 Commencement Robing Area Map",
+  "office": "USM Commencement",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/commencement/wp-content/uploads/sites/247/2026/04/Complete-RobingAreaMap_2026.pdf",
+  "generatedAt": "2026-12-18T23:27:04.024Z",
+  "baseline": {
+    "bytes": 453574,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 434,
+    "passedRules": 1721,
+    "passedChecks": 1325
+  },
+  "remediated": {
+    "htmlBytes": 9610,
+    "pdfBytes": 108861,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 24233,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 39,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

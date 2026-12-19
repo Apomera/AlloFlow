@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T09:41:10.342Z",
+  "generatedAt": "2026-12-18T23:35:38.645Z",
   "toolCount": 72,
   "themesAudited": [
     "light",
@@ -25,7 +25,7 @@
     {
       "id": "advocacy",
       "label": "Self-Advocacy Workshop",
-      "renderedBytes": 422848,
+      "renderedBytes": 422752,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -33,7 +33,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 140952,
+          "renderedBytes": 140920,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -42,7 +42,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 140952,
+          "renderedBytes": 140920,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -51,7 +51,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 140944,
+          "renderedBytes": 140912,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,

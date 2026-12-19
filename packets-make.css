@@ -509,3 +509,117 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
     border-inline-start: 3px solid Highlight;
   }
 }
+
+/* 2026-12-18: Quick-start classroom recipes strip on Phonics Maker Step 1 & WCAG 2.1.4 shortcut toggle for teach studios. */
+.quick-classroom-recipes {
+  margin: 0.75rem 0 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 10px;
+  background: var(--soft, #e8f3ef);
+}
+.quick-classroom-recipes-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+.quick-classroom-recipes-head {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.make-simple-toggle[aria-pressed="true"] {
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent, #ffffff);
+  font-weight: 700;
+}
+main.make-simple-view #more-help-modes,
+main.make-simple-view #more-1,
+main.make-simple-view #about-levels,
+main.make-simple-view #more-2,
+main.make-simple-view #stage-other,
+main.make-simple-view #pick-out-box,
+main.make-simple-view #l1-sound-lens,
+main.make-simple-view #glossary-fold,
+main.make-simple-view #ws-item-editor,
+main.make-simple-view #follow-ups-fold,
+main.make-simple-view #more-3,
+main.make-simple-view #paper-more,
+main.make-simple-view #station-bilingual-fold {
+  display: none;
+}
+.quick-classroom-recipes-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.quick-classroom-recipes-row .btn[aria-pressed="true"] {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.quick-classroom-recipes-row .btn:focus-visible,
+.make-simple-toggle:focus-visible,
+.studio-shortcut-opt input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.quick-classroom-recipes-status {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+}
+.studio-shortcut-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-inline-start: 0.25rem;
+}
+@media (forced-colors: active) {
+  .quick-classroom-recipes { border: 2px solid CanvasText; }
+  .quick-classroom-recipes-row .btn[aria-pressed="true"],
+  .make-simple-toggle[aria-pressed="true"] { border: 2px solid Highlight; }
+}
+/* Quick-start recipe strips on Math Fact Practice, Vocabulary and Maze (2026-12-18) share the strip look above. */
+#mp-quick-recipes, #vocab-quick-recipes, #maze-quick-recipes { margin: 0.75rem 0 1rem; }
+#mp-quick-recipes .quick-classroom-recipes-row .btn,
+#vocab-quick-recipes .quick-classroom-recipes-row .btn,
+#maze-quick-recipes .quick-classroom-recipes-row .btn { min-height: 2.75rem; }
+/* 1-page printable DI contrast script & saved builder presets toolbar (2026-12-18). */
+.di-builder-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.55rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border, #d0d7de);
+}
+.di-builder-extras input[type="text"],
+.di-builder-extras select {
+  min-width: 9rem;
+  max-width: 14rem;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+  font-size: 0.875rem;
+}
+.di-builder-extras .btn:focus-visible,
+.di-builder-extras input:focus-visible,
+.di-builder-extras select:focus-visible {
+  outline: 3px solid var(--accent, #0b57d0);
+  outline-offset: 2px;
+}
+.di-builder-extras [role="status"] {
+  font-size: 0.85rem;
+  margin-inline-start: 0.15rem;
+}
+@media (forced-colors: active) {
+  .di-builder-extras { border-top-color: CanvasText; }
+}

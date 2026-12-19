@@ -72,7 +72,7 @@
       <li><strong>Subword Tokenization (BPE and WordPiece):</strong> Preserves frequent words intact while decomposing rare words into meaningful subwords (e.g., <code>Token</code>, <code>##ization</code>), balancing vocabulary size and OOV coverage.</li>
     </ul>
 
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Byte-Pair Encoding (BPE) Merge Trace on Training Corpus (Sennrich et al., ACL 2016; Slides 16&amp;ndash;21).">
       <table id="tab-bpe">
         <caption><strong>Table 1.</strong> Byte-Pair Encoding (BPE) Merge Trace on Training Corpus (Sennrich et al., ACL 2016; Slides 16&ndash;21).</caption>
         <thead><tr><th scope="col">Step</th><th scope="col">Most Frequent Pair</th><th scope="col">Count</th><th scope="col">Added Vocabulary Symbol</th></tr></thead>
@@ -111,7 +111,7 @@
     <h2 id="sec-5-h">5. Morphology, Inflection, Cliticization, and Finite-State Transducers (Slides 52&ndash;63)</h2>
     <p><strong>Morphology</strong> analyzes internal word structure into morphemes (stems and affixes: prefixes like <code>un-</code>, suffixes like <code>-s</code>, infixes like Tagalog <code>-um-</code>, and circumfixes like German <code>ge-...-t</code>). Words are formed through <strong>inflection</strong>, <strong>derivation</strong> (<code>computerize</code> to <code>computerization</code>), <strong>cliticization</strong>, and <strong>compounding</strong> (<code>baseball</code>, <code>desktop</code>). A <strong>Finite-State Transducer (FST)</strong> maps between surface strings and morphological lemmas/tags.</p>
 
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. Regular vs. Irregular English Verb Inflection Classes (Slide 58).">
       <table id="tab-inflection">
         <caption><strong>Table 2.</strong> Regular vs. Irregular English Verb Inflection Classes (Slide 58).</caption>
         <thead><tr><th scope="col">Form Class</th><th scope="col">Regular: walk</th><th scope="col">Regular: merge</th><th scope="col">Regular: try</th><th scope="col">Irregular: eat</th><th scope="col">Irregular: catch</th><th scope="col">Irregular: cut</th></tr></thead>
@@ -124,7 +124,7 @@
       </table>
     </div>
 
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3. Common English Clitic Forms (Slide 60).">
       <table id="tab-clitics">
         <caption><strong>Table 3.</strong> Common English Clitic Forms (Slide 60).</caption>
         <thead><tr><th scope="col">Full Form</th><th scope="col">Clitic</th><th scope="col">Full Form</th><th scope="col">Clitic</th></tr></thead>

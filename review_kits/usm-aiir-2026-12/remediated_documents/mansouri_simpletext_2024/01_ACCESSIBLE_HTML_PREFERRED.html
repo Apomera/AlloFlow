@@ -101,7 +101,7 @@
     <span class="eq-num">(1)</span>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 1. Query rewriting/expansion using LLaMA3.">
     <table id="tab-1">
       <caption><strong>Table 1.</strong> Query rewriting/expansion using LLaMA3.</caption>
       <thead>
@@ -118,7 +118,7 @@
   <h3>2.3. Experimental Results and Analysis</h3>
   <p><a href="#tab-2">Table 2</a> shows the effectiveness of our proposed models, reported by the organizers. Except for P@20, the <code>LLaMABiEncoder</code> achieves the highest effectiveness across all measures. Another aspect evaluated in Task 1 is credibility and text complexity, for which the results from our systems are shown in <a href="#tab-3">Table 3</a>.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 2. AIIR Lab systems results for CLEF 2024 SimpleText Task 1 on the test Qrels (G01.C1&amp;ndash;G10.C1 and T06&amp;ndash;T">
     <table id="tab-2">
       <caption><strong>Table 2.</strong> AIIR Lab systems results for CLEF 2024 SimpleText Task 1 on the test Qrels (G01.C1&ndash;G10.C1 and T06&ndash;T11).</caption>
       <thead>
@@ -143,7 +143,7 @@
     </table>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3. Evaluation of AIIR Lab systems for complexity and credibility in Task 1 (over all 176 queries).">
     <table id="tab-3">
       <caption><strong>Table 3.</strong> Evaluation of AIIR Lab systems for complexity and credibility in Task 1 (over all 176 queries).</caption>
       <thead>
@@ -219,7 +219,7 @@
     <li>BLEU score computed for bigrams</li>
   </ul>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 4. AIIR Lab systems results for CLEF 2024 SimpleText Task 2.">
     <table id="tab-4">
       <caption><strong>Table 4.</strong> AIIR Lab systems results for CLEF 2024 SimpleText Task 2.</caption>
       <thead>
@@ -240,7 +240,7 @@
     </table>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 5. Extracted difficult terms with their difficulty levels for sentence ID &amp;lsquo;G08.1_2972302621_1&amp;rsquo; from Si">
     <table id="tab-5">
       <caption><strong>Table 5.</strong> Extracted difficult terms with their difficulty levels for sentence ID &lsquo;G08.1_2972302621_1&rsquo; from SimpleText 2024. Letters &lsquo;d&rsquo;, &lsquo;m&rsquo;, and &lsquo;e&rsquo; show difficult, medium, and easy terms, respectively.</caption>
       <thead>
@@ -277,7 +277,7 @@
   <h3>4.1. Topic and Collection</h3>
   <p>The training data consists of a collection of parallel text passages (source and simplified versions). These simplified sentences are directly created from original scientific abstracts in the DBLP Citation Network Dataset for Computer Science, Google Scholar, and PubMed articles on Health and Medicine (all from 2023). The dataset includes 648 sentences for training and 245 sentences for testing. The simplification process involved either master&rsquo;s students in Technical Writing and Translation or a team of a computer scientist and a professional translator (native English speaker). An example of this source (original) and target (simplified) sentence pair is provided in <a href="#tab-6">Table 6</a>.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 6. Task 3.1 training data example. The source shows the input sentence, and the target is its simplified version.">
     <table id="tab-6">
       <caption><strong>Table 6.</strong> Task 3.1 training data example. The source shows the input sentence, and the target is its simplified version.</caption>
       <thead>
@@ -308,7 +308,7 @@
   <p>Task 3 results are evaluated based on several metrics, with SARI <a href="#ref-14">[14]</a> score against the human reference simplifications as the main measure. <a href="#tab-7">Table 7</a> shows our results for both Subtasks 3.1 (sentence-level) and 3.2 (abstract-level). While for Subtask 3.1, our team runs are ranked second in terms of SARI score, we achieved the highest SARI score for Subtask 3.2 between the participating teams. For the level of text complexity, the FKGL readability measure is used. Compared to the references, our models have high compression ratios and sentence splits, as LLaMA&rsquo;s outputs are lengthier. An example of this is shown in <a href="#tab-8">Table 8</a>, where our simplified version of the original input text is compared against the ground-truth for Subtask 3.1.</p>
   <p>For Subtask 3.1, all LLaMA3&rsquo;s SARI scores fell within a <span class="eq-inline" role="math" aria-label="plus or minus 0.82" data-allo-latex="\pm 0.82" data-allo-spoken="plus or minus 0.82"><math aria-label="plus or minus 0.82" alttext="plus or minus 0.82"><mrow><mo form="prefix" stretchy="false">±</mo><mn>0.82</mn></mrow></math></span> difference from one another. The SARI scores for Subtask 3.2 were similar to Subtask 3.1, in that they varied by a relatively narrow margin of <span class="eq-inline" role="math" aria-label="plus or minus 1.25" data-allo-latex="\pm 1.25" data-allo-spoken="plus or minus 1.25"><math aria-label="plus or minus 1.25" alttext="plus or minus 1.25"><mrow><mo form="prefix" stretchy="false">±</mo><mn>1.25</mn></mrow></math></span>. The original sentences have an FKGL of 13&ndash;14 corresponding to a university-level text, with the reference scores being 8.86 for Subtask 3.1 and 8.91 for Subtask 3.2. Our FKGL results for all runs in both Tasks fell within the 8.39 to 10.33 FKGL range, with our Run 1 scores being 0.47 points below for Task 3.1 and 0.16 points above for Task 3.2 compared to the reference FKGL score.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 7. AIIR Lab systems results for CLEF 2024 SimpleText Task 3.">
     <table id="tab-7">
       <caption><strong>Table 7.</strong> AIIR Lab systems results for CLEF 2024 SimpleText Task 3.</caption>
       <thead>
@@ -331,7 +331,7 @@
     </table>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 8. Our results for sentence-level simplification for sentence ID &amp;lsquo;G01.1_1552637960_1&amp;rsquo; in Subtask 3.1.">
     <table id="tab-8">
       <caption><strong>Table 8.</strong> Our results for sentence-level simplification for sentence ID &lsquo;G01.1_1552637960_1&rsquo; in Subtask 3.1.</caption>
       <thead>
@@ -387,7 +387,7 @@
   <h2 id="appendix-a-h">Appendix A. Prompts</h2>
   <p>This section shows the prompts used for SimpleText lab for the Tasks we participated in. For query rewriting/expansion and re-ranking, we used the system prompts shown in <a href="#tab-9">Table 9</a> with LLaMA3. For Task 2, <a href="#tab-10">Table 10</a> shows the system prompts that we used for Subtasks 1 and 2. <a href="#tab-11">Table 11</a> shows our prompts for fine-tuning LLaMA for Task 2. Finally, <a href="#tab-12">Table 12</a> shows our prompts for Task 3.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 9. System prompts used for query expansion and re-ranking with LLaMA3 for Task 1.">
     <table id="tab-9">
       <caption><strong>Table 9.</strong> System prompts used for query expansion and re-ranking with LLaMA3 for Task 1.</caption>
       <thead>
@@ -400,7 +400,7 @@
     </table>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 10. System prompts used for detecting difficult terms and generating definitions and explanations with LLaMA3 and">
     <table id="tab-10">
       <caption><strong>Table 10.</strong> System prompts used for detecting difficult terms and generating definitions and explanations with LLaMA3 and Mistral for Task 2.</caption>
       <thead>
@@ -416,7 +416,7 @@
     </table>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 11. System prompts used for LLaMA3-8B for Task 2 (second run). In our prompts, Human refers to human-annotated dat">
     <table id="tab-11">
       <caption><strong>Table 11.</strong> System prompts used for LLaMA3-8B for Task 2 (second run). In our prompts, Human refers to human-annotated data from the training set.</caption>
       <thead>
@@ -432,7 +432,7 @@
     </table>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Table 12. System prompts used for Task 3.">
     <table id="tab-12">
       <caption><strong>Table 12.</strong> System prompts used for Task 3.</caption>
       <thead>

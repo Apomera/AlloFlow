@@ -3262,20 +3262,22 @@
             ['physicalism', 'dualism', 'Physicalism vs Dualism (Ontology)']
           ].filter(function (p) { return availIds.indexOf(p[0]) !== -1 && availIds.indexOf(p[1]) !== -1; });
           if (!comparePresets.length) return null;
-          return h('div', { className: 'cns-preset-strip', role: 'group', 'aria-label': __alloT('stem.consciousness.quick_comparison_pairs', 'Quick comparison pairs') },
-            h('span', { className: 'cns-preset-label' }, __alloT('stem.consciousness.quick_pairs_label', 'Quick pairs:')),
-            comparePresets.map(function (pair) {
-              var active = (compareA === pair[0] && compareB === pair[1]) || (compareA === pair[1] && compareB === pair[0]);
-              return h('button', {
-                key: pair[0] + '-' + pair[1], type: 'button', 'aria-pressed': active ? 'true' : 'false',
-                onClick: function () {
-                  patchState(function (current) {
-                    return { compareA: pair[0], compareB: pair[1], compareCount: (current.compareCount || 0) + 1 };
-                  }, pair[2] + ' loaded for comparison');
-                },
-                style: { background: active ? C.accent : C.panel, color: active ? C.accentText : C.text, borderColor: active ? C.accent : C.border }
-              }, pair[2]);
-            })
+          return h('details', { 'data-consciousness-quick-pairs': 'true', className: 'cns-preset-strip' },
+            h('summary', { className: 'cns-preset-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.consciousness.quick_pairs_label', 'Quick pairs:') + ' (' + comparePresets.length + ')'),
+            h('div', { role: 'group', 'aria-label': __alloT('stem.consciousness.quick_comparison_pairs', 'Quick comparison pairs'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 } },
+              comparePresets.map(function (pair) {
+                var active = (compareA === pair[0] && compareB === pair[1]) || (compareA === pair[1] && compareB === pair[0]);
+                return h('button', {
+                  key: pair[0] + '-' + pair[1], type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                  onClick: function () {
+                    patchState(function (current) {
+                      return { compareA: pair[0], compareB: pair[1], compareCount: (current.compareCount || 0) + 1 };
+                    }, pair[2] + ' loaded for comparison');
+                  },
+                  style: { background: active ? C.accent : C.panel, color: active ? C.accentText : C.text, borderColor: active ? C.accent : C.border }
+                }, pair[2]);
+              })
+            )
           );
         })(),
         h('div', { className: 'cns-compare-pickers' },

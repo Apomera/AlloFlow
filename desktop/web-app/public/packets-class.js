@@ -1809,11 +1809,24 @@
   // Opt-in only: kept while Remember is on, removed when it is turned off.
   const MB_REMEMBER_KEY = 'alloflow-packets-mailbox/1';
   const LITE_REMEMBER_KEY = 'alloflow-packets-mailbox-lite/1';   // kept by the live turn-in section; a Lite mailbox works here too
-  const keepable = (url, token) => /^https:\/\/script\.google\.com\/\S+\/exec$/.test(url || '') && /^\S{16,200}$/.test(token || '');
+  const MAILBOX_URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+  const keepable = (url, token) => {
+    if (typeof url !== 'string' || url.length > 1024 || typeof token !== 'string' || !/^\S{16,200}$/.test(token)) return false;
+    const m = MAILBOX_URL_RE.exec(url);
+    if (!m) return false;
+    try { if (new URL(url).href !== url) return false; } catch (_) { return false; }
+    const lockMeta = doc.querySelector && doc.querySelector('meta[name="alloflow-mailbox-domain"]');
+    const lock = lockMeta ? String(lockMeta.getAttribute('content') || '').trim().toLowerCase() : '';
+    if (lock && /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(lock) && String(m[1] || '').toLowerCase() !== lock) {
+      return false;
+    }
+    return true;
+  };
+  const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
   function readRememberedMailbox() {
     for (const key of [MB_REMEMBER_KEY, LITE_REMEMBER_KEY]) {
       try {
-        const kept = JSON.parse(localStorage.getItem(key) || 'null');
+        const kept = JSON.parse(localStorage.getItem(key) || 'null', safeJsonReviver);
         if (kept && keepable(kept.url, kept.token)) return kept;
       } catch (_) { /* unreadable: try the next */ }
     }
@@ -1902,8 +1915,7 @@
     if (!$('mb-remember').checked) {
       try {
         localStorage.removeItem(MB_REMEMBER_KEY);
-        const lite = JSON.parse(localStorage.getItem(LITE_REMEMBER_KEY) || 'null');
-        if (lite && lite.url === $('endpoint').value.trim()) localStorage.removeItem(LITE_REMEMBER_KEY);
+        localStorage.removeItem(LITE_REMEMBER_KEY);
       } catch (_) {}
       say('mb-wizard-status', 'Forgotten. This computer no longer keeps your mailbox address and token.');
       return;
@@ -2532,7 +2544,7 @@
       const raw = sessionStorage.getItem(followupKey);
       sessionStorage.removeItem(followupKey);
       history.replaceState(null, '', location.pathname);
-      const fromReview = JSON.parse(raw);
+      const fromReview = JSON.parse(raw, safeJsonReviver);
       if (!fromReview || !Number.isFinite(fromReview.at) || Math.abs(Date.now() - fromReview.at) > 60000) throw Error();
       const draft = w.AlloPacketClassDraft.practice(fromReview);
       task(() => drafts.resume(draft,{fresh:fromReview.fresh}));

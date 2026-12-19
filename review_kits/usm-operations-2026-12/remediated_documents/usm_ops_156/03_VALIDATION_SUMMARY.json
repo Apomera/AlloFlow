@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_156",
+  "title": "MSW Curriculum Guide: Two-Year Advanced Standing Cohort",
+  "shortTitle": "Two-Year Advanced Standing MSW Cohort Curriculum Guide (2025)",
+  "office": "School of Social Work",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2025/07/Two-Year-Advanced-Standing-MSW-Cohort-Curriculum-Guide.pdf",
+  "generatedAt": "2026-12-18T23:27:03.829Z",
+  "baseline": {
+    "bytes": 149695,
+    "compliant": false,
+    "failedRules": 4,
+    "failedChecks": 86,
+    "passedRules": 1723,
+    "passedChecks": 8897
+  },
+  "remediated": {
+    "htmlBytes": 7809,
+    "pdfBytes": 79565,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 11154,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

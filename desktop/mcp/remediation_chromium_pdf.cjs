@@ -167,6 +167,7 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
 
   const finalized = Core.finalizeTaggedPdfBytes(preFinalizePdf, {
     title: prepared.title,
+    lang: prepared.lang,
     subject: typeof o.subject === 'string' ? o.subject : '',
     pdfuaPart,
     direction: o.direction || (Core.isRtlLanguage(prepared.lang) ? 'rtl' : undefined),

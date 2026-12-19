@@ -3651,13 +3651,15 @@
             packetImportStatus === 'imported' && h('div', { className: 'cal-import-provenance', 'data-status': packetImportProvenance || 'missing', role: 'status' }, 'Source check: ' + (packetImportSourceSummary || 'not recorded')),
             packetImportStatus && packetImportStatus !== 'imported' && h('div', { className: 'cal-import-status', 'data-error': 'true', role: 'alert' }, packetImportLabel)),
           h('section', { className: 'cal-card', 'aria-labelledby': 'cal-journey-title' },
-            h('h3', { id: 'cal-journey-title' }, 'Continue the scale journey'),
-            h('p', { className: 'cal-card-intro' }, 'Carry the same evidence outward to organs or inward to molecular structure.'),
-            h('div', { className: 'cal-actions' },
-              h('button', { type: 'button', className: 'cal-primary', onClick: goPrimaryJourney }, tissue.primaryJourney.button),
-              h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('dnaLab', 'dnaLab', { tab: 'translate', _cellAtlasGene: tissue.crossGene }, 'DNA Lab'); } }, tissue.crossGene + ' in DNA Lab'),
-              h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('cell', 'cell', { mode: 'processes', cellProcess: 'protein' }, 'Cell Simulator'); } }, 'Cell Simulator'),
-              h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('anatomy', 'anatomy', { _activeTab: 'explore' }, 'Human Anatomy Explorer'); } }, 'Anatomy')))
+            h('details', { 'data-cellatlas-journey': 'true' },
+              h('summary', { style: { cursor: 'pointer', fontWeight: 800, listStylePosition: 'inside' } }, h('span', { id: 'cal-journey-title' }, 'Continue the scale journey')),
+              h('div', { style: { marginTop: 8 } },
+                h('p', { className: 'cal-card-intro' }, 'Carry the same evidence outward to organs or inward to molecular structure.'),
+                h('div', { className: 'cal-actions' },
+                  h('button', { type: 'button', className: 'cal-primary', onClick: goPrimaryJourney }, tissue.primaryJourney.button),
+                  h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('dnaLab', 'dnaLab', { tab: 'translate', _cellAtlasGene: tissue.crossGene }, 'DNA Lab'); } }, tissue.crossGene + ' in DNA Lab'),
+                  h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('cell', 'cell', { mode: 'processes', cellProcess: 'protein' }, 'Cell Simulator'); } }, 'Cell Simulator'),
+                  h('button', { type: 'button', className: 'cal-secondary', onClick: function () { openConnected('anatomy', 'anatomy', { _activeTab: 'explore' }, 'Human Anatomy Explorer'); } }, 'Anatomy')))))
         );
       }
 
@@ -3748,8 +3750,9 @@
           })),
         view === 'map' ? renderMap() : view === 'compare' ? renderCompare() : view === 'mystery' ? renderMystery() : view === 'cross' ? renderCrossTissue() : view === 'design' ? renderDesignStudio() : renderSource(),
         h('footer', { className: 'cal-footer' },
-          h('strong', null, 'Evidence boundary: '),
-          'This classroom model uses openly documented HCA source context and curated marker relationships. Its coordinates and normalized scores are instructional representations, not raw donor measurements. Do not use it for diagnosis or individual health decisions.')
+          h('details', { 'data-cellatlas-evidence-boundary': 'true' },
+            h('summary', { style: { cursor: 'pointer', fontWeight: 700, listStylePosition: 'inside' } }, 'Evidence boundary'),
+            h('p', { style: { margin: '6px 0 0' } }, 'This classroom model uses openly documented HCA source context and curated marker relationships. Its coordinates and normalized scores are instructional representations, not raw donor measurements. Do not use it for diagnosis or individual health decisions.')))
       );
     }
   });

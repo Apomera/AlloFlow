@@ -297,14 +297,14 @@
   Cache-Control: public, max-age=31536000, immutable
 /packets*.js
   ! Cache-Control
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=0, must-revalidate
 /packets*.css
   ! Cache-Control
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=0, must-revalidate
 /packet_*.js
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=0, must-revalidate
 /word_sounds_*.js
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=0, must-revalidate
 /audio_bank/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /audio_bank*.json

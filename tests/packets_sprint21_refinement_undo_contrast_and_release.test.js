@@ -116,7 +116,7 @@ describe('Sprint 21: Dark-Mode/High-Contrast CSS Polish, Undo Last Mark (Z), Esc
     openWindows.push(vw);
     vw.TextEncoder = TextEncoder; vw.TextDecoder = TextDecoder;
     const vCtx = vDom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_vocab_bank_en.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_vocab_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_vocab_bank_en.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_vocab_teach_studio.js']) {
       vm.runInContext(read(s), vCtx, { filename: s });
     }
     vd.getElementById('vt-start').click();

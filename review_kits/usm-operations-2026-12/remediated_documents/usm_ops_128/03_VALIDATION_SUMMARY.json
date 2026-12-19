@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_128",
+  "title": "Transfer Map: CMCC AAS in Precision Machining Technology to USM BS in Technology Management",
+  "shortTitle": "CMCC AAS Precision Machining to USM BS Technology Management Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2023/10/Transfer-Map-CMCC-AAS-Precision-Machining-to-USM-BS-Technology-Mgmt-October-2023.pdf",
+  "generatedAt": "2026-12-18T23:02:42.932Z",
+  "baseline": {
+    "bytes": 273252,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 13,
+    "passedRules": 1720,
+    "passedChecks": 48377
+  },
+  "remediated": {
+    "htmlBytes": 14174,
+    "pdfBytes": 183682,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 43719,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 21,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -6,6 +6,7 @@
 // (activity: spelling_bee), and printable zero-script Elkonin student/teacher sheet.
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
 
   var FIRMUP_KIND = 'alloflow-spelling-firmup/1';
   var STORE_KEY = 'alloflow-spelling-teach-firmup/1';
@@ -67,54 +68,23 @@
 
   var GRAPHEME_RE = /(?:igh|tch|dge|eigh|ough|qu|sh|ch|th|wh|ph|ck|ng|ai|ay|ee|ea|oa|oe|oo|ou|ow|oi|oy|au|aw|ar|er|ir|or|ur|kn|wr|mb|[a-z])/gi;
 
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+  function todayIso(now) { return CORE.todayIso(now); }
 
-  function localIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-  }
+  function localIso(now) { return CORE.localIso(now); }
 
-  function escHtml(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  function escHtml(v) { return CORE.escHtml(v); }
 
-  function cleanStr(v, max) {
-    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 200);
-  }
+  function cleanStr(v, max) { return CORE.cleanStr(v, max || 200); }
 
-  function safeParseJson(raw) {
-    try {
-      return JSON.parse(String(raw || ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
-    } catch (_) {
-      return null;
-    }
-  }
+  function safeParseJson(raw) { return CORE.safeParseJson(raw); }
 
   function wordKey(word) {
     return String(word == null ? '' : word).trim().toLowerCase();
   }
 
-  function cleanCodeName(raw) {
-    var t = String(raw == null ? '' : raw);
-    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-  }
+  function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
 
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
-    var out = [];
-    for (var i = 0; i < parts.length && out.length < 6; i++) {
-      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
-    }
-    return out.length ? out : ['SmallGroup'];
-  }
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function autoSplitSoundBoxes(word) {
     var clean = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -467,12 +437,7 @@
     };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v);
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  }
+  function csvCell(v) { return CORE.csvCell(v); }
 
   function buildSpellingResultCsv(summary, opts) {
     var o = opts || {};
@@ -584,69 +549,9 @@
     return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
   }
 
-  function downloadBlob(doc, win, fileName, text, mime) {
-    var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
-    if (!url) return false;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-    return true;
-  }
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
-  function copyTextViaTextarea(doc, text) {
-    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-    var ta = doc.createElement('textarea');
-    ta.value = String(text == null ? '' : text);
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    ta.style.top = '0';
-    ta.style.opacity = '0';
-    var prev = doc.activeElement;
-    doc.body.appendChild(ta);
-    var ok = false;
-    try {
-      ta.focus();
-      ta.select();
-      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
-      ok = !!doc.execCommand('copy');
-    } catch (_) {
-      ok = false;
-    } finally {
-      if (ta.parentNode) ta.parentNode.removeChild(ta);
-      if (prev && typeof prev.focus === 'function') {
-        try { prev.focus(); } catch (_) {}
-      }
-    }
-    return ok;
-  }
-
-  function copyTextOffline(doc, win, text, onOk, onFail) {
-    var payload = String(text == null ? '' : text);
-    var fallback = function () {
-      if (copyTextViaTextarea(doc, payload)) {
-        if (typeof onOk === 'function') onOk();
-      } else if (typeof onFail === 'function') {
-        onFail();
-      }
-    };
-    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-      try {
-        var p = win.navigator.clipboard.writeText(payload);
-        if (p && typeof p.then === 'function') {
-          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
-          return;
-        }
-      } catch (_) {}
-    }
-    fallback();
-  }
+  function copyTextOffline(doc, win, text, onOk, onFail) { return CORE.copyTextOffline(doc, win, text, onOk, onFail); }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('st-start')) return;
@@ -729,6 +634,35 @@
       updateWordsHint();
     });
     $('st-words').addEventListener('input', updateWordsHint);
+
+    // Optional deterministic dictation builder (graceful no-op if AlloPacketDiBuilder absent)
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && typeof diBuilder.buildSpellingSet === 'function' && $('st-custom-builder') && $('st-gen-build') && $('st-gen-next')) {
+      var stGenSeed = 20261218;
+      var runSpellingGen = function (nextVar) {
+        if (nextVar) stGenSeed += 1;
+        var res = diBuilder.buildSpellingSet({
+          pattern: $('st-gen-pattern') ? $('st-gen-pattern').value : 'cvc-digraphs',
+          targetGraphemes: $('st-gen-targets') ? $('st-gen-targets').value : '',
+          count: $('st-gen-count') ? Math.max(4, Math.min(12, Math.round(Number($('st-gen-count').value) || 6))) : 6,
+          seed: stGenSeed
+        });
+        if (!res || !res.lines) {
+          if ($('st-gen-status')) $('st-gen-status').textContent = 'Could not build a dictation set with those filters. Try clearing target letters.';
+          return;
+        }
+        presetSel.value = '__custom__';
+        $('st-words').value = res.lines;
+        if (typeof win.Event === 'function') {
+          $('st-words').dispatchEvent(new win.Event('input', { bubbles: true }));
+        } else {
+          updateWordsHint();
+        }
+        if ($('st-gen-status')) $('st-gen-status').textContent = 'Built: ' + (res.summary || 'Custom spelling set loaded.');
+      };
+      $('st-gen-build').addEventListener('click', function () { stGenSeed = 20261218; runSpellingGen(false); });
+      $('st-gen-next').addEventListener('click', function () { runSpellingGen(true); });
+    }
 
     // Pre-fill from #learners= & #words= handoffs, clearing hash immediately
     var rawHash = win.location && win.location.hash;
@@ -1075,6 +1009,7 @@
         renderLive();
       });
     }
+    CORE.mountShortcutToggle(doc, $('st-board-toggle') && $('st-board-toggle').parentNode, { toggleId: 'st-board-toggle' });
     $('st-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('st-board-mode');
       $('st-board-toggle').setAttribute('aria-pressed', String(on));
@@ -1095,7 +1030,8 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('st-board-mode')) { ev.preventDefault(); $('st-board-toggle').click(); return; }
+      if (k === 'escape' && doc.body.classList.contains('st-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'st-board-toggle' }); return; }
+      if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'b') { ev.preventDefault(); $('st-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === 't' && ph === 'tap') { ev.preventDefault(); session.tapBox(); renderLive(); return; }
@@ -1274,28 +1210,11 @@
     }).join('\n');
   }
 
-  function buildDriveFormHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Spelling Quick Check').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Spelling Quick Check"); }
 
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Spelling Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, "Spelling Exit Ticket"); }
 
-  function buildLessonBlockHandoffHref(learners, words) {
-    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
-    var wList = (Array.isArray(words) ? words : []).map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 12);
-    var parts = ['preset=literacy_k3_20'];
-    if (lList.length) parts.push('learners=' + encodeURIComponent(lList.join(',')));
-    if (wList.length) parts.push('words=' + encodeURIComponent(wList.join(',')));
-    return 'packets-lesson-block.html#' + parts.join('&');
-  }
+  function buildLessonBlockHandoffHref(learners, words) { return CORE.buildLessonBlockHandoffHref("literacy_k3_20", learners, words); }
 
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,

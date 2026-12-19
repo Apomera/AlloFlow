@@ -426,6 +426,7 @@
     // Phones: the four filter menus sit behind one button, open whenever a filter is on.
     var refreshFilterToggle = null;
     function enhanceFilterToggle() {
+        if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
         var grid = document.querySelector('.tool-filter-grid');
         if (refreshFilterToggle) { refreshFilterToggle(); return; }
         if (!grid || grid.getAttribute('data-filter-toggle') === 'ready') return;

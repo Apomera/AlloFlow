@@ -4819,44 +4819,46 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           renderHandwashTimer(),
 
           // ─── Cross-contamination quick rules ───
-          h('div', { style: cardStyle() },
-            h('h3', { style: subheaderStyle() }, __alloT('stem.kitchenlab.cross_contamination_rules', '🚫 Cross-Contamination Rules')),
-            h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 12 } },
-              __alloT('stem.kitchenlab.pathogens_move_from_raw_meat_hands_cut', 'Pathogens move from raw meat → hands → cutting board → ready-to-eat food. The fixes are simple but easy to forget mid-cook.')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 } },
-              [
-                { icon: '🪧', rule: 'Separate cutting boards (or wash thoroughly)', detail: __alloT('stem.kitchenlab.red_board_for_raw_meat_green_for_produ', 'Red board for raw meat, green for produce. Many home kitchens skip this — it\'s the #1 home-kitchen cross-contamination source.') },
-                { icon: '🧼', rule: 'Wash hands AFTER touching raw meat', detail: __alloT('stem.kitchenlab.20_seconds_with_soap_hot_water_the_20_', '20 seconds with soap and running water, warm or cold. The 20 seconds is what dislodges the bacteria — soap alone doesn\'t.') },
-                { icon: '🧊', rule: 'Thaw meat in fridge, never on counter', detail: __alloT('stem.kitchenlab.surface_thaws_fast_bacteria_multiply_o', 'Surface thaws fast → bacteria multiply on the outside while inside is still frozen. Fridge keeps the whole thing under 40°F.') },
-                { icon: '📥', rule: 'Marinade-as-sauce: cook it first', detail: __alloT('stem.kitchenlab.marinade_that_touched_raw_meat_contain', 'Marinade that touched raw meat contains those pathogens. Boil it 1 min before using as a finishing sauce, or make extra separately.') },
-                { icon: '🧽', rule: 'Replace sponges weekly + microwave wet daily', detail: __alloT('stem.kitchenlab.damp_kitchen_sponges_harbor_more_bacte', 'Damp kitchen sponges harbor more bacteria per square cm than the toilet seat. Microwaving wet for 90 seconds sanitizes most of it.') },
-                { icon: '🌡️', rule: 'Two-hour rule', detail: __alloT('stem.kitchenlab.cooked_food_in_danger_zone_40_140_f_in', 'Cooked food in danger zone (40-140°F) → into fridge within 2 hours (1 hour if room is 90°F+).') }
-              ].map(function(r, i) {
-                return h('div', { key: i, style: { background: 'rgba(15,23,42,0.5)', borderTop: '1px solid rgba(100,116,139,0.3)', borderRight: '1px solid rgba(100,116,139,0.3)', borderBottom: '1px solid rgba(100,116,139,0.3)', borderLeft: '4px solid #dc2626', padding: '10px 12px', borderRadius: 8 } },
-                  h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 } },
-                    h('span', { style: { fontSize: 20 }, 'aria-hidden': 'true' }, r.icon),
-                    h('div', { style: { fontSize: 12, fontWeight: 700, color: '#fde68a' } }, r.rule)),
-                  h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } }, r.detail));
-              }))),
+          h('details', { 'data-kitchenlab-cross-contam': 'true', style: cardStyle() },
+            h('summary', { style: { fontSize: 14, fontWeight: 800, color: '#fde68a', cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.kitchenlab.cross_contamination_rules', '🚫 Cross-Contamination Rules') + ' (6)'),
+            h('div', { style: { marginTop: 10 } },
+              h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 12 } },
+                __alloT('stem.kitchenlab.pathogens_move_from_raw_meat_hands_cut', 'Pathogens move from raw meat → hands → cutting board → ready-to-eat food. The fixes are simple but easy to forget mid-cook.')),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 } },
+                [
+                  { icon: '🪧', rule: 'Separate cutting boards (or wash thoroughly)', detail: __alloT('stem.kitchenlab.red_board_for_raw_meat_green_for_produ', 'Red board for raw meat, green for produce. Many home kitchens skip this — it\'s the #1 home-kitchen cross-contamination source.') },
+                  { icon: '🧼', rule: 'Wash hands AFTER touching raw meat', detail: __alloT('stem.kitchenlab.20_seconds_with_soap_hot_water_the_20_', '20 seconds with soap and running water, warm or cold. The 20 seconds is what dislodges the bacteria — soap alone doesn\'t.') },
+                  { icon: '🧊', rule: 'Thaw meat in fridge, never on counter', detail: __alloT('stem.kitchenlab.surface_thaws_fast_bacteria_multiply_o', 'Surface thaws fast → bacteria multiply on the outside while inside is still frozen. Fridge keeps the whole thing under 40°F.') },
+                  { icon: '📥', rule: 'Marinade-as-sauce: cook it first', detail: __alloT('stem.kitchenlab.marinade_that_touched_raw_meat_contain', 'Marinade that touched raw meat contains those pathogens. Boil it 1 min before using as a finishing sauce, or make extra separately.') },
+                  { icon: '🧽', rule: 'Replace sponges weekly + microwave wet daily', detail: __alloT('stem.kitchenlab.damp_kitchen_sponges_harbor_more_bacte', 'Damp kitchen sponges harbor more bacteria per square cm than the toilet seat. Microwaving wet for 90 seconds sanitizes most of it.') },
+                  { icon: '🌡️', rule: 'Two-hour rule', detail: __alloT('stem.kitchenlab.cooked_food_in_danger_zone_40_140_f_in', 'Cooked food in danger zone (40-140°F) → into fridge within 2 hours (1 hour if room is 90°F+).') }
+                ].map(function(r, i) {
+                  return h('div', { key: i, style: { background: 'rgba(15,23,42,0.5)', borderTop: '1px solid rgba(100,116,139,0.3)', borderRight: '1px solid rgba(100,116,139,0.3)', borderBottom: '1px solid rgba(100,116,139,0.3)', borderLeft: '4px solid #dc2626', padding: '10px 12px', borderRadius: 8 } },
+                    h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 } },
+                      h('span', { style: { fontSize: 20 }, 'aria-hidden': 'true' }, r.icon),
+                      h('div', { style: { fontSize: 12, fontWeight: 700, color: '#fde68a' } }, r.rule)),
+                    h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } }, r.detail));
+                })))),
 
           // ─── Top 9 Allergens ───
-          h('div', { style: cardStyle() },
-            h('h3', { style: subheaderStyle() }, __alloT('stem.kitchenlab.the_top_9_allergens_fda_faster_act', '⚠️ The Top 9 Allergens (FDA + FASTER Act)')),
-            h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
-              __alloT('stem.kitchenlab.these_9_cause_90_of_all_severe_food_al', 'These 9 cause ~90% of all severe food allergic reactions in the US. Sesame was added in 2023. By law, packaged food must declare these. The "hidden in" column matters most — that\'s where surprises happen.')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
-              ALLERGENS_9.map(function(a, i) {
-                return h('div', { key: i, style: { background: 'rgba(15,23,42,0.5)', borderTop: '1px solid rgba(100,116,139,0.3)', borderRight: '1px solid rgba(100,116,139,0.3)', borderBottom: '1px solid rgba(100,116,139,0.3)', borderLeft: '4px solid #eab308', padding: '12px 14px', borderRadius: 10 } },
-                  h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 } },
-                    h('span', { style: { fontSize: 22 }, 'aria-hidden': 'true' }, a.emoji),
-                    h('div', { style: { flex: 1 } },
-                      h('div', { style: { fontSize: 13, fontWeight: 800, color: '#fde68a' } }, a.name),
-                      h('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', fontFamily: 'ui-monospace, Menlo, monospace', marginTop: 2 } },
-                        'Prevalence: ' + a.prev))),
-                  h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5, marginBottom: 6 } }, a.notes),
-                  h('div', { style: { fontSize: 10, color: '#fbbf24', lineHeight: 1.5, background: 'rgba(234,179,8,0.08)', padding: '6px 8px', borderRadius: 6 } },
-                    h('b', null, __alloT('stem.kitchenlab.hidden_in', '🕵️ Hidden in: ')), a.hiddenIn));
-              })))
+          h('details', { 'data-kitchenlab-allergens': 'true', style: cardStyle() },
+            h('summary', { style: { fontSize: 14, fontWeight: 800, color: '#fde68a', cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.kitchenlab.the_top_9_allergens_fda_faster_act', '⚠️ The Top 9 Allergens (FDA + FASTER Act)') + ' (' + ALLERGENS_9.length + ')'),
+            h('div', { style: { marginTop: 10 } },
+              h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
+                __alloT('stem.kitchenlab.these_9_cause_90_of_all_severe_food_al', 'These 9 cause ~90% of all severe food allergic reactions in the US. Sesame was added in 2023. By law, packaged food must declare these. The "hidden in" column matters most — that\'s where surprises happen.')),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
+                ALLERGENS_9.map(function(a, i) {
+                  return h('div', { key: i, style: { background: 'rgba(15,23,42,0.5)', borderTop: '1px solid rgba(100,116,139,0.3)', borderRight: '1px solid rgba(100,116,139,0.3)', borderBottom: '1px solid rgba(100,116,139,0.3)', borderLeft: '4px solid #eab308', padding: '12px 14px', borderRadius: 10 } },
+                    h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 } },
+                      h('span', { style: { fontSize: 22 }, 'aria-hidden': 'true' }, a.emoji),
+                      h('div', { style: { flex: 1 } },
+                        h('div', { style: { fontSize: 13, fontWeight: 800, color: '#fde68a' } }, a.name),
+                        h('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', fontFamily: 'ui-monospace, Menlo, monospace', marginTop: 2 } },
+                          'Prevalence: ' + a.prev))),
+                    h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5, marginBottom: 6 } }, a.notes),
+                    h('div', { style: { fontSize: 10, color: '#fbbf24', lineHeight: 1.5, background: 'rgba(234,179,8,0.08)', padding: '6px 8px', borderRadius: 6 } },
+                      h('b', null, __alloT('stem.kitchenlab.hidden_in', '🕵️ Hidden in: ')), a.hiddenIn));
+                }))))
         );
       }
 
@@ -5401,39 +5403,41 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }))))),
 
           // ─── Browning examples ───
-          h('div', { style: cardStyle() },
-            h('h3', { style: subheaderStyle() }, __alloT('stem.kitchenlab.browning_in_the_wild', '🍽️ Browning in the wild')),
-            h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
-              __alloT('stem.kitchenlab.same_chemistry_different_foods_each_ca', 'Same chemistry, different foods. Each carries its own characteristic flavor profile because amino acid + reducing sugar mixes differ.')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 } },
-              BROWNING_EXAMPLES.map(function(b, i) {
-                return h('div', { key: i,
-                  style: { background: 'rgba(15,23,42,0.5)', borderTop: '1px solid rgba(100,116,139,0.3)', borderRight: '1px solid rgba(100,116,139,0.3)', borderBottom: '1px solid rgba(100,116,139,0.3)', borderLeft: '4px solid #fb923c', borderRadius: 10, padding: '12px 14px' } },
-                  h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 } },
-                    h('span', { style: { fontSize: 24 }, 'aria-hidden': 'true' }, b.emoji),
-                    h('div', { style: { flex: 1 } },
-                      h('div', { style: { fontSize: 13, fontWeight: 800, color: '#fde68a' } }, b.food),
-                      h('div', { style: { fontSize: 10, color: '#fb923c', fontFamily: 'ui-monospace, Menlo, monospace', marginTop: 2 } },
-                        'Surface: ' + b.surfaceF))),
-                  h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55 } }, b.story));
-              }))),
+          h('details', { 'data-kitchenlab-browning-examples': 'true', style: cardStyle() },
+            h('summary', { style: { fontSize: 14, fontWeight: 800, color: '#fde68a', cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.kitchenlab.browning_in_the_wild', '🍽️ Browning in the wild') + ' (' + BROWNING_EXAMPLES.length + ')'),
+            h('div', { style: { marginTop: 10 } },
+              h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
+                __alloT('stem.kitchenlab.same_chemistry_different_foods_each_ca', 'Same chemistry, different foods. Each carries its own characteristic flavor profile because amino acid + reducing sugar mixes differ.')),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 } },
+                BROWNING_EXAMPLES.map(function(b, i) {
+                  return h('div', { key: i,
+                    style: { background: 'rgba(15,23,42,0.5)', borderTop: '1px solid rgba(100,116,139,0.3)', borderRight: '1px solid rgba(100,116,139,0.3)', borderBottom: '1px solid rgba(100,116,139,0.3)', borderLeft: '4px solid #fb923c', borderRadius: 10, padding: '12px 14px' } },
+                    h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 } },
+                      h('span', { style: { fontSize: 24 }, 'aria-hidden': 'true' }, b.emoji),
+                      h('div', { style: { flex: 1 } },
+                        h('div', { style: { fontSize: 13, fontWeight: 800, color: '#fde68a' } }, b.food),
+                        h('div', { style: { fontSize: 10, color: '#fb923c', fontFamily: 'ui-monospace, Menlo, monospace', marginTop: 2 } },
+                          'Surface: ' + b.surfaceF))),
+                    h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55 } }, b.story));
+                })))),
 
           // ─── pH effects ───
-          h('div', { style: cardStyle() },
-            h('h3', { style: subheaderStyle() }, __alloT('stem.kitchenlab.ph_effects_on_maillard', '⚗️ pH effects on Maillard')),
-            h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
-              __alloT('stem.kitchenlab.the_acidity_of_your_food_dramatically_', 'The acidity of your food dramatically changes how fast Maillard runs. This is one of the most underused kitchen "cheat codes."')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 } },
-              PH_EFFECTS.map(function(p, i) {
-                var color = i === 0 ? '#fca5a5' : i === 1 ? '#94a3b8' : i === 2 ? '#86efac' : '#a78bfa';
-                return h('div', { key: i,
-                  style: { background: 'rgba(15,23,42,0.5)', border: '1px solid ' + color + '40',
-                    borderLeft: '3px solid ' + color, padding: '12px 14px', borderRadius: 8 } },
-                  h('div', { style: { fontSize: 12, fontWeight: 700, color: color, marginBottom: 6 } }, p.ph),
-                  h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.55, marginBottom: 6 } }, p.effect),
-                  h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #fde68a)', lineHeight: 1.55, background: 'rgba(251,146,60,0.08)', padding: '6px 8px', borderRadius: 6 } },
-                    h('b', null, __alloT('stem.kitchenlab.use', '💡 Use: ')), p.use));
-              }))),
+          h('details', { 'data-kitchenlab-ph-effects': 'true', style: cardStyle() },
+            h('summary', { style: { fontSize: 14, fontWeight: 800, color: '#fde68a', cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.kitchenlab.ph_effects_on_maillard', '⚗️ pH effects on Maillard') + ' (' + PH_EFFECTS.length + ')'),
+            h('div', { style: { marginTop: 10 } },
+              h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
+                __alloT('stem.kitchenlab.the_acidity_of_your_food_dramatically_', 'The acidity of your food dramatically changes how fast Maillard runs. This is one of the most underused kitchen "cheat codes."')),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 } },
+                PH_EFFECTS.map(function(p, i) {
+                  var color = i === 0 ? '#fca5a5' : i === 1 ? '#94a3b8' : i === 2 ? '#86efac' : '#a78bfa';
+                  return h('div', { key: i,
+                    style: { background: 'rgba(15,23,42,0.5)', border: '1px solid ' + color + '40',
+                      borderLeft: '3px solid ' + color, padding: '12px 14px', borderRadius: 8 } },
+                    h('div', { style: { fontSize: 12, fontWeight: 700, color: color, marginBottom: 6 } }, p.ph),
+                    h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.55, marginBottom: 6 } }, p.effect),
+                    h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #fde68a)', lineHeight: 1.55, background: 'rgba(251,146,60,0.08)', padding: '6px 8px', borderRadius: 6 } },
+                      h('b', null, __alloT('stem.kitchenlab.use', '💡 Use: ')), p.use));
+                })))),
 
           // ─── Acrylamide warning ───
           h('div', { style: Object.assign({}, cardStyle(), { borderLeft: '4px solid #dc2626' }) },

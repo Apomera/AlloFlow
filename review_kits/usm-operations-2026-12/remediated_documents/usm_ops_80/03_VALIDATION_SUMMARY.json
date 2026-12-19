@@ -1,0 +1,66 @@
+{
+  "document": {
+    "title": "2026 Transfer Map: YCCC AAS Behavioral Health Sciences to USM BS Recreation and Leisure Studies",
+    "pathway": "York County Community College (AAS Behavioral Health Sciences) to USM (BS Recreation & Leisure Studies)",
+    "organization": "University of Southern Maine Transfer Admissions",
+    "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2026/08/2026-Transfer-Map-YCCC-AAS-Behavioral-Health-Sciences-to-BS-Recreation-Leisure-Studies.pdf",
+    "originalPages": 3
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local verification (veraPDF 1.30.2, axe-core, 2-stage QA)",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 44525,
+      "failedChecks": 108,
+      "passedRules": 1723,
+      "failedRules": 4,
+      "failedSummaries": [
+        {
+          "clause": "8.8",
+          "testNumber": 1,
+          "failedChecks": 3,
+          "description": "All destinations whose target lies within the current document shall be structure destinations"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "5",
+          "testNumber": 1,
+          "failedChecks": 1,
+          "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema"
+        },
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 103,
+          "description": "Content that is not considered real shall be an artifact"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 42080,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa320px": {
+    "violations": 0,
+    "passes": 35
+  },
+  "overflow320px": 0,
+  "comprehensiveQa": {
+    "stage1Fails": [],
+    "stage1Warns": [],
+    "stage2Findings": []
+  }
+}

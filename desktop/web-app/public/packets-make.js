@@ -6024,6 +6024,7 @@
     }
     show('save', true);
     syncWsPreteachLinks();
+    syncStoryTrailLink();
     setText('practice-now', state.helpMode === 'check' || state.helpMode === 'dynamic' ? 'Open check' : 'Practice now');
     var actionsRow = $('save') && $('save').parentNode;
     if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
@@ -6638,6 +6639,82 @@
         if (sum && typeof sum.focus === 'function') sum.focus();
       });
     }
+  }
+
+  function syncStoryTrailLink() {
+    var tryEl = $('try');
+    if (!tryEl || !tryEl.parentNode) return;
+    var link = $('make-story-trail-link');
+    var isPractice = !!(state && state.helpMode !== 'check' && state.mode !== 'probe');
+    var raw = isPractice ? ((lastManifest && lastManifest.words && Array.isArray(lastManifest.words.used) && lastManifest.words.used.length) ? lastManifest.words.used : fileWords()) : [];
+    var words = [];
+    var seen = Object.create(null);
+    (Array.isArray(raw) ? raw : []).forEach(function (w) {
+      var clean = String(w || '').trim().replace(/\s+/g, ' ');
+      var low = clean.toLowerCase();
+      if (!clean || !/^[A-Za-z][A-Za-z' -]{1,30}$/.test(clean) || seen[low] || words.length >= 24) return;
+      seen[low] = true;
+      words.push(clean);
+    });
+    if (!isPractice || !words.length) {
+      if (link) link.hidden = true;
+      return;
+    }
+    if (!link) {
+      link = el('a', 'btn', 'Open in Story Trail');
+      link.id = 'make-story-trail-link';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('data-make-story-trail', '1');
+      link.addEventListener('click', function (ev) {
+        var ho = window.AlloPacketHandoff;
+        if (!ho || typeof ho.redirectDraft !== 'function') return;
+        var st = link._storyTrailDraft;
+        if (!st) return;
+        var hasMedia = (Object.keys(st.pictures).length > 0 || Object.keys(st.audioClips).length > 0);
+        if (!hasMedia) return;
+        ev.preventDefault();
+        ho.redirectDraft({
+          kind: 'story_trail',
+          subject: 'phonics',
+          title: st.title,
+          words: st.words,
+          pictures: st.pictures,
+          audioClips: st.audioClips
+        }, 'packets-story-trail.html', true).catch(function () {
+          window.open(link.href, '_blank', 'noopener,noreferrer');
+        });
+      });
+      if (tryEl.nextSibling) tryEl.parentNode.insertBefore(link, tryEl.nextSibling);
+      else tryEl.parentNode.appendChild(link);
+    }
+    var titleStr = (built && built.title) || (state && state.title) || 'Phonics Practice';
+    var audioClips = {}, pictures = {};
+    if (lastLesson && typeof collectLessonPools === 'function') {
+      try {
+        var pools = collectLessonPools(lastLesson);
+        var audMap = (lastLesson.audio && typeof lastLesson.audio === 'object') ? lastLesson.audio : {};
+        (pools.wordAudio || []).slice(0, 24).forEach(function (entry) {
+          var uri = audMap[entry.audio];
+          if (typeof uri === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,/i.test(uri)) {
+            audioClips[String(entry.text || '').toLowerCase()] = uri;
+          }
+        });
+      } catch (_) {}
+    }
+    if (lastLesson && lastLesson.images && typeof lastLesson.images === 'object') {
+      var imgMap = lastLesson.images;
+      words.forEach(function (w) {
+        var low = w.toLowerCase();
+        var cand = imgMap[low] || imgMap[w];
+        if (typeof cand === 'string' && /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,/i.test(cand)) {
+          pictures[low] = cand;
+        }
+      });
+    }
+    link._storyTrailDraft = { title: String(titleStr).slice(0, 64), words: words, pictures: pictures, audioClips: audioClips };
+    link.href = 'packets-story-trail.html#subject=phonics&title=' + encodeURIComponent(String(titleStr).slice(0, 64)) + '&words=' + encodeURIComponent(words.join(','));
+    link.hidden = false;
   }
 
   function syncWsPreteachLinks() {
@@ -7848,6 +7925,97 @@
     Array.prototype.forEach.call(doc.querySelectorAll('#quick [data-recipe]'), function (btn) {
       btn.addEventListener('click', function () { applyRecipe(btn.getAttribute('data-recipe')); });
     });
+    // 2026-12-18: Visible 1-click Quick-start classroom recipes strip at the top of Step 1.
+    (function mountClassroomQuickRecipes() {
+      var step1 = $('step-1');
+      var quickBox = $('quick');
+      if (!step1 || !quickBox || $('make-quick-recipes')) return;
+      var CLASSROOM_RECIPES = [
+        { id: 'cvc-blending-10', label: 'K–1 CVC Blending (10 words)', base: 'blending-cvc', helpMode: 'standard', count: 10 },
+        { id: 'digraphs-dynamic-script', label: 'Gr 1–2 Digraphs Dynamic Check + Script', base: 'digraphs-blends', helpMode: 'dynamic', count: 10 },
+        { id: 'silent-e-spelling', label: 'Gr 2–3 Silent-E Spelling', base: 'spelling-practice', helpMode: 'standard', count: 10 },
+        { id: 'quick-5-word-check', label: 'Quick 5-Word Check', base: 'blending-cvc', helpMode: 'check', count: 5 },
+      ];
+      var wrap = doc.createElement('div');
+      wrap.id = 'make-quick-recipes';
+      wrap.className = 'quick-classroom-recipes';
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', 'Quick-start classroom recipes');
+      var head = doc.createElement('span');
+      head.className = 'quick-classroom-recipes-head';
+      head.textContent = 'Quick-start classroom recipes';
+      var topBar = doc.createElement('div');
+      topBar.className = 'quick-classroom-recipes-top';
+      var simpleBtn = doc.createElement('button');
+      simpleBtn.type = 'button';
+      simpleBtn.id = 'make-simple-view-toggle';
+      simpleBtn.className = 'btn btn-small make-simple-toggle';
+      simpleBtn.setAttribute('aria-pressed', 'false');
+      simpleBtn.textContent = 'Simple view: off';
+      var SIMPLE_FOLDS = [
+        'more-help-modes', 'more-1', 'about-levels', 'more-2', 'stage-other', 'pick-out-box',
+        'l1-sound-lens', 'pick-list', 'home-language-choices', 'glossary-fold', 'ws-item-editor',
+        'follow-ups-fold', 'more-3', 'paper-more', 'station-bilingual-fold', 'batch'
+      ];
+      simpleBtn.addEventListener('click', function () {
+        var mainEl = doc.querySelector('main');
+        var on = mainEl ? mainEl.classList.toggle('make-simple-view') : (simpleBtn.getAttribute('aria-pressed') !== 'true');
+        simpleBtn.setAttribute('aria-pressed', String(on));
+        simpleBtn.textContent = on ? 'Simple view: on' : 'Simple view: off';
+        if (on) {
+          SIMPLE_FOLDS.forEach(function (fid) {
+            var fold = $(fid);
+            if (fold && fold.tagName === 'DETAILS') fold.open = false;
+          });
+        }
+        status.textContent = on
+          ? 'Simple view on: showing core 3-step controls only.'
+          : 'Simple view off: showing all controls.';
+      });
+      topBar.appendChild(head);
+      topBar.appendChild(simpleBtn);
+      var row = doc.createElement('div');
+      row.className = 'quick-classroom-recipes-row';
+      var status = doc.createElement('p');
+      status.id = 'make-quick-recipes-status';
+      status.className = 'hint quick-classroom-recipes-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+
+      var buttons = [];
+      CLASSROOM_RECIPES.forEach(function (rec) {
+        var btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-small';
+        btn.setAttribute('data-class-recipe', rec.id);
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = rec.label;
+        btn.addEventListener('click', function () {
+          applyRecipe(rec.base);
+          var radio = doc.querySelector('input[name="help-mode"][value="' + rec.helpMode + '"]');
+          if (radio) {
+            radio.checked = true;
+            radio.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          var countEl = $('f-count');
+          if (countEl) {
+            countEl.value = String(rec.count);
+            countEl.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          buttons.forEach(function (other) {
+            other.setAttribute('aria-pressed', String(other === btn));
+          });
+          status.textContent = 'Applied recipe: ' + rec.label + '. Press Make this file to build, or adjust options below.';
+        });
+        buttons.push(btn);
+        row.appendChild(btn);
+      });
+
+      wrap.appendChild(topBar);
+      wrap.appendChild(row);
+      wrap.appendChild(status);
+      step1.insertBefore(wrap, quickBox);
+    })();
     wireWordList();
     $('f-title').addEventListener('input', function () {
       state.title = this.value;

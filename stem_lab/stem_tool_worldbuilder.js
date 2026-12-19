@@ -4715,11 +4715,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
             ),
             h('p', { className: 'text-xs mb-2 leading-snug', style: { color: '#e2e8f0' } }, __alloT('stem.worldbuilder.set_biome_population_tech_conflict_and', 'Set biome, population, technology, conflict, and government, then observe how the modeled world-state changes. The result updates live; record a hypothesis or pattern before writing your first scene.')),
             h('p', { className: 'text-xs mb-2.5 px-2.5 py-1.5 rounded-lg', style: { background: 'rgba(2,6,23,0.42)', border: '1px solid rgba(148,163,184,0.28)', color: '#f8fafc' } }, sm.desc),
-            h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-3' },
-              h('span', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider', style: { color: '#cbd5e1' } }, __alloT('stem.worldbuilder.quick_presets', 'Presets:')),
-              iqPresets.map(function(pr) {
-                return h('button', { key: pr.id, type: 'button', onClick: function() { setIQ(pr.patch); }, className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold', style: { background: '#0f172a', color: '#e2e8f0', border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer' } }, pr.label);
-              })
+            h('details', { 'data-worldbuilder-presets': 'true', className: 'mb-3' },
+              h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold uppercase tracking-wider', style: { color: '#cbd5e1', listStylePosition: 'inside' } }, __alloT('stem.worldbuilder.quick_presets', 'Presets:') + ' (' + iqPresets.length + ')'),
+              h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5' },
+                iqPresets.map(function(pr) {
+                  return h('button', { key: pr.id, type: 'button', onClick: function() { setIQ(pr.patch); }, className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold', style: { background: '#0f172a', color: '#e2e8f0', border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer' } }, pr.label);
+                })
+              )
             ),
             h('div', { className: 'flex gap-4 items-center mb-3 flex-wrap' },
               h('svg', { role: 'img', 'aria-label': __alloT('stem.worldbuilder.orbit_img', 'Orbit diagram'), width: 210, height: 184, viewBox: '0 0 210 184', style: { flex: '0 0 210px', maxWidth: '100%' } },

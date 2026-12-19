@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_113",
+  "title": "Name Change Form (Legal and Preferred Name)",
+  "shortTitle": "Name Change Form",
+  "office": "USM Office of Registration & Scheduling Services",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/07/Name-Change-Form-1.pdf",
+  "generatedAt": "2026-12-18T23:07:11.611Z",
+  "baseline": {
+    "bytes": 112934,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 23,
+    "passedRules": 1721,
+    "passedChecks": 5327
+  },
+  "remediated": {
+    "htmlBytes": 9522,
+    "pdfBytes": 133158,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 17485,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 39,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -5743,22 +5743,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               { id: 'full_explorer',  icon: '\uD83D\uDDFA\uFE0F', label: __alloT('stem.llm_literacy.full_explorer', 'Full explorer'), earned: allVisited, hint: __alloT('stem.llm_literacy.visit_every_section_including_the_quic', 'Visit every section, including the Quick Reference.') }
             ];
             var earnedCount = badges.filter(function(b) { return b.earned; }).length;
-            return h('div', { style: {
+            return h('details', { 'data-llmlit-badges': 'true', style: {
               marginBottom: '14px',
               padding: '12px 14px',
               background: isDark ? '#1e293b' : '#fff',
               border: '1px solid ' + COLORS.border,
               borderRadius: '12px'
             } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '6px' } },
+              h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' } },
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
                   h('span', { 'aria-hidden': 'true', style: { fontSize: '16px' } }, '\uD83C\uDFC5'),
                   h('div', { style: { fontSize: '13px', fontWeight: 800, color: COLORS.text } }, __alloT('stem.llm_literacy.badges_earned', 'Badges earned')),
                 ),
                 h('div', { style: { fontSize: '11px', fontWeight: 700, color: COLORS.subtext } },
-                  earnedCount + ' of ' + badges.length)
+                  earnedCount + ' of ' + badges.length + ' ▾')
               ),
-              h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+              h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '10px' } },
                 badges.map(function(b) {
                   return h('div', {
                     key: b.id,
@@ -6747,9 +6747,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               { id: 'temp',    glyph: '🌡️', title: __alloT('stem.llm_literacy.temperature_2', 'Temperature'),    subtitle: __alloT('stem.llm_literacy.how_far_from_the_top_pick', 'How far from the top pick'),  color: '#b45309', anchor: '#llm-lit-s1-tempcompare' },
               { id: 'output',  glyph: '🔁', title: __alloT('stem.llm_literacy.sample_repeat', 'Sample + repeat'), subtitle: __alloT('stem.llm_literacy.append_loop_until_stop', 'Append → loop until stop'),   color: '#be123c', anchor: '#llm-lit-s1-loop' }
             ];
-            return h('div', { style: Object.assign({}, cardStyle, { borderLeft: '4px solid #6366f1', background: 'linear-gradient(135deg, #eef2ff 0%, #f0f9ff 60%, #ecfeff 100%)' }) },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#4338ca', marginBottom: '10px' } }, __alloT('stem.llm_literacy.the_full_pipeline_at_a_glance', '🛤 The full pipeline at a glance')),
-              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '6px' } },
+            return h('details', { 'data-llmlit-pipeline': 'true', style: Object.assign({}, cardStyle, { borderLeft: '4px solid #6366f1', background: 'linear-gradient(135deg, #eef2ff 0%, #f0f9ff 60%, #ecfeff 100%)' }) },
+              h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#4338ca' } },
+                h('span', null, __alloT('stem.llm_literacy.the_full_pipeline_at_a_glance', '🛤 The full pipeline at a glance') + ' (6 stages)'),
+                h('span', { style: { fontSize: '11px' } }, '▾')
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '6px', marginTop: '10px' } },
                 STAGES.map(function(s, i) {
                   var isLast = i === STAGES.length - 1;
                   // Round 2: cyan/teal titles were 3.7:1 on the white chip and the number badges put

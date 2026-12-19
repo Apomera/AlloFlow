@@ -6514,15 +6514,17 @@ dataRef.current = d;
 
             // ── Probability Weights bar chart ──
 
-            React.createElement("div", {
+            React.createElement("details", {
+
+              'data-behaviorlab-weights': 'true',
 
               style: Object.assign({ background: 'rgba(30,41,59,0.55)', borderRadius: 14, padding: '14px', border: '1px solid rgba(71,85,105,0.3)' }, glass)
 
             },
 
-              React.createElement("h4", { className: "text-[0.6875rem] text-slate-200 font-bold mb-2 uppercase tracking-wider" }, __alloT('stem.behaviorlab.behavior_probability_weights', "\uD83D\uDCCA Behavior Probability Weights")),
+              React.createElement("summary", { className: "cursor-pointer select-none text-[0.6875rem] text-slate-200 font-bold uppercase tracking-wider" }, __alloT('stem.behaviorlab.behavior_probability_weights', "\uD83D\uDCCA Behavior Probability Weights")),
 
-              React.createElement("div", { className: "space-y-1" },
+              React.createElement("div", { className: "space-y-1 mt-2" },
 
                 sortedWeights.map(function (w) {
 

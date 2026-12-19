@@ -2694,16 +2694,17 @@ window.StemLab = window.StemLab || {
         return h('div', { style: Object.assign({}, cardStyle, { background: C.bg, display: 'flex', flexDirection: 'column', gap: 10 }) },
           // Starter presets + live array telemetry bar
           h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '8px 10px', borderRadius: 10, background: C.card, border: '1px solid ' + C.border } },
-            !lockDims && h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, minWidth: 0 } },
-              h('span', { style: { fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: C.sub } }, t('stem.areamodel.starter_arrays', 'Quick arrays:')),
-              arrayPresets.map(function(pr) {
-                var isCur = dims.rows === pr.r && dims.cols === pr.c && !swapped;
-                return h('button', {
-                  key: pr.tag, type: 'button', 'aria-pressed': isCur,
-                  onClick: function() { sfxClick(); upd(clearDone({ dims: { rows: pr.r, cols: pr.c }, swapped: false, highlight: { rows: 0, cols: 0 }, dimsDraft: null })); },
-                  style: presetChipStyle(isCur, false)
-                }, pr.tag);
-              })),
+            !lockDims && h('details', { 'data-areamodel-quick-arrays': 'true', style: { minWidth: 0 } },
+              h('summary', { style: { cursor: 'pointer', fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: C.sub, listStylePosition: 'inside' } }, t('stem.areamodel.starter_arrays', 'Quick arrays:') + ' (' + arrayPresets.length + ')'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 6 } },
+                arrayPresets.map(function(pr) {
+                  var isCur = dims.rows === pr.r && dims.cols === pr.c && !swapped;
+                  return h('button', {
+                    key: pr.tag, type: 'button', 'aria-pressed': isCur,
+                    onClick: function() { sfxClick(); upd(clearDone({ dims: { rows: pr.r, cols: pr.c }, swapped: false, highlight: { rows: 0, cols: 0 }, dimsDraft: null })); },
+                    style: presetChipStyle(isCur, false)
+                  }, pr.tag);
+                }))),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginLeft: 'auto' } },
               h('span', { style: { fontSize: 12, fontWeight: 800, color: C.accent, background: C.bg, border: '1px solid ' + C.border, borderRadius: 999, padding: '3px 9px', fontVariantNumeric: 'tabular-nums' } }, rows + ' × ' + cols + (hideProducts ? ' = ?' : ' = ' + (rows * cols))),
               h('span', { style: { fontSize: 11, fontWeight: 700, color: C.sub, background: C.card2, border: '1px solid ' + C.border, borderRadius: 999, padding: '3px 9px' } }, shapeWord))),

@@ -5337,20 +5337,25 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               })
             )
           ),
-          h('ol', { 'data-spaceexplorer-quickstart': 'true', className: 'grid grid-cols-1 gap-2 sm:grid-cols-3', 'aria-label': t('stem.spaceexplorer.quick_start', 'Quick start') },
-            [
-              ['1', t('stem.spaceexplorer.quick_pick', 'Pick a destination'), t('stem.spaceexplorer.quick_pick_detail', 'Mars and the Moon are beginner-friendly.')],
-              ['2', t('stem.spaceexplorer.quick_power', 'Allocate ship power'), t('stem.spaceexplorer.quick_power_detail', 'Use every pip to protect what matters next.')],
-              ['3', t('stem.spaceexplorer.quick_decide', 'Make evidence-based choices'), t('stem.spaceexplorer.quick_decide_detail', 'Survive every turn without losing oxygen or hull.')]
-            ].map(function(step) {
-              return h('li', { key: step[0], className: 'rounded-xl border border-slate-600 bg-slate-900 p-3' },
-                h('div', { className: 'flex items-center gap-2 text-xs font-bold text-white' },
-                  h('span', { className: 'flex h-7 w-7 items-center justify-center rounded-full bg-purple-700 text-white', 'aria-hidden': 'true' }, step[0]),
-                  h('span', null, step[1])
-                ),
-                h('p', { className: 'mt-1 text-xs text-slate-300' }, step[2])
-              );
-            })
+          h('details', { 'data-spaceexplorer-quickstart-panel': 'true', className: 'rounded-xl border border-slate-600 bg-slate-900/80 p-2.5' },
+            h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-slate-100' }, '🚀 ' + t('stem.spaceexplorer.quick_start', 'Quick start')),
+            h('div', { className: 'mt-2' },
+              h('ol', { 'data-spaceexplorer-quickstart': 'true', className: 'grid grid-cols-1 gap-2 sm:grid-cols-3', 'aria-label': t('stem.spaceexplorer.quick_start', 'Quick start') },
+                [
+                  ['1', t('stem.spaceexplorer.quick_pick', 'Pick a destination'), t('stem.spaceexplorer.quick_pick_detail', 'Mars and the Moon are beginner-friendly.')],
+                  ['2', t('stem.spaceexplorer.quick_power', 'Allocate ship power'), t('stem.spaceexplorer.quick_power_detail', 'Use every pip to protect what matters next.')],
+                  ['3', t('stem.spaceexplorer.quick_decide', 'Make evidence-based choices'), t('stem.spaceexplorer.quick_decide_detail', 'Survive every turn without losing oxygen or hull.')]
+                ].map(function(step) {
+                  return h('li', { key: step[0], className: 'rounded-xl border border-slate-600 bg-slate-900 p-3' },
+                    h('div', { className: 'flex items-center gap-2 text-xs font-bold text-white' },
+                      h('span', { className: 'flex h-7 w-7 items-center justify-center rounded-full bg-purple-700 text-white', 'aria-hidden': 'true' }, step[0]),
+                      h('span', null, step[1])
+                    ),
+                    h('p', { className: 'mt-1 text-xs text-slate-300' }, step[2])
+                  );
+                })
+              )
+            )
           ),
           // Header
           // \u2500\u2500 Pre-game brief: how a run works \u2500\u2500

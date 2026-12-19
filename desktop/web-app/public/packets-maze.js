@@ -476,7 +476,74 @@
     });
   }
 
+  var MAZE_QUICK_RECIPES = [
+    { id: 'g23-check', label: 'Gr 2\u20133 3-Min Check', passageId: 'g2_3_pond_helpers', mode: 'probe', untimed: false, timeMin: 3, warmup: true, sub: 'Check mode, 3 minutes, Form A, a Grades 2\u20133 passage.' },
+    { id: 'g45-check', label: 'Gr 4\u20135 3-Min Check', passageId: 'g4_5_monarch_journey', mode: 'probe', untimed: false, timeMin: 3, warmup: true, sub: 'Check mode, 3 minutes, Form A, a Grades 4\u20135 passage.' },
+    { id: 'untimed-practice', label: 'Untimed Context-Clue Practice', passageId: 'g2_3_garden_pollinators', mode: 'practice', untimed: true, timeMin: 3, warmup: true, sub: 'Practice mode with feedback, no clock, warm-up on.' },
+    { id: 'el-glossary', label: 'EL Bilingual Glossary Practice', passageId: 'g2_3_rain_snails', mode: 'practice', untimed: true, timeMin: 3, warmup: true, glossary: true, sub: 'Untimed practice with the Spanish and Arabic reading glossary pre-filled.' }
+  ];
+
+  function mountMazeQuickRecipes() {
+    var step1 = $('step-1');
+    if (!step1 || $('maze-quick-recipes') || !maze || typeof maze.passages !== 'function') return;
+    var anchor = step1.querySelector('.block');
+    var all = maze.passages();
+    var wrap = el('div', 'quick-classroom-recipes maze-quick-recipes');
+    wrap.id = 'maze-quick-recipes';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Quick-start classroom recipes');
+    wrap.appendChild(el('span', 'quick-classroom-recipes-head', 'Quick-start classroom recipes'));
+    var row = el('div', 'quick-classroom-recipes-row');
+    var status = el('p', 'hint quick-classroom-recipes-status');
+    status.id = 'maze-quick-recipes-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    var btns = [];
+    MAZE_QUICK_RECIPES.forEach(function (rec) {
+      var p = all.filter(function (x) { return x.id === rec.passageId; })[0];
+      if (!p) return;
+      var btn = el('button', 'btn btn-small', rec.label);
+      btn.type = 'button';
+      btn.setAttribute('data-maze-recipe', rec.id);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.title = rec.sub;
+      btn.addEventListener('click', function () {
+        state.passageId = p.id;
+        state.title = p.title;
+        state.passage = p.passage;
+        state.everyN = p.everyN || maze.DEFAULT_EVERY_N;
+        state.form = 'Form ' + (p.form || 'A');
+        state.overrides = {};
+        activeBlankIdx = -1;
+        state.mode = rec.mode;
+        state.untimed = !!rec.untimed;
+        state.timeMin = rec.timeMin;
+        state.includeWarmup = rec.warmup !== false;
+        if (rec.glossary) {
+          state.homeLanguages = ['es', 'ar'];
+          state.glossaryText = formatGlossaryText(MAZE_PRACTICE_GLOSSARY);
+        }
+        remember();
+        drawStep1();
+        if ($('f-glossary')) $('f-glossary').value = state.glossaryText || '';
+        if (rec.glossary) { try { drawBilingualPills(); updateSupportsSummary(); } catch (_) {} }
+        btns.forEach(function (other) { other.setAttribute('aria-pressed', String(other === btn)); });
+        var msg = 'Loaded recipe: ' + rec.label + '. ' + rec.sub + ' Press Next to review the blanks.';
+        status.textContent = msg;
+        announce(msg);
+      });
+      btns.push(btn);
+      row.appendChild(btn);
+    });
+    if (!btns.length) return;
+    wrap.appendChild(row);
+    wrap.appendChild(status);
+    if (anchor) step1.insertBefore(wrap, anchor);
+    else step1.appendChild(wrap);
+  }
+
   function drawStep1() {
+    mountMazeQuickRecipes();
     drawBandFilter();
     drawPassages();
     $('f-passage').value = state.passage || '';

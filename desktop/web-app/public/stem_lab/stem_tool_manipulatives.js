@@ -1702,23 +1702,27 @@ window.StemLab = window.StemLab || {
           role: 'group',
           'aria-label': __alloT('stem.manipulatives.starter_models_aria', 'Starter manipulative models')
         },
-          h('span', { className: 'manip-starter-label' }, __alloT('stem.manipulatives.starter_models_label', 'Quick Models:')),
-          [
-            { id: 'ms-14', label: __alloT('stem.manipulatives.starter_regroup_14', '🧱 Regroup 14 Ones'), active: manipMode === 'blocks' && b10.ones === 14 && b10.tens === 0, run: function() { upd({ mode: 'blocks', b10: { ones: 14, tens: 0, hundreds: 0, thousands: 0 }, b10Challenge: null, b10Feedback: null, b10AddMode: false, b10Addends: null }); } },
-            { id: 'ms-245', label: __alloT('stem.manipulatives.starter_build_245', '🧱 Build 245'), active: manipMode === 'blocks' && totalValue === 245, run: function() { upd({ mode: 'blocks', b10: { ones: 5, tens: 4, hundreds: 2, thousands: 0 }, b10Challenge: null, b10Feedback: null, b10AddMode: false, b10Addends: null }); } },
-            { id: 'ms-tf', label: __alloT('stem.manipulatives.starter_ten_frame', '🔟 Ten Frames'), active: manipMode === 'tenFrame', run: function() { switchMode('tenFrame'); } },
-            { id: 'ms-zp', label: __alloT('stem.manipulatives.starter_zero_pairs', '🔴 Zero Pairs'), active: manipMode === 'counters', run: function() { switchMode('counters'); } },
-            { id: 'ms-pb', label: __alloT('stem.manipulatives.starter_pattern_blocks', '⬡ Fraction Shapes'), active: manipMode === 'patternBlocks', run: function() { switchMode('patternBlocks'); } },
-            { id: 'ms-fb', label: __alloT('stem.manipulatives.starter_frac_bars', '▭ Fraction Bars'), active: manipMode === 'fracBars', run: function() { switchMode('fracBars'); } }
-          ].map(function(st) {
-            return h('button', {
-              key: st.id,
-              type: 'button',
-              className: 'manip-starter-chip',
-              'aria-pressed': st.active ? 'true' : 'false',
-              onClick: function() { if (soundEnabled) sfxClick(); st.run(); }
-            }, st.label);
-          })
+          h('details', { 'data-manipulatives-quick-models': 'true', style: { width: '100%' } },
+            h('summary', { className: 'manip-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.manipulatives.starter_models_label', 'Quick Models:') + ' (6)'),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+              [
+                { id: 'ms-14', label: __alloT('stem.manipulatives.starter_regroup_14', '🧱 Regroup 14 Ones'), active: manipMode === 'blocks' && b10.ones === 14 && b10.tens === 0, run: function() { upd({ mode: 'blocks', b10: { ones: 14, tens: 0, hundreds: 0, thousands: 0 }, b10Challenge: null, b10Feedback: null, b10AddMode: false, b10Addends: null }); } },
+                { id: 'ms-245', label: __alloT('stem.manipulatives.starter_build_245', '🧱 Build 245'), active: manipMode === 'blocks' && totalValue === 245, run: function() { upd({ mode: 'blocks', b10: { ones: 5, tens: 4, hundreds: 2, thousands: 0 }, b10Challenge: null, b10Feedback: null, b10AddMode: false, b10Addends: null }); } },
+                { id: 'ms-tf', label: __alloT('stem.manipulatives.starter_ten_frame', '🔟 Ten Frames'), active: manipMode === 'tenFrame', run: function() { switchMode('tenFrame'); } },
+                { id: 'ms-zp', label: __alloT('stem.manipulatives.starter_zero_pairs', '🔴 Zero Pairs'), active: manipMode === 'counters', run: function() { switchMode('counters'); } },
+                { id: 'ms-pb', label: __alloT('stem.manipulatives.starter_pattern_blocks', '⬡ Fraction Shapes'), active: manipMode === 'patternBlocks', run: function() { switchMode('patternBlocks'); } },
+                { id: 'ms-fb', label: __alloT('stem.manipulatives.starter_frac_bars', '▭ Fraction Bars'), active: manipMode === 'fracBars', run: function() { switchMode('fracBars'); } }
+              ].map(function(st) {
+                return h('button', {
+                  key: st.id,
+                  type: 'button',
+                  className: 'manip-starter-chip',
+                  'aria-pressed': st.active ? 'true' : 'false',
+                  onClick: function() { if (soundEnabled) sfxClick(); st.run(); }
+                }, st.label);
+              })
+            )
+          )
         ),
 
         // ── Topic-accent hero band per mode ──
@@ -6565,18 +6569,22 @@ window.StemLab = window.StemLab || {
               __alloT('stem.manipulatives.an_open_source_learning_platform_for_k', ', an open-source learning platform for K-12 classrooms. '),
               __alloT('stem.manipulatives.alloflow_is_licensed_under_agpl_v3', 'AlloFlow is licensed under AGPL v3.')
             ),
-            h('h4', { className: 'font-bold mt-3' }, __alloT('stem.manipulatives.sources_credits', 'Sources & credits')),
-            h('ul', { className: 'list-disc pl-5 space-y-1' },
-              h('li', null, __alloT('stem.manipulatives.pedagogy_bruner_1966_witzel_mercer_mil', 'Pedagogy: Bruner (1966), Witzel/Mercer/Miller (2003 meta-analysis), Carbonneau/Marley/Selig (2013 meta-analysis).')),
-              h('li', null, __alloT('stem.manipulatives.manipulatives_montessori_golden_beads_', 'Manipulatives: Montessori (Golden Beads), Cuisenaire (1952), Gattegno (Geoboard), Singapore Math (Number Bonds).')),
-              h('li', null, __alloT('stem.manipulatives.standards_common_core_state_standards_', 'Standards: Common Core State Standards for Mathematics, K-7.')),
-              h('li', null, __alloT('stem.manipulatives.accessibility_wcag_2_1_aa_okabe_ito_cb', 'Accessibility: WCAG 2.1 AA. Okabe-Ito CB-safe palette.')),
-              h('li', null, __alloT('stem.manipulatives.audio_web_audio_api_for_sound_effects_', 'Audio: Web Audio API for sound effects, fully togglable.'))
+            h('details', { 'data-manipulatives-sources': 'true', className: 'mt-3' },
+              h('summary', { className: 'cursor-pointer select-none font-bold', style: { listStylePosition: 'inside' } }, __alloT('stem.manipulatives.sources_credits', 'Sources & credits')),
+              h('ul', { className: 'list-disc pl-5 space-y-1 mt-2' },
+                h('li', null, __alloT('stem.manipulatives.pedagogy_bruner_1966_witzel_mercer_mil', 'Pedagogy: Bruner (1966), Witzel/Mercer/Miller (2003 meta-analysis), Carbonneau/Marley/Selig (2013 meta-analysis).')),
+                h('li', null, __alloT('stem.manipulatives.manipulatives_montessori_golden_beads_', 'Manipulatives: Montessori (Golden Beads), Cuisenaire (1952), Gattegno (Geoboard), Singapore Math (Number Bonds).')),
+                h('li', null, __alloT('stem.manipulatives.standards_common_core_state_standards_', 'Standards: Common Core State Standards for Mathematics, K-7.')),
+                h('li', null, __alloT('stem.manipulatives.accessibility_wcag_2_1_aa_okabe_ito_cb', 'Accessibility: WCAG 2.1 AA. Okabe-Ito CB-safe palette.')),
+                h('li', null, __alloT('stem.manipulatives.audio_web_audio_api_for_sound_effects_', 'Audio: Web Audio API for sound effects, fully togglable.'))
+              )
             ),
-            h('h4', { className: 'font-bold mt-3' }, __alloT('stem.manipulatives.privacy', 'Privacy')),
-            h('p', null,
-              __alloT('stem.manipulatives.all_state_lives_in_your_browser_no_dat', 'All state lives in your browser. No data is sent anywhere unless you explicitly export. '),
-              __alloT('stem.manipulatives.browser_storage_is_per_device_clearing', 'Browser storage is per-device — clearing site data resets progress.')
+            h('details', { 'data-manipulatives-privacy': 'true', className: 'mt-2' },
+              h('summary', { className: 'cursor-pointer select-none font-bold', style: { listStylePosition: 'inside' } }, __alloT('stem.manipulatives.privacy', 'Privacy')),
+              h('p', { className: 'mt-1' },
+                __alloT('stem.manipulatives.all_state_lives_in_your_browser_no_dat', 'All state lives in your browser. No data is sent anywhere unless you explicitly export. '),
+                __alloT('stem.manipulatives.browser_storage_is_per_device_clearing', 'Browser storage is per-device — clearing site data resets progress.')
+              )
             )
           )
         );

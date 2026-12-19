@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_162",
+  "folder": "usm_ops_162",
+  "title": "ASWB Licensure Examination School Pass/Fail Summary Report: University of Southern Maine (2014 to 2018)",
+  "shortTitle": "ASWB Exam Pass Rate Data (USM 2014-2018)",
+  "office": "USM School of Social Work",
+  "pages": 5,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2022/09/ASWB-Exam-Pass-Rate-Data_USM.pdf",
+  "sourceLabel": "ASWB School Pass/Fail Summary Report for USM (PDF)",
+  "generatedAt": "2026-12-18T23:29:19.337Z",
+  "baseline": {
+    "bytes": 546416,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 11,
+    "passedRules": 1720,
+    "passedChecks": 11
+  },
+  "remediated": {
+    "htmlBytes": 13902,
+    "pdfBytes": 176829,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 34194,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

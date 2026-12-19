@@ -3295,27 +3295,38 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             )
           ),
 
-          // Quick-Start Guided Chips
-          h('div', {
+          // Quick-Start Guided Chips (progressive disclosure)
+          h('details', {
+            'data-papertrail-quick-start': 'true',
             className: 'allo-pt-surface',
             style: {
-              display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
               padding: '10px 12px', borderRadius: 12, marginBottom: 14,
               background: pal.panelAlt, border: '1px solid ' + pal.borderSoft
             }
           },
-            h('span', { style: { fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: pal.accent } },
-              __alloT('stem.paperTrail.quick_start', 'Quick Start:')),
-            starters.map(function(starter, i) {
-              return h('button', {
-                key: i, type: 'button', onClick: starter.action,
-                className: 'allo-pt-surface',
-                style: {
-                  fontSize: 12, fontWeight: 700, padding: '6px 10px', borderRadius: 999, minHeight: 32,
-                  background: pal.panel, border: '1px solid ' + pal.border, color: pal.textStrong, cursor: 'pointer'
-                }
-              }, starter.label + ' →');
-            })
+            h('summary', {
+              style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: pal.accent }
+            },
+              h('span', null, '⚡ ' + __alloT('stem.paperTrail.quick_start', 'Quick Start') + ' (' + starters.length + ' guided paths)'),
+              h('span', { style: { fontWeight: 700, textTransform: 'none', color: pal.muted } }, '▾')
+            ),
+            h('div', {
+              style: {
+                display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
+                marginTop: 8, paddingTop: 8, borderTop: '1px solid ' + pal.borderSoft
+              }
+            },
+              starters.map(function(starter, i) {
+                return h('button', {
+                  key: i, type: 'button', onClick: starter.action,
+                  className: 'allo-pt-surface',
+                  style: {
+                    fontSize: 12, fontWeight: 700, padding: '6px 10px', borderRadius: 999, minHeight: 32,
+                    background: pal.panel, border: '1px solid ' + pal.border, color: pal.textStrong, cursor: 'pointer'
+                  }
+                }, starter.label + ' →');
+              })
+            )
           ),
 
           // Document Library Cards

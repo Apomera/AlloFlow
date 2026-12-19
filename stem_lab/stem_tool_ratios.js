@@ -6376,12 +6376,12 @@
           'data-ratio-offline-coach': scopeId,
           style: cardStyle
         },
-          h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-            h('div', null,
-              h('h3', { id: headingId, className: 'font-black text-base', style: { color: accent } }, tr('stem.ratios.w43_coach_title', 'Deterministic Offline Ratio & Proportion Coach')),
-              h('p', { className: 'text-xs', style: { color: muted } }, tr('stem.ratios.w43_coach_sub', '100% offline deterministic math coaching (0 AI calls). Ask a question about scaling, mixtures, unit rates, or proportionality.'))
-            )
-          ),
+          h('details', { 'data-ratio-w43-coach-details': scopeId },
+            h('summary', { className: 'cursor-pointer select-none font-black text-base', style: { color: accent, listStylePosition: 'inside' } },
+              h('span', { id: headingId }, tr('stem.ratios.w43_coach_title', 'Deterministic Offline Ratio & Proportion Coach'))
+            ),
+            h('div', { className: 'mt-2 space-y-3' },
+              h('p', { className: 'text-xs', style: { color: muted } }, tr('stem.ratios.w43_coach_sub', '100% offline deterministic math coaching (0 AI calls). Ask a question about scaling, mixtures, unit rates, or proportionality.')),
           h('div', { className: 'flex flex-wrap gap-2' }, starters.map(function(qStr, idx) {
             return h('button', {
               key: idx,
@@ -6441,6 +6441,8 @@
             h('ul', { className: 'list-disc pl-5 space-y-1' }, (coachReply.steps || []).map(function(st, i) {
               return h('li', { key: i }, st);
             }))
+          )
+            )
           )
         );
       }
@@ -6507,10 +6509,12 @@
           'data-ratio-w43-scale-lab': 'true',
           style: _safeAssignPlain({}, cardStyle, { border: '2px solid ' + accent })
         },
-          h('div', { className: 'space-y-1' },
-            h('h3', { id: 'ratio-w43-scale-heading', className: 'font-black text-base sm:text-lg', style: { color: accent } }, tr('stem.ratios.w43_scale_title', 'Multiplicative vs. Additive Ratio Scaling Lab')),
-            h('p', { className: 'text-sm', style: { color: muted } }, tr('stem.ratios.w43_scale_desc', 'Compare true multiplicative scaling (k·a, k·b) against the classic additive trap (a + δ, b + δ) and measure exact ratio drift.'))
-          ),
+          h('details', { 'data-ratio-w43-scale-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none font-black text-base sm:text-lg', style: { color: accent, listStylePosition: 'inside' } },
+              h('span', { id: 'ratio-w43-scale-heading' }, tr('stem.ratios.w43_scale_title', 'Multiplicative vs. Additive Ratio Scaling Lab'))
+            ),
+            h('div', { className: 'mt-3 space-y-4' },
+              h('p', { className: 'text-sm', style: { color: muted } }, tr('stem.ratios.w43_scale_desc', 'Compare true multiplicative scaling (k·a, k·b) against the classic additive trap (a + δ, b + δ) and measure exact ratio drift.')),
           h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': tr('stem.ratios.w43_scale_presets_label', 'Scaling presets') },
             presets.map(function(pr) {
               return h('button', {
@@ -6673,6 +6677,8 @@
               h('p', null, tr('stem.ratios.w43_scale_whynot', 'Why not "stays the same"? Adding 2 cups to both 2:3 ingredients does NOT keep the same recipe ratio: it doubles the 2 cups (+100%) while increasing the 3 cups by only 66.7%. In general, (a + \u03B4)/(b + \u03B4) \u2260 a/b unless a = b; only multiplying both terms by the same factor k preserves (ka)/(kb) = a/b.'))
             )
           )
+            )
+          )
         );
       }
 
@@ -6737,10 +6743,12 @@
           'data-ratio-w43-mix-lab': 'true',
           style: _safeAssignPlain({}, cardStyle, { border: '2px solid ' + accent })
         },
-          h('div', { className: 'space-y-1' },
-            h('h3', { id: 'ratio-w43-mix-heading', className: 'font-black text-base sm:text-lg', style: { color: accent } }, tr('stem.ratios.w43_mix_title', 'Weighted Mixture Concentration & Unit-Rate Break-Even Lab')),
-            h('p', { className: 'text-sm', style: { color: muted } }, tr('stem.ratios.w43_mix_desc', 'Combine two solutions (v\u2081, c\u2081) and (v\u2082, c\u2082) to compute exact weighted concentration (v\u2081c\u2081 + v\u2082c\u2082)/(v\u2081 + v\u2082) and see why the unweighted average (c\u2081 + c\u2082)/2 fails when v\u2081 \u2260 v\u2082.'))
-          ),
+          h('details', { 'data-ratio-w43-mix-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none font-black text-base sm:text-lg', style: { color: accent, listStylePosition: 'inside' } },
+              h('span', { id: 'ratio-w43-mix-heading' }, tr('stem.ratios.w43_mix_title', 'Weighted Mixture Concentration & Unit-Rate Break-Even Lab'))
+            ),
+            h('div', { className: 'mt-3 space-y-4' },
+              h('p', { className: 'text-sm', style: { color: muted } }, tr('stem.ratios.w43_mix_desc', 'Combine two solutions (v\u2081, c\u2081) and (v\u2082, c\u2082) to compute exact weighted concentration (v\u2081c\u2081 + v\u2082c\u2082)/(v\u2081 + v\u2082) and see why the unweighted average (c\u2081 + c\u2082)/2 fails when v\u2081 \u2260 v\u2082.')),
           h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': tr('stem.ratios.w43_mix_presets_label', 'Mixture presets') },
             presets.map(function(pr) {
               return h('button', {
@@ -6909,6 +6917,8 @@
                   ? (forecastAwarded ? tr('stem.ratios.w43_mix_win_xp', 'Accurate forecast! +15 XP awarded.') : tr('stem.ratios.w43_mix_win', 'Accurate forecast!'))
                   : tr('stem.ratios.w43_mix_miss', 'Evidence check: exact concentration is 20%, not 30% (0 XP on wrong first reveal).')),
               h('p', null, tr('stem.ratios.w43_mix_whynot', 'Why not 30%? Mixing 3 L of 10% juice with 1 L of 50% juice yields 0.3 L + 0.5 L = 0.8 L of pure juice in 4 L total = 20%, NOT 30%. The unweighted average (c\u2081 + c\u2082)/2 only works when volumes are equal (v\u2081 = v\u2082); here the 3 L batch carries three times the weight of the 1 L batch.'))
+            )
+          )
             )
           )
         );

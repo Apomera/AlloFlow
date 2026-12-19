@@ -1,0 +1,52 @@
+{
+  "id": "cutler_mrhrc_05",
+  "title": "The Role of Community Mental Health Centers as Rural Safety Net Providers (Working Paper #30)",
+  "shortTitle": "MRHRC WP #30: Community Mental Health Centers as Rural Safety Net Providers (47 pp.)",
+  "office": "Catherine Cutler Institute / Maine Rural Health Research Center (MRHRC)",
+  "pages": 47,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/0/74/wp30.pdf",
+  "generatedAt": "2026-12-19T00:23:18.456Z",
+  "baseline": {
+    "bytes": 154327,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 2901,
+    "passedRules": 1718,
+    "passedChecks": 5778
+  },
+  "remediated": {
+    "htmlBytes": 10943,
+    "pdfBytes": 98155,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 14218,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 22,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

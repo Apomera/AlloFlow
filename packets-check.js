@@ -437,6 +437,78 @@
     drawOwn();
     return true;
   }
+  function mountChkQuickRecipes() {
+    var step1 = $('step-1');
+    if (!step1 || $('chk-quick-recipes')) return;
+    var anchor = step1.querySelector('fieldset');
+    var CHK_RECIPES = [
+      {
+        id: 'add-20',
+        label: '1-Min Addition Facts to 20',
+        title: '1-Min Addition Facts to 20',
+        problems: ['2 + 5', '4 + 7', '6 + 6', '8 + 5', '9 + 4', '7 + 6', '8 + 8', '9 + 7', '5 + 8', '6 + 9', '7 + 8', '9 + 8', '8 + 6', '11 + 5', '12 + 6', '13 + 4', '10 + 9', '14 + 5', '11 + 7', '12 + 8'],
+      },
+      {
+        id: 'sub-20',
+        label: '1-Min Subtraction Within 20',
+        title: '1-Min Subtraction Within 20',
+        problems: ['9 - 4', '10 - 3', '12 - 5', '11 - 6', '13 - 7', '14 - 8', '15 - 6', '16 - 9', '17 - 8', '18 - 9', '14 - 5', '13 - 4', '12 - 7', '15 - 8', '16 - 7', '17 - 9', '19 - 6', '20 - 8', '18 - 7', '20 - 11'],
+      },
+      {
+        id: 'mul-facts',
+        label: '1-Min Multiplication Facts',
+        title: '1-Min Multiplication Facts',
+        problems: ['2 x 3', '3 x 4', '4 x 5', '5 x 6', '6 x 3', '7 x 2', '8 x 3', '9 x 2', '4 x 6', '5 x 7', '6 x 6', '7 x 4', '8 x 4', '9 x 3', '6 x 7', '7 x 8', '8 x 6', '9 x 5', '8 x 8', '9 x 7'],
+      },
+      {
+        id: 'mixed-ops',
+        label: '1-Min Mixed Operations',
+        title: '1-Min Mixed Operations',
+        problems: ['6 + 7', '14 - 6', '4 x 5', '24 / 6', '8 + 9', '17 - 8', '6 x 7', '36 / 9', '9 + 5', '15 - 7', '8 x 4', '28 / 7', '7 + 8', '19 - 6', '5 x 9', '42 / 6', '11 + 6', '18 - 9', '7 x 6', '48 / 8'],
+      },
+    ];
+    var wrap = el('div', 'quick-classroom-recipes');
+    wrap.id = 'chk-quick-recipes';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Quick-start check recipes');
+    wrap.appendChild(el('span', 'quick-classroom-recipes-head', 'Quick-start check recipes'));
+    var row = el('div', 'quick-classroom-recipes-row');
+    var status = el('p', 'hint quick-classroom-recipes-status');
+    status.id = 'chk-quick-recipes-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+
+    var btns = [];
+    CHK_RECIPES.forEach(function (rec) {
+      var btn = el('button', 'btn btn-small', rec.label);
+      btn.type = 'button';
+      btn.setAttribute('data-chk-recipe', rec.id);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', function () {
+        state.check = OWN;
+        state.problems = rec.problems.join('\n');
+        state.time = 60;
+        state.skip = true;
+        state.allowRemainders = false;
+        state.title = rec.title;
+        if ($('f-problems')) $('f-problems').value = state.problems;
+        resetPreview(false);
+        remember();
+        syncCheck();
+        drawOwnPanel();
+        btns.forEach(function (other) {
+          other.setAttribute('aria-pressed', String(other === btn));
+        });
+        status.textContent = 'Loaded recipe: ' + rec.label + ' (20 problems, 1 minute). Press Next to review or adjust.';
+      });
+      btns.push(btn);
+      row.appendChild(btn);
+    });
+    wrap.appendChild(row);
+    wrap.appendChild(status);
+    if (anchor) step1.insertBefore(wrap, anchor);
+    else step1.appendChild(wrap);
+  }
   function mountQuickProblemBar() {
     var area = $('f-problems');
     if (!area || !area.parentNode || $('chk-quick-problem')) return;
@@ -2296,11 +2368,35 @@
     var handoff = window.AlloPacketHandoff;
     var hash = window.location.hash;
     var isOwnHash = !!(hash && hash.indexOf('#own=') === 0);
+    var isLearnersHash = !!(hash && /(?:^#|&)learners=/.test(hash));
     var draftHash = (handoff && handoff.DRAFT_HASH) || '#import-draft';
     var isDraft = !!(handoff && hash === draftHash && typeof handoff.takeDraft === 'function');
     var isFile = !!(handoff && reopenKit && typeof handoff.take === 'function' && hash === handoff.HASH);
-    if (!isOwnHash && !isDraft && !isFile) return;
+    if (!isOwnHash && !isLearnersHash && !isDraft && !isFile) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    if (isLearnersHash) {
+      var rawLearners = '';
+      hash.replace(/^#/, '').split('&').forEach(function (part) {
+        if (part.indexOf('learners=') !== 0) return;
+        try { rawLearners = decodeURIComponent(part.slice(9).replace(/\+/g, ' ')); } catch (_) { rawLearners = ''; }
+      });
+      var cleanFn = (builder && typeof builder.codeName === 'function')
+        ? builder.codeName
+        : function (s) { return String(s || '').replace(/[^\w .-]+/g, '').trim().slice(0, 40); };
+      var seenL = Object.create(null);
+      var parsedCodes = [];
+      String(rawLearners || '').split(/[\r\n,;]+/).forEach(function (part) {
+        var c = cleanFn(part);
+        if (!c || c === 'SmallGroup' || seenL[c] || parsedCodes.length >= MAX_STUDENTS) return;
+        seenL[c] = true;
+        parsedCodes.push(c);
+      });
+      if (parsedCodes.length && $('f-batch-names')) {
+        $('f-batch-names').value = parsedCodes.join('\n');
+        batchNamesChanged();
+      }
+      if (!isOwnHash && !isDraft && !isFile) return;
+    }
     if (isOwnHash) {
       try {
         applyOwnCheckFromTeach(decodeURIComponent(hash.slice(5)), 'Quick check on taught facts');
@@ -2455,6 +2551,7 @@
     $('back-3').addEventListener('click', function () { goTo(2); });
     $('fix-choices').addEventListener('click', function () { goTo(2); });
     $('retry').addEventListener('click', function () { makeSoon(30); });
+    mountChkQuickRecipes();
     mountQuickProblemBar();
     $('f-problems').addEventListener('input', function () {
       state.problems = this.value.slice(0, MAX_TYPED);

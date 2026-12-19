@@ -28,7 +28,7 @@
     return {
       practice: subjects('Make practice', 'What should students practice?', '#reading', '#math-practice', ['Browse ready-made activities', 'packets-packs.html']),
       progress: subjects('Check progress', 'What would you like to check?', '#reading-checks', 'packets-check.html', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
-      teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['Other classroom tools', '#tools']),
+      teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['More tools (AAC, Focus, Quiz, Pictures, Voice, RTI)', '#more-tools']),
       reading: { parent: 'practice', title: 'What should students work on?', choices: [
         ['Letter sounds, rhyming or spelling', 'packets-make.html#help=standard'],
         ['Vocabulary', 'packets-vocab.html#practice-mode'],
@@ -86,6 +86,15 @@
         ['Plan Mon–Fri small-group rotations', 'packets-week-planner.html'],
         ['Read a passage aloud', 'packets-read-along.html'],
         ['Make a choice board or writing activity', 'packets-choice.html']
+      ] },
+      'more-tools': { parent: 'teach', title: 'More classroom & teacher tools', choices: [
+        ['AAC communication boards', 'packets-aac.html'],
+        ['Focus & calm-down tools (SEL)', 'packets-sel.html'],
+        ['Bring in an activity from AlloFlow', 'packets-compile.html'],
+        ['Offline quiz & paper exit ticket', 'packets-quiz-export.html'],
+        ['Search free picture cards', 'packets-pictures.html'],
+        ['Download an offline computer voice', 'packets-voice.html'],
+        ['RTI studies & local norms', 'packets-rti.html']
       ] }
     };
   }
@@ -176,6 +185,7 @@
         ['packets-read-along.html', 'Read-Along'],
         ['packets-chain-teach.html', 'Teach Word Chaining'],
         ['packets-fluency-teach.html', 'Teach Fluency & Echo Reading'],
+        ['packets-story-trail.html', "Wordwright's Cottage (Story Trail)"],
       ],
     },
     {
@@ -257,6 +267,10 @@
     TOP_MENU_GROUPS.forEach(function (group) {
       group.links.forEach(function (pair) { if (pair[0] === currentFile) tool = pair[1]; });
     });
+    if (!tool) {
+      var matchedChoice = step.choices.find(opensHere);
+      if (matchedChoice) tool = matchedChoice[0];
+    }
     if (!tool) return;
     var trail = document.createElement('nav');
     trail.className = 'guide-trail';
@@ -423,7 +437,7 @@
     more.appendChild(extras);
     row.appendChild(more);
     // 2026-12-15: on a phone the Save row sits below these options. Repeat Save under "The file is ready".
-    var readyHead = Array.prototype.filter.call(sheet.querySelectorAll('h3'), function (h) { return h.textContent.trim() === 'The file is ready'; })[0];
+    var readyHead = sheet.querySelector('[data-ready-heading]') || Array.prototype.filter.call(sheet.querySelectorAll('h3'), function (h) { return h.textContent.trim() === 'The file is ready'; })[0];
     var saveNear = null;
     if (readyHead) {
       saveNear = node('button', 'btn btn-primary save-near no-print', String(save.textContent || 'Save the file').trim());

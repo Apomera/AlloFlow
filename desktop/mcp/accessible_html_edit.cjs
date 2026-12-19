@@ -783,10 +783,74 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
     }
   }
 
-  // Scan ALL tables across the full stitched document: normalize <thead> & tag 8+ col wide tables for @page wide
+  // Optional: merge consecutive split tables across chunk boundaries when chunk N ends with
+  // a <table> and chunk N+1 immediately starts with a <table> having identical header cells
+  // and column count (common in 30-130p budget books, Form 990s, and allergen matrices).
+  let splitTablesMerged = 0;
+  if (o.mergeSplitTables === true) {
+    const sections = Array.from(main.children).filter((el) => el && el.classList && el.classList.contains('allo-stitched-section'));
+    const getHeaderSignature = (tbl) => {
+      const firstTr = tbl.querySelector('thead tr') || tbl.querySelector('tr');
+      if (!firstTr) return '';
+      const cells = Array.from(firstTr.children).filter((c) => /^(?:TH|TD)$/i.test(c.tagName));
+      if (!cells.length || !cells.every((c) => String(c.tagName).toUpperCase() === 'TH')) return '';
+      return cells.map((c) => String(c.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase()).join('\u0001');
+    };
+    const lastMeaningfulElement = (container) => {
+      const kids = Array.from(container.children).filter((el) => {
+        const tag = String(el.tagName || '').toUpperCase();
+        return tag !== 'STYLE' && tag !== 'SCRIPT';
+      });
+      return kids.length ? kids[kids.length - 1] : null;
+    };
+    const firstMeaningfulElement = (container) => {
+      const kids = Array.from(container.children).filter((el) => {
+        const tag = String(el.tagName || '').toUpperCase();
+        return tag !== 'STYLE' && tag !== 'SCRIPT';
+      });
+      return kids.length ? kids[0] : null;
+    };
+    for (let si = 1; si < sections.length; si += 1) {
+      const prevSec = sections[si - 1];
+      const curSec = sections[si];
+      const prevLast = lastMeaningfulElement(prevSec);
+      const curFirst = firstMeaningfulElement(curSec);
+      if (!prevLast || !curFirst) continue;
+      if (String(prevLast.tagName).toUpperCase() !== 'TABLE' || String(curFirst.tagName).toUpperCase() !== 'TABLE') continue;
+      const sigPrev = getHeaderSignature(prevLast);
+      const sigCur = getHeaderSignature(curFirst);
+      if (!sigPrev || sigPrev !== sigCur) continue;
+      if (computeTableCols(prevLast) !== computeTableCols(curFirst)) continue;
+      // Ensure target has a <tbody> to receive the continued data rows
+      let targetTbody = prevLast.querySelector('tbody');
+      if (!targetTbody) {
+        targetTbody = outDoc.createElement('tbody');
+        const directRows = Array.from(prevLast.children).filter((c) => String(c.tagName).toUpperCase() === 'TR');
+        for (const r of directRows) {
+          if (r === prevLast.querySelector('tr') && Array.from(r.children).every((c) => String(c.tagName).toUpperCase() === 'TH')) continue;
+          targetTbody.appendChild(r);
+        }
+        prevLast.appendChild(targetTbody);
+      }
+      const curFirstTr = curFirst.querySelector('thead tr') || curFirst.querySelector('tr');
+      const repeatedHeaderWords = curFirstTr ? countWords(curFirstTr) : 0;
+      const allCurRows = Array.from(curFirst.querySelectorAll('tr'));
+      for (const row of allCurRows) {
+        if (row === curFirstTr) continue;
+        targetTbody.appendChild(row);
+      }
+      removedChromeWords += repeatedHeaderWords;
+      curFirst.parentNode.removeChild(curFirst);
+      splitTablesMerged += 1;
+    }
+  }
+
+  // Scan ALL tables across the full stitched document: normalize <thead>, assign missing <th> scope,
+  // & tag 8+ col wide tables for @page wide.
   const tables = Array.from(main.querySelectorAll('table'));
   let wideTablesTagged = 0;
   let maxTableCols = 0;
+  let tableHeaderScopesAdded = 0;
   for (const tbl of tables) {
     const firstTr = tbl.querySelector('tr');
     if (firstTr && firstTr.parentElement && String(firstTr.parentElement.tagName).toUpperCase() !== 'THEAD') {
@@ -797,6 +861,21 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
         while (anchor && /^(?:CAPTION|COLGROUP)$/i.test(anchor.tagName)) anchor = anchor.nextElementSibling;
         if (anchor) tbl.insertBefore(thead, anchor); else tbl.appendChild(thead);
         thead.appendChild(firstTr);
+      }
+    }
+    const allTrs = Array.from(tbl.querySelectorAll('tr'));
+    for (const tr of allTrs) {
+      const inThead = tr.parentElement && String(tr.parentElement.tagName).toUpperCase() === 'THEAD';
+      const rowCells = Array.from(tr.children).filter((c) => /^(?:TH|TD)$/i.test(c.tagName));
+      const hasTd = rowCells.some((c) => String(c.tagName).toUpperCase() === 'TD');
+      for (const cell of rowCells) {
+        if (String(cell.tagName).toUpperCase() !== 'TH') continue;
+        if (cell.hasAttribute('scope') || cell.hasAttribute('headers')) continue;
+        const cs = parseInt(cell.getAttribute('colspan') || '1', 10) || 1;
+        const rs = parseInt(cell.getAttribute('rowspan') || '1', 10) || 1;
+        const scope = (inThead || !hasTd) ? (cs > 1 ? 'colgroup' : 'col') : (rs > 1 ? 'rowgroup' : 'row');
+        cell.setAttribute('scope', scope);
+        tableHeaderScopesAdded += 1;
       }
     }
     const cols = computeTableCols(tbl);
@@ -868,6 +947,8 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
       tablesTotal: tables.length,
       wideTablesTagged,
       maxTableCols,
+      tableHeaderScopesAdded,
+      splitTablesMerged,
       wordsBefore,
       wordsAfter,
     },

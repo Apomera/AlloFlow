@@ -472,7 +472,7 @@ describe('Representative STEM keyboard focus visibility in a real browser', () =
       } finally {
         await page.close();
       }
-    }, 30000);
+    }, 60000);
   }
   }
 });

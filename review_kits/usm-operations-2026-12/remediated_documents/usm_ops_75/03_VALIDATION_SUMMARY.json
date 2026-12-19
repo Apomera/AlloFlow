@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_75",
+  "title": "Transfer Map: CMCC AAS in Computer Technology to USM BS in Technology Management",
+  "shortTitle": "CMCC AAS Computer Tech to USM BS Technology Management Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2023/11/2023-Transfer-Map-CMCC-AAS-Computer-Technology-to-USM-BS-Technology-Mgmt.pdf",
+  "generatedAt": "2026-12-18T21:21:57.030Z",
+  "baseline": {
+    "bytes": 292478,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 12,
+    "passedRules": 1720,
+    "passedChecks": 41530
+  },
+  "remediated": {
+    "htmlBytes": 14477,
+    "pdfBytes": 169007,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 39577,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 19,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

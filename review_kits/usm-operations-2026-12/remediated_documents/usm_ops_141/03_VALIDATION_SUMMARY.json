@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_141",
+  "title": "Request for Immunization Verification Form",
+  "shortTitle": "Immunization Verification Form",
+  "office": "USM University Health & Counseling Services",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/health-services/wp-content/uploads/sites/448/2024/08/IZ-verfication-form.pdf",
+  "generatedAt": "2026-12-18T23:27:30.944Z",
+  "baseline": {
+    "bytes": 553271,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 47,
+    "passedRules": 1718,
+    "passedChecks": 4285
+  },
+  "remediated": {
+    "htmlBytes": 7108,
+    "pdfBytes": 80408,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 13518,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 39,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

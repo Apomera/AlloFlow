@@ -3698,33 +3698,44 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   }, '\uD83D\uDD25 ' + streakDisplay + '-day streak'),
                   h('div', { className: 'abs-hero-pill abs-hero-pill-gold' }, '\u2B50 ' + essence + ' ' + t('stem.allobotsage.essence_label', 'essence'))
                 ),
-                // Quick-Launch Observatory Presets (44px touch targets, non-spoiler)
-                h('div', { className: 'abs-preset-bar', role: 'group', 'aria-label': t('stem.allobotsage.quick_launch_presets', 'Quick launch studio modes') },
-                  h('button', {
-                    type: 'button',
-                    className: 'abs-preset-btn',
-                    onClick: function() { sfxClick(); updKey('phase', 'inquiry'); },
-                    'aria-label': t('stem.allobotsage.open_ai_workload_inquiry', 'Open AI Workload Inquiry Lab')
-                  }, '\uD83D\uDD2C ' + t('stem.allobotsage.ai_workload_inquiry_btn', 'AI Workload Inquiry')),
-                  h('button', {
-                    type: 'button',
-                    className: 'abs-preset-btn',
-                    onClick: function() { sfxClick(); updKey('phase', 'dashboard'); },
-                    'aria-label': t('stem.allobotsage.open_progress_telemetry', 'Open Progress Telemetry Dashboard')
-                  }, '\uD83D\uDCCA ' + t('stem.allobotsage.progress_telemetry_btn', 'Progress Telemetry')),
-                  unlockedSpells.length > 0
-                    ? h('button', {
-                        type: 'button',
-                        className: 'abs-preset-btn',
-                        onClick: function() { sfxClick(); updSage({ phase: 'practice', practiceSpellId: null, practiceQuestion: null, practiceSession: null }); },
-                        'aria-label': t('stem.allobotsage.quick_study_hall_aria', 'Launch untimed Study Hall drill')
-                      }, '\uD83D\uDCDA ' + t('stem.allobotsage.study_hall_btn', 'Study Hall Drill'))
-                    : (ctx.setStemLabTool && h('button', {
-                        type: 'button',
-                        className: 'abs-preset-btn',
-                        onClick: function() { sfxClick(); try { ctx.setStemLabTool('spaceExplorer'); } catch(e) {} },
-                        'aria-label': t('stem.allobotsage.launch_space_explorer_starter', 'Open Space Explorer to unlock your first spell')
-                      }, '\uD83D\uDE80 ' + t('stem.allobotsage.unlock_in_space_explorer', 'Start in Space Explorer')))
+                // Quick-Launch Observatory Presets (44px touch targets, non-spoiler, progressive disclosure)
+                h('details', {
+                  'data-allobotsage-quick-modes': 'true',
+                  className: 'mt-2 rounded-xl border border-violet-300/60 bg-white/80 px-3 py-2'
+                },
+                  h('summary', {
+                    className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-violet-900 list-none'
+                  },
+                    h('span', null, '⚡ ' + t('stem.allobotsage.quick_launch_presets', 'Quick Launch Studio Modes')),
+                    h('span', { className: 'text-[0.6875rem] font-semibold text-violet-700' }, '▾')
+                  ),
+                  h('div', { className: 'abs-preset-bar mt-2', role: 'group', 'aria-label': t('stem.allobotsage.quick_launch_presets', 'Quick launch studio modes') },
+                    h('button', {
+                      type: 'button',
+                      className: 'abs-preset-btn',
+                      onClick: function() { sfxClick(); updKey('phase', 'inquiry'); },
+                      'aria-label': t('stem.allobotsage.open_ai_workload_inquiry', 'Open AI Workload Inquiry Lab')
+                    }, '\uD83D\uDD2C ' + t('stem.allobotsage.ai_workload_inquiry_btn', 'AI Workload Inquiry')),
+                    h('button', {
+                      type: 'button',
+                      className: 'abs-preset-btn',
+                      onClick: function() { sfxClick(); updKey('phase', 'dashboard'); },
+                      'aria-label': t('stem.allobotsage.open_progress_telemetry', 'Open Progress Telemetry Dashboard')
+                    }, '\uD83D\uDCCA ' + t('stem.allobotsage.progress_telemetry_btn', 'Progress Telemetry')),
+                    unlockedSpells.length > 0
+                      ? h('button', {
+                          type: 'button',
+                          className: 'abs-preset-btn',
+                          onClick: function() { sfxClick(); updSage({ phase: 'practice', practiceSpellId: null, practiceQuestion: null, practiceSession: null }); },
+                          'aria-label': t('stem.allobotsage.quick_study_hall_aria', 'Launch untimed Study Hall drill')
+                        }, '\uD83D\uDCDA ' + t('stem.allobotsage.study_hall_btn', 'Study Hall Drill'))
+                      : (ctx.setStemLabTool && h('button', {
+                          type: 'button',
+                          className: 'abs-preset-btn',
+                          onClick: function() { sfxClick(); try { ctx.setStemLabTool('spaceExplorer'); } catch(e) {} },
+                          'aria-label': t('stem.allobotsage.launch_space_explorer_starter', 'Open Space Explorer to unlock your first spell')
+                        }, '\uD83D\uDE80 ' + t('stem.allobotsage.unlock_in_space_explorer', 'Start in Space Explorer')))
+                  )
                 )
               )
             )

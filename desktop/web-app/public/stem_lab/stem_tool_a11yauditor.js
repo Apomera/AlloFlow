@@ -4488,20 +4488,25 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
             );
           }),
 
-          // ── New in WCAG 2.2 (October 2023) ──
-          h('section', { className: 'rounded-2xl border-2 border-indigo-300 bg-white p-4', 'aria-labelledby': 'a11yaud-wcag22-h' },
-            h('h4', { id: 'a11yaud-wcag22-h', className: 'text-sm font-black text-slate-800 mb-1' }, t('stem.a11yauditor.wcag22_heading', 'New in WCAG 2.2')),
-            h('p', { className: 'text-[0.75rem] text-slate-700 mb-3' }, t('stem.a11yauditor.wcag22_intro', 'WCAG 2.2 kept everything in WCAG 2.1, added these six Level A and AA criteria, and removed one old criterion, 4.1.1 Parsing, because modern browsers and assistive technology no longer need it. U.S. law for state and local governments (ADA Title II, 2024) still points to WCAG 2.1 AA; a page that meets WCAG 2.2 AA generally meets 2.1 AA too.')),
-            h('ul', { className: 'space-y-2' }, WCAG22_NEW.map(function (c) {
-              return h('li', { key: c.id, className: 'rounded-xl border border-slate-300 p-3' },
-                h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                  h('span', { className: 'bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-lg text-xs font-bold' }, c.id),
-                  h('span', { className: 'font-bold text-sm text-slate-800' }, c.name),
-                  h('span', { className: 'text-[0.6875rem] text-slate-700 font-bold' }, t('stem.a11yauditor.level', 'Level '), c.level)
-                ),
-                h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, t(c.key, c.desc))
-              );
-            }))
+          // ── New in WCAG 2.2 (October 2023, progressive disclosure) ──
+          h('details', { className: 'rounded-2xl border-2 border-indigo-300 bg-white p-4', 'data-a11yaud-wcag22': 'true' },
+            h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-sm font-black text-slate-800 list-none' },
+              h('span', { id: 'a11yaud-wcag22-h' }, '📋 ' + t('stem.a11yauditor.wcag22_heading', 'New in WCAG 2.2') + ' (' + WCAG22_NEW.length + ' criteria)'),
+              h('span', { className: 'text-xs font-bold text-indigo-700' }, t('stem.a11yauditor.wcag22_expand', 'Expand guide ▾'))
+            ),
+            h('section', { className: 'mt-3 pt-3 border-t border-indigo-100', 'aria-labelledby': 'a11yaud-wcag22-h' },
+              h('p', { className: 'text-[0.75rem] text-slate-700 mb-3' }, t('stem.a11yauditor.wcag22_intro', 'WCAG 2.2 kept everything in WCAG 2.1, added these six Level A and AA criteria, and removed one old criterion, 4.1.1 Parsing, because modern browsers and assistive technology no longer need it. U.S. law for state and local governments (ADA Title II, 2024) still points to WCAG 2.1 AA; a page that meets WCAG 2.2 AA generally meets 2.1 AA too.')),
+              h('ul', { className: 'space-y-2' }, WCAG22_NEW.map(function (c) {
+                return h('li', { key: c.id, className: 'rounded-xl border border-slate-300 p-3' },
+                  h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                    h('span', { className: 'bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-lg text-xs font-bold' }, c.id),
+                    h('span', { className: 'font-bold text-sm text-slate-800' }, c.name),
+                    h('span', { className: 'text-[0.6875rem] text-slate-700 font-bold' }, t('stem.a11yauditor.level', 'Level '), c.level)
+                  ),
+                  h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, t(c.key, c.desc))
+                );
+              }))
+            )
           )
           )
         ),

@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_111",
+  "title": "Semester Leave Form",
+  "shortTitle": "Semester Leave Form",
+  "office": "USM Office of Registration & Scheduling Services",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/07/Semester-Leave-Form.pdf",
+  "generatedAt": "2026-12-18T23:06:48.608Z",
+  "baseline": {
+    "bytes": 148100,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 40,
+    "passedRules": 1719,
+    "passedChecks": 5299
+  },
+  "remediated": {
+    "htmlBytes": 9237,
+    "pdfBytes": 127192,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 18975,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 40,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

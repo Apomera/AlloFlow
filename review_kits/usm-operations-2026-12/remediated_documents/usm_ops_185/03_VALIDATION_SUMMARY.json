@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_185",
+  "folder": "usm_ops_185",
+  "title": "USM NEASC 5-Year Interim Report (2016): Structured Reference Edition",
+  "shortTitle": "NEASC 5-Year Interim Report (2016, 212 pp.)",
+  "office": "USM Institutional Accreditation (NECHE/NEASC)",
+  "pages": 212,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_NEASC-5-YR-Interim-Report-2016-Master-v3.pdf",
+  "sourceLabel": "USM NEASC 5-Year Interim Report 2016 (PDF, 212 Pages)",
+  "generatedAt": "2026-12-18T23:57:15.837Z",
+  "baseline": {
+    "bytes": 7748964,
+    "compliant": false,
+    "failedRules": 24,
+    "failedChecks": 8343,
+    "passedRules": 1703,
+    "passedChecks": 829575
+  },
+  "remediated": {
+    "htmlBytes": 10801,
+    "pdfBytes": 124973,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 26574,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

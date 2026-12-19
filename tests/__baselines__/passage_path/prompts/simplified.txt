@@ -18,6 +18,7 @@
               TARGET LENGTH: Maintain approximately the same length as the source text (~38 words). Do not significantly shorten or expand unless necessary for the target grade level.
               
               INSTRUCTIONAL PURPOSE: Create an adapted companion that supports reading the original. Preserve the original as the primary reading reference; do not claim this rewrite replaces it or is an unchanged original. This guidance applies even when no standards are attached.
+              - SOURCE GROUNDING (REQUIRED): Every factual claim, number, date, quantity, and unit must come from the source text. Do not invent statistics, examples with made-up figures, or background facts absent from the source.
               
               
               

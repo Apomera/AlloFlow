@@ -5582,17 +5582,21 @@ window.StemLab = window.StemLab || {
                     { id: 'IV', label: t('stem.coordgrid.legend_q4', 'QIV (+, −)') }
                   ];
               return h('div', { 'data-coordgrid-legend': 'true', style: { marginTop: 10, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + GP.cardBorder, background: GP.card, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 } },
-                h('svg', { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': 'true', style: { flexShrink: 0 } },
-                  h('line', { x1: 12, y1: 2, x2: 12, y2: 22, stroke: GP.axis, strokeWidth: 1.8 }),
-                  h('line', { x1: 2, y1: 12, x2: 22, y2: 12, stroke: GP.axis, strokeWidth: 1.8 }),
-                  h('circle', { cx: 17, cy: 7, r: 2.8, fill: GP.point }),
-                  h('circle', { cx: 7, cy: 17, r: 2.2, fill: GP.line })
-                ),
-                h('span', { style: { fontSize: 11, fontWeight: 800, color: GP.muted, textTransform: 'uppercase', letterSpacing: '0.06em' } }, t('stem.coordgrid.quad_sign_key', 'Sign key')),
-                qChips.map(function (qc) {
-                  var activeQ = curQ === qc.id;
-                  return h('span', { key: qc.id, style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: '1px solid ' + (activeQ ? GP.accent : GP.cardBorder), background: activeQ ? (isContrast ? '#ffff00' : (isDark ? '#164e63' : '#e0f2fe')) : GP.surface, color: activeQ ? (isContrast ? '#000000' : (isDark ? '#e0f2fe' : '#0c4a6e')) : GP.ink } }, qc.label);
-                })
+                h('details', { 'data-coordgrid-legend-details': 'true', style: { width: '100%' } },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 11, fontWeight: 800, color: GP.muted, textTransform: 'uppercase', letterSpacing: '0.06em', listStylePosition: 'inside' } }, t('stem.coordgrid.quad_sign_key', 'Sign key')),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 8 } },
+                    h('svg', { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': 'true', style: { flexShrink: 0 } },
+                      h('line', { x1: 12, y1: 2, x2: 12, y2: 22, stroke: GP.axis, strokeWidth: 1.8 }),
+                      h('line', { x1: 2, y1: 12, x2: 22, y2: 12, stroke: GP.axis, strokeWidth: 1.8 }),
+                      h('circle', { cx: 17, cy: 7, r: 2.8, fill: GP.point }),
+                      h('circle', { cx: 7, cy: 17, r: 2.2, fill: GP.line })
+                    ),
+                    qChips.map(function (qc) {
+                      var activeQ = curQ === qc.id;
+                      return h('span', { key: qc.id, style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: '1px solid ' + (activeQ ? GP.accent : GP.cardBorder), background: activeQ ? (isContrast ? '#ffff00' : (isDark ? '#164e63' : '#e0f2fe')) : GP.surface, color: activeQ ? (isContrast ? '#000000' : (isDark ? '#e0f2fe' : '#0c4a6e')) : GP.ink } }, qc.label);
+                    })
+                  )
+                )
               );
             })(),
             renderDescribe()
@@ -5629,10 +5633,14 @@ window.StemLab = window.StemLab || {
               say(fill(t('stem.coordgrid.preset_loaded', 'Loaded {name} with {n} points.'), { name: sp.label, n: pts.length }));
             };
             return h('div', { 'data-coordgrid-starters': 'true', role: 'group', 'aria-label': t('stem.coordgrid.starter_figures', 'Starter figures'), style: Object.assign({}, cardStyle, { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }) },
-              h('span', { style: { fontSize: 12, fontWeight: 800, color: GP.muted, textTransform: 'uppercase', letterSpacing: '0.05em' } }, t('stem.coordgrid.starter_figures_lbl', 'Starter figures:')),
-              starterShapes.map(function (sp) {
-                return h('button', { key: sp.id, type: 'button', onClick: function () { applyStarter(sp); }, style: Object.assign({}, btnStyle, { borderRadius: 999, padding: '6px 14px', fontSize: 12 }) }, sp.label);
-              })
+              h('details', { 'data-coordgrid-starters-details': 'true', style: { width: '100%' } },
+                h('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 800, color: GP.muted, textTransform: 'uppercase', letterSpacing: '0.05em', listStylePosition: 'inside' } }, t('stem.coordgrid.starter_figures_lbl', 'Starter figures:') + ' (4)'),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                  starterShapes.map(function (sp) {
+                    return h('button', { key: sp.id, type: 'button', onClick: function () { applyStarter(sp); }, style: Object.assign({}, btnStyle, { borderRadius: 999, padding: '6px 14px', fontSize: 12 }) }, sp.label);
+                  })
+                )
+              )
             );
           })(),
           renderLevelBar(),

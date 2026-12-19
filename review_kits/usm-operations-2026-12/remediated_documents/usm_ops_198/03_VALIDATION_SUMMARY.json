@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_198",
+  "title": "Opportunity Maine Program Tuition and Mandatory Fees Certification: Academic Year 2024-2025",
+  "office": "University of Maine System Office of the Chancellor",
+  "pages": 1,
+  "sourceUrl": "https://www.maine.edu/students/wp-content/uploads/sites/26/2024/08/216-Opportunity-Maine-2025-Accessible-signed.pdf",
+  "source_url": "https://www.maine.edu/students/wp-content/uploads/sites/26/2024/08/216-Opportunity-Maine-2025-Accessible-signed.pdf",
+  "baseline_failed": 26,
+  "rebuild_failed": 0,
+  "rebuild_passed": 8893,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T01:01:18.158Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 4374,
+    "failedChecks": 26,
+    "passedRules": 1716,
+    "failedRules": 11
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 8893,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 32,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

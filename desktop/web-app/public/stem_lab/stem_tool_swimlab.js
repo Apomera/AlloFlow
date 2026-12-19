@@ -4349,12 +4349,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
               borderRadius: 12, padding: 16, marginTop: 14, marginBottom: 14
             }
           },
-            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 } },
-              h('h3', { style: { margin: 0, fontSize: 16, fontWeight: 800, color: T.accentHi } },
-                __alloT('stem.swimlab.coach_heading', '🧭 Offline Water-Safety Decision & Rescue Coach')),
-              h('span', { style: { fontSize: 12, fontWeight: 700, color: T.muted } },
-                __alloT('stem.swimlab.coach_offline_badge', 'Works 100% offline • No AI required'))
-            ),
+            h('details', { 'data-swimlab-coach-details': 'true' },
+              h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: T.accentHi, listStylePosition: 'inside' } },
+                __alloT('stem.swimlab.coach_heading', '🧭 Offline Water-Safety Decision & Rescue Coach'),
+                ' ',
+                h('span', { style: { fontSize: 12, fontWeight: 700, color: T.muted, marginLeft: 6 } },
+                  __alloT('stem.swimlab.coach_offline_badge', 'Works 100% offline • No AI required'))),
+              h('div', { style: { marginTop: 10 } },
             h('p', { style: { margin: '0 0 10px', fontSize: 13, color: T.muted, lineHeight: 1.5 } },
               __alloT('stem.swimlab.coach_intro', 'Pick a water-safety topic and optionally describe your scenario or rescue plan to get a deterministic, source-grounded action checklist.')),
             h('div', {
@@ -4450,6 +4451,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
                     h('td', null, tp.sources)
                   );
                 }))
+              )
+            )
               )
             )
           ),
@@ -4848,8 +4851,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
                 borderRadius: 12, padding: 14, marginTop: 14
               }
             },
-              h('h3', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: T.accentHi } },
-                __alloT('stem.swimlab.bench_rip_heading', '📐 Interactive Bench: Rip-Current Escape Angle & Drift Vector Lab')),
+              h('details', { 'data-swimlab-rip-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: T.accentHi, listStylePosition: 'inside' } },
+                  __alloT('stem.swimlab.bench_rip_heading', '📐 Interactive Bench: Rip-Current Escape Angle & Drift Vector Lab')),
+                h('div', { style: { marginTop: 10 } },
               h('p', { style: { margin: '0 0 10px', fontSize: 13, color: T.muted, lineHeight: 1.5 } },
                 __alloT('stem.swimlab.bench_rip_intro', 'Adjust channel width, rip outflow speed, swim speed, and escape heading angle (0° = straight toward beach, 90° = parallel to beach) to inspect vector drift, then classify the strategy for +15 XP on your first reveal.')),
               h('div', {
@@ -5007,6 +5012,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
                       h('td', null, res.expectedStrategy)
                     );
                   }))
+                )
+              )
                 )
               )
             );
@@ -5251,8 +5258,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
                 borderRadius: 12, padding: 14, marginTop: 14
               }
             },
-              h('h3', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: T.accentHi } },
-                __alloT('stem.swimlab.bench_cold_heading', '🌡️ Interactive Bench: Cold-Water Shock & Immersion Time Simulator')),
+              h('details', { 'data-swimlab-cold-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: T.accentHi, listStylePosition: 'inside' } },
+                  __alloT('stem.swimlab.bench_cold_heading', '🌡️ Interactive Bench: Cold-Water Shock & Immersion Time Simulator')),
+                h('div', { style: { marginTop: 10 } },
               h('p', { style: { margin: '0 0 10px', fontSize: 13, color: T.muted, lineHeight: 1.5 } },
                 __alloT('stem.swimlab.bench_cold_intro', 'Model how water temperature, time in water, life jacket use, posture, and distance to exit change your survival window, then choose the safest decision for +15 XP on your first reveal.')),
               h('div', {
@@ -5410,6 +5419,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
                       h('td', null, res.expectedDecision)
                     );
                   }))
+                )
+              )
                 )
               )
             );

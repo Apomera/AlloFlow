@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_163",
+  "title": "NEASC CIHE Standards for Accreditation (Revisions Effective July 1, 2011)",
+  "shortTitle": "NEASC CIHE Standards for Accreditation",
+  "office": "USM Institutional Accreditation (NECHE / NEASC)",
+  "pages": 32,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_CIHE-Standards-for-Accreditation.pdf",
+  "generatedAt": "2026-12-18T23:38:09.498Z",
+  "baseline": {
+    "bytes": 1656157,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 2514,
+    "passedRules": 0,
+    "passedChecks": 18056
+  },
+  "remediated": {
+    "htmlBytes": 92000,
+    "pdfBytes": 290298,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 61235,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 19,
+      "violationIds": [],
+      "overflowPx": 0
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "usm_ops_136",
+  "folder": "usm_ops_136",
+  "title": "Liberal Studies Pathway: SMCC AA in Liberal Studies to USM BA in Political Science (International Studies Track)",
+  "shortTitle": "SMCC AA Liberal Studies to USM BA Political Science Transfer Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/04/24PoliticalScienceMapFinal.pdf",
+  "sourceLabel": "SMCC AA Liberal Studies to USM BA Political Science Transfer Map (PDF)",
+  "generatedAt": "2026-12-18T23:03:50.337Z",
+  "baseline": {
+    "bytes": 154223,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 9,
+    "passedRules": 1721,
+    "passedChecks": 33151
+  },
+  "remediated": {
+    "htmlBytes": 13388,
+    "pdfBytes": 160873,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 35078,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  },
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 154223,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1721,
+      "failedRules": 6,
+      "passedChecks": 33151,
+      "failedChecks": 9
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 13388,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 160873,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 35078,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "axeMobile": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "mobileOverflowPx": 0,
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

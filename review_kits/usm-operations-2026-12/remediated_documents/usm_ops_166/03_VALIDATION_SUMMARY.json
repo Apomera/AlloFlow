@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_166",
+  "title": "USM Response to NEASC CIHE on Leadership and Academic Changes (February 11, 2015) - Structured Reference Edition",
+  "shortTitle": "USM Response to NEASC CIHE on Leadership & Academic Changes (2015)",
+  "office": "USM Office of the President & Institutional Accreditation",
+  "pages": 65,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_NEASC-USM-Final-Letter-and-Appendix-Signed.pdf",
+  "generatedAt": "2026-12-18T23:38:46.627Z",
+  "baseline": {
+    "bytes": 4193915,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 72,
+    "passedRules": 0,
+    "passedChecks": 131
+  },
+  "remediated": {
+    "htmlBytes": 14097,
+    "pdfBytes": 120981,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 21022,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 25,
+      "violationIds": [],
+      "overflowPx": 0
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

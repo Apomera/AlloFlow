@@ -2643,9 +2643,9 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           { icon: '🦴', color: '#fb923c', section: 'time', title: __alloT('stem.cephalopodlab.ancient_lineage_still_evolving', 'Ancient lineage, still evolving'),
             body: __alloT('stem.cephalopodlab.nautilus_living_fossil_correction', 'Cephalopod lineages extend back more than 500 million years. Living nautiluses retain an external shell, but they have continued evolving and diversifying; "living fossil" is shorthand, not evidence of an unchanged animal.') }
         ];
-        var remarkableCard = h('div', { style: cardStyle() },
-          h('div', { style: subheaderStyle() }, __alloT('stem.cephalopodlab.what_makes_cephalopods_remarkable', '🧠 What makes cephalopods remarkable')),
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 } },
+        var remarkableCard = h('details', { 'data-cephalopod-remarkable': 'true', style: cardStyle() },
+          h('summary', { style: { fontSize: 14, fontWeight: 800, color: '#c7d2fe', cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.cephalopodlab.what_makes_cephalopods_remarkable', '🧠 What makes cephalopods remarkable') + ' (' + REMARKABLE.length + ')'),
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginTop: 12 } },
             REMARKABLE.map(function(c, i) {
               var tabById = null;
               allTabs.forEach(function(x) { if (x.tab.id === c.section) tabById = x.tab; });
@@ -23008,26 +23008,27 @@ function createCLHuntFish(T,index){
                 })))),
 
           // Pattern reference card
-          h('div', { style: cardStyle() },
-            h('div', { style: subheaderStyle() }, __alloT('stem.cephalopodlab.the_4_standard_cephalopod_display_patt', '📐 The 4 standard cephalopod display patterns (Hanlon, 2007)')),
-            h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
-              __alloT('stem.cephalopodlab.roger_hanlon_s_2007_paper_classified_a', 'Roger Hanlon\'s 2007 paper classified all cephalopod skin displays into ~12 categories that collapse into 3 broad camouflage strategies + 1 startle category. Each works in different scenes.')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 } },
-              [
-                { name: __alloT('stem.cephalopodlab.uniform', 'Uniform'), emoji: '🟫', use: 'Open sand or smooth substrate. Blank canvas.', science: 'Single dominant color, no pattern. Easiest computationally but most visible against complex backgrounds.' },
-                { name: __alloT('stem.cephalopodlab.mottled', 'Mottled'), emoji: '🟤', use: 'Coral, rock, mixed-texture substrate.', science: 'Light + dark patches at scale matching substrate features. The default for most octopuses on most surfaces.' },
-                { name: __alloT('stem.cephalopodlab.disruptive', 'Disruptive'), emoji: '⬛', use: 'Kelp, branching coral, vertical-structure habitats.', science: 'Bold stripes or geometric shapes that BREAK the body outline. Predator brain sees stripes, not octopus.' },
-                { name: __alloT('stem.cephalopodlab.deimatic_startle', 'Deimatic (startle)'), emoji: '👀', use: 'Last-resort escape. NOT camouflage — opposite.', science: 'Sudden high-contrast flash + false eyespots. Triggers predator startle reflex, buys 0.5s for escape.' }
-              ].map(function(p, i) {
-                return h('div', { key: i,
-                  style: { background: 'rgba(15,23,42,0.5)', border: '1px solid rgba(100,116,139,0.3)',
-                    borderLeft: '3px solid #a78bfa', padding: '10px 12px', borderRadius: 8 } },
-                  h('div', { style: { fontSize: 12, fontWeight: 800, color: '#c7d2fe', marginBottom: 4 } },
-                    p.emoji + ' ' + p.name),
-                  h('div', { style: { fontSize: 11, color: '#fde68a', marginBottom: 4 } },
-                    h('b', null, 'Use: '), p.use),
-                  h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } }, p.science));
-              })))
+          h('details', { 'data-cephalopod-display-patterns': 'true', style: cardStyle() },
+            h('summary', { style: { fontSize: 14, fontWeight: 800, color: '#c7d2fe', cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.cephalopodlab.the_4_standard_cephalopod_display_patt', '📐 The 4 standard cephalopod display patterns (Hanlon, 2007)')),
+            h('div', { style: { marginTop: 10 } },
+              h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
+                __alloT('stem.cephalopodlab.roger_hanlon_s_2007_paper_classified_a', 'Roger Hanlon\'s 2007 paper classified all cephalopod skin displays into ~12 categories that collapse into 3 broad camouflage strategies + 1 startle category. Each works in different scenes.')),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 } },
+                [
+                  { name: __alloT('stem.cephalopodlab.uniform', 'Uniform'), emoji: '🟫', use: 'Open sand or smooth substrate. Blank canvas.', science: 'Single dominant color, no pattern. Easiest computationally but most visible against complex backgrounds.' },
+                  { name: __alloT('stem.cephalopodlab.mottled', 'Mottled'), emoji: '🟤', use: 'Coral, rock, mixed-texture substrate.', science: 'Light + dark patches at scale matching substrate features. The default for most octopuses on most surfaces.' },
+                  { name: __alloT('stem.cephalopodlab.disruptive', 'Disruptive'), emoji: '⬛', use: 'Kelp, branching coral, vertical-structure habitats.', science: 'Bold stripes or geometric shapes that BREAK the body outline. Predator brain sees stripes, not octopus.' },
+                  { name: __alloT('stem.cephalopodlab.deimatic_startle', 'Deimatic (startle)'), emoji: '👀', use: 'Last-resort escape. NOT camouflage — opposite.', science: 'Sudden high-contrast flash + false eyespots. Triggers predator startle reflex, buys 0.5s for escape.' }
+                ].map(function(p, i) {
+                  return h('div', { key: i,
+                    style: { background: 'rgba(15,23,42,0.5)', border: '1px solid rgba(100,116,139,0.3)',
+                      borderLeft: '3px solid #a78bfa', padding: '10px 12px', borderRadius: 8 } },
+                    h('div', { style: { fontSize: 12, fontWeight: 800, color: '#c7d2fe', marginBottom: 4 } },
+                      p.emoji + ' ' + p.name),
+                    h('div', { style: { fontSize: 11, color: '#fde68a', marginBottom: 4 } },
+                      h('b', null, 'Use: '), p.use),
+                    h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } }, p.science));
+                }))))
         );
       }
 

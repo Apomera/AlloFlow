@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_160",
+  "folder": "usm_ops_160",
+  "title": "Verification of Graduate Content on Domestic Violence / Intimate Partner Violence",
+  "shortTitle": "Verification of IPV MSW Course Content",
+  "office": "USM School of Social Work",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2023/02/Verification-of-IPV-MSW-Course-Content.pdf",
+  "sourceLabel": "Verification of Graduate Content on Domestic Violence/Intimate Partner Violence (PDF)",
+  "generatedAt": "2026-12-18T23:27:10.604Z",
+  "baseline": {
+    "bytes": 134280,
+    "compliant": false,
+    "failedRules": 4,
+    "failedChecks": 4,
+    "passedRules": 1723,
+    "passedChecks": 3672
+  },
+  "remediated": {
+    "htmlBytes": 6773,
+    "pdfBytes": 74268,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 11629,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_190",
+  "folder": "usm_ops_190",
+  "title": "University of Southern Maine 2011 NEASC Accreditation Self-Study Report: Structured Reference Edition",
+  "shortTitle": "NEASC 2011 Self-Study Report (235 pp.)",
+  "office": "USM Institutional Accreditation (NECHE/NEASC)",
+  "pages": 235,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_NEASC_Self_Study_Report.pdf",
+  "sourceLabel": "USM 2011 NEASC Accreditation Self-Study Report (PDF, 235 Pages)",
+  "generatedAt": "2026-12-19T00:00:04.522Z",
+  "baseline": {
+    "bytes": 5729197,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 5295,
+    "passedRules": 1718,
+    "passedChecks": 1894468
+  },
+  "remediated": {
+    "htmlBytes": 10957,
+    "pdfBytes": 125126,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 25717,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

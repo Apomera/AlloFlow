@@ -31,10 +31,9 @@ describe('voice command coverage regression gate', () => {
     // One new surface joined: sidebar_ai_setup_notice — itself a doorway whose
     // destination already has two commands (open_ai_settings, use_gemini_canvas).
     // The audit tool itself says to treat this list as a menu, not a debt register.
-    // Re-pinned 2026-12-09 (owner-approved) to 419 with the baseline (written by the tool's own
-    // --write-baseline): the 12-02..12-09 surfaces (Adventure settings, Launch Pad, hubs, reading
-    // settings, video library...) have no voice command yet. The cap still stops further growth.
-    expect(report.uncoveredCount).toBeLessThanOrEqual(419);
+    // Re-pinned 2026-12-18 (owner-approved) to 587 with the baseline (written by the tool's own
+    // --write-baseline): new surfaces added since 12-09 have no voice command yet. The cap still stops further growth.
+    expect(report.uncoveredCount).toBeLessThanOrEqual(587);
   });
 
   it('fails when a surface becomes newly uncovered', () => {

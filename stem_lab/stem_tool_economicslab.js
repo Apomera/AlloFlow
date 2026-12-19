@@ -6095,43 +6095,50 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     onClick: function () { updMany(Object.assign({}, calm, { sdDemandShift: q.dShift, sdSupplyShift: q.sShift, sdPriceCeiling: 0, sdPriceFloor: 0 })); } }, t('stem.economicslab.gap_show_market', 'Show this market on the graph (no control yet)')));
               })(),
 
-              // Educational Concept Panel
+              // Educational Concept Panel (static definitions folded; live slider feedback stays visible)
 
-              React.createElement('div', { className: 'bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200 mb-4' },
+              React.createElement('div', { className: 'bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-3 border border-blue-200 mb-4' },
 
-                React.createElement('h4', { className: 'text-sm font-bold text-blue-800 mb-2' }, t('stem.economicslab.key_concepts', '\uD83D\uDCDA Key Concepts')),
+                React.createElement('details', { 'data-economicslab-key-concepts': 'true' },
 
-                React.createElement('div', { className: 'grid grid-cols-2 gap-3 text-[0.6875rem] text-slate-600 leading-relaxed' },
-
-                  React.createElement('div', null,
-
-                    React.createElement('span', { className: 'font-bold text-blue-700' }, t('stem.economicslab.law_of_demand', 'Law of Demand: ')),
-
-                    t('stem.economicslab.as_price_quantity_demanded_consumers_b', 'As price \u2191, quantity demanded \u2193. Consumers buy less when prices rise. The demand curve slopes downward.')
-
+                  React.createElement('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-sm font-bold text-blue-800 list-none' },
+                    React.createElement('span', null, t('stem.economicslab.key_concepts', '\uD83D\uDCDA Key Concepts')),
+                    React.createElement('span', { className: 'text-xs font-semibold text-blue-700' }, t('stem.economicslab.key_concepts_expand', 'Definitions \u25BE'))
                   ),
 
-                  React.createElement('div', null,
+                  React.createElement('div', { className: 'grid grid-cols-2 gap-3 text-[0.6875rem] text-slate-600 leading-relaxed mt-2.5 pt-2 border-t border-blue-200/70' },
 
-                    React.createElement('span', { className: 'font-bold text-red-600' }, t('stem.economicslab.law_of_supply', 'Law of Supply: ')),
+                    React.createElement('div', null,
 
-                    t('stem.economicslab.as_price_quantity_supplied_producers_m', 'As price \u2191, quantity supplied \u2191. Producers make more when prices are high. The supply curve slopes upward.')
+                      React.createElement('span', { className: 'font-bold text-blue-700' }, t('stem.economicslab.law_of_demand', 'Law of Demand: ')),
 
-                  ),
+                      t('stem.economicslab.as_price_quantity_demanded_consumers_b', 'As price \u2191, quantity demanded \u2193. Consumers buy less when prices rise. The demand curve slopes downward.')
 
-                  React.createElement('div', null,
+                    ),
 
-                    React.createElement('span', { className: 'font-bold text-amber-600' }, 'Equilibrium: '),
+                    React.createElement('div', null,
 
-                    t('stem.economicslab.where_supply_meets_demand_this_e_point', 'Where supply meets demand. This "E" point sets the market price (P*) and quantity (Q*) automatically.')
+                      React.createElement('span', { className: 'font-bold text-red-600' }, t('stem.economicslab.law_of_supply', 'Law of Supply: ')),
 
-                  ),
+                      t('stem.economicslab.as_price_quantity_supplied_producers_m', 'As price \u2191, quantity supplied \u2191. Producers make more when prices are high. The supply curve slopes upward.')
 
-                  React.createElement('div', null,
+                    ),
 
-                    React.createElement('span', { className: 'font-bold text-emerald-600' }, t('stem.economicslab.shifts_vs_movements', 'Shifts vs. Movements: ')),
+                    React.createElement('div', null,
 
-                    t('stem.economicslab.changing_the_price_moves_along_a_curve', 'Changing the price moves ALONG a curve. External factors (technology, income, preferences) SHIFT the entire curve.')
+                      React.createElement('span', { className: 'font-bold text-amber-600' }, 'Equilibrium: '),
+
+                      t('stem.economicslab.where_supply_meets_demand_this_e_point', 'Where supply meets demand. This "E" point sets the market price (P*) and quantity (Q*) automatically.')
+
+                    ),
+
+                    React.createElement('div', null,
+
+                      React.createElement('span', { className: 'font-bold text-emerald-600' }, t('stem.economicslab.shifts_vs_movements', 'Shifts vs. Movements: ')),
+
+                      t('stem.economicslab.changing_the_price_moves_along_a_curve', 'Changing the price moves ALONG a curve. External factors (technology, income, preferences) SHIFT the entire curve.')
+
+                    )
 
                   )
 
@@ -6351,48 +6358,59 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 var rp2 = rp + 1, rq2 = Math.max(0, (sdDemInt - rp2) / sdDemSlope), rev2 = rp2 * rq2, revD = rp * rqd;
                 var elas = (rp / Math.max(0.01, rqd)) / sdDemSlope;
                 var onDemand = Math.abs(sdOut.q - sdOut.qd) < 0.01;
-                return React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3' },
-                  React.createElement('div', { className: 'bg-rose-50 rounded-xl p-3 border border-rose-200', 'data-economicslab-externality': 'true' },
-                    React.createElement('h4', { className: 'text-xs font-bold text-rose-900 mb-1 m-0' }, '🏭 ' + t('stem.economicslab.mf_title', 'Market failure lab')),
-                    React.createElement('label', { className: 'block text-[0.6875rem] font-bold text-rose-900' }, sdExt > 0 ? t('stem.economicslab.mf_cost', 'External cost (pollution)') + ': $' + sdExt + '/unit' : sdExt < 0 ? t('stem.economicslab.mf_benefit', 'External benefit (e.g. vaccines)') + ': $' + (-sdExt) + '/unit' : t('stem.economicslab.mf_none', 'No externality'),
-                      React.createElement('input', { type: 'range', min: -20, max: 30, step: 1, value: sdExt, 'aria-label': t('stem.economicslab.mf_aria', 'External cost per unit (right) or external benefit (left)'), 'aria-valuetext': sdExt === 0 ? 'none' : sdExt > 0 ? '$' + sdExt + ' external cost per unit' : '$' + (-sdExt) + ' external benefit per unit', onChange: function (e) { upd('sdExt', parseInt(e.target.value, 10)); }, className: 'w-full accent-rose-600' })),
-                    sdExt === 0
-                      ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.mf_intro', 'Slide right for a good that harms bystanders (pollution), left for one that helps them (vaccines). The dashed curve shows the true social cost or benefit.'))
-                      : React.createElement('div', { className: 'text-[0.6875rem] m-0 ' + (fixed ? 'text-green-800 font-bold' : 'text-rose-900') },
-                          sdMonopoly ? '🏢 ' + t('stem.economicslab.mf_mono_note', 'The Pigouvian challenge assumes many sellers. With one seller the best tax is smaller than the harm, or even a subsidy. Switch off “one seller” to try the challenge.') : fixed ? '✅ ' + t('stem.economicslab.mf_fixed', 'Fixed! Social deadweight loss is $0.') : fixedByControl ? '🤔 ' + t('stem.economicslab.mf_fixed_control', 'Social deadweight loss is $0, but a price control did it. Can you do it with a tax or subsidy alone?') : '🎯 ' + t('stem.economicslab.mf_challenge', 'Challenge: set the tax (or subsidy) that makes the social deadweight loss $0. Right now it is') + ' $' + Math.round(sdOut.socialDwl).toLocaleString() + '.',
-                          !sdMonopoly && !fixed && !fixedByControl && React.createElement('div', { className: 'text-slate-600 mt-1' }, t('stem.economicslab.mf_hint', 'Hint: compare the market quantity with S*, the quantity that is best for society.')))),
-                  React.createElement('div', { className: 'bg-green-50 rounded-xl p-3 border border-green-200', 'data-economicslab-revenue': 'true' },
-                    React.createElement('div', { className: 'flex items-center justify-between gap-2 mb-1' },
-                      React.createElement('h4', { className: 'text-xs font-bold text-green-900 m-0' }, '💰 ' + t('stem.economicslab.rev_title', 'Revenue & elasticity')),
-                      React.createElement('button', { type: 'button', 'aria-pressed': d.sdShowRevenue ? 'true' : 'false', onClick: function () { upd('sdShowRevenue', !d.sdShowRevenue); }, className: 'text-[0.6875rem] px-2 py-1 rounded-full border font-bold ' + (d.sdShowRevenue ? 'bg-green-800 text-white border-green-800' : 'bg-white text-green-900 border-green-700') }, d.sdShowRevenue ? t('stem.economicslab.rev_on', 'Showing on graph') : t('stem.economicslab.rev_show', 'Show on graph'))),
-                    rq > 0.05 ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' },
-                      (wedge
-                        ? t('stem.economicslab.rev_spend', 'Buyers spend') + ' $' + rp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(rev).toLocaleString() + '; ' + t('stem.economicslab.rev_keep', 'sellers get') + ' $' + sdOut.pp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(sdOut.pp * rq).toLocaleString() + (sdOut.pc > sdOut.pp ? ' ' + t('stem.economicslab.rev_keep_tax', '(the rest is tax).') : ' ' + t('stem.economicslab.rev_keep_sub', '(the government pays the difference).')) + ' '
-                        : t('stem.economicslab.rev_now', 'Sellers take in') + ' $' + rp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(rev).toLocaleString() + '. ') +
-                      (onDemand
-                        ? t('stem.economicslab.rev_test_1', 'If the price rose $1, buyers would take') + ' ' + rq2.toFixed(1) + ' ' + t('stem.economicslab.rev_test_2', 'and revenue would') + ' ' + (rev2 > revD + 0.5 ? t('stem.economicslab.rev_rise', 'RISE to') : rev2 < revD - 0.5 ? t('stem.economicslab.rev_fall', 'FALL to') : t('stem.economicslab.rev_same', 'stay about')) + ' $' + Math.round(rev2).toLocaleString() + '. '
-                        : t('stem.economicslab.rev_ceiling', 'The ceiling is binding, so sellers (not buyers) limit how much is sold; the $1 test along demand does not apply here.') + ' ') +
-                      t('stem.economicslab.rev_elas', 'Demand elasticity here is') + ' ' + elas.toFixed(2) + ': ' + (elas > 1.05 ? t('stem.economicslab.rev_elastic', 'ELASTIC, so raising the price loses revenue.') : elas < 0.95 ? t('stem.economicslab.rev_inelastic', 'INELASTIC, so raising the price gains revenue.') : t('stem.economicslab.rev_unit', 'about unit elastic, so revenue barely changes.')))
-                      : React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.rev_none', 'Nothing is traded at these settings.'))),
-                  (function () {
-                    // The monopoly on today's curves with no policy, for the explanation.
-                    var mPure = E.sdOutcome({ dShift: sdDemandShift, sShift: sdSupplyShift, dSlope: sdDemSlope, sSlope: sdSupSlope, monopoly: true });
-                    var mMc = sdSupInt + sdSupSlope * mPure.q;
-                    var capFixed = sdMonopoly && sdOut.regime === 'ceiling' && sdTax === 0 && sdOut.atCompetitive;
-                    return React.createElement('div', { className: 'sm:col-span-2 bg-violet-50 rounded-xl p-3 border border-violet-200', 'data-economicslab-monopoly': 'true' },
+                return React.createElement('details', {
+                  'data-economicslab-advanced-lab': 'true',
+                  className: 'mb-3 rounded-xl border border-slate-300 bg-white/90 p-3'
+                },
+                  React.createElement('summary', {
+                    className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-800 list-none'
+                  },
+                    React.createElement('span', null, '🏭 ' + t('stem.economicslab.advanced_market_lab', 'Advanced Market Lab: Externalities, Revenue & Monopoly')),
+                    React.createElement('span', { className: 'text-[0.6875rem] font-semibold text-indigo-700' }, t('stem.economicslab.advanced_expand', 'Expand controls ▾'))
+                  ),
+                  React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-2.5 border-t border-slate-200' },
+                    React.createElement('div', { className: 'bg-rose-50 rounded-xl p-3 border border-rose-200', 'data-economicslab-externality': 'true' },
+                      React.createElement('h4', { className: 'text-xs font-bold text-rose-900 mb-1 m-0' }, '🏭 ' + t('stem.economicslab.mf_title', 'Market failure lab')),
+                      React.createElement('label', { className: 'block text-[0.6875rem] font-bold text-rose-900' }, sdExt > 0 ? t('stem.economicslab.mf_cost', 'External cost (pollution)') + ': $' + sdExt + '/unit' : sdExt < 0 ? t('stem.economicslab.mf_benefit', 'External benefit (e.g. vaccines)') + ': $' + (-sdExt) + '/unit' : t('stem.economicslab.mf_none', 'No externality'),
+                        React.createElement('input', { type: 'range', min: -20, max: 30, step: 1, value: sdExt, 'aria-label': t('stem.economicslab.mf_aria', 'External cost per unit (right) or external benefit (left)'), 'aria-valuetext': sdExt === 0 ? 'none' : sdExt > 0 ? '$' + sdExt + ' external cost per unit' : '$' + (-sdExt) + ' external benefit per unit', onChange: function (e) { upd('sdExt', parseInt(e.target.value, 10)); }, className: 'w-full accent-rose-600' })),
+                      sdExt === 0
+                        ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.mf_intro', 'Slide right for a good that harms bystanders (pollution), left for one that helps them (vaccines). The dashed curve shows the true social cost or benefit.'))
+                        : React.createElement('div', { className: 'text-[0.6875rem] m-0 ' + (fixed ? 'text-green-800 font-bold' : 'text-rose-900') },
+                            sdMonopoly ? '🏢 ' + t('stem.economicslab.mf_mono_note', 'The Pigouvian challenge assumes many sellers. With one seller the best tax is smaller than the harm, or even a subsidy. Switch off “one seller” to try the challenge.') : fixed ? '✅ ' + t('stem.economicslab.mf_fixed', 'Fixed! Social deadweight loss is $0.') : fixedByControl ? '🤔 ' + t('stem.economicslab.mf_fixed_control', 'Social deadweight loss is $0, but a price control did it. Can you do it with a tax or subsidy alone?') : '🎯 ' + t('stem.economicslab.mf_challenge', 'Challenge: set the tax (or subsidy) that makes the social deadweight loss $0. Right now it is') + ' $' + Math.round(sdOut.socialDwl).toLocaleString() + '.',
+                            !sdMonopoly && !fixed && !fixedByControl && React.createElement('div', { className: 'text-slate-600 mt-1' }, t('stem.economicslab.mf_hint', 'Hint: compare the market quantity with S*, the quantity that is best for society.')))),
+                    React.createElement('div', { className: 'bg-green-50 rounded-xl p-3 border border-green-200', 'data-economicslab-revenue': 'true' },
                       React.createElement('div', { className: 'flex items-center justify-between gap-2 mb-1' },
-                        React.createElement('h4', { className: 'text-xs font-bold text-violet-900 m-0' }, '🏢 ' + t('stem.economicslab.mono_title', 'Market power')),
-                        React.createElement('button', { type: 'button', 'aria-pressed': sdMonopoly ? 'true' : 'false', 'data-economicslab-monopoly-toggle': 'true', onClick: function () { upd('sdMonopoly', !sdMonopoly); if (announceToSR) announceToSR(sdMonopoly ? t('stem.economicslab.mono_sr_off', 'Back to a competitive market.') : t('stem.economicslab.mono_sr_on', 'One seller now controls the market. The MR curve is drawn.')); }, className: 'text-[0.6875rem] px-2 py-1 rounded-full border font-bold ' + (sdMonopoly ? 'bg-violet-800 text-white border-violet-800' : 'bg-white text-violet-900 border-violet-700') },
-                          sdMonopoly ? t('stem.economicslab.mono_on', 'One seller: on') : t('stem.economicslab.mono_off', 'Make it one seller'))),
-                      !sdMonopoly
-                        ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.mono_intro', 'What if one company were the only seller, like a town’s only cable provider? Switch it on to see its marginal revenue (MR) curve and the amount it chooses to sell.'))
-                        : React.createElement('div', { className: 'text-[0.6875rem] text-slate-800 space-y-1' },
-                            React.createElement('p', { className: 'm-0' }, t('stem.economicslab.mono_explain_1', 'A single seller produces where marginal revenue equals marginal cost: Q') + ' ' + mPure.q.toFixed(1) + ' ' + t('stem.economicslab.mono_explain_2', 'at') + ' $' + mPure.pc.toFixed(0) + ', ' + t('stem.economicslab.mono_explain_3', 'versus Q') + ' ' + mPure.qStar.toFixed(1) + ' ' + t('stem.economicslab.mono_explain_2', 'at') + ' $' + mPure.pStar.toFixed(0) + ' ' + t('stem.economicslab.mono_explain_4', 'with competition. Its markup over marginal cost is') + ' $' + (mPure.pc - mMc).toFixed(0) + ', ' + t('stem.economicslab.mono_explain_5', 'and the deadweight loss is') + ' $' + Math.round(mPure.dwl).toLocaleString() + '.'),
-                            React.createElement('p', { className: 'm-0 ' + (capFixed ? 'text-green-800 font-bold' : 'text-violet-900') },
-                              capFixed ? '✅ ' + t('stem.economicslab.mono_fixed', 'Your price ceiling makes the monopolist sell the competitive amount. Under the cap, one more sale no longer lowers its price, so producing more pays.')
-                                : '🎯 ' + t('stem.economicslab.mono_challenge', 'Challenge: set a price ceiling that makes the monopolist sell the competitive amount,') + ' ' + mPure.qStar.toFixed(0) + ' ' + t('stem.economicslab.units', 'units') + '.'))
-                    );
-                  })());
+                        React.createElement('h4', { className: 'text-xs font-bold text-green-900 m-0' }, '💰 ' + t('stem.economicslab.rev_title', 'Revenue & elasticity')),
+                        React.createElement('button', { type: 'button', 'aria-pressed': d.sdShowRevenue ? 'true' : 'false', onClick: function () { upd('sdShowRevenue', !d.sdShowRevenue); }, className: 'text-[0.6875rem] px-2 py-1 rounded-full border font-bold ' + (d.sdShowRevenue ? 'bg-green-800 text-white border-green-800' : 'bg-white text-green-900 border-green-700') }, d.sdShowRevenue ? t('stem.economicslab.rev_on', 'Showing on graph') : t('stem.economicslab.rev_show', 'Show on graph'))),
+                      rq > 0.05 ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' },
+                        (wedge
+                          ? t('stem.economicslab.rev_spend', 'Buyers spend') + ' $' + rp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(rev).toLocaleString() + '; ' + t('stem.economicslab.rev_keep', 'sellers get') + ' $' + sdOut.pp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(sdOut.pp * rq).toLocaleString() + (sdOut.pc > sdOut.pp ? ' ' + t('stem.economicslab.rev_keep_tax', '(the rest is tax).') : ' ' + t('stem.economicslab.rev_keep_sub', '(the government pays the difference).')) + ' '
+                          : t('stem.economicslab.rev_now', 'Sellers take in') + ' $' + rp.toFixed(0) + ' × ' + rq.toFixed(1) + ' = $' + Math.round(rev).toLocaleString() + '. ') +
+                        (onDemand
+                          ? t('stem.economicslab.rev_test_1', 'If the price rose $1, buyers would take') + ' ' + rq2.toFixed(1) + ' ' + t('stem.economicslab.rev_test_2', 'and revenue would') + ' ' + (rev2 > revD + 0.5 ? t('stem.economicslab.rev_rise', 'RISE to') : rev2 < revD - 0.5 ? t('stem.economicslab.rev_fall', 'FALL to') : t('stem.economicslab.rev_same', 'stay about')) + ' $' + Math.round(rev2).toLocaleString() + '. '
+                          : t('stem.economicslab.rev_ceiling', 'The ceiling is binding, so sellers (not buyers) limit how much is sold; the $1 test along demand does not apply here.') + ' ') +
+                        t('stem.economicslab.rev_elas', 'Demand elasticity here is') + ' ' + elas.toFixed(2) + ': ' + (elas > 1.05 ? t('stem.economicslab.rev_elastic', 'ELASTIC, so raising the price loses revenue.') : elas < 0.95 ? t('stem.economicslab.rev_inelastic', 'INELASTIC, so raising the price gains revenue.') : t('stem.economicslab.rev_unit', 'about unit elastic, so revenue barely changes.')))
+                        : React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.rev_none', 'Nothing is traded at these settings.'))),
+                    (function () {
+                      // The monopoly on today's curves with no policy, for the explanation.
+                      var mPure = E.sdOutcome({ dShift: sdDemandShift, sShift: sdSupplyShift, dSlope: sdDemSlope, sSlope: sdSupSlope, monopoly: true });
+                      var mMc = sdSupInt + sdSupSlope * mPure.q;
+                      var capFixed = sdMonopoly && sdOut.regime === 'ceiling' && sdTax === 0 && sdOut.atCompetitive;
+                      return React.createElement('div', { className: 'sm:col-span-2 bg-violet-50 rounded-xl p-3 border border-violet-200', 'data-economicslab-monopoly': 'true' },
+                        React.createElement('div', { className: 'flex items-center justify-between gap-2 mb-1' },
+                          React.createElement('h4', { className: 'text-xs font-bold text-violet-900 m-0' }, '🏢 ' + t('stem.economicslab.mono_title', 'Market power')),
+                          React.createElement('button', { type: 'button', 'aria-pressed': sdMonopoly ? 'true' : 'false', 'data-economicslab-monopoly-toggle': 'true', onClick: function () { upd('sdMonopoly', !sdMonopoly); if (announceToSR) announceToSR(sdMonopoly ? t('stem.economicslab.mono_sr_off', 'Back to a competitive market.') : t('stem.economicslab.mono_sr_on', 'One seller now controls the market. The MR curve is drawn.')); }, className: 'text-[0.6875rem] px-2 py-1 rounded-full border font-bold ' + (sdMonopoly ? 'bg-violet-800 text-white border-violet-800' : 'bg-white text-violet-900 border-violet-700') },
+                            sdMonopoly ? t('stem.economicslab.mono_on', 'One seller: on') : t('stem.economicslab.mono_off', 'Make it one seller'))),
+                        !sdMonopoly
+                          ? React.createElement('p', { className: 'text-[0.6875rem] text-slate-700 m-0' }, t('stem.economicslab.mono_intro', 'What if one company were the only seller, like a town’s only cable provider? Switch it on to see its marginal revenue (MR) curve and the amount it chooses to sell.'))
+                          : React.createElement('div', { className: 'text-[0.6875rem] text-slate-800 space-y-1' },
+                              React.createElement('p', { className: 'm-0' }, t('stem.economicslab.mono_explain_1', 'A single seller produces where marginal revenue equals marginal cost: Q') + ' ' + mPure.q.toFixed(1) + ' ' + t('stem.economicslab.mono_explain_2', 'at') + ' $' + mPure.pc.toFixed(0) + ', ' + t('stem.economicslab.mono_explain_3', 'versus Q') + ' ' + mPure.qStar.toFixed(1) + ' ' + t('stem.economicslab.mono_explain_2', 'at') + ' $' + mPure.pStar.toFixed(0) + ' ' + t('stem.economicslab.mono_explain_4', 'with competition. Its markup over marginal cost is') + ' $' + (mPure.pc - mMc).toFixed(0) + ', ' + t('stem.economicslab.mono_explain_5', 'and the deadweight loss is') + ' $' + Math.round(mPure.dwl).toLocaleString() + '.'),
+                              React.createElement('p', { className: 'm-0 ' + (capFixed ? 'text-green-800 font-bold' : 'text-violet-900') },
+                                capFixed ? '✅ ' + t('stem.economicslab.mono_fixed', 'Your price ceiling makes the monopolist sell the competitive amount. Under the cap, one more sale no longer lowers its price, so producing more pays.')
+                                  : '🎯 ' + t('stem.economicslab.mono_challenge', 'Challenge: set a price ceiling that makes the monopolist sell the competitive amount,') + ' ' + mPure.qStar.toFixed(0) + ' ' + t('stem.economicslab.units', 'units') + '.'))
+                      );
+                    })())
+                );
               })(),
 
               // ── Market Detective: predict, then check it on the graph ──

@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_142",
+  "title": "UHCS Authorization to Use and/or Disclose Medical Records (Release of Information)",
+  "shortTitle": "UHCS Release of Information Form",
+  "office": "USM University Health & Counseling Services",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/health-services/wp-content/uploads/sites/448/2023/07/UHCS-Release-of-Information-Official-Interactive.pdf",
+  "generatedAt": "2026-12-18T23:28:04.722Z",
+  "baseline": {
+    "bytes": 169239,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 238,
+    "passedRules": 1718,
+    "passedChecks": 1418
+  },
+  "remediated": {
+    "htmlBytes": 11385,
+    "pdfBytes": 118328,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 25009,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 40,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

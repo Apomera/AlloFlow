@@ -29,7 +29,12 @@
     math_check: { label: '1-Minute Math Quick Check', href: 'packets-check.html', supportsWords: false, supportsLearners: false },
     read_along: { label: 'Read-Along Practice Maker', href: 'packets-read-along.html', supportsWords: false, supportsLearners: false },
     vocab_practice: { label: 'Vocabulary Practice Maker', href: 'packets-vocab.html#practice-mode', supportsWords: false, supportsLearners: false },
-    orf: { label: 'Reading Fluency Check (ORF)', href: 'packets-literacy-cbm.html', supportsWords: false, supportsLearners: false }
+    orf: { label: 'Reading Fluency Check (ORF)', href: 'packets-literacy-cbm.html', supportsWords: false, supportsLearners: false },
+    sound_check: { label: 'Sound Skills Check', href: 'packets-sound-check.html', supportsWords: false, supportsLearners: false },
+    cat: { label: 'Word Reading Check', href: 'packets-cat.html', supportsWords: false, supportsLearners: false },
+    maze: { label: 'Maze Reading', href: 'packets-maze.html', supportsWords: false, supportsLearners: false },
+    choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', supportsWords: false, supportsLearners: false },
+    story_trail: { label: "Wordwright's Cottage (Story Trail)", href: 'packets-story-trail.html', supportsWords: true, supportsLearners: false }
   };
 
   var PRESETS = [
@@ -323,12 +328,25 @@
     return { label: entry.label, href: href };
   }
 
+  function findUnknownStudioKeys(steps) {
+    var seen = Object.create(null);
+    var out = [];
+    (Array.isArray(steps) ? steps : []).forEach(function (s) {
+      var key = String(s && s.studio || '').trim().toLowerCase();
+      if (!key) return;
+      if (Object.prototype.hasOwnProperty.call(STUDIO_CATALOG, key)) return;
+      if (/^packets(?:-[a-z0-9-]+)?\.html(?:#[a-z0-9=_-]+)?$/i.test(key)) return;
+      if (!seen[key]) { seen[key] = true; out.push(key); }
+    });
+    return out;
+  }
+
   function parseStepLines(text) {
     var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
     var out = [];
     for (var i = 0; i < lines.length && out.length < MAX_STEPS; i++) {
       var parts = lines[i].split('|').map(function (s) { return cleanStr(s, 220); });
-      var mins = Math.max(1, Math.min(45, Math.round(Number(parts[0]) || 5)));
+      var mins = Math.max(1, Math.min(60, Math.round(Number(parts[0]) || 5)));
       var title = parts[1] || ('Step ' + (out.length + 1));
       var studio = cleanStr(parts[2] || 'phonics', 64).toLowerCase();
       var note = parts[3] || '';
@@ -353,7 +371,7 @@
       words: parseFocusWords(o.words),
       steps: Array.isArray(o.steps) ? o.steps.slice(0, MAX_STEPS).map(function (s) {
         return {
-          minutes: Math.max(1, Math.min(45, Math.round(Number(s.minutes) || 5))),
+          minutes: Math.max(1, Math.min(60, Math.round(Number(s.minutes) || 5))),
           title: cleanStr(s.title, 120),
           studio: cleanStr(s.studio || 'phonics', 64).toLowerCase(),
           note: cleanStr(s.note || '', 220)
@@ -807,9 +825,11 @@
   }
 
   var FIRMUP_SOURCES = [
+    { key: 'alloflow-chain-teach-firmup/1', studio: 'chain', label: 'Word Chaining Studio', mode: 'items' },
     { key: 'alloflow-spelling-teach-firmup/1', studio: 'spelling', label: 'Spelling & Dictation Studio', mode: 'items' },
     { key: 'alloflow-morph-teach-firmup/1', studio: 'morphology', label: 'Morphology & Multisyllabic Studio', mode: 'items' },
     { key: 'alloflow-vocab-teach-firmup/1', studio: 'vocab', label: 'Vocabulary Studio', mode: 'words' },
+    { key: 'alloflow-fluency-teach-firmup/1', studio: 'fluency', label: 'Fluency & Echo Reading Studio', mode: 'items' },
     { key: 'alloflow-sentence-teach-firmup/1', studio: 'sentence', label: 'Sentence Building Studio', mode: 'items' },
     { key: 'alloflow-math-teach-firmup/1', studio: 'math', label: 'Math Facts Studio', mode: 'facts' },
     { key: 'alloflow-placeval-teach-firmup/1', studio: 'place_value', label: 'Place Value & Regrouping Studio', mode: 'items' },
@@ -1049,13 +1069,183 @@
       });
     }
 
-    function updateStepsHint() {
+    function sanitizePipeVal(v, max) {
+      return cleanStr(String(v == null ? '' : v).replace(/\|/g, '-'), max || 220);
+    }
+
+    function commitEditorSteps(steps, opts) {
+      var list = (Array.isArray(steps) ? steps : []).slice(0, MAX_STEPS);
+      presetSel.value = '__custom__';
+      $('lb-steps').value = formatStepLines(list);
+      updateStepsHint({ skipEditorRender: !!(opts && opts.skipEditorRender) });
+    }
+
+    function renderStepsEditor() {
+      var host = $('lb-steps-editor');
+      if (!host) return;
+      var steps = parseStepLines($('lb-steps').value);
+      host.replaceChildren();
+      if (!steps.length) {
+        var empty = doc.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = 'No steps yet. Press + Add step or pick a template above.';
+        host.appendChild(empty);
+        return;
+      }
+      var catalogKeys = Object.keys(STUDIO_CATALOG);
+      steps.forEach(function (st, idx) {
+        var row = doc.createElement('div');
+        row.className = 'lb-step-edit-row';
+        row.setAttribute('data-lb-step-idx', String(idx));
+
+        var head = doc.createElement('div');
+        head.className = 'lb-step-edit-head';
+        var num = doc.createElement('strong');
+        num.textContent = 'Step ' + (idx + 1);
+        head.appendChild(num);
+
+        var rowBtns = doc.createElement('div');
+        rowBtns.className = 'lb-step-edit-actions';
+        var upBtn = doc.createElement('button');
+        upBtn.type = 'button'; upBtn.className = 'btn btn-small'; upBtn.textContent = 'Up';
+        upBtn.setAttribute('aria-label', 'Move step ' + (idx + 1) + ' up');
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', function () {
+          var cur = parseStepLines($('lb-steps').value);
+          if (idx <= 0 || idx >= cur.length) return;
+          var tmp = cur[idx - 1]; cur[idx - 1] = cur[idx]; cur[idx] = tmp;
+          commitEditorSteps(cur);
+        });
+        var dnBtn = doc.createElement('button');
+        dnBtn.type = 'button'; dnBtn.className = 'btn btn-small'; dnBtn.textContent = 'Down';
+        dnBtn.setAttribute('aria-label', 'Move step ' + (idx + 1) + ' down');
+        dnBtn.disabled = idx >= steps.length - 1;
+        dnBtn.addEventListener('click', function () {
+          var cur = parseStepLines($('lb-steps').value);
+          if (idx < 0 || idx + 1 >= cur.length) return;
+          var tmp = cur[idx + 1]; cur[idx + 1] = cur[idx]; cur[idx] = tmp;
+          commitEditorSteps(cur);
+        });
+        var rmBtn = doc.createElement('button');
+        rmBtn.type = 'button'; rmBtn.className = 'btn btn-small'; rmBtn.textContent = 'Remove';
+        rmBtn.setAttribute('aria-label', 'Remove step ' + (idx + 1));
+        rmBtn.addEventListener('click', function () {
+          var cur = parseStepLines($('lb-steps').value);
+          if (idx < 0 || idx >= cur.length) return;
+          cur.splice(idx, 1);
+          commitEditorSteps(cur);
+        });
+        rowBtns.appendChild(upBtn); rowBtns.appendChild(dnBtn); rowBtns.appendChild(rmBtn);
+        head.appendChild(rowBtns);
+        row.appendChild(head);
+
+        var grid = doc.createElement('div');
+        grid.className = 'lb-step-edit-grid';
+
+        function makeField(labelText, control, fieldCls) {
+          var wrap = doc.createElement('div');
+          wrap.className = 'field ' + (fieldCls || '');
+          var lbl = doc.createElement('label');
+          lbl.textContent = labelText;
+          var fid = 'lb-step-' + idx + '-' + control.getAttribute('data-lb-field');
+          control.id = fid;
+          lbl.setAttribute('for', fid);
+          wrap.appendChild(lbl);
+          wrap.appendChild(control);
+          return wrap;
+        }
+
+        var minInp = doc.createElement('input');
+        minInp.type = 'number'; minInp.min = '1'; minInp.max = '60';
+        minInp.setAttribute('data-lb-field', 'minutes');
+        minInp.value = String(st.minutes);
+        minInp.addEventListener('input', function () {
+          var cur = parseStepLines($('lb-steps').value);
+          if (!cur[idx]) return;
+          cur[idx].minutes = Math.max(1, Math.min(60, Math.round(Number(minInp.value) || 5)));
+          commitEditorSteps(cur, { skipEditorRender: true });
+        });
+
+        var titleInp = doc.createElement('input');
+        titleInp.type = 'text'; titleInp.maxLength = 120;
+        titleInp.setAttribute('data-lb-field', 'title');
+        titleInp.value = st.title;
+        titleInp.addEventListener('input', function () {
+          var cur = parseStepLines($('lb-steps').value);
+          if (!cur[idx]) return;
+          cur[idx].title = sanitizePipeVal(titleInp.value, 120) || ('Step ' + (idx + 1));
+          commitEditorSteps(cur, { skipEditorRender: true });
+        });
+
+        var stSel = doc.createElement('select');
+        stSel.setAttribute('data-lb-field', 'studio');
+        var hasExact = false;
+        catalogKeys.forEach(function (k) {
+          var opt = doc.createElement('option');
+          opt.value = k;
+          opt.textContent = STUDIO_CATALOG[k].label;
+          if (k === st.studio) hasExact = true;
+          stSel.appendChild(opt);
+        });
+        if (!hasExact && st.studio) {
+          var custom = doc.createElement('option');
+          custom.value = st.studio;
+          custom.textContent = 'Custom / other: ' + st.studio;
+          stSel.appendChild(custom);
+        }
+        stSel.value = st.studio;
+        stSel.addEventListener('change', function () {
+          var cur = parseStepLines($('lb-steps').value);
+          if (!cur[idx]) return;
+          cur[idx].studio = stSel.value;
+          commitEditorSteps(cur, { skipEditorRender: true });
+        });
+
+        var noteInp = doc.createElement('input');
+        noteInp.type = 'text'; noteInp.maxLength = 220;
+        noteInp.setAttribute('data-lb-field', 'note');
+        noteInp.value = st.note;
+        noteInp.addEventListener('input', function () {
+          var cur = parseStepLines($('lb-steps').value);
+          if (!cur[idx]) return;
+          cur[idx].note = sanitizePipeVal(noteInp.value, 220);
+          commitEditorSteps(cur, { skipEditorRender: true });
+        });
+
+        grid.appendChild(makeField('Minutes', minInp, 'lb-step-col-min'));
+        grid.appendChild(makeField('Step title', titleInp, 'lb-step-col-title'));
+        grid.appendChild(makeField('Studio', stSel, 'lb-step-col-studio'));
+        grid.appendChild(makeField('Focus note', noteInp, 'lb-step-col-note'));
+        row.appendChild(grid);
+        host.appendChild(row);
+      });
+    }
+
+    function updateStepsHint(opts) {
       var steps = parseStepLines($('lb-steps').value);
       var totalMin = steps.reduce(function (a, s) { return a + s.minutes; }, 0);
-      $('lb-steps-hint').textContent = steps.length
+      var unknown = findUnknownStudioKeys(steps);
+      var base = steps.length
         ? (steps.length + ' steps · ' + totalMin + ' minutes total.')
         : 'Add at least one step (minutes | title | studio | note).';
+      $('lb-steps-hint').textContent = unknown.length
+        ? (base + ' Unknown studio key' + (unknown.length > 1 ? 's' : '') + ': ' + unknown.join(', ') + ' (will open Packets Home — check spelling).')
+        : base;
+      if (!opts || !opts.skipEditorRender) renderStepsEditor();
       if (typeof syncQuizLink === 'function') syncQuizLink();
+    }
+
+    if ($('lb-add-step')) {
+      $('lb-add-step').addEventListener('click', function () {
+        var cur = parseStepLines($('lb-steps').value);
+        if (cur.length >= MAX_STEPS) {
+          $('lb-setup-status').textContent = 'Each lesson block holds up to ' + MAX_STEPS + ' steps.';
+          return;
+        }
+        cur.push({ minutes: 5, title: 'Step ' + (cur.length + 1), studio: 'spelling', note: '' });
+        commitEditorSteps(cur);
+        $('lb-setup-status').textContent = 'Added step ' + cur.length + '.';
+      });
     }
 
     function syncQuizLink() {
@@ -1163,7 +1353,10 @@
     syncHubLinks();
     applyPreset(PRESETS[0].id);
 
-    var incoming = parseIncomingBlockHash(win.location && win.location.hash);
+    var rawInitHash = win.location ? String(win.location.hash || '') : '';
+    var triageApi = win && win.AlloPacketDiTriage;
+    var triageInit = (triageApi && typeof triageApi.parseTriageHash === 'function') ? triageApi.parseTriageHash(rawInitHash) : null;
+    var incoming = parseIncomingBlockHash(rawInitHash);
     if (incoming) {
       var appliedLabel = '';
       if (incoming.steps && incoming.steps.length) {
@@ -1188,13 +1381,67 @@
       if (incoming.words && $('lb-words')) $('lb-words').value = incoming.words;
       syncHubLinks();
       if ($('lb-setup-status')) {
-        $('lb-setup-status').textContent = 'Loaded from Weekly Rotation' + (appliedLabel ? (': ' + appliedLabel) : '') + '. Press Start lesson block when ready.';
+        $('lb-setup-status').textContent = (triageInit && triageInit.isTriage)
+          ? 'Opened 3-step Pathway Triage with pre-selected options.'
+          : ('Loaded from Weekly Rotation' + (appliedLabel ? (': ' + appliedLabel) : '') + '. Press Start lesson block when ready.');
       }
       if (win.history && typeof win.history.replaceState === 'function' && win.location) {
         try {
           win.history.replaceState(null, '', win.location.pathname + (win.location.search || ''));
         } catch (_) {}
       }
+    }
+
+    // Optional 3-step Intervention Pathway Triage (graceful no-op if module absent)
+    var lbTriageFold = $('lb-triage-fold');
+    var lbTriageHost = $('lb-triage-host');
+    if (lbTriageHost && triageApi && typeof triageApi.mountTriageTree === 'function') {
+      if (triageInit && triageInit.isTriage) {
+        if (lbTriageFold) lbTriageFold.open = true;
+        if (triageInit.learners && triageInit.learners.length && $('lb-learners') && !String($('lb-learners').value || '').trim()) {
+          $('lb-learners').value = triageInit.learners.join(', ');
+        }
+        if (triageInit.words && triageInit.words.length && $('lb-words') && !String($('lb-words').value || '').trim()) {
+          $('lb-words').value = triageInit.words.join(', ');
+        }
+        syncHubLinks();
+        if (win.history && typeof win.history.replaceState === 'function' && win.location && /learners=|words=/i.test(rawInitHash)) {
+          try {
+            win.history.replaceState(null, '', win.location.pathname + (win.location.search || ''));
+          } catch (_) {}
+        }
+      } else if (lbTriageFold && rawInitHash.toLowerCase() === '#triage') {
+        lbTriageFold.open = true;
+      }
+      triageApi.mountTriageTree(lbTriageHost, {
+        defaultIntensity: 'block-20',
+        initialSelection: triageInit && triageInit.isTriage ? triageInit : null,
+        getLearners: function () { return $('lb-learners') ? $('lb-learners').value : ''; },
+        getWords: function () { return $('lb-words') ? $('lb-words').value : ''; },
+        onApplyBlock: function (rec) {
+          if (!rec || !Array.isArray(rec.steps)) return;
+          presetSel.value = '__custom__';
+          if ($('lb-title')) $('lb-title').value = rec.title;
+          if ($('lb-steps')) $('lb-steps').value = formatStepLines(rec.steps);
+          if ($('lb-words') && !String($('lb-words').value || '').trim() && Array.isArray(rec.suggestedWords) && rec.suggestedWords.length) {
+            $('lb-words').value = rec.suggestedWords.join(', ');
+          }
+          updateStepsHint();
+          syncHubLinks();
+          if ($('lb-setup-status')) {
+            $('lb-setup-status').textContent = 'Loaded triage pathway "' + rec.title + '" (' + rec.steps.length + ' steps). Press Start lesson block when ready.';
+          }
+          var focusTarget = $('lb-title') || $('lb-start');
+          if (focusTarget) {
+            if (typeof focusTarget.scrollIntoView === 'function') {
+              try { focusTarget.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+            }
+            if (typeof focusTarget.focus === 'function') {
+              try { focusTarget.focus(); } catch (_) {}
+            }
+          }
+        }
+      });
     }
 
     // Read-only scan of opt-in local 1-minute firm-up queues across all 7 teaching studios
@@ -1599,8 +1846,9 @@
       var tag = tgt && tgt.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      if (k === 'escape' && doc.body.classList.contains('lb-board-mode')) { ev.preventDefault(); $('lb-board-toggle').click(); }
-      else if (k === 'b') { ev.preventDefault(); $('lb-board-toggle').click(); }
+      if (k === 'escape' && doc.body.classList.contains('lb-board-mode')) { ev.preventDefault(); $('lb-board-toggle').click(); if ($('lb-board-toggle').focus) try { $('lb-board-toggle').focus(); } catch (_) {} return; }
+      if ($('lb-disable-shortcuts') && $('lb-disable-shortcuts').checked) return;
+      if (k === 'b') { ev.preventDefault(); $('lb-board-toggle').click(); }
       else if (k === 't') { ev.preventDefault(); toggleTimer(); }
       else if (k === ' ' || k === 'enter') {
         var otherCtrl = tgt && tgt !== $('lb-complete-step') && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]');
@@ -1660,6 +1908,7 @@
     parseFocusWords: parseFocusWords,
     parseIncomingBlockHash: parseIncomingBlockHash,
     resolveStudioHref: resolveStudioHref,
+    findUnknownStudioKeys: findUnknownStudioKeys,
     parseStepLines: parseStepLines,
     formatStepLines: formatStepLines,
     buildPlanObject: buildPlanObject,

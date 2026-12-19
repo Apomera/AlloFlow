@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>USM Gorham Campus Map (Accessible Directory Edition) | University of Southern Maine</title>
+  <style>
+    :root {
+      --usm-navy: #003366;
+      --usm-gold: #c69214;
+      --usm-light: #f4f7fb;
+      --ink: #1a202c;
+      --muted: #4a5568;
+      --border: #cbd5e0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--usm-navy);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      z-index: 1000;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+    header {
+      background: var(--usm-navy);
+      color: #ffffff;
+      padding: 1.35rem 1.25rem;
+      border-bottom: 4px solid var(--usm-gold);
+    }
+    .header-inner, main, footer { max-width: 960px; margin: 0 auto; }
+    .eyebrow {
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      margin: 0 0 0.35rem 0;
+    }
+    h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 0.45rem 0; color: #ffffff; }
+    .subtitle { margin: 0; font-size: 0.98rem; color: #edf2f7; }
+    main { padding: 1.35rem 1.25rem 2.25rem; }
+    section { margin-bottom: 1.6rem; }
+    h2 {
+      font-size: 1.25rem;
+      color: var(--usm-navy);
+      border-bottom: 2px solid var(--usm-gold);
+      padding-bottom: 0.25rem;
+      margin: 1.45rem 0 0.7rem;
+    }
+    h3 { font-size: 1.06rem; color: var(--usm-navy); margin: 1.05rem 0 0.45rem; }
+    h4 { font-size: 0.98rem; color: #1e3a5f; margin: 0.85rem 0 0.35rem; }
+    p { margin: 0 0 0.8rem; overflow-wrap: break-word; }
+    ul, ol { margin: 0.45rem 0 0.9rem; padding-left: 1.4rem; }
+    li { margin-bottom: 0.4rem; overflow-wrap: break-word; }
+    a { color: #004488; text-decoration: underline; overflow-wrap: break-word; }
+    a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--usm-gold); outline-offset: 2px; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.7rem;
+      background: var(--usm-light);
+      border: 1px solid var(--border);
+      padding: 0.85rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1.1rem;
+    }
+    .meta-item p { margin: 0; }
+    .meta-item strong { color: var(--usm-navy); }
+    .callout {
+      background: var(--usm-light);
+      border-left: 4px solid var(--usm-navy);
+      padding: 0.85rem 1rem;
+      margin: 0.9rem 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0.65rem 0 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
+    caption {
+      text-align: left;
+      font-weight: 700;
+      color: var(--usm-navy);
+      background: var(--usm-light);
+      padding: 0.5rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th, td {
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+      overflow-wrap: break-word;
+    }
+    thead th { background: #e9eff6; color: var(--usm-navy); font-weight: 700; }
+    tbody th { font-weight: 600; color: var(--ink); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.25rem 2rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    @media print {
+      html, body { padding: 0; margin: 0; max-width: none; overflow: visible; }
+      header { padding: 0.85rem 1rem; }
+      main, footer { padding: 0.7rem 0; max-width: none; }
+      .table-wrap { overflow: visible; border: none; }
+      .skip-link { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header>
+    <div class="header-inner">
+      <p class="eyebrow">University of Southern Maine | Campus Maps &amp; Wayfinding</p>
+      <h1>USM Gorham Campus Map (Accessible Directory Edition)</h1>
+      <p class="subtitle">Complete Building Directory, Office Locations, Athletic Fields, Parking Lots, and Transit Legend</p>
+    </div>
+  </header>
+  <main id="main-content">
+    
+    <section aria-labelledby="gmap-overview">
+      <h2 id="gmap-overview">Campus Wayfinding Overview and Map Legend</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><p><strong>Campus:</strong> University of Southern Maine, Gorham Campus</p></div>
+        <div class="meta-item"><p><strong>Primary Corridors:</strong> Campus Ave, College Ave, Husky Drive, School St, State St, University Way</p></div>
+        <div class="meta-item"><p><strong>Transit &amp; Parking:</strong> Portland-Bound METRO Husky Line; Lots G1-G20, GS1-GS2, GC1-GC3, Guest Parking</p></div>
+      </div>
+      <p class="callout"><strong>Accessible Campus Map Notice:</strong> The original source PDF is a single-page visual map of the USM Gorham Campus. This accessible directory organizes every mapped building, street address, academic department, residence hall, athletic facility, parking lot, and legend feature into navigable text and tables.</p>
+      <h3>Map Legend, Parking, and Athletic Facilities</h3>
+      <ul>
+        <li><strong>Legend Symbols:</strong> Campus Building, Admissions Welcome Center (Corthell Hall, 13 University Way), Accessible Parking, Emergency Telephone, Bike Rack, Portland-Bound METRO Husky Line, Stairs, Food and Coffee (Brooks Student Center &amp; Bailey Hall Cafe), General Parking, and Electric Car Charging Station.</li>
+        <li><strong>Parking Lots:</strong> Designated campus lots include G1, G2a, G2b, G3, G4, G6, G7, G8, G9, G11, G12, G12a, G13a, G13b, G13c, G14, G15, G16, G17, G19, G20, GS1, GS2, GC1, GC2, GC3, and Admissions Guest Parking. Overnight parking restrictions apply; visit <a href="https://usm.maine.edu/parking-services">USM Parking Services</a> for permit details.</li>
+        <li><strong>Outdoor Athletic and Recreation Facilities:</strong> USM Hannaford Field (Stadium), Softball Field, Flaherty Field, Paula Hodgdon Field, and Tennis, Volleyball, and Basketball Courts along University Way.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="gmap-dir">
+      <h2 id="gmap-dir">Gorham Campus Building and Office Directory</h2>
+      <h3>Campus Avenue and College Avenue</h3>
+      
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Campus Avenue and College Avenue building directory">
+        <table>
+          <caption>USM Gorham Campus Buildings on Campus Avenue and College Avenue</caption>
+          <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">19 Campus Ave - Philippi Hall</th><td>Residence Hall</td></tr>
+            <tr><th scope="row">32 Campus Ave - Brooks Student Center</th><td>Dining Services; Esports Arena by Town &amp; Country; Free Store; Husky Hideaway; Husky Hut; Office of Sustainability; University Credit Union</td></tr>
+            <tr><th scope="row">40 Campus Ave - Anderson Hall</th><td>Residence Hall</td></tr>
+            <tr><th scope="row">43 Campus Ave - Field House (Costello Sports Complex)</th><td>Department of Athletics; Department of Exercise, Health and Sport Sciences</td></tr>
+            <tr><th scope="row">47 Campus Ave - Warren Hill Gymnasium (Costello Sports Complex)</th><td>Costello Fitness Center</td></tr>
+            <tr><th scope="row">55 Campus Ave - Ice Arena (Costello Sports Complex)</th><td>Alumni Reception Center; Ice Arena</td></tr>
+            <tr><th scope="row">67 Campus Ave - John Mitchell Center</th><td>Department of Engineering; Department of Math and Statistics; Department of Technology</td></tr>
+            <tr><th scope="row">7 College Ave</th><td>TRIO Programs</td></tr>
+            <tr><th scope="row">37 College Ave - President's House</th><td>University President's Residence</td></tr>
+            <tr><th scope="row">51 College Ave</th><td>Theater's Costume Shop</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Husky Drive, School Street, and State Street</h3>
+      
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Husky Drive, School Street, and State Street building directory">
+        <table>
+          <caption>USM Gorham Campus Buildings on Husky Drive, School Street, and State Street</caption>
+          <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">25 Husky Drive - Upperclass Hall</th><td>Residence Hall</td></tr>
+            <tr><th scope="row">28 Husky Drive - Public Safety (Police)</th><td>USM Public Safety / Campus Police</td></tr>
+            <tr><th scope="row">100 School St - Academy Building</th><td>Art Department Studios</td></tr>
+            <tr><th scope="row">140 School St - McLellan House</th><td>Military Affiliated Student Hub (MASH); ROTC</td></tr>
+            <tr><th scope="row">149 State St - Farmhouse and Annex</th><td>Center for Education Policy, Applied Research, and Evaluation; Recovery Oriented Campus Center (ROCC)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>University Way</h3>
+      
+      <div class="table-wrap" role="region" tabindex="0" aria-label="University Way building directory">
+        <table>
+          <caption>USM Gorham Campus Buildings on University Way</caption>
+          <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">5 University Way - Art Gallery</th><td>Art Exhibitions &amp; Programs</td></tr>
+            <tr><th scope="row">13 University Way - Corthell Hall</th><td>Admissions Welcome Center; Arts Education Classrooms and Practice Rooms; Concert Hall; Department of Theatre; Office of Admissions; Office of the President</td></tr>
+            <tr><th scope="row">16 University Way - Bailey Hall</th><td>Advising; Bailey Hall Cafe; Counselor Education; Education &amp; Human Development, School of; Department of Educational Leadership and Adult &amp; Higher Education; Department of Educational and School Psychology; Department of Environmental Science and Policy; Department of Geography-Anthropology; Department of History; Department of Literacy, Language, and Culture; Department of Occupational Therapy; Department of Political Science; Department of Special Education; Instructional Technology and Media Services; Library and Learning Commons; Literacy Education; Office of Educator Preparation; Professional Development Center; Registration and Scheduling Services; Student Financial Services; Teacher Education; Transfer Affairs</td></tr>
+            <tr><th scope="row">20 University Way - Woodward Hall</th><td>Residence Hall</td></tr>
+            <tr><th scope="row">24 University Way - Russell Hall</th><td>Department of Theatre</td></tr>
+            <tr><th scope="row">30 University Way</th><td>Facilities Management</td></tr>
+            <tr><th scope="row">39 University Way - Robie-Andrews Hall</th><td>Department of Art; Residence Hall</td></tr>
+            <tr><th scope="row">47 University Way - Printmaking Studio</th><td>Printmaking Studio</td></tr>
+            <tr><th scope="row">49 University Way - Art/Drawing Classroom</th><td>Art and Drawing Classroom</td></tr>
+            <tr><th scope="row">52 University Way - Upton-Hastings Hall</th><td>Campus Card Services; Community Standards and Mediation; Dean of Students; Gorham Campus Activities Board (GCAB); IT Services; Mail Services; Residence Hall; Residential Life; Student Engagement and Belonging; University Health and Counseling Services</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p><strong>Accessibility Remediation Notice (Unsigned Working Draft):</strong> This accessible HTML edition and its companion PDF/UA-2 tagged document were produced for human assistive-technology review from the official <a href="https://usm.maine.edu/about-our-university/wp-content/uploads/sites/581/2022/09/gorham-campus-map.pdf">USM Gorham Campus Map (Accessible Directory Edition) source PDF</a>. All content preserves the original University of Southern Maine publication.</p>
+  </footer>
+</body>
+</html>

@@ -6855,24 +6855,27 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 }))
             ),
 
-            // Pause Detection
-            h('div', { className: cardClass },
-              h('div', { className: 'flex items-center justify-between gap-2 flex-wrap mb-1.5' },
-                h('h3', { className: headingClass + ' text-sm flex items-center gap-2 m-0' },
+            // Pause Detection (progressive disclosure)
+            h('details', { className: cardClass, 'data-oratory-pause-panel': 'true' },
+              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 flex-wrap list-none' },
+                h('span', { className: headingClass + ' text-sm flex items-center gap-2 m-0' },
                   h('span', null, '\u23F8\uFE0F'), t('stem.oratory.pause_detection', 'Pause Detection')),
                 h('span', { className: 'text-[0.6875rem] font-mono font-bold px-2 py-0.5 rounded-full ' + (isDark ? 'bg-slate-900 text-amber-300 border border-slate-700' : 'bg-amber-50 text-amber-800 border border-amber-200') },
-                  Math.round(pauseRatio * 100) + '% pause')
+                  Math.round(pauseRatio * 100) + '% pause \u25BE')
               ),
-              h('p', { className: subTextClass + ' mb-2' }, t('stem.oratory.good_speakers_use_pauses_aim_for_20_30', 'Good speakers use pauses! Aim for 20-30% pauses in your speech.')),
-              h('canvas', { tabIndex: 0, ref: pauseCanvasRef,
-                width: 600,
-                height: 55,
-                className: 'w-full rounded-lg',
-                role: 'img',
-                'aria-label': isPaused
-                  ? oratoryFmt(t('stem.oratory.aria_pause_pausing', 'Pause indicator. Currently pausing for {1} seconds. Pause ratio: {2} percent.'), [pauseDuration.toFixed(1), Math.round(pauseRatio * 100)])
-                  : oratoryFmt(t('stem.oratory.aria_pause_speaking', 'Pause indicator. Speaking. Pause ratio: {1} percent.'), [Math.round(pauseRatio * 100)])
-              })),
+              h('div', { className: 'mt-2 pt-2 border-t ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+                h('p', { className: subTextClass + ' mb-2' }, t('stem.oratory.good_speakers_use_pauses_aim_for_20_30', 'Good speakers use pauses! Aim for 20-30% pauses in your speech.')),
+                h('canvas', { tabIndex: 0, ref: pauseCanvasRef,
+                  width: 600,
+                  height: 55,
+                  className: 'w-full rounded-lg',
+                  role: 'img',
+                  'aria-label': isPaused
+                    ? oratoryFmt(t('stem.oratory.aria_pause_pausing', 'Pause indicator. Currently pausing for {1} seconds. Pause ratio: {2} percent.'), [pauseDuration.toFixed(1), Math.round(pauseRatio * 100)])
+                    : oratoryFmt(t('stem.oratory.aria_pause_speaking', 'Pause indicator. Speaking. Pause ratio: {1} percent.'), [Math.round(pauseRatio * 100)])
+                })
+              )
+            ),
 
             // ═══════════════════════════════════════
             // Enhancement 4: Fluency / Disfluency Tracker (accordion)
@@ -9218,12 +9221,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
             })()
           ),
 
-          // Bottom info for SLPs
-          h('div', { className: cardClass + ' text-center' },
-            h('p', { className: subTextClass + ' italic' },
-              t('stem.oratory.this_tool_is_designed_as_a_tier_1_clas', 'This tool is designed as a Tier 1 classroom intervention. For individualized speech therapy, please consult a certified Speech-Language Pathologist.')),
-            h('p', { className: subTextClass + ' mt-1' },
-              t('stem.oratory.visualizations_use_web_audio_api_pitch', 'Visualizations use Web Audio API pitch detection (autocorrelation) and amplitude analysis. All processing happens locally in the browser \u2014 no audio is recorded or transmitted.')))
+          // Bottom info for SLPs (progressive disclosure)
+          h('details', { className: cardClass, 'data-oratory-slp-footer': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-center list-none ' + subTextClass },
+              '\u2139\uFE0F ' + t('stem.oratory.slp_privacy_summary', 'Tier 1 Classroom & Local Audio Privacy Note \u25BE')),
+            h('div', { className: 'text-center mt-2 pt-2 border-t ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              h('p', { className: subTextClass + ' italic' },
+                t('stem.oratory.this_tool_is_designed_as_a_tier_1_clas', 'This tool is designed as a Tier 1 classroom intervention. For individualized speech therapy, please consult a certified Speech-Language Pathologist.')),
+              h('p', { className: subTextClass + ' mt-1' },
+                t('stem.oratory.visualizations_use_web_audio_api_pitch', 'Visualizations use Web Audio API pitch detection (autocorrelation) and amplitude analysis. All processing happens locally in the browser \u2014 no audio is recorded or transmitted.')))
+          )
         );
       })();
     }

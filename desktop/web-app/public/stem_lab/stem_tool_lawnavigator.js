@@ -1200,19 +1200,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
                 style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 }
               }, __alloT('stem.lawNav.clear_search', 'Clear')) : null
             ),
-            h('div', { className: 'flex items-center gap-1.5 flex-wrap mt-2', role: 'group', 'aria-label': __alloT('stem.lawNav.quick_terms', 'Starter search terms') },
-              h('span', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider mr-1', style: { color: pal.muted } }, __alloT('stem.lawNav.try_term', 'Try:')),
-              quickQueries.map(function(term) {
-                var activeQ = query.toLowerCase().trim() === term;
-                return h('button', {
-                  key: term, type: 'button', 'aria-pressed': activeQ,
-                  onClick: function() { setQuery(activeQ ? '' : term); },
-                  className: 'rounded-full px-3 py-1 text-xs font-bold border transition-colors motion-reduce:transition-none',
-                  style: activeQ
-                    ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 }
-                    : { background: pal.panel, color: pal.text, borderColor: pal.border, minHeight: 44 }
-                }, term);
-              })
+            h('details', { 'data-lawnav-quick-terms': 'true', className: 'mt-2' },
+              h('summary', { className: 'cursor-pointer text-[0.6875rem] font-bold uppercase tracking-wider py-1', style: { color: pal.muted, listStylePosition: 'inside' } }, __alloT('stem.lawNav.quick_terms', 'Starter search terms') + ' (' + quickQueries.length + ')'),
+              h('div', { className: 'flex items-center gap-1.5 flex-wrap mt-2', role: 'group', 'aria-label': __alloT('stem.lawNav.quick_terms', 'Starter search terms') },
+                quickQueries.map(function(term) {
+                  var activeQ = query.toLowerCase().trim() === term;
+                  return h('button', {
+                    key: term, type: 'button', 'aria-pressed': activeQ,
+                    onClick: function() { setQuery(activeQ ? '' : term); },
+                    className: 'rounded-full px-3 py-1 text-xs font-bold border transition-colors motion-reduce:transition-none',
+                    style: activeQ
+                      ? { background: pal.btn, color: pal.btnText, borderColor: pal.btn, minHeight: 44 }
+                      : { background: pal.panel, color: pal.text, borderColor: pal.border, minHeight: 44 }
+                  }, term);
+                })
+              )
             ),
             query ? h('p', { className: 'text-[0.6875rem] mt-2 font-semibold', style: { color: pal.muted } },
               results.length + ' ' + __alloT('stem.lawNav.matches', 'sections contain that phrase') + (results.length >= 60 ? ' ' + __alloT('stem.lawNav.capped', '(showing the first 60)') : '')) : null

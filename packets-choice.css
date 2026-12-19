@@ -165,10 +165,23 @@ html[class~="theme-contrast"] .paper-choice-passage {
 
 @media (forced-colors: active) {
   .template-card[aria-pressed="true"],
-  .filter-row .btn[aria-pressed="true"] { border: 2px solid Highlight; }
-  .paper-choice-fold, .paper-choice-sheet, .paper-choice-cat-box, .paper-choice-bank, .paper-choice-chips li, .paper-choice-passage, .paper-choice-frames, .paper-choice-box, .paper-choice-option { border-color: CanvasText; }
+  .filter-row .btn[aria-pressed="true"],
+  .choice-qr-btn[aria-pressed="true"] { border: 2px solid Highlight; }
+  .quick-classroom-recipes, .choice-qr-btn, .paper-choice-fold, .paper-choice-sheet, .paper-choice-cat-box, .paper-choice-bank, .paper-choice-chips li, .paper-choice-passage, .paper-choice-frames, .paper-choice-box, .paper-choice-option { border-color: CanvasText; }
   .paper-choice-fold > summary::before { border-color: CanvasText; }
 }
+
+.quick-classroom-recipes { margin: 0.9rem 0 0.25rem; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--note); }
+.choice-qr-label { display: block; font-size: 0.875rem; font-weight: 700; color: var(--ink); margin-bottom: 0.55rem; }
+.choice-qr-grid { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+@media (min-width: 40rem) { .choice-qr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.choice-qr-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 0.18rem; width: 100%; min-height: 2.75rem; padding: 0.6rem 0.8rem; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.choice-qr-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.choice-qr-btn[aria-pressed="true"] { border-color: var(--accent); border-width: 2px; background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.choice-qr-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.choice-qr-title { font-size: 0.9375rem; font-weight: 700; color: var(--ink); }
+.choice-qr-sub { font-size: 0.8125rem; color: var(--muted); line-height: 1.35; }
+.choice-qr-status { margin: 0.45rem 0 0; }
 
 @media print {
   @page { margin: 14mm; }

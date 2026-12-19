@@ -141,7 +141,7 @@
   }
   function decode(raw) {
     let data;
-    try { data = JSON.parse(raw.trimStart()); } catch (_) { invalid(); }
+    try { data = JSON.parse(raw.trimStart(), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) { invalid(); }
     return clean(data);
   }
   // Reuse is deliberately one-way. No code name, list, support or activity

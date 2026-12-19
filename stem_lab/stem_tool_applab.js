@@ -21078,9 +21078,9 @@ test('no a11y violations', async () => {
           ),
 
           // Templates (they only fill the AI build prompt; hidden when teacher/quiz locked)
-          _aiOn && !presetsLocked && h('div', { style: card },
-            h('h3', { style: { fontSize: '13px', fontWeight: 700, color: 'var(--allo-stem-text, #374151)', marginBottom: '8px' } }, __alloT('stem.applab.quick_templates', '\uD83D\uDCCB Quick Templates')),
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+          _aiOn && !presetsLocked && h('details', { 'data-applab-quick-templates': 'true', style: card },
+            h('summary', { style: { cursor: 'pointer', fontSize: '13px', fontWeight: 700, color: 'var(--allo-stem-text, #374151)', listStylePosition: 'inside' } }, __alloT('stem.applab.quick_templates', '\uD83D\uDCCB Quick Templates')),
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' } },
               TEMPLATES.map(function(cat) {
                 return h('div', { key: cat.cat },
                   h('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', marginBottom: '5px' } }, cat.cat),
@@ -21346,8 +21346,10 @@ test('no a11y violations', async () => {
           var qualBarW = Math.round(Math.min(1, promptQuality / 12.5) * 190);
           var britBarW = Math.round(Math.min(1, brittleness / 10) * 190);
           return h('div', { style: { padding: 14, borderRadius: 12, background: sm.bg, border: (isContrast ? '2px' : '1px') + ' solid ' + sm.border, color: '#f8fafc', maxWidth: 760, margin: '20px auto' } },
-            h('h3', { style: { margin: '0 0 4px', fontSize: 14, fontWeight: 800, color: sm.color, textTransform: 'uppercase', letterSpacing: 1 } }, __alloT('stem.applab.prompt_craft_inquiry_predict_the_outpu', '\uD83D\uDD2C Prompt-Craft Inquiry \u2014 Explore Output Variance')),
-            h('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#e2e8f0', lineHeight: 1.45 } }, __alloT('stem.applab.set_how_much_specificity_constraints_e', 'Adjust prompt specificity, constraints, examples, and persona, then observe how modeled reliability changes. The result updates live; record a hypothesis or pattern you notice.')),
+            h('details', { 'data-applab-prompt-inquiry': 'true' },
+              h('summary', { style: { cursor: 'pointer', fontSize: 14, fontWeight: 800, color: sm.color, textTransform: 'uppercase', letterSpacing: 1, listStylePosition: 'inside' } }, __alloT('stem.applab.prompt_craft_inquiry_predict_the_outpu', '\uD83D\uDD2C Prompt-Craft Inquiry \u2014 Explore Output Variance')),
+              h('div', { style: { marginTop: 8 } },
+                h('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#e2e8f0', lineHeight: 1.45 } }, __alloT('stem.applab.set_how_much_specificity_constraints_e', 'Adjust prompt specificity, constraints, examples, and persona, then observe how modeled reliability changes. The result updates live; record a hypothesis or pattern you notice.')),
             h('div', { style: { display: 'inline-block', padding: '4px 10px', borderRadius: 999, background: sm.color, color: '#000000', fontSize: 11, fontWeight: 800, marginBottom: 8 } }, sm.label + ' \u00B7 quality ' + promptQuality.toFixed(1) + ' \u00B7 brittleness ' + brittleness.toFixed(1)),
             h('svg', {
               viewBox: '0 0 460 56',
@@ -21432,6 +21434,8 @@ test('no a11y violations', async () => {
             ),
             iq.understood && h('textarea', { value: iq.explanation, onChange: function(e) { setIQ({ explanation: e.target.value }); }, rows: 2, 'aria-label': __alloT('stem.applab.explanation_input', 'Prompt variance explanation'), placeholder: __alloT('stem.applab.explain_in_your_own_words', 'Explain in your own words...'), style: { width: '100%', padding: 6, borderRadius: 6, border: '1px solid ' + sm.border, background: '#0a0a1a', color: '#f8fafc', fontSize: 11, marginBottom: 6, resize: 'vertical' } }),
             h('p', { style: { margin: 0, fontSize: 11, fontStyle: 'italic', color: '#cbd5e1' } }, __alloT('stem.applab.inquiry_widget_no_score_no_reveal_no_a', 'Inquiry widget \u2014 no score, no reveal, no answer dump. Quality/brittleness indices are heuristics; real prompt engineering depends on model, temperature, system message, and task type. See OpenAI/Anthropic prompt-engineering docs.'))
+              )
+            )
           );
         })()
         )

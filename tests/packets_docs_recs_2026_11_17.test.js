@@ -121,7 +121,7 @@ describe('the About page', () => {
     const guide = squash(parse(GUIDE).body.textContent);
     for (const piece of ['no sign-in, no cookies, no analytics', 'Find a picture', 'Look up a word online', 'class mailbox']) expect(guide, piece).toContain(piece);
     const time = doc.querySelector('time');
-    expect([time.getAttribute('datetime'), squash(time.parentNode.textContent)]).toEqual(['2026-12-12', 'Last updated: 2026-12-12.']); // 2026-12-12: pilot-readiness update
+    expect([time.getAttribute('datetime'), squash(time.parentNode.textContent)]).toEqual(['2026-12-18', 'Last updated: 2026-12-18.']); // 2026-12-18: quick wins + studio/loop parity update
   });
 
   it('has the header and footer of the other Packets pages, the product name once, and plain American words', () => {

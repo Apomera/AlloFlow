@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Work Pathway | USM Early College</title>
+  <style>
+    :root {
+      --usm-navy: #003366;
+      --usm-gold: #c69214;
+      --usm-light: #f4f7fb;
+      --ink: #1a202c;
+      --muted: #4a5568;
+      --border: #cbd5e0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--usm-navy);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      z-index: 1000;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+    header {
+      background: var(--usm-navy);
+      color: #ffffff;
+      padding: 1.5rem 1.25rem;
+      border-bottom: 4px solid var(--usm-gold);
+    }
+    .header-inner, main, footer {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .eyebrow {
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      margin: 0 0 0.35rem 0;
+    }
+    h1 {
+      font-size: 1.75rem;
+      line-height: 1.25;
+      margin: 0 0 0.5rem 0;
+      color: #ffffff;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 1rem;
+      color: #edf2f7;
+    }
+    main { padding: 1.5rem 1.25rem 2.5rem; }
+    section { margin-bottom: 1.75rem; }
+    h2 {
+      font-size: 1.3rem;
+      color: var(--usm-navy);
+      border-bottom: 2px solid var(--usm-gold);
+      padding-bottom: 0.25rem;
+      margin: 1.5rem 0 0.75rem;
+    }
+    h3 {
+      font-size: 1.08rem;
+      color: var(--usm-navy);
+      margin: 1rem 0 0.5rem;
+    }
+    p { margin: 0 0 0.85rem; overflow-wrap: break-word; }
+    ul { margin: 0.5rem 0 1rem; padding-left: 1.4rem; }
+    li { margin-bottom: 0.45rem; overflow-wrap: break-word; }
+    a { color: #004488; text-decoration: underline; overflow-wrap: break-word; }
+    a:focus-visible, .table-wrap:focus-visible {
+      outline: 3px solid var(--usm-gold);
+      outline-offset: 2px;
+    }
+    .callout {
+      background: var(--usm-light);
+      border-left: 4px solid var(--usm-navy);
+      padding: 0.9rem 1rem;
+      margin: 1rem 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0.75rem 0 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    caption {
+      text-align: left;
+      font-weight: 700;
+      color: var(--usm-navy);
+      background: var(--usm-light);
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th, td {
+      padding: 0.55rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+    thead th {
+      background: #e9eff6;
+      color: var(--usm-navy);
+      font-weight: 700;
+    }
+    tbody th {
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      background: var(--usm-light);
+      border: 1px solid var(--border);
+      padding: 0.9rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1.25rem;
+    }
+    .meta-item p { margin: 0; }
+    .meta-item strong { font-size: 0.85rem; color: var(--usm-navy); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.25rem 2rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    @media print {
+      html, body { padding: 0; margin: 0; max-width: none; overflow: visible; }
+      header { padding: 0.9rem 1rem; }
+      main { padding: 0.75rem 0; max-width: none; }
+      footer { padding: 0.75rem 0; max-width: none; }
+      .table-wrap { overflow: visible; border: none; }
+      .skip-link { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header>
+    <div class="header-inner">
+      <p class="eyebrow">University of Southern Maine | Early College Academic Pathway Guide</p>
+      <h1>Social Work Pathway</h1>
+      <p class="subtitle">Early College Academic Pathway Guide for Social Work and Human Services</p>
+    </div>
+  </header>
+  <main id="main-content">
+    <section aria-labelledby="overview-heading">
+      <h2 id="overview-heading">Pathway Overview</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><p><strong>Institution:</strong> University of Southern Maine (USM) Early College</p></div>
+        <div class="meta-item"><p><strong>Career Cluster:</strong> Human Services Career Cluster</p></div>
+        <div class="meta-item"><p><strong>Source Publication:</strong> USM Early College Social Work Pathway (May 2024, 1 page)</p></div>
+      </div>
+      <p>This pathway is designed for students interested in pursuing a major or minor in the field of Social Work or other courses in the field of Human Services.</p>
+    </section>
+
+    <section aria-labelledby="core-heading">
+      <h2 id="core-heading">Suggested Core Courses (Choose 2 Courses)</h2>
+      
+      
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Suggested core courses table for Social Work Pathway">
+        <table>
+          <caption>Social Work Pathway suggested core courses with credit hours</caption>
+          <thead><tr><th scope="col">Course Code</th><th scope="col">Course Title</th><th scope="col">Credits</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">SWO 201</th><td>Introduction to Social Work</td><td>3</td></tr>
+          <tr><th scope="row">SWO 250</th><td>Introduction to Social Welfare</td><td>3</td></tr>
+          <tr><th scope="row">PSY 100</th><td>Intro to Psychology</td><td>3</td></tr>
+          <tr><th scope="row">SOC 100</th><td>Intro to Sociology</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      
+    </section>
+
+    <section aria-labelledby="electives-heading">
+      <h2 id="electives-heading">Elective Possibilities (Choose 2 Courses to Fulfill Core Requirements)</h2>
+      
+      
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Elective course possibilities table for Social Work Pathway">
+        <table>
+          <caption>Social Work Pathway elective course possibilities</caption>
+          <thead><tr><th scope="col">Course Code</th><th scope="col">Course Title</th><th scope="col">Credits</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">ENG 100</th><td>College Writing</td><td>3</td></tr>
+          <tr><th scope="row">ENG 102</th><td>Academic Writing</td><td>3</td></tr>
+          <tr><th scope="row">ECO 101</th><td>Introduction to Macroeconomics</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      
+    </section>
+
+    <section aria-labelledby="careers-heading">
+      <h2 id="careers-heading">Career Outcomes and Program Resources</h2>
+      <p>Studies in the field of Social Work provide justice-oriented students with the knowledge, skills, and experience they need to serve their communities as advanced social work practitioners.</p>
+      <p>This pathway falls into the Human Services Career Cluster. Careers in this cluster involve helping people with a variety of needs, such as counseling and social work.</p>
+      <h3>Related USM Programs and Career Resources</h3>
+      <ul>
+        <li><a href="https://usm.maine.edu/school-social-work/">USM School of Social Work</a></li>
+        <li><a href="https://www.bls.gov/careeroutlook/2015/article/career-clusters.htm#Human%20services">U.S. Bureau of Labor Statistics: Human Services Career Cluster</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <p><strong>Accessibility Remediation Notice (Working Draft):</strong> This accessible HTML edition and its companion PDF/UA-2 tagged document were produced for technical accessibility review from the official <a href="https://usm.maine.edu/early-college/wp-content/uploads/sites/283/2024/05/Social-Work-Pathway-1-1.pdf">USM Early College Social Work Pathway source PDF</a>. All course codes, credit counts, prerequisite notes, career cluster descriptions, and program references preserve the original publication.</p>
+  </footer>
+</body>
+</html>

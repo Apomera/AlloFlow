@@ -1,0 +1,51 @@
+{
+  "folder": "usm_ops_62",
+  "title": "USM Student Organization Travel Policy",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/dean-of-students/wp-content/uploads/sites/271/2024/08/USM-Student-Organization-Travel-Policy-PDF.pdf",
+  "sourceLabel": "USM Dean of Students Student Organization Travel Policy (PDF)",
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 54200,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1721,
+      "failedRules": 6,
+      "passedChecks": 3491,
+      "failedChecks": 2742
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 7895,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 72549,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 8825,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 18,
+      "violationIds": []
+    },
+    "axeMobile": {
+      "violations": 0,
+      "passes": 18,
+      "violationIds": []
+    },
+    "mobileOverflowPx": 0,
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

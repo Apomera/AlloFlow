@@ -1,0 +1,98 @@
+{
+  "id": "usm_ops_138",
+  "folder": "usm_ops_138",
+  "title": "Transfer Map: SMCC AS in Cardiovascular Technology to USM BS in Health Sciences",
+  "shortTitle": "SMCC AS Cardiovascular Technology to USM BS Health Sciences Transfer Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/07/Map-SMCC-Card-Tech-to-USM-BS-Health-Sciences.pdf",
+  "sourceLabel": "SMCC AS Cardiovascular Technology to USM BS Health Sciences Transfer Map (PDF)",
+  "generatedAt": "2026-12-18T23:04:05.870Z",
+  "baseline": {
+    "bytes": 315917,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 13,
+    "passedRules": 1720,
+    "passedChecks": 49464
+  },
+  "remediated": {
+    "htmlBytes": 15353,
+    "pdfBytes": 197655,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 49862,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  },
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 315917,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "passedChecks": 49464,
+      "failedChecks": 13
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 15353,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 197655,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 49862,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "axeMobile": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "mobileOverflowPx": 0,
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

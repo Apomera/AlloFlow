@@ -86,7 +86,7 @@ describe('Sprint 18: Word-Chaining Studio, Phonics Maker Draft Handoffs, and Tur
     w.TextDecoder = TextDecoder;
 
     const ctx = dom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_chain_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_chain_teach_studio.js']) {
       vm.runInContext(read(s), ctx, { filename: s });
     }
 
@@ -152,7 +152,7 @@ describe('Sprint 18: Word-Chaining Studio, Phonics Maker Draft Handoffs, and Tur
     const w = dom.window, d = w.document;
     openWindows.push(w);
     const ctx = dom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_spelling_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_spelling_teach_studio.js']) {
       vm.runInContext(read(s), ctx, { filename: s });
     }
 

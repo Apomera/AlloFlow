@@ -615,6 +615,227 @@ function detectMathFontsInPdfBytes(pdfBuffer) {
  * stripping benign external font/stylesheet imports so AlloFlow's own
  * accessible HTML renders 100% offline.
  */
+/**
+ * Wrap leaf <div> elements that contain bare inline text/tags (and no block-level
+ * children) in <p style="margin:0"> so Chromium's PDF tagger emits <P> rather than
+ * bare <Span> directly under <Document> (which violates ISO 32005 Table 5 Document-Span).
+ */
+/**
+ * Deterministically enrich HTML <th> cells lacking explicit scope/headers attributes with
+ * WCAG / PDF/UA-compliant scope="col" / "colgroup" / "row" / "rowgroup" so both web screen
+ * readers (NVDA/JAWS/VoiceOver) and Chromium's PDF tagger receive complete table semantics.
+ */
+function ensureTableHeaderScopesInHtml(html) {
+  const src = String(html || '');
+  if (!/<th\b/i.test(src)) return src;
+  const addScopeToTh = (thOpenTag, defaultScope) => {
+    if (/\b(?:scope|headers)\s*=/i.test(thOpenTag)) return thOpenTag;
+    let scope = defaultScope;
+    if (defaultScope === 'col') {
+      const cs = /\bcolspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(thOpenTag);
+      if (cs && Number(cs[1] || cs[2] || cs[3]) > 1) scope = 'colgroup';
+    } else if (defaultScope === 'row') {
+      const rs = /\browspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(thOpenTag);
+      if (rs && Number(rs[1] || rs[2] || rs[3]) > 1) scope = 'rowgroup';
+    }
+    return thOpenTag.replace(/^<th\b/i, `<th scope="${scope}"`);
+  };
+  return src.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
+    // 1. Inside <thead>, every <th> is a column (or colgroup) header.
+    let out = tableHtml.replace(/<thead\b[^>]*>[\s\S]*?<\/thead>/gi, (theadHtml) =>
+      theadHtml.replace(/<th\b[^>]*>/gi, (thTag) => addScopeToTh(thTag, 'col'))
+    );
+    // 2. For remaining <tr> blocks (outside <thead>, or tables without <thead>):
+    //    if a <tr> contains ONLY <th> cells (no <td>), treat them as column headers;
+    //    if a <tr> mixes <th> and <td>, treat its <th> cells as row headers.
+    out = out.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi, (trHtml) => {
+      if (!/<th\b/i.test(trHtml)) return trHtml;
+      const hasTd = /<td\b/i.test(trHtml);
+      const rowDefault = hasTd ? 'row' : 'col';
+      return trHtml.replace(/<th\b[^>]*>/gi, (thTag) => addScopeToTh(thTag, rowDefault));
+    });
+    return out;
+  });
+}
+
+/**
+ * Deterministically enrich complex HTML data tables (tables with multi-row <thead> or
+ * colspan/rowspan header cells) with WCAG 1.3.1 Technique H43 explicit `id` + `headers`
+ * associations using an exact 2D (row, col) grid occupancy matrix.
+ * Simple 1-row-header tables are left lightweight (handled by ensureTableHeaderScopesInHtml).
+ * Preserves any existing `id` or `headers` attributes untouched.
+ */
+function enrichComplexTableHeadersInHtml(html) {
+  const src = String(html || '');
+  if (!/<table\b/i.test(src) || !/<th\b/i.test(src)) return src;
+  let tableSeq = 0;
+
+  return src.replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
+    tableSeq += 1;
+    // Detect whether this table is complex: >=2 <tr> in <thead> OR any <th> with colspan>1 or rowspan>1.
+    const theadMatch = /<thead\b[^>]*>([\s\S]*?)<\/thead>/i.exec(tableHtml);
+    const theadRowCount = theadMatch ? (theadMatch[1].match(/<tr\b/gi) || []).length : 0;
+    const thOpenTags = tableHtml.match(/<th\b[^>]*>/gi) || [];
+    const hasSpannedTh = thOpenTags.some((tag) => {
+      const cs = /\bcolspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(tag);
+      const rs = /\browspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(tag);
+      return (cs && Number(cs[1] || cs[2] || cs[3]) > 1) || (rs && Number(rs[1] || rs[2] || rs[3]) > 1);
+    });
+    if (theadRowCount < 2 && !hasSpannedTh) return tableHtml;
+
+    // Parse all <tr> segments with exact character offsets inside tableHtml.
+    const trRe = /<tr\b[^>]*>[\s\S]*?<\/tr>/gi;
+    const rows = [];
+    let trM;
+    while ((trM = trRe.exec(tableHtml)) !== null) {
+      const trStart = trM.index;
+      const trStr = trM[0];
+      const cellRe = /<(th|td)\b([^>]*)>/gi;
+      const cells = [];
+      let cM;
+      while ((cM = cellRe.exec(trStr)) !== null) {
+        const tag = cM[1].toLowerCase();
+        const attrs = cM[2] || '';
+        const csM = /\bcolspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(attrs);
+        const rsM = /\browspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(attrs);
+        const idM = /\bid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs);
+        const hdrM = /\bheaders\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs);
+        const colspan = csM ? Math.max(1, Math.min(40, Number(csM[1] || csM[2] || csM[3]) || 1)) : 1;
+        const rowspan = rsM ? Math.max(1, Math.min(200, Number(rsM[1] || rsM[2] || rsM[3]) || 1)) : 1;
+        cells.push({
+          tag,
+          attrs,
+          absStart: trStart + cM.index,
+          absEnd: trStart + cM.index + cM[0].length,
+          colspan,
+          rowspan,
+          existingId: idM ? (idM[1] || idM[2] || idM[3] || '').trim() : '',
+          existingHeaders: hdrM ? (hdrM[1] || hdrM[2] || hdrM[3] || '').trim() : '',
+          assignedId: '',
+          colStart: 0,
+          colEnd: 0,
+          rowIdx: rows.length,
+        });
+      }
+      const inThead = theadMatch ? (trStart >= theadMatch.index && trStart < theadMatch.index + theadMatch[0].length) : false;
+      const allTh = cells.length > 0 && cells.every((c) => c.tag === 'th');
+      rows.push({ cells, inThead, allTh });
+    }
+    if (!rows.length) return tableHtml;
+
+    // Build exact 2D occupancy grid: grid[r][c] = cell reference.
+    const grid = [];
+    const usedIds = new Set();
+    for (const r of rows) {
+      for (const c of r.cells) {
+        if (c.existingId) usedIds.add(c.existingId);
+      }
+    }
+    const allocId = (rIdx, cIdx) => {
+      let cand = `allo-th-t${tableSeq}-r${rIdx}-c${cIdx}`;
+      let n = 1;
+      while (usedIds.has(cand)) { cand = `allo-th-t${tableSeq}-r${rIdx}-c${cIdx}-${n++}`; }
+      usedIds.add(cand);
+      return cand;
+    };
+
+    for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
+      if (!grid[rIdx]) grid[rIdx] = [];
+      let cCursor = 0;
+      for (const cell of rows[rIdx].cells) {
+        while (grid[rIdx][cCursor]) cCursor += 1;
+        cell.colStart = cCursor;
+        cell.colEnd = cCursor + cell.colspan - 1;
+        if (cell.tag === 'th') {
+          cell.assignedId = cell.existingId || allocId(rIdx, cCursor);
+          cell.isColHeader = rows[rIdx].inThead || rows[rIdx].allTh;
+        }
+        for (let dr = 0; dr < cell.rowspan; dr += 1) {
+          const rr = rIdx + dr;
+          if (!grid[rr]) grid[rr] = [];
+          for (let dc = 0; dc < cell.colspan; dc += 1) {
+            grid[rr][cCursor + dc] = cell;
+          }
+        }
+        cCursor += cell.colspan;
+      }
+    }
+
+    // Collect edits (applied back-to-front so string offsets stay exact).
+    const edits = [];
+    for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
+      for (const cell of rows[rIdx].cells) {
+        const addAttrs = [];
+        if (cell.tag === 'th' && !cell.existingId && cell.assignedId) {
+          addAttrs.push(`id="${cell.assignedId}"`);
+        }
+        if (!cell.existingHeaders) {
+          const hdrIds = [];
+          const pushId = (id) => { if (id && id !== cell.assignedId && !hdrIds.includes(id)) hdrIds.push(id); };
+          if (cell.tag === 'td') {
+            // 1. All column headers above this cell overlapping its column span (top-to-bottom)
+            for (let rr = 0; rr < rIdx; rr += 1) {
+              const rowArr = grid[rr] || [];
+              for (let cc = cell.colStart; cc <= cell.colEnd; cc += 1) {
+                const cand = rowArr[cc];
+                if (cand && cand.tag === 'th' && cand.isColHeader) pushId(cand.assignedId);
+              }
+            }
+            // 2. All row headers to the left of this cell overlapping its row span (left-to-right)
+            for (let cc = 0; cc < cell.colStart; cc += 1) {
+              for (let rr = rIdx; rr < rIdx + cell.rowspan; rr += 1) {
+                const cand = (grid[rr] || [])[cc];
+                if (cand && cand.tag === 'th' && !cand.isColHeader) pushId(cand.assignedId);
+              }
+            }
+          } else if (cell.tag === 'th' && cell.isColHeader && rIdx > 0) {
+            // Sub-column header in multi-row <thead>: link to spanning parent group headers above
+            for (let rr = 0; rr < rIdx; rr += 1) {
+              const rowArr = grid[rr] || [];
+              for (let cc = cell.colStart; cc <= cell.colEnd; cc += 1) {
+                const cand = rowArr[cc];
+                if (cand && cand.tag === 'th' && cand.isColHeader && cand.rowIdx < rIdx) pushId(cand.assignedId);
+              }
+            }
+          }
+          if (hdrIds.length) {
+            addAttrs.push(`headers="${hdrIds.join(' ')}"`);
+          }
+        }
+        if (addAttrs.length) {
+          edits.push({
+            start: cell.absStart,
+            end: cell.absEnd,
+            replacement: `<${cell.tag} ${addAttrs.join(' ')}${cell.attrs}>`,
+          });
+        }
+      }
+    }
+    if (!edits.length) return tableHtml;
+    edits.sort((a, b) => b.start - a.start);
+    let out = tableHtml;
+    for (const e of edits) {
+      out = out.slice(0, e.start) + e.replacement + out.slice(e.end);
+    }
+    return out;
+  });
+}
+
+function wrapBareDivInlineContentForPdfUa(html) {
+  const src = String(html || '');
+  if (!/<div\b/i.test(src)) return src;
+  const BLOCK_CHILD_RE = /<(?:div|p|h[1-6]|ul|ol|li|dl|table|thead|tbody|tfoot|tr|section|article|header|footer|main|nav|aside|figure|figcaption|blockquote|pre|hr|form|fieldset|details|summary|math|svg|iframe|canvas|video|audio|address)\b/i;
+  const SKIP_ATTR_RE = /\b(?:aria-hidden\s*=\s*["']?true|role\s*=\s*["']?(?:math|img|table|presentation|none|region|navigation|banner|contentinfo|main|complementary)|contenteditable|data-allo-no-wrap)\b/i;
+  return src.replace(/<div(\b[^>]*)>([\s\S]*?)<\/div>/gi, (whole, attrs, inner) => {
+    if (SKIP_ATTR_RE.test(attrs || '')) return whole;
+    if (BLOCK_CHILD_RE.test(inner)) return whole;
+    // Only wrap if there is actual visible text (not purely whitespace/comments)
+    const stripped = inner.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').trim();
+    if (!stripped) return whole;
+    return `<div${attrs}><p style="margin:0">${inner}</p></div>`;
+  });
+}
+
 function prepareHtmlForChromiumPdf(rawHtml, opts) {
   const o = opts || {};
   if (typeof rawHtml !== 'string' || !rawHtml.trim()) {
@@ -717,7 +938,16 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
   // Strip non-printable control characters, replacement char U+FFFD, and Private Use Area
   // glyphs (U+E000–U+F8FF, e.g. Wingdings bullets from PDF text extraction) that lack font
   // glyphs in system fonts and cause Chromium to emit .notdef (ISO 14289-2 8.4.5.8 / 8.4.5.9).
+  // Strip control chars, Unicode replacement char, and Private Use Area (U+E000-U+F8FF) glyphs
+  // that trigger veraPDF ISO 14289-2 .notdef / ToUnicode failures in Chromium-printed PDFs.
   html = html.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFFFD\uE000-\uF8FF]/g, '');
+
+  // Prevent ISO 32005 Table 5 Document-Span failures from leaf <div>s containing bare inline text,
+  // ensure every <th> table header carries explicit scope="col"|"colgroup"|"row"|"rowgroup",
+  // and bind multi-row / spanned complex tables with explicit WCAG 1.3.1 H43 id + headers.
+  html = wrapBareDivInlineContentForPdfUa(html);
+  html = ensureTableHeaderScopesInHtml(html);
+  html = enrichComplexTableHeadersInHtml(html);
 
   const existingLang = extractHtmlLang(html);
   const requestedLang = typeof o.lang === 'string' && /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(o.lang.trim())
@@ -1547,37 +1777,62 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
   }
 
   let linkContentsAdded = 0;
+  let linkFlagsFixed = 0;
   for (const [num] of objectSpans) {
-    const body = getObjectText(num);
-    if (!/\/Subtype\s*\/Link\b/.test(body) || /\/Contents\b/.test(body)) continue;
-    let actionText = body;
-    const actionRef = /\/A\s+(\d+)\s+0\s+R\b/.exec(body);
-    if (actionRef) {
-      const aBody = getObjectText(Number(actionRef[1]));
-      if (aBody) actionText += '\n' + aBody;
-    }
-    const uri = /\/URI\s*\(((?:[^()\\]|\\.)*)\)/.exec(actionText);
-    const uriText = uri ? uri[1].replace(/\\([()\\])/g, '$1') : '';
-    let description = (anchorTexts && uriText && anchorTexts.get(uriText)) || uriText;
-    if (!description) {
-      const destMatch = /\/(?:Dest|D)\s*(?:\(((?:[^()\\]|\\.)*)\)|\/([^\s/\[\]<>()]+))/.exec(actionText);
-      const destName = destMatch
-        ? (destMatch[1] !== undefined ? destMatch[1].replace(/\\([()\\])/g, '$1') : destMatch[2])
-        : '';
-      if (destName) {
-        const cleanDest = destName.replace(/^#/, '');
-        let decodedDest = cleanDest;
-        try { decodedDest = decodeURIComponent(cleanDest); } catch (_) {}
-        description = (anchorTexts && (anchorTexts.get('#' + cleanDest) || anchorTexts.get('#' + decodedDest)))
-          || ('Jump to ' + decodedDest);
+    let body = getObjectText(num);
+    if (!/\/Subtype\s*\/Link\b/.test(body)) continue;
+    let changed = false;
+    if (!/\/Contents\b/.test(body)) {
+      let actionText = body;
+      const actionRef = /\/A\s+(\d+)\s+0\s+R\b/.exec(body);
+      if (actionRef) {
+        const aBody = getObjectText(Number(actionRef[1]));
+        if (aBody) actionText += '\n' + aBody;
       }
+      const uri = /\/URI\s*\(((?:[^()\\]|\\.)*)\)/.exec(actionText);
+      const uriText = uri ? uri[1].replace(/\\([()\\])/g, '$1') : '';
+      let description = (anchorTexts && uriText && anchorTexts.get(uriText)) || uriText;
+      if (!description) {
+        const destMatch = /\/(?:Dest|D)\s*(?:\(((?:[^()\\]|\\.)*)\)|\/([^\s/\[\]<>()]+))/.exec(actionText);
+        const destName = destMatch
+          ? (destMatch[1] !== undefined ? destMatch[1].replace(/\\([()\\])/g, '$1') : destMatch[2])
+          : '';
+        if (destName) {
+          const cleanDest = destName.replace(/^#/, '');
+          let decodedDest = cleanDest;
+          try { decodedDest = decodeURIComponent(cleanDest); } catch (_) {}
+          description = (anchorTexts && (anchorTexts.get('#' + cleanDest) || anchorTexts.get('#' + decodedDest)))
+            || ('Jump to ' + decodedDest);
+        }
+      }
+      description = description || 'Link';
+      body = body.replace(/\/Subtype\s*\/Link\b/, (m) => m + '\n/Contents ' + pdfTextString(description));
+      linkContentsAdded += 1;
+      changed = true;
     }
-    description = description || 'Link';
-    setReplacement(num, Buffer.from(
-      body.replace(/\/Subtype\s*\/Link\b/, (m) => m + '\n/Contents ' + pdfTextString(description)) + '\n',
-      'latin1',
-    ));
-    linkContentsAdded += 1;
+    if (!/\/F\s+\d+\b/.test(body)) {
+      body = body.replace(/\/Subtype\s*\/Link\b/, (m) => m + '\n/F 4');
+      linkFlagsFixed += 1;
+      changed = true;
+    }
+    if (changed) {
+      setReplacement(num, Buffer.from(body + '\n', 'latin1'));
+    }
+  }
+
+  // Matterhorn 09-004 / ISO 14289-1 §7.18.3 / ISO 14289-2 §8.9: ensure every /Type /Page
+  // specifies /Tabs /S (follow document structure order) so keyboard & screen-reader tab
+  // navigation matches the logical tag tree rather than raw visual coordinates.
+  let pageTabOrdersFixed = 0;
+  for (const [objNum] of objectSpans) {
+    const body = getObjectText(objNum);
+    if (!/\/Type\s*\/Page\b/.test(body) || /\/Type\s*\/Pages\b/.test(body)) continue;
+    if (/\/Tabs\s*\/S\b/.test(body)) continue;
+    const updatedPage = /\/Tabs\s*\/\w+\b/.test(body)
+      ? body.replace(/\/Tabs\s*\/\w+\b/, '/Tabs /S')
+      : body.replace(/\/Type\s*\/Page\b/, '/Type /Page\n/Tabs /S');
+    setReplacement(objNum, Buffer.from(updatedPage + '\n', 'latin1'));
+    pageTabOrdersFixed += 1;
   }
 
   const structRef = /\/StructTreeRoot\s+(\d+)\s+0\s+R/.exec(catalogSource);
@@ -1972,6 +2227,291 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     const reordered = [...moved, ...remaining].join(' ');
     setReplacement(num, Buffer.from(body.replace(/\/K\s*\[[^\]]*\]/, `/K [${reordered}]`) + '\n', 'latin1'));
     middleCaptionsReordered += moved.length;
+  }
+
+  // Matterhorn 15-003 / ISO 14289-1 §7.5 / PDF/UA-2 §8.2.5.26:
+  // Ensure every /S /TH table header cell carries an explicit /Scope (/Column or /Row)
+  // attribute when neither /Scope nor /Headers is already declared.
+  let tableHeaderScopesAdded = 0;
+  {
+    const thHasScopeOrHeaders = (thBody) => {
+      if (/\/(?:Scope|Headers)\b/.test(thBody)) return true;
+      const aRef = /\/A\s+(\d+)\s+0\s+R\b/.exec(thBody);
+      if (aRef) {
+        const aBody = getObjectText(Number(aRef[1])) || '';
+        if (/\/(?:Scope|Headers)\b/.test(aBody)) return true;
+      }
+      const aArr = /\/A\s*\[([^\]]*)\]/.exec(thBody);
+      if (aArr) {
+        for (const rm of aArr[1].matchAll(/(\d+)\s+0\s+R/g)) {
+          const refBody = getObjectText(Number(rm[1])) || '';
+          if (/\/(?:Scope|Headers)\b/.test(refBody)) return true;
+        }
+      }
+      return false;
+    };
+    const injectThScope = (thNum, scopeVal) => {
+      const thBody = getObjectText(thNum);
+      if (!thBody || thHasScopeOrHeaders(thBody)) return false;
+      let updated;
+      const indirectA = /\/A\s+(\d+)\s+0\s+R\b/.exec(thBody);
+      if (indirectA) {
+        updated = thBody.replace(/\/A\s+(\d+)\s+0\s+R\b/, `/A [$1 0 R <</O /Table /Scope /${scopeVal}>>]`);
+      } else if (/\/A\s*\[/.test(thBody)) {
+        if (/\/O\s*\/Table\b/.test(thBody)) {
+          updated = thBody.replace(/\/O\s*\/Table\b/, `/O /Table /Scope /${scopeVal}`);
+        } else {
+          updated = thBody.replace(/\/A\s*\[/, `/A [<</O /Table /Scope /${scopeVal}>> `);
+        }
+      } else if (/\/A\s*<<[\s\S]*?>>/.test(thBody)) {
+        if (/\/O\s*\/Table\b/.test(thBody)) {
+          updated = thBody.replace(/\/O\s*\/Table\b/, `/O /Table /Scope /${scopeVal}`);
+        } else {
+          updated = thBody.replace(/\/A\s*(<<[\s\S]*?>>)/, `/A [$1 <</O /Table /Scope /${scopeVal}>>]`);
+        }
+      } else {
+        updated = thBody.replace(/\/S\s*\/TH\b/, `/S /TH\n/A <</O /Table /Scope /${scopeVal}>>`);
+      }
+      setReplacement(thNum, Buffer.from(updated + '\n', 'latin1'));
+      tableHeaderScopesAdded += 1;
+      return true;
+    };
+
+    // Walk /TR rows to determine row vs column context for each /TH child.
+    const thHandled = new Set();
+    for (const [trNum] of objectSpans) {
+      if (structTypeOf(trNum) !== 'TR') continue;
+      const trBody = getObjectText(trNum);
+      const cellRefs = extractChildRefs(trBody);
+      if (!cellRefs.length) continue;
+      const parentMatch = /\/P\s+(\d+)\s+0\s+R\b/.exec(trBody);
+      const parentType = parentMatch ? structTypeOf(Number(parentMatch[1])) : null;
+      const hasTd = cellRefs.some((r) => structTypeOf(r) === 'TD');
+      const scopeForRow = (parentType === 'THead' || !hasTd) ? 'Column' : 'Row';
+      for (const cRef of cellRefs) {
+        if (structTypeOf(cRef) === 'TH') {
+          injectThScope(cRef, scopeForRow);
+          thHandled.add(cRef);
+        }
+      }
+    }
+    // Catch any standalone /TH not directly linked from a /TR array (fallback to /Column).
+    for (const [num] of objectSpans) {
+      if (thHandled.has(num)) continue;
+      if (structTypeOf(num) === 'TH') injectThScope(num, 'Column');
+    }
+  }
+
+  // ISO 14289-1 §7.5 / ISO 32000-2 §14.8.5.7 / JAWS & PAC 2024 Complex Table Parity:
+  // For complex PDF /Table trees (multi-row /THead or any /TH with /ColSpan > 1 or /RowSpan > 1),
+  // solve the exact 2D occupancy grid, assign unique /ID byte strings to every /TH, register them
+  // in StructTreeRoot /IDTree (lexicographically sorted per ISO 32000-1 §7.9.6), and bind /Headers
+  // arrays onto every /TD (and nested sub-header /TH) in the complex table.
+  let complexTableHeaderLinksAdded = 0;
+  let idTreeEntriesAdded = 0;
+  if (structNum !== null && !/\/IDTree\b/.test(getObjectText(structNum) || '')) {
+    const readCellAttrNumber = (cellBody, keyName) => {
+      const re = new RegExp(`\\/${keyName}\\s+(\\d+)\\b`);
+      let m = re.exec(cellBody);
+      if (m) return Math.max(1, Math.min(200, Number(m[1]) || 1));
+      const indA = /\/A\s+(\d+)\s+0\s+R\b/.exec(cellBody);
+      if (indA) {
+        m = re.exec(getObjectText(Number(indA[1])) || '');
+        if (m) return Math.max(1, Math.min(200, Number(m[1]) || 1));
+      }
+      const arrA = /\/A\s*\[([^\]]*)\]/.exec(cellBody);
+      if (arrA) {
+        for (const rm of arrA[1].matchAll(/(\d+)\s+0\s+R/g)) {
+          m = re.exec(getObjectText(Number(rm[1])) || '');
+          if (m) return Math.max(1, Math.min(200, Number(m[1]) || 1));
+        }
+      }
+      return 1;
+    };
+    const cellHasHeadersAttr = (cellBody) => {
+      if (/\/Headers\b/.test(cellBody)) return true;
+      const indA = /\/A\s+(\d+)\s+0\s+R\b/.exec(cellBody);
+      if (indA && /\/Headers\b/.test(getObjectText(Number(indA[1])) || '')) return true;
+      const arrA = /\/A\s*\[([^\]]*)\]/.exec(cellBody);
+      if (arrA) {
+        for (const rm of arrA[1].matchAll(/(\d+)\s+0\s+R/g)) {
+          if (/\/Headers\b/.test(getObjectText(Number(rm[1])) || '')) return true;
+        }
+      }
+      return false;
+    };
+    const injectHeadersAttr = (cellNum, headerIds) => {
+      if (!headerIds.length) return false;
+      const cellBody = getObjectText(cellNum);
+      if (!cellBody || cellHasHeadersAttr(cellBody)) return false;
+      const hdrArr = `[${headerIds.map((id) => `(${id})`).join(' ')}]`;
+      let updated;
+      const indA = /\/A\s+(\d+)\s+0\s+R\b/.exec(cellBody);
+      if (indA) {
+        updated = cellBody.replace(/\/A\s+(\d+)\s+0\s+R\b/, `/A [$1 0 R <</O /Table /Headers ${hdrArr}>>]`);
+      } else if (/\/A\s*\[/.test(cellBody)) {
+        if (/\/O\s*\/Table\b/.test(cellBody)) {
+          updated = cellBody.replace(/\/O\s*\/Table\b/, `/O /Table /Headers ${hdrArr}`);
+        } else {
+          updated = cellBody.replace(/\/A\s*\[/, `/A [<</O /Table /Headers ${hdrArr}>> `);
+        }
+      } else if (/\/A\s*<<[\s\S]*?>>/.test(cellBody)) {
+        if (/\/O\s*\/Table\b/.test(cellBody)) {
+          updated = cellBody.replace(/\/O\s*\/Table\b/, `/O /Table /Headers ${hdrArr}`);
+        } else {
+          updated = cellBody.replace(/\/A\s*(<<[\s\S]*?>>)/, `/A [$1 <</O /Table /Headers ${hdrArr}>>]`);
+        }
+      } else {
+        updated = cellBody.replace(/(\/S\s*\/(?:TD|TH)\b)/, `$1\n/A <</O /Table /Headers ${hdrArr}>>`);
+      }
+      setReplacement(cellNum, Buffer.from(updated + '\n', 'latin1'));
+      complexTableHeaderLinksAdded += 1;
+      return true;
+    };
+
+    const idTreePairs = [];
+    const usedIds = new Set();
+    for (const [objNum] of objectSpans) {
+      const b = getObjectText(objNum);
+      const idM = /\/ID\s*\(((?:[^()\\]|\\.)*)\)/.exec(b);
+      if (idM) usedIds.add(idM[1]);
+    }
+    let complexTableSeq = 0;
+    for (const [tblNum] of objectSpans) {
+      if (structTypeOf(tblNum) !== 'Table') continue;
+      // Collect ordered /TR rows inside /Table (walking through /THead, /TBody, /TFoot).
+      const orderedRows = [];
+      let theadRowCount = 0;
+      const collectRows = (parentNum, inTHead, depth) => {
+        if (depth > 4) return;
+        for (const kidRef of extractChildRefs(getObjectText(parentNum))) {
+          const kt = structTypeOf(kidRef);
+          if (kt === 'TR') {
+            const cells = extractChildRefs(getObjectText(kidRef))
+              .filter((r) => { const ct = structTypeOf(r); return ct === 'TH' || ct === 'TD'; })
+              .map((r) => {
+                const cb = getObjectText(r);
+                const role = structTypeOf(r);
+                const exIdM = /\/ID\s*\(((?:[^()\\]|\\.)*)\)/.exec(cb);
+                return {
+                  num: r,
+                  role,
+                  colspan: readCellAttrNumber(cb, 'ColSpan'),
+                  rowspan: readCellAttrNumber(cb, 'RowSpan'),
+                  existingId: exIdM ? exIdM[1] : '',
+                  id: '',
+                  colStart: 0,
+                  colEnd: 0,
+                  rowIdx: orderedRows.length,
+                  isColHeader: false,
+                };
+              });
+            if (cells.length) {
+              if (inTHead) theadRowCount += 1;
+              const allTh = cells.every((c) => c.role === 'TH');
+              orderedRows.push({ cells, inTHead, allTh });
+            }
+          } else if (kt === 'THead' || kt === 'TBody' || kt === 'TFoot') {
+            collectRows(kidRef, inTHead || kt === 'THead', depth + 1);
+          }
+        }
+      };
+      collectRows(tblNum, false, 0);
+      if (!orderedRows.length) continue;
+
+      const allThRowCount = orderedRows.filter((r) => r.allTh).length;
+      const hasSpannedTh = orderedRows.some((r) => r.cells.some((c) => c.role === 'TH' && (c.colspan > 1 || c.rowspan > 1)));
+      if (theadRowCount < 2 && allThRowCount < 2 && !hasSpannedTh) continue;
+
+      complexTableSeq += 1;
+      const grid = [];
+      const pad = (n, w) => String(n).padStart(w, '0');
+      for (let rIdx = 0; rIdx < orderedRows.length; rIdx += 1) {
+        if (!grid[rIdx]) grid[rIdx] = [];
+        let cCursor = 0;
+        for (const cell of orderedRows[rIdx].cells) {
+          while (grid[rIdx][cCursor]) cCursor += 1;
+          cell.colStart = cCursor;
+          cell.colEnd = cCursor + cell.colspan - 1;
+          if (cell.role === 'TH') {
+            cell.isColHeader = orderedRows[rIdx].inTHead || orderedRows[rIdx].allTh;
+            if (cell.existingId) {
+              cell.id = cell.existingId;
+            } else {
+              let cand = `allo_th_${pad(complexTableSeq, 3)}_${pad(rIdx, 3)}_${pad(cCursor, 2)}`;
+              let dup = 1;
+              while (usedIds.has(cand)) { cand = `allo_th_${pad(complexTableSeq, 3)}_${pad(rIdx, 3)}_${pad(cCursor, 2)}_${dup++}`; }
+              usedIds.add(cand);
+              cell.id = cand;
+              const curTh = getObjectText(cell.num);
+              if (curTh && !/\/ID\b/.test(curTh)) {
+                setReplacement(cell.num, Buffer.from(curTh.replace(/\/S\s*\/TH\b/, `/S /TH\n/ID (${cand})`) + '\n', 'latin1'));
+              }
+            }
+            idTreePairs.push({ id: cell.id, num: cell.num });
+          }
+          for (let dr = 0; dr < cell.rowspan; dr += 1) {
+            const rr = rIdx + dr;
+            if (!grid[rr]) grid[rr] = [];
+            for (let dc = 0; dc < cell.colspan; dc += 1) {
+              grid[rr][cCursor + dc] = cell;
+            }
+          }
+          cCursor += cell.colspan;
+        }
+      }
+
+      for (let rIdx = 0; rIdx < orderedRows.length; rIdx += 1) {
+        for (const cell of orderedRows[rIdx].cells) {
+          const hdrIds = [];
+          const pushId = (id) => { if (id && id !== cell.id && !hdrIds.includes(id)) hdrIds.push(id); };
+          if (cell.role === 'TD') {
+            for (let rr = 0; rr < rIdx; rr += 1) {
+              const rowArr = grid[rr] || [];
+              for (let cc = cell.colStart; cc <= cell.colEnd; cc += 1) {
+                const cand = rowArr[cc];
+                if (cand && cand.role === 'TH' && cand.isColHeader) pushId(cand.id);
+              }
+            }
+            for (let cc = 0; cc < cell.colStart; cc += 1) {
+              for (let rr = rIdx; rr < rIdx + cell.rowspan; rr += 1) {
+                const cand = (grid[rr] || [])[cc];
+                if (cand && cand.role === 'TH' && !cand.isColHeader) pushId(cand.id);
+              }
+            }
+          } else if (cell.role === 'TH' && cell.isColHeader && rIdx > 0) {
+            for (let rr = 0; rr < rIdx; rr += 1) {
+              const rowArr = grid[rr] || [];
+              for (let cc = cell.colStart; cc <= cell.colEnd; cc += 1) {
+                const cand = rowArr[cc];
+                if (cand && cand.role === 'TH' && cand.isColHeader && cand.rowIdx < rIdx) pushId(cand.id);
+              }
+            }
+          }
+          if (hdrIds.length) injectHeadersAttr(cell.num, hdrIds);
+        }
+      }
+    }
+
+    if (idTreePairs.length) {
+      // Deduplicate & sort strictly in ascending ASCII byte order (ISO 32000-1 §7.9.6).
+      const byId = new Map();
+      for (const p of idTreePairs) {
+        if (!byId.has(p.id)) byId.set(p.id, p.num);
+      }
+      const sorted = [...byId.entries()].sort((a, b) => (a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0)));
+      const idTreeNum = nextObjectNumber++;
+      const namesList = sorted.map(([id, objNum]) => `(${id}) ${objNum} 0 R`).join(' ');
+      setReplacement(idTreeNum, Buffer.from(`${idTreeNum} 0 obj\n<</Names [${namesList}]>>\nendobj\n`, 'latin1'));
+      const curStruct = getObjectText(structNum);
+      if (curStruct) {
+        setReplacement(structNum, Buffer.from(
+          curStruct.replace('/Type /StructTreeRoot', `/Type /StructTreeRoot\n/IDTree ${idTreeNum} 0 R`) + '\n',
+          'latin1',
+        ));
+      }
+      idTreeEntriesAdded = sorted.length;
+    }
   }
 
   /*
@@ -2550,6 +3090,14 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     Buffer.from('\nendstream\nendobj\n', 'latin1'),
   ]));
   let updatedCatalog = getObjectText(rootNum).replace('/Type /Catalog', `/Type /Catalog\n/Metadata ${metadataNum} 0 R`);
+  let catalogLangAdded = false;
+  if (!/\/Lang\b/.test(updatedCatalog)) {
+    const fallbackLang = (typeof o.lang === 'string' && /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(o.lang.trim()))
+      ? o.lang.trim()
+      : 'en';
+    updatedCatalog = updatedCatalog.replace('/Type /Catalog', `/Type /Catalog\n/Lang (${fallbackLang})`);
+    catalogLangAdded = true;
+  }
   if (effectivePdfuaPart === 2 && !/\/Version\s*\/2\.0\b/.test(updatedCatalog)) {
     updatedCatalog = updatedCatalog.replace('/Type /Catalog', '/Type /Catalog\n/Version /2.0');
   }
@@ -2656,7 +3204,13 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       wrappedContentStreams: wrappedStreams,
       cmapEntriesFixed,
       metadataAdded: true,
+      catalogLangAdded,
       linkContentsAdded,
+      linkFlagsFixed,
+      pageTabOrdersFixed,
+      tableHeaderScopesAdded,
+      complexTableHeaderLinksAdded,
+      idTreeEntriesAdded,
       listItemsNormalized,
       listNumberingAdded,
       figureWrappersNormalized,
@@ -2682,6 +3236,565 @@ function structuralMarkersFromBuffer(pdfBuffer) {
     language: text.includes('/Lang'),
     title: text.includes('/Title'),
     xmpMetadata: /\/Type\s*\/Metadata\b/.test(text),
+  };
+}
+
+/**
+ * Fast, pure-JS offline PAC 2024 / Matterhorn Structural Tag-Tree Auditor.
+ * Resolves the latest revision of every indirect object (handling incremental updates)
+ * and evaluates 10 core Matterhorn / PDF/UA checkpoints directly on the PDF tag tree.
+ */
+function inspectPdfTagTreeMatterhorn(pdfBuffer) {
+  const buf = Buffer.from(pdfBuffer);
+  const text = buf.toString('latin1');
+  const objects = new Map();
+  const headerRe = /(?:^|[\r\n])(\d+)\s+0\s+obj(?:\s|(?=[<\[(/%]))/g;
+  let hm;
+  while ((hm = headerRe.exec(text)) !== null) {
+    const num = Number(hm[1]);
+    const start = hm.index + (/^[\r\n]/.test(hm[0]) ? 1 : 0);
+    const searchFrom = headerRe.lastIndex;
+    const nextEndobj = text.indexOf('endobj', searchFrom);
+    if (nextEndobj < 0) break;
+    const dictSlice = text.slice(searchFrom, nextEndobj);
+    const streamMatch = /(?:^|[\r\n\s>])stream\r?\n/.exec(dictSlice);
+    let endIdx = nextEndobj;
+    if (streamMatch) {
+      const streamDataStart = searchFrom + streamMatch.index + streamMatch[0].length;
+      const dictPrefix = dictSlice.slice(0, streamMatch.index);
+      const lenMatch = /\/Length\s+(\d+)\b(?!\s+\d+\s+R)/.exec(dictPrefix);
+      const minEndstreamPos = lenMatch ? (streamDataStart + Number(lenMatch[1])) : streamDataStart;
+      let endstreamIdx = text.indexOf('endstream', minEndstreamPos);
+      if (endstreamIdx < 0) endstreamIdx = text.indexOf('endstream', streamDataStart);
+      if (endstreamIdx >= 0) {
+        const afterStreamEndobj = text.indexOf('endobj', endstreamIdx + 'endstream'.length);
+        if (afterStreamEndobj >= 0) endIdx = afterStreamEndobj;
+      }
+    }
+    // Latest revision wins for incremental PDF updates
+    objects.set(num, text.slice(start, endIdx + 'endobj'.length));
+    headerRe.lastIndex = endIdx + 'endobj'.length;
+  }
+
+  const getObj = (n) => objects.get(n) || '';
+  const typeOfStruct = (n) => {
+    const m = /\/S\s*\/([A-Za-z0-9_.-]+)/.exec(getObj(n));
+    return m ? m[1] : null;
+  };
+  const kidRefsOf = (body) => {
+    const refs = [];
+    const arr = /\/K\s*\[([^\]]*)\]/.exec(body || '');
+    if (arr) {
+      for (const m of arr[1].matchAll(/(\d+)\s+0\s+R/g)) refs.push(Number(m[1]));
+    } else {
+      const sr = /\/K\s+(\d+)\s+0\s+R\b/.exec(body || '');
+      if (sr) refs.push(Number(sr[1]));
+    }
+    return refs;
+  };
+
+  let catalogBody = '';
+  let structRootBody = '';
+  const pages = [];
+  const links = [];
+  const figures = [];
+  const thCells = [];
+  const lists = [];
+  const listItems = [];
+  const structElements = [];
+
+  for (const [num, body] of objects) {
+    if (/\/Type\s*\/Catalog\b/.test(body)) catalogBody = body;
+    else if (/\/Type\s*\/StructTreeRoot\b/.test(body)) structRootBody = body;
+    else if (/\/Type\s*\/Page\b/.test(body) && !/\/Type\s*\/Pages\b/.test(body)) pages.push({ num, body });
+    if (/\/Subtype\s*\/Link\b/.test(body)) links.push({ num, body });
+    if (/\/Type\s*\/StructElem\b/.test(body)) {
+      const s = typeOfStruct(num);
+      structElements.push({ num, s, body });
+      if (s === 'Figure') figures.push({ num, body });
+      else if (s === 'TH') thCells.push({ num, body });
+      else if (s === 'L') lists.push({ num, body });
+      else if (s === 'LI') listItems.push({ num, body });
+    }
+  }
+
+  // Resolve RoleMap + Namespaces
+  const roleMapped = new Set();
+  if (structRootBody) {
+    let rmText = '';
+    const inlineRm = /\/RoleMap\s*<<([\s\S]*?)>>/.exec(structRootBody);
+    if (inlineRm) rmText = inlineRm[1];
+    else {
+      const indRm = /\/RoleMap\s+(\d+)\s+0\s+R\b/.exec(structRootBody);
+      if (indRm) rmText = getObj(Number(indRm[1]));
+    }
+    for (const m of rmText.matchAll(/\/([A-Za-z0-9_.-]+)\s+\/([A-Za-z0-9_.-]+)/g)) {
+      roleMapped.add(m[1]);
+    }
+  }
+  const hasPdf2Namespace = /http:\/\/iso\.org\/pdf2\/ssn/.test(text);
+
+  // Check 1: Marked + StructTreeRoot
+  const hasMarked = /\/Marked\s+true\b/.test(catalogBody) || (() => {
+    const mi = /\/MarkInfo\s+(\d+)\s+0\s+R\b/.exec(catalogBody);
+    return mi ? /\/Marked\s+true\b/.test(getObj(Number(mi[1]))) : false;
+  })();
+  const hasStructTree = Boolean(structRootBody) && /\/StructTreeRoot\b/.test(catalogBody);
+
+  // Check 2: DisplayDocTitle + XMP Metadata dc:title
+  const hasDisplayDocTitle = /\/DisplayDocTitle\s+true\b/.test(catalogBody) || (() => {
+    const vp = /\/ViewerPreferences\s+(\d+)\s+0\s+R\b/.exec(catalogBody);
+    return vp ? /\/DisplayDocTitle\s+true\b/.test(getObj(Number(vp[1]))) : false;
+  })();
+  const metaRef = /\/Metadata\s+(\d+)\s+0\s+R\b/.exec(catalogBody);
+  const metaBody = metaRef ? getObj(Number(metaRef[1])) : '';
+  const hasXmpTitle = /<dc:title\b/i.test(metaBody);
+
+  // Check 3: Catalog /Lang
+  const hasLang = /\/Lang\s*(?:\([^)]+\)|<[0-9A-Fa-f]+>)/.test(catalogBody);
+
+  // Check 4: Pages with /Annots must have /Tabs /S
+  const pagesWithAnnots = pages.filter((p) => /\/Annots\b/.test(p.body));
+  const pagesMissingTabsS = pagesWithAnnots.filter((p) => !/\/Tabs\s*\/S\b/.test(p.body));
+
+  // Check 5: Every /Subtype /Link has /Contents
+  const linksMissingContents = links.filter((l) => !/\/Contents\s*(?:\([^)]+\)|<[0-9A-Fa-f]+>)/.test(l.body));
+
+  // Check 6: Every /S /TH has /Scope or /Headers
+  const thMissingScope = thCells.filter(({ body }) => {
+    if (/\/(?:Scope|Headers)\b/.test(body)) return false;
+    const indA = /\/A\s+(\d+)\s+0\s+R\b/.exec(body);
+    if (indA && /\/(?:Scope|Headers)\b/.test(getObj(Number(indA[1])))) return false;
+    const arrA = /\/A\s*\[([^\]]*)\]/.exec(body);
+    if (arrA) {
+      for (const rm of arrA[1].matchAll(/(\d+)\s+0\s+R/g)) {
+        if (/\/(?:Scope|Headers)\b/.test(getObj(Number(rm[1])))) return false;
+      }
+    }
+    return true;
+  });
+
+  // Check 7: Every /S /Figure has /Alt or /ActualText
+  const figuresMissingAlt = figures.filter(({ body }) => !/\/(?:Alt|ActualText)\b/.test(body));
+
+  // Check 8: Heading hierarchy (DFS order from StructTreeRoot)
+  const headingLevels = [];
+  const visitedTree = new Set();
+  const walkStruct = (num) => {
+    if (visitedTree.has(num)) return;
+    visitedTree.add(num);
+    const body = getObj(num);
+    if (!body) return;
+    const s = typeOfStruct(num);
+    if (s && /^H([1-6])$/.test(s)) headingLevels.push(Number(s[1]));
+    for (const k of kidRefsOf(body)) walkStruct(k);
+  };
+  if (structRootBody) {
+    for (const k of kidRefsOf(structRootBody)) walkStruct(k);
+  }
+  const headingSkips = [];
+  for (let i = 1; i < headingLevels.length; i += 1) {
+    if (headingLevels[i] > headingLevels[i - 1] + 1) {
+      headingSkips.push(`H${headingLevels[i - 1]}->H${headingLevels[i]}`);
+    }
+  }
+
+  // Check 9: List nesting (/L -> /LI, /Caption, /L; /LI -> /Lbl, /LBody)
+  let badListChildren = 0;
+  for (const { body } of lists) {
+    for (const kid of kidRefsOf(body)) {
+      const kt = typeOfStruct(kid);
+      if (kt && !['LI', 'Caption', 'L'].includes(kt)) badListChildren += 1;
+    }
+  }
+  let badListItemChildren = 0;
+  for (const { body } of listItems) {
+    for (const kid of kidRefsOf(body)) {
+      const kt = typeOfStruct(kid);
+      if (kt && !['Lbl', 'LBody'].includes(kt)) badListItemChildren += 1;
+    }
+  }
+
+  // Check 10: Standard roles or declared in /RoleMap
+  const STD_ROLES = new Set([
+    'Document', 'DocumentFragment', 'Part', 'Art', 'Sect', 'Div', 'BlockQuote', 'Caption', 'TOC', 'TOCI',
+    'Index', 'NonStruct', 'Private', 'P', 'H', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'Title', 'FENote', 'Sub',
+    'L', 'LI', 'Lbl', 'LBody', 'Table', 'TR', 'TH', 'TD', 'THead', 'TBody', 'TFoot', 'Span', 'Quote', 'Note',
+    'Reference', 'BibEntry', 'Code', 'Link', 'Annot', 'Ruby', 'RB', 'RT', 'RP', 'Warichu', 'WT', 'WP',
+    'Figure', 'Formula', 'Form', 'Artifact', 'Aside', 'Em', 'Strong',
+  ]);
+  const unmappedRoles = Array.from(new Set(
+    structElements
+      .map((e) => e.s)
+      .filter((s) => s && !STD_ROLES.has(s) && !roleMapped.has(s) && !(hasPdf2Namespace && /^H[7-9]$/.test(s)))
+  ));
+
+  // Check 11: Multi-page PDF bookmarks (/Outlines on Catalog for documents >= 4 pages; WCAG PDF2)
+  const needsBookmarks = pages.length >= 4;
+  const hasOutlines = /\/Outlines\s+\d+\s+0\s+R\b/.test(catalogBody);
+
+  const checkpoints = [
+    { id: '01-005', name: 'Marked PDF & StructTreeRoot', pass: hasMarked && hasStructTree, detail: hasMarked && hasStructTree ? 'Marked=true and StructTreeRoot present' : `Marked=${hasMarked}, StructTreeRoot=${hasStructTree}` },
+    { id: '07-001', name: 'DisplayDocTitle & XMP dc:title', pass: hasDisplayDocTitle && hasXmpTitle, detail: hasDisplayDocTitle && hasXmpTitle ? 'DisplayDocTitle=true and XMP dc:title present' : `DisplayDocTitle=${hasDisplayDocTitle}, XMPTitle=${hasXmpTitle}` },
+    { id: '11-001', name: 'Document Language (/Lang)', pass: hasLang, detail: hasLang ? 'Catalog /Lang declared' : 'Catalog missing /Lang' },
+    { id: '09-004', name: 'Page Tab Order (/Tabs /S)', pass: pagesMissingTabsS.length === 0, detail: pagesMissingTabsS.length === 0 ? `All ${pagesWithAnnots.length} annotated page(s) use /Tabs /S` : `${pagesMissingTabsS.length} annotated page(s) missing /Tabs /S` },
+    { id: '13-004', name: 'Link Annotations (/Contents)', pass: linksMissingContents.length === 0, detail: linksMissingContents.length === 0 ? `All ${links.length} link(s) carry /Contents` : `${linksMissingContents.length} of ${links.length} link(s) missing /Contents` },
+    { id: '15-003', name: 'Table Header Scope (/TH /Scope)', pass: thMissingScope.length === 0, detail: thMissingScope.length === 0 ? `All ${thCells.length} /TH header cell(s) carry /Scope or /Headers` : `${thMissingScope.length} of ${thCells.length} /TH cell(s) missing /Scope` },
+    { id: '13-001', name: 'Figure Alternative Text (/Alt)', pass: figuresMissingAlt.length === 0, detail: figuresMissingAlt.length === 0 ? `All ${figures.length} /Figure element(s) carry /Alt` : `${figuresMissingAlt.length} of ${figures.length} /Figure element(s) missing /Alt` },
+    { id: '14-001', name: 'Heading Hierarchy (No Skips)', pass: headingSkips.length === 0, detail: headingSkips.length === 0 ? `${headingLevels.length} PDF heading(s) in sequential order` : `Skipped heading levels: ${headingSkips.join(', ')}` },
+    { id: '16-001', name: 'List Tag Nesting (/L -> /LI -> /LBody)', pass: badListChildren === 0 && badListItemChildren === 0, detail: (badListChildren === 0 && badListItemChildren === 0) ? `${lists.length} list(s), ${listItems.length} list item(s) cleanly nested` : `Invalid children: ${badListChildren} in /L, ${badListItemChildren} in /LI` },
+    { id: '01-006', name: 'Standard Roles / RoleMap', pass: unmappedRoles.length === 0, detail: unmappedRoles.length === 0 ? 'All structure roles are standard or role-mapped' : `Unmapped role(s): ${unmappedRoles.join(', ')}` },
+    { id: 'PDF2-Outlines', name: 'PDF Bookmarks (/Outlines for 4+ pages)', pass: !needsBookmarks || hasOutlines, detail: !needsBookmarks ? `N/A (${pages.length} page(s) <= 3)` : (hasOutlines ? `Catalog /Outlines present across ${pages.length} pages` : `Multi-page PDF (${pages.length} pages) missing Catalog /Outlines bookmarks`) },
+  ];
+
+  const passedChecks = checkpoints.filter((c) => c.pass).length;
+  const failedChecks = checkpoints.length - passedChecks;
+  return {
+    ok: failedChecks === 0,
+    passedChecks,
+    failedChecks,
+    totalChecks: checkpoints.length,
+    scorePct: Math.round((passedChecks / checkpoints.length) * 100),
+    checkpoints,
+    summaryCounts: {
+      pages: pages.length,
+      links: links.length,
+      figures: figures.length,
+      thCells: thCells.length,
+      headings: headingLevels.length,
+      lists: lists.length,
+    },
+  };
+}
+
+/**
+ * Safe incremental-update Matterhorn post-pass for already-tagged PDFs (such as
+ * original-layout pdf-lib exports that already carry XMP /Metadata).
+ * Patches ONLY missing PAC 2024 / Matterhorn attributes:
+ *   - /Tabs /S on /Type /Page (09-004)
+ *   - /Scope (/Column or /Row) on /S /TH lacking /Scope & /Headers (15-003)
+ *   - /F 4 on /Subtype /Link lacking /F (28-001)
+ *   - /Lang on /Catalog if missing (11-001)
+ *   - /DisplayDocTitle true on /ViewerPreferences if missing (07-001)
+ * Never mutates existing XMP, streams, or fonts; returns original bytes untouched if nothing is missing
+ * or if the PDF uses a compressed XRef stream without a classic trailer.
+ */
+function patchPdfMatterhornAttributes(pdfBuffer, opts = {}) {
+  const original = Buffer.from(pdfBuffer);
+  const text = original.toString('latin1');
+  const startxrefIdx = text.lastIndexOf('startxref');
+  const trailerIdx = text.lastIndexOf('trailer');
+  if (startxrefIdx < 0 || trailerIdx < 0 || trailerIdx > startxrefIdx) {
+    return { modified: false, skipped: 'non_classic_xref', bytes: original, summary: {} };
+  }
+  const prevStartMatch = /\d+/.exec(text.slice(startxrefIdx + 'startxref'.length));
+  const trailerText = text.slice(trailerIdx, startxrefIdx);
+  const sizeMatch = /\/Size\s+(\d+)/.exec(trailerText);
+  const rootMatch = /\/Root\s+(\d+)\s+0\s+R/.exec(trailerText);
+  if (!prevStartMatch || !sizeMatch || !rootMatch) {
+    return { modified: false, skipped: 'unreadable_trailer', bytes: original, summary: {} };
+  }
+  const prevStart = Number(prevStartMatch[0]);
+  const infoMatch = /\/Info\s+(\d+)\s+0\s+R/.exec(trailerText);
+  const size = Number(sizeMatch[1]);
+  const rootNum = Number(rootMatch[1]);
+
+  const objectSpans = new Map();
+  const headerRe = /(?:^|[\r\n])(\d+)\s+0\s+obj(?:\s|(?=[<\[(/%]))/g;
+  let hm;
+  while ((hm = headerRe.exec(text)) !== null) {
+    const num = Number(hm[1]);
+    const start = hm.index + (/^[\r\n]/.test(hm[0]) ? 1 : 0);
+    const searchFrom = headerRe.lastIndex;
+    const nextEndobj = text.indexOf('endobj', searchFrom);
+    if (nextEndobj < 0) return { modified: false, skipped: 'truncated_object', bytes: original, summary: {} };
+    const dictSlice = text.slice(searchFrom, nextEndobj);
+    const streamMatch = /(?:^|[\r\n\s>])stream\r?\n/.exec(dictSlice);
+    let endIdx = nextEndobj;
+    if (streamMatch) {
+      const streamDataStart = searchFrom + streamMatch.index + streamMatch[0].length;
+      const dictPrefix = dictSlice.slice(0, streamMatch.index);
+      const lenMatch = /\/Length\s+(\d+)\b(?!\s+\d+\s+R)/.exec(dictPrefix);
+      const minEndstreamPos = lenMatch ? (streamDataStart + Number(lenMatch[1])) : streamDataStart;
+      let endstreamIdx = text.indexOf('endstream', minEndstreamPos);
+      if (endstreamIdx < 0) endstreamIdx = text.indexOf('endstream', streamDataStart);
+      if (endstreamIdx >= 0) {
+        const afterStreamEndobj = text.indexOf('endobj', endstreamIdx + 'endstream'.length);
+        if (afterStreamEndobj >= 0) endIdx = afterStreamEndobj;
+      }
+    }
+    objectSpans.set(num, { start, end: endIdx + 'endobj'.length });
+    headerRe.lastIndex = endIdx + 'endobj'.length;
+  }
+
+  const replacementMap = new Map();
+  const setReplacement = (num, bodyStr) => {
+    replacementMap.set(num, Buffer.from(bodyStr, 'latin1'));
+  };
+  const getObjectText = (num) => {
+    if (replacementMap.has(num)) return replacementMap.get(num).toString('latin1');
+    const span = objectSpans.get(num);
+    return span ? text.slice(span.start, span.end) : '';
+  };
+  const structTypeOf = (num) => {
+    const m = /\/S\s*\/(\w+)/.exec(getObjectText(num));
+    return m ? m[1] : null;
+  };
+  const extractChildRefs = (body) => {
+    const refs = [];
+    const arr = /\/K\s*\[([^\]]*)\]/.exec(body || '');
+    if (arr) {
+      if (!arr[1].includes('<<')) {
+        for (const m of arr[1].matchAll(/(\d+)\s+0\s+R/g)) refs.push(Number(m[1]));
+      }
+    } else {
+      const sr = /\/K\s+(\d+)\s+0\s+R\b/.exec(body || '');
+      if (sr) refs.push(Number(sr[1]));
+    }
+    return refs;
+  };
+
+  let pageTabOrdersFixed = 0;
+  let linkFlagsFixed = 0;
+  let tableHeaderScopesAdded = 0;
+  let catalogLangAdded = false;
+  let displayDocTitleFixed = false;
+
+  // 1. Page /Tabs /S
+  for (const [objNum] of objectSpans) {
+    const body = getObjectText(objNum);
+    if (!/\/Type\s*\/Page\b/.test(body) || /\/Type\s*\/Pages\b/.test(body)) continue;
+    if (/\/Tabs\s*\/S\b/.test(body)) continue;
+    const updated = /\/Tabs\s*\/\w+\b/.test(body)
+      ? body.replace(/\/Tabs\s*\/\w+\b/, '/Tabs /S')
+      : body.replace(/\/Type\s*\/Page\b/, '/Type /Page\n/Tabs /S');
+    setReplacement(objNum, updated + '\n');
+    pageTabOrdersFixed += 1;
+  }
+
+  // 2. Link /F 4
+  for (const [objNum] of objectSpans) {
+    const body = getObjectText(objNum);
+    if (!/\/Subtype\s*\/Link\b/.test(body) || /\/F\s+\d+\b/.test(body)) continue;
+    setReplacement(objNum, body.replace(/\/Subtype\s*\/Link\b/, '/Subtype /Link\n/F 4') + '\n');
+    linkFlagsFixed += 1;
+  }
+
+  // 3. /TH /Scope (/Column or /Row)
+  const thHasScopeOrHeaders = (thBody) => {
+    if (/\/(?:Scope|Headers)\b/.test(thBody)) return true;
+    const indA = /\/A\s+(\d+)\s+0\s+R\b/.exec(thBody);
+    if (indA && /\/(?:Scope|Headers)\b/.test(getObjectText(Number(indA[1])))) return true;
+    const arrA = /\/A\s*\[([^\]]*)\]/.exec(thBody);
+    if (arrA) {
+      for (const rm of arrA[1].matchAll(/(\d+)\s+0\s+R/g)) {
+        if (/\/(?:Scope|Headers)\b/.test(getObjectText(Number(rm[1])))) return true;
+      }
+    }
+    return false;
+  };
+  const injectThScope = (thNum, scopeVal) => {
+    const thBody = getObjectText(thNum);
+    if (!thBody || thHasScopeOrHeaders(thBody)) return;
+    let updated;
+    const indA = /\/A\s+(\d+)\s+0\s+R\b/.exec(thBody);
+    if (indA) {
+      updated = thBody.replace(/\/A\s+(\d+)\s+0\s+R\b/, `/A [$1 0 R <</O /Table /Scope /${scopeVal}>>]`);
+    } else if (/\/A\s*\[/.test(thBody)) {
+      updated = /\/O\s*\/Table\b/.test(thBody)
+        ? thBody.replace(/\/O\s*\/Table\b/, `/O /Table /Scope /${scopeVal}`)
+        : thBody.replace(/\/A\s*\[/, `/A [<</O /Table /Scope /${scopeVal}>> `);
+    } else if (/\/A\s*<<[\s\S]*?>>/.test(thBody)) {
+      updated = /\/O\s*\/Table\b/.test(thBody)
+        ? thBody.replace(/\/O\s*\/Table\b/, `/O /Table /Scope /${scopeVal}`)
+        : thBody.replace(/\/A\s*(<<[\s\S]*?>>)/, `/A [$1 <</O /Table /Scope /${scopeVal}>>]`);
+    } else {
+      updated = thBody.replace(/\/S\s*\/TH\b/, `/S /TH\n/A <</O /Table /Scope /${scopeVal}>>`);
+    }
+    setReplacement(thNum, updated + '\n');
+    tableHeaderScopesAdded += 1;
+  };
+  const thSeen = new Set();
+  for (const [trNum] of objectSpans) {
+    if (structTypeOf(trNum) !== 'TR') continue;
+    const trBody = getObjectText(trNum);
+    const cellRefs = extractChildRefs(trBody);
+    if (!cellRefs.length) continue;
+    const parentM = /\/P\s+(\d+)\s+0\s+R\b/.exec(trBody);
+    const parentType = parentM ? structTypeOf(Number(parentM[1])) : null;
+    const hasTd = cellRefs.some((r) => structTypeOf(r) === 'TD');
+    const scopeVal = (parentType === 'THead' || !hasTd) ? 'Column' : 'Row';
+    for (const r of cellRefs) {
+      if (structTypeOf(r) === 'TH') {
+        injectThScope(r, scopeVal);
+        thSeen.add(r);
+      }
+    }
+  }
+  for (const [objNum] of objectSpans) {
+    if (!thSeen.has(objNum) && structTypeOf(objNum) === 'TH') injectThScope(objNum, 'Column');
+  }
+
+  // 4. Catalog /Lang & /ViewerPreferences /DisplayDocTitle true
+  let catBody = getObjectText(rootNum);
+  if (catBody) {
+    let catChanged = false;
+    if (!/\/Lang\s*(?:\([^)]+\)|<[0-9A-Fa-f]+>)/.test(catBody)) {
+      const langVal = (typeof opts.lang === 'string' && /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(opts.lang.trim()))
+        ? opts.lang.trim()
+        : 'en';
+      catBody = catBody.replace(/\/Type\s*\/Catalog\b/, `/Type /Catalog\n/Lang (${langVal})`);
+      catalogLangAdded = true;
+      catChanged = true;
+    }
+    const indVp = /\/ViewerPreferences\s+(\d+)\s+0\s+R\b/.exec(catBody);
+    const inlVp = !indVp ? /\/ViewerPreferences\s*<<([\s\S]*?)>>/.exec(catBody) : null;
+    if (indVp) {
+      const vpNum = Number(indVp[1]);
+      const vpSrc = getObjectText(vpNum);
+      if (vpSrc && !/\/DisplayDocTitle\s+true\b/.test(vpSrc)) {
+        const nextVp = /\/DisplayDocTitle\s+false\b/.test(vpSrc)
+          ? vpSrc.replace(/\/DisplayDocTitle\s+false\b/g, '/DisplayDocTitle true')
+          : vpSrc.replace(/<<([\s\S]*?)>>/, (_m, inner) => `<<${inner.trim()} /DisplayDocTitle true>>`);
+        setReplacement(vpNum, nextVp + '\n');
+        displayDocTitleFixed = true;
+      }
+    } else if (inlVp) {
+      if (!/\/DisplayDocTitle\s+true\b/.test(inlVp[1])) {
+        catBody = catBody.replace(/\/ViewerPreferences\s*<<([\s\S]*?)>>/, (_m, inner) => {
+          const fixedInner = /\/DisplayDocTitle\s+false\b/.test(inner)
+            ? inner.replace(/\/DisplayDocTitle\s+false\b/g, '/DisplayDocTitle true')
+            : `${inner.trim()} /DisplayDocTitle true`;
+          return `/ViewerPreferences <<${fixedInner}>>`;
+        });
+        displayDocTitleFixed = true;
+        catChanged = true;
+      }
+    } else {
+      catBody = catBody.replace(/\/Type\s*\/Catalog\b/, '/Type /Catalog\n/ViewerPreferences <</DisplayDocTitle true>>');
+      displayDocTitleFixed = true;
+      catChanged = true;
+    }
+    if (catChanged) setReplacement(rootNum, catBody + '\n');
+  }
+
+  const summary = { pageTabOrdersFixed, linkFlagsFixed, tableHeaderScopesAdded, catalogLangAdded, displayDocTitleFixed };
+  if (replacementMap.size === 0) {
+    return { modified: false, bytes: original, summary };
+  }
+
+  const pieces = [original];
+  let cursor = original.length;
+  if (original[original.length - 1] !== 0x0a) {
+    pieces.push(Buffer.from('\n', 'latin1'));
+    cursor += 1;
+  }
+  const offsets = new Map();
+  for (const [num, body] of [...replacementMap.entries()].sort((a, b) => a[0] - b[0])) {
+    offsets.set(num, cursor);
+    pieces.push(body);
+    cursor += body.length;
+  }
+  const numbers = [...offsets.keys()].sort((a, b) => a - b);
+  let xref = 'xref\n';
+  let run = [numbers[0]];
+  const flushRun = () => {
+    xref += `${run[0]} ${run.length}\n`;
+    for (const n of run) xref += `${String(offsets.get(n)).padStart(10, '0')} 00000 n\r\n`;
+  };
+  for (let i = 1; i < numbers.length; i += 1) {
+    if (numbers[i] === run[run.length - 1] + 1) run.push(numbers[i]);
+    else { flushRun(); run = [numbers[i]]; }
+  }
+  flushRun();
+
+  let trailer = `trailer\n<</Size ${size}\n/Root ${rootNum} 0 R\n`;
+  if (infoMatch) trailer += `/Info ${Number(infoMatch[1])} 0 R\n`;
+  trailer += `/Prev ${prevStart}>>\nstartxref\n${cursor}\n%%EOF\n`;
+  pieces.push(Buffer.from(xref + trailer, 'latin1'));
+
+  return { modified: true, bytes: Buffer.concat(pieces), summary };
+}
+
+/**
+ * Deterministic multi-chunk page-range planner for large PDFs (16–130+ pages such as
+ * budget books, Form 990s, and handbooks). Produces balanced `page_range` slices capped
+ * at 64 parts (matching `edited_html_parts`), respects optional section break pages,
+ * and avoids orphan 1–3 page tail slices.
+ */
+function planLargeDocumentChunks(pageCount, opts = {}) {
+  const totalPages = Number.isInteger(pageCount) && pageCount > 0 ? pageCount : 0;
+  const threshold = Number.isInteger(opts.threshold) && opts.threshold > 0 ? opts.threshold : 15;
+  if (totalPages <= threshold) {
+    return {
+      recommended: false,
+      totalPages,
+      chunkCount: totalPages > 0 ? 1 : 0,
+      targetPagesPerChunk: totalPages,
+      chunks: totalPages > 0 ? [{ index: 1, startPage: 1, endPage: totalPages, pageRange: totalPages === 1 ? '1' : `1-${totalPages}`, pages: totalPages }] : [],
+      workflowHint: 'Single-pass remediation fits within standard document length.',
+    };
+  }
+  const hasDenseMath = Array.isArray(opts.mathDensePages) && opts.mathDensePages.length >= 4;
+  let target = Number.isInteger(opts.targetPagesPerChunk) && opts.targetPagesPerChunk >= 2
+    ? opts.targetPagesPerChunk
+    : (hasDenseMath ? 8 : 12);
+  // Ensure total chunk count never exceeds edited_html_parts max (64)
+  if (Math.ceil(totalPages / target) > 64) {
+    target = Math.ceil(totalPages / 64);
+  }
+
+  const breakSet = new Set(
+    (Array.isArray(opts.breakBeforePages) ? opts.breakBeforePages : [])
+      .map((n) => Number(n))
+      .filter((n) => Number.isInteger(n) && n > 1 && n <= totalPages)
+  );
+
+  const rawRanges = [];
+  let start = 1;
+  while (start <= totalPages) {
+    let end = Math.min(totalPages, start + target - 1);
+    // Snap backward to a natural section break within the final 35% of the target window
+    if (end < totalPages && breakSet.size > 0) {
+      const minSnap = start + Math.max(2, Math.floor(target * 0.65));
+      for (let p = end + 1; p >= minSnap; p -= 1) {
+        if (breakSet.has(p)) {
+          end = p - 1;
+          break;
+        }
+      }
+    }
+    rawRanges.push({ startPage: start, endPage: end });
+    start = end + 1;
+  }
+
+  // Merge tiny 1–3 page tail orphan into the preceding chunk when it stays reasonable (<= target + 3)
+  if (rawRanges.length >= 2) {
+    const last = rawRanges[rawRanges.length - 1];
+    const prev = rawRanges[rawRanges.length - 2];
+    const lastLen = last.endPage - last.startPage + 1;
+    const prevLen = prev.endPage - prev.startPage + 1;
+    if (lastLen <= 3 && prevLen + lastLen <= target + 3) {
+      prev.endPage = last.endPage;
+      rawRanges.pop();
+    }
+  }
+
+  const chunks = rawRanges.map((r, i) => ({
+    index: i + 1,
+    startPage: r.startPage,
+    endPage: r.endPage,
+    pageRange: r.startPage === r.endPage ? String(r.startPage) : `${r.startPage}-${r.endPage}`,
+    pages: r.endPage - r.startPage + 1,
+  }));
+
+  return {
+    recommended: true,
+    totalPages,
+    chunkCount: chunks.length,
+    targetPagesPerChunk: target,
+    chunks,
+    workflowHint: `Large ${totalPages}-page PDF: remediate in ${chunks.length} page_range chunk(s) (${chunks.map((c) => c.pageRange).join(', ')}), then pass all chunk HTML files via edited_html_parts to pdf_remediate_agent_start or pdf_finalize_edited_html (with automatic split-table merging, TOC generation, and clean_rebuild PDF/UA-2 export).`,
   };
 }
 
@@ -2725,9 +3838,15 @@ module.exports = {
   detectSlideDeckLayout,
   applySlideDeck16x9Preset,
   prepareHtmlForChromiumPdf,
+  ensureTableHeaderScopesInHtml,
+  enrichComplexTableHeadersInHtml,
+  wrapBareDivInlineContentForPdfUa,
   wrapUntaggedPrefix,
   sanitizeToUnicodeCmapStream,
   buildXmpPacket,
   finalizeTaggedPdfBytes,
+  patchPdfMatterhornAttributes,
+  planLargeDocumentChunks,
   structuralMarkersFromBuffer,
+  inspectPdfTagTreeMatterhorn,
 };

@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_17",
+  "folder": "cutler_mrhrc_17",
+  "title": "Scope of Services Offered by Critical Access Hospitals: Results of the 2004 National CAH Survey",
+  "shortTitle": "Flex Briefing Paper No. 5: Scope of Services in CAHs (18 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 18,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/bp5.pdf",
+  "sourceLabel": "Flex Monitoring Team Briefing Paper No. 5: Scope of Services Offered by Critical Access Hospitals (PDF, 18 Pages)",
+  "generatedAt": "2026-12-19T01:01:52.808Z",
+  "baseline": {
+    "bytes": 207154,
+    "compliant": false,
+    "failedRules": 12,
+    "failedChecks": 578,
+    "passedRules": 1715,
+    "passedChecks": 94738
+  },
+  "remediated": {
+    "htmlBytes": 18792,
+    "pdfBytes": 207389,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 42770,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

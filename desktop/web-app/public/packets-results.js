@@ -2202,8 +2202,86 @@
       groupLinks.push(navButton('Practice group missed scenarios in Life Skills & Transition', groupLifeHref));
     }
     if (hasChoice) groupLinks.push(navButton('Practice group missed items in Choice, Sort & Write', 'packets-choice.html'));
-    add(host, nextPracticeCard(groupLinks));
+    function buildGroupTriageLink(huddleRepArg) {
+      function triageActivityForStation(stKey) {
+        var k = String(stKey || '').toLowerCase();
+        if (k === 'math_facts') return 'math_ccc';
+        if (k.indexOf('misc:manip_fraction_bars:') === 0) return 'manip_fraction_bars';
+        if (k.indexOf('misc:manip_base_ten:') === 0 || k === 'math_check:regrouping_tens' || k === 'math_check:place_value_align') return 'manip_base_ten';
+        if (k.indexOf('misc:manip_area_model:') === 0) return 'manip_area_model';
+        if (k.indexOf('misc:manip_clock:') === 0 || k.indexOf('misc:life_calendar:') === 0 || k.indexOf('misc:life_transit:') === 0) return 'manip_clock';
+        if (k.indexOf('misc:manip_balance_scale:') === 0) return 'manip_balance';
+        if (k.indexOf('misc:manip_number_line:') === 0) return 'manip_number_line';
+        if (k === 'word_problem_schemas') return 'word_problem';
+        if (k === 'vocab_teach') return 'vocab_meaning';
+        if (k === 'literacy_scaffolds') return 'spelling_bee';
+        if (k === 'maze_context') return 'maze';
+        if (k === 'comp:echoread' || k === 'comp:evidencejump' || k.indexOf('read_along_comp:') === 0) return 'read_along';
+        if (k === 'comp:sentence_routine' || k === 'comp:diag_seq_anchor') return 'tiered_writing';
+        return '';
+      }
+      var fallbackMap = {
+        manipulation: ['reading-phonics', 'single-sound-swap'],
+        blending: ['reading-phonics', 'sound-blending'],
+        counting: ['reading-phonics', 'sound-blending'],
+        isolation: ['reading-phonics', 'sound-blending'],
+        segmentation: ['reading-phonics', 'sound-blending'],
+        spelling_bee: ['reading-phonics', 'encoding-dictation'],
+        orthography: ['reading-phonics', 'encoding-dictation'],
+        vocab_meaning: ['vocab-writing', 'word-meaning'],
+        tiered_writing: ['vocab-writing', 'short-sentences'],
+        read_along: ['fluency-comp', 'choppy-reading'],
+        maze: ['fluency-comp', 'comprehension-drift'],
+        orf: ['fluency-comp', 'choppy-reading'],
+        nwf: ['reading-phonics', 'sound-blending'],
+        math_ccc: ['math', 'math-facts-slow'],
+        math_fluency: ['math', 'math-facts-slow'],
+        manip_base_ten: ['math', 'regrouping-place-value'],
+        manip_fraction_bars: ['math', 'fractions-compare'],
+        manip_number_line: ['math', 'number-line-integers'],
+        manip_area_model: ['math', 'multi-digit-multiply'],
+        manip_balance: ['math', 'equations-balance'],
+        manip_clock: ['math', 'clocks-elapsed-time'],
+        word_problem: ['math', 'word-problems-schemas']
+      };
+      var topSt = huddleRepArg && huddleRepArg.stations && huddleRepArg.stations.length ? huddleRepArg.stations[0] : null;
+      var domAct = topSt ? triageActivityForStation(topSt.key) : '';
+      var domLearners = (topSt && Array.isArray(topSt.students) && topSt.students.length) ? topSt.students.slice(0, 6) : [];
+      if (!domAct && state.sessions && state.sessions.length) {
+        var counts = Object.create(null);
+        state.sessions.forEach(function (s) {
+          if (s && Array.isArray(s.items)) {
+            s.items.forEach(function (it) {
+              var ia = String((it && it.activity) || '').toLowerCase();
+              if (ia && Object.prototype.hasOwnProperty.call(fallbackMap, ia)) counts[ia] = (counts[ia] || 0) + (it.correct === false ? 3 : 1);
+            });
+          }
+          var act = String((s && s.activity) || (s && s.summary && s.summary.activity) || '').toLowerCase();
+          if (act && Object.prototype.hasOwnProperty.call(fallbackMap, act)) counts[act] = (counts[act] || 0) + 1;
+        });
+        var best = '';
+        Object.keys(counts).forEach(function (a) { if (!best || counts[a] > counts[best]) best = a; });
+        domAct = best;
+      }
+      var trHref = 'packets-lesson-block.html#triage';
+      var trApi = typeof window !== 'undefined' && window.AlloPacketDiTriage;
+      if (domAct && trApi && typeof trApi.recommendFromActivity === 'function') {
+        var mapped = trApi.recommendFromActivity(domAct, { learners: domLearners });
+        if (mapped && mapped.href) trHref = mapped.href;
+      } else if (domAct && Object.prototype.hasOwnProperty.call(fallbackMap, domAct)) {
+        var pair = fallbackMap[domAct];
+        trHref = 'packets-lesson-block.html#triage&area=' + encodeURIComponent(pair[0]) + '&signal=' + encodeURIComponent(pair[1])
+          + (domLearners.length ? ('&learners=' + encodeURIComponent(domLearners.join(','))) : '');
+      }
+      var trBtn = navButton('3-step Pathway Triage', trHref);
+      trBtn.setAttribute('data-group-pathway-triage', '1');
+      return trBtn;
+    }
     var huddleRep = typeof reader.smallGroupDiHuddleReport === 'function' ? reader.smallGroupDiHuddleReport(activeLearners, state.openMarks) : null;
+    if (!(huddleRep && huddleRep.hasData)) {
+      groupLinks.push(buildGroupTriageLink(huddleRep));
+    }
+    add(host, nextPracticeCard(groupLinks));
     if (huddleRep && huddleRep.hasData) {
       var huddleBtn = button('btn btn-small no-print', 'Open small-group DI huddle script (' + huddleRep.stations.length + (huddleRep.stations.length === 1 ? ' station' : ' stations') + ')');
       huddleBtn.setAttribute('data-group-di-huddle', '1');
@@ -2318,6 +2396,7 @@
           add(huddleRow, oqBtn);
         }
       }
+      add(huddleRow, buildGroupTriageLink(huddleRep));
       if (typeof reader.persistenceBriefHtml === 'function' && huddleRep.persistentTargets && huddleRep.persistentTargets.length) {
         var persBriefBtn = button('btn btn-small no-print', 'Download persistence brief (.html)');
         persBriefBtn.setAttribute('data-group-persistence-brief', '1');
@@ -8129,9 +8208,112 @@
       });
     });
   }
+  function askResultsVaultSecret(opts) {
+    var dialog = $('results-vault-dialog');
+    var form = $('results-vault-form');
+    var titleEl = $('results-vault-title');
+    var msgEl = $('results-vault-message');
+    var labelEl = $('results-vault-label');
+    var input = $('results-vault-input');
+    var toggle = $('results-vault-toggle');
+    var errEl = $('results-vault-error');
+    var submitBtn = $('results-vault-submit');
+    var cancelBtn = $('results-vault-cancel');
+    if (!dialog || !form || !input || !submitBtn || !cancelBtn) return Promise.resolve(null);
+    var opener = doc.activeElement && typeof doc.activeElement.focus === 'function' ? doc.activeElement : null;
+    if (titleEl) titleEl.textContent = (opts && opts.title) || 'Passphrase';
+    if (msgEl) msgEl.textContent = (opts && opts.message) || '';
+    if (labelEl) labelEl.textContent = (opts && opts.label) || 'Passphrase';
+    submitBtn.textContent = (opts && opts.submitLabel) || 'Unlock';
+    if (errEl) { errEl.textContent = ''; errEl.hidden = true; }
+    input.value = '';
+    input.type = 'password';
+    if (toggle) {
+      toggle.textContent = 'Show';
+      toggle.setAttribute('aria-pressed', 'false');
+    }
+    return new Promise(function (resolve) {
+      var settled = false;
+      function cleanup() {
+        form.removeEventListener('submit', onSubmit);
+        submitBtn.removeEventListener('click', onSubmit);
+        cancelBtn.removeEventListener('click', onCancel);
+        dialog.removeEventListener('cancel', onNativeCancel);
+        dialog.removeEventListener('keydown', onKeyDown);
+        if (toggle) toggle.removeEventListener('click', onToggle);
+        input.value = '';
+        input.type = 'password';
+        if (toggle) {
+          toggle.textContent = 'Show';
+          toggle.setAttribute('aria-pressed', 'false');
+        }
+        try {
+          if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+          else dialog.removeAttribute('open');
+        } catch (_) {}
+        dialog.hidden = true;
+        if (opener && opener.isConnected !== false) {
+          try { opener.focus(); } catch (_) {}
+        }
+      }
+      function finish(val) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(val);
+      }
+      function onToggle() {
+        var reveal = input.type === 'password';
+        input.type = reveal ? 'text' : 'password';
+        toggle.textContent = reveal ? 'Hide' : 'Show';
+        toggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+      }
+      function onSubmit(ev) {
+        ev.preventDefault();
+        var value = input.value;
+        if (!value || !String(value).trim()) {
+          if (errEl) {
+            errEl.textContent = (opts && opts.emptyMessage) || 'Enter your passphrase or cancel.';
+            errEl.hidden = false;
+          }
+          input.focus();
+          return;
+        }
+        finish(value);
+      }
+      function onCancel() { finish(null); }
+      function onNativeCancel(ev) {
+        ev.preventDefault();
+        finish(null);
+      }
+      function onKeyDown(ev) {
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          finish(null);
+        }
+      }
+      form.addEventListener('submit', onSubmit);
+      submitBtn.addEventListener('click', onSubmit);
+      cancelBtn.addEventListener('click', onCancel);
+      dialog.addEventListener('cancel', onNativeCancel);
+      dialog.addEventListener('keydown', onKeyDown);
+      if (toggle) toggle.addEventListener('click', onToggle);
+      dialog.hidden = false;
+      if (typeof dialog.showModal === 'function') {
+        try { dialog.showModal(); } catch (_) { dialog.setAttribute('open', ''); }
+      } else {
+        dialog.setAttribute('open', '');
+      }
+      try { input.focus(); } catch (_) {}
+    });
+  }
   function unlockResultsBundleText(rawText, fileName) {
     var parsed;
-    try { parsed = JSON.parse(rawText.trimStart()); } catch (_) { return Promise.resolve(null); }
+    try {
+      parsed = JSON.parse(rawText.trimStart(), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) { return Promise.resolve(null); }
     if (!parsed || parsed.kind !== 'packets-rti-locked/1') return Promise.resolve(rawText);
     return ensureResultsVault().then(function (vault) {
       if (!vault) return null;
@@ -8141,15 +8323,20 @@
           if (same && same.file) return JSON.stringify(same.file);
         } catch (_) {}
       }
-      var secret = typeof window.prompt === 'function'
-        ? window.prompt('Enter the passphrase or 20-character recovery code to unlock ' + (fileName || 'this results file') + ':')
-        : '';
-      if (!secret || !String(secret).trim()) return null;
-      return vault.unlock(parsed, secret).then(function (opened) {
-        resultsVaultSession = opened.session;
-        if ($('lock-bundle')) $('lock-bundle').checked = true;
-        return JSON.stringify(opened.file);
-      }, function () { return null; });
+      return askResultsVaultSecret({
+        title: 'Unlock results file',
+        label: 'Passphrase or recovery code',
+        message: 'Enter the passphrase or 20-character recovery code to unlock ' + (fileName || 'this results file') + '.',
+        submitLabel: 'Unlock',
+        emptyMessage: 'Enter a passphrase or recovery code, or choose Cancel.'
+      }).then(function (secret) {
+        if (!secret || !String(secret).trim()) return null;
+        return vault.unlock(parsed, secret).then(function (opened) {
+          resultsVaultSession = opened.session;
+          if ($('lock-bundle')) $('lock-bundle').checked = true;
+          return JSON.stringify(opened.file);
+        }, function () { return null; });
+      });
     });
   }
   function showResultsRecoveryCode(code) {
@@ -8207,10 +8394,13 @@
       }
       var ensureSession = resultsVaultSession
         ? Promise.resolve({ session: resultsVaultSession, recoveryCode: '' })
-        : Promise.resolve().then(function () {
-          var pass = typeof window.prompt === 'function'
-            ? window.prompt('Choose a passphrase (at least 10 characters) to lock this results file:')
-            : '';
+        : askResultsVaultSecret({
+          title: 'Lock results file',
+          label: 'Passphrase',
+          message: 'Choose a passphrase (at least 10 characters) to lock this results file.',
+          submitLabel: 'Lock file',
+          emptyMessage: 'Choose a passphrase of at least 10 characters, or choose Cancel.'
+        }).then(function (pass) {
           if (pass == null) return null;
           var check = vault.checkPassphrase(pass);
           if (!check.ok) {

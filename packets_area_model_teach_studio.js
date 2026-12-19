@@ -8,6 +8,7 @@
 // 1-click Google Form Builder handoff (#form-title=&form-lines=), and standard alloflow-packet-result/1 CSV (manip_area_model).
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
 
   var FIRMUP_KIND = 'alloflow-areamodel-teach-firmup/1';
   var LOCAL_KEY = 'alloflow-areamodel-teach-firmup/1';
@@ -54,50 +55,13 @@
     }
   ];
 
-  function cleanStr(v, max) {
-    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 220);
-  }
-
-  function escHtml(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
-
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-
-  function localIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-  }
-
-  function safeParseJson(raw) {
-    try {
-      return JSON.parse(String(raw || ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function cleanCodeName(raw) {
-    var t = String(raw == null ? '' : raw);
-    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-  }
-
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
-    var out = [];
-    for (var i = 0; i < parts.length && out.length < 6; i++) {
-      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
-    }
-    return out.length ? out : ['SmallGroup'];
-  }
+  function cleanStr(v, max) { return CORE.cleanStr(v, max || 220); }
+  function escHtml(v) { return CORE.escHtml(v); }
+  function todayIso(now) { return CORE.todayIso(now); }
+  function localIso(now) { return CORE.localIso(now); }
+  function safeParseJson(raw) { return CORE.safeParseJson(raw); }
+  function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function decomposeNumber(n) {
     var v = Math.round(Number(n));
@@ -353,19 +317,8 @@
     }).join('\n');
   }
 
-  function buildDriveFormHandoffHref(title, linesText) {
-    var t = encodeURIComponent(cleanStr(title || 'Area Model Quick Check', 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
-  }
-
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var t = encodeURIComponent(cleanStr(title || 'Area Model Exit Ticket', 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, 'Area Model Quick Check'); }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, 'Area Model Exit Ticket'); }
 
   function normalizeFirmUpStore(raw) {
     var base = { kind: FIRMUP_KIND, version: 1, moveOnDays: 2, items: {} };
@@ -626,12 +579,7 @@
     };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v);
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  }
+  function csvCell(v) { return CORE.csvCell(v); }
 
   function buildAreaModelResultCsv(summary, opts) {
     var o = opts || {};
@@ -724,69 +672,8 @@
       '</body>\n</html>\n';
   }
 
-  function downloadBlob(doc, win, fileName, text, mime) {
-    var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
-    if (!url) return false;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-    return true;
-  }
-
-  function copyTextViaTextarea(doc, text) {
-    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-    var ta = doc.createElement('textarea');
-    ta.value = String(text == null ? '' : text);
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    ta.style.top = '0';
-    ta.style.opacity = '0';
-    var prev = doc.activeElement;
-    doc.body.appendChild(ta);
-    var ok = false;
-    try {
-      ta.focus();
-      ta.select();
-      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
-      ok = !!doc.execCommand('copy');
-    } catch (_) {
-      ok = false;
-    } finally {
-      if (ta.parentNode) ta.parentNode.removeChild(ta);
-      if (prev && typeof prev.focus === 'function') {
-        try { prev.focus(); } catch (_) {}
-      }
-    }
-    return ok;
-  }
-
-  function copyTextOffline(doc, win, text, onOk, onFail) {
-    var payload = String(text == null ? '' : text);
-    var fallback = function () {
-      if (copyTextViaTextarea(doc, payload)) {
-        if (typeof onOk === 'function') onOk();
-      } else if (typeof onFail === 'function') {
-        onFail();
-      }
-    };
-    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-      try {
-        var p = win.navigator.clipboard.writeText(payload);
-        if (p && typeof p.then === 'function') {
-          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
-          return;
-        }
-      } catch (_) {}
-    }
-    fallback();
-  }
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
+  function copyTextOffline(doc, win, text, onOk, onFail) { return CORE.copyTextOffline(doc, win, text, onOk, onFail); }
 
   function copyOrDownloadFormLines(doc, win, linesText, count, statusEl) {
     if (!linesText) {
@@ -903,6 +790,28 @@
       presetSel.value = '__custom__';
       updateProblemsHint();
     });
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && typeof diBuilder.buildAreaModelProblems === 'function' && $('am-custom-builder') && $('am-gen-build') && $('am-gen-next')) {
+      var amGenSeed = 20261218;
+      var runAmGen = function (nextVar) {
+        if (nextVar) amGenSeed += 1;
+        var res = diBuilder.buildAreaModelProblems({
+          mode: $('am-gen-mode') ? $('am-gen-mode').value : 'contrast-pairs',
+          count: $('am-gen-count') ? $('am-gen-count').value : 6,
+          seed: amGenSeed
+        });
+        if (!res || !Array.isArray(res.lines) || !res.lines.length) {
+          if ($('am-gen-status')) $('am-gen-status').textContent = 'Could not build area-model problems with those settings.';
+          return;
+        }
+        activeTitle = 'Custom Area-Model Set';
+        $('am-problems').value = res.lines.join('\n');
+        $('am-problems').dispatchEvent(new win.Event('input', { bubbles: true }));
+        if ($('am-gen-status')) $('am-gen-status').textContent = 'Built: ' + res.summary;
+      };
+      $('am-gen-build').addEventListener('click', function () { amGenSeed = 20261218; runAmGen(false); });
+      $('am-gen-next').addEventListener('click', function () { runAmGen(true); });
+    }
     if ($('am-move-days')) {
       $('am-move-days').addEventListener('change', function () {
         firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('am-move-days').value) || 2));
@@ -1249,6 +1158,7 @@
         renderLive();
       });
     }
+    CORE.mountShortcutToggle(doc, $('am-board-toggle') && $('am-board-toggle').parentNode, { toggleId: 'am-board-toggle' });
     $('am-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('am-board-mode');
       $('am-board-toggle').setAttribute('aria-pressed', String(on));
@@ -1269,7 +1179,8 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('am-board-mode')) { ev.preventDefault(); $('am-board-toggle').click(); return; }
+      if (k === 'escape' && doc.body.classList.contains('am-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'am-board-toggle' }); return; }
+      if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'b') { ev.preventDefault(); $('am-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === 'v' && (ph === 'box' || ph === 'check')) { ev.preventDefault(); session.togglePartials(); renderLive(); return; }
@@ -1321,10 +1232,7 @@
     });
   }
 
-  function buildLessonBlockHandoffHref(learners) {
-    var list = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
-    return 'packets-lesson-block.html#preset=area_model_20' + (list.length ? ('&learners=' + encodeURIComponent(list.join(','))) : '');
-  }
+  function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref('area_model_20', learners); }
 
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,

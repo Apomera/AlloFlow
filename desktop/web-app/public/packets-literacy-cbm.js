@@ -1426,18 +1426,44 @@
   function openLitCbmScript() {
     openLitFollowupPractice(true);
   }
+  function cleanCbmLearnerCode(raw) {
+    var t = String(raw == null ? '' : raw);
+    try {
+      t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), '');
+    } catch (_) {
+      t = t.replace(/[^\w .-]+/g, '');
+    }
+    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  }
   function applyHashSelection() {
     var raw = String((window.location && window.location.hash) || '').replace(/^#/, '').trim();
-    if (!raw || !litCatalog) return;
+    if (!raw) return;
     var map = Object.create(null);
+    var remaining = [];
     raw.split('&').forEach(function (pair) {
       var eq = pair.indexOf('=');
-      if (eq <= 0) return;
+      if (eq <= 0) { if (pair) remaining.push(pair); return; }
       var k = pair.slice(0, eq).trim().toLowerCase();
       var v = '';
-      try { v = decodeURIComponent(pair.slice(eq + 1)).trim(); } catch (_) { v = ''; }
+      try { v = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, ' ')).trim(); } catch (_) { v = ''; }
+      if (k === 'learners' || k === 'learner') {
+        if (v) map.learners = v;
+        return; // scrubbed from history immediately
+      }
+      remaining.push(pair);
       if (v) map[k] = v;
     });
+    if (map.learners) {
+      var firstCode = String(map.learners).split(/[\r\n,;]+/).map(cleanCbmLearnerCode).filter(function (c) { return c && c !== 'SmallGroup'; })[0] || '';
+      if (firstCode && $('f-lit-learner')) {
+        $('f-lit-learner').value = firstCode;
+      }
+      if (window.history && typeof window.history.replaceState === 'function' && window.location) {
+        var nextHash = remaining.length ? ('#' + remaining.join('&')) : '';
+        try { window.history.replaceState(null, '', window.location.pathname + (window.location.search || '') + nextHash); } catch (_) {}
+      }
+    }
+    if (!litCatalog) return;
     if (map.kind) {
       var upper = map.kind.toUpperCase();
       if (litCatalog[upper] && litCatalog[upper].available && $('f-lit-kind')) $('f-lit-kind').value = upper;

@@ -94,7 +94,7 @@ describe('Sprint 13: On-Screen Vocabulary Direct Instruction Studio (packets-voc
     w.TextDecoder = TextDecoder;
 
     const ctx = dom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_vocab_bank_en.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_vocab_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_vocab_bank_en.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_vocab_teach_studio.js']) {
       vm.runInContext(read(s), ctx, { filename: s });
     }
 

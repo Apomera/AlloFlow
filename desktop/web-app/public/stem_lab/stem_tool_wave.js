@@ -7415,30 +7415,45 @@ window.StemLab = window.StemLab || {
               }))
             ),
 
-            // ── Physical Medium Presets Bar ──
-            React.createElement("div", {
-              'data-wave-media-presets': 'true',
-              className: "mb-3 p-2.5 rounded-xl border border-slate-200 bg-white shadow-sm flex flex-wrap items-center gap-2"
-            },
-              React.createElement("span", { className: "text-xs font-black text-slate-700 uppercase tracking-wide mr-1" }, '\uD83C\uDF0D ' + __alloT('stem.wave.medium_presets_label', 'Medium:')),
-              WAVE_MEDIA_PRESETS.map(function(mp) {
-                var mLabel = mp.labelKey ? __alloT(mp.labelKey, mp.label) : mp.label;
-                var mAct = Math.abs(displayMediumSpeed - mp.speed) <= 5;
-                return React.createElement("button", {
-                  key: mp.id,
-                  type: 'button',
-                  'aria-pressed': mAct,
-                  'data-wave-medium': mp.id,
-                  'aria-label': __alloT('stem.wave.aria_select_medium', 'Set medium speed to ') + mLabel + ' (' + mp.speed + ' m/s)',
-                  style: { minHeight: 44 },
-                  onClick: function() {
-                    updPatch({ waveSpeed: mp.speed, stringMechanics: false, airTempCoupled: false });
-                    if (typeof addToast === 'function') addToast(mp.icon + ' ' + mLabel + ' (' + mp.speed + ' m/s)', 'info');
-                  },
-                  className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (mAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-slate-50 text-slate-800 border border-slate-300 hover:bg-cyan-50')
-                }, mp.icon + ' ' + mLabel + ' (' + mp.speed + ')');
-              })
-            ),
+            // ── Physical Medium Presets Bar (progressive disclosure) ──
+            (function () {
+              var activeMedium = WAVE_MEDIA_PRESETS.find(function(mp) { return Math.abs(displayMediumSpeed - mp.speed) <= 5; });
+              var activeMediumLabel = activeMedium
+                ? (activeMedium.icon + ' ' + (activeMedium.labelKey ? __alloT(activeMedium.labelKey, activeMedium.label) : activeMedium.label) + ' (' + Math.round(displayMediumSpeed) + ' m/s)')
+                : (Math.round(displayMediumSpeed) + ' m/s');
+              return React.createElement("details", {
+                'data-wave-media-presets': 'true',
+                className: "mb-3 rounded-xl border border-slate-200 bg-white shadow-sm"
+              },
+                React.createElement("summary", {
+                  className: "cursor-pointer select-none px-3 py-2.5 text-xs font-black text-slate-700 uppercase tracking-wide flex flex-wrap items-center justify-between gap-2 list-none"
+                },
+                  React.createElement("span", null, '\uD83C\uDF0D ' + __alloT('stem.wave.medium_presets_label', 'Medium:') + ' ' + activeMediumLabel),
+                  React.createElement("span", { className: "text-[11px] font-bold normal-case text-cyan-700" }, __alloT('stem.wave.change_medium', 'Change medium \u25BE'))
+                ),
+                React.createElement("div", {
+                  className: "px-2.5 pb-2.5 pt-1 border-t border-slate-100 flex flex-wrap items-center gap-2"
+                },
+                  WAVE_MEDIA_PRESETS.map(function(mp) {
+                    var mLabel = mp.labelKey ? __alloT(mp.labelKey, mp.label) : mp.label;
+                    var mAct = Math.abs(displayMediumSpeed - mp.speed) <= 5;
+                    return React.createElement("button", {
+                      key: mp.id,
+                      type: 'button',
+                      'aria-pressed': mAct,
+                      'data-wave-medium': mp.id,
+                      'aria-label': __alloT('stem.wave.aria_select_medium', 'Set medium speed to ') + mLabel + ' (' + mp.speed + ' m/s)',
+                      style: { minHeight: 44 },
+                      onClick: function() {
+                        updPatch({ waveSpeed: mp.speed, stringMechanics: false, airTempCoupled: false });
+                        if (typeof addToast === 'function') addToast(mp.icon + ' ' + mLabel + ' (' + mp.speed + ' m/s)', 'info');
+                      },
+                      className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (mAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-slate-50 text-slate-800 border border-slate-300 hover:bg-cyan-50')
+                    }, mp.icon + ' ' + mLabel + ' (' + mp.speed + ')');
+                  })
+                )
+              );
+            })(),
 
             // ── Interactive Wavelength Caliper Ruler Card ──
             d.showRuler && React.createElement("div", {
@@ -7791,59 +7806,67 @@ window.StemLab = window.StemLab || {
                   );
                 })
               ),
-              React.createElement("div", {
+              React.createElement("details", {
                 'data-wave-pluck-sculptor': 'true',
-                className: "pt-2.5 border-t border-cyan-200 flex flex-col gap-2"
+                className: "pt-2.5 border-t border-cyan-200"
               },
-                React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
-                  React.createElement("label", {
-                    htmlFor: 'wave-pluck-position-slider',
-                    className: "text-xs font-black text-slate-900"
-                  }, '\uD83C\uDFB8 ' + __alloT('stem.wave.pluck_title', 'Young\u2013Helmholtz Pluck x\u209a/L: ') + Math.round((d.pluckPosition || 0.5) * 100) + '% (w\u2099\u221D|sin(n\u03C0x\u209a)|/n\u00B2)'),
-                  React.createElement("div", { className: "flex flex-wrap gap-1.5" },
-                    [
-                      { id: 'bridge', xp: 0.1, label: __alloT('stem.wave.pluck_bridge', '10% Bridge') },
-                      { id: 'fifth', xp: 0.2, label: __alloT('stem.wave.pluck_fifth', '20% (H\u2085=0)') },
-                      { id: 'third', xp: 0.33, label: __alloT('stem.wave.pluck_third', '33% (H\u2083=0)') },
-                      { id: 'center', xp: 0.5, label: __alloT('stem.wave.pluck_center', '50% (H\u2082,H\u2084=0)') }
-                    ].map(function (pp) {
-                      var pAct = Math.abs((d.pluckPosition || 0.5) - pp.xp) < 0.025;
-                      return React.createElement("button", {
-                        key: pp.id,
-                        type: 'button',
-                        'data-wave-pluck-preset': pp.id,
-                        'aria-pressed': pAct,
-                        'aria-label': __alloT('stem.wave.aria_pluck_preset', 'Pluck string at ') + pp.label,
-                        style: { minHeight: 44 },
-                        onClick: function () {
-                          var pw = waveComputePluckWeights(pp.xp);
-                          var nextW = [pw[0], pw[1], pw[2], pw[3], pw[4], 0];
-                          updPatch({ waveType: 'custom', pluckPosition: pp.xp, harmonicWeights: nextW });
-                          syncOsc({ type: 'custom', weights: nextW });
-                        },
-                        className: "px-2.5 py-2 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none " + (pAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-cyan-900 border border-cyan-400 hover:bg-cyan-100')
-                      }, pp.label);
-                    })
-                  )
+                React.createElement("summary", {
+                  className: "cursor-pointer select-none text-xs font-black text-slate-900 flex flex-wrap items-center justify-between gap-2 list-none py-1"
+                },
+                  React.createElement("span", null, '\uD83C\uDFB8 ' + __alloT('stem.wave.pluck_title', 'Young\u2013Helmholtz Pluck x\u209a/L: ') + Math.round((d.pluckPosition || 0.5) * 100) + '%'),
+                  React.createElement("span", { className: "text-[11px] font-bold text-cyan-800" }, __alloT('stem.wave.pluck_expand', 'Pluck presets & slider \u25BE'))
                 ),
-                React.createElement("input", {
-                  id: 'wave-pluck-position-slider',
-                  'data-wave-pluck-slider': 'true',
-                  type: 'range',
-                  min: 0.05, max: 0.95, step: 0.01,
-                  value: d.pluckPosition || 0.5,
-                  style: { minHeight: 44 },
-                  'aria-label': __alloT('stem.wave.aria_pluck_slider', 'String pluck position as fraction of string length L'),
-                  'aria-valuetext': Math.round((d.pluckPosition || 0.5) * 100) + __alloT('stem.wave.vt_pluck_pct', ' percent along string length'),
-                  onChange: function (e) {
-                    var xpVal = parseFloat(e.target.value);
-                    var pw = waveComputePluckWeights(xpVal);
-                    var nextW = [pw[0], pw[1], pw[2], pw[3], pw[4], 0];
-                    updPatch({ waveType: 'custom', pluckPosition: xpVal, harmonicWeights: nextW });
-                    syncOsc({ type: 'custom', weights: nextW });
-                  },
-                  className: "w-full accent-cyan-700"
-                })
+                React.createElement("div", { className: "pt-2 flex flex-col gap-2" },
+                  React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+                    React.createElement("label", {
+                      htmlFor: 'wave-pluck-position-slider',
+                      className: "text-xs font-black text-slate-900"
+                    }, '\uD83C\uDFB8 ' + __alloT('stem.wave.pluck_title', 'Young\u2013Helmholtz Pluck x\u209a/L: ') + Math.round((d.pluckPosition || 0.5) * 100) + '% (w\u2099\u221D|sin(n\u03C0x\u209a)|/n\u00B2)'),
+                    React.createElement("div", { className: "flex flex-wrap gap-1.5" },
+                      [
+                        { id: 'bridge', xp: 0.1, label: __alloT('stem.wave.pluck_bridge', '10% Bridge') },
+                        { id: 'fifth', xp: 0.2, label: __alloT('stem.wave.pluck_fifth', '20% (H\u2085=0)') },
+                        { id: 'third', xp: 0.33, label: __alloT('stem.wave.pluck_third', '33% (H\u2083=0)') },
+                        { id: 'center', xp: 0.5, label: __alloT('stem.wave.pluck_center', '50% (H\u2082,H\u2084=0)') }
+                      ].map(function (pp) {
+                        var pAct = Math.abs((d.pluckPosition || 0.5) - pp.xp) < 0.025;
+                        return React.createElement("button", {
+                          key: pp.id,
+                          type: 'button',
+                          'data-wave-pluck-preset': pp.id,
+                          'aria-pressed': pAct,
+                          'aria-label': __alloT('stem.wave.aria_pluck_preset', 'Pluck string at ') + pp.label,
+                          style: { minHeight: 44 },
+                          onClick: function () {
+                            var pw = waveComputePluckWeights(pp.xp);
+                            var nextW = [pw[0], pw[1], pw[2], pw[3], pw[4], 0];
+                            updPatch({ waveType: 'custom', pluckPosition: pp.xp, harmonicWeights: nextW });
+                            syncOsc({ type: 'custom', weights: nextW });
+                          },
+                          className: "px-2.5 py-2 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none " + (pAct ? 'bg-cyan-700 text-white shadow-sm' : 'bg-white text-cyan-900 border border-cyan-400 hover:bg-cyan-100')
+                        }, pp.label);
+                      })
+                    )
+                  ),
+                  React.createElement("input", {
+                    id: 'wave-pluck-position-slider',
+                    'data-wave-pluck-slider': 'true',
+                    type: 'range',
+                    min: 0.05, max: 0.95, step: 0.01,
+                    value: d.pluckPosition || 0.5,
+                    style: { minHeight: 44 },
+                    'aria-label': __alloT('stem.wave.aria_pluck_slider', 'String pluck position as fraction of string length L'),
+                    'aria-valuetext': Math.round((d.pluckPosition || 0.5) * 100) + __alloT('stem.wave.vt_pluck_pct', ' percent along string length'),
+                    onChange: function (e) {
+                      var xpVal = parseFloat(e.target.value);
+                      var pw = waveComputePluckWeights(xpVal);
+                      var nextW = [pw[0], pw[1], pw[2], pw[3], pw[4], 0];
+                      updPatch({ waveType: 'custom', pluckPosition: xpVal, harmonicWeights: nextW });
+                      syncOsc({ type: 'custom', weights: nextW });
+                    },
+                    className: "w-full accent-cyan-700"
+                  })
+                )
               )
             ),
 

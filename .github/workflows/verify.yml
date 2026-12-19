@@ -85,6 +85,8 @@ jobs:
           node-version: '24'
           cache: 'npm'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify Packets HTML/CSP/links/menu consistency gate
+        run: node dev-tools/check_packets_consistency.cjs --check
       - name: Verify take-home player adapters and loader parity
         run: node dev-tools/build_word_sounds_take_home.cjs --check
       - name: Verify standalone Packets site plan and Cloudflare budget
@@ -94,7 +96,7 @@ jobs:
       - name: Verify tracked RTI math bank
         run: node dev-tools/generate_packets_rti_math.cjs --check
       - name: Run core Packets hardening, feedback, verify, open & voice tests
-        run: npx vitest run --maxWorkers=1 --pool=threads tests/packets_pilot_readiness_hardening_2026_12_12.test.js tests/packets_feedback_worker_2026_11_23.test.js tests/packets_feedback_page_2026_11_23.test.js tests/packets_open_page.test.js tests/packets_wave8_vocab_audio.test.js tests/packets_verify_page.test.js
+        run: npx vitest run --maxWorkers=1 --pool=threads tests/packets_pilot_readiness_hardening_2026_12_12.test.js tests/packets_quick_wins_2026_12_18.test.js tests/packets_di_audio_lazy_shards_2026_12_18.test.js tests/packets_teach_core_and_firmup_2026_12_18.test.js tests/packets_planners_editors_and_chrome_2026_12_18.test.js tests/packets_22lang_wizard_parity_2026_12_18.test.js tests/packets_consistency_gate_2026_12_18.test.js tests/packets_ux_quick_wins_2026_12_18.test.js tests/packets_studio_shortcuts_and_recipes_2026_12_18.test.js tests/packets_di_example_builder_2026_12_18.test.js tests/packets_di_triage_pathways_2026_12_18.test.js tests/packets_di_builders_extended_2026_12_18.test.js tests/packets_di_lit_builders_and_door_triage_2026_12_18.test.js tests/packets_di_builders_final4_part1_2026_12_18.test.js tests/packets_di_builders_final4_part2_2026_12_18.test.js tests/packets_triage_deeplink_and_results_loop_2026_12_18.test.js tests/packets_maker_simplicity_recipes_2026_12_18.test.js tests/packets_di_contrast_print_and_qa_queue_2026_12_18.test.js tests/packets_more_maker_recipes_2026_12_18.test.js tests/packets_story_trail_2026_12_18.test.js tests/story_trail_react_bridge_2026_12_18.test.js tests/packets_feedback_worker_2026_11_23.test.js tests/packets_feedback_page_2026_11_23.test.js tests/packets_open_page.test.js tests/packets_wave8_vocab_audio.test.js tests/packets_verify_page.test.js
 
   remediation-preservation:
     name: Remediation preservation (source + browser + export)

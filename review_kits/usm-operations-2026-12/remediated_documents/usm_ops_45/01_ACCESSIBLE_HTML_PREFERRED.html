@@ -126,6 +126,14 @@
     tr, .callout, figure { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
   }
+
+/* Wave 7B responsive 320px containment */
+.table-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+pre, .eq-block, .eq-display, .math-block, .equation, .equation-block, .formula-block { max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+.eq-inline { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; }
+math { max-width: 100%; overflow-x: auto; }
+math[display="block"] { display: block; max-width: 100%; overflow-x: auto; }
+p code, li code, td code, th code { overflow-wrap: anywhere; word-break: break-word; }
 </style>
 </head>
 <body>
@@ -181,7 +189,8 @@
         <section aria-labelledby="contacts-locations">
           <h2 id="contacts-locations">Contacts and Library Locations</h2>
           <h3>Library Donation Contacts</h3>
-          <table>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="University of Southern Maine Libraries Contacts">
+<table>
             <caption>University of Southern Maine Libraries Contacts</caption>
             <thead>
               <tr><th scope="col">Role</th><th scope="col">Name</th><th scope="col">Telephone</th><th scope="col">Email</th></tr>
@@ -201,9 +210,11 @@
               </tr>
             </tbody>
           </table>
+</div>
 
           <h3>Campus Library Locations</h3>
-          <table>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="University of Southern Maine Campus Library Addresses">
+<table>
             <caption>University of Southern Maine Campus Library Addresses</caption>
             <thead>
               <tr><th scope="col">Library</th><th scope="col">Street Address</th><th scope="col">City, State, ZIP</th></tr>
@@ -214,12 +225,14 @@
               <tr><th scope="row">Lewiston-Auburn Library</th><td>51 Westminster Street</td><td>Lewiston, ME 04240</td></tr>
             </tbody>
           </table>
+</div>
         </section>
 
         <section aria-labelledby="alternative-agencies">
           <h2 id="alternative-agencies">Alternative Agencies for Donating Materials</h2>
           <p>If your materials do not meet USM Libraries collection guidelines, please consider donating to public libraries in Northern Maine or one of the following organizations:</p>
-          <table>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Alternative Book and Material Donation Organizations">
+<table>
             <caption>Alternative Book and Material Donation Organizations</caption>
             <thead>
               <tr><th scope="col">Organization</th><th scope="col">Donation Information Link</th></tr>
@@ -235,6 +248,7 @@
               <tr><th scope="row">LGBT Books to Prisoners</th><td><a href="https://lgbtbookstoprisoners.org/donate/">LGBT Books to Prisoners Donations</a></td></tr>
             </tbody>
           </table>
+</div>
         </section>
       
   </main>

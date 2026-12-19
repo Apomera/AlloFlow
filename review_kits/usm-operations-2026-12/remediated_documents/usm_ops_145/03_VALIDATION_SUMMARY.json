@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_145",
+  "title": "USM School of Nursing Systematic Plan of Evaluation (SPOE)",
+  "office": "USM School of Nursing",
+  "pages": 22,
+  "sourceUrl": "https://usm.maine.edu/school-nursing/wp-content/uploads/sites/193/2025/12/SPOE-Revised-Spring-2025-Updated-November-2025.pdf",
+  "source_url": "https://usm.maine.edu/school-nursing/wp-content/uploads/sites/193/2025/12/SPOE-Revised-Spring-2025-Updated-November-2025.pdf",
+  "baseline_failed": 6,
+  "rebuild_failed": 0,
+  "rebuild_passed": 206795,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-18T23:30:47.332Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 230898,
+    "failedChecks": 6,
+    "passedRules": 1723,
+    "failedRules": 4
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 206795,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 40,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 40,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

@@ -4065,26 +4065,37 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
 
 
-            // ── Preset Datasets ──
+            // ── Preset Datasets (progressive disclosure) ──
 
-            React.createElement("div", { className: "flex gap-2 flex-wrap" },
+            React.createElement("details", {
+              'data-datastudio-presets': 'true',
+              className: "rounded-xl px-3 py-2",
+              style: { background: _card, border: '1px solid ' + _border }
+            },
+              React.createElement("summary", {
+                className: "cursor-pointer select-none flex items-center justify-between gap-2 text-[0.6875rem] font-bold list-none",
+                style: { color: _accent }
+              },
+                React.createElement("span", null, "⚡ PRESETS (" + PRESETS.length + " datasets)"),
+                React.createElement("span", { style: { color: _muted } }, "▾")
+              ),
+              React.createElement("div", { className: "flex gap-2 flex-wrap mt-2" },
 
-              React.createElement("span", { className: "text-[0.6875rem] font-bold self-center", style: { color: _muted } }, "PRESETS:"),
+                PRESETS.map(function (p, i) {
 
-              PRESETS.map(function (p, i) {
+                  return React.createElement("button", { key: i, type: "button",
 
-                return React.createElement("button", { key: i, type: "button",
+                    onClick: function () { commitDataRows(p.data, { chartTitle: p.title, filterMin: '', filterMax: '', sortOrder: 'none' }, t('stem.datastudio.sr_preset_loaded', 'Preset loaded. Undo is available.')); },
 
-                  onClick: function () { commitDataRows(p.data, { chartTitle: p.title, filterMin: '', filterMax: '', sortOrder: 'none' }, t('stem.datastudio.sr_preset_loaded', 'Preset loaded. Undo is available.')); },
+                    className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all",
 
-                  className: "px-2 py-1 rounded-lg text-[0.6875rem] font-bold transition-all",
+                    style: { minHeight: 36, background: _card, border: '1px solid ' + _border, color: _accent }
 
-                  style: { minHeight: 36, background: _card, border: '1px solid ' + _border, color: _accent }
+                  }, p.label);
 
-                }, p.label);
+                })
 
-              })
-
+              )
             ),
 
 

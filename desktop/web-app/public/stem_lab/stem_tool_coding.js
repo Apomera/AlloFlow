@@ -7269,13 +7269,14 @@
                 }, '📊 ' + runHistory.length + ' run' + (runHistory.length !== 1 ? 's' : '') + ' • ' + drawnLines.length + ' lines drawn')
               ),
 
-              // ── Challenges panel (TURTLE MODE) ──
+              // ── Challenges panel (TURTLE MODE, progressive disclosure) ──
             playgroundMode === 'turtle' &&
-              React.createElement("div", { className: "coding-challenges bg-slate-800 rounded-xl p-3 border border-slate-700" },
-                React.createElement("h3", { className: "text-xs font-bold text-amber-300 uppercase tracking-wider mb-2" },
-                  "🏆 Challenges (" + completed.length + "/" + CHALLENGES.length + ")"
+              React.createElement("details", { 'data-coding-challenges': 'true', className: "coding-challenges bg-slate-800 rounded-xl p-3 border border-slate-700" },
+                React.createElement("summary", { className: "cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300 uppercase tracking-wider list-none" },
+                  React.createElement("span", null, "🏆 Challenges (" + completed.length + "/" + CHALLENGES.length + ")"),
+                  React.createElement("span", { className: "text-[0.6875rem] font-semibold normal-case text-amber-200/80" }, "Expand ▾")
                 ),
-                React.createElement("div", { className: "flex flex-col gap-1" },
+                React.createElement("div", { className: "flex flex-col gap-1 mt-2 pt-2 border-t border-slate-700/70" },
                   CHALLENGES.map(function (ch, ci) {
                     var done = completed.indexOf(ch.id) >= 0;
                     var active = challengeIdx === ci;
@@ -7426,12 +7427,13 @@
                   React.createElement("span", null, "Frame " + (timelineFrames.length - 1))
                 )
               ),
-              // ── Achievement Badges Gallery ──
-              React.createElement("div", { className: "bg-slate-900 bg-gradient-to-br from-amber-900/30 to-orange-900/30 rounded-xl p-3 border border-amber-600/30" },
-                React.createElement("h4", { className: "text-xs font-bold text-amber-300 mb-2 flex items-center gap-1" },
-                  React.createElement("span", null, "🏆"), " Badges (" + earnedBadges.length + "/" + BADGES.length + ")"
+              // ── Achievement Badges Gallery (progressive disclosure) ──
+              React.createElement("details", { 'data-coding-badges': 'true', className: "bg-slate-900 bg-gradient-to-br from-amber-900/30 to-orange-900/30 rounded-xl p-3 border border-amber-600/30" },
+                React.createElement("summary", { className: "cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-amber-300 list-none" },
+                  React.createElement("span", { className: "flex items-center gap-1" }, React.createElement("span", null, "🏆"), " Badges (" + earnedBadges.length + "/" + BADGES.length + ")"),
+                  React.createElement("span", { className: "text-[0.6875rem] font-semibold text-amber-200/80" }, "View ▾")
                 ),
-                React.createElement("div", { className: "grid gap-1", style: { gridTemplateColumns: 'repeat(5, 1fr)' } },
+                React.createElement("div", { className: "grid gap-1 mt-2 pt-2 border-t border-amber-600/20", style: { gridTemplateColumns: 'repeat(5, 1fr)' } },
                   BADGES.map(function(badge) {
                     var earned = earnedBadges.indexOf(badge.id) >= 0;
                     return React.createElement("div", {
@@ -7455,41 +7457,44 @@
               ),
               // ── AI / Offline AST Coach Panel ──
               showAIPanel && renderCoachPanel(),
-              // ── Variable Inspector / Debug Panel ──
-              React.createElement("div", { className: "bg-gradient-to-br from-slate-800/80 to-slate-900/80 rounded-xl p-3 border border-slate-600/40" },
-                React.createElement("h4", { className: "text-xs font-bold text-emerald-300 mb-2 flex items-center gap-1" },
-                  React.createElement("span", null, "🔍"), t('stem.coding.variable_inspector', " Variable Inspector")
+              // ── Variable Inspector / Debug Panel (progressive disclosure) ──
+              React.createElement("details", { 'data-coding-var-inspector': 'true', className: "bg-gradient-to-br from-slate-800/80 to-slate-900/80 rounded-xl p-3 border border-slate-600/40" },
+                React.createElement("summary", { className: "cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-emerald-300 list-none" },
+                  React.createElement("span", { className: "flex items-center gap-1" }, React.createElement("span", null, "🔍"), t('stem.coding.variable_inspector', " Variable Inspector")),
+                  React.createElement("span", { className: "text-[0.6875rem] font-mono text-slate-300" }, "x:" + Math.round(turtleState.x) + " y:" + Math.round(turtleState.y) + " ▾")
                 ),
-                React.createElement("div", { className: "grid gap-1", style: { gridTemplateColumns: '1fr 1fr' } },
-                  // Turtle State
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.x', "🐢 x: "), React.createElement("span", { className: "text-cyan-300 font-bold" }, Math.round(turtleState.x))
+                React.createElement("div", { className: "mt-2 pt-2 border-t border-slate-600/30" },
+                  React.createElement("div", { className: "grid gap-1", style: { gridTemplateColumns: '1fr 1fr' } },
+                    // Turtle State
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.x', "🐢 x: "), React.createElement("span", { className: "text-cyan-300 font-bold" }, Math.round(turtleState.x))
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.y', "🐢 y: "), React.createElement("span", { className: "text-cyan-300 font-bold" }, Math.round(turtleState.y))
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.angle', "🧭 angle: "), React.createElement("span", { className: "text-amber-300 font-bold" }, Math.round(turtleState.angle) + "°")
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.pen', "✏️ pen: "), React.createElement("span", { className: turtleState.penDown ? "text-green-400 font-bold" : "text-red-400 font-bold" }, turtleState.penDown ? "down" : "up")
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.lines', "📐 lines: "), React.createElement("span", { className: "text-purple-300 font-bold" }, drawnLines.length)
+                    ),
+                    React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
+                      t('stem.coding.step', "⚡ step: "), React.createElement("span", { className: "text-orange-300 font-bold" }, stepIdx >= 0 ? stepIdx : "—")
+                    )
                   ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.y', "🐢 y: "), React.createElement("span", { className: "text-cyan-300 font-bold" }, Math.round(turtleState.y))
-                  ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.angle', "🧭 angle: "), React.createElement("span", { className: "text-amber-300 font-bold" }, Math.round(turtleState.angle) + "°")
-                  ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.pen', "✏️ pen: "), React.createElement("span", { className: turtleState.penDown ? "text-green-400 font-bold" : "text-red-400 font-bold" }, turtleState.penDown ? "down" : "up")
-                  ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.lines', "📐 lines: "), React.createElement("span", { className: "text-purple-300 font-bold" }, drawnLines.length)
-                  ),
-                  React.createElement("div", { className: "text-[0.6875rem] font-mono text-slate-300 bg-slate-700/50 rounded px-2 py-1" },
-                    t('stem.coding.step', "⚡ step: "), React.createElement("span", { className: "text-orange-300 font-bold" }, stepIdx >= 0 ? stepIdx : "—")
-                  )
-                ),
-                // User-defined variables
-                d._vars && Object.keys(d._vars).length > 0 && React.createElement("div", { className: "mt-2 border-t border-slate-600/30 pt-2" },
-                  React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-300 uppercase tracking-wider" }, t('stem.coding.user_variables', "User Variables")),
-                  React.createElement("div", { className: "grid gap-1 mt-1", style: { gridTemplateColumns: '1fr 1fr' } },
-                    Object.keys(d._vars || {}).filter(function(k) { return k.indexOf('__func_') !== 0; }).map(function(vk) {
-                      return React.createElement("div", { key: vk, className: "text-[0.6875rem] font-mono text-slate-300 bg-emerald-900/30 rounded px-2 py-1 border border-emerald-700/20" },
-                        "$" + vk + " = ", React.createElement("span", { className: "text-emerald-300 font-bold" }, String(d._vars[vk]))
-                      );
-                    })
+                  // User-defined variables
+                  d._vars && Object.keys(d._vars).length > 0 && React.createElement("div", { className: "mt-2 border-t border-slate-600/30 pt-2" },
+                    React.createElement("span", { className: "text-[0.6875rem] font-bold text-slate-300 uppercase tracking-wider" }, t('stem.coding.user_variables', "User Variables")),
+                    React.createElement("div", { className: "grid gap-1 mt-1", style: { gridTemplateColumns: '1fr 1fr' } },
+                      Object.keys(d._vars || {}).filter(function(k) { return k.indexOf('__func_') !== 0; }).map(function(vk) {
+                        return React.createElement("div", { key: vk, className: "text-[0.6875rem] font-mono text-slate-300 bg-emerald-900/30 rounded px-2 py-1 border border-emerald-700/20" },
+                          "$" + vk + " = ", React.createElement("span", { className: "text-emerald-300 font-bold" }, String(d._vars[vk]))
+                        );
+                      })
+                    )
                   )
                 )
               ),

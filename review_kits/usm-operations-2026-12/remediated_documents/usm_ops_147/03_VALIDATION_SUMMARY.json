@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_147",
+  "title": "Fact Sheet #71: Internship Programs Under The Fair Labor Standards Act",
+  "office": "USM School of Business (U.S. DOL WHD Reference)",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/school-business/wp-content/uploads/sites/187/2022/09/Internship-Programs-Fact-Sheet-71-post-for-Melissa_1.pdf",
+  "source_url": "https://usm.maine.edu/school-business/wp-content/uploads/sites/187/2022/09/Internship-Programs-Fact-Sheet-71-post-for-Melissa_1.pdf",
+  "baseline_failed": 12,
+  "rebuild_failed": 0,
+  "rebuild_passed": 11447,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-18T23:29:16.547Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 7117,
+    "failedChecks": 12,
+    "passedRules": 1718,
+    "failedRules": 9
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 11447,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 32,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

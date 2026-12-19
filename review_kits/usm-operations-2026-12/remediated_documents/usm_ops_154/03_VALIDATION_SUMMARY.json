@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_154",
+  "title": "MSW Curriculum Guide: Low-Residency Cohort (Future Cohorts)",
+  "shortTitle": "Low-Residency MSW Cohort Curriculum Guide: Future Cohorts (2025)",
+  "office": "School of Social Work",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2025/07/Low-Residency-MSW-Cohort-Curriculum-Guide-Future-Cohorts.pdf",
+  "generatedAt": "2026-12-18T23:26:13.918Z",
+  "baseline": {
+    "bytes": 148864,
+    "compliant": false,
+    "failedRules": 4,
+    "failedChecks": 100,
+    "passedRules": 1723,
+    "passedChecks": 12261
+  },
+  "remediated": {
+    "htmlBytes": 8998,
+    "pdfBytes": 90020,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 15751,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -22651,10 +22651,10 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               )
             )
           ),
-          h('section', { className: 'll-science-stage', 'aria-label': __alloT('stem.learning_lab.evidence_pillars_section', 'Evidence-based learning science architecture') },
-            h('div', { className: 'll-science-head' },
+          h('details', { 'data-ll-science-stage': 'true', className: 'll-science-stage', 'aria-label': __alloT('stem.learning_lab.evidence_pillars_section', 'Evidence-based learning science architecture') },
+            h('summary', { className: 'll-science-head cursor-pointer select-none list-none' },
               h('span', { className: 'll-science-title' }, '🧠 ' + __alloT('stem.learning_lab.evidence_pillars_title', 'Evidence-Based Learning Science Architecture')),
-              h('span', { className: 'll-science-meta' }, __alloT('stem.learning_lab.evidence_pillars_meta', '4 core frameworks · Dunlosky · Sweller · CAST UDL 3.0'))
+              h('span', { className: 'll-science-meta' }, __alloT('stem.learning_lab.evidence_pillars_meta', '4 core frameworks · Dunlosky · Sweller · CAST UDL 3.0') + ' ▾')
             ),
             (function() {
               var hc = _llIsHC();
@@ -22664,7 +22664,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 height: 92,
                 role: 'img',
                 'aria-label': __alloT('stem.learning_lab.evidence_pillars_svg_aria', 'Diagram connecting four core learning science frameworks: Retrieval and Spacing, Cognitive Load, Metacognition, and UDL 3.0 Access'),
-                style: { display: 'block', borderRadius: 10, background: hc ? '#000000' : '#0b1121', border: hc ? '2px solid #ffffff' : '1px solid rgba(192,132,252,0.32)' }
+                style: { display: 'block', marginTop: 8, borderRadius: 10, background: hc ? '#000000' : '#0b1121', border: hc ? '2px solid #ffffff' : '1px solid rgba(192,132,252,0.32)' }
               },
                 !hc && h('defs', null,
                   h('radialGradient', { id: 'll-arch-well', cx: '50%', cy: '50%', r: '62%' },

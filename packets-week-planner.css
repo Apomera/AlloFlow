@@ -173,7 +173,184 @@ body.wk-board-mode main.maker .wrap {
 html[data-theme="dark"] .wk-table th.wk-today-col, html[data-reading-theme="dark"] .wk-table th.wk-today-col { background: #064e3b; color: #d1fae5; border-color: #34d399; }
 html[data-theme="dark"] .wk-firmup-pill, html[data-reading-theme="dark"] .wk-firmup-pill { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
 @media (forced-colors: active) {
-  .wk-table th, .wk-table td, .wk-cell-link, .wk-firmup-pill, .wk-add-fold, .wk-roster-chip {
+  .wk-table th, .wk-table td, .wk-cell-link, .wk-firmup-pill, .wk-add-fold, .wk-roster-chip, .wk-group-edit-card, .wk-pipe-fold, .wk-triage-fold, .tr-card, .tr-result-card, .tr-pill, .tr-contrast-tip {
     border: 2px solid CanvasText;
   }
+}
+.wk-triage-fold {
+  margin: 0.75rem 0 0.9rem;
+  padding: 0.75rem 0.95rem;
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 12px;
+  background: var(--soft, #e8f3ef);
+}
+.wk-triage-fold summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.tr-tree {
+  margin-top: 0.75rem;
+}
+.tr-scope-note {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  opacity: 0.88;
+}
+.tr-progress {
+  margin: 0 0 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent, #124e45);
+}
+.tr-heading {
+  margin: 0.15rem 0 0.65rem;
+  font-size: 1.08rem;
+}
+.tr-heading:focus {
+  outline: 3px solid var(--accent, #124e45);
+  outline-offset: 2px;
+}
+.tr-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.55rem;
+}
+.tr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.22rem;
+  padding: 0.7rem 0.85rem;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--card, #fff);
+  color: var(--ink, #163531);
+  font: inherit;
+  cursor: pointer;
+}
+.tr-card:hover {
+  border-color: var(--accent, #124e45);
+}
+.tr-card[aria-pressed="true"] {
+  border-color: var(--accent, #124e45);
+  border-width: 2px;
+  background: var(--accent, #124e45);
+  color: var(--on-accent, #ffffff);
+}
+.tr-card:focus-visible {
+  outline: 3px solid var(--accent, #124e45);
+  outline-offset: 2px;
+}
+.tr-card-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tr-card-sub {
+  font-size: 0.82rem;
+  opacity: 0.86;
+  line-height: 1.3;
+}
+.tr-result-card {
+  border: 2px solid var(--accent, #124e45);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: var(--card, #fff);
+}
+.tr-why {
+  margin: 0.25rem 0 0.45rem;
+  font-size: 0.96rem;
+}
+.tr-scope-badge {
+  display: inline-block;
+  margin: 0 0 0.6rem;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: var(--soft, #e8f3ef);
+  border: 1px solid var(--line, #c6d6d0);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.tr-subhead {
+  margin: 0.35rem 0 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+.tr-pill-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.tr-pill {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent, #124e45);
+  background: var(--soft, #e8f3ef);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.tr-contrast-tip {
+  margin: 0.55rem 0 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  border-left: 4px solid var(--accent, #124e45);
+  background: var(--soft, #e8f3ef);
+  font-size: 0.9rem;
+}
+.tr-nav,
+.tr-ctas {
+  margin-top: 0.6rem;
+}
+.tr-status {
+  margin: 0.45rem 0 0;
+}
+.wk-rows-editor {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.35rem 0 0.6rem;
+}
+.wk-group-edit-card {
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 12px;
+  padding: 0.8rem 0.95rem;
+  background: var(--soft, #e8f3ef);
+}
+.wk-group-edit-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+}
+.wk-group-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.wk-group-edit-card .field {
+  margin: 0;
+}
+.wk-pipe-fold {
+  margin-top: 0.55rem;
+  padding: 0.6rem 0.85rem;
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 10px;
+  background: var(--card, #fff);
+}
+.wk-pipe-fold summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.wk-shortcut-opt {
+  margin-top: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
 }

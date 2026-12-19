@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_177",
+  "title": "Philippi Hall Residence Floor Plans (Accessible Directory Edition)",
+  "office": "USM Residential Life",
+  "pages": 5,
+  "sourceUrl": "https://usm.maine.edu/residential-life/wp-content/uploads/sites/364/2025/06/phfloorsplan-2-3-1.pdf",
+  "source_url": "https://usm.maine.edu/residential-life/wp-content/uploads/sites/364/2025/06/phfloorsplan-2-3-1.pdf",
+  "baseline_failed": 40,
+  "rebuild_failed": 0,
+  "rebuild_passed": 13311,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-18T23:56:47.916Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 40,
+    "failedChecks": 40,
+    "passedRules": 1721,
+    "failedRules": 6
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 13311,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 40,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 40,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

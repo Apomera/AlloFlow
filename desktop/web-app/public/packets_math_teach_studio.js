@@ -5,6 +5,7 @@
 // and instant Teach-First -> Quick-Check / Practice handoffs.
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
 
   var FIRMUP_KIND = 'alloflow-math-firmup/1';
   var STORE_KEY = 'alloflow-math-teach-firmup/1';
@@ -15,20 +16,9 @@
 
   var OP_SYMBOL = { add: '+', sub: '\u2212', mul: '\u00d7', div: '\u00f7' };
 
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return d.toISOString().slice(0, 10);
-  }
+  function todayIso(now) { return CORE.todayIso(now, { utc: true }); }
 
-  function safeParseJson(raw) {
-    try {
-      return JSON.parse(String(raw || ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
-    } catch (_) {
-      return null;
-    }
-  }
+  function safeParseJson(raw) { return CORE.safeParseJson(raw); }
 
   function factAnswer(f) {
     if (!f || typeof f !== 'object') return 0;
@@ -364,20 +354,9 @@
     return norm;
   }
 
-  function cleanCodeName(raw) {
-    var t = String(raw == null ? '' : raw);
-    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-  }
+  function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
 
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
-    var out = [];
-    for (var i = 0; i < parts.length && out.length < 6; i++) {
-      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
-    }
-    return out.length ? out : ['SmallGroup'];
-  }
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function extractCodeNamesFromRosterText(rawText) {
     var txt = String(rawText == null ? '' : rawText).trim();
@@ -435,11 +414,7 @@
     return { ok: true, codes: codes, source: source };
   }
 
-  function escHtml(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  function escHtml(v) { return CORE.escHtml(v); }
 
   function buildMathTeachScriptHtml(facts, opts) {
     var list = Array.isArray(facts) ? facts.filter(function (f) { return f && OP_SYMBOL[f.op]; }) : [];
@@ -968,19 +943,9 @@
     }).join('\n');
   }
 
-  function buildDriveFormHandoffHref(title, linesText) {
-    var cleanTitle = String(title || 'Math Facts Quick Check').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-drive.html#form-title=' + encodeURIComponent(cleanTitle) + '&form-lines=' + l;
-  }
+  function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Math Facts Quick Check"); }
 
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var cleanTitle = String(title || 'Math Facts Quick Check').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + encodeURIComponent(cleanTitle) + '&form-lines=' + l;
-  }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, "Math Facts Quick Check"); }
 
   function buildShareableTeachUrl(opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
@@ -1487,11 +1452,7 @@
     };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    return '"' + s.replace(/"/g, '""') + '"';
-  }
+  function csvCell(v) { return CORE.csvCell(v, { alwaysQuote: true, flattenNewlines: true }); }
 
   function buildTeachingResultCsv(summary, opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
@@ -1554,69 +1515,9 @@
     return '\uFEFF' + rows.join('\r\n') + '\r\n';
   }
 
-  function downloadBlob(doc, win, fileName, text, mime) {
-    var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
-    if (!url) return false;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-    return true;
-  }
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
-  function copyTextViaTextarea(doc, text) {
-    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-    var ta = doc.createElement('textarea');
-    ta.value = String(text == null ? '' : text);
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    ta.style.top = '0';
-    ta.style.opacity = '0';
-    var prev = doc.activeElement;
-    doc.body.appendChild(ta);
-    var ok = false;
-    try {
-      ta.focus();
-      ta.select();
-      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
-      ok = !!doc.execCommand('copy');
-    } catch (_) {
-      ok = false;
-    } finally {
-      if (ta.parentNode) ta.parentNode.removeChild(ta);
-      if (prev && typeof prev.focus === 'function') {
-        try { prev.focus(); } catch (_) {}
-      }
-    }
-    return ok;
-  }
-
-  function copyTextOffline(doc, win, text, onOk, onFail) {
-    var payload = String(text == null ? '' : text);
-    var fallback = function () {
-      if (copyTextViaTextarea(doc, payload)) {
-        if (typeof onOk === 'function') onOk();
-      } else if (typeof onFail === 'function') {
-        onFail();
-      }
-    };
-    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-      try {
-        var p = win.navigator.clipboard.writeText(payload);
-        if (p && typeof p.then === 'function') {
-          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
-          return;
-        }
-      } catch (_) {}
-    }
-    fallback();
-  }
+  function copyTextOffline(doc, win, text, onOk, onFail) { return CORE.copyTextOffline(doc, win, text, onOk, onFail); }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('mt-start')) return;
@@ -1823,6 +1724,30 @@
       syncSetupLaunchLinks(expanded);
     }
     if ($('mt-facts')) $('mt-facts').addEventListener('input', updateLiveFactsCountHint);
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && typeof diBuilder.buildMathFactSet === 'function' && $('mft-custom-builder') && $('mft-gen-build') && $('mft-gen-next')) {
+      var mftGenSeed = 20261218;
+      var runMftGen = function (nextVar) {
+        if (nextVar) mftGenSeed += 1;
+        var targetRaw = $('mft-gen-target') ? String($('mft-gen-target').value || '').trim() : '';
+        var opts = {
+          family: $('mft-gen-family') ? $('mft-gen-family').value : 'contrast-operations',
+          count: $('mft-gen-count') ? $('mft-gen-count').value : 8,
+          seed: mftGenSeed
+        };
+        if (targetRaw !== '') opts.targetNumber = Number(targetRaw);
+        var res = diBuilder.buildMathFactSet(opts);
+        if (!res || !res.lines) {
+          if ($('mft-gen-status')) $('mft-gen-status').textContent = 'Could not build facts with those settings.';
+          return;
+        }
+        $('mt-facts').value = res.lines;
+        $('mt-facts').dispatchEvent(new win.Event('input', { bubbles: true }));
+        if ($('mft-gen-status')) $('mft-gen-status').textContent = 'Built: ' + res.summary;
+      };
+      $('mft-gen-build').addEventListener('click', function () { mftGenSeed = 20261218; runMftGen(false); });
+      $('mft-gen-next').addEventListener('click', function () { runMftGen(true); });
+    }
     if ($('mt-learner')) $('mt-learner').addEventListener('input', function () {
       updateLiveFactsCountHint();
       if (typeof syncRosterChipStates === 'function') syncRosterChipStates();
@@ -3133,6 +3058,7 @@
       $('mt-setup').hidden = false;
     });
 
+    CORE.mountShortcutToggle(doc, $('mt-board-toggle') && $('mt-board-toggle').parentNode, { toggleId: 'mt-board-toggle' });
     $('mt-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('mt-board-mode');
       $('mt-board-toggle').setAttribute('aria-pressed', String(on));
@@ -3194,7 +3120,8 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('mt-board-mode')) { ev.preventDefault(); $('mt-board-toggle').click(); return; }
+      if (k === 'escape' && doc.body.classList.contains('mt-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'mt-board-toggle' }); return; }
+      if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'b') { ev.preventDefault(); $('mt-board-toggle').click(); return; }
       if (k === 'a' && $('mt-text-size')) { ev.preventDefault(); $('mt-text-size').click(); return; }
       if (k === 'm' && $('mt-visual-style')) { ev.preventDefault(); $('mt-visual-style').click(); return; }

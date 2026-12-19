@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_178",
+  "title": "Robie-Andrews Hall 4th Floor Plan (Accessible Directory Edition)",
+  "office": "USM Residential Life",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/residential-life/wp-content/uploads/sites/364/2025/03/Robie4th-1.pdf",
+  "source_url": "https://usm.maine.edu/residential-life/wp-content/uploads/sites/364/2025/03/Robie4th-1.pdf",
+  "baseline_failed": 43,
+  "rebuild_failed": 0,
+  "rebuild_passed": 17494,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-18T23:57:15.416Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 356,
+    "failedChecks": 43,
+    "passedRules": 1720,
+    "failedRules": 7
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 17494,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 40,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 40,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

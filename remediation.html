@@ -332,11 +332,11 @@
                     </li>
                     <li>
                         <h3>Rebuild</h3>
-                        <p>Organize the web version into headings, paragraphs and lists. Apply built-in repair rules first.</p>
+                        <p>Organize the web version into headings, paragraphs, lists, and scoped tables (including complex multi-row header links). Apply built-in repair rules first.</p>
                     </li>
                     <li>
                         <h3>Verify</h3>
-                        <p>Check the web version against review criteria, run automated accessibility tests, and compare signed numbers, units, and wording against the source.</p>
+                        <p>Check the web version against review criteria, run axe-core and IBM Equal Access, audit the PDF tag tree against 11 offline PAC 2024 / Matterhorn checkpoints, and compare signed numbers, units, and wording against the source.</p>
                     </li>
                     <li>
                         <h3>Improve</h3>
@@ -344,7 +344,7 @@
                     </li>
                     <li>
                         <h3>Package</h3>
-                        <p>Prepare a web page, a report and a PDF with reading structure. Teams can also check the PDF structure with veraPDF.</p>
+                        <p>Prepare a web page (with optional low-vision toolbar), a bound evidence report, Before/After screen-reader transcripts, optional alternate formats (DOCX, EPUB 3, DAISY 3, UEB Grade-1 BRF), and a tagged PDF/UA-1 or PDF/UA-2 file checked locally with veraPDF.</p>
                     </li>
                 </ol>
                 <div class="pipeline-note"><strong>One score cannot prove accessibility &mdash; even a score of 100.</strong> Compare the original with the exact downloaded file. Check signed values, units, and row labels, answer the original question from the accessible reading order alone, and review every outstanding hold in a batch report before sharing.</div>
@@ -363,7 +363,7 @@
                     <article class="path-card">
                         <span class="status-chip status-ready">Recommended · Local MCP</span>
                         <h3>Local MCP connector (MCPB)</h3>
-                        <p>The full 50-tool local connector for Claude Desktop, Antigravity, Codex CLI, Claude Code, Cursor, Gemini CLI, and VS Code. Offline tools (extraction, redaction, contrast repair, DOCX/EPUB/DAISY/BRF exports, local narration, and veraPDF/EPUBCheck validation) keep document data on your machine. Full AI remediation runs through your host's model (cloud or local) in agent-bridge mode, or through Gemini only if you configure a Gemini key.</p>
+                        <p>The full 50-tool local connector for Claude Desktop, Antigravity, Codex CLI, Claude Code, Cursor, Gemini CLI, and VS Code. Offline tools (extraction, redaction, contrast repair, benign active-content sanitization, DOCX/EPUB/DAISY/BRF &amp; multi-format bundle exports, Before/After transcripts, local Kokoro/Piper narration, batch showcase portals, and veraPDF PDF/UA-1 &amp; PDF/UA-2 + EPUBCheck/Ace validation) keep document data on your machine. Full AI remediation runs through your host's model (cloud or local) in agent-bridge mode, or through Gemini (including opt-in Gemini TTS) only if you configure a Gemini key.</p>
                         <a href="#downloads">Download and install</a>
                     </article>
                     <article class="path-card">
@@ -416,8 +416,8 @@
                     </article>
                     <article class="evidence-card"><strong>03</strong>
                         <h3>PDF structure</h3>
-                        <p>Does the exported PDF pass internal preflight, wording comparison, and &mdash; when available
-                            &mdash; independent local PDF/UA-1 validation with veraPDF?</p>
+                        <p>Does the exported PDF pass internal preflight, 11-checkpoint offline PAC 2024 / Matterhorn tag-tree inspection (table scopes, complex-table header IDs, tab order, link print flags, bookmarks), wording comparison, and &mdash; when available
+                            &mdash; independent local PDF/UA-1 or PDF/UA-2 validation with veraPDF?</p>
                     </article>
                 </div>
                 <aside class="boundary-panel" aria-labelledby="remediation-alt-formats-heading" style="margin-top:20px">
@@ -437,13 +437,13 @@
         <section id="downloads" class="promo-section" aria-labelledby="downloads-heading">
             <div class="promo-section-inner">
                 <div class="promo-section-head">
-                    <p class="promo-kicker">Published releases · MCPB v0.13.2 · Skill v0.2.9</p>
+                    <p class="promo-kicker">Published releases · MCPB v0.13.8 · Skill v0.2.9</p>
                     <h2 id="downloads-heading">Download the MCPB connector or Portable Skill</h2>
                     <p>Start with the <strong>MCPB extension</strong> if you use a desktop AI host (Claude Desktop, Antigravity, Codex CLI, Claude Code, Cursor, Gemini CLI, or VS Code) — it is the full 50-tool local engine. Choose the <strong>Portable Agent Skill</strong> if you work in a web-only or sandboxed AI chat where a local MCP server cannot be installed.</p>
                     <ul class="download-needs">
-                        <li>The MCPB connector uses Node.js 22.12+ (or Claude Desktop's bundled runtime), Chromium for tagged PDF export, and Java for independent PDF/UA (veraPDF) and EPUBCheck validation.</li>
+                        <li>The MCPB connector uses Node.js 22.12+ (or Claude Desktop's bundled runtime), Chromium for tagged PDF export, and Java for independent PDF/UA-1 &amp; PDF/UA-2 (veraPDF) and EPUBCheck validation.</li>
                         <li>The Portable Agent Skill needs Python 3.9 or newer to rebuild a document (plus Node/Playwright/Chromium for tagged PDF and Java/veraPDF for PDF/UA checks).</li>
-                        <li>Your original file is never overwritten. Automatic rebuild is blocked for interactive forms, signed documents, certificates and legal records.</li>
+                        <li>Your original file is never overwritten. Automatic rebuild is blocked for interactive forms, signed documents, certificates, and legal records; opt-in benign active-content sanitization writes a separate copy and continues to refuse high-risk triggers (<code>/Launch</code>, <code>/SubmitForm</code>, <code>/EmbeddedFiles</code>, <code>/RichMedia</code>).</li>
                     </ul>
                     <p>Each release includes instructions, scripts, privacy information, licensing and verification materials.</p>
                 </div>
@@ -451,11 +451,11 @@
                     <article class="download-card">
                         <span class="status-chip status-ready">Recommended · Desktop &amp; IDE connector</span>
                         <h3>MCPB extension (local-first)</h3>
-                        <p>The full 50-tool local connector for Claude Desktop (Settings &rarr; Extensions) and desktop AI hosts via <code>npx -y alloflow-remediation-mcp setup</code>. Offline tools (extraction, redaction, contrast repair, DOCX/EPUB/DAISY/BRF exports, local Kokoro/Piper narration, and veraPDF + EPUBCheck/Ace validation) stay on your machine. Full AI remediation runs keyless through your host's model (cloud or local), or optionally with a Gemini key you configure.</p>
+                        <p>The full 50-tool local connector for Claude Desktop (Settings &rarr; Extensions) and desktop AI hosts via <code>npx -y alloflow-remediation-mcp setup</code>. Offline tools (extraction, redaction, contrast repair, multi-format accessible bundles, Before/After screen-reader transcripts, large-document chunk planning &amp; split-table merging, batch review hubs, local Kokoro/Piper narration, and veraPDF + EPUBCheck/Ace validation) stay on your machine. Full AI remediation runs keyless through your host's model (cloud or local), or optionally with a Gemini key you configure.</p>
                         <code class="checksum">SHA-256 published in SHA256SUMS.txt on the release · provenance: gh attestation verify</code>
                         <a class="promo-button"
-                            href="https://github.com/Apomera/AlloFlow/releases/download/mcpb-v0.13.2/alloflow-remediation.mcpb">Download
-                            MCPB v0.13.2</a>
+                            href="https://github.com/Apomera/AlloFlow/releases/download/mcpb-v0.13.8/alloflow-remediation.mcpb">Download
+                            MCPB v0.13.8</a>
                     </article>
                     <article class="download-card">
                         <span class="status-chip status-ready">Web-chat fallback · Neutral Skill</span>
@@ -481,7 +481,7 @@
                         <li><strong>Antigravity, OpenAI Codex CLI, Claude Code, Cursor, Gemini CLI or VS Code:</strong> run <code>npx -y alloflow-remediation-mcp setup</code>, or see <a href="https://github.com/Apomera/AlloFlow/blob/main/desktop/mcp/HOSTS.md" target="_blank" rel="noopener noreferrer">HOSTS.md</a>.</li>
                     </ul>
                     <p>The Gemini key is optional: deterministic tools (PDF/UA validation, extraction, redaction, contrast repair, exports) and the keyless agent-bridge workflow work without one.</p>
-                    <p>The MCPB release is built and published by the repository's CI: it must pass parity and artifact validation, and it ships with a checksum list (<code>SHA256SUMS.txt</code>), an SBOM, and GitHub build provenance (<code>gh attestation verify alloflow-remediation.mcpb -R Apomera/AlloFlow</code>). It is also published on the official MCP Registry as <code>io.github.Apomera/alloflow-remediation</code>, and registry-aware clients install the same checksum-bound bytes from this GitHub release. <a href="https://github.com/Apomera/AlloFlow/releases/tag/mcpb-v0.13.2" target="_blank" rel="noopener noreferrer">Release notes, checksums, and privacy boundary</a>.</p>
+                    <p>The MCPB release is built and published by the repository's CI: it must pass parity and artifact validation, and it ships with a checksum list (<code>SHA256SUMS.txt</code>), an SBOM, and GitHub build provenance (<code>gh attestation verify alloflow-remediation.mcpb -R Apomera/AlloFlow</code>). It is also published on the official MCP Registry as <code>io.github.Apomera/alloflow-remediation</code>, and registry-aware clients install the same checksum-bound bytes from this GitHub release. <a href="https://github.com/Apomera/AlloFlow/releases/tag/mcpb-v0.13.8" target="_blank" rel="noopener noreferrer">Release notes, checksums, and privacy boundary</a>.</p>
                 </aside>
             </div>
         </section>

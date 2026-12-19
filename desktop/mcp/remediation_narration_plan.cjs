@@ -61,9 +61,12 @@ function voiceCatalog(assetsRoot) {
 function selectVoice({language,provider='auto',voice='auto',mode='accessible'}, catalog) {
   const lang=normalizeLanguage(language);if(lang==='auto')throw Error('A document language is required to choose a voice');
   const base=lang.split('-')[0];
-  if(!['auto','kokoro','piper'].includes(provider))throw Error('narration_provider must be auto, kokoro or piper');
+  if(!['auto','kokoro','piper','gemini'].includes(provider))throw Error('narration_provider must be auto, kokoro, piper or gemini');
   if(!['accessible','natural'].includes(mode))throw Error('Choose accessible or natural narration');
-  if(mode==='accessible'&&!Object.hasOwn(LABELS,base))throw Error('Accessible structural announcements are not localized for '+lang+'. Use natural narration or a supported accessible language: '+Object.keys(LABELS).join(', '));
+  if(mode==='accessible'&&!Object.hasOwn(LABELS,base)&&provider!=='gemini')throw Error('Accessible structural announcements are not localized for '+lang+'. Use natural narration or a supported accessible language: '+Object.keys(LABELS).join(', '));
+  if(provider==='gemini'){
+    return {provider:'gemini',language:lang,voice:voice==='auto'?'Kore':String(voice).trim()};
+  }
   const engine=provider==='auto'?(base==='en'?'kokoro':'piper'):provider;
   if(engine==='kokoro') {
     if(base!=='en')throw Error('This Kokoro adapter supports English; use narration_provider: auto or piper for '+lang);
@@ -1320,4 +1323,33 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   const cleanNumericLosses=Array.isArray(numericLosses)?numericLosses.map(v=>String(v||'').trim()).filter(Boolean).slice(0,25):[];
   return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,...(numericReviewRequired===true?{numericReviewRequired:true}:{}),...(cleanNumericLosses.length?{missingNumbers:cleanNumericLosses}:{}),method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(splitWordsCredited?{splitWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),...(arabicVisualOrderCredited?{arabicVisualOrderCredited}:{}),...(ligatureCmapCredited?{ligatureCmapCredited}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
 }
-module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds};
+/**
+ * Sanitize Piper .onnx.json voice configs for native piper.exe compatibility.
+ * Newer Hugging Face Piper voice configs (e.g., Arabic, French) include multi-codepoint
+ * phoneme keys (aɪ, aʊ, ɔɪ, eɪ, oʊ) that crash piper.exe 2023.11.14-2.
+ */
+function sanitizePiperVoiceConfigJson(configOrJson) {
+  const safeReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+  const isString = typeof configOrJson === 'string';
+  const cfg = isString ? JSON.parse(configOrJson, safeReviver) : JSON.parse(JSON.stringify(configOrJson || {}), safeReviver);
+  let removedKeys = [];
+  if (cfg && cfg.phoneme_id_map && typeof cfg.phoneme_id_map === 'object') {
+    const cleaned = {};
+    for (const [k, v] of Object.entries(cfg.phoneme_id_map)) {
+      if ([...k].length > 1) {
+        removedKeys.push(k);
+      } else {
+        cleaned[k] = v;
+      }
+    }
+    cfg.phoneme_id_map = cleaned;
+  }
+  return {
+    config: cfg,
+    json: JSON.stringify(cfg),
+    removedKeys,
+    modified: removedKeys.length > 0,
+  };
+}
+
+module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds,sanitizePiperVoiceConfigJson};

@@ -2706,29 +2706,39 @@
                 )
               ),
 
-              // Quick-Launch Starter Presets (Practice Data)
-              h('div', {
-                className: 'allo-lumen-surface mt-4 p-3 rounded-xl flex items-center gap-2 flex-wrap',
-                role: 'group', 'aria-label': __alloT('stem.lumen.quick_starters_aria', 'Quick-start practice datasets'),
+              // Quick-Launch Starter Presets (Practice Data, progressive disclosure)
+              h('details', {
+                'data-lumen-quick-starters': 'true',
+                className: 'allo-lumen-surface mt-4 p-3 rounded-xl',
                 style: { background: themeSub, border: '1px solid ' + themeBorder }
               },
-                h('span', { style: { fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: themeAccent } },
-                  '⚗ ' + __alloT('stem.lumen.quick_launch', 'Quick-launch practice canvas:')),
-                h('button', {
-                  type: 'button', className: 'allo-lumen-preset-chip allo-lumen-surface px-2.5 py-1 rounded-full text-xs font-bold',
-                  style: { background: themeSurface, color: themeInk, border: '1px solid ' + themeBorder, cursor: 'pointer' },
-                  onClick: function () { launchHomeSample(GROWTH_SAMPLE, 'trend', { variable: 'Plant height', unit: 'cm', xLabel: 'Week' }, 'Opened Plant Growth trend example (synthetic practice data).'); }
-                }, __alloT('stem.lumen.starter_growth', 'Plant Growth (Trend) →')),
-                h('button', {
-                  type: 'button', className: 'allo-lumen-preset-chip allo-lumen-surface px-2.5 py-1 rounded-full text-xs font-bold',
-                  style: { background: themeSurface, color: themeInk, border: '1px solid ' + themeBorder, cursor: 'pointer' },
-                  onClick: function () { launchHomeSample(PAIRED_SAMPLE, 'scatter', { variable: 'WCPM', unit: 'words/min', xLabel: 'Week', variable2: 'Comprehension', unit2: '%' }, 'Opened Paired Scatter example (synthetic practice data).'); }
-                }, __alloT('stem.lumen.starter_scatter', 'Paired Measures (Scatter) →')),
-                h('button', {
-                  type: 'button', className: 'allo-lumen-preset-chip allo-lumen-surface px-2.5 py-1 rounded-full text-xs font-bold',
-                  style: { background: themeSurface, color: themeInk, border: '1px solid ' + themeBorder, cursor: 'pointer' },
-                  onClick: function () { launchHomeSample(MULTI_SAMPLE, 'multiSeriesLine', { variable: 'WCPM', unit: 'words/min', xLabel: 'Week', seriesLabels: { cold: 'Cold read', practiced: 'Practiced' } }, 'Opened Multi-Series example (synthetic practice data).'); }
-                }, __alloT('stem.lumen.starter_multi', 'Two Conditions (Multi-line) →'))
+                h('summary', {
+                  style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: themeAccent }
+                },
+                  h('span', null, '⚗ ' + __alloT('stem.lumen.quick_launch', 'Quick-launch practice canvas') + ' (3 datasets)'),
+                  h('span', { style: { fontWeight: 700, textTransform: 'none', color: themeMuted } }, __alloT('stem.lumen.quick_launch_expand', 'Choose sample ▾'))
+                ),
+                h('div', {
+                  className: 'mt-2.5 pt-2 flex items-center gap-2 flex-wrap',
+                  role: 'group', 'aria-label': __alloT('stem.lumen.quick_starters_aria', 'Quick-start practice datasets'),
+                  style: { borderTop: '1px solid ' + themeBorder }
+                },
+                  h('button', {
+                    type: 'button', className: 'allo-lumen-preset-chip allo-lumen-surface px-2.5 py-1 rounded-full text-xs font-bold',
+                    style: { background: themeSurface, color: themeInk, border: '1px solid ' + themeBorder, cursor: 'pointer' },
+                    onClick: function () { launchHomeSample(GROWTH_SAMPLE, 'trend', { variable: 'Plant height', unit: 'cm', xLabel: 'Week' }, 'Opened Plant Growth trend example (synthetic practice data).'); }
+                  }, __alloT('stem.lumen.starter_growth', 'Plant Growth (Trend) →')),
+                  h('button', {
+                    type: 'button', className: 'allo-lumen-preset-chip allo-lumen-surface px-2.5 py-1 rounded-full text-xs font-bold',
+                    style: { background: themeSurface, color: themeInk, border: '1px solid ' + themeBorder, cursor: 'pointer' },
+                    onClick: function () { launchHomeSample(PAIRED_SAMPLE, 'scatter', { variable: 'WCPM', unit: 'words/min', xLabel: 'Week', variable2: 'Comprehension', unit2: '%' }, 'Opened Paired Scatter example (synthetic practice data).'); }
+                  }, __alloT('stem.lumen.starter_scatter', 'Paired Measures (Scatter) →')),
+                  h('button', {
+                    type: 'button', className: 'allo-lumen-preset-chip allo-lumen-surface px-2.5 py-1 rounded-full text-xs font-bold',
+                    style: { background: themeSurface, color: themeInk, border: '1px solid ' + themeBorder, cursor: 'pointer' },
+                    onClick: function () { launchHomeSample(MULTI_SAMPLE, 'multiSeriesLine', { variable: 'WCPM', unit: 'words/min', xLabel: 'Week', seriesLabels: { cold: 'Cold read', practiced: 'Practiced' } }, 'Opened Multi-Series example (synthetic practice data).'); }
+                  }, __alloT('stem.lumen.starter_multi', 'Two Conditions (Multi-line) →'))
+                )
               ),
 
               h('p', { className: 'mt-3 mb-0 text-xs', style: { color: themeMuted } },

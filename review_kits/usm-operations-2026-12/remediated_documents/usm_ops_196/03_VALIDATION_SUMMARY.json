@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_196",
+  "title": "University of Maine System Board of Trustees Statement on Shared Governance",
+  "office": "University of Maine System Board of Trustees",
+  "pages": 2,
+  "sourceUrl": "https://www.maine.edu/board-of-trustees/wp-content/uploads/sites/12/2019/11/StatementofSharedGovernance.pdf",
+  "source_url": "https://www.maine.edu/board-of-trustees/wp-content/uploads/sites/12/2019/11/StatementofSharedGovernance.pdf",
+  "baseline_failed": 10,
+  "rebuild_failed": 0,
+  "rebuild_passed": 8630,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T00:18:33.255Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 4897,
+    "failedChecks": 10,
+    "passedRules": 1723,
+    "failedRules": 4
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 8630,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 32,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

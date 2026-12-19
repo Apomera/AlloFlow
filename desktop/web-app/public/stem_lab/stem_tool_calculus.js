@@ -6602,17 +6602,22 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               })
             ),
 
-            // Presets (quadratics)
-            !(predictMode && !predictSubmitted) && h('div', { className: 'mt-3 flex flex-wrap gap-1.5 items-center rounded-xl border p-2.5', style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00' } : { backgroundColor: '#f8fafc', borderColor: '#cbd5e1' } },
-              h('span',{ className:'text-[0.6875rem] font-bold text-slate-700 mr-1' + onHostInk},__alloT('stem.calculus.load', 'Load:')),
-              PRESETS.map(function(p){
-                return h('button',{ key:p.label,type:'button',onClick:function(){
-                  updMany({fnMode:'quad',a:p.a,b:p.b,c:p.c,xMin:p.xMin,xMax:p.xMax,n:p.n,overUnderChecked:false,overUnderGuess:null,overUnderTries:0,predictSubmitted:false,antiChecked:false,antiText:''});
-                  addToast('\uD83E\uDD14 '+p.tip,'info');
-                  say(p.tip);
-                  stemBeep&&stemBeep('click');
-                },className:'min-h-[44px] px-3 py-1.5 rounded-full text-[0.75rem] font-bold bg-red-50 text-red-700 border border-red-600 hover:bg-red-100 transition-all motion-reduce:transition-none'},p.label);
-              })
+            // Presets (quadratics, progressive disclosure)
+            !(predictMode && !predictSubmitted) && h('details', { 'data-calculus-presets': 'true', className: 'mt-3 rounded-xl border p-2.5', style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00' } : { backgroundColor: '#f8fafc', borderColor: '#cbd5e1' } },
+              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-[0.6875rem] font-bold text-slate-700 list-none' + onHostInk },
+                h('span', null, '⚡ ' + __alloT('stem.calculus.load', 'Load:') + ' (' + PRESETS.length + ' preset curves)'),
+                h('span', { className: 'text-red-700' }, '▾')
+              ),
+              h('div', { className: 'mt-2 flex flex-wrap gap-1.5 items-center' },
+                PRESETS.map(function(p){
+                  return h('button',{ key:p.label,type:'button',onClick:function(){
+                    updMany({fnMode:'quad',a:p.a,b:p.b,c:p.c,xMin:p.xMin,xMax:p.xMax,n:p.n,overUnderChecked:false,overUnderGuess:null,overUnderTries:0,predictSubmitted:false,antiChecked:false,antiText:''});
+                    addToast('\uD83E\uDD14 '+p.tip,'info');
+                    say(p.tip);
+                    stemBeep&&stemBeep('click');
+                  },className:'min-h-[44px] px-3 py-1.5 rounded-full text-[0.75rem] font-bold bg-red-50 text-red-700 border border-red-600 hover:bg-red-100 transition-all motion-reduce:transition-none'},p.label);
+                })
+              )
             ),
 
             // Snapshot

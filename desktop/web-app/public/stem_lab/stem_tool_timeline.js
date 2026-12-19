@@ -1491,16 +1491,18 @@
           'aria-label': __alloT('stem.timeline.labs_region_aria', 'Interactive Chronology Labs and Offline Date Coach'),
           className: 'rounded-xl p-3.5 space-y-3 ' + panelBg
         },
-          h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-            h('h3', { className: 'text-sm font-bold ' + (isContrast ? 'text-yellow-300' : 'text-rose-200') },
+          h('details', { 'data-timeline-chronology-labs': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-sm font-bold ' + (isContrast ? 'text-yellow-300' : 'text-rose-200') },
               __alloT('stem.timeline.labs_title', '🧭 Chronology Scale Labs & Offline Coach')),
-            h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.timeline.labs_tabs_aria', 'Chronology lab selector') },
-              h('button', { type: 'button', onClick: function () { setLabTab('bce'); }, 'aria-pressed': labTab === 'bce' ? 'true' : 'false', className: tabBtnCls(labTab === 'bce') }, __alloT('stem.timeline.tab_bce', 'BCE/CE Span')),
-              h('button', { type: 'button', onClick: function () { setLabTab('deeptime'); }, 'aria-pressed': labTab === 'deeptime' ? 'true' : 'false', className: tabBtnCls(labTab === 'deeptime') }, __alloT('stem.timeline.tab_deep', 'Deep-Time Log')),
-              h('button', { type: 'button', onClick: function () { setLabTab('coach'); }, 'aria-pressed': labTab === 'coach' ? 'true' : 'false', className: tabBtnCls(labTab === 'coach') }, __alloT('stem.timeline.tab_coach', 'Offline Coach'))
+            h('div', { className: 'mt-3 space-y-3' },
+              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.timeline.labs_tabs_aria', 'Chronology lab selector') },
+                h('button', { type: 'button', onClick: function () { setLabTab('bce'); }, 'aria-pressed': labTab === 'bce' ? 'true' : 'false', className: tabBtnCls(labTab === 'bce') }, __alloT('stem.timeline.tab_bce', 'BCE/CE Span')),
+                h('button', { type: 'button', onClick: function () { setLabTab('deeptime'); }, 'aria-pressed': labTab === 'deeptime' ? 'true' : 'false', className: tabBtnCls(labTab === 'deeptime') }, __alloT('stem.timeline.tab_deep', 'Deep-Time Log')),
+                h('button', { type: 'button', onClick: function () { setLabTab('coach'); }, 'aria-pressed': labTab === 'coach' ? 'true' : 'false', className: tabBtnCls(labTab === 'coach') }, __alloT('stem.timeline.tab_coach', 'Offline Coach'))
+              ),
+              labBody
             )
-          ),
-          labBody
+          )
         );
       }
 
@@ -1582,16 +1584,20 @@
           }, __alloT('stem.timeline.build', '✍️ Build by hand'))),
         statusLine,
         chronologyLabsPanel,
-        h('div', {
+        h('details', {
+          'data-timeline-privacy-notes': 'true',
           className: isContrast
-            ? 'bg-black rounded-xl p-3 border-2 border-yellow-300 text-xs text-white space-y-1.5'
-            : 'bg-slate-800/60 rounded-xl p-3 border border-slate-700 text-xs text-slate-300 space-y-1.5'
+            ? 'bg-black rounded-xl p-3 border-2 border-yellow-300 text-xs text-white'
+            : 'bg-slate-800/60 rounded-xl p-3 border border-slate-700 text-xs text-slate-300'
         },
-          h('div', null, (aiOn ? '✨ ' + __alloT('stem.timeline.ai_on', 'AI is ON — it reads your text and pulls out the dated events.')
-            : '🌱 ' + __alloT('stem.timeline.ai_off', 'AI hints are off — use “Build by hand” to add events yourself in the timeline window.'))),
-          h('div', null, '🔒 ' + __alloT('stem.timeline.privacy', 'Your text and the timeline stay in memory — nothing is saved or graded.'))),
-        h('p', { className: 'text-[0.6875rem] leading-relaxed ' + (isContrast ? 'text-white' : 'text-slate-300') },
-          __alloT('stem.timeline.credit', 'Timeline rendering: TimelineJS by Northwestern University Knight Lab (timeline.knightlab.com), free and open source under the Mozilla Public License. The timeline library loads from Knight Lab’s CDN, so this tool needs internet.'))
+          h('summary', { className: 'cursor-pointer select-none font-bold' }, '🔒 ' + __alloT('stem.timeline.privacy', 'Your text and the timeline stay in memory — nothing is saved or graded.')),
+          h('div', { className: 'mt-2 space-y-1.5' },
+            h('div', null, (aiOn ? '✨ ' + __alloT('stem.timeline.ai_on', 'AI is ON — it reads your text and pulls out the dated events.')
+              : '🌱 ' + __alloT('stem.timeline.ai_off', 'AI hints are off — use “Build by hand” to add events yourself in the timeline window.'))),
+            h('p', { className: 'text-[0.6875rem] leading-relaxed ' + (isContrast ? 'text-white' : 'text-slate-300') },
+              __alloT('stem.timeline.credit', 'Timeline rendering: TimelineJS by Northwestern University Knight Lab (timeline.knightlab.com), free and open source under the Mozilla Public License. The timeline library loads from Knight Lab’s CDN, so this tool needs internet.'))
+          )
+        )
       );
     }
   });

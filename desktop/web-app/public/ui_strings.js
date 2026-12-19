@@ -7007,6 +7007,7 @@
     "xp_to_next_milestone": "{amount} {xp} to next milestone"
   },
   "header": {
+    "start_fresh": "Start fresh",
     "nav_home_behavior_tools": "Home behavior tools",
     "home_behavior_tools_tooltip": "Open family behavior supports",
     "nav_educator_tools": "Educator tools",
@@ -103504,6 +103505,9 @@
       "offline_coach_send_aria": "Send question to offline graph coach"
     },
     "inequality": {
+      "presets_summary": "Quick Examples",
+      "presets_expand": "Browse presets ▾",
+      "shortcuts_summary": "Keyboard Shortcuts ▾",
       "graph_views": "Inequality graph views",
       "mode_coordinate_plane": "Coordinate plane",
       "a11y_inequality_reasoning_pathway": "Inequality reasoning pathway",
@@ -107675,6 +107679,7 @@
       "toast_loaded_truth_tables": "Loaded in Truth Tables!"
     },
     "lumen": {
+      "quick_launch_expand": "Choose sample ▾",
       "a11y_include_the_point_at_value_in_the_stats": "Include the point at {value1} {value2}, value {value3} in the stats",
       "a11y_remove_the_point_at_value": "Remove the point at {value1} {value2}, value {value3}",
       "sr_ai_proposed_competing_explanations": "AI proposed {value1} competing explanations.",
@@ -116507,6 +116512,8 @@
       "hero_mastery_label": "Mastery lattice: {m} mastered · {n} tracked"
     },
     "music": {
+      "change_preset_engine": "Change preset or synth engine ▾",
+      "expand_chords": "Chord buttons & inversions ▾",
       "aria_roll_grid": "Piano roll. Arrow keys move between steps and notes; Enter or Space places or removes a note.",
       "aria_drum_grid": "Drum steps. Arrow keys move between steps and drums; Enter or Space turns a step on or off.",
       "aria_melody_grid": "Melody steps. Left and right arrows move between steps; Enter or Space changes the note.",
@@ -156278,6 +156285,7 @@
       "w53_coach_col_test": "Key diagnostic test"
     },
     "schoolbehaviortoolkit": {
+      "pbis_ref_summary": "Tier 1–3 Detailed Reference Guide (Examples, Data Signals & Escalation)",
       "a11y_acting_out_cycle_phases": "Acting-out cycle phases",
       "a11y_cycle_phase": "Cycle phase",
       "a11y_reset_to_phase_1_calm": "Reset to Phase 1 Calm",
@@ -159628,6 +159636,7 @@
       "pluto": "Pluto"
     },
     "solarsystem": {
+      "progress_export_summary": "Progress & Teacher Export (CSV)",
       "a11y_journal_entry_from": "{planet} journal entry from {entryDate}",
       "a11y_open_obafgkm_spectral_classes": "Open OBAFGKM Spectral Classes",
       "a11y_close_obafgkm_spectral_classes": "Close OBAFGKM Spectral Classes",
@@ -168810,6 +168819,9 @@
       "preset_3d_flight": "3D Flight Explorer"
     },
     "volume": {
+      "tools_summary": "Units, Save/Load & Export PNG",
+      "tools_expand": "Expand tools ▾",
+      "shortcuts_summary": "Keyboard Shortcuts ▾",
       "answer_shown_try_next": "Answer shown. Try the next one.",
       "a11y_cell_part_of_target": ", part of the target shape",
       "build_this_structure": "Build this structure:",
@@ -171594,6 +171606,8 @@
       "preset_balanced": "Balanced Baseline"
     },
     "wave": {
+      "change_medium": "Change medium ▾",
+      "pluck_expand": "Pluck presets & slider ▾",
       "choose_experiment": "Choose a wave experiment",
       "mode_help_free": "Compare wave shapes and combine two waves.",
       "mode_help_standing": "Explore nodes and antinodes on a vibrating string.",

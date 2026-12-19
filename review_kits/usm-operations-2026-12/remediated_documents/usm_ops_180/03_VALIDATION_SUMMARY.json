@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_180",
+  "title": "USM Financial Adjustment Policy (Summer 2025)",
+  "shortTitle": "USM Financial Adjustment Policy: Summer 2025",
+  "office": "Student Financial Services",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/student-financial-services/wp-content/uploads/sites/427/2025/03/USM-Financial-Adjustment-Policy-Sum-2025.pdf",
+  "generatedAt": "2026-12-18T23:53:08.327Z",
+  "baseline": {
+    "bytes": 110994,
+    "compliant": false,
+    "failedRules": 3,
+    "failedChecks": 3,
+    "passedRules": 1724,
+    "passedChecks": 4749
+  },
+  "remediated": {
+    "htmlBytes": 8864,
+    "pdfBytes": 80769,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 12765,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 20,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

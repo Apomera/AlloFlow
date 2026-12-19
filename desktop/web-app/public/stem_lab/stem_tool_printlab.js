@@ -3398,19 +3398,25 @@
             (!plAiOn && !ctx.isTeacherMode) ? (recipe ? h('div', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4' },
               h('button', { type: 'button', onClick: returnToArtStudio, className: 'min-h-[44px] rounded-xl bg-pink-800 px-4 text-sm font-bold text-white' }, 'Edit this model in Sculpt 3D')) : null) :
             h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4', 'aria-labelledby': 'print-lab-ai-title' },
-              h('h2', { id: 'print-lab-ai-title', className: 'text-base font-black text-white' }, 'Optional AI modeling assistant'),
-              h('p', { className: 'mt-1 text-xs text-slate-300' }, 'Describe the object, its broad base, and its main parts. AI proposes editable shapes using your configured provider. Use your device keyboard dictation in either description field if you prefer speaking; review the text before creating. Leave out names and personal details.'),
-              h('div', { className: 'mt-3 grid gap-3 md:grid-cols-2' },
-                h('div', null, field('Object to create', aiSubject, function (value) { setAiSubject(value.slice(0, 1000)); }, { maxLength: 1000 }), h('button', { type: 'button', disabled: aiBusy || !plAiOn || !runtimeReady, onClick: function () { callRecipeAi('create'); }, className: 'mt-2 min-h-[42px] rounded-xl bg-violet-700 px-4 text-xs font-black text-white disabled:opacity-50' }, aiBusy ? 'Working…' : 'Create editable recipe')),
-                h('div', null, field('Change to the current model', aiRefinement, function (value) { setAiRefinement(value.slice(0, 1000)); }, { maxLength: 1000 }), h('button', { type: 'button', disabled: !recipe || aiBusy || !plAiOn || !runtimeReady, onClick: function () { callRecipeAi('refine'); }, className: 'mt-2 min-h-[42px] rounded-xl border border-violet-500 px-4 text-xs font-black text-violet-100 disabled:opacity-50' }, 'Refine current recipe'))
+              h('details', { 'data-print-ai-assistant': 'true' },
+                h('summary', { className: 'cursor-pointer select-none text-base font-black text-white', style: { listStylePosition: 'inside' } },
+                  h('span', { id: 'print-lab-ai-title' }, 'Optional AI modeling assistant')
+                ),
+                h('div', { className: 'mt-2' },
+                  h('p', { className: 'text-xs text-slate-300' }, 'Describe the object, its broad base, and its main parts. AI proposes editable shapes using your configured provider. Use your device keyboard dictation in either description field if you prefer speaking; review the text before creating. Leave out names and personal details.'),
+                  h('div', { className: 'mt-3 grid gap-3 md:grid-cols-2' },
+                    h('div', null, field('Object to create', aiSubject, function (value) { setAiSubject(value.slice(0, 1000)); }, { maxLength: 1000 }), h('button', { type: 'button', disabled: aiBusy || !plAiOn || !runtimeReady, onClick: function () { callRecipeAi('create'); }, className: 'mt-2 min-h-[42px] rounded-xl bg-violet-700 px-4 text-xs font-black text-white disabled:opacity-50' }, aiBusy ? 'Working…' : 'Create editable recipe')),
+                    h('div', null, field('Change to the current model', aiRefinement, function (value) { setAiRefinement(value.slice(0, 1000)); }, { maxLength: 1000 }), h('button', { type: 'button', disabled: !recipe || aiBusy || !plAiOn || !runtimeReady, onClick: function () { callRecipeAi('refine'); }, className: 'mt-2 min-h-[42px] rounded-xl border border-violet-500 px-4 text-xs font-black text-violet-100 disabled:opacity-50' }, 'Refine current recipe'))
+                  ),
+                  h('div', { className: 'mt-3 flex flex-wrap gap-2', 'aria-label': __alloT('stem.printlab.description_starters','Description starters') }, [
+                    'A small turtle with a broad flat base and short thick legs',
+                    'A simple rocket trophy attached to a wide circular base',
+                    'A chunky flower token with rounded petals on a flat backing'
+                  ].map(function (example) { return h('button', { key: example, type: 'button', onClick: function () { setAiSubject(example); }, className: 'min-h-[42px] rounded-lg border border-slate-500 px-3 text-left text-xs text-slate-200' }, example); })),
+                  !plAiOn && h('p', { className: 'mt-2 text-xs text-amber-200' }, 'AI is not configured in this session. All manual design and import features remain available.')
+                )
               ),
-              h('div', { className: 'mt-3 flex flex-wrap gap-2', 'aria-label': __alloT('stem.printlab.description_starters','Description starters') }, [
-                'A small turtle with a broad flat base and short thick legs',
-                'A simple rocket trophy attached to a wide circular base',
-                'A chunky flower token with rounded petals on a flat backing'
-              ].map(function (example) { return h('button', { key: example, type: 'button', onClick: function () { setAiSubject(example); }, className: 'min-h-[42px] rounded-lg border border-slate-500 px-3 text-left text-xs text-slate-200' }, example); })),
-              recipe && h('button', { type: 'button', onClick: returnToArtStudio, className: 'mt-3 min-h-[44px] rounded-xl bg-pink-800 px-4 text-sm font-bold text-white' }, 'Edit this model in Sculpt 3D'),
-              !plAiOn && h('p', { className: 'mt-2 text-xs text-amber-200' }, 'AI is not configured in this session. All manual design and import features remain available.')
+              recipe && h('button', { type: 'button', onClick: returnToArtStudio, className: 'mt-3 min-h-[44px] rounded-xl bg-pink-800 px-4 text-sm font-bold text-white' }, 'Edit this model in Sculpt 3D')
             ),
             h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4', 'aria-labelledby': 'print-lab-import-title' },
               h('h2', { id: 'print-lab-import-title', className: 'text-base font-black text-white' }, 'Import locally'),

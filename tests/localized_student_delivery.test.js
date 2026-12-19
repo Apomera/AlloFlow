@@ -14,8 +14,9 @@ const hook = source.slice(source.indexOf('  const t = useCallback((keyString'), 
 const makeTranslator = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS',
   'const useCallback = f => f; ' + hook + '\nreturn t;');
 const boot = JSON.parse(readFileSync(resolve('ui_strings_boot.js'), 'utf8'));
-const join = source.indexOf('const student = {', source.indexOf('window.__alloMailboxParticipantVersion = Number(capability'));
-const participant = new Function('joined', 'entry', 'mbJoinCode', source.slice(join, source.indexOf('setMbStudent(student)', join)) + 'return student;');
+const joinAnchor = source.indexOf("throw new Error('Mailbox script must be updated to v7')", source.indexOf('window.__alloMailboxParticipantVersion = Number(capability'));
+const join = source.indexOf('student = {', joinAnchor);
+const participant = new Function('joined', 'entry', 'mbJoinCode', 'let student = null; ' + source.slice(join, source.indexOf('};', join) + 2) + ' return student;');
 const modal = source.slice(source.indexOf('<StudentSubmitModal'));
 const prop = key => new Function('mbStudent', 'mbHostedAssignment', 'activeSessionCode',
   'return ' + modal.match(new RegExp(key + '=\\{([^}]+)\\}'))[1]);

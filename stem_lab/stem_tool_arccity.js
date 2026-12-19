@@ -4732,26 +4732,27 @@
         // city still needs. Earned count is stated in text, never colour alone.
         var earnedCount = badges.length;
         var badgeStrip = h('div', { key: 'badges', role: 'group', 'aria-label': t('arccity.badges', 'Badges earned'), style: { marginTop: 14 } },
-          h('div', { key: 'bhdr', style: { fontSize: 11, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: INK, opacity: 0.75, marginBottom: 6 } },
-            t('arccity.badges', 'Badges earned') + ' — ' + earnedCount + ' / ' + BADGES.length),
-          h('div', { key: 'blist', style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-            BADGES.map(function (bd) {
-              var got = badges.indexOf(bd.id) >= 0;
-              // Chip shows the badge's NAME; the full action description rides the
-              // title + accessible name, so 13 chips stay a scannable grid instead of
-              // thirteen sentences.
-              var shortName = bd.label.split(' — ')[0];
-              return h('span', {
-                key: 'badge-' + bd.id, title: bd.label,
-                'aria-label': bd.label + (got ? ' — ' + t('arccity.badge_earned', 'earned') : ' — ' + t('arccity.badge_not_yet', 'not yet earned')),
-                style: {
-                  fontSize: 11, padding: '3px 8px', borderRadius: 999, color: INK,
-                  border: '1px solid ' + (got ? NODE_ON : GRID),
-                  background: got ? 'rgba(52,211,153,0.12)' : 'transparent',
-                  opacity: got ? 1 : 0.65, fontWeight: got ? 700 : 500
-                }
-              }, (got ? '🏅 ' : '🔒 ') + shortName);
-            })),
+          h('details', { key: 'bchips', 'data-arccity-badges': 'true' },
+            h('summary', { style: { cursor: 'pointer', fontSize: 11, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase', color: INK, opacity: 0.75, padding: '5px 0' } },
+              t('arccity.badges', 'Badges earned') + ' — ' + earnedCount + ' / ' + BADGES.length),
+            h('div', { key: 'blist', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 } },
+              BADGES.map(function (bd) {
+                var got = badges.indexOf(bd.id) >= 0;
+                // Chip shows the badge's NAME; the full action description rides the
+                // title + accessible name, so 13 chips stay a scannable grid instead of
+                // thirteen sentences.
+                var shortName = bd.label.split(' — ')[0];
+                return h('span', {
+                  key: 'badge-' + bd.id, title: bd.label,
+                  'aria-label': bd.label + (got ? ' — ' + t('arccity.badge_earned', 'earned') : ' — ' + t('arccity.badge_not_yet', 'not yet earned')),
+                  style: {
+                    fontSize: 11, padding: '3px 8px', borderRadius: 999, color: INK,
+                    border: '1px solid ' + (got ? NODE_ON : GRID),
+                    background: got ? 'rgba(52,211,153,0.12)' : 'transparent',
+                    opacity: got ? 1 : 0.65, fontWeight: got ? 700 : 500
+                  }
+                }, (got ? '🏅 ' : '🔒 ') + shortName);
+              }))),
           // The full badge descriptions used to live ONLY in title/aria-label -- fine
           // for a screen reader, invisible on a touchscreen, unreachable by keyboard
           // (the chips are spans). This disclosure is the same content as visible text;

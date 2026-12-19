@@ -1,0 +1,52 @@
+{
+  "id": "cutler_mrhrc_07",
+  "title": "Addressing Mental Health Workforce Needs in Underserved Rural Areas: Accomplishments and Challenges (Working Paper #23)",
+  "shortTitle": "MRHRC WP #23: Addressing Rural Mental Health Workforce Needs (60 pp.)",
+  "office": "Catherine Cutler Institute / Maine Rural Health Research Center (MRHRC)",
+  "pages": 60,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/0/32/wp23.pdf",
+  "generatedAt": "2026-12-19T00:24:13.235Z",
+  "baseline": {
+    "bytes": 554145,
+    "compliant": false,
+    "failedRules": 15,
+    "failedChecks": 944,
+    "passedRules": 1712,
+    "passedChecks": 184057
+  },
+  "remediated": {
+    "htmlBytes": 11784,
+    "pdfBytes": 121767,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 18400,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 22,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

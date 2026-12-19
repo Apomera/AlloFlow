@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_08",
+  "folder": "cutler_mrhrc_08",
+  "title": "Rural Vets: Their Barriers, Problems, Needs",
+  "shortTitle": "Rural Vets: Barriers, Problems, Needs (2013)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 5,
+  "sourceUrl": "https://www.chausa.org/docs/default-source/health-progress/rural-vets---their-barriers-problems-needs.pdf",
+  "sourceLabel": "Health Progress Article: Rural Vets: Their Barriers, Problems, Needs (PDF)",
+  "generatedAt": "2026-12-19T00:18:25.722Z",
+  "baseline": {
+    "bytes": 737943,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 22,
+    "passedRules": 1718,
+    "passedChecks": 52644
+  },
+  "remediated": {
+    "htmlBytes": 8823,
+    "pdfBytes": 83542,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 13367,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -6,6 +6,7 @@
 // 22-language family notes, and 1-click Google Form / Paper Quiz Builder handoff.
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
 
   var FIRMUP_KEY = 'alloflow-morph-teach-firmup/1';
   var MAX_WORDS = 16;
@@ -125,50 +126,19 @@
     }
   ];
 
-  function cleanStr(v, max) {
-    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 220);
-  }
+  function cleanStr(v, max) { return CORE.cleanStr(v, max || 220); }
 
-  function escHtml(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  function escHtml(v) { return CORE.escHtml(v); }
 
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+  function todayIso(now) { return CORE.todayIso(now); }
 
-  function localIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-  }
+  function localIso(now) { return CORE.localIso(now); }
 
-  function safeParseJson(raw) {
-    try {
-      return JSON.parse(String(raw || ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
-    } catch (_) {
-      return null;
-    }
-  }
+  function safeParseJson(raw) { return CORE.safeParseJson(raw); }
 
-  function cleanCodeName(raw) {
-    var t = String(raw == null ? '' : raw);
-    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-  }
+  function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
 
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
-    var out = [];
-    for (var i = 0; i < parts.length && out.length < 6; i++) {
-      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
-    }
-    return out.length ? out : ['SmallGroup'];
-  }
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function estimateSyllables(word) {
     var w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -459,12 +429,7 @@
     };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v);
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  }
+  function csvCell(v) { return CORE.csvCell(v); }
 
   function buildResultsCsv(summary, opts) {
     var sum = summary || {};
@@ -570,20 +535,7 @@
       '</body>\n</html>\n';
   }
 
-  function downloadBlob(doc, win, fileName, text, mime) {
-    var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
-    if (!url) return false;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-    return true;
-  }
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('mt-start')) return;
@@ -654,6 +606,36 @@
       activeTitle = 'Custom Morphology Lesson';
       updateWordsHint();
     });
+
+    // Optional deterministic morphology builder (graceful no-op if AlloPacketDiBuilder absent)
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && typeof diBuilder.buildMorphologySet === 'function' && $('mt-custom-builder') && $('mt-gen-build') && $('mt-gen-next')) {
+      var mtGenSeed = 20261218;
+      var runMorphGen = function (nextVar) {
+        if (nextVar) mtGenSeed += 1;
+        var res = diBuilder.buildMorphologySet({
+          family: $('mt-gen-family') ? $('mt-gen-family').value : 'prefixes',
+          targetAffix: $('mt-gen-target') ? $('mt-gen-target').value : '',
+          count: $('mt-gen-count') ? Math.max(4, Math.min(12, Math.round(Number($('mt-gen-count').value) || 6))) : 6,
+          seed: mtGenSeed
+        });
+        if (!res || !res.lines) {
+          if ($('mt-gen-status')) $('mt-gen-status').textContent = 'Could not build a morphology set with those filters. Try clearing the target affix.';
+          return;
+        }
+        presetSel.value = '__custom__';
+        activeTitle = 'Custom Morphology Lesson';
+        $('mt-words').value = res.lines;
+        if (typeof win.Event === 'function') {
+          $('mt-words').dispatchEvent(new win.Event('input', { bubbles: true }));
+        } else {
+          updateWordsHint();
+        }
+        if ($('mt-gen-status')) $('mt-gen-status').textContent = 'Built: ' + (res.summary || 'Custom morphology set loaded.');
+      };
+      $('mt-gen-build').addEventListener('click', function () { mtGenSeed = 20261218; runMorphGen(false); });
+      $('mt-gen-next').addEventListener('click', function () { runMorphGen(true); });
+    }
 
     applyPreset(PRESETS[0].id);
 
@@ -800,6 +782,8 @@
       lastSummary = session ? session.summary() : null;
       $('mt-live').hidden = true;
       $('mt-done').hidden = false;
+      var doneTitle = $('mt-done-title');
+      if (doneTitle && typeof doneTitle.focus === 'function') { doneTitle.tabIndex = -1; try { doneTitle.focus(); } catch (_) {} }
       if (!lastSummary) return;
 
       $('mt-done-lead').textContent = 'Completed ' + lastSummary.totalItems + ' word check(s) (' + lastSummary.gotCount + ' Got it, ' + lastSummary.notYetCount + ' Not yet) for ' + lastSummary.learners.join(', ') + '.';
@@ -872,6 +856,8 @@
       $('mt-done').hidden = true;
       $('mt-live').hidden = false;
       renderLive();
+      var liveTitle = $('mt-live-title');
+      if (liveTitle && typeof liveTitle.focus === 'function') { liveTitle.tabIndex = -1; try { liveTitle.focus(); } catch (_) {} }
     }
 
     $('mt-start').addEventListener('click', function () {
@@ -958,11 +944,17 @@
     $('mt-finish-early').addEventListener('click', finishSession);
     $('mt-cancel').addEventListener('click', function () {
       doc.body.classList.remove('mt-board-mode');
+      if ($('mt-board-toggle')) $('mt-board-toggle').setAttribute('aria-pressed', 'false');
       $('mt-live').hidden = true; $('mt-setup').hidden = false;
+      var setupTitle = $('mt-setup-title');
+      if (setupTitle && typeof setupTitle.focus === 'function') { setupTitle.tabIndex = -1; try { setupTitle.focus(); } catch (_) {} }
     });
     $('mt-run-again').addEventListener('click', function () {
       $('mt-done').hidden = true; $('mt-setup').hidden = false;
+      var setupTitle = $('mt-setup-title');
+      if (setupTitle && typeof setupTitle.focus === 'function') { setupTitle.tabIndex = -1; try { setupTitle.focus(); } catch (_) {} }
     });
+    CORE.mountShortcutToggle(doc, $('mt-board-toggle') && $('mt-board-toggle').parentNode, { toggleId: 'mt-board-toggle' });
     $('mt-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('mt-board-mode');
       $('mt-board-toggle').setAttribute('aria-pressed', String(on));
@@ -982,7 +974,8 @@
       var tag = tgt && tgt.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      if (k === 'escape' && doc.body.classList.contains('mt-board-mode')) { ev.preventDefault(); $('mt-board-toggle').click(); }
+      if (k === 'escape' && doc.body.classList.contains('mt-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'mt-board-toggle' }); }
+      if (CORE.isSingleKeyDisabled(doc)) return;
       else if (k === 'b') { ev.preventDefault(); $('mt-board-toggle').click(); }
       else if (k === 'v') { ev.preventDefault(); $('mt-toggle-scaffold').click(); }
       else if (k === 'r') { ev.preventDefault(); $('mt-reveal-btn').click(); }
@@ -1079,21 +1072,9 @@
     }
   }
 
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var t = encodeURIComponent(cleanStr(title || 'Morphology Exit Ticket', 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, "Morphology Exit Ticket"); }
 
-  function buildLessonBlockHandoffHref(learners, words) {
-    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
-    var wList = (Array.isArray(words) ? words : []).map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 12);
-    var parts = ['preset=morphology_upper_20'];
-    if (lList.length) parts.push('learners=' + encodeURIComponent(lList.join(',')));
-    if (wList.length) parts.push('words=' + encodeURIComponent(wList.join(',')));
-    return 'packets-lesson-block.html#' + parts.join('&');
-  }
+  function buildLessonBlockHandoffHref(learners, words) { return CORE.buildLessonBlockHandoffHref("morphology_upper_20", learners, words); }
 
   var api = {
     FIRMUP_KEY: FIRMUP_KEY,

@@ -3972,17 +3972,20 @@ onSpeak: function(formats) {
         var earned = Array.isArray(d._badgesEarned) ? d._badgesEarned : [];
         // Each badge has a name for screen readers (it had only a title), and the ones that
         // cannot be earned without an AI provider say so instead of looking reachable.
-        var badgeBar = h('div', { style: { padding: '6px 0' } },
-          h('div', { role: 'list', 'aria-label': __alloT('stem.algebraCAS.badges_label', 'Badges'), style: { display: 'flex', gap: '3px', flexWrap: 'wrap' } },
-            BADGES.map(function(b) {
-              var has = earned.indexOf(b.id) !== -1, locked = !has && b.needsAI && !callGemini;
-              var name = b.label + ': ' + b.desc + '. ' + (has ? __alloT('stem.algebraCAS.badge_earned', 'Earned.') : locked ? __alloT('stem.algebraCAS.badge_needs_ai', 'Needs the AI provider.') : __alloT('stem.algebraCAS.badge_not_yet', 'Not earned yet.'));
-              return h('span', { key: b.id, role: 'listitem', style: { display: 'inline-flex', alignItems: 'flex-start' } },
-                h('span', { role: 'img', 'aria-label': name, title: name,
-                  style: { fontSize: '14px', opacity: has ? 1 : 0.35, cursor: 'default', filter: has ? 'none' : 'grayscale(1)' } }, b.icon),
-                locked ? h('span', { 'aria-hidden': 'true', style: { fontSize: '8px', fontWeight: 800, color: TEXT, marginLeft: '1px' } }, 'AI') : null);
-            })),
-          callGemini ? null : h('p', { style: { fontSize: '10px', color: MUTED, margin: '2px 0 0' } }, __alloT('stem.algebraCAS.badges_ai_note', 'Badges marked AI need the AI provider: there is no local factoring, simplifying or tutor.'))
+        var badgeBar = h('details', { 'data-algebracas-badges': 'true', style: { padding: '6px 0' } },
+          h('summary', { style: { cursor: 'pointer', fontSize: '11px', fontWeight: '700', color: MUTED, listStylePosition: 'inside' } }, '\uD83C\uDFC5 ' + __alloT('stem.algebraCAS.badges_label', 'Badges') + ' (' + earned.length + '/' + BADGES.length + ')'),
+          h('div', { style: { marginTop: '6px' } },
+            h('div', { role: 'list', 'aria-label': __alloT('stem.algebraCAS.badges_label', 'Badges'), style: { display: 'flex', gap: '3px', flexWrap: 'wrap' } },
+              BADGES.map(function(b) {
+                var has = earned.indexOf(b.id) !== -1, locked = !has && b.needsAI && !callGemini;
+                var name = b.label + ': ' + b.desc + '. ' + (has ? __alloT('stem.algebraCAS.badge_earned', 'Earned.') : locked ? __alloT('stem.algebraCAS.badge_needs_ai', 'Needs the AI provider.') : __alloT('stem.algebraCAS.badge_not_yet', 'Not earned yet.'));
+                return h('span', { key: b.id, role: 'listitem', style: { display: 'inline-flex', alignItems: 'flex-start' } },
+                  h('span', { role: 'img', 'aria-label': name, title: name,
+                    style: { fontSize: '14px', opacity: has ? 1 : 0.35, cursor: 'default', filter: has ? 'none' : 'grayscale(1)' } }, b.icon),
+                  locked ? h('span', { 'aria-hidden': 'true', style: { fontSize: '8px', fontWeight: 800, color: TEXT, marginLeft: '1px' } }, 'AI') : null);
+              })),
+            callGemini ? null : h('p', { style: { fontSize: '10px', color: MUTED, margin: '2px 0 0' } }, __alloT('stem.algebraCAS.badges_ai_note', 'Badges marked AI need the AI provider: there is no local factoring, simplifying or tutor.'))
+          )
         );
 
         /* ============ SINGLE CRISIS / NUDGE BANNER (renders null when inputs are empty/benign -> 0 default SSR drift) ============ */

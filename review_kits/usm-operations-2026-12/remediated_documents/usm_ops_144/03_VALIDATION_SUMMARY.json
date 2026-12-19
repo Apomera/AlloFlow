@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_144",
+  "title": "University of Maine System Tobacco and Smoke-Free Administrative Procedure",
+  "shortTitle": "UMS Tobacco and Smoke-Free Policy",
+  "office": "University of Maine System / USM Health Services",
+  "pages": 2,
+  "sourceUrl": "https://www.maine.edu/students/wp-content/uploads/sites/26/2020/07/Tobacco-and-Smoke-Free-Policy-effective-31-August-2020-FINAL-1.pdf",
+  "generatedAt": "2026-12-18T23:29:09.193Z",
+  "baseline": {
+    "bytes": 423874,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 44,
+    "passedRules": 1719,
+    "passedChecks": 10861
+  },
+  "remediated": {
+    "htmlBytes": 10003,
+    "pdfBytes": 87359,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 13025,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 28,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 28,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

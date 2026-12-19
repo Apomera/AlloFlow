@@ -1,0 +1,98 @@
+{
+  "id": "usm_ops_133",
+  "folder": "usm_ops_133",
+  "title": "Transfer Map: KVCC AAS in Medical Assisting to USM BS in Health Sciences",
+  "shortTitle": "KVCC AAS Medical Assisting to USM BS Health Sciences Transfer Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/01/Transfer-Map-KVCC-AAS-Medical-Assisting-to-USM-BS-Health-Sciences.pdf",
+  "sourceLabel": "KVCC AAS Medical Assisting to USM BS Health Sciences Transfer Map (PDF)",
+  "generatedAt": "2026-12-18T23:03:27.748Z",
+  "baseline": {
+    "bytes": 238107,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 12,
+    "passedRules": 1720,
+    "passedChecks": 39680
+  },
+  "remediated": {
+    "htmlBytes": 13644,
+    "pdfBytes": 170168,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 41279,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  },
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 238107,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1720,
+      "failedRules": 7,
+      "passedChecks": 39680,
+      "failedChecks": 12
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 13644,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 170168,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 41279,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "axeMobile": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "mobileOverflowPx": 0,
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

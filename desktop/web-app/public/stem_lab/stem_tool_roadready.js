@@ -38124,10 +38124,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             );
           })(),
-          // Maine facts strip
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.maine_state_rules_at_a_glance', '🌲 Maine state rules at a glance')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
+          // Maine facts strip (progressive disclosure)
+          h('details', { 'data-roadready-maine-facts': 'true', style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '12px 14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
+            h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase' } },
+              h('span', null, __alloT('stem.roadready.maine_state_rules_at_a_glance', '🌲 Maine state rules at a glance') + ' (7 rules)'),
+              h('span', { style: { fontSize: '11px', opacity: 0.85 } }, '▾')
+            ),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '10px' } },
               h('div', null, __alloT('stem.roadready.permit_age', '• Permit age: '), h('b', null, MAINE_RULES.permitAge)),
               h('div', null, __alloT('stem.roadready.supervised_hours', '• Supervised hours: '), h('b', null, MAINE_RULES.supervisedHours)),
               h('div', null, __alloT('stem.roadready.bac_limit_21', '• BAC limit (21+): '), h('b', null, '0.08%')),
@@ -38137,14 +38140,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', null, __alloT('stem.roadready.child_passengers', '• Child passengers: '), h('b', null, __alloT('stem.roadready.maine_2081_age_weight_height', '§2081 age/weight/height rules')))
             )
           ),
-          // ── Progress Dashboard (compact summary) ──
-          h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0f172a, #1e1b4b)', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
-              h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#fff' } }, __alloT('stem.roadready.your_progress', '📊 Your Progress')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, (d.totalDrives || 0) + ' drives · ' + Object.keys(scenariosDriven).length + '/' + SCENARIOS.length + ' scenarios')
+          // ── Progress Dashboard (compact summary, progressive disclosure) ──
+          h('details', { 'data-roadready-progress-summary': 'true', className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0f172a, #1e1b4b)', borderRadius: '12px', padding: '12px 14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
+            h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+              h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#fff' } }, __alloT('stem.roadready.your_progress', '📊 Your Progress')),
+              h('span', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, (d.totalDrives || 0) + ' drives · ' + Object.keys(scenariosDriven).length + '/' + SCENARIOS.length + ' scenarios ▾')
             ),
             // Progress bars
-            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px', marginTop: '10px' } },
               // Scenarios explored
               (function() {
                 // Derive from SCENARIOS.length (a hardcoded /14 silently desyncs
@@ -38925,6 +38928,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'rr-drive-shell', 'data-rr-view': 'driving', style: { position: 'relative', width: '100%', height: 'clamp(360px, calc(100vh - 80px), 760px)', minHeight: '360px', background: '#000', borderRadius: '12px', overflow: 'hidden' }, ref: driveShellRef,
           // A press on the road view (not on a control) gives the keys back to the drive.
           onPointerDown: function(e) { var pressed = e.target; if (!(pressed && typeof pressed.closest === 'function' && pressed.closest('button, a, input, select, textarea, [role="dialog"], [role="alertdialog"]'))) focusDriveSurface(true); } },
+          h('style', null, '.rr-drive-shell:fullscreen,.rr-drive-shell:-webkit-full-screen{width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;max-height:none!important;border-radius:0!important;}'),
           // Three.js WebGL canvas (behind). role=img + aria-label so SR users
           // hear what the 3D scene contains; the HUD canvas above carries the
           // live driving data + controls reference.

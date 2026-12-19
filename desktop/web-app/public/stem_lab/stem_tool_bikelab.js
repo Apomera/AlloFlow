@@ -7916,11 +7916,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               'Practice without the timer (no personal best)'),
             // Reference (hidden during a drill: it answers every question)
             gameMode !== 'playing' && h('div', { 'data-bikelab-signal-reference': 'true', className: 'bg-white rounded-xl shadow border border-slate-300 p-4' },
-              h('h3', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-2' }, t('stem.bikelab.hand_signal_reference', '📖 Hand Signal Reference')),
-              h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-slate-700' },
-                h('div', null, h('strong', null, t('stem.bikelab.left_turn', 'Left turn: ')), t('stem.bikelab.left_arm_extended_straight_out_to_the_', 'left arm extended straight out to the side.')),
-                h('div', null, h('strong', null, t('stem.bikelab.right_turn', 'Right turn: ')), t('stem.bikelab.left_arm_bent_up_at_90_or_right_arm_ou', 'left arm bent up at 90° (or right arm out — both legal in Maine).')),
-                h('div', null, h('strong', null, t('stem.bikelab.stop_slow', 'Stop / slow: ')), t('stem.bikelab.left_arm_bent_down_at_90_with_palm_fac', 'left arm bent down at 90° with palm facing back.'))
+              h('details', { 'data-bikelab-signal-reference-details': 'true' },
+                h('summary', { className: 'bikelab-disclosure cursor-pointer select-none text-xs font-bold uppercase tracking-wider text-slate-700 px-2 py-1 rounded-lg' }, t('stem.bikelab.hand_signal_reference', '📖 Hand Signal Reference')),
+                h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-2 text-sm text-slate-700 mt-2' },
+                  h('div', null, h('strong', null, t('stem.bikelab.left_turn', 'Left turn: ')), t('stem.bikelab.left_arm_extended_straight_out_to_the_', 'left arm extended straight out to the side.')),
+                  h('div', null, h('strong', null, t('stem.bikelab.right_turn', 'Right turn: ')), t('stem.bikelab.left_arm_bent_up_at_90_or_right_arm_ou', 'left arm bent up at 90° (or right arm out — both legal in Maine).')),
+                  h('div', null, h('strong', null, t('stem.bikelab.stop_slow', 'Stop / slow: ')), t('stem.bikelab.left_arm_bent_down_at_90_with_palm_fac', 'left arm bent down at 90° with palm facing back.'))
+                )
               )
             )
           )

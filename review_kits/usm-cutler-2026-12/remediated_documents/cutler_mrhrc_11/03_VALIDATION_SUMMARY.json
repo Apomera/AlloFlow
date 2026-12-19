@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_11",
+  "folder": "cutler_mrhrc_11",
+  "title": "Patterns of Health Insurance Coverage Among Rural and Urban Children (MRHRC Working Paper #26)",
+  "shortTitle": "Health Insurance Among Rural & Urban Children (WP #26)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 32,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/0/67/wp26.pdf",
+  "sourceLabel": "MRHRC Working Paper #26: Patterns of Health Insurance Coverage Among Rural and Urban Children (PDF)",
+  "generatedAt": "2026-12-19T00:20:05.667Z",
+  "baseline": {
+    "bytes": 578967,
+    "compliant": false,
+    "failedRules": 14,
+    "failedChecks": 226,
+    "passedRules": 1713,
+    "passedChecks": 124545
+  },
+  "remediated": {
+    "htmlBytes": 7858,
+    "pdfBytes": 99900,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 14142,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

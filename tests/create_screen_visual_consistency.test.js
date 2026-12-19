@@ -52,7 +52,7 @@ describe('Teach Live no longer looks like the selected tab', () => {
   it('is outlined when idle and solid green when live, with a lamp that matches', () => {
     // Hover darkens to emerald-800 (white on emerald-600 is under 4.5:1).
     expect(block).toContain("'bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800' : 'bg-white/10 text-white border-white/60 hover:bg-white/20'");
-    expect(block).toContain("data-live-lamp={activeSessionCode ? 'on' : 'off'}");
+    expect(block).toMatch(/data-live-lamp=\{(?:activeSessionCode|_hdrLiveCode) \? 'on' : 'off'\}/);
     expect(block).not.toContain('bg-white text-indigo-950');
   });
 

@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_174",
+  "title": "USM 2020 Annual Security and Fire Safety Report (Clery Act)",
+  "shortTitle": "USM 2020 Clery Annual Security & Fire Safety Report",
+  "office": "USM Department of Public Safety",
+  "pages": 73,
+  "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2026/03/2020-ASR-revised.pdf",
+  "generatedAt": "2026-12-19T00:02:56.707Z",
+  "baseline": {
+    "bytes": 768381,
+    "compliant": false,
+    "failedRules": 11,
+    "failedChecks": 5742,
+    "passedRules": 1716,
+    "passedChecks": 420588
+  },
+  "remediated": {
+    "htmlBytes": 21780,
+    "pdfBytes": 291599,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 74711,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 40,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

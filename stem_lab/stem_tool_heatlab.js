@@ -8255,10 +8255,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               }).concat([pill(lensProbe === -1, '#a78bfa', t('stem.heatlab.lens_target_mid', 'Middle'), function () { upd({ lensProbe: -1 }); },
                 t('stem.heatlab.lens_target_mid_aria', 'Zoom in at the middle of the top bar'))]))),
 
-            // ── Energy ledger: in = stored + out ──
-            h('div', { className: 'mt-3 rounded-lg border p-2.5', 'data-ht-ledger': 'true', style: panelStyle('#34d399') },
-              h('p', { className: 'text-[0.6875rem] font-black', style: { color: isContrast ? '#fbbf24' : ink('#34d399') } },
-                '⚖️ ' + t('stem.heatlab.ledger_title', 'Energy ledger (a bar 1 cm² in cross-section)')),
+            // ── Energy ledger: in = stored + out (progressive disclosure) ──
+            h('details', { className: 'mt-3 rounded-lg border p-2.5', 'data-ht-ledger': 'true', style: panelStyle('#34d399') },
+              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-[0.6875rem] font-black list-none', style: { color: isContrast ? '#fbbf24' : ink('#34d399') } },
+                h('span', null, '⚖️ ' + t('stem.heatlab.ledger_title', 'Energy ledger (a bar 1 cm² in cross-section)')),
+                h('span', null, '▾')
+              ),
               h('div', { className: 'mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-2' },
                 [['a', material, live.a], raceOn ? ['b', materialB, live.b || blankBar] : null].filter(Boolean).map(function (row) {
                   var info = row[2] || blankBar, m = row[1];

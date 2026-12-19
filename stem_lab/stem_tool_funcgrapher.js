@@ -2265,32 +2265,34 @@ window.StemLab = window.StemLab || {
                   className: "min-h-[2.5rem] min-w-0 whitespace-normal break-words px-2 py-2 rounded-lg text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-indigo-400 " + (d.type === tp.id && !hideFamilyAnswer ? 'bg-indigo-600 text-white shadow-md' : (isContrast ? 'bg-black text-white border border-yellow-400 hover:bg-neutral-900' : isDark ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50'))
                 }, tp.emoji + " " + tp.label); })
               ),
-              !fgQuizLeaks && React.createElement("div", { className: "mt-2.5 pt-2 border-t flex items-center gap-1.5 flex-wrap " + (isContrast ? "border-yellow-400" : isDark ? "border-slate-700" : "border-slate-200"), role: "group", "aria-label": __alloT('stem.funcgrapher.starter_presets_aria', 'Curated function presets') },
-                React.createElement("span", { className: "text-[0.6875rem] font-bold uppercase tracking-wider mr-1 " + (isContrast ? "text-yellow-300" : isDark ? "text-slate-300" : "text-slate-600") }, __alloT('stem.funcgrapher.presets_label', 'Presets:')),
-                [
-                  { label: '2x − 1', type: 'linear', a: 2, b: -1, c: 0 },
-                  { label: 'x² − 4', type: 'quadratic', a: 1, b: 0, c: -4 },
-                  { label: '−0.5x² + 4', type: 'quadratic', a: -0.5, b: 0, c: 4 },
-                  { label: '2 sin(x)', type: 'trig', a: 2, b: 1, c: 0 },
-                  { label: 'e^(0.5x)', type: 'exponential', a: 1, b: 0.5, c: 0 },
-                  { label: '2 / x', type: 'rational', a: 2, b: 0, c: 0 },
-                  { label: '0.2x³ − x', type: 'cubic', a: 0.2, b: -1, c: 0 }
-                ].map(function(pr) {
-                  return React.createElement("button", {
-                    key: pr.label, type: "button",
-                    className: "allo-fg-preset-chip px-2.5 py-1 rounded-full text-xs font-mono font-bold border " + (isContrast ? "border-yellow-400 bg-black text-yellow-300 hover:bg-neutral-900" : isDark ? "border-indigo-500/40 bg-indigo-950/60 text-indigo-200 hover:bg-indigo-900/70" : "border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100"),
-                    onClick: function() {
-                      setLabToolData(function(prev) {
-                        var fg = Object.assign({}, DEFAULT_FG, prev && prev.funcGrapher);
-                        fg.type = pr.type; fg.a = pr.a; fg.b = pr.b; fg.c = pr.c;
-                        fg.familiesTried = Object.assign({}, fg.familiesTried);
-                        fg.familiesTried[pr.type] = true;
-                        return Object.assign({}, prev, { funcGrapher: fg });
-                      });
-                      if (typeof announceToSR === 'function') announceToSR('Loaded preset ' + pr.label);
-                    }
-                  }, pr.label);
-                })
+              !fgQuizLeaks && React.createElement("details", { 'data-funcgrapher-presets': 'true', className: "mt-2.5 pt-2 border-t " + (isContrast ? "border-yellow-400" : isDark ? "border-slate-700" : "border-slate-200") },
+                React.createElement("summary", { className: "cursor-pointer select-none text-[0.6875rem] font-bold uppercase tracking-wider " + (isContrast ? "text-yellow-300" : isDark ? "text-slate-300" : "text-slate-600") }, __alloT('stem.funcgrapher.presets_label', 'Presets:') + ' (7)'),
+                React.createElement("div", { className: "mt-2 flex items-center gap-1.5 flex-wrap", role: "group", "aria-label": __alloT('stem.funcgrapher.starter_presets_aria', 'Curated function presets') },
+                  [
+                    { label: '2x − 1', type: 'linear', a: 2, b: -1, c: 0 },
+                    { label: 'x² − 4', type: 'quadratic', a: 1, b: 0, c: -4 },
+                    { label: '−0.5x² + 4', type: 'quadratic', a: -0.5, b: 0, c: 4 },
+                    { label: '2 sin(x)', type: 'trig', a: 2, b: 1, c: 0 },
+                    { label: 'e^(0.5x)', type: 'exponential', a: 1, b: 0.5, c: 0 },
+                    { label: '2 / x', type: 'rational', a: 2, b: 0, c: 0 },
+                    { label: '0.2x³ − x', type: 'cubic', a: 0.2, b: -1, c: 0 }
+                  ].map(function(pr) {
+                    return React.createElement("button", {
+                      key: pr.label, type: "button",
+                      className: "allo-fg-preset-chip px-2.5 py-1 rounded-full text-xs font-mono font-bold border " + (isContrast ? "border-yellow-400 bg-black text-yellow-300 hover:bg-neutral-900" : isDark ? "border-indigo-500/40 bg-indigo-950/60 text-indigo-200 hover:bg-indigo-900/70" : "border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100"),
+                      onClick: function() {
+                        setLabToolData(function(prev) {
+                          var fg = Object.assign({}, DEFAULT_FG, prev && prev.funcGrapher);
+                          fg.type = pr.type; fg.a = pr.a; fg.b = pr.b; fg.c = pr.c;
+                          fg.familiesTried = Object.assign({}, fg.familiesTried);
+                          fg.familiesTried[pr.type] = true;
+                          return Object.assign({}, prev, { funcGrapher: fg });
+                        });
+                        if (typeof announceToSR === 'function') announceToSR('Loaded preset ' + pr.label);
+                      }
+                    }, pr.label);
+                  })
+                )
               )
             ),
 

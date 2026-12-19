@@ -4,6 +4,7 @@
 // Exports standard alloflow-packet-result/1 CSV (activity: tiered_writing) readable by packets_results_reader.js.
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
 
   var FIRMUP_KIND = 'alloflow-sentence-firmup/1';
   var STORE_KEY = 'alloflow-sentence-teach-firmup/1';
@@ -48,35 +49,15 @@
     }
   ];
 
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+  function todayIso(now) { return CORE.todayIso(now); }
 
-  function localIso(now) {
-    var d = now instanceof Date ? now : new Date(now || Date.now());
-    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-  }
+  function localIso(now) { return CORE.localIso(now); }
 
-  function cleanStr(v, max) {
-    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 260);
-  }
+  function cleanStr(v, max) { return CORE.cleanStr(v, max || 260); }
 
-  function escHtml(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  function escHtml(v) { return CORE.escHtml(v); }
 
-  function safeParseJson(raw) {
-    try {
-      return JSON.parse(String(raw || ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
-    } catch (_) {
-      return null;
-    }
-  }
+  function safeParseJson(raw) { return CORE.safeParseJson(raw); }
 
   function stemKey(entry) {
     var m = entry && entry.mode ? String(entry.mode).toLowerCase() : 'bbs';
@@ -84,20 +65,9 @@
     return m + '|' + s;
   }
 
-  function cleanCodeName(raw) {
-    var t = String(raw == null ? '' : raw);
-    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
-    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
-  }
+  function cleanCodeName(raw) { return CORE.cleanCodeName(raw); }
 
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
-    var out = [];
-    for (var i = 0; i < parts.length && out.length < 6; i++) {
-      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
-    }
-    return out.length ? out : ['SmallGroup'];
-  }
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw); }
 
   function normalizeMode(raw) {
     var m = String(raw || '').trim().toLowerCase();
@@ -427,12 +397,7 @@
     };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v);
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  }
+  function csvCell(v) { return CORE.csvCell(v); }
 
   function buildSentenceResultCsv(summary, opts) {
     var o = opts || {};
@@ -528,20 +493,7 @@
     return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
   }
 
-  function downloadBlob(doc, win, fileName, text, mime) {
-    var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
-    if (!url) return false;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    a.hidden = true;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-    return true;
-  }
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('se-start')) return;
@@ -624,6 +576,28 @@
       updateHint();
     });
     $('se-stems').addEventListener('input', updateHint);
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && typeof diBuilder.buildSentenceSet === 'function' && $('se-custom-builder') && $('se-gen-build') && $('se-gen-next')) {
+      var seGenSeed = 20261218;
+      var runSeGen = function (nextVar) {
+        if (nextVar) seGenSeed += 1;
+        var res = diBuilder.buildSentenceSet({
+          mode: $('se-gen-mode') ? $('se-gen-mode').value : 'contrast-conjunctions',
+          topic: $('se-gen-topic') ? $('se-gen-topic').value : 'all',
+          count: $('se-gen-count') ? $('se-gen-count').value : 6,
+          seed: seGenSeed
+        });
+        if (!res || !res.lines) {
+          if ($('se-gen-status')) $('se-gen-status').textContent = 'Could not build sentence stems with those settings.';
+          return;
+        }
+        $('se-stems').value = res.lines;
+        $('se-stems').dispatchEvent(new win.Event('input', { bubbles: true }));
+        if ($('se-gen-status')) $('se-gen-status').textContent = 'Built: ' + res.summary;
+      };
+      $('se-gen-build').addEventListener('click', function () { seGenSeed = 20261218; runSeGen(false); });
+      $('se-gen-next').addEventListener('click', function () { runSeGen(true); });
+    }
     presetSel.value = PRESETS[0].id;
     $('se-stems').value = formatSentenceLines(PRESETS[0].entries);
     var handedLearners = parseHashLearners(win.location && win.location.hash);
@@ -833,6 +807,8 @@
 
       $('se-live').hidden = true;
       $('se-done').hidden = false;
+      var doneTitle = $('se-done-title');
+      if (doneTitle && typeof doneTitle.focus === 'function') { doneTitle.tabIndex = -1; try { doneTitle.focus(); } catch (_) {} }
       var total = lastSummary.outcomes.length;
       $('se-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' sentence stem' : ' sentence stems') + ' (' + activeTitle + '). Save the record for Add up results or print the worksheet.';
       var stats = $('se-stats');
@@ -884,6 +860,8 @@
       $('se-done').hidden = true;
       $('se-live').hidden = false;
       renderLive();
+      var liveTitle = $('se-live-title');
+      if (liveTitle && typeof liveTitle.focus === 'function') { liveTitle.tabIndex = -1; try { liveTitle.focus(); } catch (_) {} }
     });
 
     function downloadSheet(list, statusEl) {
@@ -914,10 +892,15 @@
     $('se-finish-early').addEventListener('click', function () { if (session) finishSession(); });
     $('se-cancel').addEventListener('click', function () {
       stopWaitTimer(); doc.body.classList.remove('se-board-mode');
+      if ($('se-board-toggle')) $('se-board-toggle').setAttribute('aria-pressed', 'false');
       $('se-live').hidden = true; $('se-setup').hidden = false;
+      var setupTitle = $('se-setup-title');
+      if (setupTitle && typeof setupTitle.focus === 'function') { setupTitle.tabIndex = -1; try { setupTitle.focus(); } catch (_) {} }
     });
     $('se-teach-again').addEventListener('click', function () {
       $('se-done').hidden = true; $('se-setup').hidden = false;
+      var setupTitle = $('se-setup-title');
+      if (setupTitle && typeof setupTitle.focus === 'function') { setupTitle.tabIndex = -1; try { setupTitle.focus(); } catch (_) {} }
     });
     if ($('se-reteach-missed')) {
       $('se-reteach-missed').addEventListener('click', function () {
@@ -938,6 +921,7 @@
         renderLive();
       });
     }
+    CORE.mountShortcutToggle(doc, $('se-board-toggle') && $('se-board-toggle').parentNode, { toggleId: 'se-board-toggle' });
     $('se-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('se-board-mode');
       $('se-board-toggle').setAttribute('aria-pressed', String(on));
@@ -958,7 +942,8 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('se-board-mode')) { ev.preventDefault(); $('se-board-toggle').click(); return; }
+      if (k === 'escape' && doc.body.classList.contains('se-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'se-board-toggle' }); return; }
+      if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'b') { ev.preventDefault(); $('se-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === ' ' || k === 'enter') {
@@ -1063,24 +1048,11 @@
     }).join('\n');
   }
 
-  function buildDriveFormHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Sentence Building Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Sentence Building Exit Ticket"); }
 
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Sentence Building Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, "Sentence Building Exit Ticket"); }
 
-  function buildLessonBlockHandoffHref(learners) {
-    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
-    return 'packets-lesson-block.html#preset=literacy_k3_20' + (lList.length ? ('&learners=' + encodeURIComponent(lList.join(','))) : '');
-  }
+  function buildLessonBlockHandoffHref(learners, words) { return CORE.buildLessonBlockHandoffHref("literacy_k3_20", learners, words); }
 
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,

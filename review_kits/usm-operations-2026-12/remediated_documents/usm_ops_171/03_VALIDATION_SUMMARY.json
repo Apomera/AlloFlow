@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_171",
+  "title": "USM 2023 Annual Security and Fire Safety Report (Clery Act)",
+  "shortTitle": "USM 2023 Clery Annual Security & Fire Safety Report",
+  "office": "USM Department of Public Safety",
+  "pages": 85,
+  "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2024/10/2023-Annual-Security-and-Fire-Safety-Report.pdf",
+  "generatedAt": "2026-12-19T00:01:02.048Z",
+  "baseline": {
+    "bytes": 2526874,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 10972,
+    "passedRules": 1719,
+    "passedChecks": 12723
+  },
+  "remediated": {
+    "htmlBytes": 22421,
+    "pdfBytes": 305569,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 78355,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 40,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -1643,11 +1643,13 @@
             h('span', { className: 'af-route-state' }, completedRouteSteps + ' / 4')),
           h('div', { className: 'af-route-progress', 'aria-hidden': 'true' },
             h('div', { className: 'af-route-progress-fill', style: { width: (completedRouteSteps * 25) + '%' } })),
-          h('div', { className: 'af-route' },
-            routeCard('01', __alloT('stem.alphaFold.route_launch', 'Launch safely'), __alloT('stem.alphaFold.route_launch_body', 'Use a public, synthetic, or teacher-approved sample—never personal genetic data.'), openedCount > 0, __alloT('stem.alphaFold.route_launch_state', 'Start here')),
-            routeCard('02', __alloT('stem.alphaFold.route_inspect', 'Inspect the model'), __alloT('stem.alphaFold.route_inspect_body', 'Compare folds, domains, surfaces, pLDDT confidence, and PAE uncertainty.'), lookupCount > 0, __alloT('stem.alphaFold.route_inspect_state', 'Observe next')),
-            routeCard('03', __alloT('stem.alphaFold.route_explain', 'Explain cautiously'), __alloT('stem.alphaFold.route_explain_body', 'Connect one visible feature to evidence, uncertainty, and a useful next test.'), guidanceCount > 0, __alloT('stem.alphaFold.route_explain_state', 'Build a claim')),
-            routeCard('04', __alloT('stem.alphaFold.route_package', 'Package the evidence'), __alloT('stem.alphaFold.route_package_body', 'Save the completed cross-scale record as Markdown or JSON so another learner can audit the claim.'), packetRouteComplete, __alloT('stem.alphaFold.route_package_state', 'Record + export')))),
+          h('details', { 'data-alphafold-route': 'true', style: { marginTop: 8 } },
+            h('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 700, listStylePosition: 'inside' } }, __alloT('stem.alphaFold.route_title', 'Your investigation route') + ' (' + completedRouteSteps + ' / 4)'),
+            h('div', { className: 'af-route', style: { marginTop: 8 } },
+              routeCard('01', __alloT('stem.alphaFold.route_launch', 'Launch safely'), __alloT('stem.alphaFold.route_launch_body', 'Use a public, synthetic, or teacher-approved sample—never personal genetic data.'), openedCount > 0, __alloT('stem.alphaFold.route_launch_state', 'Start here')),
+              routeCard('02', __alloT('stem.alphaFold.route_inspect', 'Inspect the model'), __alloT('stem.alphaFold.route_inspect_body', 'Compare folds, domains, surfaces, pLDDT confidence, and PAE uncertainty.'), lookupCount > 0, __alloT('stem.alphaFold.route_inspect_state', 'Observe next')),
+              routeCard('03', __alloT('stem.alphaFold.route_explain', 'Explain cautiously'), __alloT('stem.alphaFold.route_explain_body', 'Connect one visible feature to evidence, uncertainty, and a useful next test.'), guidanceCount > 0, __alloT('stem.alphaFold.route_explain_state', 'Build a claim')),
+              routeCard('04', __alloT('stem.alphaFold.route_package', 'Package the evidence'), __alloT('stem.alphaFold.route_package_body', 'Save the completed cross-scale record as Markdown or JSON so another learner can audit the claim.'), packetRouteComplete, __alloT('stem.alphaFold.route_package_state', 'Record + export'))))),
 
         h('section', { className: 'af-support-grid', 'aria-label': __alloT('stem.alphaFold.support_label', 'Tutorial and classroom data guidance') },
           h('details', { className: 'af-details' },
@@ -1659,11 +1661,14 @@
               h('li', null, __alloT('stem.alphaFold.tutorial_3', 'Use cautious wording: the model suggests evidence, but it is not final proof by itself.')),
               h('li', null, __alloT('stem.alphaFold.tutorial_4', 'Only prepare JSON for public, synthetic, or teacher-approved classroom samples; the explorer does not automatically submit sequences.')))),
           h('aside', { className: 'af-guardrail', 'aria-labelledby': 'af-guardrail-heading' },
-            h('h3', { id: 'af-guardrail-heading' }, __alloT('stem.alphaFold.guardrail_title', 'Classroom data boundary')),
-            h('p', null, __alloT('stem.alphaFold.guardrail1', 'Do not enter sequences from yourself, classmates, family members, patients, private genetic tests, or medical reports.')),
-            h('p', null, aiOn
-              ? __alloT('stem.alphaFold.ai_on', 'AI guidance receives structure metadata, learner context, and student observations or claims—not full protein sequences.')
-              : __alloT('stem.alphaFold.ai_off', 'AI hints are off. The explorer still works with built-in inspection prompts.')))),
+            h('details', { 'data-alphafold-guardrail': 'true' },
+              h('summary', { style: { cursor: 'pointer', fontWeight: 800, listStylePosition: 'inside' } },
+                h('span', { id: 'af-guardrail-heading' }, __alloT('stem.alphaFold.guardrail_title', 'Classroom data boundary'))),
+              h('div', { style: { marginTop: 6 } },
+                h('p', null, __alloT('stem.alphaFold.guardrail1', 'Do not enter sequences from yourself, classmates, family members, patients, private genetic tests, or medical reports.')),
+                h('p', null, aiOn
+                  ? __alloT('stem.alphaFold.ai_on', 'AI guidance receives structure metadata, learner context, and student observations or claims—not full protein sequences.')
+                  : __alloT('stem.alphaFold.ai_off', 'AI hints are off. The explorer still works with built-in inspection prompts.')))))),
 
         // Credit checked 2026-11-24: alphafold.ebi.ac.uk "Developed by" Google DeepMind + EMBL-EBI; github.com/molstar/molstar
         // license "MIT"; EMBL-EBI AlphaFold course: AlphaFold Server is "available for non-commercial use".

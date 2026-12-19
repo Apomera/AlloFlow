@@ -6380,7 +6380,8 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       // Value-before-label infographic lists (e.g. "48.13% White\n30.48% Black") reformatted into
       // label-before-value accessible tables ("White | 48.13%") or kept as value-before-label cards
       // ("6244 Students" followed by another stat) preserve the exact pairing.
-      if (a.rightLabels.get(label) === next || b.rightLabels.get(label) === value) return;
+      var mirrorSwap = a.rightLabels.get(label) === next && b.rightLabels.get(label) === value;
+      if (!mirrorSwap && (a.rightLabels.get(label) === next || b.rightLabels.get(label) === value)) return;
       if (a.rightLabels.get(label) && a.rightLabels.get(label) === b.rightLabels.get(label)) return;
       noteChange(value, next);
     }
@@ -17986,7 +17987,7 @@ var createDocPipeline = function(deps) {
                 const safeRevealPseudoOnly = !ruleHidesContent
                   && !/[|\\]/.test(trimmedSelector)
                   && /:/.test(trimmedSelector)
-                  && !trimmedSelector.replace(/::?(?:focus(?:-visible|-within)?|hover|active|visited|before|after)\b/gi, '').includes(':');
+                  && !trimmedSelector.replace(/::?(?:focus(?:-visible|-within)?|hover|active|visited|before|after|where|is)\b/gi, '').includes(':');
                 if (safeRevealPseudoOnly) continue;
                 // Unknown and dynamic selectors remain uncheckable. Skipping them would
                 // let an unsupported hiding rule silently remove source content.

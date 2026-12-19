@@ -1,0 +1,48 @@
+{
+  "documentTitle": "Transfer Map: SMCC A.S. in Health Science to USM B.S. in Health Sciences, Wellness Track (September 2024)",
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/09/SMCC-AS-Health-Sciences-to-USM-BS-Health-Sciences-Wellness-Track.pdf",
+  "generatedAt": "2026-12-18T21:31:32.785Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 3,
+  "originalPdfBytes": 289740,
+  "remediatedPdfBytes": 150946,
+  "accessibleHtmlBytes": 11945,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 42177,
+      "failedChecks": 13,
+      "passedRules": 1720,
+      "failedRules": 7
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 25019,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "desktop": {
+      "violations": 0,
+      "passes": 35
+    },
+    "mobile320": {
+      "overflowPx": 0,
+      "violations": 0,
+      "passes": 35
+    }
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  }
+}

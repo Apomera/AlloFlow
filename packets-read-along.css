@@ -568,3 +568,19 @@
 .record-for-class .sheet .kicker { display: none; }
 .record-for-class #class-recording p:empty { display: none; }
 .record-for-class #class-recording .row { margin-bottom: 0; }
+
+.ra-quick-recipes { margin: 0.75rem 0 1rem; padding: 0.75rem 0.95rem; border: 1.5px solid var(--line-strong); border-radius: 0.75rem; background: var(--note); }
+.ra-quick-recipes-head { display: block; font-size: 0.9rem; font-weight: 700; color: var(--ink); margin-bottom: 0.5rem; }
+.ra-quick-recipes-grid { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+@media (min-width: 40rem) { .ra-quick-recipes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ra-quick-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 0.18rem; width: 100%; min-height: 2.75rem; padding: 0.6rem 0.8rem; border: 1.5px solid var(--line-strong); border-radius: 0.6rem; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ra-quick-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ra-quick-btn[aria-pressed="true"] { border-color: var(--accent); border-width: 2px; background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.ra-quick-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ra-quick-btn-title { font-size: 0.92rem; font-weight: 700; color: var(--ink); }
+.ra-quick-btn-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+.ra-quick-recipes-status { margin: 0.45rem 0 0; font-size: 0.84rem; }
+@media (forced-colors: active) {
+  .ra-quick-recipes, .ra-quick-btn { border-color: CanvasText; }
+  .ra-quick-btn[aria-pressed="true"] { border: 2px solid Highlight; }
+}

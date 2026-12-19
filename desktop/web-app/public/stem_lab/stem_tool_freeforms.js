@@ -1745,56 +1745,61 @@ window.StemLab = window.StemLab || {
                   return h('button', { type: 'button', key: field + axis + delta, className: mini, 'aria-label': label, title: label,
                     onClick: function() { doPartOp(function(P, r) { return P.nudgePart(r, pi, field, axis, delta); }); } }, label.split(' ')[0]);
                 };
-                return h('div', { className: 'pt-2 border-t border-violet-700/60 space-y-1.5' },
-                  h('div', { className: 'flex items-center justify-between text-xs font-bold text-slate-200' },
+                return h('details', { 'data-freeforms-shape-studio': 'true', className: 'pt-2 border-t border-violet-700/60' },
+                  h('summary', { className: 'cursor-pointer select-none flex items-center justify-between text-xs font-bold text-slate-200 list-none py-1' },
                     h('span', null, '🗿 ' + t('stem.freeforms.studio_label', 'Shape studio')),
-                    parts.length ? h('span', { className: 'text-[0.6875rem] text-amber-200 font-bold' }, parts.length + ' ' + t('stem.freeforms.parts_count', 'parts')) : null
-                  ),
-                  // preset shelf — zero-AI quick starts (same recipes the AI emits)
-                  !parts.length ? h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_presets', 'Preset shapes') },
-                    (P3D.PRESETS || []).slice(0, 8).map(function(ps) {
-                      return h('button', { type: 'button', key: ps.id, className: mini, title: ps.label, 'aria-label': t('stem.freeforms.studio_place_preset', 'Place preset') + ' ' + ps.label,
-                        onClick: function() { var r = P3D.getPreset(ps.id); if (r) { setSelPart(0); applyRecipe(selected.item.id, r, t('stem.freeforms.sr_sculpted', 'Sculpture placed')); } } }, ps.emoji);
-                    })) : null,
-                  // add-a-part row — the hand-building entry point
-                  h('div', { className: 'flex flex-wrap gap-1 items-center', role: 'group', 'aria-label': t('stem.freeforms.studio_add_part', 'Add a part') },
-                    h('span', { className: 'text-xs text-slate-300 font-bold px-1' }, '+'),
-                    (P3D.SHAPES || []).map(function(shp) {
-                      return h('button', { type: 'button', key: shp, className: mini, title: t('stem.freeforms.studio_add', 'Add') + ' ' + shp, 'aria-label': t('stem.freeforms.studio_add', 'Add') + ' ' + shp,
-                        onClick: function() { doPartOp(function(P, r) { var n2 = P.addPart(r, shp); return n2; }); setSelPart(parts.length); } }, SHAPE_ICONS[shp] || shp);
-                    })),
-                  // part list + per-part controls (only when something exists)
-                  parts.length ? h('div', { className: 'space-y-1.5' },
-                    h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_parts', 'Parts') },
-                      parts.map(function(p, i) {
-                        return h('button', { type: 'button', key: i, className: mini + (i === pi ? ' ring-2 ring-violet-400' : ''), 'aria-pressed': i === pi ? 'true' : 'false',
-                          'aria-label': t('stem.freeforms.studio_part', 'Part') + ' ' + (i + 1) + ': ' + p.shape,
-                          style: { borderBottom: '3px solid ' + p.color },
-                          onClick: function() { setSelPart(i); } }, SHAPE_ICONS[p.shape] || p.shape);
-                      })),
-                    h('div', { className: 'grid grid-cols-6 gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_move', 'Move the selected part') },
-                      nudge('position', 0, -0.08, '◀ ' + t('stem.freeforms.studio_left', 'Left')),
-                      nudge('position', 0, 0.08, '▶ ' + t('stem.freeforms.studio_right', 'Right')),
-                      nudge('position', 1, 0.08, '⬆ ' + t('stem.freeforms.studio_up', 'Up')),
-                      nudge('position', 1, -0.08, '⬇ ' + t('stem.freeforms.studio_down', 'Down')),
-                      nudge('position', 2, 0.08, '↗ ' + t('stem.freeforms.studio_closer', 'Closer')),
-                      nudge('position', 2, -0.08, '↙ ' + t('stem.freeforms.studio_farther', 'Farther'))
-                    ),
-                    h('div', { className: 'grid grid-cols-6 gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_shape_tools', 'Shape tools') },
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_bigger', 'Bigger'), 'aria-label': t('stem.freeforms.studio_bigger', 'Bigger'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 1.25); }); } }, '➕'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_smaller', 'Smaller'), 'aria-label': t('stem.freeforms.studio_smaller', 'Smaller'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 0.8); }); } }, '➖'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_spin', 'Spin'), 'aria-label': t('stem.freeforms.studio_spin', 'Spin'), onClick: function() { doPartOp(function(P, r) { return P.nudgePart(r, pi, 'rotation', 1, 30); }); } }, '🔄'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_recolor', 'Change color'), 'aria-label': t('stem.freeforms.studio_recolor', 'Change color'), onClick: function() { doPartOp(function(P, r) { return P.recolorPart(r, pi); }); } }, '🎨'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_duplicate', 'Duplicate'), 'aria-label': t('stem.freeforms.studio_duplicate', 'Duplicate'), onClick: function() { doPartOp(function(P, r) { return P.duplicatePart(r, pi); }); } }, '⧉'),
-                      h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_remove_part', 'Remove part'), 'aria-label': t('stem.freeforms.studio_remove_part', 'Remove part'), onClick: function() { doPartOp(function(P, r) { return P.removePart(r, pi); }); setSelPart(Math.max(0, pi - 1)); } }, '✕')
+                    h('span', { className: 'flex items-center gap-2' },
+                      parts.length ? h('span', { className: 'text-[0.6875rem] text-amber-200 font-bold' }, parts.length + ' ' + t('stem.freeforms.parts_count', 'parts')) : null,
+                      h('span', { className: 'text-slate-300' }, '▾')
                     )
-                  ) : null,
-                  // AI describe row — optional, same recipe format
-                  hasAI ? h('div', { className: 'flex gap-1.5 pt-1' },
-                    h('input', { id: 'ff-sculpt', value: sculptText, onChange: function(e) { setSculptText(e.target.value); }, placeholder: t('stem.freeforms.sculpt_label', 'Or describe it…') + ' ' + selected.item.text, 'aria-label': t('stem.freeforms.sculpt_label', 'Or describe it…'), className: 'flex-1 min-w-0 bg-slate-900 border border-slate-500 rounded-lg px-2 py-1.5 text-xs text-slate-100' }),
-                    h('button', { type: 'button', className: BTN_HOT, onClick: doSculpt, disabled: sculptBusy, 'aria-busy': sculptBusy ? 'true' : 'false' }, sculptBusy ? '…' : '✨ ' + t('stem.freeforms.sculpt', 'Sculpt'))
-                  ) : null,
-                  parts.length ? h('button', { type: 'button', className: BTN_GHOST + ' w-full', onClick: doClearArt }, t('stem.freeforms.clear_art', 'Remove sculpture')) : null
+                  ),
+                  h('div', { className: 'mt-2 space-y-1.5' },
+                    // preset shelf — zero-AI quick starts (same recipes the AI emits)
+                    !parts.length ? h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_presets', 'Preset shapes') },
+                      (P3D.PRESETS || []).slice(0, 8).map(function(ps) {
+                        return h('button', { type: 'button', key: ps.id, className: mini, title: ps.label, 'aria-label': t('stem.freeforms.studio_place_preset', 'Place preset') + ' ' + ps.label,
+                          onClick: function() { var r = P3D.getPreset(ps.id); if (r) { setSelPart(0); applyRecipe(selected.item.id, r, t('stem.freeforms.sr_sculpted', 'Sculpture placed')); } } }, ps.emoji);
+                      })) : null,
+                    // add-a-part row — the hand-building entry point
+                    h('div', { className: 'flex flex-wrap gap-1 items-center', role: 'group', 'aria-label': t('stem.freeforms.studio_add_part', 'Add a part') },
+                      h('span', { className: 'text-xs text-slate-300 font-bold px-1' }, '+'),
+                      (P3D.SHAPES || []).map(function(shp) {
+                        return h('button', { type: 'button', key: shp, className: mini, title: t('stem.freeforms.studio_add', 'Add') + ' ' + shp, 'aria-label': t('stem.freeforms.studio_add', 'Add') + ' ' + shp,
+                          onClick: function() { doPartOp(function(P, r) { var n2 = P.addPart(r, shp); return n2; }); setSelPart(parts.length); } }, SHAPE_ICONS[shp] || shp);
+                      })),
+                    // part list + per-part controls (only when something exists)
+                    parts.length ? h('div', { className: 'space-y-1.5' },
+                      h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_parts', 'Parts') },
+                        parts.map(function(p, i) {
+                          return h('button', { type: 'button', key: i, className: mini + (i === pi ? ' ring-2 ring-violet-400' : ''), 'aria-pressed': i === pi ? 'true' : 'false',
+                            'aria-label': t('stem.freeforms.studio_part', 'Part') + ' ' + (i + 1) + ': ' + p.shape,
+                            style: { borderBottom: '3px solid ' + p.color },
+                            onClick: function() { setSelPart(i); } }, SHAPE_ICONS[p.shape] || p.shape);
+                        })),
+                      h('div', { className: 'grid grid-cols-6 gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_move', 'Move the selected part') },
+                        nudge('position', 0, -0.08, '◀ ' + t('stem.freeforms.studio_left', 'Left')),
+                        nudge('position', 0, 0.08, '▶ ' + t('stem.freeforms.studio_right', 'Right')),
+                        nudge('position', 1, 0.08, '⬆ ' + t('stem.freeforms.studio_up', 'Up')),
+                        nudge('position', 1, -0.08, '⬇ ' + t('stem.freeforms.studio_down', 'Down')),
+                        nudge('position', 2, 0.08, '↗ ' + t('stem.freeforms.studio_closer', 'Closer')),
+                        nudge('position', 2, -0.08, '↙ ' + t('stem.freeforms.studio_farther', 'Farther'))
+                      ),
+                      h('div', { className: 'grid grid-cols-6 gap-1', role: 'group', 'aria-label': t('stem.freeforms.studio_shape_tools', 'Shape tools') },
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_bigger', 'Bigger'), 'aria-label': t('stem.freeforms.studio_bigger', 'Bigger'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 1.25); }); } }, '➕'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_smaller', 'Smaller'), 'aria-label': t('stem.freeforms.studio_smaller', 'Smaller'), onClick: function() { doPartOp(function(P, r) { return P.scalePart(r, pi, 0.8); }); } }, '➖'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_spin', 'Spin'), 'aria-label': t('stem.freeforms.studio_spin', 'Spin'), onClick: function() { doPartOp(function(P, r) { return P.nudgePart(r, pi, 'rotation', 1, 30); }); } }, '🔄'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_recolor', 'Change color'), 'aria-label': t('stem.freeforms.studio_recolor', 'Change color'), onClick: function() { doPartOp(function(P, r) { return P.recolorPart(r, pi); }); } }, '🎨'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_duplicate', 'Duplicate'), 'aria-label': t('stem.freeforms.studio_duplicate', 'Duplicate'), onClick: function() { doPartOp(function(P, r) { return P.duplicatePart(r, pi); }); } }, '⧉'),
+                        h('button', { type: 'button', className: mini, title: t('stem.freeforms.studio_remove_part', 'Remove part'), 'aria-label': t('stem.freeforms.studio_remove_part', 'Remove part'), onClick: function() { doPartOp(function(P, r) { return P.removePart(r, pi); }); setSelPart(Math.max(0, pi - 1)); } }, '✕')
+                      )
+                    ) : null,
+                    // AI describe row — optional, same recipe format
+                    hasAI ? h('div', { className: 'flex gap-1.5 pt-1' },
+                      h('input', { id: 'ff-sculpt', value: sculptText, onChange: function(e) { setSculptText(e.target.value); }, placeholder: t('stem.freeforms.sculpt_label', 'Or describe it…') + ' ' + selected.item.text, 'aria-label': t('stem.freeforms.sculpt_label', 'Or describe it…'), className: 'flex-1 min-w-0 bg-slate-900 border border-slate-500 rounded-lg px-2 py-1.5 text-xs text-slate-100' }),
+                      h('button', { type: 'button', className: BTN_HOT, onClick: doSculpt, disabled: sculptBusy, 'aria-busy': sculptBusy ? 'true' : 'false' }, sculptBusy ? '…' : '✨ ' + t('stem.freeforms.sculpt', 'Sculpt'))
+                    ) : null,
+                    parts.length ? h('button', { type: 'button', className: BTN_GHOST + ' w-full', onClick: doClearArt }, t('stem.freeforms.clear_art', 'Remove sculpture')) : null
+                  )
                 );
               })()
             ) : null

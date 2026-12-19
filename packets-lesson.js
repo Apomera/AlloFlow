@@ -139,7 +139,8 @@
           try {
             activeFragment = entry.fragment;
             const opened = await w.AlloPacketClassMailbox.open(entry.fragment);
-            play(render({ ...opened.lesson }, opened.submit), opened.lesson, opened.submitLite);
+            const html = await render({ ...opened.lesson }, opened.submit);
+            play(html, opened.lesson, opened.submitLite);
           } catch (err) {
             picker.hidden = false;
             $('status').textContent = 'Pick your code name to open your lesson.';

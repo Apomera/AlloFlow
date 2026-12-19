@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_193",
+  "title": "USM School of Business CIR Appendix 2014-2019 (Appendices 1 through 16)",
+  "shortTitle": "USM School of Business CIR Appendix (2014-2019)",
+  "office": "USM School of Business (AACSB Accreditation)",
+  "pages": 84,
+  "sourceUrl": "https://usm.maine.edu/school-business/wp-content/uploads/sites/187/2022/09/USM-CIR-Appendix-2019.pdf",
+  "generatedAt": "2026-12-19T00:20:10.077Z",
+  "baseline": {
+    "bytes": 1587033,
+    "compliant": false,
+    "failedRules": 17,
+    "failedChecks": 488,
+    "passedRules": 1710,
+    "passedChecks": 789691
+  },
+  "remediated": {
+    "htmlBytes": 11174,
+    "pdfBytes": 153709,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 26027,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 39,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_143",
+  "title": "Minor Consent for Health Treatment Form (Written and Oral)",
+  "shortTitle": "Minor Consent for Treatment Form",
+  "office": "USM University Health & Counseling Services",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/health-services/wp-content/uploads/sites/448/2023/08/Minor-Consent-Form-interactive.pdf",
+  "generatedAt": "2026-12-18T23:28:30.902Z",
+  "baseline": {
+    "bytes": 125057,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 56,
+    "passedRules": 1718,
+    "passedChecks": 3798
+  },
+  "remediated": {
+    "htmlBytes": 6806,
+    "pdfBytes": 82375,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 11593,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 38,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

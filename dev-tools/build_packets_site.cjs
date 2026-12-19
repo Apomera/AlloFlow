@@ -75,6 +75,7 @@ const RUNTIME = [
   { from: 'packets-sel.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-sound-check.js', how: 'adds a script (Word worksheet export and on-demand prompt recordings)', files: ['packets_docx.js', 'packets_sound_check_audio.js'] },
   { from: 'packets-stem-lab.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_stem_lab.js'] },
+  { from: 'packets_di_audio_refresher.js', how: 'adds a script (lazy DI audio shard index on demand)', files: ['packets_di_audio_shards/index.js'] },
 ];
 // Lists the pages read, and the files they name.
 const INDEXES = [
@@ -85,6 +86,7 @@ const INDEXES = [
   { from: 'reading_symbols_ext_en.js', how: 'more picture shards ("url"), fetched through its fetchFn', kind: 'url-list' },
   { from: 'packets_voice_engine.js', list: 'engine_runtime_integrity.json', graph: 'piper', how: 'verified Piper runtime for non-English Read-along recordings', kind: 'runtime-graph' },
   { from: 'packets_voice_engine.js', list: 'engine_runtime_integrity.json', graph: 'kokoro', how: 'the checked voice runtime (graph "kokoro") that kokoro_tts_loader.js starts with __alloCreateVerifiedWorker; fetched from this site first (runtime_graph_delivery_policy.js)', kind: 'runtime-graph' },
+  { from: 'packets_di_audio_shards/index.js', how: 'lazy per-studio DI audio shards ("url" in its shard list), loaded on first audio click by packets_di_audio_refresher.js', kind: 'url-list' },
 ];
 // Quoted addresses of files in this repository that a copied script names but the Packets pages never load.
 const NOT_LOADED = {
@@ -295,9 +297,9 @@ function headersText(pages) {
     '/runtime_assets/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '/*.js',
-    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '  Cache-Control: public, max-age=0, must-revalidate',
     '/*.css',
-    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '  Cache-Control: public, max-age=0, must-revalidate',
     '/audio_bank/*',
     '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
     '/audio_bank*.json',

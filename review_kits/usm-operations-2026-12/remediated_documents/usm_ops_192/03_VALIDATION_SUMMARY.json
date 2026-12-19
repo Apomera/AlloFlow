@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_192",
+  "title": "USM School of Business Continuous Improvement Review (CIR) Report 2014-2019",
+  "shortTitle": "USM School of Business CIR Report (2014-2019)",
+  "office": "USM School of Business (AACSB Accreditation)",
+  "pages": 52,
+  "sourceUrl": "https://usm.maine.edu/school-business/wp-content/uploads/sites/187/2022/09/USM-CIR-Report-2019.pdf",
+  "generatedAt": "2026-12-19T00:19:13.861Z",
+  "baseline": {
+    "bytes": 1171171,
+    "compliant": false,
+    "failedRules": 12,
+    "failedChecks": 511,
+    "passedRules": 1715,
+    "passedChecks": 363063
+  },
+  "remediated": {
+    "htmlBytes": 13176,
+    "pdfBytes": 145555,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 24900,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 39,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

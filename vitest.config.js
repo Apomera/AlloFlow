@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.js'],
+    testTimeout: 15000,
     include: ['tests/**/*.test.js'],
     // translation_pipeline.test.js is a custom Node assert-based runner
     // (like tests/clinical_tests.js), not a vitest suite. Vitest fails

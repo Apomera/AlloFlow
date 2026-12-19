@@ -111,7 +111,7 @@ describe('Sprint 15: Spelling & Sound-Box Dictation Studio, Fluency->Vocab/Spell
     w.TextDecoder = TextDecoder;
 
     const ctx = dom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_spelling_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_spelling_teach_studio.js']) {
       vm.runInContext(read(s), ctx, { filename: s });
     }
 
@@ -151,7 +151,7 @@ describe('Sprint 15: Spelling & Sound-Box Dictation Studio, Fluency->Vocab/Spell
     });
     openWindows.push(fDom.window);
     const fCtx = fDom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_fluency_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_fluency_teach_studio.js']) {
       vm.runInContext(read(s), fCtx, { filename: s });
     }
     const fd = fDom.window.document;
@@ -173,7 +173,7 @@ describe('Sprint 15: Spelling & Sound-Box Dictation Studio, Fluency->Vocab/Spell
     });
     openWindows.push(vDom.window);
     const vCtx = vDom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_vocab_bank_en.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_vocab_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_vocab_bank_en.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_vocab_teach_studio.js']) {
       vm.runInContext(read(s), vCtx, { filename: s });
     }
     expect(vDom.window.document.getElementById('vt-words').value).toContain('marsh\nripple');
@@ -187,7 +187,7 @@ describe('Sprint 15: Spelling & Sound-Box Dictation Studio, Fluency->Vocab/Spell
     });
     openWindows.push(sDom.window);
     const sCtx = sDom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_spelling_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_spelling_teach_studio.js']) {
       vm.runInContext(read(s), sCtx, { filename: s });
     }
     const stVal = sDom.window.document.getElementById('st-words').value;

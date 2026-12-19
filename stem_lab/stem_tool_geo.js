@@ -6098,23 +6098,36 @@ type: 'button',
               );
             })(),
 
-            // ── Badge shelf ──
-            React.createElement('div', { className: 'px-4 py-2 border-t border-slate-100 flex flex-wrap gap-1 items-center' },
-              React.createElement('span', { className: 'text-[0.6875rem] text-slate-600 mr-1' }, 'Badges:'),
-              GEO_BADGES.map(function(b) {
-                var badgeEarned = !!GEO_ENGINE.safeGet(geoBadges, b.id, false);
-                return React.createElement('span', {
-                  key: b.id,
-                  title: b.name + ' \u2014 ' + b.desc,
-                  role: 'img',
-                  'aria-label': (badgeEarned
-                    ? t('stem.geo.badge_earned_aria', 'Earned: {name} \u2014 {desc}')
-                    : t('stem.geo.badge_locked_aria', 'Locked: {name} \u2014 {desc}')
-                  ).replace('{name}', b.name).replace('{desc}', b.desc),
-                  className: 'text-sm ' + (badgeEarned ? '' : 'grayscale opacity-30')
-                }, b.icon);
-              })
-            ),
+            // ── Badge shelf (progressive disclosure) ──
+            (function () {
+              var earnedCount = GEO_BADGES.filter(function(b) { return !!GEO_ENGINE.safeGet(geoBadges, b.id, false); }).length;
+              return React.createElement('details', {
+                'data-geo-badge-shelf': 'true',
+                className: 'px-4 py-2 border-t border-slate-100'
+              },
+                React.createElement('summary', {
+                  className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-[0.6875rem] font-bold text-slate-600 list-none'
+                },
+                  React.createElement('span', null, '\uD83C\uDFC5 Badges (' + earnedCount + '/' + GEO_BADGES.length + ')'),
+                  React.createElement('span', { className: 'text-teal-700' }, 'View badges \u25BE')
+                ),
+                React.createElement('div', { className: 'mt-2 flex flex-wrap gap-1.5 items-center' },
+                  GEO_BADGES.map(function(b) {
+                    var badgeEarned = !!GEO_ENGINE.safeGet(geoBadges, b.id, false);
+                    return React.createElement('span', {
+                      key: b.id,
+                      title: b.name + ' \u2014 ' + b.desc,
+                      role: 'img',
+                      'aria-label': (badgeEarned
+                        ? t('stem.geo.badge_earned_aria', 'Earned: {name} \u2014 {desc}')
+                        : t('stem.geo.badge_locked_aria', 'Locked: {name} \u2014 {desc}')
+                      ).replace('{name}', b.name).replace('{desc}', b.desc),
+                      className: 'text-sm ' + (badgeEarned ? '' : 'grayscale opacity-30')
+                    }, b.icon);
+                  })
+                )
+              );
+            })(),
 
             // ── Per-continent progress panel (collapsible) ──
             (function() {

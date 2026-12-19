@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_152",
+  "title": "MSW Curriculum Guide: Four-Year Standard Cohort",
+  "shortTitle": "Four-Year Standard MSW Cohort Curriculum Guide (2025)",
+  "office": "School of Social Work",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2025/07/Four-Year-Standard-MSW-Cohort-Curriculum-Guide-1.pdf",
+  "generatedAt": "2026-12-18T23:25:33.776Z",
+  "baseline": {
+    "bytes": 155078,
+    "compliant": false,
+    "failedRules": 4,
+    "failedChecks": 103,
+    "passedRules": 1723,
+    "passedChecks": 13321
+  },
+  "remediated": {
+    "htmlBytes": 9421,
+    "pdfBytes": 94287,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 16424,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

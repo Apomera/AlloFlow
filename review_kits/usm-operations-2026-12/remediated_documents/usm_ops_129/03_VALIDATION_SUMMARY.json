@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_129",
+  "title": "Transfer Map: SMCC AS in Respiratory Therapy to USM BS in Health Sciences",
+  "shortTitle": "SMCC AS Respiratory Therapy to USM BS Health Sciences Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2023/10/Transfer-Map-SMCC-AS-Respiratory-Therapy-to-USM-BS-Health-Sciences.pdf",
+  "generatedAt": "2026-12-18T23:02:50.629Z",
+  "baseline": {
+    "bytes": 295194,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 14,
+    "passedRules": 1720,
+    "passedChecks": 45760
+  },
+  "remediated": {
+    "htmlBytes": 13847,
+    "pdfBytes": 182293,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 42631,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 21,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 22,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_117",
+  "title": "Active Shooter: How to Respond (DHS Handbook)",
+  "shortTitle": "DHS Active Shooter: How to Respond",
+  "office": "USM Department of Public Safety (DHS Reference)",
+  "pages": 20,
+  "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2023/06/DHS_ActiveShooterBook.pdf",
+  "generatedAt": "2026-12-18T23:07:57.238Z",
+  "baseline": {
+    "bytes": 4308369,
+    "compliant": false,
+    "failedRules": 23,
+    "failedChecks": 537,
+    "passedRules": 1704,
+    "passedChecks": 34241
+  },
+  "remediated": {
+    "htmlBytes": 22479,
+    "pdfBytes": 266639,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 50676,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 39,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

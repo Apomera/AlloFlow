@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_76",
+  "title": "Maine Engineering Pathways Program: UMA to USM BS in Electrical Engineering",
+  "shortTitle": "MEEP Prescribed Schedule: UMA to USM BS Electrical Engineering",
+  "office": "USM Transfer & Articulation / Maine Engineering Pathways Program",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2022/10/UMA-to-USM-Electrical-Engineering.pdf",
+  "generatedAt": "2026-12-18T21:22:08.171Z",
+  "baseline": {
+    "bytes": 563399,
+    "compliant": false,
+    "failedRules": 10,
+    "failedChecks": 79,
+    "passedRules": 1717,
+    "passedChecks": 27661
+  },
+  "remediated": {
+    "htmlBytes": 12226,
+    "pdfBytes": 132997,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 27382,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 20,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

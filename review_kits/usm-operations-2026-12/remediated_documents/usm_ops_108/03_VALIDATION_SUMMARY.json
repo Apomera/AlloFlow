@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_108",
+  "title": "USM-Portland Transportation Demand Management (TDM) Plan (Revised January 20, 2023)",
+  "shortTitle": "USM-Portland Transportation Demand Management (TDM) Plan (52 pp.)",
+  "office": "Office of Sustainability / Parking and Transportation Services",
+  "pages": 52,
+  "sourceUrl": "https://usm.maine.edu/sustainability/wp-content/uploads/sites/436/2023/03/TDM-Plan-Revised-1-20-2023.FINAL_.lf_.pdf",
+  "generatedAt": "2026-12-18T21:33:10.786Z",
+  "baseline": {
+    "bytes": 2129737,
+    "compliant": false,
+    "failedRules": 11,
+    "failedChecks": 224,
+    "passedRules": 1716,
+    "passedChecks": 174822
+  },
+  "remediated": {
+    "htmlBytes": 28404,
+    "pdfBytes": 275300,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 76402,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 21,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

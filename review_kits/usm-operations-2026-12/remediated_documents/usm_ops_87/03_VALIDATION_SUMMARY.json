@@ -1,0 +1,48 @@
+{
+  "documentTitle": "Transfer Map: SMCC A.S. in Health Science to USM B.S. in Health Sciences, Health Care Administration Track (September 2024)",
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/09/SMCC-AS-Health-Sciences-to-USM-BS-Health-Sciences-Health-Care-Administration-Track.pdf",
+  "generatedAt": "2026-12-18T21:31:11.667Z",
+  "unsignedReviewDraft": true,
+  "originalPages": 3,
+  "originalPdfBytes": 299705,
+  "remediatedPdfBytes": 155324,
+  "accessibleHtmlBytes": 12535,
+  "verapdfPdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "passedChecks": 43957,
+      "failedChecks": 14,
+      "passedRules": 1720,
+      "failedRules": 7
+    },
+    "after": {
+      "isCompliant": true,
+      "passedChecks": 27029,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0
+    }
+  },
+  "axeCoreWcag22AA": {
+    "desktop": {
+      "violations": 0,
+      "passes": 35
+    },
+    "mobile320": {
+      "overflowPx": 0,
+      "violations": 0,
+      "passes": 35
+    }
+  },
+  "stage1Qa": {
+    "overallStatus": "clean_for_human_qa",
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  },
+  "stage2SpeechDryRun": {
+    "failCount": 0,
+    "warnCount": 0,
+    "codes": []
+  }
+}

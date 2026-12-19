@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_205",
+  "title": "Sample Presentation Formats for Student Evaluations of Teaching",
+  "office": "University of Maine System Academic Affairs / Faculty Governance",
+  "pages": 4,
+  "sourceUrl": "https://www.maine.edu/students/wp-content/uploads/sites/26/2019/12/SampleStudentEvaluationForms-1.pdf",
+  "source_url": "https://www.maine.edu/students/wp-content/uploads/sites/26/2019/12/SampleStudentEvaluationForms-1.pdf",
+  "baseline_failed": 10,
+  "rebuild_failed": 0,
+  "rebuild_passed": 32289,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T01:05:17.330Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 25892,
+    "failedChecks": 10,
+    "passedRules": 1719,
+    "failedRules": 8
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 32289,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 42,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 42,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

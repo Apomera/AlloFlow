@@ -84,8 +84,77 @@
     }
   }
 
+  var SHARD_INDEX_URL = 'packets_di_audio_shards/index.js';
+  var SAFE_SHARD_URL_RE = /^packets_di_audio_shards\/[a-z0-9_-]+\.js$/;
+  var shardIndexPromise = null;
+  var shardPromises = Object.create(null);
+  var loadedShards = Object.create(null);
+  var pendingPlayToken = 0;
+
+  function loadLocalScript(src, doc) {
+    var d = doc || (root && root.document);
+    if (!d || typeof d.createElement !== 'function') return Promise.resolve(false);
+    var head = d.head || d.documentElement || d.body;
+    if (!head || typeof head.appendChild !== 'function') return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var el = d.createElement('script');
+      el.src = src;
+      el.async = true;
+      el.onload = function () { resolve(true); };
+      el.onerror = function () {
+        if (el.parentNode) { try { el.parentNode.removeChild(el); } catch (_) {} }
+        resolve(false);
+      };
+      head.appendChild(el);
+    });
+  }
+
+  function ensureShardIndex(doc) {
+    if (root && root.AlloPacketDiAudioShardIndex && Array.isArray(root.AlloPacketDiAudioShardIndex.shards)) {
+      return Promise.resolve(root.AlloPacketDiAudioShardIndex);
+    }
+    if (shardIndexPromise) return shardIndexPromise;
+    shardIndexPromise = loadLocalScript(SHARD_INDEX_URL, doc).then(function (ok) {
+      if (ok && root && root.AlloPacketDiAudioShardIndex && Array.isArray(root.AlloPacketDiAudioShardIndex.shards)) {
+        return root.AlloPacketDiAudioShardIndex;
+      }
+      shardIndexPromise = null;
+      return null;
+    });
+    return shardIndexPromise;
+  }
+
+  function ensureShard(shardId, doc) {
+    var sid = String(shardId || '').trim();
+    if (!/^[a-z0-9_-]+$/.test(sid) || sid === '__proto__' || sid === 'constructor' || sid === 'prototype') return Promise.resolve(getRecordedBank());
+    if (loadedShards[sid]) return Promise.resolve(getRecordedBank());
+    if (shardPromises[sid]) return shardPromises[sid];
+    var p = ensureShardIndex(doc).then(function (idx) {
+      if (!idx || !Array.isArray(idx.shards)) return getRecordedBank();
+      var entry = null;
+      for (var i = 0; i < idx.shards.length; i++) {
+        if (idx.shards[i] && idx.shards[i].id === sid) { entry = idx.shards[i]; break; }
+      }
+      if (!entry || typeof entry.url !== 'string' || !SAFE_SHARD_URL_RE.test(entry.url)) return getRecordedBank();
+      return loadLocalScript(entry.url, doc).then(function (ok) {
+        if (ok) loadedShards[sid] = true;
+        else delete shardPromises[sid];
+        return getRecordedBank();
+      });
+    });
+    shardPromises[sid] = p;
+    return p;
+  }
+
   function getRecordedBank() {
-    return (root && root.AlloPacketDiAudioBank) || { words: {}, directions: {} };
+    return (root && root.AlloPacketDiAudioBank) || { words: {}, directions: {}, textIndex: {} };
+  }
+
+  function hasLoadedClip(kind, key) {
+    var bank = getRecordedBank();
+    var bucket = kind === 'word' ? bank.words : bank.directions;
+    var k = String(key || '').toLowerCase().trim();
+    return !!(bucket && typeof bucket[k] === 'string' && bucket[k].indexOf('data:audio/') === 0);
   }
 
   function speakOrPlayRecorded(kind, key, fallbackText, opts) {
@@ -364,14 +433,42 @@
         dirBtn.addEventListener('click', function () {
           var promptEl = d.getElementById('wc-prompt');
           var diffEl = d.getElementById('wc-diff-banner');
-          var text = (promptEl ? promptEl.textContent : '') + ' ' + (diffEl && !diffEl.hidden ? diffEl.textContent : '');
-          speakOrPlayRecorded('direction', 'di_chain_swap', text.trim(), { rate: slow ? 0.75 : 1.0 });
+          var text = ((promptEl ? promptEl.textContent : '') + ' ' + (diffEl && !diffEl.hidden ? diffEl.textContent : '')).trim();
+          var opts = { rate: slow ? 0.75 : 1.0 };
+          if (hasLoadedClip('direction', 'di_chain_swap')) {
+            speakOrPlayRecorded('direction', 'di_chain_swap', text, opts);
+            return;
+          }
+          var token = ++pendingPlayToken;
+          ensureShardIndex(d).then(function (idx) {
+            if (token !== pendingPlayToken) return;
+            var sid = (idx && idx.directionToShard && idx.directionToShard.di_chain_swap) || 'chain';
+            return ensureShard(sid, d).then(function () {
+              if (token !== pendingPlayToken) return;
+              speakOrPlayRecorded('direction', 'di_chain_swap', text, opts);
+            });
+          });
         });
       }
       if (wordBtn) {
         wordBtn.addEventListener('click', function () {
           var w = activeWordText();
-          if (w) speakOrPlayRecorded('word', w.toLowerCase(), w, { rate: slow ? 0.75 : 1.0 });
+          if (!w) return;
+          var lw = w.toLowerCase();
+          var opts = { rate: slow ? 0.75 : 1.0 };
+          if (hasLoadedClip('word', lw)) {
+            speakOrPlayRecorded('word', lw, w, opts);
+            return;
+          }
+          var token = ++pendingPlayToken;
+          ensureShardIndex(d).then(function (idx) {
+            if (token !== pendingPlayToken) return;
+            var sid = (idx && idx.wordToShard && idx.wordToShard[lw]) || 'chain';
+            return ensureShard(sid, d).then(function () {
+              if (token !== pendingPlayToken) return;
+              speakOrPlayRecorded('word', lw, w, opts);
+            });
+          });
         });
       }
       if (soundsBtn) {
@@ -414,24 +511,48 @@
           : String((wordsInput && wordsInput.value) || '').split(/[\r\n,;->]+/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
         if (words.length < 2) words = ['cat', 'chat', 'chap', 'chip', 'ship'];
         var title = (presetSel && presetSel.options && presetSel.selectedIndex >= 0 && presetSel.options[presetSel.selectedIndex].text) || 'Word Chaining Practice';
-        var html = buildStudentChainRefresherHtml({
-          title: title,
-          words: words,
-          includeModel: true,
-          homeLang: langSel ? langSel.value : ''
-        });
-        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-        var url = URL.createObjectURL(blob);
-        var a = d.createElement('a');
-        a.href = url;
-        a.download = 'word-chain-student-refresher.html';
-        a.hidden = true;
-        d.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 30000);
-        var status = d.getElementById('wc-setup-status');
-        if (status) status.textContent = 'Downloaded offline student refresher + practice file (word-chain-student-refresher.html).';
+        var homeLang = langSel ? langSel.value : '';
+        function finishExport() {
+          var html = buildStudentChainRefresherHtml({
+            title: title,
+            words: words,
+            includeModel: true,
+            homeLang: homeLang
+          });
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = d.createElement('a');
+          a.href = url;
+          a.download = 'word-chain-student-refresher.html';
+          a.hidden = true;
+          d.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 30000);
+          var status = d.getElementById('wc-setup-status');
+          if (status) status.textContent = 'Downloaded offline student refresher + practice file (word-chain-student-refresher.html).';
+        }
+        var requiredDirKeys = ['di_model_intro', 'di_chain_swap', 'di_chain_blend', 'di_chain_retry'];
+        var allReady = requiredDirKeys.every(function (k) { return hasLoadedClip('direction', k); })
+          && words.every(function (w) { return hasLoadedClip('word', String(w || '').toLowerCase()); });
+        if (allReady) {
+          finishExport();
+          return;
+        }
+        ensureShardIndex(d).then(function (idx) {
+          var needed = Object.create(null);
+          needed.chain = true;
+          if (idx) {
+            requiredDirKeys.forEach(function (k) {
+              if (idx.directionToShard && idx.directionToShard[k]) needed[idx.directionToShard[k]] = true;
+            });
+            words.forEach(function (w) {
+              var lw = String(w || '').toLowerCase();
+              if (idx.wordToShard && idx.wordToShard[lw]) needed[idx.wordToShard[lw]] = true;
+            });
+          }
+          return Promise.all(Object.keys(needed).map(function (sid) { return ensureShard(sid, d); }));
+        }).then(finishExport, finishExport);
       });
     }
   }
@@ -471,6 +592,35 @@
     return uris;
   }
 
+  function findShardIdsForTexts(texts, index) {
+    if (!index) return [];
+    var idx = index.textIndex || {};
+    var wordMap = index.wordToShard || {};
+    var idxKeys = Object.keys(idx);
+    var seen = Object.create(null);
+    var out = [];
+    function add(sid) {
+      if (sid && !seen[sid] && sid !== '__proto__' && sid !== 'constructor' && sid !== 'prototype') {
+        seen[sid] = true;
+        out.push(sid);
+      }
+    }
+    (texts || []).forEach(function (raw) {
+      var n = normLookup(raw);
+      if (!n) return;
+      if (idx[n] && idx[n].shard) { add(idx[n].shard); return; }
+      if (wordMap[n]) { add(wordMap[n]); return; }
+      for (var i = 0; i < idxKeys.length; i++) {
+        var k = idxKeys[i];
+        if (k.length >= 16 && (n.indexOf(k) >= 0 || k.indexOf(n) >= 0)) {
+          if (idx[k] && idx[k].shard) add(idx[k].shard);
+          return;
+        }
+      }
+    });
+    return out;
+  }
+
   function playRecordedSequence(uris, rate, onDone) {
     if (!uris || !uris.length) { if (onDone) onDone(); return false; }
     var i = 0;
@@ -490,7 +640,8 @@
       if (!btn || btn.dataset.diBankWired === '1') return;
       btn.dataset.diBankWired = '1';
       btn.addEventListener('click', function (ev) {
-        if (btn.getAttribute('aria-pressed') === 'true' && activeAudioEl) {
+        if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0)) {
+          pendingPlayToken++;
           stopAudio();
           btn.setAttribute('aria-pressed', 'false');
           ev.stopImmediatePropagation();
@@ -502,10 +653,65 @@
           return el && !el.hidden ? String(el.textContent || '').trim() : '';
         }).filter(Boolean);
         var uris = findRecordedClipsForTexts(texts);
-        if (!uris.length) return; // fall back to built-in local device speechSynthesis
+        if (uris.length) {
+          ev.stopImmediatePropagation();
+          btn.setAttribute('aria-pressed', 'true');
+          playRecordedSequence(uris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
+          return;
+        }
+        var preloadedIdx = root && root.AlloPacketDiAudioShardIndex && Array.isArray(root.AlloPacketDiAudioShardIndex.shards)
+          ? root.AlloPacketDiAudioShardIndex
+          : null;
+        if (preloadedIdx) {
+          var matchIds = findShardIdsForTexts(texts, preloadedIdx);
+          if (!matchIds.length) return; // no matching recorded clip: let built-in studio local voice run
+          ev.stopImmediatePropagation();
+          btn.setAttribute('aria-pressed', 'true');
+          var token1 = ++pendingPlayToken;
+          Promise.all(matchIds.map(function (sid) { return ensureShard(sid, d); })).then(function () {
+            if (token1 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+            var loadedUris = findRecordedClipsForTexts(texts);
+            if (loadedUris.length) {
+              playRecordedSequence(loadedUris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
+            } else {
+              var spoke = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+              if (!spoke) btn.setAttribute('aria-pressed', 'false');
+            }
+          }, function () {
+            if (token1 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+            var spoke = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+            if (!spoke) btn.setAttribute('aria-pressed', 'false');
+          });
+          return;
+        }
+        // Shard index not yet loaded: intercept to avoid double-speaking, lazy-load index + matching shard(s),
+        // and fall back cleanly to local device speech if no clip matches or loading fails.
         ev.stopImmediatePropagation();
         btn.setAttribute('aria-pressed', 'true');
-        playRecordedSequence(uris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
+        var token2 = ++pendingPlayToken;
+        ensureShardIndex(d).then(function (idx) {
+          if (token2 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+          var sids = findShardIdsForTexts(texts, idx);
+          if (!sids.length) {
+            var spokeNoMatch = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+            if (!spokeNoMatch) btn.setAttribute('aria-pressed', 'false');
+            return;
+          }
+          return Promise.all(sids.map(function (sid) { return ensureShard(sid, d); })).then(function () {
+            if (token2 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+            var loadedUris = findRecordedClipsForTexts(texts);
+            if (loadedUris.length) {
+              playRecordedSequence(loadedUris, 1.0, function () { btn.setAttribute('aria-pressed', 'false'); });
+            } else {
+              var spokeFallback = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+              if (!spokeFallback) btn.setAttribute('aria-pressed', 'false');
+            }
+          });
+        }).catch(function () {
+          if (token2 !== pendingPlayToken) { btn.setAttribute('aria-pressed', 'false'); return; }
+          var spokeErr = speakLocal(texts.join(' '), { onend: function () { btn.setAttribute('aria-pressed', 'false'); } });
+          if (!spokeErr) btn.setAttribute('aria-pressed', 'false');
+        });
       }, true);
     });
   }
@@ -514,6 +720,9 @@
     GRAPHEME_SOUND_MAP: GRAPHEME_SOUND_MAP,
     soundCueForGrapheme: soundCueForGrapheme,
     findRecordedClipsForTexts: findRecordedClipsForTexts,
+    findShardIdsForTexts: findShardIdsForTexts,
+    ensureShardIndex: ensureShardIndex,
+    ensureShard: ensureShard,
     buildStudentChainRefresherHtml: buildStudentChainRefresherHtml,
     mountChainTeachAudio: mountChainTeachAudio,
     mountGenericDiAudio: mountGenericDiAudio

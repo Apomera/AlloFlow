@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_187",
+  "folder": "usm_ops_187",
+  "title": "USM Fall 2013 Two-Year Progress Report to NEASC: Structured Reference Edition",
+  "shortTitle": "NEASC Fall 2013 Progress Report (92 pp.)",
+  "office": "USM Institutional Accreditation (NECHE/NEASC)",
+  "pages": 92,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_NEASC-Fall-2013-Report.pdf",
+  "sourceLabel": "USM Fall 2013 NEASC Two-Year Progress Report (PDF, 92 Pages)",
+  "generatedAt": "2026-12-18T23:58:43.732Z",
+  "baseline": {
+    "bytes": 1281872,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 99,
+    "passedRules": 1719,
+    "passedChecks": 185
+  },
+  "remediated": {
+    "htmlBytes": 10318,
+    "pdfBytes": 109743,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 17711,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

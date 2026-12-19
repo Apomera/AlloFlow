@@ -132,7 +132,15 @@
 @media (forced-colors: active) {
   .v-pic-main img { border-color: Highlight; }
   .v-mark, .v-warn { border-color: CanvasText; }
+  .vocab-quick-recipes { border: 2px solid CanvasText; }
 }
+
+/* Quick-start recipes and opt-in Simple view (2026-12-18). Shared strip styles come from packets-make.css. */
+.vocab-quick-recipes { margin: 0.75rem 0 1rem; }
+main.vocab-simple-view #week-prior-fold,
+main.vocab-simple-view #paper-more,
+main.vocab-simple-view #station-bilingual-fold,
+main.vocab-simple-view .v-labels { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .v-pics, .v-pics *, .v-tools, .v-tools * {

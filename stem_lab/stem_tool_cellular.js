@@ -3615,35 +3615,37 @@
     function renderRunLog(inv) {
       var st = inv ? cerState(inv.id) : null;
       return h('section', { style: { background: C.panel, border: '1px solid ' + C.border, borderRadius: '12px', padding: '12px' } },
-        h('h3', { style: { margin: '0 0 6px', fontSize: '14px', color: C.text } }, fmt(__alloT('stem.cellular.log_title', 'Run log ({n} trials)'), { n: runLog.length })),
-        runLog.length === 0 ? h('p', { style: { margin: 0, fontSize: '12px', color: C.sub } }, __alloT('stem.cellular.log_empty', 'No trials yet. Use “Log this start”, “Log with both edge types” or “Log 5 soups” in the Life tab, “Log this rule” in the Rules tab, or “Measure on my grid” in Patterns.')) :
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
-            renderLogChart(),
-            h('div', { style: { overflowX: 'auto', maxHeight: '320px', overflowY: 'auto' }, tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.cellular.log_region', 'Run log table (scrolls)') },
-              h('table', { style: { borderCollapse: 'collapse', fontSize: '11px', color: C.text, minWidth: '640px', width: '100%' } },
-                h('caption', { style: SR_ONLY }, __alloT('stem.cellular.log_caption', 'Trials, newest last')),
-                h('thead', null, h('tr', null, [inv ? __alloT('stem.cellular.log_th_pick', 'Pick') : null, '#', __alloT('stem.cellular.log_th_start', 'Start'), __alloT('stem.cellular.log_th_world', 'World'), __alloT('stem.cellular.log_th_cells', 'Start cells'), __alloT('stem.cellular.log_th_life', 'Settled at'), __alloT('stem.cellular.log_th_end', 'End state'), __alloT('stem.cellular.log_th_endcells', 'End cells')].filter(function (x) { return x != null; }).map(function (x) { return h('th', { key: x, scope: 'col', style: { textAlign: 'left', padding: '4px 6px', borderBottom: '1px solid ' + C.border, position: 'sticky', top: 0, background: C.panel } }, x); }))),
-                h('tbody', null, runLog.map(function (r) {
-                  var pickable = inv && inv.kinds.indexOf(r.kind) !== -1, picked = st && st.picks.indexOf(r.id) !== -1;
-                  return h('tr', { key: r.id, style: { background: picked ? C.accentBg : 'transparent' } },
-                    inv ? h('td', { style: { padding: '3px 6px' } }, pickable ? h('input', { type: 'checkbox', checked: picked, disabled: st.done, onChange: function () { togglePick(inv.id, r.id); }, 'aria-label': fmt(__alloT('stem.cellular.log_pick_aria', 'Use trial {n} as evidence'), { n: r.id }), style: { width: '18px', height: '18px' } }) : null) : null,
-                    h('td', { style: { padding: '3px 6px' } }, String(r.id)),
-                    h('td', { style: { padding: '3px 6px' } }, rowStartWords(r)),
-                    h('td', { style: { padding: '3px 6px' } }, r.kind === 'ca' ? __alloT('stem.cellular.log_world_ring', '81-cell ring') : fmt(r.wrap ? __alloT('stem.cellular.log_world_wrap', '{n} × {n}, wrapping, {rule}') : __alloT('stem.cellular.log_world_fixed', '{n} × {n}, fixed edges, {rule}'), { n: r.size, rule: r.rule })),
-                    h('td', { style: { padding: '3px 6px' } }, r.startPop === '' ? '–' : String(r.startPop)),
-                    h('td', { style: { padding: '3px 6px' } }, r.kind === 'ca' ? '–' : r.lifetime == null ? fmt(__alloT('stem.cellular.log_over_cap', 'over {cap}'), { cap: r.cap }) : String(r.lifetime)),
-                    h('td', { style: { padding: '3px 6px' } }, endWords(r)),
-                    h('td', { style: { padding: '3px 6px' } }, r.endPop === '' || r.endPop == null ? '–' : String(r.endPop)));
-                })))),
-            h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-              btn(__alloT('stem.cellular.btn_csv', 'Download CSV'), downloadCsv, { key: 'csv' }),
-              btn(csvShown ? __alloT('stem.cellular.btn_hide_csv', 'Hide CSV') : __alloT('stem.cellular.btn_show_csv', 'Show CSV'), function () { setCsvShown(!csvShown); }, { key: 'showcsv', pressed: csvShown }),
-              !clearAsk && btn(__alloT('stem.cellular.btn_clear_log', 'Clear log'), function () { setClearAsk(true); }, { key: 'clearlog' }),
-              clearAsk && h('span', { role: 'group', 'aria-label': __alloT('stem.cellular.clear_confirm_group', 'Confirm clearing the log'), style: { display: 'inline-flex', gap: '6px', alignItems: 'center' } },
-                h('span', { style: { fontSize: '12px', color: C.text, fontWeight: 700 } }, __alloT('stem.cellular.clear_confirm', 'Delete every trial?')),
-                btn(__alloT('stem.cellular.btn_yes_clear', 'Yes, clear'), function () { patchSaved(function () { return { runLog: [] }; }); setClearAsk(false); announce(__alloT('stem.cellular.sr_log_cleared', 'Run log cleared.')); }, { key: 'yes' }),
-                btn(__alloT('stem.cellular.btn_cancel', 'Cancel'), function () { setClearAsk(false); }, { key: 'no' }))),
-            csvShown && h('div', null, h('label', { htmlFor: 'cell-csv-text', style: { display: 'block', fontSize: '11px', fontWeight: 800, color: C.text, marginBottom: '4px' } }, __alloT('stem.cellular.csv_label', 'CSV text (select all and copy)')), h('textarea', { id: 'cell-csv-text', readOnly: true, rows: 6, value: csvText(), style: { width: '100%', boxSizing: 'border-box', fontFamily: 'monospace', fontSize: '11px', background: C.bg, color: C.text, border: '1px solid ' + C.border, borderRadius: '8px' } }))));
+        h('details', { 'data-cellular-run-log': 'true' },
+          h('summary', { style: { cursor: 'pointer', fontSize: '14px', fontWeight: 800, color: C.text, listStylePosition: 'inside' } }, fmt(__alloT('stem.cellular.log_title', 'Run log ({n} trials)'), { n: runLog.length })),
+          h('div', { style: { marginTop: '8px' } },
+            runLog.length === 0 ? h('p', { style: { margin: 0, fontSize: '12px', color: C.sub } }, __alloT('stem.cellular.log_empty', 'No trials yet. Use “Log this start”, “Log with both edge types” or “Log 5 soups” in the Life tab, “Log this rule” in the Rules tab, or “Measure on my grid” in Patterns.')) :
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
+                renderLogChart(),
+                h('div', { style: { overflowX: 'auto', maxHeight: '320px', overflowY: 'auto' }, tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.cellular.log_region', 'Run log table (scrolls)') },
+                  h('table', { style: { borderCollapse: 'collapse', fontSize: '11px', color: C.text, minWidth: '640px', width: '100%' } },
+                    h('caption', { style: SR_ONLY }, __alloT('stem.cellular.log_caption', 'Trials, newest last')),
+                    h('thead', null, h('tr', null, [inv ? __alloT('stem.cellular.log_th_pick', 'Pick') : null, '#', __alloT('stem.cellular.log_th_start', 'Start'), __alloT('stem.cellular.log_th_world', 'World'), __alloT('stem.cellular.log_th_cells', 'Start cells'), __alloT('stem.cellular.log_th_life', 'Settled at'), __alloT('stem.cellular.log_th_end', 'End state'), __alloT('stem.cellular.log_th_endcells', 'End cells')].filter(function (x) { return x != null; }).map(function (x) { return h('th', { key: x, scope: 'col', style: { textAlign: 'left', padding: '4px 6px', borderBottom: '1px solid ' + C.border, position: 'sticky', top: 0, background: C.panel } }, x); }))),
+                    h('tbody', null, runLog.map(function (r) {
+                      var pickable = inv && inv.kinds.indexOf(r.kind) !== -1, picked = st && st.picks.indexOf(r.id) !== -1;
+                      return h('tr', { key: r.id, style: { background: picked ? C.accentBg : 'transparent' } },
+                        inv ? h('td', { style: { padding: '3px 6px' } }, pickable ? h('input', { type: 'checkbox', checked: picked, disabled: st.done, onChange: function () { togglePick(inv.id, r.id); }, 'aria-label': fmt(__alloT('stem.cellular.log_pick_aria', 'Use trial {n} as evidence'), { n: r.id }), style: { width: '18px', height: '18px' } }) : null) : null,
+                        h('td', { style: { padding: '3px 6px' } }, String(r.id)),
+                        h('td', { style: { padding: '3px 6px' } }, rowStartWords(r)),
+                        h('td', { style: { padding: '3px 6px' } }, r.kind === 'ca' ? __alloT('stem.cellular.log_world_ring', '81-cell ring') : fmt(r.wrap ? __alloT('stem.cellular.log_world_wrap', '{n} × {n}, wrapping, {rule}') : __alloT('stem.cellular.log_world_fixed', '{n} × {n}, fixed edges, {rule}'), { n: r.size, rule: r.rule })),
+                        h('td', { style: { padding: '3px 6px' } }, r.startPop === '' ? '–' : String(r.startPop)),
+                        h('td', { style: { padding: '3px 6px' } }, r.kind === 'ca' ? '–' : r.lifetime == null ? fmt(__alloT('stem.cellular.log_over_cap', 'over {cap}'), { cap: r.cap }) : String(r.lifetime)),
+                        h('td', { style: { padding: '3px 6px' } }, endWords(r)),
+                        h('td', { style: { padding: '3px 6px' } }, r.endPop === '' || r.endPop == null ? '–' : String(r.endPop)));
+                    })))),
+                h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+                  btn(__alloT('stem.cellular.btn_csv', 'Download CSV'), downloadCsv, { key: 'csv' }),
+                  btn(csvShown ? __alloT('stem.cellular.btn_hide_csv', 'Hide CSV') : __alloT('stem.cellular.btn_show_csv', 'Show CSV'), function () { setCsvShown(!csvShown); }, { key: 'showcsv', pressed: csvShown }),
+                  !clearAsk && btn(__alloT('stem.cellular.btn_clear_log', 'Clear log'), function () { setClearAsk(true); }, { key: 'clearlog' }),
+                  clearAsk && h('span', { role: 'group', 'aria-label': __alloT('stem.cellular.clear_confirm_group', 'Confirm clearing the log'), style: { display: 'inline-flex', gap: '6px', alignItems: 'center' } },
+                    h('span', { style: { fontSize: '12px', color: C.text, fontWeight: 700 } }, __alloT('stem.cellular.clear_confirm', 'Delete every trial?')),
+                    btn(__alloT('stem.cellular.btn_yes_clear', 'Yes, clear'), function () { patchSaved(function () { return { runLog: [] }; }); setClearAsk(false); announce(__alloT('stem.cellular.sr_log_cleared', 'Run log cleared.')); }, { key: 'yes' }),
+                    btn(__alloT('stem.cellular.btn_cancel', 'Cancel'), function () { setClearAsk(false); }, { key: 'no' }))),
+                csvShown && h('div', null, h('label', { htmlFor: 'cell-csv-text', style: { display: 'block', fontSize: '11px', fontWeight: 800, color: C.text, marginBottom: '4px' } }, __alloT('stem.cellular.csv_label', 'CSV text (select all and copy)')), h('textarea', { id: 'cell-csv-text', readOnly: true, rows: 6, value: csvText(), style: { width: '100%', boxSizing: 'border-box', fontFamily: 'monospace', fontSize: '11px', background: C.bg, color: C.text, border: '1px solid ' + C.border, borderRadius: '8px' } }))))));
     }
     function renderCer(inv) {
       var st = cerState(inv.id), w = cerWords(inv.id), checks = cerChecks(inv, st), ready = checks.every(function (c) { return c.ok; });

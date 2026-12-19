@@ -4080,7 +4080,7 @@ var createDocPipeline = function(deps) {
                 const safeRevealPseudoOnly = !ruleHidesContent
                   && !/[|\\]/.test(trimmedSelector)
                   && /:/.test(trimmedSelector)
-                  && !trimmedSelector.replace(/::?(?:focus(?:-visible|-within)?|hover|active|visited|before|after)\b/gi, '').includes(':');
+                  && !trimmedSelector.replace(/::?(?:focus(?:-visible|-within)?|hover|active|visited|before|after|where|is)\b/gi, '').includes(':');
                 if (safeRevealPseudoOnly) continue;
                 // Unknown and dynamic selectors remain uncheckable. Skipping them would
                 // let an unsupported hiding rule silently remove source content.

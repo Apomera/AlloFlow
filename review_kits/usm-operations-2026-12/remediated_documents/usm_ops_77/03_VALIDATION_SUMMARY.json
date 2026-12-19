@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_77",
+  "title": "Transfer Map: SMCC AA in Liberal Studies to USM BS in Leadership and Organizational Studies",
+  "shortTitle": "SMCC AA Liberal Studies to USM BS Leadership & Organizational Studies Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/04/24LOSMapFinal.pdf",
+  "generatedAt": "2026-12-18T21:22:17.366Z",
+  "baseline": {
+    "bytes": 160795,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 9,
+    "passedRules": 1721,
+    "passedChecks": 33732
+  },
+  "remediated": {
+    "htmlBytes": 17011,
+    "pdfBytes": 178307,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 45084,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 19,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 20,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

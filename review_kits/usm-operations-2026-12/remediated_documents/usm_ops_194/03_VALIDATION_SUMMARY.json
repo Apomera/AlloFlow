@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_194",
+  "title": "USM School of Business 2019 Assurance of Learning (AoL) Report",
+  "shortTitle": "USM School of Business Assurance of Learning Report (2019)",
+  "office": "USM School of Business (AACSB Accreditation)",
+  "pages": 28,
+  "sourceUrl": "https://usm.maine.edu/school-business/wp-content/uploads/sites/187/2023/10/USM-School-of-Business-2019-Assurance-of-Learning-Report-Print.pdf",
+  "generatedAt": "2026-12-19T00:20:57.412Z",
+  "baseline": {
+    "bytes": 2370308,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 6290,
+    "passedRules": 1721,
+    "passedChecks": 10259
+  },
+  "remediated": {
+    "htmlBytes": 16135,
+    "pdfBytes": 182207,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 40418,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 38,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 39,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

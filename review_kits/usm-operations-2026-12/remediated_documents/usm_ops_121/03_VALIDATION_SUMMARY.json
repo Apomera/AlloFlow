@@ -1,0 +1,49 @@
+{
+  "documentId": "usm_ops_121",
+  "title": "Maine Engineering Pathways Program: UMM to USM BS in Electrical Engineering",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2022/10/UMM-to-USM-Electrical-Engineering.pdf",
+  "source_url": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2022/10/UMM-to-USM-Electrical-Engineering.pdf",
+  "baseline_failed": 77,
+  "rebuild_failed": 0,
+  "rebuild_passed": 28691,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-18T23:04:51.695Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 26908,
+    "failedChecks": 77,
+    "passedRules": 1717,
+    "failedRules": 10
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 28691,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 42,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 42,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

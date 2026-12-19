@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_150",
+  "title": "USM Gorham Campus Map (Accessible Directory Edition)",
+  "office": "USM About Our University / Campus Wayfinding",
+  "pages": 1,
+  "sourceUrl": "https://usm.maine.edu/about-our-university/wp-content/uploads/sites/581/2022/09/gorham-campus-map.pdf",
+  "source_url": "https://usm.maine.edu/about-our-university/wp-content/uploads/sites/581/2022/09/gorham-campus-map.pdf",
+  "baseline_failed": 9,
+  "rebuild_failed": 0,
+  "rebuild_passed": 25421,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-18T23:30:09.571Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 33642,
+    "failedChecks": 9,
+    "passedRules": 1724,
+    "failedRules": 3
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 25421,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 42,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 42,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

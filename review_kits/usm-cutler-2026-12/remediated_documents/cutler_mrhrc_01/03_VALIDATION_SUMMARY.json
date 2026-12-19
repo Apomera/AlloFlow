@@ -1,0 +1,52 @@
+{
+  "id": "cutler_mrhrc_01",
+  "title": "Rural Adults Face Parity Problems and Other Barriers to Appropriate Mental Health Care",
+  "shortTitle": "MRHRC Brief: Rural Adults Face Mental Health Parity Problems (Nov 2008)",
+  "office": "Catherine Cutler Institute / Maine Rural Health Research Center (MRHRC)",
+  "pages": 2,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/3/333/Rural-Adult-Mental-Health-Parity.pdf",
+  "generatedAt": "2026-12-19T00:21:10.618Z",
+  "baseline": {
+    "bytes": 415021,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 588,
+    "passedRules": 1721,
+    "passedChecks": 4745
+  },
+  "remediated": {
+    "htmlBytes": 11214,
+    "pdfBytes": 109059,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 14331,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 22,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

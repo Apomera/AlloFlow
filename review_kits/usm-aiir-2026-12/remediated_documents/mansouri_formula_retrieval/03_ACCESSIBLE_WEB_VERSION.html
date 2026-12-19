@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="en"><head>
+<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Effects of Context, Complexity, and Clustering on Evaluation for Math Formula Retrieval (Accessible Rebuild)</title>
@@ -33,6 +32,9 @@
   pre code { background: transparent; padding: 0; }
   .eq-inline { white-space: normal; }
   .refs li { margin-bottom: 0.5rem; font-size: 0.92rem; }
+
+  .table-wrap, pre, .eq-block, .math-block, figure { overflow-x: auto; max-width: 100%; }
+  img, svg { max-width: 100%; height: auto; }
 </style>
 </head>
 <body>
@@ -102,7 +104,7 @@
   <p>NTCIR-12 had a second formula retrieval task called <em>simto</em>, with 8 queries.<sup><a href="#fn-2" id="fnref-2">[Footnote 2]</a></sup> The <em>simto</em> operator identifies subexpressions to be matched by similarity, with other subexpressions matched exactly.</p>
   <p>In ARQMath, a total of 144 concrete formula queries were selected from Math Stack Exchange question posts from a time period that was disjoint from that of the posts to be searched. In ARQMath-1 there were 74 queries of which 45 were assessed initially and used to evaluate systems (the Test queries), and the remaining 29 being assessed later and thus designated for use in training future systems (the Train queries). In ARQMath-2, a total of 70 formula queries were assessed. 58 queries were used as Test queries and 12 were assessed for the Train set. The Math Stack Exchange question post was used in place of the scenarios that had been provided with NTCIR-10 and NTCIR-12 queries; no other query-specific relevance judgment criteria were provided.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 1. Concrete query complexity for NTCIR-10/12 and ARQMath-1 and -2.">
   <table id="tab-1">
     <caption><strong>Table 1.</strong> Concrete query complexity for NTCIR-10/12 and ARQMath-1 and -2.</caption>
     <thead>
@@ -156,7 +158,7 @@ ParseError:  Unexpected end of input in a macro argument, expected '}' at end of
   <h3>Pooling</h3>
   <p>The set of formula instances to be judged was created by pooling submitted runs for all of the test collections except NTCIR-11, the known-item retrieval task. Table 2 shows the number of runs that were pooled in each case.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 2. Formula retrieval collections: sources, number of participating teams, and number of runs.">
   <table id="tab-2">
     <caption><strong>Table 2.</strong> Formula retrieval collections: sources, number of participating teams, and number of runs.</caption>
     <thead>
@@ -182,7 +184,7 @@ ParseError:  Unexpected end of input in a macro argument, expected '}' at end of
   <p>This instance-based definition of uniqueness sometimes results in limited diversity in the judgment pools. As the most extreme example, for the NTCIR-12 WFB query <span class="eq-inline" role="math" aria-label="beta" data-allo-latex="\beta" data-allo-spoken="beta"><math aria-label="beta" alttext="beta"><mi>β</mi></math></span> (a short formula consisting of a single symbol), every formula instance in the judgment pool was <span class="eq-inline" role="math" aria-label="beta" data-allo-latex="\beta" data-allo-spoken="beta"><math aria-label="beta" alttext="beta"><mi>β</mi></math></span>. To increase the diversity in the judgment pools, ARQMath used an appearance-based definition of uniqueness.</p>
   <p>Specifically, when two formulae have identical symbolic representations they are defined as <em>visually identical</em>, and otherwise as <em>visually distinct</em>. Symbolic identity was defined as identical Symbol Layout Trees as represented by Tangent-S <a href="#ref-9">[9]</a> when both were parseable, and by identical LaTeX strings otherwise. Table 3 illustrates this distinction using examples of visually identical formulae with different LaTeX representations.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 3. Visually identical formulae with different LaTeX representations.">
   <table id="tab-3">
     <caption><strong>Table 3.</strong> Visually identical formulae with different LaTeX representations.</caption>
     <thead>
@@ -213,7 +215,7 @@ ParseError:  Unexpected end of input in a macro argument, expected '}' at end of
   <p>For the NTCIR-12 WFB task there were two groups of assessors; each group independently judged each pooled formula. One group consisted of computer science graduate students, the other consisted of computer science undergraduates. Assessors viewed each formula instance from the judgment pool for a query in context, and assigned each a relevance grade of Relevant (R), Partially relevant (P), or Non-relevant (N) to that pool’s query, informed by the scenario and judgment criteria that had been specified when the query was created. The pooled formula instances were shown to the assessors in context (i.e., highlighted in the text where it had appeared in the collection), but assessors were not asked to interpret the pooled formula in that specific context; the assessment was to be done based on the pooled formula itself, with reference to the scenario and relevance criteria that were provided to the assessor with that query. For the NTCIR-12 <em>simto</em> task, two assessors judged each pooled formula, following the same approach as for the NTCIR-12 WFB task.</p>
   <p>The ARQMath assessors were undergraduate and graduate mathematics students. Relevance judgments for each pooled formula instance were performed in context, using both the context of the formula query and the context of the pooled formula. The assessor was shown the Math Stack Exchange posts in which the query and the retrieved formula instances appeared, with each formula highlighted,<sup><a href="#fn-4" id="fnref-4">[Footnote 4]</a></sup> and they were asked to judge the extent to which the pooled formula would be useful to the searcher who had issued the formula query. Four relevance grades were defined: Relevant (R, defined as just as good as finding an exact match), Partially relevant high (P+, defined as helpful but not to the same degree as the exact formula), Partially relevant low (P-, defined as even less helpful for finding something useful), and Non-relevant (N).<sup><a href="#fn-5" id="fnref-5">[Footnote 5]</a></sup></p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4">
   <table id="tab-4">
     <caption><strong>Table 4.</strong> Example relevance ratings for query <span class="eq-inline" role="math" aria-label="backslash int bar open brace x equals 0 close brace hat open brace backslash infty close brace backslash frac open brace backslash sine open paren x close paren close brace open brace x ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot frac open brace backslash sine open paren x close paren close brace open brace x" data-allo-latex="\int_{x=0}^{\infty}\frac{\sin(x)}{x" data-allo-spoken="backslash int bar open brace x equals 0 close brace hat open brace backslash infty close brace backslash frac open brace backslash sine open paren x close paren close brace open brace x ParseError colon Unexpected end of input in a macro argument comma expected prime close brace prime at end of input colon dot dot dot frac open brace backslash sine open paren x close paren close brace open brace x"><span class="temml-error" style="color:#b22222;white-space:pre-line;">\int_{x=0}^{\infty}\frac{\sin(x)}{x
 
@@ -245,7 +247,7 @@ ParseError:  Unexpected end of input in a macro argument, expected '}' at end of
 ParseError:  Unexpected end of input in a macro argument, expected '}' at end of input: …frac{\sin(x)}{x</span></span>}. In this example, the assessor has differentiated relevance degrees based on the generalization applied to the query formula.</p>
   <p>The definitions of relevance levels in ARQMath-1 and ARQMath-2 were ostensibly the same, but the basis for the judgments was different. In both ARQMath-1 and ARQMath-2, the searcher’s intent was inferred from the question in which the query had appeared; it was the role of context for retrieved formulas that differed. ARQMath-1 assessors considered a retrieved formula in isolation, and determined whether a retrieved formula in the pool could productively have been substituted for the query formula; would such a substitution likely find useful results? As a consequence of this definition, ARQMath-1 assessors were told an exact match would certainly be relevant. However, in ARQMath-2, relevance was decided based on the likelihood of retrieved formulas being associated with information helpful in answering the question, but taking variable and operation types, variable constraints, etc. described in a retrieved formula’s post into consideration. As we illustrate later, this means that formulas visually identical to the query may be non-relevant.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 5. Judgments per collection (Relevant includes all grades except Non-Relevant).">
   <table id="tab-5">
     <caption><strong>Table 5.</strong> Judgments per collection (Relevant includes all grades except Non-Relevant).</caption>
     <thead>
@@ -299,7 +301,7 @@ ParseError:  Unexpected end of input in a macro argument, expected '}' at end of
   <h2 id="sec-5-h">5. Effects of Complexity, Context, and Clustering</h2>
   <p>We now use ARQMath-1/-2 and NTCIR-12 WFB to illustrate some consequences of these evaluation design choices. Table 7 compares <span class="eq-inline" role="math" aria-label="nDCG prime" data-allo-latex="\text{nDCG}'" data-allo-spoken="nDCG prime"><math aria-label="nDCG prime" alttext="nDCG prime"><msup><mtext>nDCG</mtext><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span> results for three systems on the 45 ARQMath-1 and 58 ARQMath-2 test queries, to <span class="eq-inline" role="math" aria-label="nDCG prime" data-allo-latex="\text{nDCG}'" data-allo-spoken="nDCG prime"><math aria-label="nDCG prime" alttext="nDCG prime"><msup><mtext>nDCG</mtext><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span> results for the same systems using the 20 concrete NTCIR-12 WFB task queries. All three systems use the same base representation, but Tangent-S performs similarity computations on sub-trees, Tangent-CFT <a href="#ref-12">[12]</a> does so using formula embeddings (dense vectors), and Tangent-CFTED <a href="#ref-13">[13]</a> reranks Tangent-CFT results using tree edit distances between the full query and candidate SLTs and OPTs. Note that all systems achieved better <span class="eq-inline" role="math" aria-label="nDCG prime" data-allo-latex="\text{nDCG}'" data-allo-spoken="nDCG prime"><math aria-label="nDCG prime" alttext="nDCG prime"><msup><mtext>nDCG</mtext><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span> in the NTCIR-12 collection. Here we explore possible reasons.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 6. Kendall’s τ correlation by query complexity for nDCG ′ system rankings.">
   <table id="tab-6">
     <caption><strong>Table 6.</strong> Kendall’s <span class="eq-inline" role="math" aria-label="tau" data-allo-latex="\tau" data-allo-spoken="tau"><math aria-label="tau" alttext="tau"><mi>τ</mi></math></span> correlation by query complexity for <span class="eq-inline" role="math" aria-label="nDCG prime" data-allo-latex="\text{nDCG}'" data-allo-spoken="nDCG prime"><math aria-label="nDCG prime" alttext="nDCG prime"><msup><mtext>nDCG</mtext><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span> system rankings.</caption>
     <thead>
@@ -320,7 +322,7 @@ ParseError:  Unexpected end of input in a macro argument, expected '}' at end of
   </table>
   </div>
 
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 7. nDCG ′ for ARQMath and for NTCIR-12 WFB with undergraduate (UG), graduate (Grad), or Aggregate judgments.">
   <table id="tab-7">
     <caption><strong>Table 7.</strong> <span class="eq-inline" role="math" aria-label="nDCG prime" data-allo-latex="\text{nDCG}'" data-allo-spoken="nDCG prime"><math aria-label="nDCG prime" alttext="nDCG prime"><msup><mtext>nDCG</mtext><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span> for ARQMath and for NTCIR-12 WFB with undergraduate (UG), graduate (Grad), or Aggregate judgments.</caption>
     <thead>
@@ -370,7 +372,7 @@ ParseError:  Unexpected end of input in a macro argument, expected '}' at end of
   <p>In ARQMath-1, <span class="eq-inline" role="math" aria-label="cap P prime at 10" data-allo-latex="\text{P}'@10" data-allo-spoken="cap P prime at 10"><math aria-label="cap P prime at 10" alttext="cap P prime at 10"><mrow><msup><mtext>P</mtext><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup><mi>@</mi><mn>10</mn></mrow></math></span> clearly prefers Tangent-CFTED when evaluating using all judged formula instances, but the same measure does not establish a clear preference between Tangent-S and Tangent-CFTED when evaluated using visually distinct formulae. It is the presence of visually identical duplicates among the top-10 that cause that difference; 10.5% of visually distinct ARQMath-1 formulae have at least 2 judged instances. With the exception of <span class="eq-inline" role="math" aria-label="nDCG prime" data-allo-latex="\text{nDCG}'" data-allo-spoken="nDCG prime"><math aria-label="nDCG prime" alttext="nDCG prime"><msup><mtext>nDCG</mtext><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span> values for Tangent-S, all systems obtain higher effectiveness values in all measures when considering formulae instances.<sup><a href="#fn-6" id="fnref-6">[Footnote 6]</a></sup></p>
   <p>In ARQMath-2, however, this effect is not seen. For all the three effectiveness measures, Tangent-CFTED is preferred over other systems. Also, the gap in effectiveness measures using all the formula instances and visually-distinct formulae is much lower for Tangent-CFT and -CFTED compared to ARQMath-1. This might be caused by the ARQMath organizers making formula cluster (visual) ids available before the runs were submitted, and systems used those ids to reduce redundancy: submitted runs returned up to 5 instances for each visually distinct formula in ARQMath-2. Therefore, we can conclude that if systems do not consider diversity of formulas in their results, effectiveness measures can be different using visually-distinct formulae compared to formulae instances.</p>
 
-  <div class="table-wrap">
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Table 8. ARQMath-1 and -2 results for Tangent-S, Tangent-CFTED, and Tangent-CFT.">
   <table id="tab-8">
     <caption><strong>Table 8.</strong> ARQMath-1 and -2 results for Tangent-S, Tangent-CFTED, and Tangent-CFT.</caption>
     <thead>

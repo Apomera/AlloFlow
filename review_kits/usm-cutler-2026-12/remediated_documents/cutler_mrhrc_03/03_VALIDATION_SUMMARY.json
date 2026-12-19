@@ -1,0 +1,52 @@
+{
+  "id": "cutler_mrhrc_03",
+  "title": "Integrating Primary Care and Mental Health Services: Current Practices in Rural Areas",
+  "shortTitle": "MRHRC/NRHA Report: Integrating Primary Care & Mental Health in Rural Areas (1996, 20 pp.)",
+  "office": "Catherine Cutler Institute / Maine Rural Health Research Center (MRHRC) & NRHA",
+  "pages": 20,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/18/1807/integrating-primary-care.pdf",
+  "generatedAt": "2026-12-19T00:22:07.158Z",
+  "baseline": {
+    "bytes": 1680350,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 25,
+    "passedRules": 1721,
+    "passedChecks": 43
+  },
+  "remediated": {
+    "htmlBytes": 13795,
+    "pdfBytes": 136209,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 23038,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 22,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

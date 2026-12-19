@@ -2588,6 +2588,37 @@
       });
     }
   }
+  function syncVocabStoryTrailLink() {
+    var tryEl = $('try');
+    if (!tryEl || !tryEl.parentNode) return;
+    var link = $('vocab-story-trail-link');
+    var isPractice = !!(state && state.mode !== 'check');
+    var pairs = [];
+    if (isPractice && Array.isArray(rows)) {
+      rows.forEach(function (r) {
+        if (!r || !r.word || pairs.length >= 16) return;
+        var def = String(r.def || (r.sense && r.sense.def) || '').replace(/[\r\n|]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!def) return;
+        pairs.push(String(r.word).trim() + ' | ' + def.slice(0, 120));
+      });
+    }
+    if (!isPractice || pairs.length < 2) {
+      if (link) link.hidden = true;
+      return;
+    }
+    if (!link) {
+      link = el('a', 'btn', 'Open in Story Trail');
+      link.id = 'vocab-story-trail-link';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('data-vocab-story-trail', '1');
+      if (tryEl.nextSibling) tryEl.parentNode.insertBefore(link, tryEl.nextSibling);
+      else tryEl.parentNode.appendChild(link);
+    }
+    var titleStr = (built && built.lesson && built.lesson.title) || (state && state.title) || 'Vocabulary Practice';
+    link.href = 'packets-story-trail.html#subject=vocab&title=' + encodeURIComponent(String(titleStr).slice(0, 64)) + '&words=' + encodeURIComponent(pairs.join('\n'));
+    link.hidden = false;
+  }
   function applySingleCodeName() {
     if (!built || !built.baseHtml) return;
     var single = activeSingleCode();
@@ -2614,6 +2645,7 @@
       }
     }
     setText('practice-now', state.mode === 'check' ? 'Open check' : 'Practice now');
+    syncVocabStoryTrailLink();
     var vocActionsRow = $('save') && $('save').parentNode;
     if (vocActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
       var vocPlBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(vocActionsRow, function () {
@@ -3385,11 +3417,104 @@
     started.then(function () { done(true); }, function () { done(false); });
   }
 
+  var VOCAB_SIMPLE_KEY = 'alloflow-packets-vocab-simple/1';
+  var VOCAB_QUICK_RECIPES = [
+    { id: 'k2-picture', label: 'K–2 Core Picture Words', sub: 'Ten concrete picture-backed nouns with picture and meaning questions.',
+      words: ['cat', 'dog', 'sun', 'hat', 'pig', 'bus', 'cup', 'ball', 'tree', 'fish'], types: ['picture', 'picword', 'meaning'], title: 'K–2 Core Picture Words' },
+    { id: 'g35-science', label: 'Gr 3–5 Science Unit', sub: 'Eight science words with meaning and fill-the-blank questions.',
+      words: ['habitat', 'predator', 'evaporate', 'gravity', 'magnet', 'weather', 'solid', 'liquid'], types: ['meaning', 'blank'], title: 'Gr 3–5 Science Unit' },
+    { id: 'g48-academic', label: 'Gr 4–8 Academic Verbs', sub: 'Eight high-use school verbs with meaning, word, and blank questions.',
+      words: ['analyze', 'compare', 'contrast', 'describe', 'explain', 'infer', 'predict', 'summarize'], types: ['meaning', 'word', 'blank'], title: 'Gr 4–8 Academic Verbs' },
+    { id: 'el-visual', label: 'EL Visual + Bilingual Support', sub: 'Everyday picture words with picture and meaning questions plus a Spanish home-language bridge.',
+      words: ['apple', 'water', 'house', 'school', 'book', 'family', 'friend', 'teacher'], types: ['picture', 'picword', 'meaning'], title: 'EL Visual Vocabulary', homeLanguages: ['es'] }
+  ];
+  function applyVocabSimpleView(on) {
+    var mainEl = doc.querySelector('main');
+    if (mainEl) mainEl.classList.toggle('vocab-simple-view', !!on);
+    var btn = $('vocab-simple-view-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(!!on));
+      btn.textContent = on ? 'Simple view: on' : 'Simple view: off';
+    }
+    if (on) {
+      ['question-choices', 'picture-more', 'mode-choices', 'more', 'week-prior-fold', 'paper-more', 'station-bilingual-fold', 'batch'].forEach(function (id) {
+        var fold = $(id);
+        if (fold && fold.tagName === 'DETAILS') fold.open = false;
+      });
+    }
+  }
+  function mountVocabQuickRecipes() {
+    var step1 = $('step-1');
+    if (!step1 || $('vocab-quick-recipes')) return;
+    var anchor = $('starter-row') || step1.querySelector('.field');
+    var wrap = el('div', 'quick-classroom-recipes vocab-quick-recipes');
+    wrap.id = 'vocab-quick-recipes';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', 'Quick-start classroom recipes');
+    var top = el('div', 'quick-classroom-recipes-top');
+    top.appendChild(el('span', 'quick-classroom-recipes-head', 'Quick-start classroom recipes'));
+    var simple = el('button', 'btn btn-small make-simple-toggle', 'Simple view: off');
+    simple.type = 'button';
+    simple.id = 'vocab-simple-view-toggle';
+    simple.setAttribute('aria-pressed', 'false');
+    top.appendChild(simple);
+    var row = el('div', 'quick-classroom-recipes-row');
+    var status = el('p', 'hint quick-classroom-recipes-status');
+    status.id = 'vocab-quick-recipes-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    var btns = [];
+    VOCAB_QUICK_RECIPES.forEach(function (rec) {
+      var btn = el('button', 'btn btn-small', rec.label);
+      btn.type = 'button';
+      btn.setAttribute('data-vocab-recipe', rec.id);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.title = rec.sub;
+      btn.addEventListener('click', function () {
+        pendingStarterSet = null;
+        state.starterId = '';
+        state.words = rec.words.join('\n').slice(0, MAX_TYPED);
+        if ($('f-words')) $('f-words').value = state.words;
+        var allowed = builder.TYPES.map(function (t) { return t.id; });
+        state.types = allowed.filter(function (id) { return rec.types.indexOf(id) >= 0; });
+        if (state.mode !== 'practice') { state.mode = 'practice'; try { syncMode(); } catch (_) {} }
+        state.title = rec.title;
+        if (rec.homeLanguages) {
+          state.homeLanguages = cleanHomeLanguages(rec.homeLanguages);
+          try { mountStationBilingualUi(); } catch (_) {}
+        }
+        remember();
+        setText('step-1-problem', '');
+        redraft();
+        drawWords();
+        btns.forEach(function (other) { other.setAttribute('aria-pressed', String(other === btn)); });
+        status.textContent = 'Loaded recipe: ' + rec.label + ' (' + rec.words.length + ' words). ' + rec.sub + (rec.homeLanguages ? ' Spanish home-language directions are on in Step 3.' : '') + ' Press Next to check the questions.';
+      });
+      btns.push(btn);
+      row.appendChild(btn);
+    });
+    simple.addEventListener('click', function () {
+      var on = simple.getAttribute('aria-pressed') !== 'true';
+      applyVocabSimpleView(on);
+      try { if (window.localStorage) { if (on) window.localStorage.setItem(VOCAB_SIMPLE_KEY, '1'); else window.localStorage.removeItem(VOCAB_SIMPLE_KEY); } } catch (_) {}
+      status.textContent = on ? 'Simple view on: showing core 3-step controls only.' : 'Simple view off: showing all controls.';
+    });
+    wrap.appendChild(top);
+    wrap.appendChild(row);
+    wrap.appendChild(status);
+    if (anchor && anchor.parentNode === step1) step1.insertBefore(wrap, anchor);
+    else step1.appendChild(wrap);
+    var savedSimple = false;
+    try { savedSimple = !!(window.localStorage && window.localStorage.getItem(VOCAB_SIMPLE_KEY) === '1'); } catch (_) { savedSimple = false; }
+    if (savedSimple) applyVocabSimpleView(true);
+  }
+
   function wire() {
     Array.prototype.forEach.call(doc.querySelectorAll('.step-tab'), function (tab) {
       tab.addEventListener('click', function () { goTo(Number(tab.getAttribute('data-go'))); });
     });
     mountQuickAddWordBar();
+    mountVocabQuickRecipes();
     $('f-words').addEventListener('input', function () {
       pendingStarterSet = null;
       pendingDraftStep = 0;

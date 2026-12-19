@@ -98,7 +98,7 @@ describe('Sprint 16: Sentence Building Studio, Domain Portal v4, and Drive Packe
     w.TextDecoder = TextDecoder;
 
     const ctx = dom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_sentence_teach_studio.js']) {
+    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_sentence_teach_studio.js']) {
       vm.runInContext(read(s), ctx, { filename: s });
     }
 

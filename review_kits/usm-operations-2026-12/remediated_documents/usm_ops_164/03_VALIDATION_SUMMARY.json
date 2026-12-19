@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_164",
+  "title": "NEASC CIHE Acceptance of 2018 Progress Report (March 27, 2018)",
+  "shortTitle": "NEASC CIHE Acceptance of 2018 Progress Report",
+  "office": "USM Institutional Accreditation (NECHE / NEASC)",
+  "pages": 4,
+  "sourceUrl": "https://usm.maine.edu/accreditation/wp-content/uploads/sites/535/2022/12/NECHE_CIHE-Acceptance-of-2018-Progress-Report.pdf",
+  "generatedAt": "2026-12-18T23:38:23.256Z",
+  "baseline": {
+    "bytes": 363058,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 16,
+    "passedRules": 0,
+    "passedChecks": 15
+  },
+  "remediated": {
+    "htmlBytes": 12663,
+    "pdfBytes": 110539,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 18306,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "violationIds": [],
+      "overflowPx": 0
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

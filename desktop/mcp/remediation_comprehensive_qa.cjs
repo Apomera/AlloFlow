@@ -28,8 +28,10 @@
  * focus on genuine judgment calls. Never replaces human AT testing or native-speaker sign-off.
  */
 
+const fs = require('fs');
 const TranslationKit = require('./multilingual_translation_kit.cjs');
 const SpeechDryRun = require('./accessibility_tree_speech_dryrun.cjs');
+const PdfCore = require('./remediation_pdf_core.cjs');
 
 const GENERIC_ALT_RE = /^(?:image|img|photo|picture|graphic|figure|chart|graph|map|diagram|table|screenshot|icon|banner|slide|page|untitled|dsc_?\d+|img_?\d+|\d+\.(?:png|jpe?g|gif|webp|svg))$/i;
 const BARE_URL_LINK_RE = /^https?:\/\/\S{24,}$/i;
@@ -206,6 +208,7 @@ function auditScreenReaderAndTablesPillar(html) {
   let wideTables = 0;
   let missingCaption = 0;
   let missingHeaders = 0;
+  let unscopedHeaders = 0;
   let unevenTables = 0;
   let m;
   while ((m = tableRe.exec(html)) !== null) {
@@ -213,6 +216,10 @@ function auditScreenReaderAndTablesPillar(html) {
     const body = m[1] || '';
     if (!/<caption\b/i.test(body)) missingCaption += 1;
     if (!/<th\b/i.test(body)) missingHeaders += 1;
+    const thOpens = body.match(/<th\b[^>]*>/gi) || [];
+    for (const thTag of thOpens) {
+      if (!/\b(?:scope|headers)\s*=/i.test(thTag)) unscopedHeaders += 1;
+    }
     const rows = body.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || [];
     if (rows.length > 0) {
       const firstCols = countRowColumns(rows[0]);
@@ -231,6 +238,9 @@ function auditScreenReaderAndTablesPillar(html) {
   if (missingHeaders > 0) {
     findings.push({ severity: 'fail', code: 'table-missing-th', detail: `${missingHeaders} of ${tableCount} table(s) have no <th> header cells (screen readers cannot announce column/row context).` });
   }
+  if (unscopedHeaders > 0) {
+    findings.push({ severity: 'warn', code: 'table-th-missing-scope', detail: `${unscopedHeaders} <th> cell(s) lack explicit scope or headers attributes (recommended for PAC 2024 Matterhorn 15-003 and complex NVDA/JAWS navigation).` });
+  }
   if (unevenTables > 0) {
     findings.push({ severity: 'warn', code: 'table-uneven-column-count', detail: `${unevenTables} table(s) have rows whose column count differs from the header row — verify NVDA/JAWS column announcements.` });
   }
@@ -241,11 +251,24 @@ function auditScreenReaderAndTablesPillar(html) {
     findings.push({ severity: 'warn', code: 'wide-table-cognitive-load', detail: `${wideTables} table(s) have 7+ columns; verify NVDA/JAWS/VoiceOver cell-header announcements.` });
   }
 
-  // Link audit: bare URLs, generic labels, duplicate text -> different destinations
+  // Link audit: bare URLs, generic labels, duplicate text -> different destinations, broken #anchors, duplicate IDs
+  const idCounts = new Map();
+  const idRe = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/gi;
+  let idM;
+  while ((idM = idRe.exec(html)) !== null) {
+    const val = (idM[1] || idM[2] || '').trim();
+    if (val) idCounts.set(val, (idCounts.get(val) || 0) + 1);
+  }
+  const duplicateIds = Array.from(idCounts.entries()).filter(([, c]) => c > 1).map(([id]) => id);
+  if (duplicateIds.length > 0) {
+    findings.push({ severity: 'fail', code: 'duplicate-element-id', detail: `${duplicateIds.length} duplicate id attribute(s) found (${duplicateIds.slice(0, 5).join(', ')}), which break ARIA/label/table-header associations.` });
+  }
+
   const aRe = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
   let totalLinks = 0;
   let bareUrlLinks = 0;
   let genericLinks = 0;
+  const brokenAnchors = [];
   const linkTargetsByText = new Map();
   while ((m = aRe.exec(html)) !== null) {
     totalLinks += 1;
@@ -255,11 +278,20 @@ function auditScreenReaderAndTablesPillar(html) {
     const txt = stripTags(m[2]);
     if (BARE_URL_LINK_RE.test(txt)) bareUrlLinks += 1;
     else if (/^(?:click here|here|link|more|read more|download)$/i.test(txt)) genericLinks += 1;
-    if (txt && href && !href.startsWith('#')) {
+    if (href.startsWith('#') && href.length > 1) {
+      let targetId = href.slice(1);
+      try { targetId = decodeURIComponent(targetId); } catch (_) {}
+      if (!idCounts.has(targetId) && !brokenAnchors.includes(targetId)) {
+        brokenAnchors.push(targetId);
+      }
+    } else if (txt && href) {
       const key = txt.toLowerCase();
       if (!linkTargetsByText.has(key)) linkTargetsByText.set(key, new Set());
       linkTargetsByText.get(key).add(href);
     }
+  }
+  if (brokenAnchors.length > 0) {
+    findings.push({ severity: 'fail', code: 'broken-internal-anchor', detail: `${brokenAnchors.length} internal anchor link(s) point to missing id target(s): #${brokenAnchors.slice(0, 5).join(', #')}.` });
   }
   let duplicateAmbiguousLinks = 0;
   for (const [, hrefs] of linkTargetsByText.entries()) {
@@ -306,10 +338,13 @@ function auditScreenReaderAndTablesPillar(html) {
       unevenTables,
       missingCaption,
       missingHeaders,
+      unscopedHeaders,
       totalLinks,
       bareUrlLinks,
       genericLinks,
       duplicateAmbiguousLinks,
+      brokenAnchorCount: brokenAnchors.length,
+      duplicateIdCount: duplicateIds.length,
       unlinkedPhoneCount: unlinkedPhones.length,
       unexplainedAcronymCount: unexplainedAcronyms.length,
     },
@@ -437,7 +472,22 @@ async function runFullThreeStageQa(opts) {
     }
   }
 
+  // Stage 1B (PDF Tag-Tree PAC 2024 / Matterhorn Audit): deterministic offline check on PDF bytes when supplied.
+  let pdfMatterhornAudit = null;
+  try {
+    let pdfBuf = null;
+    if (Buffer.isBuffer(o.pdfBytes) || o.pdfBytes instanceof Uint8Array) pdfBuf = Buffer.from(o.pdfBytes);
+    else if (typeof o.pdfBase64 === 'string' && o.pdfBase64.trim()) pdfBuf = Buffer.from(o.pdfBase64, 'base64');
+    else if (typeof o.pdfPath === 'string' && o.pdfPath.trim() && fs.existsSync(o.pdfPath)) pdfBuf = fs.readFileSync(o.pdfPath);
+    if (pdfBuf && pdfBuf.length > 0) {
+      pdfMatterhornAudit = PdfCore.inspectPdfTagTreeMatterhorn(pdfBuf);
+    }
+  } catch (err) {
+    pdfMatterhornAudit = { ok: false, error: String((err && err.message) || err).slice(0, 160), failedChecks: 1, passedChecks: 0, totalChecks: 0, checkpoints: [] };
+  }
+
   const totalFails = stage1.failCount
+    + (pdfMatterhornAudit ? Number(pdfMatterhornAudit.failedChecks || 0) : 0)
     + (stage2.ran && Array.isArray(stage2.issues) ? stage2.issues.filter((i) => i.severity === 'error' || i.severity === 'fail').length : 0)
     + (stage3.ran && Array.isArray(stage3.findings) ? stage3.findings.filter((f) => f.severity === 'error' || f.severity === 'fail' || f.severity === 'high').length : 0);
 
@@ -445,12 +495,14 @@ async function runFullThreeStageQa(opts) {
     overallStatus: totalFails > 0 ? 'needs_fix' : (stage1.warnCount > 0 ? 'ready_for_human_qa' : 'clean_for_human_qa'),
     stagesCompleted: [
       'stage_1_deterministic_4_pillar',
+      ...(pdfMatterhornAudit ? ['stage_1b_pdf_matterhorn_tag_tree'] : []),
       ...(stage2.ran ? ['stage_2_axtree_speech_dry_run'] : []),
       ...(stage3.ran ? ['stage_3_multimodal_vision_qa'] : []),
     ],
     visionQaRan: Boolean(stage3.ran),
     visionQaReason: stage3.ran ? 'completed' : stage3.reason,
     stage1,
+    ...(pdfMatterhornAudit ? { pdfMatterhornAudit } : {}),
     stage2,
     stage3,
     honestyScope: stage1.honestyScope,

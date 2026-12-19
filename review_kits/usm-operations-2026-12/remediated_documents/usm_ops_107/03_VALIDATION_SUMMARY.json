@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_107",
+  "title": "Graduate Assistantship Job Description: Osher Lifelong Learning Institute (Spring and Summer 2027)",
+  "shortTitle": "GA Job Description: Osher Lifelong Learning Institute (Spring/Summer 2027)",
+  "office": "Office of Graduate Studies / Osher Lifelong Learning Institute (OLLI)",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/graduate-studies/wp-content/uploads/sites/307/2026/11/GA-JD_Spring-Summer-2027_Osher-Lifelong-Learning-Institute-Anderson.pdf",
+  "generatedAt": "2026-12-18T21:33:00.269Z",
+  "baseline": {
+    "bytes": 408569,
+    "compliant": false,
+    "failedRules": 5,
+    "failedChecks": 20,
+    "passedRules": 1722,
+    "passedChecks": 18351
+  },
+  "remediated": {
+    "htmlBytes": 15349,
+    "pdfBytes": 143386,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 23313,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 20,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

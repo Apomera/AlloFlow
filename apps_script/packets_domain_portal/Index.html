@@ -155,7 +155,7 @@
   if (turninRetryBtn) {
     turninRetryBtn.addEventListener('click', function () {
       if (!lastPendingSubmit) return;
-      submitPayload(lastPendingSubmit.payloadText, lastPendingSubmit.opts, lastPendingSubmit.localBackup);
+      submitPayload(lastPendingSubmit.payloadText, lastPendingSubmit.opts, lastPendingSubmit.localBackup, true);
     });
   }
 
@@ -204,12 +204,40 @@
       .getPortalPack(id, secret);
   }
 
-  function submitPayload(payloadText, opts, localBackup) {
+  var PORTAL_MAX_SUBMIT_CHARS = 2 * 1024 * 1024;
+  var PORTAL_SUBMIT_DEBOUNCE_MS = 800;
+  var PORTAL_ALLOWED_MIMES = { csv: { 'text/csv': true, 'text/plain': true }, json: { 'application/json': true, 'text/plain': true } };
+  var portalSubmitInFlight = false;
+  var lastPortalSubmitAt = 0;
+
+  function sanitizePortalFileName(rawName, ext) {
+    var clean = String(rawName || '').replace(/[\x00-\x1f\x7f\\/:*?"<>|]+/g, '').trim().slice(0, 160);
+    var wantExt = ext === 'csv' ? '.csv' : '.json';
+    if (!clean || !new RegExp('\\' + wantExt + '$', 'i').test(clean)) return 'results' + wantExt;
+    return clean;
+  }
+
+  function isAllowedPortalMime(rawType, ext) {
+    if (rawType == null || String(rawType).trim() === '') return true;
+    var base = String(rawType).split(';')[0].trim().toLowerCase();
+    return !!(PORTAL_ALLOWED_MIMES[ext] && PORTAL_ALLOWED_MIMES[ext][base]);
+  }
+
+  function submitPayload(payloadText, opts, localBackup, isRetry) {
     if (!activePackId || !activeSecret) return;
+    if (typeof payloadText !== 'string' || !payloadText || payloadText.length > PORTAL_MAX_SUBMIT_CHARS) {
+      showTurnin('This results file is too large to turn in automatically. Choose Save local copy.', localBackup, false);
+      return;
+    }
+    var now = Date.now();
+    if (portalSubmitInFlight || (!isRetry && now - lastPortalSubmitAt < PORTAL_SUBMIT_DEBOUNCE_MS)) return;
+    portalSubmitInFlight = true;
+    lastPortalSubmitAt = now;
     lastPendingSubmit = { payloadText: payloadText, opts: opts || {}, localBackup: localBackup || null };
     showTurnin('Turning in your work privately to your teacher\u2019s school Drive\u2026', localBackup, false);
     google.script.run
       .withSuccessHandler(function (res) {
+        portalSubmitInFlight = false;
         var ok = !!(res && res.ok);
         if (ok) lastPendingSubmit = null;
         showTurnin(
@@ -221,6 +249,7 @@
         try { frame.contentWindow.postMessage({ type: 'alloflow-portal-receipt', ok: ok }, '*'); } catch (_) {}
       })
       .withFailureHandler(function () {
+        portalSubmitInFlight = false;
         showTurnin('Could not reach the school portal. Try Retry turn-in or Save local copy.', localBackup, true);
         try { frame.contentWindow.postMessage({ type: 'alloflow-portal-receipt', ok: false }, '*'); } catch (_) {}
       })
@@ -228,19 +257,25 @@
   }
 
   window.addEventListener('message', function (ev) {
-    if (!frame || frame.hidden || ev.source !== frame.contentWindow) return;
+    if (!frame || frame.hidden || ev.source !== frame.contentWindow || ev.origin !== 'null') return;
     var msg = ev.data;
     if (!msg || typeof msg !== 'object') return;
     if (msg.type === 'alloflow-portal-submit' && typeof msg.json === 'string') {
-      submitPayload(msg.json, { format: 'json' }, { name: 'results.json', text: msg.json, type: 'application/json;charset=utf-8' });
+      if (!msg.json || msg.json.length > PORTAL_MAX_SUBMIT_CHARS) return;
+      submitPayload(msg.json, { format: 'json' }, { name: 'results.json', text: msg.json, type: 'application/json;charset=utf-8' }, false);
       return;
     }
     // Standard offline Packets iframe save message (emitted when student presses Save my work)
     if (msg.kind === 'alloflow-packet-save' && typeof msg.text === 'string' && typeof msg.name === 'string') {
+      if (!msg.text || msg.text.length > PORTAL_MAX_SUBMIT_CHARS) return;
       var isCsv = /\.csv$/i.test(msg.name);
       var isJson = /\.json$/i.test(msg.name);
       if (!isCsv && !isJson) return;
-      submitPayload(msg.text, { format: isCsv ? 'csv' : 'json' }, { name: msg.name, text: msg.text, type: msg.type || 'text/plain;charset=utf-8' });
+      var ext = isCsv ? 'csv' : 'json';
+      if (!isAllowedPortalMime(msg.type, ext)) return;
+      var safeName = sanitizePortalFileName(msg.name, ext);
+      var safeType = isCsv ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8';
+      submitPayload(msg.text, { format: ext }, { name: safeName, text: msg.text, type: safeType }, false);
     }
   });
 

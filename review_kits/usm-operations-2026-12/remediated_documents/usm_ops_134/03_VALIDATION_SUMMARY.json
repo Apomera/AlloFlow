@@ -1,0 +1,98 @@
+{
+  "id": "usm_ops_134",
+  "folder": "usm_ops_134",
+  "title": "Liberal Studies Pathway: SMCC AA in Liberal Studies to USM BA in Art",
+  "shortTitle": "SMCC AA Liberal Studies to USM BA Art Transfer Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2024/04/24ArtMapRevisited.pdf",
+  "sourceLabel": "SMCC AA Liberal Studies to USM BA Art Transfer Map (PDF)",
+  "generatedAt": "2026-12-18T23:03:35.336Z",
+  "baseline": {
+    "bytes": 172820,
+    "compliant": false,
+    "failedRules": 5,
+    "failedChecks": 3396,
+    "passedRules": 1722,
+    "passedChecks": 4976
+  },
+  "remediated": {
+    "htmlBytes": 16302,
+    "pdfBytes": 189201,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 44541,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  },
+  "before": {
+    "file": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 172820,
+    "veraPdf": {
+      "isCompliant": false,
+      "passedRules": 1722,
+      "failedRules": 5,
+      "passedChecks": 4976,
+      "failedChecks": 3396
+    }
+  },
+  "after": {
+    "htmlFile": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "htmlBytes": 16302,
+    "pdfFile": "02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+    "pdfBytes": 189201,
+    "veraPdf": {
+      "isCompliant": true,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "passedChecks": 44541,
+      "failedChecks": 0,
+      "failedRuleDetails": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "axeMobile": {
+      "violations": 0,
+      "passes": 23,
+      "violationIds": []
+    },
+    "mobileOverflowPx": 0,
+    "stage1Status": "clean_for_human_qa",
+    "stage1Fails": 0,
+    "stage1Warns": 0,
+    "stage1Findings": [],
+    "stage2Status": "passed",
+    "stage2Fails": 0,
+    "stage2Warns": 0,
+    "stage2Findings": []
+  }
+}

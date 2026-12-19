@@ -1,0 +1,52 @@
+{
+  "id": "cutler_mrhrc_02",
+  "title": "Rural Inpatient Psychiatric Units Improve Access to Community-Based Mental Health Services, but Medicare Payment Policy Is a Barrier",
+  "shortTitle": "MRHRC Brief: Rural Inpatient Psychiatric Units & Medicare Payment Policy (Aug 2007)",
+  "office": "Catherine Cutler Institute / Maine Rural Health Research Center (MRHRC)",
+  "pages": 2,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/2/295/IPU.pdf",
+  "generatedAt": "2026-12-19T00:21:42.769Z",
+  "baseline": {
+    "bytes": 341432,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 358,
+    "passedRules": 1721,
+    "passedChecks": 3376
+  },
+  "remediated": {
+    "htmlBytes": 10136,
+    "pdfBytes": 103521,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 12942,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 22,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 22,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

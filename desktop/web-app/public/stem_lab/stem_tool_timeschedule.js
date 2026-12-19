@@ -907,21 +907,22 @@
                   );
                 })()),
               h('div', { className: 'rounded-xl border border-slate-200 bg-white p-4 space-y-3' },
-                h('div', { className: 'flex flex-wrap gap-1.5 items-center' },
-                  h('span', { className: 'text-[0.6875rem] font-black uppercase tracking-wide text-slate-600 mr-1' }, t('stem.timeschedule.quick_times', 'Quick times:')),
-                  [
-                    { min: 495, label: t('stem.timeschedule.preset_morning', '8:15 AM') },
-                    { min: 720, label: t('stem.timeschedule.preset_noon', '12:00 PM') },
-                    { min: 905, label: t('stem.timeschedule.preset_dismissal', '3:05 PM') },
-                    { min: 1185, label: t('stem.timeschedule.preset_evening', '7:45 PM') },
-                    { min: 0, label: t('stem.timeschedule.preset_midnight', '12:00 AM') }
-                  ].map(function (pr) {
-                    var activeP = clock === pr.min;
-                    return h('button', { key: pr.min, type: 'button', 'aria-pressed': activeP,
-                      onClick: function () { setClock(pr.min); },
-                      className: 'rounded-full border px-2.5 py-1 text-xs font-bold ' + (activeP ? 'bg-sky-700 text-white border-sky-700' : 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100') },
-                      pr.label);
-                  })),
+                h('details', { 'data-timeschedule-quick-times': 'true' },
+                  h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-black uppercase tracking-wide text-slate-600 py-0.5' }, t('stem.timeschedule.quick_times', 'Quick times:') + ' (5)'),
+                  h('div', { className: 'flex flex-wrap gap-1.5 items-center mt-1.5' },
+                    [
+                      { min: 495, label: t('stem.timeschedule.preset_morning', '8:15 AM') },
+                      { min: 720, label: t('stem.timeschedule.preset_noon', '12:00 PM') },
+                      { min: 905, label: t('stem.timeschedule.preset_dismissal', '3:05 PM') },
+                      { min: 1185, label: t('stem.timeschedule.preset_evening', '7:45 PM') },
+                      { min: 0, label: t('stem.timeschedule.preset_midnight', '12:00 AM') }
+                    ].map(function (pr) {
+                      var activeP = clock === pr.min;
+                      return h('button', { key: pr.min, type: 'button', 'aria-pressed': activeP,
+                        onClick: function () { setClock(pr.min); },
+                        className: 'rounded-full border px-2.5 py-1 text-xs font-bold ' + (activeP ? 'bg-sky-700 text-white border-sky-700' : 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100') },
+                        pr.label);
+                    }))),
                 h('label', { className: 'block text-xs font-black text-slate-700' }, t('stem.timeschedule.set_an_exact_time', "Set an exact time"),
                   h('input', { type: 'time', value: time24(clock),
                     onChange: function (e) { var v = parseInputTime(e.target.value); if (v != null) setClock(v); },
@@ -999,20 +1000,21 @@
                     onChange: function (e) { markElapsed({ elapsedDuration: Math.floor(amount / 60) * 60 +
                       clamp(e.target.value, 0, 59) }); },
                     className: 'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-bold' }))),
-              h('div', { className: 'flex flex-wrap gap-1.5 items-center' },
-                h('span', { className: 'text-[0.6875rem] font-black uppercase tracking-wide text-slate-600' }, t('stem.timeschedule.elapsed_presets', 'Try a model:')),
-                [
-                  { id: 'short', label: '+45 min', s: 525, a: 45, dir: 1 },
-                  { id: 'noon', label: t('stem.timeschedule.preset_cross_noon', 'Cross Noon'), s: 650, a: 135, dir: 1 },
-                  { id: 'midnight', label: t('stem.timeschedule.preset_cross_midnight', 'Cross Midnight'), s: 1415, a: 50, dir: 1 },
-                  { id: 'back', label: '−55 min', s: 910, a: 55, dir: -1 }
-                ].map(function (ep) {
-                  var isCur = start === ep.s && amount === ep.a && direction === ep.dir;
-                  return h('button', { key: ep.id, type: 'button', 'aria-pressed': isCur,
-                    onClick: function () { markElapsed({ elapsedStart: ep.s, elapsedDuration: ep.a, elapsedDirection: ep.dir }); },
-                    className: 'rounded-full border px-2.5 py-1 text-xs font-bold ' + (isCur ? 'bg-sky-700 text-white border-sky-700' : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-sky-50') },
-                    ep.label);
-                })),
+              h('details', { 'data-timeschedule-elapsed-presets': 'true' },
+                h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-black uppercase tracking-wide text-slate-600 py-0.5' }, t('stem.timeschedule.elapsed_presets', 'Try a model:') + ' (4)'),
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center mt-1.5' },
+                  [
+                    { id: 'short', label: '+45 min', s: 525, a: 45, dir: 1 },
+                    { id: 'noon', label: t('stem.timeschedule.preset_cross_noon', 'Cross Noon'), s: 650, a: 135, dir: 1 },
+                    { id: 'midnight', label: t('stem.timeschedule.preset_cross_midnight', 'Cross Midnight'), s: 1415, a: 50, dir: 1 },
+                    { id: 'back', label: '−55 min', s: 910, a: 55, dir: -1 }
+                  ].map(function (ep) {
+                    var isCur = start === ep.s && amount === ep.a && direction === ep.dir;
+                    return h('button', { key: ep.id, type: 'button', 'aria-pressed': isCur,
+                      onClick: function () { markElapsed({ elapsedStart: ep.s, elapsedDuration: ep.a, elapsedDirection: ep.dir }); },
+                      className: 'rounded-full border px-2.5 py-1 text-xs font-bold ' + (isCur ? 'bg-sky-700 text-white border-sky-700' : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-sky-50') },
+                      ep.label);
+                  }))),
               h('button', { type: 'button', 'aria-pressed': guided, className: 'w-full rounded-lg border border-slate-400 bg-white text-slate-800 p-3 text-sm font-bold',
                 onClick: function() { upd({ elapsedStepMode: !guided, elapsedStepKey: signature, elapsedStep: 0, elapsedPrediction: '' }); } }, t('stem.timeschedule.predict_step', 'Predict, then step through')),
               guided && h('div', { className: 'space-y-3' },

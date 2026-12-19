@@ -700,7 +700,75 @@
     });
   }
 
+  var QUICK_CLASSROOM_RECIPES = [
+    { id: 'concept_sort', templateId: 'sci_states_matter_sort', label: 'Concept Sort', sub: 'Solid, Liquid & Gas · 3 categories, instant feedback' },
+    { id: 'timeline', templateId: 'ss_bill_to_law_seq', label: 'Historical / Story Timeline', sub: 'Sequence events first to last with Up/Down controls' },
+    { id: 'cer_writing', templateId: 'ela_claim_evidence_write', label: 'Tiered CER Writing Frame', sub: 'Claim, evidence & reasoning with 3 scaffold levels' },
+    { id: 'udl_choice', templateId: 'sci_ecosystems_choice', label: 'UDL Choice Board', sub: 'Students pick 1 of 3 pathways toward one goal' },
+  ];
+
+  function syncQuickRecipes() {
+    var box = $('choice-quick-recipes');
+    if (!box) return;
+    var btns = box.querySelectorAll('button[data-choice-recipe]');
+    for (var i = 0; i < btns.length; i++) {
+      var tplId = btns[i].getAttribute('data-choice-tpl');
+      btns[i].setAttribute('aria-pressed', state && state.templateId === tplId ? 'true' : 'false');
+    }
+  }
+
+  function mountQuickRecipes() {
+    var step1 = $('step-1');
+    if (!step1 || $('choice-quick-recipes') || !builder || typeof builder.templateById !== 'function') return;
+    var anchor = step1.querySelector('.block');
+    var box = el('div', 'quick-classroom-recipes');
+    box.id = 'choice-quick-recipes';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Quick-start classroom recipes');
+
+    var label = el('span', 'choice-qr-label', 'Quick-start classroom recipes');
+    box.appendChild(label);
+
+    var grid = el('div', 'choice-qr-grid');
+    var status = el('p', 'choice-qr-status hint');
+    status.id = 'choice-quick-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+
+    QUICK_CLASSROOM_RECIPES.forEach(function (recipe) {
+      var tpl = builder.templateById(recipe.templateId);
+      if (!tpl) return;
+      var btn = el('button', 'choice-qr-btn');
+      btn.type = 'button';
+      btn.setAttribute('data-choice-recipe', recipe.id);
+      btn.setAttribute('data-choice-tpl', recipe.templateId);
+      btn.setAttribute('aria-pressed', 'false');
+      btn.appendChild(el('strong', 'choice-qr-title', recipe.label));
+      btn.appendChild(el('span', 'choice-qr-sub', recipe.sub));
+      btn.addEventListener('click', function () {
+        applyTemplate(tpl);
+        state.mode = 'practice';
+        remember();
+        drawStep1();
+        drawStep2();
+        var msg = 'Loaded recipe: ' + recipe.label + ' (' + tpl.name + '). Review in Step 2 or make the file.';
+        status.textContent = msg;
+        announce(msg);
+      });
+      grid.appendChild(btn);
+    });
+
+    if (!grid.children.length) return;
+    box.appendChild(grid);
+    box.appendChild(status);
+    if (anchor) step1.insertBefore(box, anchor);
+    else step1.appendChild(box);
+    syncQuickRecipes();
+  }
+
   function drawStep1() {
+    mountQuickRecipes();
+    syncQuickRecipes();
     drawTemplates();
     var radios = document.querySelectorAll('input[name="activity"]');
     for (var i = 0; i < radios.length; i++) {

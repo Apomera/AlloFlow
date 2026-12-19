@@ -1,0 +1,54 @@
+{
+  "id": "usm_ops_158",
+  "folder": "usm_ops_158",
+  "title": "For BSW Students: Getting the LSW in Maine",
+  "shortTitle": "BSW Getting the LSW in Maine Guide",
+  "office": "USM School of Social Work",
+  "pages": 8,
+  "sourceUrl": "https://usm.maine.edu/school-social-work/wp-content/uploads/sites/196/2022/09/BSW_Getting-the-LSW-in-Maine.pdf",
+  "sourceLabel": "For BSW Students: Getting the LSW in Maine (PDF)",
+  "generatedAt": "2026-12-18T23:26:19.896Z",
+  "baseline": {
+    "bytes": 197620,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 30,
+    "passedRules": 1718,
+    "passedChecks": 13405
+  },
+  "remediated": {
+    "htmlBytes": 9950,
+    "pdfBytes": 120443,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 20031,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

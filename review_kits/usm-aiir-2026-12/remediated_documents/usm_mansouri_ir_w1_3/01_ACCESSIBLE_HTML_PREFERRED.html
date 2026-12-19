@@ -72,7 +72,7 @@
   <section id="sec-incidence" aria-labelledby="h-incidence">
     <h2 id="h-incidence">2. Shakespeare Example and Term-Document Incidence Matrix (Slides 10-19)</h2>
     <p>To find which of Shakespeare's plays contain <code>Brutus AND Caesar AND NOT Calpurnia</code>, linear <code>grep</code> scanning is slow on large corpora, requires exhaustive scanning for <code>NOT</code>, and is line-oriented rather than document-oriented.</p>
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3.1. Term-Document Incidence Matrix for Six Shakespeare Plays (Slide 14)">
       <table>
         <caption>Table 3.1. Term-Document Incidence Matrix for Six Shakespeare Plays (Slide 14)</caption>
         <thead>
@@ -99,7 +99,7 @@
     <h2 id="h-inverted">3. Inverted Index, Postings Intersection, and Query Optimization (Slides 20-42)</h2>
     <h3>Dictionary and Postings Lists (Slides 20-22)</h3>
     <p>For each term <span class="eq-inline" role="math" aria-label="t" data-allo-latex="t" data-allo-spoken="t"><math aria-label="t" alttext="t" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math></span>, an inverted index stores a sorted postings list of document IDs (<code>docID</code>) containing <span class="eq-inline" role="math" aria-label="t" data-allo-latex="t" data-allo-spoken="t"><math aria-label="t" alttext="t" xmlns="http://www.w3.org/1998/Math/MathML"><mi>t</mi></math></span>. The dictionary is typically kept in memory with pointers to postings lists stored on disk. The length of a postings list is the term's document frequency.</p>
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Table 3.2. Example Inverted Index Dictionary and Sorted Postings Lists (Slides 20-34)">
       <table>
         <caption>Table 3.2. Example Inverted Index Dictionary and Sorted Postings Lists (Slides 20-34)</caption>
         <thead>

@@ -4625,16 +4625,20 @@ window.StemLab = window.StemLab || {
           })
         )
       ),
-      // Multi-group data
-      h('div', {
+      // Multi-group data (progressive disclosure)
+      h('details', {
+        'data-statslab-multigroup': 'true',
         style: {
           background: 'rgba(99,102,241,0.05)',
           border: '1px solid rgba(99,102,241,0.30)',
           borderRadius: 10, padding: 14, marginBottom: 12
         }
       },
-        h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 8 } }, 'Multi-group data (ANOVA, Kruskal-Wallis)'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8 } },
+        h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)' } },
+          h('span', null, '📊 Multi-group data (ANOVA, Kruskal-Wallis) · ' + t2.groups.length + ' groups'),
+          h('span', { style: { fontSize: 11, opacity: 0.85 } }, '▾')
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8, marginTop: 10 } },
           t2.groups.map(function(g, gi) {
             return h('div', { key: gi },
               h('input', {
@@ -4684,16 +4688,20 @@ window.StemLab = window.StemLab || {
           }, '− Remove last group')
         )
       ),
-      // One-column for one-sample t
-      h('div', {
+      // One-column for one-sample t (progressive disclosure)
+      h('details', {
+        'data-statslab-onecol': 'true',
         style: {
           background: 'rgba(99,102,241,0.05)',
           border: '1px solid rgba(99,102,241,0.30)',
           borderRadius: 10, padding: 14
         }
       },
-        h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 8 } }, 'Single-column data (one-sample t-test)'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 200px', gap: 10 } },
+        h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)' } },
+          h('span', null, '📊 Single-column data (one-sample t-test) · n=' + d.oneColData.values.length + ', μ₀=' + d.oneColData.mu0),
+          h('span', { style: { fontSize: 11, opacity: 0.85 } }, '▾')
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 200px', gap: 10, marginTop: 10 } },
           h('textarea', {
             value: _numListText(d.oneColData.valuesText, d.oneColData.values),
             onChange: function(e) {
@@ -4720,15 +4728,20 @@ window.StemLab = window.StemLab || {
           )
         )
       ),
-      // Chi-square: goodness-of-fit (observed + expected counts)
-      h('div', {
+      // Chi-square: goodness-of-fit (observed + expected counts, progressive disclosure)
+      h('details', {
+        'data-statslab-chigof': 'true',
         style: {
           background: 'rgba(99,102,241,0.05)',
           border: '1px solid rgba(99,102,241,0.30)',
           borderRadius: 10, padding: 14, marginTop: 12
         }
       },
-        h('div', { style: { fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)', marginBottom: 8 } }, 'Chi-square goodness-of-fit (observed + expected counts)'),
+        h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, fontWeight: 800, color: 'var(--sl-heading)' } },
+          h('span', null, '📊 Chi-square goodness-of-fit (observed + expected counts)'),
+          h('span', { style: { fontSize: 11, opacity: 0.85 } }, '▾')
+        ),
+        h('div', { style: { marginTop: 10 } },
         h('p', { style: { margin: '0 0 8px', fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } },
           'Enter category labels and counts. Expected counts can be raw numbers OR proportions that sum to 1 (we\'ll auto-scale).'
         ),
@@ -4814,6 +4827,7 @@ window.StemLab = window.StemLab || {
             style: { width: 64, padding: 6, background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--sl-warning)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 11, fontWeight: 700, boxSizing: 'border-box' }
           }),
           h('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloSLT('stem.statslab.gof_estimated_params_hint', 'Use 1 for Hardy-Weinberg, where the allele frequency comes from the same sample; 0 when the expected proportions are fixed in advance.'))
+        )
         )
       ),
       // Chi-square: contingency table (independence)

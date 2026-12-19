@@ -1,0 +1,60 @@
+{
+  "document": {
+    "title": "2026 Transfer Map: YCCC AS in Education to USM BS in Elementary Education",
+    "pathway": "York County Community College (AS Education) to USM (BS Elementary Education)",
+    "organization": "University of Southern Maine Transfer Admissions",
+    "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2026/08/2026-Transfer-Map-YCCC-AS-Education-to-USM-BS-Elementary-Education.pdf",
+    "originalPages": 2
+  },
+  "policy": "Unsigned working draft held for human accessibility review",
+  "pipeline": "AlloFlow remediation pipeline with local verification (veraPDF 1.30.2, axe-core, 2-stage QA)",
+  "verapdfUa2": {
+    "before": {
+      "isCompliant": false,
+      "compliant": false,
+      "passedChecks": 39770,
+      "failedChecks": 777,
+      "passedRules": 1724,
+      "failedRules": 3,
+      "failedSummaries": [
+        {
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "failedChecks": 775,
+          "description": "Content that is not considered real shall be an artifact"
+        },
+        {
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace"
+        },
+        {
+          "clause": "8.11.1",
+          "testNumber": 2,
+          "failedChecks": 1,
+          "description": "The Catalog dictionary of a conforming file shall contain the Metadata key whose value is a metadata stream as defined in ISO 32000-2:2020, 14.3. The metadata stream dictionary shall contain entry Type with value /Metadata and entry Subtype with value /XML"
+        }
+      ]
+    },
+    "after": {
+      "isCompliant": true,
+      "compliant": true,
+      "passedChecks": 40330,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "failedRules": 0,
+      "failedSummaries": []
+    }
+  },
+  "axeCoreWcag22Aa320px": {
+    "violations": 0,
+    "passes": 35
+  },
+  "overflow320px": 0,
+  "comprehensiveQa": {
+    "stage1Fails": [],
+    "stage1Warns": [],
+    "stage2Findings": []
+  }
+}

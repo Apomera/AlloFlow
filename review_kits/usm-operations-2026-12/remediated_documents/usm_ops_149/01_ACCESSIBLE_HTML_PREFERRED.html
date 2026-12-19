@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>USM Portland Campus Map (Accessible Directory Edition) | University of Southern Maine</title>
+  <style>
+    :root {
+      --usm-navy: #003366;
+      --usm-gold: #c69214;
+      --usm-light: #f4f7fb;
+      --ink: #1a202c;
+      --muted: #4a5568;
+      --border: #cbd5e0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--usm-navy);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      z-index: 1000;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+    header {
+      background: var(--usm-navy);
+      color: #ffffff;
+      padding: 1.35rem 1.25rem;
+      border-bottom: 4px solid var(--usm-gold);
+    }
+    .header-inner, main, footer { max-width: 960px; margin: 0 auto; }
+    .eyebrow {
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      margin: 0 0 0.35rem 0;
+    }
+    h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 0.45rem 0; color: #ffffff; }
+    .subtitle { margin: 0; font-size: 0.98rem; color: #edf2f7; }
+    main { padding: 1.35rem 1.25rem 2.25rem; }
+    section { margin-bottom: 1.6rem; }
+    h2 {
+      font-size: 1.25rem;
+      color: var(--usm-navy);
+      border-bottom: 2px solid var(--usm-gold);
+      padding-bottom: 0.25rem;
+      margin: 1.45rem 0 0.7rem;
+    }
+    h3 { font-size: 1.06rem; color: var(--usm-navy); margin: 1.05rem 0 0.45rem; }
+    h4 { font-size: 0.98rem; color: #1e3a5f; margin: 0.85rem 0 0.35rem; }
+    p { margin: 0 0 0.8rem; overflow-wrap: break-word; }
+    ul, ol { margin: 0.45rem 0 0.9rem; padding-left: 1.4rem; }
+    li { margin-bottom: 0.4rem; overflow-wrap: break-word; }
+    a { color: #004488; text-decoration: underline; overflow-wrap: break-word; }
+    a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--usm-gold); outline-offset: 2px; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.7rem;
+      background: var(--usm-light);
+      border: 1px solid var(--border);
+      padding: 0.85rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1.1rem;
+    }
+    .meta-item p { margin: 0; }
+    .meta-item strong { color: var(--usm-navy); }
+    .callout {
+      background: var(--usm-light);
+      border-left: 4px solid var(--usm-navy);
+      padding: 0.85rem 1rem;
+      margin: 0.9rem 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0.65rem 0 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
+    caption {
+      text-align: left;
+      font-weight: 700;
+      color: var(--usm-navy);
+      background: var(--usm-light);
+      padding: 0.5rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th, td {
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+      overflow-wrap: break-word;
+    }
+    thead th { background: #e9eff6; color: var(--usm-navy); font-weight: 700; }
+    tbody th { font-weight: 600; color: var(--ink); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.25rem 2rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    @media print {
+      html, body { padding: 0; margin: 0; max-width: none; overflow: visible; }
+      header { padding: 0.85rem 1rem; }
+      main, footer { padding: 0.7rem 0; max-width: none; }
+      .table-wrap { overflow: visible; border: none; }
+      .skip-link { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header>
+    <div class="header-inner">
+      <p class="eyebrow">University of Southern Maine | Campus Maps &amp; Wayfinding</p>
+      <h1>USM Portland Campus Map (Accessible Directory Edition)</h1>
+      <p class="subtitle">Complete Building Directory, Office Locations, Parking Facilities, and Transit Legend</p>
+    </div>
+  </header>
+  <main id="main-content">
+    
+    <section aria-labelledby="pmap-overview">
+      <h2 id="pmap-overview">Campus Wayfinding Overview and Map Legend</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><p><strong>Campus:</strong> University of Southern Maine, Portland Campus</p></div>
+        <div class="meta-item"><p><strong>Primary Corridors:</strong> Bedford St, Deering Ave, Durham St, Exeter St, Falmouth St, Forest Ave</p></div>
+        <div class="meta-item"><p><strong>Highway &amp; Transit Access:</strong> I-295 Exits 6A &amp; 6B; METRO Husky Line (Gorham-Bound &amp; Portland Downtown)</p></div>
+      </div>
+      <p class="callout"><strong>Accessible Campus Map Notice:</strong> The original source PDF is a single-page visual map of the USM Portland Campus. This accessible directory organizes every mapped building, street address, campus office, parking facility, transit stop, and legend feature into navigable text and tables.</p>
+      <h3>Map Legend Symbols and Facilities</h3>
+      <ul>
+        <li><strong>Campus Building:</strong> Academic, administrative, and residential buildings listed by street below.</li>
+        <li><strong>Admissions Welcome Center:</strong> Located on Bedford Street near McGoldrick Center and Abromson Center.</li>
+        <li><strong>Accessible Parking &amp; General Parking:</strong> Parking Garage 1, Parking Garage 2 (off Bedford Street), and surface lots P1, P6, P9, and P10. Overnight parking restrictions apply; for parking permit details, visit <a href="https://usm.maine.edu/parking-services">USM Parking Services</a>.</li>
+        <li><strong>Emergency Telephone:</strong> Blue-light emergency telephones distributed across campus walkways and lots.</li>
+        <li><strong>METRO Husky Line Transit:</strong> Gorham-Bound METRO Husky Line and Portland Downtown METRO Husky Line stops along Bedford Street and Falmouth Street.</li>
+        <li><strong>Additional Campus Amenities:</strong> Bike Racks, Crosswalks, Stairs, Skywalk (linking Luther Bonney Hall and Masterton Hall), Food and Coffee (McGoldrick Center / Husky Brew Cafe), Portland Health Center (Sullivan Gym Complex), and Electric Car Charging Stations.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="pmap-dir">
+      <h2 id="pmap-dir">Portland Campus Building and Office Directory</h2>
+      <h3>Bedford Street</h3>
+      
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Bedford Street building directory">
+        <table>
+          <caption>USM Portland Campus Buildings and Offices on Bedford Street</caption>
+          <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">25 Bedford St - Portland Commons</th><td>Residence Hall; Residential Life; Office for Student Affairs</td></tr>
+            <tr><th scope="row">34-44 Bedford St - Wishcamper Center</th><td>Catherine Cutler Institute; Dean of College of Management and Human Service; Enrollment Management; Finance and Administration; Graduate Studies; Muskie School of Public Service; Office of Commercialization; Office of the President; Office of the Provost; Osher Lifelong Learning Institute (OLLI); Professional Development Programs; School of Business</td></tr>
+            <tr><th scope="row">35 Bedford St - McGoldrick Center for Career &amp; Student Success</th><td>Career and Employment Hub; Dining Services; Husky Brew Cafe/Pub; Intercultural Student Affairs; Orientation and First Year Experience; Promise Scholars; Student Affairs; Student Diversity Center; Student Engagement and Belonging; Student Government Association; University Store</td></tr>
+            <tr><th scope="row">71 Bedford St - Masterton Hall</th><td>Department of Tourism and Hospitality; School of Nursing; School of Social Work</td></tr>
+            <tr><th scope="row">85 Bedford St - Luther Bonney Hall</th><td>Academic Assessment and Testing Services; Advising; Campus Card Services; Credit for Prior Learning; Department of English; Disability Services Center; IT Classroom Technology; IT Media Services; Registration and Scheduling Services; Student Financial Services; TRIO Programs, Jobs for Maine Graduates (JMG)</td></tr>
+            <tr><th scope="row">88 Bedford St - Abromson Community Education Center</th><td>Admissions; Conference Services; Hannaford Hall; Parking Services; University Events; connected to Parking Garage 1 and Parking Garage 2</td></tr>
+            <tr><th scope="row">92 Bedford St</th><td>Free Press Newspaper; WMPG Radio</td></tr>
+            <tr><th scope="row">94 Bedford St</th><td>Women and Gender Studies</td></tr>
+            <tr><th scope="row">98 Bedford St</th><td>Stonecoast MFA; Social and Behavioral Sciences</td></tr>
+            <tr><th scope="row">102 Bedford St</th><td>Office of Marketing; Oakhurst Campus Food Pantry</td></tr>
+            <tr><th scope="row">106 Bedford St</th><td>Office of Strategic Communications</td></tr>
+            <tr><th scope="row">111 Bedford St - Crewe Center for the Arts</th><td>Center for Book Arts; Great Hall Gallery; School of Music</td></tr>
+            <tr><th scope="row">120 Bedford St</th><td>Human Resources</td></tr>
+            <tr><th scope="row">126 Bedford St</th><td>Research Integrity and Outreach, Maine Regulatory Training and Ethics Center; World Affairs Council of Maine</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Deering Avenue, Durham Street, and Exeter Street</h3>
+      
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Deering Avenue, Durham Street, and Exeter Street building directory">
+        <table>
+          <caption>USM Portland Campus Buildings on Deering Avenue, Durham Street, and Exeter Street</caption>
+          <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">228 Deering Ave</th><td>Dean of College of Arts, Humanities, and Social Sciences</td></tr>
+            <tr><th scope="row">21 Durham St</th><td>Communications and Media Studies Production Center</td></tr>
+            <tr><th scope="row">37 Durham St</th><td>Mail Services; Facilities Trades</td></tr>
+            <tr><th scope="row">39 Exeter St</th><td>Public Safety</td></tr>
+            <tr><th scope="row">45 Exeter St</th><td>Academic Assessment; Educational Partnerships</td></tr>
+            <tr><th scope="row">47 Exeter St</th><td>Veterans Upward Bound</td></tr>
+            <tr><th scope="row">49 Exeter St</th><td>Military-Affiliated Student Hub (MASH)</td></tr>
+            <tr><th scope="row">55 Exeter St</th><td>Small Business Development Center</td></tr>
+            <tr><th scope="row">59 Exeter St</th><td>Facilities Management (Admin) and Capital Planning Project Management</td></tr>
+            <tr><th scope="row">65 Exeter St</th><td>University of Maine System Offices</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Falmouth Street and Forest Avenue</h3>
+      
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Falmouth Street and Forest Avenue building directory">
+        <table>
+          <caption>USM Portland Campus Buildings on Falmouth Street and Forest Avenue</caption>
+          <thead><tr><th scope="col">Address &amp; Building</th><th scope="col">Offices, Departments, and Services</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">66 Falmouth St - Sullivan Gym Complex</th><td>Facilities Administrative; Fitness Center; University Health Services, Portland Health Center; Recovery Oriented Campus Center (ROCC)</td></tr>
+            <tr><th scope="row">70 Falmouth St - Science Building</th><td>BioIN &amp; BioPILOT Labs; Boyne Family Advanced Simulation Center; Chemistry, Dept. of; Composite Engineering Research Lab (CERL); Dean of College of Science, Technology, and Health; Department of Biology; Department of Computer Science; Department of Linguistics; Department of Math; Department of Physics; Department of Psychology; Dubyak Center for Digital Science and Innovation; Maker Innovation Studio (MIST Lab); Quality Control Collaboratory (QC2) Lab; Southworth Planetarium; STEM Outreach / Maine Robotics</td></tr>
+            <tr><th scope="row">96 Falmouth St - Payson Smith Hall</th><td>Department of Communications and Media Studies; Department of History; Department of Leadership and Organizational Studies; Department of Philosophy; Department of Political Science; English for Speakers of Other Languages (ESOL); International Programs; Networkmaine; Scontras Labor Center; University Counseling Services</td></tr>
+            <tr><th scope="row">314 Forest Ave - Glickman Family Library</th><td>Center for Academic Innovation; Dean of Libraries and Learning; Glickman Family Library; Honors Center; Honors Lounge; Learning Commons; MIST @ Glickman; Osher Map Library and Smith Center for Cartographic Education; Prepaid Pickup for Ustore/eCampus</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p><strong>Accessibility Remediation Notice (Unsigned Working Draft):</strong> This accessible HTML edition and its companion PDF/UA-2 tagged document were produced for human assistive-technology review from the official <a href="https://usm.maine.edu/about-our-university/wp-content/uploads/sites/581/2022/09/portland-campus-map.pdf">USM Portland Campus Map (Accessible Directory Edition) source PDF</a>. All content preserves the original University of Southern Maine publication.</p>
+  </footer>
+</body>
+</html>

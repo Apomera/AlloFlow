@@ -3983,25 +3983,32 @@ window.StemLab = window.StemLab || {
 
                 })(),
 
-                // Presets
+                // Presets (progressive disclosure)
 
-                React.createElement("div", { className: "flex flex-wrap gap-1.5" },
+                React.createElement("details", { 'data-logic-presets': 'true', className: "rounded-xl border border-violet-200 bg-white/80 px-3 py-2" },
 
-                  React.createElement("span", { className: "text-xs font-bold text-violet-700 mr-1 self-center" }, "Presets:"),
+                  React.createElement("summary", { className: "cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-violet-800 list-none" },
+                    React.createElement("span", null, "⚡ " + t('stem.logiclab.presets_summary', 'Preset Formulas') + " (" + PRESETS.length + ")"),
+                    React.createElement("span", { className: "text-violet-600 font-semibold" }, t('stem.logiclab.presets_expand', 'Browse presets ▾'))
+                  ),
 
-                  PRESETS.map(function(p) {
+                  React.createElement("div", { className: "flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-violet-100" },
 
-                    return React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.load_preset_aria', 'Load preset: {label}').replace('{label}', p.label),
+                    PRESETS.map(function(p) {
 
-                      key: p.label,
+                      return React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.load_preset_aria', 'Load preset: {label}').replace('{label}', p.label),
 
-                      onClick: function() { payOnce('preset:' + p.expr, 3, 'Truth table explored', { expression: p.expr, aiExplain: '', predictRevealed: false, predictType: null, predictRowVal: null }); },
+                        key: p.label,
 
-                      className: "px-2.5 py-1 bg-white border border-violet-200 hover:border-violet-400 text-violet-600 text-xs font-bold rounded-full transition-all hover:shadow-sm"
+                        onClick: function() { payOnce('preset:' + p.expr, 3, 'Truth table explored', { expression: p.expr, aiExplain: '', predictRevealed: false, predictType: null, predictRowVal: null }); },
 
-                    }, p.label);
+                        className: "px-2.5 py-1 bg-white border border-violet-200 hover:border-violet-400 text-violet-600 text-xs font-bold rounded-full transition-all hover:shadow-sm"
 
-                  })
+                      }, p.label);
+
+                    })
+
+                  )
 
                 )
 

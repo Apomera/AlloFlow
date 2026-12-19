@@ -84,8 +84,8 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 {
   "buttons": 46,
   "inputs": 1,
-  "lengthBucket": 167,
-  "sha": "f25eccf76460669e",
+  "lengthBucket": 169,
+  "sha": "7c227b279d686df8",
   "svgs": 3,
 }
 `;
@@ -104,8 +104,8 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 {
   "buttons": 126,
   "inputs": 15,
-  "lengthBucket": 351,
-  "sha": "608319d7c4ae8265",
+  "lengthBucket": 355,
+  "sha": "e35a3bf2fc2314b2",
   "svgs": 5,
 }
 `;
@@ -114,8 +114,8 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 {
   "buttons": 41,
   "inputs": 0,
-  "lengthBucket": 134,
-  "sha": "51323e9c57325f08",
+  "lengthBucket": 136,
+  "sha": "bf973b382d5e37a8",
   "svgs": 2,
 }
 `;
@@ -134,8 +134,8 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 {
   "buttons": 20,
   "inputs": 7,
-  "lengthBucket": 157,
-  "sha": "739ab066ffc60b58",
+  "lengthBucket": 158,
+  "sha": "aac6c4c08aee75f9",
   "svgs": 7,
 }
 `;

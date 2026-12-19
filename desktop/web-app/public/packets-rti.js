@@ -147,7 +147,7 @@
   function chooseJson(callback, sessionOnly = false) {
     choose('.json', async ([file]) => {
       let data, unlocked = null;
-      try { data = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); }
+      try { data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); }
       catch (_) { throw new Error('Choose a readable RTI JSON file.'); }
       if (!V && data?.kind?.startsWith?.('packets-rti-locked/')) throw new Error('The study lock is unavailable. Reopen the complete RTI page.');
       if (V && V.isLocked(data)) {

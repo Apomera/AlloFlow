@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_127",
+  "title": "Transfer Map: CMCC AAS in Physical Fitness Specialist to USM BS in Health Sciences",
+  "shortTitle": "CMCC AAS Physical Fitness Specialist to USM BS Health Sciences Map",
+  "office": "USM Transfer & Articulation",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/transfer/wp-content/uploads/sites/591/2023/10/Transfer-Map-CMCC-AAS-Physical-Fitness-Specialist-to-USM-BS-Health-Sciences.pdf",
+  "generatedAt": "2026-12-18T23:02:35.639Z",
+  "baseline": {
+    "bytes": 283157,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 12,
+    "passedRules": 1720,
+    "passedChecks": 42156
+  },
+  "remediated": {
+    "htmlBytes": 13433,
+    "pdfBytes": 170564,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 39413,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 21,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

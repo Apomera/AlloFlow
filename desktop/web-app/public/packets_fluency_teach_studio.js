@@ -3,6 +3,47 @@
 // Exports standard alloflow-packet-result/1 CSV (activity: read_along) readable by packets_results_reader.js.
 (function (root) {
   'use strict';
+  var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
+  var STORE_KEY = 'alloflow-fluency-teach-firmup/1';
+  var FIRMUP_KIND = 'alloflow-fluency-firmup/1';
+  var DEFAULT_MOVE_ON_DAYS = 2;
+
+  var fluencyFirmUp = CORE.createFirmUpQueueHelpers({
+    storeKey: STORE_KEY,
+    kind: FIRMUP_KIND,
+    mode: 'items',
+    defaultMoveOnDays: DEFAULT_MOVE_ON_DAYS,
+    keyOf: function (entry) { return String(entry && entry.word || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 48).toLowerCase(); },
+    normalizeEntry: function (item, _k, normalizeDays) {
+      var w = CORE.cleanStr(item.word || '', 48);
+      if (!w) return null;
+      return {
+        key: w.toLowerCase(),
+        record: {
+          word: w,
+          meaning: CORE.cleanStr(item.meaning || item.def || '', 160),
+          firstTryDays: normalizeDays(item.firstTryDays),
+          active: item.active !== false
+        }
+      };
+    },
+    formatQueued: function (entry) {
+      return {
+        word: CORE.cleanStr(entry.word || '', 48),
+        meaning: CORE.cleanStr(entry.meaning || entry.def || '', 160),
+        firstTryDays: [],
+        active: true
+      };
+    },
+    toActiveEntry: function (rec) {
+      return { word: rec.word, meaning: rec.meaning || '' };
+    }
+  });
+  var normalizeFirmUpStore = fluencyFirmUp.normalizeFirmUpStore;
+  var applyOutcomesToFirmUp = fluencyFirmUp.applyOutcomesToFirmUp;
+  var activeFirmUpEntries = fluencyFirmUp.activeFirmUpEntries;
+  var loadFirmUpStore = fluencyFirmUp.loadFirmUpStore;
+  var saveFirmUpStore = fluencyFirmUp.saveFirmUpStore;
 
   var PRESETS = [
     {
@@ -35,36 +76,13 @@
     return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 200);
   }
 
-  function escHtml(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  }
+  function escHtml(v) { return CORE.escHtml(v); }
 
-  function todayIso(now) {
-    var d = now instanceof Date ? now : new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+  function todayIso(now) { return CORE.todayIso(now); }
 
-  function localIso(now) {
-    var d = now instanceof Date ? now : new Date();
-    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
-  }
+  function localIso(now) { return CORE.localIso(now); }
 
-  function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[,;\r\n]+/)
-      .map(function (s) { return cleanText(s, 36); })
-      .filter(Boolean);
-    var seen = Object.create(null);
-    var out = [];
-    parts.forEach(function (name) {
-      var k = name.toLowerCase();
-      if (seen[k] || out.length >= 6) return;
-      seen[k] = true;
-      out.push(name);
-    });
-    return out.length ? out : ['SmallGroup'];
-  }
+  function parseLearnerCodes(raw) { return CORE.parseLearnerCodes(raw, { maxLen: 36, dedupeCI: true }); }
 
   function normalizeWordToken(raw) {
     return String(raw || '').replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, '').toLowerCase();
@@ -160,12 +178,7 @@
     };
   }
 
-  function csvCell(v) {
-    var s = String(v == null ? '' : v);
-    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
-    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  }
+  function csvCell(v) { return CORE.csvCell(v); }
 
   function buildFluencyResultCsv(summary, opts) {
     var o = opts || {};
@@ -288,73 +301,38 @@
     return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
   }
 
-  function downloadBlob(doc, win, filename, text, mime) {
-    var blob = new Blob([text], { type: mime });
-    var url = win.URL && win.URL.createObjectURL ? win.URL.createObjectURL(blob) : '';
-    if (!url) return;
-    var a = doc.createElement('a');
-    a.href = url;
-    a.download = filename;
-    doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-  }
+  function downloadBlob(doc, win, fileName, text, mime) { return CORE.downloadBlob(doc, win, fileName, text, mime); }
 
-  function copyTextViaTextarea(doc, text) {
-    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-    var ta = doc.createElement('textarea');
-    ta.value = String(text == null ? '' : text);
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    ta.style.top = '0';
-    ta.style.opacity = '0';
-    var prev = doc.activeElement;
-    doc.body.appendChild(ta);
-    var ok = false;
-    try {
-      ta.focus();
-      ta.select();
-      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
-      ok = !!doc.execCommand('copy');
-    } catch (_) {
-      ok = false;
-    } finally {
-      if (ta.parentNode) ta.parentNode.removeChild(ta);
-      if (prev && typeof prev.focus === 'function') {
-        try { prev.focus(); } catch (_) {}
-      }
-    }
-    return ok;
-  }
-
-  function copyTextOffline(doc, win, text, onOk, onFail) {
-    var payload = String(text == null ? '' : text);
-    var fallback = function () {
-      if (copyTextViaTextarea(doc, payload)) {
-        if (typeof onOk === 'function') onOk();
-      } else if (typeof onFail === 'function') {
-        onFail();
-      }
-    };
-    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-      try {
-        var p = win.navigator.clipboard.writeText(payload);
-        if (p && typeof p.then === 'function') {
-          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
-          return;
-        }
-      } catch (_) {}
-    }
-    fallback();
-  }
+  function copyTextOffline(doc, win, text, onOk, onFail) { return CORE.copyTextOffline(doc, win, text, onOk, onFail); }
 
   function mount(doc, win) {
     if (!doc || !doc.getElementById('ft-setup')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var presetSel = $('ft-preset');
     var langSel = $('ft-home-lang');
+    var storage = null;
+    try { storage = win && win.localStorage ? win.localStorage : null; } catch (_) { storage = null; }
+    var firmUpStore = loadFirmUpStore(storage);
+
+    function renderFirmUpBanner() {
+      var banner = $('ft-firmup-banner');
+      var txt = $('ft-firmup-text');
+      if (!banner || !txt) return;
+      var entries = activeFirmUpEntries(firmUpStore);
+      if (!entries.length) { banner.hidden = true; return; }
+      txt.textContent = entries.length + ' tricky fluency word' + (entries.length === 1 ? '' : 's') +
+        ' waiting for a 1-minute firm-up: ' + entries.slice(0, 6).map(function (e) { return e.word; }).join(', ') + '.';
+      banner.hidden = false;
+    }
+    if ($('ft-clear-firmup')) {
+      $('ft-clear-firmup').addEventListener('click', function () {
+        firmUpStore = fluencyFirmUp.emptyFirmUpStore();
+        saveFirmUpStore(storage, firmUpStore);
+        renderFirmUpBanner();
+        if ($('ft-setup-status')) $('ft-setup-status').textContent = 'Cleared saved fluency firm-up list.';
+      });
+    }
+    renderFirmUpBanner();
 
     // Populate presets
     PRESETS.forEach(function (p) {
@@ -414,6 +392,37 @@
     });
     $('ft-passage').addEventListener('input', updatePassageHint);
     applyPreset(PRESETS[0].id);
+
+    // Optional deterministic fluency passage builder (graceful no-op if AlloPacketDiBuilder absent)
+    var diBuilder = (win && win.AlloPacketDiBuilder) || (root && root.AlloPacketDiBuilder) || null;
+    if (diBuilder && typeof diBuilder.buildFluencyPassage === 'function' && $('ft-custom-builder') && $('ft-gen-build') && $('ft-gen-next')) {
+      var ftGenSeed = 20261218;
+      var runFluencyGen = function (nextVar) {
+        if (nextVar) ftGenSeed += 1;
+        var res = diBuilder.buildFluencyPassage({
+          band: $('ft-gen-band') ? $('ft-gen-band').value : 'g34',
+          focus: $('ft-gen-focus') ? $('ft-gen-focus').value : 'any',
+          seed: ftGenSeed
+        });
+        if (!res || !res.passage) {
+          if ($('ft-gen-status')) $('ft-gen-status').textContent = 'Could not build a fluency passage with those settings.';
+          return;
+        }
+        presetSel.value = '__custom__';
+        if ($('ft-title') && res.title) $('ft-title').value = res.title;
+        $('ft-passage').value = res.passage;
+        if ($('ft-preview-words')) $('ft-preview-words').value = res.previewLines || '';
+        if (typeof win.Event === 'function') {
+          $('ft-passage').dispatchEvent(new win.Event('input', { bubbles: true }));
+          if ($('ft-preview-words')) $('ft-preview-words').dispatchEvent(new win.Event('input', { bubbles: true }));
+        } else {
+          updatePassageHint();
+        }
+        if ($('ft-gen-status')) $('ft-gen-status').textContent = 'Built: ' + (res.summary || ((res.title || 'Custom passage') + ' loaded.'));
+      };
+      $('ft-gen-build').addEventListener('click', function () { ftGenSeed = 20261218; runFluencyGen(false); });
+      $('ft-gen-next').addEventListener('click', function () { runFluencyGen(true); });
+    }
 
     var handedLearners = parseHashLearners(win.location && win.location.hash);
     if (handedLearners.length && $('ft-learner')) {
@@ -721,6 +730,24 @@
 
       $('ft-live').hidden = true;
       $('ft-done').hidden = false;
+      if ($('ft-remember-firmup') && $('ft-remember-firmup').checked) {
+        var flaggedSet = Object.create(null);
+        var fOutcomes = [];
+        flagged.forEach(function (w) {
+          var lw = String(w || '').toLowerCase();
+          if (!lw || flaggedSet[lw]) return;
+          flaggedSet[lw] = true;
+          fOutcomes.push({ entry: { word: w, meaning: '' }, firstTryGotIt: false });
+        });
+        (lastSummary.previewWords || []).forEach(function (pw) {
+          var lw = String(pw && pw.word || '').toLowerCase();
+          if (!lw || flaggedSet[lw]) return;
+          fOutcomes.push({ entry: { word: pw.word, meaning: pw.meaning || pw.def || '' }, firstTryGotIt: true });
+        });
+        firmUpStore = applyOutcomesToFirmUp(firmUpStore, fOutcomes);
+        saveFirmUpStore(storage, firmUpStore);
+        renderFirmUpBanner();
+      }
       var gistGot = state.learners.filter(function (c) { return state.gistByLearner[c] !== false; }).length;
       $('ft-done-lead').textContent = 'Finished "' + state.title + '" (' + metrics.wordsRead + ' words read, ' + metrics.accuracyPct + '% accuracy, ' + metrics.wcpm + ' WCPM, gist ' + gistGot + '/' + state.learners.length + ').';
       renderMetricsBox($('ft-done-stats'), metrics);
@@ -917,6 +944,7 @@
         renderLive();
       });
     }
+    CORE.mountShortcutToggle(doc, $('ft-board-toggle') && $('ft-board-toggle').parentNode, { toggleId: 'ft-board-toggle' });
     $('ft-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('ft-board-mode');
       $('ft-board-toggle').setAttribute('aria-pressed', String(on));
@@ -936,7 +964,8 @@
       var tag = tgt && tgt.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      if (k === 'escape' && doc.body.classList.contains('ft-board-mode')) { ev.preventDefault(); $('ft-board-toggle').click(); return; }
+      if (k === 'escape' && doc.body.classList.contains('ft-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'ft-board-toggle' }); return; }
+      if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'b') { ev.preventDefault(); $('ft-board-toggle').click(); return; }
       if (k === 'z') { ev.preventDefault(); performUndo(); return; }
       if (k === 't' && state.stage === 'timed') { ev.preventDefault(); toggleTimer(); return; }
@@ -1107,31 +1136,21 @@
     return lines.join('\n');
   }
 
-  function buildDriveFormHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Fluency Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Fluency Exit Ticket"); }
 
-  function buildOfflineQuizHandoffHref(title, linesText) {
-    var t = encodeURIComponent(String(title || 'Fluency Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
-    var l = encodeURIComponent(String(linesText || '').trim());
-    if (!l || l.length > 12000) return '';
-    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
-  }
+  function buildOfflineQuizHandoffHref(title, linesText) { return CORE.buildOfflineQuizHandoffHref(title, linesText, "Fluency Exit Ticket"); }
 
-  function buildLessonBlockHandoffHref(learners, words) {
-    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
-    var wList = (Array.isArray(words) ? words : []).map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 12);
-    var parts = ['preset=literacy_upper_20'];
-    if (lList.length) parts.push('learners=' + encodeURIComponent(lList.join(',')));
-    if (wList.length) parts.push('words=' + encodeURIComponent(wList.join(',')));
-    return 'packets-lesson-block.html#' + parts.join('&');
-  }
+  function buildLessonBlockHandoffHref(learners, words) { return CORE.buildLessonBlockHandoffHref("literacy_upper_20", learners, words); }
 
   var api = {
+    STORE_KEY: STORE_KEY,
+    FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
+    normalizeFirmUpStore: normalizeFirmUpStore,
+    applyOutcomesToFirmUp: applyOutcomesToFirmUp,
+    activeFirmUpEntries: activeFirmUpEntries,
+    loadFirmUpStore: loadFirmUpStore,
+    saveFirmUpStore: saveFirmUpStore,
     parseLearnerCodes: parseLearnerCodes,
     parsePreviewWords: parsePreviewWords,
     splitPassage: splitPassage,

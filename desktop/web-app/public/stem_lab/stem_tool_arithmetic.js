@@ -4767,12 +4767,15 @@
       }
 
       function renderLinks() {
-        return h('nav', { className: 'rounded-xl p-3 flex flex-wrap items-center gap-2', 'aria-label': t('stem.arithmetic.related_tools', 'Related tools'), style: { background: card, border: '1px solid ' + border } },
-          h('span', { className: 'text-xs font-bold', style: { color: muted } }, t('stem.arithmetic.related_tools', 'Related tools')),
-          h('button', { type: 'button', 'data-arithmetic-link': 'multtable', onClick: function () { openTool('multtable'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_multtable', 'Multiplication Table: practise the facts')),
-          h('button', { type: 'button', 'data-arithmetic-link': 'areamodel', onClick: function () { openTool('areamodel'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_areamodel', 'Area Model: build products with tiles')),
-          h('button', { type: 'button', 'data-arithmetic-link': 'numberline', onClick: function () { openTool('numberline'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_numberline', 'Number Line: jump strategies')),
-          h('button', { type: 'button', 'data-arithmetic-link': 'base10', onClick: function () { openTool('base10'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_base10', 'Base-ten blocks: build numbers by place'))
+        return h('nav', { className: 'rounded-xl p-3', 'aria-label': t('stem.arithmetic.related_tools', 'Related tools'), style: { background: card, border: '1px solid ' + border } },
+          h('details', { 'data-arithmetic-related-tools': 'true', style: { width: '100%' } },
+            h('summary', { className: 'cursor-pointer text-xs font-bold', style: { color: text, padding: '10px 0', minHeight: 44, listStylePosition: 'inside' } }, t('stem.arithmetic.related_tools', 'Related tools') + ' (4)'),
+            h('div', { className: 'flex flex-wrap items-center gap-2 mt-2' },
+              h('button', { type: 'button', 'data-arithmetic-link': 'multtable', onClick: function () { openTool('multtable'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_multtable', 'Multiplication Table: practise the facts')),
+              h('button', { type: 'button', 'data-arithmetic-link': 'areamodel', onClick: function () { openTool('areamodel'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_areamodel', 'Area Model: build products with tiles')),
+              h('button', { type: 'button', 'data-arithmetic-link': 'numberline', onClick: function () { openTool('numberline'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_numberline', 'Number Line: jump strategies')),
+              h('button', { type: 'button', 'data-arithmetic-link': 'base10', onClick: function () { openTool('base10'); }, className: 'rounded-lg px-3 py-2 text-xs font-bold', style: ghostStyle }, t('stem.arithmetic.link_base10', 'Base-ten blocks: build numbers by place'))
+            ))
         );
       }
 
@@ -4792,18 +4795,19 @@
         return h(React.Fragment, null,
           // 2026-12-15: starters and inputs share one row on wide screens so the first trade stays above the 800 px fold.
           h('div', { 'data-learn-setup': true, style: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 12 } },
-          h('div', { className: 'rounded-xl p-2.5 flex flex-wrap items-center gap-2', style: { flex: '1 1 380px', background: card, border: '1px solid ' + border, boxShadow: cardShadow } },
-            h('span', { className: 'text-xs font-extrabold uppercase tracking-wider', style: { color: muted } }, t('stem.arithmetic.starter_problems', 'Starter problems:')),
-            presets.map(function (pr) {
-              var active = a === pr.a && b === pr.b && aDraft == null && bDraft == null;
-              return h('button', {
-                key: pr.tag, type: 'button', 'aria-pressed': active,
-                onClick: function () {
-                  update({ a: pr.a, b: pr.b, aDraft: null, bDraft: null, learnPrediction: '', learnPredictionRemainder: '', learnPredictionSig: null, learnPredictionResult: null, learnRevealSig: null, exchangeStep: 0 });
-                },
-                style: presetChipStyle(active)
-              }, pr.tag);
-            })),
+          h('details', { 'data-arithmetic-starters': 'true', className: 'rounded-xl p-2.5', style: { flex: '1 1 380px', background: card, border: '1px solid ' + border, boxShadow: cardShadow } },
+            h('summary', { className: 'cursor-pointer text-xs font-extrabold uppercase tracking-wider', style: { color: muted, padding: '6px 0', minHeight: 36, listStylePosition: 'inside' } }, t('stem.arithmetic.starter_problems', 'Starter problems:') + ' (' + presets.length + ')'),
+            h('div', { className: 'flex flex-wrap items-center gap-2 mt-2' },
+              presets.map(function (pr) {
+                var active = a === pr.a && b === pr.b && aDraft == null && bDraft == null;
+                return h('button', {
+                  key: pr.tag, type: 'button', 'aria-pressed': active,
+                  onClick: function () {
+                    update({ a: pr.a, b: pr.b, aDraft: null, bDraft: null, learnPrediction: '', learnPredictionRemainder: '', learnPredictionSig: null, learnPredictionResult: null, learnRevealSig: null, exchangeStep: 0 });
+                  },
+                  style: presetChipStyle(active)
+                }, pr.tag);
+              }))),
           h('div', { className: 'grid sm:grid-cols-2 gap-3', style: { flex: '1 1 380px' } },
             h('label', { className: 'text-xs font-bold' }, t('stem.arithmetic.first_number', 'First number'),
               h('input', { type: 'number', min: 0, max: 99999, inputMode: 'numeric', value: aDraft != null ? aDraft : String(a), 'aria-invalid': aProblem ? 'true' : undefined, 'aria-describedby': aProblem ? 'arithmetic-a-note' : undefined, onChange: function (e) { onOperandInput('a', e.target.value); }, onBlur: onOperandBlur, className: 'mt-1 block w-full rounded-lg px-3 py-2 font-mono', style: inputStyle }),

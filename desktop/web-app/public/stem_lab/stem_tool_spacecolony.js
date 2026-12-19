@@ -3543,40 +3543,43 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   React.createElement('div', { className: 'text-sm font-black text-indigo-200' }, firstSolComplete + '/' + firstSolMilestones.length + ' complete')
                 ),
-                React.createElement('div', { className: 'mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4' }, firstSolMilestones.map(function (milestone, milestoneIndex) {
-                  var isCurrent = !milestone.complete && firstSolMilestones.slice(0, milestoneIndex).every(function (earlier) { return earlier.complete; });
-                  return React.createElement('div', {
-                    key: milestone.label,
-                    className: 'rounded-xl border p-3',
-                    style: { borderColor: milestone.complete ? '#10b98166' : isCurrent ? missionProfile.accent : '#334155', background: milestone.complete ? '#064e3b55' : isCurrent ? missionProfile.accent + '12' : '#0f172a' }
-                  },
-                    React.createElement('div', { className: 'flex items-center justify-between gap-2' },
-                      React.createElement('span', { className: 'text-xs font-black ' + (milestone.complete ? 'text-emerald-300' : 'text-white') }, milestone.label),
-                      React.createElement('span', { className: 'text-sm', 'aria-hidden': 'true' }, milestone.complete ? '\u2713' : isCurrent ? '\u25CF' : '\u25CB')
-                    ),
-                    React.createElement('div', { className: 'mt-1 text-xs text-slate-300' }, milestone.detail)
-                  );
-                })),
-                React.createElement('div', { className: 'mt-3 grid gap-3 lg:grid-cols-[1fr_auto]' },
-                  React.createElement('div', { className: 'rounded-xl border border-slate-700 bg-black/20 p-3' },
-                    React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-                      React.createElement('div', null,
-                        React.createElement('div', { className: 'text-xs font-black uppercase tracking-wider text-cyan-300' }, 'Prediction before weather + fate'),
-                        React.createElement('div', { className: 'text-xs text-slate-300 mt-0.5' }, 'Structures + doctrine - crew consumption')
+                React.createElement('details', { 'data-spacecolony-milestones': 'true', className: 'mt-3' },
+                  React.createElement('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wider text-indigo-200 py-1' }, 'Flight plan milestones (' + firstSolComplete + '/' + firstSolMilestones.length + ')'),
+                  React.createElement('div', { className: 'mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4' }, firstSolMilestones.map(function (milestone, milestoneIndex) {
+                    var isCurrent = !milestone.complete && firstSolMilestones.slice(0, milestoneIndex).every(function (earlier) { return earlier.complete; });
+                    return React.createElement('div', {
+                      key: milestone.label,
+                      className: 'rounded-xl border p-3',
+                      style: { borderColor: milestone.complete ? '#10b98166' : isCurrent ? missionProfile.accent : '#334155', background: milestone.complete ? '#064e3b55' : isCurrent ? missionProfile.accent + '12' : '#0f172a' }
+                    },
+                      React.createElement('div', { className: 'flex items-center justify-between gap-2' },
+                        React.createElement('span', { className: 'text-xs font-black ' + (milestone.complete ? 'text-emerald-300' : 'text-white') }, milestone.label),
+                        React.createElement('span', { className: 'text-sm', 'aria-hidden': 'true' }, milestone.complete ? '\u2713' : isCurrent ? '\u25CF' : '\u25CB')
                       ),
-                      forecastRisk.length > 0 && React.createElement('span', { className: 'rounded-full border border-rose-500/40 bg-rose-950/60 px-2 py-1 text-xs font-black text-rose-200' }, '\u26A0 ' + forecastRisk.join(' + ') + ' at risk')
+                      React.createElement('div', { className: 'mt-1 text-xs text-slate-300' }, milestone.detail)
+                    );
+                  }))
+                ),
+                React.createElement('div', { className: 'mt-3 grid gap-3 lg:grid-cols-[1fr_auto]' },
+                  React.createElement('details', { 'data-spacecolony-forecast': 'true', className: 'rounded-xl border border-slate-700 bg-black/20 p-3' },
+                    React.createElement('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wider text-cyan-300' },
+                      'Prediction before weather + fate',
+                      forecastRisk.length > 0 && React.createElement('span', { className: 'ml-2 rounded-full border border-rose-500/40 bg-rose-950/60 px-2 py-0.5 text-xs font-black text-rose-200 normal-case' }, '\u26A0 ' + forecastRisk.join(' + ') + ' at risk')
                     ),
-                    React.createElement('div', { className: 'mt-2 grid grid-cols-5 gap-1' }, [
-                      ['\uD83C\uDF3E', 'Food', '#4ade80'], ['\u26A1', 'Energy', '#facc15'], ['\uD83D\uDCA7', 'Water', '#38bdf8'], ['\uD83E\uDEA8', 'Mats', '#cbd5e1'], ['\uD83D\uDD2C', 'Sci', '#c084fc']
-                    ].map(function (forecastMetric) {
-                      var forecastKey = forecastMetric[1] === 'Mats' ? 'materials' : forecastMetric[1] === 'Sci' ? 'science' : forecastMetric[1].toLowerCase();
-                      var forecastValue = baselineForecast[forecastKey];
-                      return React.createElement('div', { key: forecastKey, className: 'rounded-lg bg-slate-900 p-2 text-center' },
-                        React.createElement('div', { className: 'text-sm', 'aria-hidden': 'true' }, forecastMetric[0]),
-                        React.createElement('div', { className: 'text-xs font-black', style: { color: forecastValue < 0 ? '#fb7185' : forecastMetric[2] } }, (forecastValue >= 0 ? '+' : '') + forecastValue),
-                        React.createElement('div', { className: 'text-[0.5625rem] text-slate-300' }, forecastMetric[1])
-                      );
-                    }))
+                    React.createElement('div', { className: 'mt-2' },
+                      React.createElement('div', { className: 'text-xs text-slate-300' }, 'Structures + doctrine - crew consumption'),
+                      React.createElement('div', { className: 'mt-2 grid grid-cols-5 gap-1' }, [
+                        ['\uD83C\uDF3E', 'Food', '#4ade80'], ['\u26A1', 'Energy', '#facc15'], ['\uD83D\uDCA7', 'Water', '#38bdf8'], ['\uD83E\uDEA8', 'Mats', '#cbd5e1'], ['\uD83D\uDD2C', 'Sci', '#c084fc']
+                      ].map(function (forecastMetric) {
+                        var forecastKey = forecastMetric[1] === 'Mats' ? 'materials' : forecastMetric[1] === 'Sci' ? 'science' : forecastMetric[1].toLowerCase();
+                        var forecastValue = baselineForecast[forecastKey];
+                        return React.createElement('div', { key: forecastKey, className: 'rounded-lg bg-slate-900 p-2 text-center' },
+                          React.createElement('div', { className: 'text-sm', 'aria-hidden': 'true' }, forecastMetric[0]),
+                          React.createElement('div', { className: 'text-xs font-black', style: { color: forecastValue < 0 ? '#fb7185' : forecastMetric[2] } }, (forecastValue >= 0 ? '+' : '') + forecastValue),
+                          React.createElement('div', { className: 'text-[0.5625rem] text-slate-300' }, forecastMetric[1])
+                        );
+                      }))
+                    )
                   ),
                   React.createElement('div', { className: 'flex min-w-[15rem] items-center gap-3 rounded-xl border p-3', style: { borderColor: missionProfile.accent + '66', background: missionProfile.accent + '12' } },
                     React.createElement('span', { className: 'text-2xl', 'aria-hidden': 'true' }, guidedCommand.icon),

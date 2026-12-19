@@ -5973,16 +5973,20 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold ' + cc.bg + ' ' + cc.text + ' ' + cc.border + ' border' }, hideClass ? '?' : clsLabel(angleClass))
           ),
           !estimateActive && !hideRead && h('div', { className: 'ang-bench-bar', role: 'group', 'aria-label': t('stem.angles.a11y_benchmark_angles', 'Benchmark angle presets') },
-            h('span', { className: 'text-xs font-extrabold text-purple-900 mr-1' }, t('stem.angles.benchmarks_label', 'Benchmarks:')),
-            [30, 45, 60, 90, 120, 135, 180, 270].map(function(deg) {
-              return h('button', {
-                key: 'bench-' + deg,
-                type: 'button',
-                className: 'ang-bench-chip',
-                'aria-pressed': angleValue === deg ? 'true' : 'false',
-                onClick: function() { setAngleValue(deg); setAngleFeedback(null); if (soundEnabled) sfxClick(); }
-              }, deg + '°');
-            })
+            h('details', { 'data-angles-benchmarks': 'true', style: { width: '100%' } },
+              h('summary', { className: 'cursor-pointer select-none text-xs font-extrabold text-purple-900', style: { color: isContrast ? '#ffff00' : undefined, listStylePosition: 'inside' } }, t('stem.angles.benchmarks_label', 'Benchmarks:') + ' (8)'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+                [30, 45, 60, 90, 120, 135, 180, 270].map(function(deg) {
+                  return h('button', {
+                    key: 'bench-' + deg,
+                    type: 'button',
+                    className: 'ang-bench-chip',
+                    'aria-pressed': angleValue === deg ? 'true' : 'false',
+                    onClick: function() { setAngleValue(deg); setAngleFeedback(null); if (soundEnabled) sfxClick(); }
+                  }, deg + '°');
+                })
+              )
+            )
           ),
 
           // ── Controls row ──
@@ -6208,21 +6212,25 @@ window.StemLab = window.StemLab || {
             style: isContrast ? { backgroundColor: '#000000', color: '#ffffff', borderColor: '#ffff00' } : undefined,
             className: isContrast ? 'bg-black text-white rounded-xl p-3 border-2 border-yellow-400 space-y-2' : 'bg-pink-50 text-slate-900 rounded-xl p-3 border border-pink-200 space-y-2'
           },
-            h('div', { className: 'flex items-center gap-2 flex-wrap' },
-              h('span', { className: isContrast ? 'text-[0.6875rem] font-bold text-yellow-300 uppercase' : 'text-[0.6875rem] font-bold text-pink-900 uppercase' },
+            h('details', { 'data-angles-coach-details': 'true' },
+              h('summary', { className: isContrast ? 'cursor-pointer select-none text-[0.6875rem] font-bold text-yellow-300 uppercase' : 'cursor-pointer select-none text-[0.6875rem] font-bold text-pink-900 uppercase', style: { listStylePosition: 'inside' } },
                 callGemini ? t('stem.angles.ai_angle_tutor', '🤖 AI Angle Tutor') : t('stem.angles.coach_offline_title', '📐 Angle Coach')),
-              renderReadAloudBtn(aiAdvice || offlineCoachLoc.full, t('stem.angles.read_aloud_coach_aria', 'Read angle coach explanation aloud'), 'tts-coach'),
-              callGemini && h('button', { type: 'button', 'aria-label': t('stem.angles.a11y_ask_ai', 'Ask the AI tutor for angle tips'), onClick: askAITutor, disabled: aiLoading, style: { minHeight: 32 }, className: 'ml-auto px-3 py-1 text-[0.6875rem] font-bold rounded-full transition-all ' + (aiLoading ? 'bg-pink-200 text-pink-800 cursor-wait' : 'bg-pink-700 text-white hover:bg-pink-800 cursor-pointer') },
-                aiLoading ? t('stem.angles.ai_thinking', '⏳ Thinking...') : t('stem.angles.ai_ask', '✨ Ask for Tips'))
-            ),
-            h('ul', { className: isContrast ? 'text-xs text-white space-y-1 list-disc ml-4' : 'text-xs text-slate-800 space-y-1 list-disc ml-4' },
-              h('li', null, offlineCoachLoc.benchmark),
-              h('li', null, offlineCoachLoc.pair),
-              h('li', null, offlineCoachLoc.scale),
-              h('li', null, offlineCoachLoc.remediation),
-              h('li', null, offlineCoachLoc.fact)
-            ),
-            aiAdvice && h('div', { className: isContrast ? 'text-xs text-yellow-300 leading-relaxed whitespace-pre-line pt-1 border-t border-yellow-400' : 'text-xs text-pink-950 leading-relaxed whitespace-pre-line pt-1 border-t border-pink-200' }, aiAdvice)
+              h('div', { className: 'mt-2 space-y-2' },
+                h('div', { className: 'flex items-center gap-2 flex-wrap' },
+                  renderReadAloudBtn(aiAdvice || offlineCoachLoc.full, t('stem.angles.read_aloud_coach_aria', 'Read angle coach explanation aloud'), 'tts-coach'),
+                  callGemini && h('button', { type: 'button', 'aria-label': t('stem.angles.a11y_ask_ai', 'Ask the AI tutor for angle tips'), onClick: askAITutor, disabled: aiLoading, style: { minHeight: 32 }, className: 'ml-auto px-3 py-1 text-[0.6875rem] font-bold rounded-full transition-all ' + (aiLoading ? 'bg-pink-200 text-pink-800 cursor-wait' : 'bg-pink-700 text-white hover:bg-pink-800 cursor-pointer') },
+                    aiLoading ? t('stem.angles.ai_thinking', '⏳ Thinking...') : t('stem.angles.ai_ask', '✨ Ask for Tips'))
+                ),
+                h('ul', { className: isContrast ? 'text-xs text-white space-y-1 list-disc ml-4' : 'text-xs text-slate-800 space-y-1 list-disc ml-4' },
+                  h('li', null, offlineCoachLoc.benchmark),
+                  h('li', null, offlineCoachLoc.pair),
+                  h('li', null, offlineCoachLoc.scale),
+                  h('li', null, offlineCoachLoc.remediation),
+                  h('li', null, offlineCoachLoc.fact)
+                ),
+                aiAdvice && h('div', { className: isContrast ? 'text-xs text-yellow-300 leading-relaxed whitespace-pre-line pt-1 border-t border-yellow-400' : 'text-xs text-pink-950 leading-relaxed whitespace-pre-line pt-1 border-t border-pink-200' }, aiAdvice)
+              )
+            )
           )
         ),
 

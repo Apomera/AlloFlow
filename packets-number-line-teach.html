@@ -16,6 +16,8 @@
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_family_note.js" defer></script>
+<script src="packets_teach_studio_core.js" defer></script>
+<script src="packets_di_example_builder.js" defer></script>
 <script src="packets_number_line_teach_studio.js" defer></script>
 </head>
 <body>
@@ -27,6 +29,72 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
       <span id="product-name">AlloFlow Packets</span>
     </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                <a href="packets-make.html">Phonics &amp; Sounds</a>
+                <a href="packets-sound-check.html">Sound Skills Check</a>
+                <a href="packets-cat.html">Word Reading Check</a>
+                <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                <a href="packets-symbol-runner.html">Quick Naming</a>
+                <a href="packets-maze.html">Maze Reading</a>
+                <a href="packets-read-along.html">Read-Along</a>
+                <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                <a href="packets-vocab.html">Vocabulary</a>
+                <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                <a href="packets-present-export.html">Present &amp; print</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                <a href="packets-math-practice.html">Math Fact Practice</a>
+                <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                <a href="packets-number-line-teach.html" aria-current="page">Teach Open Number Lines &amp; Integers</a>
+                <a href="packets-check.html">Math Check</a>
+                <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                <a href="packets-math-studio.html">Math Intervention Studio</a>
+                <a href="packets-stem-lab.html">STEM Quick Checks</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                <a href="packets-aac.html">AAC Boards</a>
+                <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                <a href="packets-class.html">Make for my class</a>
+                <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                <a href="packets-packs.html">Starter Pack Library</a>
+                <a href="packets-playlist.html">Unit Playlists</a>
+                <a href="packets-compile.html">Bring In from AlloFlow</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                <span class="top-menu-label" id="top-menu-g6">Results</span>
+                <a href="packets-results.html">Add up results</a>
+                <a href="packets-rti.html">RTI studies and local norms</a>
+                <a href="packets-qr.html">Collect results by QR code</a>
+              </div>
+                        </nav>
+    </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
 <details class="proof">
@@ -72,6 +140,27 @@
         <textarea id="nl-problems" rows="6" spellcheck="false" placeholder="28 + 15&#10;1.4 + 0.8&#10;-5 + 8&#10;3 - 7"></textarea>
         <p id="nl-problems-hint" class="hint" role="status" aria-live="polite"></p>
       </div>
+      <details id="nl-custom-builder" class="field">
+        <summary>Build custom examples &amp; contrasts</summary>
+        <div class="field">
+          <label for="nl-gen-domain">Number-line domain</label>
+          <select id="nl-gen-domain">
+            <option value="friendly-ten" selected>Friendly-Ten Jumps</option>
+            <option value="decimals">Decimals Across a Whole</option>
+            <option value="integers-zero">Signed Integers Crossing 0</option>
+            <option value="contrast-direction">Contrast Direction Pairs</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="nl-gen-count">Number of problems (4–12)</label>
+          <input type="number" id="nl-gen-count" min="4" max="12" value="6">
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="nl-gen-build">Build custom set</button>
+          <button type="button" class="btn" id="nl-gen-next">Next variation</button>
+        </div>
+        <p id="nl-gen-status" class="hint" role="status" aria-live="polite"></p>
+      </details>
       <div class="field">
         <label for="nl-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
         <input type="text" id="nl-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">

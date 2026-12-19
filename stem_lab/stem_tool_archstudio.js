@@ -8517,7 +8517,11 @@ function __alloAST(k, fb) {
                 if (announceToSR) announceToSR(__alloT('stem.archstudio.sr_buckling_revealed', 'Beam deflection forecast revealed. Doubling span multiplies sag by 8 times.'));
               };
               return el('section', { className: 'arch-w34-card', 'data-arch-buckling-lab': 'true', 'aria-labelledby': 'arch-buckling-heading', style: { marginTop: 10, padding: '10px', borderRadius: 10, background: '#0f172a', border: '1px solid #38bdf8', color: '#e2e8f0' } },
-                el('h4', { id: 'arch-buckling-heading', style: { margin: '0 0 6px', fontSize: 12, fontWeight: 800, color: '#7dd3fc' } }, '\uD83C\uDF09 ' + __alloT('stem.archstudio.buckling_lab_title', 'Column Buckling & Beam-Span Deflection Lab')),
+                el('details', { 'data-arch-buckling-details': 'true' },
+                  el('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 800, color: '#7dd3fc', listStylePosition: 'inside' } },
+                    el('span', { id: 'arch-buckling-heading' }, '\uD83C\uDF09 ' + __alloT('stem.archstudio.buckling_lab_title', 'Column Buckling & Beam-Span Deflection Lab'))
+                  ),
+                  el('div', { style: { marginTop: 8 } },
                 el('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.45 } }, __alloT('stem.archstudio.buckling_lab_intro', 'Vary span L, beam depth h, material stiffness E, and load P to inspect Euler buckling P_cr = pi^2 E I / (K L)^2 and mid-span sag delta = P L^3 / (48 E I).')),
                 el('div', { style: { display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 8 } },
                   el('div', null,
@@ -8635,6 +8639,8 @@ function __alloAST(k, fb) {
                         : __alloT('stem.archstudio.buckling_why_heading', 'Not quite — check the cubic scaling law:')
                     ),
                     el('div', null, __alloT('stem.archstudio.buckling_whynot', 'Why not 2x? Doubling a bridge span does not only double how much it sags: because delta = P L^3 / (48 E I), doubling span L from {span} m to {span2} m multiplies sag 8x ({s1} mm -> {s2} mm) and cuts Euler buckling P_cr to 1/4 ({p1} kN -> {p2} kN), while doubling depth h cuts beam sag 8x ({s3} mm) and raises weak-axis column buckling P_cr to {p3} kN.').replace('{span}', spanM).replace('{span2}', spanM * 2).replace('{s1}', calc.deflectionMm).replace('{s2}', calc.doubleSpanDeflectionMm).replace('{s3}', calc.doubleDepthDeflectionMm).replace('{p1}', calc.eulerCriticalKn).replace('{p2}', calc.doubleSpanCritKn).replace('{p3}', calc.doubleDepthCritKn))
+                  )
+                )
                   )
                 )
               );
@@ -9195,7 +9201,11 @@ function __alloAST(k, fb) {
 
           // ── Wave 34 Lab 1: Cantilever Overhang & Center-of-Mass Tipping Lab ──
           el('section', { className: 'arch-w34-card', 'data-arch-cantilever-lab': 'true', 'aria-labelledby': 'arch-cantilever-heading', style: { marginTop: 12, padding: 12, borderRadius: 10, background: '#0f172a', border: '1px solid #8b5cf6', color: '#e2e8f0' } },
-            el('h4', { id: 'arch-cantilever-heading', style: { margin: '0 0 6px', fontSize: 13, fontWeight: 800, color: '#c4b5fd' } }, '\uD83E\uDDF1 ' + __alloT('stem.archstudio.cantilever_title', 'Cantilever Overhang & Center-of-Mass Tipping Lab')),
+            el('details', { 'data-arch-cantilever-details': 'true' },
+              el('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 800, color: '#c4b5fd', listStylePosition: 'inside' } },
+                el('span', { id: 'arch-cantilever-heading' }, '\uD83E\uDDF1 ' + __alloT('stem.archstudio.cantilever_title', 'Cantilever Overhang & Center-of-Mass Tipping Lab'))
+              ),
+              el('div', { style: { marginTop: 8 } },
             el('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.45 } }, __alloT('stem.archstudio.cantilever_intro', 'Stack uniform or mixed-density blocks (wood 1x, stone 4x, steel 13x) past a table edge at x=0 and compute cumulative x_CM = sum(m_i x_i) / sum(m_i) against the harmonic limit (L/2) sum(1/k).')),
             el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 8, marginBottom: 8 } },
               el('div', null,
@@ -9313,11 +9323,17 @@ function __alloAST(k, fb) {
                 el('div', null, __alloT('stem.archstudio.cantilever_whynot', 'Why not 0.5 L max? A single block tips past 0.5 L, but a balanced multi-block overhang can extend far beyond half a block length because lower blocks act as counterweights. With N={n} uniform blocks, the harmonic limit (L/2) sum(1/k) reaches {hm} L (25/24 = 1.042 L at N=4) while keeping cumulative x_CM <= 0. Putting heavy steel (13x) on top shifts x_CM outward and makes it tip sooner.').replace('{n}', clBlocks).replace('{hm}', clCalc.harmonicMaxOverhang))
               )
             )
+              )
+            )
           ),
 
           // ── Wave 34 Lab 2: Deterministic Offline Structural Architect Coach ──
           el('section', { className: 'arch-w34-card', 'data-arch-offline-coach': 'true', 'aria-labelledby': 'arch-offline-coach-heading', style: { marginTop: 12, padding: 12, borderRadius: 10, background: '#0f172a', border: '1px solid #2dd4bf', color: '#e2e8f0' } },
-            el('h4', { id: 'arch-offline-coach-heading', style: { margin: '0 0 6px', fontSize: 13, fontWeight: 800, color: '#5eead4' } }, '\uD83D\uDEE0\uFE0F ' + __alloT('stem.archstudio.offline_coach_title', 'Offline Structural Architect Coach')),
+            el('details', { 'data-arch-offline-coach-details': 'true' },
+              el('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 800, color: '#5eead4', listStylePosition: 'inside' } },
+                el('span', { id: 'arch-offline-coach-heading' }, '\uD83D\uDEE0\uFE0F ' + __alloT('stem.archstudio.offline_coach_title', 'Offline Structural Architect Coach'))
+              ),
+              el('div', { style: { marginTop: 8 } },
             el('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.45 } }, __alloT('stem.archstudio.offline_coach_intro', 'Inspects your live build stability, floating blocks, center-of-mass offset, top-heavy mass ratio, and slenderness ratio deterministically without AI.')),
             el('div', { style: { display: 'flex', gap: 6, marginBottom: 8 } },
               el('input', {
@@ -9345,6 +9361,8 @@ function __alloAST(k, fb) {
                   })
                 )
               )
+              )
+            )
           )
         );
       })()

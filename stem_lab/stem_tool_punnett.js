@@ -4977,26 +4977,28 @@ window.StemLab = window.StemLab || {
                     );
                   })
                 ),
-                h('p', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider mt-3 mb-2' }, 'Try a trait example'),
-                h('div', { className: 'flex gap-2 overflow-x-auto pb-1' },
-                  (PRESETS_BY_MODE[inheritMode] || []).map(function(preset) {
-                    var selected = !!(activePreset && activePreset.label === preset.label);
-                    return h('button', {
-                      type: 'button',
-                      key: preset.label,
-                      onClick: function() {
-                        punnettSound('preset');
-                        updMulti({ parent1: preset.p1.slice(), parent2: preset.p2.slice(), _activePreset: preset });
-                        upd('_presetsUsed', presetsUsed + 1);
-                        trackCross(inheritMode, preset.p1, preset.p2);
-                        addToast('🧬 ' + preset.tip, 'success');
-                        if (announceToSR) announceToSR('Loaded ' + preset.label);
-                      },
-                      className: 'punnett-touch-choice flex-none px-3 py-2 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
-                        (selected ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-violet-700 border-violet-300 hover:bg-violet-100'),
-                      'aria-pressed': selected
-                    }, preset.label);
-                  })
+                h('details', { 'data-punnett-trait-presets': 'true', className: 'mt-3' },
+                  h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider py-1' }, 'Try a trait example (' + (PRESETS_BY_MODE[inheritMode] || []).length + ')'),
+                  h('div', { className: 'flex gap-2 overflow-x-auto pb-1 mt-2' },
+                    (PRESETS_BY_MODE[inheritMode] || []).map(function(preset) {
+                      var selected = !!(activePreset && activePreset.label === preset.label);
+                      return h('button', {
+                        type: 'button',
+                        key: preset.label,
+                        onClick: function() {
+                          punnettSound('preset');
+                          updMulti({ parent1: preset.p1.slice(), parent2: preset.p2.slice(), _activePreset: preset });
+                          upd('_presetsUsed', presetsUsed + 1);
+                          trackCross(inheritMode, preset.p1, preset.p2);
+                          addToast('🧬 ' + preset.tip, 'success');
+                          if (announceToSR) announceToSR('Loaded ' + preset.label);
+                        },
+                        className: 'punnett-touch-choice flex-none px-3 py-2 rounded-lg text-[0.6875rem] font-bold border transition-all motion-reduce:transition-none ' +
+                          (selected ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-violet-700 border-violet-300 hover:bg-violet-100'),
+                        'aria-pressed': selected
+                      }, preset.label);
+                    })
+                  )
                 )
               ),
 

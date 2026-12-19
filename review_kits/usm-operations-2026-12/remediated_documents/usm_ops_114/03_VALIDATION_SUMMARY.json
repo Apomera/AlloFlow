@@ -1,0 +1,52 @@
+{
+  "id": "usm_ops_114",
+  "title": "GPACU Cross-Registration Application Form and Guidelines",
+  "shortTitle": "GPACU Cross-Registration Form & Guidelines",
+  "office": "USM Office of Registration & Scheduling Services",
+  "pages": 2,
+  "sourceUrl": "https://usm.maine.edu/registration-scheduling-services/wp-content/uploads/sites/358/2022/07/GPACU-Cross-Registration-Application-Form-1.pdf",
+  "generatedAt": "2026-12-18T23:07:23.581Z",
+  "baseline": {
+    "bytes": 99903,
+    "compliant": false,
+    "failedRules": 13,
+    "failedChecks": 65,
+    "passedRules": 1714,
+    "passedChecks": 21978
+  },
+  "remediated": {
+    "htmlBytes": 13237,
+    "pdfBytes": 143814,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 29958,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 39,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 40,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -50556,31 +50556,37 @@ var i = 0;
               // ── Assignment workspace ──
               buildAssignmentWorkspace(),
 
-              // ── Teacher Progress Export ──
-              React.createElement("div", { className: "mt-3 border-t pt-3 " + (isDark ? 'border-slate-700' : 'border-slate-200') },
-                React.createElement("div", { className: "flex items-center gap-2" },
-                  React.createElement("button", {
-                    type: 'button',
-                    onClick: exportProgressCSV,
-                    className: "px-3 py-1.5 text-xs font-bold rounded-lg border transition-all " + (isDark ? 'bg-slate-700 text-slate-300 border-slate-600 hover:bg-slate-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200')
-                  }, __alloT('stem.solarsystem.export_progress_csv', "\uD83D\uDCCA Export Progress (CSV)")),
-                  React.createElement("span", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.for_teacher_review', "For teacher review"))
+              // ── Teacher Progress Export (progressive disclosure) ──
+              React.createElement("details", { 'data-solarsystem-progress-export': 'true', className: "mt-3 border-t pt-3 " + (isDark ? 'border-slate-700' : 'border-slate-200') },
+                React.createElement("summary", { className: "cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold list-none " + (isDark ? 'text-slate-200' : 'text-slate-700') },
+                  React.createElement("span", null, '\uD83D\uDCCA ' + __alloT('stem.solarsystem.progress_export_summary', 'Progress & Teacher Export (CSV)')),
+                  React.createElement("span", { className: "text-[0.6875rem] font-mono " + (isDark ? 'text-slate-300' : 'text-slate-600') }, planetsVisited.length + '/9 planets \u00B7 ' + journalEntries.length + ' journal \u25BE')
                 ),
-                // Quick stats summary. Both tile colours are theme-paired: the dark-card
-                // values (slate-400 muted, green-500 earned) measure 2.45 and ~2.0 against
-                // the light card, so a light-mode student could not read their own progress.
-                React.createElement("div", { className: "mt-2 grid grid-cols-4 gap-1" },
-                  [
-                    { label: __alloT('stem.solarsystem.planets', 'Planets'), value: planetsVisited.length + '/9', color: planetsVisited.length >= 9 ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#94a3b8' : '#475569') },
-                    { label: __alloT('stem.solarsystem.quiz', 'Quiz'), value: solarQuizCount(d.quiz && d.quiz.score) + '', color: (solarQuizCount(d.quiz && d.quiz.score) >= 5) ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#94a3b8' : '#475569') },
-                    { label: __alloT('stem.solarsystem.journal', 'Journal'), value: journalEntries.length + '', color: journalEntries.length > 0 ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#94a3b8' : '#475569') },
-                    { label: __alloT('stem.solarsystem.vocab', 'Vocab'), value: solarVocabularySeen(d).length + '/' + Object.keys(VOCAB).length, color: (isDark ? '#94a3b8' : '#475569') }
-                  ].map(function(stat) {
-                    return React.createElement("div", { key: stat.label, className: "text-center p-1.5 rounded border " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-100') },
-                      React.createElement("div", { className: "text-sm font-bold", style: { color: stat.color, fontFamily: 'monospace' } }, stat.value),
-                      React.createElement("div", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-700') }, stat.label)
-                    );
-                  })
+                React.createElement("div", { className: "mt-2.5 space-y-2" },
+                  React.createElement("div", { className: "flex items-center gap-2" },
+                    React.createElement("button", {
+                      type: 'button',
+                      onClick: exportProgressCSV,
+                      className: "px-3 py-1.5 text-xs font-bold rounded-lg border transition-all " + (isDark ? 'bg-slate-700 text-slate-300 border-slate-600 hover:bg-slate-600' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200')
+                    }, __alloT('stem.solarsystem.export_progress_csv', "\uD83D\uDCCA Export Progress (CSV)")),
+                    React.createElement("span", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-700') }, __alloT('stem.solarsystem.for_teacher_review', "For teacher review"))
+                  ),
+                  // Quick stats summary. Both tile colours are theme-paired: the dark-card
+                  // values (slate-400 muted, green-500 earned) measure 2.45 and ~2.0 against
+                  // the light card, so a light-mode student could not read their own progress.
+                  React.createElement("div", { className: "grid grid-cols-4 gap-1" },
+                    [
+                      { label: __alloT('stem.solarsystem.planets', 'Planets'), value: planetsVisited.length + '/9', color: planetsVisited.length >= 9 ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#94a3b8' : '#475569') },
+                      { label: __alloT('stem.solarsystem.quiz', 'Quiz'), value: solarQuizCount(d.quiz && d.quiz.score) + '', color: (solarQuizCount(d.quiz && d.quiz.score) >= 5) ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#94a3b8' : '#475569') },
+                      { label: __alloT('stem.solarsystem.journal', 'Journal'), value: journalEntries.length + '', color: journalEntries.length > 0 ? (isDark ? '#22c55e' : '#15803d') : (isDark ? '#94a3b8' : '#475569') },
+                      { label: __alloT('stem.solarsystem.vocab', 'Vocab'), value: solarVocabularySeen(d).length + '/' + Object.keys(VOCAB).length, color: (isDark ? '#94a3b8' : '#475569') }
+                    ].map(function(stat) {
+                      return React.createElement("div", { key: stat.label, className: "text-center p-1.5 rounded border " + (isDark ? 'bg-slate-800 border-slate-700' : 'bg-slate-50 border-slate-100') },
+                        React.createElement("div", { className: "text-sm font-bold", style: { color: stat.color, fontFamily: 'monospace' } }, stat.value),
+                        React.createElement("div", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-700') }, stat.label)
+                      );
+                    })
+                  )
                 )
               ),
 

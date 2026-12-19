@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_18",
+  "folder": "cutler_mrhrc_18",
+  "title": "Medicaid Managed Behavioral Health in Rural Areas (Structured Reference Edition)",
+  "shortTitle": "MRHRC Working Paper #24: Medicaid Managed Behavioral Health in Rural Areas (34 pp.)",
+  "office": "USM Catherine Cutler Institute (Maine Rural Health Research Center)",
+  "pages": 34,
+  "sourceUrl": "https://www.ruralhealthresearch.org/mirror/1/187/wp24.pdf",
+  "sourceLabel": "MRHRC Working Paper #24: Medicaid Managed Behavioral Health in Rural Areas (PDF, 34 Pages)",
+  "generatedAt": "2026-12-19T01:02:52.044Z",
+  "baseline": {
+    "bytes": 155406,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 1301,
+    "passedRules": 1718,
+    "passedChecks": 3362
+  },
+  "remediated": {
+    "htmlBytes": 14877,
+    "pdfBytes": 116510,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 18164,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -13,9 +13,14 @@ function buildMailboxLite() {
     if (left < 0 || right <= left) throw Error('Review Mailbox Lite boundary: ' + start);
     return source.slice(left, right);
   }
+  const rawHeader = section('var VERSION =', 'var MAX_ACTIVITY_PARTICIPANTS');
+  if (!rawHeader.includes('var MAX_POST_CHARS = 40 * 1024 * 1024;')) {
+    throw Error('Review Mailbox Lite MAX_POST_CHARS boundary');
+  }
+  const liteHeader = rawHeader.replace('var MAX_POST_CHARS = 40 * 1024 * 1024;', 'var MAX_POST_CHARS = 12 * 1024 * 1024;');
   const script = [
     '// AlloFlow Mailbox Lite. Keep this project private. The admin key is a password.',
-    section('var VERSION =', 'var MAX_ACTIVITY_PARTICIPANTS'),
+    liteHeader,
     section('function doGet()', 'function requireMailboxOwner_()')
       .replace("service: 'alloflow-class-mailbox',", "service: 'alloflow-class-mailbox', lite: true, liteCrypto: 1,")
       .replace("return Utilities.getUuid()", "return 'lite1_' + Utilities.getUuid()"),

@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_14",
+  "folder": "cutler_mrhrc_14",
+  "title": "Creating Program Logic Models: A Toolkit for State Flex Programs (Structured Reference Edition)",
+  "shortTitle": "Program Logic Models Toolkit for State Flex Programs (62 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 62,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/plmtoolkit.pdf",
+  "sourceLabel": "Flex Monitoring Team Toolkit: Creating Program Logic Models for State Flex Programs (PDF, 62 Pages)",
+  "generatedAt": "2026-12-19T00:21:36.473Z",
+  "baseline": {
+    "bytes": 490768,
+    "compliant": false,
+    "failedRules": 17,
+    "failedChecks": 1538,
+    "passedRules": 1710,
+    "passedChecks": 248314
+  },
+  "remediated": {
+    "htmlBytes": 10371,
+    "pdfBytes": 117327,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 21473,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 24,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -14076,45 +14076,50 @@ window.StemLab = window.StemLab || {
             var overallDone = heatmapDomains.reduce(function(acc, item) { return acc + item.doneUnits; }, 0);
             var overallTotal = heatmapDomains.reduce(function(acc, item) { return acc + item.totalUnits; }, 0);
             var overallPct = overallTotal > 0 ? Math.round((overallDone / overallTotal) * 100) : 0;
-            return h('div', { className: glassCard + ' space-y-3', 'data-lifeskills-domain-heatmap': 'true' },
-              h('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
+            return h('details', { className: glassCard, 'data-lifeskills-domain-heatmap': 'true' },
+              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-3 flex-wrap list-none' },
                 h('div', null,
                   h('p', { className: 'text-[12px] font-bold uppercase text-teal-900' }, '\uD83D\uDCCA 5-Domain Readiness Heatmap'),
                   h('h5', { className: 'text-sm font-black text-slate-900' }, overallDone + '/' + overallTotal + ' Mastery Checkpoints Completed (' + overallPct + '%)')
                 ),
-                lowestEntry && h('button', {
-                  type: 'button',
-                  'data-lifeskills-practice-next-gap': 'true',
-                  onClick: function() {
-                    updMulti({ tab: lowestEntry.nextGapTab, lsDomain: lowestEntry.dom.id });
-                    announceToSR('Practicing next gap in ' + lowestEntry.dom.label + ': ' + lowestEntry.nextGapTab);
-                  },
-                  className: 'px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-800 text-white hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-600'
-                }, '\uD83C\uDFAF Practice Next Gap (' + lowestEntry.dom.label + ' \u2192 ' + lowestEntry.nextGapTab + ')')
+                h('span', { className: 'text-xs font-bold text-teal-800' }, 'View domains & next gap \u25BE')
               ),
-              h('div', { className: 'grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5' },
-                heatmapDomains.map(function(entry) {
-                  var isLowest = lowestEntry && entry.dom.id === lowestEntry.dom.id && entry.pct < 100;
-                  return h('button', {
-                    key: entry.dom.id,
+              h('div', { className: 'mt-3 pt-3 border-t border-slate-200 space-y-3' },
+                lowestEntry && h('div', { className: 'flex justify-end' },
+                  h('button', {
                     type: 'button',
-                    'data-lifeskills-heatmap-domain': entry.dom.id,
+                    'data-lifeskills-practice-next-gap': 'true',
                     onClick: function() {
-                      updMulti({ tab: entry.nextGapTab, lsDomain: entry.dom.id });
-                      announceToSR('Opened ' + entry.dom.label + ' domain at ' + entry.nextGapTab);
+                      updMulti({ tab: lowestEntry.nextGapTab, lsDomain: lowestEntry.dom.id });
+                      announceToSR('Practicing next gap in ' + lowestEntry.dom.label + ': ' + lowestEntry.nextGapTab);
                     },
-                    className: 'text-left rounded-xl p-3 border transition-all focus:outline-none focus:ring-2 focus:ring-teal-700 ' + (isLowest ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-300 hover:border-teal-500')
-                  },
-                    h('div', { className: 'flex items-center justify-between gap-1 mb-1.5' },
-                      h('span', { className: 'text-xs font-black text-slate-900' }, entry.dom.icon + ' ' + entry.dom.label),
-                      h('span', { className: 'px-1.5 py-0.5 rounded-full text-[12px] font-bold ' + (entry.pct >= 80 ? 'bg-emerald-100 text-emerald-900' : isLowest ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-900') }, entry.pct + '%')
-                    ),
-                    h('div', { className: 'h-1.5 rounded-full bg-slate-200 overflow-hidden mb-1.5', role: 'progressbar', 'aria-valuenow': entry.pct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': __alloAriaFill(__alloT('stem.lifeskills.a11y_mastery', '{label} mastery'), { label: entry.dom.label }) },
-                      h('div', { className: 'h-full rounded-full ' + (entry.pct >= 80 ? 'bg-emerald-700' : 'bg-teal-700'), style: { width: entry.pct + '%' } })
-                    ),
-                    h('p', { className: 'text-[12px] text-slate-700 font-medium' }, entry.learnDone + '/' + entry.learnTotal + ' learn \u00B7 ' + entry.partsSeen + '/' + entry.partsTotal + ' parts \u00B7 ' + entry.faultsSolved + '/' + entry.faultsTotal + ' faults')
-                  );
-                })
+                    className: 'px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-800 text-white hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-600'
+                  }, '\uD83C\uDFAF Practice Next Gap (' + lowestEntry.dom.label + ' \u2192 ' + lowestEntry.nextGapTab + ')')
+                ),
+                h('div', { className: 'grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5' },
+                  heatmapDomains.map(function(entry) {
+                    var isLowest = lowestEntry && entry.dom.id === lowestEntry.dom.id && entry.pct < 100;
+                    return h('button', {
+                      key: entry.dom.id,
+                      type: 'button',
+                      'data-lifeskills-heatmap-domain': entry.dom.id,
+                      onClick: function() {
+                        updMulti({ tab: entry.nextGapTab, lsDomain: entry.dom.id });
+                        announceToSR('Opened ' + entry.dom.label + ' domain at ' + entry.nextGapTab);
+                      },
+                      className: 'text-left rounded-xl p-3 border transition-all focus:outline-none focus:ring-2 focus:ring-teal-700 ' + (isLowest ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-300 hover:border-teal-500')
+                    },
+                      h('div', { className: 'flex items-center justify-between gap-1 mb-1.5' },
+                        h('span', { className: 'text-xs font-black text-slate-900' }, entry.dom.icon + ' ' + entry.dom.label),
+                        h('span', { className: 'px-1.5 py-0.5 rounded-full text-[12px] font-bold ' + (entry.pct >= 80 ? 'bg-emerald-100 text-emerald-900' : isLowest ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-900') }, entry.pct + '%')
+                      ),
+                      h('div', { className: 'h-1.5 rounded-full bg-slate-200 overflow-hidden mb-1.5', role: 'progressbar', 'aria-valuenow': entry.pct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': __alloAriaFill(__alloT('stem.lifeskills.a11y_mastery', '{label} mastery'), { label: entry.dom.label }) },
+                        h('div', { className: 'h-full rounded-full ' + (entry.pct >= 80 ? 'bg-emerald-700' : 'bg-teal-700'), style: { width: entry.pct + '%' } })
+                      ),
+                      h('p', { className: 'text-[12px] text-slate-700 font-medium' }, entry.learnDone + '/' + entry.learnTotal + ' learn \u00B7 ' + entry.partsSeen + '/' + entry.partsTotal + ' parts \u00B7 ' + entry.faultsSolved + '/' + entry.faultsTotal + ' faults')
+                    );
+                  })
+                )
               )
             );
           })(),
@@ -14146,32 +14151,41 @@ window.StemLab = window.StemLab || {
               })
             )
           ),
-          h('div', { className: 'grid sm:grid-cols-2 xl:grid-cols-5 gap-3' },
-            [
-              { title: '10-minute money check', icon: '\uD83E\uDDFE', body: 'Estimate take-home pay, then jump to budget if there is time.', tab: 'paycheck' },
-              { title: 'Digital safety scan', icon: '\uD83D\uDD10', body: 'Spot scams, strengthen passwords, review privacy, and report harm.', tab: 'digitalsafety' },
-              { title: 'Paperwork quick sort', icon: '\uD83D\uDCC1', body: 'Find IDs, forms, receipts, deadlines, and private records before they are needed.', tab: 'records' },
-              { title: 'Trip plan check', icon: '\uD83D\uDE8C', body: 'Check route, stop, time buffer, fare, access needs, and backup plan.', tab: 'transport' },
-              { title: 'Job readiness check', icon: '\uD83D\uDCBC', body: 'Practice applications, interviews, schedules, first-day plans, and workplace questions.', tab: 'workreadiness' },
-              { title: 'Resume builder check', icon: '\uD83D\uDCC4', body: 'Turn real experiences into truthful, role-matched evidence bullets.', tab: 'resumebuilder' },
-              { title: 'Proof locker check', icon: '\uD83D\uDDC2\uFE0F', body: 'Collect projects, certificates, work samples, and safe share notes behind resume claims.', tab: 'prooflocker' },
-              { title: 'Interview practice check', icon: '\uD83C\uDFA4', body: 'Practice persona-style interview answers with STAR stories, read-aloud, and reflection.', tab: 'interviewstudio' },
-              { title: 'Communication reset', icon: '\uD83D\uDCAC', body: 'Practice pausing, clarifying, boundaries, repair, and trusted support.', tab: 'communication' },
-              { title: 'Time plan reset', icon: '\u23F3', body: 'Capture tasks, choose priorities, add buffers, reminders, and recovery steps.', tab: 'timemanagement' },
-              { title: 'Body comfort reset', icon: '\uD83E\uDDCD', body: 'Check posture, setup, movement breaks, and access needs.', tab: 'bodycare' },
-              { title: 'Food confidence check', icon: '\uD83E\uDD57', body: 'Plan leftovers, storage, labels, pantry meals, and safer choices.', tab: 'foodconfidence' },
-              { title: 'Appointment prep', icon: '\uD83D\uDCC5', body: 'Prepare notes, questions, support needs, and follow-up steps.', tab: 'appointments' },
-              { title: 'Home safety check', icon: '\uD83D\uDEE1\uFE0F', body: 'Practice alarms, exits, cleaners, first aid, and emergency contacts.', tab: 'homesafety' },
-              { title: 'Sleep wind-down', icon: '\uD83C\uDF19', body: 'Plan bedtime, wake time, screens, caffeine, and energy supports.', tab: 'sleep' },
-              { title: 'Medication label check', icon: '\uD83D\uDC8A', body: 'Practice active ingredients, warnings, storage, and questions to ask.', tab: 'meds' },
-              { title: 'Daily care reset', icon: '\uD83E\uDDB7', body: 'Build an oral-care routine and compare snack choices.', tab: 'dental' },
-              { title: 'Fast practice', icon: '\uD83C\uDFAF', body: 'Answer a few challenge questions and grow a streak.', tab: 'challenge' }
-            ].map(function(card) {
-              return h('button', { type: 'button', key: card.title, onClick: function() { updMulti({ tab: card.tab }); announceToSR('Opened ' + card.title); }, className: 'text-left rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-300 hover:shadow-md transition-all' },
-                h('div', { className: 'flex items-center gap-2 mb-2' }, h('span', { className: 'text-xl', 'aria-hidden': 'true' }, card.icon), h('span', { className: 'text-sm font-black text-slate-800' }, card.title)),
-                h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, card.body)
-              );
-            })
+          h('details', { className: glassCard, 'data-lifeskills-quick-checks': 'true' },
+            h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 flex-wrap list-none' },
+              h('div', null,
+                h('p', { className: 'text-[12px] uppercase font-bold text-slate-600' }, '\u26A1 Quick 10-minute checks'),
+                h('h4', { className: 'text-sm font-black text-slate-800' }, 'Jump straight into 18 short skill drills')
+              ),
+              h('span', { className: 'text-xs font-bold text-teal-800' }, 'Browse 18 checks \u25BE')
+            ),
+            h('div', { className: 'mt-3 pt-3 border-t border-slate-200 grid sm:grid-cols-2 xl:grid-cols-5 gap-3' },
+              [
+                { title: '10-minute money check', icon: '\uD83E\uDDFE', body: 'Estimate take-home pay, then jump to budget if there is time.', tab: 'paycheck' },
+                { title: 'Digital safety scan', icon: '\uD83D\uDD10', body: 'Spot scams, strengthen passwords, review privacy, and report harm.', tab: 'digitalsafety' },
+                { title: 'Paperwork quick sort', icon: '\uD83D\uDCC1', body: 'Find IDs, forms, receipts, deadlines, and private records before they are needed.', tab: 'records' },
+                { title: 'Trip plan check', icon: '\uD83D\uDE8C', body: 'Check route, stop, time buffer, fare, access needs, and backup plan.', tab: 'transport' },
+                { title: 'Job readiness check', icon: '\uD83D\uDCBC', body: 'Practice applications, interviews, schedules, first-day plans, and workplace questions.', tab: 'workreadiness' },
+                { title: 'Resume builder check', icon: '\uD83D\uDCC4', body: 'Turn real experiences into truthful, role-matched evidence bullets.', tab: 'resumebuilder' },
+                { title: 'Proof locker check', icon: '\uD83D\uDDC2\uFE0F', body: 'Collect projects, certificates, work samples, and safe share notes behind resume claims.', tab: 'prooflocker' },
+                { title: 'Interview practice check', icon: '\uD83C\uDFA4', body: 'Practice persona-style interview answers with STAR stories, read-aloud, and reflection.', tab: 'interviewstudio' },
+                { title: 'Communication reset', icon: '\uD83D\uDCAC', body: 'Practice pausing, clarifying, boundaries, repair, and trusted support.', tab: 'communication' },
+                { title: 'Time plan reset', icon: '\u23F3', body: 'Capture tasks, choose priorities, add buffers, reminders, and recovery steps.', tab: 'timemanagement' },
+                { title: 'Body comfort reset', icon: '\uD83E\uDDCD', body: 'Check posture, setup, movement breaks, and access needs.', tab: 'bodycare' },
+                { title: 'Food confidence check', icon: '\uD83E\uDD57', body: 'Plan leftovers, storage, labels, pantry meals, and safer choices.', tab: 'foodconfidence' },
+                { title: 'Appointment prep', icon: '\uD83D\uDCC5', body: 'Prepare notes, questions, support needs, and follow-up steps.', tab: 'appointments' },
+                { title: 'Home safety check', icon: '\uD83D\uDEE1\uFE0F', body: 'Practice alarms, exits, cleaners, first aid, and emergency contacts.', tab: 'homesafety' },
+                { title: 'Sleep wind-down', icon: '\uD83C\uDF19', body: 'Plan bedtime, wake time, screens, caffeine, and energy supports.', tab: 'sleep' },
+                { title: 'Medication label check', icon: '\uD83D\uDC8A', body: 'Practice active ingredients, warnings, storage, and questions to ask.', tab: 'meds' },
+                { title: 'Daily care reset', icon: '\uD83E\uDDB7', body: 'Build an oral-care routine and compare snack choices.', tab: 'dental' },
+                { title: 'Fast practice', icon: '\uD83C\uDFAF', body: 'Answer a few challenge questions and grow a streak.', tab: 'challenge' }
+              ].map(function(card) {
+                return h('button', { type: 'button', key: card.title, onClick: function() { updMulti({ tab: card.tab }); announceToSR('Opened ' + card.title); }, className: 'text-left rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-teal-300 hover:shadow-md transition-all' },
+                  h('div', { className: 'flex items-center gap-2 mb-2' }, h('span', { className: 'text-xl', 'aria-hidden': 'true' }, card.icon), h('span', { className: 'text-sm font-black text-slate-800' }, card.title)),
+                  h('p', { className: 'text-xs text-slate-600 leading-relaxed' }, card.body)
+                );
+              })
+            )
           ),
           h('div', { className: glassCard + ' space-y-3', 'data-lifeskills-action-plan': 'true' },
             h('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
@@ -14319,19 +14333,22 @@ window.StemLab = window.StemLab || {
               } catch (_) {}
               fail();
             }
-            return h('div', { className: glassCard + ' space-y-2.5', 'data-lifeskills-readiness-export': 'true' },
-              h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
+            return h('details', { className: glassCard, 'data-lifeskills-readiness-export': 'true' },
+              h('summary', { className: 'cursor-pointer select-none flex items-center justify-between gap-2 flex-wrap list-none' },
                 h('div', null,
-                  h('p', { className: 'text-[12px] uppercase font-bold text-slate-600' }, 'Portable Readiness Summary (Zero-PII)'),
+                  h('p', { className: 'text-[12px] uppercase font-bold text-slate-600' }, '\uD83D\uDCCB Portable Readiness Summary (Zero-PII)'),
                   h('h5', { className: 'text-sm font-black text-slate-800' }, 'Share progress counts without free-text notes or identifiers')
                 ),
+                h('span', { className: 'text-xs font-bold text-teal-800' }, 'Expand & copy \u25BE')
+              ),
+              h('div', { className: 'mt-3 pt-3 border-t border-slate-200 space-y-2.5' },
                 h('div', { className: 'flex gap-2 flex-wrap' },
                   h('button', { type: 'button', onClick: copyReadinessSummary, className: 'px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-700 text-white hover:bg-teal-800' }, 'Copy Readiness Summary'),
                   h('button', { type: 'button', onClick: function() { speakLifeSkillsText(readinessSummary); }, className: 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-400 text-slate-800 hover:bg-slate-100' }, '\uD83D\uDD0A Read Summary Aloud')
-                )
-              ),
-              h('pre', { className: 'text-[12px] font-mono bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-700 whitespace-pre-wrap' }, readinessSummary),
-              exportMsg && h('p', { role: 'status', className: 'text-[12px] font-bold text-emerald-800' }, exportMsg)
+                ),
+                h('pre', { className: 'text-[12px] font-mono bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-slate-700 whitespace-pre-wrap' }, readinessSummary),
+                exportMsg && h('p', { role: 'status', className: 'text-[12px] font-bold text-emerald-800' }, exportMsg)
+              )
             );
           })(),
           h('div', { className: glassCard + ' grid sm:grid-cols-3 gap-3' },

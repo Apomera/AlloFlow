@@ -5977,8 +5977,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   background: secBg, border: secBorder, borderRadius: 12, padding: 16, marginTop: 16, color: txtPrimary
                 }
               },
-                h('h4', { style: { margin: '0 0 6px 0', fontSize: 15, fontWeight: 800, color: txtPrimary } },
-                  __alloT('stem.fireecology.bw_title', 'Prescribed Burn Window & Fuel-Moisture Bench')),
+                h('details', { 'data-fe-burn-window-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: txtPrimary, listStylePosition: 'inside' } },
+                    __alloT('stem.fireecology.bw_title', 'Prescribed Burn Window & Fuel-Moisture Bench')),
+                  h('div', { style: { marginTop: 10 } },
                 h('p', { style: { margin: '0 0 12px 0', fontSize: 13, lineHeight: 1.5, color: txtMuted } },
                   __alloT('stem.fireecology.bw_desc', 'Choose a classroom scenario or adjust weather and 10-hour fuel moisture, predict the prescription status, and reveal the deterministic model.')),
                 h('div', { role: 'group', 'aria-label': __alloT('stem.fireecology.bw_presets_aria', 'Burn window scenario presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 } },
@@ -6078,6 +6080,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('tr', null, h('th', { scope: 'row' }, 'Spread Factor'), h('td', null, bwRes.spreadRateFactor + 'x')),
                       h('tr', null, h('th', { scope: 'row' }, 'Decision'), h('td', null, bwRes.decision))
                     )
+                  )
+                )
                   )
                 )
               );
@@ -6442,8 +6446,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   background: secBg, border: secBorder, borderRadius: 12, padding: 16, marginTop: 16, color: txtPrimary
                 }
               },
-                h('h4', { style: { margin: '0 0 6px 0', fontSize: 15, fontWeight: 800, color: txtPrimary } },
-                  __alloT('stem.fireecology.coach_title', 'Offline Ecological Reasoning Coach')),
+                h('details', { 'data-fe-offline-coach-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: txtPrimary, listStylePosition: 'inside' } },
+                    __alloT('stem.fireecology.coach_title', 'Offline Ecological Reasoning Coach')),
+                  h('div', { style: { marginTop: 10 } },
                 h('p', { style: { margin: '0 0 10px 0', fontSize: 13, lineHeight: 1.5, color: txtMuted } },
                   __alloT('stem.fireecology.coach_desc', 'Practice claim-evidence-reasoning explanations completely offline. Select a topic, write your explanation, and get instant deterministic rubric feedback.')),
                 h('div', { role: 'group', 'aria-label': __alloT('stem.fireecology.coach_topics_aria', 'Reasoning coach topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
@@ -6519,6 +6525,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         return h('tr', { key: tp.id }, h('th', { scope: 'row' }, tp.title), h('td', null, tp.keywords.join(', ')));
                       })
                     )
+                  )
+                )
                   )
                 )
               );
@@ -7121,8 +7129,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   background: secBg, border: secBorder, borderRadius: 12, padding: 16, marginTop: 16, color: txtPrimary
                 }
               },
-                h('h4', { style: { margin: '0 0 6px 0', fontSize: 15, fontWeight: 800, color: txtPrimary } },
-                  __alloT('stem.fireecology.ws_title', 'Post-Fire Watershed Runoff & Carbon Recovery Matrix')),
+                h('details', { 'data-fe-watershed-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 15, fontWeight: 800, color: txtPrimary, listStylePosition: 'inside' } },
+                    __alloT('stem.fireecology.ws_title', 'Post-Fire Watershed Runoff & Carbon Recovery Matrix')),
+                  h('div', { style: { marginTop: 10 } },
                 h('p', { style: { margin: '0 0 12px 0', fontSize: 13, lineHeight: 1.5, color: txtMuted } },
                   __alloT('stem.fireecology.ws_desc', 'Adjust burn severity, hillslope angle, storm intensity, and canopy recovery time, predict the sediment risk tier, and reveal the classroom runoff and 10-year carbon balance.')),
                 h('div', { role: 'group', 'aria-label': __alloT('stem.fireecology.ws_presets_aria', 'Watershed recovery scenario presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 } },
@@ -7222,6 +7232,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('tr', null, h('th', { scope: 'row' }, 'Sediment Risk Tier'), h('td', null, wsRes.sedimentRiskTier)),
                       h('tr', null, h('th', { scope: 'row' }, '10-yr Net Carbon'), h('td', null, wsRes.netCarbon10yrTonsPerAcre + ' t/ac'))
                     )
+                  )
+                )
                   )
                 )
               );
@@ -10548,15 +10560,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   className: 'rounded-lg border border-orange-200', style: { background: '#0f172a' } }, kids);
               })(),
               h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.fireecology.regime_presets_aria', 'Starter fire regime scenarios') },
-                h('span', { className: 'text-[0.6875rem] font-bold text-slate-700 mr-1' }, t('stem.fireecology.try_scenario', 'Try scenario:')),
-                regimePresets.map(function (pr) {
-                  var active = iq.fuel === pr.fuel && iq.interval === pr.interval && iq.drought === pr.drought;
-                  return h('button', {
-                    key: pr.id, type: 'button', 'aria-pressed': active,
-                    onClick: function () { setIQ({ fuel: pr.fuel, interval: pr.interval, drought: pr.drought }); },
-                    className: 'px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-colors motion-reduce:transition-none ' + (active ? 'bg-orange-700 text-white border-orange-800' : 'bg-orange-50 text-orange-900 border-orange-300 hover:bg-orange-100')
-                  }, pr.label);
-                })
+                h('details', { 'data-fe-regime-presets': 'true', className: 'w-full' },
+                  h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold text-slate-700', style: { listStylePosition: 'inside' } }, t('stem.fireecology.try_scenario', 'Try scenario:') + ' (' + regimePresets.length + ')'),
+                  h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5' },
+                    regimePresets.map(function (pr) {
+                      var active = iq.fuel === pr.fuel && iq.interval === pr.interval && iq.drought === pr.drought;
+                      return h('button', {
+                        key: pr.id, type: 'button', 'aria-pressed': active,
+                        onClick: function () { setIQ({ fuel: pr.fuel, interval: pr.interval, drought: pr.drought }); },
+                        className: 'px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border transition-colors motion-reduce:transition-none ' + (active ? 'bg-orange-700 text-white border-orange-800' : 'bg-orange-50 text-orange-900 border-orange-300 hover:bg-orange-100')
+                      }, pr.label);
+                    })
+                  )
+                )
               ),
               h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3' },
                 [{ k: 'fuel', l: 'Fuel (t/ac/yr)', mn: 0, mx: 15, st: 0.5 },

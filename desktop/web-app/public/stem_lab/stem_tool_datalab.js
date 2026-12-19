@@ -4240,12 +4240,18 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('p', { style: { margin: '4px 0 0', fontSize: '12px', fontWeight: 700, color: sensData.paradoxReversed ? pal.warnInk : pal.subInk } }, sensData.takeaway)),
 
           // Accessible Semantic Sensitivity Comparison Table
-          h('div', {
-            tabIndex: 0,
-            role: 'region',
-            'aria-label': t('stem.dataLab.wb_table_scroll_aria', 'Sensitivity comparison data table'),
-            style: { overflowX: 'auto', borderRadius: '10px', border: '1px solid ' + pal.border, backgroundColor: pal.bg }
+          h('details', {
+            'data-datalab-sensitivity-table': 'true',
+            style: { borderRadius: '10px', border: '1px solid ' + pal.border, backgroundColor: pal.bg, padding: '8px 10px' }
           },
+            h('summary', { style: { cursor: 'pointer', fontSize: '12.5px', fontWeight: 800, color: pal.ink, listStylePosition: 'inside' } },
+              t('stem.dataLab.wb_table_scroll_aria', 'Sensitivity comparison data table')),
+            h('div', {
+              tabIndex: 0,
+              role: 'region',
+              'aria-label': t('stem.dataLab.wb_table_scroll_aria', 'Sensitivity comparison data table'),
+              style: { overflowX: 'auto', marginTop: '8px' }
+            },
             h('table', { 'data-wb-sensitivity-table': sensDs, style: { fontSize: '12px', color: pal.ink } },
               h('caption', { style: { padding: '8px', fontWeight: 800, textAlign: 'start', color: pal.ink } },
                 sensData.datasetTitle + ' — ' + sensData.xLabel + ' vs. ' + sensData.yLabel),
@@ -4280,6 +4286,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     h('td', { style: { fontWeight: 800, color: pal.okInk } }, (sg.pearsonR > 0 ? '+' : '') + String(sg.pearsonR)),
                     h('td', null, (sg.spearmanRho > 0 ? '+' : '') + String(sg.spearmanRho)));
                 }))))),
+          ),
 
         // ── Tab 2: CER & Graph-Type Rubric Validator (4-Layer Crisis-Screened) ──
         activeTab === 'cer' && h('div', {

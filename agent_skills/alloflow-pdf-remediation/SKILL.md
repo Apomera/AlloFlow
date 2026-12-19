@@ -236,10 +236,12 @@ your answering time. These habits keep it short without changing the result:
 Single-document remediation writes accessible HTML, a JSON report, and (when eligible) a tagged PDF. After reporting the verdict, scores, cautions, and fidelity notes, **explicitly offer the connector's local multi-format exports** so the user knows they are available without re-running AI remediation:
 
 - **Accessible Office (`export_accessible_office`):** `.docx` (or `.pptx` for slide decks) built offline from the accessible HTML.
-- **Alternate formats (`export_alt_format`):** `.epub` (with independent local EPUBCheck + DAISY Ace validation), DAISY, `.brf` braille (noting `-REVIEW.brf` if any characters were omitted), Markdown, or plain text.
-- **Audio & Read-Along (`document_narrate_start`):** local Kokoro/Piper MP3 + HTML read-along player + synchronized Read-Along EPUB (accessible or natural style).
+- **Alternate formats & multi-format bundles (`export_alt_format`):** `.epub` (with independent local EPUBCheck + DAISY Ace validation), DAISY, `.brf` braille (noting `-REVIEW.brf` if any characters were omitted), `format: "before_after"` (deterministic NVDA/VoiceOver screen-reader transcript comparison), or `format: "bundle"` (one-shot HTML + optional `low_vision_toolbar: true` + PDF/UA-2 + `.brf` + `.epub` + before/after + SHA-256 manifest).
+- **Audio & Read-Along (`document_narrate_start`):** local Kokoro/Piper MP3 + HTML read-along player + synchronized Read-Along EPUB (accessible or natural style), plus opt-in `narration_provider: "gemini"` when a `GEMINI_API_KEY` is configured (`auto` remains strictly local-first).
 - **Clean-rebuild tagged PDF (`export_mode: "clean_rebuild"`):** when an original PDF has broken embedded fonts / ToUnicode CMaps, RTL/CJK scripts, or dense STEM MathML where in-place tagging is held or fails font checks.
-- **Review hub (`pdf_remediate_build_batch_index`):** automatic for 2+ documents, and also available on request for a single-document multi-format package.
+- **Benign active-content PDF sanitization (`sanitize_active_content: true`):** optional pre-pass on remediation tools that inspects the PDF object graph, strips benign InDesign/Acrobat `/OpenAction`/`/AA`/`/JS`/`/Screen` triggers into a separate `-sanitized.pdf` working copy (never modifying the original), and still refuses high-risk `/Launch`/`/SubmitForm`/`/EmbeddedFiles`/`/RichMedia`.
+- **Direct public Google Docs/Sheets/Slides/Drive intake (`google_url` on `pdf_remediate_agent_start`):** downloads a publicly shared (`Anyone with the link can view`) Google Doc/Sheet/Slide/Drive file with strict Google-host SSRF & magic-byte checks straight into `output_dir` and starts keyless remediation.
+- **Review hub & organization showcase portal (`pdf_remediate_build_batch_index`):** automatic for 2+ documents, and pass `include_showcase_extras: true` to also generate `BEFORE_AFTER_DEMO.html`, `REQUEST_ACCESSIBLE_COPY.html`, and `showcase_summary.json`.
 
 Note that the MCPB connector is strictly local-only and never publishes files to web hosting (such as Cloudflare Pages) on its own.
 

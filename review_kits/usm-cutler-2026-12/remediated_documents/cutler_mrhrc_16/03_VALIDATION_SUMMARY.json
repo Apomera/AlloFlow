@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_16",
+  "folder": "cutler_mrhrc_16",
+  "title": "Quality and Performance Improvement Grant Activities Under the Flex Program (Structured Reference Edition)",
+  "shortTitle": "Flex Briefing Paper No. 12: Quality & Performance Improvement Grants (48 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 48,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/quality_and_performance_improvement_grant_activities_2025.pdf",
+  "sourceLabel": "Flex Monitoring Team Briefing Paper No. 12: Quality and Performance Improvement Grant Activities Under the Flex Program (PDF, 48 Pages)",
+  "generatedAt": "2026-12-19T01:00:34.730Z",
+  "baseline": {
+    "bytes": 278451,
+    "compliant": false,
+    "failedRules": 18,
+    "failedChecks": 468,
+    "passedRules": 1709,
+    "passedChecks": 161394
+  },
+  "remediated": {
+    "htmlBytes": 17419,
+    "pdfBytes": 184345,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 33777,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

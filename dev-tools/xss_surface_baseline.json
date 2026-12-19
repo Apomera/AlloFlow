@@ -9,18 +9,6 @@
         "count": 1
       },
       {
-        "sink": "dom:innerHTML",
-        "kind": "interpolated-template",
-        "signature": "` .help-mode-active { cursor: help !important; } .help-mode-active #tour-header-utils button { pointer-events: auto !imp",
-        "count": 1
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "unsanitized-expr",
-        "signature": "DICE_CSS",
-        "count": 1
-      },
-      {
         "sink": "jsx:dangerouslySetInnerHTML",
         "kind": "unsanitized-expr",
         "signature": "semanticMath || fallbackHtml",
@@ -35,35 +23,7 @@
         "count": 1
       }
     ],
-    "applied_challenge_module.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + lang + '' dir='' + dir + `'><head><meta charset='utf-8'><meta http-equiv='Content-Securi",
-        "count": 1
-      }
-    ],
-    "applied_challenge_source.jsx": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + lang + '' dir='' + dir + ''><head><meta charset='utf-8'><meta http-equiv='Content-Securi",
-        "count": 1
-      }
-    ],
     "behavior_lens_module.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html><head><meta charset='utf-8'><title>Behavior Lens review</title><style>@page{size:auto;margin:18mm}",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "interpolated-template",
-        "signature": "`<html><head><title>${esc(graphTitle) || 'ABA Graph'}</title><style>body{margin:20px;font-family:Arial,sans-serif}svg{wi",
-        "count": 1
-      },
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
@@ -85,23 +45,163 @@
         "count": 1
       }
     ],
-    "doc_pipeline_module.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "_neutralizeForAuditFrame(htmlContent)",
-        "count": 1
-      },
+    "doc_pipeline_browser_module.js": [
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "_safeHtml",
-        "count": 1
+        "count": 2
       },
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "_sanitizedPreviewHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:document.write",
+        "kind": "unsanitized-expr",
+        "signature": "safeHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:document.write",
+        "kind": "unsanitized-expr",
+        "signature": "sanitizedHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<summary>Chart description (AI-generated)</summary>'+(_sumText&&!_sumRepeats?'<p>'+esc2(_sumText)+'</p>':'')+_buildChar",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<summary>Math (navigable MathML + LaTeX)</summary>'+_finalMathml+'<pre class='allo-latex' data-allo-latex-src='true'>'+",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<summary>Math (navigable MathML + LaTeX)</summary>'+finalMathHtml+'<pre class='allo-latex' data-allo-latex-src='true'>'",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<summary>Text from this image (AI-transcribed)</summary>'+String(parsed.extractedText).trim().split(/\\n\\n+/).slice(0,40",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "_emitAccessibleTableHtml(t.grid,{})",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "_snapshot",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "block.innerHTML",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "c.innerHTML",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "first.innerHTML",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "items[ii]",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "mNode.outerHTML",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "newInner",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "newTableHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "rewritten",
+        "count": 2
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "sanitized",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "String(out).replace(/^[\\s\\S]*?<body[^>]*>/i,'').replace(/<\\/body>[\\s\\S]*$/i,'')",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "ths[i].innerHTML",
+        "count": 1
+      },
+      {
+        "sink": "dom:insertAdjacentHTML",
+        "kind": "unsanitized-expr",
+        "signature": "html",
+        "count": 1
+      },
+      {
+        "sink": "dom:outerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "html",
+        "count": 1
+      }
+    ],
+    "doc_pipeline_module.js": [
+      {
+        "sink": "dom:document.write",
+        "kind": "unsanitized-expr",
+        "signature": "_safeHtml",
+        "count": 2
+      },
+      {
+        "sink": "dom:document.write",
+        "kind": "unsanitized-expr",
+        "signature": "_sanitizedPreviewHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:document.write",
+        "kind": "unsanitized-expr",
+        "signature": "safeHtml",
         "count": 1
       },
       {
@@ -125,7 +225,13 @@
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
-        "signature": "'<summary>Math (navigable MathML + LaTeX)</summary>' + mathml + '<pre class='allo-latex'>' + im.getAttribute('data-allo-",
+        "signature": "'<summary>Math (navigable MathML + LaTeX)</summary>' + _finalMathml + '<pre class='allo-latex' data-allo-latex-src='true",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<summary>Math (navigable MathML + LaTeX)</summary>' + finalMathHtml + '<pre class='allo-latex' data-allo-latex-src='tru",
         "count": 1
       },
       {
@@ -179,6 +285,12 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "mNode.outerHTML",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "newInner",
         "count": 1
       },
@@ -186,6 +298,18 @@
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
         "signature": "newTableHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "rewritten",
+        "count": 2
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "sanitized",
         "count": 1
       },
       {
@@ -201,9 +325,21 @@
         "count": 1
       },
       {
+        "sink": "dom:insertAdjacentHTML",
+        "kind": "unsanitized-expr",
+        "signature": "html",
+        "count": 1
+      },
+      {
         "sink": "dom:outerHTML",
         "kind": "unsanitized-expr",
         "signature": "_retryHtmlFragment",
+        "count": 1
+      },
+      {
+        "sink": "dom:outerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "html",
         "count": 1
       }
     ],
@@ -211,19 +347,19 @@
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
-        "signature": "_neutralizeForAuditFrame(htmlContent)",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
         "signature": "_safeHtml",
-        "count": 1
+        "count": 2
       },
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "_sanitizedPreviewHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:document.write",
+        "kind": "unsanitized-expr",
+        "signature": "safeHtml",
         "count": 1
       },
       {
@@ -247,7 +383,13 @@
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
-        "signature": "'<summary>Math (navigable MathML + LaTeX)</summary>' + mathml + '<pre class='allo-latex'>' + im.getAttribute('data-allo-",
+        "signature": "'<summary>Math (navigable MathML + LaTeX)</summary>' + _finalMathml + '<pre class='allo-latex' data-allo-latex-src='true",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<summary>Math (navigable MathML + LaTeX)</summary>' + finalMathHtml + '<pre class='allo-latex' data-allo-latex-src='tru",
         "count": 1
       },
       {
@@ -301,6 +443,12 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
+        "signature": "mNode.outerHTML",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
         "signature": "newInner",
         "count": 1
       },
@@ -308,6 +456,18 @@
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
         "signature": "newTableHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "rewritten",
+        "count": 2
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "sanitized",
         "count": 1
       },
       {
@@ -323,9 +483,21 @@
         "count": 1
       },
       {
+        "sink": "dom:insertAdjacentHTML",
+        "kind": "unsanitized-expr",
+        "signature": "html",
+        "count": 1
+      },
+      {
         "sink": "dom:outerHTML",
         "kind": "unsanitized-expr",
         "signature": "_retryHtmlFragment",
+        "count": 1
+      },
+      {
+        "sink": "dom:outerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "html",
         "count": 1
       }
     ],
@@ -391,35 +563,7 @@
         "count": 1
       }
     ],
-    "games_module.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!DOCTYPE html><html lang='' + esc(root.lang || 'en') + '' dir='' + esc(root.dir || 'ltr') + ''><head><meta charset='ut",
-        "count": 1
-      }
-    ],
-    "games_source.jsx": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!DOCTYPE html><html lang='' + esc(root.lang || 'en') + '' dir='' + esc(root.dir || 'ltr') + ''><head><meta charset='ut",
-        "count": 1
-      }
-    ],
     "host_handlers_module.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang=''+esc(document.documentElement.lang||'en')+'' dir=''+direction+''><head><meta charset='utf-8",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "interpolated-template",
-        "signature": "`<!doctype html><html lang='${String(document.documentElement.lang||'en').replace(/[^\\w-]/g,'')}'${document.documentElem",
-        "count": 1
-      },
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
@@ -428,18 +572,6 @@
       }
     ],
     "host_handlers_source.jsx": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + esc(document.documentElement.lang || 'en') + '' dir='' + direction + ''><head><meta char",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "interpolated-template",
-        "signature": "`<!doctype html><html lang='${String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '')}'${document.documentE",
-        "count": 1
-      },
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
@@ -463,22 +595,6 @@
         "count": 1
       }
     ],
-    "memory_aid_module.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '') + ''' + (document.d",
-        "count": 1
-      }
-    ],
-    "memory_aid_source.jsx": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '') + ''' + (document.d",
-        "count": 1
-      }
-    ],
     "note_taking_templates_module.js": [
       {
         "sink": "dom:document.write",
@@ -492,6 +608,26 @@
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "html",
+        "count": 1
+      }
+    ],
+    "pdf_remediation_module.js": [
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<p style='color:#0369a1;font-weight:bold;font-size:0.9em'>⏳ Retrying section '+(chunkIdx+1)+'...</p>'",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "_retryHtmlFragment",
+        "count": 1
+      },
+      {
+        "sink": "dom:outerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "_retryHtmlFragment",
         "count": 1
       }
     ],
@@ -537,23 +673,15 @@
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
-        "signature": "html",
-        "count": 1
-      }
-    ],
-    "sel_hub/sel_tool_crisiscompanion.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "html",
+        "signature": "brandedHtml",
         "count": 1
       }
     ],
     "sel_hub/sel_tool_cultureexplorer.js": [
       {
         "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + pageLang + ''' + pageDir + '><head><meta charset='utf-8'><title>' + esc(title) + '</titl",
+        "kind": "unsanitized-expr",
+        "signature": "html",
         "count": 1
       }
     ],
@@ -617,29 +745,25 @@
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
+        "signature": "docHtml",
+        "count": 1
+      },
+      {
+        "sink": "dom:document.write",
+        "kind": "unsanitized-expr",
         "signature": "html",
+        "count": 20
+      },
+      {
+        "sink": "dom:document.write",
+        "kind": "unsanitized-expr",
+        "signature": "htmlDoc",
         "count": 1
       },
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
         "signature": "[ '<defs>', // Top-left highlight — soft sheen for feather roundness '<radialGradient id='blHiTL' cx='32%' cy='24%' r='7",
-        "count": 1
-      }
-    ],
-    "stem_lab/stem_tool_calculus.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='en'><head><meta charset='utf-8'><title>' + esc(title) + '</title><style>body{font-family:sys",
-        "count": 1
-      }
-    ],
-    "stem_lab/stem_tool_cellular.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "partially-escaped-concat",
-        "signature": "'<!doctype html><html lang='' + pageLang + ''' + pageDir + '><head><meta charset='utf-8'><title>' + escHtml(t('stem.cell",
         "count": 1
       }
     ],
@@ -660,14 +784,6 @@
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
         "signature": "text",
-        "count": 1
-      }
-    ],
-    "stem_lab/stem_tool_citylab.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "memoHtml()",
         "count": 1
       }
     ],
@@ -849,14 +965,6 @@
         "count": 1
       }
     ],
-    "stem_lab/stem_tool_coordgrid.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='en'><head><meta charset='utf-8'><title>' + esc(title) + '</title><style>body{font-family:sys",
-        "count": 1
-      }
-    ],
     "stem_lab/stem_tool_coralreef.js": [
       {
         "sink": "dom:document.write",
@@ -879,28 +987,12 @@
         "count": 1
       }
     ],
-    "stem_lab/stem_tool_dataplot.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='en'><head><meta charset='utf-8'><title>' + esc(title) + '</title><style>body{font-family:sys",
-        "count": 1
-      }
-    ],
     "stem_lab/stem_tool_dinolab.js": [
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "html",
         "count": 2
-      }
-    ],
-    "stem_lab/stem_tool_ecosystem.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "partially-escaped-concat",
-        "signature": "'<!doctype html><html lang='' + String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '') + ''' + (document.d",
-        "count": 1
       }
     ],
     "stem_lab/stem_tool_fractions.js": [
@@ -911,113 +1003,11 @@
         "count": 5
       }
     ],
-    "stem_lab/stem_tool_funcgrapher.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='en'><head><meta charset='utf-8'><title>' + esc(title) + '</title><style>body{font-family:sys",
-        "count": 1
-      }
-    ],
-    "stem_lab/stem_tool_geometryworld.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "card",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "generateWorksheetHTML(target, options)",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "h",
-        "count": 1
-      }
-    ],
-    "stem_lab/stem_tool_geosandbox.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><title>' + _netTitle + '</title><style>body{margin:24px;font-family:sans-serif}svg{width:100%;max-width:",
-        "count": 1
-      },
-      {
-        "sink": "js:dangerouslySetInnerHTML",
-        "kind": "unsanitized-expr",
-        "signature": "svg",
-        "count": 1
-      }
-    ],
-    "stem_lab/stem_tool_gisstudio.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "buildDataQualityReport({ review: qualityReview, reviewState: qualityReviewState }, localeInfo)",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "buildEvidenceReport(makeEvidenceModel(), localeInfo)",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "buildInvestigationPacketReport(investigationPacketModel(), localeInfo)",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "buildMapComposerReport(composerModel, localeInfo)",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "buildRemoteSensingReport({ scene: remoteScene, state: remoteSensing }, localeInfo)",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "buildStoryMapReport({ story: storyMap, rows: composerRows, generated: display.dateTime(new Date()) }, localeInfo)",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "buildTeacherReviewReport({ review: teacherReview }, localeInfo)",
-        "count": 1
-      }
-    ],
-    "stem_lab/stem_tool_graphcalc.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='en'><head><meta charset='utf-8'><title>' + esc(title) + '</title><style>body{font-family:sys",
-        "count": 1
-      }
-    ],
     "stem_lab/stem_tool_heatlab.js": [
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "html",
-        "count": 1
-      }
-    ],
-    "stem_lab/stem_tool_lifeskills.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '') + ''' + (document.d",
         "count": 1
       }
     ],
@@ -1069,14 +1059,6 @@
         "count": 1
       }
     ],
-    "stem_lab/stem_tool_openbim.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '') + ''' + (document.d",
-        "count": 1
-      }
-    ],
     "stem_lab/stem_tool_platetectonics.js": [
       {
         "sink": "dom:document.write",
@@ -1097,20 +1079,6 @@
         "kind": "unsanitized-expr",
         "signature": "sheetHtml",
         "count": 1
-      }
-    ],
-    "stem_lab/stem_tool_printingpress.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + String(document.documentElement.lang || 'en').replace(/[^a-z0-9-]/gi, '') + ''' + (docum",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "html",
-        "count": 2
       }
     ],
     "stem_lab/stem_tool_renewables.js": [
@@ -1261,14 +1229,6 @@
         "count": 1
       }
     ],
-    "stem_lab/stem_tool_sourcebook.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "buildPrintSheetHtml(items, preparation, title)",
-        "count": 1
-      }
-    ],
     "stem_lab/stem_tool_throwlab.js": [
       {
         "sink": "dom:document.write",
@@ -1336,7 +1296,7 @@
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "html",
-        "count": 4
+        "count": 1
       }
     ],
     "symbol_studio_module.js": [
@@ -1347,22 +1307,6 @@
         "count": 4
       }
     ],
-    "teacher_module.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "html",
-        "count": 1
-      }
-    ],
-    "teacher_source.jsx": [
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "html",
-        "count": 1
-      }
-    ],
     "translation_feedback_module.js": [
       {
         "sink": "dom:innerHTML",
@@ -1371,19 +1315,19 @@
         "count": 1
       }
     ],
-    "view_alignment_report_module.js": [
+    "utils_pure_module.js": [
       {
         "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + esc(reportLang && reportLang !== 'und' ? reportLang : 'en') + ''><head><meta charset='ut",
+        "kind": "unsanitized-expr",
+        "signature": "content",
         "count": 1
       }
     ],
-    "view_alignment_report_source.jsx": [
+    "utils_pure_source.jsx": [
       {
         "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + esc(reportLang && reportLang !== 'und' ? reportLang : 'en') + ''><head><meta charset='ut",
+        "kind": "unsanitized-expr",
+        "signature": "content",
         "count": 1
       }
     ],
@@ -1477,12 +1421,6 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
-        "signature": "String(replacementHtml || '').trim()",
-        "count": 1
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "unsanitized-expr",
         "signature": "String(snapshot.html || '')",
         "count": 2
       }
@@ -1533,12 +1471,6 @@
       {
         "sink": "dom:innerHTML",
         "kind": "unsanitized-expr",
-        "signature": "String(replacementHtml || '').trim()",
-        "count": 1
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "unsanitized-expr",
         "signature": "String(snapshot.html || '')",
         "count": 2
       }
@@ -1575,22 +1507,6 @@
         "count": 2
       }
     ],
-    "view_lesson_teaching_script_module.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + escape(document.documentElement.lang || 'en') + ''><head><meta charset='utf-8'><meta htt",
-        "count": 2
-      }
-    ],
-    "view_lesson_teaching_script_source.jsx": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + escape(document.documentElement.lang || 'en') + ''><head><meta charset='utf-8'><meta htt",
-        "count": 2
-      }
-    ],
     "view_math_module.js": [
       {
         "sink": "js:dangerouslySetInnerHTML",
@@ -1623,13 +1539,7 @@
       {
         "sink": "dom:document.write",
         "kind": "interpolated-template",
-        "signature": "`<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>Accessibility Review Dashboard</title> <style> *{box-",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "interpolated-template",
-        "signature": "`<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>Before / After Comparison</title> <style> * { box-siz",
+        "signature": "`<!DOCTYPE html><html lang='${_cmpLang}' dir='${_cmpRtl ? 'rtl' : 'ltr'}'><head><meta charset='UTF-8'><meta name='viewpo",
         "count": 1
       },
       {
@@ -1643,12 +1553,6 @@
         "kind": "unsanitized-expr",
         "signature": "html",
         "count": 3
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "dynamic-concat",
-        "signature": "'<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-b",
-        "count": 1
       },
       {
         "sink": "dom:innerHTML",
@@ -1671,19 +1575,25 @@
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
+        "signature": "'<style>#sr-simulator-panel [data-sr-idx]:hover,#sr-simulator-panel [data-sr-idx]:focus-visible{background:#1e293b}</sty",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
         "signature": "(removeBtn ? removeBtn.outerHTML : '') + tpl + (picker ? picker.outerHTML : '')",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "`<div style='font-weight:800;font-size:14px;color:#1e293b;margin-bottom:8px;display:flex;justify-content:space-between;a",
         "count": 1
       },
       {
         "sink": "dom:innerHTML",
         "kind": "interpolated-template",
         "signature": "` <div style='display:flex;align-items:center;gap:8px;margin-bottom:12px'> <span style='font-size:24px'>\\u267F</span> <d",
-        "count": 1
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "interpolated-template",
-        "signature": "`<div style='font-weight:800;font-size:14px;color:#1e293b;margin-bottom:8px;display:flex;justify-content:space-between;a",
         "count": 1
       },
       {
@@ -1721,13 +1631,7 @@
       {
         "sink": "dom:document.write",
         "kind": "interpolated-template",
-        "signature": "`<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>Accessibility Review Dashboard</title> <style> *{box-",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
-        "kind": "interpolated-template",
-        "signature": "`<!DOCTYPE html><html lang='en'><head><meta charset='UTF-8'><title>Before / After Comparison</title> <style> * { box-siz",
+        "signature": "`<!DOCTYPE html><html lang='${_cmpLang}' dir='${_cmpRtl ? 'rtl' : 'ltr'}'><head><meta charset='UTF-8'><meta name='viewpo",
         "count": 1
       },
       {
@@ -1745,12 +1649,6 @@
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
-        "signature": "'<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-b",
-        "count": 1
-      },
-      {
-        "sink": "dom:innerHTML",
-        "kind": "dynamic-concat",
         "signature": "'<div style='font-weight:800;font-size:13px;color:#92400e;margin-bottom:8px;display:flex;justify-content:space-between;a",
         "count": 1
       },
@@ -1764,6 +1662,12 @@
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
         "signature": "'<span class='allo-fn-text' contenteditable='true'>Footnote text — click to edit.</span> <a href='#fnref-' + uid + '' cl",
+        "count": 1
+      },
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<style>#sr-simulator-panel [data-sr-idx]:hover,#sr-simulator-panel [data-sr-idx]:focus-visible{background:#1e293b}</sty",
         "count": 1
       },
       {
@@ -1834,24 +1738,12 @@
     "view_renderers_module.js": [
       {
         "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '') + ''' + (document.d",
-        "count": 1
-      },
-      {
-        "sink": "dom:document.write",
         "kind": "unsanitized-expr",
         "signature": "html",
         "count": 1
       }
     ],
     "view_renderers_source.jsx": [
-      {
-        "sink": "dom:document.write",
-        "kind": "dynamic-concat",
-        "signature": "'<!doctype html><html lang='' + String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '') + ''' + (document.d",
-        "count": 1
-      },
       {
         "sink": "dom:document.write",
         "kind": "unsanitized-expr",
@@ -1861,12 +1753,6 @@
     ],
     "view_session_modal_module.js": [
       {
-        "sink": "dom:document.write",
-        "kind": "interpolated-template",
-        "signature": "`<!doctype html><html lang='${String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '')}'${document.documentE",
-        "count": 1
-      },
-      {
         "sink": "js:dangerouslySetInnerHTML",
         "kind": "unsanitized-expr",
         "signature": "liveQrSvg",
@@ -1874,12 +1760,6 @@
       }
     ],
     "view_session_modal_source.jsx": [
-      {
-        "sink": "dom:document.write",
-        "kind": "interpolated-template",
-        "signature": "`<!doctype html><html lang='${String(document.documentElement.lang || 'en').replace(/[^\\w-]/g, '')}'${document.documentE",
-        "count": 1
-      },
       {
         "sink": "jsx:dangerouslySetInnerHTML",
         "kind": "unsanitized-expr",
@@ -1915,7 +1795,27 @@
         "count": 1
       }
     ],
+    "view_teaching_workspace_module.js": [
+      {
+        "sink": "dom:document.write",
+        "kind": "unsanitized-expr",
+        "signature": "html",
+        "count": 4
+      },
+      {
+        "sink": "js:dangerouslySetInnerHTML",
+        "kind": "unsanitized-expr",
+        "signature": "publicStageHtml",
+        "count": 1
+      }
+    ],
     "word_practice_module.js": [
+      {
+        "sink": "dom:innerHTML",
+        "kind": "dynamic-concat",
+        "signature": "'<svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.1' stroke-linecap='ro",
+        "count": 1
+      },
       {
         "sink": "dom:innerHTML",
         "kind": "dynamic-concat",
@@ -1927,14 +1827,6 @@
         "kind": "unsanitized-expr",
         "signature": "t",
         "count": 1
-      }
-    ],
-    "word_sounds_module.js": [
-      {
-        "sink": "dom:document.write",
-        "kind": "unsanitized-expr",
-        "signature": "html",
-        "count": 2
       }
     ]
   }
