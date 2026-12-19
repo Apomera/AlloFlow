@@ -1,5 +1,6 @@
 {
   "lumen": {
+    "quick_launch_expand": "Choose sample ▾",
     "a11y_include_the_point_at_value_in_the_stats": "Include the point at {value1} {value2}, value {value3} in the stats",
     "a11y_remove_the_point_at_value": "Remove the point at {value1} {value2}, value {value3}",
     "sr_ai_proposed_competing_explanations": "AI proposed {value1} competing explanations.",

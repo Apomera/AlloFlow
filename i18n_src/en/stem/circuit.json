@@ -661,7 +661,7 @@
     "connected_design_saved": "Connected design saved.",
     "connected_design_save_failed": "The connected design could not be saved.",
     "connected_design_file_tools": "Save or open a connected design",
-    "connected_design_file_help": "Save component connections, model settings, and analysis options. Opening a file shows a preview; Load design applies it as one undoable edit.",
+    "connected_design_file_help": "Save connections, positions, model settings and analysis options. Preview a design before loading it. Undo restores your current circuit.",
     "save_connected_design": "Save connected design",
     "open_connected_design_file": "Open connected design file",
     "reading_connected_design": "Reading connected design…",

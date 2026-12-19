@@ -440,7 +440,7 @@ describe('Names: Writing Supports and Supported Draft', () => {
     expect(readFileSync(resolve('teacher_source.jsx'), 'utf8')).not.toMatch(/writing scaffolds grade override/i);
     // The old names still find the tool in help search and the command palette.
     expect(readFileSync(resolve('view_info_modal_source.jsx'), 'utf8')).toMatch(/"title": "Writing Supports",[\s\S]{0,400}"Sentence Frames",\s+"Writing Scaffolds",/);
-    expect(readFileSync(resolve('allo_commands_source.jsx'), 'utf8')).toContain("aliases: ['writing supports', 'writing scaffolds', 'sentence frames',");
+    expect(readFileSync(resolve('allo_commands_source.jsx'), 'utf8')).toContain("aliases: ['writing supports', 'writing scaffolds', 'make sentence frames', 'sentence frames',");
   });
   it('the export pipeline labels the resource Writing Supports', () => {
     const html = pipeline.generateFullPackHTML([{ type: 'sentence-frames', id: 'sf1', title: '', data: { mode: 'list', items: [{ text: 'I think ___ because ___.' }] } }], 'Pack', false, {}, { annotations: [] });

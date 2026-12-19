@@ -1,5 +1,7 @@
 {
   "music": {
+    "change_preset_engine": "Change preset or synth engine ▾",
+    "expand_chords": "Chord buttons & inversions ▾",
     "aria_roll_grid": "Piano roll. Arrow keys move between steps and notes; Enter or Space places or removes a note.",
     "aria_drum_grid": "Drum steps. Arrow keys move between steps and drums; Enter or Space turns a step on or off.",
     "aria_melody_grid": "Melody steps. Left and right arrows move between steps; Enter or Space changes the note.",

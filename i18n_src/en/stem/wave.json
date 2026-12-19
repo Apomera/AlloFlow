@@ -1,5 +1,7 @@
 {
   "wave": {
+    "change_medium": "Change medium ▾",
+    "pluck_expand": "Pluck presets & slider ▾",
     "choose_experiment": "Choose a wave experiment",
     "mode_help_free": "Compare wave shapes and combine two waves.",
     "mode_help_standing": "Explore nodes and antinodes on a vibrating string.",

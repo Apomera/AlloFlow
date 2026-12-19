@@ -7007,6 +7007,7 @@
     "xp_to_next_milestone": "{amount} {xp} to next milestone"
   },
   "header": {
+    "start_fresh": "Start fresh",
     "nav_home_behavior_tools": "Home behavior tools",
     "home_behavior_tools_tooltip": "Open family behavior supports",
     "nav_educator_tools": "Educator tools",

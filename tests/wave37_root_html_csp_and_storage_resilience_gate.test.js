@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve('.');
@@ -19,9 +20,10 @@ const STRICT_NO_INLINE_ROOT_HTML = [
 
 describe('Wave 37: 100% Root Public HTML CSP Coverage & dictionary_loader Storage Resilience Gate', () => {
   it('enforces CSP (with object-src none & base-uri none) and no-referrer on 100% of root public *.html pages', () => {
-    const rootHtml = fs
-      .readdirSync(ROOT)
-      .filter((f) => /\.html$/i.test(f) && !/^_/.test(f))
+    // Scope to git-tracked root public HTML pages so .gitignored local phoneme/audio listening review files do not trip the public-site gate.
+    const rootHtml = execFileSync('git', ['ls-files', '--', '*.html'], { cwd: ROOT, encoding: 'utf8' })
+      .split(/\r?\n/)
+      .filter((f) => f && !f.includes('/') && /\.html$/i.test(f) && !/^_/.test(f) && fs.existsSync(path.join(ROOT, f)))
       .sort();
     expect(rootHtml.length).toBeGreaterThanOrEqual(200);
 

@@ -1,5 +1,8 @@
 {
   "inequality": {
+    "presets_summary": "Quick Examples",
+    "presets_expand": "Browse presets ▾",
+    "shortcuts_summary": "Keyboard Shortcuts ▾",
     "graph_views": "Inequality graph views",
     "mode_coordinate_plane": "Coordinate plane",
     "a11y_inequality_reasoning_pathway": "Inequality reasoning pathway",

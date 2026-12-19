@@ -123,7 +123,7 @@ describe('UI Complexity D1 Stage 1 — content-first resource screen', () => {
     expect(anti).toContain("t('lesson_map.box_simplified') || 'Adapted Reading'");
     expect(anti).toContain("t('lesson_map.box_glossary') || 'Vocabulary & Visuals'");
     expect(anti).toContain("t('lesson_map.box_quiz') || 'Check Understanding'");
-    expect(anti).toContain("hideNavButtons:Boolean(isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer')");
+    expect(anti).toContain("hideNavButtons:Boolean((isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer') || isSyncMode)");
   });
 
   it('unifies header display dialog title with Reading settings and folds secondary groups behind disclosures (D3)', () => {
@@ -242,7 +242,7 @@ describe('UI Complexity D1 Stage 1 — content-first resource screen', () => {
     const anti = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
     expect(anti).toContain('data-live-dock-launcher="true"');
     expect(anti).toContain('onOpenLiveDock={() => { setShowSessionModal(false); setShowLiveDock(true); }}');
-    expect(anti).toContain('onOpenLiveDock={() => setShowLiveDock(true)}');
+    expect(anti).toContain('onOpenLiveDock={() => { if (activeSessionCode || p2pLiveAdapter?.code) { setShowLiveDock(true); } else if (p2pLiveRoomCode) { setShowLiveSharePanel(true); setP2pExpandRequestId(n => n + 1); } }}');
     expect(anti).toContain('onOpenTeachLive: () => (activeSessionCode ? setShowLiveDock(true) : setShowSessionStartOptions(true))');
     expect(anti).toContain('zIndex:45,minHeight:44');
 

@@ -1,5 +1,8 @@
 {
   "volume": {
+    "tools_summary": "Units, Save/Load & Export PNG",
+    "tools_expand": "Expand tools ▾",
+    "shortcuts_summary": "Keyboard Shortcuts ▾",
     "answer_shown_try_next": "Answer shown. Try the next one.",
     "a11y_cell_part_of_target": ", part of the target shape",
     "build_this_structure": "Build this structure:",
