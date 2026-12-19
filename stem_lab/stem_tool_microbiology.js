@@ -1365,9 +1365,12 @@
         hh('h4', { id: 'micro-resistance-history-title' }, ct('history_title', 'Visualize saved Resistance histories')),
         hh('p', null, ct('history_intro', 'Compare how resistant-cell counts and their share changed together. A larger share can occur even when fewer resistant cells survive.')),
         hh('p', { id: 'micro-resistance-history-selected-round' }, ct('history_selected', 'Highlighted shared round') + ': ' + result.sharedRound + '.'),
-        hh('div', { 'data-resistance-history-legend': true, style: { display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 14, marginBottom: 12 } },
-          hh('span', { style: { color: '#6ee7b7' } }, '● A · ' + ct('evidence', 'Evidence') + ' ' + result.records[0].id + ' · ' + ct('history_a_style', 'Solid line and circles')),
-          hh('span', { style: { color: '#c4b5fd' } }, '◇ B · ' + ct('evidence', 'Evidence') + ' ' + result.records[1].id + ' · ' + ct('history_b_style', 'Dashed line and diamonds'))),
+        hh('div', { 'data-resistance-history-legend': true, style: { marginBottom: 12 } },
+          hh('details', { 'data-resistance-history-legend-details': 'true' },
+            hh('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 13, fontWeight: 700, color: 'inherit' } }, ct('history_title', 'Visualize saved Resistance histories') + ' — Key (2)'),
+            hh('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 14, marginTop: 6 } },
+              hh('span', { style: { color: '#6ee7b7' } }, '● A · ' + ct('evidence', 'Evidence') + ' ' + result.records[0].id + ' · ' + ct('history_a_style', 'Solid line and circles')),
+              hh('span', { style: { color: '#c4b5fd' } }, '◇ B · ' + ct('evidence', 'Evidence') + ' ' + result.records[1].id + ' · ' + ct('history_b_style', 'Dashed line and diamonds'))))),
         hh('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,280px),1fr))', gap: 12 } },
           diagram('count', ct('history_count_title', 'Living resistant cells'), 80), diagram('share', ct('history_share_title', 'Resistant share'), 100)),
         hh('p', { id: 'micro-resistance-history-note', style: { fontSize: 14 } }, ct('history_note', 'Both plots use only rounds observed in both saved histories. Lines connect saved observations; they do not add intervening measurements or track individual cells. No survivors means an undefined share, so that share has no plotted point.')),
@@ -1636,11 +1639,13 @@
               return hh('circle', { key: 'b-' + i, 'data-resistance-cell': 'sensitive', cx: b.x, cy: b.y, r: 2.6 * b.jitter, fill: '#22d3ee', stroke: '#a5f3fc', strokeWidth: 0.3, opacity: 0.95 });
             })
           ),
-          hh('div', { 'data-resistance-shape-legend': true, style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 10, fontSize: 14, color: 'var(--allo-stem-text, #e2e8f0)' } },
-            hh('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 7 } }, hh('span', { 'aria-hidden': true, 'data-resistance-marker': 'sensitive', style: { display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: '#22d3ee', border: '1px solid #0e7490' } }), 'sensitive circles'),
-            hh('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 7 } }, hh('span', { 'aria-hidden': true, 'data-resistance-marker': 'resistant', style: { display: 'inline-block', width: 11, height: 11, background: '#fb7185', border: '2px solid #ffe4e6', transform: 'rotate(45deg)' } }), 'resistant diamonds'),
-            hh('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 7 } }, hh('span', { 'aria-hidden': true, style: { display: 'inline-block', width: 11, height: 11, border: '2px solid #94a3b8', borderRadius: '50%' } }), __alloMBT('stem.microbiology.resistance_visual_empty_ring', 'unoccupied rings'))
-          ), livePopulationCounts()
+          hh('div', { 'data-resistance-shape-legend': true, style: { marginTop: 10, fontSize: 14, color: 'var(--allo-stem-text, #e2e8f0)' } },
+            hh('details', { 'data-resistance-shape-legend-details': 'true' },
+              hh('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 13, fontWeight: 700, color: 'inherit', textAlign: 'center' } }, 'Key (3)'),
+              hh('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 6 } },
+                hh('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 7 } }, hh('span', { 'aria-hidden': true, 'data-resistance-marker': 'sensitive', style: { display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: '#22d3ee', border: '1px solid #0e7490' } }), 'sensitive circles'),
+                hh('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 7 } }, hh('span', { 'aria-hidden': true, 'data-resistance-marker': 'resistant', style: { display: 'inline-block', width: 11, height: 11, background: '#fb7185', border: '2px solid #ffe4e6', transform: 'rotate(45deg)' } }), 'resistant diamonds'),
+                hh('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 7 } }, hh('span', { 'aria-hidden': true, style: { display: 'inline-block', width: 11, height: 11, border: '2px solid #94a3b8', borderRadius: '50%' } }), __alloMBT('stem.microbiology.resistance_visual_empty_ring', 'unoccupied rings'))))), livePopulationCounts()
         ),
         hh('div', { className: 'micro-resistance-visual-card' },
           hh('div', { style: { fontSize: 14, fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', marginBottom: 14, textAlign: 'center' } }, __alloMBT('stem.microbiology.resistance_visual_trend_title', 'Resistant share over exposure rounds')),

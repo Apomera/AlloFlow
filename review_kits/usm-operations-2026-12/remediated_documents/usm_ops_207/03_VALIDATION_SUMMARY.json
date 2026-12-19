@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_207",
+  "title": "Career & Employment Hub Job & Internship Board Disclaimer",
+  "office": "USM Career & Employment Hub",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/career-employment-hub/wp-content/uploads/sites/241/2022/07/Career_Hub_Job_Board_Disclaimer_2026.pdf",
+  "source_url": "https://usm.maine.edu/career-employment-hub/wp-content/uploads/sites/241/2022/07/Career_Hub_Job_Board_Disclaimer_2026.pdf",
+  "baseline_failed": 40,
+  "rebuild_failed": 0,
+  "rebuild_passed": 5908,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T04:32:19.423Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 7997,
+    "failedChecks": 40,
+    "passedRules": 1717,
+    "failedRules": 10
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 5908,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 32,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

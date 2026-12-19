@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_36",
+  "folder": "cutler_mrhrc_36",
+  "title": "Emergency Medical Services Outcome Measurement Strategies for State Flex Programs",
+  "shortTitle": "EMS Outcome Measurement Strategies for SFPs (Jul 2023)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 10,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/EMS_Outcome_Measurement_Strategies_for_SFPs_2025.pdf",
+  "sourceLabel": "Flex Monitoring Team Brief: EMS Outcome Measurement Strategies for State Flex Programs (PDF)",
+  "generatedAt": "2026-12-19T05:04:13.612Z",
+  "baseline": {
+    "bytes": 324857,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 1390,
+    "passedRules": 1721,
+    "passedChecks": 5859
+  },
+  "remediated": {
+    "htmlBytes": 7386,
+    "pdfBytes": 76378,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 11455,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

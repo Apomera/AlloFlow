@@ -40,6 +40,12 @@ const HYPHEN_SPLIT_RE = /\b[a-z]{3,}-\s+[a-z]{3,}\b/;
 const PHONE_RE = /(?:\(\d{3}\)\s*|\b\d{3}[-.])\d{3}[-.]\d{4}\b/g;
 const DISTRICT_ACRONYMS = ['IEP', 'FAPE', 'LRE', 'ESSA', 'FERPA', 'IDEA', 'ELL', 'MLL', 'PBIS', 'MTSS', 'SBHC', 'CIP', 'CBA', 'MOU'];
 
+function scrubInertHtml(html) {
+  return String(html || '')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, ' ');
+}
+
 function stripTags(html) {
   return String(html || '')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
@@ -86,6 +92,8 @@ function auditAltTextPillar(html) {
     }
     if (GENERIC_ALT_RE.test(alt) || /\.(?:png|jpe?g|gif|webp|svg|bmp)$/i.test(alt)) {
       findings.push({ severity: 'fail', code: 'generic-or-filename-alt', detail: `Non-descriptive alt text: "${alt.slice(0, 80)}"` });
+    } else if (/^(?:image|picture|photo|graphic)\s+of\b/i.test(alt)) {
+      findings.push({ severity: 'warn', code: 'redundant-alt-prefix', detail: `Alt text starts with a redundant prefix ("image of" / "photo of"): "${alt.slice(0, 80)}"` });
     } else if (/^(?:chart|graph|map|diagram|infographic)\b/i.test(alt) && alt.length < 45) {
       findings.push({ severity: 'warn', code: 'brief-complex-graphic-alt', detail: `Complex graphic alt text may omit key data/trends (${alt.length} chars): "${alt}"` });
     }
@@ -291,6 +299,7 @@ function auditScreenReaderAndTablesPillar(html) {
 
   const aRe = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
   let totalLinks = 0;
+  let emptyLinks = 0;
   let bareUrlLinks = 0;
   let genericLinks = 0;
   const brokenAnchors = [];
@@ -298,9 +307,17 @@ function auditScreenReaderAndTablesPillar(html) {
   while ((m = aRe.exec(html)) !== null) {
     totalLinks += 1;
     const attrs = m[1] || '';
+    const inner = m[2] || '';
     const hrefM = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
     const href = (hrefM ? (hrefM[1] !== undefined ? hrefM[1] : hrefM[2]) : '').trim();
-    const txt = stripTags(m[2]);
+    const txt = stripTags(inner);
+    if (href && !txt) {
+      const hasAccName = /\b(?:aria-label|aria-labelledby|title)\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs)
+        || /<img\b[^>]*\balt\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(inner)
+        || /<svg\b[^>]*\baria-label\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(inner)
+        || /<svg\b[\s\S]*?<title\b[^>]*>[^<]*\S[^<]*<\/title>/i.test(inner);
+      if (!hasAccName) emptyLinks += 1;
+    }
     if (BARE_URL_LINK_RE.test(txt)) bareUrlLinks += 1;
     else if (/^(?:click here|here|link|more|read more|download)$/i.test(txt)) genericLinks += 1;
     if (href.startsWith('#') && href.length > 1) {
@@ -314,6 +331,9 @@ function auditScreenReaderAndTablesPillar(html) {
       if (!linkTargetsByText.has(key)) linkTargetsByText.set(key, new Set());
       linkTargetsByText.get(key).add(href);
     }
+  }
+  if (emptyLinks > 0) {
+    findings.push({ severity: 'fail', code: 'empty-link', detail: `${emptyLinks} link(s) have no visible text, aria-label, title, or nested image alt text (WCAG 2.4.4 / 4.1.2).` });
   }
   if (brokenAnchors.length > 0) {
     findings.push({ severity: 'fail', code: 'broken-internal-anchor', detail: `${brokenAnchors.length} internal anchor link(s) point to missing id target(s): #${brokenAnchors.slice(0, 5).join(', #')}.` });
@@ -402,6 +422,7 @@ function auditScreenReaderAndTablesPillar(html) {
       missingHeaders,
       unscopedHeaders,
       totalLinks,
+      emptyLinks,
       bareUrlLinks,
       genericLinks,
       duplicateAmbiguousLinks,
@@ -466,10 +487,11 @@ function auditMultilingualPillar(html, opts) {
 
 function runComprehensiveQaPass(html, opts) {
   const o = opts || {};
-  const p1 = auditAltTextPillar(html);
-  const p2 = auditReadingOrderPillar(html, o);
-  const p3 = auditScreenReaderAndTablesPillar(html);
-  const p4 = auditMultilingualPillar(html, o);
+  const cleanHtml = scrubInertHtml(html);
+  const p1 = auditAltTextPillar(cleanHtml);
+  const p2 = auditReadingOrderPillar(cleanHtml, o);
+  const p3 = auditScreenReaderAndTablesPillar(cleanHtml);
+  const p4 = auditMultilingualPillar(cleanHtml, o);
 
   const pillars = [p1, p2, p3, p4];
   const allFindings = pillars.flatMap((p) => p.findings.map((f) => ({ pillar: p.pillar, ...f })));
@@ -519,12 +541,31 @@ async function runFullThreeStageQa(opts) {
         pdfBase64: o.pdfBase64,
         assetsRoot: o.assetsRoot,
       });
+      const rawStage2Issues = dry && Array.isArray(dry.findings)
+        ? dry.findings
+        : (dry && Array.isArray(dry.issues) ? dry.issues : []);
+      const stage2FailCount = Number.isFinite(Number(dry && dry.failCount))
+        ? Number(dry.failCount)
+        : rawStage2Issues.filter((i) => i && (i.severity === 'error' || i.severity === 'fail')).length;
+      const stage2WarnCount = Number.isFinite(Number(dry && dry.warnCount))
+        ? Number(dry.warnCount)
+        : rawStage2Issues.filter((i) => i && i.severity === 'warn').length;
       stage2 = {
         ran: true,
         status: dry && dry.status ? dry.status : 'completed',
-        issueCount: dry && Array.isArray(dry.issues) ? dry.issues.length : 0,
-        issues: dry && Array.isArray(dry.issues) ? dry.issues.slice(0, 20) : [],
-        summary: dry && dry.summary ? dry.summary : undefined,
+        failCount: stage2FailCount,
+        warnCount: stage2WarnCount,
+        issueCount: rawStage2Issues.length,
+        issues: rawStage2Issues.slice(0, 20),
+        findings: rawStage2Issues.slice(0, 20),
+        summary: dry && dry.summary
+          ? dry.summary
+          : (dry ? {
+              axSummary: dry.axSummary,
+              formSummary: dry.formSummary,
+              mathSummary: dry.mathSummary,
+              ...(dry.pdfStructSummary ? { pdfStructSummary: dry.pdfStructSummary } : {}),
+            } : undefined),
       };
     } catch (err) {
       stage2 = { ran: false, reason: `speech_dry_run_unavailable: ${String((err && err.message) || err).slice(0, 120)}` };
@@ -569,11 +610,14 @@ async function runFullThreeStageQa(opts) {
 
   const totalFails = stage1.failCount
     + (pdfMatterhornAudit ? Number(pdfMatterhornAudit.failedChecks || 0) : 0)
-    + (stage2.ran && Array.isArray(stage2.issues) ? stage2.issues.filter((i) => i.severity === 'error' || i.severity === 'fail').length : 0)
+    + (stage2.ran ? Number(stage2.failCount || 0) : 0)
     + (stage3.ran && Array.isArray(stage3.findings) ? stage3.findings.filter((f) => f.severity === 'error' || f.severity === 'fail' || f.severity === 'high').length : 0);
+  const totalWarns = stage1.warnCount
+    + (stage2.ran ? Number(stage2.warnCount || 0) : 0)
+    + (stage3.ran && Array.isArray(stage3.findings) ? stage3.findings.filter((f) => f.severity === 'warn' || f.severity === 'medium').length : 0);
 
   return {
-    overallStatus: totalFails > 0 ? 'needs_fix' : (stage1.warnCount > 0 ? 'ready_for_human_qa' : 'clean_for_human_qa'),
+    overallStatus: totalFails > 0 ? 'needs_fix' : (totalWarns > 0 ? 'ready_for_human_qa' : 'clean_for_human_qa'),
     stagesCompleted: [
       'stage_1_deterministic_4_pillar',
       ...(pdfMatterhornAudit ? ['stage_1b_pdf_matterhorn_tag_tree'] : []),

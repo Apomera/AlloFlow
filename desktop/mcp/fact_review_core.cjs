@@ -233,9 +233,13 @@
       el.hasAttribute('hidden') ||
       el.getAttribute('aria-hidden') === 'true' ||
       el.hasAttribute('data-allo-review-chrome') ||
-      el.hasAttribute('data-allo-latex-src')
+      el.hasAttribute('data-allo-latex-src') ||
+      el.hasAttribute('data-allo-low-vision-bar') ||
+      el.hasAttribute('data-allo-lang-switcher') ||
+      el.hasAttribute('data-allo-bilingual-review') ||
+      el.hasAttribute('data-allo-bi-en-pane')
     )) return true;
-    if (el.id === 'allo-reader-bar' || el.id === 'allo-reader-ruler') return true;
+    if (el.id === 'allo-reader-bar' || el.id === 'allo-reader-ruler' || el.id === 'allo-lv-bar') return true;
     if (excludeFooter && tag === 'FOOTER' && (el.getAttribute('role') || '').toLowerCase() === 'contentinfo') {
       return true;
     }
@@ -447,7 +451,7 @@
     var excludeFooter = String(root.tagName || '').toUpperCase() !== 'MAIN';
     var rawFlags = [];
 
-    // 1. Table total-row arithmetic checks
+    // 1. Table total-row arithmetic checks (2D occupancy grid supporting colspan & rowspan)
     if (root.querySelectorAll) {
       var tables = root.querySelectorAll('table');
       for (var t = 0; t < tables.length; t++) {
@@ -455,11 +459,42 @@
         if (_isExcludedElement(tbl, excludeFooter) || _hasExcludedAncestor(tbl, root, excludeFooter)) continue;
         var rows = tbl.querySelectorAll('tr');
         var grid = [];
+        var occupied = [];
+        var maxCols = 0;
         for (var r = 0; r < rows.length; r++) {
           var cells = rows[r].querySelectorAll('th,td');
+          if (!occupied[r]) occupied[r] = [];
           var rowVals = [];
-          for (var c = 0; c < cells.length; c++) rowVals.push(norm(extractVisibleProse(cells[c])));
-          if (rowVals.length >= 2) grid.push({ tr: rows[r], cells: rowVals });
+          var rowOrigins = [];
+          var colIdx = 0;
+          for (var c = 0; c < cells.length; c++) {
+            while (occupied[r][colIdx]) {
+              rowVals[colIdx] = occupied[r][colIdx].val;
+              rowOrigins[colIdx] = false;
+              colIdx++;
+            }
+            var cellTxt = norm(extractVisibleProse(cells[c]));
+            var cs = Math.max(1, Math.min(30, parseInt(cells[c].getAttribute('colspan') || '1', 10) || 1));
+            var rs = Math.max(1, Math.min(200, parseInt(cells[c].getAttribute('rowspan') || '1', 10) || 1));
+            for (var dr = 0; dr < rs; dr++) {
+              if (!occupied[r + dr]) occupied[r + dr] = [];
+              for (var dc = 0; dc < cs; dc++) {
+                occupied[r + dr][colIdx + dc] = { val: cellTxt };
+                if (dr === 0) {
+                  rowVals[colIdx + dc] = cellTxt;
+                  rowOrigins[colIdx + dc] = (dc === 0);
+                }
+              }
+            }
+            colIdx += cs;
+          }
+          while (occupied[r][colIdx]) {
+            rowVals[colIdx] = occupied[r][colIdx].val;
+            rowOrigins[colIdx] = false;
+            colIdx++;
+          }
+          if (rowVals.length > maxCols) maxCols = rowVals.length;
+          if (rowVals.length >= 2) grid.push({ tr: rows[r], cells: rowVals, origins: rowOrigins });
         }
         var TOTAL_ROW_RE = /^(?:(?:grand|sub|state|district|school|overall|net|combined)\s+)?total\b|^sum\b/i;
         var _totalLabelCol = function (rowCells) {
@@ -473,14 +508,16 @@
           if (labelCol < 0) continue;
           var colCount = grid[ri].cells.length;
           for (var ci = labelCol + 1; ci < colCount; ci++) {
+            if (!grid[ri].origins[ci]) continue;
             var printed = _parseCellNumber(grid[ri].cells[ci]);
             if (!printed) continue;
             var addends = [];
             var allPct = printed.isPct;
             var allExactDecimals = /\.\d{2}\b/.test(printed.raw);
             for (var prev = ri - 1; prev >= 0; prev--) {
-              if (grid[prev].cells.length !== colCount) break;
+              if (grid[prev].cells.length <= ci) break;
               if (_totalLabelCol(grid[prev].cells) >= 0) break;
+              if (!grid[prev].origins[ci]) continue;
               var parsed = _parseCellNumber(grid[prev].cells[ci]);
               if (!parsed) {
                 if (addends.length === 0) continue; // skip blank or header above
@@ -674,6 +711,22 @@
                 evidence: { formula: 'Link target mismatch: text=' + visDigits + ' vs href=tel:' + hrefDigits },
               });
             }
+          }
+        } else if (/^https?:\/\//i.test(rawHref)) {
+          var visUrlM = /https?:\/\/[^\s<>()"']+/i.exec(visLink);
+          if (visUrlM) {
+            try {
+              var visHost = new URL(visUrlM[0].replace(/[.,;:!?)]+$/, '')).hostname.toLowerCase().replace(/^www\./, '');
+              var hrefHost = new URL(rawHref).hostname.toLowerCase().replace(/^www\./, '');
+              if (visHost && hrefHost && visHost !== hrefHost) {
+                rawFlags.push({
+                  quote: linkQuote,
+                  basis: 'arithmetic-check',
+                  reason: 'Visible link text displays "' + visHost + '", but the clickable link points to "' + hrefHost + '".',
+                  evidence: { formula: 'Link target mismatch: text host=' + visHost + ' vs href host=' + hrefHost },
+                });
+              }
+            } catch (_) {}
           }
         }
       }

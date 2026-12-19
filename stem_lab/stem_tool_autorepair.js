@@ -24983,21 +24983,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             background: _w44Theme.cardBg, border: '2px solid ' + _w44Theme.border, color: _w44Theme.text
           }
         },
-          h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 } },
-            h('div', null,
-              h('h2', { id: 'ar-w44-vd-heading', style: { margin: '0 0 4px', fontSize: 16, fontWeight: 800, color: _w44Theme.text } },
+          h('details', { 'data-ar-vd-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', display: 'list-item', color: _w44Theme.text } },
+              h('span', { id: 'ar-w44-vd-heading', role: 'heading', 'aria-level': 2, style: { fontSize: 16, fontWeight: 800, color: _w44Theme.text, marginRight: 8 } },
                 tr('stem.autorepair.w44_vd_title', '⚡ Ohm\u2019s Law Voltage-Drop Circuit Diagnostics Lab')),
-              h('p', { style: { margin: 0, fontSize: 12.5, color: _w44Theme.muted, lineHeight: 1.5 } },
-                tr('stem.autorepair.w44_vd_intro', 'Model a 12.6 V automotive circuit with a corroded connector in series with the load: I = V_s / (R_load + R_corr), \u0394V_corr = I\u00B7R_corr, and heat lost at the bad joint vs. power delivered to the load.'))
+              h('span', {
+                'data-ar-vd-status': vd.status,
+                style: {
+                  display: 'inline-block', padding: '4px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 800,
+                  background: _w44Theme.cardAlt, color: statusColor, border: '1px solid ' + statusColor, verticalAlign: 'middle'
+                }
+              }, vd.statusLabel)
             ),
-            h('span', {
-              'data-ar-vd-status': vd.status,
-              style: {
-                padding: '4px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 800,
-                background: _w44Theme.cardAlt, color: statusColor, border: '1px solid ' + statusColor
-              }
-            }, vd.statusLabel)
-          ),
+            h('div', { style: { marginTop: 10 } },
+              h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _w44Theme.muted, lineHeight: 1.5 } },
+                tr('stem.autorepair.w44_vd_intro', 'Model a 12.6 V automotive circuit with a corroded connector in series with the load: I = V_s / (R_load + R_corr), \u0394V_corr = I\u00B7R_corr, and heat lost at the bad joint vs. power delivered to the load.')),
           h('div', { role: 'group', 'aria-label': tr('stem.autorepair.w44_vd_presets', 'Circuit load presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
             AR_VOLTAGE_DROP_PRESETS.map(function (preset) {
               var active = Math.abs(loadOhms - preset.loadOhms) < 0.005;
@@ -25152,6 +25152,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('p', { style: { margin: 0, fontSize: 12.5, color: _w44Theme.text, lineHeight: 1.55 } }, AR_VOLTAGE_DROP_FORECAST.whyNot)
             )
           )
+            )
+          )
         );
       }
 
@@ -25212,20 +25214,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             background: _w44Theme.cardBg, border: '2px solid ' + _w44Theme.border, color: _w44Theme.text
           }
         },
-          h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 } },
-            h('div', null,
-              h('h2', { id: 'ar-w44-gr-heading', style: { margin: '0 0 4px', fontSize: 16, fontWeight: 800, color: _w44Theme.text } },
+          h('details', { 'data-ar-gr-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', display: 'list-item', color: _w44Theme.text } },
+              h('span', { id: 'ar-w44-gr-heading', role: 'heading', 'aria-level': 2, style: { fontSize: 16, fontWeight: 800, color: _w44Theme.text, marginRight: 8 } },
                 tr('stem.autorepair.w44_gr_title', '⚙️ Gear-Ratio Torque vs. Wheel-Speed Tradeoff Lab')),
-              h('p', { style: { margin: 0, fontSize: 12.5, color: _w44Theme.muted, lineHeight: 1.5 } },
-                tr('stem.autorepair.w44_gr_intro', 'Compute wheel torque (\u03C4_wheel = \u03C4_eng \u00B7 G_gear \u00B7 G_final \u00B7 \u03B7) and wheel RPM (RPM_eng / (G_gear \u00B7 G_final)) to verify mechanical power conservation P = \u03C4 \u00B7 \u03C9.'))
+              h('span', {
+                style: {
+                  display: 'inline-block', padding: '4px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 800,
+                  background: _w44Theme.cardAlt, color: _w44Theme.good, border: '1px solid ' + _w44Theme.good, verticalAlign: 'middle'
+                }
+              }, 'P_wheel = ' + gr.wheelPowerKw.toFixed(1) + ' kW (' + gr.wheelPowerHp.toFixed(0) + ' hp) conserved')
             ),
-            h('span', {
-              style: {
-                padding: '4px 10px', borderRadius: 999, fontSize: 11.5, fontWeight: 800,
-                background: _w44Theme.cardAlt, color: _w44Theme.good, border: '1px solid ' + _w44Theme.good
-              }
-            }, 'P_wheel = ' + gr.wheelPowerKw.toFixed(1) + ' kW (' + gr.wheelPowerHp.toFixed(0) + ' hp) conserved')
-          ),
+            h('div', { style: { marginTop: 10 } },
+              h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _w44Theme.muted, lineHeight: 1.5 } },
+                tr('stem.autorepair.w44_gr_intro', 'Compute wheel torque (\u03C4_wheel = \u03C4_eng \u00B7 G_gear \u00B7 G_final \u00B7 \u03B7) and wheel RPM (RPM_eng / (G_gear \u00B7 G_final)) to verify mechanical power conservation P = \u03C4 \u00B7 \u03C9.')),
           h('div', { role: 'group', 'aria-label': tr('stem.autorepair.w44_gr_presets', 'Transmission gear presets'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
             AR_GEAR_RATIO_PRESETS.map(function (preset) {
               var active = Math.abs(gearRatio - preset.gearRatio) < 0.03;
@@ -25399,6 +25401,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('p', { style: { margin: 0, fontSize: 12.5, color: _w44Theme.text, lineHeight: 1.55 } }, AR_GEAR_RATIO_FORECAST.whyNot)
             )
           )
+            )
+          )
         );
       }
 
@@ -25430,8 +25434,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             background: _w44Theme.cardBg, border: '1px solid ' + _w44Theme.border, color: _w44Theme.text
           }
         },
-          h('h2', { id: 'ar-w44-coach-heading-' + contextView, style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: _w44Theme.text } },
-            tr('stem.autorepair.w44_coach_title', '🧰 Deterministic Offline CTE Diagnostics Coach (0 AI calls)')),
+          h('details', { 'data-ar-coach-details': contextView },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', display: 'list-item', color: _w44Theme.text } },
+              h('span', { id: 'ar-w44-coach-heading-' + contextView, role: 'heading', 'aria-level': 2, style: { fontSize: 15, fontWeight: 800, color: _w44Theme.text } },
+                tr('stem.autorepair.w44_coach_title', '🧰 Deterministic Offline CTE Diagnostics Coach (0 AI calls)'))
+            ),
+            h('div', { style: { marginTop: 8 } },
           h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _w44Theme.muted, lineHeight: 1.5 } },
             tr('stem.autorepair.w44_coach_desc', 'Ask about voltage drop, corroded grounds, gear ratios, horsepower conservation, or OBD-II verification. Runs 100% locally with zero external calls.')),
           h('div', { role: 'group', 'aria-label': tr('stem.autorepair.w44_coach_topics', 'Quick diagnostic coach topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
@@ -25487,6 +25495,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h3', { style: { margin: '0 0 6px', fontSize: 13.5, fontWeight: 800, color: _w44Theme.accent } }, ans.title),
             h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12.5, color: _w44Theme.text, lineHeight: 1.55 } },
               ans.steps.map(function (st, idx) { return h('li', { key: idx, style: { marginBottom: 4 } }, st); })
+            )
+          )
             )
           )
         );

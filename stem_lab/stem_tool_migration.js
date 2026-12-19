@@ -9215,20 +9215,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           renderStudySceneActions(),
           h('section', { className: 'migration-scene-guide', 'data-scene-guide': '', 'aria-labelledby': sceneGuideId + '-title' },
-            h('div', { className: 'migration-scene-guide-header' },
-              h('h3', { id: sceneGuideId + '-title' }, t('stem.migration.scene_guide_title', '3D scene guide')),
-              h('button', { type: 'button', 'data-scene-announce': '', onClick: function() { reportSceneAction(species.name + '. ' + sceneSummary + ' ' + sceneRoute); } },
-                t('stem.migration.scene_announce_settings', 'Announce view settings'))
-            ),
-            h('p', { id: sceneGuideId + '-summary', 'data-scene-summary': '' }, sceneSummary),
-            h('p', { id: sceneGuideId + '-route', 'data-scene-route': '' }, sceneRoute),
-            h('details', { 'data-scene-instructions': '' },
-              h('summary', null, t('stem.migration.scene_keyboard_instructions', 'Keyboard instructions')),
-              h('p', { id: sceneGuideId + '-help', 'data-scene-help': '' }, sceneHelp)
-            ),
-            h('p', { id: sceneGuideId + '-scope', className: 'migration-scene-guide-scope' },
-              t('stem.migration.scene_guide_scope', 'These settings describe the stylized model. Check the message in the 3D view if the scene is still loading or unavailable.')),
-            h(MigrationSceneFeedback, { React: React, owner: _sceneFeedbackRef })
+            h('details', { 'data-scene-guide-details': 'true' },
+              h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside' } },
+                h('h3', { id: sceneGuideId + '-title', style: { display: 'inline', margin: 0 } }, t('stem.migration.scene_guide_title', '3D scene guide'))),
+              h('div', { style: { marginTop: 8 } },
+                h('div', { className: 'migration-scene-guide-header' },
+                  h('button', { type: 'button', 'data-scene-announce': '', onClick: function() { reportSceneAction(species.name + '. ' + sceneSummary + ' ' + sceneRoute); } },
+                    t('stem.migration.scene_announce_settings', 'Announce view settings'))
+                ),
+                h('p', { id: sceneGuideId + '-summary', 'data-scene-summary': '' }, sceneSummary),
+                h('p', { id: sceneGuideId + '-route', 'data-scene-route': '' }, sceneRoute),
+                h('details', { 'data-scene-instructions': '' },
+                  h('summary', null, t('stem.migration.scene_keyboard_instructions', 'Keyboard instructions')),
+                  h('p', { id: sceneGuideId + '-help', 'data-scene-help': '' }, sceneHelp)
+                ),
+                h('p', { id: sceneGuideId + '-scope', className: 'migration-scene-guide-scope' },
+                  t('stem.migration.scene_guide_scope', 'These settings describe the stylized model. Check the message in the 3D view if the scene is still loading or unavailable.')),
+                h(MigrationSceneFeedback, { React: React, owner: _sceneFeedbackRef })
+              )
+            )
           ),
           renderFlightChallengeInspection(),
           renderFlightTrialReview()

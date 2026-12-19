@@ -74,8 +74,11 @@ function inspectLoadedPdf(pdfDoc, PDFLib) {
   const ctx = pdfDoc.context;
   const counts = new Map();
 
+  const visited = new WeakSet();
+
   const inspectDict = (dict) => {
-    if (!(dict instanceof PDFDict)) return;
+    if (!(dict instanceof PDFDict) || visited.has(dict)) return;
+    visited.add(dict);
     const sVal = dict.get(PDFName.of('S'));
     const sName = sVal ? pdfNameString(sVal) : '';
     const subVal = dict.get(PDFName.of('Subtype'));
@@ -100,8 +103,8 @@ function inspectLoadedPdf(pdfDoc, PDFLib) {
       else if (SANITIZABLE_ANNOT_SUBTYPES.has(subName)) addFinding(counts, subName, 'benign');
     }
 
-    // Check inline /A and /Next action dictionaries that are direct (not indirect objects).
-    for (const keyName of ['A', 'Next']) {
+    // Check inline /A, /Next, /OpenAction, and /AA action dictionaries that are direct (not indirect objects).
+    for (const keyName of ['A', 'Next', 'OpenAction']) {
       const child = dict.get(PDFName.of(keyName));
       if (child instanceof PDFDict) {
         inspectDict(child);
@@ -110,6 +113,13 @@ function inspectLoadedPdf(pdfDoc, PDFLib) {
           const el = child.get(i);
           if (el instanceof PDFDict) inspectDict(el);
         }
+      }
+    }
+    const aaVal = dict.get(PDFName.of('AA'));
+    if (aaVal instanceof PDFDict) {
+      inspectDict(aaVal);
+      for (const [, triggerAct] of aaVal.entries()) {
+        if (triggerAct instanceof PDFDict) inspectDict(triggerAct);
       }
     }
     // Check inline /Names dict on catalog if direct
@@ -227,8 +237,11 @@ async function sanitizePdfActiveContent(pdfBytes, opts = {}) {
   const recordStrip = (k) => { strippedCounts[k] = (strippedCounts[k] || 0) + 1; };
   const refsToDelete = new Set();
 
+  const strippedVisited = new WeakSet();
+
   const stripDict = (dict, ownRef) => {
-    if (!(dict instanceof PDFDict)) return;
+    if (!(dict instanceof PDFDict) || strippedVisited.has(dict)) return;
+    strippedVisited.add(dict);
     // Remove top-level benign keys
     const directStripKeys = ['OpenAction', 'AA', 'JavaScript', 'JS', 'Rendition', 'Movie', 'Sound'];
     if (allowHighRisk) directStripKeys.push('EmbeddedFiles', 'EF', 'RichMediaContent', 'RichMediaSettings');

@@ -4222,11 +4222,15 @@
                   )
                 ),
                 !isGwLocked && h('div',{className:'gwe-home-starters',role:'group','aria-label':__alloT('stem.geometryworld_builder.quick_starters_aria','Quick studio launchers')},
-                  h('span',{className:'gwe-home-starter-label'},__alloT('stem.geometryworld_builder.quick_starters_label','Quick Launch:')),
-                  h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('learn');}},__alloT('stem.geometryworld_builder.starter_guided','Guided Lessons')),
-                  h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('build');}},__alloT('stem.geometryworld_builder.starter_sandbox','Free Build Studio')),
-                  h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('explore');}},__alloT('stem.geometryworld_builder.starter_explore','Explore Worlds')),
-                  h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('open');}},__alloT('stem.geometryworld_builder.starter_open','Saved Projects'))
+                  h('details',{'data-gwe-quick-launch':'true',style:{width:'100%'}},
+                    h('summary',{className:'gwe-home-starter-label',style:{cursor:'pointer',listStylePosition:'inside'}},__alloT('stem.geometryworld_builder.quick_starters_label','Quick Launch:')+' (4)'),
+                    h('div',{style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:8,marginTop:8}},
+                      h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('learn');}},__alloT('stem.geometryworld_builder.starter_guided','Guided Lessons')),
+                      h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('build');}},__alloT('stem.geometryworld_builder.starter_sandbox','Free Build Studio')),
+                      h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('explore');}},__alloT('stem.geometryworld_builder.starter_explore','Explore Worlds')),
+                      h('button',{type:'button',className:'gwe-home-starter-chip',onClick:function(){homeNavigate('open');}},__alloT('stem.geometryworld_builder.starter_open','Saved Projects'))
+                    )
+                  )
                 )
               );
             })()

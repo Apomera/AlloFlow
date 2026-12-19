@@ -3060,7 +3060,7 @@
     .nk-workspace[data-theme=contrast],.theme-contrast .nk-workspace{background:#000000!important;color:#ffffff!important;border:2px solid #ffffff!important}
     .nk-workspace[data-theme=contrast] .nk-studio-banner,.theme-contrast .nk-studio-banner{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}
     .nk-workspace[data-theme=contrast] .nk-studio-badge,.nk-workspace[data-theme=contrast] .nk-telemetry-pill,.theme-contrast .nk-studio-badge,.theme-contrast .nk-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}
-    .nk-workspace[data-theme=contrast] .nk-telemetry-pill strong,.nk-workspace[data-theme=contrast] .nk-quick-label,.theme-contrast .nk-telemetry-pill strong,.theme-contrast .nk-quick-label{color:#ffff00!important}
+    .nk-workspace[data-theme=contrast] .nk-telemetry-pill strong,.nk-workspace[data-theme=contrast] .nk-quick-label,.nk-workspace[data-theme=contrast] .nk-quick-bar summary,.theme-contrast .nk-telemetry-pill strong,.theme-contrast .nk-quick-label,.theme-contrast .nk-quick-bar summary{color:#ffff00!important}
     .nk-workspace[data-theme=contrast] .nk-quick-chip,.theme-contrast .nk-quick-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}
     .nk-workspace[data-theme=contrast] :is(.ns-nav,.ns-controls,.ns-notebook,.ns-chooser,.ns-scene,.ns-progress,.ns-mission,.ns-feedback,.ns-coach-reply,.ns-coach-whynot),.theme-contrast .nk-workspace :is(.ns-nav,.ns-controls,.ns-notebook,.ns-chooser,.ns-scene,.ns-progress,.ns-mission,.ns-feedback,.ns-coach-reply,.ns-coach-whynot){background:#000000!important;color:#ffffff!important;border-color:#ffffff!important;box-shadow:none!important}
     .nk-workspace[data-theme=contrast] :is(button,input,textarea,a,summary):focus-visible,.theme-contrast .nk-workspace :is(button,input,textarea,a,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:3px!important}
@@ -3786,11 +3786,17 @@
           h('span', { className: 'nk-telemetry-pill' }, __alloT('stem.nuclearlab.pill_isotope', 'Isotope'), ' ', h('strong', null, activeIsoObj.name))
         ),
         h('div', { className: 'nk-quick-bar', role: 'group', 'aria-label': __alloT('stem.nuclearlab.banner_presets', 'Quick lab benches') },
-          h('span', { className: 'nk-quick-label' }, __alloT('stem.nuclearlab.quick_label', 'Quick launch:')),
-          h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { openStudioMission('decay'); } }, '⏳ ' + __alloT('stem.nuclearlab.quick_decay', 'Decay bench')),
-          h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { openStudioMission('shield'); } }, '🛡️ ' + __alloT('stem.nuclearlab.quick_shield', 'Shielding bench')),
-          h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { changeView('reactor'); } }, '🎛️ ' + __alloT('stem.nuclearlab.quick_reactor', 'Reactor room')),
-          h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { changeView('reference'); } }, '📚 ' + __alloT('stem.nuclearlab.quick_reference', 'Reference guide'))
+          h('details', { 'data-nk-quick-launch': 'true', style: { width: '100%' } },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: '#a5f3fc' } },
+              h('span', { className: 'nk-quick-label' }, __alloT('stem.nuclearlab.quick_label', 'Quick launch:'))
+            ),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
+              h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { openStudioMission('decay'); } }, '⏳ ' + __alloT('stem.nuclearlab.quick_decay', 'Decay bench')),
+              h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { openStudioMission('shield'); } }, '🛡️ ' + __alloT('stem.nuclearlab.quick_shield', 'Shielding bench')),
+              h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { changeView('reactor'); } }, '🎛️ ' + __alloT('stem.nuclearlab.quick_reactor', 'Reactor room')),
+              h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { changeView('reference'); } }, '📚 ' + __alloT('stem.nuclearlab.quick_reference', 'Reference guide'))
+            )
+          )
         )
       ),
       h('nav', { className: 'ns-nav', 'aria-label': nt('workspace_views', 'Nuclear Lab views') },
@@ -4353,56 +4359,59 @@
       className: 'nk-section-card rounded-xl border p-3 mt-4',
       style: { borderColor: borderCol, borderLeft: '4px solid ' + (isContrast ? '#fbbf24' : '#22d3ee'), backgroundColor: cardBg }
     },
-      h('h4', { className: 'nk-section-heading font-black mb-2 pb-2', style: { color: headingCol, fontSize: '0.875rem', lineHeight: '1.35rem', borderBottom: '1px solid ' + borderCol } },
-        t('stem.nuclearlab.coach_ref_heading', '🧭 Offline Nuclear Physics Coach')),
-      h('p', { className: 'text-[0.6875rem] mb-2 leading-relaxed', style: { color: mutedCol } },
-        t('stem.nuclearlab.coach_intro', 'Ask a nuclear physics question or choose a topic. Answers are computed 100% offline from NNDC, NIST, ICRP, NRC, and UNSCEAR tables.')),
-      h('div', { role: 'group', 'aria-label': t('stem.nuclearlab.aria_coach_topics', 'Quick nuclear physics questions'), className: 'flex flex-wrap gap-1.5 mb-2' },
-        prompts.map(function (p) {
-          var active = asked === p.q;
-          return h('button', {
-            key: p.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
-            onClick: function () { setDraft(p.q); setAsked(p.q); },
-            className: 'min-h-11 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold',
-            style: active
-              ? (isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : (isDark ? { background: '#22d3ee', color: '#0b1020', border: '1px solid #22d3ee' } : { background: '#0e7490', color: '#ffffff', border: '1px solid #0e7490' }))
-              : (isContrast ? { background: '#000000', color: '#ffffff', border: '1px solid #fbbf24' } : { background: isDark ? 'rgba(30,41,59,0.92)' : '#ffffff', color: bodyCol, border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.35)') })
-          }, p.label);
-        })),
-      h('div', { className: 'flex flex-wrap items-center gap-2 mb-2' },
-        h('label', { htmlFor: inputId, className: 'sr-only' }, t('stem.nuclearlab.coach_input_label', 'Ask an offline nuclear physics question')),
-        h('input', {
-          id: inputId, type: 'text', value: draft,
-          placeholder: t('stem.nuclearlab.coach_placeholder', 'e.g. Why does water moderate neutrons better than lead?'),
-          'aria-label': t('stem.nuclearlab.coach_input_label', 'Ask an offline nuclear physics question'),
-          onChange: function (e) { setDraft(e.target.value); },
-          onKeyDown: function (e) { if (e.key === 'Enter') setAsked(draft); },
-          className: 'min-h-11 flex-1 min-w-[12rem] rounded-lg px-3 py-2 text-[0.6875rem]',
-          style: { background: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.88)' : '#ffffff'), color: bodyCol, border: '1px solid ' + (isContrast ? '#fbbf24' : (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.5)')) }
-        }),
-        h('button', {
-          type: 'button',
-          onClick: function () { setAsked(draft); },
-          className: 'min-h-11 px-4 py-2 rounded-lg text-[0.6875rem] font-black',
-          style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: '#0e7490', color: '#ffffff', border: '1px solid #0e7490' }
-        }, t('stem.nuclearlab.coach_ask_btn', 'Explain physics'))),
-      h('div', { 'data-nk-coach-topic': reply.topic, className: 'rounded-lg border p-2.5', style: { borderColor: borderCol, background: panelBg } },
-        h('p', { className: 'text-xs font-black mb-1', style: { color: headingCol } }, reply.title),
-        h('p', { className: 'text-[0.6875rem] leading-relaxed', style: { color: bodyCol } }, reply.answer),
-        h('p', { className: 'text-[0.6875rem] font-mono mt-1.5', style: { color: mutedCol } }, reply.formula),
-        h('ul', { className: 'mt-1.5 space-y-1 list-disc pl-4 text-[0.6875rem]', style: { color: bodyCol } },
-          reply.keyFacts.map(function (fact, idx) { return h('li', { key: idx }, fact); })),
-        h('p', { className: 'text-[0.6875rem] mt-2 leading-relaxed', style: { color: bodyCol } },
-          h('strong', null, t('stem.nuclearlab.coach_misconception_label', 'Common trap: ')), reply.misconceptionHint),
-        h('p', { className: 'text-[0.625rem] mt-1.5', style: { color: mutedCol } },
-          t('stem.nuclearlab.coach_sources_label', 'Sources: ') + reply.citation),
-        canSpeak ? h('button', {
-          type: 'button',
-          'aria-label': t('stem.nuclearlab.aria_read_coach_reply', 'Read offline physics coach explanation aloud'),
-          onClick: function () { speakNuclear(ctx, reply.spokenSummary); },
-          className: 'min-h-11 mt-2 px-3 py-2 rounded-lg text-[0.6875rem] font-bold',
-          style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: isDark ? 'rgba(30,41,59,0.92)' : '#ffffff', color: bodyCol, border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.45)') }
-        }, t('stem.nuclearlab.read_aloud', '🔊 Read aloud')) : null));
+      h('details', { 'data-nk-offline-coach-ref-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: headingCol } },
+          h('h4', { className: 'nk-section-heading font-black', style: { display: 'inline', margin: 0, color: headingCol, fontSize: '0.875rem', lineHeight: '1.35rem' } },
+            t('stem.nuclearlab.coach_ref_heading', '🧭 Offline Nuclear Physics Coach'))),
+        h('div', { style: { marginTop: '0.5rem', paddingTop: '0.5rem', borderTop: '1px solid ' + borderCol } },
+          h('p', { className: 'text-[0.6875rem] mb-2 leading-relaxed', style: { color: mutedCol } },
+            t('stem.nuclearlab.coach_intro', 'Ask a nuclear physics question or choose a topic. Answers are computed 100% offline from NNDC, NIST, ICRP, NRC, and UNSCEAR tables.')),
+          h('div', { role: 'group', 'aria-label': t('stem.nuclearlab.aria_coach_topics', 'Quick nuclear physics questions'), className: 'flex flex-wrap gap-1.5 mb-2' },
+            prompts.map(function (p) {
+              var active = asked === p.q;
+              return h('button', {
+                key: p.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
+                onClick: function () { setDraft(p.q); setAsked(p.q); },
+                className: 'min-h-11 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold',
+                style: active
+                  ? (isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : (isDark ? { background: '#22d3ee', color: '#0b1020', border: '1px solid #22d3ee' } : { background: '#0e7490', color: '#ffffff', border: '1px solid #0e7490' }))
+                  : (isContrast ? { background: '#000000', color: '#ffffff', border: '1px solid #fbbf24' } : { background: isDark ? 'rgba(30,41,59,0.92)' : '#ffffff', color: bodyCol, border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.35)') })
+              }, p.label);
+            })),
+          h('div', { className: 'flex flex-wrap items-center gap-2 mb-2' },
+            h('label', { htmlFor: inputId, className: 'sr-only' }, t('stem.nuclearlab.coach_input_label', 'Ask an offline nuclear physics question')),
+            h('input', {
+              id: inputId, type: 'text', value: draft,
+              placeholder: t('stem.nuclearlab.coach_placeholder', 'e.g. Why does water moderate neutrons better than lead?'),
+              'aria-label': t('stem.nuclearlab.coach_input_label', 'Ask an offline nuclear physics question'),
+              onChange: function (e) { setDraft(e.target.value); },
+              onKeyDown: function (e) { if (e.key === 'Enter') setAsked(draft); },
+              className: 'min-h-11 flex-1 min-w-[12rem] rounded-lg px-3 py-2 text-[0.6875rem]',
+              style: { background: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.88)' : '#ffffff'), color: bodyCol, border: '1px solid ' + (isContrast ? '#fbbf24' : (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.5)')) }
+            }),
+            h('button', {
+              type: 'button',
+              onClick: function () { setAsked(draft); },
+              className: 'min-h-11 px-4 py-2 rounded-lg text-[0.6875rem] font-black',
+              style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: '#0e7490', color: '#ffffff', border: '1px solid #0e7490' }
+            }, t('stem.nuclearlab.coach_ask_btn', 'Explain physics'))),
+          h('div', { 'data-nk-coach-topic': reply.topic, className: 'rounded-lg border p-2.5', style: { borderColor: borderCol, background: panelBg } },
+            h('p', { className: 'text-xs font-black mb-1', style: { color: headingCol } }, reply.title),
+            h('p', { className: 'text-[0.6875rem] leading-relaxed', style: { color: bodyCol } }, reply.answer),
+            h('p', { className: 'text-[0.6875rem] font-mono mt-1.5', style: { color: mutedCol } }, reply.formula),
+            h('ul', { className: 'mt-1.5 space-y-1 list-disc pl-4 text-[0.6875rem]', style: { color: bodyCol } },
+              reply.keyFacts.map(function (fact, idx) { return h('li', { key: idx }, fact); })),
+            h('p', { className: 'text-[0.6875rem] mt-2 leading-relaxed', style: { color: bodyCol } },
+              h('strong', null, t('stem.nuclearlab.coach_misconception_label', 'Common trap: ')), reply.misconceptionHint),
+            h('p', { className: 'text-[0.625rem] mt-1.5', style: { color: mutedCol } },
+              t('stem.nuclearlab.coach_sources_label', 'Sources: ') + reply.citation),
+            canSpeak ? h('button', {
+              type: 'button',
+              'aria-label': t('stem.nuclearlab.aria_read_coach_reply', 'Read offline physics coach explanation aloud'),
+              onClick: function () { speakNuclear(ctx, reply.spokenSummary); },
+              className: 'min-h-11 mt-2 px-3 py-2 rounded-lg text-[0.6875rem] font-bold',
+              style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: isDark ? 'rgba(30,41,59,0.92)' : '#ffffff', color: bodyCol, border: '1px solid ' + (isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.45)') }
+            }, t('stem.nuclearlab.read_aloud', '🔊 Read aloud')) : null))));
   }
 
   // WCAG 1.4.3 high contrast (generated by gen_hc.cjs)

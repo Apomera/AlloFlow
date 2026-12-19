@@ -618,7 +618,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.theme-contrast .petslab-command,.theme-contrast .petslab-start-card,.theme-contrast .petslab-menu-tile,.theme-contrast .petslab-menu-finder,.theme-contrast .petslab-domain-stage{box-shadow:none!important;background:#000000!important;border:2px solid #facc15!important;color:#ffffff!important;}',
       '.theme-contrast .petslab-command-stat,.theme-contrast .petslab-quick-btn{background:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important;}',
       '.theme-contrast .petslab-quick-btn:hover{background:#facc15!important;color:#000000!important;}',
-      '.theme-contrast .petslab-command-stat-label,.theme-contrast .petslab-hero-subject-pill,.theme-contrast .petslab-domain-stage-title{color:#facc15!important;}',
+      '.theme-contrast .petslab-command-stat-label,.theme-contrast .petslab-hero-subject-pill,.theme-contrast .petslab-domain-stage-title,.theme-contrast .petslab-quick-presets summary{color:#facc15!important;}',
       '.theme-contrast .petslab-hero-subject-pill{background:#000000!important;border-color:#facc15!important;}'
     ].join('\n');
     if (document.head) document.head.appendChild(petsWorkspaceStyle);
@@ -7052,16 +7052,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'petslab-command-stat' }, h('span', { className: 'petslab-command-stat-label' }, 'Badges'), h('strong', { className: 'petslab-command-stat-value' }, String(Object.keys(badges).length)))
           ),
           h('div', { className: 'petslab-quick-presets', role: 'group', 'aria-label': __alloT('stem.pets.quick_launch_stations', 'Quick launch veterinary stations') },
-            _quickBenchPresets.map(function(qp) {
-              return h('button', {
-                key: 'qp-' + qp.id,
-                type: 'button',
-                className: 'petslab-quick-btn',
-                'data-pets-focusable': true,
-                onClick: function() { goToView(qp.id, qp.label); },
-                'aria-label': __alloT('stem.pets.open_station_prefix', 'Open ') + qp.label
-              }, h('span', { 'aria-hidden': 'true' }, qp.icon), h('span', null, qp.label));
-            })
+            h('details', { 'data-pets-quick-stations': 'true', style: { width: '100%' } },
+              h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 12, fontWeight: 750, color: '#fef3e2' } }, __alloT('stem.pets.quick_launch_stations', 'Quick launch veterinary stations') + ' (' + _quickBenchPresets.length + ')'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 8 } },
+                _quickBenchPresets.map(function(qp) {
+                  return h('button', {
+                    key: 'qp-' + qp.id,
+                    type: 'button',
+                    className: 'petslab-quick-btn',
+                    'data-pets-focusable': true,
+                    onClick: function() { goToView(qp.id, qp.label); },
+                    'aria-label': __alloT('stem.pets.open_station_prefix', 'Open ') + qp.label
+                  }, h('span', { 'aria-hidden': 'true' }, qp.icon), h('span', null, qp.label));
+                })
+              )
+            )
           )
         ),
         h('section', { className: 'petslab-domain-stage', 'aria-label': __alloT('stem.pets.clinical_domain_readiness', 'Companion animal science domain readiness') },
@@ -8907,7 +8912,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           'aria-labelledby': 'pets-food-label-heading',
           style: { padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.border, marginBottom: 14 }
         },
-          h('h3', { id: 'pets-food-label-heading', style: { margin: '0 0 6px', fontSize: 15, color: T.text } }, '🔎 Pet Food Label Decoder'),
+          h('details', { 'data-pets-label-decoder-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', color: T.text } },
+              h('span', { id: 'pets-food-label-heading', role: 'heading', 'aria-level': 3, style: { fontSize: 15, fontWeight: 700, color: T.text } }, '🔎 Pet Food Label Decoder')),
+            h('div', { style: { marginTop: 8 } },
           h('p', { id: 'pets-food-label-scope', style: { margin: '0 0 11px', color: T.muted, fontSize: 12, lineHeight: 1.6 } },
             'For dog and cat foods, read the regulated evidence before the front-of-package story. Specialty-species products do not use the same dog/cat nutrient profiles, so rabbits, birds, reptiles, and other animals need species-specific evaluation.'),
           h('ol', {
@@ -8965,7 +8973,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ' · ',
             h('a', { href: 'https://www.aafco.org/consumers/understanding-pet-food/reading-labels/', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, 'AAFCO — Reading Labels'),
             ' · ',
-            h('a', { href: 'https://wsava.org/wp-content/uploads/2021/04/Selecting-a-pet-food-for-your-pet-updated-2021_WSAVA-Global-Nutrition-Toolkit.pdf', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, 'WSAVA — Selecting a Pet Food'))),
+            h('a', { href: 'https://wsava.org/wp-content/uploads/2021/04/Selecting-a-pet-food-for-your-pet-updated-2021_WSAVA-Global-Nutrition-Toolkit.pdf', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, 'WSAVA — Selecting a Pet Food'))))),
         h('section', {
           className: 'petslab-poison-protocol',
           'data-pets-poison-protocol': 'ready',

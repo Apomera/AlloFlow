@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_38",
+  "folder": "cutler_mrhrc_38",
+  "title": "Year 3 Evaluation Report: Evaluation of the EMS Supplemental Funding Grants",
+  "shortTitle": "Year 3 Evaluation: EMS Supplemental Grants (Sep 2023)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 17,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Year3_Evaluation_Report_EMS_2025.pdf",
+  "sourceLabel": "Flex Monitoring Team Report: Year 3 Evaluation of EMS Supplemental Funding Grants (PDF)",
+  "generatedAt": "2026-12-19T05:04:41.445Z",
+  "baseline": {
+    "bytes": 436115,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 2197,
+    "passedRules": 1721,
+    "passedChecks": 7626
+  },
+  "remediated": {
+    "htmlBytes": 7269,
+    "pdfBytes": 85123,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 10568,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

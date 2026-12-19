@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_209",
+  "title": "PATFA Part-Time Teaching Availability Form (Appendix A)",
+  "office": "University of Maine System Human Resources (PATFA)",
+  "pages": 1,
+  "sourceUrl": "https://www.maine.edu/human-resources/wp-content/uploads/sites/7/2022/06/PATFA_Availablilty_Form_Fillable_Accessible2_June_2022-1.pdf",
+  "source_url": "https://www.maine.edu/human-resources/wp-content/uploads/sites/7/2022/06/PATFA_Availablilty_Form_Fillable_Accessible2_June_2022-1.pdf",
+  "baseline_failed": 100,
+  "rebuild_failed": 0,
+  "rebuild_passed": 11390,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T04:32:43.392Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 9235,
+    "failedChecks": 100,
+    "passedRules": 1717,
+    "failedRules": 10
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 11390,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 40,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 40,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

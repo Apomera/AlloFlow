@@ -7105,9 +7105,11 @@
               className: 'pt-2 border-t space-y-2',
               style: { borderColor: isContrast ? '#ffff00' : (isDark ? '#4c1d95' : '#ddd6fe') }
             },
-              h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: isContrast ? '#00ff00' : (isDark ? '#c4b5fd' : '#6d28d9') } },
-                '\u2753 ' + t('stem.bakingscience.qa_heading', 'Ask the Science Q&A Coach (Offline & AI)')
-              ),
+              h('details', { 'data-baking-qa-coach-details': 'true' },
+                h('summary', { className: 'cursor-pointer text-[0.6875rem] font-black uppercase tracking-wider', style: { color: isContrast ? '#00ff00' : (isDark ? '#c4b5fd' : '#6d28d9'), listStylePosition: 'inside' } },
+                  '\u2753 ' + t('stem.bakingscience.qa_heading', 'Ask the Science Q&A Coach (Offline & AI)')
+                ),
+                h('div', { className: 'space-y-2 mt-2' },
               // Curated science-question chips
               h('div', {
                 className: 'flex flex-wrap gap-1.5',
@@ -7182,6 +7184,8 @@
                 ),
                 qaResult.nextExperiment && h('div', { className: 'text-[0.6875rem] italic', style: { color: themeMuted } },
                   '\uD83E\uDDEA ' + qaResult.nextExperiment
+                )
+              )
                 )
               )
             )

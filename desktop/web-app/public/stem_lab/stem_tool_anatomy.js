@@ -14167,7 +14167,12 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
               })
             ),
             h('div', { role: 'group', className: 'anatomy-mastery-legend', 'aria-label': t('stem.anatomy.progress_legend', 'Confidence status legend') },
-              h('span', null, '\u2713 Got it'), h('span', null, '! Review'), h('span', null, '~ Learning'), h('span', null, '\u25CB Unseen')
+              h('details', { 'data-anatomy-mastery-legend-details': 'true', style: { width: '100%' } },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside' } }, t('stem.anatomy.progress_legend', 'Confidence status legend')),
+                h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 } },
+                  h('span', null, '\u2713 Got it'), h('span', null, '! Review'), h('span', null, '~ Learning'), h('span', null, '\u25CB Unseen')
+                )
+              )
             )
           );
         }
@@ -16988,16 +16993,20 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                   )
                 ),
                 bodyView3d && body3dStyle !== 'clinical' && activeAnatomyModelKind !== 'local' && h('div', { className: 'anatomy-camera-presets', 'data-anatomy-camera-presets': 'true', role: 'group', 'aria-label': t('stem.anatomy.camera_presets', 'Camera close-ups') },
-                  h('span', { className: 'anatomy-camera-presets-label' }, t('stem.anatomy.camera_jump', 'Jump to a region')),
-                  [{id:'body',label:t('stem.anatomy.camera_body','Whole body')},{id:'head',label:t('stem.anatomy.camera_head','Head')},{id:'torso',label:t('stem.anatomy.camera_torso','Torso')},{id:'hand',label:t('stem.anatomy.camera_hand','Hand')},{id:'feet',label:t('stem.anatomy.camera_feet','Feet')}].map(function(preset) {
-                    return h('button', { key:preset.id, type:'button', 'data-anatomy-camera-jump':preset.id, 'aria-pressed': (anatomy3dActiveCanvas && anatomy3dActiveCanvas.getAttribute('data-anatomy-camera-preset') || 'body') === preset.id ? 'true' : 'false', onClick:function() {
-                      var cv=anatomy3dActiveCanvas;
-                      if (cv && cv._anatomy3dPreset && cv._anatomy3dPreset(preset.id)) {
-                        if (typeof cv.focus === 'function') cv.focus({preventScroll:true});
-                        if (typeof cv.scrollIntoView === 'function') cv.scrollIntoView({block:'nearest',behavior:'auto'});
-                      }
-                    } },anatomyRegionMarker(preset.id),h('span',null,preset.label));
-                  })
+                  h('details', { 'data-anatomy-camera-presets-details': 'true', style: { gridColumn: '1 / -1', width: '100%' } },
+                    h('summary', { className: 'anatomy-camera-presets-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, t('stem.anatomy.camera_jump', 'Jump to a region') + ' (5)'),
+                    h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6, marginTop: 6 } },
+                      [{id:'body',label:t('stem.anatomy.camera_body','Whole body')},{id:'head',label:t('stem.anatomy.camera_head','Head')},{id:'torso',label:t('stem.anatomy.camera_torso','Torso')},{id:'hand',label:t('stem.anatomy.camera_hand','Hand')},{id:'feet',label:t('stem.anatomy.camera_feet','Feet')}].map(function(preset) {
+                        return h('button', { key:preset.id, type:'button', 'data-anatomy-camera-jump':preset.id, 'aria-pressed': (anatomy3dActiveCanvas && anatomy3dActiveCanvas.getAttribute('data-anatomy-camera-preset') || 'body') === preset.id ? 'true' : 'false', onClick:function() {
+                          var cv=anatomy3dActiveCanvas;
+                          if (cv && cv._anatomy3dPreset && cv._anatomy3dPreset(preset.id)) {
+                            if (typeof cv.focus === 'function') cv.focus({preventScroll:true});
+                            if (typeof cv.scrollIntoView === 'function') cv.scrollIntoView({block:'nearest',behavior:'auto'});
+                          }
+                        } },anatomyRegionMarker(preset.id),h('span',null,preset.label));
+                      })
+                    )
+                  )
                 ),
                 bodyView3d && h('div', { className: 'anatomy-3d-toolbar-actions' },
                   h(anatomyBodyCameraControls ? 'details' : React.Fragment, anatomyBodyCameraControls ? {className:'anatomy-camera-fine-adjust','data-anatomy-fine-adjust':'true',open:anatomyFocusStudio || readingMode ? true : undefined} : null,

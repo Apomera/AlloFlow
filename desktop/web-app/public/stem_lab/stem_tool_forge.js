@@ -2606,15 +2606,17 @@
                   t('stem.forge.ai_unavailable',
                     'This door needs an AI connection, and this copy of AlloFlow does not have one. Add a Gemini API key in Settings, or switch to the Code door — the editor, the contract validator, the live preview and Submit all work without a key.')
                 ) : null,
-                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
-                  h('span', { style: { fontSize: 11, fontWeight: 800, color: sub, textTransform: 'uppercase', letterSpacing: '0.06em' } }, t('stem.forge.prompt_ideas', 'Starter ideas:')),
-                  AI_PROMPTS.map(function (item) {
-                    return h('button', {
-                      key: item.label, type: 'button',
-                      onClick: function () { setDesc(item.text); updateFieldCrisis('desc', item.text); },
-                      style: Object.assign({}, btn(false), { padding: '5px 10px', fontSize: 11.5 })
-                    }, item.label);
-                  })
+                h('details', { 'data-forge-starter-ideas': 'true' },
+                  h('summary', { style: { cursor: 'pointer', fontSize: 11, fontWeight: 800, color: sub, textTransform: 'uppercase', letterSpacing: '0.06em', listStylePosition: 'inside' } }, t('stem.forge.prompt_ideas', 'Starter ideas:') + ' (' + AI_PROMPTS.length + ')'),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 6 } },
+                    AI_PROMPTS.map(function (item) {
+                      return h('button', {
+                        key: item.label, type: 'button',
+                        onClick: function () { setDesc(item.text); updateFieldCrisis('desc', item.text); },
+                        style: Object.assign({}, btn(false), { padding: '5px 10px', fontSize: 11.5 })
+                      }, item.label);
+                    })
+                  )
                 ),
                 h('label', { htmlFor: 'forge-desc-input', style: { fontSize: 13, fontWeight: 700 } }, t('stem.forge.describe', 'Describe the tool you want')),
                 h('textarea', {

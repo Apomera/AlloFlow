@@ -38,17 +38,33 @@ const PPS_MAJOR_LANGUAGES = Object.freeze([
 
 const RTL_LANG_RE = /^(?:ar|he|iw|fa|prs|ps|ur|yi|ku|dv|sd|ug)(?:-|$)/i;
 
+const EXTRA_LANGUAGE_SCRIPTS = Object.freeze({
+  he: { name: 'Hebrew', nativeName: 'עברית', dir: 'rtl', script: 'hebrew', reviewTier: 'bilingual_review' },
+  iw: { name: 'Hebrew', nativeName: 'עברית', dir: 'rtl', script: 'hebrew', reviewTier: 'bilingual_review' },
+  ur: { name: 'Urdu', nativeName: 'اردو', dir: 'rtl', script: 'arabic', reviewTier: 'bilingual_review' },
+  ps: { name: 'Pashto', nativeName: 'پښتو', dir: 'rtl', script: 'arabic', reviewTier: 'community_review_priority' },
+  prs: { name: 'Dari', nativeName: 'دری', dir: 'rtl', script: 'arabic', reviewTier: 'community_review_priority' },
+  ru: { name: 'Russian', nativeName: 'Русский', dir: 'ltr', script: 'cyrillic', reviewTier: 'bilingual_review' },
+  uk: { name: 'Ukrainian', nativeName: 'Українська', dir: 'ltr', script: 'cyrillic', reviewTier: 'bilingual_review' },
+  zh: { name: 'Chinese', nativeName: '中文', dir: 'ltr', script: 'cjk', reviewTier: 'bilingual_review' },
+  ja: { name: 'Japanese', nativeName: '日本語', dir: 'ltr', script: 'cjk', reviewTier: 'bilingual_review' },
+  ko: { name: 'Korean', nativeName: '한국어', dir: 'ltr', script: 'cjk', reviewTier: 'bilingual_review' },
+});
+
 function getLanguageInfo(code) {
   const norm = String(code || '').trim().toLowerCase();
   const base = norm.split('-')[0];
   const hit = PPS_MAJOR_LANGUAGES.find((l) => l.code === norm || l.code === base);
   if (hit) return { ...hit };
+  if (Object.prototype.hasOwnProperty.call(EXTRA_LANGUAGE_SCRIPTS, base)) {
+    return { code: norm || base, ...EXTRA_LANGUAGE_SCRIPTS[base] };
+  }
   return {
     code: norm || 'und',
     name: norm || 'Unknown',
     nativeName: norm || 'Unknown',
     dir: RTL_LANG_RE.test(norm) ? 'rtl' : 'ltr',
-    script: RTL_LANG_RE.test(norm) ? 'arabic' : 'latin',
+    script: RTL_LANG_RE.test(norm) ? 'rtl-other' : 'latin',
     reviewTier: 'community_review_priority',
   };
 }
@@ -105,16 +121,16 @@ function extractCanonicalNumbers(text) {
 function extractUrls(html) {
   const clean = stripNonVisibleHtml(html);
   const urls = new Set();
-  const re = /\bhref\s*=\s*"((?:https?:\/\/|mailto:|tel:)[^"]+)"/gi;
+  const re = /\bhref\s*=\s*(?:"((?:https?:\/\/|mailto:|tel:)[^"]+)"|'((?:https?:\/\/|mailto:|tel:)[^']+)')/gi;
   let m;
   while ((m = re.exec(clean)) !== null) {
-    urls.add(m[1].trim());
+    urls.add((m[1] || m[2] || '').trim());
   }
   return urls;
 }
 
 function extractEmails(text) {
-  return new Set((String(text || '').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).map((e) => e.toLowerCase()));
+  return new Set((String(text || '').match(/[A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || []).map((e) => e.toLowerCase()));
 }
 
 function countStructureTags(html) {
@@ -139,6 +155,32 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
+function escapeJsonForHtmlScript(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function sanitizeSwitcherHref(raw) {
+  const s = String(raw || '').trim();
+  if (!s || /[\x00-\x1f\x7f<>"'`]/.test(s)) return '';
+  if (/^(?:javascript|vbscript|data|file):/i.test(s) || /^\/\//.test(s)) return '';
+  if (/^https:\/\//i.test(s)) {
+    try {
+      const u = new URL(s);
+      return u.protocol === 'https:' && !u.username && !u.password ? u.href : '';
+    } catch (_) {
+      return '';
+    }
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return '';
+  if (/(?:^|[\\/])\.\.(?:[\\/]|$)/.test(s) || s.startsWith('/')) return '';
+  return s;
+}
+
 /**
  * Deterministic Translation Accuracy & Fidelity Checker.
  * Compares the English source HTML against a translated HTML document for `targetLangCode`.
@@ -153,24 +195,26 @@ function checkTranslationAccuracy(sourceHtml, translatedHtml, targetLangCode, op
   // 1. HTML lang / dir / RTL logical CSS checks
   const htmlTagM = /<html\b([^>]*)>/i.exec(String(translatedHtml || ''));
   const htmlAttrs = htmlTagM ? htmlTagM[1] : '';
-  const langAttrM = /\blang="([^"]+)"/i.exec(htmlAttrs);
-  const dirAttrM = /\bdir="([^"]+)"/i.exec(htmlAttrs);
+  const langAttrM = /\blang\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(htmlAttrs);
+  const dirAttrM = /\bdir\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(htmlAttrs);
 
   const expectedBase = lang.code.split('-')[0].toLowerCase();
-  const actualLang = (langAttrM ? langAttrM[1] : '').trim().toLowerCase();
+  const actualLang = (langAttrM ? (langAttrM[1] || langAttrM[2]) : '').trim().toLowerCase();
+  const actualDir = (dirAttrM ? (dirAttrM[1] || dirAttrM[2]) : '').trim().toLowerCase();
   if (!actualLang || (actualLang !== lang.code && actualLang.split('-')[0] !== expectedBase)) {
     add('fail', 'lang-attr-mismatch', `Expected <html lang="${lang.code}">, found "${actualLang || '(missing)'}".`);
   }
-  if (lang.dir === 'rtl' && (!dirAttrM || dirAttrM[1].toLowerCase() !== 'rtl')) {
+  if (lang.dir === 'rtl' && actualDir !== 'rtl') {
     add('fail', 'rtl-dir-missing', `RTL language "${lang.name}" requires dir="rtl" on <html>.`);
   }
-  if (lang.dir === 'ltr' && dirAttrM && dirAttrM[1].toLowerCase() === 'rtl') {
+  if (lang.dir === 'ltr' && actualDir === 'rtl') {
     add('fail', 'ltr-dir-wrong', `LTR language "${lang.name}" must not declare dir="rtl".`);
   }
   if (lang.dir === 'rtl') {
     const styleBlocks = String(translatedHtml || '').match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || [];
     const physHits = [];
     for (const blk of styleBlocks) {
+      if (/data-allo-(?:lang-switcher|bi|low-vision)-css/i.test(blk)) continue;
       if (/\b(?:border-left|padding-left|margin-left)\s*:/i.test(blk)) physHits.push('physical *-left CSS in RTL style');
     }
     if (physHits.length) {
@@ -193,6 +237,18 @@ function checkTranslationAccuracy(sourceHtml, translatedHtml, targetLangCode, op
       scriptCoveragePct = Math.round((arChars / letters.length) * 100);
       if (scriptCoveragePct < 45) {
         add('fail', 'target-script-low', `Arabic script coverage is only ${scriptCoveragePct}% of letters (expected >= 45%); check for untranslated English.`);
+      }
+    } else if (lang.script === 'hebrew') {
+      const heChars = (letters.match(/[\u0590-\u05FF]/g) || []).length;
+      scriptCoveragePct = Math.round((heChars / letters.length) * 100);
+      if (scriptCoveragePct < 45) {
+        add('fail', 'target-script-low', `Hebrew script coverage is only ${scriptCoveragePct}% of letters (expected >= 45%); check for untranslated English.`);
+      }
+    } else if (lang.script === 'cyrillic') {
+      const cyChars = (letters.match(/[\u0400-\u04FF]/g) || []).length;
+      scriptCoveragePct = Math.round((cyChars / letters.length) * 100);
+      if (scriptCoveragePct < 45) {
+        add('fail', 'target-script-low', `Cyrillic script coverage is only ${scriptCoveragePct}% of letters (expected >= 45%); check for untranslated English.`);
       }
     } else if (lang.script === 'khmer') {
       const kmChars = (letters.match(/[\u1780-\u17FF\u19E0-\u19FF]/g) || []).length;
@@ -366,15 +422,17 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
   const cur = getLanguageInfo(currentLang);
   const items = availableLangs.map((entry) => {
     const info = getLanguageInfo(entry.code);
+    const safeHref = sanitizeSwitcherHref(entry.href);
     return {
       code: info.code,
       name: info.name,
       nativeName: entry.nativeName || info.nativeName,
-      href: entry.href,
+      href: safeHref,
       dir: info.dir,
       reviewTier: info.reviewTier,
     };
-  });
+  }).filter((it) => Boolean(it.href));
+  const safePdfHref = sanitizeSwitcherHref(pdfHref);
 
   const switcherCss = [
     '<style data-allo-lang-switcher-css="1">',
@@ -409,8 +467,8 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
     })
     .join('');
 
-  const pdfBtnHtml = pdfHref
-    ? `<a class="allo-lang-pdf-btn" href="${escapeHtml(pdfHref)}">Accessible PDF/UA-2 (${escapeHtml(cur.nativeName)})</a>`
+  const pdfBtnHtml = safePdfHref
+    ? `<a class="allo-lang-pdf-btn" href="${escapeHtml(safePdfHref)}">Accessible PDF/UA-2 (${escapeHtml(cur.nativeName)})</a>`
     : '';
 
   const navHtml = [
@@ -473,7 +531,8 @@ function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHr
   out = out.replace(/<script\b[^>]*data-allo-bi-js="1"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
 
   const safeSlug = String(docSlug || 'document').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 64) || 'document';
-  const safeEnHref = escapeHtml(sourceEnglishHref || 'accessible_en.html');
+  const cleanEnHref = sanitizeSwitcherHref(sourceEnglishHref) || 'accessible_en.html';
+  const safeEnHref = escapeHtml(cleanEnHref);
 
   const biCss = [
     '<style data-allo-bi-css="1">',
@@ -540,9 +599,9 @@ function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHr
   ].join('\n');
 
   const biScript = `<script data-allo-bi-js="1">(function(){
-var LANG=${JSON.stringify(cur.code)},LANG_NAME=${JSON.stringify(cur.name)},SLUG=${JSON.stringify(safeSlug)},EN_HREF=${JSON.stringify(sourceEnglishHref || 'accessible_en.html')};
+var LANG=${escapeJsonForHtmlScript(cur.code)},LANG_NAME=${escapeJsonForHtmlScript(cur.name)},SLUG=${escapeJsonForHtmlScript(safeSlug)},EN_HREF=${escapeJsonForHtmlScript(cleanEnHref)};
 var EDIT_SEL='h1,h2,h3,h4,h5,h6,p,li,td,th,figcaption,caption,dt,dd';
-var UNSAFE_CHILD='table,ul,ol,form,input,select,textarea,button,img,svg,nav,iframe,script,style';
+var UNSAFE_CHILD='table,ul,ol,form,input,select,textarea,button,img,svg,math,nav,iframe,script,style';
 var editing=false,enLoaded=false,baselines=new Map(),baseTokens=null;
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -559,7 +618,7 @@ function getBlocks(){
   return out;
 }
 function extractTokens(txt){
-  var s=String(txt||'').replace(/[\\u0660-\\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);}).replace(/[\\u17E0-\\u17E9]/g,function(c){return String(c.charCodeAt(0)-0x17E0);});
+  var s=String(txt||'').replace(/[\\u0660-\\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660);}).replace(/[\\u06F0-\\u06F9]/g,function(c){return String(c.charCodeAt(0)-0x06F0);}).replace(/[\\u17E0-\\u17E9]/g,function(c){return String(c.charCodeAt(0)-0x17E0);});
   var m=s.match(/(?:https?:\\/\\/[^\\s<>]+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|\\$?\\d[\\d,.:/%-]*\\d|\\b\\d{2,}\\b)/gi)||[];
   var set={};for(var i=0;i<m.length;i++){var k=m[i].replace(/[.,;:!?)]+$/,'');if(k.length>=2)set[k.toLowerCase()]=k;}
   return set;
@@ -651,8 +710,18 @@ if(enBtn&&enPane){
         var doc=new DOMParser().parseFromString(html,'text/html');
         var m=doc.querySelector('main')||doc.body;
         if(m){
-          var rm=m.querySelectorAll('script,style,[data-allo-lang-switcher],[data-allo-bilingual-review]');
+          var rm=m.querySelectorAll('script,style,iframe,object,embed,base,noscript,template,[data-allo-lang-switcher],[data-allo-bilingual-review]');
           for(var i=0;i<rm.length;i++)rm[i].remove();
+          var allEls=m.querySelectorAll('*');
+          for(var j=0;j<allEls.length;j++){
+            var attrs=allEls[j].attributes;
+            for(var k=attrs.length-1;k>=0;k--){
+              var an=attrs[k].name.toLowerCase(),av=String(attrs[k].value||'').trim();
+              if(/^on/.test(an)||((an==='href'||an==='src'||an==='xlink:href'||an==='action'||an==='formaction')&&/^(?:javascript|vbscript|data:text\\/html):/i.test(av))){
+                allEls[j].removeAttribute(attrs[k].name);
+              }
+            }
+          }
           enBody.innerHTML=m.innerHTML;
         }
       }).catch(function(){
@@ -741,6 +810,7 @@ module.exports = {
   PPS_MAJOR_LANGUAGES,
   getLanguageInfo,
   normalizeLocalizedDigits,
+  sanitizeSwitcherHref,
   checkTranslationAccuracy,
   verifyBackTranslationEquivalence,
   injectLanguageSwitcherBar,

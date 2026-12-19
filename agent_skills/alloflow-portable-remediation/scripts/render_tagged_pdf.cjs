@@ -133,7 +133,7 @@ function validateInputs(htmlPath, pdfPath) {
     throw new Error('HTML input does not exist.');
   }
   if (fs.statSync(resolvedHtml).size > MAX_HTML_BYTES) {
-    throw new Error('HTML input exceeds the 8 MiB limit.');
+    throw new Error('HTML input exceeds the 24 MiB limit.');
   }
   try {
     const existingStat = fs.lstatSync(resolvedPdf);
@@ -152,14 +152,32 @@ function validateInputs(htmlPath, pdfPath) {
   if (SHARED_PDF_CORE && typeof SHARED_PDF_CORE.prepareHtmlForChromiumPdf === 'function') {
     SHARED_PDF_CORE.prepareHtmlForChromiumPdf(html);
   } else {
-    if (/<(?:script|iframe|object|embed|base)\b/i.test(html) || /\son[a-z]+\s*=/i.test(html)) {
+    if (/<(?:script|iframe|object|embed|base)\b/i.test(html)) {
       throw new Error('Active HTML content is not allowed.');
+    }
+    const openingTagRe = /<[a-zA-Z][a-zA-Z0-9:-]*((?:[\s/]+(?:[^>"'\s/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?))*[\s/]*)\/?>/g;
+    let otm;
+    while ((otm = openingTagRe.exec(html)) !== null) {
+      const seg = otm[1] || '';
+      if (!seg) continue;
+      const attrRe = /(?:^|[\s/])([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+      let am;
+      while ((am = attrRe.exec(seg)) !== null) {
+        const aName = am[1].toLowerCase();
+        if (/^on[a-z]+$/.test(aName) && am[0].indexOf('=') !== -1) {
+          throw new Error('Active HTML content is not allowed.');
+        }
+        if (aName === 'href' || aName === 'src' || aName === 'xlink:href' || aName === 'poster' || aName === 'srcset' || aName === 'formaction' || aName === 'action') {
+          const rawAVal = am[2] !== undefined ? am[2] : (am[3] !== undefined ? am[3] : (am[4] || ''));
+          const aVal = decodeEntities(rawAVal).replace(/[\u0000-\u0020]+/g, '');
+          if (/^(?:javascript:|vbscript:|data:(?:text\/html|image\/svg\+xml))/i.test(aVal)) {
+            throw new Error('Active HTML URL schemes are not allowed.');
+          }
+        }
+      }
     }
     if (/<meta\b[^>]*\bhttp-equiv\s*=\s*["']?\s*refresh\b/i.test(html)) {
       throw new Error('Meta refresh navigation is not allowed.');
-    }
-    if (/\b(?:javascript|vbscript)\s*:/i.test(html) || /\bdata\s*:\s*(?:text\/html|image\/svg\+xml)/i.test(html)) {
-      throw new Error('Active HTML URL schemes are not allowed.');
     }
     const resourceUrls = [];
     html.replace(/<(?:img|link|source|image|video|audio|track)\b[^>]*>/gi, (tag) => {
@@ -168,9 +186,24 @@ function validateInputs(htmlPath, pdfPath) {
         return _;
       });
       tag.replace(/\bsrcset\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (_, d, s) => {
-        for (const candidate of String(d ?? s ?? '').split(',')) {
-          const first = candidate.trim().split(/\s+/)[0];
-          if (first) resourceUrls.push(first);
+        const rawSet = String(d ?? s ?? '');
+        let pos = 0;
+        while (pos < rawSet.length) {
+          while (pos < rawSet.length && /[\s,]/.test(rawSet[pos])) pos += 1;
+          if (pos >= rawSet.length) break;
+          let urlEnd = pos;
+          if (/^data:/i.test(rawSet.slice(pos))) {
+            while (urlEnd < rawSet.length && !/\s/.test(rawSet[urlEnd])) urlEnd += 1;
+            const tok = rawSet.slice(pos, urlEnd).replace(/,+$/, '');
+            if (tok) resourceUrls.push(tok);
+          } else {
+            while (urlEnd < rawSet.length && !/[\s,]/.test(rawSet[urlEnd])) urlEnd += 1;
+            const tok = rawSet.slice(pos, urlEnd);
+            if (tok) resourceUrls.push(tok);
+          }
+          pos = urlEnd;
+          while (pos < rawSet.length && rawSet[pos] !== ',') pos += 1;
+          if (pos < rawSet.length && rawSet[pos] === ',') pos += 1;
         }
         return _;
       });
@@ -358,7 +391,22 @@ function pdfTextString(value) {
 }
 
 function extractHtmlTitle(html) {
-  const match = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  const src = String(html || '');
+  const headMatch = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(src);
+  if (headMatch) {
+    const cleanHead = headMatch[1]
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+    const titleInHead = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(cleanHead);
+    if (titleInHead) {
+      const t = decodeEntities(titleInHead[1]);
+      if (t) return t;
+    }
+  }
+  const scrubbed = src
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(svg|script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  const match = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(scrubbed);
   if (!match) return 'Accessible document';
   return decodeEntities(match[1]) || 'Accessible document';
 }
@@ -396,7 +444,7 @@ function scanTopLevelMathElements(html) {
       continue;
     }
 
-    const skipBlock = /^<(script|style)(?=[\s>/])/i.exec(src.slice(lt, lt + 16));
+    const skipBlock = /^<(script|style|template)(?=[\s>/])/i.exec(src.slice(lt, lt + 16));
     if (skipBlock) {
       const tagClose = findHtmlTagClose(src, lt + 1 + skipBlock[1].length);
       if (tagClose < 0) break;

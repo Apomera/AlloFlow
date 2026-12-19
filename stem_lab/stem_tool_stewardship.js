@@ -2802,14 +2802,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
                 borderLeft: '4px solid ' + (isContrast ? '#ffff00' : '#86efac')
               }
             },
-              h('div', { style: { fontSize: 11, color: isContrast ? '#ffff00' : '#86efac', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 800, marginBottom: 4 } },
-                t('stem.stewardship.offline_systems_coach_label', 'Offline Cross-Region Systems Coach')
-              ),
-              h('div', { style: { fontSize: 14, fontWeight: 800, color: 'var(--allo-stem-text, #f8fafc)', marginBottom: 8 } }, offlineCoach.headline),
-              h('ul', { style: { margin: '0 0 8px 18px', padding: 0, fontSize: 12.5, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6 } },
-                offlineCoach.diagnostics.map(function(line, di) { return h('li', { key: di, style: { marginBottom: 4 } }, line); })
-              ),
-              h('p', { style: { margin: 0, fontSize: 12, color: isContrast ? '#ffff00' : '#fde68a', fontStyle: 'italic', lineHeight: 1.55 } }, offlineCoach.crossRegionPrompt)
+              h('details', { 'data-stewardship-coach-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', fontSize: 11, color: isContrast ? '#ffff00' : '#86efac', textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 800, listStylePosition: 'inside' } },
+                  t('stem.stewardship.offline_systems_coach_label', 'Offline Cross-Region Systems Coach')
+                ),
+                h('div', { style: { marginTop: 8 } },
+                  h('div', { style: { fontSize: 14, fontWeight: 800, color: 'var(--allo-stem-text, #f8fafc)', marginBottom: 8 } }, offlineCoach.headline),
+                  h('ul', { style: { margin: '0 0 8px 18px', padding: 0, fontSize: 12.5, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6 } },
+                    offlineCoach.diagnostics.map(function(line, di) { return h('li', { key: di, style: { marginBottom: 4 } }, line); })
+                  ),
+                  h('p', { style: { margin: 0, fontSize: 12, color: isContrast ? '#ffff00' : '#fde68a', fontStyle: 'italic', lineHeight: 1.55 } }, offlineCoach.crossRegionPrompt)
+                )
+              )
             ) : null,
             // Sources
             h('details', { open: false, style: { marginBottom: 16, padding: '10px 14px', borderRadius: 10, background: shellBg, border: '1px solid var(--allo-stem-border, #1e293b)' } },
@@ -3217,18 +3221,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
               );
             })(),
             h('div', { className: 'stewardship-preset-row', role: 'group', 'aria-label': __alloT('stem.stewardship.inquiry_presets', 'Starter inquiry profiles') },
-              h('span', { style: { fontSize: 11, fontWeight: 800, color: '#cbd5e1' } }, __alloT('stem.stewardship.try_profile', 'Starter profiles:')),
-              [
-                { label: __alloT('stem.stewardship.preset_community', 'Community-Led'), v: { investment: 40, timeHorizon: 25, communityBuyin: 9, interventionComplexity: 3 } },
-                { label: __alloT('stem.stewardship.preset_grant', 'Big Grant / Short Term'), v: { investment: 450, timeHorizon: 2, communityBuyin: 2, interventionComplexity: 7 } },
-                { label: __alloT('stem.stewardship.preset_balanced', 'Long-Term Balanced'), v: { investment: 120, timeHorizon: 30, communityBuyin: 8, interventionComplexity: 5 } },
-                { label: __alloT('stem.stewardship.preset_complex', 'High Uncertainty'), v: { investment: 80, timeHorizon: 8, communityBuyin: 4, interventionComplexity: 10 } }
-              ].map(function(pr, pi) {
-                return h('button', {
-                  key: pi, type: 'button', className: 'stewardship-preset-chip',
-                  onClick: function() { setIQ(pr.v); }
-                }, pr.label);
-              })
+              h('details', { 'data-stewardship-starter-profiles': 'true', style: { width: '100%' } },
+                h('summary', { style: { cursor: 'pointer', fontSize: 11, fontWeight: 800, color: '#cbd5e1', listStylePosition: 'inside' } }, __alloT('stem.stewardship.try_profile', 'Starter profiles:') + ' (4)'),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 8 } },
+                  [
+                    { label: __alloT('stem.stewardship.preset_community', 'Community-Led'), v: { investment: 40, timeHorizon: 25, communityBuyin: 9, interventionComplexity: 3 } },
+                    { label: __alloT('stem.stewardship.preset_grant', 'Big Grant / Short Term'), v: { investment: 450, timeHorizon: 2, communityBuyin: 2, interventionComplexity: 7 } },
+                    { label: __alloT('stem.stewardship.preset_balanced', 'Long-Term Balanced'), v: { investment: 120, timeHorizon: 30, communityBuyin: 8, interventionComplexity: 5 } },
+                    { label: __alloT('stem.stewardship.preset_complex', 'High Uncertainty'), v: { investment: 80, timeHorizon: 8, communityBuyin: 4, interventionComplexity: 10 } }
+                  ].map(function(pr, pi) {
+                    return h('button', {
+                      key: pi, type: 'button', className: 'stewardship-preset-chip',
+                      onClick: function() { setIQ(pr.v); }
+                    }, pr.label);
+                  })
+                )
+              )
             ),
             h('details', { id: inquiryId + '-model', className: 'stewardship-model-explanation', 'data-stewardship-inquiry-model': 'true' },
               h('summary', null, __alloT('stem.stewardship.how_model_calculated', 'How this model is calculated')),

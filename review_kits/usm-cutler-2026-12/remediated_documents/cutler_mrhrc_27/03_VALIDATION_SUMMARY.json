@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_27",
+  "folder": "cutler_mrhrc_27",
+  "title": "The Use of Rural Hub-and-Spoke Models for Essential Specialty Services",
+  "shortTitle": "Rural Hub-and-Spoke Models for Specialty Care (Nov 2026)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 12,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/the_use_of_rural_hub_and_spoke_models_for_essential_specialty_services.pdf",
+  "sourceLabel": "Flex Monitoring Team Brief: Rural Hub-and-Spoke Models for Essential Specialty Services (PDF)",
+  "generatedAt": "2026-12-19T04:31:53.559Z",
+  "baseline": {
+    "bytes": 412319,
+    "compliant": false,
+    "failedRules": 5,
+    "failedChecks": 74,
+    "passedRules": 1722,
+    "passedChecks": 124134
+  },
+  "remediated": {
+    "htmlBytes": 7549,
+    "pdfBytes": 75230,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 11303,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

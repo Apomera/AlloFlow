@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
-<title>AlloFlow Executive Portfolio: 314 Verified 0-Failure USM Accessibility Remediations</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; media-src 'self'; object-src 'none';">
+<title>AlloFlow Executive Portfolio: 350 Verified 0-Failure USM Accessibility Remediations</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #f8fafc; margin: 0; padding: 0; line-height: 1.56; overflow-wrap: break-word; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; word-break: break-word; }
+  .sr-only { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 16px; font-weight: 700; text-decoration: none; }
   .skip-link:focus { position: fixed; left: 12px; top: 12px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
   a:focus-visible { outline: 3px solid #005a8d; outline-offset: 2px; border-radius: 3px; }
@@ -29,11 +30,21 @@
   .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   main { padding: 28px 20px 52px; }
   section { margin-bottom: 36px; scroll-margin-top: 16px; }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+  .sec-head h2 { margin: 0; }
+  .back-top { display: inline-flex; align-items: center; text-decoration: none; font-size: 0.8rem; font-weight: 700; color: #0b2545; background: #ffffff; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
+  .back-top:hover { background: #eff6ff; border-color: #005a8d; text-decoration: underline; }
   h2 { color: #0b2545; font-size: 1.42rem; border-left: 5px solid #005a8d; padding-left: 12px; margin: 0 0 12px; }
   h3 { color: #0b2545; font-size: 1.18rem; margin: 0 0 8px; line-height: 1.28; }
   p { margin: 0 0 12px; }
   .notice { background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #005a8d; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px; }
   .notice strong { color: #0b2545; }
+  .exec-audio { background: #eff6ff; border: 1px solid #93c5fd; border-left: 5px solid #005a8d; border-radius: 8px; padding: 14px 18px; margin-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .exec-audio-copy { flex: 1; min-width: min(100%, 260px); font-size: 0.92rem; color: #0b2545; }
+  .exec-audio audio { width: min(100%, 380px); max-width: 100%; height: 40px; }
+  .exec-transcript { flex-basis: 100%; margin-top: 2px; font-size: 0.86rem; color: #1e293b; border-top: 1px solid #bfdbfe; padding-top: 8px; }
+  .exec-transcript summary { cursor: pointer; font-weight: 700; color: #0b2545; }
+  .exec-transcript p { margin: 8px 0 0; line-height: 1.55; }
   .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; margin-bottom: 30px; }
   .kpi { background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #005a8d; border-radius: 8px; padding: 16px; }
   .kpi-val { font-size: 1.32rem; font-weight: 800; color: #0b2545; line-height: 1.2; margin-bottom: 4px; }
@@ -75,7 +86,7 @@
   footer code { background: #14365f; color: #fde68a; padding: 1px 5px; border-radius: 4px; }
   @media print {
     body { background: #ffffff; color: #000000; padding: 0; margin: 0; }
-    .skip-link, .hero-actions, nav.kit-bar { display: none !important; }
+    .skip-link, .hero-actions, nav.kit-bar, .back-top { display: none !important; }
     header.hero { background: #ffffff; color: #0b2545; border-bottom: 3px solid #0b2545; padding: 12px 0; }
     header.hero h1, header.hero p, .hero-kicker { color: #0b2545; }
     .kit-card, .notice, .kpi { break-inside: avoid; box-shadow: none; }
@@ -87,23 +98,28 @@
 
 <nav class="kit-bar" aria-label="USM Accessibility Showcases">
   <div class="inner">
-      <a href="../usm-portfolio-2026-12/index.html" aria-current="page">USM Executive Hub (314 Docs)</a>
+      <a href="../usm-portfolio-2026-12/index.html" aria-current="page">USM Executive Hub (350 Docs)</a>
+      <a href="../usm-portfolio-2026-12/executive_analytics.html">Verification Brief &amp; Analytics</a>
+      <a href="./stem_math_index.html">Master STEM Catalog (68 Docs)</a>
+      <a href="./all_documents_index.html">All 350 Docs Directory</a>
       <a href="../usm-aiir-2026-12/index.html">AIIR Lab &amp; CS/STEM (59 Docs)</a>
-      <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (50 Docs)</a>
-      <a href="../usm-operations-2026-12/index.html">Public Operations &amp; Transfer (205 Docs)</a>
+      <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (80 Docs)</a>
+      <a href="../usm-operations-2026-12/index.html">Public Operations &amp; Transfer (211 Docs)</a>
   </div>
 </nav>
 
-<header class="hero">
+<header id="top" class="hero">
   <div class="inner">
     <p class="hero-kicker">University of Southern Maine Executive Portfolio &middot; Open-Source AGPL-3.0 Preview &middot; Dec 2026</p>
-    <h1>AlloFlow USM Accessibility Portfolio: 314 Verified 0-Failure Documents</h1>
-    <p>Unified executive preview uniting three complete University of Southern Maine ADA Title II remediation showcases across Computer Science &amp; AIIR Lab research (59 docs), the Catherine Cutler Institute / MRHRC &amp; Flex Monitoring Team (50 docs), and Campus Operations, Academic Schools, Residential Life &amp; Institutional Accreditation (205 docs, including 100% Clery ASRs [6/6], 100% Residence Hall Floor Plans [4/4], 100% NECHE [14/14], 100% AACSB [4/4], UMS OCR Accessibility Agreement, Opportunity Maine &amp; Faculty Governance, and 100% Maine Transfer Maps [59/59]). Independently verified at <strong>381,801 &rarr; 0 failed veraPDF PDF/UA-2 checks</strong> (<strong>17,112,832 checks passed</strong>), <strong>1,242 MathML <code>/Formula /AF</code> streams</strong>, <strong>322 spotlight multi-format exports across 66 flagship docs</strong> (incl. <strong>15h 37m</strong> local Piper TTS audio across 58 players), <strong>0 axe-core WCAG 2.2 AA violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
+    <h1>AlloFlow USM Accessibility Portfolio: 350 Verified 0-Failure Documents</h1>
+    <p>Unified executive preview uniting three complete University of Southern Maine ADA Title II remediation showcases across Computer Science &amp; AIIR Lab research (59 docs, <strong>100% [59/59] multi-format coverage</strong>), the Catherine Cutler Institute / MRHRC &amp; Flex Monitoring Team (80 docs), and Campus Operations, Career Hub, HR/Benefits, Academic Schools, Residential Life &amp; Institutional Accreditation (211 docs). Independently verified at <strong>445,504 &rarr; 0 failed veraPDF PDF/UA-2 checks</strong> (<strong>17,799,917 checks passed</strong>), <strong>1,242 MathML <code>/Formula /AF</code> streams</strong>, <strong>558 spotlight multi-format exports across 113 flagship docs (100% of all math-containing docs)</strong> (incl. <strong>25h 53m</strong> local Piper TTS audio across 106 players), <strong>0 axe-core WCAG 2.2 AA violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
     <nav class="hero-actions" aria-label="Portfolio showcase navigation">
-      <a class="btn hero-btn" href="#showcases">1. Explore 3 Primary Showcases (314 Docs)</a>
-      <a class="btn hero-btn-ghost" href="#verification-table">2. Verification Summary Table</a>
-      <a class="btn hero-btn-ghost" href="#defect-classes">3. ADA Defect Classes Resolved</a>
-      <a class="btn hero-btn-ghost" href="#human-review-protocol">4. Human Review Protocol</a>
+      <a class="btn hero-btn" href="#showcases">1. Explore 3 Primary Showcases (350 Docs)</a>
+      <a class="btn hero-btn-ghost" href="#verification-table">2. Verification Summary</a>
+      <a class="btn hero-btn-ghost" href="#defect-classes">3. ADA Defect Classes</a>
+      <a class="btn hero-btn-ghost" href="#accessible-baseline-audit">4. -Accessible Audit (11/11)</a>
+      <a class="btn hero-btn-ghost" href="#human-review-protocol">5. Human Review Protocol</a>
+      <a class="btn hero-btn-ghost" href="./USM_Portfolio_Executive_Summary.pdf">2-Page Summary PDF</a>
     </nav>
   </div>
 </header>
@@ -113,10 +129,19 @@
     <strong>Honest Verification Scope &amp; Unsigned Review Policy:</strong> Every document in this portfolio was built from publicly posted University of Southern Maine, University of Maine System, Maine Legislature, arXiv, and CEUR-WS open-access files with zero student records, client records, or confidential internal data. Every deliverable arrives intentionally <strong>unsigned</strong> and held for human assistive-technology review. Automated checks (local veraPDF 1.30.2 PDF/UA-2, axe-core WCAG 2.2 AA, and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run) verify machine-checkable structure only and do not replace human review or constitute formal legal conformance certification.
   </div>
 
+  <section class="exec-audio" aria-label="Executive Portfolio Audio Briefing">
+    <div class="exec-audio-copy"><strong>Listen: Executive Portfolio Audio Briefing (2:12, 0.76 MiB)</strong><br>Narrated overview of all 350 verified USM documents, 445,504 &rarr; 0 PDF/UA-2 failures (17,799,917 passed), 100% math &amp; AIIR coverage, and the 11/11 <code>-Accessible</code> baseline audit (local Piper TTS <code>en_US-amy-medium</code>).</div>
+    <audio controls preload="none" aria-label="Executive Portfolio Audio Briefing (2:12)" src="./00_EXECUTIVE_AUDIO_BRIEF.mp3"></audio>
+    <details class="exec-transcript">
+      <summary>Read verbatim transcript (2:12, WCAG 1.2.1)</summary>
+      <p>Welcome to the AlloFlow University of Southern Maine Accessibility Portfolio, an open-source AGPL version 3 preview prepared in December 2026 by Aaron Pomeranz, PsyD. This portfolio unites 350 publicly posted documents spanning 6,276 source pages across three primary showcases: Computer Science, Mathematics, the Dubyak Center, and the AIIR Lab with 59 documents; the Catherine Cutler Institute and Maine Rural Health Research Center with 80 documents; and Campus Operations, Academic Schools, Safety, Accreditation, and Maine Transfer Maps with 211 documents. Independent batch validation with local veraPDF 1.30.2 confirms that 445,504 baseline ISO 14289-2 PDF/UA-2 failures were reduced to zero failed checks across all 350 rebuilt PDFs, with more than 17.79 million passed checks, zero axe-core WCAG 2.2 AA violations, and zero failures across our two-stage quality audit and Chromium accessibility-tree speech dry-run. Notably, all 11 publicly posted source PDFs with accessible in their filename failed baseline PDF/UA-2 checks, totaling 416 failed checks reduced to zero. For STEM equity, 1,242 equations are embedded as local Temml MathML associated files with SRE 4.1.5 ClearSpeak speech and 1,259 Nemeth Braille blocks across all 68 math-bearing documents. Every single document ships alongside 558 spotlight companion exports across 113 flagship documents, including over 25 hours of full-document local Piper text-to-speech audio, plus a complete 350-document master directory and SHA-256 checksums. Please note that every deliverable remains intentionally unsigned and held for human assistive-technology review before release.</p>
+    </details>
+  </section>
+
   <div class="kpi-row" role="region" aria-label="Portfolio verification highlights">
     <div class="kpi">
-      <div class="kpi-val">381,801 &rarr; 0 Failed</div>
-      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across 314 USM documents (17,112,832 checks passed; 314/314 compliant)</div>
+      <div class="kpi-val">445,504 &rarr; 0 Failed</div>
+      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across 350 USM documents (17,799,917 checks passed; 350/350 compliant)</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">1,242 MathML /AF</div>
@@ -124,16 +149,29 @@
     </div>
     <div class="kpi">
       <div class="kpi-val">0 axe / 0 QA Fails</div>
-      <div class="kpi-lbl">WCAG 2.2 AA axe-core and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run across all 314 docs</div>
+      <div class="kpi-lbl">WCAG 2.2 AA axe-core and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run across all 350 docs</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">322 Spotlight Exports</div>
-      <div class="kpi-lbl">Word (.docx), EPUB 3, Markdown, Grade-1/Nemeth Braille .brf, and 15h 37m local Piper TTS MP3 audio across 58 players (66 flagship docs)</div>
+      <div class="kpi-val">558 Spotlight Exports</div>
+      <div class="kpi-lbl">Word (.docx), EPUB 3, Markdown, Grade-1/Nemeth Braille .brf, and 25h 53m local Piper TTS MP3 audio across 106 players (113 flagship docs; 100% AIIR &amp; 100% math docs)</div>
+    </div>
+  </div>
+
+  <div id="open-science-dataset" class="notice">
+    <strong>Downloadable Open-Science Verification Dataset (350 Documents):</strong> Inspect every document's independent veraPDF PDF/UA-2 baseline/rebuild counts, spotlight export inventory, audio duration, and 2-Stage QA verification status directly in machine-readable formats (BOM-free UTF-8, zero em-dashes):
+    <div class="btn-row" style="margin-top: 10px;">
+      <a class="btn primary" href="./USM_Portfolio_Executive_Summary.pdf">Executive Summary PDF (2 pp., 124 KiB, PDF/UA-2 verified)</a>
+      <a class="btn" href="./usm_portfolio_audit_ledger.csv">Download 350-Doc Audit Ledger (CSV, 191.5 KiB)</a>
+      <a class="btn" href="./usm_portfolio_manifest.json">Download 350-Doc Portfolio Manifest (JSON, 637.3 KiB)</a>
+      <a class="btn" href="./SHA256SUMS.txt">SHA256SUMS.txt (108.3 KiB, 700 hashes)</a>
+      <a class="btn" href="./executive_analytics.html">Open Verification Brief &amp; Analytics</a>
+      <a class="btn" href="./all_documents_index.html">Browse All 350 Docs Directory</a>
+      <a class="btn" href="./verapdf_batch_certificate.json">veraPDF 350/350 Cert (JSON)</a>
     </div>
   </div>
 
   <section id="showcases" aria-labelledby="showcases-heading">
-    <h2 id="showcases-heading">1. Three Primary USM Accessibility Showcases (314 Documents)</h2>
+    <div class="sec-head"><h2 id="showcases-heading">1. Three Primary USM Accessibility Showcases (350 Documents)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
     <div class="hub-grid">
       <article class="kit-card">
         <div class="badge-row"><span class="badge green">Showcase 1 &middot; 59 Documents</span><span class="badge">1,184 MathML /AF</span></div>
@@ -141,12 +179,12 @@
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDFs (UA-2)</span><strong>124,533 failed</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (3,821,459 passed)</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (3,822,682 passed)</strong></div>
         </div>
         <ul class="kit-list">
           <li><strong>37 of Dr. Behrooz Mansouri's USM course slide decks</strong> (COS 160, COS 285, COS 457, Research Methods, Information Retrieval, and NLP)</li>
           <li><strong>13 USM CS, Math &amp; Dubyak Center materials</strong> (Prerequisite Flowchart, SMAIDS Schedule, M.S. Thesis Defense Form, 8 syllabi, Sage Math Cloud guide)</li>
-          <li><strong>100% (9/9) AIIR Lab &amp; MathIR / ARQMath research papers</strong> + <strong>110 spotlight multi-format exports</strong> across 23 flagship docs (+401 exact SRE Nemeth blocks across 8 STEM decks &amp; 6h 41m Piper TTS audio across 18 players)</li>
+          <li><strong>100% (59/59) multi-format coverage across all AIIR/CS/Math docs</strong> + <strong>291 spotlight exports</strong> (Word, EPUB 3 MathML, Markdown, Nemeth/Grade-1 <code>.brf</code> &amp; 14h 50m Piper TTS audio across 55 players)</li>
         </ul>
         <div class="btn-row">
           <a class="btn primary" href="../usm-aiir-2026-12/index.html">Open USM CS &amp; AIIR Lab Showcase (59 Docs)</a>
@@ -154,46 +192,46 @@
       </article>
 
       <article class="kit-card">
-        <div class="badge-row"><span class="badge green">Showcase 2 &middot; 50 Documents</span><span class="badge">1,508 Source Pages</span></div>
+        <div class="badge-row"><span class="badge green">Showcase 2 &middot; 80 Documents</span><span class="badge">2,015 Source Pages</span></div>
         <h3>USM Catherine Cutler Institute (100% Public Web PDFs)</h3>
         <div class="ba-strip">
-          <div class="ba-before"><span>Original PDFs (UA-2)</span><strong>127,032 failed</strong></div>
+          <div class="ba-before"><span>Original PDFs (UA-2)</span><strong>190,449 failed</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (6,438,225 passed)</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (7,022,316 passed)</strong></div>
         </div>
         <ul class="kit-list">
-          <li><strong>100% (27/27) of public PDFs</strong> from the 97-page crawl of <code>usm.maine.edu/cutler/</code> plus 23 Maine Legislature, MRHRC &amp; Flex Monitoring Team reports</li>
+          <li><strong>100% (27/27) of public PDFs</strong> from the 97-page crawl of <code>usm.maine.edu/cutler/</code> plus 53 Maine Legislature, MRHRC &amp; Flex Monitoring Team reports (12 directly USM/MRHRC lead-authored)</li>
           <li><strong>7 Disability, Aging &amp; Legislative Policy reports</strong> (51-pp LTSS 4-Year Report, 2022-2023 Impact Report, LD 431, LD 802, LD 1084)</li>
-          <li><strong>25 MaineCare MDS manuals, forms, electronic file specs (1,488+ fields) &amp; RUG models</strong> + <strong>49 spotlight multi-format exports</strong> across 10 flagship docs (4h 6m Piper TTS audio across 9 reports)</li>
+          <li><strong>25 MaineCare MDS manuals, forms, electronic file specs (1,488+ fields) &amp; RUG models</strong> + <strong>79 spotlight multi-format exports</strong> across 16 flagship docs (100% math docs; 5h 15m Piper TTS audio across 15 reports)</li>
         </ul>
         <div class="btn-row">
-          <a class="btn primary" href="../usm-cutler-2026-12/index.html">Open Catherine Cutler Showcase (50 Docs)</a>
+          <a class="btn primary" href="../usm-cutler-2026-12/index.html">Open Catherine Cutler Showcase (80 Docs)</a>
         </div>
       </article>
 
       <article class="kit-card">
-        <div class="badge-row"><span class="badge green">Showcase 3 &middot; 205 Documents</span><span class="badge">163 Spotlight Exports</span></div>
+        <div class="badge-row"><span class="badge green">Showcase 3 &middot; 211 Documents</span><span class="badge">188 Spotlight Exports</span></div>
         <h3>USM Public Operational, Early College &amp; Maine Transfer PDFs</h3>
         <div class="ba-strip">
-          <div class="ba-before"><span>Original PDFs (UA-2)</span><strong>130,236 failed</strong></div>
+          <div class="ba-before"><span>Original PDFs (UA-2)</span><strong>130,522 failed</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (6,853,148 passed)</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (6,954,919 passed)</strong></div>
         </div>
         <ul class="kit-list">
           <li><strong>100% of USM Disability Services Center PDFs</strong> (all 3 Campus Accessibility Maps with full 5-format + audio bundles) &amp; <strong>100% of SFS, FERPA &amp; Residency PDFs</strong></li>
           <li><strong>100% (6/6 Years) Clery Act ASRs (2020-2025)</strong> &amp; <strong>22 Public Safety Guides</strong> + <strong>100% (4/4) 2025 Residence Hall Floor Plans</strong> + <strong>Registration &amp; Conduct Code</strong></li>
-          <li><strong>100% (59/59) Maine Transfer Maps</strong> + <strong>100% NECHE (14/14) &amp; AACSB (4/4)</strong> + UMS OCR Accessibility Agreement + President, Health, Nursing, Business, Social Work (13) + <strong>163 spotlight exports</strong> (4h 50m Piper TTS across 31 players)</li>
+          <li><strong>100% (59/59) Maine Transfer Maps</strong> + <strong>100% NECHE (14/14) &amp; AACSB (4/4)</strong> + UMS OCR Accessibility Agreement + President, Health, Nursing, Business, Social Work (13) + <strong>188 spotlight exports</strong> (100% math docs; 5h 48m Piper TTS across 36 players)</li>
         </ul>
         <div class="btn-row">
-          <a class="btn primary" href="../usm-operations-2026-12/index.html">Open USM Operations &amp; Transfer Showcase (205 Docs)</a>
+          <a class="btn primary" href="../usm-operations-2026-12/index.html">Open USM Operations &amp; Transfer Showcase (211 Docs)</a>
         </div>
       </article>
     </div>
   </section>
 
   <section id="verification-table" aria-labelledby="table-heading">
-    <h2 id="table-heading">2. Independent Verification Summary Across All 314 Documents</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Independent verification summary table across all 314 USM documents">
+    <div class="sec-head"><h2 id="table-heading">2. Independent Verification Summary Across All 350 Documents</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Independent verification summary table across all 350 USM documents">
       <table class="summary-table">
         <caption>Verified PDF/UA-2, MathML /Formula /AF, WCAG 2.2 AA, and 2-Stage Comprehensive QA totals</caption>
         <thead>
@@ -211,33 +249,33 @@
             <th scope="row">USM CS, Math, Dubyak &amp; AIIR Lab</th>
             <td>59</td>
             <td>124,533 &rarr; 0</td>
-            <td>3,821,459</td>
+            <td>3,822,682</td>
             <td>1,184</td>
-            <td>110</td>
+            <td>291</td>
           </tr>
           <tr>
             <th scope="row">USM Catherine Cutler Institute &amp; MRHRC</th>
-            <td>50</td>
-            <td>127,032 &rarr; 0</td>
-            <td>6,438,225</td>
+            <td>80</td>
+            <td>190,449 &rarr; 0</td>
+            <td>7,022,316</td>
             <td>37</td>
-            <td>49</td>
+            <td>79</td>
           </tr>
           <tr>
             <th scope="row">USM Public Operational, Academic &amp; Transfer PDFs</th>
-            <td>205</td>
-            <td>130,236 &rarr; 0</td>
-            <td>6,853,148</td>
+            <td>211</td>
+            <td>130,522 &rarr; 0</td>
+            <td>6,954,919</td>
             <td>21</td>
-            <td>163</td>
+            <td>188</td>
           </tr>
           <tr>
             <th scope="row">Portfolio Grand Total (3 Showcases; 0 axe / 0 QA fails)</th>
-            <td>314</td>
-            <td>381,801 &rarr; 0</td>
-            <td>17,112,832</td>
+            <td>350</td>
+            <td>445,504 &rarr; 0</td>
+            <td>17,799,917</td>
             <td>1,242</td>
-            <td>322</td>
+            <td>558</td>
           </tr>
         </tbody>
       </table>
@@ -246,10 +284,10 @@
 
 
   <section id="defect-classes" aria-labelledby="defects-heading">
-    <h2 id="defects-heading">3. Key ADA Title II Defect Classes Resolved Across 314 USM Documents</h2>
-    <div class="table-wrap" role="region" tabindex="0" aria-label="Key ADA Title II defect classes resolved across 314 USM documents">
+    <div class="sec-head"><h2 id="defects-heading">3. Key ADA Title II Defect Classes Resolved Across 350 USM Documents</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Key ADA Title II defect classes resolved across 350 USM documents">
       <table>
-        <caption>Summary of structural and assistive-technology barriers resolved across all 314 verified USM documents</caption>
+        <caption>Summary of structural and assistive-technology barriers resolved across all 350 verified USM documents</caption>
         <thead>
           <tr>
             <th scope="col">ADA Title II Defect Class</th>
@@ -291,20 +329,52 @@
           <tr>
             <th scope="row">Multi-Format Student Access</th>
             <td>Single static PDF without tactile, reflowable, or spoken alternatives</td>
-            <td><strong>322 spotlight exports</strong> across 66 flagship docs (Word <code>.docx</code>, EPUB 3, Markdown, Nemeth/Grade-1 Braille <code>.brf</code>, and 15h 37m local Piper TTS <code>.mp3</code> across 58 players)</td>
+            <td><strong>558 spotlight exports</strong> across 113 flagship docs (100% [59/59] AIIR &amp; 100% math docs; Word <code>.docx</code>, EPUB 3, Markdown, Nemeth/Grade-1 Braille <code>.brf</code>, and 25h 53m local Piper TTS <code>.mp3</code> across 106 players)</td>
           </tr>
           <tr>
             <th scope="row">Mobile Reflow, Table Landmarks &amp; PUA Glyphs</th>
             <td>Unlabeled scroll containers, 320 px horizontal overflow, and legacy Wingdings PUA symbols</td>
-            <td><strong>164-doc portfolio quality sweep:</strong> 303 <code>.table-wrap</code> landmarks added, 20 bare tables wrapped, 20 320 px overflows eliminated, and 4 Wingdings PUA glyphs repaired (0 px overflow across all 314 docs)</td>
+            <td><strong>164-doc portfolio quality sweep:</strong> 303 <code>.table-wrap</code> landmarks added, 20 bare tables wrapped, 20 320 px overflows eliminated, and 4 Wingdings PUA glyphs repaired (0 px overflow across all 350 docs)</td>
           </tr>
         </tbody>
       </table>
     </div>
   </section>
 
+  <section id="accessible-baseline-audit" aria-labelledby="accessible-audit-heading">
+    <div class="sec-head"><h2 id="accessible-audit-heading">4. Empirical Evidence: "-Accessible" Filenames vs. ISO 14289-2 (PDF/UA-2) Baseline Audit (11/11 Failed &rarr; 0)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
+    <p>Across the 211 public operational PDFs audited in Showcase 3, eleven source files explicitly carry <code>accessible</code> or <code>Accessible</code> in their public filename. Independent validation with local veraPDF 1.30.2 against ISO 14289-2 (PDF/UA-2) showed that <strong>11 of 11 failed baseline validation (416 total failed checks &rarr; 0 after clean rebuild)</strong>. Older documents may have been checked against legacy PDF/UA-1 or Acrobat heuristics rather than modern ISO 14289-2; this collegial finding underscores why automated PDF/UA-2 verification combined with human assistive-technology review is essential before publication.</p>
+    <div class="table-wrap" role="region" tabindex="0" aria-label="Empirical baseline audit of 11 public PDFs labeled Accessible">
+      <table class="summary-table">
+        <caption>All 11 publicly posted source PDFs with "accessible" in filename (local veraPDF 1.30.2 PDF/UA-2)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Document ID</th>
+            <th scope="col">Public Source Filename</th>
+            <th scope="col">Baseline UA-2 Failed (Rules)</th>
+            <th scope="col">Clean-Rebuild UA-2 Failed / Passed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>usm_ops_05</code></th><td><code>partners-accessible-presentations013025-1.pdf</code></td><td>41 (6 rules)</td><td>0 / 26,323</td></tr>
+          <tr><th scope="row"><code>usm_ops_06</code></th><td><code>Campus-Map-2024_Accessible_Portland.pdf</code></td><td>8 (3 rules)</td><td>0 / 38,774</td></tr>
+          <tr><th scope="row"><code>usm_ops_07</code></th><td><code>Campus-Map-2024_Accessible_Gorham.pdf</code></td><td>8 (3 rules)</td><td>0 / 46,595</td></tr>
+          <tr><th scope="row"><code>usm_ops_08</code></th><td><code>Campus-Map-2024_Accessible_LAC.pdf</code></td><td>4 (3 rules)</td><td>0 / 27,896</td></tr>
+          <tr><th scope="row"><code>usm_ops_53</code></th><td><code>EC_Application_Status_Flow_Accessible.pdf</code></td><td>40 (9 rules)</td><td>0 / 22,046</td></tr>
+          <tr><th scope="row"><code>usm_ops_139</code></th><td><code>USM-Economic-contribution-study_103125_accessible-Updated-9_10_26.pdf</code></td><td>139 (9 rules)</td><td>0 / 97,098</td></tr>
+          <tr><th scope="row"><code>usm_ops_182</code></th><td><code>FINAL-UMS-Student-Activation-and-Mobilization-Policy-11_01_2019-Accessible.pdf</code></td><td>17 (8 rules)</td><td>0 / 11,466</td></tr>
+          <tr><th scope="row"><code>usm_ops_195</code></th><td><code>OCR-2357428-v1-Alt_WAC_RA_-_UMaine_Syst_01-17-2245-Accessible.pdf</code></td><td>7 (5 rules)</td><td>0 / 9,616</td></tr>
+          <tr><th scope="row"><code>usm_ops_198</code></th><td><code>216-Opportunity-Maine-2025-Accessible-signed.pdf</code></td><td>26 (11 rules)</td><td>0 / 8,893</td></tr>
+          <tr><th scope="row"><code>usm_ops_200</code></th><td><code>216-Opportunity-Maine-2023-Accessible.pdf</code></td><td>26 (11 rules)</td><td>0 / 8,857</td></tr>
+          <tr><th scope="row"><code>usm_ops_209</code></th><td><code>PATFA_Availablilty_Form_Fillable_Accessible2_June_2022-1.pdf</code></td><td>100 (10 rules)</td><td>0 / 11,390</td></tr>
+          <tr><th scope="row">Empirical Audit Total (11/11)</th><td>11 publicly posted <code>-Accessible</code> PDFs</td><td>416 &rarr; 0 Failed</td><td>0 / 308,954 Passed</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section id="human-review-protocol" aria-labelledby="review-protocol-heading">
-    <h2 id="review-protocol-heading">4. Human Review Protocol &amp; Optional Research-in-Review Workflow</h2>
+    <div class="sec-head"><h2 id="review-protocol-heading">5. Human Review Protocol &amp; Optional Research-in-Review Workflow</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
     <div class="hub-grid">
       <article class="kit-card supporting">
         <div class="badge-row"><span class="badge green">Unsigned Human Sign-Off</span></div>
@@ -328,7 +398,7 @@
   </section>
 
   <section id="supporting-kit" aria-labelledby="supporting-heading">
-    <h2 id="supporting-heading">5. Supporting Companion Kit</h2>
+    <div class="sec-head"><h2 id="supporting-heading">6. Supporting Companion Kit</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to portfolio navigation)</span></a></div>
     <article class="kit-card supporting">
       <div class="badge-row"><span class="badge">Companion Kit &middot; 4 Documents</span><span class="badge green">118 Interactive AcroForm Widgets</span></div>
       <h3>USM &amp; University of Maine System Interactive Form Preview (4 Documents)</h3>
@@ -343,7 +413,7 @@
 <footer>
   <div class="inner">
     <p><strong>AlloFlow Open-Source Accessibility Portfolio (AGPL-3.0)</strong> &middot; Prepared December 2026 by Aaron Pomeranz, PsyD.</p>
-    <p>Static zero-JavaScript executive hub (<code>script-src 'none'</code>). All 314 packages independently verified with local veraPDF 1.30.2 PDF/UA-2 (0 failed checks), axe-core WCAG 2.2 AA (0 violations), and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run (0 fails), held unsigned for human accessibility review.</p>
+    <p>Static zero-JavaScript executive hub (<code>script-src 'none'</code>). All 350 packages independently verified with local veraPDF 1.30.2 PDF/UA-2 (0 failed checks), axe-core WCAG 2.2 AA (0 violations), and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run (0 fails), held unsigned for human accessibility review.</p>
   </div>
 </footer>
 </body>

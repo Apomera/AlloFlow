@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_28",
+  "folder": "cutler_mrhrc_28",
+  "title": "Trends in Inpatient Revenue and Volume Among Critical Access Hospitals (2017 to 2024)",
+  "shortTitle": "Inpatient Revenue & Volume Trends Among CAHs (Apr 2026)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 7,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Trends_in_inpatient_revenue_and_volume_among_CAHs_0.pdf",
+  "sourceLabel": "Flex Monitoring Team Brief: Trends in Inpatient Revenue and Volume Among CAHs (PDF)",
+  "generatedAt": "2026-12-19T04:32:09.232Z",
+  "baseline": {
+    "bytes": 483519,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 2478,
+    "passedRules": 1721,
+    "passedChecks": 5926
+  },
+  "remediated": {
+    "htmlBytes": 9726,
+    "pdfBytes": 122706,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 23098,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

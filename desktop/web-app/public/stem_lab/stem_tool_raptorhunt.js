@@ -41991,16 +41991,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
 
           h('section', { className: 'rh-behavior-sources', 'aria-labelledby': 'rh-behavior-sources-title' },
-            h('div', { className: 'rh-behavior-section-head' },
-              h('div', null, h('div', { className: 'rh-behavior-section-kicker' }, 'Evidence launchpad'), h('h3', { id: 'rh-behavior-sources-title' }, 'Check real observations and species context')),
-              h('span', null, 'AUTHORITATIVE STARTING POINTS')
-            ),
-            h('div', { className: 'rh-behavior-source-grid' }, BEHAVIOR_REPERTOIRE.sources.map(function(item) {
-              return h('a', { key: item.id, className: 'rh-behavior-resource', href: item.url, target: '_blank', rel: 'noopener noreferrer', 'data-behavior-resource-link': item.id },
-                h('span', { className: 'rh-behavior-resource-code', 'aria-hidden': 'true' }, item.code),
-                h('span', null, h('strong', null, item.name + ' ↗'), h('small', null, item.label))
-              );
-            }))
+            h('details', { 'data-rh-behavior-sources-details': 'true' },
+              h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside' } },
+                h('h3', { id: 'rh-behavior-sources-title', style: { display: 'inline', margin: 0 } }, 'Check real observations and species context')),
+              h('div', { style: { marginTop: 10 } },
+                h('div', { className: 'rh-behavior-section-head' },
+                  h('div', { className: 'rh-behavior-section-kicker' }, 'Evidence launchpad'),
+                  h('span', null, 'AUTHORITATIVE STARTING POINTS')
+                ),
+                h('div', { className: 'rh-behavior-source-grid' }, BEHAVIOR_REPERTOIRE.sources.map(function(item) {
+                  return h('a', { key: item.id, className: 'rh-behavior-resource', href: item.url, target: '_blank', rel: 'noopener noreferrer', 'data-behavior-resource-link': item.id },
+                    h('span', { className: 'rh-behavior-resource-code', 'aria-hidden': 'true' }, item.code),
+                    h('span', null, h('strong', null, item.name + ' ↗'), h('small', null, item.label))
+                  );
+                }))
+              )
+            )
           ),
 
           h('p', { className: 'rh-behavior-global-boundary' }, h('strong', null, 'Field rule: '), BEHAVIOR_REPERTOIRE.evidenceBoundary)

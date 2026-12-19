@@ -4080,7 +4080,7 @@ const TOOLS = [
         output_dir: { type: 'string' },
         title: { type: 'string' },
         dry_run: { type: 'boolean' },
-        formats: { type: 'array', items: { type: 'string', enum: ['html', 'pdfua2', 'brf', 'epub', 'before_after'] } },
+        formats: { type: 'array', items: { type: 'string', enum: ['html', 'large_print', 'pdfua2', 'brf', 'epub', 'before_after'] } },
         low_vision_toolbar: { type: 'boolean' },
         original_path: { type: 'string' },
         original_findings: { type: 'array', maxItems: 20, items: { type: 'string', maxLength: 300 } },
@@ -5582,8 +5582,8 @@ const TOOL_HANDLERS = {
     if (args.dry_run !== undefined && typeof args.dry_run !== 'boolean') throw invalidParams('arguments.dry_run must be a boolean');
     if (args.low_vision_toolbar !== undefined && typeof args.low_vision_toolbar !== 'boolean') throw invalidParams('arguments.low_vision_toolbar must be a boolean');
     if (args.formats !== undefined) {
-      if (!Array.isArray(args.formats) || !args.formats.length || args.formats.some((f) => !['html', 'pdfua2', 'brf', 'epub', 'before_after'].includes(String(f || '').toLowerCase()))) {
-        throw invalidParams("arguments.formats must be a non-empty array of 'html', 'pdfua2', 'brf', 'epub', or 'before_after'");
+      if (!Array.isArray(args.formats) || !args.formats.length || args.formats.some((f) => !['html', 'large_print', 'pdfua2', 'brf', 'epub', 'before_after'].includes(String(f || '').toLowerCase()))) {
+        throw invalidParams("arguments.formats must be a non-empty array of 'html', 'large_print', 'pdfua2', 'brf', 'epub', or 'before_after'");
       }
     }
     if (args.original_findings !== undefined) {

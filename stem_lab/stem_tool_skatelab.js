@@ -14281,7 +14281,10 @@ window.StemLab = window.StemLab || {
               'data-skatelab-drag-lab': 'true',
               'aria-labelledby': 'sk-w34-drag-title'
             },
-              h('h3', { id: 'sk-w34-drag-title' }, tr('stem.skatelab.w34_drag_title', 'Drag-Modified Projectile Range & Optimal Launch Angle Lab')),
+              h('details', { 'data-sk-w34-drag-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside' } },
+                  h('h3', { id: 'sk-w34-drag-title', style: { display: 'inline', margin: 0 } }, tr('stem.skatelab.w34_drag_title', 'Drag-Modified Projectile Range & Optimal Launch Angle Lab'))),
+                h('div', { style: { display: 'grid', gap: 10, marginTop: 8 } },
               h('p', { className: 'sk-help' }, tr('stem.skatelab.w34_drag_intro', 'Compare ideal vacuum range R₀ = v₀²sin(2θ)/g (peaking at 45°) against RK2-integrated quadratic air drag F_d = ½ρC_dAv² and takeoff elevation drop Δy.')),
               h('div', { className: 'sk-w34-grid' },
                 h('div', { className: 'sk-control' },
@@ -14439,6 +14442,8 @@ window.StemLab = window.StemLab || {
                   ? ' ' + tr('stem.skatelab.w34_xp_earned', '(+15 XP earned!)')
                   : (w34DragReveal.wasLocked ? ' ' + tr('stem.skatelab.w34_xp_locked', '(First-reveal XP already resolved for this profile.)') : '')))
               )
+                )
+              )
             );
           }
 
@@ -14498,7 +14503,10 @@ window.StemLab = window.StemLab || {
               'data-skatelab-braking-lab': 'true',
               'aria-labelledby': 'sk-w34-brake-title'
             },
-              h('h3', { id: 'sk-w34-brake-title' }, tr('stem.skatelab.w34_brake_title', 'Work-Energy Braking & Rolling-Resistance Stopping Lab')),
+              h('details', { 'data-sk-w34-brake-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside' } },
+                  h('h3', { id: 'sk-w34-brake-title', style: { display: 'inline', margin: 0 } }, tr('stem.skatelab.w34_brake_title', 'Work-Energy Braking & Rolling-Resistance Stopping Lab'))),
+                h('div', { style: { display: 'grid', gap: 10, marginTop: 8 } },
               h('p', { className: 'sk-help' }, tr('stem.skatelab.w34_brake_intro', 'Track K = ½mv², deceleration a = −μg, thermal dissipation Q = μmgd, and stopping distance d = v₀²/(2μg) across wood, concrete, and wet surfaces.')),
               h('div', { className: 'sk-w34-chips', role: 'group', 'aria-label': tr('stem.skatelab.w34_brake_surface_aria', 'Braking surface selection') },
                 brakeAnalysis.surfaceComparison.map(function(sRow) {
@@ -14631,6 +14639,8 @@ window.StemLab = window.StemLab || {
                   ? ' ' + tr('stem.skatelab.w34_xp_earned', '(+15 XP earned!)')
                   : (w34BrakeReveal.wasLocked ? ' ' + tr('stem.skatelab.w34_xp_locked', '(First-reveal XP already resolved for this profile.)') : '')))
               )
+                )
+              )
             );
           }
 
@@ -14668,7 +14678,10 @@ window.StemLab = window.StemLab || {
             'data-skatelab-offline-coach': 'true',
             'aria-labelledby': 'sk-w34-coach-title'
           },
-            h('h3', { id: 'sk-w34-coach-title' }, tr('stem.skatelab.w34_coach_title', 'Deterministic Offline Skate Physics Coach')),
+            h('details', { 'data-sk-w34-coach-details': 'true' },
+              h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside' } },
+                h('h3', { id: 'sk-w34-coach-title', style: { display: 'inline', margin: 0 } }, tr('stem.skatelab.w34_coach_title', 'Deterministic Offline Skate Physics Coach'))),
+              h('div', { style: { display: 'grid', gap: 10, marginTop: 8 } },
             h('p', { className: 'sk-help' }, tr('stem.skatelab.w34_coach_intro', 'Reads your live simulation energy ledger, peak load, and landing verdict completely offline.')),
             h('div', { className: 'sk-w34-chips' },
               h('button', {
@@ -14702,6 +14715,8 @@ window.StemLab = window.StemLab || {
               }, tr('stem.skatelab.w34_coach_btn_clear', 'Clear coach note'))
             ),
             h('p', { className: 'sk-w34-coach-out', 'data-skatelab-coach-output': 'true' }, coachDisplay)
+              )
+            )
           );
 
           return h('div', { className: 'sk-w34-wrap' }, dragLabSection, brakeLabSection, coachSection);

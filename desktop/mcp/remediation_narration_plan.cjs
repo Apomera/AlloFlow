@@ -104,7 +104,7 @@ function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=fa
     if(node.matches('script,style,template,annotation,annotation-xml,[data-allo-latex-src],[data-allo-footnote-backlink],[data-allo-review-chrome],details.allo-math-source,.allo-skip-link,a.skip-link,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,del[data-allo-change-id],[data-allo-change-kind="structure-delete"]'))return 'nonspoken_markup';
     if(mode==='natural'&&node.matches('details.allo-chart-data > summary, details.allo-image-desc > summary'))return 'nonspoken_markup';
     if(node.matches(TEACHER_ONLY_SEL))return 'teacher_only';
-    if(node.matches('button,input,select,textarea,audio,video,.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],#allo-reader-bar,#allo-reader-ruler'))return 'interface_controls';
+    if(node.matches('button,input,select,textarea,audio,video,.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],#allo-reader-bar,#allo-reader-ruler,#allo-lv-bar,[data-allo-low-vision-bar],[data-allo-lang-switcher],[data-allo-bilingual-review],[data-allo-bi-en-pane]'))return 'interface_controls';
     if(node.matches('[hidden],[aria-hidden="true"]')||node.style?.display==='none'||node.style?.visibility==='hidden')return 'hidden_content';
     return null;
   };
@@ -293,7 +293,7 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
     const pw=pages.map(p=>String(p&&p.text||'').normalize('NFKC').split(/\s+/).filter(Boolean).flatMap(unglue));
     // (2026-11-07) A page number in Arabic-Indic or Devanagari digits is a page number too (Persian UDHR: \u0662..\u0661\u0661 were 10
     // "missing" words after the pipeline removed them as page furniture). Compared in ASCII; removed as printed.
-    const asc=t=>String(t||'').replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f]/g,d=>{const c=d.charCodeAt(0);return String(c-(c>=0x966?0x966:c>=0x6F0?0x6F0:0x660));});
+    const asc=t=>String(t||'').replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u17e0-\u17e9]/g,d=>{const c=d.charCodeAt(0);return String(c-(c>=0x17E0?0x17E0:c>=0x966?0x966:c>=0x6F0?0x6F0:0x660));});
     const pageNo=t=>/^[-\u2013\u2014(]?\d{1,4}[-\u2013\u2014)]?$/.test(asc(t));
     const isDash=t=>/^[-\u2013\u2014]$/.test(t||'');
     const minPages=Math.max(3,Math.ceil(pw.length*0.6));

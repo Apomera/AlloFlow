@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_45",
+  "folder": "cutler_mrhrc_45",
+  "title": "Facilitators of Strong Quality and Financial Outcomes in Critical Access Hospitals",
+  "shortTitle": "Facilitators of Strong CAH Quality & Finance (11 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 11,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/facilitators_of_strong_quality_and_financial_outcomes_in_CAHs.pdf",
+  "sourceLabel": "Flex Monitoring Team Policy Brief: Facilitators of Strong Quality and Financial Outcomes in CAHs (PDF, 11 Pages)",
+  "generatedAt": "2026-12-19T05:06:43.341Z",
+  "baseline": {
+    "bytes": 343604,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 1222,
+    "passedRules": 1721,
+    "passedChecks": 5266
+  },
+  "remediated": {
+    "htmlBytes": 8782,
+    "pdfBytes": 84828,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 11570,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 42,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 42,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

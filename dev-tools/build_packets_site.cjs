@@ -76,6 +76,7 @@ const RUNTIME = [
   { from: 'packets-sound-check.js', how: 'adds a script (Word worksheet export and on-demand prompt recordings)', files: ['packets_docx.js', 'packets_sound_check_audio.js'] },
   { from: 'packets-stem-lab.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_stem_lab.js'] },
   { from: 'packets_di_audio_refresher.js', how: 'adds a script (lazy DI audio shard index on demand)', files: ['packets_di_audio_shards/index.js'] },
+  { from: 'packets_story_trail.js', how: 'adds a script (pre-recorded Kokoro voice bank on demand)', files: ['packets_story_trail_kokoro_bank.js'] },
 ];
 // Lists the pages read, and the files they name.
 const INDEXES = [

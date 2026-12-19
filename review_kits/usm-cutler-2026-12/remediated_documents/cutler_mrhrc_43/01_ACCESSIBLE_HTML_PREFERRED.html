@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lessons Learned from Efforts to Support Financially Vulnerable Critical Access and Other Rural Hospitals | USM Catherine Cutler Institute &amp; Flex Monitoring Team</title>
+  <style>
+    :root {
+      --usm-navy: #003366;
+      --usm-gold: #c69214;
+      --usm-light: #f4f7fb;
+      --ink: #1a202c;
+      --muted: #4a5568;
+      --border: #cbd5e0;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--usm-navy);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      z-index: 1000;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+    header {
+      background: var(--usm-navy);
+      color: #ffffff;
+      padding: 1.35rem 1.25rem;
+      border-bottom: 4px solid var(--usm-gold);
+    }
+    .header-inner, main, footer { max-width: 960px; margin: 0 auto; }
+    .eyebrow {
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      margin: 0 0 0.35rem 0;
+    }
+    h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 0.45rem 0; color: #ffffff; }
+    .subtitle { margin: 0; font-size: 0.98rem; color: #edf2f7; }
+    main { padding: 1.35rem 1.25rem 2.25rem; }
+    section { margin-bottom: 1.6rem; }
+    h2 {
+      font-size: 1.25rem;
+      color: var(--usm-navy);
+      border-bottom: 2px solid var(--usm-gold);
+      padding-bottom: 0.25rem;
+      margin: 1.45rem 0 0.7rem;
+    }
+    h3 { font-size: 1.06rem; color: var(--usm-navy); margin: 1.05rem 0 0.45rem; }
+    p { margin: 0 0 0.8rem; overflow-wrap: break-word; }
+    ul, ol { margin: 0.45rem 0 0.9rem; padding-left: 1.4rem; }
+    li { margin-bottom: 0.4rem; overflow-wrap: break-word; }
+    a { color: #004488; text-decoration: underline; overflow-wrap: break-word; }
+    a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--usm-gold); outline-offset: 2px; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.7rem;
+      background: var(--usm-light);
+      border: 1px solid var(--border);
+      padding: 0.85rem 1rem;
+      border-radius: 4px;
+      margin-bottom: 1.1rem;
+    }
+    .meta-item p { margin: 0; }
+    .meta-item strong { color: var(--usm-navy); }
+    .callout {
+      background: var(--usm-light);
+      border-left: 4px solid var(--usm-navy);
+      padding: 0.85rem 1rem;
+      margin: 0.9rem 0;
+      border-radius: 0 4px 4px 0;
+    }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 0.65rem 0 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
+    caption {
+      text-align: left;
+      font-weight: 700;
+      color: var(--usm-navy);
+      background: var(--usm-light);
+      padding: 0.5rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th, td {
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+      overflow-wrap: break-word;
+    }
+    thead th { background: #e9eff6; color: var(--usm-navy); font-weight: 700; }
+    tbody th { font-weight: 600; color: var(--ink); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.25rem 2rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    @media print {
+      html, body { padding: 0; margin: 0; max-width: none; overflow: visible; }
+      header { padding: 0.85rem 1rem; }
+      main, footer { padding: 0.7rem 0; max-width: none; }
+      .table-wrap { overflow: visible; border: none; }
+      .skip-link { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header>
+    <div class="header-inner">
+      <p class="eyebrow">Flex Monitoring Team | University of Southern Maine (MRHRC) | February 2024 (Updated February 2026)</p>
+      <h1>Lessons Learned from Efforts to Support Financially Vulnerable Critical Access and Other Rural Hospitals</h1>
+      <p class="subtitle">John Gale, MS; Celia Jewell, RN, MPH; Karen Pearson, MLIS, MA (University of Southern Maine)</p>
+    </div>
+  </header>
+  <main id="main-content">
+    
+    <section aria-labelledby="c43-meta">
+      <h2 id="c43-meta">Report Overview and Scope Disclosure</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><p><strong>Authors (USM / MRHRC):</strong> John Gale, MS; Celia Jewell, RN, MPH; Karen Pearson, MLIS, MA</p></div>
+        <div class="meta-item"><p><strong>Publication Date:</strong> February 2024 (Updated February 2026; 23 Source Pages)</p></div>
+        <div class="meta-item"><p><strong>Consortium:</strong> Flex Monitoring Team (UMN, UNC-Chapel Hill, University of Southern Maine)</p></div>
+      </div>
+      <p class="callout"><strong>Structured Synthesis Edition Notice:</strong> This accessible edition synthesizes all core sections, historical demonstration models (1973 to present), rural hospital closure trends, and policy recommendations from the 23-page USM-authored report while preserving the complete original source PDF alongside. (Note: Page 1 of the original PDF contained an overlaid template text layer from a prior June 2021 report; this edition presents the clean February 2024 / Updated February 2026 text.)</p>
+      <p>This paper summarizes state and federal programs, demonstrations, and alternative models designed to support Critical Access Hospitals (CAHs) and other financially vulnerable rural hospitals, analyzes the structural trends driving waves of rural hospital closures, and offers actionable recommendations for stabilizing rural systems of care.</p>
+    </section>
+
+    <section aria-labelledby="c43-trends">
+      <h2 id="c43-trends">Six Structural Trends Impacting Critical Access and Rural Hospitals</h2>
+      <p>Since 2005 (as of September 1, 2023), <strong>199 rural hospitals have closed</strong> (101 complete closures, 10 Rural Emergency Hospital conversions, and 88 converted closures), and <strong>453 rural hospitals</strong> are estimated to be at risk of closure (more than 200 at immediate risk). Six core pressures drive this vulnerability:</p>
+      <ol>
+        <li><strong>Chronic Workforce Shortages:</strong> Post-pandemic shortages of physicians, registered nurses, and essential clinical staff across rural hospitals, clinics, nursing homes, and EMS.</li>
+        <li><strong>Ongoing Financial Vulnerability &amp; Payment Mismatch:</strong> Reliance on fee-for-service reimbursement fails to cover fixed rural costs and skews services away from high-value, low-margin primary care, behavioral health, and chronic care management; compounded by uncompensated care, non-expansion of Medicaid in 10 states, patient bypass, and high-deductible health plans.</li>
+        <li><strong>Declining Need for Inpatient Beds:</strong> Shift toward ambulatory surgery, hospital-at-home, and telehealth; by 2030, inpatient revenues are projected to be 35% lower than 2020 and inpatient bed demand 44% lower.</li>
+        <li><strong>Non-Hospital and Non-Traditional Competitors:</strong> Ambulatory surgery centers, urgent care clinics, technology firms, retail corporations, and pharmacy chains competing for commercially insured patients.</li>
+        <li><strong>Growth of Medicare Advantage and Value-Based Payment Models:</strong> 51% of eligible Medicare beneficiaries were enrolled in Medicare Advantage in 2023, bringing administrative and reporting burdens for low-volume rural facilities.</li>
+        <li><strong>Health Care Cost Containment Pressures:</strong> U.S. health spending reached 19.7% of GDP in 2020; rate caps and cost-shifting to households disproportionately strain low-volume rural hospitals with high fixed costs.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="c43-models">
+      <h2 id="c43-models">Historical and Emerging Policy Models Reviewed (1973 to Present)</h2>
+      
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: Rural hospital support models reviewed">
+        <table>
+          <caption>Summary of State and Federal Rural Hospital Support Models Analyzed in Report</caption>
+          <thead><tr><th scope="col">Model Category</th><th scope="col">Key Programs and Demonstrations</th><th scope="col">Core Policy Mechanism and Lessons</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Limited-Service Hospital Models</th><td>Montana Medical Assistance Facility (MAF), Essential Access Community Hospital / Rural Primary Care Hospital (EACH/RPCH), Medicare Rural Hospital Flexibility (Flex) Program &amp; CAH Designation</td><td>Stabilized small rural hospitals through right-sizing inpatient scope, cost-based Medicare reimbursement, and hospital networking.</td></tr>
+            <tr><th scope="row">Alternative Delivery Models</th><td>Colorado Community Clinic and Emergency Centers (CCEC), Kansas Primary Medical Center, Frontier Extended Stay Clinic (FESC), Rural Emergency Hospital (REH) designation</td><td>Preserved emergency and outpatient access without maintaining costly low-occupancy acute inpatient beds.</td></tr>
+            <tr><th scope="row">Value-Based &amp; Global Budget Payment Models</th><td>Maryland Global Budget Revenue (GBR), Pennsylvania Rural Health Model (PARHM), Vermont All-Payer ACO, Frontier Community Health Integration Program (FCHIP)</td><td>Decoupled rural hospital revenue from inpatient volume to reward population health, primary care, and fixed-cost stability.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="c43-recs">
+      <h2 id="c43-recs">Key Recommendations and Need for a New Rural Hospital Model</h2>
+      <ul>
+        <li>Align Medicare, Medicaid, and commercial payment methodologies to cover essential rural fixed standby capacity (emergency, primary, behavioral, and transitional care).</li>
+        <li>Support community-engaged strategic planning and flexible delivery models tailored to local demographics rather than one-size-fits-all inpatient requirements.</li>
+        <li>Invest in rural workforce pipelines, telehealth infrastructure, and technical assistance through State Flex Programs and regional health networks.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <p><strong>Accessibility Remediation Notice (Unsigned Working Draft):</strong> This accessible HTML edition and its companion PDF/UA-2 tagged document were produced for human assistive-technology review from the official <a href="https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Lessons_learned_from_efforts_to_support_vulnerable_CAHs_Updated.pdf">Flex Monitoring Team Report: Lessons Learned from Efforts to Support Vulnerable CAHs (PDF, 23 Pages)</a>. Published by the Flex Monitoring Team (University of Minnesota, University of North Carolina at Chapel Hill, and University of Southern Maine Catherine Cutler Institute / Maine Rural Health Research Center; <a href="https://www.flexmonitoring.org">Flex Monitoring Team Website</a>).</p>
+  </footer>
+</body>
+</html>

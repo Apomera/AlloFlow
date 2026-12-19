@@ -8927,8 +8927,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       }
     },
       h('style', null, _RK_W53_STYLE),
-      h('h4', { id: 'rk-offline-coach-title', style: { margin: '0 0 6px', fontSize: 18, fontWeight: 800, color: pal.ink } },
-        __alloT('stem.rocks.w53_coach_title', 'Offline Petrologist Claim-Evidence Coach')),
+      h('details', { 'data-rk-offline-coach-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', color: pal.ink } },
+          h('span', { id: 'rk-offline-coach-title', role: 'heading', 'aria-level': 4, style: { fontSize: 18, fontWeight: 800, color: pal.ink } },
+            __alloT('stem.rocks.w53_coach_title', 'Offline Petrologist Claim-Evidence Coach'))
+        ),
+        h('div', { style: { marginTop: 10 } },
       h('p', { style: { margin: '0 0 12px', fontSize: 13, lineHeight: 1.55, color: pal.muted } },
         __alloT('stem.rocks.w53_coach_intro', 'Works 100% offline with zero AI required. Choose a look-alike pair, make your claim, and justify it with diagnostic evidence.')),
       h('div', { role: 'group', 'aria-label': __alloT('stem.rocks.w53_coach_scenarios_aria', 'Diagnostic scenario selector'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 } },
@@ -9006,6 +9010,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('tbody', null, RK_COACH_SCENARIOS.map(function (sc) {
             return h('tr', { key: sc.id }, h('th', { scope: 'row' }, sc.title), h('td', null, sc.diagnosticTest));
           }))
+        )
+      )
         )
       )
     );
@@ -11559,17 +11565,21 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                   })
                 ),
                 (!isRocksAssess && !isRocksLocked) && React.createElement('div', { className: 'rk-starter-bar', role: 'group', 'aria-label': __alloT('stem.rocks.quick_starters_aria', 'Quick geology lab starters') },
-                  React.createElement('span', { className: 'rk-starter-label' }, __alloT('stem.rocks.quick_starters_label', 'Quick Stations:')),
-                  rocksStarters.map(function (stItem) {
-                    return React.createElement('button', {
-                      key: stItem.id,
-                      type: 'button',
-                      className: 'rk-starter-chip',
-                      'data-active': mode === stItem.id ? 'true' : 'false',
-                      'aria-pressed': mode === stItem.id ? 'true' : 'false',
-                      onClick: function () { upd('mode', stItem.id); }
-                    }, stItem.label);
-                  })
+                  React.createElement('details', { 'data-rk-quick-stations': 'true', style: { width: '100%' } },
+                    React.createElement('summary', { className: 'rk-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.rocks.quick_starters_label', 'Quick Stations:') + ' (' + rocksStarters.length + ')'),
+                    React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                      rocksStarters.map(function (stItem) {
+                        return React.createElement('button', {
+                          key: stItem.id,
+                          type: 'button',
+                          className: 'rk-starter-chip',
+                          'data-active': mode === stItem.id ? 'true' : 'false',
+                          'aria-pressed': mode === stItem.id ? 'true' : 'false',
+                          onClick: function () { upd('mode', stItem.id); }
+                        }, stItem.label);
+                      })
+                    )
+                  )
                 )
               );
             })(),

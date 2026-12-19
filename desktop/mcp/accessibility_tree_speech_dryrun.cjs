@@ -124,8 +124,12 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
   const tablesMissingCaption = [];
 
   const links = [];
+  const emptyLinks = [];
   const rawUrlLinks = [];
   const genericLinks = [];
+
+  const buttons = [];
+  const unlabeledButtons = [];
 
   const images = [];
   const badAltImages = [];
@@ -195,8 +199,12 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
       }
     } else if (role === 'link') {
       links.push(name);
-      if (/^https?:\/\//i.test(name)) rawUrlLinks.push(name.slice(0, 70));
+      if (!name) emptyLinks.push('(empty link)');
+      else if (/^https?:\/\//i.test(name)) rawUrlLinks.push(name.slice(0, 70));
       else if (/^(?:click here|here|read more|more|link|download)$/i.test(name)) genericLinks.push(name);
+    } else if (role === 'button') {
+      buttons.push(name);
+      if (!name) unlabeledButtons.push('(unnamed button)');
     } else if (role === 'image' || role === 'img') {
       images.push(name);
       if (name) {
@@ -246,7 +254,36 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
     addFinding('warn', 'tables', 'table-missing-caption', tablesMissingCaption.length + ' data table(s) have no accessible caption or aria-label.', tablesMissingCaption.slice(0, 5));
   }
 
-  // Link & image checks
+  // Link, button, landmark & image checks
+  if (emptyLinks.length) {
+    addFinding('fail', 'links', 'empty-link-name', emptyLinks.length + ' link(s) have no computed accessible name for screen readers.', emptyLinks.slice(0, 5));
+  }
+  if (unlabeledButtons.length) {
+    addFinding('fail', 'forms', 'unlabeled-button', unlabeledButtons.length + ' button(s) have no computed accessible name for screen readers.', unlabeledButtons.slice(0, 5));
+  }
+  if (landmarks.main === 0 && nodes.length >= 10 && headings.length >= 1) {
+    addFinding('warn', 'landmarks', 'missing-main-landmark', 'No <main> landmark found in the accessibility tree (screen-reader users cannot jump directly to primary content).');
+  }
+  if (landmarks.navigation.length >= 2) {
+    const navSeen = new Set();
+    let unnamedNavs = 0;
+    let dupNavs = 0;
+    for (const navName of landmarks.navigation) {
+      const normNav = navName.toLowerCase();
+      if (!normNav) unnamedNavs++;
+      else if (navSeen.has(normNav)) dupNavs++;
+      else navSeen.add(normNav);
+    }
+    if (unnamedNavs > 0 || dupNavs > 0) {
+      addFinding(
+        'warn',
+        'landmarks',
+        'unlabeled-multiple-nav-landmarks',
+        'Multiple navigation landmarks (' + landmarks.navigation.length + ') lack unique accessible names (add distinct aria-label attributes).',
+        landmarks.navigation.map((nm) => nm || '(unnamed nav)').slice(0, 5)
+      );
+    }
+  }
   if (rawUrlLinks.length) {
     addFinding('warn', 'links', 'raw-url-link-name', rawUrlLinks.length + ' link(s) announce raw http(s):// URLs to screen readers.', rawUrlLinks.slice(0, 5));
   }
@@ -298,8 +335,12 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
       headingSkips,
       dupConsecHeadings,
       mainLandmarks: landmarks.main,
+      navLandmarkCount: landmarks.navigation.length,
       linkCount: links.length,
+      emptyLinkCount: emptyLinks.length,
       rawUrlLinkCount: rawUrlLinks.length,
+      buttonCount: buttons.length,
+      unlabeledButtonCount: unlabeledButtons.length,
       imageCount: images.length,
       tableCount: tables.length,
       tablesMissingHeaders: tablesMissingHeaders.length,
@@ -326,10 +367,15 @@ function analyzeAccessibilityTree(axNodes, domHints = {}) {
  * `/StructTreeRoot` & AcroForm `/TU` dry run on real HTML (and optional PDF bytes/path).
  */
 async function _launchChromiumWithFallback(chromium) {
+  let privacyArgs = [];
+  try {
+    const core = require('./remediation_pdf_core.cjs');
+    if (core && Array.isArray(core.CHROMIUM_PRIVACY_ARGS)) privacyArgs = core.CHROMIUM_PRIVACY_ARGS.slice();
+  } catch (_) {}
   const attempts = [
-    { headless: true },
-    { headless: true, channel: 'chrome' },
-    { headless: true, channel: 'msedge' },
+    { headless: true, args: privacyArgs },
+    { headless: true, channel: 'chrome', args: privacyArgs },
+    { headless: true, channel: 'msedge', args: privacyArgs },
   ];
   let lastErr = null;
   for (const opts of attempts) {
@@ -346,8 +392,18 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
   const { chromium } = require('playwright');
   const root = assetsRoot || path.resolve(__dirname, '..', '..');
   const browser = await _launchChromiumWithFallback(chromium);
+  let context = null;
+  let pdfContext = null;
   try {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    // Isolate untrusted HTML with JS disabled, service workers blocked, and zero network egress.
+    context = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false, serviceWorkers: 'block' });
+    await context.route('**/*', (route) => {
+      const u = route.request().url();
+      if (u === 'about:blank' || /^data:(?:image\/(?:png|jpeg|jpg|gif|webp|avif)|font\/)/i.test(u)) {
+        return route.continue();
+      }
+      return route.abort('blockedbyclient');
+    });
     const page = await context.newPage();
     await page.setContent(String(html || '<!DOCTYPE html><html lang="en"><head><title>Empty</title></head><body></body></html>'), {
       waitUntil: 'load',
@@ -381,7 +437,15 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
       const pdfjsPath = findAsset(['runtime_assets/document/pdfjs-3.11.174/pdf.min.js', 'vendor/pdf.min.js']);
       const workerPath = findAsset(['runtime_assets/document/pdfjs-3.11.174/pdf.worker.min.js', 'vendor/pdf.worker.min.js']);
       if (pdfjsPath) {
-        const pdfPage = await context.newPage();
+        pdfContext = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true });
+        await pdfContext.route('**/*', (route) => {
+          const u = route.request().url();
+          if (u === 'about:blank' || /^data:application\/javascript;base64,/i.test(u)) {
+            return route.continue();
+          }
+          return route.abort('blockedbyclient');
+        });
+        const pdfPage = await pdfContext.newPage();
         await pdfPage.setContent('<!DOCTYPE html><html><head><meta charset="utf-8"></head><body></body></html>');
         await pdfPage.addScriptTag({ path: pdfjsPath });
         const workerUrl = workerPath ? 'data:application/javascript;base64,' + fs.readFileSync(workerPath).toString('base64') : '';
@@ -467,7 +531,9 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
 
     return report;
   } finally {
-    await browser.close();
+    if (pdfContext) await pdfContext.close().catch(() => {});
+    if (context) await context.close().catch(() => {});
+    await browser.close().catch(() => {});
   }
 }
 

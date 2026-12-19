@@ -137,4 +137,49 @@ describe('Multilingual Translation Accuracy Checker & Language Switcher Kit', ()
     // English source stays untouched
     expect(injectBilingualReviewEditor(srcHtml, { currentLang: 'en' })).toBe(srcHtml);
   });
+
+  it('recognizes Hebrew and Cyrillic scripts accurately and blocks XSS/script-breakout in switcher & bilingual editor', () => {
+    expect(getLanguageInfo('he')).toMatchObject({ dir: 'rtl', script: 'hebrew' });
+    expect(getLanguageInfo('uk')).toMatchObject({ dir: 'ltr', script: 'cyrillic' });
+
+    const heHtml = [
+      "<!DOCTYPE html><html lang='he' dir='rtl'><head><title>הודעה למשפחות</title></head><body>",
+      "<a class='skip-link' href='#main'>דלג לתוכן הראשי</a>",
+      "<main id='main'><h1>הודעת רישום למשפחות</h1>",
+      "<p>אנא הגישו את הטופס עד 26 באפריל 2027. דמי התוכנית הם $40 ואין לשלם במזומן. התקשרו 207-842-4658 או כתבו ל-info@portlandschools.org.</p>",
+      "<p>בקרו באתר <a href='https://www.portlandschools.org/enroll'>רישום לבתי הספר הציבוריים בפורטלנד</a>.</p>",
+      "<table><thead><tr><th>פריט</th><th>סכום</th></tr></thead><tbody><tr><td>דמי תוכנית</td><td>$40</td></tr></tbody></table>",
+      '</main></body></html>',
+    ].join('\n');
+    const heRep = checkTranslationAccuracy(srcHtml, heHtml, 'he');
+    expect(heRep.status).toBe('passed');
+    expect(heRep.failCount).toBe(0);
+    expect(heRep.metrics.scriptCoveragePct).toBeGreaterThanOrEqual(45);
+
+    // Unsafe switcher URLs and </script> breakout attempts must be blocked / escaped
+    const switched = injectLanguageSwitcherBar(srcHtml, {
+      currentLang: 'es',
+      availableLangs: [
+        { code: 'en', href: 'doc_en.html' },
+        { code: 'es', href: 'javascript:alert(1)' },
+        { code: 'ar', href: '../../etc/passwd' },
+      ],
+      pdfHref: 'data:text/html,<script>alert(1)</script>',
+    });
+    expect(switched).not.toContain('javascript:alert');
+    expect(switched).not.toContain('etc/passwd');
+    expect(switched).not.toContain('data:text/html');
+    expect(switched).toContain('href="doc_en.html"');
+
+    const editorHtml = injectBilingualReviewEditor(srcHtml, {
+      currentLang: 'fa',
+      sourceEnglishHref: 'javascript:alert(1)</script><script>evil()</script>',
+      docSlug: 'notice',
+    });
+    expect(editorHtml).not.toContain('javascript:alert(1)');
+    expect(editorHtml).not.toContain('<script>evil()</script>');
+    expect(editorHtml).toContain('accessible_en.html');
+    expect(editorHtml).toContain('math');
+    expect(editorHtml).toContain('\\u06F0-\\u06F9');
+  });
 });

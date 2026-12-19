@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_23",
+  "folder": "cutler_mrhrc_23",
+  "title": "Delivering Quality: Maternity Care Innovation in Critical Access Hospitals",
+  "shortTitle": "Flex Case Series: Maternity Care Innovation in CAHs (11 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 11,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Delivering-quality-maternity-care-innovation-in-CAHs.pdf",
+  "sourceLabel": "Flex Monitoring Team Case Series: Delivering Quality - Maternity Care Innovation in CAHs (February 2026, PDF, 11 Pages)",
+  "generatedAt": "2026-12-19T04:34:11.910Z",
+  "baseline": {
+    "bytes": 2227230,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 1026,
+    "passedRules": 1721,
+    "passedChecks": 4577
+  },
+  "remediated": {
+    "htmlBytes": 13830,
+    "pdfBytes": 124040,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 19237,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

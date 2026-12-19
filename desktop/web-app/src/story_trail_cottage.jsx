@@ -131,7 +131,14 @@ export function WordwrightCottagePanel({
       onExportResult,
     });
     ctrlRef.current = ctrl;
-    return () => { ctrlRef.current = null; };
+    return () => {
+      try {
+        if (typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.stopKokoroVoice === 'function') {
+          window.AlloPacketStoryTrail.stopKokoroVoice(window);
+        }
+      } catch (_) {}
+      ctrlRef.current = null;
+    };
   }, [ready, initialConfig, onRunComplete, onExportResult]);
 
   useEffect(() => {

@@ -10153,20 +10153,24 @@ const isArtLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     )
                   ),
                   !isArtLocked && React.createElement("div", { className: "art-starter-bar", role: "group", 'aria-label': __alloT('stem.artstudio.quick_launch_aria', 'Quick creative lab launchers') },
-                    React.createElement("span", { className: "art-starter-label" }, __alloT('stem.artstudio.quick_launch_label', 'Quick Launch:')),
-                    [
-                      { id: 'colorWheel', label: __alloT('stem.artstudio.quick_color', 'Color Wheel') },
-                      { id: 'watercolor', label: __alloT('stem.artstudio.quick_watercolor', 'Watercolor') },
-                      { id: 'pixel', label: __alloT('stem.artstudio.quick_pixel', 'Pixel Art') },
-                      { id: 'symmetry', label: __alloT('stem.artstudio.quick_symmetry', 'Symmetry') }
-                    ].map(function (ql) {
-                      return React.createElement("button", {
-                        key: ql.id,
-                        type: "button",
-                        className: "art-starter-chip",
-                        onClick: function () { beginStudioPath(ql.id, ql.label); }
-                      }, ql.label);
-                    })
+                    React.createElement("details", { 'data-art-quick-launch': 'true', style: { width: '100%' } },
+                      React.createElement("summary", { className: "art-starter-label", style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.artstudio.quick_launch_label', 'Quick Launch:') + ' (4)'),
+                      React.createElement("div", { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                        [
+                          { id: 'colorWheel', label: __alloT('stem.artstudio.quick_color', 'Color Wheel') },
+                          { id: 'watercolor', label: __alloT('stem.artstudio.quick_watercolor', 'Watercolor') },
+                          { id: 'pixel', label: __alloT('stem.artstudio.quick_pixel', 'Pixel Art') },
+                          { id: 'symmetry', label: __alloT('stem.artstudio.quick_symmetry', 'Symmetry') }
+                        ].map(function (ql) {
+                          return React.createElement("button", {
+                            key: ql.id,
+                            type: "button",
+                            className: "art-starter-chip",
+                            onClick: function () { beginStudioPath(ql.id, ql.label); }
+                          }, ql.label);
+                        })
+                      )
+                    )
                   )
                 )
               ),

@@ -11611,24 +11611,28 @@
             )
           ),
           h('div', { className: 'bl-preset-bar', role: 'group', 'aria-label': __alloT('stem.bridgelab.starter_bridge_presets', 'Starter bridge presets') },
-            h('span', { className: 'bl-preset-lbl' }, __alloT('stem.bridgelab.presets_label', 'Benchmarks')),
-            bridgeStarterPresets.map(function(preset) {
-              var isMatched = !bridgeChallengeLocked && d.tab === 'build' && d.trussStyle === preset.patch.trussStyle && d.span === preset.patch.span && d.materialId === preset.patch.materialId && d.loadMode === preset.patch.loadMode;
-              return h('button', {
-                key: preset.id,
-                type: 'button',
-                className: 'bl-preset-chip',
-                'aria-pressed': isMatched ? 'true' : 'false',
-                disabled: bridgeChallengeLocked,
-                title: bridgeChallengeLocked ? __alloT('stem.bridgelab.presets_locked_challenge', 'Finish or exit the active design challenge to load starter presets') : preset.label,
-                onClick: function() {
-                  if (bridgeChallengeLocked) return;
-                  playBridgeSound('click');
-                  upd(preset.patch);
-                  announceStatus(preset.label);
-                }
-              }, preset.label);
-            })
+            h('details', { 'data-bl-quick-presets': 'true', style: { width: '100%' } },
+              h('summary', { className: 'bl-preset-lbl', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.bridgelab.presets_label', 'Benchmarks') + ' (' + bridgeStarterPresets.length + ')'),
+              h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 6 } },
+                bridgeStarterPresets.map(function(preset) {
+                  var isMatched = !bridgeChallengeLocked && d.tab === 'build' && d.trussStyle === preset.patch.trussStyle && d.span === preset.patch.span && d.materialId === preset.patch.materialId && d.loadMode === preset.patch.loadMode;
+                  return h('button', {
+                    key: preset.id,
+                    type: 'button',
+                    className: 'bl-preset-chip',
+                    'aria-pressed': isMatched ? 'true' : 'false',
+                    disabled: bridgeChallengeLocked,
+                    title: bridgeChallengeLocked ? __alloT('stem.bridgelab.presets_locked_challenge', 'Finish or exit the active design challenge to load starter presets') : preset.label,
+                    onClick: function() {
+                      if (bridgeChallengeLocked) return;
+                      playBridgeSound('click');
+                      upd(preset.patch);
+                      announceStatus(preset.label);
+                    }
+                  }, preset.label);
+                })
+              )
+            )
           )
         ),
         h('section', { 'data-bridgelab-design-brief': 'true',

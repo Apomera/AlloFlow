@@ -30,6 +30,10 @@
   .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   main { padding: 26px 20px 48px; }
   section { margin-bottom: 36px; scroll-margin-top: 16px; }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+  .sec-head h2 { margin: 0; }
+  .back-top { display: inline-flex; align-items: center; text-decoration: none; font-size: 0.8rem; font-weight: 700; color: #0b2545; background: #ffffff; border: 1px solid #94a3b8; border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
+  .back-top:hover { background: #eff6ff; border-color: #005a8d; text-decoration: underline; }
   h2 { color: #0b2545; font-size: 1.4rem; border-left: 5px solid #005a8d; padding-left: 12px; margin: 0 0 10px; }
   h3 { color: #0b2545; font-size: 1.1rem; margin: 0 0 6px; line-height: 1.3; }
   p { margin: 0 0 12px; }
@@ -83,11 +87,17 @@
   footer code { background: #14365f; color: #fde68a; padding: 1px 5px; border-radius: 4px; }
   @media print {
     body { background: #ffffff; color: #000000; padding: 0; margin: 0; }
-    .skip-link, .hero-actions, nav.kit-bar { display: none !important; }
+    .skip-link, .hero-actions, nav.kit-bar, .back-top { display: none !important; }
     header.hero { background: #ffffff; color: #0b2545; border-bottom: 3px solid #0b2545; padding: 12px 0; }
     header.hero h1, header.hero p, .hero-kicker { color: #0b2545; }
     .doc-card, .notice, .kpi { break-inside: avoid; box-shadow: none; }
   }
+  .exec-audio { background: #eff6ff; border: 1px solid #93c5fd; border-left: 5px solid #005a8d; border-radius: 8px; padding: 14px 18px; margin-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .exec-audio-copy { flex: 1; min-width: min(100%, 260px); font-size: 0.91rem; color: #0b2545; }
+  .exec-audio audio { width: min(100%, 360px); max-width: 100%; height: 40px; }
+  .exec-transcript { flex-basis: 100%; margin-top: 2px; font-size: 0.86rem; color: #1e293b; border-top: 1px solid #bfdbfe; padding-top: 8px; }
+  .exec-transcript summary { cursor: pointer; font-weight: 700; color: #0b2545; }
+  .exec-transcript p { margin: 8px 0 0; line-height: 1.55; }
 </style>
 </head>
 <body>
@@ -95,18 +105,21 @@
 
 <nav class="kit-bar" aria-label="USM Accessibility Showcases">
   <div class="inner">
-      <a href="../usm-portfolio-2026-12/index.html">USM Executive Hub (314 Docs)</a>
+      <a href="../usm-portfolio-2026-12/index.html">USM Executive Hub (350 Docs)</a>
+      <a href="../usm-portfolio-2026-12/executive_analytics.html">Verification Brief &amp; Analytics</a>
+      <a href="../usm-portfolio-2026-12/stem_math_index.html">Master STEM Catalog (68 Docs)</a>
+    <a href="../usm-portfolio-2026-12/all_documents_index.html">All 350 Docs Directory</a>
       <a href="../usm-aiir-2026-12/index.html" aria-current="page">AIIR Lab &amp; CS/STEM (59 Docs)</a>
-      <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (50 Docs)</a>
-      <a href="../usm-operations-2026-12/index.html">Public Operations &amp; Transfer (205 Docs)</a>
+      <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (80 Docs)</a>
+      <a href="../usm-operations-2026-12/index.html">Public Operations &amp; Transfer (211 Docs)</a>
   </div>
 </nav>
 
-<header class="hero">
+<header id="top" class="hero">
   <div class="inner">
     <p class="hero-kicker">Prepared for Dr. Behrooz Mansouri, USM AIIR Lab &amp; USM Computer Science &middot; Open-Source AGPL-3.0 Preview &middot; Dec 2026</p>
     <h1>AlloFlow Accessibility Preview: 59 USM CS, Math, Dubyak Center &amp; AIIR Lab Documents</h1>
-    <p>Local-first PDF/UA-2 and WCAG 2.2 AA remediations of 59 publicly posted open-access documents: 37 of Dr. Behrooz Mansouri's own USM course slide decks (COS 160, COS 285, COS 457, Research Methods, Information Retrieval, and NLP), 13 USM CS/Math/Dubyak Center materials, 4 USM AIIR Lab NLP/SimpleText papers, and 5 Mathematical Information Retrieval / ARQMath benchmarks. Verified independently with local veraPDF 1.30.2 at <strong>124,533 &rarr; 0 failed PDF/UA-2 checks</strong> (<strong>3,821,459 checks passed</strong>), <strong>1,184 embedded MathML <code>/Formula /AF</code> streams</strong> (local Temml 0.14.1 + SRE 4.1.5), <strong>110 spotlight multi-format exports</strong>, <strong>0 axe-core violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
+    <p>Local-first PDF/UA-2 and WCAG 2.2 AA remediations of 59 publicly posted open-access documents: 37 of Dr. Behrooz Mansouri's own USM course slide decks (COS 160, COS 285, COS 457, Research Methods, Information Retrieval, and NLP), 13 USM CS/Math/Dubyak Center materials, 4 USM AIIR Lab NLP/SimpleText papers, and 5 Mathematical Information Retrieval / ARQMath benchmarks. Verified independently with local veraPDF 1.30.2 at <strong>124,533 &rarr; 0 failed PDF/UA-2 checks</strong> (<strong>3,822,682 checks passed</strong>), <strong>1,184 embedded MathML <code>/Formula /AF</code> streams</strong> (local Temml 0.14.1 + SRE 4.1.5), <strong>291 spotlight multi-format exports (100% [59/59] of all docs)</strong>, <strong>0 axe-core violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
     <nav class="hero-actions" aria-label="Document category navigation">
       <a class="btn hero-btn" href="#mansouri-courses">1. Dr. Mansouri's USM Courses (37)</a>
       <a class="btn hero-btn-ghost" href="#usm-cs-docs">2. USM CS, Math &amp; Dubyak (13)</a>
@@ -122,10 +135,19 @@
     <strong>Honest Verification Scope &amp; Unsigned Review Policy:</strong> Every package was built from publicly posted open-access PDFs and web pages (arXiv, CEUR-WS, RIT author mirror, and public USM Computer Science / Mathematics / Dubyak Center pages) with zero private or student data. Every deliverable arrives intentionally <strong>unsigned</strong> and held for human assistive-technology review. Automated checks (local veraPDF 1.30.2 PDF/UA-2, axe-core WCAG 2.2 AA, and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run) verify machine-checkable structure only and do not replace human review or constitute formal legal conformance certification. Honest scope notes: Doc 40 (USM CS Prerequisite Flowchart) captures the live USM webpage and raster PNG flowchart as an untagged print-to-PDF baseline because no native PDF exists on the department site; Doc 55 (<code>arXiv:2408.11646</code>) is clearly labeled as a <strong>Selected-Chapters Preview</strong> (Frontmatter + Chapters 1-2 of the 7-chapter monograph) with the complete original PDF preserved alongside.
   </div>
 
+  <section class="exec-audio" aria-label="USM AIIR Lab &amp; CS/STEM Showcase Audio Briefing">
+    <div class="exec-audio-copy"><strong>Listen: AIIR Lab &amp; CS/STEM Audio Briefing (1:45, 0.60 MiB)</strong><br>Narrated overview of all 59 CS, Math, Dubyak Center &amp; AIIR Lab docs (124,533 &rarr; 0 PDF/UA-2 failures, 3,822,682 passed, 1,184 MathML <code>/AF</code>, 100% multi-format). Local Piper TTS <code>en_US-amy-medium</code>.</div>
+    <audio controls preload="none" aria-label="USM AIIR Lab &amp; CS/STEM Showcase Audio Briefing (1:45)" src="./00_SHOWCASE_AUDIO_BRIEF.mp3"></audio>
+    <details class="exec-transcript">
+      <summary>Read verbatim transcript (1:45, WCAG 1.2.1)</summary>
+      <p>Welcome to Showcase 1: University of Southern Maine Computer Science, Mathematics, the Dubyak Center, and Dr. Behrooz Mansouri's AIIR Lab. This collection covers 59 publicly posted documents and 1,887 source pages, including 37 USM course slide decks covering COS 160, COS 285, COS 457, Research Methods, Information Retrieval, and Natural Language Processing, plus 13 department syllabi, forms, and prerequisite materials, and 9 open-access research papers and monographs. Local veraPDF 1.30.2 validation confirms 124,533 baseline PDF/UA-2 failures reduced to zero failed checks, with 3,822,682 passed checks. All 1,184 math equations are embedded as ISO 14289-2 MathML associated files with local Temml 0.14.1 rendering and SRE 4.1.5 ClearSpeak speech. This showcase achieves 100 percent multi-format coverage: all 59 documents include Word OMML, EPUB 3 MathML, Markdown, and Nemeth or Grade-1 Braille BRF drafts, totaling 291 spotlight exports and 14 hours 50 minutes of full-document Piper TTS narration across 55 documents, plus 4 clearly labeled audio summary excerpts for the longest monographs and proceedings. All files are unsigned drafts held for human assistive-technology and TVI Braille review.</p>
+    </details>
+  </section>
+
   <div class="kpi-row" role="region" aria-label="Independent verification highlights">
     <div class="kpi">
       <div class="kpi-val">124,533 &rarr; 0 Failed</div>
-      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across all 59 documents (3,821,459 checks passed; 59/59 compliant)</div>
+      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across all 59 documents (3,822,682 checks passed; 59/59 compliant)</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">1,184 MathML /AF</div>
@@ -136,17 +158,17 @@
       <div class="kpi-lbl">WCAG 2.2 AA axe-core and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run across all 59 docs and this page</div>
     </div>
     <div class="kpi">
-      <div class="kpi-val">110 Spotlight Exports</div>
-      <div class="kpi-lbl">Word (.docx), EPUB 3 MathML, Markdown, Nemeth .brf (+401 exact SRE equations across 8 STEM decks), and 6h 41m local Piper TTS MP3 (18 players) across 23 flagship docs</div>
+      <div class="kpi-val">291 Spotlight Exports</div>
+      <div class="kpi-lbl">100% (59/59) AIIR docs with Word, EPUB 3, Markdown, Nemeth/Grade-1 .brf, and 14h 50m full-doc MP3 (55) + 4 summary excerpts = 59/59 playable audio</div>
     </div>
   </div>
 
   <div class="notice">
-    <strong>Spotlight Multi-Format Exports (110 Files Across 23 Flagship Docs):</strong> Alongside PDF/UA-2 and WCAG 2.2 AA HTML, eighteen flagship STEM &amp; research documents (100% [9/9] of AIIR/MathIR/ARQMath papers, 10 math-dense USM CS/NLP/IR lecture decks, 3 syllabi, CS Prerequisite Flowchart, and the 53-formula Sage Math Cloud workshop guide) include full 5-format suites: native <strong>Word (<code>.docx</code>)</strong>, <strong>EPUB 3.0 MathML (<code>.epub</code>)</strong>, <strong>Accessible Markdown (<code>.md</code>)</strong>, <strong>Nemeth Code Math Braille (<code>.brf</code>)</strong> via local SRE 4.1.5 (incl. +401 exact Nemeth equation blocks added across 8 high-math decks with 0 SRE fallbacks), and <strong>6h 41m of full-document local Piper TTS MP3 audio</strong> across 18 audio players (<code>en_US-amy-medium</code> speaking ClearSpeak math). Five book-length &amp; ARQMath research papers add 4-format print/math/Braille suites. See the <a href="#nemeth-review">Nemeth Braille Review Guide</a> below for honest scope and TVI verification steps.
+    <strong>Spotlight Multi-Format Exports (291 Files Across 100% [59/59] of All Docs):</strong> Every single one of the 59 documents in this showcase (37 Dr. Mansouri USM CS/IR/NLP slide decks, 13 USM CS/Math/Dubyak docs, and 9 AIIR/MathIR/ARQMath research papers) now includes multi-format accessible exports: native <strong>Word (<code>.docx</code>)</strong>, <strong>EPUB 3.0 MathML (<code>.epub</code>)</strong>, <strong>Accessible Markdown (<code>.md</code>)</strong>, <strong>Nemeth / Grade-1 Braille (<code>.brf</code>)</strong> via local SRE 4.1.5 (with 0 SRE fallbacks), and <strong>14h 50m of full-document local Piper TTS MP3 audio (55 docs) plus 4 abstract/overview summary excerpts (59/59 playable audio)</strong> across 54 audio players (<code>en_US-amy-medium</code> speaking ClearSpeak math; 5 book-length/ARQMath papers provide 4-format print/math/Braille suites to stay well under Cloudflare's 25 MiB limit). Download the full 350-doc machine-readable verification dataset from the Executive Hub: <a href="../usm-portfolio-2026-12/usm_portfolio_audit_ledger.csv">Audit Ledger (CSV)</a> and <a href="../usm-portfolio-2026-12/usm_portfolio_manifest.json">Portfolio Manifest (JSON)</a>. See the <a href="#nemeth-review">Nemeth Braille Review Guide</a> below.
   </div>
 
   <section id="mansouri-courses" aria-labelledby="mansouri-courses-heading">
-    <h2 id="mansouri-courses-heading">1. Dr. Behrooz Mansouri's USM Course Materials (37 Slide Decks)</h2>
+    <div class="sec-head"><h2 id="mansouri-courses-heading">1. Dr. Behrooz Mansouri's USM Course Materials (37 Slide Decks)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
     <p class="section-intro">37 publicly posted USM Computer Science lecture slide decks authored by Dr. Behrooz Mansouri across COS 285 Data Structures (3), COS 160 Java (5), COS 457 Database Systems (2), Research Methods (2), Introduction to Information Retrieval (16), and Natural Language Processing (9), with raster equations reconstructed into native MathML /AF and ClearSpeak speech labels.</p>
     <div class="primary-grid">
       <article class="doc-card">
@@ -156,7 +178,7 @@
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2)</span><strong>1,256 failed (7 rules)</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (71,496 passed)</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (71,511 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible rebuild of Dr. Mansouri's 33-slide COS 285 introductory lecture with logical vs. physical data structures catalog, Fall 2023 schedule, grade weights, Java code blocks, and 4 MathML expressions.</p>
         <div class="alt-box">
@@ -188,7 +210,7 @@
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2)</span><strong>1,491 failed (7 rules)</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (53,343 passed)</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (53,358 passed)</strong></div>
         </div>
         <p class="doc-summary">Formula-rich rebuild of Dr. Mansouri's 42-slide algorithmic efficiency deck featuring 91 MathML /AF expressions (Big-O definitions, Binary Search log derivations, Sieve of Eratosthenes harmonic proof, Selection Sort complexity).</p>
         <div class="alt-box">
@@ -223,6 +245,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (21,964 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible rebuild of Dr. Mansouri's 19-slide GitHub and version-control tutorial for COS 285 Data Structures.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 285: Introduction to GitHub</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: COS 285: Introduction to GitHub</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 285: Introduction to GitHub</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_1/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: COS 285: Introduction to GitHub</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (7:25)<span class="sr-only">: COS 285: Introduction to GitHub</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 285: Introduction to GitHub">
+            <span class="audio-label">Full-document local Piper TTS (7:25, 2.55 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 285: Introduction to GitHub (7 minutes 25 seconds)" src="remediated_documents/usm_mansouri_cos285_w1_1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w1_1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 285: Introduction to GitHub (Fall 2023)</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w1_1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 285: Introduction to GitHub (Fall 2023)</span></a>
@@ -241,6 +277,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (41,034 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 29-slide introductory Java lecture covering compilers, Eclipse setup, and first Java programs.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 1: Java, Eclipse, Compilers, and Hello World</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (1)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 1: Java, Eclipse, Compilers, and Hello World</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 1: Java, Eclipse, Compilers, and Hello World</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_1/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (1 blocks)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 1: Java, Eclipse, Compilers, and Hello World</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (11:37)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 1: Java, Eclipse, Compilers, and Hello World</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 160: Structured Problem Solving (Java) - Lecture 1: Java, Eclipse, Compilers, and Hello World">
+            <span class="audio-label">Full-document local Piper TTS (11:37, 3.99 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 160: Structured Problem Solving (Java) - Lecture 1: Java, Eclipse, Compilers, and Hello World (11 minutes 37 seconds)" src="remediated_documents/usm_mansouri_cos285_w2_1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w2_1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 160 Lecture 1: Java, Eclipse, Compilers, and Hello World</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w2_1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 160 Lecture 1: Java, Eclipse, Compilers, and Hello World</span></a>
@@ -259,6 +309,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (31,182 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 29-slide Java lecture covering algorithmic thinking, basic application structure, and worked code examples.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 2: Algorithms, Basic Java Applications, and Example Programs</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (1)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 2: Algorithms, Basic Java Applications, and Example Programs</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 2: Algorithms, Basic Java Applications, and Example Programs</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_2/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (1 blocks)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 2: Algorithms, Basic Java Applications, and Example Programs</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (8:55)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 2: Algorithms, Basic Java Applications, and Example Programs</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 160: Structured Problem Solving (Java) - Lecture 2: Algorithms, Basic Java Applications, and Example Programs">
+            <span class="audio-label">Full-document local Piper TTS (8:55, 3.06 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 160: Structured Problem Solving (Java) - Lecture 2: Algorithms, Basic Java Applications, and Example Programs (8 minutes 55 seconds)" src="remediated_documents/usm_mansouri_cos285_w2_2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w2_2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 160 Lecture 2: Algorithms, Basic Java Applications, and Example Programs</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w2_2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 160 Lecture 2: Algorithms, Basic Java Applications, and Example Programs</span></a>
@@ -277,6 +341,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (39,449 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 28-slide Java lecture covering numeric primitives, scientific notation, constants, and arithmetic expressions.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_3/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_3/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (3)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_3/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_3/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (3 blocks)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_3/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (14:22)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants">
+            <span class="audio-label">Full-document local Piper TTS (14:22, 4.94 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 160: Structured Problem Solving (Java) - Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants (14 minutes 22 seconds)" src="remediated_documents/usm_mansouri_cos285_w2_3/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w2_3/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 160 Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w2_3/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 160 Lecture 3: Numbers in Java, Data Types, Scientific Notation, and Constants</span></a>
@@ -295,6 +373,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (46,078 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 39-slide Java lecture covering integer overflow, Boolean logic gates, relational operators, and character encoding.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_4/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_4/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (3)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_4/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_4/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (3 blocks)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_4/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (14:53)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 160: Structured Problem Solving (Java) - Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters">
+            <span class="audio-label">Full-document local Piper TTS (14:53, 5.11 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 160: Structured Problem Solving (Java) - Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters (14 minutes 53 seconds)" src="remediated_documents/usm_mansouri_cos285_w2_4/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w2_4/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 160 Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w2_4/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 160 Lecture 4: Integer Overflow, Booleans, Logic Gates, Relational Operators, and Characters</span></a>
@@ -313,6 +405,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (50,048 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 30-slide Java graphics lecture covering DrawingPanel coordinate systems and outlined shapes.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_5/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_5/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (2)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_5/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_5/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (2 blocks)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w2_5/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (17:49)<span class="sr-only">: COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes">
+            <span class="audio-label">Full-document local Piper TTS (17:49, 6.12 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 160: Structured Problem Solving (Java) - Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes (17 minutes 49 seconds)" src="remediated_documents/usm_mansouri_cos285_w2_5/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w2_5/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 160 Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w2_5/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 160 Lecture 5: Java Graphics, DrawingPanel, Coordinates, and Outlined Shapes</span></a>
@@ -331,6 +437,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (68,314 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 35-slide Database Systems introductory lecture covering DBMS architecture, data models, and transactions.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Database Systems: Session 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Database Systems: Session 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Database Systems: Session 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_2/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: Database Systems: Session 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (25:30)<span class="sr-only">: Database Systems: Session 1 - Introduction</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Database Systems: Session 1 - Introduction">
+            <span class="audio-label">Full-document local Piper TTS (25:30, 8.76 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Database Systems: Session 1 - Introduction (25 minutes 30 seconds)" src="remediated_documents/usm_mansouri_cos285_w1_2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w1_2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 457 Database Systems: Session 1, Introduction</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w1_2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 457 Database Systems: Session 1, Introduction</span></a>
@@ -349,6 +469,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (79,585 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 40-slide Database Systems lecture covering storage hierarchy, disk I/O, RAID, and buffer management.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_3/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Database Systems: Session 2 - Physical Storage Systems</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_3/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (3)<span class="sr-only">: Database Systems: Session 2 - Physical Storage Systems</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_3/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Database Systems: Session 2 - Physical Storage Systems</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_3/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (3 blocks)<span class="sr-only">: Database Systems: Session 2 - Physical Storage Systems</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_3/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (30:11)<span class="sr-only">: Database Systems: Session 2 - Physical Storage Systems</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Database Systems: Session 2 - Physical Storage Systems">
+            <span class="audio-label">Full-document local Piper TTS (30:11, 10.36 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Database Systems: Session 2 - Physical Storage Systems (30 minutes 11 seconds)" src="remediated_documents/usm_mansouri_cos285_w1_3/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w1_3/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 457 Database Systems: Session 2, Physical Storage Systems</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w1_3/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 457 Database Systems: Session 2, Physical Storage Systems</span></a>
@@ -367,6 +501,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (53,334 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 32-slide graduate Research Methods introduction covering scientific inquiry, literature review, and methodology.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_4/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Research Methods: Week 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_4/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Research Methods: Week 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_4/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Research Methods: Week 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_4/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: Research Methods: Week 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_4/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (19:40)<span class="sr-only">: Research Methods: Week 1 - Introduction</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Research Methods: Week 1 - Introduction">
+            <span class="audio-label">Full-document local Piper TTS (19:40, 6.75 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Research Methods: Week 1 - Introduction (19 minutes 40 seconds)" src="remediated_documents/usm_mansouri_cos285_w1_4/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w1_4/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Research Methods: Week 1, Introduction</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w1_4/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Research Methods: Week 1, Introduction</span></a>
@@ -385,6 +533,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (27,128 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 19-slide Research Methods deck covering advisor-student research meetings, progress reports, and lab workflow.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_5/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Research Methods: Week 2 - Research Meetings</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_5/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Research Methods: Week 2 - Research Meetings</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_5/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Research Methods: Week 2 - Research Meetings</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_5/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: Research Methods: Week 2 - Research Meetings</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_cos285_w1_5/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (10:18)<span class="sr-only">: Research Methods: Week 2 - Research Meetings</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Research Methods: Week 2 - Research Meetings">
+            <span class="audio-label">Full-document local Piper TTS (10:18, 3.54 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Research Methods: Week 2 - Research Meetings (10 minutes 18 seconds)" src="remediated_documents/usm_mansouri_cos285_w1_5/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_cos285_w1_5/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Research Methods: Week 2, Research Meetings</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_cos285_w1_5/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Research Methods: Week 2, Research Meetings</span></a>
@@ -403,6 +565,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (47,047 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 46-slide introductory IR lecture covering search architectures, information needs, and IR history.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: Session 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (4)<span class="sr-only">: Introduction to Information Retrieval: Session 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: Session 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_1/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (4 blocks)<span class="sr-only">: Introduction to Information Retrieval: Session 1 - Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (15:36)<span class="sr-only">: Introduction to Information Retrieval: Session 1 - Introduction</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: Session 1 - Introduction">
+            <span class="audio-label">Full-document local Piper TTS (15:36, 5.36 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: Session 1 - Introduction (15 minutes 36 seconds)" src="remediated_documents/usm_mansouri_ir_w1_1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_ir_w1_1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: Session 1, Introduction</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_ir_w1_1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: Session 1, Introduction</span></a>
@@ -421,6 +597,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (22,964 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 11-slide Python refresher deck for Information Retrieval scripting and text processing.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: Session 2 - Python Refresher</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (4)<span class="sr-only">: Introduction to Information Retrieval: Session 2 - Python Refresher</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: Session 2 - Python Refresher</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_2/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (4 blocks)<span class="sr-only">: Introduction to Information Retrieval: Session 2 - Python Refresher</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (7:27)<span class="sr-only">: Introduction to Information Retrieval: Session 2 - Python Refresher</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: Session 2 - Python Refresher">
+            <span class="audio-label">Full-document local Piper TTS (7:27, 2.56 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: Session 2 - Python Refresher (7 minutes 27 seconds)" src="remediated_documents/usm_mansouri_ir_w1_2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_ir_w1_2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: Session 2, Python Refresher</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_ir_w1_2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: Session 2, Python Refresher</span></a>
@@ -439,6 +629,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (30,852 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 50-slide Boolean Retrieval deck covering term-document incidence matrices, inverted indexes, and postings merge.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_3/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: Session 3 - Boolean Retrieval</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_3/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (12)<span class="sr-only">: Introduction to Information Retrieval: Session 3 - Boolean Retrieval</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_3/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: Session 3 - Boolean Retrieval</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_3/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (12 blocks)<span class="sr-only">: Introduction to Information Retrieval: Session 3 - Boolean Retrieval</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_3/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (10:02)<span class="sr-only">: Introduction to Information Retrieval: Session 3 - Boolean Retrieval</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: Session 3 - Boolean Retrieval">
+            <span class="audio-label">Full-document local Piper TTS (10:02, 3.44 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: Session 3 - Boolean Retrieval (10 minutes 2 seconds)" src="remediated_documents/usm_mansouri_ir_w1_3/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_ir_w1_3/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: Session 3, Boolean Retrieval</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_ir_w1_3/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: Session 3, Boolean Retrieval</span></a>
@@ -457,6 +661,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (31,468 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 56-slide lecture covering tokenization, stop words, normalization, lemmatization, and Porter stemming.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_4/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: Session 4 - Tokenization and Stemming</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_4/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (10)<span class="sr-only">: Introduction to Information Retrieval: Session 4 - Tokenization and Stemming</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_4/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: Session 4 - Tokenization and Stemming</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_4/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (10 blocks)<span class="sr-only">: Introduction to Information Retrieval: Session 4 - Tokenization and Stemming</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w1_4/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (9:42)<span class="sr-only">: Introduction to Information Retrieval: Session 4 - Tokenization and Stemming</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: Session 4 - Tokenization and Stemming">
+            <span class="audio-label">Full-document local Piper TTS (9:42, 3.33 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: Session 4 - Tokenization and Stemming (9 minutes 42 seconds)" src="remediated_documents/usm_mansouri_ir_w1_4/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_ir_w1_4/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: Session 4, Tokenization and Stemming</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_ir_w1_4/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: Session 4, Tokenization and Stemming</span></a>
@@ -539,6 +757,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (24,516 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 48-slide optional lecture on Huffman trees, prefix codes, entropy, and lossless index compression.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: (Optional) Huffman Coding</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (13)<span class="sr-only">: Introduction to Information Retrieval: (Optional) Huffman Coding</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: (Optional) Huffman Coding</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_2/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (13 blocks)<span class="sr-only">: Introduction to Information Retrieval: (Optional) Huffman Coding</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (8:02)<span class="sr-only">: Introduction to Information Retrieval: (Optional) Huffman Coding</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: (Optional) Huffman Coding">
+            <span class="audio-label">Full-document local Piper TTS (8:02, 2.76 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: (Optional) Huffman Coding (8 minutes 2 seconds)" src="remediated_documents/usm_mansouri_ir_w2_2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_ir_w2_2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: (Optional) Huffman Coding</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_ir_w2_2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: (Optional) Huffman Coding</span></a>
@@ -589,6 +821,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (12,298 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 17-slide lecture covering Cranfield methodology, TREC pooling, relevance judgments, and inter-annotator agreement.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_3/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: Session 9 - Constructing Test Collections</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_3/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (3)<span class="sr-only">: Introduction to Information Retrieval: Session 9 - Constructing Test Collections</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_3/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: Session 9 - Constructing Test Collections</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_3/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (3 blocks)<span class="sr-only">: Introduction to Information Retrieval: Session 9 - Constructing Test Collections</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w2_3/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (4:41)<span class="sr-only">: Introduction to Information Retrieval: Session 9 - Constructing Test Collections</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: Session 9 - Constructing Test Collections">
+            <span class="audio-label">Full-document local Piper TTS (4:41, 1.61 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: Session 9 - Constructing Test Collections (4 minutes 41 seconds)" src="remediated_documents/usm_mansouri_ir_w2_3/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_ir_w2_3/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: Session 9, Constructing Test Collections</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_ir_w2_3/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: Session 9, Constructing Test Collections</span></a>
@@ -671,6 +917,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (32,192 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 21-slide hands-on PyTerrier tutorial covering indexing pipelines, retrieval transformers, and declarative experiments.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (7)<span class="sr-only">: Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_1/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (7 blocks)<span class="sr-only">: Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (9:36)<span class="sr-only">: Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022)">
+            <span class="audio-label">Full-document local Piper TTS (9:36, 3.30 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: Session 13 - PyTerrier Tutorial (Fall 2022) (9 minutes 36 seconds)" src="remediated_documents/usm_mansouri_ir_w3_1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_ir_w3_1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: Session 13, PyTerrier Tutorial</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_ir_w3_1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: Session 13, PyTerrier Tutorial</span></a>
@@ -689,6 +949,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (36,349 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 52-slide Query Expansion deck covering Rocchio relevance feedback, pseudo-relevance feedback, and RM3.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: Session 14 - Query Expansion (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (18)<span class="sr-only">: Introduction to Information Retrieval: Session 14 - Query Expansion (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: Session 14 - Query Expansion (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_2/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (18 blocks)<span class="sr-only">: Introduction to Information Retrieval: Session 14 - Query Expansion (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (10:28)<span class="sr-only">: Introduction to Information Retrieval: Session 14 - Query Expansion (Fall 2022)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: Session 14 - Query Expansion (Fall 2022)">
+            <span class="audio-label">Full-document local Piper TTS (10:28, 3.60 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: Session 14 - Query Expansion (Fall 2022) (10 minutes 28 seconds)" src="remediated_documents/usm_mansouri_ir_w3_2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_ir_w3_2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: Session 14, Query Expansion</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_ir_w3_2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: Session 14, Query Expansion</span></a>
@@ -739,6 +1013,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (23,983 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 35-slide lecture covering neural re-ranking, rank fusion, and evaluation with the ranx library.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_4/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_4/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (17)<span class="sr-only">: Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_4/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_4/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (17 blocks)<span class="sr-only">: Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_ir_w3_4/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (7:12)<span class="sr-only">: Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022)">
+            <span class="audio-label">Full-document local Piper TTS (7:12, 2.47 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: Session 16 - Ranking and Ranx (Fall 2022) (7 minutes 12 seconds)" src="remediated_documents/usm_mansouri_ir_w3_4/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_ir_w3_4/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: Session 16, Ranking and Ranx</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_ir_w3_4/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: Session 16, Ranking and Ranx</span></a>
@@ -757,6 +1045,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (56,921 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 58-slide MathIR seminar covering SLT/OPT trees, NTCIR vs. ARQMath benchmarks, MathAMR RoBERTa, and 29 Learning-to-Rank features.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_course_doc3/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Introduction to Information Retrieval: Session 23, Math Information Retrieval</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_course_doc3/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (21)<span class="sr-only">: Introduction to Information Retrieval: Session 23, Math Information Retrieval</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_course_doc3/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Introduction to Information Retrieval: Session 23, Math Information Retrieval</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_course_doc3/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (21 blocks)<span class="sr-only">: Introduction to Information Retrieval: Session 23, Math Information Retrieval</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_course_doc3/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (18:27)<span class="sr-only">: Introduction to Information Retrieval: Session 23, Math Information Retrieval</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Introduction to Information Retrieval: Session 23, Math Information Retrieval">
+            <span class="audio-label">Full-document local Piper TTS (18:27, 6.34 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Introduction to Information Retrieval: Session 23, Math Information Retrieval (18 minutes 27 seconds)" src="remediated_documents/usm_mansouri_course_doc3/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_course_doc3/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Introduction to Information Retrieval: Session 23, Math Information Retrieval</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_course_doc3/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Introduction to Information Retrieval: Session 23, Math Information Retrieval</span></a>
@@ -775,6 +1077,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (33,312 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 55-slide introductory NLP lecture covering linguistic ambiguity, core NLP tasks, and modern neural language models.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Natural Language Processing: Session 1, Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (3)<span class="sr-only">: Natural Language Processing: Session 1, Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Natural Language Processing: Session 1, Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_1/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (3 blocks)<span class="sr-only">: Natural Language Processing: Session 1, Introduction</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (10:38)<span class="sr-only">: Natural Language Processing: Session 1, Introduction</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Natural Language Processing: Session 1, Introduction">
+            <span class="audio-label">Full-document local Piper TTS (10:38, 3.65 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Natural Language Processing: Session 1, Introduction (10 minutes 38 seconds)" src="remediated_documents/usm_mansouri_nlp_w1_1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_nlp_w1_1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Natural Language Processing: Session 1, Introduction</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_nlp_w1_1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Natural Language Processing: Session 1, Introduction</span></a>
@@ -793,6 +1109,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (14,022 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 13-slide Python refresher for NLP string manipulation, data structures, and corpus handling.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Natural Language Processing: Session 2, Python Refresher</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (2)<span class="sr-only">: Natural Language Processing: Session 2, Python Refresher</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Natural Language Processing: Session 2, Python Refresher</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_2/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (2 blocks)<span class="sr-only">: Natural Language Processing: Session 2, Python Refresher</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (4:55)<span class="sr-only">: Natural Language Processing: Session 2, Python Refresher</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Natural Language Processing: Session 2, Python Refresher">
+            <span class="audio-label">Full-document local Piper TTS (4:55, 1.69 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Natural Language Processing: Session 2, Python Refresher (4 minutes 55 seconds)" src="remediated_documents/usm_mansouri_nlp_w1_2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_nlp_w1_2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Natural Language Processing: Session 2, Python Refresher</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_nlp_w1_2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Natural Language Processing: Session 2, Python Refresher</span></a>
@@ -811,6 +1141,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (30,421 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 39-slide NLP regular expressions lecture covering pattern matching, character classes, ELIZA, and finite-state syntax.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_3/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Natural Language Processing: Session 3, Regular Expressions</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_3/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (22)<span class="sr-only">: Natural Language Processing: Session 3, Regular Expressions</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_3/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Natural Language Processing: Session 3, Regular Expressions</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_3/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (22 blocks)<span class="sr-only">: Natural Language Processing: Session 3, Regular Expressions</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_3/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (7:58)<span class="sr-only">: Natural Language Processing: Session 3, Regular Expressions</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Natural Language Processing: Session 3, Regular Expressions">
+            <span class="audio-label">Full-document local Piper TTS (7:58, 2.73 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Natural Language Processing: Session 3, Regular Expressions (7 minutes 58 seconds)" src="remediated_documents/usm_mansouri_nlp_w1_3/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_nlp_w1_3/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Natural Language Processing: Session 3, Regular Expressions</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_nlp_w1_3/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Natural Language Processing: Session 3, Regular Expressions</span></a>
@@ -829,6 +1173,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (37,912 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 63-slide NLP lecture covering Byte-Pair Encoding, subword tokenization, normalization, and minimum edit distance.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_4/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Natural Language Processing: Session 4, Tokenization and Stemming</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_4/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (13)<span class="sr-only">: Natural Language Processing: Session 4, Tokenization and Stemming</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_4/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Natural Language Processing: Session 4, Tokenization and Stemming</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_4/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (13 blocks)<span class="sr-only">: Natural Language Processing: Session 4, Tokenization and Stemming</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w1_4/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (9:12)<span class="sr-only">: Natural Language Processing: Session 4, Tokenization and Stemming</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Natural Language Processing: Session 4, Tokenization and Stemming">
+            <span class="audio-label">Full-document local Piper TTS (9:12, 3.16 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Natural Language Processing: Session 4, Tokenization and Stemming (9 minutes 12 seconds)" src="remediated_documents/usm_mansouri_nlp_w1_4/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_nlp_w1_4/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Natural Language Processing: Session 4, Tokenization and Stemming</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_nlp_w1_4/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Natural Language Processing: Session 4, Tokenization and Stemming</span></a>
@@ -847,6 +1205,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (37,422 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 44-slide NLP language modeling deck covering Markov assumptions, perplexity, and Laplace/Kneser-Ney smoothing.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Natural Language Processing: Session 5 - N-gram and Language Models</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (18)<span class="sr-only">: Natural Language Processing: Session 5 - N-gram and Language Models</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Natural Language Processing: Session 5 - N-gram and Language Models</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_1/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (18 blocks)<span class="sr-only">: Natural Language Processing: Session 5 - N-gram and Language Models</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (12:57)<span class="sr-only">: Natural Language Processing: Session 5 - N-gram and Language Models</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Natural Language Processing: Session 5 - N-gram and Language Models">
+            <span class="audio-label">Full-document local Piper TTS (12:57, 4.45 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Natural Language Processing: Session 5 - N-gram and Language Models (12 minutes 57 seconds)" src="remediated_documents/usm_mansouri_nlp_w2_1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_nlp_w2_1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Natural Language Processing: Session 5, N-gram and Language Models</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_nlp_w2_1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Natural Language Processing: Session 5, N-gram and Language Models</span></a>
@@ -865,6 +1237,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (28,891 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 51-slide deck covering Naive Bayes text classification, bag-of-words features, log-space probabilities, and sentiment analysis.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Natural Language Processing: Session 6 - Naive Bayes and Sentiment Classification</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (19)<span class="sr-only">: Natural Language Processing: Session 6 - Naive Bayes and Sentiment Classification</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Natural Language Processing: Session 6 - Naive Bayes and Sentiment Classification</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_2/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (19 blocks)<span class="sr-only">: Natural Language Processing: Session 6 - Naive Bayes and Sentiment Classification</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (9:53)<span class="sr-only">: Natural Language Processing: Session 6 - Naive Bayes and Sentiment Classification</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Natural Language Processing: Session 6 - Naive Bayes and Sentiment Classification">
+            <span class="audio-label">Full-document local Piper TTS (9:53, 3.39 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Natural Language Processing: Session 6 - Naive Bayes and Sentiment Classification (9 minutes 53 seconds)" src="remediated_documents/usm_mansouri_nlp_w2_2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_nlp_w2_2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Natural Language Processing: Session 6, Naive Bayes and Sentiment Classification</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_nlp_w2_2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Natural Language Processing: Session 6, Naive Bayes and Sentiment Classification</span></a>
@@ -915,6 +1301,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (33,357 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 49-slide Vector Semantics lecture covering distributional embeddings, PPMI, cosine similarity, and word2vec.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_3/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Natural Language Processing: Session 8 - Vector Semantics</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_3/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (15)<span class="sr-only">: Natural Language Processing: Session 8 - Vector Semantics</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_3/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Natural Language Processing: Session 8 - Vector Semantics</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_3/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (15 blocks)<span class="sr-only">: Natural Language Processing: Session 8 - Vector Semantics</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_3/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (10:46)<span class="sr-only">: Natural Language Processing: Session 8 - Vector Semantics</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Natural Language Processing: Session 8 - Vector Semantics">
+            <span class="audio-label">Full-document local Piper TTS (10:46, 3.70 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Natural Language Processing: Session 8 - Vector Semantics (10 minutes 46 seconds)" src="remediated_documents/usm_mansouri_nlp_w2_3/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_nlp_w2_3/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Natural Language Processing: Session 8, Vector Semantics</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_nlp_w2_3/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Natural Language Processing: Session 8, Vector Semantics</span></a>
@@ -933,6 +1333,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (28,463 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 48-slide Neural Networks for NLP lecture covering feedforward layers, activation functions, backpropagation, and computation graphs.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_4/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Natural Language Processing: Session 9 - Neural Networks</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_4/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (16)<span class="sr-only">: Natural Language Processing: Session 9 - Neural Networks</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_4/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Natural Language Processing: Session 9 - Neural Networks</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_4/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (16 blocks)<span class="sr-only">: Natural Language Processing: Session 9 - Neural Networks</span></a>
+            <a class="btn alt" href="remediated_documents/usm_mansouri_nlp_w2_4/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (9:21)<span class="sr-only">: Natural Language Processing: Session 9 - Neural Networks</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Natural Language Processing: Session 9 - Neural Networks">
+            <span class="audio-label">Full-document local Piper TTS (9:21, 3.21 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Natural Language Processing: Session 9 - Neural Networks (9 minutes 21 seconds)" src="remediated_documents/usm_mansouri_nlp_w2_4/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_mansouri_nlp_w2_4/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Natural Language Processing: Session 9, Neural Networks</span></a>
           <a class="btn" href="remediated_documents/usm_mansouri_nlp_w2_4/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Natural Language Processing: Session 9, Neural Networks</span></a>
@@ -944,7 +1358,7 @@
   </section>
 
   <section id="usm-cs-docs" aria-labelledby="usm-cs-heading">
-    <h2 id="usm-cs-heading">2. USM Computer Science, Mathematics &amp; Dubyak Center Materials (13 Documents)</h2>
+    <div class="sec-head"><h2 id="usm-cs-heading">2. USM Computer Science, Mathematics &amp; Dubyak Center Materials (13 Documents)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
     <p class="section-intro">Publicly posted USM Department of Computer Science, Mathematics, and Dubyak Center materials including the SMAIDS conference schedule, prerequisite flowchart, M.S. Thesis Defense Form, Cybersecurity Pathway, 8 course syllabi, and the Sage Math Cloud collegiate math guide.</p>
     <div class="primary-grid">
       <article class="doc-card">
@@ -957,6 +1371,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (27,194 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible program schedule featuring Dr. Mansouri's Dubyak Center talk and 10 student/faculty posters (including AIIR Lab's MathMex Theorems) with alt-text descriptions for all 4 sponsor logos.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_stem_math_doc1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Southern Maine AI and Digital Science Conference (SMAIDS) Final Schedule</span></a>
+            <a class="btn alt" href="remediated_documents/usm_stem_math_doc1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Southern Maine AI and Digital Science Conference (SMAIDS) Final Schedule</span></a>
+            <a class="btn alt" href="remediated_documents/usm_stem_math_doc1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Southern Maine AI and Digital Science Conference (SMAIDS) Final Schedule</span></a>
+            <a class="btn alt" href="remediated_documents/usm_stem_math_doc1/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: Southern Maine AI and Digital Science Conference (SMAIDS) Final Schedule</span></a>
+            <a class="btn alt" href="remediated_documents/usm_stem_math_doc1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (7:34)<span class="sr-only">: Southern Maine AI and Digital Science Conference (SMAIDS) Final Schedule</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Southern Maine AI and Digital Science Conference (SMAIDS) Final Schedule">
+            <span class="audio-label">Full-document local Piper TTS (7:34, 2.60 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Southern Maine AI and Digital Science Conference (SMAIDS) Final Schedule (7 minutes 34 seconds)" src="remediated_documents/usm_stem_math_doc1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_stem_math_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: Southern Maine AI &amp; Digital Science Conference (SMAIDS) Final Schedule</span></a>
           <a class="btn" href="remediated_documents/usm_stem_math_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: Southern Maine AI &amp; Digital Science Conference (SMAIDS) Final Schedule</span></a>
@@ -1040,6 +1468,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (20,637 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible rebuild of USM's official 3-page Master's Thesis Defense Form replacing visual underscore blanks and broken word spacing with 6 scoped HTML/PDF tables.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_doc_extra1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: Master's Thesis Defense Form - USM Department of Computer Science</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_doc_extra1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 (.epub)<span class="sr-only">: Master's Thesis Defense Form - USM Department of Computer Science</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_doc_extra1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Master's Thesis Defense Form - USM Department of Computer Science</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_doc_extra1/09_BRAILLE_DRAFT.brf">Braille .brf<span class="sr-only">: Master's Thesis Defense Form - USM Department of Computer Science</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_doc_extra1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (4:40)<span class="sr-only">: Master's Thesis Defense Form - USM Department of Computer Science</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: Master's Thesis Defense Form - USM Department of Computer Science">
+            <span class="audio-label">Full-document local Piper TTS (4:40, 1.60 MiB, en_US-amy-medium):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: Master's Thesis Defense Form - USM Department of Computer Science (4 minutes 40 seconds)" src="remediated_documents/usm_cs_dept_doc_extra1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_cs_dept_doc_extra1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: USM Department of Computer Science: Master's Thesis Defense Form</span></a>
           <a class="btn" href="remediated_documents/usm_cs_dept_doc_extra1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: USM Department of Computer Science: Master's Thesis Defense Form</span></a>
@@ -1122,6 +1564,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (56,772 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 9-page undergraduate/graduate capstone syllabus with 3 scoped tables, Bulldog AI evaluation and AI citation policies, 2 MathML /AF expressions, and linked contacts.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_extra/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 420/520: Object-Oriented Design (Spring 2025 Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_extra/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (2)<span class="sr-only">: COS 420/520: Object-Oriented Design (Spring 2025 Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_extra/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 420/520: Object-Oriented Design (Spring 2025 Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_extra/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (2 blocks)<span class="sr-only">: COS 420/520: Object-Oriented Design (Spring 2025 Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_dept_extra/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (19:10)<span class="sr-only">: COS 420/520: Object-Oriented Design (Spring 2025 Syllabus)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 420/520: Object-Oriented Design (Spring 2025 Syllabus)">
+            <span class="audio-label">Full-document local Piper TTS (19:10, 6.58 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 420/520: Object-Oriented Design (Spring 2025 Syllabus) (19 minutes 10 seconds)" src="remediated_documents/usm_cs_dept_extra/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_cs_dept_extra/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 420/520: Object-Oriented Design (Spring 2025 Syllabus)</span></a>
           <a class="btn" href="remediated_documents/usm_cs_dept_extra/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 420/520: Object-Oriented Design (Spring 2025 Syllabus)</span></a>
@@ -1140,6 +1596,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (60,025 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 14-page C programming syllabus structured into 5 semantic sections, 3 scoped tables, linked phone numbers, 2 MathML /AF expressions, and an accessible Hub link.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_cs_cos199_c_syllabus/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 199: Introduction to Programming in C (Fall 2025 Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_cos199_c_syllabus/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (2)<span class="sr-only">: COS 199: Introduction to Programming in C (Fall 2025 Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_cos199_c_syllabus/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 199: Introduction to Programming in C (Fall 2025 Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_cos199_c_syllabus/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (2 blocks)<span class="sr-only">: COS 199: Introduction to Programming in C (Fall 2025 Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_cos199_c_syllabus/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (20:36)<span class="sr-only">: COS 199: Introduction to Programming in C (Fall 2025 Syllabus)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 199: Introduction to Programming in C (Fall 2025 Syllabus)">
+            <span class="audio-label">Full-document local Piper TTS (20:36, 7.07 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 199: Introduction to Programming in C (Fall 2025 Syllabus) (20 minutes 36 seconds)" src="remediated_documents/usm_cs_cos199_c_syllabus/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_cs_cos199_c_syllabus/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 199: Introduction to Programming in C (Fall 2025 Syllabus)</span></a>
           <a class="btn" href="remediated_documents/usm_cs_cos199_c_syllabus/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 199: Introduction to Programming in C (Fall 2025 Syllabus)</span></a>
@@ -1158,6 +1628,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (53,783 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 12-page Game Software Development syllabus with 3 scoped tables, linked phone numbers, 2 MathML /AF expressions, and an accessible Hub link.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_cs_cos212_game_syllabus/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 212: Game Software Development (Course Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_cos212_game_syllabus/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (2)<span class="sr-only">: COS 212: Game Software Development (Course Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_cos212_game_syllabus/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 212: Game Software Development (Course Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_cos212_game_syllabus/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (2 blocks)<span class="sr-only">: COS 212: Game Software Development (Course Syllabus)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_cos212_game_syllabus/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (16:29)<span class="sr-only">: COS 212: Game Software Development (Course Syllabus)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 212: Game Software Development (Course Syllabus)">
+            <span class="audio-label">Full-document local Piper TTS (16:29, 5.66 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 212: Game Software Development (Course Syllabus) (16 minutes 29 seconds)" src="remediated_documents/usm_cs_cos212_game_syllabus/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_cs_cos212_game_syllabus/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 212: Game Software Development (Course Syllabus)</span></a>
           <a class="btn" href="remediated_documents/usm_cs_cos212_game_syllabus/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 212: Game Software Development (Course Syllabus)</span></a>
@@ -1176,6 +1660,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (13,469 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible rebuild of USM's Cybersecurity Pathway overview repairing missing word spacing across the source PDF, structured into 4 sections, 2 scoped tables, and 2 MathML /AF expressions.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: USM Cybersecurity Pathway Overview (Information Technology Career Cluster)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (2)<span class="sr-only">: USM Cybersecurity Pathway Overview (Information Technology Career Cluster)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: USM Cybersecurity Pathway Overview (Information Technology Career Cluster)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc1/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (2 blocks)<span class="sr-only">: USM Cybersecurity Pathway Overview (Information Technology Career Cluster)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (3:26)<span class="sr-only">: USM Cybersecurity Pathway Overview (Information Technology Career Cluster)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: USM Cybersecurity Pathway Overview (Information Technology Career Cluster)">
+            <span class="audio-label">Full-document local Piper TTS (3:26, 1.18 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: USM Cybersecurity Pathway Overview (Information Technology Career Cluster) (3 minutes 26 seconds)" src="remediated_documents/usm_cs_program_doc1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_cs_program_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: USM Cybersecurity Pathway Overview (IT Career Cluster)</span></a>
           <a class="btn" href="remediated_documents/usm_cs_program_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: USM Cybersecurity Pathway Overview (IT Career Cluster)</span></a>
@@ -1194,6 +1692,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (31,701 passed)</strong></div>
         </div>
         <p class="doc-summary">Cross-listed undergraduate/graduate Scientific Computing syllabus replacing dot-leader visual tables with 2 scoped tables, formatted Julia code blocks, linked phone numbers, and 1 MathML /AF expression.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc2/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: USM Department of Computer Science: COS 374/574 Scientific Computing Syllabus (Spring 2024)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc2/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (1)<span class="sr-only">: USM Department of Computer Science: COS 374/574 Scientific Computing Syllabus (Spring 2024)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc2/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: USM Department of Computer Science: COS 374/574 Scientific Computing Syllabus (Spring 2024)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc2/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (1 blocks)<span class="sr-only">: USM Department of Computer Science: COS 374/574 Scientific Computing Syllabus (Spring 2024)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_cs_program_doc2/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (10:42)<span class="sr-only">: USM Department of Computer Science: COS 374/574 Scientific Computing Syllabus (Spring 2024)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: USM Department of Computer Science: COS 374/574 Scientific Computing Syllabus (Spring 2024)">
+            <span class="audio-label">Full-document local Piper TTS (10:42, 3.67 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: USM Department of Computer Science: COS 374/574 Scientific Computing Syllabus (Spring 2024) (10 minutes 42 seconds)" src="remediated_documents/usm_cs_program_doc2/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_cs_program_doc2/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 374/574: Scientific Computing Syllabus (Spring 2024)</span></a>
           <a class="btn" href="remediated_documents/usm_cs_program_doc2/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 374/574: Scientific Computing Syllabus (Spring 2024)</span></a>
@@ -1212,6 +1724,20 @@
           <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (43,570 passed)</strong></div>
         </div>
         <p class="doc-summary">Complete 4-page Discrete Mathematics II syllabus with 3 scoped tables, linked phone contacts, 2 MathML /AF expressions, and an accessible Hub link replacing an untagged QR code.</p>
+        <div class="alt-box">
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
+          <div class="alt-links">
+            <a class="btn alt" href="remediated_documents/usm_math_dept_doc1/06_ACCESSIBLE_WORD_OMML.docx">Word (.docx)<span class="sr-only">: COS 280: Discrete Mathematics II Syllabus (Fall 2024)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_math_dept_doc1/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (2)<span class="sr-only">: COS 280: Discrete Mathematics II Syllabus (Fall 2024)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_math_dept_doc1/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: COS 280: Discrete Mathematics II Syllabus (Fall 2024)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_math_dept_doc1/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (2 blocks)<span class="sr-only">: COS 280: Discrete Mathematics II Syllabus (Fall 2024)</span></a>
+            <a class="btn alt" href="remediated_documents/usm_math_dept_doc1/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (12:37)<span class="sr-only">: COS 280: Discrete Mathematics II Syllabus (Fall 2024)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: COS 280: Discrete Mathematics II Syllabus (Fall 2024)">
+            <span class="audio-label">Full-document local Piper TTS (12:37, 4.33 MiB, ClearSpeak math):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: COS 280: Discrete Mathematics II Syllabus (Fall 2024) (12 minutes 37 seconds)" src="remediated_documents/usm_math_dept_doc1/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
+          </div>
+        </div>
         <div class="btn-row">
           <a class="btn primary" href="remediated_documents/usm_math_dept_doc1/03_VALIDATION_SUMMARY.html">Check Report<span class="sr-only">: COS 280: Discrete Mathematics II Syllabus (Fall 2024)</span></a>
           <a class="btn" href="remediated_documents/usm_math_dept_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf">PDF/UA-2<span class="sr-only">: COS 280: Discrete Mathematics II Syllabus (Fall 2024)</span></a>
@@ -1255,7 +1781,7 @@
   </section>
 
   <section id="aiir-nlp-docs" aria-labelledby="aiir-nlp-heading">
-    <h2 id="aiir-nlp-heading">3. USM AIIR Lab &amp; NLP / Text Simplification Research (4 Papers)</h2>
+    <div class="sec-head"><h2 id="aiir-nlp-heading">3. USM AIIR Lab &amp; NLP / Text Simplification Research (4 Papers)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
     <p class="section-intro">Recent open-access papers from Dr. Behrooz Mansouri and USM's AIIR Lab covering Abstract Meaning Representation, CLEF SimpleText (2024 and 2025), and Legal Information Retrieval.</p>
     <div class="primary-grid">
       <article class="doc-card">
@@ -1269,12 +1795,17 @@
         </div>
         <p class="doc-summary">Complete accessible survey with all 8 sections, 3 regular scoped tables, 10 labeled figure regions, 18 MathML /AF expressions, and all 125 linked bibliography entries with descriptive link labels.</p>
                 <div class="alt-box">
-          <div class="alt-box-title">Spotlight Alternative Formats (4 Files)</div>
+          <div class="alt-box-title">Spotlight Alternative Formats (4 Files + Summary Audio Excerpt)</div>
           <div class="alt-links">
             <a class="btn alt" href="remediated_documents/mansouri_amr_survey/06_ACCESSIBLE_WORD_OMML.docx">Word OMML (18 eq)<span class="sr-only">: Survey of Abstract Meaning Representation: Then, Now, Future</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_amr_survey/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (18)<span class="sr-only">: Survey of Abstract Meaning Representation: Then, Now, Future</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_amr_survey/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Survey of Abstract Meaning Representation: Then, Now, Future</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_amr_survey/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (18 blocks)<span class="sr-only">: Survey of Abstract Meaning Representation: Then, Now, Future</span></a>
+            <a class="btn alt" href="remediated_documents/mansouri_amr_survey/10_AUDIO_SUMMARY_EXCERPT_PIPER_TTS.mp3">Summary Audio (4:44)<span class="sr-only">: Survey of Abstract Meaning Representation: Then, Now, Future (abstract and overview excerpt)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio summary excerpt player: Survey of Abstract Meaning Representation: Then, Now, Future">
+            <span class="audio-label">Audio summary excerpt, abstract &amp; overview (4:44, 1.62 MiB, local Piper TTS; full narration exceeds 22 MiB cap):</span>
+            <audio controls preload="none" aria-label="Audio summary excerpt: Survey of Abstract Meaning Representation: Then, Now, Future (4 minutes 44 seconds)" src="remediated_documents/mansouri_amr_survey/10_AUDIO_SUMMARY_EXCERPT_PIPER_TTS.mp3"></audio>
           </div>
         </div>
         <div class="btn-row">
@@ -1384,7 +1915,7 @@
   </section>
 
   <section id="mathir-docs" aria-labelledby="mathir-heading">
-    <h2 id="mathir-heading">4. Mathematical Information Retrieval &amp; ARQMath Benchmarks (5 Papers)</h2>
+    <div class="sec-head"><h2 id="mathir-heading">4. Mathematical Information Retrieval &amp; ARQMath Benchmarks (5 Papers)</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
     <p class="section-intro">Formula-rich MathIR scholarship by Behrooz Mansouri and collaborators, showcasing local Temml 0.14.1 + SRE 4.1.5 ClearSpeak speech labels and ISO 14289-2 PDF/UA-2 <code>/Formula /AF</code> MathML attachments.</p>
     <div class="primary-grid">
       <article class="doc-card">
@@ -1394,17 +1925,22 @@
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2)</span><strong>21,598 failed (12 rules)</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (341,044 passed)</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (342,197 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible monograph preview covering Frontmatter and Chapters 1-2 (&quot;Sources and Information Tasks&quot; and &quot;Annotating and Indexing Sources&quot;) with 10 captioned figures, 36 footnotes, 74 references, and 128 MathML /AF streams.</p>
         <p class="mode-note preview"><strong>Scope Disclosure:</strong> Selected-Chapters Preview covering Frontmatter + Chapters 1-2 of the 7-chapter monograph. The complete original arXiv PDF is preserved alongside for comparison.</p>
                 <div class="alt-box">
-          <div class="alt-box-title">Spotlight Alternative Formats (4 Files)</div>
+          <div class="alt-box-title">Spotlight Alternative Formats (4 Files + Summary Audio Excerpt)</div>
           <div class="alt-links">
             <a class="btn alt" href="remediated_documents/mansouri_mir_monograph/06_ACCESSIBLE_WORD_OMML.docx">Word OMML (128 eq)<span class="sr-only">: Mathematical Information Retrieval: Search and Question Answering</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_mir_monograph/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (128)<span class="sr-only">: Mathematical Information Retrieval: Search and Question Answering</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_mir_monograph/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Mathematical Information Retrieval: Search and Question Answering</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_mir_monograph/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (128 blocks)<span class="sr-only">: Mathematical Information Retrieval: Search and Question Answering</span></a>
+            <a class="btn alt" href="remediated_documents/mansouri_mir_monograph/10_AUDIO_SUMMARY_EXCERPT_PIPER_TTS.mp3">Summary Audio (4:32)<span class="sr-only">: Mathematical Information Retrieval: Search and Question Answering (abstract and overview excerpt)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio summary excerpt player: Mathematical Information Retrieval: Search and Question Answering">
+            <span class="audio-label">Audio summary excerpt, abstract &amp; overview (4:32, 1.56 MiB, local Piper TTS; full narration exceeds 22 MiB cap):</span>
+            <audio controls preload="none" aria-label="Audio summary excerpt: Mathematical Information Retrieval: Search and Question Answering (4 minutes 32 seconds)" src="remediated_documents/mansouri_mir_monograph/10_AUDIO_SUMMARY_EXCERPT_PIPER_TTS.mp3"></audio>
           </div>
         </div>
         <div class="btn-row">
@@ -1422,7 +1958,7 @@
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2)</span><strong>1,257 failed (10 rules)</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (107,161 passed)</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (107,201 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible rebuild featuring 8 multi-level evaluation tables with explicit header scope attributes, 6 footnotes, and 43 verified ISO 14289-2 PDF/UA-2 /Formula /AF MathML streams.</p>
         <div class="alt-box">
@@ -1458,12 +1994,17 @@
         </div>
         <p class="doc-summary">Complete 27-page ARQMath-3 Working Notes overview with all 7 sections, 7 evaluation tables, 4 labeled figure regions, 14 footnotes, 21 references, and 72 MathML /AF streams.</p>
         <div class="alt-box">
-          <div class="alt-box-title">Spotlight Alternative Formats (4 Files)</div>
+          <div class="alt-box-title">Spotlight Alternative Formats (4 Files + Summary Audio Excerpt)</div>
           <div class="alt-links">
             <a class="btn alt" href="remediated_documents/mansouri_arqmath3_2022/06_ACCESSIBLE_WORD_OMML.docx">Word OMML (72 eq)<span class="sr-only">: Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_arqmath3_2022/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (72)<span class="sr-only">: Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_arqmath3_2022/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_arqmath3_2022/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (72 blocks)<span class="sr-only">: Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math</span></a>
+            <a class="btn alt" href="remediated_documents/mansouri_arqmath3_2022/10_AUDIO_SUMMARY_EXCERPT_PIPER_TTS.mp3">Summary Audio (4:36)<span class="sr-only">: Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math (abstract and overview excerpt)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio summary excerpt player: Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math">
+            <span class="audio-label">Audio summary excerpt, abstract &amp; overview (4:36, 1.58 MiB, local Piper TTS; full narration exceeds 22 MiB cap):</span>
+            <audio controls preload="none" aria-label="Audio summary excerpt: Overview of ARQMath-3 (2022): Third CLEF Lab on Answer Retrieval for Questions on Math (4 minutes 36 seconds)" src="remediated_documents/mansouri_arqmath3_2022/10_AUDIO_SUMMARY_EXCERPT_PIPER_TTS.mp3"></audio>
           </div>
         </div>
         <div class="btn-row">
@@ -1485,12 +2026,17 @@
         </div>
         <p class="doc-summary">Complete 24-page ARQMath-2 overview covering all 6 sections, 5 evaluation tables (including 40-row Task 1 and 20-row Task 2 leaderboards), 4 figures, 24 footnotes, 19 references, and 38 MathML /AF streams.</p>
         <div class="alt-box">
-          <div class="alt-box-title">Spotlight Alternative Formats (4 Files)</div>
+          <div class="alt-box-title">Spotlight Alternative Formats (4 Files + Summary Audio Excerpt)</div>
           <div class="alt-links">
             <a class="btn alt" href="remediated_documents/mansouri_arqmath2_2021/06_ACCESSIBLE_WORD_OMML.docx">Word OMML (38 eq)<span class="sr-only">: Overview of ARQMath-2 (2021): Second CLEF Lab on Answer Retrieval for Questions on Math</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_arqmath2_2021/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (38)<span class="sr-only">: Overview of ARQMath-2 (2021): Second CLEF Lab on Answer Retrieval for Questions on Math</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_arqmath2_2021/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: Overview of ARQMath-2 (2021): Second CLEF Lab on Answer Retrieval for Questions on Math</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_arqmath2_2021/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (38 blocks)<span class="sr-only">: Overview of ARQMath-2 (2021): Second CLEF Lab on Answer Retrieval for Questions on Math</span></a>
+            <a class="btn alt" href="remediated_documents/mansouri_arqmath2_2021/10_AUDIO_SUMMARY_EXCERPT_PIPER_TTS.mp3">Summary Audio (4:42)<span class="sr-only">: Overview of ARQMath-2 (2021): Second CLEF Lab on Answer Retrieval for Questions on Math (abstract and overview excerpt)</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio summary excerpt player: Overview of ARQMath-2 (2021): Second CLEF Lab on Answer Retrieval for Questions on Math">
+            <span class="audio-label">Audio summary excerpt, abstract &amp; overview (4:42, 1.62 MiB, local Piper TTS; full narration exceeds 22 MiB cap):</span>
+            <audio controls preload="none" aria-label="Audio summary excerpt: Overview of ARQMath-2 (2021): Second CLEF Lab on Answer Retrieval for Questions on Math (4 minutes 42 seconds)" src="remediated_documents/mansouri_arqmath2_2021/10_AUDIO_SUMMARY_EXCERPT_PIPER_TTS.mp3"></audio>
           </div>
         </div>
         <div class="btn-row">
@@ -1512,12 +2058,17 @@
         </div>
         <p class="doc-summary">Complete 16-page ARQMath system paper featuring 7 scoped tables, 5 labeled figure regions (OPT/SLT trees, Tangent-CFT2 pipelines, Cross-Encoder diagrams), 6 footnotes, 22 references, and 97 MathML /AF formulas.</p>
         <div class="alt-box">
-          <div class="alt-box-title">Spotlight Alternative Formats (4 Files)</div>
+          <div class="alt-box-title">Spotlight Alternative Formats (5 Files)</div>
           <div class="alt-links">
             <a class="btn alt" href="remediated_documents/mansouri_aiir_extra/06_ACCESSIBLE_WORD_OMML.docx">Word OMML (97 eq)<span class="sr-only">: DPRL Systems in the CLEF 2021 ARQMath Lab: Sentence-BERT for Answer Retrieval, Learning-to-Rank for Formula Retrieval</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_aiir_extra/07_ACCESSIBLE_EPUB3_MATHML.epub">EPUB 3 MathML (97)<span class="sr-only">: DPRL Systems in the CLEF 2021 ARQMath Lab: Sentence-BERT for Answer Retrieval, Learning-to-Rank for Formula Retrieval</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_aiir_extra/08_ACCESSIBLE_MARKDOWN.md">Markdown<span class="sr-only">: DPRL Systems in the CLEF 2021 ARQMath Lab: Sentence-BERT for Answer Retrieval, Learning-to-Rank for Formula Retrieval</span></a>
             <a class="btn alt" href="remediated_documents/mansouri_aiir_extra/09_NEMETH_BRAILLE_DRAFT.brf">Nemeth .brf (97 blocks)<span class="sr-only">: DPRL Systems in the CLEF 2021 ARQMath Lab: Sentence-BERT for Answer Retrieval, Learning-to-Rank for Formula Retrieval</span></a>
+            <a class="btn alt" href="remediated_documents/mansouri_aiir_extra/10_FULL_AUDIO_PIPER_TTS.mp3">Audio MP3 (56:46)<span class="sr-only">: DPRL Systems in the CLEF 2021 ARQMath Lab: Sentence-BERT for Answer Retrieval, Learning-to-Rank for Formula Retrieval</span></a>
+          </div>
+          <div class="audio-wrap" role="group" aria-label="Audio player: DPRL Systems in the CLEF 2021 ARQMath Lab: Sentence-BERT for Answer Retrieval, Learning-to-Rank for Formula Retrieval">
+            <span class="audio-label">Full-document local Piper TTS (56:46, 12.99 MiB, ClearSpeak math, 32 kbps mono):</span>
+            <audio controls preload="none" aria-label="Full-document audio narration: DPRL Systems in the CLEF 2021 ARQMath Lab: Sentence-BERT for Answer Retrieval, Learning-to-Rank for Formula Retrieval (56 minutes 46 seconds)" src="remediated_documents/mansouri_aiir_extra/10_FULL_AUDIO_PIPER_TTS.mp3"></audio>
           </div>
         </div>
         <div class="btn-row">
@@ -1531,7 +2082,7 @@
   </section>
 
   <section id="nemeth-review" aria-labelledby="nemeth-heading">
-    <h2 id="nemeth-heading">5. How to Review the Nemeth Braille (.brf) Files</h2>
+    <div class="sec-head"><h2 id="nemeth-heading">5. How to Review the Nemeth Braille (.brf) Files</h2><a class="back-top" href="#top">Top<span class="sr-only"> (return to category navigation)</span></a></div>
     <p class="section-intro">Each spotlight <code>09_NEMETH_BRAILLE_DRAFT.brf</code> deliverable is a strictly 7-bit North American ASCII Braille file wrapped at 40 cells per line (CRLF), held unsigned for human tactile transcription review.</p>
     <div class="callout-grid">
       <div class="callout-card">

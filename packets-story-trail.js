@@ -36,6 +36,12 @@
       words: 'habitat | the natural home where a plant or animal lives\npredator | an animal that hunts other animals for food\nevaporate | to change slowly from liquid water into gas\ngravity | the pull that draws objects down toward Earth\nmagnet | an object that pulls iron and some other metals\nsolid | a state of matter that keeps its own firm shape\nliquid | a state of matter that flows to fit its cup\nweather | what the air and sky are like day by day',
       seed: 'vocab-1'
     },
+    academicVocab: {
+      title: 'Gr 3-5 Academic Vocab',
+      subject: 'vocab',
+      words: 'adapt | to change in a way that helps you live in a new place\nshelter | a safe place that protects you from weather or danger\nobserve | to watch and notice details carefully\nsurvive | to stay alive even when conditions are hard\npredict | to use clues to say what might happen next\ncompare | to look at two things to see how they are alike and different\nevidence | facts or lines from a text that prove an idea\nresolve | to solve a problem or settle a disagreement',
+      seed: 'acad-1'
+    },
     multisyllabic: {
       title: 'Gr 3-5 Multisyllabic',
       subject: 'phonics',
@@ -54,11 +60,35 @@
       words: 'plan, clap, flip, slip, stop, step, frog, drum',
       seed: 'blends-1'
     },
+    vowelTeams: {
+      title: 'Vowel Teams (ai / ee / oa)',
+      subject: 'phonics',
+      words: 'rain, boat, team, seed, snow, moon, play, float',
+      seed: 'vt-1'
+    },
+    rControlled: {
+      title: 'R-Controlled (ar / er / ir / or)',
+      subject: 'phonics',
+      words: 'star, farm, bird, fern, horn, turn, storm, park',
+      seed: 'rc-1'
+    },
+    diphthongs: {
+      title: 'Diphthongs (oi / ou / ow)',
+      subject: 'phonics',
+      words: 'coin, soil, cloud, house, owl, town, boy, toy',
+      seed: 'dp-1'
+    },
     sub20: {
       title: 'Subtract Within 20',
       subject: 'math',
       words: '12 - 5, 14 - 6, 11 - 4, 15 - 7, 13 - 8, 16 - 9, 10 - 3, 18 - 9',
       seed: 'sub-1'
+    },
+    division: {
+      title: 'Division Equal Shares',
+      subject: 'math',
+      words: '12 ÷ 3, 16 ÷ 4, 18 ÷ 3, 20 ÷ 4, 15 ÷ 5, 24 ÷ 6, 14 ÷ 2, 21 ÷ 7',
+      seed: 'div-1'
     }
   };
 
@@ -139,6 +169,23 @@
       if (statusEl) statusEl.textContent = String(msg || '');
     }
 
+    function getVoiceCoverageSuffix(items, subj) {
+      if (subj === 'math' || !items.length) return '';
+      var bank = window.AlloPacketStoryTrailVoices;
+      if (!bank || !bank.words) return '';
+      var missing = [];
+      var hit = 0;
+      items.slice(0, 24).forEach(function (w) {
+        var key = String(w || '').trim().toLowerCase();
+        if (!key) return;
+        if (Object.prototype.hasOwnProperty.call(bank.words, key)) hit += 1;
+        else if (missing.length < 4) missing.push(key);
+      });
+      return missing.length
+        ? (' \u00b7 Kokoro audio: ' + hit + '/' + Math.min(24, items.length) + ' (no clip yet: ' + missing.join(', ') + ')')
+        : (' \u00b7 Kokoro audio: ' + hit + '/' + Math.min(24, items.length) + ' ready');
+    }
+
     function updateWordCount() {
       if (!wordsCountEl || !wordsEl) return;
       var subj = subjectEl ? subjectEl.value : 'phonics';
@@ -148,13 +195,13 @@
         var rows = raw.split(/\r?\n/);
         if (rows.length === 1 && rows[0].indexOf('|') < 0 && rows[0].indexOf(',') >= 0) rows = rows[0].split(',');
         items = rows.map(function (r) { return r.split('|')[0].trim(); }).filter(Boolean);
-        wordsCountEl.textContent = '(' + Math.min(24, items.length) + ' vocabulary entries ready)';
+        wordsCountEl.textContent = '(' + Math.min(24, items.length) + ' vocabulary entries ready' + getVoiceCoverageSuffix(items, subj) + ')';
       } else if (subj === 'math') {
         items = raw.split(/[\r\n,;]+/).map(function (s) { return s.trim(); }).filter(function (s) { return /^\d{1,3}\s*[+\-*/×÷\u2212]\s*\d{1,3}$/.test(s); });
         wordsCountEl.textContent = '(' + Math.min(24, items.length) + ' math facts ready)';
       } else {
         items = raw.split(/[\r\n,;]+/).map(function (s) { return s.trim().replace(/[^a-z'-]/gi, ''); }).filter(function (s) { return s.length >= 2; });
-        wordsCountEl.textContent = '(' + Math.min(24, items.length) + ' phonics words ready)';
+        wordsCountEl.textContent = '(' + Math.min(24, items.length) + ' phonics words ready' + getVoiceCoverageSuffix(items, subj) + ')';
       }
     }
 
@@ -254,7 +301,7 @@
       onRunComplete: function () {
         if (exportBtn) exportBtn.disabled = false;
         if (trail && typeof trail.getCurrentRun === 'function') renderPreviewStops(trail.getCurrentRun());
-    updateWordCount();
+        updateWordCount();
         setStatus('Errand complete! Place your new piece inside the cottage or porch, then save your results (.json) if desired.');
       }
     });
@@ -282,6 +329,7 @@
           audioClips: auds
         });
         renderPreviewStops(updatedRun);
+        updateWordCount();
         setStatus('Loaded "' + dTitle + '" (' + (Array.isArray(draft.words) ? draft.words.length : 0) + ' words, ' + Object.keys(pics).length + ' local picture(s), ' + Object.keys(auds).length + ' local audio clip(s)).');
       }, function () {});
     }
@@ -326,6 +374,7 @@
     if (homeLangEl) homeLangEl.addEventListener('change', applyForm);
     if (wordsEl) wordsEl.addEventListener('input', updateWordCount);
     if (subjectEl) subjectEl.addEventListener('change', updateWordCount);
+    if (typeof window.addEventListener === 'function') window.addEventListener('st:voices-loaded', updateWordCount);
 
     var newSeedBtn = document.getElementById('st-new-seed');
     if (newSeedBtn) {
@@ -366,8 +415,20 @@
         var cfg = readConfigFromForm();
         var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'trail';
         var name = 'Packets-story-trail-' + slug + '-' + todayIso() + '.html';
-        var ok = downloadText(name, api.buildStandaloneStoryTrailHtml(cfg), 'text/html;charset=utf-8');
-        setStatus(ok ? ('Saved standalone offline student file ' + name + '.') : 'Download unavailable in this browser.');
+        var exportNow = function () {
+          var html = api.buildStandaloneStoryTrailHtml(cfg);
+          var hasVoices = html.indexOf('window.AlloPacketStoryTrailVoices=') >= 0;
+          var ok = downloadText(name, html, 'text/html;charset=utf-8');
+          setStatus(ok
+            ? ('Saved standalone offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices).' : '.'))
+            : 'Download unavailable in this browser.');
+        };
+        if (cfg.subject !== 'math' && typeof api.ensureKokoroVoices === 'function' && !(window.AlloPacketStoryTrailVoices && window.AlloPacketStoryTrailVoices.words)) {
+          setStatus('Preparing embedded Kokoro voices for the student file...');
+          api.ensureKokoroVoices(document, window).then(exportNow, exportNow);
+          return;
+        }
+        exportNow();
       });
     }
 

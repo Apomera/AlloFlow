@@ -927,6 +927,26 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
     outDoc.body.appendChild(ftrClone);
   }
 
+  // Auto-tag unmarked inline Arabic/Hebrew RTL blocks on stitched multilingual documents
+  let rtlBlocksTagged = 0;
+  if (o.autoTagRtl !== false) {
+    const rtlBlockCandidates = Array.from(main.querySelectorAll('p, li, td, th, blockquote, figcaption, section, article, div'));
+    for (const el of rtlBlockCandidates) {
+      if (el.closest('[dir="rtl"]')) continue;
+      const directText = Array.from(el.childNodes)
+        .filter((n) => n.nodeType === 3)
+        .map((n) => n.nodeValue || '')
+        .join(' ');
+      const rtlChars = (directText.match(/[\u0600-\u06FF\u0590-\u05FF]/g) || []).length;
+      if (rtlChars >= 6) {
+        const heChars = (directText.match(/[\u0590-\u05FF]/g) || []).length;
+        el.setAttribute('dir', 'rtl');
+        if (!el.hasAttribute('lang')) el.setAttribute('lang', heChars > rtlChars / 2 ? 'he' : 'ar');
+        rtlBlocksTagged += 1;
+      }
+    }
+  }
+
   // Word-preservation verification (excluding newly generated TOC)
   const tocEl = outDoc.getElementById('allo-toc');
   const tocWords = tocEl ? countWords(tocEl) : 0;
@@ -949,15 +969,150 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
       maxTableCols,
       tableHeaderScopesAdded,
       splitTablesMerged,
+      rtlBlocksTagged,
       wordsBefore,
       wordsAfter,
     },
   };
 }
 
+/**
+ * Zero-rewording deterministic HTML accessibility polish pass:
+ *   1. Tags unmarked inline Arabic/Hebrew RTL blocks with dir="rtl" and lang="ar"|"he" (WCAG 3.1.2)
+ *   2. Deduplicates duplicate id attributes while preserving the first #anchor target (WCAG 4.1.1)
+ *   3. Wraps plain-text US phone numbers (tel:) and email addresses (mailto:) outside links/code/math/svg
+ *   4. Optionally normalizes skipped heading levels (e.g. H1 -> H4 becomes H2) without changing any words
+ */
+function polishAccessibleHtml(html, opts, DOMParserCtor) {
+  const o = opts || {};
+  const Parser = DOMParserCtor || (typeof DOMParser === 'function' ? DOMParser : null);
+  if (!Parser) throw new Error('polishAccessibleHtml requires DOMParser.');
+  const doc = new Parser().parseFromString(String(html || ''), 'text/html');
+  const body = doc && doc.body;
+  if (!doc || !doc.documentElement || !body) throw new Error('accessible_html_unreadable');
+
+  const stats = {
+    rtlBlocksTagged: 0,
+    duplicateIdsFixed: 0,
+    phoneLinksAdded: 0,
+    emailLinksAdded: 0,
+    headingSkipsFixed: 0,
+  };
+
+  // 1. Deduplicate duplicate id attributes (preserve first target so existing #anchors stay valid)
+  if (o.deduplicateIds !== false) {
+    const seenIds = new Set();
+    for (const el of Array.from(doc.querySelectorAll('[id]'))) {
+      const rawId = String(el.getAttribute('id') || '').trim();
+      if (!rawId) continue;
+      if (!seenIds.has(rawId)) {
+        seenIds.add(rawId);
+        continue;
+      }
+      let suffix = 2;
+      let nextId = `${rawId}-${suffix}`;
+      while (seenIds.has(nextId)) {
+        suffix += 1;
+        nextId = `${rawId}-${suffix}`;
+      }
+      el.setAttribute('id', nextId);
+      seenIds.add(nextId);
+      stats.duplicateIdsFixed += 1;
+    }
+  }
+
+  // 2. Auto-tag unmarked inline Arabic/Hebrew RTL blocks
+  if (o.autoTagRtl !== false) {
+    const candidates = Array.from(body.querySelectorAll('p, li, td, th, blockquote, figcaption, section, article, div'));
+    for (const el of candidates) {
+      if (el.closest('[dir="rtl"]')) continue;
+      const directText = Array.from(el.childNodes)
+        .filter((n) => n.nodeType === 3)
+        .map((n) => n.nodeValue || '')
+        .join(' ');
+      const rtlChars = (directText.match(/[\u0600-\u06FF\u0590-\u05FF]/g) || []).length;
+      if (rtlChars >= 6) {
+        const heChars = (directText.match(/[\u0590-\u05FF]/g) || []).length;
+        el.setAttribute('dir', 'rtl');
+        if (!el.hasAttribute('lang')) el.setAttribute('lang', heChars > rtlChars / 2 ? 'he' : 'ar');
+        stats.rtlBlocksTagged += 1;
+      }
+    }
+  }
+
+  // 3. Auto-link plain-text phone numbers and emails in prose text nodes
+  if (o.autoLinkContacts !== false) {
+    const SKIP_ANCESTOR = 'a, code, pre, script, style, textarea, math, svg, title, option';
+    const CONTACT_RE = /\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b|(?<!\d)((?:\+1[-.\s]?)?(?:\(\d{3}\)\s*|\b\d{3}[-.])\d{3}[-.]\d{4})(?!\d)/g;
+    const textNodes = [];
+    const walker = doc.createTreeWalker(body, 4);
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+    for (const node of textNodes) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest(SKIP_ANCESTOR)) continue;
+      const val = String(node.nodeValue || '');
+      CONTACT_RE.lastIndex = 0;
+      if (!CONTACT_RE.test(val)) continue;
+      CONTACT_RE.lastIndex = 0;
+      const frag = doc.createDocumentFragment();
+      let lastIdx = 0;
+      let match;
+      let touched = false;
+      while ((match = CONTACT_RE.exec(val)) !== null) {
+        if (match.index > lastIdx) frag.appendChild(doc.createTextNode(val.slice(lastIdx, match.index)));
+        const a = doc.createElement('a');
+        if (match[1]) {
+          a.setAttribute('href', 'mailto:' + match[1]);
+          a.textContent = match[1];
+          stats.emailLinksAdded += 1;
+        } else {
+          const digits = match[2].replace(/\D/g, '');
+          const normalized = digits.length === 10 ? `+1${digits}` : `+${digits}`;
+          a.setAttribute('href', 'tel:' + normalized);
+          a.textContent = match[2];
+          stats.phoneLinksAdded += 1;
+        }
+        frag.appendChild(a);
+        lastIdx = match.index + match[0].length;
+        touched = true;
+      }
+      if (touched) {
+        if (lastIdx < val.length) frag.appendChild(doc.createTextNode(val.slice(lastIdx)));
+        parent.replaceChild(frag, node);
+      }
+    }
+  }
+
+  // 4. Optional heading-skip normalization (H1 -> H4 => H2)
+  if (o.normalizeHeadingSkips === true) {
+    let prevLevel = 0;
+    for (const h of Array.from(body.querySelectorAll('h1, h2, h3, h4, h5, h6'))) {
+      const cur = Number(String(h.tagName).charAt(1));
+      if (prevLevel > 0 && cur > prevLevel + 1) {
+        const nextLevel = Math.min(6, prevLevel + 1);
+        const replacement = doc.createElement('h' + nextLevel);
+        for (const attr of Array.from(h.attributes)) replacement.setAttribute(attr.name, attr.value);
+        while (h.firstChild) replacement.appendChild(h.firstChild);
+        h.parentNode.replaceChild(replacement, h);
+        stats.headingSkipsFixed += 1;
+        prevLevel = nextLevel;
+      } else {
+        prevLevel = cur;
+      }
+    }
+  }
+
+  return {
+    ok: true,
+    html: '<!DOCTYPE html>\n' + doc.documentElement.outerHTML + '\n',
+    stats,
+  };
+}
+
 module.exports = {
   accessibleHtmlTool,
   stitchRemediatedHtmlSections,
+  polishAccessibleHtml,
   OPERATION_NAMES: Object.freeze(['set_heading_level', 'make_paragraph', 'set_alt_text', 'set_table_header', 'set_table_caption', 'set_title', 'set_language', 'make_list', 'list_to_paragraphs', 'move_element', 'delete_element']),
   OPERATION_KEYS: Object.freeze({
     set_heading_level: ['op', 'id', 'level'],

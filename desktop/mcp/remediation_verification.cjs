@@ -16,18 +16,19 @@ function pdfCount(value, key) {
 }
 // veraPDF ends a job early on a timeout or a cancel (for example a failure limit). Its counts then
 // cover only part of the PDF: say so, with the count, and never let it read as a pass.
-function partialPdfEvidence(validation) {
+function partialPdfEvidence(validation, expectedProfile) {
   const details = validation.details || {};
   const n = key => (Number.isSafeInteger(details[key]) && details[key] >= 0 ? details[key] : null);
   const passed = n('passedChecks'), failed = n('failedChecks');
   const status = String(validation.jobEndStatus).slice(0, 40);
   const counted = passed !== null && failed !== null;
   const fmt = v => v.toLocaleString('en-US');
+  const profileLabel = expectedProfile === 'ua2' ? 'PDF/UA-2' : 'PDF/UA-1';
   const error = new Error('veraPDF stopped before it finished checking this PDF (job end status: ' + status + '). '
     + (counted
       ? 'The PDF was only partly checked: ' + fmt(passed + failed) + ' checks ran (' + fmt(passed) + ' passed, ' + fmt(failed) + ' failed) before veraPDF stopped'
       : 'The PDF was only partly checked, and veraPDF did not report how many checks ran')
-    + ', so no PDF/UA-1 result is given for it.');
+    + ', so no ' + profileLabel + ' result is given for it.');
   error.code = 'ALLOFLOW_VERAPDF_PARTIAL';
   error.jobEndStatus = status;
   error.checkedChecks = counted ? passed + failed : null;
@@ -68,7 +69,7 @@ function parsePdfUaCliReport(parsed, exitCode, options) {
   const jobs = report && report.jobs;
   const validations = Array.isArray(jobs) && jobs.length === 1 && jobs[0] && jobs[0].validationResult;
   const validation = Array.isArray(validations) && validations.length === 1 && validations[0];
-  if (validation && typeof validation === 'object' && validation.jobEndStatus !== undefined && validation.jobEndStatus !== 'normal') partialPdfEvidence(validation);
+  if (validation && typeof validation === 'object' && validation.jobEndStatus !== undefined && validation.jobEndStatus !== 'normal') partialPdfEvidence(validation, expectedProfile);
   if (!validation || typeof validation.compliant !== 'boolean' || !validation.details)
     invalidPdfEvidence('the report does not hold exactly one validation result with a compliance flag and details');
   if (exitCode !== 0 && !(exitCode === 1 && validation.compliant === false))
@@ -222,7 +223,9 @@ function normalizeDecisionGuides(value){
 // Picture and AI chart descriptions (<figcaption>, <details>) put colours into words, which is the fix, so they are
 // skipped. Corpus (~60 delivered outputs): only the newsletter's calendar text and key match. Returns [{match, quote}].
 function colourMeaningCues(html,limit){
-  const text=String(html||'').slice(0,2*1024*1024).replace(/<(script|style|head|template|noscript|details|figcaption)\b[\s\S]*?<\/\1\s*>/gi,' ')
+  const text=String(html||'').slice(0,2*1024*1024)
+    .replace(/<(script|style|head|template|noscript|details|figcaption)\b[\s\S]*?<\/\1\s*>/gi,' ')
+    .replace(/<(div|nav|section|aside)\b[^>]*\bdata-allo-(?:review-chrome|low-vision-bar|lang-switcher|bilingual-review|bi-en-pane)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ')
     .replace(/<br\s*\/?>/gi,' ').replace(/<\/(p|li|dt|dd|td|th|h[1-6]|div|caption|summary)>/gi,' \n ').replace(/<[^>]+>/g,' ')
     .replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/[ \t]+/g,' ');
   const C='(?:red|green|blue|yellow|orange|purple|pink|gr[ae]y|brown|black|white|gold|teal|maroon|navy|tan)';

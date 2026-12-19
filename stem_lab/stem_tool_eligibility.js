@@ -1047,16 +1047,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
         ),
 
         h('section', { className: 'rounded-2xl p-4 mb-5 scroll-mt-4', style: { background: pal.card, border: '1px solid ' + pal.border, boxShadow: pal.shadow }, 'aria-labelledby': 'elig-documents-title' },
-          h('h3', { id: 'elig-documents-title', className: 'text-sm font-black mb-1' }, __alloT('stem.elig.documents', 'Documents, safeguards, and timelines')),
-          h('p', { className: 'text-xs mb-3', style: { color: pal.muted } },
-            __alloT('stem.elig.documents_sub', 'These records serve different purposes. Ask which rule controls, what the document must explain, and what state or local procedure adds.')),
-          h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2.5' },
-            DOCUMENT_GUIDE.map(function(item) {
-              return h('article', { key: item.title, className: 'rounded-xl p-3.5 min-w-0', style: { background: pal.panel, border: '1px solid ' + pal.border } },
-                h('h4', { className: 'text-xs font-black mb-1', style: { color: pal.accent } }, item.title),
-                h('p', { className: 'text-xs leading-relaxed' }, item.body)
-              );
-            })
+          h('details', { 'data-elig-documents': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-sm font-black', style: { listStylePosition: 'inside' } },
+              h('span', { id: 'elig-documents-title' }, __alloT('stem.elig.documents', 'Documents, safeguards, and timelines'))),
+            h('div', { className: 'mt-2' },
+              h('p', { className: 'text-xs mb-3', style: { color: pal.muted } },
+                __alloT('stem.elig.documents_sub', 'These records serve different purposes. Ask which rule controls, what the document must explain, and what state or local procedure adds.')),
+              h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2.5' },
+                DOCUMENT_GUIDE.map(function(item) {
+                  return h('article', { key: item.title, className: 'rounded-xl p-3.5 min-w-0', style: { background: pal.panel, border: '1px solid ' + pal.border } },
+                    h('h4', { className: 'text-xs font-black mb-1', style: { color: pal.accent } }, item.title),
+                    h('p', { className: 'text-xs leading-relaxed' }, item.body)
+                  );
+                })
+              )
+            )
           )
         ),
 
@@ -1295,28 +1300,33 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
         ),
 
         h('section', { className: 'rounded-2xl p-4 scroll-mt-4', style: { background: pal.card, border: '1px solid ' + pal.border, boxShadow: pal.shadow }, 'aria-labelledby': 'elig-sources-title' },
-          h('h3', { id: 'elig-sources-title', className: 'text-sm font-black mb-1' }, __alloT('stem.elig.sources', 'Federal source trail')),
-          h('p', { className: 'text-xs mb-1', style: { color: pal.muted } },
-            h('time', { dateTime: SOURCE_REVIEWED_DATE, className: 'font-bold' }, SOURCE_REVIEWED_LABEL),
-            ' Regulations and official guidance can change; confirm the current federal text, controlling state rules, and local procedures.'
-          ),
-          _idea && (_idea.currentAsOf || _idea.retrievedAt) ? h('p', { className: 'text-[0.6875rem] mb-3', style: { color: pal.muted } },
-            'Bundled IDEA corpus: ' +
-            (_idea.currentAsOf ? 'currentAsOf ' + _idea.currentAsOf : '') +
-            (_idea.currentAsOf && _idea.retrievedAt ? '; ' : '') +
-            (_idea.retrievedAt ? 'retrievedAt ' + _idea.retrievedAt : '') +
-            '. These corpus dates are distinct from the link-review date above.'
-          ) : null,
-          h('ul', { className: 'grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5' },
-            OFFICIAL_SOURCES.map(function(source) {
-              return h('li', { key: source.href }, h('a', {
-                href: source.href,
-                target: '_blank',
-                rel: 'noopener noreferrer',
-                className: 'text-xs font-bold underline underline-offset-2',
-                style: { color: pal.accent }
-              }, source.label + ' (opens in a new tab)'));
-            })
+          h('details', { 'data-elig-sources': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-sm font-black', style: { listStylePosition: 'inside' } },
+              h('span', { id: 'elig-sources-title' }, __alloT('stem.elig.sources', 'Federal source trail'))),
+            h('div', { className: 'mt-2' },
+              h('p', { className: 'text-xs mb-1', style: { color: pal.muted } },
+                h('time', { dateTime: SOURCE_REVIEWED_DATE, className: 'font-bold' }, SOURCE_REVIEWED_LABEL),
+                ' Regulations and official guidance can change; confirm the current federal text, controlling state rules, and local procedures.'
+              ),
+              _idea && (_idea.currentAsOf || _idea.retrievedAt) ? h('p', { className: 'text-[0.6875rem] mb-3', style: { color: pal.muted } },
+                'Bundled IDEA corpus: ' +
+                (_idea.currentAsOf ? 'currentAsOf ' + _idea.currentAsOf : '') +
+                (_idea.currentAsOf && _idea.retrievedAt ? '; ' : '') +
+                (_idea.retrievedAt ? 'retrievedAt ' + _idea.retrievedAt : '') +
+                '. These corpus dates are distinct from the link-review date above.'
+              ) : null,
+              h('ul', { className: 'grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5' },
+                OFFICIAL_SOURCES.map(function(source) {
+                  return h('li', { key: source.href }, h('a', {
+                    href: source.href,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    className: 'text-xs font-bold underline underline-offset-2',
+                    style: { color: pal.accent }
+                  }, source.label + ' (opens in a new tab)'));
+                })
+              )
+            )
           )
         ),
         h('p', { className: 'text-[0.6875rem] mt-4 pt-3 leading-snug', style: { color: pal.muted, borderTop: '1px solid ' + pal.border } },

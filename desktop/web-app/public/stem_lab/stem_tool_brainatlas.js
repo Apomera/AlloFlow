@@ -18099,24 +18099,28 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                   ),
                   // One-click Neuroanatomy View Starters (44px touch targets, hidden during quiz/challenge/lock)
                   !(d.quizMode || (useBrain3D && (brain3DChallengeActive || brain3DSavedQuizActive)) || (ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked))) && React.createElement("div", { className: "ba-starter-bar", role: "group", "aria-label": t('stem.brainatlas.a11y_quick_view_starters', 'Quick brain atlas view starters') },
-                    React.createElement("span", { className: "ba-starter-label" }, t('stem.brainatlas.quick_launch', 'Quick views:')),
-                    [
-                      { id: 'lateral', icon: '\uD83E\uDDE0', label: t('stem.brainatlas.starter_lateral', 'Lateral Lobes') },
-                      { id: 'medial', icon: '\uD83E\uDEC0', label: t('stem.brainatlas.starter_medial', 'Inner Midline') },
-                      { id: 'visualPathway', icon: '\uD83D\uDC41\uFE0F', label: t('stem.brainatlas.starter_visual', 'Visual Pathway') },
-                      { id: 'languageNetwork', icon: '\uD83D\uDCAC', label: t('stem.brainatlas.starter_language', 'Language Network') },
-                      { id: 'neurotransmitters', icon: '\u26A1', label: t('stem.brainatlas.starter_nt', 'Neurotransmitters') }
-                    ].filter(function (st) { return !!VIEWS[st.id]; }).map(function (st) {
-                      return React.createElement("button", {
-                        key: 'ba-st-' + st.id, type: "button", className: "ba-starter-chip",
-                        "data-active": baCurView === st.id ? "true" : "false",
-                        onClick: function () {
-                          upd('view', st.id);
-                          if (typeof brainAtlasViewGroupFor === 'function') upd('viewGroup', brainAtlasViewGroupFor(st.id));
-                          upd('viewsExplored', (function () { var o = Object.assign({}, d.viewsExplored); o[st.id] = true; return o; })());
-                        }
-                      }, React.createElement("span", { "aria-hidden": "true" }, st.icon), React.createElement("span", null, st.label));
-                    })
+                    React.createElement("details", { 'data-ba-quick-views': 'true', style: { width: '100%' } },
+                      React.createElement("summary", { className: "ba-starter-label", style: { cursor: 'pointer', listStylePosition: 'inside' } }, t('stem.brainatlas.quick_launch', 'Quick views:') + ' (5)'),
+                      React.createElement("div", { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
+                        [
+                          { id: 'lateral', icon: '\uD83E\uDDE0', label: t('stem.brainatlas.starter_lateral', 'Lateral Lobes') },
+                          { id: 'medial', icon: '\uD83E\uDEC0', label: t('stem.brainatlas.starter_medial', 'Inner Midline') },
+                          { id: 'visualPathway', icon: '\uD83D\uDC41\uFE0F', label: t('stem.brainatlas.starter_visual', 'Visual Pathway') },
+                          { id: 'languageNetwork', icon: '\uD83D\uDCAC', label: t('stem.brainatlas.starter_language', 'Language Network') },
+                          { id: 'neurotransmitters', icon: '\u26A1', label: t('stem.brainatlas.starter_nt', 'Neurotransmitters') }
+                        ].filter(function (st) { return !!VIEWS[st.id]; }).map(function (st) {
+                          return React.createElement("button", {
+                            key: 'ba-st-' + st.id, type: "button", className: "ba-starter-chip",
+                            "data-active": baCurView === st.id ? "true" : "false",
+                            onClick: function () {
+                              upd('view', st.id);
+                              if (typeof brainAtlasViewGroupFor === 'function') upd('viewGroup', brainAtlasViewGroupFor(st.id));
+                              upd('viewsExplored', (function () { var o = Object.assign({}, d.viewsExplored); o[st.id] = true; return o; })());
+                            }
+                          }, React.createElement("span", { "aria-hidden": "true" }, st.icon), React.createElement("span", null, st.label));
+                        })
+                      )
+                    )
                   )
                 );
               })()

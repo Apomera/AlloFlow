@@ -45,6 +45,24 @@ function getAttr(attrs, name) {
   return decodeBasicEntities(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : (m[3] || ''))).trim();
 }
 
+function extractInlineAnnouncements(innerHtml, lines, maxLines) {
+  const inlineRe = /<img\b([^>]*?)\/?>|<math\b([^>]*)>([\s\S]*?)<\/math>|<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  let im;
+  while ((im = inlineRe.exec(String(innerHtml || ''))) !== null && lines.length < maxLines) {
+    if (im[1] !== undefined) {
+      const alt = getAttr(im[1], 'alt');
+      if (alt) lines.push(`[Graphic] ${alt.slice(0, 140)}`);
+    } else if (im[2] !== undefined) {
+      const spoken = getAttr(im[2], 'alttext') || getAttr(im[2], 'aria-label') || stripTags(im[3]);
+      if (spoken) lines.push(`[Math Formula /AF] ${spoken.slice(0, 160)}`);
+    } else if (im[4] !== undefined) {
+      const href = getAttr(im[4], 'href');
+      const label = getAttr(im[4], 'aria-label') || stripTags(im[5]);
+      if (href && label) lines.push(`[Link] ${label.slice(0, 120)}`);
+    }
+  }
+}
+
 function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000) {
   const html = String(remediatedHtml || '')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
@@ -52,22 +70,28 @@ function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000) {
     .replace(/<([a-z0-9]+)\b[^>]*\baria-hidden\s*=\s*(?:"true"|'true'|true)[^>]*>[\s\S]*?<\/\1>/gi, '');
 
   const lines = [];
-  const tokenRe = /<(h[1-6]|p|li|table|math|label|nav|main|footer)\b([^>]*)>([\s\S]*?)<\/\1>|<(img|input|textarea|select)\b([^>]*?)\/?>/gi;
+  const tokenRe = /<(h[1-6]|p|li|table|math|label|nav|main|footer|header|aside|figure|figcaption|blockquote)\b([^>]*)>([\s\S]*?)<\/\1>|<(img|input|textarea|select)\b([^>]*?)\/?>/gi;
   let m;
   while ((m = tokenRe.exec(html)) !== null && lines.length < maxLines) {
     const tag = (m[1] || m[4] || '').toLowerCase();
     const attrs = m[2] || m[5] || '';
     const inner = m[3] || '';
-    if (tag === 'nav' || tag === 'main' || tag === 'footer') {
-      const label = getAttr(attrs, 'aria-label');
-      const roleName = tag === 'nav' ? 'Navigation' : (tag === 'main' ? 'Main Content' : 'Footer');
-      lines.push(`[Landmark: ${roleName}${label ? ` — ${label.slice(0, 80)}` : ''}]`);
-      // Recurse into inner content so child headings/paragraphs/tables inside <main>/<nav> are announced too.
+    if (tag === 'nav' || tag === 'main' || tag === 'footer' || tag === 'header' || tag === 'aside' || tag === 'figure' || tag === 'blockquote') {
+      if (tag === 'nav' || tag === 'main' || tag === 'footer' || tag === 'header' || tag === 'aside') {
+        const label = getAttr(attrs, 'aria-label');
+        const roleNames = { nav: 'Navigation', main: 'Main Content', footer: 'Footer', header: 'Banner', aside: 'Complementary' };
+        lines.push(`[Landmark: ${roleNames[tag]}${label ? ` — ${label.slice(0, 80)}` : ''}]`);
+      } else if (tag === 'blockquote') {
+        lines.push('[Blockquote]');
+      }
       const nested = buildAfterScreenReaderLines(inner, Math.max(0, maxLines - lines.length));
       for (const nLine of nested) {
         if (lines.length >= maxLines) break;
         lines.push(nLine);
       }
+    } else if (tag === 'figcaption') {
+      const txt = stripTags(inner);
+      if (txt) lines.push(`[Figure Caption] ${txt.slice(0, 150)}`);
     } else if (/^h[1-6]$/.test(tag)) {
       const txt = stripTags(inner);
       if (txt) lines.push(`[Heading Level ${tag[1]}] ${txt.slice(0, 140)}`);
@@ -102,9 +126,11 @@ function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000) {
     } else if (tag === 'li') {
       const txt = stripTags(inner);
       if (txt) lines.push(`[List item] ${txt.slice(0, 130)}`);
+      extractInlineAnnouncements(inner, lines, maxLines);
     } else if (tag === 'p') {
       const txt = stripTags(inner);
-      if (txt && txt.length >= 12) lines.push(`[Paragraph] ${txt.slice(0, 150)}`);
+      if (txt && txt.length >= 2) lines.push(`[Paragraph] ${txt.slice(0, 150)}`);
+      extractInlineAnnouncements(inner, lines, maxLines);
     }
   }
   return lines;
@@ -130,7 +156,7 @@ function buildBeforeScreenReaderLines(originalText, findings = [], maxLines = 12
 }
 
 function summarizeAfterLines(afterLines) {
-  const counts = { headings: 0, tables: 0, graphics: 0, math: 0, forms: 0, lists: 0, landmarks: 0 };
+  const counts = { headings: 0, tables: 0, graphics: 0, math: 0, forms: 0, lists: 0, links: 0, landmarks: 0 };
   for (const line of afterLines) {
     if (line.startsWith('[Heading Level')) counts.headings += 1;
     else if (line.startsWith('[Table')) counts.tables += 1;
@@ -138,6 +164,7 @@ function summarizeAfterLines(afterLines) {
     else if (line.startsWith('[Math Formula')) counts.math += 1;
     else if (line.startsWith('[Form Field]')) counts.forms += 1;
     else if (line.startsWith('[List item]')) counts.lists += 1;
+    else if (line.startsWith('[Link]')) counts.links += 1;
     else if (line.startsWith('[Landmark:')) counts.landmarks += 1;
   }
   return counts;
@@ -156,6 +183,7 @@ function generateBeforeAfterHtml(opts = {}) {
     `${stats.headings} Headings`,
     `${stats.tables} Tables`,
     `${stats.graphics} Described Graphics`,
+    stats.links ? `${stats.links} Links` : null,
     stats.forms ? `${stats.forms} Form Fields` : null,
     stats.math ? `${stats.math} MathML Formulas` : null,
     stats.landmarks ? `${stats.landmarks} Landmarks` : null,
@@ -166,6 +194,8 @@ function generateBeforeAfterHtml(opts = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>Before &amp; After Screen-Reader Comparison — ${escHtml(title)}</title>
 <style>
   :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a}

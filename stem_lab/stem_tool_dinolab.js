@@ -16800,14 +16800,16 @@ var CLASSIFY_CASES = [
     var css = '.dinolab-preview-legend{min-width:0;margin-top:13px;padding:12px;border:1px solid ' + T.border + ';border-radius:10px;background:' + (T.deeper || T.deep || T.panel) + ';color:' + T.text + '}.dinolab-preview-legend h4{font-size:13px;line-height:1.4;margin:0 0 9px}.dinolab-preview-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px 12px}.dinolab-preview-keys>span{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.dinolab-preview-keys svg{display:block;width:35px;height:35px;flex:0 0 35px}.dinolab-preview-legend p{font-size:11px;line-height:1.6;margin:8px 0 0;color:' + T.soft + ';overflow-wrap:anywhere}.dinolab-preview-legend .dinolab-preview-selected{padding-top:8px;border-top:1px solid ' + T.border + '}';
     return e('div', { id: 'dino-preview-volume-legend', className: 'dinolab-preview-legend', role: 'group', 'aria-labelledby': 'dino-preview-legend-title', 'data-dig-preview-selected': props.plan.focus },
       e('style', null, css),
-      e('h4', { id: 'dino-preview-legend-title' }, text('legend_title', 'Read the 3D removal guide')),
-      e('div', { className: 'dinolab-preview-keys' },
-        e('span', { 'data-dig-preview-key': 'guaranteed' }, icon('guaranteed'), text('solid', 'Solid box: 1 model layer with the brush')),
-        e('span', { 'data-dig-preview-key': 'conditional' }, icon('conditional'), text('dashed', 'Dashed box: 0–1 model layer with the trowel')),
-        e('span', { 'data-dig-preview-key': 'held' }, icon('held'), text('held', 'Crossed surface: 0 layer removals'))),
-      e('p', { id: 'dino-preview-volume-hint' }, text('volume_hint', 'Boxes span one top model layer at each current surface. A dashed box may stop at contact. The guide does not show buried finds.')),
-      e('p', { id: 'dino-preview-target-hint' }, text('target_hint', 'Move over the site to preview a stroke. Click or press Enter to use the displayed 3D target. Leaving the canvas restores the selected column.')),
-      e('p', { className: 'dinolab-preview-selected' }, text('selected_hint', 'This panel plans {coord}, the selected column. Moving the pointer changes only the canvas preview; it does not select a column or excavate.')));
+      e('details', { 'data-dino-preview-legend-details': 'true' },
+        e('summary', { style: { cursor: 'pointer', listStylePosition: 'outside' } },
+          e('h4', { id: 'dino-preview-legend-title', style: { display: 'inline', margin: 0 } }, text('legend_title', 'Read the 3D removal guide'))),
+        e('div', { className: 'dinolab-preview-keys', style: { marginTop: 9 } },
+          e('span', { 'data-dig-preview-key': 'guaranteed' }, icon('guaranteed'), text('solid', 'Solid box: 1 model layer with the brush')),
+          e('span', { 'data-dig-preview-key': 'conditional' }, icon('conditional'), text('dashed', 'Dashed box: 0–1 model layer with the trowel')),
+          e('span', { 'data-dig-preview-key': 'held' }, icon('held'), text('held', 'Crossed surface: 0 layer removals'))),
+        e('p', { id: 'dino-preview-volume-hint' }, text('volume_hint', 'Boxes span one top model layer at each current surface. A dashed box may stop at contact. The guide does not show buried finds.')),
+        e('p', { id: 'dino-preview-target-hint' }, text('target_hint', 'Move over the site to preview a stroke. Click or press Enter to use the displayed 3D target. Leaving the canvas restores the selected column.')),
+        e('p', { className: 'dinolab-preview-selected' }, text('selected_hint', 'This panel plans {coord}, the selected column. Moving the pointer changes only the canvas preview; it does not select a column or excavate.'))));
   }
   // DINO_VOXEL_PREVIEW_LEGEND_END
 
@@ -29933,22 +29935,28 @@ var evidenceRoute = [
               el('text', { x: 462, y: 40, fontSize: 10.5, fontWeight: 700, fill: 'var(--dino-ink)' }, 'Cretaceous (' + eraCounts.cretaceous + ') · 145–66 Ma')
             ),
             el('div', { className: 'dinolab-era-presets', role: 'group', 'aria-label': __alloT('stem.dinolab.quick_era_filters', 'Quick era catalog filters') },
-              el('span', { className: 'dinolab-era-preset-label' }, __alloT('stem.dinolab.quick_era_label', 'Quick filter:')),
-              [
-                { id: 'all', label: __alloT('stem.dinolab.era_all', 'All Eras') },
-                { id: 'triassic', label: __alloT('stem.dinolab.era_triassic', 'Triassic') },
-                { id: 'jurassic', label: __alloT('stem.dinolab.era_jurassic', 'Jurassic') },
-                { id: 'cretaceous', label: __alloT('stem.dinolab.era_cretaceous', 'Cretaceous') }
-              ].map(function (era) {
-                var active = activeEraFilter === era.id;
-                return el('button', {
-                  key: era.id,
-                  type: 'button',
-                  className: 'dinolab-era-chip',
-                  'aria-pressed': active ? 'true' : 'false',
-                  onClick: function () { upd('filterPeriod', era.id); announceToSR(__alloT('stem.dinolab.era_filter_sr', 'Filtered dinosaur catalog to ') + era.label); }
-                }, era.label);
-              })
+              el('details', { 'data-dinolab-quick-era-filters': 'true', style: { width: '100%' } },
+                el('summary', { style: { cursor: 'pointer', listStylePosition: 'outside' } },
+                  el('span', { className: 'dinolab-era-preset-label' }, __alloT('stem.dinolab.quick_era_label', 'Quick filter:'))
+                ),
+                el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                  [
+                    { id: 'all', label: __alloT('stem.dinolab.era_all', 'All Eras') },
+                    { id: 'triassic', label: __alloT('stem.dinolab.era_triassic', 'Triassic') },
+                    { id: 'jurassic', label: __alloT('stem.dinolab.era_jurassic', 'Jurassic') },
+                    { id: 'cretaceous', label: __alloT('stem.dinolab.era_cretaceous', 'Cretaceous') }
+                  ].map(function (era) {
+                    var active = activeEraFilter === era.id;
+                    return el('button', {
+                      key: era.id,
+                      type: 'button',
+                      className: 'dinolab-era-chip',
+                      'aria-pressed': active ? 'true' : 'false',
+                      onClick: function () { upd('filterPeriod', era.id); announceToSR(__alloT('stem.dinolab.era_filter_sr', 'Filtered dinosaur catalog to ') + era.label); }
+                    }, era.label);
+                  })
+                )
+              )
             )
           ),
           !timeInquiryState(d.timeInquiry).started || timeInquiryState(d.timeInquiry).step === 4 ? renderLearningRoutes() : null,
@@ -30020,7 +30028,7 @@ var evidenceRoute = [
         '.theme-contrast .dinolab-root .dinolab-entry-investigation,.theme-contrast .dinolab-root .dinolab-study-plate{background:var(--allo-stem-panel,#000)}@media(forced-colors:active){.dinolab-root .dinolab-entry-investigation,.dinolab-root .dinolab-study-plate{background:Canvas}.dinolab-root .dinolab-entry-primary{background:ButtonFace!important;color:ButtonText!important;border:2px solid ButtonText!important}.dinolab-root .dinolab-tablist>button[aria-selected=true]{color:HighlightText!important;background:Highlight!important}.dinolab-root .dinolab-route-card{border:1px solid ButtonText}.dinolab-root .dinolab-route-card svg,.dinolab-root .dinolab-study-plate svg{color:CanvasText!important}}'
       ].join('');
       accessibilityStyles += '.dinolab-root.is-field-focus #dinopanel{max-width:none;padding:10px!important}';
-      accessibilityStyles += '.dinolab-root .dinolab-telemetry-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dinolab-root .dinolab-telemetry-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--allo-stem-panel,#1e293b);color:var(--dino-ink);border:1px solid var(--allo-stem-border,#334155)}.dinolab-root .dinolab-era-strip{margin-bottom:18px;padding:14px 16px;border-radius:14px;border:1px solid var(--allo-stem-border,#334155);background:var(--allo-stem-panel,#1e293b);display:flex;flex-direction:column;gap:10px}.dinolab-root .dinolab-era-strip-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}.dinolab-root .dinolab-era-strip-title{font-size:12px;font-weight:800;color:var(--dino-ink)}.dinolab-root .dinolab-era-strip-meta{font-size:11px;color:var(--allo-stem-text-soft,#94a3b8)}.dinolab-root .dinolab-era-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.dinolab-root .dinolab-era-preset-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--allo-stem-text-soft,#94a3b8)}.dinolab-root .dinolab-era-chip{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--allo-stem-border,#334155);background:var(--allo-stem-canvas,#0f172a);color:var(--dino-ink);font-size:12px;font-weight:700;cursor:pointer}.dinolab-root .dinolab-era-chip[aria-pressed=true]{background:var(--dino-accent)!important;color:var(--dino-on-accent)!important;border-color:var(--dino-accent)!important}.theme-contrast .dinolab-root .dinolab-telemetry-pill,.theme-contrast .dinolab-root .dinolab-era-strip,.theme-contrast .dinolab-root .dinolab-era-chip{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}.theme-contrast .dinolab-root .dinolab-era-chip[aria-pressed=true]{background:#ffff00!important;color:#000!important;border-color:#ffff00!important}@media(forced-colors:active){.dinolab-root .dinolab-telemetry-pill,.dinolab-root .dinolab-era-strip{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}.dinolab-root .dinolab-era-chip{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}.dinolab-root .dinolab-era-chip[aria-pressed=true]{background:Highlight!important;color:HighlightText!important}}';
+      accessibilityStyles += '.dinolab-root .dinolab-telemetry-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dinolab-root .dinolab-telemetry-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--allo-stem-panel,#1e293b);color:var(--dino-ink);border:1px solid var(--allo-stem-border,#334155)}.dinolab-root .dinolab-era-strip{margin-bottom:18px;padding:14px 16px;border-radius:14px;border:1px solid var(--allo-stem-border,#334155);background:var(--allo-stem-panel,#1e293b);display:flex;flex-direction:column;gap:10px}.dinolab-root .dinolab-era-strip-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}.dinolab-root .dinolab-era-strip-title{font-size:12px;font-weight:800;color:var(--dino-ink)}.dinolab-root .dinolab-era-strip-meta{font-size:11px;color:var(--allo-stem-text-soft,#94a3b8)}.dinolab-root .dinolab-era-presets{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.dinolab-root .dinolab-era-preset-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--allo-stem-text-soft,#94a3b8)}.dinolab-root .dinolab-era-chip{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--allo-stem-border,#334155);background:var(--allo-stem-canvas,#0f172a);color:var(--dino-ink);font-size:12px;font-weight:700;cursor:pointer}.dinolab-root .dinolab-era-chip[aria-pressed=true]{background:var(--dino-accent)!important;color:var(--dino-on-accent)!important;border-color:var(--dino-accent)!important}.theme-contrast .dinolab-root .dinolab-telemetry-pill,.theme-contrast .dinolab-root .dinolab-era-strip,.theme-contrast .dinolab-root .dinolab-era-chip{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}.theme-contrast .dinolab-root .dinolab-era-chip[aria-pressed=true]{background:#ffff00!important;color:#000!important;border-color:#ffff00!important}.theme-contrast .dinolab-root .dinolab-era-preset-label,.theme-contrast .dinolab-root .dinolab-era-presets summary{color:#ffff00!important}@media(forced-colors:active){.dinolab-root .dinolab-telemetry-pill,.dinolab-root .dinolab-era-strip{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}.dinolab-root .dinolab-era-chip{background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important}.dinolab-root .dinolab-era-chip[aria-pressed=true]{background:Highlight!important;color:HighlightText!important}}';
       return el('div', { className: 'dinolab-root' + (fieldFocusActive ? ' is-field-focus' : ''), style: { minHeight: '100%', background: T.canvas, color: T.text } }, typeof ctx.awardXP === 'function' ? el(DinoLabXpRefCarrier, { box: xpGuardBox, React: React }) : null, el('style', null, accessibilityStyles), fieldFocusActive ? null : tabNavigation, el('div', { id: 'dinopanel', role: fieldFocusActive ? 'region' : 'tabpanel', 'aria-labelledby': fieldFocusActive ? null : 'dinotab-' + tab, 'aria-label': fieldFocusActive ? '3D Field Station focused workspace' : null, style: { padding: fieldFocusActive ? 10 : 16 } }, coachOpen && !fieldFocusActive ? renderPaleoCoach() : null, tab === 'explore' ? renderMissionDeck() : null, content));
     }
   });

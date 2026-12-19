@@ -3461,7 +3461,10 @@ window.StemLab = window.StemLab || {
         var setW = function (patch) { upd('worked', Object.assign({ kind: workedKind, idx: idx, answers: answers }, patch)); };
         var title = workedKind === 'median' ? t('stem.dataplot.we_title_median', 'Worked examples: finding the median') : workedKind === 'mad' ? t('stem.dataplot.we_title_mad', 'Worked examples: mean absolute deviation (MAD)') : t('stem.dataplot.we_title_sd', 'Worked examples: standard deviation (σ)');
         return h('section', { className: 'bg-white rounded-xl p-3 border border-sky-300 text-slate-900', 'data-dataplot-worked': workedKind, 'aria-labelledby': 'dp-we-title' },
-          h('h4', { id: 'dp-we-title', className: 'text-sm font-bold text-sky-900' }, title),
+          h('details', { 'data-dataplot-worked-details': 'true' },
+            h('summary', { className: 'cursor-pointer text-sm font-bold text-sky-900' },
+              h('span', { id: 'dp-we-title', role: 'heading', 'aria-level': 4 }, title)),
+            h('div', { className: 'mt-1' },
           h('p', { className: 'text-xs text-slate-800' }, t('stem.dataplot.we_fade_note', 'Example 1 is fully worked. Each later example leaves one more final step for you.')),
           h('p', { className: 'text-sm font-bold mt-1' }, fillT(t('stem.dataplot.we_example', 'Example {k} of {n}: {list}'), { k: idx + 1, n: sets.length, list: vals.join(', ') })),
           h('ol', { className: 'list-decimal pl-5 text-sm space-y-1 mt-1' }, steps.map(function (s, i) {
@@ -3486,7 +3489,7 @@ window.StemLab = window.StemLab || {
           })),
           h('div', { className: 'flex gap-2 flex-wrap mt-2' },
             idx > 0 && h('button', { type: 'button', style: chipStyle, onClick: function () { setW({ idx: idx - 1, answers: {} }); }, className: 'px-3 py-1 rounded-lg text-xs font-bold border border-slate-500 text-slate-900 bg-white' }, t('stem.dataplot.we_prev', 'Previous example')),
-            idx < sets.length - 1 && h('button', { type: 'button', style: chipStyle, 'data-dataplot-worked-next': true, onClick: function () { setW({ idx: idx + 1, answers: {} }); }, className: 'px-3 py-1 rounded-lg text-xs font-bold border border-sky-800 text-sky-900 bg-white' }, t('stem.dataplot.we_next', 'Next example: more steps for you'))));
+            idx < sets.length - 1 && h('button', { type: 'button', style: chipStyle, 'data-dataplot-worked-next': true, onClick: function () { setW({ idx: idx + 1, answers: {} }); }, className: 'px-3 py-1 rounded-lg text-xs font-bold border border-sky-800 text-sky-900 bg-white' }, t('stem.dataplot.we_next', 'Next example: more steps for you'))))));
       };
 
       var statCell = function (label, value, key, note) {
@@ -3630,9 +3633,12 @@ window.StemLab = window.StemLab || {
         var whichOpts = [['A', labelA], ['B', labelB], ['same', t('stem.dataplot.cmp_same', 'About the same')]];
         var diffMeansInMad = ok ? Math.abs(sA.mean - sB.mean) / Math.max(1e-9, Math.max(sA.mad, sB.mad)) : 0;
         return h('div', dataPlotPanelProps('compare', { className: 'space-y-3' }),
-          h('div', { role: 'group', 'aria-label': t('stem.dataplot.cmp_pick', 'Choose a comparison'), className: 'flex gap-1.5 flex-wrap' },
-            COMPARE_PRESETS.map(function (p) { return h('button', { key: p.id, type: 'button', 'aria-pressed': cmpPresetId === p.id, style: chipStyle, onClick: function () { setCmp({ preset: p.id, predCentre: '', predSpread: '' }); }, className: btnCls(cmpPresetId === p.id) }, comparePresetText(t, p.id).title + (done[p.id] ? ' ✓' : '')); }),
-            h('button', { type: 'button', 'aria-pressed': cmpPresetId === 'mine', style: chipStyle, onClick: function () { setCmp({ preset: 'mine', predCentre: '', predSpread: '' }); }, className: btnCls(cmpPresetId === 'mine') }, t('stem.dataplot.cmp_mine', 'My own two groups'))),
+          h('div', { role: 'group', 'aria-label': t('stem.dataplot.cmp_pick', 'Choose a comparison') },
+            h('details', { 'data-dataplot-compare-presets': 'true' },
+              h('summary', { className: 'cursor-pointer text-xs font-bold text-slate-800' + onHostInk }, t('stem.dataplot.cmp_pick', 'Choose a comparison') + ' (' + (COMPARE_PRESETS.length + 1) + ')'),
+              h('div', { className: 'flex gap-1.5 flex-wrap mt-1.5' },
+                COMPARE_PRESETS.map(function (p) { return h('button', { key: p.id, type: 'button', 'aria-pressed': cmpPresetId === p.id, style: chipStyle, onClick: function () { setCmp({ preset: p.id, predCentre: '', predSpread: '' }); }, className: btnCls(cmpPresetId === p.id) }, comparePresetText(t, p.id).title + (done[p.id] ? ' ✓' : '')); }),
+                h('button', { type: 'button', 'aria-pressed': cmpPresetId === 'mine', style: chipStyle, onClick: function () { setCmp({ preset: 'mine', predCentre: '', predSpread: '' }); }, className: btnCls(cmpPresetId === 'mine') }, t('stem.dataplot.cmp_mine', 'My own two groups'))))),
           !cmpPreset && h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
             [['A', 'customA', 'labelA'], ['B', 'customB', 'labelB']].map(function (g) {
               return h('div', { key: g[0], className: 'space-y-1' },

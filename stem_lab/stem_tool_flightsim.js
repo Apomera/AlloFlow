@@ -33700,32 +33700,36 @@ function getFlightCityLayout(city) {
                     }, __alloT('stem.flightsim.review_last_flight', 'Review flight journal'))
                   ),
                   h('div', { 'data-flightsim-key-legend': 'true', style: { marginTop: '10px', padding: '9px 10px', borderRadius: '8px', background: 'rgba(2,6,23,0.42)', border: '1px solid rgba(148,163,184,0.16)' } },
-                    h('div', { style: { fontSize: '9px', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '6px' } }, __alloT('stem.flightsim.controls', 'Controls')),
-                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px 10px' } },
-                      [['W/S', __alloT('stem.flightsim.key_pitch', 'Pitch')], ['A/D', __alloT('stem.flightsim.key_bank', 'Bank')], ['+/−', __alloT('stem.flightsim.key_throttle', 'Throttle')], ['B', __alloT('stem.flightsim.key_autopilot', 'Autopilot')], ['F', __alloT('stem.flightsim.key_forces', 'Forces')], ['Q', __alloT('stem.flightsim.key_quiz', 'Quiz')], ['Space', __alloT('stem.flightsim.key_pause', 'Pause')], ['?', __alloT('stem.flightsim.key_help', 'Help')], ['Esc', __alloT('stem.flightsim.key_exit', 'Exit')]].map(function(item) {
-                        return h('div', { key: item[0], style: { display: 'flex', alignItems: 'center', gap: '5px' } },
-                          h('kbd', { style: { fontFamily: 'ui-monospace, monospace', fontSize: '9px', fontWeight: 700, color: '#bae6fd', background: 'rgba(30,58,95,0.85)', border: '1px solid rgba(125,211,252,0.2)', padding: '2px 5px', borderRadius: '4px' } }, item[0]),
-                          h('span', { style: { fontSize: '10px', color: '#cbd5e1' } }, item[1])
-                        );
-                      })
+                    h('details', { 'data-flightsim-key-legend-details': 'true' },
+                      h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: '10px', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#cbd5e1' } }, __alloT('stem.flightsim.controls', 'Controls') + ' (9)'),
+                      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px 10px', marginTop: '6px' } },
+                        [['W/S', __alloT('stem.flightsim.key_pitch', 'Pitch')], ['A/D', __alloT('stem.flightsim.key_bank', 'Bank')], ['+/−', __alloT('stem.flightsim.key_throttle', 'Throttle')], ['B', __alloT('stem.flightsim.key_autopilot', 'Autopilot')], ['F', __alloT('stem.flightsim.key_forces', 'Forces')], ['Q', __alloT('stem.flightsim.key_quiz', 'Quiz')], ['Space', __alloT('stem.flightsim.key_pause', 'Pause')], ['?', __alloT('stem.flightsim.key_help', 'Help')], ['Esc', __alloT('stem.flightsim.key_exit', 'Exit')]].map(function(item) {
+                          return h('div', { key: item[0], style: { display: 'flex', alignItems: 'center', gap: '5px' } },
+                            h('kbd', { style: { fontFamily: 'ui-monospace, monospace', fontSize: '9px', fontWeight: 700, color: '#bae6fd', background: 'rgba(30,58,95,0.85)', border: '1px solid rgba(125,211,252,0.2)', padding: '2px 5px', borderRadius: '4px' } }, item[0]),
+                            h('span', { style: { fontSize: '10px', color: '#cbd5e1' } }, item[1])
+                          );
+                        })
+                      )
                     )
                   ),
                   // Touch counterpart of the key legend above. The sim's stick and
                   // throttle zones are drag targets on the canvas and were entirely
                   // undocumented; a phone user saw nine keyboard shortcuts instead.
                   h('div', { 'data-flightsim-touch-legend': 'true', style: { marginTop: '10px', padding: '9px 10px', borderRadius: '8px', background: 'rgba(2,6,23,0.42)', border: '1px solid rgba(148,163,184,0.16)' } },
-                    h('div', { style: { fontSize: '9px', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#94a3b8', marginBottom: '6px' } }, __alloT('stem.flightsim.touch_controls', "Touch controls")),
-                    h('div', { style: { display: 'grid', gap: '5px' } },
-                      [
-                        ['\u270B', __alloT('stem.flightsim.touch_stick', "Drag the left or middle of the view — pitch and bank")],
-                        ['\u2195', __alloT('stem.flightsim.touch_throttle', "Drag along the right edge — throttle")],
-                        ['\u2708', __alloT('stem.flightsim.touch_deck', "Everything else is on the Flight Deck panel")]
-                      ].map(function(item) {
-                        return h('div', { key: item[1], style: { display: 'flex', alignItems: 'center', gap: '7px' } },
-                          h('span', { 'aria-hidden': 'true', style: { fontSize: '12px', width: '16px', textAlign: 'center' } }, item[0]),
-                          h('span', { style: { fontSize: '10.5px', color: '#cbd5e1', lineHeight: 1.45 } }, item[1])
-                        );
-                      })
+                    h('details', { 'data-flightsim-touch-legend-details': 'true' },
+                      h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: '10px', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#cbd5e1' } }, __alloT('stem.flightsim.touch_controls', "Touch controls") + ' (3)'),
+                      h('div', { style: { display: 'grid', gap: '5px', marginTop: '6px' } },
+                        [
+                          ['\u270B', __alloT('stem.flightsim.touch_stick', "Drag the left or middle of the view — pitch and bank")],
+                          ['\u2195', __alloT('stem.flightsim.touch_throttle', "Drag along the right edge — throttle")],
+                          ['\u2708', __alloT('stem.flightsim.touch_deck', "Everything else is on the Flight Deck panel")]
+                        ].map(function(item) {
+                          return h('div', { key: item[1], style: { display: 'flex', alignItems: 'center', gap: '7px' } },
+                            h('span', { 'aria-hidden': 'true', style: { fontSize: '12px', width: '16px', textAlign: 'center' } }, item[0]),
+                            h('span', { style: { fontSize: '10.5px', color: '#cbd5e1', lineHeight: 1.45 } }, item[1])
+                          );
+                        })
+                      )
                     )
                   )
                 ),

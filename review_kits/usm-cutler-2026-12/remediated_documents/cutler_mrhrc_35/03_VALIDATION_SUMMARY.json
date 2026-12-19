@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_35",
+  "folder": "cutler_mrhrc_35",
+  "title": "Health Care Coalitions: A Resource to Support Critical Access Hospital Emergency Preparedness Planning",
+  "shortTitle": "USM MRHRC / Flex Brief: Health Care Coalitions & CAH Preparedness (11 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 11,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/health_care_coalitions_cah_emergency_preparedness_2025.pdf",
+  "sourceLabel": "USM MRHRC / Flex Monitoring Team Policy Brief: Health Care Coalitions & CAH Emergency Preparedness (April 2024, PDF, 11 Pages)",
+  "generatedAt": "2026-12-19T05:07:37.788Z",
+  "baseline": {
+    "bytes": 421229,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 1960,
+    "passedRules": 1721,
+    "passedChecks": 7044
+  },
+  "remediated": {
+    "htmlBytes": 10875,
+    "pdfBytes": 115067,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 17534,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

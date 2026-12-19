@@ -70,16 +70,20 @@ async function loadVerifiedLameJs(assetsRoot, fetchImpl = fetch) {
       const reader = res.body.getReader();
       const chunks = [];
       let total = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        const piece = Buffer.from(value);
-        total += piece.length;
-        if (total > MAX_LAMEJS_BYTES) {
-          try { await reader.cancel(); } catch (_) {}
-          throw Error('Downloaded lame.min.js exceeds 2 MiB size limit.');
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const piece = Buffer.from(value);
+          total += piece.length;
+          if (total > MAX_LAMEJS_BYTES) {
+            try { await reader.cancel(); } catch (_) {}
+            throw Error('Downloaded lame.min.js exceeds 2 MiB size limit.');
+          }
+          chunks.push(piece);
         }
-        chunks.push(piece);
+      } finally {
+        try { reader.releaseLock(); } catch (_) {}
       }
       buf = Buffer.concat(chunks, total);
     } else {
@@ -242,6 +246,7 @@ function mergeWavs(files, target) {
   if(total>0xffffffff-36) throw Error('Narration exceeds WAV size limit; split the document');
   const header=Buffer.alloc(44); header.write('RIFF');header.writeUInt32LE(total+36,4);header.write('WAVEfmt ',8);header.writeUInt32LE(16,16);first.fmt.copy(header,20,0,16);header.write('data',36);header.writeUInt32LE(total,40);
   const fd=fs.openSync(target,'wx',0o600);
+  let mergeOk = false;
   try {
     writeAllSync(fd,header);
     for(let k=0;k<files.length;k++) {
@@ -251,8 +256,12 @@ function mergeWavs(files, target) {
       writeAllSync(fd,slice);
     }
     fs.fsyncSync(fd);
+    mergeOk = true;
   }
-  finally {fs.closeSync(fd);}
+  finally {
+    fs.closeSync(fd);
+    if (!mergeOk) { try { fs.unlinkSync(target); } catch (_) {} }
+  }
   return infos.reduce((n,i)=>n+i.duration,0);
 }
 
@@ -373,7 +382,7 @@ function narrationRuntimeHash(assetsRoot){const { assets } = resolveNarrationAss
 // (zero Chromium launch, zero 5.5 MB script reload). Falls back transparently to Chromium
 // when preferChromium/disableNodeFastPath is set or jsdom is unavailable.
 async function preflight(o) {
-  if(hash(fs.readFileSync(__filename))!==IMPLEMENTATION_HASH || hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')))!==PLAN_HASH)throw Error('Narration adapter changed; restart the MCP server');
+  if(hash(fs.readFileSync(__filename))!==IMPLEMENTATION_HASH || hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')))!==PLAN_HASH || hash(fs.readFileSync(require.resolve('./remediation_gemini_tts.cjs')))!==GEMINI_TTS_HASH)throw Error('Narration adapter changed; restart the MCP server');
   if(o.signal?.aborted)throw Error('Narration cancelled');
   const catalog=Planner.voiceCatalog(o.assetsRoot),voices=Planner.kokoroVoiceIds(o.assetsRoot),runtimeHash=o.stateDir?narrationRuntimeHash(o.assetsRoot):null;
   const rows=[];
@@ -486,7 +495,7 @@ async function normalizeClip(base64) {
 }
 
 async function narrate(o) {
-  if(hash(fs.readFileSync(__filename))!==IMPLEMENTATION_HASH || hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')))!==PLAN_HASH)throw Error('Narration adapter changed; restart the MCP server');
+  if(hash(fs.readFileSync(__filename))!==IMPLEMENTATION_HASH || hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')))!==PLAN_HASH || hash(fs.readFileSync(require.resolve('./remediation_gemini_tts.cjs')))!==GEMINI_TTS_HASH)throw Error('Narration adapter changed; restart the MCP server');
   const log=o.onLog || (()=>{}); const mode=o.mode || 'accessible';
   if(!['accessible','natural'].includes(mode)) throw Error('Narration mode must be accessible or natural');
   if(o.signal?.aborted)throw Error('Narration cancelled');
@@ -513,7 +522,7 @@ async function narrate(o) {
   if (useNodeCacheFast) {
     const selected = routing.voices;
     const providers = [...new Set(selected.map(v => v.provider))];
-    const provider = providers.length === 1 ? providers[0] : 'mixed-local';
+    const provider = providers.length === 1 ? providers[0] : (providers.includes('gemini') ? 'mixed-cloud-local' : 'mixed-local');
     const voice = selected.length === 1 ? selected[0].voice : 'multiple';
     for (const warning of plan.warnings) log('narration: ' + warning);
     const completed = []; const durations = []; const mp3s = []; const coverage = []; let elapsedSeconds = 0;

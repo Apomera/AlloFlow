@@ -81,11 +81,19 @@ function resolveAcroFormDependencies(opts) {
     fontBytes = Buffer.from(o.fontBytes);
   }
   if (!fontBytes) {
+    const assetsDir = o.assetsRoot || process.env.ALLOFLOW_MCP_ASSETS_DIR || '';
+    const subDirs = [
+      assetsDir ? path.join(assetsDir, 'vendor', 'fonts', 'substitutes') : null,
+      path.join(__dirname, '..', 'assets', 'vendor', 'fonts', 'substitutes'),
+      path.join(__dirname, 'assets', 'vendor', 'fonts', 'substitutes'),
+      path.join(__dirname, '..', '..', 'vendor', 'fonts', 'substitutes'),
+      path.join(__dirname, '..', '..', 'app', 'vendor', 'fonts', 'substitutes'),
+      path.join(__dirname, '..', 'web-app', 'public', 'app', 'vendor', 'fonts', 'substitutes'),
+    ].filter(Boolean);
+    const subFontNames = ['LiberationSans-Regular.ttf', 'DejaVuSans.ttf', 'Tinos-Regular.ttf'];
     const fontCandidates = [
       o.fontPath,
-      path.join(__dirname, 'assets', 'vendor', 'fonts', 'substitutes', 'LiberationSans-Regular.ttf'),
-      path.join(__dirname, '..', '..', 'app', 'vendor', 'fonts', 'substitutes', 'LiberationSans-Regular.ttf'),
-      path.join(__dirname, '..', 'web-app', 'public', 'app', 'vendor', 'fonts', 'substitutes', 'LiberationSans-Regular.ttf'),
+      ...subDirs.flatMap((dir) => subFontNames.map((name) => path.join(dir, name))),
       'C:/Windows/Fonts/arial.ttf',
       '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
       '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
@@ -207,6 +215,10 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
         options: tag === 'select'
           ? Array.from(el.options).map((opt) => ({ text: norm(opt.textContent), value: opt.value, selected: opt.selected }))
           : [],
+        maxLength: (tag === 'textarea' || (tag === 'input' && type !== 'checkbox' && type !== 'radio'))
+          && Number.isInteger(el.maxLength) && el.maxLength > 0 && el.maxLength <= 10000
+          ? el.maxLength
+          : null,
         fontSizePx: parseFloat(cs.fontSize) || 12,
       });
 
@@ -581,6 +593,10 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       if (isMultiline) ff |= (1 << 12);
       annotDict.set(PDFName.of('FT'), PDFName.of('Tx'));
       if (ff) annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
+      if (Number.isInteger(field.maxLength) && field.maxLength > 0 && field.maxLength <= 10000) {
+        const effMaxLen = field.value ? Math.max(field.maxLength, field.value.length) : field.maxLength;
+        annotDict.set(PDFName.of('MaxLen'), PDFNumber.of(effMaxLen));
+      }
       annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
       if (field.value) annotDict.set(PDFName.of('V'), PDFHexString.fromText(field.value));
       const apRef = buildTextAppearance(PDFLib, context, w, h, field.value, embeddedFont, fontRef, fontSizePt, isMultiline);

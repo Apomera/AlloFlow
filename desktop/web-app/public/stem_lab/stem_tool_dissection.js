@@ -114,6 +114,7 @@
 .diss-quick-chip[aria-pressed="true"] { background: #087f78; border-color: #087f78; color: #ffffff; }
 .dark [data-dissection-root] .diss-quick-chip { background: #1e293b; color: #f1f5f9; border-color: #475569; }
 .dark [data-dissection-root] .diss-quick-chip[aria-pressed="true"] { background: #0f766e; border-color: #2dd4bf; color: #ffffff; }
+.dark [data-dissection-root] .diss-quick-bench summary { color: #f1f5f9; }
 .theme-contrast [data-dissection-root] .diss-layer-telemetry,
 [data-dissection-root][data-high-contrast="true"] .diss-layer-telemetry { background: #000000 !important; border: 2px solid #facc15 !important; color: #ffffff !important; }
 .theme-contrast [data-dissection-root] .diss-layer-telemetry__head,
@@ -124,6 +125,8 @@
 [data-dissection-root][data-high-contrast="true"] .diss-quick-chip[aria-pressed="true"] { background: #facc15 !important; border-color: #facc15 !important; color: #000000 !important; }
 .theme-contrast [data-dissection-root] .diss-quick-chip[aria-pressed="true"] *,
 [data-dissection-root][data-high-contrast="true"] .diss-quick-chip[aria-pressed="true"] * { color: #000000 !important; }
+.theme-contrast [data-dissection-root] .diss-quick-bench summary,
+[data-dissection-root][data-high-contrast="true"] .diss-quick-bench summary { color: #facc15 !important; }
 
 /* Readable reference workbench: same content at every viewport size. */
 .diss-reference-context { padding: .8rem; margin: .65rem 0; border: 1px solid #b6cbdc; border-left: 4px solid #087f78; border-radius: .65rem; background: #f0fdfa; color: #173d48; }
@@ -28008,17 +28011,24 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                     var presetSpecs = ['frog', 'pig', 'earthworm', 'perch', 'sheepHeart'].filter(function (k) { return !!SPECIMENS[k]; });
                     var presetsLocked = !!(d._incisionAnim && d._incisionAnim.active) || !!(ctx && (ctx.quizLock || ctx.teacherLock));
                     return !presetsLocked && React.createElement("div", { className: "diss-quick-bench", role: "group", "aria-label": __alloT('stem.dissection.quick_specimen_presets', 'Quick specimen presets') },
-                      presetSpecs.map(function (sk) {
-                        var sp = SPECIMENS[sk];
-                        var isCurSp = sk === specimen;
-                        return React.createElement("button", {
-                          key: "diss-qp-" + sk,
-                          type: "button",
-                          className: "diss-quick-chip",
-                          "aria-pressed": isCurSp ? "true" : "false",
-                          onClick: function () { selectSpecimen(sk); }
-                        }, React.createElement("span", { "aria-hidden": "true" }, sp.icon), React.createElement("span", null, sp.name));
-                      })
+                      React.createElement("details", { "data-diss-quick-bench-details": "true" },
+                        React.createElement("summary", { style: { cursor: "pointer", fontSize: ".75rem", fontWeight: 800, listStylePosition: "outside" } },
+                          __alloT('stem.dissection.quick_specimen_presets', 'Quick specimen presets')
+                        ),
+                        React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "6px" } },
+                          presetSpecs.map(function (sk) {
+                            var sp = SPECIMENS[sk];
+                            var isCurSp = sk === specimen;
+                            return React.createElement("button", {
+                              key: "diss-qp-" + sk,
+                              type: "button",
+                              className: "diss-quick-chip",
+                              "aria-pressed": isCurSp ? "true" : "false",
+                              onClick: function () { selectSpecimen(sk); }
+                            }, React.createElement("span", { "aria-hidden": "true" }, sp.icon), React.createElement("span", null, sp.name));
+                          })
+                        )
+                      )
                     );
                   })(),
                   React.createElement("nav", { className: "diss-mission-shortcuts", "aria-label": __alloT('stem.dissection.workspace_shortcuts', 'Lab workspace shortcuts') },

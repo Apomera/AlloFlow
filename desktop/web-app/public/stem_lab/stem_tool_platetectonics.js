@@ -12034,8 +12034,11 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       'aria-label': __alloT('stem.platetectonics.offline_coach_aria', 'Offline Tectonic-Boundary Claim-Evidence Coach'),
       style: sectionStyle
     },
-      h('h3', { style: { fontSize: 16, fontWeight: 900, marginBottom: 4 } },
-        __alloT('stem.platetectonics.offline_coach_title', '🧭 Offline Tectonic-Boundary Claim-Evidence Coach')),
+      h('details', { 'data-pt-offline-coach-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside' } },
+          h('h3', { style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 900 } },
+            __alloT('stem.platetectonics.offline_coach_title', '🧭 Offline Tectonic-Boundary Claim-Evidence Coach'))),
+        h('div', { style: { marginTop: 8 } },
       h('p', { style: { fontSize: 13, marginBottom: 10, opacity: 0.92 } },
         __alloT('stem.platetectonics.offline_coach_desc', '100% deterministic offline coaching: select a tectonic boundary case, draft your evidence-based explanation, and get instant rubric feedback without network or AI.')),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }, role: 'group', 'aria-label': __alloT('stem.platetectonics.offline_coach_cases_aria', 'Tectonic boundary coaching cases') },
@@ -12122,6 +12125,8 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
               return h('tr', { key: c.id }, h('th', { scope: 'row' }, c.title), h('td', null, c.evidenceClue));
             })
           )
+        )
+      )
         )
       )
     );
@@ -19260,26 +19265,30 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                   role: "group",
                   'aria-label': __alloT('stem.platetectonics.interactive_sim', 'Interactive Sim')
                 },
-                  React.createElement("span", { className: "pt-starter-label" }, __alloT('stem.platetectonics.interactive_sim', 'Interactive Sim') + ":"),
-                  [
-                    { tab: 'sim', cat: 'sim_quiz', label: __alloT('stem.platetectonics.tabname_sim', '🌍 Simulation') },
-                    { tab: 'forces', cat: 'sim_quiz', label: __alloT('stem.platetectonics.tabname_forces', '⚖️ What Moves Plates') },
-                    { tab: 'earthquake', cat: 'sim_quiz', label: __alloT('stem.platetectonics.tabname_earthquake', '📈 Earthquake Lab') },
-                    { tab: 'fit', cat: 'sim_quiz', label: __alloT('stem.platetectonics.tabname_fit', '🧩 Continent Puzzle') },
-                    { tab: 'hotspots', cat: 'world', label: __alloT('stem.platetectonics.tabname_hotspots', '🔥 Hotspots') }
-                  ].map(function (st) {
-                    var activeSt = !ptIsHub && simTab === st.tab;
-                    return React.createElement("button", {
-                      key: 'pt-st-' + st.tab,
-                      type: 'button',
-                      className: 'pt-starter-chip',
-                      'aria-pressed': activeSt ? 'true' : 'false',
-                      onClick: function () {
-                        if (typeof ptNavigateTopic === 'function') ptNavigateTopic(st.tab, true);
-                        else upd({ _ptCategory: st.cat, _ptPicked: true, simTab: st.tab, _ptSearch: '' });
-                      }
-                    }, st.label);
-                  })
+                  React.createElement("details", { 'data-pt-quick-starters': 'true', style: { width: '100%' } },
+                    React.createElement("summary", { className: "pt-starter-label", style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.platetectonics.interactive_sim', 'Interactive Sim') + ": (5)"),
+                    React.createElement("div", { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+                      [
+                        { tab: 'sim', cat: 'sim_quiz', label: __alloT('stem.platetectonics.tabname_sim', '🌍 Simulation') },
+                        { tab: 'forces', cat: 'sim_quiz', label: __alloT('stem.platetectonics.tabname_forces', '⚖️ What Moves Plates') },
+                        { tab: 'earthquake', cat: 'sim_quiz', label: __alloT('stem.platetectonics.tabname_earthquake', '📈 Earthquake Lab') },
+                        { tab: 'fit', cat: 'sim_quiz', label: __alloT('stem.platetectonics.tabname_fit', '🧩 Continent Puzzle') },
+                        { tab: 'hotspots', cat: 'world', label: __alloT('stem.platetectonics.tabname_hotspots', '🔥 Hotspots') }
+                      ].map(function (st) {
+                        var activeSt = !ptIsHub && simTab === st.tab;
+                        return React.createElement("button", {
+                          key: 'pt-st-' + st.tab,
+                          type: 'button',
+                          className: 'pt-starter-chip',
+                          'aria-pressed': activeSt ? 'true' : 'false',
+                          onClick: function () {
+                            if (typeof ptNavigateTopic === 'function') ptNavigateTopic(st.tab, true);
+                            else upd({ _ptCategory: st.cat, _ptPicked: true, simTab: st.tab, _ptSearch: '' });
+                          }
+                        }, st.label);
+                      })
+                    )
+                  )
                 )
               ),
 

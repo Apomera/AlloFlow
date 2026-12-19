@@ -8873,17 +8873,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('p', { role: 'status', style: { margin: '10px 0 0', color: '#a7c7d8', fontSize: 11 } }, autosaveStatus),
               projectError && h('p', { role: 'alert', style: { margin: '10px 0 0', padding: 9, borderRadius: 8, background: '#7f1d1d', color: '#fecaca' } }, projectError)),
             h('section', { 'aria-labelledby': 'gis-provenance-heading', style: panel },
-              h('h2', { id: 'gis-provenance-heading', style: { margin: '0 0 5px', color: '#f0fdfa', fontSize: 16 } }, __alloT('stem.gisstudio.ui_data_provenance_manifest', 'Data provenance manifest')),
-              h('p', { style: { margin: '0 0 11px', color: '#a7c7d8', fontSize: 11 } }, __alloT('stem.gisstudio.ui_these_fields_travel_with_the_project_and_help', 'These fields travel with the project and help another reader judge whether the data and comparisons are appropriate.')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 10 } },
-                provenanceFields.map(function (field) {
-                  var multiline = field[0] === 'method' || field[0] === 'limitations';
-                  return h('label', { key: field[0], style: { display: 'grid', gap: 5, fontSize: 12, fontWeight: 700 } },
-                    field[1],
-                    multiline
-                      ? h('textarea', { value: provenance[field[0]], rows: 3, placeholder: field[2], onChange: function (event) { updateProvenance(field[0], event.target.value); }, style: Object.assign({}, control, { resize: 'vertical' }) })
-                      : h('input', { type: 'text', value: provenance[field[0]], placeholder: field[2], onChange: function (event) { updateProvenance(field[0], event.target.value); }, style: control }));
-                }))),
+              h('details', { 'data-gis-provenance-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', color: '#f0fdfa', fontSize: 16, fontWeight: 800, listStylePosition: 'inside' } },
+                  h('span', { id: 'gis-provenance-heading' }, __alloT('stem.gisstudio.ui_data_provenance_manifest', 'Data provenance manifest'))),
+                h('div', { style: { marginTop: 8 } },
+                  h('p', { style: { margin: '0 0 11px', color: '#a7c7d8', fontSize: 11 } }, __alloT('stem.gisstudio.ui_these_fields_travel_with_the_project_and_help', 'These fields travel with the project and help another reader judge whether the data and comparisons are appropriate.')),
+                  h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 10 } },
+                    provenanceFields.map(function (field) {
+                      var multiline = field[0] === 'method' || field[0] === 'limitations';
+                      return h('label', { key: field[0], style: { display: 'grid', gap: 5, fontSize: 12, fontWeight: 700 } },
+                        field[1],
+                        multiline
+                          ? h('textarea', { value: provenance[field[0]], rows: 3, placeholder: field[2], onChange: function (event) { updateProvenance(field[0], event.target.value); }, style: Object.assign({}, control, { resize: 'vertical' }) })
+                          : h('input', { type: 'text', value: provenance[field[0]], placeholder: field[2], onChange: function (event) { updateProvenance(field[0], event.target.value); }, style: control }));
+                    }))))),
             h('section', { 'aria-labelledby': 'gis-project-inventory-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 12 } },
               h('div', { style: panel },
                 h('h2', { id: 'gis-project-inventory-heading', style: { margin: '0 0 8px', color: '#f0fdfa', fontSize: 16 } }, __alloT('stem.gisstudio.ui_project_inventory', 'Project inventory')),
@@ -9336,21 +9339,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             ),
             // One-click GIS starter workflow chips (44px touch targets, hidden when teacher-locked)
             !gisLocked && h('div', { className: 'gis-starter-bar', role: 'group', 'aria-label': __alloT('stem.gisstudio.quick_starters_label', 'Quick GIS workflow starters') },
-              h('span', { className: 'gis-starter-label' }, __alloT('stem.gisstudio.quick_launch', 'Quick launch:')),
-              [
-                { id: 'map', icon: '🗺️', label: __alloT('stem.gisstudio.starter_map', 'Interactive Map') },
-                { id: 'compare', icon: '⚖️', label: __alloT('stem.gisstudio.starter_compare', 'Compare Maps') },
-                { id: 'remote', icon: '🛰️', label: __alloT('stem.gisstudio.starter_remote', 'Remote Sensing') },
-                { id: 'timeline', icon: '📈', label: __alloT('stem.gisstudio.starter_timeline', 'Time-Series') },
-                { id: 'projection', icon: '🌐', label: __alloT('stem.gisstudio.starter_projection', 'Projection Lab') },
-                { id: 'missions', icon: '🧭', label: __alloT('stem.gisstudio.starter_missions', 'Inquiry Missions') }
-              ].map(function (st) {
-                return h('button', {
-                  key: 'gis-st-' + st.id, type: 'button', className: 'gis-starter-chip',
-                  'data-active': tab === st.id ? 'true' : 'false',
-                  onClick: function () { go(st.id); }
-                }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-              })
+              h('details', { 'data-gis-quick-starters': 'true', style: { width: '100%' } },
+                h('summary', { className: 'gis-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.gisstudio.quick_launch', 'Quick launch:') + ' (6)'),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                  [
+                    { id: 'map', icon: '🗺️', label: __alloT('stem.gisstudio.starter_map', 'Interactive Map') },
+                    { id: 'compare', icon: '⚖️', label: __alloT('stem.gisstudio.starter_compare', 'Compare Maps') },
+                    { id: 'remote', icon: '🛰️', label: __alloT('stem.gisstudio.starter_remote', 'Remote Sensing') },
+                    { id: 'timeline', icon: '📈', label: __alloT('stem.gisstudio.starter_timeline', 'Time-Series') },
+                    { id: 'projection', icon: '🌐', label: __alloT('stem.gisstudio.starter_projection', 'Projection Lab') },
+                    { id: 'missions', icon: '🧭', label: __alloT('stem.gisstudio.starter_missions', 'Inquiry Missions') }
+                  ].map(function (st) {
+                    return h('button', {
+                      key: 'gis-st-' + st.id, type: 'button', className: 'gis-starter-chip',
+                      'data-active': tab === st.id ? 'true' : 'false',
+                      onClick: function () { go(st.id); }
+                    }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                  })
+                )
+              )
             ),
             h('nav', { 'aria-label': gisText.sections, style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 12, paddingTop: 10, borderTop: '1px solid rgba(94,234,212,0.18)' } },
               tabs.map(function (item) {

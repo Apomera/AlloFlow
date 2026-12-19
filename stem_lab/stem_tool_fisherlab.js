@@ -20827,20 +20827,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               // One-click Maritime Workflow Starters (44px touch targets, hidden under lock)
               !(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked)) && h('div', { className: 'fl-starter-bar', role: 'group', 'aria-label': __alloT('stem.fisherlab.a11y_quick_starters', 'Quick fisheries lab starters') },
-                h('span', { className: 'fl-starter-label' }, __alloT('stem.fisherlab.quick_launch', 'Quick launch:')),
-                [
-                  { id: 'sim', icon: '⛵', label: __alloT('stem.fisherlab.starter_sim', '3D Harbor Sim') },
-                  { id: 'chart', icon: '🗺️', label: __alloT('stem.fisherlab.starter_chart', 'Nautical Chart') },
-                  { id: 'species', icon: '🐟', label: __alloT('stem.fisherlab.starter_species', 'Species Guide') },
-                  { id: 'buoyage', icon: '⚓', label: __alloT('stem.fisherlab.starter_buoyage', 'Buoyage') },
-                  { id: 'regs', icon: '📜', label: __alloT('stem.fisherlab.starter_regs', 'Regional Regs') },
-                  { id: 'journal', icon: '📓', label: __alloT('stem.fisherlab.starter_journal', 'Field Journal') }
-                ].map(function(st) {
-                  return h('button', {
-                    key: 'fl-st-' + st.id, type: 'button', className: 'fl-starter-chip',
-                    onClick: function() { setTab(st.id); flAnnounce(st.label + ' section open'); }
-                  }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-                })
+                h('details', { 'data-fl-quick-launch': 'true', style: { width: '100%' } },
+                  h('summary', { className: 'fl-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.fisherlab.quick_launch', 'Quick launch:') + ' (6)'),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                    [
+                      { id: 'sim', icon: '⛵', label: __alloT('stem.fisherlab.starter_sim', '3D Harbor Sim') },
+                      { id: 'chart', icon: '🗺️', label: __alloT('stem.fisherlab.starter_chart', 'Nautical Chart') },
+                      { id: 'species', icon: '🐟', label: __alloT('stem.fisherlab.starter_species', 'Species Guide') },
+                      { id: 'buoyage', icon: '⚓', label: __alloT('stem.fisherlab.starter_buoyage', 'Buoyage') },
+                      { id: 'regs', icon: '📜', label: __alloT('stem.fisherlab.starter_regs', 'Regional Regs') },
+                      { id: 'journal', icon: '📓', label: __alloT('stem.fisherlab.starter_journal', 'Field Journal') }
+                    ].map(function(st) {
+                      return h('button', {
+                        key: 'fl-st-' + st.id, type: 'button', className: 'fl-starter-chip',
+                        onClick: function() { setTab(st.id); flAnnounce(st.label + ' section open'); }
+                      }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                    })
+                  )
+                )
               )
             ),
             h('div', { className: 'fl-brief-visual' },

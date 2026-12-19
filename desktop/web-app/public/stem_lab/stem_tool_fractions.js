@@ -6269,13 +6269,13 @@ window.StemLab = window.StemLab || {
         },
         className: 'space-y-4 mt-4'
       },
-        h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-          h('div', null,
-            h('h4', { id: 'frac-mediant-lab-title', style: { color: _labTheme.text, margin: 0, fontSize: '15px', fontWeight: 900 } },
-              tr('stem.fractions.sb_lab_title', 'Stern-Brocot Mediant & Rational Density Lab')),
-            h('p', { style: { color: _labTheme.muted, margin: '4px 0 0', fontSize: '12px' } },
-              tr('stem.fractions.sb_lab_sub', 'Compare two positive fractions a/b < c/d, form their mediant (a+c)/(b+d), verify the Farey determinant bc − ad, and contrast with naive fraction addition.'))
-          ),
+        h('details', { 'data-frac-mediant-details': 'true' },
+          h('summary', { style: { cursor: 'pointer', color: _labTheme.text, fontSize: '15px', fontWeight: 900, listStylePosition: 'inside' } },
+            h('span', { id: 'frac-mediant-lab-title' }, tr('stem.fractions.sb_lab_title', 'Stern-Brocot Mediant & Rational Density Lab'))),
+          h('div', { className: 'space-y-4 mt-3' },
+            h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+              h('p', { style: { color: _labTheme.muted, margin: 0, fontSize: '12px' } },
+                tr('stem.fractions.sb_lab_sub', 'Compare two positive fractions a/b < c/d, form their mediant (a+c)/(b+d), verify the Farey determinant bc − ad, and contrast with naive fraction addition.')),
           h('span', {
             style: {
               padding: '4px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 800,
@@ -6519,6 +6519,8 @@ window.StemLab = window.StemLab || {
               revEntry.correct ? curCase.whyCorrect : (_safeOwnGet(curCase.whyNot, revEntry.chosen, curCase.whyCorrect)))
           )
         )
+          )
+        )
       );
     };
 
@@ -6569,13 +6571,13 @@ window.StemLab = window.StemLab || {
         },
         className: 'space-y-4 mt-4'
       },
-        h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-          h('div', null,
-            h('h4', { id: 'frac-decimal-lab-title', style: { color: _labTheme.text, margin: 0, fontSize: '15px', fontWeight: 900 } },
-              tr('stem.fractions.dp_lab_title', 'Terminating vs. Repeating Decimal Prime-Factorization Lab')),
-            h('p', { style: { color: _labTheme.muted, margin: '4px 0 0', fontSize: '12px' } },
-              tr('stem.fractions.dp_lab_sub', 'Reduce n/d by gcd(n,d), factor the reduced denominator d′ = 2ᵃ·5ᵇ·m, and trace the exact terminating length max(a,b) or multiplicative order ord_m(10) remainder cycle.'))
-          ),
+        h('details', { 'data-frac-decimal-details': 'true' },
+          h('summary', { style: { cursor: 'pointer', color: _labTheme.text, fontSize: '15px', fontWeight: 900, listStylePosition: 'inside' } },
+            h('span', { id: 'frac-decimal-lab-title' }, tr('stem.fractions.dp_lab_title', 'Terminating vs. Repeating Decimal Prime-Factorization Lab'))),
+          h('div', { className: 'space-y-4 mt-3' },
+            h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+              h('p', { style: { color: _labTheme.muted, margin: 0, fontSize: '12px' } },
+                tr('stem.fractions.dp_lab_sub', 'Reduce n/d by gcd(n,d), factor the reduced denominator d′ = 2ᵃ·5ᵇ·m, and trace the exact terminating length max(a,b) or multiplicative order ord_m(10) remainder cycle.')),
           h('span', {
             style: {
               padding: '4px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 800,
@@ -6817,6 +6819,8 @@ window.StemLab = window.StemLab || {
               revEntry.correct ? curCase.whyCorrect : (_safeOwnGet(curCase.whyNot, revEntry.chosen, curCase.whyCorrect)))
           )
         )
+          )
+        )
       );
     };
 
@@ -6836,12 +6840,13 @@ window.StemLab = window.StemLab || {
         },
         className: 'space-y-3 mt-4'
       },
-        h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-          h('h4', { id: 'frac-offline-coach-title-' + slotId, style: { margin: 0, fontSize: '14px', fontWeight: 900, color: _labTheme.text } },
-            tr('stem.fractions.offline_coach_title', 'Deterministic Offline Fractions Coach')),
-          h('span', { style: { fontSize: '11px', fontWeight: 700, color: _labTheme.muted } },
-            'Active: ' + coachData.num1 + '/' + coachData.den1 + ' ' + coachData.opSymbol + ' ' + coachData.num2 + '/' + coachData.den2)
-        ),
+        h('details', { 'data-frac-coach-details': slotId },
+          h('summary', { style: { cursor: 'pointer', fontSize: '14px', fontWeight: 900, color: _labTheme.text, listStylePosition: 'inside' } },
+            h('span', { id: 'frac-offline-coach-title-' + slotId }, tr('stem.fractions.offline_coach_title', 'Deterministic Offline Fractions Coach')),
+            ' ',
+            h('span', { style: { fontSize: '11px', fontWeight: 700, color: _labTheme.muted, marginLeft: 6 } },
+              'Active: ' + coachData.num1 + '/' + coachData.den1 + ' ' + coachData.opSymbol + ' ' + coachData.num2 + '/' + coachData.den2)),
+          h('div', { className: 'space-y-3 mt-3' },
         h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.fractions.offline_coach_topics_aria', 'Offline fractions coach quick topics') },
           [
             { k: 'lcm', label: tr('stem.fractions.coach_topic_lcm', 'LCM common denominator'), q: 'How do I build the LCM common denominator?' },
@@ -6897,6 +6902,8 @@ window.StemLab = window.StemLab || {
                 h('li', null, h('strong', null, tr('stem.fractions.coach_lbl_simp', 'Exact Simplification: ')), coachData.simplifyStep)
               )
             )
+          )
+        )
       );
     };
 
@@ -14715,12 +14722,16 @@ window.StemLab = window.StemLab || {
           score.total > 0 && h('span', { className: 'frac-telemetry-pill' }, __alloT("stem.fractions.nav_practice_score", "Practice score:"), ' ', h('strong', null, score.correct + '/' + score.total))
         ),
         h('div', { className: 'frac-preset-bar', role: 'group', 'aria-label': __alloT('stem.fractions.a11y_starter_studies', 'Quick fraction starters') },
-          h('span', { className: 'text-xs font-extrabold uppercase tracking-wider text-rose-200 mr-1' }, __alloT('stem.fractions.presets_label', 'Quick start:')),
-          h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'learn', tab: 'practice', pieces: { numerator: 3, denominator: 8 }, challenge: null }); } }, '🍕 ' + __alloT('stem.fractions.preset_build', 'Build 3/8')),
-          h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'learn', tab: 'numberline', pieces: { numerator: 3, denominator: 4 } }); } }, '📏 ' + __alloT('stem.fractions.preset_line', 'Number Line')),
-          h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'learn', tab: 'wall', wallHighlight: { n: 1, d: 2 } }); } }, '🧱 ' + __alloT('stem.fractions.preset_wall', 'Fraction Wall')),
-          h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'practice', tab: 'compare', num1: 2, den1: 3, num2: 3, den2: 4 }); } }, '⚖️ ' + __alloT('stem.fractions.preset_compare', 'Compare 2/3 vs 3/4')),
-          h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'practice', tab: 'operations', opMode: 'add', num1: 1, den1: 4, num2: 1, den2: 2 }); } }, '➕ ' + __alloT('stem.fractions.preset_ops', 'Add Fractions'))
+          h('details', { 'data-frac-quick-starters': 'true', style: { width: '100%' } },
+            h('summary', { className: 'cursor-pointer select-none text-xs font-extrabold uppercase tracking-wider text-rose-200', style: { listStylePosition: 'inside' } }, __alloT('stem.fractions.presets_label', 'Quick start:') + ' (5)'),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+              h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'learn', tab: 'practice', pieces: { numerator: 3, denominator: 8 }, challenge: null }); } }, '🍕 ' + __alloT('stem.fractions.preset_build', 'Build 3/8')),
+              h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'learn', tab: 'numberline', pieces: { numerator: 3, denominator: 4 } }); } }, '📏 ' + __alloT('stem.fractions.preset_line', 'Number Line')),
+              h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'learn', tab: 'wall', wallHighlight: { n: 1, d: 2 } }); } }, '🧱 ' + __alloT('stem.fractions.preset_wall', 'Fraction Wall')),
+              h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'practice', tab: 'compare', num1: 2, den1: 3, num2: 3, den2: 4 }); } }, '⚖️ ' + __alloT('stem.fractions.preset_compare', 'Compare 2/3 vs 3/4')),
+              h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'practice', tab: 'operations', opMode: 'add', num1: 1, den1: 4, num2: 1, den2: 2 }); } }, '➕ ' + __alloT('stem.fractions.preset_ops', 'Add Fractions'))
+            )
+          )
         )
       ),
       h('div', { className: 'fraction-lab-navigation', style: navStyle },

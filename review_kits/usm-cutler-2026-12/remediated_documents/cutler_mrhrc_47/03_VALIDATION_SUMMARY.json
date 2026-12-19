@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_47",
+  "folder": "cutler_mrhrc_47",
+  "title": "A Comparison of Non-Operating Revenue between Rural and Urban Hospitals",
+  "shortTitle": "Non-Operating Revenue: Rural vs. Urban Hospitals (10 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 10,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/comparison_of_non-operating_revenue_2025.pdf",
+  "sourceLabel": "Flex Monitoring Team Policy Brief: Comparison of Non-Operating Revenue between Rural and Urban Hospitals (PDF, 10 Pages)",
+  "generatedAt": "2026-12-19T05:07:06.887Z",
+  "baseline": {
+    "bytes": 494032,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 3308,
+    "passedRules": 1721,
+    "passedChecks": 8143
+  },
+  "remediated": {
+    "htmlBytes": 8758,
+    "pdfBytes": 85775,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 11554,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 42,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 42,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

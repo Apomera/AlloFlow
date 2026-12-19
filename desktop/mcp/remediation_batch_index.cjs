@@ -13,7 +13,7 @@ const zlib = require('zlib');
 
 const MAX_BATCH_DOCS = 2000;
 const SKIP_DIR_NAMES = new Set(['_work', '.git', 'node_modules', '__pycache__', '.cache', 'tmp']);
-const HUB_FILE_NAMES = new Set(['00_start_here.html', 'index.html', 'readme.txt', '_headers']);
+const HUB_FILE_NAMES = new Set(['00_start_here.html', 'index.html', 'readme.txt', '_headers', 'robots.txt']);
 const HUB_GENERATOR = 'AlloFlow pdf_remediate_build_batch_index';
 const HUB_README_MARKER = 'Open 00_START_HERE.html (or index.html)';
 
@@ -301,7 +301,7 @@ function pickDeliverablesFromFileList(files) {
 
   const originalPdf = findFirst([
     (l) => l.startsWith('01_original_') && l.endsWith('.pdf'),
-    (l) => l.endsWith('.pdf') && !l.includes('tagged') && !l.includes('accessible') && !l.includes('remediated') && !HELD_PDF_RE.test(l),
+    (l) => l.endsWith('.pdf') && !l.includes('tagged') && !l.includes('accessible') && !l.includes('remediated') && !l.endsWith('_ua2.pdf') && !l.endsWith('-ua2.pdf') && !HELD_PDF_RE.test(l),
   ]);
   // A verified PDF wins over a held one; -reviewed (person-edited rebuild) wins over the first pass.
   const taggedPdf = findFirst([
@@ -311,6 +311,7 @@ function pickDeliverablesFromFileList(files) {
     (l) => l.endsWith('-tagged-ua2.pdf'),
     (l) => l.endsWith('-tagged.pdf'),
     (l) => l.startsWith('02_') && l.endsWith('.pdf'),
+    (l) => l.endsWith('_ua2.pdf') || l.endsWith('-ua2.pdf'),
     (l) => l.endsWith('-tagged-review-required.pdf'),
     (l) => l.endsWith('-tagged-held-for-review.pdf'),
   ]);
@@ -319,6 +320,7 @@ function pickDeliverablesFromFileList(files) {
     (l) => l === '03_accessible_web_version.html',
     (l) => l.endsWith('-reviewed-accessible.html'),
     (l) => l.endsWith('-accessible.html'),
+    (l) => l.endsWith('_accessible.html'),
     (l) => l.endsWith('-edited.html'),
     (l) => l.endsWith('-corrected.html'),
   ]);
@@ -342,8 +344,15 @@ function pickDeliverablesFromFileList(files) {
   const epubFile = findFirst([(l) => l.endsWith('.epub')]);
   const docxFile = findFirst([(l) => l.endsWith('.docx') || l.endsWith('.odt')]);
   const audioFile = findFirst([(l) => l.endsWith('.mp3') || l.endsWith('.wav')]);
+  const largePrintHtml = findFirst([(l) => l.endsWith('_large_print.html') || l.endsWith('-large-print.html')]);
+  const brfFile = findFirst([(l) => l.endsWith('.brf')]);
+  const beforeAfterHtml = findFirst([(l) => l.endsWith('_before_after.html') || l.endsWith('-before-after.html')]);
+  const markdownFile = findFirst([(l) => l.endsWith('.md') && !l.includes('readme')]);
 
-  return { originalPdf, taggedPdf, heldPdf, webHtml, reviewHtml, reportHtml, reportJson, epubFile, docxFile, audioFile };
+  return {
+    originalPdf, taggedPdf, heldPdf, webHtml, reviewHtml, reportHtml, reportJson,
+    epubFile, docxFile, audioFile, largePrintHtml, brfFile, beforeAfterHtml, markdownFile,
+  };
 }
 
 // Status from the connector's own <stem>-remediation-report.json. Returns null when the file
@@ -448,8 +457,8 @@ function discoverBatchUnits(dirPath, rootReal) {
     const groups = new Map();
     // "-reviewed" is stripped only in front of a known output suffix, so a source file that is
     // really named "x-reviewed.pdf" stays its own document.
-    const outputSuffixRe = /(?:-reviewed)?(?:-remediation-report\.json|(?:-conformance-report|-accessibility-report|-report|-accessible|-review-copy|-review|-tagged-ua2|-tagged-review-required|-tagged-held-for-review|-tagged|-edited|-corrected|-readalong)\.(?:html|pdf|epub))$/i;
-    const plainExtRe = /\.(?:html|pdf|epub|docx|odt|mp3|wav)$/i;
+    const outputSuffixRe = /(?:-reviewed)?(?:(?:-remediation-report|_bundle_manifest)\.json|(?:[-_]conformance[-_]report|[-_]accessibility[-_]report|-report|[-_]accessible|[-_]review[-_]copy|-review|-tagged-ua2|-tagged-review-required|-tagged-held-for-review|-tagged|[-_]ua2|-edited|-corrected|-readalong|[-_]large[-_]print|[-_]before[-_]after)\.(?:html|pdf|epub)|(?:[-_]braille)?\.brf)$/i;
+    const plainExtRe = /\.(?:html|pdf|epub|docx|odt|mp3|wav|brf|md)$/i;
     for (const f of topFiles) {
       let stem;
       if (outputSuffixRe.test(f)) stem = f.replace(outputSuffixRe, '');
@@ -590,6 +599,10 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
     if (doc.picked.epubFile) pills.push(`<a class="pill" href="${mkHref(doc.picked.epubFile)}">EPUB 3</a>`);
     if (doc.picked.docxFile) pills.push(`<a class="pill" href="${mkHref(doc.picked.docxFile)}">Office</a>`);
     if (doc.picked.audioFile) pills.push(`<a class="pill" href="${mkHref(doc.picked.audioFile)}">Audio</a>`);
+    if (doc.picked.largePrintHtml) pills.push(`<a class="pill" href="${mkHref(doc.picked.largePrintHtml)}">Large Print</a>`);
+    if (doc.picked.brfFile) pills.push(`<a class="pill" href="${mkHref(doc.picked.brfFile)}">Braille (.brf)</a>`);
+    if (doc.picked.beforeAfterHtml) pills.push(`<a class="pill" href="${mkHref(doc.picked.beforeAfterHtml)}">Screen-Reader Diff</a>`);
+    if (doc.picked.markdownFile) pills.push(`<a class="pill" href="${mkHref(doc.picked.markdownFile)}">Markdown</a>`);
 
     const searchTokens = [
       doc.title,
@@ -600,6 +613,13 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
       doc.isSlide16x9 ? '16:9 slides widescreen presentation deck' : '',
       doc.isFillable ? 'fillable form acroform widgets interactive' : '',
       doc.needsReview ? 'needs review warning incomplete held' : 'verified complete',
+      doc.picked.largePrintHtml ? 'large print low vision 18pt' : '',
+      doc.picked.brfFile ? 'braille brf ueb' : '',
+      doc.picked.beforeAfterHtml ? 'before after screen reader diff transcript' : '',
+      doc.picked.epubFile ? 'epub' : '',
+      doc.picked.docxFile ? 'docx odt word office' : '',
+      doc.picked.audioFile ? 'audio mp3 wav narration' : '',
+      doc.picked.markdownFile ? 'markdown md' : '',
       doc.profile.toLowerCase(),
     ].join(' ').toLowerCase().replace(/"/g, '');
 
@@ -658,6 +678,7 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <meta name="generator" content="${HUB_GENERATOR}">${robotsMeta}
   <title>${escHtml(title)}</title>
   <style>
@@ -797,6 +818,18 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
       background: #ffffff;
     }
     .result-status { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .reset-btn {
+      padding: 0.42rem 0.78rem;
+      min-height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reset-btn[hidden] { display: none; }
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     thead th {
@@ -904,6 +937,7 @@ ${filterButtonsHtml}
       <div class="search-row">
         <label for="doc-search">Search documents</label>
         <input id="doc-search" type="search" placeholder="Filter by title, language, form, slides, or status..." autocomplete="off">
+        <button type="button" id="reset-filters-btn" class="reset-btn" hidden>Reset filters</button>
         <span id="result-status" class="result-status" aria-live="polite">Showing ${fmtNum(totals.totalDocs)} of ${fmtNum(totals.totalDocs)} documents</span>
       </div>
       <div class="table-wrap">
@@ -932,6 +966,7 @@ ${rowsHtml}
       var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
       var rows = Array.prototype.slice.call(document.querySelectorAll('#doc-tbody tr'));
       var searchInput = document.getElementById('doc-search');
+      var resetBtn = document.getElementById('reset-filters-btn');
       var statusEl = document.getElementById('result-status');
       function applyFilters() {
         var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
@@ -946,6 +981,7 @@ ${rowsHtml}
           row.hidden = !visible;
           if (visible) shown++;
         }
+        if (resetBtn) resetBtn.hidden = (activeFilter === 'all' && !q);
         if (statusEl) {
           statusEl.textContent = 'Showing ' + shown + ' of ' + rows.length + ' documents';
         }
@@ -957,6 +993,17 @@ ${rowsHtml}
             buttons[j].setAttribute('aria-pressed', buttons[j] === this ? 'true' : 'false');
           }
           applyFilters();
+        });
+      }
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          activeFilter = 'all';
+          if (searchInput) searchInput.value = '';
+          for (var j = 0; j < buttons.length; j++) {
+            buttons[j].setAttribute('aria-pressed', buttons[j].getAttribute('data-filter') === 'all' ? 'true' : 'false');
+          }
+          applyFilters();
+          if (searchInput) searchInput.focus();
         });
       }
       if (searchInput) searchInput.addEventListener('input', applyFilters);

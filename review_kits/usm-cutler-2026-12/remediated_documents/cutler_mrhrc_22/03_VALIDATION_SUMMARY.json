@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_22",
+  "folder": "cutler_mrhrc_22",
+  "title": "A Chartbook on the Characteristics and Needs of Frontier Critical Access Hospitals (Chartbook Structured Reference Edition)",
+  "shortTitle": "MRHRC / Flex Chartbook: Frontier Critical Access Hospitals (38 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 38,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Chartbook_on_the_needs_and_characteristics_of_frontier_CAHs.pdf",
+  "sourceLabel": "Flex Monitoring Team / USM MRHRC Chartbook: Characteristics and Needs of Frontier CAHs (April 2026, PDF, 38 Pages)",
+  "generatedAt": "2026-12-19T04:33:57.633Z",
+  "baseline": {
+    "bytes": 743372,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 35,
+    "passedRules": 1718,
+    "passedChecks": 234901
+  },
+  "remediated": {
+    "htmlBytes": 16634,
+    "pdfBytes": 185284,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 37231,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

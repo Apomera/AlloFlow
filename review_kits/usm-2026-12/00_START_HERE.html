@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
-<title>AlloFlow Accessibility Preview — USM &amp; University of Maine System (4 Public Documents)</title>
+<title>AlloFlow Accessibility Preview - USM &amp; University of Maine System (4 Public Documents)</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #f8fafc; margin: 0; padding: 0; line-height: 1.56; overflow-wrap: break-word; }
@@ -15,6 +15,12 @@
   .skip-link:focus { position: fixed; left: 12px; top: 12px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
   a:focus-visible { outline: 3px solid #005a8d; outline-offset: 2px; border-radius: 3px; }
   header.hero a:focus-visible, footer a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+  nav.kit-bar { background: #071a33; border-bottom: 1px solid #1e3a5f; padding: 10px 20px; }
+  nav.kit-bar .inner { max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  nav.kit-bar a { color: #ffffff; text-decoration: none; font-size: 0.83rem; font-weight: 600; padding: 6px 11px; border-radius: 6px; border: 1px solid #335580; background: #0d2b52; }
+  nav.kit-bar a:hover { background: #ffffff; color: #0b2545; border-color: #ffffff; text-decoration: underline; }
+  nav.kit-bar a[aria-current="page"] { background: #ffd166; color: #0b2545; border-color: #ffd166; font-weight: 800; }
+  nav.kit-bar a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
   header.hero { background: #0b2545; color: #ffffff; padding: 32px 20px; border-bottom: 5px solid #f4c44e; }
   header.hero .inner, main, footer .inner { max-width: 1180px; margin: 0 auto; }
   .hero-kicker { margin: 0 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fde68a; }
@@ -78,7 +84,7 @@
   footer code { background: #14365f; color: #fde68a; padding: 1px 5px; border-radius: 4px; }
   @media print {
     body { background: #ffffff; color: #000000; }
-    .skip-link, .hero-actions { display: none !important; }
+    .skip-link, .hero-actions, nav.kit-bar { display: none !important; }
     header.hero { background: #ffffff; color: #0b2545; border-bottom: 3px solid #0b2545; padding: 12px 0; }
     header.hero h1, header.hero p, .hero-kicker { color: #0b2545; }
     .doc-card, .arch-card, .step-card, .notice, .kpi { break-inside: avoid; box-shadow: none; }
@@ -88,11 +94,23 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 
+<nav class="kit-bar" aria-label="USM Accessibility Showcases">
+  <div class="inner">
+    <a href="../usm-portfolio-2026-12/index.html">USM Executive Hub (350 Docs)</a>
+    <a href="../usm-portfolio-2026-12/executive_analytics.html">Verification Brief &amp; Analytics</a>
+    <a href="../usm-portfolio-2026-12/stem_math_index.html">Master STEM Catalog (68 Docs)</a>
+    <a href="../usm-aiir-2026-12/index.html">AIIR Lab &amp; CS/STEM (59 Docs)</a>
+    <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (80 Docs)</a>
+    <a href="../usm-operations-2026-12/index.html">Public Operations &amp; Transfer (211 Docs)</a>
+    <a href="./index.html" aria-current="page">Companion Kit (4 Docs)</a>
+  </div>
+</nav>
+
 <header class="hero">
   <div class="inner">
-    <p class="hero-kicker">Prepared for USM & University of Maine System · Open-Source ADA Title II Preview · Dec 2026</p>
+    <p class="hero-kicker">Prepared for USM &amp; University of Maine System · Open-Source ADA Title II Preview · Dec 2026</p>
     <h1>AlloFlow Accessibility Preview: 4 Public USM &amp; UMS Documents</h1>
-    <p>One-click browser preview of four publicly posted University of Southern Maine and University of Maine System PDFs &mdash; including an upgraded <strong>118-field interactive PDF/UA-2 Disability Services Provider Form</strong>, a 10-page Portland Biology syllabus, the UMS ICT Accessibility Policy Terms glossary, and USM&rsquo;s Spanish Early College summary sheet. Every output passes <strong>0-failure veraPDF 1.30.2 PDF/UA-2</strong> and ships with an accessible HTML copy, plain-English check report, and unsigned human review copy.</p>
+    <p>One-click browser preview of four publicly posted University of Southern Maine and University of Maine System PDFs - including an upgraded <strong>118-field interactive PDF/UA-2 Disability Services Provider Form</strong>, a 10-page Portland Biology syllabus, the UMS ICT Accessibility Policy Terms glossary, and USM&rsquo;s Spanish Early College summary sheet. Every output passes <strong>0-failure veraPDF 1.30.2 PDF/UA-2</strong> and ships with an accessible HTML copy, plain-English check report, and unsigned human review copy.</p>
     <div class="hero-actions">
       <a class="btn hero-btn" href="#documents">1. Remediated Documents (4)</a>
       <a class="btn hero-btn-ghost" href="#how-to-inspect">2. How to Inspect &amp; Verify</a>
@@ -102,7 +120,7 @@
 
 <main id="main-content">
   <div class="notice">
-    <strong>Honest Verification Scope, Local Privacy &amp; Unsigned Review Policy:</strong> Every file in this preview is a 100% publicly posted document &mdash; zero student records, IEPs, or confidential internal files. AlloFlow is free open-source software (AGPL-3.0) that runs completely locally with zero cloud servers, zero logins, and zero institutional data egress. Every deliverable arrives intentionally <strong>unsigned</strong>. Automated checks (<strong>veraPDF 1.30.2</strong> PDF/UA-2 &amp; PDF/UA-1, <strong>axe-core</strong>, <strong>IBM Equal Access</strong>) plus semantic review and page-by-page visual QA check machine-verifiable structure and layout only &mdash; they never replace human review and do not constitute formal legal WCAG 2.2 AA or ADA Title II conformance certification.
+    <strong>Honest Verification Scope, Local Privacy &amp; Unsigned Review Policy:</strong> Every file in this preview is a 100% publicly posted document - zero student records, IEPs, or confidential internal files. AlloFlow is free open-source software (AGPL-3.0) that runs completely locally with zero cloud servers, zero logins, and zero institutional data egress. Every deliverable arrives intentionally <strong>unsigned</strong>. Automated checks (<strong>veraPDF 1.30.2</strong> PDF/UA-2 &amp; PDF/UA-1, <strong>axe-core</strong>, <strong>IBM Equal Access</strong>) plus semantic review and page-by-page visual QA check machine-verifiable structure and layout only - they never replace human review and do not constitute formal legal WCAG 2.2 AA or ADA Title II conformance certification.
   </div>
 
   <div class="kpi-row" aria-label="Preview verification highlights">
@@ -130,7 +148,7 @@
     <div class="primary-grid">
       <article class="doc-card">
         <div class="badge-row"><span class="badge">Doc 1 · Fillable Clinical Form</span><span class="badge interactive">118 Interactive AcroForm Widgets · 20 Radio Groups</span></div>
-        <h3>USM Disability Services Center &mdash; Academic &amp; Housing Provider Form (July 2023)</h3>
+        <h3>USM Disability Services Center - Academic &amp; Housing Provider Form (July 2023)</h3>
         <p class="doc-meta">3 pp &rarr; 3 pp PDF/UA-2 · 118 Clickable AcroForm Widgets · 20 Radio Groups · Score 90/100 · AI 100 · axe 100 (0 px @ 320 px)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>48 failed checks (10 rules)</strong></div>
@@ -140,17 +158,17 @@
         <p class="doc-summary">Rebuilt an untagged 3-page clinical documentation form into a genuinely fillable, keyboard-navigable PDF/UA-2 form with <strong>118 clickable AcroForm widgets</strong> and <strong>20 properly grouped radio sets</strong>, paired with an accessible HTML form and unsigned review copy.</p>
         <p class="mode-note highlight"><strong>Interactive PDF/UA-2 AcroForm Highlight:</strong> Every text field, date input, checkbox, and radio group is natively fillable in Adobe Acrobat, Chrome, and Edge while passing <strong>28,822 / 0</strong> veraPDF PDF/UA-2 checks.</p>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/usm_disability_provider_form/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; USM Disability Services Provider Form</span></a>
-          <a class="btn" href="remediated_documents/usm_disability_provider_form/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">Interactive PDF/UA-2<span class="sr-only"> &mdash; USM Disability Services Provider Form</span></a>
-          <a class="btn" href="remediated_documents/usm_disability_provider_form/01_ORIGINAL_USM-Documentation-Provider-Form-July-2023.pdf">Original PDF<span class="sr-only"> &mdash; USM Disability Services Provider Form</span></a>
-          <a class="btn" href="remediated_documents/usm_disability_provider_form/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; USM Disability Services Provider Form</span></a>
-          <a class="btn accent" href="remediated_documents/usm_disability_provider_form/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; USM Disability Services Provider Form</span></a>
+          <a class="btn primary" href="remediated_documents/usm_disability_provider_form/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> - USM Disability Services Provider Form</span></a>
+          <a class="btn" href="remediated_documents/usm_disability_provider_form/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">Interactive PDF/UA-2<span class="sr-only"> - USM Disability Services Provider Form</span></a>
+          <a class="btn" href="remediated_documents/usm_disability_provider_form/01_ORIGINAL_USM-Documentation-Provider-Form-July-2023.pdf">Original PDF<span class="sr-only"> - USM Disability Services Provider Form</span></a>
+          <a class="btn" href="remediated_documents/usm_disability_provider_form/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> - USM Disability Services Provider Form</span></a>
+          <a class="btn accent" href="remediated_documents/usm_disability_provider_form/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> - USM Disability Services Provider Form</span></a>
         </div>
       </article>
 
       <article class="doc-card">
         <div class="badge-row"><span class="badge">Doc 2 · Course Syllabus &amp; Schedule</span></div>
-        <h3>USM Department of Biological Sciences &mdash; BIO 109 Biological Principles III Syllabus</h3>
+        <h3>USM Department of Biological Sciences - BIO 109 Biological Principles III Syllabus</h3>
         <p class="doc-meta">10 pp &rarr; 7 pp PDF/UA-2 · Score 92/100 · AI 100 · axe 100 (0 px @ 320 px) · Vision QA PASS</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>11 failed checks (10 rules)</strong></div>
@@ -160,17 +178,17 @@
         <p class="doc-summary">Converted a dense 10-page Portland Biology syllabus (course policies, grading rubrics, and multi-week lab/lecture schedules) into a compact, cleanly tagged 7-page PDF/UA-2 and responsive HTML syllabus with properly scoped table headers.</p>
         
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/usm_bio109_syllabus/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; USM BIO 109 Syllabus</span></a>
-          <a class="btn" href="remediated_documents/usm_bio109_syllabus/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> &mdash; USM BIO 109 Syllabus</span></a>
-          <a class="btn" href="remediated_documents/usm_bio109_syllabus/01_ORIGINAL_USM-BIO-109-Syllabus-F22.pdf">Original PDF<span class="sr-only"> &mdash; USM BIO 109 Syllabus</span></a>
-          <a class="btn" href="remediated_documents/usm_bio109_syllabus/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; USM BIO 109 Syllabus</span></a>
-          <a class="btn accent" href="remediated_documents/usm_bio109_syllabus/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; USM BIO 109 Syllabus</span></a>
+          <a class="btn primary" href="remediated_documents/usm_bio109_syllabus/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> - USM BIO 109 Syllabus</span></a>
+          <a class="btn" href="remediated_documents/usm_bio109_syllabus/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> - USM BIO 109 Syllabus</span></a>
+          <a class="btn" href="remediated_documents/usm_bio109_syllabus/01_ORIGINAL_USM-BIO-109-Syllabus-F22.pdf">Original PDF<span class="sr-only"> - USM BIO 109 Syllabus</span></a>
+          <a class="btn" href="remediated_documents/usm_bio109_syllabus/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> - USM BIO 109 Syllabus</span></a>
+          <a class="btn accent" href="remediated_documents/usm_bio109_syllabus/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> - USM BIO 109 Syllabus</span></a>
         </div>
       </article>
 
       <article class="doc-card">
         <div class="badge-row"><span class="badge">Doc 3 · System Policy Glossary</span></div>
-        <h3>University of Maine System &mdash; ICT Accessibility Policy Terms &amp; Definitions</h3>
+        <h3>University of Maine System - ICT Accessibility Policy Terms &amp; Definitions</h3>
         <p class="doc-meta">2 pp &rarr; 2 pp PDF/UA-2 · Score 94/100 · 100% Token Recall · AI 100 · axe 100 (0 px @ 320 px)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>10 failed checks (7 rules)</strong></div>
@@ -180,17 +198,17 @@
         <p class="doc-summary">Remediated UMS&rsquo;s own ICT Accessibility Policy glossary into a crisp 2-page PDF/UA-2 and WCAG 2.2 AA web document with clean heading hierarchy, semantic definition structure, and 100% source text preservation.</p>
         
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/ums_ict_accessibility_terms/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; UMS ICT Accessibility Terms</span></a>
-          <a class="btn" href="remediated_documents/ums_ict_accessibility_terms/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> &mdash; UMS ICT Accessibility Terms</span></a>
-          <a class="btn" href="remediated_documents/ums_ict_accessibility_terms/01_ORIGINAL_UMS-IT-Accessibility-Policy-Terms-and-Definitions.pdf">Original PDF<span class="sr-only"> &mdash; UMS ICT Accessibility Terms</span></a>
-          <a class="btn" href="remediated_documents/ums_ict_accessibility_terms/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; UMS ICT Accessibility Terms</span></a>
-          <a class="btn accent" href="remediated_documents/ums_ict_accessibility_terms/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; UMS ICT Accessibility Terms</span></a>
+          <a class="btn primary" href="remediated_documents/ums_ict_accessibility_terms/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> - UMS ICT Accessibility Terms</span></a>
+          <a class="btn" href="remediated_documents/ums_ict_accessibility_terms/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> - UMS ICT Accessibility Terms</span></a>
+          <a class="btn" href="remediated_documents/ums_ict_accessibility_terms/01_ORIGINAL_UMS-IT-Accessibility-Policy-Terms-and-Definitions.pdf">Original PDF<span class="sr-only"> - UMS ICT Accessibility Terms</span></a>
+          <a class="btn" href="remediated_documents/ums_ict_accessibility_terms/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> - UMS ICT Accessibility Terms</span></a>
+          <a class="btn accent" href="remediated_documents/ums_ict_accessibility_terms/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> - UMS ICT Accessibility Terms</span></a>
         </div>
       </article>
 
       <article class="doc-card">
         <div class="badge-row"><span class="badge">Doc 4 · Multilingual (Spanish lang="es")</span></div>
-        <h3>USM Early College Summary Sheet &mdash; Spanish (<code>lang="es"</code>)</h3>
+        <h3>USM Early College Summary Sheet - Spanish (<code>lang="es"</code>)</h3>
         <p class="doc-meta">2 pp &rarr; 2 pp PDF/UA-2 · BCP-47 Spanish Tagging · AI 100 · axe 100 (0 px @ 320 px)</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>1,068 failed checks</strong></div>
@@ -200,11 +218,11 @@
         <p class="doc-summary">Eliminated 1,068 baseline PDF/UA-2 failures in USM&rsquo;s Spanish Early College family summary sheet, restoring proper Spanish language tagging (<code>lang="es"</code>), logical reading order, and clean tables across 2 balanced pages.</p>
         
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/usm_spanish_early_college/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; USM Spanish Early College Summary</span></a>
-          <a class="btn" href="remediated_documents/usm_spanish_early_college/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> &mdash; USM Spanish Early College Summary</span></a>
-          <a class="btn" href="remediated_documents/usm_spanish_early_college/01_ORIGINAL_USM-SPANISH-EarlyCollegesummarysheet.pdf">Original PDF<span class="sr-only"> &mdash; USM Spanish Early College Summary</span></a>
-          <a class="btn" href="remediated_documents/usm_spanish_early_college/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; USM Spanish Early College Summary</span></a>
-          <a class="btn accent" href="remediated_documents/usm_spanish_early_college/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; USM Spanish Early College Summary</span></a>
+          <a class="btn primary" href="remediated_documents/usm_spanish_early_college/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> - USM Spanish Early College Summary</span></a>
+          <a class="btn" href="remediated_documents/usm_spanish_early_college/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> - USM Spanish Early College Summary</span></a>
+          <a class="btn" href="remediated_documents/usm_spanish_early_college/01_ORIGINAL_USM-SPANISH-EarlyCollegesummarysheet.pdf">Original PDF<span class="sr-only"> - USM Spanish Early College Summary</span></a>
+          <a class="btn" href="remediated_documents/usm_spanish_early_college/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> - USM Spanish Early College Summary</span></a>
+          <a class="btn accent" href="remediated_documents/usm_spanish_early_college/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> - USM Spanish Early College Summary</span></a>
         </div>
       </article>
     </div>
@@ -225,7 +243,7 @@
       </div>
       <div class="step-card">
         <h3>Step 3: Review the Unsigned Human Review Copy</h3>
-        <p>Open <strong>Unsigned Review Copy</strong> to walk through flagged headings, tables, links, or image descriptions and optionally save a clean reviewed copy bound to a SHA-256 digest &mdash; 100% locally in your browser.</p>
+        <p>Open <strong>Unsigned Review Copy</strong> to walk through flagged headings, tables, links, or image descriptions and optionally save a clean reviewed copy bound to a SHA-256 digest - 100% locally in your browser.</p>
       </div>
     </div>
 

@@ -7809,14 +7809,17 @@ window.StemLab = window.StemLab || {
               'aria-labelledby': 'dna-degeneracy-heading',
               className: 'rounded-xl border-2 border-emerald-300 bg-white p-4 shadow-sm space-y-3'
             },
-              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-                h('div', null,
-                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-emerald-800' }, tr('stem.dna.deg_kicker', 'Genetic code mathematics')),
-                  h('h4', { id: 'dna-degeneracy-heading', className: 'text-sm font-black text-slate-900 mt-0.5' }, tr('stem.dna.deg_heading', 'Genetic Code Degeneracy & Wobble Tolerance Lab')),
-                  h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.deg_intro', 'Pick any of the 64 mRNA codons to sweep all 9 single-base point mutations. Compare synonymous wobble tolerance across positions 1, 2, and 3, plus transition versus transversion bias.'))
+              h('details', { 'data-dna-degeneracy-details': 'true' },
+                h('summary', { className: 'cursor-pointer text-sm font-black text-slate-900', style: { listStylePosition: 'inside' } },
+                  h('span', { id: 'dna-degeneracy-heading', role: 'heading', 'aria-level': 4 }, tr('stem.dna.deg_heading', 'Genetic Code Degeneracy & Wobble Tolerance Lab')),
+                  ' ',
+                  h('span', { className: 'ml-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-black text-emerald-900' }, degAnalysis.codon + ' → ' + degAnalysis.aa + ' (' + degAnalysis.degeneracyFold + '-fold)')
                 ),
-                h('span', { className: 'rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-900' }, degAnalysis.codon + ' → ' + degAnalysis.aa + ' (' + degAnalysis.degeneracyFold + '-fold)')
-              ),
+                h('div', { className: 'space-y-3 mt-2' },
+                  h('div', null,
+                    h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-emerald-800' }, tr('stem.dna.deg_kicker', 'Genetic code mathematics')),
+                    h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.deg_intro', 'Pick any of the 64 mRNA codons to sweep all 9 single-base point mutations. Compare synonymous wobble tolerance across positions 1, 2, and 3, plus transition versus transversion bias.'))
+                  ),
               h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.dna.deg_presets_aria', 'Representative codon presets') },
                 degPresets.map(function(pr) {
                   var active = pr.codon === degAnalysis.codon;
@@ -8013,6 +8016,8 @@ window.StemLab = window.StemLab || {
                   h('p', { className: 'm-0' }, activeDegForecast.explanation)
                 )
               )
+                )
+              )
             );
           })(),
 
@@ -8031,13 +8036,14 @@ window.StemLab = window.StemLab || {
               'aria-labelledby': 'dna-offline-coach-heading',
               className: 'rounded-xl border-2 border-sky-300 bg-white p-4 shadow-sm space-y-3'
             },
-              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-                h('div', null,
-                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-sky-800' }, tr('stem.dna.coach_kicker', 'Deterministic offline trace · no AI required')),
-                  h('h4', { id: 'dna-offline-coach-heading', className: 'text-sm font-black text-slate-900 mt-0.5' }, tr('stem.dna.coach_heading', 'Offline Genetics Coach'))
+              h('details', { 'data-dna-offline-coach-details': 'true' },
+                h('summary', { className: 'cursor-pointer text-sm font-black text-slate-900', style: { listStylePosition: 'inside' } },
+                  h('span', { id: 'dna-offline-coach-heading', role: 'heading', 'aria-level': 4 }, tr('stem.dna.coach_heading', 'Offline Genetics Coach')),
+                  ' ',
+                  h('span', { className: 'ml-1 rounded-full border border-sky-300 bg-sky-50 px-2.5 py-0.5 text-[0.6875rem] font-black text-sky-900' }, coachResult.coding53.length + ' bp · ' + coachResult.gcPct + '% GC · ' + coachResult.proteinLength + ' aa')
                 ),
-                h('span', { className: 'rounded-full border border-sky-300 bg-sky-50 px-2.5 py-1 text-[0.6875rem] font-black text-sky-900' }, coachResult.coding53.length + ' bp · ' + coachResult.gcPct + '% GC · ' + coachResult.proteinLength + ' aa')
-              ),
+                h('div', { className: 'space-y-3 mt-2' },
+                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-sky-800' }, tr('stem.dna.coach_kicker', 'Deterministic offline trace · no AI required')),
               h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.dna.coach_topics_aria', 'Offline genetics coach quick topics') },
                 coachTopics.map(function(tp) {
                   return h('button', {
@@ -8079,6 +8085,8 @@ window.StemLab = window.StemLab || {
                     h('p', { className: 'm-0 font-bold text-slate-900' }, coachResult.mutationTrace),
                     h('p', { className: 'm-0 text-sky-950' }, coachResult.topicAdvice)
                   )
+                )
+              )
             );
           })()
         ),
@@ -8350,14 +8358,17 @@ window.StemLab = window.StemLab || {
               'aria-labelledby': 'dna-hwe-heading',
               className: 'rounded-xl border-2 border-indigo-300 bg-white p-4 shadow-sm space-y-3'
             },
-              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-                h('div', null,
-                  h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-indigo-800' }, tr('stem.dna.hwe_kicker', 'Population genetics & allele trajectories')),
-                  h('h4', { id: 'dna-hwe-heading', className: 'text-sm font-black text-slate-900 mt-0.5' }, tr('stem.dna.hwe_heading', 'Hardy-Weinberg Equilibrium & Selection-Drift Lab')),
-                  h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.hwe_intro', 'Explore genotype counts (p², 2pq, q²), rare-recessive carrier shielding (2pq/q² = 2p/q), and deterministic multi-generation selection Δp = pq[p(w_AA−w_Aa) + q(w_Aa−w_aa)] / w̄.'))
+              h('details', { 'data-dna-hwe-details': 'true' },
+                h('summary', { className: 'cursor-pointer text-sm font-black text-slate-900', style: { listStylePosition: 'inside' } },
+                  h('span', { id: 'dna-hwe-heading', role: 'heading', 'aria-level': 4 }, tr('stem.dna.hwe_heading', 'Hardy-Weinberg Equilibrium & Selection-Drift Lab')),
+                  ' ',
+                  h('span', { className: 'ml-1 rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-0.5 text-[0.6875rem] font-black text-indigo-900' }, regimeLabel)
                 ),
-                h('span', { className: 'rounded-full border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[0.6875rem] font-black text-indigo-900' }, regimeLabel)
-              ),
+                h('div', { className: 'space-y-3 mt-2' },
+                  h('div', null,
+                    h('div', { className: 'text-[0.625rem] font-black uppercase tracking-wider text-indigo-800' }, tr('stem.dna.hwe_kicker', 'Population genetics & allele trajectories')),
+                    h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.dna.hwe_intro', 'Explore genotype counts (p², 2pq, q²), rare-recessive carrier shielding (2pq/q² = 2p/q), and deterministic multi-generation selection Δp = pq[p(w_AA−w_Aa) + q(w_Aa−w_aa)] / w̄.'))
+                  ),
               h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.dna.hwe_presets_aria', 'Population genetics scenario presets') },
                 hwePresets.map(function(pr) {
                   return h('button', {
@@ -8609,6 +8620,8 @@ window.StemLab = window.StemLab || {
                   h('p', { className: 'font-black m-0 mb-1' }, hweCorrect ? (activeHweRec.xpAwardedOnReveal ? 'Exact match (+15 XP credited once).' : 'Exact match (practice retry — 0 XP after prior reveal).') : 'Not quite — 0 XP for this forecast, and here is why:'),
                   !hweCorrect && hwePickedChoice && hwePickedChoice.whyNot && h('p', { className: 'm-0 mb-1.5 font-bold' }, 'Why not your choice: ' + hwePickedChoice.whyNot),
                   h('p', { className: 'm-0' }, activeHweForecast.explanation)
+                )
+              )
                 )
               )
             );

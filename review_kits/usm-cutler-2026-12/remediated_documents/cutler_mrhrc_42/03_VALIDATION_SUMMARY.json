@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_42",
+  "folder": "cutler_mrhrc_42",
+  "title": "Rural Resource: Availability of Obstetric Simulation Training by State",
+  "shortTitle": "Obstetric Simulation Training by State (Sep 2025)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 25,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/rural_resource_availability_of_ob_simulation_training_by_state_1.pdf",
+  "sourceLabel": "Flex Monitoring Team Resource: Availability of Obstetric Simulation Training by State (PDF)",
+  "generatedAt": "2026-12-19T05:05:35.182Z",
+  "baseline": {
+    "bytes": 516414,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 2960,
+    "passedRules": 1721,
+    "passedChecks": 7912
+  },
+  "remediated": {
+    "htmlBytes": 8187,
+    "pdfBytes": 91788,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 12825,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

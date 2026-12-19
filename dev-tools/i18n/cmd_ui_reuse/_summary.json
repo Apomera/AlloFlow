@@ -1,19 +1,19 @@
 {
   "apply": false,
   "languageCount": 63,
-  "canonicalKeyCount": 785,
-  "selectedKeyCount": 785,
+  "canonicalKeyCount": 798,
+  "selectedKeyCount": 798,
   "scope": {
     "fullAudit": true,
     "language": null,
     "keys": null
   },
-  "totalIdentities": 1759,
-  "totalRecoverable": 2,
+  "totalIdentities": 2428,
+  "totalRecoverable": 292,
   "totalApproved": 0,
-  "totalUnreviewed": 2,
-  "totalAmbiguous": 2,
-  "totalContextSkipped": 7,
+  "totalUnreviewed": 292,
+  "totalAmbiguous": 261,
+  "totalContextSkipped": 6,
   "totalWritten": 0,
   "reviewNote": "Exact English matches identify candidates, not translation correctness. Writes require a value-bound review of the specific language and source-to-command pair.",
   "contextSensitiveKeys": [
@@ -21,13 +21,62 @@
   ],
   "perPack": {
     "acholi": {
-      "recoverable": 0,
-      "ambiguous": 1,
+      "recoverable": 4,
+      "ambiguous": 5,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Ocung",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Ngec matut",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "learner.progress_details"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "tye atera",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "tye atera",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready"
+          ],
+          "approved": false
+        }
+      ],
       "ambiguousKeys": [
         {
           "key": "cmd.toggle_focus_mode",
@@ -35,67 +84,522 @@
             "Lok Bionic Reading",
             "Lok Kwan me Bionic"
           ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "pe olare",
+            "okwero",
+            "opoto"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "odong",
+            "lacam"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Kicungo manok",
+            "Ocung manok",
+            "Oguk",
+            "Ocung",
+            "Kijuko"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "pe olare",
+            "okwero",
+            "opoto"
+          ]
         }
       ]
     },
     "amharic": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "ቆሟል",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "ዝርዝሮች",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "ዝግጁ",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "ዝግጁ",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "በሂደት ላይ",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "አልተሳካም",
+            "ወድቋል",
+            "አልተሳካም።"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "ቀርቷል",
+            "ግራ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "ለጊዜው ቆሟል",
+            "ቆሟል"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "አልተሳካም",
+            "ወድቋል",
+            "አልተሳካም።"
+          ]
+        }
+      ]
     },
     "arabic": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.row_failed",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "متوقف",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "التفاصيل",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "فشل",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "فشل",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "قيد التنفيذ",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "متبقٍ",
+            "متبقٍّ",
+            "متبقي",
+            "يسار"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "متوقف مؤقتًا",
+            "متوقّف مؤقتًا",
+            "متوقف مؤقتاً",
+            "متوقفة مؤقتاً"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "جاهز",
+            "جاهزة"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "جاهز",
+            "جاهزة"
+          ]
+        }
+      ]
     },
     "bengali": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 4,
+      "ambiguous": 5,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "থামানো হয়েছে",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "প্রস্তুত",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "প্রস্তুত",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "চলমান",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "বিস্তারিত",
+            "বিবরণ"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ব্যর্থ",
+            "ব্যর্থ হয়েছে"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "অবশিষ্ট",
+            "বাকি",
+            "বাম"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "বিরতি চলছে",
+            "বিরতিতে",
+            "থামানো"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ব্যর্থ",
+            "ব্যর্থ হয়েছে"
+          ]
+        }
+      ]
     },
     "burmese": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 2,
+      "ambiguous": 7,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 2,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "ရပ်တန့်ထားသည်",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "လုပ်ဆောင်နေဆဲ",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "အသေးစိတ်များ",
+            "အသေးစိတ်အချက်အလက်များ"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "မအောင်မြင်",
+            "မအောင်မြင်ပါ",
+            "မအောင်မြင်ပါ။"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "ကျန်",
+            "ကျန်သေးသည်",
+            "ဘယ်"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "ခဏရပ်ထားသည်",
+            "ခေတ္တရပ်ထားသည်",
+            "ခဏရပ်ထား"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "အဆင်သင့်",
+            "အသင့်ဖြစ်ပြီ"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "မအောင်မြင်",
+            "မအောင်မြင်ပါ",
+            "မအောင်မြင်ပါ။"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "အဆင်သင့်",
+            "အသင့်ဖြစ်ပြီ"
+          ]
+        }
+      ]
     },
     "chin_falam": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "chin_hakha": {
       "recoverable": 1,
-      "ambiguous": 0,
+      "ambiguous": 6,
       "contextSkipped": 1,
       "approved": 0,
       "unreviewed": 1,
       "recoverableKeys": [
-        "cmd.toggle_focus_mode"
+        "palette.expand"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Thuhla kim",
+          "sourceKeys": [
+            "learner.progress_details"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "a sung",
+            "hlawhtling lo",
+            "a tlawlh"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "veng",
+            "tangmi"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Rei lo te din a si",
+            "Khar",
+            "Malte din a si"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "tiarcia",
+            "ralring",
+            "a man zo"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "a sung",
+            "hlawhtling lo",
+            "a tlawlh"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "tiarcia",
+            "ralring",
+            "a man zo"
+          ]
+        }
+      ]
+    },
+    "chin_hakha": {
+      "recoverable": 3,
+      "ambiguous": 5,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 3,
+      "recoverableKeys": [
+        "cmd.toggle_focus_mode",
+        "palette.expand",
+        "palette.progress_left"
       ],
       "recoverableEntries": [
         {
@@ -106,316 +610,3143 @@
             "tooltips.toggle_bionic"
           ],
           "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "A fiang deuh in",
+          "sourceKeys": [
+            "learner.progress_details"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_left",
+          "english": "left",
+          "value": "tangmi",
+          "sourceKeys": [
+            "header.screening_left"
+          ],
+          "approved": false
         }
       ],
-      "ambiguousKeys": []
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "a hlawhsam",
+            "a tlamtling lo",
+            "a hlawh a tling lo"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "A cawl lio",
+            "Khar",
+            "Malte cawl a si"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "a tim cang",
+            "aa manh",
+            "A manh cang"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "a hlawhsam",
+            "a tlamtling lo",
+            "a hlawh a tling lo"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "a tim cang",
+            "aa manh",
+            "A manh cang"
+          ]
+        }
+      ]
     },
     "chinese_simplified": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 4,
+      "ambiguous": 5,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "chinese_traditional": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "dari": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "dutch": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "esperanto": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "farsi": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "french": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "french_canadian": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "german": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "greek": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "gujarati": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "haitian_creole": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "hausa": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "hebrew": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "hindi": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "hmong": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "igbo": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "indonesian": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "italian": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "japanese": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "kannada": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "karen": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "khmer": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "kinyarwanda": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "kirundi": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "korean": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "lao": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "latin": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 0,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "lingala": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "maay_maay": {
-      "recoverable": 1,
-      "ambiguous": 1,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 1,
+      "unreviewed": 4,
       "recoverableKeys": [
-        "cmd.toggle_line_focus"
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.row_running"
       ],
       "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "已停止",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "详情",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "已暂停",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "进行中",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "失败",
+            "未通过"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "剩余",
+            "左对齐"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "就绪",
+            "已就绪"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "失败",
+            "未通过"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "就绪",
+            "已就绪"
+          ]
+        }
+      ]
+    },
+    "chinese_traditional": {
+      "recoverable": 4,
+      "ambiguous": 5,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "已停止",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "詳細資訊",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "已暫停",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "進行中",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "失敗",
+            "未通過"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "剩余",
+            "剩餘",
+            "左",
+            "靠左"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "已就緒",
+            "就緒"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "失敗",
+            "未通過"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "已就緒",
+            "就緒"
+          ]
+        }
+      ]
+    },
+    "dari": {
+      "recoverable": 5,
+      "ambiguous": 4,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "متوقف",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "جزئیات",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "آماده",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "آماده",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "در جریان",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ناموفق",
+            "ناکام",
+            "ناموفق بود"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "باقی‌مانده",
+            "چپ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "موقتاً متوقف شده",
+            "متوقف",
+            "متوقف‌شده",
+            "مکث شد",
+            "توقف موقت"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ناموفق",
+            "ناکام",
+            "ناموفق بود"
+          ]
+        }
+      ]
+    },
+    "dutch": {
+      "recoverable": 3,
+      "ambiguous": 5,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 3,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.progress_paused",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Gestopt",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "Gepauzeerd",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "bezig",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "mislukt",
+            "is mislukt"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "resterend",
+            "over",
+            "links"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "gereed",
+            "klaar"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "mislukt",
+            "is mislukt"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "gereed",
+            "klaar"
+          ]
+        }
+      ]
+    },
+    "esperanto": {
+      "recoverable": 6,
+      "ambiguous": 2,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 6,
+      "recoverableKeys": [
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Detaloj",
+          "sourceKeys": [
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "malsukcesis",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "preta",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "malsukcesis",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "preta",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "progresanta",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "restantaj",
+            "restas",
+            "maldekstre"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Paŭzigita",
+            "Paŭzita"
+          ]
+        }
+      ]
+    },
+    "farsi": {
+      "recoverable": 5,
+      "ambiguous": 4,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "متوقف",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "جزئیات",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "آماده",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "آماده",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "در حال انجام",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ناموفق",
+            "ناموفق بود"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "باقی‌مانده",
+            "چپ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "موقتاً متوقف شده",
+            "متوقف‌شده",
+            "متوقف",
+            "متوقف موقت",
+            "مکث شد",
+            "توقف موقت"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ناموفق",
+            "ناموفق بود"
+          ]
+        }
+      ]
+    },
+    "french": {
+      "recoverable": 4,
+      "ambiguous": 5,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Arrêté",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Détails",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "En pause",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "en cours",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "échoué",
+            "échecs",
+            "échec",
+            "a échoué"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "restant",
+            "restants",
+            "gauche"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "prêt",
+            "prêts"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "échoué",
+            "échecs",
+            "échec",
+            "a échoué"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "prêt",
+            "prêts"
+          ]
+        }
+      ]
+    },
+    "french_canadian": {
+      "recoverable": 3,
+      "ambiguous": 5,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 3,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Arrêté",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Détails",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "learner.progress_details"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "En pause",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "échoué",
+            "échecs",
+            "échec",
+            "a échoué"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "restant",
+            "restants",
+            "gauche"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "prêt",
+            "prêts"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "échoué",
+            "échecs",
+            "échec",
+            "a échoué"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "prêt",
+            "prêts"
+          ]
+        }
+      ]
+    },
+    "german": {
+      "recoverable": 6,
+      "ambiguous": 3,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 6,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Gestoppt",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Einzelheiten",
+          "sourceKeys": [
+            "chat_guide.command_option_details"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "Pausiert",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "bereit",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "bereit",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "in Arbeit",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "fehlgeschlagen",
+            "ist fehlgeschlagen"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "verbleibend",
+            "übrig",
+            "links"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "fehlgeschlagen",
+            "ist fehlgeschlagen"
+          ]
+        }
+      ]
+    },
+    "greek": {
+      "recoverable": 6,
+      "ambiguous": 3,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 6,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Σταμάτησε",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Λεπτομέρειες",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "Σε παύση",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "έτοιμο",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "έτοιμο",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "σε εξέλιξη",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "απέτυχε",
+            "απέτυχαν"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "απομένουν",
+            "αριστερά"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "απέτυχε",
+            "απέτυχαν"
+          ]
+        }
+      ]
+    },
+    "gujarati": {
+      "recoverable": 7,
+      "ambiguous": 2,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 7,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "અટકેલ",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "વિગતો",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "નિષ્ફળ",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "તૈયાર",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "નિષ્ફળ",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "તૈયાર",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "ચાલુ છે",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "બાકી",
+            "ડાબે"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "થોડા સમય માટે રોક્યું છે",
+            "થોભાવેલ",
+            "થોભેલી",
+            "વિરામ છે"
+          ]
+        }
+      ]
+    },
+    "haitian_creole": {
+      "recoverable": 7,
+      "ambiguous": 2,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 7,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Kanpe",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Detay",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "echwe",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "pare",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "echwe",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "pare",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "an kou",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "rete",
+            "ki rete",
+            "gòch"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Sou poz",
+            "An poz"
+          ]
+        }
+      ]
+    },
+    "hausa": {
+      "recoverable": 5,
+      "ambiguous": 4,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "An tsayar",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Cikakkun bayanai",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "a shirye",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "a shirye",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "ana kan yi",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "an kasa",
+            "ya gaza",
+            "sun gaza"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "rage",
+            "ya rage",
+            "saura",
+            "hagu"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "An dakata",
+            "An dakatar"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "an kasa",
+            "ya gaza",
+            "sun gaza"
+          ]
+        }
+      ]
+    },
+    "hebrew": {
+      "recoverable": 6,
+      "ambiguous": 3,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 6,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "נעצר",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "פרטים",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "מושהה",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "מוכן",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "מוכן",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "בתהליך",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "נכשל",
+            "נכשלו"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "נותרו",
+            "שמאל"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "נכשל",
+            "נכשלו"
+          ]
+        }
+      ]
+    },
+    "hindi": {
+      "recoverable": 7,
+      "ambiguous": 2,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 7,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "रोका गया",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "विवरण",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "विफल",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "तैयार",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "विफल",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "तैयार",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "प्रगति पर",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "शेष",
+            "बाएँ",
+            "बायाँ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "अभी रुका हुआ है",
+            "रुका हुआ",
+            "अभी रुका है"
+          ]
+        }
+      ]
+    },
+    "hmong": {
+      "recoverable": 2,
+      "ambiguous": 7,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 2,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Nres lawm",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "tab tom ua",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "Lus qhia ntxaws",
+            "Cov ntsiab lus ntxaws"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ua tsis tau",
+            "tsis dhau",
+            "ua tsis tiav"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "tshuav",
+            "seem",
+            "sab laug"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Nres ib pliag lawm",
+            "Nres ib ntus",
+            "Nres",
+            "Nres ib pliag"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "npaj txhij",
+            "npaj tau lawm"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ua tsis tau",
+            "tsis dhau",
+            "ua tsis tiav"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "npaj txhij",
+            "npaj tau lawm"
+          ]
+        }
+      ]
+    },
+    "igbo": {
+      "recoverable": 4,
+      "ambiguous": 5,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Kwụsịrị",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "dị njikere",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "dị njikere",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "na-aga n'ihu",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "Nkọwa",
+            "Nkọwa zuru ezu"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ọ dara",
+            "dara",
+            "dara ada"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "fọdụrụ",
+            "aka ekpe"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Akwụsịtụrụ",
+            "Kwụsịtụrụ",
+            "Akwụsịtụla",
+            "A kwụsịtụrụ"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ọ dara",
+            "dara",
+            "dara ada"
+          ]
+        }
+      ]
+    },
+    "indonesian": {
+      "recoverable": 8,
+      "ambiguous": 1,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 8,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Dihentikan",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Detail",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "gagal",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "Dijeda",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "siap",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "gagal",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "siap",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "sedang berlangsung",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "tersisa",
+            "sisa",
+            "kiri"
+          ]
+        }
+      ]
+    },
+    "italian": {
+      "recoverable": 6,
+      "ambiguous": 3,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 6,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Fermato",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Dettagli",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "In pausa",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "pronto",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "pronto",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "in corso",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "non riuscito",
+            "non superate",
+            "non riusciti"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "rimanenti",
+            "rimasti",
+            "rimaste",
+            "sinistra"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "non riuscito",
+            "non superate",
+            "non riusciti"
+          ]
+        }
+      ]
+    },
+    "japanese": {
+      "recoverable": 6,
+      "ambiguous": 3,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 6,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "停止済み",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "詳細",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "一時停止中",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "準備完了",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "準備完了",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "進行中",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "失敗",
+            "不合格"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "残り",
+            "左"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "失敗",
+            "不合格"
+          ]
+        }
+      ]
+    },
+    "kannada": {
+      "recoverable": 3,
+      "ambiguous": 6,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 3,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "ನಿಲ್ಲಿಸಲಾಗಿದೆ",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "ವಿವರಗಳು",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "ಪ್ರಗತಿಯಲ್ಲಿದೆ",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ವಿಫಲ",
+            "ವಿಫಲವಾಗಿದೆ"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "ಬಾಕಿ",
+            "ಎಡ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ",
+            "ವಿರಾಮಗೊಂಡಿದೆ",
+            "ವಿರಾಮದಲ್ಲಿದೆ"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "ಸಿದ್ಧ",
+            "ಸಿದ್ಧವಾಗಿದೆ"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ವಿಫಲ",
+            "ವಿಫಲವಾಗಿದೆ"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "ಸಿದ್ಧ",
+            "ಸಿದ್ಧವಾಗಿದೆ"
+          ]
+        }
+      ]
+    },
+    "karen": {
+      "recoverable": 4,
+      "ambiguous": 3,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_left",
+        "palette.row_failed"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "တၢ်ဂ့ၢ်တၢ်ကျိၤလီၤတံၢ်",
+          "sourceKeys": [
+            "learner.progress_details"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "တကဲထီၣ်ဘၣ်",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_left",
+          "english": "left",
+          "value": "အိၣ်တ့ၢ်",
+          "sourceKeys": [
+            "header.screening_left"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "တကဲထီၣ်ဘၣ်",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "ပတုာ်ဃာ်တစိၢ်တလီၢ်",
+            "ခဏရပ်ထား"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "အိၣ်ကတဲာ်ကတီၤ",
+            "ကတဲာ်ကတီၤဝံၤ"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "အိၣ်ကတဲာ်ကတီၤ",
+            "ကတဲာ်ကတီၤဝံၤ"
+          ]
+        }
+      ]
+    },
+    "khmer": {
+      "recoverable": 5,
+      "ambiguous": 4,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "បានបញ្ឈប់",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "ព័ត៌មានលម្អិត",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "រួចរាល់",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "រួចរាល់",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "កំពុងដំណើរការ",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "បានបរាជ័យ",
+            "បរាជ័យ"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "នៅសល់",
+            "ឆ្វេង"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "បានផ្អាក",
+            "ផ្អាក"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "បានបរាជ័យ",
+            "បរាជ័យ"
+          ]
+        }
+      ]
+    },
+    "kinyarwanda": {
+      "recoverable": 2,
+      "ambiguous": 7,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 2,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Byahagaze",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "birimo gukorwa",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "Ibisobanuro birambuye",
+            "Ibisobanuro"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "byanze",
+            "byatsinzwe",
+            "ntibyakunze"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "ibisigaye",
+            "bisigaye",
+            "ibumoso"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Byahagaritswe by’agateganyo",
+            "Byahagaze gato",
+            "Byahagaritswe",
+            "Byahagaze akanya gato",
+            "Byahagaritswe gato",
+            "Byahagaze akanya"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "byiteguye",
+            "biriteguye"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "byanze",
+            "byatsinzwe",
+            "ntibyakunze"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "byiteguye",
+            "biriteguye"
+          ]
+        }
+      ]
+    },
+    "kirundi": {
+      "recoverable": 2,
+      "ambiguous": 7,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 2,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Vyahagaze",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "biriko birakorwa",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "Utuntu dutoduto",
+            "Ibisobanuro",
+            "Idonido"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "vyananiwe",
+            "vyanse"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "vyasigaye",
+            "bisigaye",
+            "ibubamfu"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Vyahagaze akanya",
+            "Vyahagaze gato",
+            "Byahagaritswe",
+            "Vyahagaritswe gatoyi"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "biriteguye",
+            "vyiteguye",
+            "biteguwe",
+            "birateguwe"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "vyananiwe",
+            "vyanse"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "biriteguye",
+            "vyiteguye",
+            "biteguwe",
+            "birateguwe"
+          ]
+        }
+      ]
+    },
+    "korean": {
+      "recoverable": 7,
+      "ambiguous": 2,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 7,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "중지됨",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "세부 정보",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "실패",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "준비됨",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "실패",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "준비됨",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "진행 중",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "남음",
+            "왼쪽"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "일시 정지됨",
+            "일시정지됨",
+            "일시 중지됨"
+          ]
+        }
+      ]
+    },
+    "lao": {
+      "recoverable": 3,
+      "ambiguous": 4,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 3,
+      "recoverableKeys": [
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.row_failed"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "ລາຍລະອຽດ",
+          "sourceKeys": [
+            "learner.progress_details"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "ລົ້ມເຫຼວ",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "ລົ້ມເຫຼວ",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "ເຫຼືອ",
+            "ຊ້າຍ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "ຢຸດຊົ່ວຄາວແລ້ວ",
+            "ຢຸດຊົ່ວຄາວ",
+            "ພັກຊົ່ວຄາວ"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "ພ້ອມ",
+            "ພ້ອມແລ້ວ"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "ພ້ອມ",
+            "ພ້ອມແລ້ວ"
+          ]
+        }
+      ]
+    },
+    "latin": {
+      "recoverable": 5,
+      "ambiguous": 3,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Singula",
+          "sourceKeys": [
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "Intermissum",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "paratum",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "paratum",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "in cursu",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "irritum",
+            "defecit",
+            "defecerunt"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "reliqua",
+            "reliquum",
+            "relicta",
+            "sinistra"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "irritum",
+            "defecit",
+            "defecerunt"
+          ]
+        }
+      ]
+    },
+    "lingala": {
+      "recoverable": 2,
+      "ambiguous": 7,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 2,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Etelemi",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "ezali kosalema",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "Makambo ya mozindo",
+            "Makambo",
+            "Makambo na bozindo"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "elóngi te",
+            "ekwei",
+            "elongi te"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "etikali",
+            "lobɔkɔ ya mwasi"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Etɛlɛmi mwa moke",
+            "Etelemi mwa moke",
+            "Epemisami",
+            "Epemi"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "ebongi",
+            "ebongami"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "elóngi te",
+            "ekwei",
+            "elongi te"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "ebongi",
+            "ebongami"
+          ]
+        }
+      ]
+    },
+    "maay_maay": {
+      "recoverable": 7,
+      "ambiguous": 3,
+      "contextSkipped": 1,
+      "approved": 0,
+      "unreviewed": 7,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "cmd.toggle_line_focus",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Istaagay",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
         {
           "key": "cmd.toggle_line_focus",
           "english": "Toggle Paragraph Spotlight",
           "value": "Beddel Diiradda Sadarka",
           "sourceKeys": [
             "a11y.toggle_line_focus"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Faahfaahin",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "learner.progress_details"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "fashilmay",
+          "sourceKeys": [
+            "pdf_audit.selfcheck.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "diyaar",
+          "sourceKeys": [
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "fashilmay",
+          "sourceKeys": [
+            "pdf_audit.selfcheck.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "diyaar",
+          "sourceKeys": [
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready"
           ],
           "approved": false
         }
@@ -428,268 +3759,2736 @@
             "Beddel Qaabka Diiradda",
             "Beddel Akhriska Bionic"
           ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "haray",
+            "bidix"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Hakaday",
+            "Waa la joojiyay",
+            "La hakiyay"
+          ]
         }
       ]
     },
     "malayalam": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 7,
+      "ambiguous": 2,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 7,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "നിർത്തി",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "വിശദാംശങ്ങൾ",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "പരാജയപ്പെട്ടു",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "തയ്യാർ",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "പരാജയപ്പെട്ടു",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "തയ്യാർ",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "പുരോഗമിക്കുന്നു",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "ബാക്കി",
+            "ഇടത്"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "താൽക്കാലികമായി നിർത്തി",
+            "നിർത്തിവെച്ചു",
+            "തൽക്കാലം നിർത്തി"
+          ]
+        }
+      ]
     },
     "marathi": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 7,
+      "ambiguous": 2,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 7,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "थांबलेले",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "तपशील",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "अयशस्वी",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "तयार",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "अयशस्वी",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "तयार",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "सुरू आहे",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "उरलेले",
+            "शिल्लक",
+            "डावे"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "तात्पुरते थांबवले आहे",
+            "थांबवलेले",
+            "थांबवले",
+            "तात्पुरते थांबले आहे"
+          ]
+        }
+      ]
     },
     "marshallese": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 1,
+      "ambiguous": 6,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 1,
+      "recoverableKeys": [
+        "palette.expand"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Kōṃeḷeḷe ko",
+          "sourceKeys": [
+            "learner.progress_details"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ear jab tōprak",
+            "ejjab tōprak"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "epād",
+            "bwe"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Ej kakkije",
+            "Pause",
+            "Ekakkije"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "pojak",
+            "epojak"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ear jab tōprak",
+            "ejjab tōprak"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "pojak",
+            "epojak"
+          ]
+        }
+      ]
     },
     "nepali": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "रोकियो",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "विवरणहरू",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "तयार",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "तयार",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "प्रगतिमा",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "असफल",
+            "असफल भयो"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "बाँकी",
+            "बायाँ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "केही बेर रोकिएको छ",
+            "रोकिएको"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "असफल",
+            "असफल भयो"
+          ]
+        }
+      ]
     },
     "pashto": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 4,
+      "ambiguous": 5,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "ودرول شوی",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "چمتو",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "چمتو",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "روان دی",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "جزئیات",
+            "تفصیلات"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ناکام",
+            "ناکام شو"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "پاتې",
+            "کیڼ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "لنډمهاله درېدلی",
+            "درول شوی",
+            "ودرېدلې",
+            "ودرول شوی"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ناکام",
+            "ناکام شو"
+          ]
+        }
+      ]
     },
     "polish": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 6,
+      "ambiguous": 3,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 6,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Zatrzymano",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Szczegóły",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "Wstrzymano",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "gotowe",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "gotowe",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "w toku",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "niepowodzenie",
+            "niezaliczonych",
+            "nie powiodło się",
+            "niepowodzeń"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "pozostało",
+            "zostało",
+            "lewo"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "niepowodzenie",
+            "niezaliczonych",
+            "nie powiodło się",
+            "niepowodzeń"
+          ]
+        }
+      ]
     },
     "portuguese_angola": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Parado",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Detalhes",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "pronto",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "pronto",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "em curso",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "falhou",
+            "falharam"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "restantes",
+            "esquerda"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Em pausa",
+            "Pausado"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "falhou",
+            "falharam"
+          ]
+        }
+      ]
     },
     "portuguese_brazil": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Interrompido",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Detalhes",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "pronto",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "pronto",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "em andamento",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "falhou",
+            "falharam"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "restantes",
+            "esquerda"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Em pausa",
+            "Pausado",
+            "Pausada"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "falhou",
+            "falharam"
+          ]
+        }
+      ]
     },
     "portuguese_portugal": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 4,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Parado",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Detalhes",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "learner.progress_details"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "pronto",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "pronto",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "falhou",
+            "falharam"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "restantes",
+            "esquerda"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Em pausa",
+            "Pausado"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "falhou",
+            "falharam"
+          ]
+        }
+      ]
     },
     "punjabi": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "ਰੋਕਿਆ",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "ਵੇਰਵੇ",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "ਤਿਆਰ",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "ਤਿਆਰ",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "ਜਾਰੀ ਹੈ",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ਅਸਫਲ",
+            "ਅਸਫ਼ਲ"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "ਬਾਕੀ",
+            "ਖੱਬੇ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "ਕੁਝ ਸਮੇਂ ਲਈ ਰੁਕਿਆ ਹੈ",
+            "ਰੁਕਿਆ ਹੋਇਆ",
+            "ਰੁਕੀ ਹੋਈ",
+            "ਰੋਕਿਆ ਹੋਇਆ",
+            "ਰੋਕਿਆ ਗਿਆ",
+            "ਵਿਰਾਮ"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ਅਸਫਲ",
+            "ਅਸਫ਼ਲ"
+          ]
+        }
+      ]
     },
     "romanian": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 3,
+      "ambiguous": 6,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 3,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Oprit",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Detalii",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "în curs",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "eșuat",
+            "eșuate",
+            "nereușite"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "rămase",
+            "stânga"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "În pauză",
+            "Pe pauză"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "gata",
+            "pregătit"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "eșuat",
+            "eșuate",
+            "nereușite"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "gata",
+            "pregătit"
+          ]
+        }
+      ]
     },
     "russian": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 4,
+      "ambiguous": 5,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Остановлено",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "готово",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "готово",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "в работе",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "Подробнее",
+            "Подробности"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ошибка",
+            "не пройдено",
+            "не удалось"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "осталось",
+            "слева"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "На паузе",
+            "Пауза"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ошибка",
+            "не пройдено",
+            "не удалось"
+          ]
+        }
+      ]
     },
     "somali": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Joogsaday",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Faahfaahin",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "diyaar",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "diyaar",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "socda",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "fashilmay",
+            "way fashilmeen"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "hadhay",
+            "haray",
+            "bidix"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "La hakiyay",
+            "Waa la hakiyay",
+            "Waa la joojiyay"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "fashilmay",
+            "way fashilmeen"
+          ]
+        }
+      ]
     },
     "spanish_castilian": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 3,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_ready"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Detenido",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Detalles",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "learner.progress_details"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "En pausa",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "listo",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "listo",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "fallido",
+            "fallaron",
+            "falló",
+            "con error"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "restantes",
+            "izquierda"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "fallido",
+            "fallaron",
+            "falló",
+            "con error"
+          ]
+        }
+      ]
     },
     "spanish_latin_america": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 6,
+      "ambiguous": 3,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 6,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Detenido",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Detalles",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "En pausa",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "listo",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "listo",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "en progreso",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "fallido",
+            "fallaron",
+            "falló",
+            "con error"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "restantes",
+            "izquierda"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "fallido",
+            "fallaron",
+            "falló",
+            "con error"
+          ]
+        }
+      ]
     },
     "swahili": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 3,
+      "ambiguous": 6,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 3,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Imesimamishwa",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Maelezo",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "inaendelea",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "imeshindwa",
+            "vimeshindwa"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "zilizosalia",
+            "zimebaki",
+            "kushoto"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Imesitishwa",
+            "Umesimamishwa"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "tayari",
+            "iko tayari"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "imeshindwa",
+            "vimeshindwa"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "tayari",
+            "iko tayari"
+          ]
+        }
+      ]
     },
     "tagalog": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 7,
+      "ambiguous": 2,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 7,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.progress_failed",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Inihinto",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "nabigo",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "Naka-pause",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "handa",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "nabigo",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "handa",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "isinasagawa",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "Mga detalye",
+            "Mga Detalye"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "natitira",
+            "kaliwa"
+          ]
+        }
+      ]
     },
     "tamil": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "நிறுத்தப்பட்டது",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "விவரங்கள்",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "தயார்",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "தயார்",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "நடைபெறுகிறது",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "தோல்வி",
+            "தோல்வியடைந்தது",
+            "தோல்வியடைந்தவை"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "மீதம்",
+            "இடது"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "இடைநிறுத்தப்பட்டுள்ளது",
+            "இடைநிறுத்தப்பட்டது"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "தோல்வி",
+            "தோல்வியடைந்தது",
+            "தோல்வியடைந்தவை"
+          ]
+        }
+      ]
     },
     "telugu": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 3,
+      "ambiguous": 6,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 3,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "ఆపబడింది",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "వివరాలు",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "పురోగతిలో ఉంది",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "విఫలం",
+            "విఫలమైంది",
+            "విఫలమైనవి"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "మిగిలింది",
+            "మిగిలి ఉన్నాయి",
+            "ఎడమ"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "తాత్కాలికంగా ఆగింది",
+            "విరామంలో ఉంది",
+            "నిలిపివేయబడింది",
+            "విరామంలో"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "సిద్ధం",
+            "సిద్ధంగా ఉంది"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "విఫలం",
+            "విఫలమైంది",
+            "విఫలమైనవి"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "సిద్ధం",
+            "సిద్ధంగా ఉంది"
+          ]
+        }
+      ]
     },
     "thai": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 3,
+      "ambiguous": 6,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 3,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "หยุดแล้ว",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "รายละเอียด",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "กำลังดำเนินการ",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ล้มเหลว",
+            "ไม่ผ่าน",
+            "ไม่สำเร็จ"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "เหลือ",
+            "ที่เหลือ",
+            "เหลืออยู่",
+            "ซ้าย"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "หยุดชั่วคราวแล้ว",
+            "หยุดฟังชั่วคราว",
+            "หยุดชั่วคราว"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "พร้อม",
+            "พร้อมใช้งาน",
+            "พร้อมแล้ว"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ล้มเหลว",
+            "ไม่ผ่าน",
+            "ไม่สำเร็จ"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "พร้อม",
+            "พร้อมใช้งาน",
+            "พร้อมแล้ว"
+          ]
+        }
+      ]
     },
     "tigrinya": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "ደው ዝበለ",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "ዝርዝራት",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "ድሉው",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "ድሉው",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "ኣብ ከይዲ",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ፈሺሉ",
+            "ኣይተዓወተን",
+            "ኣይተዓወቱን"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "ተሪፉ",
+            "ዝተረፈ",
+            "ጸጋም"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "ንግዚኡ ደው ኢሉ",
+            "ደው ኢሉ",
+            "ተቋሪጹ"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ፈሺሉ",
+            "ኣይተዓወተን",
+            "ኣይተዓወቱን"
+          ]
+        }
+      ]
     },
     "turkish": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 8,
+      "ambiguous": 1,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 8,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_paused",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Durduruldu",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Ayrıntılar",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "başarısız",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_paused",
+          "english": "Paused",
+          "value": "Duraklatıldı",
+          "sourceKeys": [
+            "common.activity_controls.paused",
+            "chat_guide.talk_paused",
+            "math_fluency.paused",
+            "concept_quest.paused_badge",
+            "research_hub.voice_note_paused",
+            "connected_escape.paused_short",
+            "voice.paused_badge"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "hazır",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "başarısız",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "hazır",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "devam ediyor",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "kalan",
+            "kaldı",
+            "sol"
+          ]
+        }
+      ]
     },
     "ukrainian": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 4,
+      "ambiguous": 5,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 4,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Зупинено",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "готово",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "готово",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "виконується",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "Деталі",
+            "Подробиці"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "помилка",
+            "не пройдено",
+            "не вдалося"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "залишилось",
+            "залишилося",
+            "ліворуч"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Призупинено",
+            "На паузі",
+            "Пауза"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "помилка",
+            "не пройдено",
+            "не вдалося"
+          ]
+        }
+      ]
     },
     "urdu": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 7,
+      "ambiguous": 2,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 7,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_failed",
+        "palette.progress_ready",
+        "palette.row_failed",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "روکا گیا",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "تفصیلات",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_failed",
+          "english": "failed",
+          "value": "ناکام",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "تیار",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_failed",
+          "english": "failed",
+          "value": "ناکام",
+          "sourceKeys": [
+            "end_session.status_failed",
+            "pdf_audit.selfcheck.failed",
+            "pdf_audit.audio.failed",
+            "pdf_audit.history.failed",
+            "throughline.gen_error_label",
+            "readinglib_failed_count"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "تیار",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "جاری ہے",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "باقی",
+            "بائیں"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "عارضی طور پر رکا ہوا ہے",
+            "موقوف",
+            "رکا ہوا",
+            "توقف شدہ",
+            "وقفہ"
+          ]
+        }
+      ]
     },
     "vietnamese": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 5,
+      "ambiguous": 4,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 5,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.expand",
+        "palette.progress_ready",
+        "palette.row_ready",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Đã dừng",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.expand",
+          "english": "Details",
+          "value": "Chi tiết",
+          "sourceKeys": [
+            "simplified.review_show_details",
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.progress_ready",
+          "english": "ready",
+          "value": "sẵn sàng",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_ready",
+          "english": "ready",
+          "value": "sẵn sàng",
+          "sourceKeys": [
+            "end_session.status_ready",
+            "brainstorm.status_ready",
+            "educator_evaluation.ready_20260822",
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "đang thực hiện",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "thất bại",
+            "không thành công"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "còn lại",
+            "trái"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "Đã tạm dừng",
+            "Đang tạm dừng",
+            "Tạm dừng"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "thất bại",
+            "không thành công"
+          ]
+        }
+      ]
     },
     "yoruba": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 2,
+      "ambiguous": 7,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 2,
+      "recoverableKeys": [
+        "cmd.cancelled_short",
+        "palette.row_running"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.cancelled_short",
+          "english": "Stopped",
+          "value": "Ti dúró",
+          "sourceKeys": [
+            "fullpack.status_stopped"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "ń lọ lọ́wọ́",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "Àwọn kúlẹ̀kúlẹ̀",
+            "Àwọn àlàyé"
+          ]
+        },
+        {
+          "key": "palette.progress_failed",
+          "candidates": [
+            "ó kùnà",
+            "kùnà"
+          ]
+        },
+        {
+          "key": "palette.progress_left",
+          "candidates": [
+            "kù",
+            "òsì"
+          ]
+        },
+        {
+          "key": "palette.progress_paused",
+          "candidates": [
+            "A ti dá a dúró fún ìgbà díẹ̀",
+            "Dánudúró",
+            "Dúró",
+            "Ti dá dúró díẹ̀",
+            "A dá a dúró fún ìgbà díẹ̀"
+          ]
+        },
+        {
+          "key": "palette.progress_ready",
+          "candidates": [
+            "ó ṣetán",
+            "ti ṣetán",
+            "ṣetán",
+            "ó ti ṣetán"
+          ]
+        },
+        {
+          "key": "palette.row_failed",
+          "candidates": [
+            "ó kùnà",
+            "kùnà"
+          ]
+        },
+        {
+          "key": "palette.row_ready",
+          "candidates": [
+            "ó ṣetán",
+            "ti ṣetán",
+            "ṣetán",
+            "ó ti ṣetán"
+          ]
+        }
+      ]
     }
   }
 }

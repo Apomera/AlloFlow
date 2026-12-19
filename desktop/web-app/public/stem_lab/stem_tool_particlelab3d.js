@@ -10074,7 +10074,9 @@
                 'aria-label': __alloT('stem.particlelab3d.aria_offline_coach', 'Offline particle-model claim-evidence coach'),
                 style: coachCardStyle
               },
-                h('h5', { className: 'text-xs font-black uppercase tracking-wide' }, 'Offline Particle-Model Claim-Evidence Coach'),
+                h('details', { 'data-pl3d-offline-coach-details': 'true' },
+                  h('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wide', style: { listStylePosition: 'inside' } }, 'Offline Particle-Model Claim-Evidence Coach'),
+                  h('div', { className: 'mt-2' },
                 h('p', { className: 'mt-1 text-xs leading-relaxed' }, 'Runs 100% locally with zero network calls. Draft a particle-level explanation and check for mechanism, measurement, and causal reasoning.'),
                 h('label', { htmlFor: 'pl3d-offline-coach-input', className: 'mt-2 block text-xs font-bold' }, 'Claim-evidence draft'),
                 h('textarea', {
@@ -10104,6 +10106,8 @@
                   }, 'Clear')
                 ),
                 offlineCoachFeedback && h('p', { id: 'pl3d-offline-coach-feedback', role: 'status', 'aria-live': 'polite', className: 'mt-2 text-xs font-semibold leading-relaxed' }, offlineCoachFeedback)
+                  )
+                )
               );
             })()
           ),
@@ -10500,7 +10504,9 @@
                 'aria-label': __alloT('stem.particlelab3d.aria_bench_a', 'Phase-transition and latent-heat energy budget simulator'),
                 style: secStyle
               },
-                h('h5', { className: 'text-xs font-black uppercase tracking-wide' }, 'Bench A: Phase-Transition & Latent-Heat Energy Budget'),
+                h('details', { 'data-pl3d-bench-a-details': 'true' },
+                  h('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wide', style: { listStylePosition: 'inside' } }, 'Bench A: Phase-Transition & Latent-Heat Energy Budget'),
+                  h('div', { className: 'mt-2' },
                 h('p', { className: 'mt-1 text-xs leading-relaxed' }, 'Explore how added thermal energy splits between sensible warming (kinetic energy) and latent-heat plateaus (breaking intermolecular attractions).'),
                 h('div', { className: 'mt-2 flex flex-wrap gap-1.5' },
                   ['water', 'ethanol', 'nitrogen'].map(function (id) {
@@ -10566,6 +10572,8 @@
                     benchAGuess === 'plateau'
                       ? ('Correct! Latent heat breaks intermolecular bonds while temperature stays constant.' + (benchAXpLock === 'awarded' ? ' (+15 XP)' : ''))
                       : 'Not quite — during a phase plateau, temperature stays constant because energy goes into potential energy (breaking attractions).'
+                  )
+                )
                   )
                 )
               );
@@ -10664,7 +10672,9 @@
                 'aria-label': __alloT('stem.particlelab3d.aria_bench_b', 'Maxwell-Boltzmann kinetic speed and pressure scaling lab'),
                 style: secStyle
               },
-                h('h5', { className: 'text-xs font-black uppercase tracking-wide' }, 'Bench B: Maxwell-Boltzmann Speed & Pressure Scaling Lab'),
+                h('details', { 'data-pl3d-bench-b-details': 'true' },
+                  h('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wide', style: { listStylePosition: 'inside' } }, 'Bench B: Maxwell-Boltzmann Speed & Pressure Scaling Lab'),
+                  h('div', { className: 'mt-2' },
                 h('p', { className: 'mt-1 text-xs leading-relaxed' }, 'Compare root-mean-square speed v_rms = sqrt(3RT/M) and ideal-gas pressure ratio P/P0 = (T/T0)/(V/V0) deterministically.'),
                 h('div', { className: 'mt-2 flex flex-wrap gap-1.5' },
                   ['He', 'N2', 'CO2'].map(function (gid) {
@@ -10730,6 +10740,8 @@
                     benchBGuess === '2x'
                       ? ('Correct! Because v_rms is proportional to sqrt(T), 4x temperature gives 2x speed.' + (benchBXpLock === 'awarded' ? ' (+15 XP)' : ''))
                       : 'Not quite — v_rms scales with the square root of T, so 4x T produces 2x v_rms.'
+                  )
+                )
                   )
                 )
               );

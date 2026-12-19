@@ -6510,7 +6510,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.selh-astronomy .astr-starter-chip:focus-visible { outline: 2.5px solid #a5b4fc; outline-offset: 2px; }',
       '.theme-contrast .selh-astronomy .astr-telemetry-ribbon, [data-astronomy-theme="contrast"] .astr-telemetry-ribbon { background: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast .selh-astronomy .astr-emblem-box, .theme-contrast .selh-astronomy .astr-subject-badge, .theme-contrast .selh-astronomy .astr-telemetry-pill, .theme-contrast .selh-astronomy .astr-ladder-schematic, [data-astronomy-theme="contrast"] .astr-emblem-box, [data-astronomy-theme="contrast"] .astr-subject-badge, [data-astronomy-theme="contrast"] .astr-telemetry-pill, [data-astronomy-theme="contrast"] .astr-ladder-schematic { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast .selh-astronomy .astr-starter-label, [data-astronomy-theme="contrast"] .astr-starter-label { color: #ffff00 !important; }',
+      '.theme-contrast .selh-astronomy .astr-starter-label, [data-astronomy-theme="contrast"] .astr-starter-label, .theme-contrast .selh-astronomy .astr-starter-bar summary, [data-astronomy-theme="contrast"] .astr-starter-bar summary { color: #ffff00 !important; }',
       '.theme-contrast .selh-astronomy .astr-starter-chip, [data-astronomy-theme="contrast"] .astr-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast .selh-astronomy .astr-starter-chip[data-active="true"], [data-astronomy-theme="contrast"] .astr-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }'
     ].join('\n');
@@ -18842,17 +18842,23 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               )
             ),
             (activeTab !== 'quiz' && !isAstroLocked) && h('div', { className: 'astr-starter-bar', role: 'group', 'aria-label': __alloT('stem.astronomy.quick_sky_aria', 'Quick astronomy station launchers') },
-              h('span', { className: 'astr-starter-label' }, __alloT('stem.astronomy.quick_sky_label', 'Quick Stations:')),
-              astroStarters.map(function(stItem) {
-                return h('button', {
-                  key: stItem.id,
-                  type: 'button',
-                  className: 'astr-starter-chip',
-                  'data-active': activeTab === stItem.id ? 'true' : 'false',
-                  'aria-pressed': activeTab === stItem.id ? 'true' : 'false',
-                  onClick: function() { activateAstronomyTab(stItem.id); }
-                }, stItem.label);
-              })
+              h('details', { 'data-astr-quick-stations': 'true', style: { width: '100%' } },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: '#c7d2fe' } },
+                  h('span', { className: 'astr-starter-label' }, __alloT('stem.astronomy.quick_sky_label', 'Quick Stations:'))
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                  astroStarters.map(function(stItem) {
+                    return h('button', {
+                      key: stItem.id,
+                      type: 'button',
+                      className: 'astr-starter-chip',
+                      'data-active': activeTab === stItem.id ? 'true' : 'false',
+                      'aria-pressed': activeTab === stItem.id ? 'true' : 'false',
+                      onClick: function() { activateAstronomyTab(stItem.id); }
+                    }, stItem.label);
+                  })
+                )
+              )
             )
           );
         })(),

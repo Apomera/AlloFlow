@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_25",
+  "folder": "cutler_mrhrc_25",
+  "title": "Improving the Value Proposition of Critical Access Hospitals: Lessons from Federal and State Initiatives",
+  "shortTitle": "Improving the Value Proposition of CAHs (Feb 2026)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 20,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/improving_the_value_proposition_of_critical_access_hospitals_1.pdf",
+  "sourceLabel": "Flex Monitoring Team Brief: Improving the Value Proposition of Critical Access Hospitals (PDF)",
+  "generatedAt": "2026-12-19T04:31:29.768Z",
+  "baseline": {
+    "bytes": 685204,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 7319,
+    "passedRules": 1720,
+    "passedChecks": 31511
+  },
+  "remediated": {
+    "htmlBytes": 9313,
+    "pdfBytes": 89291,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 15704,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

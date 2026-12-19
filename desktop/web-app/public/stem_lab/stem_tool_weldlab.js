@@ -25367,17 +25367,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             })),
             h('button', { type: 'button', 'data-crystal-compare': '', 'aria-pressed': compare ? 'true' : 'false', 'aria-controls': 'met7-crystal-views', onClick: function () { crystalCompareState[1](!compare); }, className: 'focus:outline-none', style: control(compare) }, __alloT('stem.weldlab.met7_crystal_compare', 'Compare BCC and FCC')),
             h('div', { id: 'met7-crystal-views', className: 'flex flex-wrap gap-3', style: { minWidth: 0 } }, cell(structure, 'selected'), compare && cell(structure === 'bcc' ? 'fcc' : 'bcc', 'comparison')),
-            h('div', { 'data-crystal-legend': '', className: 'flex flex-wrap gap-3 text-sm', style: { color: ink } },
-              h('p', null, __alloT('stem.weldlab.met7_crystal_corner_legend', 'Silver markers · corner sites')),
-              h('p', null, __alloT('stem.weldlab.met7_crystal_center_legend', 'Cyan markers · body or face centers')),
-              h('p', null, __alloT('stem.weldlab.met7_crystal_focus_legend', 'Thick outlines · highlighted sites'))),
+            h('details', { 'data-crystal-sources-details': 'true' },
+              h('summary', { className: 'cursor-pointer text-sm font-bold', style: { color: edge, listStylePosition: 'inside' } }, 'Legend & sources (3)'),
+              h('div', { className: 'mt-2 space-y-2' },
+                h('div', { 'data-crystal-legend': '', className: 'flex flex-wrap gap-3 text-sm', style: { color: ink } },
+                  h('p', null, __alloT('stem.weldlab.met7_crystal_corner_legend', 'Silver markers · corner sites')),
+                  h('p', null, __alloT('stem.weldlab.met7_crystal_center_legend', 'Cyan markers · body or face centers')),
+                  h('p', null, __alloT('stem.weldlab.met7_crystal_focus_legend', 'Thick outlines · highlighted sites'))),
+                h('div', { 'data-crystal-sources': '', className: 'flex flex-wrap gap-x-4 gap-y-1' }, [
+                  ['https://www.southampton.ac.uk/~pasr1/g11.htm', __alloT('stem.weldlab.met7_crystal_source_bcc', 'Southampton · BCC sites')],
+                  ['https://www.southampton.ac.uk/~pasr1/g33.htm', __alloT('stem.weldlab.met7_crystal_source_fcc', 'Southampton · FCC sites')],
+                  ['https://brearley.msm.cam.ac.uk/2003/Lattices/iron.html', __alloT('stem.weldlab.met7_crystal_source_iron', 'Cambridge · iron crystal structures')]
+                ].map(function (source) { return h('a', { key: source[0], href: source[0], target: '_blank', rel: 'noopener noreferrer', className: 'inline-flex items-center text-sm font-bold underline', style: { minHeight: 44, color: edge } }, source[1]); })))),
             h('p', { 'data-crystal-sharing-note': '', className: 'text-sm', style: { color: soft } }, __alloT('stem.weldlab.met7_crystal_sharing_note', 'Counts describe the sites displayed. Corner and face sites are shared with neighboring cells, so these are not counts of whole atoms per cell.')),
-            h('p', { 'data-crystal-model-note': '', className: 'text-sm', style: { color: soft } }, __alloT('stem.weldlab.met7_crystal_model_note', 'Schematic site markers show positions, not atom sizes or physical lattice lengths. Both views use the same reference cube and projection. These crystal references are independent of the temperature and carbon controls above; they do not predict phase fractions or cooling. The notes below also describe larger microstructures such as pearlite and bainite.')),
-            h('div', { 'data-crystal-sources': '', className: 'flex flex-wrap gap-x-4 gap-y-1' }, [
-              ['https://www.southampton.ac.uk/~pasr1/g11.htm', __alloT('stem.weldlab.met7_crystal_source_bcc', 'Southampton · BCC sites')],
-              ['https://www.southampton.ac.uk/~pasr1/g33.htm', __alloT('stem.weldlab.met7_crystal_source_fcc', 'Southampton · FCC sites')],
-              ['https://brearley.msm.cam.ac.uk/2003/Lattices/iron.html', __alloT('stem.weldlab.met7_crystal_source_iron', 'Cambridge · iron crystal structures')]
-            ].map(function (source) { return h('a', { key: source[0], href: source[0], target: '_blank', rel: 'noopener noreferrer', className: 'inline-flex items-center text-sm font-bold underline', style: { minHeight: 44, color: edge } }, source[1]); }))
+            h('p', { 'data-crystal-model-note': '', className: 'text-sm', style: { color: soft } }, __alloT('stem.weldlab.met7_crystal_model_note', 'Schematic site markers show positions, not atom sizes or physical lattice lengths. Both views use the same reference cube and projection. These crystal references are independent of the temperature and carbon controls above; they do not predict phase fractions or cooling. The notes below also describe larger microstructures such as pearlite and bainite.'))
           );
         }
 
@@ -26265,10 +26268,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('p', { className: 'text-base leading-relaxed', style: { color: muted } }, surface.detail));
             })),
             h('p', { 'data-stainless-model-note': '', className: 'text-sm leading-relaxed', style: { color: muted } }, __alloT('stem.weldlab.metal10_note', 'Schematic section through the upper pipe wall, not to scale. Colored regions identify external shielding and internal backing gas; their sizes are illustrative. Actual backing requirements follow the qualified procedure.')),
-            h('div', { 'data-stainless-sources': '', className: 'flex flex-wrap gap-x-4 gap-y-1' }, [
-              ['https://www.millerwelds.com/en-us/resources/knowledge-hub/industrial-welding/tube-pipe/how-to-weld-stainless-steel-tube-and-pipe-best-practices-for-corrosion-resistance-and-productivity', __alloT('stem.weldlab.metal10_source_miller', 'Miller · stainless pipe shielding and purging')],
-              ['https://www.twi-global.com/technical-knowledge/faqs/faq-what-is-heat-tint-and-how-do-i-avoid-it-during-welding-of-stainless-steels', __alloT('stem.weldlab.metal10_source_twi', 'TWI · root oxidation and backing gas')]
-            ].map(function (source) { return h('a', { key: source[0], href: source[0], target: '_blank', rel: 'noopener noreferrer', className: 'inline-flex items-center underline font-bold text-sm', style: { minHeight: 44, padding: '8px 0', color: edge } }, source[1]); })));
+            h('details', { 'data-stainless-sources-details': 'true' },
+              h('summary', { className: 'cursor-pointer text-sm font-bold', style: { color: edge, listStylePosition: 'inside' } }, 'Sources (2)'),
+              h('div', { 'data-stainless-sources': '', className: 'flex flex-wrap gap-x-4 gap-y-1 mt-1' }, [
+                ['https://www.millerwelds.com/en-us/resources/knowledge-hub/industrial-welding/tube-pipe/how-to-weld-stainless-steel-tube-and-pipe-best-practices-for-corrosion-resistance-and-productivity', __alloT('stem.weldlab.metal10_source_miller', 'Miller · stainless pipe shielding and purging')],
+                ['https://www.twi-global.com/technical-knowledge/faqs/faq-what-is-heat-tint-and-how-do-i-avoid-it-during-welding-of-stainless-steels', __alloT('stem.weldlab.metal10_source_twi', 'TWI · root oxidation and backing gas')]
+              ].map(function (source) { return h('a', { key: source[0], href: source[0], target: '_blank', rel: 'noopener noreferrer', className: 'inline-flex items-center underline font-bold text-sm', style: { minHeight: 44, padding: '8px 0', color: edge } }, source[1]); }))));
         }
 
         function renderAluminumSurface() {
@@ -39141,9 +39146,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     className: 'px-4 py-1.5 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-xs font-bold focus:outline-none focus:ring-2 ring-orange-500/40'
                   }, __t('stem.weldlab.comp_query_btn', 'Diagnose Offline'))
                 ),
-                h('div', { className: 'space-y-1.5' },
-                  h('div', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider', style: { color: softInk } }, __t('stem.weldlab.comp_defects_h', '10 Weld Defects')),
-                  h('div', { className: 'flex flex-wrap gap-1.5' }, WeldLabPure.DEFECT_KEYS.map(function (dk) {
+                h('details', { 'data-weld-coach-defects-details': 'true', className: 'space-y-1.5' },
+                  h('summary', { className: 'cursor-pointer text-[0.6875rem] font-extrabold uppercase tracking-wider', style: { color: softInk, listStylePosition: 'inside' } }, __t('stem.weldlab.comp_defects_h', '10 Weld Defects')),
+                  h('div', { className: 'flex flex-wrap gap-1.5 mt-1.5' }, WeldLabPure.DEFECT_KEYS.map(function (dk) {
                     var on = coachBrief.id === dk;
                     return h('button', {
                       key: dk, type: 'button', 'aria-pressed': on ? 'true' : 'false',
@@ -39154,9 +39159,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     }, WeldLabPure.COACH_DEFECTS[dk].title.split(' (')[0]);
                   }))
                 ),
-                h('div', { className: 'space-y-1.5' },
-                  h('div', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider', style: { color: softInk } }, __t('stem.weldlab.comp_topics_h', '7 Engineering Topics')),
-                  h('div', { className: 'flex flex-wrap gap-1.5' }, WeldLabPure.TOPIC_KEYS.map(function (tk) {
+                h('details', { 'data-weld-coach-topics-details': 'true', className: 'space-y-1.5' },
+                  h('summary', { className: 'cursor-pointer text-[0.6875rem] font-extrabold uppercase tracking-wider', style: { color: softInk, listStylePosition: 'inside' } }, __t('stem.weldlab.comp_topics_h', '7 Engineering Topics')),
+                  h('div', { className: 'flex flex-wrap gap-1.5 mt-1.5' }, WeldLabPure.TOPIC_KEYS.map(function (tk) {
                     var on = coachBrief.id === tk;
                     return h('button', {
                       key: tk, type: 'button', 'aria-pressed': on ? 'true' : 'false',

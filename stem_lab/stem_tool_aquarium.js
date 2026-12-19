@@ -23772,20 +23772,24 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
                 // One-click Aquatic Lab Starters (44px touch targets, hidden during quiz/lock)
                 (mode !== 'quiz' && !(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked))) && React.createElement("div", { className: "aq-starter-bar", role: "group", "aria-label": __alloT('stem.aquarium.a11y_quick_starters', 'Quick aquarium lab starters') },
-                  React.createElement("span", { className: "aq-starter-label" }, __alloT('stem.aquarium.quick_launch', 'Quick launch:')),
-                  [
-                    { id: 'tank', icon: '\uD83D\uDC20', label: __alloT('stem.aquarium.starter_tank', 'Living Tank') },
-                    { id: 'waterlab', icon: '\uD83E\uDDEA', label: __alloT('stem.aquarium.starter_waterlab', 'Water Lab') },
-                    { id: 'designer', icon: '\u270F\uFE0F', label: __alloT('stem.aquarium.starter_designer', 'Habitat Designer') },
-                    { id: 'stressHunt', icon: '\uD83D\uDC1F', label: __alloT('stem.aquarium.starter_stress', 'Stress Lab') },
-                    { id: 'ocean', icon: '\uD83C\uDF0A', label: __alloT('stem.aquarium.starter_ocean', 'Ocean Ecology') }
-                  ].map(function (st) {
-                    return React.createElement("button", {
-                      key: 'aq-st-' + st.id, type: "button", className: "aq-starter-chip",
-                      "data-active": mode === st.id ? "true" : "false",
-                      onClick: function () { navigateAquariumMode(st.id); }
-                    }, React.createElement("span", { "aria-hidden": "true" }, st.icon), React.createElement("span", null, st.label));
-                  })
+                  React.createElement("details", { 'data-aq-quick-launch': 'true', style: { width: '100%' } },
+                    React.createElement("summary", { className: "aq-starter-label", style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.aquarium.quick_launch', 'Quick launch:') + ' (5)'),
+                    React.createElement("div", { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
+                      [
+                        { id: 'tank', icon: '\uD83D\uDC20', label: __alloT('stem.aquarium.starter_tank', 'Living Tank') },
+                        { id: 'waterlab', icon: '\uD83E\uDDEA', label: __alloT('stem.aquarium.starter_waterlab', 'Water Lab') },
+                        { id: 'designer', icon: '\u270F\uFE0F', label: __alloT('stem.aquarium.starter_designer', 'Habitat Designer') },
+                        { id: 'stressHunt', icon: '\uD83D\uDC1F', label: __alloT('stem.aquarium.starter_stress', 'Stress Lab') },
+                        { id: 'ocean', icon: '\uD83C\uDF0A', label: __alloT('stem.aquarium.starter_ocean', 'Ocean Ecology') }
+                      ].map(function (st) {
+                        return React.createElement("button", {
+                          key: 'aq-st-' + st.id, type: "button", className: "aq-starter-chip",
+                          "data-active": mode === st.id ? "true" : "false",
+                          onClick: function () { navigateAquariumMode(st.id); }
+                        }, React.createElement("span", { "aria-hidden": "true" }, st.icon), React.createElement("span", null, st.label));
+                      })
+                    )
+                  )
                 ),
 
                 !aquariumWorkspaceOpen && React.createElement("div", { className: "grid grid-cols-2 lg:grid-cols-4 gap-2", 'data-aquarium-status-strip': 'true' },

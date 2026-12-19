@@ -34,8 +34,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 50,
   "inputs": 0,
-  "lengthBucket": 135,
-  "sha": "1edf6da1d3f2af62",
+  "lengthBucket": 139,
+  "sha": "5e0b468e75750a2e",
   "svgs": 2,
 }
 `;
@@ -44,8 +44,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 25,
   "inputs": 0,
-  "lengthBucket": 183,
-  "sha": "571cacb749274220",
+  "lengthBucket": 185,
+  "sha": "2f3f384b47bfdde8",
   "svgs": 2,
 }
 `;
@@ -54,8 +54,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 31,
   "inputs": 0,
-  "lengthBucket": 200,
-  "sha": "a8fbef548624f526",
+  "lengthBucket": 201,
+  "sha": "613aab0544260ad4",
   "svgs": 2,
 }
 `;
@@ -64,8 +64,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 44,
   "inputs": 8,
-  "lengthBucket": 127,
-  "sha": "960d8f252aa6db86",
+  "lengthBucket": 131,
+  "sha": "5299f156f8d18780",
   "svgs": 2,
 }
 `;
@@ -94,8 +94,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 126,
   "inputs": 2,
-  "lengthBucket": 496,
-  "sha": "0caf14e3cc1ed4b8",
+  "lengthBucket": 501,
+  "sha": "2423e93403cafd05",
   "svgs": 2,
 }
 `;
@@ -104,8 +104,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 13,
   "inputs": 0,
-  "lengthBucket": 169,
-  "sha": "abd3fc8df8ee1e68",
+  "lengthBucket": 170,
+  "sha": "1fe019d8ad7ec6f1",
   "svgs": 1,
 }
 `;
@@ -115,7 +115,7 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
   "buttons": 36,
   "inputs": 5,
   "lengthBucket": 156,
-  "sha": "233248e9af5743b7",
+  "sha": "d83c1ea8090f8de5",
   "svgs": 2,
 }
 `;
@@ -124,8 +124,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 16,
   "inputs": 0,
-  "lengthBucket": 73,
-  "sha": "34f15109d6440a0c",
+  "lengthBucket": 75,
+  "sha": "a766fc3cd2d0ccdc",
   "svgs": 1,
 }
 `;
@@ -134,8 +134,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 39,
   "inputs": 1,
-  "lengthBucket": 193,
-  "sha": "7d47cc456055ece8",
+  "lengthBucket": 195,
+  "sha": "645d3000e76bdfe5",
   "svgs": 3,
 }
 `;
@@ -144,8 +144,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 45,
   "inputs": 4,
-  "lengthBucket": 133,
-  "sha": "396a3e343fb5a0da",
+  "lengthBucket": 134,
+  "sha": "a814e62f68ec89d4",
   "svgs": 6,
 }
 `;
@@ -194,8 +194,8 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 {
   "buttons": 20,
   "inputs": 7,
-  "lengthBucket": 157,
-  "sha": "739ab066ffc60b58",
+  "lengthBucket": 158,
+  "sha": "aac6c4c08aee75f9",
   "svgs": 7,
 }
 `;

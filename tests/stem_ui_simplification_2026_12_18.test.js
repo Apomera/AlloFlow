@@ -534,4 +534,433 @@ describe('STEM UI progressive disclosure simplifications (Wave, Life Skills, Opt
     expect(src).toMatch(/h\('details',\s*\{\s*'data-applab-quick-templates':\s*'true'/);
     expect(src).toMatch(/h\('details',\s*\{\s*'data-applab-prompt-inquiry':\s*'true'/);
   });
+
+  it('Play Lab folds field diagram key and quick matchups into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_playlab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-playlab-stage-legend':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-playlab-quick-matchups':\s*'true'/);
+    expect(src).toContain('playlab-stage-legend');
+    expect(src).toContain('playlab-starter-bar');
+  });
+
+  it('Echo Trainer folds echo timing discovery lab into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_echotrainer.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-echotrainer-lab-details':\s*'true'/);
+    expect(src).toContain('stem.echotrainer.echo_timing_discovery');
+  });
+
+  it('Stewardship Lab folds offline coach and starter inquiry profiles into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_stewardship.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-stewardship-coach-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-stewardship-starter-profiles':\s*'true'/);
+    expect(src).toContain('data-stewardship-offline-coach');
+    expect(src).toContain('stewardship-preset-row');
+  });
+
+  it('Tool Forge folds starter prompt ideas into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_forge.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-forge-starter-ideas':\s*'true'/);
+    expect(src).toContain('AI_PROMPTS');
+  });
+
+  it('Eligibility Guide folds documents guide and federal source trail into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_eligibility.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-elig-documents':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-elig-sources':\s*'true'/);
+    expect(src).toContain('elig-documents-title');
+    expect(src).toContain('elig-sources-title');
+  });
+
+  it('Particle Lab 3D folds offline coach, Bench A, and Bench B into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_particlelab3d.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-pl3d-offline-coach-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-pl3d-bench-a-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-pl3d-bench-b-details':\s*'true'/);
+    expect(src).toContain('pl3d-offline-coach');
+    expect(src).toContain('pl3d-bench-a');
+    expect(src).toContain('pl3d-bench-b');
+  });
+
+  it('Printing Press folds shop dashboard cards and typeface presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_printingpress.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-pp-shop-dashboard':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-pp-typeface-presets':\s*'true'/);
+    expect(src).toContain('data-printingpress-command');
+    expect(src).toContain('data-pp-craft-pipeline');
+  });
+
+  it('Cell Simulator folds Wave 28 labs, offline coach, and quick presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_cell.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-cell-w28-sav-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-cell-w28-atp-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-cell-w28-coach-details':\s*'true'/);
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*"data-cell-quick-presets":\s*"true"/);
+    expect(src).toContain('data-cell-sav-lab');
+    expect(src).toContain('data-cell-atp-knockout-lab');
+    expect(src).toContain('data-cell-offline-coach');
+    expect(src).toContain('cell-preset-bar');
+  });
+
+  it('Fractions Lab folds Wave 32 mediant/decimal labs, offline coach, and quick starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_fractions.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-frac-mediant-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-frac-decimal-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-frac-coach-details':\s*slotId/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-frac-quick-starters':\s*'true'/);
+    expect(src).toContain('frac-mediant-lab');
+    expect(src).toContain('frac-decimal-lab');
+    expect(src).toContain('frac-preset-bar');
+  });
+
+  it('GIS Studio folds data provenance manifest and quick starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_gisstudio.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-gis-provenance-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-gis-quick-starters':\s*'true'/);
+    expect(src).toContain('gis-provenance-heading');
+    expect(src).toContain('gis-starter-bar');
+  });
+
+  it('Weather Systems folds teacher reference cards into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_weathersystems.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*className:\s*panelClass\s*\+\s*' overflow-hidden',\s*'data-weather-grade-progression':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*className:\s*panelClass\s*\+\s*' p-4',\s*'data-weather-discussion-prompts':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*className:\s*panelClass\s*\+\s*' p-4',\s*'data-weather-model-boundaries':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*className:\s*panelClass\s*\+\s*' p-4',\s*'data-weather-standards':\s*'true'/);
+    expect(src).toContain('Model boundaries');
+  });
+
+  it('Auto Repair folds Wave 44 labs and offline coach into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_autorepair.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-ar-vd-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-ar-gr-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-ar-coach-details':\s*contextView/);
+    expect(src).toContain('ar-w44-vd-heading');
+    expect(src).toContain('ar-w44-gr-heading');
+    expect(src).toContain('data-ar-vd-status');
+  });
+
+  it('Magnetism Lab folds quick station starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_magnetism.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-mag-quick-stations':\s*'true'/);
+    expect(src).toContain('mag-starter-bar');
+    expect(src).toContain('mag-starter-chip');
+  });
+
+  it('Typing Practice folds accommodation presets and quick date ranges into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_typingpractice.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-tp-quick-acc-presets':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-tp-quick-date-ranges':\s*'true'/);
+    expect(src).toContain('tp-s-presets-heading');
+    expect(src).toContain('ACC_PRESETS');
+  });
+
+  it('Data Plot folds worked examples and comparison presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_dataplot.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-dataplot-worked-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-dataplot-compare-presets':\s*'true'/);
+    expect(src).toContain('dp-we-title');
+    expect(src).toContain('COMPARE_PRESETS');
+  });
+
+  it('Geometry World folds Wave 36 labs and offline coach into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_geometryworld.js'), 'utf8');
+    expect(src).toMatch(/el\('details',\s*\{\s*'data-gw-w36-coach-details':\s*mode/);
+    expect(src).toMatch(/el\('details',\s*\{\s*'data-gw-w36-packing-details':\s*'true'/);
+    expect(src).toMatch(/el\('details',\s*\{\s*'data-gw-w36-det-details':\s*'true'/);
+    expect(src).toContain('gw-w36-packing-title');
+    expect(src).toContain('gw-w36-det-title');
+  });
+
+  it('Art Studio folds quick launch chips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_artstudio.js'), 'utf8');
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*'data-art-quick-launch':\s*'true'/);
+    expect(src).toContain('art-starter-bar');
+    expect(src).toContain('art-starter-chip');
+  });
+
+  it('Weld Lab folds coach chip decks and metallurgy source strips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_weldlab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-crystal-sources-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-stainless-sources-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-weld-coach-defects-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-weld-coach-topics-details':\s*'true'/);
+    expect(src).toContain('data-crystal-sources');
+    expect(src).toContain('data-stainless-sources');
+  });
+
+  it('Companion Planting folds quick launch starter presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_companionplanting.js'), 'utf8');
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*"data-cp-quick-launch":\s*"true"/);
+    expect(src).toContain('cp-starter-bar');
+    expect(src).toContain('cp-starter-chip');
+  });
+
+  it('Pets Lab folds quick station launchers and food label decoder into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_pets.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-pets-quick-stations':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-pets-label-decoder-details':\s*'true'/);
+    expect(src).toContain('petslab-quick-presets');
+    expect(src).toContain('pets-food-label-heading');
+    expect(src).toContain('data-pets-poison-protocol');
+  });
+
+  it('Bird Lab folds wingbeat phase and optics example presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_birdlab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-birdlab-wingbeat-presets-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-birdlab-optics-presets-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-birdlab-optics-eye-details':\s*'true'/);
+    expect(src).toContain('birdlab-3d-wingbeat-presets');
+    expect(src).toContain('birdlab-equipment-presets');
+  });
+
+  it('Nutrition Lab folds quick launch starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_nutritionlab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-nl-quick-launch':\s*'true'/);
+    expect(src).toContain('nl-starter-bar');
+    expect(src).toContain('nl-starter-chip');
+  });
+
+  it('Sourcebook folds example search starters and coverage guide into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_sourcebook.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-sourcebook-starters':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-sourcebook-coverage-details':\s*'true'/);
+    expect(src).toContain('sourcebook-coverage-guide-title');
+    expect(src).toContain('Inspire me');
+  });
+
+  it('Brain Atlas folds quick view starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_brainatlas.js'), 'utf8');
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*'data-ba-quick-views':\s*'true'/);
+    expect(src).toContain('ba-starter-bar');
+    expect(src).toContain('ba-starter-chip');
+  });
+
+  it('Number Line Studio folds range presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_numberline.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-nl-range-presets':\s*'true'/);
+    expect(src).toContain('nl-preset-bar');
+    expect(src).toContain('nl-preset-chip');
+  });
+
+  it('Geometry World Builder folds quick launch chips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_geometryworld_builder.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-gwe-quick-launch':\s*'true'/);
+    expect(src).toContain('gwe-home-starters');
+    expect(src).toContain('gwe-home-starter-chip');
+  });
+
+  it('DNA Lab folds Wave 31 degeneracy, offline coach, and HWE labs into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_dna.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-dna-degeneracy-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-dna-offline-coach-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-dna-hwe-details':\s*'true'/);
+    expect(src).toContain('dna-degeneracy-heading');
+    expect(src).toContain('dna-offline-coach-heading');
+    expect(src).toContain('dna-hwe-heading');
+  });
+
+  it('Galaxy Simulator folds quick explorations into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_galaxy.js'), 'utf8');
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*'data-gx-quick-explorations':\s*'true'/);
+    expect(src).toContain('gx-starter-bar');
+    expect(src).toContain('gx-starter-chip');
+  });
+
+  it('Space Station folds component guide model notes and primary sources into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_spacestation.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-iss-guide-model-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-iss-guide-sources-details':\s*'true'/);
+    expect(src).toContain('iss-guide-model');
+    expect(src).toContain('iss-guide-sources');
+  });
+
+  it('City Lab folds all four About & Sources panels into native <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_citylab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-citylab-about-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-citylab-sources-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-citylab-keyboard-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-citylab-links-details':\s*'true'/);
+  });
+
+  it('Anatomy Explorer folds mastery legend and 3D camera presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_anatomy.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-anatomy-mastery-legend-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-anatomy-camera-presets-details':\s*'true'/);
+    expect(src).toContain('anatomy-mastery-legend');
+    expect(src).toContain('anatomy-camera-presets');
+  });
+
+  it('Rocks & Minerals Explorer folds Wave 53 offline coach and quick stations into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_rocks.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-rk-offline-coach-details':\s*'true'/);
+    expect(src).toMatch(/React\.createElement\('details',\s*\{\s*'data-rk-quick-stations':\s*'true'/);
+    expect(src).toContain('rk-offline-coach-title');
+    expect(src).toContain('rk-starter-bar');
+  });
+
+  it('Migration Tracker folds 3D scene guide details into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_migration.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-scene-guide-details':\s*'true'/);
+    expect(src).toContain('data-scene-guide');
+    expect(src).toContain('data-scene-announce');
+  });
+
+  it('Fisher Lab folds quick launch starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_fisherlab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-fl-quick-launch':\s*'true'/);
+    expect(src).toContain('fl-starter-bar');
+    expect(src).toContain('fl-starter-chip');
+  });
+
+  it('Throw Lab folds Wave 44 offline sports ballistics coach into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_throwlab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-throwlab-offline-coach-details':\s*'true'/);
+    expect(src).toContain('throwlab-offline-coach-heading');
+    expect(src).toContain('data-offline-coach-submit');
+  });
+
+  it('Ecosystem Simulator folds scenario picker cards into <details> while keeping energy pathway visible', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_ecosystem.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-eco-scenario-picker-details':\s*'true'/);
+    expect(src).toContain('eco-scenario-picker-title');
+    expect(src).toContain('data-eco-trophic-key');
+  });
+
+  it('Universe Timeline folds quick jump observatory presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_universe.js'), 'utf8');
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*"data-uni-quick-jump":\s*"true"/);
+    expect(src).toContain('uni-starter-bar');
+    expect(src).toContain('uni-starter-chip');
+  });
+
+  it('Raptor Hunt folds behavior evidence launchpad sources into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_raptorhunt.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-rh-behavior-sources-details':\s*'true'/);
+    expect(src).toContain('rh-behavior-sources-title');
+    expect(src).toContain('BEHAVIOR_REPERTOIRE.sources');
+  });
+
+  it('Coral Reef Lab folds quick dive site chips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_coralreef.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-coralreef-quick-sites-details':\s*'true'/);
+    expect(src).toContain('data-coralreef-quick-sites');
+  });
+
+  it('Aquarium Lab folds quick launch starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_aquarium.js'), 'utf8');
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*'data-aq-quick-launch':\s*'true'/);
+    expect(src).toContain('aq-starter-bar');
+    expect(src).toContain('aq-starter-chip');
+  });
+
+  it('Baking Science folds Science Q&A Coach into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_bakingscience.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-baking-qa-coach-details':\s*'true'/);
+    expect(src).toContain('data-baking-qa-coach');
+  });
+
+  it('First Response folds quick launch core module chips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_firstresponse.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-firstresponse-quick-launch':\s*'true'/);
+    expect(src).toContain('firstresponse-quick-chips');
+  });
+
+  it('Skate Lab folds Wave 34 drag, braking, and offline coach labs into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_skatelab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-sk-w34-drag-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-sk-w34-brake-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-sk-w34-coach-details':\s*'true'/);
+    expect(src).toContain('sk-w34-drag-title');
+    expect(src).toContain('sk-w34-brake-title');
+    expect(src).toContain('sk-w34-coach-title');
+  });
+
+  it('Flight Sim folds keyboard and touch control legends into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_flightsim.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-flightsim-key-legend-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-flightsim-touch-legend-details':\s*'true'/);
+    expect(src).toContain('data-flightsim-key-legend');
+    expect(src).toContain('data-flightsim-touch-legend');
+  });
+
+  it('Circuit Lab folds starter circuit chips and offline circuit coach into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_circuit.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-ckt-quick-circuits':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-circuit-offline-coach-details':\s*'true'/);
+    expect(src).toContain('ckt-starter-bar');
+    expect(src).toContain('circuit-offline-coach-heading');
+  });
+
+  it('Geo Sandbox folds quick solid geometry starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_geosandbox.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-geo-quick-starters':\s*'true'/);
+    expect(src).toContain('geo-starter-bar');
+    expect(src).toContain('geo-starter-chip');
+  });
+
+  it('Plate Tectonics folds offline coach and quick sim starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_platetectonics.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-pt-offline-coach-details':\s*'true'/);
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*'data-pt-quick-starters':\s*'true'/);
+    expect(src).toContain('data-pt-offline-coach');
+    expect(src).toContain('pt-starter-bar');
+  });
+
+  it('Bridge Lab folds starter benchmark presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_bridgelab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-bl-quick-presets':\s*'true'/);
+    expect(src).toContain('bl-preset-bar');
+    expect(src).toContain('bl-preset-chip');
+  });
+
+  it('Microbiology Lab folds resistance history and shape legends into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_microbiology.js'), 'utf8');
+    expect(src).toMatch(/hh\('details',\s*\{\s*'data-resistance-history-legend-details':\s*'true'/);
+    expect(src).toMatch(/hh\('details',\s*\{\s*'data-resistance-shape-legend-details':\s*'true'/);
+    expect(src).toContain('data-resistance-history-legend');
+    expect(src).toContain('data-resistance-shape-legend');
+  });
+
+  it('ATC Tower folds flight path legend into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_atctower.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-atc-flight-legend-details':\s*'true'/);
+    expect(src).toContain('atc-flight-legend');
+  });
+
+  it('EvoLab folds quick launch starter chips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_evolab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-evo-quick-launch':\s*'true'/);
+    expect(src).toContain('evo-starter-bar');
+    expect(src).toContain('evo-starter-chip');
+  });
+
+  it('Astronomy Lab folds quick station launcher chips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_astronomy.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-astr-quick-stations':\s*'true'/);
+    expect(src).toContain('astr-starter-bar');
+    expect(src).toContain('astr-starter-chip');
+  });
+
+  it('Nuclear Lab folds quick lab benches and reference offline coach into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_nuclearlab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-nk-quick-launch':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-nk-offline-coach-ref-details':\s*'true'/);
+    expect(src).toContain('nk-quick-bar');
+    expect(src).toContain('data-nk-offline-coach');
+  });
+
+  it('Dino Lab folds 3D removal guide legend and quick era filters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_dinolab.js'), 'utf8');
+    expect(src).toMatch(/e\('details',\s*\{\s*'data-dino-preview-legend-details':\s*'true'/);
+    expect(src).toMatch(/el\('details',\s*\{\s*'data-dinolab-quick-era-filters':\s*'true'/);
+    expect(src).toContain('dino-preview-volume-legend');
+    expect(src).toContain('dinolab-era-presets');
+  });
+
+  it('Dissection Lab folds quick specimen presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_dissection.js'), 'utf8');
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*"data-diss-quick-bench-details":\s*"true"/);
+    expect(src).toContain('diss-quick-bench');
+    expect(src).toContain('diss-quick-chip');
+  });
 });

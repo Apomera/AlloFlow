@@ -11004,9 +11004,14 @@
               className: 'min-h-[40px] rounded-full border border-[#183b32] bg-[#183b32] px-3 py-2 text-[0.6875rem] font-black text-white shadow-sm hover:bg-[#245447]',
               title: __alloT('stem.sourcebook.start_a_rotating_rights_verified_visua', 'Start a rotating rights-verified visual discovery search')
             }, __alloT('stem.sourcebook.inspire_me', '✦ Inspire me')),
-            STARTERS.map(function (starter) {
-              return h('button', { key: starter, type: 'button', onClick: function () { submitSearch(starter); }, className: 'min-h-[40px] px-3 py-2 rounded-full border border-[#c2d0ca] bg-[#f4f7f5] text-[0.6875rem] font-bold text-[#456057] hover:bg-[#e7efeb]' }, starter);
-            })
+            h('details', { 'data-sourcebook-starters': 'true', className: 'w-full' },
+              h('summary', { className: 'cursor-pointer text-[0.6875rem] font-bold text-[#456057]', style: { listStylePosition: 'inside' } }, __alloT('stem.sourcebook.example_searches', 'Example searches') + ' (' + STARTERS.length + ')'),
+              h('div', { className: 'flex gap-2 flex-wrap mt-2' },
+                STARTERS.map(function (starter) {
+                  return h('button', { key: starter, type: 'button', onClick: function () { submitSearch(starter); }, className: 'min-h-[40px] px-3 py-2 rounded-full border border-[#c2d0ca] bg-[#f4f7f5] text-[0.6875rem] font-bold text-[#456057] hover:bg-[#e7efeb]' }, starter);
+                })
+              )
+            )
           ),
           recentSearches.length > 0 && h('div', { role: 'group', className: 'mt-3 flex flex-wrap items-center gap-2', 'aria-label': __alloT('stem.sourcebook.recent_sourcebook_searches', 'Recent Sourcebook searches') },
             h('span', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#5b7067]' }, __alloT('stem.sourcebook.recent', 'Recent')),
@@ -11161,14 +11166,17 @@
           'aria-labelledby': 'sourcebook-coverage-guide-title',
           'data-sourcebook-coverage-guide': 'true'
         },
-          h('div', { className: 'flex flex-col gap-2 border-b border-[#d3e5dc] px-4 py-3 sm:flex-row sm:items-start sm:justify-between' },
-            h('div', null,
-              h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.16em] text-[#4b7969]' }, __alloT('stem.sourcebook.coverage_guide', 'Coverage guide')),
-              h('h3', { id: 'sourcebook-coverage-guide-title', className: 'mt-1 text-sm font-black text-[#183b32]' }, __alloT('stem.sourcebook.choose_the_most_useful_next_collection', 'Choose the most useful next collection')),
-              h('p', { className: 'mt-1 max-w-2xl text-[0.6875rem] font-semibold leading-relaxed text-[#597269]' }, __alloT('stem.sourcebook.deterministic_source_routing_one_colle', 'Deterministic source routing / one collection request. Your current rights-verified board and palette stay intact.'))
+          h('details', { 'data-sourcebook-coverage-details': 'true' },
+            h('summary', { className: 'cursor-pointer px-4 py-3 text-sm font-black text-[#183b32]', style: { listStylePosition: 'inside' } },
+              h('span', { id: 'sourcebook-coverage-guide-title', role: 'heading', 'aria-level': 3 }, __alloT('stem.sourcebook.choose_the_most_useful_next_collection', 'Choose the most useful next collection')),
+              ' · ',
+              h('span', { className: 'rounded-full border border-[#b8d7ca] bg-white px-2 py-0.5 text-[0.625rem] font-black uppercase tracking-[.08em] text-[#31584c]' }, kind === 'All' ? __alloT('stem.sourcebook.coverage_balanced', 'Balanced coverage') : __alloTf('stem.sourcebook.coverage_kind_route', '{kind} route', { kind: kindLabel(kind) }))
             ),
-            h('span', { className: 'w-fit rounded-full border border-[#b8d7ca] bg-white px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[.08em] text-[#31584c]' }, kind === 'All' ? __alloT('stem.sourcebook.coverage_balanced', 'Balanced coverage') : __alloTf('stem.sourcebook.coverage_kind_route', '{kind} route', { kind: kindLabel(kind) }))
-          ),
+            h('div', null,
+              h('div', { className: 'border-y border-[#d3e5dc] px-4 py-2' },
+                h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.16em] text-[#4b7969]' }, __alloT('stem.sourcebook.coverage_guide', 'Coverage guide')),
+                h('p', { className: 'mt-1 max-w-2xl text-[0.6875rem] font-semibold leading-relaxed text-[#597269]' }, __alloT('stem.sourcebook.deterministic_source_routing_one_colle', 'Deterministic source routing / one collection request. Your current rights-verified board and palette stay intact.'))
+              ),
           h('div', { role: 'group', className: 'grid grid-cols-3 gap-2 px-4 pt-3', 'aria-label': __alloT('stem.sourcebook.collection_coverage_summary', 'Collection coverage summary') },
             h('div', { className: 'rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-2', 'data-sourcebook-coverage-metric': 'contributed' },
               h('strong', { className: 'block text-lg leading-none text-emerald-900' }, coverageGuide.contributedCount),
@@ -11208,6 +11216,8 @@
               'data-sourcebook-coverage-next-batch': coverageGuide.nextBatch
             }, retryingProvider === coverageGuide.nextProvider ? __alloT('stem.sourcebook.searching', 'Searching...') : __alloT('stem.sourcebook.search_this_collection_next', 'Search this collection next'))
           ) : h('p', { className: 'm-4 mt-3 rounded-xl border border-[#d4e2dc] bg-white px-3 py-3 text-[0.6875rem] font-bold leading-relaxed text-[#526c62]' }, __alloT('stem.sourcebook.no_additional_targeted_batch_is_availa', 'No additional targeted batch is available from the collections that responded. Retry any collection needing attention or start a broader query.'))
+            )
+          )
         ),
         query && discoveryNote && h('div', { className: 'sb-no-print mb-4 rounded-xl border border-[#b9c9c2] bg-[#f7f4eb] px-3 py-2 text-xs text-[#395248]' },
           h('strong', null, __alloT('stem.sourcebook.selection_note', 'Selection note: ')), discoveryNote

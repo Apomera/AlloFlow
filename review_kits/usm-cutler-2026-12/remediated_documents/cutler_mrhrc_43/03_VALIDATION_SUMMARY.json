@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_43",
+  "folder": "cutler_mrhrc_43",
+  "title": "Lessons Learned from Efforts to Support Financially Vulnerable Critical Access and Other Rural Hospitals",
+  "shortTitle": "Lessons Learned Supporting Vulnerable CAHs (23 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 23,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Lessons_learned_from_efforts_to_support_vulnerable_CAHs_Updated.pdf",
+  "sourceLabel": "Flex Monitoring Team Report: Lessons Learned from Efforts to Support Vulnerable CAHs (PDF, 23 Pages)",
+  "generatedAt": "2026-12-19T05:05:57.702Z",
+  "baseline": {
+    "bytes": 689099,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 2425,
+    "passedRules": 1721,
+    "passedChecks": 9505
+  },
+  "remediated": {
+    "htmlBytes": 11740,
+    "pdfBytes": 100141,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 16006,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 42,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 42,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

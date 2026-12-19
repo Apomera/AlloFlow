@@ -13312,27 +13312,31 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
               // One-click Agroecology Starter Presets (hidden/disabled when quiz or teacher lock active)
               !cpLocked && React.createElement("div", { className: "cp-starter-bar", role: "group", "aria-label": __alloT('stem.companionplanting.quick_presets_label', 'Quick agroecology starter presets') },
-                React.createElement("span", { className: "cp-starter-label" }, __alloT('stem.companionplanting.quick_start', 'Quick launch:')),
-                React.createElement("button", {
-                  type: "button", className: "cp-starter-chip",
-                  "aria-pressed": (cornPlanted && beansPlanted && squashPlanted) ? "true" : "false",
-                  onClick: function () { updMany({ phase: 'plant', cornPlanted: true, beansPlanted: true, squashPlanted: true, gardenWorkspace: 'operate' }); }
-                }, "\uD83C\uDF3D " + __alloT('stem.companionplanting.preset_full_trio', "Plant Full Milpa Trio")),
-                React.createElement("button", {
-                  type: "button", className: "cp-starter-chip",
-                  "aria-pressed": compareMode ? "true" : "false",
-                  onClick: function () { updMany({ gardenWorkspace: 'operate', compareMode: true }); }
-                }, "\uD83D\uDD2C " + __alloT('stem.companionplanting.preset_poly_vs_mono', "Polyculture vs Mono")),
-                React.createElement("button", {
-                  type: "button", className: "cp-starter-chip",
-                  "aria-pressed": showSoilDetail ? "true" : "false",
-                  onClick: function () { updMany({ gardenWorkspace: 'operate', showSoilDetail: true }); }
-                }, "\uD83E\uDDEA " + __alloT('stem.companionplanting.preset_soil_lab', "Soil Nitrogen Lab")),
-                React.createElement("button", {
-                  type: "button", className: "cp-starter-chip",
-                  "aria-pressed": "false",
-                  onClick: function () { upd('gardenMode', 'community'); }
-                }, "\uD83C\uDFE1 " + __alloT('stem.companionplanting.preset_community_4x4', "4\u00D74 Community Plot"))
+                React.createElement("details", { "data-cp-quick-launch": "true", style: { width: "100%" } },
+                  React.createElement("summary", { className: "cp-starter-label", style: { cursor: "pointer", listStylePosition: "inside" } }, __alloT('stem.companionplanting.quick_start', 'Quick launch:') + " (4)"),
+                  React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 } },
+                    React.createElement("button", {
+                      type: "button", className: "cp-starter-chip",
+                      "aria-pressed": (cornPlanted && beansPlanted && squashPlanted) ? "true" : "false",
+                      onClick: function () { updMany({ phase: 'plant', cornPlanted: true, beansPlanted: true, squashPlanted: true, gardenWorkspace: 'operate' }); }
+                    }, "\uD83C\uDF3D " + __alloT('stem.companionplanting.preset_full_trio', "Plant Full Milpa Trio")),
+                    React.createElement("button", {
+                      type: "button", className: "cp-starter-chip",
+                      "aria-pressed": compareMode ? "true" : "false",
+                      onClick: function () { updMany({ gardenWorkspace: 'operate', compareMode: true }); }
+                    }, "\uD83D\uDD2C " + __alloT('stem.companionplanting.preset_poly_vs_mono', "Polyculture vs Mono")),
+                    React.createElement("button", {
+                      type: "button", className: "cp-starter-chip",
+                      "aria-pressed": showSoilDetail ? "true" : "false",
+                      onClick: function () { updMany({ gardenWorkspace: 'operate', showSoilDetail: true }); }
+                    }, "\uD83E\uDDEA " + __alloT('stem.companionplanting.preset_soil_lab', "Soil Nitrogen Lab")),
+                    React.createElement("button", {
+                      type: "button", className: "cp-starter-chip",
+                      "aria-pressed": "false",
+                      onClick: function () { upd('gardenMode', 'community'); }
+                    }, "\uD83C\uDFE1 " + __alloT('stem.companionplanting.preset_community_4x4', "4\u00D74 Community Plot"))
+                  )
+                )
               )
 
             ),

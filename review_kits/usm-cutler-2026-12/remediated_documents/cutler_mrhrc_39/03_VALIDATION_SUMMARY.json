@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_39",
+  "folder": "cutler_mrhrc_39",
+  "title": "Characteristics and Trends of Critical Access Hospitals That Own or Operate Ambulance Services",
+  "shortTitle": "CAHs That Own or Operate Ambulance Services (May 2025)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 18,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/characteristics_and_trends_of_CAHs_that_own_operate_ambulance_services.pdf",
+  "sourceLabel": "Flex Monitoring Team Brief: Characteristics and Trends of CAH-Based Ambulance Services (PDF)",
+  "generatedAt": "2026-12-19T05:04:55.250Z",
+  "baseline": {
+    "bytes": 452048,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 3708,
+    "passedRules": 1721,
+    "passedChecks": 9253
+  },
+  "remediated": {
+    "htmlBytes": 7421,
+    "pdfBytes": 71435,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 10507,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

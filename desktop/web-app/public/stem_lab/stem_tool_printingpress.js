@@ -5037,26 +5037,31 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 return h('span', { key: 'pp-pipe-' + st.id, style: { fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: T.card, color: done ? T.okText : T.muted, border: '1px solid ' + (done ? T.ok : T.border) } }, (done ? '✓ ' : '') + st.lbl);
               })
             ),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12, alignItems: 'stretch' } },
-              h('div', { style: { background: T.card, border: '1px solid ' + T.border, borderRadius: 10, padding: 12 } },
-                h('div', { style: { fontSize: 10, color: T.accentHi, textTransform: 'uppercase', letterSpacing: 0, fontWeight: 800, fontFamily: 'Georgia, serif', marginBottom: 4 } }, __alloT('stem.printingpress.print_shop_dashboard', 'Print shop dashboard')),
-                h('div', { style: { fontSize: 18, color: T.text, fontWeight: 800, fontFamily: 'Georgia, serif', lineHeight: 1.15, marginBottom: 6 } }, __alloT('stem.printingpress.start_with_the_craft_then_open_the_arc', 'Start with the craft, then open the archive.')),
-                h('p', { style: { margin: 0, color: T.muted, fontSize: 12, lineHeight: 1.55 } }, __alloT('stem.printingpress.follow_a_message_from_metal_type_to_pr', 'Follow a message from metal type to printed paper. Operate the press, compose your words, then publish a broadside. Explore the archive when you want to go further.'))
+            h('details', { 'data-pp-shop-dashboard': 'true' },
+              h('summary', { style: { cursor: 'pointer', fontSize: 13, fontWeight: 800, color: T.accentHi, fontFamily: 'Georgia, serif', listStylePosition: 'inside' } },
+                __alloT('stem.printingpress.print_shop_dashboard', 'Print shop dashboard') + ' — ' + __alloT('stem.printingpress.start_with_the_craft_then_open_the_arc', 'Start with the craft, then open the archive.')
               ),
-              [
-                { id: 'pressMechanism', title: __alloT('stem.printingpress.1_operate_the_press', '1 · Operate the press'), body: __alloT('stem.printingpress.predict_what_will_print_make_a_proof_a', 'Predict what will print. Make a proof and explain how the screw moves the platen.'), tone: T.accentHi },
-                { id: 'setType', title: __alloT('stem.printingpress.2_compose_a_message', '2 · Compose a message'), body: __alloT('stem.printingpress.arrange_movable_type_check_its_directi', 'Arrange movable type, check its direction, and catch errors before printing.'), tone: T.warn },
-                { id: 'broadside', title: __alloT('stem.printingpress.3_publish_a_broadside', '3 · Publish a broadside'), body: __alloT('stem.printingpress.design_for_a_reader_choose_a_clear_tit', 'Design for a reader. Choose a clear title and readable type, then print your message.'), tone: T.ok },
-                { id: 'printGlossary', title: __alloT('stem.printingpress.review_vocabulary', 'Review vocabulary'), body: __alloT('stem.printingpress.connect_workshop_words_to_the_parts_an', 'Connect workshop words to the parts and actions you have used.'), tone: T.dim }
-              ].map(function(route) {
-                return h('button', { type: 'button', key: route.id,
-                  onClick: function() { upd('view', route.id); markVisited(route.id); announce(__alloFill(__alloT('stem.printingpress.sr_opening', 'Opening {value1}'), { value1: route.title })); },
-                  style: Object.assign(btn({}), { textAlign: 'left', alignItems: 'stretch', minHeight: 112, padding: 12, background: T.cardAlt, borderColor: route.tone, borderTop: '4px solid ' + route.tone, cursor: 'pointer' }) },
-                  h('div', { style: { fontSize: 14, color: route.tone, fontWeight: 800, fontFamily: 'Georgia, serif', marginBottom: 5 } }, route.title),
-                  h('div', { style: { color: T.muted, fontSize: 11.5, lineHeight: 1.45, marginBottom: 8 } }, route.body),
-                  h('div', { style: { color: route.tone, fontSize: 11, fontWeight: 800 } }, __alloT('stem.printingpress.open_workspace', 'Open workspace'))
-                );
-              })
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12, alignItems: 'stretch', marginTop: 10 } },
+                h('div', { style: { background: T.card, border: '1px solid ' + T.border, borderRadius: 10, padding: 12 } },
+                  h('div', { style: { fontSize: 10, color: T.accentHi, textTransform: 'uppercase', letterSpacing: 0, fontWeight: 800, fontFamily: 'Georgia, serif', marginBottom: 4 } }, __alloT('stem.printingpress.print_shop_dashboard', 'Print shop dashboard')),
+                  h('div', { style: { fontSize: 18, color: T.text, fontWeight: 800, fontFamily: 'Georgia, serif', lineHeight: 1.15, marginBottom: 6 } }, __alloT('stem.printingpress.start_with_the_craft_then_open_the_arc', 'Start with the craft, then open the archive.')),
+                  h('p', { style: { margin: 0, color: T.muted, fontSize: 12, lineHeight: 1.55 } }, __alloT('stem.printingpress.follow_a_message_from_metal_type_to_pr', 'Follow a message from metal type to printed paper. Operate the press, compose your words, then publish a broadside. Explore the archive when you want to go further.'))
+                ),
+                [
+                  { id: 'pressMechanism', title: __alloT('stem.printingpress.1_operate_the_press', '1 · Operate the press'), body: __alloT('stem.printingpress.predict_what_will_print_make_a_proof_a', 'Predict what will print. Make a proof and explain how the screw moves the platen.'), tone: T.accentHi },
+                  { id: 'setType', title: __alloT('stem.printingpress.2_compose_a_message', '2 · Compose a message'), body: __alloT('stem.printingpress.arrange_movable_type_check_its_directi', 'Arrange movable type, check its direction, and catch errors before printing.'), tone: T.warn },
+                  { id: 'broadside', title: __alloT('stem.printingpress.3_publish_a_broadside', '3 · Publish a broadside'), body: __alloT('stem.printingpress.design_for_a_reader_choose_a_clear_tit', 'Design for a reader. Choose a clear title and readable type, then print your message.'), tone: T.ok },
+                  { id: 'printGlossary', title: __alloT('stem.printingpress.review_vocabulary', 'Review vocabulary'), body: __alloT('stem.printingpress.connect_workshop_words_to_the_parts_an', 'Connect workshop words to the parts and actions you have used.'), tone: T.dim }
+                ].map(function(route) {
+                  return h('button', { type: 'button', key: route.id,
+                    onClick: function() { upd('view', route.id); markVisited(route.id); announce(__alloFill(__alloT('stem.printingpress.sr_opening', 'Opening {value1}'), { value1: route.title })); },
+                    style: Object.assign(btn({}), { textAlign: 'left', alignItems: 'stretch', minHeight: 112, padding: 12, background: T.cardAlt, borderColor: route.tone, borderTop: '4px solid ' + route.tone, cursor: 'pointer' }) },
+                    h('div', { style: { fontSize: 14, color: route.tone, fontWeight: 800, fontFamily: 'Georgia, serif', marginBottom: 5 } }, route.title),
+                    h('div', { style: { color: T.muted, fontSize: 11.5, lineHeight: 1.45, marginBottom: 8 } }, route.body),
+                    h('div', { style: { color: route.tone, fontSize: 11, fontWeight: 800 } }, __alloT('stem.printingpress.open_workspace', 'Open workspace'))
+                  );
+                })
+              )
             )
           ),
           h('div', { className: 'printingpress-no-print', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginBottom: 12 } },
@@ -16718,9 +16723,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             ),
             // Reset to presets
-            h('div', { style: { background: 'rgba(201,161,74,0.05)', border: '1px solid ' + T.border, borderRadius: 10, padding: 12, marginBottom: 14 } },
-              h('div', { style: { fontSize: 12, color: T.muted, marginBottom: 8, fontWeight: 700 } }, __alloT('stem.printingpress.or_load_a_historical_preset', 'Or load a historical preset:')),
-              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+            h('details', { 'data-pp-typeface-presets': 'true', style: { background: 'rgba(201,161,74,0.05)', border: '1px solid ' + T.border, borderRadius: 10, padding: 12, marginBottom: 14 } },
+              h('summary', { style: { cursor: 'pointer', fontSize: 12, color: T.muted, fontWeight: 700, listStylePosition: 'inside' } }, __alloT('stem.printingpress.or_load_a_historical_preset', 'Or load a historical preset:') + ' (5)'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 } },
                 [
                   { name: __alloT('stem.printingpress.garamond_like_1530', 'Garamond-like (1530)'), xh: 45, w: 50, c: 40, s: 'bracketed', width: 45 },
                   { name: __alloT('stem.printingpress.bodoni_like_1798', 'Bodoni-like (1798)'), xh: 50, w: 60, c: 90, s: 'hairline', width: 50 },

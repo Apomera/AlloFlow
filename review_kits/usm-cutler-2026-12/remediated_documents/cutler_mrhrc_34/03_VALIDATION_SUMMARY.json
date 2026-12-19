@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_34",
+  "folder": "cutler_mrhrc_34",
+  "title": "Critical Access Hospital-Local Health Department Partnerships to Address Rural Community Needs",
+  "shortTitle": "USM MRHRC / Flex Brief: CAH-Local Health Department Partnerships (15 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 15,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/cah-lhd_partnerships_to_address_rural_community_needs_2025.pdf",
+  "sourceLabel": "USM MRHRC / Flex Monitoring Team Policy Brief: CAH-Local Health Department Partnerships (January 2024, PDF, 15 Pages)",
+  "generatedAt": "2026-12-19T05:07:21.852Z",
+  "baseline": {
+    "bytes": 423783,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 3702,
+    "passedRules": 1721,
+    "passedChecks": 8483
+  },
+  "remediated": {
+    "htmlBytes": 10963,
+    "pdfBytes": 115219,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 15585,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

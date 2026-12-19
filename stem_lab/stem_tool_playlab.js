@@ -6575,6 +6575,9 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               // Key under the picture (HTML, so it is real text: readable, translatable,
               // and never smaller than 12 px on a phone).
               h('div', { className: 'playlab-stage-legend', 'aria-label': __alloT('stem.playlab.stage_legend_aria', 'Field diagram key') },
+                h('details', { 'data-playlab-stage-legend': 'true', style: { width: '100%' } },
+                  h('summary', { style: { cursor: 'pointer', fontWeight: 800, listStylePosition: 'inside' } }, __alloT('stem.playlab.stage_legend_aria', 'Field diagram key')),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 14px', marginTop: 8 } },
                 isSoccer ? h('span', { className: 'playlab-legend-item' },
                   h('svg', { width: 20, height: 12, viewBox: '0 0 20 12', 'aria-hidden': 'true', focusable: 'false' },
                     h('line', { x1: 2, y1: 6, x2: 14, y2: 6, stroke: '#fbbf24', strokeWidth: 2.2, strokeLinecap: 'round' }),
@@ -6624,6 +6627,8 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                   __alloT('stem.playlab.s_leg_xg', 'xG: under 0.05, 0.05 to 0.10, 0.10 to 0.25, over 0.25')) : null,
                 isSoccer ? h('span', { className: 'playlab-legend-item', style: { marginLeft: 'auto' } },
                   plFill(__alloT('stem.playlab.s_leg_scale', 'Their goal is at the top. Showing the last {m} m of a 105 m pitch.'), { m: Math.round(PITCH_LENGTH - plSoccerCamera(soccerMove).x0) })) : null
+                  )
+                )
               )
             ),
 
@@ -7168,28 +7173,32 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             role: 'group',
             'aria-label': __alloT('stem.playlab.starter_matchups_aria', 'Starter tactical matchups')
           },
-            h('span', { className: 'playlab-starter-label' }, __alloT('stem.playlab.starter_matchups_label', 'Quick Matchups:')),
-            starters.map(function(st) {
-              var active = isSoccer
-                ? (d.formationId === st.formationId && d.conceptId === st.conceptId && d.shapeId === st.shapeId)
-                : (d.playId === st.playId && d.coverageId === st.coverageId);
-              return h('button', {
-                key: st.id,
-                type: 'button',
-                className: 'playlab-starter-chip',
-                disabled: !!d.runActive,
-                'aria-pressed': active ? 'true' : 'false',
-                'data-pl-focusable': 'true',
-                onClick: function() {
-                  if (isSoccer) {
-                    setSoccerSetup({ formationId: st.formationId, conceptId: st.conceptId, shapeId: st.shapeId, customPositions: {} }, 'Loaded soccer matchup: ' + st.label);
-                  } else {
-                    loadPlay(st.playId);
-                    loadCoverage(st.coverageId);
-                  }
-                }
-              }, st.label);
-            })
+            h('details', { 'data-playlab-quick-matchups': 'true', style: { width: '100%' } },
+              h('summary', { className: 'playlab-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.playlab.starter_matchups_label', 'Quick Matchups:') + ' (' + starters.length + ')'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+                starters.map(function(st) {
+                  var active = isSoccer
+                    ? (d.formationId === st.formationId && d.conceptId === st.conceptId && d.shapeId === st.shapeId)
+                    : (d.playId === st.playId && d.coverageId === st.coverageId);
+                  return h('button', {
+                    key: st.id,
+                    type: 'button',
+                    className: 'playlab-starter-chip',
+                    disabled: !!d.runActive,
+                    'aria-pressed': active ? 'true' : 'false',
+                    'data-pl-focusable': 'true',
+                    onClick: function() {
+                      if (isSoccer) {
+                        setSoccerSetup({ formationId: st.formationId, conceptId: st.conceptId, shapeId: st.shapeId, customPositions: {} }, 'Loaded soccer matchup: ' + st.label);
+                      } else {
+                        loadPlay(st.playId);
+                        loadCoverage(st.coverageId);
+                      }
+                    }
+                  }, st.label);
+                })
+              )
+            )
           );
         })(),
 

@@ -13779,21 +13779,25 @@
         shellPanelFrame('settings', 'Lab settings', '⚙️', function () { return labToolbar('settings'); }, '#a78bfa'),
         h('div', { id: 'mag-panel-' + d.tab, className: 'mag-active-panel', role: 'tabpanel', 'aria-labelledby': 'mag-tab-' + d.tab },
           (d.tab !== 'quiz' && d.learningMode !== 'challenge' && !d.labFocus && !(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked))) && h('div', { className: 'mag-starter-bar', role: 'group', 'aria-label': __alloT('stem.magnetism.a11y_quick_station_starters', 'Quick electromagnetism lab starters') },
-            h('span', { className: 'mag-starter-label' }, __alloT('stem.magnetism.quick_launch', 'Quick stations:')),
-            [
-              { id: 'field', icon: '🧭', label: __alloT('stem.magnetism.starter_field', 'Field Lines') },
-              { id: 'electro', icon: '🔋', label: __alloT('stem.magnetism.starter_electro', 'Electromagnet') },
-              { id: 'motor', icon: '⚙️', label: __alloT('stem.magnetism.starter_motor', 'DC Motor') },
-              { id: 'induce', icon: '⚡', label: __alloT('stem.magnetism.starter_induce', 'Faraday Generator') },
-              { id: 'transformer', icon: '🔌', label: __alloT('stem.magnetism.starter_grid', 'Power Grid') },
-              { id: 'earth', icon: '🌍', label: __alloT('stem.magnetism.starter_earth', "Earth's Shield") }
-            ].map(function (st) {
-              return h('button', {
-                key: 'mag-st-' + st.id, type: 'button', className: 'mag-starter-chip',
-                'data-active': d.tab === st.id ? 'true' : 'false',
-                onClick: function () { upd(Object.assign({ tab: st.id, labShellPanel: '', labShellMenuOpen: false }, st.id === 'earth' ? { earthSeen: true } : {})); }
-              }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-            })
+            h('details', { 'data-mag-quick-stations': 'true', style: { width: '100%' } },
+              h('summary', { className: 'mag-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.magnetism.quick_launch', 'Quick stations:') + ' (6)'),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
+                [
+                  { id: 'field', icon: '🧭', label: __alloT('stem.magnetism.starter_field', 'Field Lines') },
+                  { id: 'electro', icon: '🔋', label: __alloT('stem.magnetism.starter_electro', 'Electromagnet') },
+                  { id: 'motor', icon: '⚙️', label: __alloT('stem.magnetism.starter_motor', 'DC Motor') },
+                  { id: 'induce', icon: '⚡', label: __alloT('stem.magnetism.starter_induce', 'Faraday Generator') },
+                  { id: 'transformer', icon: '🔌', label: __alloT('stem.magnetism.starter_grid', 'Power Grid') },
+                  { id: 'earth', icon: '🌍', label: __alloT('stem.magnetism.starter_earth', "Earth's Shield") }
+                ].map(function (st) {
+                  return h('button', {
+                    key: 'mag-st-' + st.id, type: 'button', className: 'mag-starter-chip',
+                    'data-active': d.tab === st.id ? 'true' : 'false',
+                    onClick: function () { upd(Object.assign({ tab: st.id, labShellPanel: '', labShellMenuOpen: false }, st.id === 'earth' ? { earthSeen: true } : {})); }
+                  }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                })
+              )
+            )
           ),
           body),
         d.tab !== 'quiz' ? shellPanelFrame('coach', 'Question Lab', '💬', function () { return askBox(); }, '#a78bfa') : null,

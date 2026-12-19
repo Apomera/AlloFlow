@@ -13290,9 +13290,28 @@ function EcoPairMeasurement(props) {
         ),
 
         tab !== 'foodweb' && h('section', { className: 'rounded-xl border border-emerald-300 bg-emerald-50/60 p-3 space-y-2', 'aria-labelledby': 'eco-scenario-picker-title', 'data-eco-scenario-picker': 'true' },
-          h('div', { className: 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1' },
-            h('strong', { id: 'eco-scenario-picker-title', className: 'text-xs text-emerald-900' }, 'Study scenario'),
-            h('span', { className: 'text-[0.6875rem] text-slate-600' }, 'Switching loads that scenario\'s calibrated baseline.')
+          h('details', { 'data-eco-scenario-picker-details': 'true' },
+            h('summary', { className: 'cursor-pointer text-xs text-emerald-900', style: { listStylePosition: 'inside' } },
+              h('strong', { id: 'eco-scenario-picker-title', className: 'text-xs text-emerald-900' }, 'Study scenario'),
+              ' — ',
+              activeScenario.emoji + ' ' + activeScenario.name
+            ),
+            h('div', { className: 'space-y-2 mt-2' },
+              h('p', { className: 'text-[0.6875rem] text-slate-600 m-0' }, 'Switching loads that scenario\'s calibrated baseline.'),
+              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2', role: 'group', 'aria-label': __alloT('stem.ecosystem.a11y_choose_an_ecosystem_study_scenario', 'Choose an ecosystem study scenario') },
+                Object.keys(ECO_SCENARIOS).map(function(nextScenarioId) {
+                  var option = ECO_SCENARIOS[nextScenarioId];
+                  var selected = scenarioId === nextScenarioId;
+                  return h('button', { key: option.id, type: 'button', 'data-eco-scenario-id': option.id, 'aria-pressed': selected, onClick: function() { changeScenario(option.id); }, className: 'min-h-16 rounded-lg border p-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') },
+                    h('span', { className: 'block text-xs font-bold' }, option.emoji + ' ' + option.name),
+                    h('span', { className: 'block mt-1 text-[0.625rem] leading-snug ' + (selected ? 'text-emerald-50' : 'text-slate-600') }, option.producer.label + ' \u2192 ' + option.prey.label + ' \u2192 ' + option.predator.label)
+                  );
+                })
+              ),
+              h('p', { className: 'text-[0.625rem] leading-relaxed text-slate-600' },
+                'Species, visuals, events, and baseline values change by scenario. The same two-population equations remain underneath so comparisons isolate interpretation rather than model structure.'
+              )
+            )
           ),
           tab !== 'quiz' && h('div', {
             'data-eco-trophic-key': 'true',
@@ -13309,19 +13328,6 @@ function EcoPairMeasurement(props) {
               h('span', { 'aria-hidden': 'true', style: { color: isContrast ? '#ffff00' : '#0f766e' } }, '\u2192'),
               h('span', { className: 'px-2 py-0.5 rounded-full', style: { backgroundColor: isContrast ? '#000000' : '#ffe4e6', color: isContrast ? '#ffffff' : '#9f1239', border: '1px solid ' + (isContrast ? '#ffffff' : '#fda4af') } }, activeScenario.predator.label)
             )
-          ),
-          h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2', role: 'group', 'aria-label': __alloT('stem.ecosystem.a11y_choose_an_ecosystem_study_scenario', 'Choose an ecosystem study scenario') },
-            Object.keys(ECO_SCENARIOS).map(function(nextScenarioId) {
-              var option = ECO_SCENARIOS[nextScenarioId];
-              var selected = scenarioId === nextScenarioId;
-              return h('button', { key: option.id, type: 'button', 'data-eco-scenario-id': option.id, 'aria-pressed': selected, onClick: function() { changeScenario(option.id); }, className: 'min-h-16 rounded-lg border p-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ' + (selected ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-500 bg-white text-slate-700 hover:border-emerald-500') },
-                h('span', { className: 'block text-xs font-bold' }, option.emoji + ' ' + option.name),
-                h('span', { className: 'block mt-1 text-[0.625rem] leading-snug ' + (selected ? 'text-emerald-50' : 'text-slate-600') }, option.producer.label + ' \u2192 ' + option.prey.label + ' \u2192 ' + option.predator.label)
-              );
-            })
-          ),
-          h('p', { className: 'text-[0.625rem] leading-relaxed text-slate-600' },
-            'Species, visuals, events, and baseline values change by scenario. The same two-population equations remain underneath so comparisons isolate interpretation rather than model structure.'
           )
         ),
 

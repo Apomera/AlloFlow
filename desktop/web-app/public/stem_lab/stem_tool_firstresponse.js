@@ -4913,11 +4913,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 coreCompleted < coreTiles.length ? __alloT('stem.firstresponse.continue_core', 'Continue core response path') : __alloT('stem.firstresponse.continue_practice', 'Continue practice')),
               h('span', { className: 'firstresponse-action-note' }, nextTile ? nextTile.label : __alloT('stem.firstresponse.review', 'Review mastery'))),
             h('div', { className: 'firstresponse-quick-chips', role: 'group', 'aria-label': __alloT('stem.firstresponse.quick_launch_core', 'Quick launch core modules') },
-              coreTiles.map(function(ct) {
-                var isDone = !!modulesVisited[ct.id];
-                return h('button', { key: ct.id, type: 'button', className: 'firstresponse-quick-chip', 'data-visited': String(isDone), onClick: function() { openTile(ct); } },
-                  (isDone ? '✓ ' : '') + ct.label);
-              })
+              h('details', { 'data-firstresponse-quick-launch': 'true', style: { width: '100%' } },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 12, fontWeight: 700, color: 'inherit' } }, __alloT('stem.firstresponse.quick_launch_core', 'Quick launch core modules') + ' (' + coreTiles.length + ')'),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 } },
+                  coreTiles.map(function(ct) {
+                    var isDone = !!modulesVisited[ct.id];
+                    return h('button', { key: ct.id, type: 'button', className: 'firstresponse-quick-chip', 'data-visited': String(isDone), onClick: function() { openTile(ct); } },
+                      (isDone ? '✓ ' : '') + ct.label);
+                  })
+                )
+              )
             )),
 
           h('section', { className: 'firstresponse-section', 'aria-labelledby': 'firstresponse-core-heading' },

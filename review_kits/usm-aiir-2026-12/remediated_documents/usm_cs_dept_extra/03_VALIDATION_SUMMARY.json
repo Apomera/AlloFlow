@@ -57,7 +57,7 @@
     },
     "after": {
       "compliant": true,
-      "passedChecks": 56683,
+      "passedChecks": 56772,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,

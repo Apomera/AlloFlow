@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_26",
+  "folder": "cutler_mrhrc_26",
+  "title": "Strategies for Critical Access Hospital Financial and Operational Performance Improvement: A Systematic Review",
+  "shortTitle": "CAH Financial & Operational Improvement Review (Apr 2026)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 19,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Strategies_for_CAH_financial_and_operational_performance_improvement.pdf",
+  "sourceLabel": "Flex Monitoring Team Systematic Review: Strategies for CAH Financial and Operational Performance Improvement (PDF)",
+  "generatedAt": "2026-12-19T04:31:45.709Z",
+  "baseline": {
+    "bytes": 594940,
+    "compliant": false,
+    "failedRules": 7,
+    "failedChecks": 2675,
+    "passedRules": 1720,
+    "passedChecks": 9451
+  },
+  "remediated": {
+    "htmlBytes": 8419,
+    "pdfBytes": 86048,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 15190,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

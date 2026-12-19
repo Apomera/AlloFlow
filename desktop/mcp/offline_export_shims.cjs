@@ -189,9 +189,9 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
         return '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="' + xmlEsc(item.id) + '"/></w:r>';
       }
       if (item._kind === 'hyperlink') {
-        var hLink = String((item.opts && item.opts.link) || '');
+        var hLink = String((item.opts && item.opts.link) || '').trim();
         var hKids = Array.isArray(item.opts && item.opts.children) ? item.opts.children.map(renderInline).join('') : '';
-        if (!hLink) return hKids;
+        if (!hLink || !/^(?:https?:|mailto:|tel:)/i.test(hLink)) return hKids;
         var rId = activeRelSink.add({ type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink', target: hLink, external: true });
         return '<w:hyperlink r:id="' + rId + '" w:history="1">' + hKids + '</w:hyperlink>';
       }
@@ -215,6 +215,7 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
         return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">'
           + '<wp:extent cx="' + cx + '" cy="' + cy + '"/>'
           + '<wp:docPr id="' + imgIdx + '" name="' + altName + '" descr="' + altDesc + '" title="' + altTitle + '"/>'
+          + '<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>'
           + '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
           + '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
           + '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
@@ -353,7 +354,7 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
             }
           }
           if (co.shading && co.shading.fill) {
-            tcPr.push('<w:shd w:val="' + xmlEsc(co.shading.type || 'clear') + '" w:color="auto" w:fill="' + xmlEsc(co.shading.fill) + '"/>');
+            tcPr.push('<w:shd w:val="' + xmlEsc(co.shading.type || 'clear') + '" w:color="auto" w:fill="' + xmlEsc(String(co.shading.fill).replace(/^#/, '')) + '"/>');
           }
           var bodyXml = Array.isArray(co.children) && co.children.length
             ? co.children.map(renderBlock).join('')
@@ -382,12 +383,14 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
         + '" w:lastRow="0" w:firstColumn="' + (hasFirstColHeader ? '1' : '0')
         + '" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/>';
       var tblCaptionXml = o.caption ? '<w:tblCaption w:val="' + xmlEsc(String(o.caption).slice(0, 300)) + '"/>' : '';
-      // ECMA-376 EG_TblPrBase strict order: tblStyle, bidiVisual, tblW, tblLook, tblCaption
+      var tblDescXml = o.description ? '<w:tblDescription w:val="' + xmlEsc(String(o.description).slice(0, 500)) + '"/>' : '';
+      // ECMA-376 EG_TblPrBase strict order: tblStyle, bidiVisual, tblW, tblLook, tblCaption, tblDescription
       return '<w:tbl><w:tblPr><w:tblStyle w:val="' + xmlEsc(o.style || 'TableGrid') + '"/>'
         + (o.visuallyRightToLeft ? '<w:bidiVisual/>' : '')
         + tblWXml
         + tblLookXml
         + tblCaptionXml
+        + tblDescXml
         + '</w:tblPr>' + tblGridXml + rowsXml + '</w:tbl>';
     }
 
@@ -424,7 +427,8 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
       var partXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
         + '<' + tag + ' xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
         + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
-        + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+        + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
+        + ' xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">'
         + innerXml + '</' + tag + '>';
       var partRelsXml = partRels.length
         ? ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -463,13 +467,19 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
     }
     if (!bodyParts.length) bodyParts.push('<w:p><w:r><w:t> </w:t></w:r></w:p>');
 
+    var firstSecPage = sections[0] && sections[0].properties && sections[0].properties.page;
+    var pgSize = firstSecPage && firstSecPage.size;
+    var pgW = pgSize && Number.isFinite(Number(pgSize.width)) && Number(pgSize.width) > 0 ? Math.round(Number(pgSize.width)) : 12240;
+    var pgH = pgSize && Number.isFinite(Number(pgSize.height)) && Number(pgSize.height) > 0 ? Math.round(Number(pgSize.height)) : 15840;
+    var pgOrient = pgSize && String(pgSize.orientation || '').toLowerCase() === 'landscape' ? ' w:orient="landscape"' : '';
     var sectPrRefs = (headerRelId ? '<w:headerReference w:type="default" r:id="' + headerRelId + '"/>' : '')
       + (footerRelId ? '<w:footerReference w:type="default" r:id="' + footerRelId + '"/>' : '');
     var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
       + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
       + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
-      + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
-      + '<w:body>' + bodyParts.join('') + '<w:sectPr>' + sectPrRefs + '<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';
+      + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
+      + ' xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">'
+      + '<w:body>' + bodyParts.join('') + '<w:sectPr>' + sectPrRefs + '<w:pgSz w:w="' + pgW + '" w:h="' + pgH + '"' + pgOrient + '/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';
 
     var docLangEsc = xmlEsc(docLang);
     var docLangAttrs = 'w:val="' + docLangEsc + '"';
@@ -543,7 +553,8 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
       footnotesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
         + '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
         + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
-        + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+        + ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
+        + ' xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">'
         + '<w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>'
         + '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>'
         + fnBody + '</w:footnotes>';

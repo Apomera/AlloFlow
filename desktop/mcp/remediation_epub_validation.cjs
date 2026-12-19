@@ -204,16 +204,35 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
   let browser = null;
   try {
     const extractDir = await archive.extract(epubPath, extractParent, { signal });
+    const extractReal = fs.realpathSync(extractDir);
     const xhtmlFiles = [];
+    const cssFiles = [];
     const walk = (dir) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
         else if (/\.(?:xhtml|html|htm)$/i.test(entry.name)) xhtmlFiles.push(full);
+        else if (/\.css$/i.test(entry.name)) cssFiles.push(full);
       }
     };
     walk(extractDir);
     if (!xhtmlFiles.length) throw Error('EPUB contained no XHTML documents to audit.');
+    const sanitizeEpubCssForAudit = (rawCss) => String(rawCss || '')
+      .replace(/@import\b[^;]*(?:;|$)/gi, '')
+      .replace(/url\s*\(\s*(['"]?)\s*(?:https?:|\/\/|file:|javascript:|vbscript:|data:)[^)]*\)/gi, 'url(about:invalid)');
+    const encodeVirtualPath = (relPosix) => relPosix.split('/').map((seg) => encodeURIComponent(seg)).join('/');
+    const AUDIT_ORIGIN = 'https://epub-audit.alloflow.invalid';
+    const cssByUrl = new Map();
+    for (const cssPath of cssFiles) {
+      try {
+        const real = fs.realpathSync(cssPath);
+        if (!real.startsWith(extractReal + path.sep)) continue;
+        const st = fs.statSync(real);
+        if (!st.isFile() || st.size > 2 * 1024 * 1024) continue;
+        const rel = path.relative(extractDir, cssPath).replace(/\\/g, '/');
+        cssByUrl.set(AUDIT_ORIGIN + '/' + encodeVirtualPath(rel), sanitizeEpubCssForAudit(fs.readFileSync(real, 'utf8')));
+      } catch (_) {}
+    }
     xhtmlFiles.sort((a, b) => {
       const ra = path.relative(extractDir, a).replace(/\\/g, '/');
       const rb = path.relative(extractDir, b).replace(/\\/g, '/');
@@ -247,21 +266,29 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
     }
     try {
       const axeSrc = fs.readFileSync(axePath, 'utf8');
-      const AUDIT_ORIGIN = 'https://epub-audit.alloflow.invalid';
       const AXE_URL = AUDIT_ORIGIN + '/__alloflow_axe__.js';
-      const AUDIT_CSP = "default-src 'none'; script-src 'self'; script-src-attr 'none'; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; media-src 'none'";
+      const AUDIT_CSP = "default-src 'none'; script-src 'self'; script-src-attr 'none'; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'self' 'unsafe-inline'; media-src 'none'";
       const currentDocs = new Map();
       let allowAxeScript = false;
       const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true });
       await context.route('**/*', (route) => {
         const req = route.request();
         const u = req.url();
+        const uNoQuery = u.split(/[?#]/)[0];
         if (currentDocs.has(u) && req.resourceType() === 'document') {
           return route.fulfill({
             status: 200,
             contentType: 'text/html; charset=utf-8',
             headers: { 'Content-Security-Policy': AUDIT_CSP, 'X-Content-Type-Options': 'nosniff' },
             body: currentDocs.get(u),
+          });
+        }
+        if (cssByUrl.has(uNoQuery) && req.resourceType() === 'stylesheet') {
+          return route.fulfill({
+            status: 200,
+            contentType: 'text/css; charset=utf-8',
+            headers: { 'X-Content-Type-Options': 'nosniff' },
+            body: cssByUrl.get(uNoQuery),
           });
         }
         if (allowAxeScript && u === AXE_URL && req.resourceType() === 'script') {
@@ -298,7 +325,8 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
         const remainingMs = deadline - Date.now();
         if (remainingMs <= 0) throw Error('EPUB accessibility fallback timed out after ' + Math.round((Number(timeoutMs) || 180000) / 1000) + 's.');
         const html = sanitizeEpubHtmlForAudit(fs.readFileSync(docPath, 'utf8'));
-        const docUrl = AUDIT_ORIGIN + '/doc-' + (++docIndex) + '.html';
+        const relPosix = path.relative(extractDir, docPath).replace(/\\/g, '/');
+        const docUrl = AUDIT_ORIGIN + '/' + encodeVirtualPath(relPosix);
         currentDocs.set(docUrl, html);
         const page = await context.newPage();
         try {

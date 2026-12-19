@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_211",
+  "title": "UMS Aetna Medicare (C02) PPO with Custom Rx Plan Design (2027)",
+  "office": "University of Maine System Human Resources (Employee Benefits)",
+  "pages": 18,
+  "sourceUrl": "https://www.maine.edu/human-resources/wp-content/uploads/sites/7/2026/10/U-of-M-Systems-PPO-Opt2-w-Rx-Plan-Design-2027.pdf",
+  "source_url": "https://www.maine.edu/human-resources/wp-content/uploads/sites/7/2026/10/U-of-M-Systems-PPO-Opt2-w-Rx-Plan-Design-2027.pdf",
+  "baseline_failed": 9,
+  "rebuild_failed": 0,
+  "rebuild_passed": 54433,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T04:33:22.995Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 119999,
+    "failedChecks": 9,
+    "passedRules": 1721,
+    "failedRules": 6
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 54433,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 42,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 42,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

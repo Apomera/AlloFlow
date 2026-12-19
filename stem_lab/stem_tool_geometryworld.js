@@ -9585,11 +9585,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (spoken) gwSay(spoken);
         };
         return el('div', { className: 'gw-w36-coach', 'data-gw-w36-coach': mode, 'data-gw-ai-calls': '0', style: { marginTop: 8, paddingTop: 8, borderTop: '1px dashed var(--allo-stem-border, #475569)' } },
-          el('h5', { style: { margin: '0 0 4px', fontSize: 11, fontWeight: 800, color: '#c4b5fd' } }, gwStr('stem.geometryworld.coach_title', 'Offline geometry coach (no AI)')),
-          el('label', { htmlFor: inputId, style: { display: 'block', marginBottom: 3 } }, gwStr('stem.geometryworld.coach_label', 'Ask about volume, surface area, scale, rotation, or shear')),
-          el('textarea', { id: inputId, className: 'gw-focusable', rows: 2, maxLength: 300, value: q, onChange: function (ev) { upd(key, ev.target.value); }, placeholder: gwStr('stem.geometryworld.coach_placeholder', 'For example: why does shearing keep the volume?') }),
-          el('button', { type: 'button', className: 'gw-focusable', onClick: onAsk, style: _safeMerge({}, gwBtnStyle(false, false), { marginTop: 4 }) }, gwStr('stem.geometryworld.coach_ask', 'Ask coach')),
-          lines.length > 0 && el('ul', { 'aria-live': 'polite', style: { margin: '6px 0 0', paddingLeft: 16 } }, lines.map(function (line, i) { return el('li', { key: 'coach-' + i }, line); }))
+          el('details', { 'data-gw-w36-coach-details': mode },
+            el('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 11, fontWeight: 800, color: '#c4b5fd' } },
+              el('span', { role: 'heading', 'aria-level': 5 }, gwStr('stem.geometryworld.coach_title', 'Offline geometry coach (no AI)'))),
+            el('div', { style: { marginTop: 6 } },
+              el('label', { htmlFor: inputId, style: { display: 'block', marginBottom: 3 } }, gwStr('stem.geometryworld.coach_label', 'Ask about volume, surface area, scale, rotation, or shear')),
+              el('textarea', { id: inputId, className: 'gw-focusable', rows: 2, maxLength: 300, value: q, onChange: function (ev) { upd(key, ev.target.value); }, placeholder: gwStr('stem.geometryworld.coach_placeholder', 'For example: why does shearing keep the volume?') }),
+              el('button', { type: 'button', className: 'gw-focusable', onClick: onAsk, style: _safeMerge({}, gwBtnStyle(false, false), { marginTop: 4 }) }, gwStr('stem.geometryworld.coach_ask', 'Ask coach')),
+              lines.length > 0 && el('ul', { 'aria-live': 'polite', style: { margin: '6px 0 0', paddingLeft: 16 } }, lines.map(function (line, i) { return el('li', { key: 'coach-' + i }, line); }))
+            )
+          )
         );
       }
 
@@ -9658,7 +9663,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         });
         var coachNums = { mode: 'learning', volume: model.volume, minSa: model.minSurfaceArea, maxSa: model.maxSurfaceArea, compactDims: dimsOf(cb), longDims: dimsOf(lb), count: model.count };
         return el('section', { id: 'gw-w36-packing-lab', className: 'gw-w36-lab', role: 'region', 'aria-labelledby': 'gw-w36-packing-title', 'data-gw-w36-lab': 'packing', style: gwLabStyle },
-          el('h4', { id: 'gw-w36-packing-title', style: { margin: '0 0 4px', fontSize: 12, fontWeight: 800, color: '#c4b5fd' } }, gwStr('stem.geometryworld.pack_title', 'Volume vs surface area packing lab')),
+          el('details', { 'data-gw-w36-packing-details': 'true' },
+            el('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', color: '#c4b5fd' } },
+              el('span', { id: 'gw-w36-packing-title', role: 'heading', 'aria-level': 4, style: { fontSize: 12, fontWeight: 800, color: '#c4b5fd' } }, gwStr('stem.geometryworld.pack_title', 'Volume vs surface area packing lab'))),
+            el('div', { style: { marginTop: 6 } },
           el('p', { style: { margin: '0 0 6px' } }, gwStr('stem.geometryworld.pack_intro', 'Pick a volume. Every whole-number box with that volume is listed with its exact surface area, SA = 2(LW + WH + HL).')),
           el('div', { role: 'group', 'aria-label': tr('stem.geometryworld.pack_volume_group', 'Choose a volume in cubes'), style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 6 } },
             GW_PACK_VOLUMES.map(function (v) {
@@ -9680,6 +9688,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             onReset: function () { setPL({ choice: '', revealed: false, lastCorrect: false, lastAwarded: false }); }
           }),
           gwRenderCoach('learning', coachNums)
+            )
+          )
         );
       }
 
@@ -9734,7 +9744,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var rowLabels = { original: gwStr('stem.geometryworld.det_row_original', 'Original prism'), rotated: gwStr('stem.geometryworld.det_row_rotated', 'Rotated'), sheared: gwStr('stem.geometryworld.det_row_sheared', 'Sheared'), scaled: gwStr('stem.geometryworld.det_row_scaled', 'Scaled'), combined: gwStr('stem.geometryworld.det_row_combined', 'Rotate + shear + scale') };
         var coachNums = { mode: 'transform', rot: model.rot, scale: model.scale, shear: model.shear, shearK: model.shearK, det: model.det, detExact: model.detExact, areaFactor: vars.areaFactor, baseArea: model.sectionAreaBase, baseVolume: vars.baseVolume };
         return el('section', { id: 'gw-w36-det-lab', className: 'gw-w36-lab', role: 'region', 'aria-labelledby': 'gw-w36-det-title', 'data-gw-w36-lab': 'determinant', style: gwLabStyle },
-          el('h4', { id: 'gw-w36-det-title', style: { margin: '0 0 4px', fontSize: 12, fontWeight: 800, color: '#c4b5fd' } }, gwStr('stem.geometryworld.det_title', 'Determinant and shear lab')),
+          el('details', { 'data-gw-w36-det-details': 'true' },
+            el('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', color: '#c4b5fd' } },
+              el('span', { id: 'gw-w36-det-title', role: 'heading', 'aria-level': 4, style: { fontSize: 12, fontWeight: 800, color: '#c4b5fd' } }, gwStr('stem.geometryworld.det_title', 'Determinant and shear lab'))),
+            el('div', { style: { marginTop: 6 } },
           el('p', { style: { margin: '0 0 6px' } }, gwStr('stem.geometryworld.det_intro', 'The sliders above build M = rotation × shear × scale. Its determinant is the volume factor: det(M) = sx · sy · sz.')),
           el('p', { 'data-gw-det-equation': 'true', style: { margin: '0 0 4px', fontFamily: 'monospace' } }, 'det(M) = ' + model.scale + ' × ' + model.scale + ' × ' + model.scale + ' = ' + model.detExact + (model.detMatchesFormula ? ' ✓' : '')),
           el('table', { 'aria-label': tr('stem.geometryworld.det_matrix_label', 'The 3 by 3 transformation matrix M'), style: { margin: '0 0 6px', borderLeft: '2px solid currentColor', borderRight: '2px solid currentColor' } }, el('tbody', null, matrixRows)),
@@ -9755,6 +9768,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             onReset: function () { setDL({ choice: '', revealed: false, lastCorrect: false, lastAwarded: false }); }
           }),
           gwRenderCoach('transform', coachNums)
+            )
+          )
         );
       }
 

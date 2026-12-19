@@ -6702,17 +6702,21 @@ window.StemLab = window.StemLab || {
               )
             ),
             (!gd.challengeMode && workspacePath !== 'lesson' && !isGeoLocked) && h('div', { className: 'geo-starter-bar', role: 'group', 'aria-label': t('stem.geosandbox.starters_aria', 'Quick solid geometry starters') },
-              h('span', { className: 'geo-starter-label' }, t('stem.geosandbox.starters_label', 'Quick Starters:')),
-              geoStarters.map(function(st) {
-                return h('button', {
-                  key: st.id,
-                  type: 'button',
-                  className: 'geo-starter-chip',
-                  'data-active': st.active ? 'true' : 'false',
-                  'aria-pressed': st.active ? 'true' : 'false',
-                  onClick: st.run
-                }, st.label);
-              })
+              h('details', { 'data-geo-quick-starters': 'true', style: { width: '100%' } },
+                h('summary', { className: 'geo-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, t('stem.geosandbox.starters_label', 'Quick Starters:') + ' (' + geoStarters.length + ')'),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                  geoStarters.map(function(st) {
+                    return h('button', {
+                      key: st.id,
+                      type: 'button',
+                      className: 'geo-starter-chip',
+                      'data-active': st.active ? 'true' : 'false',
+                      'aria-pressed': st.active ? 'true' : 'false',
+                      onClick: st.run
+                    }, st.label);
+                  })
+                )
+              )
             )
           );
         })(),

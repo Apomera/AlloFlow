@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_20",
+  "folder": "cutler_mrhrc_20",
+  "title": "CAH Financial Indicators Report: Summary of Indicator Medians by State (2024 Data, Structured Reference Edition)",
+  "shortTitle": "Flex CAH Financial Indicators Report: 2024 State Medians (123 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 123,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/state-medians-2024data_report-final_2026.pdf",
+  "sourceLabel": "Flex Monitoring Team: CAH Financial Indicators Report, Summary of Indicator Medians by State (April 2026, PDF, 123 Pages)",
+  "generatedAt": "2026-12-19T04:33:32.194Z",
+  "baseline": {
+    "bytes": 2064638,
+    "compliant": false,
+    "failedRules": 17,
+    "failedChecks": 1016,
+    "passedRules": 1710,
+    "passedChecks": 1362779
+  },
+  "remediated": {
+    "htmlBytes": 19881,
+    "pdfBytes": 302026,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 68054,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

@@ -17358,15 +17358,15 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
           teacherMissionBuilder(),
           teacherCheckpointDashboard(),
           teacherConferencePlanner(),
-          h('div', { className: panelClass + ' overflow-hidden' },
-            h('div', { className: 'border-b p-4 ' + (dark ? 'border-slate-700' : 'border-sky-200') }, h('h3', { className: 'text-base font-black' }, 'Grade-band progression')),
-            h('div', { className: 'divide-y ' + (dark ? 'divide-slate-700' : 'divide-sky-100') },
+          h('details', { className: panelClass + ' overflow-hidden', 'data-weather-grade-progression': 'true' },
+            h('summary', { className: 'cursor-pointer p-4 text-base font-black' }, 'Grade-band progression'),
+            h('div', { className: 'divide-y border-t ' + (dark ? 'divide-slate-700 border-slate-700' : 'divide-sky-100 border-sky-200') },
               rows.map(function (row) { return h('div', { key: row[0], className: 'grid gap-2 p-4 sm:grid-cols-[90px_1fr]' }, h('p', { className: 'font-black ' + skyAccentClass }, row[0]), h('p', { className: 'text-sm ' + mutedClass }, row[1])); })
             )
           ),
           h('div', { className: 'grid gap-4 md:grid-cols-2' },
-            h('div', { className: panelClass + ' p-4' },
-              h('h3', { className: 'text-base font-black' }, 'Discussion prompts'),
+            h('details', { className: panelClass + ' p-4', 'data-weather-discussion-prompts': 'true' },
+              h('summary', { className: 'cursor-pointer text-base font-black' }, 'Discussion prompts'),
               h('ul', { className: 'mt-3 space-y-2 text-sm leading-relaxed ' + mutedClass },
                 h('li', null, '\u2022 Which observation changed first? Which changed most?'),
                 h('li', null, '\u2022 In the controlled test, what changed, what stayed fixed, and what mechanism explains the result?'),
@@ -17378,15 +17378,15 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                 h('li', null, '\u2022 What does the station-model wind barb reveal that a weather icon does not?')
               )
             ),
-            h('div', { className: panelClass + ' p-4' },
-              h('h3', { className: 'text-base font-black' }, 'Model boundaries'),
+            h('details', { className: panelClass + ' p-4', 'data-weather-model-boundaries': 'true' },
+              h('summary', { className: 'cursor-pointer text-base font-black' }, 'Model boundaries'),
               h('p', { className: 'mt-3 text-sm leading-relaxed ' + mutedClass }, 'This is a transparent teaching model, not an operational weather forecast. Scenario outcomes are intentionally simplified so students can isolate relationships among temperature, moisture, pressure, lift, wind, fronts, and hazards. The 9-member ensemble varies starting conditions for comparison; it is not an operational probability forecast.'),
               h('p', { className: 'mt-3 text-xs font-bold ' + skyAccentClass }, 'Use the Live Weather connection or another trusted observation source to compare model patterns with timestamped authentic data.'),
               h('p', { className: 'mt-2 text-xs leading-relaxed ' + mutedClass }, 'Immersive 3D and VR are optional representations. Always keep the Canvas map, numeric metrics, keyboard controls, and verbal descriptions available so learners can choose an accessible evidence view. Live observations describe current conditions and should not be presented as an operational forecast.')
             )
           ),
-          h('div', { className: panelClass + ' p-4' },
-            h('h3', { className: 'text-base font-black' }, 'Standards connections'),
+          h('details', { className: panelClass + ' p-4', 'data-weather-standards': 'true' },
+            h('summary', { className: 'cursor-pointer text-base font-black' }, 'Standards connections'),
             h('p', { className: 'mt-2 text-sm leading-relaxed ' + mutedClass }, 'NGSS practices: analyzing and interpreting data, developing and using models, constructing explanations, and engaging in argument from evidence. Performance connections include K-ESS2-1, K-ESS3-2, 3-ESS2-1, 3-ESS2-2, MS-ESS2-5, MS-ESS2-6, and HS-ESS2-4.')
           )
         );

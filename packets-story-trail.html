@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Wordwright's Cottage &amp; Story Trail</title>
@@ -105,7 +105,7 @@
       <li>This page is a Practice-mode prototype. It is not a timed check or screening tool.</li>
       <li>Nothing is sent anywhere. The browser enforces <code>connect-src 'none'</code> below.</li>
       <li>Your cottage progress (placed pieces, words crafted with them, and day number) is kept only in this browser's local storage under <code>alloflow-story-trail-cottage/1</code>.</li>
-      <li>This page loads nine files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-story-trail.css</code>), five scripts (<code>packets-page.js</code>, <code>packets_di_example_builder.js</code>, <code>packets_handoff.js</code>, <code>packets_story_trail.js</code>, <code>packets-story-trail.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
+      <li>This page initially loads nine files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-story-trail.css</code>), five scripts (<code>packets-page.js</code>, <code>packets_di_example_builder.js</code>, <code>packets_handoff.js</code>, <code>packets_story_trail.js</code>, <code>packets-story-trail.js</code>) and the icon in the browser tab. When you turn on Kokoro voice, click a Hear/Blend button, or export a student file, it loads one additional local pre-recorded voice bundle (<code>packets_story_trail_kokoro_bank.js</code>) from this site. It loads no fonts, no trackers and nothing from another site.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -124,17 +124,22 @@
 
     <details id="st-teacher-setup" class="st-teacher-fold">
       <summary>Teacher setup, presets &amp; keepsake exports</summary>
-      <p>Choose a starter list or type your own words or math facts. The same seed always builds the same trail, distractors, weather mood, and blueprint reward.</p>
+      <p>Choose a starter list or type your own words or math facts. The same seed always builds the same trail, distractors, weather mood, and blueprint reward. Keyboard: <strong>1–4</strong> pick a choice &middot; <strong>H</strong> replay audio &middot; <strong>B</strong> blend sounds.</p>
       <div class="st-preset-row" role="group" aria-label="Starter trail presets">
         <button type="button" class="btn btn-small" data-st-preset="digraphs">Digraphs sh / ch</button>
         <button type="button" class="btn btn-small" data-st-preset="cvc">Short Vowels CVC</button>
         <button type="button" class="btn btn-small" data-st-preset="silentE">Silent-e Pairs</button>
         <button type="button" class="btn btn-small" data-st-preset="make10">Make-10 Math Facts</button>
         <button type="button" class="btn btn-small" data-st-preset="scienceVocab">Gr 3–5 Science Vocab</button>
+        <button type="button" class="btn btn-small" data-st-preset="academicVocab">Gr 3–5 Academic Vocab</button>
         <button type="button" class="btn btn-small" data-st-preset="multisyllabic">Gr 3–5 Multisyllabic</button>
         <button type="button" class="btn btn-small" data-st-preset="timesTables">Times Tables × 3, 4, 6</button>
         <button type="button" class="btn btn-small" data-st-preset="blends">Consonant Blends</button>
+        <button type="button" class="btn btn-small" data-st-preset="vowelTeams">Vowel Teams (ai/ee/oa)</button>
+        <button type="button" class="btn btn-small" data-st-preset="rControlled">R-Controlled (ar/er/ir/or)</button>
+        <button type="button" class="btn btn-small" data-st-preset="diphthongs">Diphthongs (oi/ou/ow)</button>
         <button type="button" class="btn btn-small" data-st-preset="sub20">Subtract Within 20</button>
+        <button type="button" class="btn btn-small" data-st-preset="division">Division Facts</button>
       </div>
       <div class="st-teacher-grid">
         <label for="st-subject">Subject

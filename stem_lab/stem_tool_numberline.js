@@ -181,6 +181,7 @@ window.StemLab = window.StemLab || {
       '.theme-dark .allo-fd-bg,.theme-dark .allo-nl-bg-explore,.theme-dark .allo-nl-bg-challenges,.theme-dark .allo-nl-bg-skipcount{background:linear-gradient(180deg,#0f172a 0%,#1e293b 100%)!important;color:#f1f5f9}',
       '.theme-dark :is(.allo-fd-bg,.allo-nl-bg-explore,.allo-nl-bg-challenges,.allo-nl-bg-skipcount) :is(.bg-white,input:not(.bg-slate-800),select:not(.bg-slate-800),textarea:not(.bg-slate-800)){color:#0f172a}',
       '.theme-dark .nl-preset-bar{background:rgba(15,23,42,.82);border-color:rgba(96,165,250,.45)}',
+      '.theme-dark .nl-preset-bar summary{color:#93c5fd}',
       '.theme-dark .nl-preset-chip{background:#1e293b;border-color:rgba(96,165,250,.55);color:#bfdbfe}',
       '.theme-dark .nl-preset-chip:hover{background:#1e3a8a;border-color:#93c5fd;color:#ffffff}',
       '.theme-dark .nl-preset-chip[aria-pressed="true"]{background:#2563eb;border-color:#bfdbfe;color:#ffffff}',
@@ -191,6 +192,7 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .nl-hero-badge,.theme-contrast .nl-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast .nl-telemetry-pill strong{color:#00ff00!important}',
       '.theme-contrast .nl-preset-bar,.theme-contrast .nl-stage-telemetry{background:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}',
+      '.theme-contrast .nl-preset-bar summary{color:#ffff00!important}',
       '.theme-contrast .nl-stage-telemetry strong{color:#ffff00!important}',
       '.theme-contrast .nl-preset-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .nl-preset-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
@@ -3849,18 +3851,22 @@ window.StemLab = window.StemLab || {
               }, rangeDraftMessage),
               // Quick range presets (44px touch targets, K-2 safe)
               h('div', { className: 'nl-preset-bar', role: 'group', 'aria-label': t('stem.numberline.presets_group', 'Range presets') },
-                h('span', { className: 'text-xs font-extrabold text-blue-900 mr-1', 'aria-hidden': 'true' }, t('stem.numberline.presets', 'Presets:')),
-                (young ? [[0, 10], [0, 20]] : [[0, 1], [0, 10], [0, 20], [0, 100], [-10, 10], [-20, 20], [0, 1000]]).map(function(pr) {
-                  return h('button', { key: pr.join('-'), type: 'button',
-                    'aria-pressed': range.min === pr[0] && range.max === pr[1],
-                    onClick: function() {
-                      sfxClick();
-                      setRangeDrafts({ min: String(pr[0]), max: String(pr[1]) });
-                      upd({ range: { min: pr[0], max: pr[1] } });
-                    },
-                    className: 'nl-preset-chip'
-                  }, NLE.fill(t('stem.numberline.preset_range', '{min} to {max}'), { min: pr[0], max: pr[1] }));
-                })
+                h('details', { 'data-nl-range-presets': 'true', style: { width: '100%' } },
+                  h('summary', { className: 'cursor-pointer text-xs font-extrabold text-blue-900', style: { listStylePosition: 'inside' } }, t('stem.numberline.presets', 'Presets:') + ' (' + (young ? 2 : 7) + ')'),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+                    (young ? [[0, 10], [0, 20]] : [[0, 1], [0, 10], [0, 20], [0, 100], [-10, 10], [-20, 20], [0, 1000]]).map(function(pr) {
+                      return h('button', { key: pr.join('-'), type: 'button',
+                        'aria-pressed': range.min === pr[0] && range.max === pr[1],
+                        onClick: function() {
+                          sfxClick();
+                          setRangeDrafts({ min: String(pr[0]), max: String(pr[1]) });
+                          upd({ range: { min: pr[0], max: pr[1] } });
+                        },
+                        className: 'nl-preset-chip'
+                      }, NLE.fill(t('stem.numberline.preset_range', '{min} to {max}'), { min: pr[0], max: pr[1] }));
+                    })
+                  )
+                )
               ),
               // Number line stage
               h('div', { className: 'nl-stage-card bg-white rounded-xl border-2 border-blue-200 p-3 flex flex-col items-center' },

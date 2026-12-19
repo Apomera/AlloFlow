@@ -14019,22 +14019,26 @@ if (!window._galaxyHasLoadedOnce) {
               role: "group",
               "aria-label": __alloT('stem.galaxy.starter_presets_aria', 'Starter galaxy explorations')
             },
-              React.createElement("span", { className: "gx-starter-label" }, __alloT('stem.galaxy.starter_presets_label', 'Quick Explorations:')),
-              [
-                { id: 'gx-bar', label: __alloT('stem.galaxy.starter_barred', '🌌 Barred Spiral'), active: simMode === 'galaxy' && galaxyType === 'barredSpiral', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'barredSpiral' }); } },
-                { id: 'gx-gd', label: __alloT('stem.galaxy.starter_grand', '🌀 Grand Design'), active: simMode === 'galaxy' && galaxyType === 'grandDesign', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'grandDesign' }); } },
-                { id: 'gx-ell', label: __alloT('stem.galaxy.starter_elliptical', '🟡 Elliptical'), active: simMode === 'galaxy' && galaxyType === 'elliptical', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'elliptical' }); } },
-                { id: 'gx-bh', label: __alloT('stem.galaxy.starter_blackhole', '🕳️ Event Horizon'), active: simMode === 'blackHole', run: function () { patchGalaxy({ quizMode: false, simMode: 'blackHole' }); } },
-                { id: 'gx-star', label: __alloT('stem.galaxy.starter_starlife', '⭐ Stellar Lifecycle'), active: simMode === 'star', run: function () { patchGalaxy({ quizMode: false, simMode: 'star', showLifecycle: true }); } }
-              ].map(function (st) {
-                return React.createElement("button", {
-                  key: st.id,
-                  type: "button",
-                  className: "gx-starter-chip",
-                  "aria-pressed": st.active ? "true" : "false",
-                  onClick: function () { sfxGalClick(); st.run(); }
-                }, st.label);
-              })
+              React.createElement("details", { 'data-gx-quick-explorations': 'true', style: { width: '100%' } },
+                React.createElement("summary", { className: "gx-starter-label", style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.galaxy.starter_presets_label', 'Quick Explorations:') + ' (5)'),
+                React.createElement("div", { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+                  [
+                    { id: 'gx-bar', label: __alloT('stem.galaxy.starter_barred', '🌌 Barred Spiral'), active: simMode === 'galaxy' && galaxyType === 'barredSpiral', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'barredSpiral' }); } },
+                    { id: 'gx-gd', label: __alloT('stem.galaxy.starter_grand', '🌀 Grand Design'), active: simMode === 'galaxy' && galaxyType === 'grandDesign', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'grandDesign' }); } },
+                    { id: 'gx-ell', label: __alloT('stem.galaxy.starter_elliptical', '🟡 Elliptical'), active: simMode === 'galaxy' && galaxyType === 'elliptical', run: function () { patchGalaxy({ simMode: 'galaxy', galaxyType: 'elliptical' }); } },
+                    { id: 'gx-bh', label: __alloT('stem.galaxy.starter_blackhole', '🕳️ Event Horizon'), active: simMode === 'blackHole', run: function () { patchGalaxy({ quizMode: false, simMode: 'blackHole' }); } },
+                    { id: 'gx-star', label: __alloT('stem.galaxy.starter_starlife', '⭐ Stellar Lifecycle'), active: simMode === 'star', run: function () { patchGalaxy({ quizMode: false, simMode: 'star', showLifecycle: true }); } }
+                  ].map(function (st) {
+                    return React.createElement("button", {
+                      key: st.id,
+                      type: "button",
+                      className: "gx-starter-chip",
+                      "aria-pressed": st.active ? "true" : "false",
+                      onClick: function () { sfxGalClick(); st.run(); }
+                    }, st.label);
+                  })
+                )
+              )
             ),
 
             !d.quizMode && simMode === 'galaxy' && React.createElement("div", null,

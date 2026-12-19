@@ -19648,19 +19648,23 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             ),
             // One-click Lab Workflow Starters (44px touch targets, hidden when locked)
             !nlLocked && h('div', { className: 'nl-starter-bar', role: 'group', 'aria-label': __alloT('stem.nutritionlab.quick_starters_label', 'Quick nutrition lab starters') },
-              h('span', { className: 'nl-starter-label' }, __alloT('stem.nutritionlab.quick_launch', 'Quick launch:')),
-              [
-                { id: 'macroLab', icon: '🍽️', label: __alloT('stem.nutritionlab.starter_plate', 'Build a Plate') },
-                { id: 'bodyMap', icon: '🫀', label: __alloT('stem.nutritionlab.starter_bodymap', '3D Body Map') },
-                { id: 'labelReader', icon: '🏷️', label: __alloT('stem.nutritionlab.starter_labels', 'Decode Food Labels') },
-                { id: 'energyBalance', icon: '⚡', label: __alloT('stem.nutritionlab.starter_atp', 'ATP & Metabolism') },
-                { id: 'myNutritionKit', icon: '🥗', label: __alloT('stem.nutritionlab.starter_kit', 'My Nutrition Kit') }
-              ].map(function(st) {
-                return h('button', {
-                  key: 'nl-st-' + st.id, type: 'button', className: 'nl-starter-chip',
-                  onClick: function() { goto(st.id); }
-                }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-              })
+              h('details', { 'data-nl-quick-launch': 'true', style: { width: '100%' } },
+                h('summary', { className: 'nl-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.nutritionlab.quick_launch', 'Quick launch:') + ' (5)'),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                  [
+                    { id: 'macroLab', icon: '🍽️', label: __alloT('stem.nutritionlab.starter_plate', 'Build a Plate') },
+                    { id: 'bodyMap', icon: '🫀', label: __alloT('stem.nutritionlab.starter_bodymap', '3D Body Map') },
+                    { id: 'labelReader', icon: '🏷️', label: __alloT('stem.nutritionlab.starter_labels', 'Decode Food Labels') },
+                    { id: 'energyBalance', icon: '⚡', label: __alloT('stem.nutritionlab.starter_atp', 'ATP & Metabolism') },
+                    { id: 'myNutritionKit', icon: '🥗', label: __alloT('stem.nutritionlab.starter_kit', 'My Nutrition Kit') }
+                  ].map(function(st) {
+                    return h('button', {
+                      key: 'nl-st-' + st.id, type: 'button', className: 'nl-starter-chip',
+                      onClick: function() { goto(st.id); }
+                    }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                  })
+                )
+              )
             )
           ),
           // Framing banner — sets tone immediately, especially for adolescent users

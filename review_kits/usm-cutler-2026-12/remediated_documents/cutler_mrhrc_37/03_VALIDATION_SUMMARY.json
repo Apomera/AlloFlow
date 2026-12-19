@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_37",
+  "folder": "cutler_mrhrc_37",
+  "title": "Identifying a Consensus Set of EMS Agency Licensure Elements and Definitions to Support Rural EMS Data Collection",
+  "shortTitle": "Consensus EMS Agency Licensure Elements (Nov 2023)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 17,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Identifying_consensus_set_of_EMS_agency_licensure_elements_2025.pdf",
+  "sourceLabel": "Flex Monitoring Team Brief: Consensus Set of EMS Agency Licensure Elements and Definitions (PDF)",
+  "generatedAt": "2026-12-19T05:04:28.978Z",
+  "baseline": {
+    "bytes": 456007,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 3274,
+    "passedRules": 1721,
+    "passedChecks": 8094
+  },
+  "remediated": {
+    "htmlBytes": 7191,
+    "pdfBytes": 73235,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 9506,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

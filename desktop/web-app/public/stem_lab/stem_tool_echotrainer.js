@@ -3716,10 +3716,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           var oscGrid = isContrast ? '#444400' : '#1e293b';
 
           return h('div', { style: { margin: '4px 0', padding: '14px', backgroundColor: isContrast ? '#000000' : (isDark ? '#111827' : '#ffffff'), border: isContrast ? '2px solid #ffff00' : ('1px solid ' + (isDark ? '#334155' : '#cbd5e1')), borderRadius: 14, minWidth: 0 } },
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: 8 } },
-              h('h3', { style: { margin: 0, fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#67e8f9' : '#155e75') } }, t('stem.echotrainer.echo_timing_discovery', '\uD83C\uDFB5 Echo timing discovery')),
-              // Quick acoustic scenario presets
-              h('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap' } },
+            h('details', { 'data-echotrainer-lab-details': 'true' },
+              h('summary', { style: { cursor: 'pointer', fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#67e8f9' : '#155e75'), listStylePosition: 'inside' } }, t('stem.echotrainer.echo_timing_discovery', '\uD83C\uDFB5 Echo timing discovery')),
+              h('div', { style: { marginTop: 8 } },
+                // Quick acoustic scenario presets
+                h('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', marginBottom: 8 } },
                 [
                   { id: 'touch', lbl: t('stem.echotrainer.preset_touch', 'Very close wall (0.5m)'), d: 0.5, s: 343, sr: 98 },
                   { id: 'close', lbl: t('stem.echotrainer.preset_close', 'Close Wall (2m)'), d: 2, s: 343, sr: 98 },
@@ -3732,7 +3733,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                     onClick: function() { setIQ({ distance: pr.d, speed: pr.s, surface: pr.sr }); },
                     style: { minHeight: '44px', padding: '8px 14px', borderRadius: '999px', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: isContrast ? '1px solid #ffff00' : ('1px solid ' + (isDark ? '#334155' : '#cbd5e1')), backgroundColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9'), color: isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#334155') }
                   }, pr.lbl);
-                }))),
+                })),
             h('p', { style: { fontSize: 12, color: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569'), marginBottom: 10, marginTop: 0 } }, t('stem.echotrainer.sliders_for_distance_speed_surface_dis_v2', 'Move the sliders, then press Play this echo and listen. What makes the wait longer? What makes the echo quieter? This is the same sound model the room uses.')),
             // Live Acoustic Pulse-Echo Oscilloscope & Path SVG
             h('div', { style: { borderRadius: 10, overflowX: 'auto', overflowY: 'hidden', border: isContrast ? '2px solid #ffff00' : '1px solid #1e293b', marginBottom: 10, backgroundColor: oscBg } },
@@ -3809,6 +3810,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             iq.understood && h('textarea', { value: iq.explanation || '', onChange: function(e) { setIQ({ explanation: e.target.value }); }, 'aria-label': t('stem.echotrainer.explanation_input', 'Echo physics explanation'), placeholder: t('stem.echotrainer.explain_echo_physics', 'Explain echo physics.'),
               style: { width: '100%', minHeight: 60, padding: 6, background: isDark ? '#0f172a' : '#fff', color: isDark ? '#e2e8f0' : '#1e293b', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 4, fontSize: 12, fontFamily: 'monospace', marginTop: 6 }, rows: 3 }),
             h('div', { style: { marginTop: 8, fontSize: 12, fontStyle: 'italic', color: etint('#64748b') } }, t('stem.echotrainer.design_note_discrete_4_state_echo_mark_v2', 'Design note: three echo states (fused under 5 ms, close up to 2 m, separate beyond); no detection score; no reveal \u2014 by design.'))
+              )
+            )
           );
         })();
 

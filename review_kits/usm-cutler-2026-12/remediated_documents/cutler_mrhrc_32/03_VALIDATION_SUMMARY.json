@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_32",
+  "folder": "cutler_mrhrc_32",
+  "title": "MBQIP Quality Measures National Annual Report - 2022",
+  "shortTitle": "Flex MBQIP National Annual Report: 2022 Quality Measures (14 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 14,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/mbqip_quality_measures_national_annual_report_2022.pdf",
+  "sourceLabel": "Flex Monitoring Team: MBQIP Quality Measures National Annual Report - 2022 (October 2023, PDF, 14 Pages)",
+  "generatedAt": "2026-12-19T05:06:50.293Z",
+  "baseline": {
+    "bytes": 1513565,
+    "compliant": false,
+    "failedRules": 8,
+    "failedChecks": 2430,
+    "passedRules": 1719,
+    "passedChecks": 10077
+  },
+  "remediated": {
+    "htmlBytes": 12659,
+    "pdfBytes": 143837,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 29177,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 20,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 21,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

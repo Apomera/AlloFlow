@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_40",
+  "folder": "cutler_mrhrc_40",
+  "title": "Population Health Outcome Measurement Strategies for State Flex Programs",
+  "shortTitle": "Population Health Outcome Measurement for SFPs (Jul 2023)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 11,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Pop_Health_Outcomes_Measurement_Strategies_for_SFPs_2025.pdf",
+  "sourceLabel": "Flex Monitoring Team Brief: Population Health Outcome Measurement Strategies for State Flex Programs (PDF)",
+  "generatedAt": "2026-12-19T05:05:08.676Z",
+  "baseline": {
+    "bytes": 289117,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 1476,
+    "passedRules": 1721,
+    "passedChecks": 5880
+  },
+  "remediated": {
+    "htmlBytes": 7491,
+    "pdfBytes": 90396,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 12408,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 23,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

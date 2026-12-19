@@ -9071,12 +9071,14 @@ window.StemLab = window.StemLab || {
             background: tlPal.panelBg, border: '1px solid ' + tlPal.border, color: tlPal.text
           }
         },
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 } },
-            h('h3', { id: 'throwlab-offline-coach-heading', style: { margin: 0, fontSize: 15, fontWeight: 900, color: tlPal.heading } },
-              tr('stem.throwlab.w44_coach_title', 'Offline Sports Ballistics Coach')),
-            h('span', { style: { fontSize: 11, fontWeight: 800, padding: '3px 9px', borderRadius: 999, border: '1px solid ' + tlPal.border, color: tlPal.muted } },
-              tr('stem.throwlab.w44_coach_badge', '100% Deterministic \u00B7 Offline'))
-          ),
+          h('details', { 'data-throwlab-offline-coach-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', color: tlPal.heading } },
+              h('span', { id: 'throwlab-offline-coach-heading', role: 'heading', 'aria-level': 3, style: { fontSize: 15, fontWeight: 900, color: tlPal.heading, marginRight: 8 } },
+                tr('stem.throwlab.w44_coach_title', 'Offline Sports Ballistics Coach')),
+              h('span', { style: { fontSize: 11, fontWeight: 800, padding: '3px 9px', borderRadius: 999, border: '1px solid ' + tlPal.border, color: tlPal.muted } },
+                tr('stem.throwlab.w44_coach_badge', '100% Deterministic \u00B7 Offline'))
+            ),
+            h('div', { style: { marginTop: 8 } },
           h('p', { style: { margin: '0 0 8px', fontSize: 12, color: tlPal.muted, lineHeight: 1.4 } },
             tr('stem.throwlab.w44_coach_desc', 'Ask about optimal launch angle from elevated height, air-drag asymmetry, Magnus spin, or wind and gravity \u2014 works with zero AI or internet access.')),
           h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 } },
@@ -9142,6 +9144,8 @@ window.StemLab = window.StemLab || {
               color: tlPal.text, fontSize: 13, lineHeight: 1.5
             }
           }, tlOfflineAns)
+            )
+          )
         );
       }
 

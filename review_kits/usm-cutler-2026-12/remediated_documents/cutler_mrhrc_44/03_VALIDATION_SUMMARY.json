@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_44",
+  "folder": "cutler_mrhrc_44",
+  "title": "Characteristics of Critical Access Hospitals with High Financial and Quality Metric Performance",
+  "shortTitle": "Characteristics of High-Performing CAHs (9 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 9,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/characteristics_of_CAHs_with_high_financial_and_quality.pdf",
+  "sourceLabel": "Flex Monitoring Team Policy Brief: Characteristics of CAHs with High Financial and Quality Performance (PDF, 9 Pages)",
+  "generatedAt": "2026-12-19T05:06:25.745Z",
+  "baseline": {
+    "bytes": 385178,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 3124,
+    "passedRules": 1721,
+    "passedChecks": 7552
+  },
+  "remediated": {
+    "htmlBytes": 10491,
+    "pdfBytes": 106218,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 19192,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 42,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 42,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

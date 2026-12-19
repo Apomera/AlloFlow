@@ -45,7 +45,7 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
 
   const wantsInteractiveForms = o.interactiveForms !== false && AcroFormOverlay.hasInteractiveFormControls(mathInstrumented.html);
   const acroDeps = wantsInteractiveForms
-    ? AcroFormOverlay.resolveAcroFormDependencies({ fontBytes: o.acroFormFontBytes, fontPath: o.acroFormFontPath })
+    ? AcroFormOverlay.resolveAcroFormDependencies({ fontBytes: o.acroFormFontBytes, fontPath: o.acroFormFontPath, assetsRoot: o.assetsRoot })
     : null;
   const acroNonce = acroDeps ? crypto.randomBytes(6).toString('hex') : null;
   let acroInstrumentation = { fields: [], skippedCount: 0, truncated: false };

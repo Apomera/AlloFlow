@@ -26942,15 +26942,19 @@ function CircuitActiveLessonLab(props) {
 
               // One-click Starter Circuit Preset Chips (hidden during active Ohm quiz, guided lesson, or teacher lock)
               (!(ohmQuiz && !ohmQuiz.answered) && !d.lessonId && !(ctx && (ctx.quizLock || ctx.teacherLock))) && h('div', { className: 'ckt-starter-bar', role: 'group', 'aria-label': __alloT('stem.circuit.quick_starters_label', 'Quick starter circuits') },
-                h('span', { className: 'ckt-starter-label' }, __alloT('stem.circuit.quick_circuits', 'Starter circuits:')),
-                CIRCUIT_PRESETS.slice(0, 4).map(function(preset) {
-                  return h('button', {
-                    key: 'ckt-hero-pre-' + preset.id,
-                    type: 'button',
-                    className: 'ckt-starter-chip',
-                    onClick: function() { loadPreset(preset); }
-                  }, preset.label);
-                })
+                h('details', { 'data-ckt-quick-circuits': 'true', style: { width: '100%' } },
+                  h('summary', { className: 'ckt-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.circuit.quick_circuits', 'Starter circuits:') + ' (4)'),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                    CIRCUIT_PRESETS.slice(0, 4).map(function(preset) {
+                      return h('button', {
+                        key: 'ckt-hero-pre-' + preset.id,
+                        type: 'button',
+                        className: 'ckt-starter-chip',
+                        onClick: function() { loadPreset(preset); }
+                      }, preset.label);
+                    })
+                  )
+                )
               )
             ),
 
@@ -29899,10 +29903,11 @@ function CircuitActiveLessonLab(props) {
         var coachQuery = typeof d2.offlineCoachQuery === 'string' ? d2.offlineCoachQuery : '';
         var diag = diagnoseCircuitOffline(activeCircuit, coachQuery, null);
         return h('section', { className: 'rounded-xl bg-white border border-slate-200 p-4 shadow-sm space-y-3', 'data-circuit-offline-coach': 'true', 'aria-labelledby': 'circuit-offline-coach-heading' },
-          h('div', null,
-            h('h4', { id: 'circuit-offline-coach-heading', className: 'text-sm font-black text-slate-900' }, '🧭 ' + tr('stem.circuit.offline_coach_title', 'Deterministic Offline Circuit Coach')),
-            h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.circuit.offline_coach_intro', 'Always available — even when AI is turned off or offline. Diagnoses your active Build workbench topology, open/short/LED status, Kirchhoff loop residual, and Ohm\'s Law sensitivity directly from the solver.'))
-          ),
+          h('details', { 'data-circuit-offline-coach-details': 'true' },
+            h('summary', { className: 'cursor-pointer text-sm font-black text-slate-900', style: { listStylePosition: 'inside' } },
+              h('h4', { id: 'circuit-offline-coach-heading', style: { display: 'inline', margin: 0 } }, '🧭 ' + tr('stem.circuit.offline_coach_title', 'Deterministic Offline Circuit Coach'))),
+            h('div', { className: 'space-y-3 mt-2' },
+              h('p', { className: 'text-xs text-slate-700 mt-1 leading-relaxed' }, tr('stem.circuit.offline_coach_intro', 'Always available — even when AI is turned off or offline. Diagnoses your active Build workbench topology, open/short/LED status, Kirchhoff loop residual, and Ohm\'s Law sensitivity directly from the solver.')),
           h('div', { className: 'flex flex-wrap gap-1.5' },
             [
               { id: 'status', label: tr('stem.circuit.coach_q_status', 'Check my active circuit'), q: 'Why is my current this value?' },
@@ -29950,6 +29955,8 @@ function CircuitActiveLessonLab(props) {
                   diag.steps.map(function(step, si) { return h('li', { key: si }, step); })
                 )
               )
+            )
+          )
         );
       }
 

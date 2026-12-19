@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_210",
+  "title": "Memorandum of Understanding: AFUM Loudermill Rights and Pre-Termination Due Process",
+  "office": "University of Maine System Human Resources & AFUM",
+  "pages": 2,
+  "sourceUrl": "https://www.maine.edu/human-resources/wp-content/uploads/sites/7/2023/11/MOU-AFUM-Loudermill-rights-due-process-06.2023-AFUM-signed.pdf",
+  "source_url": "https://www.maine.edu/human-resources/wp-content/uploads/sites/7/2023/11/MOU-AFUM-Loudermill-rights-due-process-06.2023-AFUM-signed.pdf",
+  "baseline_failed": 6,
+  "rebuild_failed": 0,
+  "rebuild_passed": 9527,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T04:32:55.222Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 6764,
+    "failedChecks": 6,
+    "passedRules": 1723,
+    "failedRules": 4
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 9527,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 32,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

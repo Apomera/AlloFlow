@@ -75,7 +75,7 @@
     "after": {
       "isCompliant": true,
       "compliant": true,
-      "passedChecks": 57261,
+      "passedChecks": 56921,
       "failedChecks": 0,
       "passedRules": 1727,
       "failedRules": 0,

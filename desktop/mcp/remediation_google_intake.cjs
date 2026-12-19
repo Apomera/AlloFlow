@@ -13,15 +13,15 @@ const path = require('path');
 const MAX_GOOGLE_EXPORT_BYTES = 25 * 1024 * 1024;
 
 const GOOGLE_DOC_PATTERNS = [
-  { kind: 'document', ext: '.docx', format: 'docx', expectedMagic: 'zip', re: /^https:\/\/docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{15,128})(?:\/|$|\?|#)/i },
-  { kind: 'spreadsheets', ext: '.xlsx', format: 'xlsx', expectedMagic: 'zip', re: /^https:\/\/docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{15,128})(?:\/|$|\?|#)/i },
-  { kind: 'presentation', ext: '.pptx', format: 'pptx', expectedMagic: 'zip', re: /^https:\/\/docs\.google\.com\/presentation\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{15,128})(?:\/|$|\?|#)/i },
+  { kind: 'document', ext: '.docx', format: 'docx', expectedMagic: 'zip', re: /^https:\/\/docs\.google\.com\/(?:a\/[^/]+\/)?document\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{15,128})(?:\/|$|\?|#)/i },
+  { kind: 'spreadsheets', ext: '.xlsx', format: 'xlsx', expectedMagic: 'zip', re: /^https:\/\/docs\.google\.com\/(?:a\/[^/]+\/)?spreadsheets\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{15,128})(?:\/|$|\?|#)/i },
+  { kind: 'presentation', ext: '.pptx', format: 'pptx', expectedMagic: 'zip', re: /^https:\/\/docs\.google\.com\/(?:a\/[^/]+\/)?presentation\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{15,128})(?:\/|$|\?|#)/i },
 ];
 
 const GOOGLE_DRIVE_FILE_PATTERNS = [
-  /^https:\/\/drive\.google\.com\/file\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{15,128})(?:\/|$|\?|#)/i,
-  /^https:\/\/drive\.google\.com\/open\?(?:[^#]*&)?id=([a-zA-Z0-9_-]{15,128})(?:&|$|#)/i,
-  /^https:\/\/drive\.google\.com\/uc\?(?:[^#]*&)?id=([a-zA-Z0-9_-]{15,128})(?:&|$|#)/i,
+  /^https:\/\/drive\.google\.com\/(?:a\/[^/]+\/)?file\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]{15,128})(?:\/|$|\?|#)/i,
+  /^https:\/\/drive\.google\.com\/(?:a\/[^/]+\/)?open\?(?:[^#]*&)?id=([a-zA-Z0-9_-]{15,128})(?:&|$|#)/i,
+  /^https:\/\/drive\.google\.com\/(?:a\/[^/]+\/)?uc\?(?:[^#]*&)?id=([a-zA-Z0-9_-]{15,128})(?:&|$|#)/i,
 ];
 
 function isTrustedGoogleDownloadHost(hostname) {
@@ -115,19 +115,34 @@ async function readBoundedResponseBuffer(res, maxBytes, extLabel) {
   return buf;
 }
 
+function isZipMagic(buf) {
+  return buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4B
+    && ((buf[2] === 0x03 && buf[3] === 0x04) || (buf[2] === 0x05 && buf[3] === 0x06) || (buf[2] === 0x07 && buf[3] === 0x08));
+}
+
 function sniffDriveExtension(buf, headers) {
   const isPdf = buf.length >= 5 && buf.subarray(0, 5).toString('ascii') === '%PDF-';
   if (isPdf) return { ext: '.pdf', format: 'pdf', valid: true };
-  const isZip = buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4B;
-  if (isZip) {
+  if (isZipMagic(buf)) {
     const cdisp = headers && typeof headers.get === 'function' ? String(headers.get('content-disposition') || '') : '';
     const ctype = headers && typeof headers.get === 'function' ? String(headers.get('content-type') || '').toLowerCase() : '';
     if (/\.xlsx\b/i.test(cdisp) || ctype.includes('spreadsheetml')) return { ext: '.xlsx', format: 'xlsx', valid: true };
     if (/\.pptx\b/i.test(cdisp) || ctype.includes('presentationml')) return { ext: '.pptx', format: 'pptx', valid: true };
+    if (/\.odt\b/i.test(cdisp) || ctype.includes('opendocument.text')) return { ext: '.odt', format: 'odt', valid: true };
+    if (/\.docx\b/i.test(cdisp) || ctype.includes('wordprocessingml')) return { ext: '.docx', format: 'docx', valid: true };
+    // Inspect ZIP header/directory markers when response headers omit file type
+    const sample = buf.length <= 256 * 1024
+      ? buf.toString('latin1')
+      : (buf.subarray(0, 65536).toString('latin1') + '\n' + buf.subarray(buf.length - 65536).toString('latin1'));
+    if (sample.includes('xl/workbook.xml')) return { ext: '.xlsx', format: 'xlsx', valid: true };
+    if (sample.includes('ppt/presentation.xml')) return { ext: '.pptx', format: 'pptx', valid: true };
+    if (sample.includes('application/vnd.oasis.opendocument.text')) return { ext: '.odt', format: 'odt', valid: true };
     return { ext: '.docx', format: 'docx', valid: true };
   }
   return { ext: '.pdf', format: 'unknown', valid: false };
 }
+
+const MAX_GOOGLE_REDIRECTS = 5;
 
 async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
   const info = parsePublicGoogleDocUrl(rawUrl);
@@ -138,18 +153,37 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
   const maxBytes = Number.isFinite(opts.maxBytes) ? Math.max(1024, opts.maxBytes) : MAX_GOOGLE_EXPORT_BYTES;
   const timeoutMs = Number.isFinite(opts.timeoutMs) ? Math.max(1000, opts.timeoutMs) : 30000;
 
-  const res = await fetchImpl(info.exportUrl, {
-    redirect: 'follow',
-    credentials: 'omit',
-    signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
-      ? AbortSignal.timeout(timeoutMs)
-      : undefined,
-    headers: { 'User-Agent': 'AlloFlow-MCP-Intake/1.0' },
-  });
+  let currentUrl = info.exportUrl;
+  let res = null;
+  for (let hop = 0; hop <= MAX_GOOGLE_REDIRECTS; hop++) {
+    res = await fetchImpl(currentUrl, {
+      redirect: 'manual',
+      credentials: 'omit',
+      signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+        ? AbortSignal.timeout(timeoutMs)
+        : undefined,
+      headers: { 'User-Agent': 'AlloFlow-MCP-Intake/1.0' },
+    });
+    if (res && res.status >= 300 && res.status < 400) {
+      const loc = res.headers && typeof res.headers.get === 'function' ? String(res.headers.get('location') || '').trim() : '';
+      if (!loc) throw new Error(`Google export returned redirect (HTTP ${res.status}) with no Location header.`);
+      let nextParsed;
+      try { nextParsed = new URL(loc, currentUrl); } catch (_) { nextParsed = null; }
+      if (!nextParsed || nextParsed.protocol !== 'https:' || !isTrustedGoogleDownloadHost(nextParsed.hostname)) {
+        throw new Error(`Refusing unexpected redirect outside trusted Google download hosts (${nextParsed ? nextParsed.hostname : 'invalid URL'}).`);
+      }
+      if (hop === MAX_GOOGLE_REDIRECTS) {
+        throw new Error(`Google export exceeded maximum redirect limit (${MAX_GOOGLE_REDIRECTS}).`);
+      }
+      currentUrl = nextParsed.href;
+      continue;
+    }
+    break;
+  }
   if (!res || !res.ok) {
     throw new Error(`Google export failed (HTTP ${res ? res.status : 0}) for ${info.kind} ${info.docId}. Verify link sharing is set to "Anyone with the link can view".`);
   }
-  // Guard against unexpected redirects to non-Google hosts.
+  // Guard against unexpected redirects reported via res.url (e.g. custom fetchImpl).
   if (typeof res.url === 'string' && res.url.trim()) {
     let finalParsed;
     try { finalParsed = new URL(res.url); } catch (_) { finalParsed = null; }
@@ -164,7 +198,7 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
   let magicValid = false;
   if (info.expectedMagic === 'zip') {
     // OOXML (.docx, .xlsx, .pptx) files are ZIP archives starting with PK\x03\x04.
-    magicValid = buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4B;
+    magicValid = isZipMagic(buf);
   } else {
     const sniffed = sniffDriveExtension(buf, res.headers);
     magicValid = sniffed.valid;
@@ -183,7 +217,10 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
   }
   fs.mkdirSync(destDir, { recursive: true });
   const rawStem = path.basename(String(opts.fileStem || `google_${info.kind}_${info.docId.slice(0, 12)}`));
-  const baseName = rawStem.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '') || `google_${info.kind}`;
+  let baseName = rawStem.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '') || `google_${info.kind}`;
+  if (baseName.toLowerCase().endsWith(finalExt.toLowerCase()) && baseName.length > finalExt.length) {
+    baseName = baseName.slice(0, -finalExt.length);
+  }
   const filePath = path.join(destDir, baseName + finalExt);
   fs.writeFileSync(filePath, buf);
   return {

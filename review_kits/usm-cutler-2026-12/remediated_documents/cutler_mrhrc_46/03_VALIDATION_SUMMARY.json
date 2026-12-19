@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_46",
+  "folder": "cutler_mrhrc_46",
+  "title": "CAHMPAS Technical Bulletin: Revised Benchmarks and Data Exclusion Rules",
+  "shortTitle": "CAHMPAS Revised Benchmarks & Exclusion Rules (10 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 10,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/CAHMPAS_technical_bulletin_revised_benchmarks_and_data_exclusion_rules.pdf",
+  "sourceLabel": "Flex Monitoring Team Technical Bulletin: CAHMPAS Revised Benchmarks and Data Exclusion Rules (PDF, 10 Pages)",
+  "generatedAt": "2026-12-19T05:06:54.649Z",
+  "baseline": {
+    "bytes": 364499,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 2637,
+    "passedRules": 1721,
+    "passedChecks": 6369
+  },
+  "remediated": {
+    "htmlBytes": 9677,
+    "pdfBytes": 95650,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 16040,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 40,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 40,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

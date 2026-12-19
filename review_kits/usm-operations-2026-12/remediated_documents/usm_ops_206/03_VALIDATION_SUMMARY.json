@@ -1,0 +1,50 @@
+{
+  "documentId": "usm_ops_206",
+  "title": "USM Career Exploration Internship Program: Student Guidelines (2025 Revised)",
+  "office": "USM Career & Employment Hub",
+  "pages": 3,
+  "sourceUrl": "https://usm.maine.edu/career-employment-hub/wp-content/uploads/sites/241/2022/07/Career-Exploration-Internship-Guidelines-for-Students-2025_Revised2.pdf",
+  "source_url": "https://usm.maine.edu/career-employment-hub/wp-content/uploads/sites/241/2022/07/Career-Exploration-Internship-Guidelines-for-Students-2025_Revised2.pdf",
+  "baseline_failed": 32,
+  "rebuild_failed": 0,
+  "rebuild_passed": 10379,
+  "mathml_af_count": 0,
+  "verifiedAt": "2026-12-19T04:32:04.757Z",
+  "baseline": {
+    "compliant": false,
+    "passedChecks": 13458,
+    "failedChecks": 32,
+    "passedRules": 1717,
+    "failedRules": 10
+  },
+  "remediated": {
+    "compliant": true,
+    "passedChecks": 10379,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "failedRules": 0
+  },
+  "axeDesktop": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0,
+    "details": []
+  },
+  "axeMobile320": {
+    "violations": 0,
+    "passes": 32,
+    "details": []
+  },
+  "overflow320Px": 0,
+  "stage1Qa": {
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  },
+  "stage2Speech": {
+    "status": "passed",
+    "fails": 0,
+    "warns": 0,
+    "findings": []
+  }
+}

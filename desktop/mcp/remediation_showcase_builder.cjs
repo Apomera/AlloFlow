@@ -33,14 +33,26 @@ function sanitizePortalHref(raw) {
   return s.replace(/\\/g, '/');
 }
 
+function escapeJsonForHtmlScript(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
 function sanitizeResultEntry(r) {
   const item = r && typeof r === 'object' ? r : {};
   return {
     ...item,
     relHtml: sanitizePortalHref(item.relHtml),
     relPdf: sanitizePortalHref(item.relPdf),
+    relLargePrint: sanitizePortalHref(item.relLargePrint),
     relBrf: sanitizePortalHref(item.relBrf),
     relEpub: sanitizePortalHref(item.relEpub),
+    relDocx: sanitizePortalHref(item.relDocx),
+    relMarkdown: sanitizePortalHref(item.relMarkdown),
     relAudio: sanitizePortalHref(item.relAudio),
     relBeforeAfter: sanitizePortalHref(item.relBeforeAfter),
     relReport: sanitizePortalHref(item.relReport),
@@ -130,7 +142,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 </div></header>
 <main id="main-content">
   <section class="kpis" aria-label="Pilot metrics">
-    <div class="kpi"><strong>${results.length}</strong><span>Verified public documents</span></div>
+    <div class="kpi"><strong>${results.length}</strong><span>${totalFailed > 0 ? 'Public documents audited (review flagged items)' : 'Verified public documents'}</span></div>
     <div class="kpi"><strong>${totalFailed} Failed</strong><span>veraPDF PDF/UA-2 checks (${totalPassed.toLocaleString()} passed)</span></div>
     ${totalOrigFailed > 0 ? `<div class="kpi"><strong>${totalOrigFailed.toLocaleString()} &rarr; ${totalFailed}</strong><span>Baseline PDF/UA failures resolved</span></div>` : ''}
   </section>
@@ -149,12 +161,15 @@ function buildOrganizationShowcasePortal(opts = {}) {
           (r) => `<tr data-q="${escHtml(`${r.title || r.id} ${r.category || ''}`.toLowerCase())}" data-cat="${escHtml(String(r.category || '').toLowerCase())}">
         <td><strong>${escHtml(r.title || r.id)}</strong>${r.category ? `<br><span style="color:#475569;font-size:0.82rem">${escHtml(r.category)}</span>` : ''}</td>
         <td><span class="pill fail">${r.origFailedChecks != null ? `${Number(r.origFailedChecks).toLocaleString()} fails` : 'Original'}</span></td>
-        <td><span class="pill pass">${Number(r.newFailedChecks || 0)} failed / ${Number(r.newPassedChecks || 0).toLocaleString()} passed</span></td>
+        <td><span class="pill ${Number(r.newFailedChecks || 0) > 0 ? 'fail' : 'pass'}">${Number(r.newFailedChecks || 0)} failed / ${Number(r.newPassedChecks || 0).toLocaleString()} passed</span></td>
         <td class="links">
           ${r.relHtml ? `<a href="${escHtml(r.relHtml)}">HTML</a>` : ''}
           ${r.relPdf ? `<a href="${escHtml(r.relPdf)}">PDF/UA-2</a>` : ''}
+          ${r.relLargePrint ? `<a href="${escHtml(r.relLargePrint)}">Large Print</a>` : ''}
           ${r.relBrf ? `<a href="${escHtml(r.relBrf)}" download>Braille (.brf)</a>` : ''}
           ${r.relEpub ? `<a href="${escHtml(r.relEpub)}" download>EPUB 3</a>` : ''}
+          ${r.relDocx ? `<a href="${escHtml(r.relDocx)}" download>Word (.docx)</a>` : ''}
+          ${r.relMarkdown ? `<a href="${escHtml(r.relMarkdown)}" download>Markdown</a>` : ''}
           ${r.relAudio ? `<a href="${escHtml(r.relAudio)}" target="_blank" rel="noopener">Audio (MP3)</a>` : ''}
           ${r.relReport ? `<a href="${escHtml(r.relReport)}">Report</a>` : ''}
           <a href="BEFORE_AFTER_DEMO.html?doc=${encodeURIComponent(String(r.id || ''))}">Side-by-Side</a>
@@ -292,6 +307,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
     <iframe id="rightFrame" title="Remediated accessible document preview"></iframe>
   </div>
 </main>
+<script id="showcase-data" type="application/json">${escapeJsonForHtmlScript(summary)}</script>
 <script>
 function safeSrc(raw) {
   var s = String(raw || '').trim();
@@ -300,7 +316,21 @@ function safeSrc(raw) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(s) || s.indexOf('//') === 0 || /(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)/.test(s)) return 'about:blank';
   return s;
 }
-fetch('showcase_summary.json').then(function (r) { return r.json(); }).then(function (d) {
+function loadShowcaseSummary() {
+  var inlineEl = document.getElementById('showcase-data');
+  var fallback = null;
+  if (inlineEl && inlineEl.textContent) {
+    try { fallback = JSON.parse(inlineEl.textContent, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
+  }
+  return fetch('showcase_summary.json').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).catch(function () {
+    if (fallback) return fallback;
+    throw new Error('Could not load showcase_summary.json');
+  });
+}
+loadShowcaseSummary().then(function (d) {
   var docs = d.results || [];
   var sel = document.getElementById('docSel');
   var btnHtml = document.getElementById('modeHtml');
@@ -343,6 +373,9 @@ fetch('showcase_summary.json').then(function (r) { return r.json(); }).then(func
   btnSr.addEventListener('click', function () { setMode('sr'); });
   sel.addEventListener('change', function () { show(sel.value); });
   show(new URLSearchParams(location.search).get('doc'));
+}).catch(function () {
+  var st = document.getElementById('status');
+  if (st) st.textContent = 'Unable to load document catalog.';
 });
 </script>
 </body>

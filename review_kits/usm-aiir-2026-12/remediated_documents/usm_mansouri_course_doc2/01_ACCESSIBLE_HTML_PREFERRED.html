@@ -33,6 +33,15 @@
 
   .table-wrap, pre, .eq-block, .math-block, figure { overflow-x: auto; max-width: 100%; }
   img, svg { max-width: 100%; height: auto; }
+/* wave13-target-reflow */
+nav li, .toc li, ol li, ul li { margin: 8px 0; }
+nav a, .toc a, .footnotes a, .references a, sup a, a[href^="#"] { display: inline-block; min-width: 24px; min-height: 24px; padding: 4px 3px; line-height: 1.5; }
+body, main, section, article, p, li, code, pre { overflow-wrap: anywhere; max-width: 100%; }
+.math-block, .equation, pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 480px) {
+  math { font-size: 0.65em; }
+  pre, code { white-space: pre-wrap; word-break: break-word; }
+}
 </style>
 </head>
 <body>
@@ -106,7 +115,7 @@
     <div class="eq-block" tabindex="0"><span class="eq-display" role="math" aria-label="T of n equals n squared plus 5 n plus 25" data-allo-latex="T(n) = n^2 + 5n + 25" data-allo-spoken="T of n equals n squared plus 5 n plus 25"><math display="block" class="tml-display" style="display:block math;" aria-label="T of n equals n squared plus 5 n plus 25" alttext="T of n equals n squared plus 5 n plus 25"><mrow><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><msup><mi>n</mi><mn>2</mn></msup><mo>+</mo><mn>5</mn><mi>n</mi><mo>+</mo><mn>25</mn></mrow></math></span></div>
     <p>As <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> becomes large, the <span class="eq-inline" role="math" aria-label="n squared" data-allo-latex="n^2" data-allo-spoken="n squared"><math aria-label="n squared" alttext="n squared"><msup><mi>n</mi><mn>2</mn></msup></math></span> term dominates both the linear term <span class="eq-inline" role="math" aria-label="5 n" data-allo-latex="5n" data-allo-spoken="5 n"><math aria-label="5 n" alttext="5 n"><mrow><mn>5</mn><mi>n</mi></mrow></math></span> and the constant term <span class="eq-inline" role="math" aria-label="25" data-allo-latex="25" data-allo-spoken="25"><math aria-label="25" alttext="25"><mn>25</mn></math></span>, so we write <span class="eq-inline" role="math" aria-label="T of n equals O of open paren n squared close paren" data-allo-latex="T(n) = O(n^2)" data-allo-spoken="T of n equals O of open paren n squared close paren"><math aria-label="T of n equals O of open paren n squared close paren" alttext="T of n equals O of open paren n squared close paren"><mrow><mi>T</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>=</mo><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
 
-    <div class="table-wrap" tabindex="0">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1">
       <table id="tab-bigo-symbols">
         <caption><strong>Table 1.</strong> Big-O Notation Symbols and Formal Meaning (Slides 18–19).</caption>
         <thead>
@@ -161,7 +170,7 @@
 
     <h3>Binary Search Complexity Derivation (Slides 28–31)</h3>
     <p>When searching a sorted array of size <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span>, binary search halves the remaining search space on each iteration:</p>
-    <div class="table-wrap" tabindex="0">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 2">
       <table id="tab-binary-search">
         <caption><strong>Table 2.</strong> Remaining Search Space per Iteration of Binary Search (Slides 29–31).</caption>
         <thead>
@@ -189,7 +198,7 @@
     <p>Checking whether all elements in an array of length <span class="eq-inline" role="math" aria-label="n" data-allo-latex="n" data-allo-spoken="n"><math aria-label="n" alttext="n"><mi>n</mi></math></span> are unique by comparing each element with every subsequent element performs <span class="eq-inline" role="math" aria-label="open paren n minus 1 close paren plus open paren n minus 2 close paren plus dot dot dot plus 1 equals n times open paren n minus 1 close paren over 2" data-allo-latex="(n - 1) + (n - 2) + \dots + 1 = \frac{n(n - 1)}{2}" data-allo-spoken="open paren n minus 1 close paren plus open paren n minus 2 close paren plus dot dot dot plus 1 equals n times open paren n minus 1 close paren over 2"><math aria-label="open paren n minus 1 close paren plus open paren n minus 2 close paren plus dot dot dot plus 1 equals n times open paren n minus 1 close paren over 2" alttext="open paren n minus 1 close paren plus open paren n minus 2 close paren plus dot dot dot plus 1 equals n times open paren n minus 1 close paren over 2"><mrow><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow><mo>+</mo><mi>⋯</mi><mo>+</mo><mn>1</mn><mo>=</mo><mfrac><mrow><mi>n</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow><mn>2</mn></mfrac></mrow></math></span> comparisons, which is <span class="eq-inline" role="math" aria-label="O of open paren N squared close paren" data-allo-latex="O(N^2)" data-allo-spoken="O of open paren N squared close paren"><math aria-label="O of open paren N squared close paren" alttext="O of open paren N squared close paren"><mrow><mi>O</mi><mrow><mo fence="true" form="prefix" stretchy="false">(</mo><msup><mi>N</mi><mn class="tml-med-pad">2</mn></msup><mo fence="true" form="postfix" stretchy="false">)</mo></mrow></mrow></math></span>.</p>
 
     <h3>Estimating Big-O from Java Loop Patterns (Slides 34–35)</h3>
-    <div class="table-wrap" tabindex="0">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 3">
       <table id="tab-loop-patterns">
         <caption><strong>Table 3.</strong> Standard Java Loop Patterns and Their Big-O Time Complexities (Slides 34–35).</caption>
         <thead>

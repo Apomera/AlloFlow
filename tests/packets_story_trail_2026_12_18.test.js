@@ -32,13 +32,17 @@ function playCompleteRun(apiMount, ctrl) {
     }
     const promptText = apiMount.querySelector('.st-prompt').textContent;
     const maskedEl = apiMount.querySelector('.st-masked-word');
+    const trainBoxEl = apiMount.querySelector('[data-st-sound-box="train"]');
+    const maskedText = maskedEl
+      ? maskedEl.textContent
+      : (trainBoxEl ? [...trainBoxEl.querySelectorAll('[data-st-phoneme-tile]')].map((b) => b.textContent).join(' \u00b7 ') : '');
     const crateEl = apiMount.querySelector('.st-crate-card');
     const allTrials = run.scenes.flatMap((s) => s.trials);
-    const matchTrial = allTrials.find((t) => (maskedEl ? t.masked === maskedEl.textContent : !t.masked)
+    const matchTrial = allTrials.find((t) => (maskedText ? t.masked === maskedText : !t.masked)
       && (crateEl ? (t.scene === 'crates' && t.word === crateEl.textContent) : t.scene !== 'crates')
       && promptText.includes(t.prompt))
-      || allTrials.find((t) => maskedEl && t.masked === maskedEl.textContent && promptText.includes(t.prompt))
-      || (maskedEl && allTrials.find((t) => t.masked === maskedEl.textContent))
+      || allTrials.find((t) => maskedText && t.masked === maskedText && promptText.includes(t.prompt))
+      || (maskedText && allTrials.find((t) => t.masked === maskedText))
       || (crateEl && allTrials.find((t) => t.scene === 'crates' && t.word === crateEl.textContent))
       || allTrials.find((t) => promptText.includes(t.prompt))
       || t0;
@@ -503,7 +507,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     const mount = window.document.getElementById('st-app');
     expect(mount.querySelector('[data-st-udl="readAloud"]').getAttribute('aria-pressed')).toBe('false');
-    expect(trailEngine.speakOfflineText(window, 'hello')).toBe(false); // graceful no-op without speechSynthesis
+    expect(mount.querySelector('[data-st-udl="readAloud"]').textContent).toBe('Kokoro voice');
+    expect(trailEngine.speakOfflineText(window, 'hello')).toBe(false); // graceful no-op without voice bank
 
     // Journal collection summary
     mount.querySelector('[data-st-action="toggle-journal"]').click();
@@ -514,16 +519,23 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     window.document.querySelector('[data-st-preset="blends"]').click();
     expect(window.document.getElementById('st-teacher-status').textContent).toContain('Consonant Blends');
 
-    // Read Aloud speaks trial.prompt (never target word verbatim)
-    const spoken = [];
-    window.SpeechSynthesisUtterance = function (txt) { this.text = txt; this.rate = 1; };
-    window.speechSynthesis = { cancel: () => {}, speak: (u) => { spoken.push(u.text); } };
+    // Pre-recorded Kokoro voice plays clue word (never target word verbatim)
+    const played = [];
+    const makeUri = (tag) => 'data:audio/webm;base64,' + Buffer.from(tag).toString('base64');
+    const mockWords = {};
+    trailEngine.DEFAULT_PHONICS_WORDS.concat(['plan', 'clap', 'flip', 'slip', 'stop', 'step', 'frog', 'drum', 'cat', 'hat', 'map', 'chip', 'chat', 'shin', 'chin', 'ship', 'shop', 'chop', 'shut']).forEach((w) => { mockWords[w] = makeUri('word:' + w); });
+    const mockCues = {};
+    ['fb_amazing', 'fb_great_job', 'fb_nice', 'fb_way_to_go', 'fb_you_got_it', 'fb_keep_going', 'fb_try_again', 'fb_listen_again', 'di_model_intro', 'di_spelling_listen', 'di_vocab_context', 'di_math_model'].forEach((k) => { mockCues[k] = makeUri('cue:' + k); });
+    window.AlloPacketStoryTrailVoices = { version: 1, engine: 'Kokoro-82M', voice: 'af_heart', words: mockWords, phonemes: { sh: makeUri('ph:sh'), ch: makeUri('ph:ch'), i: makeUri('ph:i'), p: makeUri('ph:p'), n: makeUri('ph:n') }, cues: mockCues };
+    window.Audio = function (src) { this.src = src; this.pause = () => {}; this.addEventListener = () => {}; this.play = () => { played.push(src); return Promise.resolve(); }; };
     mount.querySelector('[data-st-action="start-trail"]').click();
     mount.querySelector('[data-st-udl="readAloud"]').click();
     expect(mount.querySelector('[data-st-udl="readAloud"]').getAttribute('aria-pressed')).toBe('true');
-    const promptTxt = mount.querySelector('.st-prompt').textContent;
-    mount.querySelector('[data-st-read-clue="1"]').click();
-    expect(spoken).toEqual([promptTxt]);
+    expect(played).toContain(mockCues.fb_keep_going);
+    const clueBtn = mount.querySelector('[data-st-read-clue="1"]');
+    expect(clueBtn).toBeTruthy();
+    clueBtn.click();
+    expect(played.length).toBeGreaterThanOrEqual(2);
 
     // Walk through Stop 1 -> Interlude -> Stop 2 -> Interlude -> Stop 3
     let interludesSeen = 0;
@@ -604,15 +616,26 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(ctrl.getCurrentRun().reward.id).toBe(secondWishId);
     expect(ctrl.getWorksheetHtml()).toContain(ctrl.getCurrentRun().reward.name);
 
-    // 2. Plaque Read Aloud & reversible Move to Storage / Restore
-    const spoken = [];
-    window.SpeechSynthesisUtterance = function (txt) { this.text = txt; this.rate = 1; };
-    window.speechSynthesis = { cancel: () => {}, speak: (u) => { spoken.push(u.text); } };
-    host.querySelector('[data-st-udl="readAloud"]').click();
+    // 2. Plaque Kokoro word playback & reversible Move to Storage / Restore
+    const played = [];
+    const makeUri = (tag) => 'data:audio/webm;base64,' + Buffer.from(tag).toString('base64');
+    window.AlloPacketStoryTrailVoices = {
+      version: 1, engine: 'Kokoro-82M', voice: 'af_heart',
+      words: { ship: makeUri('word:ship'), chip: makeUri('word:chip') },
+      phonemes: { sh: makeUri('ph:sh') },
+      cues: { fb_keep_going: makeUri('cue:fb_keep_going') }
+    };
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
+      this.play = () => { played.push(src); return Promise.resolve(); };
+    };
     host.querySelector('[data-st-zone="workbench"]').dispatchEvent(new window.Event('click'));
-    host.querySelector('[data-st-read-plaque="1"]').click();
-    expect(spoken[0]).toContain('Brass Reading Lamp');
-    expect(spoken[0]).toContain('ship, chip');
+    const plaqueBtn = host.querySelector('[data-st-read-plaque="1"]');
+    expect(plaqueBtn).toBeTruthy();
+    plaqueBtn.click();
+    expect(played[0]).toBe(makeUri('word:ship'));
 
     host.querySelector('[data-st-remove-zone="workbench"]').click();
     const afterRemove = ctrl.getCottageState();
@@ -687,16 +710,27 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     // Interactive companion greeting & visitor portrait
     const mount = window.document.getElementById('st-app');
     expect(mount.querySelector('.st-visitor-row [data-st-visitor-svg]')).toBeTruthy();
-    const spoken = [];
-    window.SpeechSynthesisUtterance = function (txt) { this.text = txt; this.rate = 1; };
-    window.speechSynthesis = { cancel: () => {}, speak: (u) => { spoken.push(u.text); } };
+    const played = [];
+    const makeUri = (tag) => 'data:audio/webm;base64,' + Buffer.from(tag).toString('base64');
+    window.AlloPacketStoryTrailVoices = {
+      version: 1, engine: 'Kokoro-82M', voice: 'af_heart',
+      words: { ship: makeUri('word:ship') },
+      phonemes: { sh: makeUri('ph:sh') },
+      cues: {
+        fb_keep_going: makeUri('cue:fb_keep_going'),
+        di_model_intro: makeUri('cue:di_model_intro'),
+        fb_nice: makeUri('cue:fb_nice'),
+        fb_way_to_go: makeUri('cue:fb_way_to_go')
+      }
+    };
+    window.Audio = function (src) { this.src = src; this.pause = () => {}; this.addEventListener = () => {}; this.play = () => { played.push(src); return Promise.resolve(); }; };
     mount.querySelector('[data-st-udl="readAloud"]').click();
     mount.querySelector('[data-st-companion-greet="1"]').click();
     const q1 = mount.querySelector('[data-st-companion-quip="1"]').textContent;
     mount.querySelector('[data-st-companion-greet="1"]').click();
     const q2 = mount.querySelector('[data-st-companion-quip="1"]').textContent;
     expect(q1).not.toBe(q2);
-    expect(spoken.length).toBe(2);
+    expect(played.length).toBe(3);
 
     // End-of-errand summary + 1-click campfire firm-up next run
     const sHost = window.document.createElement('div');
@@ -941,5 +975,528 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(css).toContain('data-st-reduced-motion="1"');
     expect(css).toContain('data-st-calm="1"');
     expect(css).toContain('prefers-reduced-motion: reduce');
+  });
+
+  it('M15: replaces browser TTS with pre-recorded Kokoro-82M voices, adds media-src CSP, and keeps clues leak-free', () => {
+    const html = read('packets-story-trail.html');
+    expect(html).toContain('media-src data: blob:;');
+    expect(html).toContain("connect-src 'none'");
+    expect(html).not.toContain('src="packets_story_trail_kokoro_bank.js"');
+    expect(html).toContain('packets_story_trail_kokoro_bank.js'); // disclosed accurately in proof panel
+    expect(html).toContain('Keyboard:');
+
+    const engineSrc = read('packets_story_trail.js');
+    expect(engineSrc).not.toMatch(/speechSynthesis|SpeechSynthesisUtterance/);
+
+    const siteBuild = read('dev-tools/build_packets_site.cjs');
+    expect(siteBuild).toContain('packets_story_trail_kokoro_bank.js');
+
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    expect(kokoroBank.engine).toBe('Kokoro-82M');
+    expect(kokoroBank.voice).toBe('af_heart');
+    const audioRe = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm)(?:;[a-z0-9.=+-]+)?;base64,[A-Za-z0-9+/=]+$/i;
+    expect(Object.keys(kokoroBank.words).length).toBeGreaterThanOrEqual(136);
+    ['ship', 'chip', 'chin', 'shin', 'basket', 'magnet', 'habitat', 'evaporate'].forEach((w) => {
+      expect(kokoroBank.words[w], 'missing word ' + w).toMatch(audioRe);
+    });
+    ['sh', 'ch', 'th', 'a', 'e', 'i', 'o', 'u'].forEach((p) => {
+      expect(kokoroBank.phonemes[p], 'missing phoneme ' + p).toMatch(audioRe);
+    });
+    ['fb_amazing', 'fb_keep_going', 'fb_try_again', 'fb_listen_again', 'di_spelling_listen', 'di_vocab_context', 'di_math_model'].forEach((c) => {
+      expect(kokoroBank.cues[c], 'missing cue ' + c).toMatch(audioRe);
+    });
+
+    const dom = new JSDOM('<!doctype html><html><body><div id="m15"></div></body></html>', { runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    const played = [];
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = () => {};
+      this.play = () => { played.push(src); return Promise.resolve(); };
+    };
+    window.eval(engineSrc);
+
+    const host = window.document.getElementById('m15');
+    const ctrl = window.AlloPacketStoryTrail.mountStoryTrail(host, {
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chip', 'chin', 'shin'], seed: 'kokoro-m15' }
+    });
+    ctrl.startTrail();
+
+    // Brook clue audio plays clueWord (never target word!)
+    const firstTrial = ctrl.getCurrentRun().scenes[0].trials[0];
+    expect(firstTrial.clueWord).toBeTruthy();
+    expect(firstTrial.clueWord).not.toBe(firstTrial.target);
+    const clueBtn = host.querySelector('[data-st-read-clue="1"]');
+    expect(clueBtn.textContent).toContain(firstTrial.clueWord);
+    clueBtn.click();
+    expect(played[0]).toBe(kokoroBank.words[firstTrial.clueWord]);
+    expect(played[0]).not.toBe(kokoroBank.words[firstTrial.target]);
+
+    // Solving reveals clickable Elkonin phoneme tiles + Hear word button
+    const rightBtn = [...host.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === firstTrial.target);
+    rightBtn.click();
+    const hearSolved = host.querySelector('[data-st-post-decode="1"] [data-st-audio="1"]');
+    expect(hearSolved).toBeTruthy();
+    hearSolved.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.words[firstTrial.target]);
+
+    const tile = host.querySelector('[data-st-phoneme-tile]');
+    expect(tile).toBeTruthy();
+    const g = tile.getAttribute('data-st-phoneme-tile');
+    tile.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.phonemes[g]);
+
+    // Standalone HTML embeds subset of Kokoro voice bank when loaded on window
+    const standalone = window.AlloPacketStoryTrail.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: ['ship', 'chip'], seed: 'st-standalone' });
+    expect(standalone).toContain('window.AlloPacketStoryTrailVoices=');
+    expect(standalone).toContain('media-src data:;');
+  });
+
+  it('M16: covers 100% of phonemes across 136 words, adds blend wave, fixes solved-card layout, enriches SVGs, and adds audio hotkeys + teacher coverage note', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    expect(Object.keys(kokoroBank.cues).length).toBe(27);
+    ['fb_excellent', 'fb_perfect', 'fb_super', 'fb_terrific', 'fb_wow', 'fb_almost', 'fb_try_again_listen', 'inst_blending'].forEach((ck) => {
+      expect(kokoroBank.cues[ck], 'missing cue ' + ck).toBeTruthy();
+    });
+
+    const engineSrc = read('packets_story_trail.js');
+    const diSrc = read('packets_di_example_builder.js');
+    const dom = new JSDOM(read('packets-story-trail.html'), { runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    const played = [];
+    const audioInstances = [];
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
+      this.play = () => { played.push(src); return Promise.resolve(); };
+      audioInstances.push(this);
+    };
+    window.eval(diSrc);
+    window.eval(engineSrc);
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+
+    // 100% phoneme clip resolution across ALL 136 bank words (including liquid/qu and weather/ea)
+    const api = window.AlloPacketStoryTrail;
+    const liquidSteps = api.lookupKokoroPhonemeSteps(window, 'liquid');
+    expect(liquidSteps.some((s) => s.grapheme === 'qu')).toBe(true);
+    expect(liquidSteps.filter((s) => s.grapheme === 'qu').length).toBe(2); // k + w
+    expect(api.resolvePhonemeClips(kokoroBank, 'ea', 'weather')).toEqual([kokoroBank.phonemes.e]);
+    expect(api.resolvePhonemeClips(kokoroBank, 'ea', 'leaf')).toEqual([kokoroBank.phonemes.ee]);
+    Object.keys(kokoroBank.words).forEach((w) => {
+      expect(api.lookupKokoroPhonemes(window, w).length, 'zero phonemes for ' + w).toBeGreaterThan(0);
+    });
+
+    // Teacher coverage indicator updates cleanly when bank is loaded
+    window.dispatchEvent(new window.Event('st:voices-loaded'));
+    expect(window.document.getElementById('st-words-count').textContent).toContain('Kokoro audio: 8/8 ready');
+
+    // Train stop uses interactive clickable sound tiles + synchronized Blend wave + keyboard hotkeys
+    const tHost = window.document.createElement('div');
+    window.document.body.appendChild(tHost);
+    const tCtrl = api.mountStoryTrail(tHost, {
+      initialConfig: { subject: 'phonics', stop1: 'train', stop2: 'crates', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm16-train' }
+    });
+    tCtrl.startTrail();
+    expect(tHost.querySelector('[data-st-sound-box="train"]')).toBeTruthy();
+    expect(tHost.querySelectorAll('.st-map-sep').length).toBe(3);
+
+    // Hotkey 'h' triggers Hear each sound
+    const countBeforeH = played.length;
+    tHost.querySelector('.st-shell').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'h', bubbles: true }));
+    expect(played.length).toBeGreaterThan(countBeforeH);
+
+    // Clicking Blend sounds highlights first tile synchronously
+    const blendBtn = tHost.querySelector('[data-st-blend-seq="1"]');
+    expect(blendBtn).toBeTruthy();
+    blendBtn.click();
+    const tiles = [...tHost.querySelectorAll('[data-st-phoneme-tile]')];
+    expect(tiles[0].classList.contains('st-audio-playing')).toBe(true);
+
+    // Solved card places title+charm in .st-reward-head and buttons in .st-reward-actions
+    const tr0 = tCtrl.getCurrentRun().scenes[0].trials[0];
+    [...tHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr0.target).click();
+    const rCard = tHost.querySelector('[data-st-post-decode="1"]');
+    expect(rCard.querySelector('.st-reward-head .st-charm-svg')).toBeTruthy();
+    expect(rCard.querySelector('.st-reward-actions [data-st-audio="1"]')).toBeTruthy();
+    expect(rCard.querySelector('.st-reward-actions [data-st-action="next-trial"]')).toBeTruthy();
+
+    // Richer SVG scene details (lantern campfire, crates harbor water, train car windows, cottage charms)
+    const doc = window.document;
+    expect(api.buildSceneBackdropSvg(doc, 'lantern', null, { solved: 1, total: 2 }).querySelector('[data-st-scene-detail="campfire"]')).toBeTruthy();
+    expect(api.buildSceneBackdropSvg(doc, 'crates', null, { solved: 1, total: 4 }).querySelector('[data-st-scene-detail="water"]')).toBeTruthy();
+    expect(api.buildCharmSvg(doc, 'home', 32).querySelector('polygon')).toBeTruthy();
+    expect(api.buildCharmSvg(doc, 'tile', 32).querySelector('path')).toBeTruthy();
+  });
+
+  it('M17: prevents vocab train audio spoiler, enables phonics lantern dictation, makes Word Wall & Craft Album interactive, and enriches room art', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const dom = new JSDOM('<!doctype html><html><body><div id="v17"></div><div id="p17"></div><div id="c17"></div></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    const played = [];
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = () => {};
+      this.play = () => { played.push(src); return Promise.resolve(); };
+    };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Vocab train must NEVER render Hear word (target spoiler!) — only Hear direction (di_vocab_context)
+    const vHost = window.document.getElementById('v17');
+    const vCtrl = api.mountStoryTrail(vHost, {
+      initialConfig: { subject: 'vocab', stop1: 'train', stop2: 'garden', words: api.DEFAULT_VOCAB_ENTRIES, seed: 'm17-vocab' }
+    });
+    vCtrl.startTrail();
+    expect(vHost.querySelector('[data-st-audio="1"]')).toBeNull();
+    const dirBtn = vHost.querySelector('[data-st-read-clue="1"]');
+    expect(dirBtn).toBeTruthy();
+    dirBtn.click();
+    expect(played[0]).toBe(kokoroBank.cues.di_vocab_context);
+
+    // 2. Phonics lantern enables Hear word (orthographic dictation while ___ hides missing letters) + Hear direction
+    const pHost = window.document.getElementById('p17');
+    const pCtrl = api.mountStoryTrail(pHost, {
+      initialConfig: { subject: 'phonics', stop1: 'brook', stop2: 'crates', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm17-lantern' }
+    });
+    pCtrl.startTrail();
+    let guard = 0;
+    while (guard < 40 && !(pHost.querySelector('.st-scene-head h2') && pHost.querySelector('.st-scene-head h2').textContent.includes('Lantern Signpost'))) {
+      guard += 1;
+      const enterStop = pHost.querySelector('[data-st-action="enter-stop"]');
+      if (enterStop) { enterStop.click(); continue; }
+      const nextBtn = pHost.querySelector('[data-st-action="next-trial"]');
+      if (nextBtn) { nextBtn.click(); continue; }
+      const choices = [...pHost.querySelectorAll('[data-st-choice]')];
+      const run = pCtrl.getCurrentRun();
+      const idxScene = pHost.querySelector('.st-scene-head h2').textContent.includes('Brook') ? 0 : 1;
+      const crateEl = pHost.querySelector('.st-crate-card');
+      const promptTxt = pHost.querySelector('.st-prompt').textContent;
+      const tr = run.scenes[idxScene].trials.find((t) => (crateEl ? t.word === crateEl.textContent : promptTxt.includes(t.prompt)));
+      choices.find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+    }
+    const lanternTrial = pCtrl.getCurrentRun().scenes[2].trials[0];
+    const lWordBtn = pHost.querySelector('[data-st-audio="1"]');
+    const lDirBtn = pHost.querySelector('[data-st-read-clue="1"]');
+    expect(lWordBtn).toBeTruthy();
+    expect(lDirBtn).toBeTruthy();
+    lWordBtn.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.words[lanternTrial.word]);
+    lDirBtn.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.cues.di_spelling_listen);
+
+    // 3. Interactive talking Cottage Word Wall & Craft Album jump-to-room
+    api.saveCottageState(window, {
+      placed: { workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['ship', 'chip', 'chin', 'shin'], title: 'Digraphs', seed: 's1', day: 1 } },
+      unlockedIds: ['brass-lamp'],
+      day: 2,
+      log: [{ day: 1, date: '2026-12-18', title: 'Digraphs', subject: 'phonics', firstTryPct: 100, itemName: 'Brass Reading Lamp', seed: 's1' }]
+    });
+    const cHost = window.document.getElementById('c17');
+    api.mountStoryTrail(cHost, { initialConfig: { subject: 'phonics', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm17-cot' } });
+
+    cHost.querySelector('[data-st-action="toggle-journal"]').click();
+    const wallBtn = cHost.querySelector('[data-st-wall-word="ship"]');
+    expect(wallBtn).toBeTruthy();
+    wallBtn.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.words.ship);
+
+    cHost.querySelector('[data-st-action="toggle-album"]').click();
+    expect(cHost.querySelector('.st-album-charm-locked')).toBeTruthy();
+    const jumpBtn = cHost.querySelector('[data-st-album-jump="brass-lamp"]');
+    expect(jumpBtn).toBeTruthy();
+    jumpBtn.click();
+    expect(cHost.querySelector('[data-st-album="1"]')).toBeNull();
+    expect(cHost.querySelector('[data-st-plaque="workbench"]')).toBeTruthy();
+
+    // 4. Enriched Cottage & Porch SVG details
+    const doc = window.document;
+    const cot = api.buildCottageSvg(doc, null, {}, '', {}, 'parchment');
+    expect(cot.querySelector('[data-st-art="wall-clock"]')).toBeTruthy();
+    expect(cot.querySelector('[data-st-art="welcome-mat"]')).toBeTruthy();
+    const porch = api.buildPorchSvg(doc, null, {}, '', {});
+    expect(porch.querySelector('[data-st-art="gable-window"]')).toBeTruthy();
+    expect(porch.querySelector('[data-st-art="welcome-mat"]')).toBeTruthy();
+  });
+
+  it('M18: auto-loads Kokoro voices on standalone export, stops audio on transitions, and enriches Observatory art', async () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    let paused = 0;
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => { paused += 1; };
+      this.addEventListener = () => {};
+      this.play = () => Promise.resolve();
+    };
+    let capturedHtml = '';
+    let ensureCalled = 0;
+    window.Blob = class { constructor(parts) { capturedHtml = parts.join(''); } };
+    window.URL.createObjectURL = () => 'blob:mock';
+    window.URL.revokeObjectURL = () => {};
+    window.HTMLAnchorElement.prototype.click = () => {};
+
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+    const origEnsure = api.ensureKokoroVoices;
+    api.ensureKokoroVoices = () => {
+      ensureCalled += 1;
+      window.AlloPacketStoryTrailVoices = kokoroBank;
+      return Promise.resolve(kokoroBank);
+    };
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+
+    // Standalone export auto-loads Kokoro bank even before user toggles Kokoro voice
+    window.document.getElementById('st-export-student-html').click();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(ensureCalled).toBe(1);
+    expect(capturedHtml).toContain('window.AlloPacketStoryTrailVoices=');
+    expect(window.document.getElementById('st-teacher-status').textContent).toContain('with embedded Kokoro voices');
+
+    // Stopping audio on navigation transitions (Back to Cottage)
+    api.ensureKokoroVoices = origEnsure;
+    const mount = window.document.getElementById('st-app');
+    mount.querySelector('[data-st-action="start-trail"]').click();
+    const audioBtn = mount.querySelector('[data-st-read-clue="1"], [data-st-audio="1"]');
+    audioBtn.click();
+    const pausedBefore = paused;
+    [...mount.querySelectorAll('button')].find((b) => b.textContent === 'Back to Cottage').click();
+    expect(paused).toBeGreaterThan(pausedBefore);
+
+    // Enriched Observatory SVG art (crescent/stars + attic hatch) clear of zones
+    const obs = api.buildObservatorySvg(window.document, null, {}, '', {}, 'parchment');
+    expect(obs.querySelector('[data-st-art="attic-stars"]')).toBeTruthy();
+    expect(obs.querySelector('[data-st-art="attic-hatch"]')).toBeTruthy();
+  });
+
+  it('M19: expands Kokoro bank to 359 words, adds storybook recap, badges, native progress bar, and tap-to-count math dots', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    expect(Object.keys(kokoroBank.words).length).toBeGreaterThanOrEqual(350);
+    ['rain', 'boat', 'moon', 'star', 'cloud', 'storm', 'adapt', 'shelter', 'observe', 'survive', 'predict', 'compare', 'evidence', 'evaluate'].forEach((w) => {
+      expect(kokoroBank.words[w], 'missing expanded word ' + w).toBeTruthy();
+    });
+
+    const dom = new JSDOM('<!doctype html><html><body><div id="m19"></div><div id="c19"></div></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Tap-to-count concrete dots on math retry (+ ten-frames & * arrays); division retry stays empty trays
+    const mHost = window.document.getElementById('m19');
+    const mCtrl = api.mountStoryTrail(mHost, {
+      initialConfig: { subject: 'math', stop1: 'brook', stop2: 'garden', words: ['6 + 4', '7 + 3', '8 + 2', '5 + 5'], seed: 'm19-math' }
+    });
+    mCtrl.startTrail();
+    const first = mCtrl.getCurrentRun().scenes[0].trials[0];
+    [...mHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') !== first.target).click();
+    const dots = [...mHost.querySelectorAll('[data-st-math-dot="1"]')];
+    expect(dots.length).toBeGreaterThan(0);
+    dots[0].dispatchEvent(new window.Event('click'));
+    dots[1].dispatchEvent(new window.Event('click'));
+    expect(mHost.querySelector('[data-st-math-counter="1"]').textContent).toBe('Counted: 2');
+
+    // Division retry keeps trays empty (zero quotient leakage)
+    const divSvg = api.buildMathVisualSvg(window.document, '12 / 3', 'retry', { onDotClick: () => {} });
+    expect(divSvg.querySelectorAll('[data-st-math-dot="1"]').length).toBe(0);
+
+    // 2. Native <progress> room bar + badges shelf + earned badges + deterministic storybook recap
+    const sampleState = {
+      placed: {
+        workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['ship'], title: 'T1', seed: 's1', day: 1 },
+        bookshelf: { itemId: 'story-shelf', zone: 'bookshelf', words: ['chip'], title: 'T2', seed: 's2', day: 2 },
+        rug: { itemId: 'patchwork-rug', zone: 'rug', words: ['chin'], title: 'T3', seed: 's3', day: 3 }
+      },
+      unlockedIds: ['brass-lamp', 'story-shelf', 'patchwork-rug'],
+      day: 4,
+      log: [
+        { day: 1, date: '2026-12-16', title: 'T1', subject: 'phonics', firstTryPct: 100, itemName: 'Brass Reading Lamp', seed: 's1' },
+        { day: 2, date: '2026-12-17', title: 'T2', subject: 'phonics', firstTryPct: 100, itemName: 'Storybook Shelf', seed: 's2' },
+        { day: 3, date: '2026-12-18', title: 'T3', subject: 'phonics', firstTryPct: 100, itemName: 'Patchwork Hearth Rug', seed: 's3' }
+      ]
+    };
+    const earned = api.getEarnedStoryBadges(sampleState).map((b) => b.id);
+    expect(earned).toContain('first-hearth');
+    expect(earned).toContain('porch-builder');
+    expect(earned).toContain('story-keeper');
+
+    api.saveCottageState(window, sampleState);
+    const cHost = window.document.getElementById('c19');
+    const cCtrl = api.mountStoryTrail(cHost, { initialConfig: { subject: 'phonics', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm19-cot' } });
+    const prog = cHost.querySelector('[data-st-room-progress="1"] progress');
+    expect(prog).toBeTruthy();
+    expect(prog.value).toBe(3);
+    expect(cHost.querySelector('[data-st-room-progress="1"]').textContent).toContain('3 more total to unlock Observatory');
+    cHost.querySelector('[data-st-action="toggle-album"]').click();
+    expect(cHost.querySelector('[data-st-badge-earned="porch-builder"]')).toBeTruthy();
+
+    const recap = api.buildErrandStoryRecap({ firstTryCount: 7, totalCount: 8, missedWords: ['chin'] }, cCtrl.getCurrentRun(), sampleState);
+    expect(recap).toContain('7 of 8 on the first try');
+    expect(recap).toContain('chin');
+    expect(recap).toContain(cCtrl.getCurrentRun().reward.name);
+  });
+
+  it('M20: detects vowel-team and r-controlled sort bins, removes fallback spelling giveaway, adds presets & postcard badges', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    const played = [];
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = () => {};
+      this.play = () => { played.push(src); return Promise.resolve(); };
+    };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    // Vowel-team preset & Science-of-Reading crate bins + non-giveaway fallback clue
+    window.document.querySelector('[data-st-preset="vowelTeams"]').click();
+    expect(window.document.getElementById('st-words-count').textContent).toContain('Kokoro audio: 8/8 ready');
+    const vtRun = api.createStoryRun({ subject: 'phonics', route: 'classic', words: ['rain', 'boat', 'team', 'seed', 'snow', 'moon', 'play', 'float'], seed: 'vt-1' });
+    expect(vtRun.scenes[1].bins.some((b) => /^vt-/.test(b.id))).toBe(true);
+    vtRun.scenes[0].trials.forEach((tr) => {
+      expect(tr.prompt).not.toContain(' · ');
+      if (tr.soundBlendFallback) expect(tr.prompt).toMatch(/Riddle:|Listen to each sound/);
+    });
+
+    // R-controlled preset & Science-of-Reading crate bins + bossy-r lantern targets
+    window.document.querySelector('[data-st-preset="rControlled"]').click();
+    expect(window.document.getElementById('st-words-count').textContent).toContain('Kokoro audio: 8/8 ready');
+    const rcRun = api.createStoryRun({ subject: 'phonics', route: 'classic', words: ['star', 'farm', 'bird', 'fern', 'horn', 'turn', 'storm', 'park'], seed: 'rc-1' });
+    expect(rcRun.scenes[1].bins.some((b) => /^rc-/.test(b.id))).toBe(true);
+    rcRun.scenes[2].trials.forEach((tr) => {
+      expect(['ar', 'er', 'ir', 'or', 'ur']).toContain(tr.target);
+    });
+
+    // Fallback brook trial renders Hear each sound playing phoneme clips
+    const fbHost = window.document.createElement('div');
+    window.document.body.appendChild(fbHost);
+    const fbCtrl = api.mountStoryTrail(fbHost, {
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['float', 'play', 'seed', 'storm'], seed: 'fb-m20' }
+    });
+    fbCtrl.startTrail();
+    const audioBtn = fbHost.querySelector('[data-st-read-clue="1"]');
+    expect(audioBtn).toBeTruthy();
+    audioBtn.click();
+    expect(played.length).toBeGreaterThan(0);
+
+    // Postcard includes earned badges
+    const postcard = api.buildCottagePostcardHtml({
+      placed: { workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['rain'], title: 'VT', seed: 'vt-1', day: 1 } },
+      unlockedIds: ['brass-lamp'],
+      day: 2,
+      log: []
+    }, vtRun);
+    expect(postcard).toContain('Badges: First Hearth');
+  });
+
+  it('M21: detects diphthong bins, masks ou/oi graphemes properly, adds rich WORD_CLUES & Diphthongs/Division presets', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    window.document.querySelector('[data-st-preset="diphthongs"]').click();
+    expect(window.document.getElementById('st-words-count').textContent).toContain('Kokoro audio: 8/8 ready');
+    const dpRun = api.createStoryRun({ subject: 'phonics', route: 'classic', words: ['coin', 'soil', 'cloud', 'house', 'owl', 'town', 'boy', 'toy'], seed: 'dp-1' });
+    expect(dpRun.scenes[1].bins.some((b) => /^dp-/.test(b.id))).toBe(true);
+    dpRun.scenes[2].trials.forEach((tr) => {
+      expect(['oi', 'oy', 'ou', 'ow']).toContain(tr.target);
+      expect(tr.prompt).not.toContain('Say each sound carefully');
+    });
+
+    window.document.querySelector('[data-st-preset="division"]').click();
+    expect(window.document.getElementById('st-teacher-status').textContent).toContain('Division Equal Shares');
+    expect(window.document.getElementById('st-words-count').textContent).toContain('8 math facts ready');
+  });
+
+  it('M22: adds blend/r-vowel crate bins and non-giveaway WORD_CLUES riddles on fallback brook/garden stones', () => {
+    const dom = new JSDOM('<!doctype html><html><body><div id="m22"></div></body></html>', { runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+
+    // Blends sort into l-blend / r-blend / s-blend bins instead of single vowels
+    const blRun = api.createStoryRun({ subject: 'phonics', route: 'classic', words: ['plan', 'clap', 'flip', 'slip', 'stop', 'step', 'frog', 'drum'], seed: 'm22-bl' });
+    expect(blRun.scenes[1].bins.some((b) => /^bl-/.test(b.id))).toBe(true);
+
+    // Multisyllabic sorts into r-vowel bins (rc-ar/rc-er/rc-other or rc-yes/rc-no) instead of single vowels
+    const msRun = api.createStoryRun({ subject: 'phonics', route: 'classic', words: ['basket', 'picnic', 'magnet', 'sunset', 'cabin', 'river', 'garden', 'lantern'], seed: 'm22-ms' });
+    expect(msRun.scenes[1].bins.some((b) => /^rc-/.test(b.id))).toBe(true);
+
+    // Fallback brook stones use non-giveaway Riddle clues (never containing the target word verbatim!)
+    const vtRun = api.createStoryRun({ subject: 'phonics', route: 'classic', words: ['float', 'snow', 'play', 'team'], seed: 'm22-vt' });
+    vtRun.scenes[0].trials.forEach((tr) => {
+      expect(tr.soundBlendFallback).toBe(true);
+      expect(tr.prompt).toContain('Riddle:');
+      expect(new RegExp('\\b' + tr.word + '\\b', 'i').test(tr.prompt)).toBe(false);
+    });
+  });
+
+  it('M23: uses exact math vocabulary (product/difference/quotient) in crate bins and printable worksheet hints', () => {
+    const dom = new JSDOM('<!doctype html><html><body></body></html>', { runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+
+    const timesRun = api.createStoryRun({ subject: 'math', route: 'classic', words: ['3 × 4', '4 × 6', '6 × 3', '4 × 4', '3 × 7'], seed: 'm23-t' });
+    expect(timesRun.scenes[1].bins.map((b) => b.label)).toEqual(['Even product', 'Odd product']);
+    const divRun = api.createStoryRun({ subject: 'math', route: 'classic', words: ['12 ÷ 3', '16 ÷ 4', '18 ÷ 3', '20 ÷ 4'], seed: 'm23-d' });
+    expect(divRun.scenes[1].bins.map((b) => b.label)).toEqual(['Even quotient', 'Odd quotient']);
+    const subRun = api.createStoryRun({ subject: 'math', route: 'classic', words: ['12 - 5', '14 - 6', '11 - 4', '15 - 7'], seed: 'm23-s' });
+    expect(subRun.scenes[1].bins.map((b) => b.label)).toEqual(['Even difference', 'Odd difference']);
+
+    expect(api.buildTrailWorksheetHtml(timesRun, {})).toContain('equal rows or a dot array');
+    expect(api.buildTrailWorksheetHtml(divRun, {})).toContain('equal-group trays');
+    expect(api.buildTrailWorksheetHtml(subRun, {})).toContain('ten-frame');
+  });
+
+  it('M24: indexes 14 DI academic vocab words into VOCAB_BY_WORD and adds 8/8 Kokoro-voiced Academic Vocab preset', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    expect(api.ACADEMIC_VOCAB_ENTRIES).toHaveLength(14);
+    api.ACADEMIC_VOCAB_ENTRIES.forEach((e) => {
+      expect(kokoroBank.words[e.word], 'missing Kokoro audio for ' + e.word).toBeTruthy();
+    });
+
+    // Clicking Academic Vocab preset populates 8 entries with 8/8 Kokoro audio ready
+    window.document.querySelector('[data-st-preset="academicVocab"]').click();
+    expect(window.document.getElementById('st-words-count').textContent).toContain('Kokoro audio: 8/8 ready');
+
+    // Bare comma-separated academic words auto-fill full DI definitions, blanks & Action/Thing crate bins
+    const autoRun = api.createStoryRun({ subject: 'vocab', route: 'classic', words: 'adapt, shelter, observe, evidence', seed: 'm24-acad' });
+    expect(autoRun.scenes[1].bins.map((b) => b.id)).toEqual(['v-proc', 'v-thing']);
+    expect(autoRun.scenes[0].trials[0].vocabDef.length).toBeGreaterThan(15);
+    expect(autoRun.scenes[2].trials[0].masked).toContain('___');
   });
 });

@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_30",
+  "folder": "cutler_mrhrc_30",
+  "title": "2023 National CAH Quality Inventory & Assessment National Report",
+  "shortTitle": "Flex National Report: 2023 CAH Quality Inventory & Assessment (2 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 2,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/national_cah_quality_assessment_report_2023.pdf",
+  "sourceLabel": "Flex Monitoring Team: 2023 National CAH Quality Inventory & Assessment National Report (PDF, 2 Pages)",
+  "generatedAt": "2026-12-19T05:06:15.947Z",
+  "baseline": {
+    "bytes": 388140,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 267,
+    "passedRules": 1721,
+    "passedChecks": 3662
+  },
+  "remediated": {
+    "htmlBytes": 10106,
+    "pdfBytes": 113917,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 18408,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 21,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 22,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

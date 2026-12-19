@@ -9378,22 +9378,26 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
               // One-click Observatory Starter Presets (hidden when quiz or teacher lock is active)
               (!d.showQuiz && !(ctx && (ctx.quizLock || ctx.teacherLock))) && React.createElement("div", { className: "uni-starter-bar relative", role: "group", "aria-label": __alloT('stem.universe.quick_presets_label', 'Quick cosmic observatory presets') },
-                React.createElement("span", { className: "uni-starter-label" }, __alloT('stem.universe.quick_jump', 'Quick jump:')),
-                [
-                  { id: 'bigbang', icon: '\uD83D\uDCA5', label: __alloT('stem.universe.preset_big_bang', 'Big Bang (t=0)'), active: epochIndex === 0, run: function () { visitTime(EPOCHS[0].t); } },
-                  { id: 'cmb', icon: '\uD83C\uDF1F', label: __alloT('stem.universe.preset_cmb', 'CMB Light (380 kyr)'), active: epochIndex === 1, run: function () { visitTime(EPOCHS[1].t); } },
-                  { id: 'stars', icon: '\u2B50', label: __alloT('stem.universe.preset_first_stars', 'First Stars'), active: epochIndex === 3, run: function () { visitTime(EPOCHS[3].t); } },
-                  { id: 'present', icon: '\uD83C\uDF0D', label: __alloT('stem.universe.preset_present', 'Present Day (13.8 Gyr)'), active: Math.abs(cosmicTime - UNIVERSE_PRESENT_GYR) < 0.05, run: function () { visitTime(UNIVERSE_PRESENT_GYR); } },
-                  { id: 'flight', icon: '\uD83D\uDE80', label: __alloT('stem.universe.preset_3d_flight', '3D Flight Explorer'), active: d.flightOpen === true, run: function () { pauseTimeline(); upd("isPlaying", false); upd("flightOpen", true); } }
-                ].map(function (pr) {
-                  return React.createElement("button", {
-                    key: "uni-pre-" + pr.id,
-                    type: "button",
-                    className: "uni-starter-chip",
-                    "aria-pressed": pr.active ? "true" : "false",
-                    onClick: pr.run
-                  }, React.createElement("span", { "aria-hidden": "true" }, pr.icon), React.createElement("span", null, pr.label));
-                })
+                React.createElement("details", { "data-uni-quick-jump": "true", style: { width: "100%" } },
+                  React.createElement("summary", { className: "uni-starter-label", style: { cursor: "pointer", listStylePosition: "inside" } }, __alloT('stem.universe.quick_jump', 'Quick jump:') + " (5)"),
+                  React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 } },
+                    [
+                      { id: 'bigbang', icon: '\uD83D\uDCA5', label: __alloT('stem.universe.preset_big_bang', 'Big Bang (t=0)'), active: epochIndex === 0, run: function () { visitTime(EPOCHS[0].t); } },
+                      { id: 'cmb', icon: '\uD83C\uDF1F', label: __alloT('stem.universe.preset_cmb', 'CMB Light (380 kyr)'), active: epochIndex === 1, run: function () { visitTime(EPOCHS[1].t); } },
+                      { id: 'stars', icon: '\u2B50', label: __alloT('stem.universe.preset_first_stars', 'First Stars'), active: epochIndex === 3, run: function () { visitTime(EPOCHS[3].t); } },
+                      { id: 'present', icon: '\uD83C\uDF0D', label: __alloT('stem.universe.preset_present', 'Present Day (13.8 Gyr)'), active: Math.abs(cosmicTime - UNIVERSE_PRESENT_GYR) < 0.05, run: function () { visitTime(UNIVERSE_PRESENT_GYR); } },
+                      { id: 'flight', icon: '\uD83D\uDE80', label: __alloT('stem.universe.preset_3d_flight', '3D Flight Explorer'), active: d.flightOpen === true, run: function () { pauseTimeline(); upd("isPlaying", false); upd("flightOpen", true); } }
+                    ].map(function (pr) {
+                      return React.createElement("button", {
+                        key: "uni-pre-" + pr.id,
+                        type: "button",
+                        className: "uni-starter-chip",
+                        "aria-pressed": pr.active ? "true" : "false",
+                        onClick: pr.run
+                      }, React.createElement("span", { "aria-hidden": "true" }, pr.icon), React.createElement("span", null, pr.label));
+                    })
+                  )
+                )
               )
 
             ),

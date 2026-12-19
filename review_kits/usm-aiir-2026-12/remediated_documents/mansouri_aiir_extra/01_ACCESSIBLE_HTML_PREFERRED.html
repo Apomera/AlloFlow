@@ -37,6 +37,15 @@
   .fn-ref { font-size: 0.78em; vertical-align: super; text-decoration: none; margin-left: 1px; }
   code { font-family: ui-monospace, Consolas, monospace; font-size: 0.86em; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
   .footnotes li, .refs li { margin-bottom: 0.45rem; font-size: 0.88rem; }
+/* wave13-target-reflow */
+nav li, .toc li, ol li, ul li { margin: 8px 0; }
+nav a, .toc a, .footnotes a, .references a, sup a, a[href^="#"] { display: inline-block; min-width: 24px; min-height: 24px; padding: 4px 3px; line-height: 1.5; }
+body, main, section, article, p, li, code, pre { overflow-wrap: anywhere; max-width: 100%; }
+.math-block, .equation, pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 480px) {
+  math { font-size: 0.65em; }
+  pre, code { white-space: pre-wrap; word-break: break-word; }
+}
 </style>
 </head>
 <body>
@@ -98,7 +107,7 @@
     <h3 id="sec-2-1">2.1. Tangent-S</h3>
     <p>Tangent-S [7]<a href="#fn-3" id="fnref-3" class="fn-ref" aria-label="Footnote 3">[3]</a> was reported by the organizers as the Task-2 baseline system in both ARQMath 2020 and 2021, and we also use components or scores from Tangent-S in all of our runs. In this system first a set of candidates are retrieved based on tuple similarity. Using depth-first traversals, tuples with 4 elements are created as <code>(parent, child, path, path-from-root [PFR])</code>. The parent and child are the node values in the form of <code>Type!Value</code>, where type can take values such as Variable (V) or Number (N) and value shows the variable name or the numeric value. Path shows the set of edge labels visited connecting parent to child. Path-from-root shows edge labels visited when moving from the root node to the parent node. Table 1 shows the tuples created from SLT and OPT representations of the formula <span class="eq-inline" role="math" aria-label="a squared plus b squared equals c squared" data-allo-latex="a^2 + b^2 = c^2" data-allo-spoken="a squared plus b squared equals c squared"><math aria-label="a squared plus b squared equals c squared" alttext="a squared plus b squared equals c squared"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn class="tml-sml-pad">2</mn></msup></mrow></math></span> from Figure 1. As the first node is the root of the tree, the path-from-root is empty. The second tuple shows that the node with type Number and value '2' has no children and we have reached end of baseline (<code>eob</code>). The default edge label for the <code>eob</code> is 'n'. After the tuples are generated, the harmonic mean of recall and precision for matched tuples is used for ranking.</p>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1">
       <table id="tab-1">
         <caption><strong>Table 1.</strong> Tuples created on the formula <span class="eq-inline" role="math" aria-label="a squared plus b squared equals c squared" data-allo-latex="a^2 + b^2 = c^2" data-allo-spoken="a squared plus b squared equals c squared"><math aria-label="a squared plus b squared equals c squared" alttext="a squared plus b squared equals c squared"><mrow><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn class="tml-sml-pad">2</mn></msup></mrow></math></span> (from Figure 1). Each tuple has four elements: (parent, child, path, path-from-root [PFR]). <code>V!</code>, <code>N!</code>, <code>O!</code>, and <code>U!</code> are node types (operators like '+' have no SLT node type), <code>eob</code> is end-of-baseline, and <code>-</code> is an empty path.</caption>
         <thead>
@@ -207,7 +216,7 @@
     <h3 id="sec-2-5">2.5. Results for Submitted Runs</h3>
     <p>Tables 2 and 3 show the DPRL run results on Task 2, both for our official submitted runs (Table 2), and for runs obtained after correcting errors in how our systems were run (Table 3). In this section we summarize results for our submitted runs, shown in Table 2.</p>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 2">
       <table id="tab-2">
         <caption><strong>Table 2.</strong> DPRL official submitted runs for Task 2 on ARQMath-1 (45) and ARQMath-2 (58) topics. Tangent-S is the baseline system.</caption>
         <thead>
@@ -264,7 +273,7 @@
     <h3 id="sec-2-6">2.6. Corrected Unofficial ARQMath-2 Post-Hoc Runs</h3>
     <p>After ARQMath 2021, we determined that we had executed our embedding models incorrectly for ARQMath-2 topics, which impacted all of our official Task 2 runs. Tangent-CFT2 uses embeddings, Tangent-CFT2TED re-ranks Tangent-CFT2 results, and our learning-to-rank models use cosine similarities over embedding vectors as features. We fixed the issue and recalculated the effectiveness measures shown in Table 3.</p>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 3">
       <table id="tab-3">
         <caption><strong>Table 3.</strong> DPRL corrected runs for Task 2 on ARQMath-1 (45) and ARQMath-2 (58) topics. Tangent-S is the baseline system. Runs for ARQMath-2 are corrected (*).</caption>
         <thead>
@@ -297,7 +306,7 @@
     <p>After correction, the learning-to-rank models improve the Tangent-S (baseline) results similarly for both ARQMath-1 and ARQMath-2 topics (roughly 5–6% for <span class="eq-inline" role="math" aria-label="nDCG prime" data-allo-latex="\mathrm{nDCG}'" data-allo-spoken="nDCG prime"><math aria-label="nDCG prime" alttext="nDCG prime"><msup><mpadded lspace="0"><mi>nDCG</mi></mpadded><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span>, 7–8% for <span class="eq-inline" role="math" aria-label="MAP prime" data-allo-latex="\mathrm{MAP}'" data-allo-spoken="MAP prime"><math aria-label="MAP prime" alttext="MAP prime"><msup><mpadded lspace="0"><mi>MAP</mi></mpadded><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span>, and 9–12% for <span class="eq-inline" role="math" aria-label="normal P prime at 10" data-allo-latex="\mathrm{P}'@10" data-allo-spoken="normal P prime at 10"><math aria-label="P prime at 10" alttext="P prime at 10"><mrow><msup><mrow><mi mathvariant="normal">P</mi><mspace></mspace></mrow><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup><mi>@</mi><mn>10</mn></mrow></math></span>). For both topic sets, training our learning-to-rank models using all ARQMath-1 topics versus just the 29 ARQMath-1 training topics produces similar results. We chose to re-rank Tangent-S results for our learning-to-rank models, as Tangent-S had the best performance for Task 2 systems at ARQMath-1. However, for ARQMath-2, this is not the case. Re-ranking results from another system may have provided better re-ranked results. Our strongest results were obtained by the Tangent-CFT2TED system, which had better effectiveness than Tangent-CFT2. Tangent-CFT2TED re-ranks Tangent-CFT2 results using SLT and OPT tree edit distances with RRF (see above).</p>
     <p>Even after correction, all of our runs have lower <span class="eq-inline" role="math" aria-label="nDCG prime" data-allo-latex="\mathrm{nDCG}'" data-allo-spoken="nDCG prime"><math aria-label="nDCG prime" alttext="nDCG prime"><msup><mpadded lspace="0"><mi>nDCG</mi></mpadded><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span> and <span class="eq-inline" role="math" aria-label="MAP prime" data-allo-latex="\mathrm{MAP}'" data-allo-spoken="MAP prime"><math aria-label="MAP prime" alttext="MAP prime"><msup><mpadded lspace="0"><mi>MAP</mi></mpadded><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup></math></span> measures on ARQMath-2 topics than on ARQMath-1 topics. However, our highest <span class="eq-inline" role="math" aria-label="normal P prime at 10" data-allo-latex="\mathrm{P}'@10" data-allo-spoken="normal P prime at 10"><math aria-label="P prime at 10" alttext="P prime at 10"><mrow><msup><mrow><mi mathvariant="normal">P</mi><mspace></mspace></mrow><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup><mi>@</mi><mn>10</mn></mrow></math></span> is nearly identical, increasing just slightly (by 0.3%) for Tangent-CFT2TED for ARQMath-2 topics vs. ARQMath-1 topics. Note that our proposed models are all based on formula similarity and the context is ignored: there are several queries where our models retrieve formulas with identical or nearly identical SLT/OPT representations, but they are assessed as low relevance or not relevant due to differences in the posts where query and retrieved formulas appear (e.g., different data types and ranges for variables). Some rather small changes can cause formulas to be deemed not-relevant, as illustrated in Table 4.</p>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 4">
       <table id="tab-4">
         <caption><strong>Table 4.</strong> ARQMath-2 Task 2 queries where formulae with similar SLT/OPT representations are assessed as having low relevance, or being not relevant. Retrieved formulas are from the Tangent-CFT2TED system.</caption>
         <thead>
@@ -391,7 +400,7 @@
       </li>
     </ol>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 5">
       <table id="tab-5">
         <caption><strong>Table 5.</strong> An example of an accepted answer for a question similar to an ARQMath topic, assessed as Non-relevant.</caption>
         <thead>
@@ -420,7 +429,7 @@
     <h3 id="sec-3-3">3.3. Results</h3>
     <p>Table 6 shows our run results on ARQMath topics for Task 1. Using a one-way analysis of variance (ANOVA) test with a 0.05 significance level, none of our runs on ARQMath-1 and ARQMath-2 topics were significantly different in any of the effectiveness measures. The top-1000 results returned by all three runs differ only in their rank ordering. This is due to the effect of question-question similarity in all our runs on the final similarity score.</p>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 6">
       <table id="tab-6">
         <caption><strong>Table 6.</strong> DPRL runs for Task 1 on ARQMath-1 (77) and ARQMath-2 (71) topics. The "Linked MathSE posts" is a baseline system.</caption>
         <thead>
@@ -465,7 +474,7 @@
     <p>ARQMath provides different types of topics. Topics are categorized based on their difficulty into hard, easy, and medium. Another grouping is based on whether the topic is dependent on the text, formula, or both. The last category divides the questions based on their subject into concept, computation, and proof. We separate topics based on these categories and calculated <span class="eq-inline" role="math" aria-label="normal P prime at 10" data-allo-latex="\mathrm{P}'@10" data-allo-spoken="normal P prime at 10"><math aria-label="P prime at 10" alttext="P prime at 10"><mrow><msup><mrow><mi mathvariant="normal">P</mi><mspace></mspace></mrow><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup><mi>@</mi><mn>10</mn></mrow></math></span> for each group. The results are shown in Table 7. As shown in this table, re-ranking results with the Cross-Encoder trained on ARQMath-1 topics can improve effectiveness for text-dependent questions. The same effect can be seen for topics related to concepts. In this category, 40% of topics are text-dependent and the others are dependent on both formula and text. In contrast to concept-related questions, 50% of questions related to computation are formula-dependent, causing low effectiveness for our models.</p>
     <p>For ARQMath-2 topics, we see a drop in all effectiveness measures, including for the baseline. The increase in the ratio of topics that depend upon both text and formula may partly explain this.</p>
 
-    <div class="table-wrap">
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 7">
       <table id="tab-7">
         <caption><strong>Table 7.</strong> <span class="eq-inline" role="math" aria-label="normal P prime at 10" data-allo-latex="\mathrm{P}'@10" data-allo-spoken="normal P prime at 10"><math aria-label="P prime at 10" alttext="P prime at 10"><mrow><msup><mrow><mi mathvariant="normal">P</mi><mspace></mspace></mrow><mo lspace="0em" rspace="0em" class="tml-prime">′</mo></msup><mi>@</mi><mn>10</mn></mrow></math></span> values for DPRL runs on different categories of questions in Task 1. There are 77 topics in ARQMath-1 and 71 in ARQMath-2 Task 1.</caption>
         <thead>

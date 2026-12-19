@@ -13,7 +13,7 @@
 function carryCorrectionsOntoReading(pages, editedText, align) {
   const stats = { pagesWithBoxes: 0, pagesCorrected: 0, wordsReplaced: 0, corrections: [], skipped: [] };
   if (!Array.isArray(pages) || typeof editedText !== 'string' || typeof align !== 'function') return { pages, stats };
-  const key = (t) => String(t || '').normalize('NFKC').toLowerCase().replace(/[‘’ʼ]/g, "'").replace(/[^\p{L}\p{N}]/gu, '');
+  const key = (t) => String(t || '').replace(/[\u00AD\u200B\uFEFF\uFE70-\uFE72\uFE74\uFE76-\uFE7F]/g, '').normalize('NFKC').replace(/[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g, '').toLowerCase().replace(/[‘’ʼ]/g, "'").replace(/[^\p{L}\p{M}\p{N}]/gu, '');
   const edited = editedText.split(/\s+/).filter((t) => key(t));
   const ek = edited.map(key);
   // LCS of two key lists; returns matched index pairs in order. Bounded by the caller.

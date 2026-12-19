@@ -3634,16 +3634,18 @@
             h('rect', { x: 128, y: 0, width: 56, height: 8, fill: P.heatBar }),
             h('rect', { x: 184, y: 0, width: 56, height: 8, fill: P.algaeLine })
           ),
-          h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } },
-            h('span', { style: { fontSize: 12, fontWeight: 800, color: P.muted, marginRight: 4 } }, __alloT('stem.coralreef.nav_explore', 'Dive and explore')),
-            quickSites.map(function (sid) {
-              return h('button', {
-                key: 'cr-qs-' + sid,
-                type: 'button',
-                style: btnStyle(P, false, { borderRadius: 999, minHeight: 44, padding: '8px 14px', fontSize: 13 }),
-                onClick: function () { env.set({ diveSiteId: sid }); env.go('explore'); }
-              }, siteCopy[sid].name);
-            })
+          h('details', { 'data-coralreef-quick-sites-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 12, fontWeight: 800, color: P.muted } }, __alloT('stem.coralreef.nav_explore', 'Dive and explore') + ' (4)'),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+              quickSites.map(function (sid) {
+                return h('button', {
+                  key: 'cr-qs-' + sid,
+                  type: 'button',
+                  style: btnStyle(P, false, { borderRadius: 999, minHeight: 44, padding: '8px 14px', fontSize: 13 }),
+                  onClick: function () { env.set({ diveSiteId: sid }); env.go('explore'); }
+                }, siteCopy[sid].name);
+              })
+            )
           )
         );
       })(),

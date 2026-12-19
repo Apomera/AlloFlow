@@ -14324,16 +14324,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 scrollMarginTop: '112px'
               }
             },
-              h('div', { id: 'tp-s-presets-heading', role: 'heading', 'aria-level': 4, style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px', fontWeight: 700 } },
-                (function() {
-                  var tm = state.theme || 'default';
-                  if (tm === 'steampunk') return '⚙ Bench-ready rigs';
-                  if (tm === 'cyberpunk') return '[PRESET LOADOUTS]';
-                  if (tm === 'kawaii')    return '✨💕 Quick presets';
-                  if (tm === 'oceanic')   return '🌊 Quick rigs';
-                  if (tm === 'neutral')   return 'Presets';
-                  return '✨ Quick presets';
-                })()),
+              h('details', { 'data-tp-quick-acc-presets': 'true' },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+                  h('span', { id: 'tp-s-presets-heading', role: 'heading', 'aria-level': 4 },
+                    (function() {
+                      var tm = state.theme || 'default';
+                      if (tm === 'steampunk') return '⚙ Bench-ready rigs';
+                      if (tm === 'cyberpunk') return '[PRESET LOADOUTS]';
+                      if (tm === 'kawaii')    return '✨💕 Quick presets';
+                      if (tm === 'oceanic')   return '🌊 Quick rigs';
+                      if (tm === 'neutral')   return 'Presets';
+                      return '✨ Quick presets';
+                    })()),
+                  ' (' + ACC_PRESETS.length + ')'
+                ),
+                h('div', { style: { marginTop: '8px' } },
               h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
                 (function() {
                   var tm = state.theme || 'default';
@@ -14375,6 +14380,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     onMouseOut: function(e) { e.currentTarget.style.borderColor = palette.border; e.currentTarget.style.color = palette.textDim; }
                   }, preset.label);
                 })
+              )
+                )
               )
             ),
 
@@ -16064,7 +16071,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, 'Report filters ' + (filterRangeInvalid ? '(date range needs correction)' : (filterActive ? ('(' + sessions.length + ' of ' + allSessions.length + ' sessions)') : '(all sessions)'))),
 
               // Quick-date preset chips — one-click ranges for common IEP windows
-              h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_quick_date_ranges', 'Quick date ranges'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' } },
+              h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_quick_date_ranges', 'Quick date ranges'), style: { marginBottom: '10px' } },
+                h('details', { 'data-tp-quick-date-ranges': 'true' },
+                  h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: '11px', fontWeight: 700, color: palette.textMute } }, __alloTPT('stem.typingpractice.a11y_quick_date_ranges', 'Quick date ranges') + ' (6)'),
+                  h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' } },
                 [
                   { id: 'all',   label: 'All', compute: function() { return { s: '', e: '' }; } },
                   { id: 'today', label: __alloT('stem.typingpractice.today', 'Today'), compute: function() {
@@ -16113,6 +16123,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                   }, preset.label);
                 })
+                  )
+                )
               ),
 
               h('div', { role: 'group', 'aria-labelledby': 'tp-report-filters-title', style: { display: 'flex', gap: '10px', alignItems: 'flex-end', flexWrap: 'wrap' } },

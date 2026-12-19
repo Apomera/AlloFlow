@@ -7,7 +7,15 @@
 //   matchToOutline: the element of the accessible HTML that holds the marked words (or, for a note, the line next to it),
 //     by its outline id, so edit_accessible_html can act on it.
 
-const keyWords = (s) => String(s || '').slice(0, 20000).normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const keyWords = (s) => String(s || '')
+  .slice(0, 20000)
+  .replace(/[\u00AD\u200B\uFEFF]/g, '')
+  .replace(/[\uFE70-\uFE72\uFE74\uFE76-\uFE7F]/g, '')
+  .normalize('NFKC')
+  .replace(/[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g, '')
+  .toLowerCase()
+  .split(/[^\p{L}\p{M}\p{N}]+/u)
+  .filter(Boolean);
 
 function validViewportTransform(vt) {
   return Array.isArray(vt) && vt.length === 6 && vt.every(Number.isFinite);
@@ -69,23 +77,50 @@ function fillFromScanReading(annotations, reading) {
       if (picked.length) { a.markedText = picked.sort((x, y) => x.i - y.i).map((x) => x.t).join(' ').slice(0, 1000); a.markedFrom = 'scan reading'; filled++; continue; }
     }
     // Non-markup scan annotations (sticky notes, text boxes, shapes) have no quads and no PDF text layer:
-    // recover nearText from the nearest scan-reading line within 30pt of the annotation center.
+    // recover nearText from the nearest scan-reading line within 30pt of the annotation center,
+    // staying inside the same column when a wide horizontal gutter separates multi-column text.
     if (!hasMarked && !hasNear && Array.isArray(a.rect) && a.rect.length === 4 && a.rect.every(Number.isFinite)) {
       const vpRect = vt ? projectPdfRectToViewport(a.rect, vt) : null;
+      const rcx = vpRect ? (vpRect[0] + vpRect[2]) / 2 : (a.rect[0] + a.rect[2]) / 2;
       const rcy = vpRect ? (vpRect[1] + vpRect[3]) / 2 : (a.rect[1] + a.rect[3]) / 2;
       let best = null;
       const positioned = [];
       pg.words.forEach((w, i) => {
         if (!w || typeof w.t !== 'string' || !w.t.trim() || !Number.isFinite(w.x0) || !Number.isFinite(w.x1) || !Number.isFinite(w.y0) || !Number.isFinite(w.y1)) return;
-        const cx = ((w.x0 + w.x1) / 2) * sx;
+        const x0 = Math.min(w.x0, w.x1) * sx;
+        const x1 = Math.max(w.x0, w.x1) * sx;
+        const cx = (x0 + x1) / 2;
         const cy = vpRect ? ((w.y0 + w.y1) / 2) * sy : (pageH - (w.y0 + w.y1) / 2) * sy;
-        positioned.push({ i, cx, cy, t: w.t.trim() });
-        const d = Math.abs(cy - rcy);
-        if (d <= 30 && (!best || d < best.d)) best = { d, y: cy };
+        positioned.push({ i, x0, x1, cx, cy, t: w.t.trim() });
+        const dy = Math.abs(cy - rcy);
+        const dx = rcx < x0 ? (x0 - rcx) : (rcx > x1 ? (rcx - x1) : 0);
+        if (dy <= 30 && (!best || dy < best.dy - 2 || (Math.abs(dy - best.dy) <= 2 && dx < best.dx))) {
+          best = { dy, dx, y: cy, anchorX: cx };
+        }
       });
       if (best) {
-        const line = positioned.filter((w) => Math.abs(w.cy - best.y) <= 6)
-          .sort((x, y) => x.cx - y.cx || x.i - y.i)
+        const sameLine = positioned.filter((w) => Math.abs(w.cy - best.y) <= 6)
+          .sort((x, y) => x.x0 - y.x0 || x.i - y.i);
+        // Group same-line words into contiguous column segments (gutter > 45pt splits columns)
+        const segments = [];
+        for (const w of sameLine) {
+          const prevSeg = segments[segments.length - 1];
+          if (!prevSeg || (w.x0 - prevSeg.maxX) > 45) {
+            segments.push({ words: [w], minX: w.x0, maxX: w.x1 });
+          } else {
+            prevSeg.words.push(w);
+            if (w.x1 > prevSeg.maxX) prevSeg.maxX = w.x1;
+          }
+        }
+        let chosen = segments[0] || null;
+        if (segments.length > 1) {
+          let bestSegDist = Infinity;
+          for (const seg of segments) {
+            const dist = rcx < seg.minX ? (seg.minX - rcx) : (rcx > seg.maxX ? (rcx - seg.maxX) : 0);
+            if (dist < bestSegDist) { bestSegDist = dist; chosen = seg; }
+          }
+        }
+        const line = (chosen ? chosen.words : sameLine)
           .map((w) => w.t).join(' ').replace(/\s+/g, ' ').slice(0, 300);
         if (line) { a.nearText = line; a.nearFrom = 'scan reading'; filled++; }
       }
@@ -99,11 +134,14 @@ function matchToOutline(text, items) {
   const toks = keyWords(text);
   if (!toks.length || !Array.isArray(items)) return null;
   const phrase = ' ' + toks.join(' ') + ' ';
+  const nonSpaceScript = /[\u1780-\u17FF\u0E00-\u0E7F\u0E80-\u0EFF\u3040-\u30FF\u4E00-\u9FFF]/.test(phrase);
+  const compactPhrase = nonSpaceScript ? toks.join('') : '';
   const scoreItem = (it) => {
     const body = keyWords([it.full || it.text, it.alt, it.caption, it.firstRow].filter((x) => typeof x === 'string').join(' '));
     if (!body.length) return null;
     const joined = ' ' + body.join(' ') + ' ';
     if (joined.includes(phrase)) return 2 + 1 / (1 + body.length); // contains the whole phrase: the smallest such element wins
+    if (compactPhrase.length >= 4 && body.join('').includes(compactPhrase)) return 2 + 1 / (1 + body.length);
     const have = new Set(body);
     // Heal PDF kerning/ligature word splits ("Estimad as" -> "estimadas", "poss í vel" -> "possível")
     // when adjacent pieces combine into an actual word in the target element.

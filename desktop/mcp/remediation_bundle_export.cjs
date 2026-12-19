@@ -26,7 +26,18 @@ function htmlToPlainTextForBraille(html) {
   return String(html || '')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<\/?(?:h[1-6]|p|li|tr|div|section|article|br|hr)[^>]*>/gi, '\n')
+    // Preserve spoken math descriptions and informative image alt text before stripping tags
+    .replace(/<math\b([^>]*)>[\s\S]*?<\/math>/gi, (_m, attrs) => {
+      const spokenM = /\b(?:alttext|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs || '');
+      const spoken = spokenM ? (spokenM[1] || spokenM[2] || '').trim() : '';
+      return spoken ? ` [Math: ${spoken}] ` : ' ';
+    })
+    .replace(/<img\b([^>]*)>/gi, (_m, attrs) => {
+      const altM = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs || '');
+      const alt = altM ? (altM[1] || altM[2] || '').trim() : '';
+      return alt ? ` [Image: ${alt}] ` : ' ';
+    })
+    .replace(/<\/?(?:h[1-6]|p|li|tr|div|section|article|figcaption|caption|blockquote|br|hr)[^>]*>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&mdash;|&ndash;/gi, '-')
@@ -35,6 +46,14 @@ function htmlToPlainTextForBraille(html) {
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const cp = parseInt(hex, 16);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
+    })
+    .replace(/&#(\d+);/g, (_, dec) => {
+      const cp = parseInt(dec, 10);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
+    })
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -113,18 +132,50 @@ function fallbackTextToBrf(text, lineWidth = 40) {
 }
 
 const LOW_VISION_TOOLBAR_CSS = `
-  .allo-lv-bar{background:#f1f5f9;border-bottom:2px solid #cbd5e1;padding:0.6rem 1.2rem;display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;font-size:0.84rem}
-  .allo-lv-btn{padding:0.3rem 0.62rem;border-radius:6px;border:1px solid #64748b;background:#fff;color:#0f172a;font-weight:700;font-size:0.8rem;cursor:pointer}
+  .allo-lv-bar{background:#f1f5f9;border-bottom:2px solid #cbd5e1;padding:0.6rem 1.2rem;display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;font-size:0.84rem;color:#0f172a}
+  .allo-lv-btn{padding:0.35rem 0.68rem;min-height:36px;border-radius:6px;border:1px solid #64748b;background:#fff;color:#0f172a;font-weight:700;font-size:0.82rem;cursor:pointer}
   .allo-lv-btn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
   .allo-lv-btn[aria-pressed="true"]{background:#0f2942;color:#fff;border-color:#0f2942}
   .allo-lv-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-  body.allo-theme-yob{background:#000!important;color:#ffea00!important}
-  body.allo-theme-yob a,body.allo-theme-yob h1,body.allo-theme-yob h2,body.allo-theme-yob h3{color:#ffea00!important}
-  body.allo-theme-wob{background:#0b0f19!important;color:#fff!important}
-  body.allo-theme-wob a,body.allo-theme-wob h1,body.allo-theme-wob h2,body.allo-theme-wob h3{color:#fff!important}
+  body.allo-theme-yob,body.allo-theme-yob :is(main,article,section,aside,header,footer,nav:not(.allo-lv-bar),table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,.card,.callout,.page-shell,.doc-wrap,.container){background:#000!important;background-image:none!important;color:#ffea00!important;border-color:#ffea00!important}
+  body.allo-theme-yob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary){color:#ffea00!important}
+  body.allo-theme-yob a{text-decoration:underline!important}
+  body.allo-theme-wob,body.allo-theme-wob :is(main,article,section,aside,header,footer,nav:not(.allo-lv-bar),table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,.card,.callout,.page-shell,.doc-wrap,.container){background:#0b0f19!important;background-image:none!important;color:#fff!important;border-color:#94a3b8!important}
+  body.allo-theme-wob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary){color:#fff!important}
+  body.allo-theme-wob a{color:#93c5fd!important;text-decoration:underline!important}
   body.allo-lv-wide{letter-spacing:0.06em;word-spacing:0.14em;line-height:1.95!important}
+  @media (prefers-reduced-motion:reduce){.allo-lv-btn{transition:none!important}}
   @media print{.allo-lv-bar{display:none!important}}
 `;
+
+function buildLargePrintHtml(html, opts = {}) {
+  const fontSizePt = Math.max(16, Math.min(28, Number(opts.fontSizePt) || 18));
+  let out = String(html || '');
+  const lpCss = `
+  /* APH/ACB Large Print Edition (${fontSizePt}pt sans-serif, high contrast, print-ready) */
+  @page{size:letter portrait;margin:0.65in;}
+  html,body{font-family:"Atkinson Hyperlegible",Verdana,Arial,Helvetica,sans-serif!important;font-size:${fontSizePt}pt!important;line-height:1.7!important;letter-spacing:0.02em!important;background:#ffffff!important;color:#000000!important;margin:0;padding:0;}
+  body{padding:1.25rem!important;max-width:52rem!important;margin:0 auto!important;}
+  main,article,section,.page-shell,.doc-wrap,.container{max-width:100%!important;width:auto!important;padding:0!important;background:#ffffff!important;color:#000000!important;}
+  h1{font-size:1.55em!important;line-height:1.3!important;margin:0.8em 0 0.45em!important;color:#000000!important;}
+  h2{font-size:1.32em!important;line-height:1.32!important;margin:0.85em 0 0.4em!important;color:#000000!important;}
+  h3,h4,h5,h6{font-size:1.15em!important;line-height:1.35!important;margin:0.75em 0 0.35em!important;color:#000000!important;}
+  p,li,td,th,dd,dt,blockquote,figcaption,caption{font-size:1em!important;line-height:1.7!important;color:#000000!important;overflow-wrap:break-word!important;}
+  a{color:#0000ee!important;text-decoration:underline!important;text-underline-offset:0.15em!important;}
+  a:focus-visible,button:focus-visible{outline:3px solid #000000!important;outline-offset:3px!important;}
+  img,svg{max-width:100%!important;height:auto!important;}
+  table{width:100%!important;border-collapse:collapse!important;margin:1em 0!important;}
+  th,td{border:2px solid #000000!important;padding:0.45em 0.55em!important;text-align:left!important;background:#ffffff!important;}
+  th{background:#f1f5f9!important;font-weight:700!important;}
+  @media print{body{padding:0!important;max-width:none!important;}h1,h2,h3,h4,h5,h6,caption{break-after:avoid;page-break-after:avoid;}tr,figure{break-inside:avoid;page-break-inside:avoid;}}
+  `;
+  if (!out.includes('data-allo-large-print="1"')) {
+    const tag = `<style data-allo-large-print="1">${lpCss}</style>`;
+    if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, `${tag}\n</head>`);
+    else out = `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">${tag}</head><body>${out}</body></html>`;
+  }
+  return opts.includeLowVisionToolbar ? injectLowVisionToolbar(out) : out;
+}
 
 function injectLowVisionToolbar(html) {
   let out = String(html || '');
@@ -169,6 +220,20 @@ async function exportAccessibleBundle(opts = {}) {
       fs.writeFileSync(dest, outHtml, 'utf8');
     }
     artifacts.html = { path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest), lowVisionToolbar: Boolean(opts.includeLowVisionToolbar) };
+  }
+
+  if (requested.includes('large_print')) {
+    const dest = path.join(outputDir, `${stem}_large_print.html`);
+    const fontSizePt = Math.max(16, Math.min(28, Number(opts.largePrintFontPt) || 18));
+    const lpHtml = buildLargePrintHtml(html, { fontSizePt, includeLowVisionToolbar: Boolean(opts.includeLowVisionToolbar) });
+    fs.writeFileSync(dest, lpHtml, 'utf8');
+    artifacts.large_print = {
+      path: dest,
+      bytes: fs.statSync(dest).size,
+      sha256: sha256File(dest),
+      fontSizePt,
+      standard: 'APH/ACB-Large-Print-18pt',
+    };
   }
 
   if (requested.includes('brf')) {
@@ -276,5 +341,6 @@ module.exports = {
   htmlToPlainTextForBraille,
   fallbackTextToBrf,
   injectLowVisionToolbar,
+  buildLargePrintHtml,
   exportAccessibleBundle,
 };

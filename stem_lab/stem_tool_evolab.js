@@ -98,7 +98,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       '.evo-starter-chip:focus-visible, .evo-hero-deck button:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 2px; }',
       '.theme-contrast [data-stem-tool-shell="evoLab"] .evo-hero-deck { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
       '.theme-contrast [data-stem-tool-shell="evoLab"] .evo-emblem-box, .theme-contrast [data-stem-tool-shell="evoLab"] .evo-subject-badge, .theme-contrast [data-stem-tool-shell="evoLab"] .evo-telemetry-pill, .theme-contrast [data-stem-tool-shell="evoLab"] .evo-mech-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="evoLab"] .evo-starter-label { color: #ffff00 !important; }',
+      '.theme-contrast [data-stem-tool-shell="evoLab"] .evo-starter-label, .theme-contrast [data-stem-tool-shell="evoLab"] .evo-starter-bar summary { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="evoLab"] .evo-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="evoLab"] .evo-starter-chip:hover:not(:disabled) { background: #00ff00 !important; border-color: #ffff00 !important; color: #000000 !important; }',
       '@keyframes evo-beacon-pulse { 0%, 100% { opacity: 0.24; } 50% { opacity: 0.62; } }',
@@ -8815,19 +8815,25 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             // One-click Evolution Lab Workflow Starters (44px touch targets, hidden when locked)
             !(ctx && (ctx.quizLock || ctx.teacherLock)) && h('div', { className: 'evo-starter-bar', role: 'group', 'aria-label': __alloT('stem.evolab.a11y_quick_starters', 'Quick evolution lab starters') },
-              h('span', { className: 'evo-starter-label' }, __alloT('stem.evolab.quick_launch', 'Quick launch:')),
-              [
-                { id: 'livingIsland', icon: '🏝️', label: __alloT('stem.evolab.starter_island', 'Living Island 3D') },
-                { id: 'predatorVision', icon: '👁️', label: __alloT('stem.evolab.starter_predator', 'Predator Vision') },
-                { id: 'beakLab', icon: '🐦', label: __alloT('stem.evolab.starter_beak', 'Galápagos Beak Lab') },
-                { id: 'phyloBuilder', icon: '🌳', label: __alloT('stem.evolab.starter_phylo', 'Tree Builder') },
-                { id: 'hardyWeinberg', icon: '🧮', label: __alloT('stem.evolab.starter_hwe', 'Hardy-Weinberg') }
-              ].map(function(st) {
-                return h('button', {
-                  key: 'evo-st-' + st.id, type: 'button', className: 'evo-starter-chip',
-                  onClick: function() { goto(st.id); }
-                }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-              })
+              h('details', { 'data-evo-quick-launch': 'true', style: { width: '100%' } },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: '#d1fae5' } },
+                  h('span', { className: 'evo-starter-label' }, __alloT('stem.evolab.quick_launch', 'Quick launch:'))
+                ),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                  [
+                    { id: 'livingIsland', icon: '🏝️', label: __alloT('stem.evolab.starter_island', 'Living Island 3D') },
+                    { id: 'predatorVision', icon: '👁️', label: __alloT('stem.evolab.starter_predator', 'Predator Vision') },
+                    { id: 'beakLab', icon: '🐦', label: __alloT('stem.evolab.starter_beak', 'Galápagos Beak Lab') },
+                    { id: 'phyloBuilder', icon: '🌳', label: __alloT('stem.evolab.starter_phylo', 'Tree Builder') },
+                    { id: 'hardyWeinberg', icon: '🧮', label: __alloT('stem.evolab.starter_hwe', 'Hardy-Weinberg') }
+                  ].map(function(st) {
+                    return h('button', {
+                      key: 'evo-st-' + st.id, type: 'button', className: 'evo-starter-chip',
+                      onClick: function() { goto(st.id); }
+                    }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                  })
+                )
+              )
             )
           ),
           h('section', {

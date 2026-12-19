@@ -13682,11 +13682,15 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
           className: 'mt-5 rounded-xl p-4 space-y-3',
           style: { background: _w28Pal.bg, color: _w28Pal.ink, border: '2px solid ' + _w28Pal.border }
         },
-          h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-            h('div', null,
-              h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, 'Quantitative Cell Biophysics Lab'),
-              h('h4', { id: prefix + '-sav-title', className: 'text-base font-black m-0 mt-0.5', style: { color: _w28Pal.ink } }, 'SA:V Diffusion Limit & Tonicity Flux Lab'),
-              h('p', { className: 'text-xs mt-1 m-0', style: { color: _w28Pal.muted } }, 'Adjust radius r, microvilli membrane folding, and external osmolarity to see why cells stay small and how walls change osmotic survival.')
+          h('details', { 'data-cell-w28-sav-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-base font-black', style: { color: _w28Pal.ink, listStylePosition: 'inside' } },
+              h('span', { id: prefix + '-sav-title' }, 'SA:V Diffusion Limit & Tonicity Flux Lab')
+            ),
+            h('div', { className: 'mt-3 space-y-3' },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, 'Quantitative Cell Biophysics Lab'),
+                  h('p', { className: 'text-xs mt-1 m-0', style: { color: _w28Pal.muted } }, 'Adjust radius r, microvilli membrane folding, and external osmolarity to see why cells stay small and how walls change osmotic survival.')
             ),
             h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.cell.w28_sav_cell_type_aria', 'Choose cell type for SA:V lab') },
               ['animal', 'plant'].map(function (ct) {
@@ -13856,6 +13860,8 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 : { background: _w28Pal.errBg, color: _w28Pal.errInk, border: '1px solid ' + _w28Pal.errBorder }
             }, chosenOpt.correct ? ('✓ ' + chosenOpt.why + ' (+15 XP)') : ('✗ ' + chosenOpt.whyNot))
           )
+            )
+          )
         );
       }
 
@@ -13883,11 +13889,15 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
           className: 'mt-5 rounded-xl p-4 space-y-3',
           style: { background: _w28Pal.bg, color: _w28Pal.ink, border: '2px solid ' + _w28Pal.border }
         },
-          h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
-            h('div', null,
-              h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, 'Bioenergetics & Systems Failure Lab'),
-              h('h4', { id: prefix + '-atp-title', className: 'text-base font-black m-0 mt-0.5', style: { color: _w28Pal.ink } }, 'ATP Yield & Organelle Knockout Cascade Lab'),
-              h('p', { className: 'text-xs mt-1 m-0', style: { color: _w28Pal.muted } }, 'Compare aerobic respiration (30–32 ATP/glucose) against fermentation (2 ATP/glucose) and trace downstream organelle failure cascades.')
+          h('details', { 'data-cell-w28-atp-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-base font-black', style: { color: _w28Pal.ink, listStylePosition: 'inside' } },
+              h('span', { id: prefix + '-atp-title' }, 'ATP Yield & Organelle Knockout Cascade Lab')
+            ),
+            h('div', { className: 'mt-3 space-y-3' },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, 'Bioenergetics & Systems Failure Lab'),
+                  h('p', { className: 'text-xs mt-1 m-0', style: { color: _w28Pal.muted } }, 'Compare aerobic respiration (30–32 ATP/glucose) against fermentation (2 ATP/glucose) and trace downstream organelle failure cascades.')
             ),
             h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': t('stem.cell.w28_atp_cell_type_aria', 'Choose cell type for ATP knockout lab') },
               ['animal', 'plant'].map(function (ct) {
@@ -14047,6 +14057,8 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 : { background: _w28Pal.errBg, color: _w28Pal.errInk, border: '1px solid ' + _w28Pal.errBorder }
             }, chosenOpt.correct ? ('✓ ' + chosenOpt.why + ' (+15 XP)') : ('✗ ' + chosenOpt.whyNot))
           )
+            )
+          )
         );
       }
 
@@ -14079,10 +14091,14 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
           className: 'mt-5 rounded-xl p-4 space-y-3',
           style: { background: _w28Pal.bg, color: _w28Pal.ink, border: '2px solid ' + _w28Pal.border }
         },
-          h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-            h('div', null,
-              h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, '100% Offline • Deterministic Socratic Guide'),
-              h('h4', { id: prefix + '-coach-title', className: 'text-base font-black m-0 mt-0.5', style: { color: _w28Pal.ink } }, 'Offline Cell Biology Coach')
+          h('details', { 'data-cell-w28-coach-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none text-base font-black', style: { color: _w28Pal.ink, listStylePosition: 'inside' } },
+              h('span', { id: prefix + '-coach-title' }, 'Offline Cell Biology Coach')
+            ),
+            h('div', { className: 'mt-3 space-y-3' },
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                h('div', null,
+                  h('div', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: _w28Pal.accent } }, '100% Offline • Deterministic Socratic Guide')
             ),
             h('span', { className: 'px-2.5 py-1 rounded-full text-xs font-bold', style: { background: _w28Pal.card, color: _w28Pal.ink, border: '1px solid ' + _w28Pal.border } },
               bandLabel + (cellBandAllowsClinical ? ' • Full scope' : ' • Age-appropriate non-clinical scope')
@@ -14127,6 +14143,8 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             h('p', { className: 'm-0' }, reply.explanation),
             h('p', { className: 'm-0 font-bold' }, 'Think next: ' + reply.socraticQuestion),
             h('p', { className: 'm-0', style: { color: _w28Pal.muted } }, 'Try this: ' + reply.nextExperiment)
+          )
+            )
           )
         );
       }
@@ -35575,17 +35593,22 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                   ),
                   React.createElement("div", { className: "cell-hero-footer" },
                     !cellPresetLocked && React.createElement("div", { className: "cell-preset-bar", role: "group", "aria-label": __alloT('stem.cell.quick_lab_presets', 'Quick launch Cell Simulator stations') },
-                      quickCellPresets.map(function(cp) {
-                        var isAct = activeCellMode === cp.id;
-                        return React.createElement("button", {
-                          key: "cell-qp-" + cp.id,
-                          type: "button",
-                          className: "cell-preset-btn",
-                          "aria-pressed": isAct ? "true" : "false",
-                          onClick: function() { jumpCellMode(cp.id); },
-                          style: isAct ? { background: "rgba(20,184,166,0.38)", borderColor: "#5eead4" } : undefined
-                        }, React.createElement("span", { "aria-hidden": "true" }, cp.icon), React.createElement("span", null, cp.label));
-                      })
+                      React.createElement("details", { "data-cell-quick-presets": "true", style: { width: "100%" } },
+                        React.createElement("summary", { style: { cursor: "pointer", fontSize: 12, fontWeight: 800, color: "#99f6e4", listStylePosition: "inside" } }, __alloT('stem.cell.quick_lab_presets', 'Quick launch Cell Simulator stations') + " (" + quickCellPresets.length + ")"),
+                        React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 } },
+                          quickCellPresets.map(function(cp) {
+                            var isAct = activeCellMode === cp.id;
+                            return React.createElement("button", {
+                              key: "cell-qp-" + cp.id,
+                              type: "button",
+                              className: "cell-preset-btn",
+                              "aria-pressed": isAct ? "true" : "false",
+                              onClick: function() { jumpCellMode(cp.id); },
+                              style: isAct ? { background: "rgba(20,184,166,0.38)", borderColor: "#5eead4" } : undefined
+                            }, React.createElement("span", { "aria-hidden": "true" }, cp.icon), React.createElement("span", null, cp.label));
+                          })
+                        )
+                      )
                     ),
                     React.createElement("div", { className: "cell-hero-pills", role: "list", "aria-label": __alloT('stem.cell.workbench_telemetry_summary', 'Cell Simulator telemetry') },
                       React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🦠 " + obsCount + "/11 " + __alloT('stem.cell.organisms_observed_unit', 'organisms observed')),

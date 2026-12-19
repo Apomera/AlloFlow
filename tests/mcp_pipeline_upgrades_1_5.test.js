@@ -12,6 +12,7 @@ const beforeAfter = require('../desktop/mcp/remediation_before_after.cjs');
 const bundleExport = require('../desktop/mcp/remediation_bundle_export.cjs');
 const geminiTts = require('../desktop/mcp/remediation_gemini_tts.cjs');
 const showcaseBuilder = require('../desktop/mcp/remediation_showcase_builder.cjs');
+const fillableForm = require('../desktop/mcp/remediation_fillable_form.cjs');
 
 describe('MCP Pipeline Upgrades #1-#5', () => {
   it('#1 wrapBareDivInlineContentForPdfUa wraps leaf inline <div>s in <p> while preserving block & role="math" divs', () => {
@@ -221,5 +222,41 @@ describe('MCP Pipeline Upgrades #1-#5', () => {
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  });
+
+  it('#8 generateAccessibleFillableFormHtml builds WCAG 2.1 AA local forms with fieldset, label-for, alert summary, Low-Vision toolbar, and HTML escaping', () => {
+    const html = fillableForm.generateAccessibleFillableFormHtml({
+      title: 'Client <Intake> & Referral',
+      subtitle: 'Accessible web form',
+      orgName: 'Maine Partner <Org>',
+      accentColor: '#0f2942',
+      includeLowVisionToolbar: true,
+      sections: [
+        {
+          id: 'contact',
+          legend: 'Contact <Details>',
+          fields: [
+            { id: 'full_name', name: 'full_name', label: 'Full Name', type: 'text', required: true, autocomplete: 'name' },
+            {
+              id: 'comm_mode',
+              name: 'comm_mode',
+              label: 'Preferred Format',
+              type: 'checkbox-group',
+              required: true,
+              options: ['Large Print', 'UEB Braille (.brf)', 'Audio (MP3)'],
+            },
+          ],
+        },
+      ],
+    });
+    expect(html).toContain('<fieldset class="form-section" id="contact">');
+    expect(html).toContain('<legend>Contact &lt;Details&gt;</legend>');
+    expect(html).toContain('<label class="field-label" for="full_name">');
+    expect(html).toContain('aria-required="true"');
+    expect(html).toContain('role="alert"');
+    expect(html).toContain('allo-lv-bar');
+    expect(html).toContain('Client &lt;Intake&gt; &amp; Referral');
+    expect(html).not.toContain('Client <Intake>');
+    expect(html).toContain('Maine Partner &lt;Org&gt;');
   });
 });

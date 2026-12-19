@@ -1,0 +1,3272 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-19T14:31:54.984Z",
+  "verapdfVersion": "1.30.2",
+  "verapdfBuildDate": 1780497780000,
+  "profile": "ISO 14289-2 (PDF/UA-2) via --flavour ua2",
+  "batchesProcessed": 10,
+  "disclaimer": "Machine-checkable ISO 14289-2 (PDF/UA-2) structural verification only. All 350 PDFs remain intentionally unsigned and held for human assistive-technology review.",
+  "totals": {
+    "expectedDocuments": 350,
+    "verifiedDocuments": 350,
+    "missingDocuments": 0,
+    "compliantDocuments": 350,
+    "nonCompliantDocuments": 0,
+    "totalFailedChecks": 0,
+    "totalFailedRules": 0,
+    "totalPassedChecks": 17799917,
+    "totalPassedRules": 604450,
+    "manifestDriftedDocuments": 5,
+    "manifestPassedChecksSum": 17798703,
+    "netDeltaVsManifest": 1214
+  },
+  "byShowcase": {
+    "usm-aiir-2026-12": {
+      "documents": 59,
+      "compliant": 59,
+      "failedChecks": 0,
+      "passedChecks": 3822682,
+      "passedRules": 101893,
+      "manifestDeltaSum": 1193,
+      "driftedDocs": 2
+    },
+    "usm-cutler-2026-12": {
+      "documents": 80,
+      "compliant": 80,
+      "failedChecks": 0,
+      "passedChecks": 7022316,
+      "passedRules": 138160,
+      "manifestDeltaSum": 5,
+      "driftedDocs": 1
+    },
+    "usm-operations-2026-12": {
+      "documents": 211,
+      "compliant": 211,
+      "failedChecks": 0,
+      "passedChecks": 6954919,
+      "passedRules": 364397,
+      "manifestDeltaSum": 16,
+      "driftedDocs": 2
+    }
+  },
+  "nonCompliant": [],
+  "drifted": [
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_formula_retrieval",
+      "pdfSha256": "c9be46a3dc1ec4eed1f8186ca3d8c076fb9d1e9bc554b61b8681a05c33b3e168",
+      "compliant": true,
+      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 107201,
+      "manifestPassedChecks": 107161,
+      "deltaPassedChecks": 40
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_mir_monograph",
+      "pdfSha256": "bc41a89a22a29d32928b2b16d0d836b5ce02e4b44cc3e5c161a185cc080a2c72",
+      "compliant": true,
+      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 342197,
+      "manifestPassedChecks": 341044,
+      "deltaPassedChecks": 1153
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_disability_doc1",
+      "pdfSha256": "6e0c16a287cb681a8051e06c8459ab5e350f68d4e8c2c6f76b28e620b533d81b",
+      "compliant": true,
+      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 76748,
+      "manifestPassedChecks": 76743,
+      "deltaPassedChecks": 5
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_06",
+      "pdfSha256": "81e4eab9b834eee5b27d6ca64d0f765fdf94bc4d013a5f4433e38457576a6e90",
+      "compliant": true,
+      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 38774,
+      "manifestPassedChecks": 38764,
+      "deltaPassedChecks": 10
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_18",
+      "pdfSha256": "19ea25b061c502d8386871e1ff63ad1b4531b8b4c640b961715a43e0142a0000",
+      "compliant": true,
+      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 27024,
+      "manifestPassedChecks": 27018,
+      "deltaPassedChecks": 6
+    }
+  ],
+  "results": [
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_aiir_extra",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 139496,
+      "passedRules": 1727,
+      "pdfSha256": "6751fa6198d450203f0cf10f5b1e7af457dc21cae841aace7343c0620201cbf7"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_aiir_paper4",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 138405,
+      "passedRules": 1727,
+      "pdfSha256": "2ea04082c7ba4664cf07a9581e6697ab9fade61ba59fff5fed26f04326344f99"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_amr_survey",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 320930,
+      "passedRules": 1727,
+      "pdfSha256": "eb777e085fbba60056925e2b65304108c76aa10ce14fff99015e7c8c1371a3e6"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_arqmath2_2021",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 200714,
+      "passedRules": 1727,
+      "pdfSha256": "a46ed55be1b343e308e401f1374b1f1b5187c7826c721c60a064ca7896e3de81"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_arqmath3_2022",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 393473,
+      "passedRules": 1727,
+      "pdfSha256": "d454971c8af9b0f3cf5daa0cc87054756935551b63c7bf129b65e79832cb5038"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_falqu_legal_ir",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 33731,
+      "passedRules": 1727,
+      "pdfSha256": "fff74bd2aeda689ad639005118305af443c109d66eaf0c05be365c1e798e5324"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_formula_retrieval",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 107201,
+      "passedRules": 1727,
+      "pdfSha256": "c9be46a3dc1ec4eed1f8186ca3d8c076fb9d1e9bc554b61b8681a05c33b3e168"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_mir_monograph",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 342197,
+      "passedRules": 1727,
+      "pdfSha256": "bc41a89a22a29d32928b2b16d0d836b5ce02e4b44cc3e5c161a185cc080a2c72"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "mansouri_simpletext_2024",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 127284,
+      "passedRules": 1727,
+      "pdfSha256": "06cca538e276128253df36552c67eb83207d9713ef25fb718634e75e3bc8d5af"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_cos160_java_syllabus",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 70993,
+      "passedRules": 1727,
+      "pdfSha256": "568ea8afca1527fb51adba6146075bc7e88b885c0d46f3eaa7d972b7aedd4417"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_cos199_c_syllabus",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 60025,
+      "passedRules": 1727,
+      "pdfSha256": "77beb9d78c539cd000e9889ea2c24bb60ce0de4b84d7e906174d190dea6c923e"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_cos212_game_syllabus",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 53783,
+      "passedRules": 1727,
+      "pdfSha256": "ca676f5e8f957c4e0782f22793227b506a9bd2dde49745e51f950753e79aa92c"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_cos322_ml_syllabus",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 34517,
+      "passedRules": 1727,
+      "pdfSha256": "df0a17bce26161394e2e57dfbd9f6e9b4eb9f51bf51358eeb973203981f189b9"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_department_doc",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 50214,
+      "passedRules": 1727,
+      "pdfSha256": "c36d8805b3d24dfb2057bc5f44be0efdeefa76dbdcda57716fe20f7f63788ea1"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_department_doc2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 71511,
+      "passedRules": 1727,
+      "pdfSha256": "c7fc530acebfa92ad4674d11c3efe9da1a00b5e9099efdeaae7d4373a29e0831"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_dept_doc_extra1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 20637,
+      "passedRules": 1727,
+      "pdfSha256": "3f962012163d12d26f6b75d980f044ad70d664467810cfc037d60e4390e7c44b"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_dept_extra",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 56772,
+      "passedRules": 1727,
+      "pdfSha256": "b325d9fc33b8e20422cf28b31c1f277d37e11b8211d3e6960178a99b6b858de9"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_prereq_flowchart",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 79419,
+      "passedRules": 1727,
+      "pdfSha256": "a4bee028823d3d4e3646d18371a870ea0880d9541228960a392336380e2a01ab"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_program_doc1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13469,
+      "passedRules": 1727,
+      "pdfSha256": "e556ccfdbf644f1a22c64179b27e42b5171ec3ad8ad5f5878aa8e01f0ba0f532"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_cs_program_doc2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 31701,
+      "passedRules": 1727,
+      "pdfSha256": "790fd1fde354a1973f890efdc12dd4a5c43b27920d98d86e6ad2175e8ba7ca04"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w1_1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21964,
+      "passedRules": 1727,
+      "pdfSha256": "b197db7f09ae3bfbbf189f7c17d262bbb3011004ca6e9c1a5ebe3d27cbfde539"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w1_2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 68314,
+      "passedRules": 1727,
+      "pdfSha256": "9cd4855c177902467d9321c9bfab2d2e742363d420bde3166ea9cd06499be083"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w1_3",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 79585,
+      "passedRules": 1727,
+      "pdfSha256": "0d9878d3e812fb7a8291bc50db89dad83ade7085e0552c9687bb6b0425bd49d1"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w1_4",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 53334,
+      "passedRules": 1727,
+      "pdfSha256": "bb7adef6a2f965da7501549995ec2d1963ef9b1a00495357d138aaf535c21311"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w1_5",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27128,
+      "passedRules": 1727,
+      "pdfSha256": "4b1de530b480514c0061865897b40fe1886fd5f383f4fd21b1e9e81c7add7c10"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w2_1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 41034,
+      "passedRules": 1727,
+      "pdfSha256": "b114d8dc034691b4900935e7dcf655927a9e3d24c860ffca4ace78766d1e4c60"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w2_2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 31182,
+      "passedRules": 1727,
+      "pdfSha256": "eb50f25a7f768ecca8f15e3f67456d0144b4f11ceac682a3d1d73d6b469264d0"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w2_3",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 39449,
+      "passedRules": 1727,
+      "pdfSha256": "2ed43db7d5b335fea7ae13766ffb1473e47e64bb1dad7ce90d91b44ea3e39d79"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w2_4",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 46078,
+      "passedRules": 1727,
+      "pdfSha256": "ccd3299e3f925dcc5bec93e43bb70813096f7f58cb4d4991fb5b3fbe13abf049"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_cos285_w2_5",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 50048,
+      "passedRules": 1727,
+      "pdfSha256": "6403fb2587b65cbb321345e5c704f9862288fae8d9956299b821062400bfcfd6"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_course_doc2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 53358,
+      "passedRules": 1727,
+      "pdfSha256": "bb35b8d9ad559f9766cb5a651b73a5b8fce8427a9c52434f050dcae1da8c566a"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_course_doc3",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 56921,
+      "passedRules": 1727,
+      "pdfSha256": "90db1b8cea2b78839ae2e361f75dfde13b84e9f2200fc038251a6aae598b795e"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_course_doc4",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 43878,
+      "passedRules": 1727,
+      "pdfSha256": "8b4453117154ceb9c864cbf8d50d26b37e69350f0be00720f180956b255ddc0b"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_course_doc5",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 44826,
+      "passedRules": 1727,
+      "pdfSha256": "f827c41a5926963404b0c0698e1d947017555d23a379b9a45c5fd943e81edf99"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w1_1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 47047,
+      "passedRules": 1727,
+      "pdfSha256": "29fb162206e185290591c95d7ad506399bbde4ed3205ab45e8ca12cbfd761a18"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w1_2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 22964,
+      "passedRules": 1727,
+      "pdfSha256": "6f852e0d8562c5fda0d84dee3e23e1ac715e84e8f7bb94d5c9537ffcdf5badbc"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w1_3",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 30852,
+      "passedRules": 1727,
+      "pdfSha256": "05657e26fdeb2d1b4c4edfe1e43b7d985bd3bf829d83211923af4b73ef1283f6"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w1_4",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 31468,
+      "passedRules": 1727,
+      "pdfSha256": "195109a081c70c159df3a888d5883d977730aef45b9fc77299b0c12c872b4021"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w1_5",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 32899,
+      "passedRules": 1727,
+      "pdfSha256": "2acaa371542a7a7baabe6e67768bba060a34ce0718d7eeda06d36e31eb3b93fe"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w2_1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 28636,
+      "passedRules": 1727,
+      "pdfSha256": "64057f1340410e0f421c64491fc15e78f69de7102517c69e04860e2c6a1389ad"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w2_2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 24516,
+      "passedRules": 1727,
+      "pdfSha256": "4a81e6e0fa0da4ee24fc2746971a33028792758b987c8737efd8196dba9fb0b8"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w2_3",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12298,
+      "passedRules": 1727,
+      "pdfSha256": "36c76cce409766ac6fdf1072f30a02e81acd56d769c4e0867f6d3ee7265eae2c"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w2_4",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27946,
+      "passedRules": 1727,
+      "pdfSha256": "0980480dbf1f4599bc391f6dfbd7ba7cc7d64b36561b68615b2e0e56093ab9ff"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w2_5",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21571,
+      "passedRules": 1727,
+      "pdfSha256": "8f77520859b2012ba91a00d51c099fc6dc41d1d1fe0a05d58f1125e04b0c23b9"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w3_1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 32192,
+      "passedRules": 1727,
+      "pdfSha256": "69afecd57743a46551427204a9f975626e1c209283cbb4bd7a23435af136365b"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w3_2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 36349,
+      "passedRules": 1727,
+      "pdfSha256": "c018aa0631c2d87aa3d376027d7a817bfe53db8ffc0d6c4078c26486e1ab76bb"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w3_3",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 38702,
+      "passedRules": 1727,
+      "pdfSha256": "9f3b1f0205894dd3283299e42e851220818b6b6edd6571bee220f8146cd12b29"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_ir_w3_4",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 23983,
+      "passedRules": 1727,
+      "pdfSha256": "1f0ad6fdd3765fc0718dc22f755b3834b227446065a814126b4baa55c47c45ed"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_nlp_w1_1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 33312,
+      "passedRules": 1727,
+      "pdfSha256": "4f6fe76f3a443f74501a84597abb073be0720e9acc542e8c73cfe121ffae00c6"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_nlp_w1_2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14022,
+      "passedRules": 1727,
+      "pdfSha256": "fbe0be1cc008c68ff423294223f025579cb2fe5e511ef47f5ae188e67c9919d0"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_nlp_w1_3",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 30421,
+      "passedRules": 1727,
+      "pdfSha256": "2ad326a9716e20a7f76b1226754eb34f4bf348c1f171dd20c3921b7b3b307e85"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_nlp_w1_4",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 37912,
+      "passedRules": 1727,
+      "pdfSha256": "3e4e72aed8d34b0f966ef5313b7a16934788595d3f73435d28fa466cd00ce443"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_nlp_w2_1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 37422,
+      "passedRules": 1727,
+      "pdfSha256": "895fc327646c16def93fb58584f99f5e9f1be946eea49da9369e7d08e84ab7a4"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_nlp_w2_2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 28891,
+      "passedRules": 1727,
+      "pdfSha256": "a036a5d5a25087b1df21f79ef504a2fc26ec71aa0ed4adf3c03a72da8ea783d7"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_nlp_w2_3",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 33357,
+      "passedRules": 1727,
+      "pdfSha256": "c40927e8c661510b2f0e3d27f061f61a9ffb5edf2ac8c71fd697130c74cb6764"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_mansouri_nlp_w2_4",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 28463,
+      "passedRules": 1727,
+      "pdfSha256": "1f818f958284457bc7945acd5e7aeddd731f1122057af2cfb4d9c5b530456ca9"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_math_dept_doc1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 43570,
+      "passedRules": 1727,
+      "pdfSha256": "32a50ae3f97eb28275ebd531c47a19dab2d3cd41aa78406dc7cef394ddf13da7"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_math_dept_doc2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 93124,
+      "passedRules": 1727,
+      "pdfSha256": "6d4eb0e1c2eba050a90a0541076e37445843493dc9c1a32e0c0d2eafac26728a"
+    },
+    {
+      "showcase": "usm-aiir-2026-12",
+      "id": "usm_stem_math_doc1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27194,
+      "passedRules": 1727,
+      "pdfSha256": "43829cb96f3c97a621f097d8a0f308d8c142d65523d41a5a8971ea82e27e265f"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_disability_doc1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 76748,
+      "passedRules": 1727,
+      "pdfSha256": "6e0c16a287cb681a8051e06c8459ab5e350f68d4e8c2c6f76b28e620b533d81b"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_disability_doc2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 55388,
+      "passedRules": 1727,
+      "pdfSha256": "6527486246760aa927160a93520fd5d135f3e55203629384bf16eab048865273"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_health_policy_doc1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 17634,
+      "passedRules": 1727,
+      "pdfSha256": "f8b4d9aed752e05a394b78d1f6d9e469d16a1c974223c34dfdd6999e29ebd5f8"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_health_policy_doc2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27368,
+      "passedRules": 1727,
+      "pdfSha256": "00c8d377f5945617531b55eeaaeaf23bb4a4d06e11ff9de2edbd63f148837280"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_01",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14331,
+      "passedRules": 1727,
+      "pdfSha256": "3f844956b7be1617953cb7cc347a8d5650dc77b24cd27fd89555e9acc9af9bfa"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_02",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12942,
+      "passedRules": 1727,
+      "pdfSha256": "8ca2ff32b6efae6a41c6b116dab79487253622f59ec745b12d356b4246363a73"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_03",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 23038,
+      "passedRules": 1727,
+      "pdfSha256": "61a2b4cd397fddbd6c78465b167f6cd8ee7059f1218d69d343189585e8146c95"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_04",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13516,
+      "passedRules": 1727,
+      "pdfSha256": "592fad45d75b0082af227e1f048958107791c976650713963cbbda153477fed5"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_05",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14218,
+      "passedRules": 1727,
+      "pdfSha256": "6915ad31b0db96f345c8d3cb3758826e887d340a0d1cac2b96207501839b3389"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_06",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15812,
+      "passedRules": 1727,
+      "pdfSha256": "5550b6991d47412cb8d51096f2602dc4c7921a9b999a67492b2ca82f5dc5a8e0"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_07",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 18400,
+      "passedRules": 1727,
+      "pdfSha256": "cf226423fdb66eb83daff1f992a026bcd23a195d699939f157f51af7807ab256"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_08",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13367,
+      "passedRules": 1727,
+      "pdfSha256": "adb0f77e382896215fbf7863d1907bbc56b5832075dfb859ce0253f234d7aa7a"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_09",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14235,
+      "passedRules": 1727,
+      "pdfSha256": "05257ee1b00e5e06151f8f83372e040c15c671d6126b15b9b86e4a111c3ac66b"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_10",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13426,
+      "passedRules": 1727,
+      "pdfSha256": "7a8e25c831cddcb2d4980e02db099d49eb448c07d69fb613b124898ab8d65a94"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_11",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14142,
+      "passedRules": 1727,
+      "pdfSha256": "94106964c44f313ca54b229a9492980273be394e076312db5f8875997a22673c"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_12",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11688,
+      "passedRules": 1727,
+      "pdfSha256": "1d0501832a53682676ba89d31894bc9ec351b7ff23089ae83cb14e4fd9ba4213"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_13",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14540,
+      "passedRules": 1727,
+      "pdfSha256": "398bddae15e40f096eba429b980f8c196e2f966ce09f3ee81f161f8d01ab4532"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_14",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21473,
+      "passedRules": 1727,
+      "pdfSha256": "5fa17983424c6dec4b8a6235e987c3f0e24c9a0606bb2644c5c829c3b67d888a"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_15",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14290,
+      "passedRules": 1727,
+      "pdfSha256": "ce5b96376f165f16892306d48debafd98edf34066f193a78c6bd7465a3949721"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_16",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 33777,
+      "passedRules": 1727,
+      "pdfSha256": "d7ca8b103327c37b5422d1ba4e9af4da082d424365fcb09a805d41e176c51976"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_17",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 42770,
+      "passedRules": 1727,
+      "pdfSha256": "a894dfa003f214a35bf4f833058f0b22b8b60e1614ee7eb4a5885ca61694d22f"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_18",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 18164,
+      "passedRules": 1727,
+      "pdfSha256": "b2c65beb32724c0a45312812940fcb9ec47667d33c7cabdce773f9578bd97a39"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_19",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27505,
+      "passedRules": 1727,
+      "pdfSha256": "8c43c2c89af0e300164a64d31a67867af80f1b59e37c93a8c7ad9d2ebfbe8f5e"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_20",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 68054,
+      "passedRules": 1727,
+      "pdfSha256": "8ef77ce5b1e5e421723cd94ee6b93ff2b634061c28033ef552e39d23c82d4d2b"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_21",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 37028,
+      "passedRules": 1727,
+      "pdfSha256": "224e68021f87859ff5e6485debecbe805557b112c9b55f2eef6b08c38c75ecae"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_22",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 37231,
+      "passedRules": 1727,
+      "pdfSha256": "df70ee048b3950048733d259b3f143ebc9b6f2ee101264a55cb68bd706bbd204"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_23",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 19237,
+      "passedRules": 1727,
+      "pdfSha256": "f49cea3172aca35f9b7481c519527f6ba7805c562fe01247d6ed39012de30b6a"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_24",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 17360,
+      "passedRules": 1727,
+      "pdfSha256": "d3e8cb19cc46742a9c69385ea90bcf327d1a66ac037c4f4096fb360d35911e7b"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_25",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15704,
+      "passedRules": 1727,
+      "pdfSha256": "62570c8164f96e8be236a7a87e8df1dd373dd459f8b51bea0046f97a3b7decec"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_26",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15190,
+      "passedRules": 1727,
+      "pdfSha256": "f50bbb2c2e690723526145d5f5e06ab19abaa4bae232f6afcd0bfa4594705551"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_27",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11303,
+      "passedRules": 1727,
+      "pdfSha256": "105ddaa8957c45fbf4c1fac1df2843994985ba99349b711e9a635e6afb9c9208"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_28",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 23098,
+      "passedRules": 1727,
+      "pdfSha256": "cdd0fc419427500f82306fdcfe3ac3c424bee2a9b9538b0876e02cee3126a6dd"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_29",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21408,
+      "passedRules": 1727,
+      "pdfSha256": "3c4ebe00dc71f77d27603f6e73bbc727881102b6ac5cb17b118f2271a0ebcbe3"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_30",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 18408,
+      "passedRules": 1727,
+      "pdfSha256": "e654bbfe4df8de304f14b0d0f173d58927cd8cbf3da34b125f1df7ca89d68f28"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_31",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 24773,
+      "passedRules": 1727,
+      "pdfSha256": "388ecd06e40fba1f04c2d0481d523d9f1313773e49f987f918cb06bb193ec005"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_32",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29177,
+      "passedRules": 1727,
+      "pdfSha256": "1196de6cb46b76d5d31c8491f2083e2d68302108a14e7c4cb54b8fb3ca3ab516"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_33",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 20281,
+      "passedRules": 1727,
+      "pdfSha256": "f1cf58d37c4d6b5a99085cdcb4ca816e914ac0d3824abd8da32ae60698b28848"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_34",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15585,
+      "passedRules": 1727,
+      "pdfSha256": "8df94717b1440b03d0fca636d5d13cbfd3faf0f5b607f4dfe276cdbbbc76e70a"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_35",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 17534,
+      "passedRules": 1727,
+      "pdfSha256": "d83d7ad600fc49c647f8efd3bc87d76c5cb6b7738b17d568e98287434483c000"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_36",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11455,
+      "passedRules": 1727,
+      "pdfSha256": "feda81f921b199e01abf0bccec8769d14d74c7ff20d433796ca216f115526c65"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_37",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 9506,
+      "passedRules": 1727,
+      "pdfSha256": "f3c4f5d93ac56490c313e15b4e407a6ec40a4321215182df1347fc0c392e986f"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_38",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10568,
+      "passedRules": 1727,
+      "pdfSha256": "e794470ae64196d1633f148e935f7df86aa9d60e42e2022c765b3886838368d1"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_39",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10507,
+      "passedRules": 1727,
+      "pdfSha256": "f272cad97d0a59efdccab8e8b605c16caaf0703e307ff0ec5377ed9c450d40c2"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_40",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12408,
+      "passedRules": 1727,
+      "pdfSha256": "a3d131c30960445f6d5e6e838f9ed223e91ef38ca42897e9612ec42fa20410bc"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_41",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10595,
+      "passedRules": 1727,
+      "pdfSha256": "f58eb1aa197b8bcf86bb8c904bb8e6dca8cec6aa3b364ea88689608adf2f26e4"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_42",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12825,
+      "passedRules": 1727,
+      "pdfSha256": "60c6952bc7f394bb70651c915bd7b4cfc9cdae0ce5156f6cdfd1294d6455b026"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_43",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 16006,
+      "passedRules": 1727,
+      "pdfSha256": "947d621504f8907ff03575333d36154a59dd69f92f5f2a530139da2d60194a26"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_44",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 19192,
+      "passedRules": 1727,
+      "pdfSha256": "9c67c947f4ecf2f4ea4c2a56371d144e911dbf527b990bc04bd8f175d4c9669d"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_45",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11570,
+      "passedRules": 1727,
+      "pdfSha256": "b72d818a5f312a7714437ccb739f88dd5cd3e395cb0e8bc474b1f619059040d3"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_46",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 16040,
+      "passedRules": 1727,
+      "pdfSha256": "2cbc679b50db50af81c2d6975ce4e1560f53a401c525b3b02f05f6ed64066135"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_47",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11554,
+      "passedRules": 1727,
+      "pdfSha256": "0f16f7510d55ae7a06b0b2a5d6a9c9b2349a936baa68273c0e6ed2cd46419b08"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_48",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12984,
+      "passedRules": 1727,
+      "pdfSha256": "5008ce247846a282c430c05d174e047f8617553821349cd9ef02b4b470f50455"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_01",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 56245,
+      "passedRules": 1727,
+      "pdfSha256": "0224dc508b1b48d87da2723ab475e4df50dee3371c219c1cd64123d95935cbf7"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_02",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 94129,
+      "passedRules": 1727,
+      "pdfSha256": "e75e35e065e946db77adffda9bc955eafba1a1bfeed86e6b48b6480cb81464a3"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_03",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 76184,
+      "passedRules": 1727,
+      "pdfSha256": "5095c76bddd1d35cbfaac04235168079e65584ef823a741020c12a63a0b42073"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_04",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 36587,
+      "passedRules": 1727,
+      "pdfSha256": "b5cffb1e5fb3c70599ffce89049f12203d6beec11d1cce5abad16244d3db5b63"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_05",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 5103,
+      "passedRules": 1727,
+      "pdfSha256": "b1542dff45b79d80b9ec28d8bed7d41b718ab5e2b241b622030d54269847be3d"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_06",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10977,
+      "passedRules": 1727,
+      "pdfSha256": "33d71ee5805ddd67a5620bb1b66c3ff3ee90387a21eecec3446dd14ed0ea737b"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_07",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 9881,
+      "passedRules": 1727,
+      "pdfSha256": "f5dcbd588a96cc0f079f8ef48b224f022bd5ccf0495b4df89f8282ac041bc052"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_08",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 115254,
+      "passedRules": 1727,
+      "pdfSha256": "733d8a1596a900c05a13c70ea5d916bebadbb510036e3956119f56ca99ac7f74"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_09",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 247207,
+      "passedRules": 1727,
+      "pdfSha256": "cfebe566acc27babcd82ef17fcbbe5597fc81aef415e802328a4ef961edd3b8a"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_10",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10645,
+      "passedRules": 1727,
+      "pdfSha256": "ab155a47e291128b8d7d66bb8009d44b053577e905acac72ece8bf73899f2ba0"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_11",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 38329,
+      "passedRules": 1727,
+      "pdfSha256": "aafd737e56dd95541d83eaa9c98922237fa5249c997359abd72404557a4caf78"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_12",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 1696379,
+      "passedRules": 1727,
+      "pdfSha256": "444fe98866719975dda75058d463755f1207f63af3dff0cbfeff353d7c7e4f1d"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_13",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 44930,
+      "passedRules": 1727,
+      "pdfSha256": "a7d4d820c86338a992bedfb94ee8b05ef3da63adc587a46e7a99a499775276b5"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_14",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 737525,
+      "passedRules": 1727,
+      "pdfSha256": "b51469411805560d49fccf4157e21ab46ce823eca83c1a4c50846ba43d9a3ece"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_15",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11145,
+      "passedRules": 1727,
+      "pdfSha256": "905421e9f89d9164be853a305198dd1c229039925600575dbed35e1d2d141b15"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_16",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 36409,
+      "passedRules": 1727,
+      "pdfSha256": "f114e780e93128d7d6f196624be086987142c8570421d3c858ebf6d619d87f49"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_17",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21741,
+      "passedRules": 1727,
+      "pdfSha256": "d8ee3be4c9fba9c3f8440af66b14ca97e7436d5deefc48df15fd58059c4713ff"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_18",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 1393276,
+      "passedRules": 1727,
+      "pdfSha256": "8cafa5860c4907cb3bde6896837a7adb6bf721627cf2788406649f8892af0567"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_19",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 878299,
+      "passedRules": 1727,
+      "pdfSha256": "c60d03b62acd802e38a2e6cfe3edeae49a75eb54f7a3582d2d10cddbc79a5af3"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_20",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 77881,
+      "passedRules": 1727,
+      "pdfSha256": "1b2d1ae823fb757123b3bdc0f6c22e7fdd493baac56da9be5321659d3aa67647"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_21",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14044,
+      "passedRules": 1727,
+      "pdfSha256": "78b8b22733b67d5cd9ed104db05bd5937119eb26a0cc0359b4fbf2fc2a8514e0"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_22",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 35150,
+      "passedRules": 1727,
+      "pdfSha256": "2e688ee871328afc482ad0bcb5ff8817ce3cffed0e7467f79a9a103e8c3a7ab7"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_23",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 65175,
+      "passedRules": 1727,
+      "pdfSha256": "2724149998eb34a1728d51a79378563e1c6a8c32bc83cd773862d1d22fb270d3"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_24",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 50202,
+      "passedRules": 1727,
+      "pdfSha256": "752a12c2afb196a284f33dfdd1705c32ce1926333859d500375b92663049de69"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_25",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 28872,
+      "passedRules": 1727,
+      "pdfSha256": "11e2ed40090a8f38b4aebb0b2c724b998a57825eaddba1982acf524975d8a854"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_web_26",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 48404,
+      "passedRules": 1727,
+      "pdfSha256": "5ee123b0fb406ab696d21eebb9e689c3d405c0acabc8254bbe4bbcdc4c715946"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_youth_edu_doc1",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 16709,
+      "passedRules": 1727,
+      "pdfSha256": "53f106822cff15d3a433f0c379e7a6de4550a5c2228a89a4610a9b0e11387145"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_youth_edu_doc2",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 80281,
+      "passedRules": 1727,
+      "pdfSha256": "7a54a3487aa72091c8695b974051d0b84f53aeab99f237d6f5ffe160267f4b59"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_01",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 7258,
+      "passedRules": 1727,
+      "pdfSha256": "7d819d2a8d2a4c54b8c40ca826c5a2c07f9be2b7e3b88a683578398bd82156ae"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_02",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 20280,
+      "passedRules": 1727,
+      "pdfSha256": "11f72ea81f899dd9bbbe09d23ff3e4f230e72653a5afd68629a4d50f505b1426"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_03",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11637,
+      "passedRules": 1727,
+      "pdfSha256": "0ca6467634a5a158d2f1ff50aeeb4faa4105d068a0b3163e5333a52d5db67d32"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_04",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 36149,
+      "passedRules": 1727,
+      "pdfSha256": "b41b076581ac78c6808b76679fbc3bc9c7f4ba120aa4e37c944529deda3ee6fb"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_05",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 26323,
+      "passedRules": 1727,
+      "pdfSha256": "8d9f2cc0877d8af489d733c8199422de5bb8498f89051f5cf9feb6d9af60ce6f"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_06",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 38774,
+      "passedRules": 1727,
+      "pdfSha256": "81e4eab9b834eee5b27d6ca64d0f765fdf94bc4d013a5f4433e38457576a6e90"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_07",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 46595,
+      "passedRules": 1727,
+      "pdfSha256": "826e6173deb6df847da3701e4eb00c4441f4ae8148bbf94d63d9136414fac2a4"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_08",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27896,
+      "passedRules": 1727,
+      "pdfSha256": "241eb10e32270abc817982db892b75125f22f43561237118b011e5f6d8cf3396"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_09",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21617,
+      "passedRules": 1727,
+      "pdfSha256": "751789e5aa10a13153928292fc377493587474f6e8eb81e761fb8554d1380ccb"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_10",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14622,
+      "passedRules": 1727,
+      "pdfSha256": "3e43b4a322bf4b0e1256b795e45a43ccb873998b18ef59a366f45085590b0964"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_11",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13260,
+      "passedRules": 1727,
+      "pdfSha256": "a3ee3deaab6c91700788fbdc7be5c51ea45945aa1394664c97988285e57b65dc"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_12",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 20196,
+      "passedRules": 1727,
+      "pdfSha256": "d0bb1f5f50b002fd7d43b78fd2fcaec9c638328a1c858317482e8ce90e3d9c68"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_13",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13332,
+      "passedRules": 1727,
+      "pdfSha256": "44769c8c57fadf23929d57a1f9958a526ce7061e3a2a6b9af484ee1b85bbd354"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_14",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13736,
+      "passedRules": 1727,
+      "pdfSha256": "b79eebccf9be5f252864c212726aaf58c56421c0b5073a923516b8c152bb8a21"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_15",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 33227,
+      "passedRules": 1727,
+      "pdfSha256": "92fdbfa16e96a2e75667adf84a97619db1965cefede29433f38d42db751d43b8"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_16",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 31140,
+      "passedRules": 1727,
+      "pdfSha256": "6759104a6aa0bbbf9c12304b7e54c8a53bd0716b95c8fe5e3176f86b2ce2f7d6"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_17",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 35926,
+      "passedRules": 1727,
+      "pdfSha256": "a47f3f4aac7bea697d9f0c49d1af9382c61028797eb287195f726f363cbfb50c"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_18",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27024,
+      "passedRules": 1727,
+      "pdfSha256": "19ea25b061c502d8386871e1ff63ad1b4531b8b4c640b961715a43e0142a0000"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_19",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 25039,
+      "passedRules": 1727,
+      "pdfSha256": "2aa35560dbd06331acaa6402710c9637fd9bac05d2e373d5199cbbdc8f179b39"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_20",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 31376,
+      "passedRules": 1727,
+      "pdfSha256": "9a865f289741ea4d149a5a6585125616d16aa8dc92eea074895ac1eda1cfb559"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_21",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29228,
+      "passedRules": 1727,
+      "pdfSha256": "e4c95f582f93f145b2483a447006bc0f5e4c9e84faae8f3b3e80753aee1f4878"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_22",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 40574,
+      "passedRules": 1727,
+      "pdfSha256": "a57be2275bf7446afd8a6d5b5c19272d6505c18041d1260bd9428271b74100a7"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_23",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 4742,
+      "passedRules": 1727,
+      "pdfSha256": "9a16a83b3a788ca85516116d89a0b88574c313bd5d26b32ff624d2ee30affe98"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_24",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 9757,
+      "passedRules": 1727,
+      "pdfSha256": "95c75dcddbb4aaafc568c3a1b0f4a7814f0ba3d553f8739e12d0aa292f0f803c"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_25",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 30257,
+      "passedRules": 1727,
+      "pdfSha256": "cbbd8cb5e30b085842a18aac35fcd77732abcc3f2cc24bd29704fbdfd5f3da72"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_26",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12354,
+      "passedRules": 1727,
+      "pdfSha256": "3504c2b2e9ffccc8629e6afca6fbcb31ebd1db0bd795217681799fef0dab9a0a"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_27",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12830,
+      "passedRules": 1727,
+      "pdfSha256": "36b3ffff30811548afb3e18e393e063e011a570fbb178a42c2571bcf61da9d7b"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_28",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 7050,
+      "passedRules": 1727,
+      "pdfSha256": "79b92cc652edd172cecb4007137ef6593b76c808366e4b1ac4e07e03f5d1a771"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_29",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 89911,
+      "passedRules": 1727,
+      "pdfSha256": "0b48f5759ded5af4117ee1a962eac34575176d0324984361618510635573e30c"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_30",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 38032,
+      "passedRules": 1727,
+      "pdfSha256": "14ff606ba24d4a8eafeb4f9bb2e8d09860c4cbfb2c2281381b1088239d21c3ee"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_31",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10518,
+      "passedRules": 1727,
+      "pdfSha256": "d6375702027b3a97ef82fa9f4f5248da3dd67aefe22b868e5e43df400cab7262"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_32",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14269,
+      "passedRules": 1727,
+      "pdfSha256": "957a31dc8b80c947952eebfcadb790b4398c7a53a714ae9d95a003eb9a3ca78a"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_33",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13230,
+      "passedRules": 1727,
+      "pdfSha256": "76ec294fcfc7ceaaa7cf4400b26b702f4128f9456559cb548424c018eba185db"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_34",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 134506,
+      "passedRules": 1727,
+      "pdfSha256": "e36b077d9bbecd0c044dd7a7c7f3438658d444bd518ae21ca6543ba50f0b7972"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_35",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 154649,
+      "passedRules": 1727,
+      "pdfSha256": "b7782a1abcaf54b5c71a0769453b5c76a257bbca9df18b340ee08786eaa40654"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_36",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 205718,
+      "passedRules": 1727,
+      "pdfSha256": "8cfc998c003160c5dfeb4f00f6dcda98c85c041d1249cf5153f127dbf554d707"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_37",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21179,
+      "passedRules": 1727,
+      "pdfSha256": "ff883dd472503324cd1c64a7d5fd7904dc6b8b882410c2d396596dab431f03ab"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_38",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15350,
+      "passedRules": 1727,
+      "pdfSha256": "2094acbe97739e290f9be01ed9b6c6bc1ad0c7b13fe3480e3bda3ba9c8e486a5"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_39",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 18422,
+      "passedRules": 1727,
+      "pdfSha256": "dd41c8d7b3d962e1cfca104a6177f4440cef5f1be6c787a720bb7131897af374"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_40",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 19705,
+      "passedRules": 1727,
+      "pdfSha256": "c8f9909c61448affae226d645e5167474fb13cecd98364dc7012c8a464be1128"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_41",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21471,
+      "passedRules": 1727,
+      "pdfSha256": "e47c5a2c2bb591b6424e7188e1d25c62d7b4fedd66ee5c4d0d394d6efdd824ac"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_42",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 32769,
+      "passedRules": 1727,
+      "pdfSha256": "a6cd4c01d86c6a0eef316eaa1dbfa52a5688b51469d88242a69a421f80f265d5"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_43",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14242,
+      "passedRules": 1727,
+      "pdfSha256": "73ac88e45c654d37033e9877cbfd302a0c8880aee79bff10f4491dbe08a3ce90"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_44",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 45876,
+      "passedRules": 1727,
+      "pdfSha256": "acc231a24f7727776968414f417b1a2ef76560e8cab328e3347603c95cdcc703"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_45",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 18656,
+      "passedRules": 1727,
+      "pdfSha256": "b043508721caab02a2861d23259b7275427eaec771896b0f8e7688f373d7551a"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_46",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 369634,
+      "passedRules": 1727,
+      "pdfSha256": "b1ebd108cb3ab82de92a70ddb764de5959b715dadc06eccf81ae28fb2c04c8d7"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_47",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 38562,
+      "passedRules": 1727,
+      "pdfSha256": "22539af119035369209713c37d085c1cb92dcaa3de7098eae1035b816526b52f"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_48",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14979,
+      "passedRules": 1727,
+      "pdfSha256": "aa0f13af769f4e185909c5be70868083d4cae711700eb353ac124f9515e84da0"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_49",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21660,
+      "passedRules": 1727,
+      "pdfSha256": "6b0bab90a64d493de4db418aef4c63d1f5386a9fa13e89456b5e972e8a6b4948"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_50",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13391,
+      "passedRules": 1727,
+      "pdfSha256": "463cd45e044620c623269f060b0336c8cbde9e1c9488487c961060d90552a65b"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_51",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 17175,
+      "passedRules": 1727,
+      "pdfSha256": "df87b9ca864a52a20412b0fd68c374c4462177c8d0006abb37ff08aa2b453b34"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_52",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 16049,
+      "passedRules": 1727,
+      "pdfSha256": "3b5de9cfc778a22acf518b50d2deca585fe862a136f07a8a194abf3860042cac"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_53",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 22046,
+      "passedRules": 1727,
+      "pdfSha256": "65942067397868bfe7770bc3351de6cf872ff2e674f9c7d23cbd5a21080fa84d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_54",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11363,
+      "passedRules": 1727,
+      "pdfSha256": "06a10e0bc93a8f71df00ca8b228a42ddaf115b1a39b02cbe54085e95faaa33fe"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_55",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15341,
+      "passedRules": 1727,
+      "pdfSha256": "6719257666f3551424f5acfa57553c6f39cc17d7c4e513910956db9be9fa5924"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_56",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12954,
+      "passedRules": 1727,
+      "pdfSha256": "a42ed047bf0bd8ff9af8f5b5925efc136b885520019712a88068bebea1296dd1"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_57",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13058,
+      "passedRules": 1727,
+      "pdfSha256": "a05b925d49b1a28e7ab00f3308aca87482d354bd266fd1416bbba8b0108abd69"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_58",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 20538,
+      "passedRules": 1727,
+      "pdfSha256": "2412df8a9adf2f8e6e30418491992a1cea97eb7ea782785ccee0c7b17991a1e0"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_59",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10730,
+      "passedRules": 1727,
+      "pdfSha256": "cfdc57d50fa92ba78b5b8054862690f0dc18c2f5299a9ac76a42e53034a1ec82"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_60",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21774,
+      "passedRules": 1727,
+      "pdfSha256": "2f55b0beb2c7a1630f67bc551159a9a929ff78fae1460d1ce1e0aa677a23e17f"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_61",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15558,
+      "passedRules": 1727,
+      "pdfSha256": "96effda8830d54d48b19ba1b6cff76af47099d0712f247bfe520a0503c417369"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_62",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 8825,
+      "passedRules": 1727,
+      "pdfSha256": "14cc1039299d94b47f8d79a3cbf82dd4192b4554bb1cfdc15c404a707a1c72e6"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_63",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 39762,
+      "passedRules": 1727,
+      "pdfSha256": "27dfb593eb1ee731f5b48f9dd05b8d1df870da90fb5d5f5d9c5e80dc01048ffd"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_64",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 50476,
+      "passedRules": 1727,
+      "pdfSha256": "c9e3658a8f44c55af84a778a94dba794b4cd4eac820ffcda04dff761ecd175c0"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_65",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 39990,
+      "passedRules": 1727,
+      "pdfSha256": "29bc1bc9cf824d8b11848fb80d6e021ce39dd91accfcef9b5c1eed5cd3ac0a3e"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_66",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 36993,
+      "passedRules": 1727,
+      "pdfSha256": "467353812cc662365a0afc00e3b47a44f0335ec88cd8342197630cb995119760"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_67",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 37811,
+      "passedRules": 1727,
+      "pdfSha256": "82bbd1ba01c12a329cb80361f2b611f43e9dbde1998d2ddb13dc36c74d3d30fd"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_68",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 40194,
+      "passedRules": 1727,
+      "pdfSha256": "827a6288014061caa7454e9378d91eff0a5cb2157f62994df31f5730037bd452"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_69",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 44815,
+      "passedRules": 1727,
+      "pdfSha256": "f5a90fb2a77e2a8d011f249a5d1fd5c65a4953e080ba5c5650b82682c0d23496"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_70",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 38604,
+      "passedRules": 1727,
+      "pdfSha256": "d905fd4b9d9a510c45cfd178d0bba12c0dd7789178a1e973c8b02135d9816fa9"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_71",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 42013,
+      "passedRules": 1727,
+      "pdfSha256": "5a71305b91b9d8794c656be2d515a94fad13fabcd7ba548dac33402d558b191a"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_72",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 42854,
+      "passedRules": 1727,
+      "pdfSha256": "be3befbcf188b2564b023c81eb0b615adf3c794f7e0a0f089b9d586fd85245e9"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_73",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 41032,
+      "passedRules": 1727,
+      "pdfSha256": "2b45b56026136415e04a6a9ba45923270fb6073bca2ab17f772c20ed4dfc6bd8"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_74",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 47576,
+      "passedRules": 1727,
+      "pdfSha256": "1302c7fa2acefbdc88c1c751e52978e2ef72cdae77dad0cf9836545a0c73f9be"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_75",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 39577,
+      "passedRules": 1727,
+      "pdfSha256": "a02a165d39f159d5299980b10715e85c4fcd7c70742ea7dfb1a88c112f91df38"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_76",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27382,
+      "passedRules": 1727,
+      "pdfSha256": "a274f720915004e96f2a68071b4e9efc99a157555b76c1584ed1dbb5caa43d97"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_77",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 45084,
+      "passedRules": 1727,
+      "pdfSha256": "b6f50c6495ddfa937d703218f12c543e79f805631e9c7b8304553de9d55b6cb2"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_78",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 46507,
+      "passedRules": 1727,
+      "pdfSha256": "b4d4b8fc126108d7f9a34271871167a7569eff7ce6af50275f77f2b68a76d015"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_79",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 40330,
+      "passedRules": 1727,
+      "pdfSha256": "b53c831cdd7b1b7f8eaff5eda3f6419dd5e7db8fe655cf81f7a4aca878c6ef64"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_80",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 42080,
+      "passedRules": 1727,
+      "pdfSha256": "ace2738233c1a84f0bd411a124c3459c975a1fc3286f70cbab392b4b6e33d993"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_81",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 47263,
+      "passedRules": 1727,
+      "pdfSha256": "19964855453ef03bbbf17db8bd7981c4998b119901165c9bf85acdcde2ea4273"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_82",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 49545,
+      "passedRules": 1727,
+      "pdfSha256": "abfd16f397a74325368ad6008f680eedc271c6cc0ce3c1469682263b84fe3291"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_83",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 58953,
+      "passedRules": 1727,
+      "pdfSha256": "0736e454ca408ada2e68e4e42443f53ebaa3970c502f67aabf5a507648615b00"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_84",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 23872,
+      "passedRules": 1727,
+      "pdfSha256": "027807e9651d85cfaffea910060f6e8ac233f339b042310a87855291622893ed"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_85",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 24036,
+      "passedRules": 1727,
+      "pdfSha256": "945e629bc64752f3d13662cfc8580e5380a9a3ac31b2b04f74a394dafc359d0b"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_86",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 20302,
+      "passedRules": 1727,
+      "pdfSha256": "60d140b664d7e57bc4013d9948ceb26e61adaebb8b094fe05fc7f9954d497487"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_87",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27029,
+      "passedRules": 1727,
+      "pdfSha256": "4cae991df36cd9816a6ec030b11f0aaedd7d7a05df93746e9e59bbb0ff1e881b"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_88",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 26604,
+      "passedRules": 1727,
+      "pdfSha256": "f4f6d2f73aa0c9a50a66bedba314e879734f2e81aff5564d14407fd315f3c17f"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_89",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 25019,
+      "passedRules": 1727,
+      "pdfSha256": "0789f2086438ee6269d248420a3103b89ddd71271d3817695bb152a75092f521"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_90",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 39200,
+      "passedRules": 1727,
+      "pdfSha256": "fbe202f448baf4f0728552718c414f7fc1709f1830542b6d662db27cd40bf77d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_91",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 39268,
+      "passedRules": 1727,
+      "pdfSha256": "e329c11a3f29e3b3d62ef1beb3875878c9259f55062911739b70132de1a7ab18"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_92",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 40434,
+      "passedRules": 1727,
+      "pdfSha256": "ff00839522cf6967fd4e1326607502469c591235cedc0fe1456dc3818e0ca415"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_93",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 28692,
+      "passedRules": 1727,
+      "pdfSha256": "05bc82353fe4735ae31402fb601baa67c16e4a13dc507a100e469653286f39c6"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_94",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 40351,
+      "passedRules": 1727,
+      "pdfSha256": "ff8fd0afc494601ca99a979c6e969d2690ad1ea2893ac320f03bbe3f8e65f96e"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_95",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 37544,
+      "passedRules": 1727,
+      "pdfSha256": "3d7ef4f0cdbd11452245455b8f5ee7727bc74220cc26e663fd33632711f90c66"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_96",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 41069,
+      "passedRules": 1727,
+      "pdfSha256": "99d158f9fd50a6e82cfe09457e4e1eb446f17657b1ff27ec97157d762bd43016"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_97",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 35727,
+      "passedRules": 1727,
+      "pdfSha256": "1956cf260a1a0aa4602dbc05c52e43eab758dddcdbab64ed857f15a577dc0a5d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_98",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 46485,
+      "passedRules": 1727,
+      "pdfSha256": "f01b2fed970a5d361fa4069eaa805735d91761fa546d2cff5d7341553c0729fd"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_99",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 44462,
+      "passedRules": 1727,
+      "pdfSha256": "2ae89a7b57ba8909a278c3b037d4ecd934a36660eb0b0c1b30895f9d1ac832fd"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_100",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12088,
+      "passedRules": 1727,
+      "pdfSha256": "caa1fc3de3abe11ab33e42f80f0cf91c75f241a2b97c9e35fe0811dde187a7cf"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_101",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10174,
+      "passedRules": 1727,
+      "pdfSha256": "9333c5e3fc0f674247fa03af1e2287b3a8d85f99699ba15174648a32c916708d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_102",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12032,
+      "passedRules": 1727,
+      "pdfSha256": "63cc20c613e5f31c62728f2f43fc409151cfe8e979066ca0bb9ae5e1a74024b7"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_103",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12027,
+      "passedRules": 1727,
+      "pdfSha256": "3b0e968b513cd3ab1d81b1f68b60807454d7bdeef1c58fdd47c7863b08b19992"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_104",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11561,
+      "passedRules": 1727,
+      "pdfSha256": "ff11695b5465f56d333f560614cd099fec11f6e474d0c4ba30380b9521d65140"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_105",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 9375,
+      "passedRules": 1727,
+      "pdfSha256": "3b085fcca7d0772a1c0a9f8a4346feb3e4112ab424deab87d5b92e2b8cdcc039"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_106",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 9498,
+      "passedRules": 1727,
+      "pdfSha256": "f69d530a8992812b6a8d24cac4d16bea0d4dae36b9eaf823be41cc57ad6190e2"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_107",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 23313,
+      "passedRules": 1727,
+      "pdfSha256": "96d46c3522ff73df836a5da7d3ab80d727a872c33e98b6d0dd67801953dccaba"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_108",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 76402,
+      "passedRules": 1727,
+      "pdfSha256": "53177978b50a2c29d9ed0f0fa70425cba5bf5b8d126e238b421ba72e169546cd"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_109",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 37805,
+      "passedRules": 1727,
+      "pdfSha256": "08f266379174c8ba9caa278f5ef694e95ad6b2e3010a9b954510304fe7eeee5d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_110",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 22175,
+      "passedRules": 1727,
+      "pdfSha256": "429c4be34caaefd98ca42887ac297f8652639bc909a15d96dcd773570ed02b4c"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_111",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 18975,
+      "passedRules": 1727,
+      "pdfSha256": "f14ba8af00881e14414b02287b4606c6949611bc0a351402a7be4f55d5f06783"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_112",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29918,
+      "passedRules": 1727,
+      "pdfSha256": "660806d8fba309452d1fb321f1cd1e50e0f4550f445b690afcca4339dc8ae10b"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_113",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 17485,
+      "passedRules": 1727,
+      "pdfSha256": "b7ebae1af32c34605046c7da769e68a4d25a46df3c8dd5efa57028e5f5ddbf25"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_114",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29958,
+      "passedRules": 1727,
+      "pdfSha256": "ed599c746518bc9b0ec37434d0d3a2d261f9f056755c2ae6df8afb23936269af"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_115",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10961,
+      "passedRules": 1727,
+      "pdfSha256": "c4973d4ac51604f8e92d41033bbb2308335decefc659be1268a9bff9d8293d2f"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_116",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13794,
+      "passedRules": 1727,
+      "pdfSha256": "6e9a67803f76403bca9f895ed64dc6ef2903eb1c41ed06976e49730326d4340d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_117",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 50676,
+      "passedRules": 1727,
+      "pdfSha256": "beeb3132d896e497e03d7dac9caf437b618da8490455a8c65f6563eb7f6fb4a5"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_118",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29111,
+      "passedRules": 1727,
+      "pdfSha256": "a3ab8ac1733b2b87d39c295ff3b8aa21bb3e14a5a945d5bd532d846e9ff086a1"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_119",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29247,
+      "passedRules": 1727,
+      "pdfSha256": "ad62e8a44cdc8536696aef14d56fb51b80dc13c9bc1f3cd0bd929c82cc88cb1a"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_120",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29529,
+      "passedRules": 1727,
+      "pdfSha256": "42ef66e5d91139c0da10065cd4215e8f263a10402a1d9bf932e8df2375d73b15"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_121",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 28691,
+      "passedRules": 1727,
+      "pdfSha256": "8bb378ed2d34a46b401dc90825aa74bf9e25564b3d6bbfca733b1146e8afbd9a"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_122",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 28981,
+      "passedRules": 1727,
+      "pdfSha256": "74132aa2a7dafcb72696a87c570163d7029b45990e7a0d5679fd730fcdbf05f5"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_123",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29277,
+      "passedRules": 1727,
+      "pdfSha256": "69dcbcdac4be937eecc309973a3204553c4a1804f0f125eecc50de5e03e6b3e1"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_124",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29485,
+      "passedRules": 1727,
+      "pdfSha256": "6a7305413ce4911546ebedde1f699b4f3c49569159f9d55d2453d64fb9b3a645"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_125",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 41688,
+      "passedRules": 1727,
+      "pdfSha256": "3c0f5201a9327517929e40752cfc09ca27fb17732317eac81ddd732c51616b8b"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_126",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 44981,
+      "passedRules": 1727,
+      "pdfSha256": "05fdd5e0cbb4e9f4bb1425751b50c08bcb8fd6c6210552e192f25351dee19ad3"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_127",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 39413,
+      "passedRules": 1727,
+      "pdfSha256": "cb3f0813120a22274d4212edacd6804029f68f6251572754602c4669507f25c0"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_128",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 43719,
+      "passedRules": 1727,
+      "pdfSha256": "83575a86c97264c248e7c485f0a497bc458fc4d1cc980e579433662bbb8d41f7"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_129",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 42631,
+      "passedRules": 1727,
+      "pdfSha256": "cc3e79005d9cc0ccb8155b108638ce6f0a734439170c25fc8c5b99d590f5cc0d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_130",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 39559,
+      "passedRules": 1727,
+      "pdfSha256": "be836db241a621bc39d0397cd440610e87bc001dd65bf0357b552e5b2cd3fdc4"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_131",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 36841,
+      "passedRules": 1727,
+      "pdfSha256": "18ad659ee234de18a8a484a76d5a55ce22e6a959279d2259f5e09363c040e48a"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_132",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 38822,
+      "passedRules": 1727,
+      "pdfSha256": "70bdf3bd0977c095afaf0c26577976231bb64f63bdfc39ee4dbd95d3927d2826"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_133",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 41279,
+      "passedRules": 1727,
+      "pdfSha256": "5fa75ab3febe1497fb41e8cda8012cb7dfd14bf20f24c3cf144e98cd8dac975a"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_134",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 44541,
+      "passedRules": 1727,
+      "pdfSha256": "aee523c4dc24610f6ac07a6e1e3c66a8b05764f63512fa64f8151c3954f2e344"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_135",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 55546,
+      "passedRules": 1727,
+      "pdfSha256": "e667ec8cb4895a7cddba20e01211a2e14b040a3b01210c637404bf5c6efd5478"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_136",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 35078,
+      "passedRules": 1727,
+      "pdfSha256": "09403800948b600dbe74b65da481b9d0dd07438c08ab311e1f45b3bafc8f05e0"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_137",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 45032,
+      "passedRules": 1727,
+      "pdfSha256": "70aa2dadf70988b391f6023fcc91e105718b954e0352ec4f3d27a5ab5d702910"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_138",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 49862,
+      "passedRules": 1727,
+      "pdfSha256": "7a764b72c52aa5ffa011a20eebb001d0414eb60974c763790deebbf7b88dd367"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_139",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 97098,
+      "passedRules": 1727,
+      "pdfSha256": "f2916f8fc59bc86896a2d1f1bdc2e37cbc15570b044bc0ad63e38f307d4cbd23"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_140",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 24233,
+      "passedRules": 1727,
+      "pdfSha256": "c99a0c96e0f9d362247bc932f3c4bbae0d593a11f3034d1bd206a473df3b82a3"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_141",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13518,
+      "passedRules": 1727,
+      "pdfSha256": "3ab369d6ed7e24129d0943a37b251d14098f6302d0fe57dafa29f45b6ddf8bb7"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_142",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 25009,
+      "passedRules": 1727,
+      "pdfSha256": "622c8a993fa0f80a73c698ac04f0996a30b60d54c8d4569dad47deb694db37a4"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_143",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11593,
+      "passedRules": 1727,
+      "pdfSha256": "4169ed5cdfa51215b5e184607d2f6e32daba0a3f8941eb9ce520b354f8cc4f9b"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_144",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13025,
+      "passedRules": 1727,
+      "pdfSha256": "28bef1b8e1615e764b215a05f10aca605407234b6d5dd429546378c889572b8e"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_145",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 206795,
+      "passedRules": 1727,
+      "pdfSha256": "9393f9bc96d8f5753c22794d8188af00edc64f0c827434e0b7fc7b4ed37f385b"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_146",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13731,
+      "passedRules": 1727,
+      "pdfSha256": "98b6f6684319b76b58a1d6dfa53178b9864d46b8b09fa7721a4d9cd45cd8d4b7"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_147",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11447,
+      "passedRules": 1727,
+      "pdfSha256": "fcac66b66ce237a579f85e6e9db8ddc930cda54dcc18c509229c2fd35f24e6f4"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_148",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 168232,
+      "passedRules": 1727,
+      "pdfSha256": "715a0d2cf5778eaf06d48f5fc3fb164ccaf3a2bfb3b7c8bcad4256b9ee614b7f"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_149",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 29495,
+      "passedRules": 1727,
+      "pdfSha256": "f4f269baf59a2e9ca6103a0582947ee58f1736ed8a4f9bb558be3ed2489b3cf0"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_150",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 25421,
+      "passedRules": 1727,
+      "pdfSha256": "ad5aa791162061cb6364f4b308ff94ddc62441995c0bf4f8914c7f296dfee27c"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_151",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14746,
+      "passedRules": 1727,
+      "pdfSha256": "751fc8f2475e5b389e02abd5f9e317030529192c9d2832e221333f2adee72b95"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_152",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 16424,
+      "passedRules": 1727,
+      "pdfSha256": "de796522591619b429d9589352a97e622a8fa0f8d6dc0bf8158076a42023acc5"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_153",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15409,
+      "passedRules": 1727,
+      "pdfSha256": "f9d7f728c3993dc5d1c4e72337633d63ecd0fedd0f181477aa3951ebb12662bb"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_154",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15751,
+      "passedRules": 1727,
+      "pdfSha256": "687d126af6cce513a7ed5e80c39129e97263c089fd1aac4b95698d1cce5c0f66"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_155",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10246,
+      "passedRules": 1727,
+      "pdfSha256": "26a74cbf2b8d7123aabdf39404f8d65ea2351c1cb175ee8766050ad96cab7a34"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_156",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11154,
+      "passedRules": 1727,
+      "pdfSha256": "3071b0a3fced7d4915f1f1634d43591bd145d62127760a376febf4dd5ce379a2"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_157",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 50205,
+      "passedRules": 1727,
+      "pdfSha256": "327c18892923c24605f60756bece9edfd1e754439c28e0637b547603c5df1597"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_158",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 20031,
+      "passedRules": 1727,
+      "pdfSha256": "bca2b2d545c75ee74313c040d9ef6bc650ac806cb182594902bb01ffcc96e730"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_159",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 24154,
+      "passedRules": 1727,
+      "pdfSha256": "8d1744915843222061ef7f08f107232c07d535c4b271ccb3bc83e7317be98740"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_160",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11629,
+      "passedRules": 1727,
+      "pdfSha256": "bb68b1c154ea28ac85c05d32b483cd9f8efef26598f424ed12925f5194bca7e2"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_161",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15025,
+      "passedRules": 1727,
+      "pdfSha256": "de57adf12b6d8d70056842198e9544315970d0e311979a12ff2cb5a02b0b19d8"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_162",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 34194,
+      "passedRules": 1727,
+      "pdfSha256": "b77e3880e93b21014d7e872156696eab5dc89e5bf394bb53e4dcd170516b0595"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_163",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 61235,
+      "passedRules": 1727,
+      "pdfSha256": "96626571ada47948dd41c6b07635eed8535db1c548a8acc7135faf767e3da99e"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_164",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 18306,
+      "passedRules": 1727,
+      "pdfSha256": "573c421e5dc8de7038fc4d723c41d429214210ccbb745d322cb0de42add001d3"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_165",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 16772,
+      "passedRules": 1727,
+      "pdfSha256": "1f252ed6c6058df3bf2f57fc2f2a075f687609c05692eae4582dcc1d6b4d9c16"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_166",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 21022,
+      "passedRules": 1727,
+      "pdfSha256": "b6e3c386b13cdf9e0a8438ec58c2703577bb35a59be41645fac7172916758945"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_167",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12570,
+      "passedRules": 1727,
+      "pdfSha256": "af9ee7a1094d4b9fa062fa666f8c47d281a2cb800d6b86c67f2d9b0923f82f31"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_168",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15624,
+      "passedRules": 1727,
+      "pdfSha256": "3c30ec03c5f05a45841ddbaf308b67cb29965a835da99bee943ca3d71226592c"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_169",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 33827,
+      "passedRules": 1727,
+      "pdfSha256": "e28b94f3788e41219675dfe81a77514e381ee989286ef8541a877cd16eb2edfd"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_170",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 80042,
+      "passedRules": 1727,
+      "pdfSha256": "12a02f0155d8288332b44dd9a46c9034560cfe0209f6548bdf158418926b28c4"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_171",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 78355,
+      "passedRules": 1727,
+      "pdfSha256": "cac3952df5fa5ee6e02dc3a612194ad50792a6b6780efc6e6042937a771f3eae"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_172",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 76543,
+      "passedRules": 1727,
+      "pdfSha256": "bd2036b2fc925aed6098d35bca42586eb63e2ccac08a8ebdcb2d43bf966a0516"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_173",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 74267,
+      "passedRules": 1727,
+      "pdfSha256": "fd8bc97a90ce468c9e6ef5e1405f71e54c574461897264242420cc685c25f518"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_174",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 74711,
+      "passedRules": 1727,
+      "pdfSha256": "41e8e8b8a34f387a84e3ddc653f24359ab967f77f8b3ea3a5f19ba34a7286d5f"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_175",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 33423,
+      "passedRules": 1727,
+      "pdfSha256": "d40fdb4653f15af107f6583dbd52cf85bdcf03f2f455686c857acc4ed7c0c482"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_176",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 23005,
+      "passedRules": 1727,
+      "pdfSha256": "94edf7065da6d654f5b4fa2602ccc8c81ecd0de8cbc77685a81398c3cc7ba132"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_177",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13311,
+      "passedRules": 1727,
+      "pdfSha256": "7420f618b01420c762505a3694d359bd0d0393302428e3387f5ae4af09db8398"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_178",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 17494,
+      "passedRules": 1727,
+      "pdfSha256": "ce75f35bbb511c3d49de295b307da990ea485883dd70bcb34fc2df4fb9f05497"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_179",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 31566,
+      "passedRules": 1727,
+      "pdfSha256": "92b0c19855decef7596597b1dda8122cc6383a6466e3b0218455803079953ca1"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_180",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12765,
+      "passedRules": 1727,
+      "pdfSha256": "d152704707431dc3c710119e4412afe3a5f9804f5e8a079eaf87580e3ea44a3b"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_181",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 30864,
+      "passedRules": 1727,
+      "pdfSha256": "84cf4287693b94c27d06372fe984ae74e4f89149f8eff7c1d1c76783ff0e56d4"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_182",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11466,
+      "passedRules": 1727,
+      "pdfSha256": "952423207abbeceb2323759120618e53020ed7264ecce6423b13ac82d9624ea9"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_183",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 20636,
+      "passedRules": 1727,
+      "pdfSha256": "504f89718f55b1bc01b4de6fae1c3525e3c83b5d22e1561dad802e13449a7bb7"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_184",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27340,
+      "passedRules": 1727,
+      "pdfSha256": "5628f2e77ad86e33f87799ff41290514036081f953357c8599d251522ad23ce5"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_185",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 26574,
+      "passedRules": 1727,
+      "pdfSha256": "e39f2f4fd65f78d38ab8d4f02c4c3e392484221869a965eb8cdcdc8cd5f1d0b9"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_186",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 14223,
+      "passedRules": 1727,
+      "pdfSha256": "f3852eb7365d1ae88ea2e47c814e017e48dd8a26d3ccf7f4b08aa38439d0fc7d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_187",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 17711,
+      "passedRules": 1727,
+      "pdfSha256": "c98c63dbd5362ff07bf7843a7fdef0970472db4223b7b147b8750edd81c3b40c"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_188",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12554,
+      "passedRules": 1727,
+      "pdfSha256": "80608eccb171a6da3f68df97a4709590d7040fc9bf421012f21c76bd56a1de6e"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_189",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 27344,
+      "passedRules": 1727,
+      "pdfSha256": "26eb8a9834c54f8d0c23929cb269762a6d1d4432ec317407a7ca574754972d8f"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_190",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 25717,
+      "passedRules": 1727,
+      "pdfSha256": "a23432f8e40d0a3b83ee222a001f31c55104a48121400c71ae400feaf510351c"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_191",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 15484,
+      "passedRules": 1727,
+      "pdfSha256": "acf5584c1059feea08808063577559f85e14fd7224df60320e1ef0cf08e60488"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_192",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 24900,
+      "passedRules": 1727,
+      "pdfSha256": "3327d95abbb8f236139b66e508e4358036f9ce1dfb461802175c9538bb04d89d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_193",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 26027,
+      "passedRules": 1727,
+      "pdfSha256": "80caf2cbc11ceaef347c989a5995f0af18cb105908b032affb8e2853227e3b07"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_194",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 40418,
+      "passedRules": 1727,
+      "pdfSha256": "778c5cc1f2c77e1d05230a37bff25e1407e20e1bcaa5dc7a33eb3f85279f198e"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_195",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 9616,
+      "passedRules": 1727,
+      "pdfSha256": "e32b3c8799875971cfb9c892a6a168b97f378da2872384fbfa7df8a3c487a689"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_196",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 8630,
+      "passedRules": 1727,
+      "pdfSha256": "0f8339e8ba38a6d93761994ac7d254f2f10c1f6fb3f92ec21f5495b9b8ade013"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_197",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 19163,
+      "passedRules": 1727,
+      "pdfSha256": "46e525421d0320a40f805105ea7a0f0820e4f786e15d1108c971690ae832a84d"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_198",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 8893,
+      "passedRules": 1727,
+      "pdfSha256": "39aa78958f17483ec4826da103febbcc3a354549999c558df35f2db23b445cd3"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_199",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 8515,
+      "passedRules": 1727,
+      "pdfSha256": "77350c2fc80252b00ec5c8bbb5064225c3ec4350887d8833db5e2eca346a7618"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_200",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 8857,
+      "passedRules": 1727,
+      "pdfSha256": "1140f0c39e4a6ac311d176bb963b8c05f4528d6411750a66d4bc5cacae9b6388"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_201",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 26489,
+      "passedRules": 1727,
+      "pdfSha256": "ecc5f2fef63383df07d98027b33a980788030caee4700d70b514db7d051801d1"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_202",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 12015,
+      "passedRules": 1727,
+      "pdfSha256": "6b0a87560c1c234957af4f2c8fe1b49403f99bd68d629ca1ab44031cf8e209ff"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_203",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 6020,
+      "passedRules": 1727,
+      "pdfSha256": "133beac2d2247995dd5cd75d513b295b4051e1f6fb258c1cc225dd285b7bb1a0"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_204",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 13212,
+      "passedRules": 1727,
+      "pdfSha256": "f2fd57b7022f5b7803a8a8a9824da54f6c70844fc20ed03ebbd17c0d332fa124"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_205",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 32289,
+      "passedRules": 1727,
+      "pdfSha256": "e26d14e6d6926074ce0de11dd114c92cab7dc5f58f756cec22bc8bb23f608cee"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_206",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10379,
+      "passedRules": 1727,
+      "pdfSha256": "e9491316f26d1b3e7b3e8eed709944f43bba252b3bf94f83cc988b7102e64d08"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_207",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 5908,
+      "passedRules": 1727,
+      "pdfSha256": "2f8b7d311ea542d00251f707a62d38283b0c0c7e0efc94b8941e46809b066447"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_208",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 10118,
+      "passedRules": 1727,
+      "pdfSha256": "9338f89f704aa10a5b3dcc30612e09c35466a181018363a0e26b0a486671d486"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_209",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 11390,
+      "passedRules": 1727,
+      "pdfSha256": "300c349e63884ae93a7ef143830155ef8ab24eb80d9794ca3b0586ab11d2edd5"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_210",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 9527,
+      "passedRules": 1727,
+      "pdfSha256": "aad8281bb0772f9d6d118495e33d4692452df484b83aafcb3a39417c6a58e287"
+    },
+    {
+      "showcase": "usm-operations-2026-12",
+      "id": "usm_ops_211",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 54433,
+      "passedRules": 1727,
+      "pdfSha256": "3969bc8fbf63755fef639e437435edea22893c303689e7932ad30d30581ebeaf"
+    }
+  ]
+}
