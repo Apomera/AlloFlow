@@ -59,7 +59,7 @@ function currentEngineDigest(env) {
   const files = [
     SERVER,
     DRIVER_PATH,
-    ...['remediation_chromium_pdf.cjs', 'remediation_pdf_core.cjs', 'offline_export_shims.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs'].map((name) => join(dirname(SERVER), name)),
+    ...['remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_pdf_core.cjs', 'offline_export_shims.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'remediation_gemini_tts.cjs', 'remediation_comprehensive_qa.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_active_content_sanitizer.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs'].map((name) => join(dirname(SERVER), name)),
     ...(existsSync(join(dirname(SERVER), 'remediation_node_exporters.cjs')) ? [join(dirname(SERVER), 'remediation_node_exporters.cjs')] : []),
     ...Driver.MODULE_FILES.map((name) => join(Driver.ASSETS_ROOT, name)),
     ...(existsSync(join(Driver.ASSETS_ROOT, 'document_exporters_module.js')) ? [join(Driver.ASSETS_ROOT, 'document_exporters_module.js')] : []),

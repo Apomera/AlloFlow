@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261219T035205Z_v1_42",
+    "version": "1.42",
+    "canvas_url": "https://share.gemini.google/dmlrHSHWREyA",
+    "released": "2026-12-19T03:52:05.376Z",
+    "notes": "MCP Matterhorn/bundle/sanitizer/chunking upgrades, updated remediation docs & whitepaper, USM 314-doc review kits, Packets & STEM updates, and 3-host parity"
+  },
+  {
     "id": "rel_20261218T001933Z_v1_41",
     "version": "1.41",
     "canvas_url": "https://share.gemini.google/Sm8mPz2LiZSg",

@@ -1,6 +1,6 @@
 {
-  "version": "1.41",
-  "canvas_url": "https://share.gemini.google/Sm8mPz2LiZSg",
-  "released": "2026-12-18T00:19:33.047Z",
-  "notes": "Unify Live Dashboard across P2P/Mailbox/Firebase, add Eyes Up/Lock Room/Hand Chime, fix Mailbox Lite refresh resume, student removal, teacher-led UI, mobile Raise Hand, and synced timer"
+  "version": "1.42",
+  "canvas_url": "https://share.gemini.google/dmlrHSHWREyA",
+  "released": "2026-12-19T03:52:05.376Z",
+  "notes": "MCP Matterhorn/bundle/sanitizer/chunking upgrades, updated remediation docs & whitepaper, USM 314-doc review kits, Packets & STEM updates, and 3-host parity"
 }

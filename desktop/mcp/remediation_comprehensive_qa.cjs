@@ -189,16 +189,40 @@ function auditReadingOrderPillar(html, opts) {
   };
 }
 
-function countRowColumns(trHtml) {
-  const cellRe = /<(?:th|td)\b([^>]*)>/gi;
-  let cols = 0;
-  let cm;
-  while ((cm = cellRe.exec(trHtml)) !== null) {
-    const spanM = /\bcolspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(cm[1] || '');
-    const span = spanM ? Math.max(1, Math.min(40, Number(spanM[1] || spanM[2] || spanM[3]) || 1)) : 1;
-    cols += span;
+function computeTableRowEffectiveColumnCounts(rows) {
+  // Real 2D occupancy grid so valid complex tables with rowspan/colspan do not
+  // false-positive as uneven column counts while genuinely broken rows still flag.
+  const occupied = new Map();
+  const counts = [];
+  const limit = Math.min(rows.length, 60);
+  for (let r = 0; r < limit; r += 1) {
+    const rowOcc = occupied.get(r) || new Set();
+    let col = 0;
+    const cellRe = /<(?:th|td)\b([^>]*)>/gi;
+    let cm;
+    let sawCell = false;
+    while ((cm = cellRe.exec(rows[r])) !== null) {
+      sawCell = true;
+      while (rowOcc.has(col)) col += 1;
+      const attrs = cm[1] || '';
+      const csM = /\bcolspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(attrs);
+      const rsM = /\browspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(attrs);
+      const colspan = csM ? Math.max(1, Math.min(40, Number(csM[1] || csM[2] || csM[3]) || 1)) : 1;
+      const rowspan = rsM ? Math.max(1, Math.min(60, Number(rsM[1] || rsM[2] || rsM[3]) || 1)) : 1;
+      for (let dr = 0; dr < rowspan && (r + dr) < limit; dr += 1) {
+        let occ = occupied.get(r + dr);
+        if (!occ) {
+          occ = new Set();
+          occupied.set(r + dr, occ);
+        }
+        for (let dc = 0; dc < colspan; dc += 1) occ.add(col + dc);
+      }
+      col += colspan;
+    }
+    const maxOcc = rowOcc.size ? Math.max(...rowOcc) + 1 : 0;
+    counts.push(sawCell || maxOcc > 0 ? Math.max(col, maxOcc) : 0);
   }
-  return cols;
+  return counts;
 }
 
 function auditScreenReaderAndTablesPillar(html) {
@@ -222,11 +246,12 @@ function auditScreenReaderAndTablesPillar(html) {
     }
     const rows = body.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi) || [];
     if (rows.length > 0) {
-      const firstCols = countRowColumns(rows[0]);
+      const effectiveCols = computeTableRowEffectiveColumnCounts(rows);
+      const firstCols = effectiveCols[0] || 0;
       if (firstCols >= 7) wideTables += 1;
       let hasUneven = false;
-      for (let i = 1; i < Math.min(rows.length, 60); i++) {
-        const c = countRowColumns(rows[i]);
+      for (let i = 1; i < effectiveCols.length; i += 1) {
+        const c = effectiveCols[i];
         if (c > 0 && c !== firstCols) {
           hasUneven = true;
           break;
@@ -307,6 +332,43 @@ function auditScreenReaderAndTablesPillar(html) {
     findings.push({ severity: 'warn', code: 'duplicate-ambiguous-link-text', detail: `${duplicateAmbiguousLinks} link label(s) are reused for different destination URLs (WCAG 2.4.4).` });
   }
 
+  // Form control accessible-name audit (WCAG 1.3.1 / 3.3.2 / 4.1.2)
+  const labelForIds = new Set();
+  const labelForRe = /<label\b[^>]*\bfor\s*=\s*(?:"([^"]+)"|'([^']+)')/gi;
+  let lfM;
+  while ((lfM = labelForRe.exec(html)) !== null) {
+    const target = (lfM[1] || lfM[2] || '').trim();
+    if (target) labelForIds.add(target);
+  }
+  const htmlWithoutNestedLabelControls = String(html || '').replace(/<label\b[^>]*>[\s\S]*?<\/label>/gi, ' ');
+  const controlRe = /<(input|select|textarea)\b([^>]*)>/gi;
+  let unlabeledFormControls = 0;
+  let fcM;
+  while ((fcM = controlRe.exec(htmlWithoutNestedLabelControls)) !== null) {
+    const tagName = fcM[1].toLowerCase();
+    const attrs = fcM[2] || '';
+    if (tagName === 'input') {
+      const typeM = /\btype\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(attrs);
+      const t = (typeM ? (typeM[1] || typeM[2] || typeM[3] || '') : 'text').toLowerCase();
+      if (/^(?:hidden|submit|button|reset|image)$/.test(t)) continue;
+    }
+    const hasAria = /\baria-label\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs)
+      || /\baria-labelledby\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs)
+      || /\btitle\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs);
+    const idAttrM = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(attrs);
+    const controlId = (idAttrM ? (idAttrM[1] || idAttrM[2] || '') : '').trim();
+    if (!hasAria && (!controlId || !labelForIds.has(controlId))) {
+      unlabeledFormControls += 1;
+    }
+  }
+  if (unlabeledFormControls > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'form-control-missing-label',
+      detail: `${unlabeledFormControls} interactive form control(s) lack an associated <label>, aria-label, aria-labelledby, or title (WCAG 1.3.1 / 4.1.2).`,
+    });
+  }
+
   // Unlinked plain-text phone numbers outside <a> tags
   const htmlNoLinks = String(html || '').replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, ' ');
   const plainNoLinks = stripTags(htmlNoLinks);
@@ -345,6 +407,7 @@ function auditScreenReaderAndTablesPillar(html) {
       duplicateAmbiguousLinks,
       brokenAnchorCount: brokenAnchors.length,
       duplicateIdCount: duplicateIds.length,
+      unlabeledFormControls,
       unlinkedPhoneCount: unlinkedPhones.length,
       unexplainedAcronymCount: unexplainedAcronyms.length,
     },
@@ -357,10 +420,28 @@ function auditMultilingualPillar(html, opts) {
   const langMatch = /<html\b[^>]*\blang\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(html);
   const lang = (o.lang || (langMatch && (langMatch[1] || langMatch[2])) || 'en').toLowerCase().split('-')[0];
   if (lang === 'en') {
+    // Even in English-root multilingual flyers (e.g., 8-language K-12 notices), catch substantial
+    // inline Arabic/Hebrew blocks that lack dir="rtl" so RTL reading order is not silently corrupted.
+    const plain = stripTags(html);
+    const rtlMatches = plain.match(/[\u0600-\u06FF\u0590-\u05FF]/g) || [];
+    const hasRtlDir = /\bdir\s*=\s*(?:"rtl"|'rtl')/i.test(String(html || ''));
+    if (rtlMatches.length >= 12 && !hasRtlDir) {
+      return {
+        pillar: 'multilingual_and_cultural',
+        status: 'review',
+        metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir: false },
+        findings: [{
+          severity: 'warn',
+          code: 'unmarked-inline-rtl-segment',
+          detail: `Document contains ${rtlMatches.length} Arabic/Hebrew character(s) without any dir="rtl" container; wrap RTL sections with lang and dir="rtl" and verify with a native reader.`,
+        }],
+        humanBilingualSignOffRequired: true,
+      };
+    }
     return {
       pillar: 'multilingual_and_cultural',
       status: 'not_applicable',
-      metrics: { lang: 'en' },
+      metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir },
       findings: [],
     };
   }

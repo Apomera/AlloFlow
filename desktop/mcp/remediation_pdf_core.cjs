@@ -1051,8 +1051,8 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
     if (wideTagInserts.length > 0 && !/data-allo-wide-table-print/i.test(html)) {
       for (let wi = wideTagInserts.length - 1; wi >= 0; wi -= 1) {
         const ins = wideTagInserts[wi];
-        const nextOpen = /\bclass\s*=\s*"([^"]*)"/i.test(ins.openAttrs)
-          ? '<table' + ins.openAttrs.replace(/\bclass\s*=\s*"([^"]*)"/i, 'class="$1 allo-wide-table"') + '>'
+        const nextOpen = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i.test(ins.openAttrs)
+          ? '<table' + ins.openAttrs.replace(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i, (_cm, dq, sq) => `class="${(dq !== undefined ? dq : sq).trim()} allo-wide-table"`) + '>'
           : '<table class="allo-wide-table"' + ins.openAttrs + '>';
         html = html.slice(0, ins.index) + nextOpen + html.slice(ins.index + ins.openLen + 1);
       }
@@ -1085,6 +1085,14 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
         html = html.replace(/<\/head>/i, () => pageTableCss + '</head>');
       }
     }
+  }
+
+  // Prevent Chromium print-to-PDF from splitting figures from captions or orphaning table captions.
+  if (/<(?:figure|caption)\b/i.test(html) && !/data-allo-figure-print/i.test(html) && /<\/head>/i.test(html)) {
+    const figurePrintCss = '<style data-allo-figure-print="1">'
+      + '@media print{figure{break-inside:avoid;page-break-inside:avoid;}figcaption{break-before:avoid;page-break-before:avoid;}caption{caption-side:top;break-after:avoid;page-break-after:avoid;}}'
+      + '</style>';
+    html = html.replace(/<\/head>/i, () => figurePrintCss + '</head>');
   }
 
   // Offline MathML print typography & page-break guard (Round 13 Track B)

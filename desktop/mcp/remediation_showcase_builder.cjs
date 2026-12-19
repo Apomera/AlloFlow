@@ -59,6 +59,10 @@ function buildOrganizationShowcasePortal(opts = {}) {
   );
   const accentColor = /^#[0-9a-f]{3,8}$/i.test(String(opts.accentColor || '')) ? opts.accentColor : '#0f2942';
   const writeIndexHtml = opts.writeIndexHtml !== false;
+  const allowIndexing = opts.allowIndexing === true;
+  const writeDeployHeaders = opts.writeDeployHeaders !== false;
+  const robotsMeta = allowIndexing ? '' : '\n<meta name="robots" content="noindex, nofollow">';
+  const referrerMeta = '\n<meta name="referrer" content="no-referrer">';
   const results = (Array.isArray(opts.results) ? opts.results : []).map(sanitizeResultEntry);
 
   fs.mkdirSync(outputDir, { recursive: true });
@@ -86,7 +90,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">${robotsMeta}${referrerMeta}
 <title>${escHtml(orgName)} — AlloFlow Accessibility Pilot</title>
 <style>
   :root{--brand:${accentColor};--ink:#0f172a;--muted:#475569;--border:#cbd5e1;--bg:#f8fafc;}
@@ -134,6 +138,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
     <label for="docFilter"><strong>Filter documents:</strong></label>
     <input id="docFilter" type="search" placeholder="Search by title or category...">
     ${categories.length > 1 ? `<label for="catFilter"><strong>Category:</strong></label><select id="catFilter"><option value="">All categories</option>${categories.map((c) => `<option value="${escHtml(c.toLowerCase())}">${escHtml(c)}</option>`).join('')}</select>` : ''}
+    <button type="button" id="resetFilter" style="padding:0.45rem 0.75rem;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font-size:0.86rem;font-weight:600;cursor:pointer" hidden>Reset filters</button>
     <span id="filterCount" role="status" aria-live="polite" style="font-size:0.86rem;color:#475569">Showing ${results.length} of ${results.length}</span>
   </div>
   <table>
@@ -164,6 +169,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 (function () {
   var qEl = document.getElementById('docFilter');
   var cEl = document.getElementById('catFilter');
+  var rEl = document.getElementById('resetFilter');
   var stEl = document.getElementById('filterCount');
   var rows = Array.prototype.slice.call(document.querySelectorAll('#docRows tr'));
   function apply() {
@@ -177,10 +183,27 @@ function buildOrganizationShowcasePortal(opts = {}) {
       tr.style.display = vis ? '' : 'none';
       if (vis) shown += 1;
     });
+    if (rEl) rEl.hidden = !(q || c);
     if (stEl) stEl.textContent = 'Showing ' + shown + ' of ' + rows.length;
   }
-  if (qEl) qEl.addEventListener('input', apply);
+  if (qEl) {
+    qEl.addEventListener('input', apply);
+    qEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && qEl.value) {
+        qEl.value = '';
+        apply();
+      }
+    });
+  }
   if (cEl) cEl.addEventListener('change', apply);
+  if (rEl) {
+    rEl.addEventListener('click', function () {
+      if (qEl) qEl.value = '';
+      if (cEl) cEl.value = '';
+      apply();
+      if (qEl) qEl.focus();
+    });
+  }
 })();
 </script>
 </body>
@@ -194,7 +217,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">${robotsMeta}${referrerMeta}
 <title>Request an Accessible Copy — ${escHtml(orgName)}</title>
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1.25rem;line-height:1.6;color:#0f172a;background:#f8fafc}
@@ -237,7 +260,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">${robotsMeta}${referrerMeta}
 <title>Side-by-Side Viewer — ${escHtml(orgName)}</title>
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:1.5rem;background:#f8fafc;color:#0f172a;line-height:1.55}
@@ -327,7 +350,27 @@ fetch('showcase_summary.json').then(function (r) { return r.json(); }).then(func
   const comparePath = path.join(outputDir, 'BEFORE_AFTER_DEMO.html');
   fs.writeFileSync(comparePath, compareHtml, 'utf8');
 
-  return { indexPath, comparePath, requestPath, summaryPath, totalDocs: results.length, totalOrigFailed, totalPassed, totalFailed };
+  let headersPath = null;
+  let robotsPath = null;
+  if (writeDeployHeaders) {
+    const headerLines = [
+      '/*',
+      ...(allowIndexing ? [] : ['  X-Robots-Tag: noindex, nofollow']),
+      '  X-Content-Type-Options: nosniff',
+      '  Referrer-Policy: no-referrer',
+      '  X-Frame-Options: SAMEORIGIN',
+      '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
+      '',
+    ];
+    headersPath = path.join(outputDir, '_headers');
+    fs.writeFileSync(headersPath, headerLines.join('\n'), 'utf8');
+    if (!allowIndexing) {
+      robotsPath = path.join(outputDir, 'robots.txt');
+      fs.writeFileSync(robotsPath, 'User-agent: *\nDisallow: /\n', 'utf8');
+    }
+  }
+
+  return { indexPath, comparePath, requestPath, summaryPath, headersPath, robotsPath, totalDocs: results.length, totalOrigFailed, totalPassed, totalFailed };
 }
 
 module.exports = {

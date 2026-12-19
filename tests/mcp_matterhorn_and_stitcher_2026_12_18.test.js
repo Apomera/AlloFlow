@@ -460,4 +460,95 @@ describe('PAC 2024 / Matterhorn PDF/UA Hardening & Large-Doc Table Stitcher (202
       await browser.close();
     }
   });
+
+  it('Stage 1 QA avoids rowspan false positives on valid complex tables, flags genuinely uneven tables, catches unlabeled form controls, and flags unmarked inline Arabic/RTL segments', () => {
+    // 1. Valid complex table with rowspan="2" + colspan="2" must NOT trigger table-uneven-column-count
+    const validComplexHtml = `<!DOCTYPE html><html lang="en"><head><title>Budget</title></head><body><main>
+      <h1>FY27 Budget</h1>
+      <table>
+        <caption>Budget comparison by department</caption>
+        <thead>
+          <tr><th rowspan="2" scope="col">Department</th><th colspan="2" scope="colgroup">FY26 vs FY27</th></tr>
+          <tr><th scope="col">FY26</th><th scope="col">FY27</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Instruction</th><td>$10M</td><td>$11M</td></tr>
+        </tbody>
+      </table>
+      <form>
+        <label for="email">Email</label><input id="email" type="email">
+        <label>Notes <textarea></textarea></label>
+        <input type="hidden" name="csrf" value="1">
+        <input type="submit" value="Send">
+      </form>
+    </main></body></html>`;
+    const passQa = ComprehensiveQa.runComprehensiveQaPass(validComplexHtml);
+    expect(passQa.findings.some((f) => f.code === 'table-uneven-column-count')).toBe(false);
+    expect(passQa.findings.some((f) => f.code === 'form-control-missing-label')).toBe(false);
+    expect(passQa.failCount).toBe(0);
+
+    // 2. Genuinely uneven table + unlabeled <input> + unmarked Arabic block inside English doc
+    const badHtml = `<!DOCTYPE html><html lang="en"><head><title>Multilingual Flyer</title></head><body><main>
+      <h1>Family Flyer</h1>
+      <table>
+        <caption>Broken row count</caption>
+        <thead><tr><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead>
+        <tbody><tr><td>1</td><td>2</td></tr></tbody>
+      </table>
+      <form><input id="orphan" type="text" placeholder="Student Name"></form>
+      <section><p>مرحبا بكم في مدارس بورتلاند العامة للعام الدراسي الجديد</p></section>
+    </main></body></html>`;
+    const badQa = ComprehensiveQa.runComprehensiveQaPass(badHtml);
+    expect(badQa.findings.some((f) => f.code === 'table-uneven-column-count')).toBe(true);
+    expect(badQa.findings.some((f) => f.code === 'form-control-missing-label')).toBe(true);
+    expect(badQa.findings.some((f) => f.code === 'unmarked-inline-rtl-segment')).toBe(true);
+    expect(badQa.overallStatus).toBe('needs_fix');
+
+    // 3. Marked dir="rtl" suppresses unmarked-inline-rtl-segment
+    const markedRtlHtml = badHtml.replace('<section><p>', '<section lang="ar" dir="rtl"><p>');
+    const rtlOkQa = ComprehensiveQa.runComprehensiveQaPass(markedRtlHtml);
+    expect(rtlOkQa.findings.some((f) => f.code === 'unmarked-inline-rtl-segment')).toBe(false);
+  });
+
+  it('prepareHtmlForChromiumPdf preserves single-quoted wide-table classes and injects figure/caption page-break CSS without disturbing default page margin', () => {
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Report</title></head><body><main>
+      <h1>Annual Report</h1>
+      <figure><img src="data:image/png;base64,abc" alt="Campus photo"><figcaption>Portland High School</figcaption></figure>
+      <table class='budget-grid'><caption>8-Column Matrix</caption><thead><tr><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>C6</th><th>C7</th><th>C8</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr></tbody></table>
+    </main></body></html>`;
+    const prepared = Core.prepareHtmlForChromiumPdf(html, { title: 'Report' });
+    expect(prepared.html).toContain('class="budget-grid allo-wide-table"');
+    expect(prepared.html).not.toMatch(/class="allo-wide-table"\s+class='/);
+    expect(prepared.html).toContain('data-allo-figure-print="1"');
+    expect(prepared.html).toContain('figure{break-inside:avoid;page-break-inside:avoid;}');
+    expect(prepared.html).toContain('data-allo-default-page-margin="1"');
+  });
+
+  it('buildOrganizationShowcasePortal emits noindex/no-referrer meta tags, Cloudflare _headers, robots.txt, and Reset filters button', () => {
+    const Showcase = require('../desktop/mcp/remediation_showcase_builder.cjs');
+    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-showcase-hardened-'));
+    try {
+      const built = Showcase.buildOrganizationShowcasePortal({
+        outputDir: outDir,
+        orgName: 'Maine Pilot District',
+        results: [
+          { id: 'doc1', title: 'Family Handbook', category: 'Handbook', origFailedChecks: 12, newFailedChecks: 0, newPassedChecks: 1200, relHtml: 'docs/doc1.html', relPdf: 'docs/doc1.pdf' },
+          { id: 'doc2', title: 'FY27 Budget', category: 'Finance', origFailedChecks: 45, newFailedChecks: 0, newPassedChecks: 4500, relHtml: 'docs/doc2.html', relPdf: 'docs/doc2.pdf' },
+        ],
+      });
+      expect(fs.existsSync(built.headersPath)).toBe(true);
+      expect(fs.existsSync(built.robotsPath)).toBe(true);
+      const headers = fs.readFileSync(built.headersPath, 'utf8');
+      expect(headers).toContain('X-Robots-Tag: noindex, nofollow');
+      expect(headers).toContain('X-Content-Type-Options: nosniff');
+      expect(headers).toContain('Referrer-Policy: no-referrer');
+      expect(fs.readFileSync(built.robotsPath, 'utf8')).toContain('Disallow: /');
+      const idx = fs.readFileSync(built.indexPath, 'utf8');
+      expect(idx).toContain('<meta name="robots" content="noindex, nofollow">');
+      expect(idx).toContain('<meta name="referrer" content="no-referrer">');
+      expect(idx).toContain('id="resetFilter"');
+    } finally {
+      fs.rmSync(outDir, { recursive: true, force: true });
+    }
+  });
 });

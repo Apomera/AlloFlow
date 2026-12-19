@@ -5,27 +5,20 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
 
+const requireCjs = createRequire(import.meta.url);
 const ROOT = resolve(process.cwd());
 const MCP_DIR = join(ROOT, 'desktop', 'mcp');
+const { SERVER_FILES } = requireCjs(join(MCP_DIR, 'build_mcpb.cjs'));
 const LF = String.fromCharCode(10);
 
 function startDisposableServer(root) {
   const serverDir = join(root, 'server');
   mkdirSync(serverDir, { recursive: true });
-  for (const name of [
-    'alloflow-remediation-mcp-stdio.cjs',
-    'agent_core_stdio_security.cjs',
-    'remediation_headless_driver.cjs',
-    'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_comprehensive_qa.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs',
-    'remediation_pdf_core.cjs',
-    'offline_export_shims.cjs',
-    'remediation_node_exporters.cjs',
-    'zip_writer.cjs',
-    'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs',
-    'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs',
-    'connector_version.cjs',
-  ]) copyFileSync(join(MCP_DIR, name), join(serverDir, name));
+  for (const name of SERVER_FILES.filter((f) => f.endsWith('.cjs'))) {
+    copyFileSync(join(MCP_DIR, name), join(serverDir, name));
+  }
   cpSync(join(MCP_DIR, 'vendor'), join(serverDir, 'vendor'), { recursive: true });
 
   const env = {
@@ -105,7 +98,7 @@ function startDisposableServer(root) {
 }
 
 describe('desktop MCP runtime build fencing', function () {
-  it.each(['remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs'])('keeps capabilities inspectable but rejects self-test and direct processing after drift in %s', async function (changedFile) {
+  it.each(['remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs', 'remediation_active_content_sanitizer.cjs'])('keeps capabilities inspectable but rejects self-test and direct processing after drift in %s', async function (changedFile) {
     const scratch = mkdtempSync(join(tmpdir(), 'alloflow-runtime-drift-'));
     const server = startDisposableServer(scratch);
     try {

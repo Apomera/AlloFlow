@@ -821,7 +821,7 @@ function atomicWriteJson(finalPath, value, mode = 0o600, documentPath = false) {
 }
 
 function checkpointEngineFiles() {
-  const files = [__filename, path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs')];
+  const files = [__filename, path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_acroform_overlay.cjs'), path.join(__dirname, 'remediation_batch_index.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs')];
   const nodeExportersFile = path.join(__dirname, 'remediation_node_exporters.cjs');
   if (fs.existsSync(nodeExportersFile)) files.push(nodeExportersFile);
   for (const name of Driver.MODULE_FILES) files.push(path.join(Driver.ASSETS_ROOT, name));
@@ -3833,6 +3833,7 @@ async function writeRunArtifacts({ filePath, outDir, opts, out, compatibility, j
   } catch (_) {}
   // A tagged PDF built from a person-edited version says so in the report itself (pdf_finalize_edited_html).
   if (personEdit) summary.personEdit = personEdit;
+  if (out && out.activeContentSanitized) summary.activeContentSanitized = out.activeContentSanitized;
   const _semAction = buildSemanticAuditActionRequired(summary);
   summary.semanticAuditComplete = !_semAction;
   if (_semAction) {
@@ -3908,7 +3909,8 @@ async function remediateOneFile(filePath, outDir, opts, onLog, durability = null
       onLog('active-content sanitizer: 0 object-graph triggers found; proceeding directly');
     }
   }
-  const driverOptions = Object.assign({ filePath: effectiveFilePath, onLog, signal }, opts);
+  const driverOptions = Object.assign({ filePath, onLog, signal }, opts);
+  if (effectiveFilePath !== filePath) driverOptions.filePath = effectiveFilePath;
   if (job) {
     job.currentFile = {
       file: filePath,
@@ -3930,11 +3932,10 @@ async function remediateOneFile(filePath, outDir, opts, onLog, durability = null
     job.runStage = 'writing-artifacts';
     persistJob(job, { required: true });
   }
-  const written = await writeRunArtifacts({ filePath: effectiveFilePath, outDir, opts, out, compatibility, job, signal, onLog });
-  if (activeContentSanitized && written && typeof written === 'object') {
-    written.activeContentSanitized = activeContentSanitized;
+  if (activeContentSanitized && out && typeof out === 'object') {
+    out.activeContentSanitized = activeContentSanitized;
   }
-  return written;
+  return writeRunArtifacts({ filePath, outDir, opts, out, compatibility, job, signal, onLog });
 }
 
 async function runnerForStoredJob(job) {

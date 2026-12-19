@@ -383,5 +383,5 @@ function getBundleSourceFiles({ includeRuntime = true } = {}) {
   }
   return files;
 }
-module.exports = { buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles };
+module.exports = { SERVER_FILES, buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles };
 if (require.main === module) main().catch((error) => { console.error('[build-mcpb] ERROR: ' + (error && error.stack || error)); process.exitCode = 1; });
