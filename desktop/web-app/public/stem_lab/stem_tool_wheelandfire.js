@@ -94,6 +94,9 @@
       '.wf-preset-chip:hover{background:rgba(251,191,36,.24);border-color:#fbbf24;color:#ffffff}',
       '.wf-mini-profile{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(15,10,8,.42);border:1px solid rgba(253,230,138,.26);min-width:0}',
       '.wf-nav-bar{box-shadow:0 4px 14px rgba(42,22,15,.08)}',
+      '.wf-hero-deck.wf-compact{padding:12px 16px}.wf-compact .wf-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.wf-title h1{font-size:21px;line-height:1.15}.wf-title .wf-mini-profile{min-width:0;padding:5px 10px}.wf-compact .wf-presets{color:#fff7ed;border-top:1px solid #966745;margin-top:9px}.wf-presets summary,.wf-panel-help>summary{cursor:pointer;min-height:44px;font-size:13px;line-height:1.4;padding:12px 4px 8px;font-weight:750}.wf-presets summary:focus-visible,.wf-panel-help>summary:focus-visible{outline:3px solid #38bdf8;outline-offset:-2px}',
+      '.wf-panel-help>summary+*{margin-top:6px}.wf-panel-help>summary h2{display:inline;font-size:14px}.wf-panel-help>summary span{margin-left:10px}.wf-section-readout{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;justify-content:center;font-weight:650}.wf-section-readout input{flex:1 1 150px;min-width:0;height:38px;accent-color:#51f3ff}.wheel-fire-shell .wf-nav-bar button{flex:1 1 auto;min-height:44px}.wf-depth button{min-height:44px}',
+      '@container(max-width:760px){.wf-hero-deck.wf-compact{padding:9px 12px 3px}.wf-compact .wf-mini-profile{gap:6px}.wf-title h1{font-size:18px}.wf-title svg{max-width:35px;height:auto}.wf-title .wf-hero-badge{font-size:12px}.wf-title>div:first-child{flex:1 1 112px}.wf-title>div:first-child svg{width:28px}.wf-title .wf-mini-profile svg{width:31px}.wheel-fire-shell .wf-nav-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px}.wheel-fire-shell .wf-nav-bar button{padding:5px 3px;overflow-wrap:anywhere;line-height:1.3}.wheel-fire-shell .wf-depth{padding:4px}.wf-depth h2{flex:1}.wf-depth button{padding:6px 8px}.wheel-fire-shell .wf-depth p{flex:1 0 100%;min-width:0;line-height:1.4}.wheel-fire-shell .wf-depth{gap:5px}.wf-stage-card.wf-model{padding:2px}.wf-compact .wf-presets{margin-top:6px}}',
       '.wf-stage-card{border-radius:16px;padding:8px;background:linear-gradient(180deg,rgba(41,37,36,.06),rgba(120,53,15,.04));border:1px solid rgba(180,83,9,.22);box-shadow:0 10px 26px rgba(42,22,15,.08)}',
       '.wheel-fire-shell[data-wf-theme="dark"],.dark .wheel-fire-shell{background:linear-gradient(135deg,#141110 0%,#1c1614 55%,#181412 100%)!important;color:#f5f5f4!important;border:1px solid #44403c}',
       '.wheel-fire-shell[data-wf-theme="dark"] .wf-hero-deck,.dark .wheel-fire-shell .wf-hero-deck{background:linear-gradient(135deg,#1c100b 0%,#36190f 55%,#4c2314 100%)!important;border-color:rgba(251,191,36,.42)!important}',
@@ -3533,6 +3536,132 @@
   };
   }
 
+  // Revolve the same measured rings as the editor, including the solid
+  // floor. A radial section exposes the clay between the two profiles.
+  var vesselStudy = {
+    attr: 'data-wf-vessel', rot: { x: 23, y: 16 }, fov: 33, fitSlack: 1.09,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.9); },
+    build: function (T, S, m) {
+      var v = m.vessel, last = v.radii.length - 1, height = v.heightCm;
+      var gap = m.cut ? Math.PI * .31 : 0, arc = 2 * (Math.PI - gap);
+      var radius = Math.max.apply(null, v.radii), base = Math.max(8, radius + 1.65);
+      var shade = window.StemLab.studyBackdrop(T, S, m.hc ? 0 : 0x1f1723, m.hc ? 0 : 0x76514a);
+      var glazed = v.stage === 'glaze-fired', wet = v.stage === 'wet';
+      var clay = materialProfile(v);
+      var surface = v.surfaceColor || clay.color;
+      if (!/^#[a-f0-9]{6}$/i.test(surface)) surface = clay.color;
+      var brush = new T.Color(surface);
+      if (v.stage === 'glazed') brush.lerp(new T.Color(glazeById(v.glazeId).color), .58);
+      var outer = [], inner = [], samplePoints = [];
+      function point(r, y, angle) { return new T.Vector3(r * Math.sin(angle), y, r * Math.cos(angle)); }
+      function fitCircle(r, y) {
+        for (var k = 0; k < 16; k++) samplePoints.push(point(r,y,k * Math.PI / 8));
+      }
+      for (var i = 0; i <= last; i++) {
+        var y = height * i / last;
+        outer.push(new T.Vector2(v.radii[i], y));
+        inner.push(new T.Vector2(Math.max(0, v.radii[i] - v.thickness[i]), y));
+        if (i % 3 === 0 || i === last || v.radii[i] === radius) fitCircle(v.radii[i], y);
+      }
+      fitCircle(base, -.88);
+      S.target.set(0, height * .45, 0);
+      S.fitPts = samplePoints;
+      function solid(geo, mat, name) {
+        var mesh = new T.Mesh(geo, mat);
+        mesh.name = name;
+        S.model.add(mesh);
+        return mesh;
+      }
+      function turn(profile, mat, name) {
+        return solid(new T.LatheGeometry(profile, 112, gap, arc), mat, name);
+      }
+      // Faint throwing lines, fine pores and uneven glaze. The texture affects
+      // reflections only and never changes a measured radius.
+      var grain = new Uint8Array(256 * 192 * 3), seed = 41;
+      function noise() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
+      for (var row = 0; row < 192; row++) {
+        var line = 207 + 10 * Math.sin(row * .86) + 6 * Math.cos(row * .47) + 9 * noise();
+        for (var col = 0; col < 256; col++) {
+          var j = (row * 256 + col) * 3, value = line + 18 * noise() - (noise() > .989 ? 86 : 0);
+          grain[j] = grain[j+1] = grain[j+2] = value;
+        }
+      }
+      var map = new T.DataTexture(grain, 256, 192, T.RGBFormat);
+      map.minFilter = map.magFilter = T.LinearFilter;
+      map.needsUpdate = true;
+      var finish = new T.MeshPhongMaterial({
+        color: brush.clone().multiplyScalar(1.04), map: map, bumpMap: map,
+        bumpScale: glazed ? .013 : (wet ? .028 : .05), shininess: glazed ? 60 : (wet ? 41 : 9),
+        specular: glazed ? 0x6f808a : (wet ? 0x765643 : 0x231b19), side: T.DoubleSide
+      });
+      finish.addEventListener('dispose', function () { map.dispose(); });
+      turn(outer, finish, 'Outside');
+      var lining = finish.clone();
+      lining.color.multiplyScalar(.69);
+      lining.specular.multiplyScalar(.3);
+      turn(inner.slice().reverse(), lining, 'Cavity');
+      var lip = outer[last], inside = inner[last], bevel = Math.min(.11, v.thickness[last] * .18);
+      turn([lip, new T.Vector2(lip.x - bevel, height + bevel * .45),
+        new T.Vector2(inside.x + bevel, height + bevel * .45), inside], finish, 'Lip');
+      var sectionMaterial = new T.MeshPhongMaterial({
+        color: m.hc ? 0xffff73 : new T.Color(clay.color).lerp(new T.Color(0xffdbad), .72),
+        side: T.DoubleSide, shininess: 5
+      });
+      turn([inner[0], outer[0]], sectionMaterial, 'Foot');
+      if (m.cut) {
+        [-gap,gap].forEach(function (angle) {
+          var strip = [], faces = [];
+          outer.forEach(function (p,n) {
+            strip.push(point(p.x, p.y, angle), point(inner[n].x, p.y, angle));
+            var a = n*2;
+            if (n < last) faces.push(a,a+1,a+2,a+2,a+1,a+3);
+          });
+          var geo = new T.BufferGeometry().setFromPoints(strip);
+          geo.setIndex(faces); geo.computeVertexNormals();
+          solid(geo, sectionMaterial, 'Section');
+        });
+        var marker = new T.MeshBasicMaterial({color: m.hc ? 0x00ff44 : 0x51f3ff});
+        var angle = gap - .008;
+        var segment = solid(new T.CylinderGeometry(.107,.107,1,10),marker,'Wall gauge');
+        segment.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),point(1,0,angle));
+        var tips = [0,1].map(function () { return solid(new T.SphereGeometry(.186,14,10),marker,'Gauge end'); });
+        var hoop = solid(new T.TorusGeometry(1,.005,6,88,arc),marker,'Measured ring');
+        hoop.rotation.order = 'YXZ'; hoop.rotation.x = -Math.PI / 2; hoop.rotation.y = gap - Math.PI / 2;
+        S.tick = function () {
+          var n = S.data.frame, r = outer[n].x, y = outer[n].y, t = v.thickness[n];
+          segment.position.copy(point(r - t/2,y,angle)); segment.scale.y = t;
+          tips[0].position.copy(point(r,y,angle)); tips[1].position.copy(point(r-t,y,angle));
+          hoop.position.y = y; hoop.scale.setScalar(r + .025);
+        };
+      }
+      // Turned metal wheel head, inset brass rings and a fixed registration mark.
+      function platter(y, h, r, r2, colour) {
+        var disk = solid(new T.CylinderGeometry(r2,r,h,96), new T.MeshPhongMaterial({
+          color: colour, shininess: 42, specular: 0x182835
+        }), 'Wheel');
+        disk.position.y = y + h/2;
+      }
+      shade(0,-1.28,0,base*1.38,base*1.38,.84);
+      platter(-1.22,.5,base*.84,base*.91,0x1e303b);
+      platter(-.72,.12,base*.94,base,0xc58d56);
+      platter(-.6,.52,base,base,0x415969);
+      platter(-.08,.08,base,base-.07,0x4d5a64);
+      var trim = new T.MeshPhongMaterial({color: 0x263c47, shininess: 28});
+      [.45,.64,.8,.94].forEach(function (f) {
+        var ring = solid(new T.TorusGeometry(base*f,.032,6,100),trim,'Wheel groove');
+        ring.rotation.x = Math.PI/2;
+      });
+      var ticks = window.StemLab.makeStudySolids(T);
+      for (var k = 0; k < 48; k++) {
+        var a = k * Math.PI / 24;
+        ticks.box(base*.972*Math.sin(a),0,base*.972*Math.cos(a),k ? .065 : .33,.018,
+          k % 4 ? .19 : .44,k ? 0x344955 : 0xfacc64,-a);
+      }
+      ticks.mesh(S.model,'Graduations');
+      shade(0,.026,0,v.radii[0]*1.28,v.radii[0]*1.28,.74);
+    }
+  };
+
   if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') {
   window.StemLab.registerTool('wheelAndFire', {
     icon: '🏺',
@@ -3573,6 +3702,7 @@
       var coilMoisture = clamp(finite(data.coilMoisture, vessel.moisture * 100), 5, 100);
       var contactSpan = Math.round(clamp(finite(data.contactSpan, 9), 3, 11));
       var cameraTilt = clamp(finite(data.cameraTilt, 42), 20, 70);
+      var modelTilt = clamp(finite(data.cameraTilt, 25), 20, 70);
       var settings = { pressure: pressure, rpm: rpm, method: method, handSupport: handSupport, lubrication: lubrication, coilMoisture: coilMoisture, contactSpan: contactSpan };
       var selectedCoilMoistureMatch = summarizeCoilMoistureDelta(coilMoisture / 100 - vessel.moisture);
       var stats = analyzeVessel(vessel, settings);
@@ -3770,7 +3900,7 @@
           var chosen = modes.filter(function (mode) { return mode.id === id; })[0];
           announce((chosen ? chosen.label : 'Studio') + ' experience mode selected.');
         }
-        return h('section', { className: 'rounded-xl border border-stone-300 bg-white p-2 flex flex-wrap items-center gap-2', 'aria-labelledby': 'wheel-fire-experience-mode-title' },
+        return h('section', { className: 'wf-depth rounded-xl border border-stone-300 bg-white p-2 flex flex-wrap items-center gap-2', 'aria-labelledby': 'wheel-fire-experience-mode-title' },
           h('h2', { id: 'wheel-fire-experience-mode-title', className: 'text-xs font-black text-stone-800 mr-1' }, 'Workspace depth'),
           h('div', { className: 'flex flex-wrap gap-1', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_pottery_workspace_depth', 'Pottery workspace depth') }, modes.map(function (mode) {
             return h('button', { type: 'button', key: mode.id, 'aria-pressed': experienceMode === mode.id, onClick: function () { selectMode(mode.id); }, className: 'rounded-lg border px-3 py-2 text-xs font-bold ' + (experienceMode === mode.id ? 'border-stone-800 bg-stone-800 text-white' : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50') }, mode.label);
@@ -3851,8 +3981,9 @@
           'The piece is glaze-fired. Run a use test, write an observation, and compare the result with the model instead of treating the score as certification.'
         );
         var collapseNote = vessel.collapsed ? h('div', { className: 'rounded-lg border border-red-400 bg-red-50 p-2 text-xs text-red-950', role: 'alert' }, h('strong', null, 'The form collapsed. '), 'Undo the last action, lower one input, and try again. A collapse is feedback about the current combination of variables, not a failure.') : null;
-        return h('section', { className: 'rounded-xl border border-teal-300 bg-teal-50 p-3 space-y-2', 'aria-labelledby': 'wheel-fire-guidance-title' },
-          h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+        return h('section', { className: 'rounded-xl border border-teal-300 bg-teal-50 px-3', 'aria-labelledby': 'wheel-fire-guidance-title' },
+          h('details', { className: 'wf-panel-help', open: experienceMode === 'guided' || undefined },
+          h('summary', null,
             h('h2', { id: 'wheel-fire-guidance-title', className: 'font-black text-teal-950' }, isNew ? 'Start here' : 'Next suggested step'),
             h('span', { className: 'rounded-full border border-teal-600 bg-white px-2 py-1 text-xs font-bold text-teal-900' }, 'Phase ' + (stageIndex(vessel.stage) + 1) + ' of ' + STAGES.length)
           ),
@@ -3862,16 +3993,16 @@
             h('li', null, 'Choose Center for one whole-form action, Add coil for one rim action, or a local tool to click or drag; the blue dashed line appears only for a local work zone.'),
             h('li', null, 'Apply the tool and watch stability, wall thickness, capacity, and the latest outcome.')
           ) : null,
-          collapseNote,
-          vessel.collapsed && copyArray(data.history).length ? h('button', { type: 'button', onClick: undo, className: 'rounded-lg border border-red-400 bg-white px-3 py-2 text-xs font-black text-red-900' }, 'Undo the collapse') : null,
-          nextView !== view ? h('button', { type: 'button', onClick: function () { setView(nextView); }, className: 'rounded-lg border border-teal-400 bg-white px-3 py-2 text-xs font-black text-teal-900' }, nextLabel) : null,
-          changeFeedback(),
           h('details', { className: 'rounded-lg border border-teal-200 bg-white p-2' },
             h('summary', { className: 'cursor-pointer text-xs font-black text-teal-950' }, 'Optional studio challenges'),
             h('ul', { className: 'mt-2 space-y-1 text-xs text-teal-950' }, challenges.map(function (challenge) {
               return h('li', { key: challenge.label, className: 'flex flex-wrap items-center justify-between gap-2' }, h('span', { className: 'font-bold' }, challenge.complete ? 'Complete: ' : 'Try: ', challenge.label), h('span', null, challenge.progress));
             }))
-          )
+          )),
+          collapseNote,
+          vessel.collapsed && copyArray(data.history).length ? h('button', { type: 'button', onClick: undo, className: 'rounded-lg border border-red-400 bg-white px-3 py-2 text-xs font-black text-red-900' }, 'Undo the collapse') : null,
+          nextView !== view ? h('button', { type: 'button', onClick: function () { setView(nextView); }, className: 'rounded-lg border border-teal-400 bg-white px-3 py-2 text-xs font-black text-teal-900' }, nextLabel) : null,
+          changeFeedback()
         );
       }
       function vesselSvg() {
@@ -4217,6 +4348,38 @@
           method === 'wheel' ? h('text', { x: 500, y: 45, fill: vessel.centered >= 70 ? '#d9f99d' : '#fecdd3', fontSize: 11, fontWeight: 700, textAnchor: 'end' }, 'Centering ' + Math.round(vessel.centered) + '% · ' + wobbleLabel) : null
         );
       }
+      function vesselSurface() {
+        var editor = vesselSvg(), engine = window.StemLab;
+        if (!engine.StudyStage) return editor;
+        var ring = Math.round(clamp(finite(data.inspectRing, workRing), 0, RING_COUNT - 1));
+        var wall = vessel.thickness[ring], radius = vessel.radii[ring];
+        var name = materialProfile(vessel).name + ' · ' + stageLabel(vessel.stage);
+        var metrics = name + ' · ' + vessel.heightCm.toFixed(1) + ' cm · ' + Math.round(stats.capacityMl) + ' mL';
+        var readout = __alloT('stem.wheelandfire.study_ring', 'Ring') + ' ' + (ring + 1) + ' · ' +
+          __alloT('stem.wheelandfire.study_wall', 'Wall') + ' ' + wall.toFixed(2) + ' cm · Ø ' + (2 * radius).toFixed(2) + ' cm';
+        var gauge = h('label', { className: 'wf-section-readout' },
+          h('span', null, readout),
+          h('input', { type: 'range', min: 1, max: RING_COUNT, step: 1, value: ring + 1,
+            'aria-label': __alloT('stem.wheelandfire.study_gauge', 'Inspect wall thickness by ring'), 'aria-valuetext': readout,
+            onChange: function (e) { patchData({ inspectRing: Number(e.target.value) - 1 }); } }));
+        function surface(cut) {
+          var label = cut ? __alloT('stem.wheelandfire.study_cut', 'Cutaway') : __alloT('stem.wheelandfire.study_whole', '3D vessel');
+          return { label: label, description: label + ' · ' + metrics, caption: cut ? gauge : metrics, model: {
+            sig: JSON.stringify([cut, isContrast, vessel.radii, vessel.thickness, vessel.heightCm, vessel.stage,
+              vessel.clayBody, vessel.surfaceColor, vessel.glazeId, vessel.materialRecipe]),
+            cut: cut, hc: isContrast, vessel: vessel, frame: ring, pitch: modelTilt
+          } };
+        }
+        return h(engine.StudyStage, {
+          React: React, t: ctx.t, contrast: isContrast, cfg: vesselStudy, name: 'pottery',
+          title: __alloT('stem.wheelandfire.study_views', 'Vessel views'),
+          editorLabel: __alloT('stem.wheelandfire.study_shape', 'Shape clay'),
+          selected: data.vesselView === 1 || data.vesselView === 2 ? data.vesselView : 0,
+          onSelect: function (i) { patchData({ vesselView: i }); },
+          height: 'clamp(264px,35vw,442px)', views: [surface(false), surface(true)]
+        }, editor);
+      }
+
       function shapePanel() {
         var wheelTools = [
           { id: 'center', label: 'Center', icon: '◎', help: 'Reduce wobble and average the rotational profile.' },
@@ -4262,18 +4425,18 @@
         function toolAllowed(tool) { return vessel.stage === 'wet' || (vessel.stage === 'leather-hard' && tool.id === 'trim'); }
         var toolStageNote = vessel.stage === 'wet' ? 'Wet clay accepts the full forming toolkit.' : (vessel.stage === 'leather-hard' ? 'Leather-hard clay only accepts Trim/Scrape in this model.' : 'Shaping is paused after leather-hard; continue in Dry & fire.');
         function focusOpeningFloor() {
-          patchData({ workRing: openingFloor.targetRing, showCrossSection: true });
+          patchData({ workRing: openingFloor.targetRing, showCrossSection: true, vesselView: 0 });
           announce('Focused the modeled cavity floor at ring ' + (openingFloor.targetRing + 1) + ' and opened the material cutaway.');
         }
         function inspectHighestRiskRing() {
-          var riskPatch = { showCrossSection: true };
+          var riskPatch = { showCrossSection: true, vesselView: 0 };
           if (canFocusRiskRing) riskPatch.workRing = ringRiskProfile.criticalRing;
           patchData(riskPatch);
           announce((canFocusRiskRing ? 'Focused' : 'Revealed') + ' the highest comparative wall-risk signal at ring ' + (ringRiskProfile.criticalRing + 1) + ' in the material cutaway.');
         }
         function focusWeakestCoilJoint() {
           if (coilJointProfile.weakestRing === null) return;
-          patchData({ activeTool: 'paddle', workRing: coilJointProfile.weakestRing, showCrossSection: true, showFormingPreview: true });
+          patchData({ activeTool: 'paddle', workRing: coilJointProfile.weakestRing, showCrossSection: true, showFormingPreview: true, vesselView: 0 });
           announce('Selected Paddle at the weakest tracked coil joint, ring ' + (coilJointProfile.weakestRing + 1) + ', and opened its consolidation preview.');
         }
         function useSaferTouchSetup() {
@@ -4317,7 +4480,7 @@
             formingPreviewChanged ? h('p', { className: 'text-xs' }, h('strong', null, 'Clay-flow preview: '), formingFlow.summary, selectedGestureMode === 'single-global' ? ' The arrow samples ring ' + (formingFlow.sampleRing + 1) + '; Center still acts across all ' + RING_COUNT + ' modeled rings.' : (selectedGestureMode === 'single-rim' ? ' The cue stays at the top five modeled rim rings; pressing or dragging elsewhere does not move the coil target.' : (selectedLowerZone ? ' The cue and work ring stay within lower-exterior rings ' + (selectedTarget.minRing + 1) + '–' + (selectedTarget.maxRing + 1) + '; higher pointer positions clamp to the top of that zone.' : (formingFlow.sampleRing !== formingFlow.requestedRing ? ' The cue is shown at ring ' + (formingFlow.sampleRing + 1) + ', where this tool acts.' : '')))) : null,
             h('p', { className: 'text-xs' }, reasonText),
             h('div', { className: 'flex flex-wrap items-center gap-3' },
-              h('label', { className: 'flex items-center gap-2 text-xs font-bold' }, h('input', { type: 'checkbox', checked: data.showFormingPreview !== false, onChange: function (event) { patchData({ showFormingPreview: event.target.checked }); } }), 'Show predicted profile and clay flow'),
+              h('label', { className: 'flex items-center gap-2 text-xs font-bold' }, h('input', { type: 'checkbox', checked: data.showFormingPreview !== false, onChange: function (event) { patchData({ showFormingPreview: event.target.checked, vesselView: 0 }); } }), 'Show predicted profile and clay flow'),
               formingPreviewRisky ? h('button', { type: 'button', onClick: useSaferTouchSetup, className: 'rounded-lg border border-rose-500 bg-white px-3 py-2 text-xs font-black text-rose-900' }, 'Use safer touch setup') : null
             )
           );
@@ -4325,7 +4488,9 @@
         return h('section', { id: 'wheel-fire-panel-shape', role: 'tabpanel', 'aria-labelledby': 'wheel-fire-tab-shape', className: 'space-y-3' },
           h('div', { className: 'wheel-fire-main' },
             h('div', { className: 'space-y-2 min-w-0' },
-              h('div', { className: 'wf-stage-card' }, vesselSvg()),
+              h('div', { className: 'wf-stage-card wf-model' }, vesselSurface()),
+              h('details', { className: 'wf-panel-help', open: experienceMode === 'guided' || undefined },
+                h('summary', null, __alloT('stem.wheelandfire.study_tools', 'How to shape and read the clay')),
               h('p', { id: 'wheel-fire-vessel-help', className: 'text-xs text-slate-600 text-center' },
                 h('span', { className: 'block font-bold text-slate-700' }, 'Center applies once to the whole form. Add coil applies once at the rim. Trim/Scrape stays in the highlighted lower zone. Open adds a cavity-floor ruler. Other local tools apply where you press or drag, once per newly entered ring.'),
                 selectedGestureMode === 'single-global'
@@ -4347,7 +4512,7 @@
                 method === 'coil'
                   ? h('span', { className: 'block mt-1', 'data-wheel-fire-coil-joint-help': 'true' }, ' Tracked coil seams use solid teal for strong consolidation, long amber dashes for watch, and broken rose marks for weak; a gold dashed ellipse predicts a seam created or changed by the next pass. The nearby labeled cue reports new seam, strengthening, or local load. Adding height remaps earlier seams lower in the fixed 36-ring profile. Paddle and Smooth improve only contacted seams; opening, outward expansion, vertical stretch, and inward collaring can load a contacted seam, with inside support and plasticity moderating the modeled change. This is a comparative learning model—not measured joint strength, technique certification, or studio safety guidance.')
                   : h('span', { className: 'block mt-1' }, ' Off-center clay follows one perspective-compressed elliptical wobble path per revolution; reduced-motion settings hold one visible phase. The gold registration mark makes one circuit per modeled revolution (60 divided by RPM). The labeled speed pedal follows selected RPM as a schematic travel cue. The orbit and pedal travel are schematic; they do not model measured displacement, rotation direction, a specific wheel\'s pedal curve, torque, braking, or safe operating technique.')
-              ),
+              )),
               formingForecast(),
               h('div', { className: 'wheel-fire-stats', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_live_vessel_measurements', 'Live vessel measurements') },
                 metricCard('Stability', percent(stats.stability), stats.status, stats.stability >= 55 ? 'border-emerald-300' : 'border-red-300'),
@@ -4383,7 +4548,7 @@
                 rangeControl('wheel-fire-hand-support', selectedLowerZone ? 'Stabilizing support' : 'Inside-hand support', handSupport, 0, 100, '%', function (value) { patchData({ handSupport: value }); }, selectedGestureMode === 'single-global'),
                 rangeControl('wheel-fire-lubrication', 'Surface lubrication', lubrication, 0, 100, '%', function (value) { patchData({ lubrication: value }); }),
                 h('div', { className: 'wheel-fire-advanced' }, rangeControl('wheel-fire-contact-span', 'Contact span', contactSpan, 3, 11, ' rings', function (value) { patchData({ contactSpan: Math.round(value) }); }, selectedGestureMode !== 'ring-drag')),
-                h('div', { className: 'wheel-fire-advanced' }, rangeControl('wheel-fire-camera-tilt', '3D camera tilt', cameraTilt, 20, 70, '°', function (value) { patchData({ cameraTilt: value }); })),
+                h('div', { className: 'wheel-fire-advanced' }, rangeControl('wheel-fire-camera-tilt', '3D camera tilt', data.vesselView ? modelTilt : cameraTilt, 20, 70, '°', function (value) { patchData({ cameraTilt: value }); })),
                 h('p', { className: 'text-xs text-slate-600' }, 'Clay moisture describes modeled water in the body; surface lubrication describes added water or slip at contact. A moderate film reduces modeled drag; above 72% it becomes excess and reduces control. A wider contact span distributes the same move across more rings.'),
                 rangeControl('wheel-fire-rpm', 'Wheel speed', rpm, 0, 120, ' RPM', function (value) { patchData({ rpm: value }); }, method !== 'wheel'),
                 rangeControl('wheel-fire-moisture', 'Clay moisture', vessel.moisture * 100, 5, 100, '%', function (value) { var next = copyVessel(vessel); next.moisture = value / 100; next.lastOutcome = 'Clay moisture adjusted for the simulation.'; commitVessel(next, next.lastOutcome); }),
@@ -4412,8 +4577,8 @@
                   h('button', { type: 'button', 'data-wheel-fire-ring-risk-inspect': 'true', onClick: inspectHighestRiskRing, className: 'rounded-lg border border-slate-500 bg-white px-3 py-2 text-xs font-black text-slate-900' }, canFocusRiskRing ? 'Inspect highest-risk ring · ' + (ringRiskProfile.criticalRing + 1) : 'Reveal wall-risk scan · peak ring ' + (ringRiskProfile.criticalRing + 1))
                 ),
                 h('div', { className: 'flex flex-wrap gap-3' },
-                  h('label', { className: 'flex items-center gap-2 text-xs font-bold text-slate-700' }, h('input', { type: 'checkbox', checked: !!data.showCrossSection, onChange: function (event) { patchData({ showCrossSection: event.target.checked }); } }), 'Show material cross-section + wall-risk scan'),
-                  h('label', { className: 'flex items-center gap-2 text-xs font-bold text-slate-700' }, h('input', { type: 'checkbox', checked: data.showTouchForces !== false, onChange: function (event) { patchData({ showTouchForces: event.target.checked }); } }), 'Show touch-force arrows')
+                  h('label', { className: 'flex items-center gap-2 text-xs font-bold text-slate-700' }, h('input', { type: 'checkbox', checked: !!data.showCrossSection, onChange: function (event) { patchData({ showCrossSection: event.target.checked, vesselView: 0 }); } }), 'Show material cross-section + wall-risk scan'),
+                  h('label', { className: 'flex items-center gap-2 text-xs font-bold text-slate-700' }, h('input', { type: 'checkbox', checked: data.showTouchForces !== false, onChange: function (event) { patchData({ showTouchForces: event.target.checked, vesselView: 0 }); } }), 'Show touch-force arrows')
                 )
               ),
               h('div', { className: 'rounded-xl border border-teal-300 bg-teal-50 p-3' },
@@ -6568,14 +6733,12 @@
       ];
 
       return h('div', { className: 'wheel-fire-shell space-y-3 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-stone-100 p-3 sm:p-4', 'data-wheel-fire-lab': 'true', 'data-experience-mode': experienceMode, 'data-wf-theme': wfTheme },
-        h('header', { className: 'wf-hero-deck' },
-          h('div', { className: 'flex flex-wrap items-start justify-between gap-3' },
-            h('div', { className: 'flex items-start gap-3 min-w-0 flex-1', style: { flexBasis: '16rem' } },
+        h('header', { className: 'wf-hero-deck wf-compact' },
+          h('div', { className: 'wf-title' },
+            h('div', { className: 'flex items-center gap-2 min-w-0' },
               heroEmblemSvg,
               h('div', { className: 'min-w-0' },
-                h('span', { className: 'wf-hero-badge' }, __alloT('stem.wheelandfire.hero_badge', 'Ceramics · Material Science & Cultural Craft')),
-                h('h1', { className: 'text-2xl font-black mt-1 tracking-tight' }, '🏺 Wheel & Fire'),
-                h('p', { className: 'font-bold text-amber-200 text-sm' }, 'Pottery Lab · material science, cultural context, and creative practice')
+                h('h1', { className: 'text-2xl font-black tracking-tight' }, 'Wheel & Fire')
               )
             ),
             h('div', { className: 'wf-mini-profile' },
@@ -6587,6 +6750,10 @@
               )
             )
           ),
+          h('details', { className: 'wf-presets' },
+          h('summary', null, __alloT('stem.wheelandfire.study_presets', 'Starter studies and readings'), ' · ', Math.round(stats.stability), '% ', __alloT('stem.wheelandfire.pill_stability', 'Stability')),
+          h('span', { className: 'wf-hero-badge' }, __alloT('stem.wheelandfire.hero_badge', 'Ceramics · Material Science & Cultural Craft')),
+          h('p', { className: 'font-bold text-amber-200 text-sm' }, 'Pottery Lab · material science, cultural context, and creative practice'),
           h('div', { className: 'flex flex-wrap items-center gap-2 mt-3', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_live_telemetry', 'Live pottery telemetry') },
             h('span', { className: 'wf-telemetry-pill' }, __alloT('stem.wheelandfire.pill_stability', 'Stability'), ' ', h('strong', null, Math.round(stats.stability) + '%')),
             h('span', { className: 'wf-telemetry-pill' }, __alloT('stem.wheelandfire.pill_min_wall', 'Min wall'), ' ', h('strong', null, stats.minWallCm.toFixed(2) + ' cm')),
@@ -6606,7 +6773,7 @@
               )
             )
           ),
-          h('div', { className: 'mt-3' }, stageStrip())
+          h('div', { className: 'mt-3' }, stageStrip()))
         ),
         h('nav', { role: 'tablist', 'aria-label': __alloT('stem.wheelandfire.a11y_wheel_and_fire_sections', 'Wheel and Fire sections'), 'aria-orientation': 'horizontal', className: 'wf-nav-bar flex flex-wrap gap-2 rounded-xl border border-amber-600 bg-white p-2' },
           tabButton('shape', 'Shape', '🏺'),

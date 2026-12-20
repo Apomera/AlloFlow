@@ -6728,9 +6728,17 @@ function _reattachSourceLinks(html, srcLinks) {
   const _esc = (u) => String(u).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // Longest text first: a link whose words contain a shorter link's words must claim
   // them before the shorter one can.
-  const links = srcLinks
-    .filter((l) => l && typeof l.text === 'string' && typeof l.url === 'string' && l.text.trim().length >= 3 && /^(https?:|mailto:)/i.test(l.url))
-    .slice()
+  // Equal labels can point at different forms. Never assign them by traversal
+  // order, even when one of those destinations already occurs elsewhere.
+  const candidates = srcLinks.filter((l) => l && typeof l.text === 'string' && typeof l.url === 'string' &&
+    l.text.trim().length >= 3 && /^(?:https?:\/\/[^/\s]|mailto:[^?\s]+@)/i.test(l.url) && !/[\u0000-\u001f\u007f]/.test(l.url));
+  const labelKey = l => l.text.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const destinations = new Map();
+  for (const l of candidates) {
+    const key = labelKey(l);
+    destinations.set(key, destinations.has(key) && destinations.get(key) !== l.url ? null : l.url);
+  }
+  const links = candidates.filter(l => destinations.get(labelKey(l)))
     .sort((a, b) => b.text.length - a.text.length);
   if (links.length === 0) return { html, count: 0 };
 
@@ -6746,10 +6754,13 @@ function _reattachSourceLinks(html, srcLinks) {
   // got the bullying-report link although "complete this form" already carried it).
   // (2026-10-28) Compared normalized: pdf.js reports "http://www.webelements.com/" for the PDF's
   // "http://www.webelements.com", so the author's own link went uncounted and a duplicate was added (USGS).
-  const _urlKey = (u) => String(u).replace(/&amp;/g, '&').trim().replace(/^([a-z][a-z0-9+.-]*:\/\/[^/?#]*)/i, (s) => s.toLowerCase()).replace(/\/+$/, '');
+  const _urlKey = (u) => {
+    const value = String(u).replace(/&amp;/g, '&').trim();
+    try { return new URL(value).href; } catch (_) { return value; }
+  };
   const _existing = new Map();
-  html.replace(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (m0, dq, sq) => {
-    const u = _urlKey(dq != null ? dq : sq);
+  html.replace(/<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s'"<>]+))/gi, (m0, dq, sq, bare) => {
+    const u = _urlKey(dq ?? sq ?? bare);
     _existing.set(u, (_existing.get(u) || 0) + 1);
     return m0;
   });
@@ -6769,6 +6780,12 @@ function _reattachSourceLinks(html, srcLinks) {
   const hidden = [];
   const VOID_TAG = /^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
   const RAW_SKIP_TAG = /^(?:script|style|textarea|title|noscript)$/;
+  const SKIP_TAG = /^(?:script|style|textarea|title|noscript|svg|math|button|option|select|label|template|pre|code|samp|kbd|summary|datalist)$/;
+  function unavailable(tag) {
+    if (/\s(?:hidden|inert)(?=\s|=|\/?>)|\s(?:aria-hidden|data-content-recovery|data-source-preserved-block)\s*=\s*["']?\s*true\b|\srole\s*=\s*["']?(?:button|link|textbox)\b/i.test(tag)) return true;
+    const attr = tag.match(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))/i);
+    return !!attr && /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*(?:hidden|collapse)|content-visibility\s*:\s*hidden|opacity\s*:\s*0(?:\.0+)?%?)\s*(?:!important\s*)?(?:;|$)/i.test(attr[1] ?? attr[2] ?? attr[3]);
+  }
   const _tagTokenRe = /<!--[\s\S]*?-->|<\/?[a-zA-Z][a-zA-Z0-9:-]*(?:[^>"']|"[^"]*"|'[^']*')*>/g;
   const _lowerHtml = html.toLowerCase();
   let out = '';
@@ -6800,12 +6817,12 @@ function _reattachSourceLinks(html, srcLinks) {
         }
       }
       if (name === 'a' && !selfClosing) anchorDepth = closing ? Math.max(0, anchorDepth - 1) : anchorDepth + 1;
-      else if ((name === 'style' || name === 'script' || name === 'title' || name === 'button' || name === 'textarea' || name === 'option' || name === 'select' || name === 'noscript' || name === 'svg' || name === 'math') && !selfClosing) skipDepth = closing ? Math.max(0, skipDepth - 1) : skipDepth + 1;
+      else if (SKIP_TAG.test(name) && !selfClosing) skipDepth = closing ? Math.max(0, skipDepth - 1) : skipDepth + 1;
       if (!selfClosing && !VOID_TAG.test(name)) {
         const top = hidden[hidden.length - 1];
         if (closing) { if (top && top.name === name && --top.depth === 0) hidden.pop(); }
         else if (top && top.name === name) top.depth++;
-        else if (/\saria-hidden\s*=\s*["']?true["']?/i.test(tag)) hidden.push({ name, depth: 1 });
+        else if (unavailable(tag)) hidden.push({ name, depth: 1 });
       }
     }
     out += tag;
@@ -10992,6 +11009,504 @@ function _alloRebuildFlattenedTables(html, tables) {
   return result;
 }
 
+// Counts cannot detect two links or two timetable entries trading places.
+// Keep the original destinations and cells local to the run. A JSON round trip
+// deliberately loses the lookup key's identity, never turning lost data into a pass.
+var _alloSourceRelationships = (function () {
+  const measured = new WeakMap();
+  const MAX_CELLS = 50000, MAX_LINKS = 4096, MAX_EXAMPLES = 8;
+  const space = value => String(value == null ? '' : value).normalize('NFC')
+    .replace(/[\u00ad\u200b]/g, '').replace(/\s+/gu, ' ').trim();
+  const name = value => space(value).toLowerCase();
+  const data = value => space(value).replace(/\u2212(?=\s*\d)/g, '-')
+    .replace(/^([+-]?\d+)\.0+$/, '$1').replace(/^([+-]?\d+\.\d*?[1-9])0+$/, '$1');
+  const entities = value => value.replace(/&(?:amp|#38|#x26);/gi, '&').replace(/&nbsp;/gi, ' ')
+    .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'");
+  const title = s => entities(s.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1'));
+  // Numeric URL credit intentionally tolerates variants. A link someone must
+  // actually follow needs the protocol, case-sensitive path, query and fragment.
+  function target(raw) {
+    const s = String(raw || '').trim();
+    if (!s || s.length > 8192 || /[\u0000-\u001f\u007f]/.test(s)) return '';
+    if (/^https?:\/\/[^/\s]/i.test(s)) {
+      try { return new URL(s).href; } catch (_) { return ''; }
+    }
+    if (/^mailto:[^\s?]+@[^\s?]+/i.test(s)) {
+      return s.replace(/^mailto:([^?@]+)@([^?]+)/i, (_, user, host) => 'mailto:' + user + '@' + host.toLowerCase());
+    }
+    if (/^tel:\+?[\d(). -]*\d[\d(). -]*(?:;.*)?$/i.test(s)) {
+      return s.replace(/^tel:([^;]+)/i, (_, digits) => 'tel:' + digits.replace(/[(). -]/g, ''));
+    }
+    return '';
+  }
+  function capture(win, source, range, digest) {
+    if (!win) return null;
+    const first = Math.max(1, Number(range && range[0]) || 1);
+    const last = Number(range && range[1]) || Infinity;
+    const inRange = p => p >= first && p <= last;
+    const slice = first !== 1 || last !== Infinity;
+    const pairs = [], grids = [];
+    const targets = win.__alloSourceLinkTargets;
+    let limited = !!targets?.limited, scannedCells = 0;
+    const add = (records, labeled) => {
+      if (!Array.isArray(records)) return;
+      for (const entry of records) {
+        if (!entry || !target(entry.url)) continue;
+        const page = Object.keys(entry.byPage || {}).map(Number).find(p => inRange(p) && entry.byPage[p] > 0);
+        if (!page && (slice || entry.byPage)) continue;
+        pairs.push({ text: labeled ? entry.text : '', url: entry.url, page });
+        if (pairs.length > MAX_LINKS * 2) { limited = true; break; }
+      }
+    };
+    // Use source traversal order for locators, never the repair pass's longest-label order.
+    add(targets?.destinations, false);
+    add(targets?.labels || win.__alloSourceLinks, true);
+    if (Array.isArray(win.__alloSourceTableGrids)) {
+      for (const t of win.__alloSourceTableGrids) {
+        if (!t || !inRange(t.page) || !Array.isArray(t.grid?.rows)) continue;
+        const rows = t.grid.rows;
+        scannedCells += rows.reduce((n, r) => n + (r?.cells?.length || 0), 0);
+        if (scannedCells > MAX_CELLS || grids.length >= 500) { limited = true; break; }
+        if (rows.some(r => !Array.isArray(r?.cells) || r.cells.some(c => !c || c.colspan > 1 || c.rowspan > 1))) continue;
+        grids.push({ page: t.page, rows: rows.map(r => r.cells.map(c => String(c.text ?? ''))) });
+      }
+    }
+    if (!pairs.length && !grids.length && !limited) return null;
+    const scope = Object.freeze({ version: 1, links: new Set(pairs.map(l => target(l.url))).size, tables: grids.length });
+    const counts = { links: scope.links };
+    if (!slice && win.__alloSourceTables) {
+      const { tables, cells, pages } = win.__alloSourceTables;
+      counts.tables = { tables, cells, pages: Array.isArray(pages) ? pages.slice() : [] };
+    }
+    if (!slice && win.__alloSourceFormFields) {
+      const { fields, withAccessibleName } = win.__alloSourceFormFields;
+      counts.formFields = { fields, withAccessibleName };
+    }
+    measured.set(scope, { source, digest, pairs, grids, limited, counts });
+    return scope;
+  }
+
+  // A later run can replace the extraction globals. A bound result must never
+  // inherit that next document's counts, even when its own lookup has expired.
+  function countsFor(src, counts) {
+    if (!counts.sourceRelationScope) return counts;
+    const snapshot = measured.get(counts.sourceRelationScope);
+    const own = snapshot && snapshot.source === src && snapshot.digest === counts.documentDigest;
+    return { sourceRelationScope: counts.sourceRelationScope, documentDigest: counts.documentDigest,
+      ...(own ? snapshot.counts : {}) };
+  }
+
+  // Read the inline link and pipe-table subset emitted by the Office, sheet
+  // and OCR extractors. Ignore illustrative code, images and local navigation.
+  function readSource(src, snapshot, projectText) {
+    const links = new Map(), labels = new Map(), tables = [];
+    let projected = src;
+    let cells = 0, limited = false;
+    function link(text, url, page) {
+      const key = target(url), label = name(text);
+      if (!key) return;
+      if (!links.has(key)) {
+        if (links.size >= MAX_LINKS) { limited = true; return; }
+        links.set(key, { link: links.size + 1, page });
+      }
+      if (!label) return;
+      if (labels.size >= MAX_LINKS && !labels.has(label)) { limited = true; return; }
+      if (!labels.has(label)) labels.set(label, key);
+      else if (labels.get(label) !== key) labels.set(label, null);
+    }
+    function table(rows, page) {
+      if (rows.length < 2 || rows[0].length < 2) return;
+      const head = rows[0].map(name), body = rows.slice(1);
+      cells += rows.length * head.length;
+      if (cells > MAX_CELLS || tables.length >= 500) { limited = true; return; }
+      // No guessed row keys, inferred spans or positions in a multi-row header.
+      if (head.slice(1).some(s => !s) || new Set(head).size !== head.length ||
+          body.some(r => r.length !== head.length || !name(r[0])) ||
+          new Set(body.map(r => name(r[0]))).size !== body.length) return;
+      tables.push({ head, body, page, table: tables.length + 1 });
+    }
+    if (snapshot) {
+      if (snapshot.limited) limited = true;
+      for (const l of snapshot.pairs) link(l.text, l.url, l.page);
+      for (const t of snapshot.grids) table(t.rows, t.page);
+    }
+    if (src.includes('](') || src.includes('|')) {
+      const row = line => line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '')
+        .split(/(?<!\\)\|/).map(c => title(c.trim().replace(/\\\|/g, '|')));
+      const lines = src.split(/\r?\n/);
+      let fence = '', prev = '', rows = null, start = 0;
+      let sheetIndex = null;
+      const finish = () => {
+        if (rows && rows.length >= 2 && rows[0].length >= 2 && rows.every(r => r.length === rows[0].length)) {
+          if (projectText) {
+            lines[start] = rows[0].join(' ');
+            lines[start + 1] = '';
+            for (let i = 1; i < rows.length; i++) lines[start + 1 + i] = rows[i].join(' ');
+            // convertXlsxToMarkdownTables emits sheet headings and a separate
+            // index for links already printed as cell labels. Only discount
+            // an exact index, keeping all actions in the destination check.
+            if (start >= 2 && lines[start - 1] === '' && /^## \S/.test(lines[start - 2])) {
+              lines[start - 2] = lines[start - 2].slice(3);
+              if (start === 4 && lines[1] === '' && /^# \S/.test(lines[0])) lines[0] = lines[0].slice(2);
+              const at = start + rows.length + 2;
+              if (lines[at - 1] === '' && lines[at]?.startsWith('Links: [')) {
+                sheetIndex = { at, labels: new Set(rows.flat().map(space)) };
+              }
+            }
+          }
+          table(rows);
+        }
+        rows = null;
+      };
+      const markdownLink = /\x60+[^\x60]*\x60+|(!?)\[([^\]\n]{1,512})\]\(\s*(<[^<>\n]{1,8192}>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        if (limited) break;
+        const marker = raw.match(/^\s*(\x60{3,}|~{3,})/);
+        if (marker) {
+          if (!fence) fence = marker[1];
+          else if (marker[1].startsWith(fence)) fence = '';
+          finish(); prev = ''; continue;
+        }
+        if (fence) continue;
+        const indexed = sheetIndex?.at === i ? [] : null;
+        const line = raw.replace(markdownLink, (all, image, text, href, at) => {
+          if (image || !href || raw[at - 1] === '\\') return all;
+          const label = title(text), url = entities(href.replace(/^<|>$/g, ''));
+          if (!name(label) || !target(url)) return all;
+          link(label, url);
+          if (indexed && sheetIndex.labels.has(space(label))) indexed.push(all);
+          return label;
+        });
+        if (projectText) lines[i] = indexed?.length && raw === 'Links: ' + indexed.join(', ') ? '' : line;
+        if (line.includes('|') && !line.includes('\x60')) {
+          if (rows) {
+            const next = row(line);
+            if (next.length === rows[0].length) rows.push(next);
+            else finish();
+            if (rows && rows.length * rows[0].length > MAX_CELLS) limited = true;
+          } else if (prev.includes('|') && /^[\s|:-]+$/.test(line)) {
+            const divider = row(line), head = row(prev);
+            if (head.length === divider.length && divider.every(c => /^:?-{3,}:?$/.test(c))) {
+              rows = [head];
+              start = i - 1;
+            }
+          }
+        } else finish();
+        prev = line.includes('\x60') ? '' : line;
+      }
+      finish();
+      if (projectText && !limited) projected = lines.join('\n');
+    }
+    return { links, labels, tables, limited, projected };
+  }
+
+  // Layout syntax and working destinations have their own checks. Compare
+  // readable characters with readable characters in both integrity passes.
+  function coverageText(value) {
+    const src = String(value || '');
+    if (!src.includes('](') && !src.includes('|')) return src;
+    try { return readSource(src, null, true).projected; } catch (_) { return src; }
+  }
+
+  function readable(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const body = doc.body;
+    if (!body) throw Error('No document body');
+    for (const node of [doc.documentElement, body, ...body.querySelectorAll('script,style,template,noscript,[hidden],[inert],[aria-hidden],[style],[data-source-preserved-block],[data-content-recovery]')]) {
+      const style = node.style;
+      if (!node.matches('script,style,template,noscript,[hidden],[inert],[data-source-preserved-block="true"],[data-content-recovery="true"]')
+          && name(node.getAttribute('aria-hidden')) !== 'true' && name(style?.display) !== 'none'
+          && !/^(hidden|collapse)$/i.test(style?.visibility) && name(style?.getPropertyValue('content-visibility')) !== 'hidden'
+          && !(style?.opacity && Number(style.opacity) === 0)) continue;
+      if (node === doc.documentElement || node === body) { body.textContent = ''; break; }
+      // Keep a cell's physical position so hiding one value cannot shift the next.
+      if (node.matches('td,th')) node.textContent = '';
+      else node.remove();
+    }
+    return body;
+  }
+
+  // textContent alone glues words across hard breaks and paragraph edges.
+  function words(node) {
+    if (!node || (node.nodeType !== 1 && node.nodeType !== 3)) return '';
+    if (!node.childElementCount) return node.textContent || '';
+    let text = '';
+    for (const child of node.childNodes) {
+      const block = /^(?:BR|P|DIV|LI|DT|DD|H[1-6]|BLOCKQUOTE|SECTION|ARTICLE|HEADER|FOOTER|ADDRESS|HR)$/.test(child.nodeName);
+      text += block ? ' ' + words(child) + ' ' : words(child);
+    }
+    return text;
+  }
+
+  function checkLinks(source, body, issue) {
+    if (!source.links.size) return;
+    const found = new Set(), wrong = new Set();
+    const anchors = body.querySelectorAll('a[href]');
+    if (anchors.length > MAX_LINKS * 2) throw Error('Link limit');
+    for (const a of anchors) {
+      const key = target(a.getAttribute('href'));
+      const names = [name(words(a)), name(a.getAttribute('aria-label'))];
+      const ids = space(a.getAttribute('aria-labelledby'));
+      if (ids) names.push(name(ids.split(' ').map(id => words(body.ownerDocument.getElementById(id))).join(' ')));
+      if (!names[0]) names.push(name(Array.from(a.querySelectorAll('img[alt]'), n => n.alt).join(' ')));
+      if (!names.some(Boolean)) continue;
+      if (key) found.add(key);
+      for (const text of names) {
+        const expected = source.labels.get(text);
+        if (expected && expected !== key) wrong.add(expected);
+      }
+    }
+    for (const [key, pos] of source.links) {
+      if (wrong.has(key) || !found.has(key)) issue('linkDestination', {
+        ...pos, reason: wrong.has(key) ? 'wrong-target' : 'missing-target',
+      });
+    }
+  }
+
+  function checkTables(source, body, issue) {
+    if (!source.tables.length) return;
+    const output = [];
+    let cells = 0, budget = MAX_CELLS * 20;
+    for (const table of body.querySelectorAll('table')) {
+      if (table.querySelector('table')) continue;
+      const rows = Array.from(table.rows, tr => Array.from(tr.cells));
+      if (rows.length < 2 || rows[0].length < 2) continue;
+      cells += rows.reduce((n, r) => n + r.length, 0);
+      if (cells > MAX_CELLS * 2 || output.length >= 500) throw Error('Table limit');
+      if (rows.some(r => r.some(c => c.rowSpan !== 1 || c.colSpan !== 1))) continue;
+      const head = rows.shift();
+      const columns = new Map(head.map((c, i) => [name(words(c)), i]));
+      if (columns.size !== head.length) continue;
+      output.push({ head, rows, columns });
+    }
+    let incomplete = false;
+    const matched = new Set();
+    for (const src of source.tables) {
+      // Match by labels, never by the physical order of the tables, rows or columns.
+      // A document may have multiple schedules with the same headings.
+      let best = 0, match = null, tied = false, reused = false;
+      const pos = { table: src.table, page: src.page };
+      for (const t of output) {
+        budget -= src.head.length;
+        if (budget < 0) throw Error('Table comparison limit');
+        const order = src.head.map(key => t.columns.get(key));
+        if (order[0] == null || order.every((n, i) => !i || n == null)) continue;
+        budget -= t.rows.length + src.body.length;
+        if (budget < 0) throw Error('Table comparison limit');
+        const byName = new Map();
+        for (const row of t.rows) {
+          const key = name(words(row[order[0]]));
+          if (key) byName.set(key, byName.has(key) ? null : row);
+        }
+        const overlap = src.body.reduce((n, row) => n + Number(byName.has(name(row[0]))), 0);
+        if (!overlap) continue;
+        // One intact schedule cannot prove that another copy is intact.
+        if (matched.has(t)) { reused = true; continue; }
+        let score = overlap / Math.max(src.body.length, byName.size) *
+          order.filter(x => x != null).length / Math.max(src.head.length, t.head.length);
+        // Two schedules can share both headings and students. Resolve a tie
+        // only with an exact reading, never with a guess about physical order.
+        if (score === 1) {
+          budget -= src.body.length * order.length;
+          if (budget < 0) throw Error('Table comparison limit');
+          const exact = src.body.every(row => {
+            const actual = byName.get(name(row[0]));
+            return actual && order.every((col, i) => !i || (actual[col] && data(words(actual[col])) === data(row[i])));
+          });
+          if (exact) score++;
+        }
+        if (score === best) tied = true;
+        if (score > best) { best = score; match = { t, order, byName }; tied = false; }
+      }
+      // A ruled PDF region is an inference. Its absence belongs to the
+      // existing tablesFlattened caution. Explicit source tables are stronger.
+      if (!match) {
+        if (reused) incomplete = true;
+        else if (!src.page) {
+          if (!body.querySelector('table')) issue('tableAssociation', { ...pos, row: 1, column: 1, reason: 'missing-table' });
+          else incomplete = true;
+        }
+        continue;
+      }
+      if (tied && best < 2) { incomplete = true; continue; }
+      const { t, order, byName } = match;
+      matched.add(t);
+      const columnIds = new Map(t.head.map((th, index) => [th.id, index]).filter(([id]) => id));
+      const rowIds = new Map(t.rows.map(row => [row[order[0]]?.id, row]).filter(([id]) => id));
+      for (let c = 1; c < order.length; c++) {
+        if (order[c] == null) issue('tableAssociation', { ...pos, row: 1, column: c + 1, reason: 'missing-column' });
+      }
+      src.body.forEach((expected, i) => {
+        const actual = byName.get(name(expected[0]));
+        const at = { ...pos, row: i + 2 };
+        if (!actual) {
+          issue('tableAssociation', { ...at, column: 1, reason: actual === null ? 'duplicate-row' : 'missing-row' });
+          return;
+        }
+        for (let c = 1; c < order.length; c++) {
+          if (order[c] == null) continue;
+          const cell = actual[order[c]];
+          const ids = space(cell?.getAttribute('headers')).split(' ');
+          const misdirected = ids.some(id => id &&
+            ((!columnIds.has(id) && !rowIds.has(id)) || (columnIds.has(id) && columnIds.get(id) !== order[c]) ||
+             (rowIds.has(id) && rowIds.get(id) !== actual)));
+          if (misdirected || !cell || data(words(cell)) !== data(expected[c])) {
+            issue('tableAssociation', { ...at, column: c + 1, reason: misdirected ? 'wrong-header' : 'changed-cell' });
+          }
+        }
+      });
+    }
+    return incomplete;
+  }
+  function check(src, html, counts) {
+    const scope = counts?.sourceRelationScope;
+    const incomplete = () => [{ kind: 'sourceCheckIncomplete',
+      msg: 'The original links or table cells could not be checked against this version. Reopen the source and compare the working links and table entries before sharing.' }];
+    if (!scope && !src.includes('](') && !src.includes('|')) return [];
+    try {
+      const snapshot = scope && measured.get(scope);
+      if (scope && (!snapshot || snapshot.source !== src || snapshot.digest !== counts.documentDigest)) return incomplete();
+      const source = readSource(src, snapshot);
+      if (source.limited) return incomplete();
+      if (!source.links.size && !source.tables.length) return [];
+      const body = readable(html);
+      const notes = new Map();
+      function issue(kind, location) {
+        if (!notes.has(kind)) notes.set(kind, { kind, count: 0, evidence: [] });
+        const note = notes.get(kind);
+        note.count++;
+        if (note.evidence.length < MAX_EXAMPLES) note.evidence.push(location);
+      }
+      checkLinks(source, body, issue);
+      const unmatched = checkTables(source, body, issue);
+      for (const note of notes.values()) {
+        const first = note.evidence[0], page = first.page ? ' on page ' + first.page : '';
+        if (note.kind === 'linkDestination') {
+          note.msg = 'Check source link ' + first.link + page + '. ' +
+            (first.reason === 'wrong-target' ? 'Its label points to a different destination.' : 'Its destination is missing from the readable links.') +
+            ' Compare the link name and address with the original.';
+        } else if (first.reason === 'missing-table') {
+          note.msg = 'Source table ' + first.table + ' has no readable table in this version. Check its row and column headings before sharing.';
+        } else {
+          note.msg = 'Check source table ' + first.table + page + ', row ' + first.row + ', column ' + first.column +
+            '. Compare the entry and its row and column headings with the original. Count the heading row as row 1.';
+        }
+        if (note.count > 1) note.msg += ' ' + note.count + ' items need checking.';
+      }
+      return Array.from(notes.values()).concat(unmatched ? incomplete() : []);
+    } catch (_) { return incomplete(); }
+  }
+  return { capture, check, coverageText, countsFor, target };
+})();
+
+// Original-layout tagging must keep each web, email and telephone action in
+// its printed rectangle. Compare by page and position, not annotation order.
+// All addresses and PDF object handles remain local to this invocation.
+var _alloPdfLinkActions = (function () {
+  function read(doc, PDFName, stage) {
+    const key = n => PDFName.of(n);
+    const get = (obj, n) => obj?.lookup?.(key(n));
+    const bindings = new Map(), names = new Map(), links = [];
+    let inspected = 0;
+    const pages = doc.getPages();
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i], annots = get(page.node, 'Annots');
+      if (!annots) continue;
+      const count = annots.size();
+      inspected += count;
+      if (inspected > 100000) throw Error('Annotation limit');
+      for (let j = 0; j < count; j++) {
+        const annotation = annots.lookup(j);
+        if (String(get(annotation, 'Subtype')) !== '/Link') continue;
+        const action = get(annotation, 'A');
+        if (String(get(action, 'S')) !== '/URI') continue;
+        const url = _alloSourceRelationships.target(get(action, 'URI')?.decodeText?.());
+        if (!url) continue;
+        const rect = get(annotation, 'Rect');
+        if (rect?.size() !== 4) throw Error('Missing link position');
+        const coords = [0, 1, 2, 3].map(k => rect.lookup(k)?.asNumber?.());
+        if (!coords.every(Number.isFinite)) throw Error('Invalid link position');
+        const slot = JSON.stringify([i, ...coords, url]);
+        bindings.set(slot, (bindings.get(slot) || 0) + 1);
+        if (stage !== 'source') links.push({ annotation, page: page.ref, slot });
+      }
+    }
+    if (!links.length) return { bindings, names };
+    // This writer emits a flat ParentTree. A matching object elsewhere in the
+    // PDF cannot stand in for a Link reachable from the saved reading tree.
+    const root = get(doc.catalog, 'StructTreeRoot');
+    const nums = get(get(root, 'ParentTree'), 'Nums');
+    if (!nums || nums.size() % 2) throw Error('Missing ParentTree');
+    const parents = new Map(), tracked = new Set(), objects = new Map();
+    for (let i = 0; i < nums.size(); i += 2) {
+      const parent = nums.lookup(i)?.asNumber?.();
+      if (!Number.isSafeInteger(parent) || parent < 0 || parents.has(parent)) throw Error('Ambiguous ParentTree');
+      parents.set(parent, nums.get(i + 1));
+    }
+    for (const { annotation, page, slot } of links) {
+      const ref = parents.get(get(annotation, 'StructParent')?.asNumber?.());
+      const node = ref && doc.context.lookup(ref);
+      const contents = get(annotation, 'Contents')?.decodeText?.(), alt = get(node, 'Alt')?.decodeText?.();
+      if (!contents?.trim() || !alt?.trim() || String(get(node, 'S')) !== '/Link' ||
+          String(node.get(key('Pg'))) !== String(page)) throw Error('Unlabeled link');
+      // Wrapped annotations may legitimately have distinct Contents and
+      // share one Link/Alt. Preserve both by position, including duplicates.
+      const speech = JSON.stringify([slot, contents, alt]);
+      names.set(speech, (names.get(speech) || 0) + 1);
+      if (stage === 'built') continue;
+      tracked.add(String(ref));
+      // A link wrapped onto two lines can own several annotation objects.
+      if (!objects.has(node)) {
+        const children = get(node, 'K');
+        const entries = new Set();
+        for (const kid of children?.asArray?.() || [children]) {
+          const child = doc.context.lookup(kid);
+          if (String(get(child, 'Type')) === '/OBJR' && String(child.get(key('Pg'))) === String(page)) {
+            entries.add(get(child, 'Obj'));
+          }
+        }
+        objects.set(node, entries);
+      }
+      if (!objects.get(node).has(annotation)) throw Error('Misdirected link reference');
+    }
+    if (stage === 'built') return { bindings, names };
+    const reached = collectTaggedTreeReferenceOrder(doc.context, doc.catalog.get(key('StructTreeRoot')), PDFName, tracked);
+    if (reached.length !== tracked.size || new Set(reached).size !== tracked.size) throw Error('Unreachable link');
+    return { bindings, names };
+  }
+  function capture(doc, PDFName) {
+    try { return read(doc, PDFName, 'source').bindings; } catch (_) { return null; }
+  }
+  function captureNames(expected, doc, PDFName, signed) {
+    if (signed || !expected?.size) return null;
+    try { return read(doc, PDFName, 'built').names; } catch (_) { return null; }
+  }
+  function compare(expected, intendedNames, doc, PDFName, signed) {
+    const rule = 'Source link destinations and positions survived save';
+    try {
+      if (!expected) throw Error('Baseline unavailable');
+      const { bindings: actual, names } = read(doc, PDFName, signed ? 'source' : 'saved');
+      if (!expected.size && !actual.size) return null;
+      if (actual.size !== expected.size) throw Error('Count mismatch');
+      let count = 0;
+      for (const [slot, n] of expected) {
+        if (actual.get(slot) !== n) throw Error('Action changed');
+        count += n;
+      }
+      if (!signed) {
+        if (!intendedNames || names.size !== intendedNames.size) throw Error('Link name count changed');
+        for (const [speech, n] of intendedNames) if (names.get(speech) !== n) throw Error('Link name changed');
+      }
+      return { rule, status: 'pass', detail: count + ' external link annotation(s) checked' +
+        (signed ? '. Link tagging was skipped for a signed source.' : ', with matching names in the saved reading tree.') };
+    } catch (_) {
+      return { rule, status: 'fail', detail: 'A link destination, position, name or connection to the saved reading tree could not be verified.' };
+    }
+  }
+  return { capture, captureNames, compare };
+})();
+
 // _computeStructuralFidelityNotes: compares the SOURCE text (markdown from extraction) against the
 // remediated output HTML for dropped hyperlinks (#4), collapsed/lost tables (#3), and leaked
 // refusal text (#2). Returns an array of { kind, msg }. Heuristic + conservative (slack before it
@@ -11011,7 +11526,11 @@ function _computeStructuralFidelityNotes(srcText, outHtml, srcCounts) {
   const notes = [];
   const _src = String(srcText || '');
   const _out = String(outHtml || '');
-  const _counts = srcCounts || {};
+  const _counts = typeof _alloSourceRelationships === 'undefined' ? (srcCounts || {})
+    : _alloSourceRelationships.countsFor(_src, srcCounts || {});
+  if (typeof _alloSourceRelationships !== 'undefined') {
+    notes.push(..._alloSourceRelationships.check(_src, _out, _counts));
+  }
   // (#4) Links — source links vs output <a href>. Preference order: a measured structural count,
   // then markdown source links [text](url) (excluding ![images]).
   const _measuredLinks = Number(_counts.links);
@@ -11305,7 +11824,8 @@ function _alloDistributionVerdict(r, opts) {
     }[_expertReason];
     // (2026-10-27) The generic content-fidelity line only when no specific line below says what to check:
     // child-find's only concern was reading order, and "possible loss or changed values" claimed a loss.
-    var _specificFidelity = !!(kinds.sourceReadingOrder || kinds.numeric || kinds.refusal || kinds.tables || (cov != null && cov < 90));
+    var _specificFidelity = !!(kinds.sourceReadingOrder || kinds.numeric || kinds.refusal || kinds.tables ||
+      kinds.linkDestination || kinds.tableAssociation || kinds.sourceCheckIncomplete || (cov != null && cov < 90));
     if (!(_expertReason === 'content-fidelity' && _specificFidelity)) review.push(_reasonText || String(_expertReason || 'this run was flagged for expert review'));
   }
   // L5 (audit 2026-07-26): integrityCoverage is a CHARACTER-COUNT ratio. It says nothing about
@@ -11318,6 +11838,9 @@ function _alloDistributionVerdict(r, opts) {
   if (kinds.numeric) review.push('numbers may have changed between source and output — verify scores, dates, and percentages before anyone reads this');
   if (kinds.refusal) review.push('AI meta/refusal text leaked into the output — it should not ship; re-run the remediation');
   if (kinds.tables) review.push('one or more tables may have been collapsed or lost — check the Diff');
+  if (kinds.linkDestination) review.push('a source link is missing or leads somewhere different. Compare each link name and destination with the original');
+  if (kinds.tableAssociation) review.push('a table entry may be missing or paired with the wrong heading. Check the flagged rows and columns against the source');
+  if (kinds.sourceCheckIncomplete) review.push('the source links or table entries could not be checked. Reopen the original and verify this version');
   // 2026-10-16: placeholder names the automated checkers pass ("Button", "Field 3"), merged into
   // the audit by the name check. Named here so the teacher knows exactly what to fix.
   var _nameScan = (r.verificationAudit && Array.isArray(r.verificationAudit.issues))
@@ -12856,6 +13379,7 @@ var _ALLO_RUN_CONTEXT_DEFAULTS = Object.freeze({
   __lastImageDroppedByAi: 'array',
   __alloSourceLinkCount: 'zero',
   __alloSourceLinks: 'null',
+  __alloSourceLinkTargets: 'null',
   __alloSourceFormFields: 'null',
   __alloExtractedFormFieldSummary: 'null',
   __alloProofreadCorrections: 'array',
@@ -12892,6 +13416,7 @@ var _ALLO_RUN_CONTEXT_REDACTED_KEYS = Object.freeze({
   __alloPageFurniture: 1,
   __alloStrippedEdgeLines: 1,
   __alloSourceLinks: 1,
+  __alloSourceLinkTargets: 1,
   __alloSourceFormFields: 1,
   __alloExtractedFormFieldSummary: 1,
   __alloProofreadCorrections: 1,

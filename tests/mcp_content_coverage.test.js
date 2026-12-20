@@ -5,6 +5,19 @@ import {resolve} from 'node:path';
 const require=createRequire(import.meta.url),P=require('../desktop/mcp/remediation_narration_plan.cjs');
 const shared=new Function('DOMParser',readFileSync(resolve('document_narration_text_module.js'),'utf8')+';return AlloNarrationText;')(DOMParser),helpers={...shared,sanitize:html=>html};
 const plan=(html,mode='accessible',override={})=>P.planDocument({html:'<html lang="en"><body>'+html+'</body></html>',mode,labels:P.LABELS},{...helpers,...override});
+it('does not clear a link or table review by confirming a word list',()=>{
+ const outputHtml='<p>Music Tuesday Art Thursday</p>';
+ const coverage=P.assessSourceCoverage({sourceText:'Music Thursday Art Tuesday',outputHtml,method:'pdfjs',relationshipReviewRequired:true});
+ expect(coverage).toMatchObject({status:'review_required',reviewRequired:true,relationshipReviewRequired:true,missingTokens:0,tokenRecall:1});
+ const verification=require('../desktop/mcp/remediation_verification.cjs');
+ const report={taggedPdfError:'content_coverage_requires_review',contentCoverage:coverage};
+ expect(verification.coverageReleaseStatus(report)).toMatchObject({eligible:false,code:'source-relationships-require-fix'});
+ const old={...report,contentCoverage:{...coverage,relationshipReviewRequired:false},fidelityNotes:[{kind:'linkDestination'}]};
+ expect(verification.coverageReleaseStatus(old)).toMatchObject({eligible:false,code:'source-relationships-require-fix'});
+ const details=verification.explainDelivery({...report,fidelityNotes:[{kind:'tableAssociation',msg:'Check row 2, column 3.'}]});
+ expect(details.items[0]).toMatchObject({meaning:expect.stringContaining('table entry'),detail:'Check row 2, column 3.'});
+ expect(details.items[0].nextStep).not.toMatch(/missing words|confirms nothing is lost/);
+});
 it('keeps numeric review distinct from token recall when a sign moves',()=>{
  const evidence={sourceText:'Dawn -5 and noon 3',outputHtml:'<p>Dawn 5 and noon -3</p>',method:'pdfjs'};
  expect(P.assessSourceCoverage({...evidence,numericReviewRequired:true})).toMatchObject({

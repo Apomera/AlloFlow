@@ -1903,7 +1903,18 @@ function listMainVoiceEditableFields(context = {}) {
       });
     }
   }
-  if (generatedContent && generatedContent.id && generatedContent.type === 'math') {
+  const addMathWork = (index, value, setValue) => fields.push({
+    id: 'math-work-' + index,
+    label: (_alloS2T("cmd.ui.show_your_work_for_problem", "Show your work for problem") + " ") + (index + 1),
+    aliases: ['math response ' + (index + 1), 'problem ' + (index + 1), 'student work ' + (index + 1)],
+    value,
+    maxLength: 8000,
+    setValue
+  });
+  if (generatedContent?.type === 'math' && Array.isArray(context.mathWork)) {
+    // The mounted worksheet decides which fields can be edited.
+    for (const row of context.mathWork) addMathWork(row.index, row.value, row.setValue);
+  } else if (generatedContent && generatedContent.id && generatedContent.type === 'math') {
     const responses = studentResponses[generatedContent.id] || {};
     const problems = Array.isArray(generatedContent.data?.problems)
       ? generatedContent.data.problems
@@ -1933,17 +1944,15 @@ function listMainVoiceEditableFields(context = {}) {
       ].join('|');
       return 'problem-' + _cmdMathStableHash(seed) + '-' + idx;
     };
+    const usedKeys = new Set();
     problems.forEach((problem, index) => {
+      const baseKey = _cmdMathProblemKey(problem, index);
+      let problemKey = baseKey, collision = 0;
+      while (usedKeys.has(problemKey)) problemKey = baseKey + '-duplicate-' + index + '-' + (++collision);
+      usedKeys.add(problemKey);
       if (problem && problem.manipulativeResponse) return;
-      const problemKey = _cmdMathProblemKey(problem, index);
-      fields.push({
-        id: 'math-work-' + index,
-        label: (_alloS2T("cmd.ui.show_your_work_for_problem", "Show your work for problem") + " ") + (index + 1),
-        aliases: ['math response ' + (index + 1), 'problem ' + (index + 1), 'student work ' + (index + 1)],
-        value: responses[problemKey] != null ? responses[problemKey] : (responses[index] || ''),
-        maxLength: 8000,
-        setValue: (next) => handleStudentInput(generatedContent.id, problemKey, next)
-      });
+      addMathWork(index, responses[problemKey] ?? responses[index] ?? '',
+        next => handleStudentInput(generatedContent.id, problemKey, next));
     });
   }
   if (generatedContent && generatedContent.id && generatedContent.type === 'dbq') {
@@ -2063,7 +2072,7 @@ function listMainVoiceEditableFields(context = {}) {
   if (generatedContent && generatedContent.id && generatedContent.type === 'note-taking') {
     const noteData = generatedContent.data || {};
     const template = noteData.templateType || 'cornell-notes';
-    const addNoteField = (id, label, aliases, value, setValue, maxLength = 8000) => fields.push({
+    const addTemplateField = (id, label, aliases, value, setValue, maxLength = 8000) => fields.push({
       id: 'notes-' + id,
       label,
       aliases: Array.isArray(aliases) ? aliases : [],
@@ -2071,6 +2080,8 @@ function listMainVoiceEditableFields(context = {}) {
       maxLength,
       setValue
     });
+    // Teacher authoring only enables the inputs marked for template editing.
+    const addNoteField = context.learnerReadOnly ? () => {} : addTemplateField;
     const setNoteValue = (key, next) => handleNoteUpdate(key, next);
     const setListValue = (key, list, index, property, next, fallback) => {
       const updated = list.slice();
@@ -2089,29 +2100,29 @@ function listMainVoiceEditableFields(context = {}) {
       const cues = Array.isArray(noteData.cues) ? noteData.cues : [];
       const notes = Array.isArray(noteData.notes) ? noteData.notes : [];
       const rowCount = Math.max(cues.length, notes.length, 1);
-      addNoteField('cornell-title', t('a11y.cornell_title') || 'Cornell notes title', ['lesson title', 'notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('cornell-title', t('a11y.cornell_title') || 'Cornell notes title', ['lesson title', 'notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
       Array.from({ length: rowCount }).forEach((unused, index) => {
-        addNoteField('cornell-cue-' + index, 'Cue ' + (index + 1), ['question cue ' + (index + 1)], (cues[index] || {}).text || '', (next) => setListValue('cues', cues, index, 'text', next, { text: '' }));
+        addTemplateField('cornell-cue-' + index, 'Cue ' + (index + 1), ['question cue ' + (index + 1)], (cues[index] || {}).text || '', (next) => setListValue('cues', cues, index, 'text', next, { text: '' }));
         addNoteField('cornell-note-' + index, 'Notes for row ' + (index + 1), ['Cornell note ' + (index + 1), 'note row ' + (index + 1)], (notes[index] || {}).text || '', (next) => setListValue('notes', notes, index, 'text', next, { text: '' }));
       });
       addNoteField('cornell-summary', t('a11y.cornell_summary') || 'Cornell summary', ['summary'], noteData.summary || '', (next) => setNoteValue('summary', next));
       addConnections();
     } else if (template === 'lab-report') {
-      addNoteField('lab-title', t('a11y.lab_report_title') || 'Lab report title', ['experiment title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
-      addNoteField('lab-question', t('a11y.research_question') || 'Research question', ['lab question'], noteData.question || '', (next) => setNoteValue('question', next));
+      addTemplateField('lab-title', t('a11y.lab_report_title') || 'Lab report title', ['experiment title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('lab-question', t('a11y.research_question') || 'Research question', ['lab question'], noteData.question || '', (next) => setNoteValue('question', next));
       addNoteField('lab-hypothesis', t('a11y.hypothesis') || 'Hypothesis', ['lab hypothesis'], noteData.hypothesis || '', (next) => setNoteValue('hypothesis', next));
       const materials = Array.isArray(noteData.materials) ? noteData.materials : [];
-      materials.forEach((material, index) => addNoteField('lab-material-' + index, 'Material ' + (index + 1), ['lab material ' + (index + 1)], (material || {}).text || '', (next) => setListValue('materials', materials, index, 'text', next, { text: '' }), 2000));
+      materials.forEach((material, index) => addTemplateField('lab-material-' + index, 'Material ' + (index + 1), ['lab material ' + (index + 1)], (material || {}).text || '', (next) => setListValue('materials', materials, index, 'text', next, { text: '' }), 2000));
       const procedure = Array.isArray(noteData.procedure) ? noteData.procedure : [];
-      procedure.forEach((step, index) => addNoteField('lab-procedure-' + index, 'Procedure step ' + (index + 1), ['lab step ' + (index + 1)], (step || {}).text || '', (next) => setListValue('procedure', procedure, index, 'text', next, { text: '' })));
+      procedure.forEach((step, index) => addTemplateField('lab-procedure-' + index, 'Procedure step ' + (index + 1), ['lab step ' + (index + 1)], (step || {}).text || '', (next) => setListValue('procedure', procedure, index, 'text', next, { text: '' })));
       addNoteField('lab-observations', t('a11y.data_observations') || 'Data and observations', ['observations', 'lab data'], noteData.data || '', (next) => setNoteValue('data', next));
       addNoteField('lab-analysis', 'Analysis (Claim, Evidence, Reasoning)', ['CER analysis', 'lab analysis'], noteData.analysis || '', (next) => setNoteValue('analysis', next));
       addNoteField('lab-conclusion', 'Conclusion', ['lab conclusion'], noteData.conclusion || '', (next) => setNoteValue('conclusion', next));
       addConnections();
     } else if (template === 'reading-response') {
       const connection = noteData.connection || { type: 'text-to-self', text: '' };
-      addNoteField('reading-title', 'Reading title', ['title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
-      addNoteField('reading-author', 'Author', ['reading author'], noteData.author || '', (next) => setNoteValue('author', next), 2000);
+      addTemplateField('reading-title', 'Reading title', ['title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('reading-author', 'Author', ['reading author'], noteData.author || '', (next) => setNoteValue('author', next), 2000);
       addNoteField('reading-pages', 'Pages or chapter', ['page range', 'chapter'], noteData.pageRange || '', (next) => setNoteValue('pageRange', next), 2000);
       addNoteField('reading-favorite-line', 'Favorite line or passage', ['favorite passage', 'quote'], noteData.favoriteLine || '', (next) => setNoteValue('favoriteLine', next));
       addNoteField('reading-thinking', 'What this made me think about', ['reading reflection', 'my thinking'], noteData.thinkings || '', (next) => setNoteValue('thinkings', next));
@@ -2120,25 +2131,25 @@ function listMainVoiceEditableFields(context = {}) {
     } else if (template === 'double-entry') {
       const entries = Array.isArray(noteData.entries) ? noteData.entries : [];
       const rowCount = Math.max(entries.length, 1);
-      addNoteField('double-title', 'Reading title', ['journal title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
-      addNoteField('double-author', 'Author', ['reading author'], noteData.author || '', (next) => setNoteValue('author', next), 2000);
-      addNoteField('double-pages', 'Pages or chapter', ['page range', 'chapter'], noteData.pageRange || '', (next) => setNoteValue('pageRange', next), 2000);
+      addTemplateField('double-title', 'Reading title', ['journal title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('double-author', 'Author', ['reading author'], noteData.author || '', (next) => setNoteValue('author', next), 2000);
+      addTemplateField('double-pages', 'Pages or chapter', ['page range', 'chapter'], noteData.pageRange || '', (next) => setNoteValue('pageRange', next), 2000);
       Array.from({ length: rowCount }).forEach((unused, index) => {
-        addNoteField('double-quote-' + index, 'Quote ' + (index + 1), ['passage ' + (index + 1)], (entries[index] || {}).quote || '', (next) => setListValue('entries', entries, index, 'quote', next, { quote: '', response: '' }));
+        addTemplateField('double-quote-' + index, 'Quote ' + (index + 1), ['passage ' + (index + 1)], (entries[index] || {}).quote || '', (next) => setListValue('entries', entries, index, 'quote', next, { quote: '', response: '' }));
         addNoteField('double-response-' + index, 'Response ' + (index + 1), ['journal response ' + (index + 1)], (entries[index] || {}).response || '', (next) => setListValue('entries', entries, index, 'response', next, { quote: '', response: '' }));
       });
     } else if (template === 'guided-notes') {
       const blanks = Array.isArray(noteData.blanks) ? noteData.blanks : [];
-      addNoteField('guided-title', 'Lesson title', ['guided notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('guided-title', 'Lesson title', ['guided notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
       blanks.forEach((blank, index) => addNoteField('guided-blank-' + index, 'Blank ' + (index + 1), ['guided note blank ' + (index + 1)], (blank || {}).studentAnswer || '', (next) => setListValue('blanks', blanks, index, 'studentAnswer', next, {}), 2000));
       addNoteField('guided-own-notes', 'My own notes', ['extra notes', 'guided notes response'], noteData.notesExtra || '', (next) => setNoteValue('notesExtra', next));
     } else if (template === 'q-and-a') {
       const pairs = Array.isArray(noteData.pairs) ? noteData.pairs : [];
       const rowCount = Math.max(pairs.length, 1);
-      addNoteField('qanda-title', 'Study set title', ['study notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
+      addTemplateField('qanda-title', 'Study set title', ['study notes title'], noteData.title || '', (next) => setNoteValue('title', next), 2000);
       Array.from({ length: rowCount }).forEach((unused, index) => {
-        addNoteField('qanda-question-' + index, 'Question ' + (index + 1), ['study question ' + (index + 1)], (pairs[index] || {}).question || '', (next) => setListValue('pairs', pairs, index, 'question', next, { question: '', answer: '' }));
-        addNoteField('qanda-answer-' + index, 'Answer ' + (index + 1), ['study answer ' + (index + 1)], (pairs[index] || {}).answer || '', (next) => setListValue('pairs', pairs, index, 'answer', next, { question: '', answer: '' }));
+        addTemplateField('qanda-question-' + index, 'Question ' + (index + 1), ['study question ' + (index + 1)], (pairs[index] || {}).question || '', (next) => setListValue('pairs', pairs, index, 'question', next, { question: '', answer: '' }));
+        addTemplateField('qanda-answer-' + index, 'Answer ' + (index + 1), ['study answer ' + (index + 1)], (pairs[index] || {}).answer || '', (next) => setListValue('pairs', pairs, index, 'answer', next, { question: '', answer: '' }));
       });
       addConnections();
     }
@@ -2186,7 +2197,7 @@ function listMainVoiceEditableFields(context = {}) {
       handleNoteUpdate('coachHint', '');
       handleNoteUpdate('feedback', null);
     };
-    visibleFields.forEach((phase) => fields.push({
+    if (!context.learnerReadOnly) visibleFields.forEach((phase) => fields.push({
       id: 'applied-challenge-' + phase.id,
       label: phase.label,
       aliases: phase.aliases,
@@ -2199,7 +2210,7 @@ function listMainVoiceEditableFields(context = {}) {
     const selfItems = _acStudio && _acStudio._testing && typeof _acStudio._testing.appliedChallengeSelfCheckItems === 'function'
       ? _acStudio._testing.appliedChallengeSelfCheckItems(challengeData.brief) : [];
     const criteriaCheck = challengeData.criteriaCheck && typeof challengeData.criteriaCheck === 'object' ? challengeData.criteriaCheck : {};
-    selfItems.forEach((item) => {
+    if (!context.learnerReadOnly) selfItems.forEach((item) => {
       const rowLabel = (item.kind === 'criterion' ? 'Criterion' : 'Constraint') + ' ' + (item.index + 1);
       fields.push({
         id: 'applied-challenge-selfcheck-' + item.key,
@@ -2416,7 +2427,7 @@ function createNamedFieldCommandAdapter(options = {}) {
       const hit = resolveVoiceEditableField(fields, params && params.field, getSelectedId(ctx));
       const field = hit.field;
       if (!field) return targetFailure(ctx, params && params.field);
-      const position = fields.indexOf(field) + 1;
+      const position = hit.index;
       if (commandId === NAMED_FIELD_COMMAND_IDS.select) {
         const selected = selectField(ctx, field.id);
         return selected === false ? 'That field is no longer available.' : 'Selected field ' + position + ', ' + field.label + '. Say dictate followed by your text, append followed by text, read selected field, or clear selected field.';
@@ -11707,7 +11718,7 @@ function createHostVoiceControls({
   setSelectedFont, handleToggleReadingRuler, handleToggleFocusMode, setIsLineFocusMode, setColorOverlay,
   handleSetShowTextSettingsToFalse, setPromptDialog, isStudyTimerRunning, studyTimeLeft, studyDuration,
   studyTaskLabel, setStudyDuration, setStudyTimeLeft, setIsStudyTimerRunning, setCustomTimerMinutes,
-  setStudyTaskLabel, handleSetShowStudyTimerModalToFalse, studentResponses, handleSelectNotebookEntry,
+  setStudyTaskLabel, handleSetShowStudyTimerModalToFalse, studentResponses, notebookVisibleEntriesRef, handleSelectNotebookEntry,
   setShowNotebook, sourceTopic, sourceLevel, sourceLength, sourceTone, isGeneratingSource, setSourceTopic,
   chooseSourceLevel, setSourceLength, setSourceTone, handleGenerateSource, setShowSourceGen,
   _saveAndCloseAudit, _discardAndCloseAudit, setShowCloseConfirm, setShowExportMenu, handleExportQTI,
@@ -12317,16 +12328,21 @@ function createHostVoiceControls({
     },
     notebook: {
       getState: () => {
+        // The mounted Notebook owns its sort order, filters and display titles.
+        const visible = notebookVisibleEntriesRef?.current;
+        if (Array.isArray(visible)) return { isOpen: !!showNotebook, entries: visible };
         const studio = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.StudioResponse : null;
-        const entries = (Array.isArray(history) ? history : []).filter((item) => item && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type)).map((item) => {
+        const identity = typeof window !== 'undefined' && window.AlloArtifactIdentity;
+        const entries = (Array.isArray(history) ? history : []).filter((item) => item && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type)).map((original) => {
+          const item = identity?.responseResource?.(original) ?? original;
           if (!isTeacherMode) {
-            return studio && typeof studio.supports === 'function' && studio.supports(item.type) ? studio.project(item, studentResponses[item.id]?.studio) : null;
+            return studio && typeof studio.supports === 'function' && studio.supports(item.type) ? studio.project(item, studentResponses?.[item.id]?.studio) : null;
           }
           return item;
         }).filter(Boolean).map((item) => ({
           id: item.id,
           type: item.type,
-          title: String(item.title || item.name || getDefaultTitle(item.type) || item.type),
+          title: String(item.data?.title || item.title || item.name || getDefaultTitle(item.type) || item.type),
         }));
         return { isOpen: !!showNotebook, entries };
       },

@@ -70,16 +70,16 @@ describe('"Clear all built" under a unit filter', () => {
 
   it('hands the host only the unit that is on screen, and offers an undo', () => {
     const { onClearBuiltResources, addToast, undo, prompt } = clearWith({ activeUnitId: 'u-eco' });
-    expect(prompt).toContain('Delete all 2 built resource(s)?');
+    expect(prompt).toContain('Remove all resources (2)?');
     expect(onClearBuiltResources).toHaveBeenCalledOnce();
     expect(onClearBuiltResources.mock.calls[0][0]).toEqual([MIXED[0], MIXED[1]]);
-    const toast = addToast.mock.calls.find(call => /Cleared 2 resource/.test(String(call[0])));
+    const toast = addToast.mock.calls.find(call => call[0] === 'Resources removed from this unit (2).');
     expect(toast).toBeTruthy();
     expect(toast[2].action.onClick).toBe(undo);
   });
   it('asks the host to clear everything only when every unit is showing', () => {
     const { onClearBuiltResources, prompt } = clearWith({ activeUnitId: 'all' });
-    expect(prompt).toContain('Delete all 3 built resource(s)?');
+    expect(prompt).toContain('Remove all resources (3)?');
     expect(onClearBuiltResources).toHaveBeenCalledOnce();
     expect(onClearBuiltResources.mock.calls[0][0]).toBeUndefined();
   });

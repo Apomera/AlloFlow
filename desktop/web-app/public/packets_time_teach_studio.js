@@ -9,6 +9,7 @@
 (function (root) {
   'use strict';
   var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
+  var mathDI = (root && root.AlloPacketMathInstruction) || (typeof require === 'function' ? require('./packets_math_instruction.js') : null);
 
   var FIRMUP_KIND = 'alloflow-time-teach-firmup/1';
   var LOCAL_KEY = 'alloflow-time-teach-firmup/1';
@@ -296,10 +297,11 @@
     }
 
     // 12 hour numerals + optional outer :00..:55 skip-count minute ring
+    var numeralRadius = r - (r > 75 ? 23 : 19);
     for (var n = 1; n <= 12; n++) {
-      var np = polar(cx, cy, r - 23, n * 30);
+      var np = polar(cx, cy, numeralRadius, n * 30);
       parent.appendChild(svgEl(doc, 'text', {
-        x: np.x.toFixed(1), y: (np.y + 5).toFixed(1),
+        x: np.x.toFixed(1), y: (np.y + (r > 75 ? 5 : 4)).toFixed(1),
         'text-anchor': 'middle', 'font-size': r > 75 ? 16 : 12, 'font-weight': 800, fill: '#0f172a'
       }, String(n)));
 
@@ -316,8 +318,10 @@
     if (time) {
       var hrAngle = (time.h % 12) * 30 + time.m * 0.5;
       var minAngle = time.m * 6;
-      var hrTip = polar(cx, cy, r * 0.52, hrAngle);
-      var minTip = polar(cx, cy, r * 0.76, minAngle);
+      // Leave room for two-digit marks such as 10, including on the smaller paired clocks.
+      var minuteLength = numeralRadius - (r > 75 ? 14 : 11);
+      var hrTip = polar(cx, cy, minuteLength * 0.64, hrAngle);
+      var minTip = polar(cx, cy, minuteLength, minAngle);
       // Hour hand (cobalt, shorter, thicker)
       parent.appendChild(svgEl(doc, 'line', {
         x1: cx, y1: cy, x2: hrTip.x.toFixed(1), y2: hrTip.y.toFixed(1),
@@ -339,6 +343,13 @@
     }
   }
 
+  function describeHands(time) {
+    var hour = time.h, minute = time.m;
+    var next = hour % 12 + 1, mark = Math.floor(minute / 5) || 12;
+    return 'The short hand is ' + (minute ? 'between ' + hour + ' and ' + next : 'at ' + hour) +
+      '. The long hand is ' + (minute % 5 ? (minute % 5) + ' small tick' + (minute % 5 === 1 ? '' : 's') + ' past ' : 'at ') + mark + '.';
+  }
+
   function buildClockElapsedSvg(doc, prob, stage, opts) {
     var o = opts || {};
     var showScaffold = stage === 'scaffold';
@@ -358,6 +369,11 @@
     svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
 
     if (prob.mode === 'tell') {
+      if (o.independent) {
+        svg.setAttribute('aria-label', 'Analog clock. ' + describeHands(prob.start));
+        drawAnalogClock(doc, svg, W / 2, H / 2, 111, prob.start, { showScaffold: false });
+        return svg;
+      }
       drawAnalogClock(doc, svg, 210, 126, 86, prob.start, { showScaffold: showScaffold });
       // Legend card on right side
       svg.appendChild(svgEl(doc, 'rect', { x: 356, y: 42, width: 256, height: 156, rx: 10, fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.2 }));
@@ -382,7 +398,7 @@
       svg.appendChild(svgEl(doc, 'text', { x: 320, y: 67, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#124e45' },
         prob.mode === 'add' ? ('Add ' + formatDuration(prob.elapsedMin)) : 'How much time elapsed?'));
       svg.appendChild(svgEl(doc, 'text', { x: 320, y: 90, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#334155' },
-        'Mountain = +1 hr · Hill = +5/+10m · Rock = +1m'));
+        o.independent ? 'Show how you know.' : 'Mountain = +1 hr · Hill = +5/+10m · Rock = +1m'));
 
       // Open Number Line track (y = 216)
       var lx1 = 54, lx2 = 586, ly = 218;
@@ -440,7 +456,7 @@
 
   function buildTimeFormLines(problems) {
     var list = Array.isArray(problems) ? problems : [];
-    return list.map(function (p) {
+    var lines = list.map(function (p) {
       var ans = p.answerText;
       var distractors = [];
       function pushDist(val) {
@@ -452,7 +468,7 @@
         pushDist(formatClock(p.start.totalMin - 5));
         pushDist(formatClock(p.start.totalMin + 5));
         pushDist(formatClock(p.start.totalMin - 60));
-        return 'A clock’s short hour hand is in the ' + p.start.h + ' o’clock zone and the long minute hand points to :' + String(p.start.m).padStart(2, '0') + '. What time is it? | *' + ans + ' | ' + distractors.join(' | ');
+        return describeHands(p.start) + ' What time is it? | *' + ans + ' | ' + distractors.join(' | ');
       }
       if (p.mode === 'add') {
         // Forgot hour rollover (-60m), off by 10m, off by 5m
@@ -472,7 +488,8 @@
       pushDist(formatDuration(p.elapsedMin + 15));
       pushDist(formatDuration(p.elapsedMin + 5));
       return 'How much time passes from ' + formatClock(p.start.totalMin) + ' to ' + formatClock(p.end.totalMin) + '? | *' + ans + ' | ' + distractors.join(' | ');
-    }).join('\n');
+    });
+    return mathDI ? mathDI.balanceAnswers(lines) : lines.join('\n');
   }
 
   function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Clock & Elapsed Time Quick Check"); }
@@ -494,6 +511,7 @@
         raw: prob.raw,
         equation: prob.raw,
         cleanDays: days.slice(-5),
+          lastMiss: /^\d{4}-\d{2}-\d{2}$/.test(r.lastMiss) ? r.lastMiss : '',
         active: r.active !== false
       };
     });
@@ -524,6 +542,7 @@
         var mergedDays = Array.from(new Set((base.items[k].cleanDays || []).concat(inItem.cleanDays || []))).sort().slice(-5);
         base.items[k] = Object.assign({}, base.items[k], {
           cleanDays: mergedDays,
+          lastMiss: base.items[k].lastMiss || inItem.lastMiss,
           active: mergedDays.length >= base.moveOnDays ? false : (base.items[k].active || inItem.active)
         });
       }
@@ -545,7 +564,7 @@
       var p = item.entry;
       var existing = next.items[p.id];
       if (!item.firstTryCorrect) {
-        next.items[p.id] = { raw: p.raw, equation: p.raw, cleanDays: [], active: true };
+        next.items[p.id] = { raw: p.raw, equation: p.raw, cleanDays: [], lastMiss: day, active: true };
       } else if (existing && existing.active) {
         if (existing.cleanDays.indexOf(day) < 0) existing.cleanDays.push(day);
         if (existing.cleanDays.length >= next.moveOnDays) existing.active = false;
@@ -555,186 +574,10 @@
   }
 
   function createTimeSession(problems, opts) {
-    var o = opts || {};
-    var learners = Array.isArray(o.learners) && o.learners.length ? o.learners.slice(0, 6) : parseLearnerCodes(o.learner);
-    var queue = [];
-    var seen = Object.create(null);
-
-    function enqueue(entry, isFirmUp) {
-      if (!entry || seen[entry.id]) return;
-      seen[entry.id] = true;
-      queue.push({ entry: entry, isFirmUp: !!isFirmUp, isRecheck: false });
-    }
-    (Array.isArray(o.firmUpEntries) ? o.firmUpEntries : []).forEach(function (e) { enqueue(e, true); });
-    (Array.isArray(problems) ? problems : []).forEach(function (e) { enqueue(e, false); });
-
-    var idx = 0;
-    var phase = 'inspect'; // inspect -> model -> check -> fix
-    var scaffoldShown = false;
-    var revealed = false;
-    var outcomesById = Object.create(null);
-    var outcomeOrder = [];
-    var history = [];
-    var startedAt = Date.now();
-
-    function current() { return idx < queue.length ? queue[idx] : null; }
-
-    function cloneOutcomes() {
-      var copy = Object.create(null);
-      Object.keys(outcomesById).forEach(function (k) {
-        var r = outcomesById[k];
-        copy[k] = {
-          entry: r.entry,
-          firstTryCorrect: r.firstTryCorrect,
-          recheckCorrect: r.recheckCorrect,
-          tries: r.tries,
-          studentMarks: r.studentMarks ? Object.assign({}, r.studentMarks) : null
-        };
-      });
-      return copy;
-    }
-
-    function pushUndoSnapshot() {
-      history.push({
-        queue: queue.slice(),
-        idx: idx,
-        phase: phase,
-        scaffoldShown: scaffoldShown,
-        revealed: revealed,
-        outcomesById: cloneOutcomes(),
-        outcomeOrder: outcomeOrder.slice()
-      });
-      if (history.length > 30) history.shift();
-    }
-
-    function recordOutcome(cur, gotIt, studentMarks) {
-      var id = cur.entry.id;
-      var rec = outcomesById[id];
-      if (!rec) {
-        rec = {
-          entry: cur.entry,
-          firstTryCorrect: !!gotIt,
-          recheckCorrect: null,
-          tries: 1,
-          studentMarks: studentMarks ? Object.assign({}, studentMarks) : null
-        };
-        outcomesById[id] = rec;
-        outcomeOrder.push(id);
-      } else {
-        rec.tries += 1;
-        if (cur.isRecheck) rec.recheckCorrect = !!gotIt;
-        if (studentMarks) rec.studentMarks = Object.assign({}, studentMarks);
-      }
-    }
-
-    function scheduleDelayedRecheck(cur) {
-      var hasLater = false;
-      for (var i = idx + 1; i < queue.length; i++) {
-        if (queue[i].entry.id === cur.entry.id && queue[i].isRecheck) { hasLater = true; break; }
-      }
-      if (hasLater) return;
-      var insertAt = Math.min(queue.length, idx + 1 + RECHECK_GAP);
-      queue.splice(insertAt, 0, { entry: cur.entry, isFirmUp: cur.isFirmUp, isRecheck: true });
-    }
-
-    function advanceCard() {
-      idx += 1;
-      var next = current();
-      phase = next && next.isRecheck ? 'check' : 'inspect';
-      scaffoldShown = false;
-      revealed = false;
-    }
-
-    return {
-      learners: function () { return learners.slice(); },
-      totalTurns: function () { return queue.length; },
-      turnIndex: function () { return idx; },
-      current: current,
-      phase: function () { return phase; },
-      scaffoldShown: function () { return scaffoldShown; },
-      revealed: function () { return revealed; },
-      done: function () { return idx >= queue.length; },
-      canUndo: function () { return history.length > 0; },
-      toggleScaffold: function () { scaffoldShown = !scaffoldShown; return scaffoldShown; },
-      undo: function () {
-        if (!history.length) return false;
-        var snap = history.pop();
-        queue = snap.queue;
-        idx = snap.idx;
-        phase = snap.phase;
-        scaffoldShown = snap.scaffoldShown;
-        revealed = snap.revealed;
-        outcomesById = snap.outcomesById;
-        outcomeOrder = snap.outcomeOrder;
-        return true;
-      },
-      advancePhase: function () {
-        if (this.done()) return phase;
-        if (phase === 'inspect') { phase = 'model'; scaffoldShown = true; }
-        else if (phase === 'model') { phase = 'check'; revealed = false; }
-        else if (phase === 'fix') { advanceCard(); }
-        return phase;
-      },
-      reveal: function () {
-        revealed = true;
-        scaffoldShown = true;
-        return true;
-      },
-      mark: function (gotIt) {
-        var cur = current();
-        if (!cur) return { done: true };
-        pushUndoSnapshot();
-        recordOutcome(cur, !!gotIt, null);
-        if (gotIt) {
-          advanceCard();
-          return { done: this.done(), phase: phase };
-        }
-        scheduleDelayedRecheck(cur);
-        phase = 'fix';
-        scaffoldShown = true;
-        revealed = true;
-        return { done: false, phase: phase };
-      },
-      markGroup: function (marksMap) {
-        var cur = current();
-        if (!cur) return { done: true };
-        pushUndoSnapshot();
-        var map = {};
-        var anyMissed = false;
-        learners.forEach(function (code) {
-          var ok = !(marksMap && marksMap[code] === false);
-          map[code] = ok;
-          if (!ok) anyMissed = true;
-        });
-        recordOutcome(cur, !anyMissed, map);
-        if (!anyMissed) {
-          advanceCard();
-          return { done: this.done(), phase: phase };
-        }
-        scheduleDelayedRecheck(cur);
-        phase = 'fix';
-        scaffoldShown = true;
-        revealed = true;
-        return { done: false, phase: phase };
-      },
-      summary: function () {
-        var outcomes = outcomeOrder.map(function (id) { return outcomesById[id]; });
-        var firstTryRight = outcomes.filter(function (o) { return o.firstTryCorrect; });
-        var recheckRight = outcomes.filter(function (o) { return !o.firstTryCorrect && o.recheckCorrect === true; });
-        var needFirmUp = outcomes.filter(function (o) { return !o.firstTryCorrect; });
-        return {
-          learners: learners.slice(),
-          startedAt: startedAt,
-          finishedAt: Date.now(),
-          durationSec: Math.max(1, Math.round((Date.now() - startedAt) / 1000)),
-          outcomes: outcomes,
-          firstTryRight: firstTryRight,
-          recheckRight: recheckRight,
-          needFirmUp: needFirmUp,
-          taughtEntries: outcomes.map(function (o) { return o.entry; })
-        };
-      }
-    };
+    return mathDI.createModelSession(problems, opts, {
+      model: 'inspect', guided: 'model', control: 'scaffold', showGuided: true,
+      parseLearners: parseLearnerCodes, gap: RECHECK_GAP
+    });
   }
 
   function csvCell(v) { return CORE.csvCell(v); }
@@ -767,7 +610,8 @@
         var stGot = item.studentMarks && Object.prototype.hasOwnProperty.call(item.studentMarks, code)
           ? !!item.studentMarks[code]
           : !!item.firstTryCorrect;
-        var finalRight = stGot || item.recheckCorrect === true;
+        var response = item.byLearner && item.byLearner[code];
+        var finalRight = response ? response.finalGotIt : stGot || item.recheckCorrect === true;
         lines.push([
           'alloflow-packet-result/1', sid, packetId, '1', 'time-studio', 'practice', code,
           started, finished, duration,
@@ -777,8 +621,8 @@
           finalRight ? '1' : '0',
           stGot ? '1' : '0',
           String(item.tries || 1),
-          '0',
-          'clock_elapsed_studio',
+          String(response ? response.timeMs : 0),
+          'clock_elapsed_studio' + (response ? ';' + mathDI.supports(response) : ''),
           stGot ? '' : 'firm_up'
         ].map(csvCell).join(','));
       });
@@ -1032,16 +876,10 @@
       }
       grid.hidden = false;
       session.learners().forEach(function (code) {
-        var ok = pendingGroupMarks[code] !== false;
         var btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'tm-student-chip';
-        btn.setAttribute('aria-pressed', String(ok));
-        btn.textContent = code + (ok ? ' · Got it' : ' · Not yet');
-        btn.addEventListener('click', function () {
-          pendingGroupMarks[code] = !ok;
-          renderGroupChips(true);
-        });
+        mathDI.groupButton(btn, code, pendingGroupMarks, session);
         grid.appendChild(btn);
       });
     }
@@ -1071,22 +909,24 @@
       var prob = item.entry;
       var ph = session.phase();
       var rev = session.revealed();
+      var independent = ph === 'check' && !rev && !session.hintShown();
       var showScaf = session.scaffoldShown();
       var isMulti = session.learners().length > 1;
 
       $('tm-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
-      $('tm-tag').textContent = item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.tag);
+      $('tm-tag').textContent = independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.tag);
       $('tm-task-text').textContent = prob.taskText;
 
       var ansBox = $('tm-ans-box');
       ansBox.textContent = rev ? prob.answerText : '?';
       ansBox.classList.toggle('tm-ans-revealed', rev);
 
-      $('tm-cue-box').textContent = rev ? prob.proof : prob.cue;
+      $('tm-cue-box').hidden = independent;
+      $('tm-cue-box').textContent = independent ? '' : rev ? prob.proof : prob.cue;
 
       var visWrap = $('tm-visual');
       visWrap.replaceChildren();
-      visWrap.appendChild(buildClockElapsedSvg(doc, prob, showScaf ? 'scaffold' : 'setup', { revealAnswer: rev }));
+      visWrap.appendChild(buildClockElapsedSvg(doc, prob, showScaf ? 'scaffold' : 'setup', { revealAnswer: rev, independent: independent }));
 
       renderBilingualBar(ph);
       $('tm-correction').hidden = ph !== 'fix';
@@ -1144,6 +984,7 @@
         $('tm-got-it').hidden = true; $('tm-not-yet').hidden = true;
         $('tm-save-group-turn').hidden = true;
       }
+      if (mathDI) mathDI.renderSupport(doc, 'tm', session, renderLive, resetGroupMarks);
     }
 
     function finishSession() {
@@ -1151,6 +992,7 @@
       doc.body.classList.remove('tm-board-mode');
       if ($('tm-board-toggle')) $('tm-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
+      if (mathDI) mathDI.renderEvidence(doc, 'tm', lastSummary);
       firmUpStore = applyOutcomesToFirmUp(firmUpStore, lastSummary.outcomes, { moveOnDays: firmUpStore.moveOnDays });
       persistFirmUpIfOptedIn();
       renderFirmUpBanner();
@@ -1163,7 +1005,7 @@
       stats.replaceChildren();
       [
         [String(lastSummary.firstTryRight.length) + ' / ' + total, 'Got it on first try'],
-        [String(lastSummary.recheckRight.length), 'Fixed on delayed return'],
+        [String(lastSummary.recheckRight.length), 'Corrected on return'],
         [String(lastSummary.needFirmUp.length), 'Queued for next firm-up']
       ].forEach(function (pair) {
         var box = doc.createElement('div');
@@ -1201,7 +1043,7 @@
       }
       var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Analog Clocks & Elapsed Time';
-      session = createTimeSession(list, { firmUpEntries: useFirmUp, learners: parseLearnerCodes($('tm-learner').value) });
+      session = createTimeSession(list, { firmUpEntries: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: parseLearnerCodes($('tm-learner').value) });
       resetGroupMarks();
       $('tm-setup-status').textContent = '';
       $('tm-setup').hidden = true;

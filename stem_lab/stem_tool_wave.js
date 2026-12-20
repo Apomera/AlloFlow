@@ -87,6 +87,11 @@ window.StemLab = window.StemLab || {
         '.wav-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:11px;padding-top:10px;border-top:1px solid rgba(103,232,249,.22)}',
         '.wav-preset-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(103,232,249,.38);color:#f0f9ff;cursor:pointer;min-height:36px;transition:background-color .15s,border-color .15s}',
         '.wav-preset-chip:hover{background:rgba(56,189,248,.24);border-color:#67e8f9;color:#ffffff}',
+        '[data-wave-tool]{container-type:inline-size}[data-wave-tool] .wav-hero-deck{padding:9px 14px 4px;margin-bottom:8px;border-radius:14px}[data-wave-tool] .wav-hero-deck>div:first-child{align-items:center;gap:6px}.wav-hero-deck>div:first-child>div:first-child{align-items:center;gap:8px}.wav-hero-deck .wav-mini-scope{padding:4px 8px;gap:6px}.wav-hero-deck .wav-mini-scope svg{width:58px;height:auto}.wav-hero-deck .wav-intro summary{cursor:pointer;font-weight:750;line-height:1.45;font-size:13px;color:#cffafe;padding:8px 2px}.wav-intro summary:focus-visible{outline:2px solid currentColor}.wav-hero-deck .wav-preset-bar{margin:4px 0 7px;padding-top:6px}.wav-intro[open]{padding-bottom:4px}.wav-intro .wav-hero-badge{font-size:12px}',
+        '[data-wave-tool] [data-wave-workspace-bar]{padding:6px;margin-bottom:8px}[data-wave-tool] [data-wave-mode-picker]{gap:5px!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}[data-wave-tool] [data-wave-mode-picker] button{padding:6px;overflow-wrap:anywhere;text-align:center;font-size:12px;line-height:1.25}[data-wave-tool] [data-wave-hero]{margin:8px 0!important;padding:7px 10px!important}[data-wave-tool] [data-wave-hero] p{font-size:13px!important}[data-wave-tool] summary{min-height:36px}.wav-mode-row{gap:5px;margin-bottom:6px}.wav-mode-row>button{padding:6px 10px}[data-wave-tool] [data-wave-coach-banner]{margin:6px 0;padding:5px 9px}',
+        '@container(max-width:920px){[data-wave-tool] [data-wave-mode-picker]{grid-template-columns:repeat(4,minmax(0,1fr))!important}[data-wave-tool] [data-wave-mode-picker] button span+span{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[data-wave-tool] [data-wave-mode-picker] button{padding:3px}[data-wave-tool] [data-wave-mode-picker] button:last-child{grid-column:span 2}.wav-hero-deck h3{font-size:17px;line-height:1.2;overflow-wrap:anywhere}}',
+        '@container(max-width:660px){[data-wave-tool] [data-wave-tour]{display:grid;grid-template-columns:1fr auto auto;gap:1px 5px;align-items:center;padding:5px 8px;margin-bottom:6px}[data-wave-tool] [data-wave-tour] p{grid-area:1/1/2/4;min-width:0}[data-wave-tool] [data-wave-tour] span:first-child{display:none}[data-wave-tool] [data-wave-tour] span{font-size:12px}[data-wave-tool] [data-wave-tour] button{padding:3px 9px;min-height:32px}[data-wave-tool] .wav-hero-deck{padding:6px 9px 2px}.wav-hero-deck>div:first-child>div:first-child{flex:1 1 auto}.wav-hero-deck>div:first-child>div:first-child>svg{width:32px;height:auto}.wav-hero-deck .wav-mini-scope svg{width:46px}.wav-hero-deck .wav-mini-scope{padding:3px 6px;flex:1 1 144px}.wav-hero-deck .wav-mini-scope>div{display:flex;flex-wrap:wrap;column-gap:5px;line-height:1.24}.wav-hero-deck>div:first-child>div+div{gap:4px;flex:1 1 auto}.wav-hero-deck>div:first-child>div+div>button{padding:4px 6px}[data-wave-tool] [data-wave-workspace-bar]>div:first-child{gap:4px;display:grid;grid-template-columns:minmax(0,1fr)}[data-wave-tool] [data-wave-workspace-bar] [role=tablist]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}[data-wave-tool] [data-wave-workspace-bar] button{padding:4px 3px;overflow-wrap:anywhere;line-height:1.3}[data-wave-tool] [data-wave-workspace-bar] [role=tablist]+div{flex-wrap:nowrap;gap:4px}[data-wave-tool] [data-wave-workspace-bar] [role=group]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:1 1 74%}[data-wave-tts-btn]{flex:1 1 23%}[data-wave-tool] .wav-mode-row>button{padding:4px 6px;flex:auto}[data-wave-tool] [data-wave-hero]>div+div{min-width:0!important}}',
+        '@container(max-width:424px){[data-wave-tool] [data-wave-mode-picker]{grid-template-columns:repeat(3,minmax(0,1fr))!important}[data-wave-tool] [data-wave-mode-picker] button:last-child{grid-column:1/-1}.wav-hero-deck .wav-mini-scope svg{width:34px}}',
         '.theme-contrast .wav-hero-deck{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffff00!important}',
         '.theme-contrast .wav-hero-deck h3,.theme-contrast .wav-hero-deck p{color:#ffff00!important}',
         '.theme-contrast .wav-hero-badge,.theme-contrast .wav-telemetry-pill,.theme-contrast .wav-mini-scope{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
@@ -2544,6 +2549,307 @@ window.StemLab = window.StemLab || {
     return null;
   }
 
+  // The drawing loop publishes samples only while a 3D instrument is open.
+  // It remains the single clock for pause, step, reduced motion and probes.
+  function waveStudyFrame(mode, tick, width, height) {
+    var n = mode === 'longitudinal' ? 46 : 240;
+    return {
+      mode: mode, time: tick, w: width, h: height, walls: [],
+      sample: function (fn) {
+        var out = new Float32Array(n + 1);
+        for (var i = 0; i <= n; i++) out[i] = fn(i / n);
+        return out;
+      }
+    };
+  }
+
+  var waveStudio = {
+    attr: 'data-wave-bench', rot: { x: 18, y: -15 }, minPitch: 4, fov: 31, fitSlack: 1.035,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.98); },
+    subscribe: function (host, notify) {
+      var stage = host.closest('[data-study-stage]');
+      var canvas = stage && stage.querySelector('canvas[data-wave-canvas]');
+      if (!canvas) return;
+      canvas._waveReceiver = notify;
+      return function () { if (canvas._waveReceiver === notify) canvas._waveReceiver = null; };
+    },
+    build: function (T, S, m) {
+      var mode = m.mode, tank = mode === 'ripple', sound = mode === 'doppler', spectrum = mode === 'spectrum';
+      var bench = window.StemLab.makeStudySolids(T);
+      var shade = window.StemLab.studyBackdrop(T, S, m.hc ? 0 : 0x081127, m.hc ? 0 : 0x294964);
+      var aqua = m.hc ? 0x00ffff : 0x16ddfb, gold = m.hc ? 0xffff00 : 0xffb535, pink = m.hc ? 0xffffff : 0xfb669b;
+      var baseY = tank ? -.76 : sound ? -.24 : spectrum ? -.3 : -1.86, depth = tank || sound ? 3.64 : 2.23;
+      var full = tank || sound ? 5.14 : 5.5;
+      var scale = 1.55 / 100;
+      var updates = [];
+      function add(shape, material, x, y, z, label) {
+        var mesh = new T.Mesh(shape, material);
+        mesh.name = label;
+        mesh.position.set(x, y, z);
+        S.model.add(mesh);
+        return mesh;
+      }
+      function satin(color) {
+        return new T.MeshPhongMaterial({ color: color, shininess: 46, specular: 0x334755 });
+      }
+      function ball(x, y, z, r, colour, name) {
+        return add(new T.SphereGeometry(r,18,12), satin(colour), x,y,z,name);
+      }
+      function hoop(x,y,z,r,colour,thick) {
+        return add(new T.TorusGeometry(r,thick || .026,6,56), satin(colour), x,y,z,'Marker');
+      }
+      function panel(w,h,d,color,opacity) {
+        return add(new T.BoxGeometry(w,h,d), new T.MeshPhongMaterial({
+          color: color, transparent:true, depthWrite:false, opacity:opacity
+        }), 0,0,0,'Boundary');
+      }
+      shade(0,baseY-.41,0,full*1.47,depth*1.56,.92);
+      bench.box(0,baseY-.37,0,2*full-.23,.14,2*depth-.23,0x081522);
+      bench.box(0,baseY-.23,0,2*full,.2,2*depth,0x364e66);
+      bench.box(0,baseY-.03,0,2*full,.03,2*depth,0x0a2033);
+      for (var i=-10; i<=10; i++) {
+        var x = i/2, major = i%2 === 0;
+        bench.box(x,baseY,0,major? .012:.006,.012,2*depth-.26,major?0x204456:0x163749);
+        bench.box(x,baseY,depth-.12,.026,.036,major? .23:.1,i===0?gold:0xa7cada);
+      }
+      for (var j=-Math.floor(depth); j<=Math.floor(depth); j++) {
+        bench.box(0,baseY,j,full*2-.16,.012,.012,j?0x163749:0x376678);
+      }
+      [-1,1].forEach(function (s) {
+        bench.box(0,baseY,s*(depth-.032),full*2,.052,.06,0x5d798d);
+        bench.box(s*(full-.04),baseY,0,.08,.052,2*depth,0x5d798d);
+        [-1,1].forEach(function (f) {
+          bench.column(s*(full-.14),baseY+.02,f*(depth-.14),.07,.07,.035,0xb6ccdc,12);
+        });
+      });
+      S.target.set(0, spectrum ? 1.28 : tank ? -.14 : sound ? .76 : -.43,0);
+      S.fitPts = [];
+      [-1,1].forEach(function(s) {
+        [-1,1].forEach(function(f) {
+          S.fitPts.push(new T.Vector3(full*s,baseY-.39,depth*f));
+          S.fitPts.push(new T.Vector3(5.15*s,tank?1.11:sound? .32:spectrum?3.39:1.88,(spectrum?1.18:tank?3.47:sound?3.3:.36)*f));
+        });
+        if(sound)S.fitPts.push(new T.Vector3(2*s,3.52,0));
+      });
+
+      // A swept cable and a thin curtain to the zero plane. Both share the
+      // same displacement samples. No geometry allocations on animation frames.
+      function cable(read, z, y0, colour, radius, showFill, beads) {
+        var count=241, sides=8, face=[], shaded=[];
+        var geo = new T.BufferGeometry(), fill = new T.BufferGeometry();
+        var pos = new T.BufferAttribute(new Float32Array(count*sides*3),3);
+        var down = new T.BufferAttribute(new Float32Array(count*6),3);
+        var pins = [];
+        for(var i=0;i<count;i++) {
+          if(i<count-1) {
+            for(var j=0;j<sides;j++) {
+              var a=i*sides+j,b=i*sides+(j+1)%sides;
+              face.push(a,b,a+sides,b,b+sides,a+sides);
+            }
+            var t=i*2; shaded.push(t,t+2,t+1,t+2,t+3,t+1);
+          }
+          if(beads && !(i%20))pins.push({n:i,mesh:ball(0,0,z,i===120? .112:.074,i===120?gold:0xb0f8ff,'Point on wave')});
+        }
+        geo.setAttribute('position',pos);geo.setIndex(face);
+        var mat = satin(colour);mat.emissive.setHex(colour).multiplyScalar(.32); mat.side=T.DoubleSide;
+        var mesh=add(geo,mat,0,0,0,'Displacement');
+        mesh.frustumCulled=false;
+        if(showFill){
+          fill.setAttribute('position',down);fill.setIndex(shaded);
+          add(fill,new T.MeshBasicMaterial({color:colour,transparent:true,opacity:.22,side:T.DoubleSide,depthWrite:false}),0,0,0,'Signed displacement').frustumCulled=false;
+        }
+        bench.box(0,y0-.009,z,10,.018,.025,0x7da9bc);
+        updates.push(function(r) {
+          var samples=read(r);
+          for(var i=0;i<count;i++){
+            var x=i/24-5, y=y0+samples[i];
+            var slope=12*(samples[Math.min(i+1,count-1)]-samples[Math.max(i-1,0)]);
+            var length=Math.sqrt(1+slope*slope);
+            for(var j=0;j<sides;j++){
+              var angle=j*2*Math.PI/sides, dy=radius*Math.cos(angle)/length;
+              pos.setXYZ(i*sides+j,x-dy*slope,y+dy,z+radius*Math.sin(angle));
+            }
+            if(showFill){down.setXYZ(2*i,x,y0,z);down.setXYZ(2*i+1,x,y,z);}
+          }
+          pins.forEach(function(p){p.mesh.position.set(p.n/24-5,y0+samples[p.n],z);});
+          pos.needsUpdate=true;down.needsUpdate=true;geo.computeVertexNormals();
+        });
+      }
+      if (tank) {
+        // The original Huygens renderer supplies signed heights before its
+        // colour pass. Preserve the source positions and all five wall layouts.
+        var cols=145, rows=87;
+        var water=new T.PlaneGeometry(10,6.9,cols-1,rows-1);
+        water.rotateX(-Math.PI/2);
+        var heights=water.attributes.position, inks=new T.BufferAttribute(new Float32Array(cols*rows*3),3);
+        water.setAttribute('color',inks);
+        var enamel=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:38,specular:0x1a4053});
+        var sheet=add(water,enamel,0,0,0,'Ripple tank');
+        var markers=[gold,pink].map(function(ink){
+          var stem = add(new T.CylinderGeometry(.058,.085,.75,14),satin(0xb6dce7),0,0,0,'Driver');
+          var cap = ball(0,0,0,.168,ink,'Source');
+          var ring = hoop(0,0,0,.234,ink,.035);ring.rotation.x=Math.PI/2;
+          return [stem,cap,ring];
+        });
+        var gates=[];
+        for(var gi=0;gi<13;gi++) {
+          var gate=add(new T.BoxGeometry(.135,1.36,1),satin(0xc88131),0,0,0,'Barrier');
+          gate.visible=false;gates.push(gate);
+        }
+        var low = new T.Color(m.hc?0x030303:0x050e37);
+        var mid = new T.Color(m.hc?0x008cb9:0x04325b);
+        var crest = new T.Color(m.hc?0xffff00:0x46cbbf);
+        var mix=new T.Color();
+        updates.push(function(r) {
+          var spread = Math.min(6.86,10*r.h/r.w);
+          var width = spread*r.w/r.h;
+          sheet.scale.set(width/10,1,spread/6.9);
+          for(var i=0;i<r.water.length;i++){
+            var h=r.water[i];
+            heights.setY(i,Math.max(-.68,Math.min(.9,.84*h)));
+            if(h>0)mix.copy(mid).lerp(crest,Math.min(1,2.34*h));
+            else mix.copy(mid).lerp(low,Math.min(1,-2.4*h));
+            inks.setXYZ(i,mix.r,mix.g,mix.b);
+          }
+          heights.needsUpdate=inks.needsUpdate=true;
+          water.computeVertexNormals();
+          markers.forEach(function(parts,index) {
+            var s=r.emitters[index];
+            parts.forEach(function(part,j){
+              part.visible=!!s;
+              if(s)part.position.set((s[0]/r.w-.5)*width,j===0? .57:j===1? .96:.36,(s[1]/r.h-.5)*spread);
+            });
+          });
+          gates.forEach(function(g,i) {
+            var w=r.walls[i];g.visible=!!w;
+            if(w) {
+              g.position.set((w[0]/r.w-.5)*width,.09,((w[1]+w[2])/(2*r.h)-.5)*spread);
+              g.scale.z=(w[2]-w[1])/r.h*spread;
+            }
+          });
+        });
+      } else if (mode==='longitudinal') {
+        // Each disc tracks one layer of material, not a passing crest.
+        var slices=[];
+        for(var k=0;k<=46;k++) {
+          var tracer=k===23;
+          var disk=add(new T.CylinderGeometry(.71,.71,.044,30),satin(tracer?gold:aqua),0,0,0,'Medium slice');
+          disk.rotation.z=Math.PI/2;
+          var dot=ball(0,.85,0,tracer? .152:.068,tracer?gold:0xe1fbff,'Tracer');
+          slices.push([disk,dot]);
+        }
+        var guide=hoop(0,0,0,.86,gold);guide.rotation.y=Math.PI/2;
+        [-1,1].forEach(function(s){
+          bench.rod([-5.25,-.64,s*.63],[5.25,-.64,s*.63],.042,.042,0x8fa6b5);
+          bench.box(s*5.19,baseY,0,.16,1.44,1.56,0x345169);
+        });
+        var cool=new T.Color(0x1175cc), warm=new T.Color(0xfb4b34);
+        updates.push(function(r){
+          slices.forEach(function(item,i) {
+            var at=i/46*10-5+r.a[i];
+            item[0].position.x=item[1].position.x=at;
+            if(i!==23)item[0].material.color.copy(cool).lerp(warm,Math.max(0,Math.min(1,.5+.48*r.b[i])));
+          });
+        });
+      } else if (sound) {
+        // Use a co-moving frame. Successive fronts retain the simulation's
+        // seven-tick interval and Mach ratio even before the source enters the
+        // fixed diagram. Circular sections and meridians show their depth.
+        var source=ball(0,.26,0,.245,gold,'Emitter');
+        var bezel=hoop(0,.26,0,.305,0xffc858,.04);bezel.rotation.y=Math.PI/2;
+        var rings=[];
+        for(var age=0;age<22;age++) {
+          var arc=hoop(0,0,0,1,aqua,age%4===0? .014:.008);
+          arc.rotation.x=-Math.PI/2;
+          arc.material.transparent=true;arc.material.opacity=1-age/31;
+          var dome=null;
+          if(age%4===2) {
+            dome=add(new T.TorusGeometry(1,.009,6,48,Math.PI),new T.MeshBasicMaterial({
+              color:aqua, transparent:true, opacity:.55, depthWrite:false
+            }),0,0,0,'Meridian');
+          }
+          rings.push([arc,dome]);
+        }
+        var path=panel(9.7,.02,.054,0xffb648,.86);
+        path.position.y=.04;
+        updates.push(function(r) {
+          var radiusMax=Math.min(3.29,8.9/(2+Math.max(0,r.mach-1)));
+          var focus=radiusMax*r.mach*.5;
+          source.position.x=bezel.position.x=focus;
+          rings.forEach(function(pair,i) {
+            var radius=(i+(r.time%7)/7)*radiusMax/22;
+            var x=focus-radius*r.mach;
+            pair.forEach(function(ring) {
+              if(!ring)return;
+              ring.visible=radius>.06;
+              ring.position.set(x,.16,0);
+              ring.scale.set(radius,radius,.56);
+            });
+          });
+        });
+      } else if (spectrum) {
+        var bars=[];
+        for(var h=0;h<12;h++){
+          var abscissa=-4.62+.84*h;
+          var dry=add(new T.BoxGeometry(.30,1,.7),satin(0x677e9a),abscissa-.165,0,-.83,'Source harmonic '+(h+1));
+          var wet=add(new T.BoxGeometry(.30,1,.7),satin(aqua),abscissa+.165,0,-.83,'Filtered harmonic '+(h+1));
+          bars.push([dry,wet]);
+          bench.box(abscissa,baseY+.02,-.83,.72,.05,1.02,0x2b4d60);
+        }
+        cable(function(r){return r.a;},1.16,1,gold,.04,true,true);
+        updates.push(function(r){
+          bars.forEach(function(pair,i) {
+            pair.forEach(function(bar,j){
+              var h=(j?r.filtered:r.raw)[i]*3.45/r.norm;
+              bar.visible=h>.002;
+              bar.scale.y=h;bar.position.y=h/2+baseY+.05;
+            });
+          });
+        });
+      } else {
+        var echo=mode==='reflection', trio=echo || (mode==='free' && m.paired);
+        if(trio) {
+          cable(function(r){return r.a;},-1.42,0,pink,.035,false,false);
+          cable(function(r){return r.b;},-.25,0,gold,.035,false,false);
+        }
+        cable(function(r){return r.sum;},trio?1.22:0,0,aqua,.048,true,true);
+        [-1,1].forEach(function(s){
+          var x=s*5.15;
+          bench.column(x,baseY,0,.124,.097,3.6,0x496981,14);
+          bench.column(x,baseY,0,.235,.235,.12,0xb39656,16);
+          for(var i=-3;i<=3;i++)bench.column(x,i*.5,0,.13,.13,.038,i===0?gold:0xb7ced7,12);
+        });
+        if(mode==='standing'){
+          var geometry=waveStandingGeometry(m.harmonic,m.boundary);
+          geometry.nodePositions.forEach(function(u){
+            var x=u*10-5;
+            hoop(x,0,0,.17,gold,.04).rotation.y=Math.PI/2;
+            bench.column(x,baseY,0,.028,.028,1.71,0xc38c39,8);
+          });
+          geometry.antinodePositions.forEach(function(u) {
+            var x=u*10-5;
+            bench.column(x,baseY,.05,.112,.112,.08,pink,12);
+            for(var j=-5;j<=5;j++)bench.column(x,j*.29,-.08,.019,.019,.104,0xa17399,6);
+          });
+        }
+        if(echo) {
+          var pane=panel(.035,3.4,3.85,0x69bdf4,.36), pane2=panel(.034,3.4,3.85,0x7dfbff,.34);
+          updates.push(function(r) {
+            pane.position.x=10*r.wall/r.w-5;
+            pane2.visible=r.second!=null;
+            if(pane2.visible)pane2.position.x=10*r.second/r.w-5;
+          });
+        }
+      }
+      bench.mesh(S.model,'Scale and mounts');
+      S.tick=function() {
+        var r=S.data.sample;
+        if(!r || r.mode!==mode || (mode==='free' && m.paired!==r.paired))return;
+        updates.forEach(function(fn){fn(r);});
+      };
+    }
+  };
+
   window.StemLab.registerTool('wave', {
     darkRemap: true, // paints its own dark panels; keeps the hub's dark text remap (WCAG 1.4.3)
     icon: '\u3030\uFE0F',
@@ -2696,6 +3002,43 @@ window.StemLab = window.StemLab || {
             spectrum: __alloT('stem.wave.mode_help_spectrum', "Explore the frequencies that make up a wave.")
           };
           var waveViewMeta = WAVE_VIEW_META[waveMode] || WAVE_VIEW_META.free;
+          function waveSurface(editor) {
+            var rt = window.StemLab, H = React.createElement;
+            if (!rt.StudyStage) return editor;
+            var paired = d.packetMode === 'collide' || !!d.showSecond;
+            var tip = {
+              free: paired
+                ? __alloT('stem.wave.study_mix', 'Pink and gold show each input. The cyan trace in front shows their sum.')
+                : __alloT('stem.wave.study_free', 'The gold bead follows one point. Height shows displacement from the horizontal line.'),
+              standing: __alloT('stem.wave.study_nodes', 'Gold rings mark nodes. Pink guides mark antinodes. Step through a cycle to compare them.'),
+              ripple: __alloT('stem.wave.study_ripple', 'Height shows signed displacement. Move sources in the diagram, or change the barrier below.'),
+              reflection: __alloT('stem.wave.study_echo', 'The incoming and returning traces are at the back. The front trace shows the combined and transmitted waves.'),
+              longitudinal: __alloT('stem.wave.study_layers', 'Each disc follows the medium. Compare the gold disc with its stationary ring to see displacement.'),
+              doppler: __alloT('stem.wave.study_sound', 'This view follows the gold source. Compare the front spacing ahead of the source and behind it.'),
+              spectrum: __alloT('stem.wave.study_spectrum', 'Harmonics 1–12 from left to right. Compare original and filtered heights with the gold output.')
+            }[waveMode];
+            var labels = {
+              free: __alloT('stem.wave.study_cable', '3D wave'), standing: __alloT('stem.wave.study_string', '3D string'),
+              ripple: __alloT('stem.wave.study_tank', '3D tank'), reflection: __alloT('stem.wave.study_boundary', '3D boundary'),
+              longitudinal: __alloT('stem.wave.study_medium', '3D medium'), doppler: __alloT('stem.wave.study_fronts', '3D fronts'),
+              spectrum: __alloT('stem.wave.study_harmonics', '3D harmonics')
+            };
+            var model = {
+              sig: JSON.stringify([waveMode,d.harmonic,d.standingBoundary,paired,isContrast]),
+              mode: waveMode, harmonic: d.harmonic, boundary: d.standingBoundary, paired: paired, hc: isContrast,
+              pitch: waveMode === 'ripple' ? 37 : waveMode === 'doppler' ? 35 : 18
+            };
+            function choice(compare) {
+              return { label: compare ? __alloT('stem.wave.study_compare', 'Compare') : labels[waveMode],
+                paired: compare, description: waveViewMeta.label + ' · ' + tip, caption: tip, model: model };
+            }
+            return H(rt.StudyStage, { React: React, t: ctx.t, name: 'wave', keepWidth: true, compareColumns: 456, cfg: waveStudio,
+              height: 'clamp(268px,40vw,480px)', contrast: isContrast,
+              editorLabel: __alloT('stem.wave.study_diagram', 'Diagram'), title: __alloT('stem.wave.study_views', 'Experiment views'),
+              views: [choice(false), choice(true)] }, editor);
+          }
+
+
 
           // Interference readout for the second-wave row. Equal frequencies
           // interfere per the PHASE offset (φ₂≈0 constructive, φ₂≈π destructive);
@@ -2758,6 +3101,7 @@ window.StemLab = window.StemLab || {
             // Stamp _lastCanvas on THIS render's ref fn before the re-fire early-return —
             // the Step/Reset buttons read canvasRef._lastCanvas from the current render.
             canvasRef._lastCanvas = canvasEl;
+            canvasEl._waveRevision = (canvasEl._waveRevision || 0) + 1;
 
             if (canvasEl._waveInit) return;
 
@@ -2978,6 +3322,7 @@ window.StemLab = window.StemLab || {
             var dpr = 2;
 
             var tick = 0;
+            var publishedFrame = null, waveHeights = null;
             var waveAlive = true;
             var waveMotionReduced = false;
             try { waveMotionReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
@@ -3168,6 +3513,14 @@ window.StemLab = window.StemLab || {
               // (standing/doppler/spectrum) keep just the gradient so the physics
               // reads cleanly.
               var mode0 = canvasEl.dataset.waveMode || 'free';
+              var receive = canvasEl._waveReceiver;
+              // Repaint the model once per changed simulation sample. A parked
+              // scope should not keep a second renderer busy.
+              var studyRevision = receive && (canvasEl._waveRevision + ':' + (isPaused ? JSON.stringify(canvasEl._drag) : ''));
+              var reading = receive && (!publishedFrame || publishedFrame.tick !== tick ||
+                publishedFrame.w !== cW || publishedFrame.h !== cH || publishedFrame.receive !== receive ||
+                publishedFrame.mode !== mode0 || publishedFrame.state !== studyRevision)
+                ? waveStudyFrame(mode0, tick, cW, cH) : null;
               var sceneRich = (mode0 === 'free' || mode0 === 'longitudinal' || mode0 === 'reflection');
               var waveHighContrast = !!(canvasEl && typeof canvasEl.closest === 'function' && canvasEl.closest('.theme-contrast'));
 
@@ -3652,6 +4005,9 @@ window.StemLab = window.StemLab || {
 
                 var uDen = Math.max(1, cW - 1);
                 var standAmpPx = resDriven ? Math.min(amp * standScale * dpr, cH * 0.44) : (amp * dpr);
+                if (reading) reading.sum = reading.sample(function (u) {
+                  return waveStandingEnvelope(u, harmonic, boundary) * standPhase * standAmpPx * .0155 / dpr;
+                });
                 function traceStandingEnvelope(sign, pxAmpOpt) {
                   var useAmp = pxAmpOpt != null ? pxAmpOpt : standAmpPx;
                   ctx.beginPath();
@@ -3926,6 +4282,12 @@ window.StemLab = window.StemLab || {
                   var colPf = (((tick * 0.045 * speed) % 1) + 1) % 1;
                   var colScale = Math.min(amp * dpr, cH * 0.22);
                   var colSample0 = waveEvalPulseCollision(0, colPf, collidePolarity);
+                  if (reading) {
+                    reading.paired = true;
+                    reading.a = reading.sample(function (u) { return waveEvalPulseCollision(u,colPf,collidePolarity).y1 * colScale * .0155/dpr; });
+                    reading.b = reading.sample(function (u) { return waveEvalPulseCollision(u,colPf,collidePolarity).y2 * colScale * .0155/dpr; });
+                    reading.sum = reading.a.map(function (value,i) { return value + reading.b[i]; });
+                  }
                   ctx.save();
                   ctx.setLineDash([4 * dpr, 3 * dpr]);
                   ctx.lineWidth = 1.8 * dpr;
@@ -3978,7 +4340,21 @@ window.StemLab = window.StemLab || {
                 ctx.strokeStyle = accent;
                 ctx.shadowColor = accent;
                 ctx.shadowBlur = 10;
-                function tracePrimaryWave() {
+                if (reading) {
+                    var gain = .0155 / Math.max(1, (amp + (showSecond ? amp2 : 0)) / 110);
+                    reading.paired = showSecond;
+                    reading.a = reading.sample(function(u) {
+                      var val = waveVal((u*2*Math.PI - tick*.04*speed)*freq, waveType) * packetEnv(u);
+                      return val*amp*gain*(dampOn ? Math.exp(-dampAlpha*u*3) : 1);
+                    });
+                    if (showSecond) {
+                      reading.b = reading.sample(function(u) {
+                        return Math.sin((u*2*Math.PI - tick*.04*speed)*freq2+phase2Val)*amp2*gain*(dampOn ? Math.exp(-dampAlpha*u*3) : 1);
+                      });
+                      reading.sum = reading.a.map(function(value,i){return value + reading.b[i];});
+                    } else reading.sum = reading.a;
+                  }
+                  function tracePrimaryWave() {
                   ctx.beginPath();
                   for (var x = 0; x < cW; x++) {
                     var uPos = x / cW;
@@ -4294,6 +4670,10 @@ window.StemLab = window.StemLab || {
                 var imgData = canvasEl._rippleImgData;
                 var data = imgData.data;
                 var rSc = cW / rBW;
+                if (reading) {
+                  if (!waveHeights || waveHeights.length !== rBW*rBH) waveHeights = new Float32Array(rBW*rBH);
+                  reading.emitters = rBarrier === 'none' ? [[src1x,src1y],[src2x,src2y]] : [];
+                }
                 var omegaRippleT = t * freq * 0.05;
                 var causticPhaseT = waveMotionReduced ? 0 : omegaRippleT * 2.2;
                 var huyNorm = huygensPts.length > 0 ? Math.sqrt(huygensPts.length) : 1;
@@ -4326,6 +4706,7 @@ window.StemLab = window.StemLab || {
                       vSum = (amp * hAcc) / huyNorm;
                     }
                     // Diverging depth-shaded water-light palette with optical constructive-crest caustic shimmer.
+                    if (reading) waveHeights[py*rBW+px] = vSum / 100;
                     var norm = Math.max(-1, Math.min(1, vSum / Math.max(1, amp)));
                     var idx = (py * rBW + px) * 4;
                     if (waveHighContrast) {
@@ -4421,6 +4802,7 @@ window.StemLab = window.StemLab || {
                   ctx.lineWidth = 1.5 * dpr;
                   function drawWallSeg(yTop, yBot) {
                     if (yBot <= yTop) return;
+                    if (reading) reading.walls.push([barX,yTop,yBot]);
                     ctx.fillRect(wallLeft, yTop, wallW, yBot - yTop);
                     ctx.strokeRect(wallLeft, yTop, wallW, yBot - yTop);
                   }
@@ -4651,6 +5033,10 @@ window.StemLab = window.StemLab || {
                   }
                   return -Math.cos(2 * Math.PI * (uPos * freq - t * freq * 0.05)) * longSpatialScale(uPos);
                 }
+                if (reading) {
+                  reading.a = reading.sample(function(u) { return 10*longAmp/cW*longDispFrac(u); });
+                  reading.b = reading.sample(longPressureFrac);
+                }
 
                 // Moving or standing pressure field behind the particles: warm bands are
                 // compressions, cool bands are rarefactions.
@@ -4822,6 +5208,7 @@ window.StemLab = window.StemLab || {
                 var sourceX = effSrcMach < 0.01 ? (cW * 0.35) : (((t * sourceSpeedPx) % (cW + 140 * dpr)) - 70 * dpr);
 
                 // Draw expanding wavefronts with Doppler-shifted compression halos (blue-shift approaching / red-shift receding)
+                if (reading) { reading.mach = effSrcMach; }
                 var numFronts = 22;
                 var dopplerShiftAmt = Math.min(1, effSrcMach / 0.9);
                 for (var wf = 0; wf < numFronts; wf++) {
@@ -5222,6 +5609,12 @@ window.StemLab = window.StemLab || {
                 // Frequency domain (bottom half)
                 var wave2Mag = showSecond ? (amp2 / Math.max(1, amp)) * Math.max(0.5, harmRawMag[0]) : 0;
                 var normMaxMag = Math.max(maxRawMag, wave2Mag);
+                if (reading) {
+                  reading.raw = harmRawMag;
+                  reading.filtered = harmFiltMag;
+                  reading.norm = normMaxMag;
+                  reading.a = reading.sample(function (u) { return evalSpecY(u*cW)/normDenom; });
+                }
                 var maxFreqDisp = Math.max((maxHarm + 1) * freq, showSecond ? freq2 * 1.15 : 0);
                 var plotBottom = cH - 20 * dpr, plotTop = midY_s + 18 * dpr;
 
@@ -5413,6 +5806,19 @@ window.StemLab = window.StemLab || {
                 var k = 2 * Math.PI * freq / cW;
                 var k2 = k / medium2Ratio;
                 var omega = freq * 0.05 * speed;
+                if (reading) {
+                  reading.wall = wallX;
+                  reading.second = ftirOn ? wall2X : null;
+                  reading.a = reading.sample(function (u) { return u*cW<=wallX ? .0085*amp*Math.sin(k*u*cW-omega*t) : 0; });
+                  reading.b = reading.sample(function (u) { return u*cW<=wallX ? .0085*amp*phaseFlip*effReflectivity*Math.sin(k*(2*wallX-u*cW)-omega*t) : 0; });
+                  reading.sum = reading.a.map(function (value,i) {
+                    var x=cW*i/(reading.a.length-1);
+                    if (x<=wallX) return value+reading.b[i];
+                    if (isTIR && (!ftirOn || x<wall2X)) return .0085*amp*.65*Math.exp(-(x-wallX)/dpPx)*Math.sin(k*wallX-omega*t);
+                    var phase=k*wallX+(ftirOn?k*(x-wall2X):k2*(x-wallX))-omega*t;
+                    return .0085*amp*transAmp*Math.sin(phase);
+                  });
+                }
 
                 // Directional energy fields separate incoming, returning, and transmitted media
                 ctx.save();
@@ -5857,6 +6263,17 @@ window.StemLab = window.StemLab || {
                 ctx.restore();
               }
 
+              if (reading) {
+                if (currentMode === 'ripple') {
+                  reading.water = new Float32Array(145*87);
+                  for (var rz=0;rz<87;rz++) {
+                    var offset=Math.round(rz*(rBH-1)/86)*rBW;
+                    for (var ri=0;ri<145;ri++) reading.water[rz*145+ri] = waveHeights[offset + Math.round(ri*(rBW-1)/144)];
+                  }
+                }
+                publishedFrame = { tick:tick, w:cW, h:cH, receive:receive, mode:currentMode, state:studyRevision };
+                receive(reading);
+              }
               if (typeof window !== 'undefined' && window.__testHooks) {
                 var _thWaveSpeed = parseFloat(canvasEl.dataset.waveSpeed || '343') || 343;
                 var _thMetrics = waveComputeMetrics({
@@ -6925,12 +7342,7 @@ window.StemLab = window.StemLab || {
                     React.createElement("button", { type: 'button', onClick: () => setStemLabTool(null), className: "wav-hero-back", 'aria-label': __alloT('stem.wave.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 })),
                     wavEmblemSvg,
                     React.createElement("div", { className: "min-w-0" },
-                      React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
-                        React.createElement("span", { className: "wav-hero-badge" }, __alloT('stem.wave.hero_badge', 'Physics · Waves, Optics & Acoustics')),
-                        React.createElement("span", { className: "px-2 py-0.5 bg-cyan-900/70 text-cyan-200 border border-cyan-400/40 text-[0.65rem] font-bold rounded-full" }, __alloT('stem.wave.badge_animated', 'ANIMATED'))
-                      ),
-                      React.createElement("h3", { className: "text-xl font-black tracking-tight mt-1" }, "\uD83C\uDF0A " + __alloT('stem.wave.title', 'Wave Simulator')),
-                      React.createElement("p", { className: "text-xs text-sky-100/85 mt-0.5" }, __alloT('stem.wave.hero_sub', 'Explore standing harmonics, superposition beats, ripple-tank interference, Doppler shifts, and spectral analysis.'))
+                      React.createElement("h3", { className: "text-xl font-black tracking-tight mt-1" }, "\uD83C\uDF0A " + __alloT('stem.wave.title', 'Wave Simulator'))
                     )
                   ),
                   React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
@@ -6948,6 +7360,13 @@ window.StemLab = window.StemLab || {
                     }, '\u2B50 ' + masteryCount + ' / ' + WAVE_MASTERY_IDS.length + ' ' + __alloT('stem.wave.mastered_suffix', 'mastered'))
                   )
                 ),
+                React.createElement("details", { className: "wav-intro" },
+                  React.createElement("summary", null, __alloT('stem.wave.study_setup', 'Bench presets and lab guide')),
+                      React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
+                        React.createElement("span", { className: "wav-hero-badge" }, __alloT('stem.wave.hero_badge', 'Physics · Waves, Optics & Acoustics')),
+                        React.createElement("span", { className: "px-2 py-0.5 bg-cyan-900/70 text-cyan-200 border border-cyan-400/40 text-[0.65rem] font-bold rounded-full" }, __alloT('stem.wave.badge_animated', 'ANIMATED'))
+                      ),
+                      React.createElement("p", { className: "text-xs text-sky-100/85 mt-0.5" }, __alloT('stem.wave.hero_sub', 'Explore standing harmonics, superposition beats, ripple-tank interference, Doppler shifts, and spectral analysis.')),
                 React.createElement("div", { className: "wav-preset-bar", role: "group", 'aria-label': __alloT('stem.wave.a11y_starter_presets', 'Starter wave presets') },
                   React.createElement("span", { className: "text-xs font-extrabold uppercase tracking-wider text-cyan-300 mr-1" }, __alloT('stem.wave.presets_label', 'Bench presets:')),
                   React.createElement("button", { type: "button", className: "wav-preset-chip", onClick: function() { applyWavePreset({ waveMode: 'free', waveType: 'sine', frequency: 2.5, amplitude: 55, showSecondWave: false }); } }, "〰️ " + __alloT('stem.wave.preset_pure_sine', 'Pure Sine')),
@@ -6955,6 +7374,7 @@ window.StemLab = window.StemLab || {
                   React.createElement("button", { type: "button", className: "wav-preset-chip", onClick: function() { applyWavePreset({ waveMode: 'free', showSecondWave: true, frequency: 3, freq2: 3.3, amplitude: 45 }); } }, "🎵 " + __alloT('stem.wave.preset_beats', 'Acoustic Beats')),
                   React.createElement("button", { type: "button", className: "wav-preset-chip", onClick: function() { applyWavePreset({ waveMode: 'doppler', sourceSpeed: 0.45, frequency: 3 }); } }, "🚑 " + __alloT('stem.wave.preset_doppler', 'Doppler Shift')),
                   React.createElement("button", { type: "button", className: "wav-preset-chip", onClick: function() { applyWavePreset({ waveMode: 'ripple', frequency: 3, amplitude: 50 }); } }, "🫧 " + __alloT('stem.wave.preset_ripple', 'Ripple Interference'))
+                )
                 )
               );
             })(),
@@ -7025,8 +7445,10 @@ window.StemLab = window.StemLab || {
                     className: "px-3 py-2 rounded-lg text-xs font-bold bg-indigo-700 text-white hover:bg-indigo-800 transition-colors motion-reduce:transition-none"
                   }, '\uD83D\uDD0A ' + __alloT('stem.wave.btn_read_aloud', 'Read Aloud'))
                 )
-              ),
-              React.createElement("div", {
+              )
+            ),
+
+            !showSimStage && React.createElement("div", {
                 'data-wave-coach-banner': 'true',
                 className: "px-3 py-2 rounded-lg border border-cyan-200 bg-cyan-50 text-xs text-slate-800 flex flex-wrap items-center gap-2 justify-between"
               },
@@ -7041,14 +7463,13 @@ window.StemLab = window.StemLab || {
                   onClick: function() { upd('workspaceTab', 'missions'); },
                   className: "px-3 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors motion-reduce:transition-none"
                 }, '\uD83C\uDFAF ' + __alloT('stem.wave.btn_open_missions', 'Try Wave Missions') + ' (' + completedMissionsCount + '/' + WAVE_MISSIONS.length + ')')
-              )
-            ),
+              ),
 
             // Mode tabs
 
             showSimStage && React.createElement(React.Fragment, null,
 
-            React.createElement("div", { className: "flex flex-wrap gap-2 mb-3 items-center" },
+            React.createElement("div", { className: "wav-mode-row flex flex-wrap gap-2 mb-3 items-center" },
 
               React.createElement('div', { role: 'group', 'aria-label': __alloT('stem.wave.choose_experiment', 'Choose a wave experiment'), 'data-wave-mode-picker': true, style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 8, width: '100%' } },
               [['free', '\uD83C\uDF0A ' + __alloT('stem.wave.tab_free', 'Free Wave')], ['standing', '\uD83C\uDFB8 ' + __alloT('stem.wave.mode_standing_label', 'Standing')], ['ripple', '\uD83D\uDCA7 ' + __alloT('stem.wave.tab_ripple', 'Ripple Tank')], ['reflection', '\uD83E\uDE9E ' + __alloT('stem.wave.mode_reflection_label', 'Reflection')], ['longitudinal', '\u2261 ' + __alloT('stem.wave.mode_longitudinal_label', 'Longitudinal')], ['doppler', '\uD83D\uDE97 ' + __alloT('stem.wave.mode_doppler_label', 'Doppler')], ['spectrum', '\uD83D\uDCCA ' + __alloT('stem.wave.mode_spectrum_label', 'Spectrum')]].map(function (m) {
@@ -7095,41 +7516,8 @@ window.StemLab = window.StemLab || {
 
             ),
 
-            // ── Topic-accent hero band per wave mode ──
-            (function() {
-              var MODE_META = {
-                free:         { accent: '#0e7490', soft: 'rgba(14,116,144,0.10)', icon: '\uD83C\uDF0A', title: __alloT('stem.wave.hero_free_title', 'Free Wave \u2014 sine, square, triangle, sawtooth'),  hint: __alloT('stem.wave.hero_free_hint', 'Pure sine = single frequency; square / triangle / sawtooth are sine sums (Fourier 1822). Each waveform sounds different at the same pitch \u2014 timbre IS the harmonic content.') },
-                standing:     { accent: '#9333ea', soft: 'rgba(147,51,234,0.10)', icon: '\uD83C\uDFB8', title: __alloT('stem.wave.hero_standing_title', 'Standing \u2014 nodes + antinodes on a string'),     hint: __alloT('stem.wave.hero_standing_hint', 'Two waves traveling opposite directions interfere into a stationary pattern. Guitar / violin strings vibrate at fundamental + integer harmonics. Length, tension, density set the pitch.') },
-                ripple:       { accent: '#2563eb', soft: 'rgba(37,99,235,0.10)',  icon: '\uD83D\uDCA7', title: __alloT('stem.wave.hero_ripple_title', 'Ripple Tank \u2014 two sources, interference'),     hint: __alloT('stem.wave.hero_ripple_hint', 'Where crests meet crests \u2192 bright (constructive); crests meet troughs \u2192 dark (destructive). Young\u2019s 1801 double-slit experiment proved light is a wave; same physics here.') },
-                reflection:   { accent: '#b45309', soft: 'rgba(180,83,9,0.10)',   icon: '\uD83E\uDE9E', title: __alloT('stem.wave.hero_reflection_title', 'Reflection & Refraction \u2014 boundary & two media'), hint: __alloT('stem.wave.hero_reflection_hint', 'Fixed ends invert phase (\u2212180\u00B0); free ends keep phase upright. Lower reflectivity to watch energy R\u00B2 reflect while 1\u2212R\u00B2 transmits into Medium 2 with speed ratio v\u2082/v\u2081.') },
-                longitudinal: { accent: '#b45309', soft: 'rgba(217,119,6,0.10)',  icon: '\u2261',         title: __alloT('stem.wave.hero_longitudinal_title', 'Longitudinal \u2014 compression + rarefaction'),      hint: __alloT('stem.wave.hero_longitudinal_hint', 'Sound is longitudinal: air molecules push and pull along the direction of travel, not perpendicular. P-waves in earthquakes are longitudinal too \u2014 they arrive first, hence the P (primary).') },
-                doppler:      { accent: '#dc2626', soft: 'rgba(220,38,38,0.10)',  icon: '\uD83D\uDE97', title: __alloT('stem.wave.hero_doppler_title', 'Doppler & Mach Cone \u2014 moving siren & shock wave'), hint: __alloT('stem.wave.hero_doppler_hint', 'Source approaching = compressed wavelengths = higher pitch at O\u2082; receding = stretched wavelengths = lower pitch at O\u2081. Push v\u209B \u2265 1.0c to see a Mach sonic cone!') },
-                spectrum:     { accent: '#047857', soft: 'rgba(16,185,129,0.10)', icon: '\uD83D\uDCCA', title: __alloT('stem.wave.hero_spectrum_title', 'Spectrum \u2014 FFT decomposition'),                  hint: __alloT('stem.wave.hero_spectrum_hint', 'Any periodic signal = sum of sines (Fourier transform). Enable Wave 2 to see its independent spectral peak f\u2082 alongside Wave 1 harmonics.') }
-              };
-              var meta = MODE_META[waveMode] || MODE_META.free;
-              return React.createElement('div', {
-                'data-wave-hero': waveMode,
-                style: {
-                  margin: '0 0 12px',
-                  padding: '12px 14px',
-                  borderRadius: 8,
-                  background: isContrast ? '#000000' : (isDark ? '#1e293b' : ('linear-gradient(135deg, ' + meta.soft + ' 0%, #ffffff 100%)')),
-                  border: isContrast ? '2px solid #ffff00' : ('1px solid ' + meta.accent + '55'),
-                  borderLeft: isContrast ? '4px solid #ffff00' : ('4px solid ' + meta.accent),
-                  display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
-                }
-              },
-                React.createElement('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-                React.createElement('div', { style: { flex: 1, minWidth: 220 } },
-                  React.createElement('h3', { style: { color: isContrast ? '#ffff00' : (isDark ? '#f8fafc' : meta.accent), fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-                  React.createElement('p', { style: { margin: '3px 0 0', color: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155'), fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
-                )
-              );
-            })(),
-
             // Canvas
-
-            React.createElement("div", {
+            waveSurface(React.createElement("div", {
               'data-allo-fs-stage': 'true',
               ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); },
               className: "relative rounded-lg overflow-hidden border mb-3",
@@ -7344,7 +7732,56 @@ window.StemLab = window.StemLab || {
                 )
               )
 
-            ),
+            )),
+
+            // ── Topic-accent hero band per wave mode ──
+            (function() {
+              var MODE_META = {
+                free:         { accent: '#0e7490', soft: 'rgba(14,116,144,0.10)', icon: '\uD83C\uDF0A', title: __alloT('stem.wave.hero_free_title', 'Free Wave \u2014 sine, square, triangle, sawtooth'),  hint: __alloT('stem.wave.hero_free_hint', 'Pure sine = single frequency; square / triangle / sawtooth are sine sums (Fourier 1822). Each waveform sounds different at the same pitch \u2014 timbre IS the harmonic content.') },
+                standing:     { accent: '#9333ea', soft: 'rgba(147,51,234,0.10)', icon: '\uD83C\uDFB8', title: __alloT('stem.wave.hero_standing_title', 'Standing \u2014 nodes + antinodes on a string'),     hint: __alloT('stem.wave.hero_standing_hint', 'Two waves traveling opposite directions interfere into a stationary pattern. Guitar / violin strings vibrate at fundamental + integer harmonics. Length, tension, density set the pitch.') },
+                ripple:       { accent: '#2563eb', soft: 'rgba(37,99,235,0.10)',  icon: '\uD83D\uDCA7', title: __alloT('stem.wave.hero_ripple_title', 'Ripple Tank \u2014 two sources, interference'),     hint: __alloT('stem.wave.hero_ripple_hint', 'Where crests meet crests \u2192 bright (constructive); crests meet troughs \u2192 dark (destructive). Young\u2019s 1801 double-slit experiment proved light is a wave; same physics here.') },
+                reflection:   { accent: '#b45309', soft: 'rgba(180,83,9,0.10)',   icon: '\uD83E\uDE9E', title: __alloT('stem.wave.hero_reflection_title', 'Reflection & Refraction \u2014 boundary & two media'), hint: __alloT('stem.wave.hero_reflection_hint', 'Fixed ends invert phase (\u2212180\u00B0); free ends keep phase upright. Lower reflectivity to watch energy R\u00B2 reflect while 1\u2212R\u00B2 transmits into Medium 2 with speed ratio v\u2082/v\u2081.') },
+                longitudinal: { accent: '#b45309', soft: 'rgba(217,119,6,0.10)',  icon: '\u2261',         title: __alloT('stem.wave.hero_longitudinal_title', 'Longitudinal \u2014 compression + rarefaction'),      hint: __alloT('stem.wave.hero_longitudinal_hint', 'Sound is longitudinal: air molecules push and pull along the direction of travel, not perpendicular. P-waves in earthquakes are longitudinal too \u2014 they arrive first, hence the P (primary).') },
+                doppler:      { accent: '#dc2626', soft: 'rgba(220,38,38,0.10)',  icon: '\uD83D\uDE97', title: __alloT('stem.wave.hero_doppler_title', 'Doppler & Mach Cone \u2014 moving siren & shock wave'), hint: __alloT('stem.wave.hero_doppler_hint', 'Source approaching = compressed wavelengths = higher pitch at O\u2082; receding = stretched wavelengths = lower pitch at O\u2081. Push v\u209B \u2265 1.0c to see a Mach sonic cone!') },
+                spectrum:     { accent: '#047857', soft: 'rgba(16,185,129,0.10)', icon: '\uD83D\uDCCA', title: __alloT('stem.wave.hero_spectrum_title', 'Spectrum \u2014 FFT decomposition'),                  hint: __alloT('stem.wave.hero_spectrum_hint', 'Any periodic signal = sum of sines (Fourier transform). Enable Wave 2 to see its independent spectral peak f\u2082 alongside Wave 1 harmonics.') }
+              };
+              var meta = MODE_META[waveMode] || MODE_META.free;
+              return React.createElement('div', {
+                'data-wave-hero': waveMode,
+                style: {
+                  margin: '0 0 12px',
+                  padding: '12px 14px',
+                  borderRadius: 8,
+                  background: isContrast ? '#000000' : (isDark ? '#1e293b' : ('linear-gradient(135deg, ' + meta.soft + ' 0%, #ffffff 100%)')),
+                  border: isContrast ? '2px solid #ffff00' : ('1px solid ' + meta.accent + '55'),
+                  borderLeft: isContrast ? '4px solid #ffff00' : ('4px solid ' + meta.accent),
+                  display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+                }
+              },
+                React.createElement('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+                React.createElement('div', { style: { flex: 1, minWidth: 220 } },
+                  React.createElement('h3', { style: { color: isContrast ? '#ffff00' : (isDark ? '#f8fafc' : meta.accent), fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+                  React.createElement('p', { style: { margin: '3px 0 0', color: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155'), fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+                )
+              );
+            })(),
+
+              React.createElement("div", {
+                'data-wave-coach-banner': 'true',
+                className: "px-3 py-2 rounded-lg border border-cyan-200 bg-cyan-50 text-xs text-slate-800 flex flex-wrap items-center gap-2 justify-between"
+              },
+                React.createElement("p", { className: "m-0 font-semibold" },
+                  React.createElement("strong", { className: "text-cyan-800" }, '\uD83E\uDDED ' + __alloT('stem.wave.udl_coach_prefix', 'Coach (' + udlBand + '): ')),
+                  getWaveCoachTip()
+                ),
+                wsTab === 'explore' && React.createElement("button", {
+                  type: 'button',
+                  style: { minHeight: 44 },
+                  'aria-label': __alloT('stem.wave.aria_open_missions_shortcut', 'Switch to interactive Wave Engineering Missions'),
+                  onClick: function() { upd('workspaceTab', 'missions'); },
+                  className: "px-3 py-2 rounded-lg text-xs font-bold bg-amber-700 text-white hover:bg-amber-800 transition-colors motion-reduce:transition-none"
+                }, '\uD83C\uDFAF ' + __alloT('stem.wave.btn_open_missions', 'Try Wave Missions') + ' (' + completedMissionsCount + '/' + WAVE_MISSIONS.length + ')')
+              ),
 
             // Spectrum: the timbre note sits just under the canvas, off the bar plot.
             waveMode === 'spectrum' && React.createElement("div", {

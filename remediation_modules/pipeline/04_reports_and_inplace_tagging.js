@@ -2351,6 +2351,12 @@ tr { page-break-inside: avoid; }
     }
 
     const cautionItems = [];
+    for (const note of _fidNotes) {
+      if (!['linkDestination', 'tableAssociation', 'sourceCheckIncomplete'].includes(note?.kind)) continue;
+      const heading = note.kind === 'linkDestination' ? 'Check link destinations' :
+        note.kind === 'tableAssociation' ? 'Check table entries' : 'Recheck the original document';
+      cautionItems.push('<strong>' + heading + '.</strong> ' + _esc(String(note.msg || '').slice(0, 400)));
+    }
     const _lkR = (_covR && Array.isArray(_covR.lookalikeCorrections)) ? _covR.lookalikeCorrections : [];
     if (_lkR.length) {
       cautionItems.push('<strong>Corrected automatically, not confirmed by a person (' + _lkR.length + '):</strong> '
@@ -2799,6 +2805,7 @@ tr { page-break-inside: avoid; }
     }
     const { PDFDocument, PDFName, PDFString, PDFHexString, PDFNumber, StandardFonts } = window.PDFLib;
     const doc = await PDFDocument.load(originalPdfBytes, { updateMetadata: false });
+    const _sourceLinkActions = _alloPdfLinkActions.capture(doc, PDFName);
     const context = doc.context;
     const catalog = doc.catalog;
     try { _alloInlineContentsArrays(doc, PDFName); } catch (_) { _recordPipelineNonFatal('createTaggedPdf', 'inline_contents_arrays'); }
@@ -7154,7 +7161,9 @@ tr { page-break-inside: avoid; }
         // The old "respect source tagging" skip left every Word-tagged link untagged with no
         // /Contents (veraPDF 7.18.1-2, 7.18.5-1, 7.18.5-2). Always re-tag.
         const _lnkClean = (s) => String(s || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-        const _lnkKey = (u) => { let s = String(u || '').trim(); try { s = decodeURI(s); } catch (_) {} return s.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '').toLowerCase(); };
+        // Case, protocol, query, subdomain and path are significant. A PDF
+        // can store the annotations in a different order from its printed words.
+        const _lnkKey = u => _alloSourceRelationships.target(u) || String(u || '').trim();
         // normalized href -> the remediated HTML's anchor texts, in document order; the n-th PDF
         // link to an href takes the n-th anchor (the last one repeats).
         const _lnkHtml = new Map();
@@ -9007,13 +9016,14 @@ ${_pdfuaXmlLines}
       const _prunedStructElems = _alloPruneUnreachableStructElems(context, PDFName);
       if (_prunedStructElems > 0) warnLog('[createTaggedPdf] left out ' + _prunedStructElems + ' structure element(s) no tag tree reaches (superseded Stage-4 drafts)');
     } catch (_) {}
+    const _intendedLinkNames = _alloPdfLinkActions.captureNames(_sourceLinkActions, doc, PDFName, _pdfHasSignature);
     const _bytes = await doc.save({ useObjectStreams: false, addDefaultPage: false, updateFieldAppearances: !_fieldAppearancesDrawn });
     // ── Round-trip self-check (Tier A) ──
     // _pdfUa1Checks above walk the IN-MEMORY structures (before save). This RE-PARSES
     // the SAVED bytes and walks the result, to confirm the structure actually survived
     // serialization — catching the content-loss-at-save class (StructElems that
     // registered fine but vanished at save, the Approach-1 failure mode that a
-    // before-save check can't see). Advisory: it reports, never blocks the download.
+    // before-save check can't see). A failed check withholds verified delivery.
     let _roundTrip = { ok: null, checks: [], warnings: [] };
     let _tagTreeOrderReport = null;
     try {
@@ -9021,6 +9031,8 @@ ${_pdfuaXmlLines}
       const _rtCat = _rt.catalog;
       const _rtChecks = [];
       const _rtWarn = [];
+      const _savedLinks = _alloPdfLinkActions.compare(_sourceLinkActions, _intendedLinkNames, _rt, PDFName, _pdfHasSignature);
+      if (_savedLinks) _rtChecks.push(_savedLinks);
       let _rtHasStruct = false, _rtKLen = 0, _rtStructCount = 0;
       try {
         const _str = _rtCat.lookup(PDFName.of('StructTreeRoot')); // lookup() resolves the indirect ref (get() returns the raw PDFRef)

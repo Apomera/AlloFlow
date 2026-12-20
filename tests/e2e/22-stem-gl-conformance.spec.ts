@@ -62,6 +62,10 @@ import { GlHarness, looksBlank } from './helpers/stem_gl_harness';
 interface ToolEntry {
   id: string;
   file: string;
+  /** Name the view when a tool has more than one independently drawn scene. */
+  view?: string;
+  /** A hidden sibling may also own a live context. Match the visible lesson. */
+  canvas?: string;
   /** State needed to reach the 3D view. Empty = it renders by default. */
   state?: Record<string, unknown>;
   /** Tools that also mount 2D canvases; the battery always targets the GL one. */
@@ -163,7 +167,16 @@ const MANIFEST: ToolEntry[] = [
     id: 'heatLab',
     file: 'stem_lab/stem_tool_heatlab.js',
     preScripts: ['stem_lab/stem_lab_module.js'],
-    note: 'reaches 3D on a default mount; also mounts 4 2D canvases',
+    // With Conduction selected the tank has a context but a 0 x 0 layout box.
+    state: { _heatLab: { htTopic: 'convection3d', mode: 'convection' } },
+    layout: 'document', appStyles: true, canvas: '#htsec-convection3d canvas',
+  },
+  {
+    id: 'heatLab', view: 'conduction cutaway',
+    file: 'stem_lab/stem_tool_heatlab.js',
+    preScripts: ['stem_lab/stem_lab_module.js'],
+    state: { _heatLab: { htTopic: 'conduction', mode: 'conduction', showCutaway: true, raceOn: true } },
+    layout: 'document', appStyles: true, canvas: 'canvas[data-ht-cutaway]',
   },
   {
     id: 'treeLab',
@@ -183,7 +196,56 @@ const MANIFEST: ToolEntry[] = [
     // unstyled the absolute mount node filled #wrap and the "reactor" canvas was
     // 1280x18091, the whole document, instead of the 260px-tall view.
     layout: 'document', appStyles: true,
-    note: 'reactor core 3D on a default mount (section 20 of a long page); also mounts 2D charts',
+    canvas: 'canvas[data-ns-distance-model]',
+  },
+  {
+    id: 'nuclearLab', view: 'reactor',
+    file: 'stem_lab/stem_tool_nuclearlab.js',
+    preScripts: ['stem_lab/stem_lab_module.js'],
+    state: { _nuclearLab: { nkView: 'reactor' } },
+    layout: 'document', appStyles: true, canvas: '.nk-rx-core-view canvas',
+  },
+  {
+    id: 'worldBuilder', file: 'stem_lab/stem_tool_worldbuilder.js',
+    preScripts: ['stem_lab/stem_lab_module.js'],
+    layout: 'document', appStyles: true, canvas: 'canvas[data-wb-landscape]',
+  },
+  {
+    id: 'worldBuilder', view: 'castle', file: 'stem_lab/stem_tool_worldbuilder.js',
+    preScripts: ['stem_lab/stem_lab_module.js'],
+    state: { worldBuilder: { selectedWorld: 'fantasy', currentRoom: 'castle', roomsVisited: ['castle'], writingPower: 30 } },
+    layout: 'document', appStyles: true, canvas: 'canvas[data-wb-room-model]',
+  },
+  {
+    id: 'physics', file: 'stem_lab/stem_tool_physics.js',
+    preScripts: ['stem_lab/stem_lab_module.js'],
+    state: { physics: { flightStudyOpen: true, airResist: true } },
+    layout: 'document', appStyles: true, canvas: 'canvas[data-physics-flight-stage]',
+  },
+  {
+    id: 'dnaLab', file: 'stem_lab/stem_tool_dna.js',
+    preScripts: ['stem_lab/stem_lab_module.js'],
+    state: { dnaLab: { showHelix3d: true } },
+    layout: 'document', appStyles: true, canvas: 'canvas[data-dna-gl]',
+  },
+  {
+    id: 'titrationLab', file: 'stem_lab/stem_tool_titration.js',
+    preScripts: ['stem_lab/stem_lab_module.js'],
+    state: { titrationLab: { safetyChecked: true, labTab: 'titrate', presetId: 'sa_sb', volumeAdded: 24.9 } },
+    layout: 'document', appStyles: true, canvas: 'canvas[data-titration-experiment-gl]',
+  },
+  {
+    id: 'archStudio', file: 'stem_lab/stem_tool_archstudio.js',
+    preScripts: ['stem_lab/stem_lab_module.js'],
+    state: { archStudio: { blocks: [
+      { x: 0, y: 0, z: 0, shape: 'block', material: 'brick', color: '#b45309' },
+      { x: 0, y: 1, z: 0, shape: 'arch', material: 'marble', color: '#f1f5f9' },
+    ] } },
+    layout: 'document', appStyles: true, canvas: 'canvas[data-arch-gl]',
+  },
+  {
+    id: 'coasterLab', file: 'stem_lab/stem_tool_coasterlab.js',
+    layout: 'document', appStyles: true, canvas: '#clab-gl',
   },
   // Nutrient Body Map lives behind the hub; the glass figure builds on the
   // shared bay viewer once view=bodyMap is set (verified by mounting).
@@ -241,16 +303,7 @@ const MANIFEST: ToolEntry[] = [
 //   rocks           mounts ONE canvas on default that has no GL context, so
 //                   its 3D is a different surface than the landscape mode.
 
-// NOT in the manifest, and why:
-//
-// coasterLab — the tool is FINE. Driven from a raw chromium.launch() it mounts three
-//   canvases (one GL), renders its full UI and logs no errors. But under the
-//   Playwright runner its canvas never appears and every check times out. Same class
-//   of runner-vs-raw discrepancy as Galaxy's camera drag, and unisolated. Shipping it
-//   red would teach people to ignore this file, so it waits until the cause is known.
-//   It also has its own harness at C:\tmp\coasterlab-harness from another session.
-//
-// The other 23 WebGL tools reach their 3-D behind state (a mission phase, a tab, a
+// Other WebGL tools reach their 3-D behind state (a mission phase, a tab, a
 // started flag) rather than on a default mount. Each needs its gate discovered by
 // PROBING THE RUNNING TOOL — Moon Mission's turned out to be missionPhase 6 AND an
 // evaStarted flag, and I guessed it wrong twice from the source first. Several
@@ -308,7 +361,8 @@ const PROBES = `
 test.describe.configure({ timeout: 150_000, retries: 0 });
 
 for (const tool of MANIFEST) {
-  test.describe(`${tool.id} — WebGL conformance`, () => {
+  const label = tool.view ? `${tool.id} / ${tool.view}` : tool.id;
+  test.describe(`${label} — WebGL conformance`, () => {
     const harness = new GlHarness({
       toolFile: tool.file, toolId: tool.id, width: 1280, height: 820, probes: PROBES,
       preScripts: tool.preScripts, extraScripts: tool.extraScripts, layout: tool.layout,
@@ -325,6 +379,10 @@ for (const tool of MANIFEST) {
       if (!c) {
         const why = await page.evaluate(() => (window as any).__conformWhy());
         expect(c, `${tool.id}: no canvas carries a GL context the page created\n${JSON.stringify(why, null, 1)}`).not.toBeNull();
+      }
+      if (tool.canvas) {
+        const recorded = page.locator('[data-gl-under-test="1"]');
+        await expect(recorded.and(page.locator(tool.canvas)), `${label}: expected the visible 3D scene`).toBeVisible();
       }
       return c;
     };

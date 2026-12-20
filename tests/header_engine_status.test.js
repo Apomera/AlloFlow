@@ -116,6 +116,18 @@ describe('one engine control in both header layouts', () => {
     expect(openPopover()).not.toBeNull();
   });
 
+  it.each([true, false])('returns focus from a connection action on Escape (compact = %s)', collapsed => {
+    mount(ALL_LOCAL, collapsed);
+    const trigger = pill();
+    const action = openPopover().querySelector('button');
+    act(() => action.focus());
+    expect(document.activeElement).toBe(action);
+    act(() => action.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    expect(host.querySelector('[data-header-engine-popover]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('lists AI before voice on the face, and has a name for screen readers', () => {
     mount(ALL_LOCAL);
     const text = pill().textContent;

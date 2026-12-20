@@ -764,6 +764,7 @@
       const _srcTableGrids = [];
       let _srcTableGridCells = 0;
       const _srcLinkUrls = new Set();
+      const _srcLinkTargets = new Map();
       let _srcLinkAnnotTotal = 0; // every external Link annotation, for the log (civics: 6 annotations, 1 URL)
       // The URL alone only ever powered a warning ("12 may have been dropped").
       // Pairing it with the anchor text it covers turns that warning into something
@@ -809,6 +810,12 @@
               const _u = String(_a.url || _a.unsafeUrl || '').trim();
               if (!_u) continue; // internal destination (TOC/footnote/cross-reference) — the output owes it no <a href>
               _srcLinkUrls.add(_u);
+              // Keep destination evidence even when the rectangle has no readable
+              // text. Short labels are unsafe to insert, but their actions still matter.
+              if (_srcLinkTargets.size <= 4096) {
+                if (!_srcLinkTargets.has(_u)) _srcLinkTargets.set(_u, { url: _u, byPage: {} });
+                _srcLinkTargets.get(_u).byPage[p] = 1;
+              }
               _srcLinkAnnotTotal++;
               if (Array.isArray(_a.rect) && _a.rect.length === 4) _pageLinkAnnots.push({ url: _u, rect: _a.rect });
             }
@@ -938,8 +945,7 @@
                 _lastByUrl.set(_la.url, { ry0: _ry0, pair: _pair });
                 _srcLinkPairs.push(_pair);
               }
-              // Short anchors stay out (too ambiguous to place); a joined two-line anchor counts whole.
-              for (let _i = _srcLinkPairs.length - 1; _i >= 0; _i--) if (_srcLinkPairs[_i].page === p && _srcLinkPairs[_i].text.length < 8) _srcLinkPairs.splice(_i, 1);
+              // Keep short names for comparison. Only longer ones may be placed automatically below.
             } catch (_) { /* pairing is a bonus signal — never fail a page over it */ }
           }
           // Column-aware reading order (H-5 repair, 2026-07-01). _alloOrderTextItems detects a
@@ -1199,15 +1205,21 @@
           // create more links than the source actually carried.
           const _byPair = new Map();
           for (const _lp of _srcLinkPairs) {
+            if (_lp.text.length < 3) continue;
             const _k = _lp.text + String.fromCharCode(0) + _lp.url;
             if (!_byPair.has(_k)) { _byPair.set(_k, { text: _lp.text, url: _lp.url, occurrences: 0, byPage: {} }); _seen.add(_k); }
             _byPair.get(_k).occurrences++;
             // Per page, so a page-range run restores only the links printed on its pages (NCES 2026-10-28).
             _byPair.get(_k).byPage[_lp.page] = (_byPair.get(_k).byPage[_lp.page] || 0) + 1;
           }
-          window.__alloSourceLinks = [..._byPair.values()]
+          const _pairs = [..._byPair.values()];
+          window.__alloSourceLinks = _pairs.filter(pair => pair.text.length >= 8)
             .sort((a, b) => b.text.length - a.text.length)
             .slice(0, 500);
+          window.__alloSourceLinkTargets = {
+            destinations: [..._srcLinkTargets.values()], labels: _pairs.slice(0, 4096),
+            limited: _srcLinkTargets.size > 4096 || _pairs.length > 4096,
+          };
         }
       } catch (_) {}
       if (_srcLinkAnnotations > 0) { try { warnLog('[PDF Det] ' + _srcLinkAnnotations + ' distinct link destination(s) in the source (' + _srcLinkAnnotTotal + ' link annotation(s)) — the output is expected to carry them'); } catch (_) {} }

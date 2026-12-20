@@ -49,6 +49,21 @@ function snapshot(id, savedAt, count = 1) {
 }
 
 describe('Canvas workspace recovery helpers', () => {
+  it('keeps overlays on their saved copy and recovers just one page from a flat list', () => {
+    const start = anti.indexOf('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY');
+    const end = anti.indexOf('// END ALLO_ARTIFACT_INSTANCE_IDENTITY', start);
+    const { api, overlays } = new Function('window', anti.slice(start, end) +
+      '\nreturn { api: window.AlloArtifactIdentity, overlays: _alloCanvasAnnotations };')({});
+    const rows = api.normalizeArtifactInstanceIds([{ id: 'task', type: 'quiz' }, { id: 'task', type: 'quiz' }, { id: 'sheet', type: 'math' }]);
+    const [first, second, math] = rows.map(api.getArtifactResponseId);
+    const note = { author: 'student', text: 'my response' };
+    const work = { [first]: { annotations: [note] }, [second]: { annotations: [note, { author: 'teacher' }] } };
+    const byResource = { [first]: [], sheet: ['old worksheet'], gone: ['unrelated'] };
+    expect(overlays(rows, byResource, work, rows[0], ['old'])).toEqual({ [first]: [], [second]: [note], [math]: ['old worksheet'] });
+    expect(overlays(rows, null, {}, rows[1], ['old'])).toEqual({ [second]: ['old'] });
+    expect(overlays(rows, null, {}, null, ['orphan'])).toEqual({});
+    expect(byResource).toEqual({ [first]: [], sheet: ['old worksheet'], gone: ['unrelated'] });
+  });
   it('retains a complete resource pack beyond the old 50-item cache cap', () => {
     const full = snapshot('full', '2026-07-18T12:00:00.000Z', 60);
     const store = recovery.upsert(recovery.emptyStore(), full);
@@ -489,6 +504,49 @@ describe('Canvas full resource-pack recovery state', () => {
       localStorage.removeItem(legacyKey);
     }
   });
+
+  it('recovers student stations in this session, without keeping another project’s activity or changing the teacher library', () => {
+    const prior = recoveryHelpers.captureSelAuthoringState();
+    const local = { alloflow_sel_stations: 'teacher library', alloflow_sel_snapshots: 'teacher snapshots',
+      alloSelRecoveryTest: 'teacher journal', 'birdLab.lifeList.v1': 'teacher list', alloflow_student_artifacts: 'teacher work' };
+    const stale = ['alloflow_student_artifacts', 'alloflow_student_progress_summary', 'alloflow_sel_station_progress',
+      'alloflow_sel_streak', 'birdLab.lifeList.v1', 'roadReady.permitStats.v1', 'petsLab.state.v2', 'statsLab.state.v1'];
+    const student = { stations: [{ id: 'A' }], toolData: {
+      journal: { _lsKey: 'alloSelRecoveryTest', _lsValue: { note: 'Garden' } }
+    }, snapshots: [{ text: 'Garden' }] };
+    const keys = ['StudentArtifacts', 'StudentProgressSummary', 'SelProgress', 'SelEngagement', 'BirdLab', 'RoadReady',
+      'PetsLab', 'StatsLab', 'WeldLab', 'OpticsLab', 'RenewablesLab', 'FirstResponse', 'ThrowLab', 'PlayLab', 'AssessmentLiteracy'];
+    const original = keys.map(k => window['__alloflow' + k]);
+    const events = [];
+    const onChange = event => events.push([event.type, window.__alloflowStudentArtifacts]);
+    window.addEventListener('alloflow-student-artifacts-restored', onChange);
+    try {
+      for (const [key, value] of Object.entries(local)) localStorage.setItem(key, value);
+      for (const key of stale) sessionStorage.setItem(key, 'Trees');
+      sessionStorage.setItem('unrelated-test', 'unchanged');
+      for (const key of keys) window['__alloflow' + key] = { note: 'Trees' };
+      recoveryHelpers.applySelAuthoringState(student, true);
+      expect(recoveryHelpers.captureSelAuthoringState()).toEqual(student);
+      expect(JSON.parse(sessionStorage.getItem('alloSelRecoveryTest'))).toEqual({ note: 'Garden' });
+      expect(JSON.parse(sessionStorage.getItem('alloflow_sel_stations'))).toEqual(student.stations);
+      expect(JSON.parse(sessionStorage.getItem('alloflow_sel_snapshots'))).toEqual(student.snapshots);
+      for (const key of stale) expect(sessionStorage.getItem(key), key).toBeNull();
+      for (const key of keys) expect(JSON.stringify(window['__alloflow' + key]), key).not.toContain('Trees');
+      expect(window.__alloflowStudentProgressSummary).toBeNull();
+      expect(window.__alloflowPetsLab).toEqual({ _replace: true });
+      expect(events).toEqual([['alloflow-student-artifacts-restored', []]]);
+      recoveryHelpers.applySelAuthoringState(null, true);
+      expect(sessionStorage.getItem('alloSelRecoveryTest')).toBeNull();
+      expect(sessionStorage.getItem('unrelated-test')).toBe('unchanged');
+      for (const [key, value] of Object.entries(local)) expect(localStorage.getItem(key), key).toBe(value);
+    } finally {
+      window.removeEventListener('alloflow-student-artifacts-restored', onChange);
+      for (const key of Object.keys(local)) localStorage.removeItem(key);
+      for (const key of [...stale, ...Object.keys(local), 'unrelated-test']) sessionStorage.removeItem(key);
+      keys.forEach((key, index) => { window['__alloflow' + key] = original[index]; });
+      recoveryHelpers.applySelAuthoringState(prior);
+    }
+  });
 });
 
 describe('Canvas workspace recovery integration contracts', () => {
@@ -547,8 +605,25 @@ describe('Canvas workspace recovery integration contracts', () => {
     expect(recoveryGateHeader).toContain('bg-slate-950');
   });
 
-  it.skip('OPEN QUESTION (2026-07-20, for the LaunchPad-extraction owner): the old landing predicate hard-blocked the launch pad on Canvas until canvasRecoveryDecisionMade — the inlined gates dropped that term. The recovery dialog still overlays at z-[13000], but the launch pad now MOUNTS behind it before a decision. If the hard gate was intentional, restore `(!isCanvas || canvasRecoveryDecisionMade)` in both inline gates and unskip.', () => {
-    expect(anti).toMatch(/isAppReady && !hasSelectedMode && \(!isCanvas \|\| canvasRecoveryDecisionMade\)/);
+  it('waits for recovery before mounting the Canvas launcher and opens directly outside Canvas', () => {
+    // The host sets the initial decision according to its environment. Exercise
+    // that initializer and the current render condition together.
+    const init = anti.match(/const \[canvasRecoveryDecisionMade, setCanvasRecoveryDecisionMade\] = useState\((.+)\);/);
+    const gate = anti.match(/\{([^{}]+?)&&\s*React\.createElement\(window\.AlloModules\.LaunchPadView,/);
+    expect(init).toBeTruthy();
+    expect(gate).toBeTruthy();
+    const launches = new Function('isCanvas', 'decision', 'shellDeepLinkTool', 'hasSelectedMode', `
+      const window = { AlloModules: { LaunchPadView: true } };
+      const isCommunityCatalogOpen = false, catalogDeepLinkActive = false, isAppReady = true;
+      const lessonDeepLinkActive = false, lessonFileHandoffActive = false, runTour = false;
+      const canvasRecoveryDecisionMade = decision ?? (${init[1]})();
+      return Boolean(${gate[1]});
+    `);
+    expect(launches(true)).toBe(false);
+    expect(launches(false)).toBe(true);
+    expect(launches(true, true)).toBe(true);
+    expect(launches(true, true, 'math')).toBe(false);
+    expect(launches(true, true, null, true)).toBe(false);
   });
 
   it('offers an accessible decision flow and protects live student entry', () => {
@@ -600,10 +675,21 @@ describe('Canvas workspace recovery integration contracts', () => {
     // startFreshCanvasWorkspace stayed in the host; the restore body is in the module, so end at its next top-level handler.
     const restoreEnd = anti.indexOf('\nconst ', restoreStart + 1);
     const restore = anti.slice(restoreStart, restoreEnd);
-    expect(restore.indexOf('const projectState = workspace.projectState || {}')).toBeLessThan(
-      restore.indexOf('setStudentProjectSettings(_alloNormalizeStudentProjectSettings(projectState.studentProjectSettings))')
-    );
-    expect(restore).toContain('_alloApplyCanvasSelAuthoringState(workspace.selAuthoringState)');
+    const state = restore.indexOf('const projectState = workspace.projectState || {}');
+    const normalized = restore.indexOf('const projectSettings = _alloNormalizeStudentProjectSettings(projectState.studentProjectSettings)');
+    expect(state).toBeGreaterThanOrEqual(0);
+    expect(normalized).toBeGreaterThan(state);
+    expect(restore.indexOf('setStudentProjectSettings(projectSettings)')).toBeGreaterThan(normalized);
+    expect(restore.indexOf('setStudentNickname(projectSettings.nickname)')).toBeGreaterThan(normalized);
+    expect(restore).toContain('resetCanvasWorkspaceSettings({ restoring: true })');
+    expect(restore).toContain('_alloApplyCanvasSelAuthoringState(workspace.selAuthoringState, resetActivity)');
+    const decision = restore.slice(restore.indexOf('const importedStudent = '), normalized);
+    const learner = new Function('projectState', 'isTeacherMode', 'isStudentLinkMode', 'importedStudentProjectRef',
+      decision + '\nreturn importedStudent;');
+    expect(learner({}, false, true, { current: false })).toBe(true);
+    expect(learner({}, false, false, { current: true })).toBe(true);
+    expect(learner({}, true, true, { current: false })).toBe(false);
+    expect(learner({ importedStudent: true }, true, false, { current: false })).toBe(true);
   });
 
 
@@ -684,7 +770,8 @@ describe('Canvas workspace recovery integration contracts', () => {
     expect(reset).toContain("setSourceCustomInstructions('')");
     expect(reset).toContain("setResourceCount('Auto')");
     expect(reset).toContain('setStudentProjectSettings(_alloCreateDefaultStudentProjectSettings())');
-    expect(reset).toContain('_alloApplyCanvasSelAuthoringState(null)');
+    expect(reset).toContain('if (!restoring) _alloApplyCanvasSelAuthoringState(null, learnerSession)');
+    expect(anti).toContain('resetCanvasWorkspaceSettings({ learnerSession: leavingLearnerFile })');
   });
 
   it('physically removes migrated legacy history and suppresses learner storage in live entry', () => {

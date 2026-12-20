@@ -2,7 +2,9 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 const source = fs.readFileSync('doc_pipeline_source.jsx', 'utf8');
-const begin = source.indexOf('        const formState = doc => {');
+// The accessible-name reader is shared with link preservation. Include it in
+// the extracted closure so these checks exercise the actual native DOM paths.
+const begin = source.indexOf('        const nameReader = doc => {');
 const end = source.indexOf('        const af = formState(before)', begin);
 if (begin < 0 || end < 0) throw Error('Missing form-state boundaries');
 const norm = s => String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim();

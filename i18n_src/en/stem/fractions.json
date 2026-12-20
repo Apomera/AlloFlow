@@ -1672,6 +1672,18 @@
     "frv_conv_aria": "A bar cut into {d} equal parts per whole with {n} shaded, above a number line marked in tenths. The bar ends at {dec}.",
     "frv_identify_title": "Count the shaded parts",
     "frv_identify_wait": "Check your answer to see the numbers.",
-    "frv_compare_readouts_wait": "Decimal and percent show after you answer."
+    "frv_compare_readouts_wait": "Decimal and percent show after you answer.",
+    "study_tap": "Tap a piece or use the strip below to change the share.",
+    "study_count": "How many equal parts are filled?",
+    "study_split": "Split each",
+    "study_cake": "3D cake",
+    "study_bar": "3D bar",
+    "study_views": "Fraction views",
+    "study_flat": "Diagram",
+    "study_tracks": "3D strips",
+    "study_rear": "Back",
+    "study_front": "Front",
+    "study_compare": "Fraction comparisons",
+    "study_start": "Quick start and guide"
   }
 }

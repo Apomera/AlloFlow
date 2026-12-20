@@ -13,7 +13,7 @@ const compiled = transformSync(builderSource, { loader: 'jsx', target: 'es2020',
 const browserModule = process.env.ALLOFLOW_BUILDER_TEST_USE_BUILT === '1' ? fs.readFileSync(path.join(root, 'view_export_preview_module.js'), 'utf8') : '(function(){const React=window.React;const {useState,useEffect,useRef,useMemo,useCallback,useContext,Fragment}=React;const warnLog=console.warn.bind(console),debugLog=()=>{};const Download=()=>null,ImageIcon=()=>null,RefreshCw=()=>null,X=()=>null;' + compiled +
   ';window.AlloModules=window.AlloModules||{};window.AlloModules.ExportPreviewView=ExportPreviewView;window.AlloModules.ExportPreviewHelpers={updateExportPreview};})();';
 
-async function mount(page: Page, sourceMode: 'history' | 'remediation' = 'history') {
+async function mount(page: Page, sourceMode: 'history' | 'remediation' = 'history', withNotice = false) {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => route.request().url() === 'https://builder-responsive.test/'
@@ -29,7 +29,7 @@ async function mount(page: Page, sourceMode: 'history' | 'remediation' = 'histor
   ]) await page.addScriptTag({ path: path.join(root, file) });
   // Compile the actual current source in memory. This test never generates or syncs production bundles.
   await page.addScriptTag({ content: browserModule });
-  await page.evaluate(({ names, sourceMode }) => {
+  await page.evaluate(({ names, sourceMode, withNotice }) => {
     const w = window as any, noop = () => {};
     const props: any = Object.fromEntries(names.map((name: string) => [name,
       /^(set|handle|apply|delete|save|run|toggle|update|process|propose|generate|audit|open|on|_ensure)/.test(name) ? noop : undefined]));
@@ -44,8 +44,12 @@ async function mount(page: Page, sourceMode: 'history' | 'remediation' = 'histor
       t: (key: string) => ({ 'a11y.close_doc_builder': 'Close Document Builder', 'a11y.toggle_theme': 'Toggle color theme' } as any)[key] || '',
       getSkippedResources: () => [], getExportPreviewHTML: () => html, exportPreviewRef: { current: null },
       setShowExportPreview: (value: boolean) => { if (!value) w.__builderCloseRequests++; },
-      executeExportFromPreview: async () => false, addToast: noop,
+      executeExportFromPreview: async () => { w.__builderExports = (w.__builderExports || 0) + 1; return false; }, addToast: noop,
     });
+    if (withNotice) {
+      props.history = [{ id: 'analysis', type: 'analysis' }];
+      props.exportConfig.includeAnalysis = false;
+    }
     props.updateExportPreview = () => w.AlloModules.ExportPreviewHelpers.updateExportPreview({
       exportPreviewRef: props.exportPreviewRef, _exportPreviewErrorRef: { current: null },
       _builderRecoverySaveTimerRef: { current: null }, getExportPreviewHTML: () => html, t: props.t,
@@ -54,7 +58,7 @@ async function mount(page: Page, sourceMode: 'history' | 'remediation' = 'histor
     w.__builderCloseRequests = 0; w.builderProps = props;
     document.getElementById('opener')?.focus();
     w.ReactDOM.createRoot(document.getElementById('root')).render(w.React.createElement(w.AlloModules.ExportPreviewView, props));
-  }, { names: propNames, sourceMode });
+  }, { names: propNames, sourceMode, withNotice });
   await expect(page.locator('#document-builder-title')).toBeAttached();
   await page.evaluate(() => (window as any).builderProps.updateExportPreview());
   await page.waitForFunction(() => (window as any).builderProps.exportPreviewRef.current?.contentDocument?.designMode === 'on');
@@ -97,6 +101,213 @@ for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [390, 844]
     expect(errors).toEqual([]);
   });
 }
+
+test('counts the document once at each zoom without counting viewport space or margins', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errors = await mount(page);
+  const zoom = page.locator('#builder-zoom-buttons input[type=range]');
+  const summary = page.locator('.builder-page-summary');
+  await zoom.press('Home');
+  await expect(zoom).toHaveValue('50');
+  await expect(summary).toHaveText('Page 1 of 1');
+  await zoom.press('End');
+  await expect(zoom).toHaveValue('200');
+  await expect(summary).toHaveText('Page 1 of 1');
+
+  // The same block spans two pages on desktop and reflows to three on a phone.
+  await page.frameLocator('#document-builder-preview').locator('main').evaluate(node => {
+    const style = node.ownerDocument.createElement('style');
+    style.textContent = 'main { height: 14in; } @media(max-width: 500px) { main { height: 25in; } }';
+    node.ownerDocument.head.appendChild(style);
+  });
+  // Late content must refresh the count without scrolling, typing or zooming.
+  await expect(summary).toHaveText('Page 1 of 2');
+  await zoom.press('Home');
+  await expect(zoom).toHaveValue('50');
+  await expect(summary).toHaveText('Page 1 of 2');
+  await zoom.press('End');
+  await expect(zoom).toHaveValue('200');
+  await expect(summary).toHaveText('Page 1 of 2');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('[data-builder-status-toggle]')).toContainText('Page 1 of 3');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(summary).toHaveText('Page 1 of 2');
+  expect(errors).toEqual([]);
+});
+
+test.describe('Compact document controls', () => {
+  test.use({ hasTouch: true });
+  for (const [width, height] of [[320, 568], [390, 844], [480, 320], [568, 320], [667, 375], [844, 390]]) {
+    test('keeps a page visible with excluded resources at ' + width + 'x' + height, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const errors = await mount(page, 'history', true);
+      await expect(page.locator('[data-builder-left-out-include]')).toBeInViewport();
+      await expect(page.locator('[data-builder-left-out-dismiss]')).toBeInViewport();
+      const initial = await geometry(page);
+      expect(initial.visibleHeight).toBeGreaterThanOrEqual(height * (height > 700 ? 0.58 : height < 350 ? 0.38 : 0.4));
+      expect(initial.frame.width).toBeGreaterThanOrEqual(width * 0.9);
+      expect(initial.documentWidth).toBeLessThanOrEqual(width);
+      for (const action of ['Document settings', 'Help', 'Close Document Builder', 'Find a tool', 'Undo', 'Redo']) {
+        await expect(page.getByRole('button', { name: action, exact: true })).toBeInViewport();
+      }
+      await expect(page.getByRole('tab', { name: 'Home', exact: true })).toBeInViewport({ ratio: 0.95 });
+
+      const status = page.locator('[data-builder-status-toggle]');
+      await expect(status).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('[data-builder-save-status]')).toBeInViewport();
+      await expect(page.getByRole('combobox', { name: 'Preview zoom mode' })).toBeInViewport({ ratio: 0.95 });
+      await status.tap();
+      await expect(page.locator('[aria-controls="builder-word-count-panel"]')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Zoom in', exact: true })).toBeInViewport({ ratio: 0.95 });
+      await status.tap();
+      const zoom = page.getByRole('combobox', { name: 'Preview zoom mode' });
+      await zoom.selectOption('custom');
+      await expect(status).toHaveAttribute('aria-expanded', 'true');
+      await page.getByRole('button', { name: 'Zoom in', exact: true }).press('Escape');
+      await expect(status).toBeFocused();
+      await expect(status).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('#builder-zoom-buttons')).not.toBeVisible();
+      expect(await page.evaluate(() => (window as any).__builderCloseRequests)).toBe(0);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('keeps controls outlined and the page visible in high contrast and large text', async ({ page }) => {
+    await page.setViewportSize({ width: 480, height: 320 });
+    const errors = await mount(page, 'history', true);
+    await page.evaluate(() => {
+      document.documentElement.classList.add('theme-contrast');
+      document.documentElement.style.fontSize = '18px';
+    });
+    // The shell can finish loading the shared dialog styles after the editor opens.
+    await page.addStyleTag({
+      content: '[class*="fixed"][class*="inset-0"] > div { max-width:calc(100vw - 16px) !important; }'
+    });
+    await expect(page.locator('.builder-dialog')).toHaveCSS('width', '480px');
+    const find = page.getByRole('button', { name: 'Find a tool', exact: true });
+    await expect(find).toHaveCSS('border-top-width', '2px');
+    await expect(find).toBeInViewport({ ratio: 0.95 });
+    expect((await find.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await geometry(page)).visibleHeight).toBeGreaterThanOrEqual(320 * 0.38);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(page.locator('.builder-dialog')).toHaveCSS('width', '320px');
+    await expect(page.locator('[data-builder-left-out-dismiss]')).toBeInViewport();
+    await expect(page.locator('[data-builder-status-toggle]')).toBeInViewport();
+    expect((await geometry(page)).visibleHeight).toBeGreaterThanOrEqual(568 * 0.45);
+    expect(errors).toEqual([]);
+  });
+
+  test('follows the visible ribbon direction when navigating right to left', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const errors = await mount(page);
+    await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+    const home = page.getByRole('tab', { name: 'Home', exact: true });
+    await home.press('ArrowLeft');
+    const insert = page.getByRole('tab', { name: 'Insert', exact: true });
+    await expect(insert).toBeFocused();
+    await insert.press('ArrowRight');
+    await expect(home).toBeFocused();
+    await home.press('ArrowRight');
+    const last = page.getByRole('tab', { name: /Expert Workbench/ });
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport();
+    expect(errors).toEqual([]);
+  });
+
+  for (const dir of ['ltr', 'rtl']) {
+    test(`reveals the selected tab in a narrow ${dir} ribbon`, async ({ page }) => {
+      await page.setViewportSize({ width: 480, height: 320 });
+      const errors = await mount(page);
+      await page.evaluate(dir => { document.documentElement.dir = dir; }, dir);
+      // A short landscape screen with large text can leave just 63px for the tab list.
+      await page.addStyleTag({ content: '.builder-ribbon-tabs [role="tablist"] { max-width:63px; }' });
+      const list = page.locator('.builder-ribbon-tabs [role="tablist"]');
+      const step = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+      await page.locator('#builder-ribbon-tab-home').focus();
+      for (const [key, id] of [[step, 'insert'], [step, 'layout'], [step, 'review'], [step, 'view'], ['End', 'expert'], ['Home', 'home']]) {
+        await page.keyboard.press(key);
+        const tab = page.locator('#builder-ribbon-tab-' + id);
+        await expect(tab).toBeFocused();
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
+        const available = (await list.boundingBox())!.width;
+        const width = (await tab.boundingBox())!.width;
+        await expect(tab).toBeInViewport({ ratio: 0.95 * Math.min(1, available / width) });
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const [scenario, description] of [
+    ['ready', 'honors one early export click when tools finish loading'],
+    ['replace', 'cancels a waiting export if the preview is replaced'],
+    ['retry', 'lets the user retry after export tools fail to load'],
+    ['escape', 'Escape during a pending export closes just the menu'],
+    ['primary', 'keeps keyboard focus on Export while the header action is busy'],
+  ]) {
+    test(description, async ({ page }) => {
+      await page.setViewportSize({ width: scenario === 'primary' ? 1366 : 390, height: 844 });
+      const errors = await mount(page);
+      await page.evaluate(() => {
+        const w = window as any;
+        delete w.AlloModules.ExportHandlers;
+        w.__alloPromoteModule = (name: string) => { w.__requestedModule = name; };
+        w.__alloEnsureLazyModule = (name: string, start: () => void, key: string) => new Promise<void>((resolve, reject) => {
+          start();
+          w.__failLoading = () => reject(new Error('Test loading failure'));
+          w.__finishLoading = () => { w.AlloModules[name] = true; w.AlloModules[key] = {}; resolve(); };
+        });
+      });
+      const trigger = page.locator('#builder-export-menu > summary');
+      if (scenario !== 'primary') await trigger.click();
+      const action = page.locator(scenario === 'primary' ? '[data-builder-export-primary]' : '.builder-export-panel [data-help-key="doc_builder_export_action"]');
+      if (scenario === 'escape' || scenario === 'primary') await action.press('Enter');
+      else await action.click();
+      await expect(action).toBeDisabled();
+      await expect(action).toHaveAttribute('aria-busy', 'true');
+      await expect(trigger).toBeFocused();
+      if (scenario === 'escape') {
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.builder-export-panel')).toBeHidden();
+        await expect(trigger).toBeFocused();
+        expect(await page.evaluate(() => (window as any).__builderCloseRequests)).toBe(0);
+      }
+      expect(await page.evaluate(() => (window as any).__requestedModule)).toBe('ExportHandlersModule');
+      expect(await page.evaluate(() => (window as any).__builderExports || 0)).toBe(0);
+      if (scenario === 'replace') await page.evaluate(() => (window as any).builderProps.updateExportPreview());
+      if (scenario === 'retry') {
+        await page.evaluate(() => (window as any).__failLoading());
+        await expect(action).toBeEnabled();
+        expect(await page.evaluate(() => (window as any).__builderExports || 0)).toBe(0);
+        await action.click();
+        await expect(action).toBeDisabled();
+      }
+      await page.evaluate(() => (window as any).__finishLoading());
+      await expect(action).toBeEnabled();
+      expect(await page.evaluate(() => (window as any).__builderExports || 0)).toBe(scenario === 'replace' ? 0 : 1);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('reinitializes editing after the preview replaces its loading document', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const errors = await mount(page);
+    const heading = page.frameLocator('#document-builder-preview').getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText('Classroom handout');
+    await page.evaluate(() => (window as any).builderProps.updateExportPreview());
+    await heading.click();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' revised');
+    await expect(page.locator('#builder-current-document-title')).toHaveText('Classroom handout revised');
+    await expect(page.locator('[data-builder-save-status]')).not.toHaveText('No local changes yet');
+    await page.locator('[data-builder-status-toggle]').tap();
+    await page.locator('[aria-controls="builder-word-count-panel"]').tap();
+    await expect(page.locator('#builder-word-count-panel')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[aria-controls="builder-word-count-panel"]')).toBeFocused();
+    await expect(heading).toHaveText('Classroom handout revised');
+    expect(errors).toEqual([]);
+  });
+});
 
 test('mobile settings are reachable, Escape restores focus, and toggling preserves live edits', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -230,7 +441,8 @@ test('remediation settings omit History assembly options while retaining the edi
   await page.getByRole('button', { name: 'Document settings', exact: true }).click();
   const settings = page.getByRole('region', { name: 'Document settings', exact: true });
   await expect(settings).toBeVisible();
-  await expect(page.getByRole('radiogroup', { name: 'Export format' })).toBeVisible();
+  await expect(settings.getByRole('radiogroup', { name: 'Export format' })).toBeVisible();
+  await expect(page.locator('[data-builder-format-switch="header"]')).toBeVisible();
   await expect(settings.getByText('Include Resources', { exact: true })).toHaveCount(0);
   await expect(settings.getByText('Presets', { exact: true })).toHaveCount(0);
   await expect(settings.getByRole('radio', { name: /Worksheet/ })).toHaveCount(0);
@@ -293,15 +505,16 @@ test('compact formatting restores the selection after visiting settings', async 
   expect(errors).toEqual([]);
 });
 
-for (const width of [1440, 390]) {
-  test('Export keeps all formats reachable and nested Escape contained at ' + width, async ({ page }, testInfo) => {
+for (const width of [1440, 1024, 390]) {
+  test('Export shows all formats directly and one Escape returns to the menu button at ' + width, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     const errors = await mount(page);
     await page.locator('#builder-export-menu > summary').click();
     const panel = page.getByRole('region', { name: 'Export document', exact: true });
     await expect(panel.getByRole('button', { name: 'Print / Save as PDF', exact: true })).toBeVisible();
-    const more = panel.locator('summary', { hasText: 'More export formats' });
-    await more.click();
+    await expect(panel.locator('summary', { hasText: 'More export formats' })).toHaveCount(0);
+    const placement = width < 1024 ? 'menu' : 'header';
+    await expect(page.locator(`[data-builder-format-switch="${placement}"]`)).toBeVisible();
     const formats = panel.getByRole('group', { name: 'Additional export formats' });
     await expect(formats.getByRole('button', { name: 'Accessible Word (.docx)', exact: true })).toBeVisible();
     expect(await formats.getByRole('button').count()).toBeGreaterThan(5);
@@ -309,9 +522,13 @@ for (const width of [1440, 390]) {
     expect(box!.x).toBeGreaterThanOrEqual(0); expect(box!.x + box!.width).toBeLessThanOrEqual(width);
     expect(box!.y + box!.height).toBeLessThanOrEqual(900);
     await page.screenshot({ path: testInfo.outputPath('export-menu.png') });
-    await formats.getByRole('button').first().focus(); await page.keyboard.press('Escape');
-    await expect(more).toBeFocused(); await expect(formats).not.toBeVisible();
-    await page.keyboard.press('Escape'); await expect(panel).not.toBeVisible();
+    const lastFormat = formats.getByRole('button').last();
+    await lastFormat.scrollIntoViewIfNeeded();
+    await expect(lastFormat).toBeInViewport();
+    await formats.getByRole('button').first().focus();
+    await page.keyboard.press('Escape');
+    await expect(formats).not.toBeVisible();
+    await expect(panel).not.toBeVisible();
     await expect(page.locator('#builder-export-menu > summary')).toBeFocused();
     expect(await page.evaluate(() => (window as any).__builderCloseRequests)).toBe(0);
     expect(errors).toEqual([]);

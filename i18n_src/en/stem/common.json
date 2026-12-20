@@ -9,6 +9,18 @@
     "enter_volume": "Enter volume...",
     "back_to_tools": "Back to tools",
     "exit_fullscreen": "Exit fullscreen (Esc)",
-    "fullscreen": "Fullscreen"
+    "fullscreen": "Fullscreen",
+    "study_reset": "Reset view",
+    "study_retry": "Retry 3D",
+    "study_keys": "Drag or use arrow keys to rotate. Plus and minus zoom. Home resets the view.",
+    "study_3d": "3D view",
+    "study_controls": "View controls",
+    "study_left": "Turn left",
+    "study_right": "Turn right",
+    "study_up": "Tilt up",
+    "study_down": "Tilt down",
+    "study_minus": "Zoom out",
+    "study_plus": "Zoom in",
+    "study_loading": "Loading 3D…"
   }
 }

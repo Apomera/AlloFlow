@@ -23,6 +23,7 @@ function make({ ready = false, pureReady = true, phaseReady = true, textReady = 
   resetLoader();
   const env = {
     window: { AlloModules: {} }, inputText: 'Current source', history: [resource('A'), resource('B')], generatedContent: null,
+    bootHistoryHydrationRef: { current: null },
     activeView: 'input', activeSidebarTab: 'history', workspacePane: 'history', isTeacherMode: true, isParentMode: false,
     isIndependentMode: false, activeSessionCode: '', activeSessionAppId: 'app-A', marker: 'original',
     useRef: value => hooks[index++] ||= { current: value },
@@ -51,6 +52,49 @@ function make({ ready = false, pureReady = true, phaseReady = true, textReady = 
 }
 
 describe('History resource opening', () => {
+  it.each([false, true])('opens the decoded copy even if startup has already replaced history (%s)', async upgraded => {
+    const f = make();
+    const data = { mode: 'list', items: [{ text: 'My latest prompt' }] };
+    const item = { id: 'A', _artifactInstanceId: 'artifact-original', type: 'sentence-frames', data: JSON.stringify(data) };
+    const sibling = { ...item, _artifactInstanceId: 'artifact-duplicate', data: '{"mode":"list","items":[]}' };
+    const previous = [sibling, item];
+    f.env.history = previous;
+    f.render();
+    const pending = f.open(item);
+    expect(f.env._alloAwaitModules.mock.calls[0][0]).toContainEqual(['FirestoreSync', 'FirestoreSync']);
+    expect(f.dispatch).not.toHaveBeenCalled();
+    f.env.window.hydrateHistory = rows => rows.map(row => ({ ...row, data: JSON.parse(row.data) }));
+    const current = f.env.window.hydrateHistory(previous);
+    if (upgraded) {
+      f.env.bootHistoryHydrationRef.current = { previous, current };
+      f.env.history = current;
+      f.render();
+    }
+    f.load(); await pending;
+    expect(f.dispatch).toHaveBeenCalledOnce();
+    expect(f.dispatch.mock.calls[0][0]).toEqual({ ...item, data });
+    if (upgraded) expect(f.dispatch.mock.calls[0][0]).toBe(current[1]);
+  });
+  it('keeps a literal reading that looks like JSON intact without waiting for a decoder', async () => {
+    const f = make(), item = { ...resource('A'), data: '[1, 2]', dataEncoding: 'text/v1' };
+    const pending = f.open(item);
+    expect(f.env._alloAwaitModules.mock.calls[0][0]).not.toContainEqual(['FirestoreSync', 'FirestoreSync']);
+    f.load(); await pending;
+    expect(f.dispatch.mock.calls[0][0]).toBe(item);
+  });
+  it('does not open an encoded item deleted during startup', async () => {
+    const f = make();
+    const item = { id: 'A', type: 'sentence-frames', data: '{"mode":"list"}' };
+    const previous = [item];
+    f.env.history = previous;
+    f.render();
+    const pending = f.open(item);
+    f.env.bootHistoryHydrationRef.current = { previous, current: [{ ...item, data: { mode: 'list' } }] };
+    f.env.history = [];
+    f.render(); f.load();
+    expect(await pending).toBe(false);
+    expect(f.dispatch).not.toHaveBeenCalled();
+  });
   it('waits for the real module and preserves the exact saved payload and options', async () => {
     const f = make(), item = resource('A'), options = { suppressLiveFollow: true }, pending = f.open(item, options);
     expect(f.env._alloAwaitModules).toHaveBeenCalledWith([['MiscHandlersModule', 'MiscHandlers'], ['PureHelpersModule', 'PureHelpers'], ['PhaseNHelpersModule', 'PhaseNHelpers'], ['TextUtilityHelpersModule', 'TextUtilityHelpers']], 'saved resource');

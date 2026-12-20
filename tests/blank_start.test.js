@@ -154,6 +154,20 @@ describe('delivery: an unfilled blank never reaches students', () => {
 
 describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
   const useCallback = fn => fn;
+  const defaultTitle = new Function('t', sliceBlock(ANTI, 'const getDefaultTitle = (type, resource)') + '\nreturn getDefaultTitle;');
+  it.each(BLANK_TYPES)('names a blank %s even before the translation catalog loads', type => {
+    expect(defaultTitle(() => undefined)(type)).toMatch(/\S/);
+    expect(defaultTitle(() => 'Translated name')(type)).toBe('Translated name');
+  });
+
+  it('uses the actual title in a cold-start Writing Supports notification', async () => {
+    const addToast = vi.fn();
+    const t = () => undefined;
+    const f = fixture({ addToast, t, getDefaultTitle: defaultTitle(t) });
+    expect(await generate('sentence-frames', f, BLANK)).toBeNull();
+    expect(addToast).toHaveBeenCalledWith('Blank Writing Supports created. Fill it in before sharing.', 'success');
+  });
+
   function conceptSortHandlers(start) {
     let data = start;
     const csUpdateData = mutator => { data = mutator(data); return true; };

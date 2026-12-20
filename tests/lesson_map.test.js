@@ -2878,7 +2878,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
       const banner = host.querySelector('[data-lesson-map-resumed-banner]');
       expect(banner).toBeTruthy();
       expect(banner.textContent).toContain('Photosynthesis');
-      expect(banner.textContent).toContain('3 ready');
+      expect(banner.textContent).toContain('Lesson history (3)');
       expect(banner.textContent).toContain('Audit 74/100');
       act(() => host.querySelector('[data-lesson-map-resumed-print]').click());
       expect(openExportPreview).toHaveBeenCalledWith('print');

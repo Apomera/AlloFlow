@@ -107,6 +107,8 @@ test('Last flight and Experiment log stay readable in default, dark and contrast
     await page.waitForFunction(() => !(document.getElementById('physicsCanvas') as any)._launched, null, { timeout: 30_000 });
   }
 
+  await page.locator('[data-physics-workspace-tab="notebook"]').click();
+  await expect(page.locator('[data-physics-run-log]')).toBeVisible();
   await installThemeSwitch(page);
 
   for (const theme of THEMES) {
@@ -137,6 +139,10 @@ test('velocity and range graphs keep text, axes, curves and markers visible in e
   });
   await page.getByRole('button', { name: 'Launch!' }).click();
   await page.waitForFunction(() => !!(window as any).__ctx.toolData.physics.lastFlight, null, { timeout: 30_000 });
+  // The Analyze tab holds the predicted range graph. The separate range
+  // explorer in the Notebook replaces it when that activity is open.
+  await page.locator('[data-physics-workspace-tab="analyze"]').click();
+  await expect(page.locator('svg[data-physics-graph="range"]')).toBeVisible();
   await expect(page.locator('svg[data-physics-graph]')).toHaveCount(3);
   await installThemeSwitch(page);
 

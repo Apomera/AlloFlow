@@ -55,7 +55,91 @@
   // A quiz average of 0 is also the default for "no quiz taken". Only a score above zero, or a
   // counted quiz, is evidence; everything else must read as "no data", never as 0%.
   function saHasQuizData(stats) {
-    return !!stats && (Number(stats.quizAvg) > 0 || Number(stats.quizCount) > 0);
+    return !!stats && (Number.isFinite(stats.quizAvg) || (typeof stats.quizAvg === 'string'
+      && stats.quizAvg.trim() !== '' && Number.isFinite(Number(stats.quizAvg))))
+      && (Number(stats.quizAvg) > 0 || Number(stats.quizCount) > 0);
+  }
+  function saQuizScores(rows) {
+    return rows.filter(saHasQuizData).map(row => Number(row.quizAvg));
+  }
+  // A zero in an older summary can be a placeholder. An actual reading row
+  // or a count of measured attempts distinguishes it from a recorded zero.
+  function saReadingNumber(value) {
+    if (typeof value !== 'number' && !(typeof value === 'string' && value.trim())) return null;
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+  function saFluencyScore(stats) {
+    const score = saReadingNumber(stats?.fluencyWCPM);
+    return score === 0 && !(Number(stats?.fluencyCount ?? stats?.fluencyAssessments) > 0) ? null : score;
+  }
+  function saReadingRows(rows) {
+    const measured = [];
+    for (const row of Array.isArray(rows) ? rows : []) {
+      const wcpm = saReadingNumber(row?.wcpm);
+      if (wcpm !== null && !row.noScore) measured.push({ ...row, wcpm });
+    }
+    // Legacy entries without a date keep their original order.
+    const when = row => new Date(row.timestamp || row.date || NaN).getTime();
+    if (measured.every(row => Number.isFinite(when(row)))) measured.sort((a, b) => when(a) - when(b));
+    return measured;
+  }
+  function saLabelRows(rows) {
+    const measured = [];
+    for (const row of Array.isArray(rows) ? rows : []) {
+      const score = saReadingNumber(row?.score);
+      if (score !== null && score <= 100 && !row.noScore) measured.push({ ...row, score });
+    }
+    return measured;
+  }
+  function saLabelScore(stats) {
+    const score = saReadingNumber(stats?.labelChallengeAvg ?? stats?.labelChallengeAverage);
+    if (score === null || score > 100) return null;
+    return score === 0 && !(Number(stats?.labelChallengeAttempts) > 0) ? null : score;
+  }
+  function saFileQuizStats(data) {
+    const academic = data.studentProgressSummary?.academic;
+    if (Number.isFinite(academic?.quizAverage)) {
+      // New files distinguish participation from graded quizzes. Old files
+      // counted assigned quizzes even when the learner had no responses.
+      const count = academic.quizzesAnswered != null
+        ? academic.quizCount ?? academic.quizzesAnswered
+        : academic.quizAverage > 0 ? academic.quizCount || 1 : 0;
+      return { quizAvg: academic.quizAverage, quizCount: count };
+    }
+    const responses = data.responses || data.answers || {};
+    const grade = window.AlloModules?.QuizLiveAggregators?.evaluateSavedQuiz;
+    // Submit Work has already replaced portable IDs with the response keys.
+    // Projecting these a second time would drop answers to repeated assignments.
+    const history = data.kind === 'alloflow-student-submission' && Array.isArray(data.content)
+      ? data.content
+      : Array.isArray(data.history)
+        ? window.AlloArtifactIdentity?.projectResponseHistory?.(data.history, responses) ?? data.history
+        : Array.isArray(data.content) ? data.content : [];
+    const scores = [];
+    if (history.length) {
+      history.forEach(quiz => {
+        if (quiz?.type !== 'quiz' || quiz.data?.answerKeysWithheld
+          || ['teacher-graded', 'teacher-release'].includes(quiz.data?.deliverySettings?.feedbackTiming)) return;
+        const work = responses[quiz.id];
+        const row = grade && work && Array.isArray(quiz.data?.questions) && grade(quiz.data, work);
+        if (row?.totalPossible) scores.push(100 * row.totalEarned / row.totalPossible);
+        else if (!row && !work?.assessmentSubmitted && !work?.assessmentDraft) {
+          const score = work?.score ?? quiz.score;
+          if (Number.isFinite(score)) scores.push(score);
+        }
+      });
+    } else {
+      // Legacy exports sometimes contained scored response sets alone.
+      Object.values(responses).forEach(r => { if (Number.isFinite(r?.score)) scores.push(r.score); });
+    }
+    return { quizAvg: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0, quizCount: scores.length };
+  }
+  function saLearnerSnapshots(log) {
+    return (Array.isArray(log) ? log : []).filter(s => typeof s?.timestamp === 'string').map(s => ({
+      date: s.timestamp.slice(0, 10), quizAvg: s.quizAverage, quizCount: s.quizCount,
+      totalActivities: s.resourcesCreated, wsAccuracy: s.wsAccuracy, wsGradedAttempts: s.wsGradedAttempts
+    }));
   }
   function saQuizPercent(stats, emptyLabel) {
     return saHasQuizData(stats) ? Math.round(Number(stats.quizAvg) || 0) + '%' : emptyLabel;
@@ -215,6 +299,9 @@ try {
   window.AlloModules = window.AlloModules || {};
   var _saiC = (window.AlloModules.StudentAnalyticsInternals = window.AlloModules.StudentAnalyticsInternals || {});
   _saiC.suiteQuestionsToWireItems = _saiSuiteQuestionsToWireItems;
+  _saiC.fileQuizStats = saFileQuizStats;
+  _saiC.quizScores = saQuizScores;
+  _saiC.learnerSnapshots = saLearnerSnapshots;
   _saiC.importMailboxSurveySummary = _saiImportMailboxSurveySummary;
 } catch (e) {}
 
@@ -2438,6 +2525,32 @@ try {
     var mode = _acThText(value, 12).toLowerCase();
     return mode === 'check' ? 'probe' : mode;
   }
+  // Both import controls must distinguish a student save from a teacher
+  // backup, take-home results, an encrypted envelope or unrelated JSON.
+  function _acIsStudentSave(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || data.ciphertext ||
+        data.mode === 'teacher' || data.kind === 'alloflow-take-home-result') return false;
+    const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
+    const resources = value => Array.isArray(value) && value.every(isRecord);
+    const answers = data.responses ?? data.answers;
+    if (answers != null && !isRecord(answers)) return false;
+    if (data.kind === 'alloflow-student-submission') return resources(data.content);
+    if (data.history !== undefined && !resources(data.history)) return false;
+    if (data.mode === 'student' && Array.isArray(data.history)) return true;
+    return ['wordSoundsState', 'studentProgressSummary', 'fluencyAssessments', 'gameCompletions', 'adventureState', 'responses', 'timeOnTask']
+      .some(function(key) { return data[key] && typeof data[key] === 'object'; }) ||
+      (typeof data.studentNickname === 'string' && !!data.studentNickname.trim()) ||
+      (typeof data.profile?.name === 'string' && !!data.profile.name.trim());
+  }
+  function _acReadFileText(file) {
+    if (typeof file.text === 'function') return file.text();
+    return new Promise(function(done, fail) {
+      var reader = new FileReader();
+      reader.onload = function() { done(String(reader.result || '')); };
+      reader.onerror = reader.onabort = function() { fail(reader.error); };
+      reader.readAsText(file);
+    });
+  }
   // The take-home JSON, a class mailbox copy of it, or a results-all bundle from Add up results, to raw sessions.
   function _acThReadJson(data) {
     if (data && typeof data === 'object' && data.kind === 'alloflow-take-home-submission' && data.takeHomeResult && typeof data.takeHomeResult === 'object') data = data.takeHomeResult;
@@ -2480,9 +2593,7 @@ try {
       return bundleSessions.length ? { ok: true, bundle: true, sessions: bundleSessions } : { ok: false, reason: 'no_items' };
     }
     if (data.kind !== 'alloflow-take-home-result') {
-      var saveFile = ['wordSoundsState', 'studentNickname', 'studentProgressSummary', 'fluencyAssessments', 'gameCompletions', 'adventureState', 'responses', 'timeOnTask', 'profile']
-        .some(function(key) { return _acWsOwn(data, key); });
-      return { ok: false, reason: saveFile ? 'save_file' : 'not_results' };
+      return { ok: false, reason: _acIsStudentSave(data) ? 'save_file' : 'not_results' };
     }
     var version = Number(data.schemaVersion);
     if (version !== 1 && version !== 2 && version !== 3) return { ok: false, reason: version > 3 ? 'newer' : 'not_results' };
@@ -2620,12 +2731,7 @@ try {
         return out;
       }
       if (!(Number(file.size) <= _AC_TH_MAX_BYTES)) { out.reason = 'too_big'; return out; }
-      var text = typeof file.text === 'function' ? await file.text() : await new Promise(function(done, fail) {
-        var reader = new FileReader();
-        reader.onload = function() { done(String(reader.result || '')); };
-        reader.onerror = function() { fail(reader.error); };
-        reader.readAsText(file);
-      });
+      var text = await _acReadFileText(file);
       text = String(text == null ? '' : text);
       if (text.length > _AC_TH_MAX_BYTES) { out.reason = 'too_big'; return out; }
       if (text.length >= 4 && text.charCodeAt(0) === 0x50 && text.charCodeAt(1) === 0x4B
@@ -4021,6 +4127,8 @@ try {
     globalPoints = 0,
     globalLevel = 1,
     history = [],
+    studentResponses = {},
+    studentProgressLog = [],
     wordSoundsHistory = [],
     phonemeMastery = {},
     wordSoundsBadges = {},
@@ -4467,23 +4575,31 @@ try {
       } catch (e) {/* ignore */}
     }, [rtiThresholds]);
     const quizChartRef = React.useRef(null);
-    const quizChartInstance = React.useRef(null);
     const flagsChartRef = React.useRef(null);
-    const flagsChartInstance = React.useRef(null);
     const trendChartRef = React.useRef(null);
-    const trendChartInstance = React.useRef(null);
+    const [chartReady, setChartReady] = React.useState(() => typeof Chart === 'function');
+    const selectedReadings = React.useMemo(() => saReadingRows(selectedStudent?.data?.fluencyAssessments), [selectedStudent]);
+    const selectedLabels = React.useMemo(() => saLabelRows(selectedStudent?.data?.labelChallengeResults), [selectedStudent]);
     React.useEffect(() => {
-      if (typeof Chart !== 'undefined') return;
+      if (!isOpen) return;
+      if (typeof Chart === 'function') { setChartReady(true); return; }
       if (typeof window !== 'undefined' && window._isDesktopBundledApp === true) return;
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';
-      script.integrity = 'sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC';
-      script.crossOrigin = 'anonymous';
-      script.referrerPolicy = 'no-referrer';
-      script.async = true;
-      document.head.appendChild(script);
-      return () => {/* keep script loaded */};
-    }, []);
+      // An import or a restored class can finish before the library arrives.
+      const script = document.querySelector('script[data-allo-assessment-charts]') || document.createElement('script');
+      const ready = () => setChartReady(typeof Chart === 'function');
+      script.addEventListener('load', ready);
+      if (!script.isConnected) {
+        script.setAttribute('data-allo-assessment-charts', '');
+        script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';
+        script.integrity = 'sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC';
+        script.crossOrigin = 'anonymous';
+        script.referrerPolicy = 'no-referrer';
+        script.async = true;
+        script.addEventListener('error', () => script.remove(), { once: true });
+        document.head.appendChild(script);
+      }
+      return () => script.removeEventListener('load', ready);
+    }, [isOpen]);
     const handleSort = column => {
       if (sortColumn === column) {
         setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc');
@@ -4521,9 +4637,12 @@ try {
       }
       return list;
     }, [importedStudents, sortColumn, sortDirection, searchQuery]);
+    const studentFileTypes = '.json,.html,.htm';
+    const studentFileLabel = _acWsText(t, 'class_analytics.import_files', 'Import Student Files') + ' (.json, .html, .htm)';
     const handleFileImport = async e => {
       const files = Array.from(e.target.files);
       if (files.length === 0) return;
+      e.target.value = '';
       setIsProcessing(true);
       setImportProgress({
         current: 0,
@@ -4536,16 +4655,40 @@ try {
       const MAX_STUDENT_JSON_BYTES = 10 * 1024 * 1024;
       const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
       const boundedFiles = files.slice(0, MAX_IMPORT_FILES);
+      let requestedReader = false;
       for (let i = 0; i < boundedFiles.length; i += CHUNK_SIZE) {
         const chunk = boundedFiles.slice(i, i + CHUNK_SIZE);
         const chunkStudents = [];
         for (const file of chunk) {
           try {
             if (file && typeof file.size === 'number' && file.size > MAX_STUDENT_JSON_BYTES) continue;
-            const text = await file.text();
+            let text = await _acReadFileText(file);
             if (text.length > MAX_STUDENT_JSON_BYTES) continue;
-            const data = JSON.parse(text, safeJsonReviver);
-            const studentName = data.studentNickname || data.profile?.name || file.name.replace('.json', '').replace(/_/g, ' ');
+            // Save to device wraps the student JSON in a project. Read only
+            // the checked payload, never the page or a teacher backup.
+            const html = /\.html?$/i.test(file.name) || /^\s*</.test(text);
+            if (html) {
+              if (!requestedReader && !window.AlloModules?.LessonFileEnvelope?.read) {
+                requestedReader = true;
+                await window.__alloEnsureLazyModule?.('LessonFileEnvelope', () => window.__alloPromoteModule?.('LessonFileEnvelope'), 'LessonFileEnvelope');
+              }
+              const result = window.AlloModules?.LessonFileEnvelope?.read?.(text);
+              if (!result?.ok || result.meta?.kind !== 'student') continue;
+              text = result.text;
+            }
+            const data = JSON.parse(text.replace(/^\uFEFF/, ''), safeJsonReviver);
+            if (html && (data?.mode !== 'student' || !Array.isArray(data.history))) continue;
+            if (!_acIsStudentSave(data)) continue;
+            const nickname = [data.studentNickname, data.settings?.nickname, data.nickname, data.studentName, data.profile?.name]
+              .find(value => typeof value === 'string' && value.trim())?.trim();
+            const studentName = nickname || file.name.replace(/\.(?:json|html?)$/i, '').replace(/_/g, ' ');
+            if (data.kind === 'alloflow-student-submission') {
+              data.history = data.content;
+              data.responses = data.responses ?? data.answers ?? {};
+            }
+            const records = window.AlloArtifactIdentity?.learnerAssessmentRecords?.(data, nickname);
+            Object.assign(data, { probeHistory: {}, interventionLogs: {}, externalCBMScores: {}, surveyResponses: [], fidelityLog: [] }, records);
+            delete data.sessionCounter;
             // Canonicalize against the roster (two-field codenames + the
             // Assessment Center fingerprint map) so a re-imported file lands under the SAME identity its
             // records already live under, instead of minting a split.
@@ -4573,8 +4716,19 @@ try {
           current: Math.min(processedCount, files.length),
           total: files.length
         });
-        setImportedStudents(prev => [...prev, ...chunkStudents]);
+        if (chunkStudents.length) setImportedStudents(prev => [...prev, ...chunkStudents]);
         await new Promise(resolve => setTimeout(resolve, 10));
+      }
+      const skipped = files.length - allNewStudents.length;
+      if (skipped && addToast) {
+        addToast(_acWsText(t, 'class_analytics.student_files_skipped',
+          'Imported {count} of {total} files. Choose up to 250 student JSON or HTML files, each 10 MB or smaller.',
+          { count: allNewStudents.length, total: files.length }), allNewStudents.length ? 'warning' : 'error');
+      }
+      if (!allNewStudents.length) {
+        setIsProcessing(false);
+        setImportProgress({ current: 0, total: 0 });
+        return;
       }
       if (rosterKey && rosterKey.students && Object.keys(rosterKey.students).length > 0) {
         let appendedCount = 0;
@@ -4592,12 +4746,13 @@ try {
                 wsAccuracy: student.stats.wsAccuracy ?? null,
                 wsGradedAttempts: student.stats.wsGradedAttempts ?? null,
                 wsBestStreak: student.stats.wsBestStreak || 0,
-                fluencyWCPM: student.stats.fluencyWCPM || 0,
+                fluencyWCPM: saFluencyScore(student.stats),
+                fluencyCount: student.stats.fluencyCount ?? 0,
                 adventureXP: student.stats.adventureXP || 0,
                 gamesPlayed: student.stats.gamesPlayed || 0,
                 totalActivities: student.stats.totalActivities || 0,
-                focusRatio: student.stats.focusRatio || null,
-                globalPoints: student.stats.globalPoints || student.stats.adventureXP || 0,
+                focusRatio: student.stats.focusRatio ?? null,
+                globalPoints: student.stats.globalPoints ?? student.stats.adventureXP ?? 0,
                 selToolsUsed: student.stats.selToolsUsed || 0,
                 selReflections: student.stats.selReflectionCount || 0,
                 selStationQuestsComplete: student.stats.selStationsCompleted || 0,
@@ -4639,7 +4794,7 @@ try {
         const totalFlags = allNewStudents.reduce((acc, s) => acc + (s.safetyFlags ? s.safetyFlags.length : 0), 0);
         if (totalFlags > 0) {
           alloBotRef.current.speak(t('bot_events.feedback_safety_flagged'));
-        } else {
+        } else if (!skipped) {
           alloBotRef.current.speak(t('bot_events.feedback_safety_clean'));
         }
       }
@@ -4650,7 +4805,8 @@ try {
         quizCount: 0,
         adventureXP: 0,
         escapeCompletion: 0,
-        fluencyWCPM: 0,
+        fluencyWCPM: null,
+        fluencyCount: 0,
         interviewXP: 0,
         totalActivities: 0,
         wsWordsCompleted: 0,
@@ -4673,7 +4829,7 @@ try {
         definitionDetective: null,
         fillTheGap: null,
         symbolRunner: null,
-        labelChallengeAvg: 0,
+        labelChallengeAvg: null,
         labelChallengeAttempts: 0,
         labelChallengeBest: 0,
         focusRatio: null,
@@ -4688,20 +4844,17 @@ try {
         progressSummaryGeneratedAt: null
       };
       const summary = data.studentProgressSummary && typeof data.studentProgressSummary === 'object' ? data.studentProgressSummary : null;
-      if (data.responses && Object.keys(data.responses).length > 0) {
-        const responseSets = Object.values(data.responses);
-        // Raw answers carry no score. Only a real score may count as a quiz result.
-        const quizScores = responseSets.map(r => r && r.score).filter(Number.isFinite);
-        stats.quizCount = quizScores.length;
-        stats.quizAvg = quizScores.length > 0 ? Math.round(quizScores.reduce((a, b) => a + b, 0) / quizScores.length) : 0;
-        stats.totalActivities += responseSets.length;
-      }
+      Object.assign(stats, saFileQuizStats(data));
+      stats.totalActivities += Object.keys(data.responses || data.answers || {}).length;
       const adventure = data.adventureState || data.adventureSnapshot;
       if (adventure) {
         stats.adventureXP = adventure.xp || adventure.totalXP || 0;
         stats.level = adventure.level || stats.level;
         if (stats.adventureXP > 0) stats.totalActivities++;
       }
+      const points = [data.globalPoints, data.stats?.totalXP, summary?.overview?.globalPoints]
+        .find(value => Number.isFinite(value) || (typeof value === 'string' && value.trim() && Number.isFinite(Number(value))));
+      stats.globalPoints = points === undefined ? stats.adventureXP : Number(points);
       if (data.escapeRoomStats) {
         const er = data.escapeRoomStats;
         if (er.totalPuzzles > 0) {
@@ -4709,10 +4862,11 @@ try {
         }
         if (er.puzzlesSolved > 0) stats.totalActivities++;
       }
-      if (data.fluencyAssessments && data.fluencyAssessments.length > 0) {
-        const latest = data.fluencyAssessments[data.fluencyAssessments.length - 1];
-        stats.fluencyWCPM = latest.wcpm || 0;
-        stats.totalActivities += data.fluencyAssessments.length;
+      if (Array.isArray(data.fluencyAssessments) && data.fluencyAssessments.length > 0) {
+        const readings = saReadingRows(data.fluencyAssessments);
+        stats.fluencyCount = readings.length;
+        stats.fluencyWCPM = readings[readings.length - 1]?.wcpm ?? null;
+        stats.totalActivities += readings.length;
       }
       if (data.personaState) {
         stats.interviewXP = data.personaState.accumulatedXP || data.personaState.totalXP || 0;
@@ -4732,15 +4886,16 @@ try {
           typeof row.correct === 'boolean' ? row.correct : row.isCorrect).length / graded.length * 100);
         // Legacy files can contain only the aggregate score. An existing
         // practice-only history must never be promoted into graded evidence.
-        else if (!history.length && Number.isFinite(ws.sessionScore?.total) && ws.sessionScore.total > 0 &&
-          Number.isFinite(ws.sessionScore.correct)) {
+        else if (!history.length && Number.isInteger(ws.sessionScore?.total) && ws.sessionScore.total > 0 &&
+          Number.isInteger(ws.sessionScore.correct) && ws.sessionScore.correct >= 0 && ws.sessionScore.correct <= ws.sessionScore.total) {
+          stats.wsWordsCompleted = ws.sessionScore.total;
           stats.wsGradedAttempts = ws.sessionScore.total;
           stats.wsAccuracy = Math.round(ws.sessionScore.correct / ws.sessionScore.total * 100);
         }
         stats.wsBestStreak = ws.sessionScore?.streak || 0;
-        if (ws.dailyProgress) {
-          stats.totalActivities += Object.keys(ws.dailyProgress).length;
-        }
+        const daily = ws.dailyProgress || {};
+        const practiceDays = (daily.date ? [daily] : Object.values(daily)).filter(day => Number(day?.completed ?? day?.total) > 0).length;
+        stats.totalActivities += Math.max(practiceDays, stats.wsWordsCompleted > 0 ? 1 : 0);
       }
       if (data.gameCompletions) {
         const typeMap = {
@@ -4778,12 +4933,12 @@ try {
         stats.socraticMessageCount = data.socraticChatHistory.messageCount;
         stats.totalActivities++;
       }
-      if (data.labelChallengeResults?.length > 0) {
-        const scores = data.labelChallengeResults.map(r => r.score || 0);
-        stats.labelChallengeAvg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-        stats.labelChallengeAttempts = scores.length;
-        stats.labelChallengeBest = Math.max(...scores);
-        stats.totalActivities += scores.length;
+      const labels = saLabelRows(data.labelChallengeResults);
+      if (labels.length) {
+        stats.labelChallengeAvg = Math.round(labels.reduce((total, row) => total + row.score, 0) / labels.length);
+        stats.labelChallengeAttempts = labels.length;
+        stats.labelChallengeBest = labels.reduce((best, row) => Math.max(best, row.score), 0);
+        stats.totalActivities += labels.length;
       }
       if (data.focusData && data.focusData.focusRatio != null) {
         stats.focusRatio = data.focusData.focusRatio;
@@ -4797,12 +4952,13 @@ try {
         stats.hasProgressSummary = true;
         stats.summaryVersion = summary.version || 1;
         stats.progressSummaryGeneratedAt = summary.generatedAt || null;
-        stats.quizAvg = academic.quizAverage ?? stats.quizAvg;
-        // quizzesAnswered is absent from older files, whose 0% may mean "never opened".
-        stats.quizCount = academic.quizzesAnswered ?? (stats.quizAvg > 0 ? academic.quizCount ?? 1 : 0);
-        stats.fluencyWCPM = academic.fluencyWCPM ?? stats.fluencyWCPM;
-        stats.wsWordsCompleted = academic.wordSoundsWords ?? stats.wsWordsCompleted;
+        if (!Array.isArray(data.fluencyAssessments) || !data.fluencyAssessments.length) {
+          stats.fluencyWCPM = saFluencyScore(academic);
+          const count = Number(academic.fluencyAssessments);
+          stats.fluencyCount = stats.fluencyWCPM === null ? 0 : Number.isSafeInteger(count) && count > 0 ? count : 1;
+        }
         if (!Array.isArray(data.wordSoundsState?.history) || !data.wordSoundsState.history.length) {
+          stats.wsWordsCompleted = academic.wordSoundsWords ?? stats.wsWordsCompleted;
           const count = academic.wordSoundsGradedAttempts ?? academic.wordSoundsWords;
           if (academic.wordSoundsGradedAttempts === 0) {
             stats.wsGradedAttempts = 0;
@@ -4817,10 +4973,13 @@ try {
         stats.level = gameplay.adventureLevel ?? stats.level;
         stats.escapeCompletion = gameplay.escapeCompletion ?? stats.escapeCompletion;
         stats.gamesPlayed = gameplay.gamesPlayed ?? stats.gamesPlayed;
-        stats.labelChallengeAvg = gameplay.labelChallengeAverage ?? stats.labelChallengeAvg;
-        stats.labelChallengeAttempts = gameplay.labelChallengeAttempts ?? stats.labelChallengeAttempts;
+        // Older summaries skipped zeroes. Prefer the individual attempts whenever present.
+        if (!Array.isArray(data.labelChallengeResults) || !data.labelChallengeResults.length) {
+          stats.labelChallengeAvg = saLabelScore(gameplay);
+          const count = Number(gameplay.labelChallengeAttempts);
+          stats.labelChallengeAttempts = stats.labelChallengeAvg === null ? 0 : Number.isSafeInteger(count) && count > 0 ? count : 1;
+        }
         stats.totalActivities = Math.max(stats.totalActivities, overview.totalActivities || 0);
-        stats.globalPoints = overview.globalPoints ?? stats.globalPoints;
         stats.focusRatio = engagement.focusRatio ?? stats.focusRatio;
         stats.selReflectionCount = sel.reflectionSnapshots || 0;
         stats.selToolsUsed = sel.toolsUsed || 0;
@@ -4833,7 +4992,7 @@ try {
       const flags = [];
       const history = rosterKey?.progressHistory?.[student.name] || [];
       if (history.length >= 5) {
-        const quizScores = history.map(h => h.quizAvg || 0).filter(s => s > 0);
+        const quizScores = saQuizScores(history);
         if (quizScores.length >= 5) {
           const mean = quizScores.reduce((a, b) => a + b, 0) / quizScores.length;
           const variance = quizScores.reduce((a, b) => a + (b - mean) ** 2, 0) / quizScores.length;
@@ -4921,7 +5080,7 @@ try {
       const recs = [];
       let tier = 1;
       // A 0% average is also what "no quiz taken" looks like; only a counted quiz makes it real.
-      const hasQuiz = stats.quizAvg > 0 || stats.quizCount > 0;
+      const hasQuiz = saHasQuizData(stats);
       if (!hasQuiz) {
         reasons.push('No quiz results yet');
       } else if (stats.quizAvg < t3.quizTier3) {
@@ -4950,12 +5109,13 @@ try {
         reasons.push(`Very low engagement (fewer than ${t3.engagementMin} activities)`);
         recs.push('Check for access barriers; consider student interest inventory to personalize content');
       }
-      if (stats.fluencyWCPM > 0 && stats.fluencyWCPM < t3.fluencyMin) {
+      if (saFluencyScore(stats) !== null && stats.fluencyWCPM < t3.fluencyMin) {
         tier = Math.max(tier, 2);
         reasons.push(`Fluency below configured practice review threshold (${t3.fluencyMin} WCPM)`);
         recs.push('Implement repeated reading with the fluency assessment tool; track WCPM trend weekly');
       }
-      if (stats.labelChallengeAvg > 0 && stats.labelChallengeAvg < t3.labelChallengeMin) {
+      const labelAverage = saLabelScore(stats);
+      if (labelAverage !== null && labelAverage < t3.labelChallengeMin) {
         tier = Math.max(tier, 2);
         reasons.push(`Label Challenge average below ${t3.labelChallengeMin}%`);
         recs.push('Use fill-in-blank mode to build vocabulary before attempting from-scratch labeling');
@@ -5157,7 +5317,7 @@ try {
       var byType = {}; probes.forEach(function(p) { var type = p.type || p.activity || 'unknown'; if (!byType[type]) byType[type] = []; byType[type].push(p); });
       var expectedRates = { orf: 1.5, nwf: 1.0, lnf: 0.8, math: 0.5, fluency: 1.5, missing_number: 0.5, quantity_discrimination: 0.5 };
       var typeLabels = { orf: 'Oral Reading Fluency', nwf: 'Nonsense Word Fluency', lnf: 'Letter Naming Fluency', math: 'Math Computation', fluency: 'Reading Fluency', missing_number: 'Missing Number', quantity_discrimination: 'Quantity Discrimination' };
-      var getScore = function(item) { return item.wcpm || item.cls || item.correct || item.dcpm || item.itemsPerMin || item.score || 0; };
+      var getScore = function(item) { return saReadingNumber(item.wcpm ?? item.cls ?? item.correct ?? item.dcpm ?? item.itemsPerMin ?? item.score); };
       var sections = [];
       Object.keys(byType).forEach(function(type) {
         var dated = byType[type]
@@ -5166,7 +5326,7 @@ try {
             var ms = rawDate != null ? new Date(rawDate).getTime() : NaN;
             return { probe: p, ms: ms };
           })
-          .filter(function(entry) { return Number.isFinite(entry.ms); })
+          .filter(function(entry) { return Number.isFinite(entry.ms) && getScore(entry.probe) !== null; })
           .sort(function(a, b) { return a.ms - b.ms; });
         if (dated.length < 2) return;
         var items = dated.map(function(entry) { return entry.probe; });
@@ -5397,7 +5557,7 @@ try {
       const rows = importedStudents.map(s => {
         const rti = classifyRTITier(s.stats);
         const tot = s.data?.timeOnTask?.totalSessionMinutes || 0;
-        return [s.name, new Date().toLocaleDateString(), 'Review group ' + rti.tier, saQuizPercent(s.stats, 'N/A'), Number.isFinite(s.stats.wsAccuracy) ? s.stats.wsAccuracy + '%' : 'N/A', s.stats.wsWordsCompleted, s.stats.fluencyWCPM, s.stats.gamesPlayed, s.stats.totalActivities, s.stats.labelChallengeAvg + '%', Math.round(tot), rti.recommendations.join('; ')];
+        return [s.name, new Date().toLocaleDateString(), 'Review group ' + rti.tier, saQuizPercent(s.stats, 'N/A'), Number.isFinite(s.stats.wsAccuracy) ? s.stats.wsAccuracy + '%' : 'N/A', s.stats.wsWordsCompleted, saFluencyScore(s.stats) ?? 'N/A', s.stats.gamesPlayed, s.stats.totalActivities, s.stats.labelChallengeAvg + '%', Math.round(tot), rti.recommendations.join('; ')];
       });
       // Names are quoted (a comma used to shift every column) and the date is local, not UTC.
       const today = new Date();
@@ -5700,7 +5860,7 @@ try {
         className: 'py-1.5 text-right font-medium text-purple-700'
       }, saQuizPercent(row, 'N/A')), React.createElement('td', {
         className: 'py-1.5 text-right font-medium text-emerald-700'
-      }, Math.round(row.fluencyWCPM)))))))) : null, insights.dosage.totalInterventions > 0 ? React.createElement('div', {
+      }, Number.isFinite(row.fluencyWCPM) ? Math.round(row.fluencyWCPM) : 'N/A'))))))) : null, insights.dosage.totalInterventions > 0 ? React.createElement('div', {
         className: 'bg-white rounded-xl border border-slate-400 p-4'
       }, React.createElement('h5', {
         className: 'text-xs font-bold text-slate-600 uppercase mb-2'
@@ -5786,7 +5946,7 @@ try {
         const p1 = s.probes[0] || {},
           p2 = s.probes[1] || {},
           p3 = s.probes[2] || {};
-        return [s.name, ins.snapshots || 0, ins.probes || 0, ins.profile?.phonologicalAwareness ?? '', ins.profile?.comprehension || 0, ins.profile?.fluency || 0, ins.growth?.wsAccuracy ?? '', ins.growth?.quizAvg ?? '', ins.growth?.fluencyWCPM || 0, ins.strength || '', ins.weakness || '', ins.correlations?.practiceToQuiz?.r ?? '', ins.correlations?.practiceToQuiz?.strength || '', ins.correlations?.practiceToQuiz?.n || '', ins.dosage?.totalInterventions || 0, ins.dosage?.avgFrequency || 0, ins.dosage?.avgMinutes || 0, s.stats?.totalActivities || 0, s.stats?.gamesPlayed || 0, s.stats?.adventureXP || 0, p1.activity || '', p1.accuracy || '', p1.itemsPerMin || '', p1.date || '', p2.activity || '', p2.accuracy || '', p2.itemsPerMin || '', p2.date || '', p3.activity || '', p3.accuracy || '', p3.itemsPerMin || '', p3.date || '', ext.source || '', ext.score || '', ext.date || ''].map(safeResearchCsvCell).join(',');
+        return [s.name, ins.snapshots || 0, ins.probes || 0, ins.profile?.phonologicalAwareness ?? '', ins.profile?.comprehension ?? '', ins.profile?.fluency ?? '', ins.growth?.wsAccuracy ?? '', ins.growth?.quizAvg ?? '', ins.growth?.fluencyWCPM ?? '', ins.strength || '', ins.weakness || '', ins.correlations?.practiceToQuiz?.r ?? '', ins.correlations?.practiceToQuiz?.strength || '', ins.correlations?.practiceToQuiz?.n || '', ins.dosage?.totalInterventions || 0, ins.dosage?.avgFrequency || 0, ins.dosage?.avgMinutes || 0, s.stats?.totalActivities || 0, s.stats?.gamesPlayed || 0, s.stats?.adventureXP || 0, p1.activity || '', p1.accuracy || '', p1.itemsPerMin || '', p1.date || '', p2.activity || '', p2.accuracy || '', p2.itemsPerMin || '', p2.date || '', p3.activity || '', p3.accuracy || '', p3.itemsPerMin || '', p3.date || '', ext.source || '', ext.score || '', ext.date || ''].map(safeResearchCsvCell).join(',');
       });
       const csv = [headers.map(safeResearchCsvCell).join(','), ...rows].join('\n');
       const blob = new Blob(['\uFEFF' + csv], {
@@ -6995,7 +7155,7 @@ try {
     };
 
     const renderScatterPlot = studentName => {
-      const snapshots = (rosterKey?.progressHistory?.[studentName] || []).filter(s => Number.isFinite(s.wsAccuracy) && (s.quizAvg || 0) > 0);
+      const snapshots = (rosterKey?.progressHistory?.[studentName] || []).filter(s => Number.isFinite(s.wsAccuracy) && saHasQuizData(s));
       if (snapshots.length < 2) return null;
       const W = 280,
         H = 180,
@@ -7836,16 +7996,16 @@ try {
       const first = snapshots[0];
       const profile = {
         phonologicalAwareness: wsAccuracyFor(latest),
-        comprehension: latest.quizAvg || 0,
-        fluency: latest.fluencyWCPM || 0
+        comprehension: saHasQuizData(latest) ? Number(latest.quizAvg) : null,
+        fluency: saFluencyScore(latest)
       };
-      const domains = Object.entries(profile).filter(([domain, v]) => domain === 'phonologicalAwareness' ? Number.isFinite(v) : v > 0);
+      const domains = Object.entries(profile).filter(([, v]) => Number.isFinite(v));
       const strength = domains.length > 0 ? domains.reduce((a, b) => a[1] > b[1] ? a : b)[0] : null;
       const weakness = domains.length > 0 ? domains.reduce((a, b) => a[1] < b[1] ? a : b)[0] : null;
       const growth = {
         wsAccuracy: wsAccuracyFor(latest) !== null && wsAccuracyFor(first) !== null ? wsAccuracyFor(latest) - wsAccuracyFor(first) : null,
         quizAvg: saHasQuizData(latest) && saHasQuizData(first) ? (latest.quizAvg || 0) - (first.quizAvg || 0) : null,
-        fluencyWCPM: (latest.fluencyWCPM || 0) - (first.fluencyWCPM || 0)
+        fluencyWCPM: profile.fluency !== null && saFluencyScore(first) !== null ? profile.fluency - saFluencyScore(first) : null
       };
       return {
         insufficient: false,
@@ -7865,7 +8025,7 @@ try {
           wsGradedAttempts: s.wsGradedAttempts ?? null,
           quizAvg: s.quizAvg || 0,
           quizCount: s.quizCount || 0,
-          fluencyWCPM: s.fluencyWCPM || 0
+          fluencyWCPM: saFluencyScore(s)
         })),
         dosage: {
           totalInterventions: interventions.length,
@@ -8295,7 +8455,7 @@ try {
                         </div>`;
           }
         }
-        if (latest?.wcpm && Number.isFinite(Number(latest.wcpm))) {
+        if (saReadingNumber(latest?.wcpm) !== null && !latest.noScore) {
           var _probeDate; try { var _d = latest.date || latest.timestamp || latest.ts || latest.completedAt; var _dd = _d ? new Date(_d) : null; _probeDate = (_dd && !isNaN(_dd.getTime())) ? ('as of ' + _dd.toLocaleDateString()) : '(probe date not recorded)'; } catch (e) { _probeDate = '(probe date not recorded)'; }
           runningRecordHtml += `
                     <div style="margin-top: 8px; padding: 10px 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;">
@@ -8364,8 +8524,8 @@ try {
             <div style="font-size: 11px; color: #475569; margin: -4px 0 10px 0; font-style: italic;">Each figure is the student's most recent single measure (a screening estimate from in-app activity), not a benchmark percentile; each bar is a relative activity indicator, not a norm.</div>
             ${metricBar('Quiz Average', saHasQuizData(s) ? s.quizAvg : null, 100, '%', '📝')}
             ${metricBar('Word Sounds Accuracy', s.wsAccuracy, 100, '%', '🔊')}
-            ${metricBar('Fluency', s.fluencyWCPM, 150, ' WCPM', '📖')}
-            ${metricBar('Label Challenge', s.labelChallengeAvg, 100, '%', '🏷️')}
+            ${metricBar('Fluency', saFluencyScore(s), 150, ' WCPM', '📖')}
+            ${metricBar('Label Challenge', saLabelScore(s), 100, '%', '🏷️')}
             ${metricBar('Total Activities', s.totalActivities, 20, '', '📊')}
             ${metricBar('Games Played', s.gamesPlayed, 10, '', '🎮')}
             ${selSummaryHtml}
@@ -8503,7 +8663,7 @@ try {
     const handleExportCSV = () => {
       if (importedStudents.length === 0) return;
       const headers = [t('class_analytics.student_name'), t('class_analytics.quiz_avg'), t('class_analytics.adventure_xp'), t('class_analytics.escape_completion'), t('class_analytics.fluency_wcpm'), t('class_analytics.interview_xp'), 'Word Sounds %', 'Games Played', 'Socratic Msgs', 'Label Challenge %', 'SEL Tools', 'SEL Reflections', t('class_analytics.safety_flags'), t('class_analytics.total_activities'), t('class_analytics.last_session')].map(_acCsvCell).join(',');
-      const rows = importedStudents.map(student => [student.name ?? '', saHasQuizData(student.stats) ? student.stats.quizAvg : 'N/A', student.stats.adventureXP, `${student.stats.escapeCompletion}%`, student.stats.fluencyWCPM, student.stats.interviewXP, Number.isFinite(student.stats.wsAccuracy) ? `${student.stats.wsAccuracy}%` : 'N/A', student.stats.gamesPlayed || 0, student.stats.socraticMessageCount || 0, student.stats.labelChallengeAvg ? `${student.stats.labelChallengeAvg}%` : 'N/A', student.stats.selToolsUsed || 0, student.stats.selReflectionCount || 0, student.safetyFlags.length, student.stats.totalActivities, student.lastSession ? new Date(student.lastSession).toLocaleDateString() : ''].map(_acCsvCell).join(','));
+      const rows = importedStudents.map(student => [student.name ?? '', saHasQuizData(student.stats) ? student.stats.quizAvg : 'N/A', student.stats.adventureXP, `${student.stats.escapeCompletion}%`, saFluencyScore(student.stats) ?? 'N/A', student.stats.interviewXP, Number.isFinite(student.stats.wsAccuracy) ? `${student.stats.wsAccuracy}%` : 'N/A', student.stats.gamesPlayed || 0, student.stats.socraticMessageCount || 0, saLabelScore(student.stats) !== null ? `${student.stats.labelChallengeAvg}%` : 'N/A', student.stats.selToolsUsed || 0, student.stats.selReflectionCount || 0, student.safetyFlags.length, student.stats.totalActivities, student.lastSession ? new Date(student.lastSession).toLocaleDateString() : ''].map(_acCsvCell).join(','));
       const csv = [headers, ...rows].join('\n');
       const blob = new Blob(['\uFEFF' + csv], {
         type: 'text/csv;charset=utf-8;'
@@ -8519,10 +8679,10 @@ try {
     };
     const classSummary = React.useMemo(() => {
       if (importedStudents.length === 0) return null;
-      const totalQuizScores = importedStudents.map(s => s.stats.quizAvg).filter(s => s > 0);
+      const totalQuizScores = saQuizScores(importedStudents.map(s => s.stats));
       return {
         totalStudents: importedStudents.length,
-        avgQuizScore: totalQuizScores.length > 0 ? Math.round(totalQuizScores.reduce((a, b) => a + b, 0) / totalQuizScores.length) : 0,
+        avgQuizScore: totalQuizScores.length > 0 ? Math.round(totalQuizScores.reduce((a, b) => a + b, 0) / totalQuizScores.length) : null,
         studentsWithFlags: importedStudents.filter(s => s.safetyFlags.length > 0).length,
         totalFlags: importedStudents.reduce((acc, s) => acc + s.safetyFlags.length, 0),
         totalActivities: importedStudents.reduce((acc, s) => acc + s.stats.totalActivities, 0),
@@ -8986,14 +9146,14 @@ try {
         )
       )), document.body);
     };
+    const quizChartRows = React.useMemo(() => importedStudents.filter(s => saHasQuizData(s.stats)), [importedStudents]);
+    const showClassCharts = chartReady && (quizChartRows.length > 0 || classSummary?.totalFlags > 0);
     React.useEffect(() => {
-      if (!quizChartRef.current || importedStudents.length === 0 || typeof Chart === 'undefined') return;
-      if (quizChartInstance.current) quizChartInstance.current.destroy();
-      const students = importedStudents.filter(s => s.stats.quizAvg > 0);
-      if (students.length === 0) return;
+      if (!isOpen || !chartReady || !quizChartRef.current || !quizChartRows.length) return;
+      const students = quizChartRows;
       const colors = students.map(s => s.stats.quizAvg >= 80 ? '#10b981' : s.stats.quizAvg >= 60 ? '#f59e0b' : '#ef4444');
       const _ct = theme === 'contrast' ? '#ffff00' : theme === 'dark' ? '#e2e8f0' : '#334155';
-      quizChartInstance.current = new Chart(quizChartRef.current, {
+      const chart = new Chart(quizChartRef.current, {
         type: 'bar',
         data: {
           labels: students.map(s => s.name.length > 12 ? s.name.slice(0, 12) + '…' : s.name),
@@ -9038,13 +9198,10 @@ try {
           }
         }
       });
-      return () => {
-        if (quizChartInstance.current) quizChartInstance.current.destroy();
-      };
-    }, [importedStudents, t, theme]);
+      return () => chart.destroy();
+    }, [isOpen, chartReady, effectiveTab, quizChartRows, t, theme]);
     React.useEffect(() => {
-      if (!flagsChartRef.current || !classSummary?.totalFlags || typeof Chart === 'undefined') return;
-      if (flagsChartInstance.current) flagsChartInstance.current.destroy();
+      if (!isOpen || !chartReady || !flagsChartRef.current || !classSummary?.totalFlags) return;
       const bd = classSummary.flagBreakdown;
       const cats = Object.keys(bd);
       if (cats.length === 0) return;
@@ -9057,7 +9214,7 @@ try {
         concerning_content: '#64748b'
       };
       const _ct = theme === 'contrast' ? '#ffff00' : theme === 'dark' ? '#e2e8f0' : '#334155';
-      flagsChartInstance.current = new Chart(flagsChartRef.current, {
+      const chart = new Chart(flagsChartRef.current, {
         type: 'doughnut',
         data: {
           labels: cats.map(c => SafetyContentChecker.getCategoryLabel(c, t)),
@@ -9091,20 +9248,18 @@ try {
           }
         }
       });
-      return () => {
-        if (flagsChartInstance.current) flagsChartInstance.current.destroy();
-      };
-    }, [classSummary, t, theme]);
+      return () => chart.destroy();
+    }, [isOpen, chartReady, effectiveTab, classSummary, t, theme]);
     React.useEffect(() => {
-      if (!trendChartRef.current || !selectedStudent || typeof Chart === 'undefined') return;
-      if (trendChartInstance.current) trendChartInstance.current.destroy();
-      const assessments = selectedStudent.data?.fluencyAssessments;
-      if (!assessments || assessments.length < 2) return;
-      const labels = assessments.map((a, i) => a.date ? new Date(a.date).toLocaleDateString() : `#${i + 1}`);
-      const wcpmData = assessments.map(a => a.wcpm || 0);
+      if (!isOpen || !chartReady || !trendChartRef.current || selectedReadings.length < 2) return;
+      const labels = selectedReadings.map((a, i) => {
+        const date = new Date(a.timestamp || a.date || NaN);
+        return Number.isFinite(date.getTime()) ? date.toLocaleDateString() : `#${i + 1}`;
+      });
+      const wcpmData = selectedReadings.map(a => a.wcpm);
       const _ct = theme === 'contrast' ? '#ffff00' : theme === 'dark' ? '#e2e8f0' : '#334155';
       const _cg = theme === 'contrast' ? '#ffff00' : theme === 'dark' ? '#334155' : '#e2e8f0';
-      trendChartInstance.current = new Chart(trendChartRef.current, {
+      const chart = new Chart(trendChartRef.current, {
         type: 'line',
         data: {
           labels,
@@ -9154,19 +9309,20 @@ try {
           }
         }
       });
-      return () => {
-        if (trendChartInstance.current) trendChartInstance.current.destroy();
-      };
-    }, [selectedStudent, t, theme]);
+      return () => chart.destroy();
+    }, [isOpen, chartReady, selectedReadings, t, theme]);
     const generateStudentFriendlyReport = sessionData => {
       const date = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), {
         year: 'numeric',
         month: 'long',
         day: 'numeric'
       });
-      const totalActivities = (sessionData?.history || []).length;
-      const quizzes = (sessionData?.history || []).filter(h => h.type === 'quiz');
-      const avgQuizScore = quizzes.length > 0 ? Math.round(quizzes.reduce((sum, q) => sum + (q.score || 0), 0) / quizzes.length) : null;
+      // Restored Assessment Center rows keep aggregate results but only a
+      // short sample of the original practice records. Prefer full totals.
+      const totals = sessionData?.stats;
+      const totalActivities = Number.isFinite(totals?.totalActivities) ? totals.totalActivities : (sessionData?.history || []).length;
+      const quizStats = sessionData?.stats || saFileQuizStats(sessionData || {});
+      const avgQuizScore = saHasQuizData(quizStats) ? Math.round(quizStats.quizAvg) : null;
       const wsHistory = Array.isArray(sessionData?.wordSoundsHistory) ? sessionData.wordSoundsHistory : [];
       // Coach-until-right activities (Letter Trace) write practiceOnly rows that
       // are always correct:true — they measure practice volume, not accuracy, so
@@ -9175,12 +9331,17 @@ try {
       const wsGraded = wsHistory.filter(h => h && h.practiceOnly !== true && h.activity !== 'letter_tracing' &&
         (typeof h.correct === 'boolean' || typeof h.isCorrect === 'boolean'));
       const wsCorrect = wsGraded.filter(h => h.correct ?? h.isCorrect).length;
-      const wsAccuracy = wsGraded.length > 0 ? Math.round(wsCorrect / wsGraded.length * 100) : null;
-      const wsFirstTryAccuracy = _acWsFirstTryStats(wsHistory).accuracy;
+      const wsAccuracy = totals?.wsGradedAttempts === 0 ? null : Number.isFinite(totals?.wsAccuracy)
+        ? totals.wsAccuracy : wsGraded.length > 0 ? Math.round(wsCorrect / wsGraded.length * 100) : null;
+      const wsFirstTryAccuracy = totals?.wsFirstTryItems === 0 ? null : Number.isFinite(totals?.wsFirstTryAccuracy)
+        ? totals.wsFirstTryAccuracy : _acWsFirstTryStats(wsHistory).accuracy;
       const xp = Number.isFinite(Number(sessionData?.globalPoints)) ? Number(sessionData.globalPoints) : 0;
       const level = Number.isFinite(Number(sessionData?.globalLevel)) ? Number(sessionData.globalLevel) : 1;
       const badges = sessionData?.wordSoundsBadges || {};
-      const badgeCount = Object.keys(badges).length;
+      const badgeNames = Array.isArray(badges)
+        ? badges.map(b => typeof b === 'string' ? b : b?.name).filter(name => typeof name === 'string' && name.trim())
+        : Object.keys(badges);
+      const badgeCount = badgeNames.length;
       const masteredPhonemes = Object.entries(sessionData?.phonemeMastery || {}).filter(([_, v]) => _acWsSoundMastered(v));
       const allSnapshots = sessionData?.progressSnapshots || [];
       const dateRange = sessionData?.dateRange || {};
@@ -9230,7 +9391,7 @@ try {
         emoji: '\u{1F4DD}',
         msg: 'Try a quiz to see your score!'
       };
-      const badgeHtml = badgeCount > 0 ? '<div style="margin-top:24px;padding:20px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:16px;border:2px solid #f59e0b40"><h3 style="font-size:18px;font-weight:800;color:#92400e;margin:0 0 12px">\u{1F3C5} My Badges (' + badgeCount + ')</h3><div style="display:flex;flex-wrap:wrap;gap:8px">' + Object.entries(badges).map(([name]) => '<span style="background:white;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;color:#92400e;border:1px solid #f59e0b60">\u{1F396}\u{FE0F} ' + saEscapeReportText(name) + '</span>').join('') + '</div></div>' : '';
+      const badgeHtml = badgeCount > 0 ? '<div style="margin-top:24px;padding:20px;background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:16px;border:2px solid #f59e0b40"><h3 style="font-size:18px;font-weight:800;color:#92400e;margin:0 0 12px">\u{1F3C5} My Badges (' + badgeCount + ')</h3><div style="display:flex;flex-wrap:wrap;gap:8px">' + badgeNames.map(name => '<span style="background:white;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;color:#92400e;border:1px solid #f59e0b60">\u{1F396}\u{FE0F} ' + saEscapeReportText(name) + '</span>').join('') + '</div></div>' : '';
       const strengthsHtml = masteredPhonemes.length > 0 ? '<div style="margin-top:20px;padding:20px;background:#f0fdf4;border-radius:16px;border:2px solid #86efac"><h3 style="font-size:18px;font-weight:800;color:#166534;margin:0 0 12px">\u{1F4AA} My Strengths</h3><div style="display:flex;flex-wrap:wrap;gap:8px">' + masteredPhonemes.slice(0, 12).map(([phoneme]) => '<span style="background:white;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:700;color:#166534;border:1px solid #86efac">✅ ' + saEscapeReportText(phoneme) + '</span>').join('') + '</div></div>' : '';
       const growthHtml = hasHistory ? '<div style="margin-top:24px"><h3 style="font-size:18px;font-weight:800;color:#334155;margin:0 0 16px">\u{1F4C8} My Growth Journey (' + snapshots.length + ' sessions)</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">' + growthCard('Word Sounds', snapshotWsAccuracy(first), snapshotWsAccuracy(latest), '%') + growthCard('Quiz Average', saHasQuizData(first) ? first.quizAvg || 0 : null, saHasQuizData(latest) ? latest.quizAvg || 0 : null, '%') + growthCard('Activities', first.totalActivities || 0, latest.totalActivities || 0, '') + '</div><p style="font-size:12px;color:#475569;text-align:center;font-style:italic">From ' + saEscapeReportText(first.date) + ' to ' + saEscapeReportText(latest.date) + '</p></div>' : '';
       const historyHtml = snapshots.length > 0 ? '<div style="margin-top:24px"><h3 style="font-size:18px;font-weight:800;color:#334155;margin:0 0 12px">\u{1F4CB} Session History</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0"><thead><tr style="background:#f8fafc"><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">#</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">Date</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">' + saEscapeReportText(t('learner.word_sounds')) + '</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">' + saEscapeReportText(t('learner.quiz_avg')) + '</th><th style="padding:8px 12px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;text-align:start">' + saEscapeReportText(t('learner.activities')) + '</th></tr></thead><tbody>' + snapshots.map((s, i) => sessionRow(s, i)).join('') + '</tbody></table></div></div>' : '';
@@ -9611,13 +9772,14 @@ try {
     }, t('learner.leave_empty_all_sessions'))), /*#__PURE__*/React.createElement("button", { type: 'button',
       onClick: () => generateStudentFriendlyReport({
         history,
+        responses: studentResponses,
         wordSoundsHistory,
         phonemeMastery,
         wordSoundsBadges,
         gameCompletions,
         globalPoints,
         globalLevel,
-        progressSnapshots: rosterKey?.progressHistory && Object.values(rosterKey.progressHistory)[0] || [],
+        progressSnapshots: saLearnerSnapshots(studentProgressLog),
         dateRange: {
           start: reportStartDate,
           end: reportEndDate
@@ -9637,9 +9799,9 @@ try {
     }, /*#__PURE__*/React.createElement("label", {
       className: "cursor-pointer"
     }, /*#__PURE__*/React.createElement("input", {
-      "aria-label": t('common.upload_json_file'),
+      "aria-label": studentFileLabel,
       type: "file",
-      accept: ".json",
+      accept: studentFileTypes,
       multiple: true,
       onChange: handleFileImport,
       className: "hidden"
@@ -9709,7 +9871,7 @@ try {
       className: "bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center"
     }, /*#__PURE__*/React.createElement("div", {
       className: "text-2xl font-bold text-emerald-600"
-    }, classSummary.avgQuizScore, "%"), /*#__PURE__*/React.createElement("div", {
+    }, classSummary.avgQuizScore == null ? '—' : classSummary.avgQuizScore + '%'), /*#__PURE__*/React.createElement("div", {
       className: "text-xs text-slate-600"
     }, t('class_analytics.avg_quiz_score'))), /*#__PURE__*/React.createElement("div", {
       "data-help-key": "dashboard_stat_flags",
@@ -9982,9 +10144,9 @@ try {
     }, "\u21BA Reset to Defaults"), /*#__PURE__*/React.createElement("button", { type: 'button',
       onClick: () => setShowRTISettings(false),
       className: "px-5 py-2 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors shadow-md text-sm"
-    }, "Done")))), importedStudents.length > 0 && /*#__PURE__*/React.createElement("div", {
+    }, "Done")))), showClassCharts && (isIndependentMode || effectiveTab === 'assessments') && /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 md:grid-cols-2 gap-4 mb-4"
-    }, /*#__PURE__*/React.createElement("div", {
+    }, quizChartRows.length > 0 && /*#__PURE__*/React.createElement("div", {
       className: "bg-white border border-slate-400 rounded-xl p-4",
       style: {
         minHeight: '200px'
@@ -11794,7 +11956,7 @@ try {
       className: "p-2 text-center"
     }, student.stats.escapeCompletion, "%"), /*#__PURE__*/React.createElement("td", {
       className: "p-2 text-center"
-    }, student.stats.fluencyWCPM), /*#__PURE__*/React.createElement("td", {
+    }, saFluencyScore(student.stats) ?? "—"), /*#__PURE__*/React.createElement("td", {
       className: "p-2 text-center"
     }, student.stats.interviewXP), /*#__PURE__*/React.createElement("td", {
       className: "p-2 text-center"
@@ -11855,8 +12017,8 @@ try {
       React.createElement("div", { className: "flex flex-wrap gap-3 mb-4" },
         React.createElement("label", { className: "cursor-pointer" },
           React.createElement("input", {
-            "aria-label": t('common.upload_json_file'),
-            type: "file", accept: ".json", multiple: true,
+            "aria-label": studentFileLabel,
+            type: "file", accept: studentFileTypes, multiple: true,
             onChange: handleFileImport, className: "hidden"
           }),
           React.createElement("div", {
@@ -11907,7 +12069,7 @@ try {
           React.createElement("div", { className: "text-xs text-slate-600" }, t('class_analytics.total_students'))
         ),
         React.createElement("div", { className: "bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center" },
-          React.createElement("div", { className: "text-2xl font-bold text-emerald-600" }, classSummary.avgQuizScore + '%'),
+          React.createElement("div", { className: "text-2xl font-bold text-emerald-600" }, classSummary.avgQuizScore == null ? '—' : classSummary.avgQuizScore + '%'),
           React.createElement("div", { className: "text-xs text-slate-600" }, t('class_analytics.avg_quiz_score'))
         ),
         React.createElement("div", { className: (classSummary.studentsWithFlags > 0 ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200') + ' border rounded-xl p-3 text-center' },
@@ -11948,8 +12110,8 @@ try {
         )
       ),
       // Charts
-      importedStudents.length > 0 && React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" },
-        React.createElement("div", { className: "bg-white border border-slate-400 rounded-xl p-4", style: { minHeight: '200px' } },
+      showClassCharts && React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" },
+        quizChartRows.length > 0 && React.createElement("div", { className: "bg-white border border-slate-400 rounded-xl p-4", style: { minHeight: '200px' } },
           React.createElement("canvas", { ref: quizChartRef, role: "img", "aria-label": "Quiz averages by student. Detailed values are available in the student table." })
         ),
         classSummary && classSummary.totalFlags > 0 && React.createElement("div", { className: "bg-white border border-slate-400 rounded-xl p-4", style: { minHeight: '200px' } },
@@ -12006,7 +12168,7 @@ try {
                   }, student.name)),
                   React.createElement("td", { className: "p-2 text-center", title: rti.label, "aria-label": rti.label }, rti.emoji + ' ' + (typeof rti.tier === 'number' ? rti.tier : '')),
                   React.createElement("td", { className: "p-2 text-center" }, saQuizPercent(student.stats, '—')),
-                  React.createElement("td", { className: "p-2 text-center" }, student.stats.fluencyWCPM > 0 ? student.stats.fluencyWCPM : '—'),
+                  React.createElement("td", { className: "p-2 text-center" }, saFluencyScore(student.stats) ?? '—'),
                   React.createElement("td", { className: "p-2 text-center" }, student.stats.totalActivities || 0),
                   React.createElement("td", { className: "p-2 text-center" },
                     student.isLive ? React.createElement("span", { className: "text-xs text-slate-400" }, '\u2014')
@@ -12037,9 +12199,9 @@ try {
       },
         React.createElement("div", { className: "text-4xl mb-3" }, '\uD83D\uDCCB'),
         React.createElement("h3", { className: "text-lg font-bold text-slate-700 mb-2" }, 'Import Student Data'),
-        React.createElement("p", { className: "text-sm text-slate-600 mb-4" }, 'Upload exported student JSON files to view analytics, RTI classification, and progress data.'),
+        React.createElement("p", { className: "text-sm text-slate-600 mb-4" }, 'Upload student JSON or HTML files to view analytics, RTI classification, and progress data.'),
         React.createElement("label", { className: "cursor-pointer inline-block" },
-          React.createElement("input", { type: "file", accept: ".json", multiple: true, onChange: handleFileImport, className: "hidden", "aria-label": "Upload student JSON files" }),
+          React.createElement("input", { type: "file", accept: studentFileTypes, multiple: true, onChange: handleFileImport, className: "hidden", "aria-label": studentFileLabel }),
           React.createElement("div", { className: "bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2 transition-colors" },
             React.createElement(Upload, { size: 18 }), 'Import Student Files'
           )
@@ -12394,13 +12556,14 @@ try {
       size: 14
     }), " Print Parent Report"), /*#__PURE__*/React.createElement("button", { type: 'button',
       onClick: () => generateStudentFriendlyReport({
-        history: selectedStudent.history || [],
+        history: selectedStudent.history || selectedStudent.data?.history || selectedStudent.data?.content || [],
+        stats: selectedStudent.stats,
         wordSoundsHistory: selectedStudent.wordSoundsHistory || selectedStudent.data?.wordSoundsState?.history || [],
         wordSoundsState: selectedStudent.wordSoundsHistory ? null : selectedStudent.data?.wordSoundsState || null,
         phonemeMastery: selectedStudent.phonemeMastery || selectedStudent.data?.wordSoundsState?.phonemeMastery || {},
-        wordSoundsBadges: selectedStudent.wordSoundsBadges || {},
+        wordSoundsBadges: selectedStudent.wordSoundsBadges || selectedStudent.data?.wordSoundsState?.badges || [],
         gameCompletions: selectedStudent.gameCompletions || [],
-        globalPoints: selectedStudent.stats?.adventureXP || 0,
+        globalPoints: selectedStudent.stats?.globalPoints ?? selectedStudent.stats?.adventureXP ?? 0,
         globalLevel: selectedStudent.stats?.level || 1,
         progressSnapshots: rosterKey?.progressHistory?.[selectedStudent.name] || [],
         dateRange: {
@@ -12430,8 +12593,8 @@ try {
         icon: '🔊'
       }, {
         label: 'Fluency',
-        value: s.fluencyWCPM + ' WCPM',
-        color: s.fluencyWCPM >= 100 ? '#16a34a' : s.fluencyWCPM >= 60 ? '#d97706' : '#dc2626',
+        value: saFluencyScore(s) === null ? 'N/A' : s.fluencyWCPM + ' WCPM',
+        color: saFluencyScore(s) === null ? '#64748b' : s.fluencyWCPM >= 100 ? '#16a34a' : s.fluencyWCPM >= 60 ? '#d97706' : '#dc2626',
         icon: '📖'
       }, {
         label: 'Games',
@@ -12455,11 +12618,11 @@ try {
         icon: 'R'
       }, {
         label: 'Label Challenge',
-        value: s.labelChallengeAvg + '%',
-        color: s.labelChallengeAvg >= 80 ? '#16a34a' : s.labelChallengeAvg >= 50 ? '#d97706' : '#dc2626',
+        value: saLabelScore(s) === null ? 'N/A' : s.labelChallengeAvg + '%',
+        color: saLabelScore(s) === null ? '#64748b' : s.labelChallengeAvg >= 80 ? '#16a34a' : s.labelChallengeAvg >= 50 ? '#d97706' : '#dc2626',
         icon: '🏷️'
       }];
-      const fluencyData = selectedStudent.data?.fluencyAssessments?.map(a => a.wcpm || 0) || [];
+      const fluencyData = selectedReadings.map(a => a.wcpm);
       const gameScores = selectedStudent.data?.gameCompletions ? Object.values(selectedStudent.data.gameCompletions).flat().map(e => e.score ?? e.accuracy ?? 0) : [];
       // Math DCPM for THIS student, read from probe history like every other
       // measure in this view. It previously read the host's mathFluencyHistory,
@@ -12648,21 +12811,10 @@ try {
         var codename = selectedStudent.name;
         var longData = rosterKey && rosterKey.progressHistory && rosterKey.progressHistory[codename];
         if (!longData || longData.length < 2) return null;
-        var quizTrend = longData.map(function (s) {
-          return s.quizAvg;
-        }).filter(function (v) {
-          return v > 0;
-        });
-        var wsTrend = longData.map(function (s) {
-          return s.wsAccuracy;
-        }).filter(function (v) {
-          return v > 0;
-        });
-        var fluencyTrend = longData.map(function (s) {
-          return s.fluencyWCPM;
-        }).filter(function (v) {
-          return v > 0;
-        });
+        var quizTrend = saQuizScores(longData);
+        var wsTrend = longData.filter(s => Number.isFinite(s.wsAccuracy) &&
+          (s.wsGradedAttempts == null || s.wsGradedAttempts > 0)).map(s => s.wsAccuracy);
+        var fluencyTrend = longData.map(saFluencyScore).filter(Number.isFinite);
         var hasAny = quizTrend.length >= 2 || wsTrend.length >= 2 || fluencyTrend.length >= 2;
         if (!hasAny) return null;
         return React.createElement("div", {
@@ -12780,11 +12932,11 @@ try {
         // then work for ANY measure, so K-2 students monitored on NWF/segmentation
         // (who can't do ORF yet) finally get a goal-line, not just ORF readers.
         const fluencyData = (goalMetric === 'wcpm')
-          ? ((selectedStudent.data?.fluencyAssessments || []).map(a => ({ value: a.wcpm || 0, date: a.timestamp || a.date })))
+          ? selectedReadings.map(a => ({ value: a.wcpm, date: a.timestamp || a.date }))
           : (((probeHistory && probeHistory[selectedStudent.name]) || [])
               .filter(p => (p.type || p.activity) === goalMetric)
               .map(p => ({ value: (goalMetric === 'nwf' ? (p.cls || 0) : (p.correct != null ? p.correct : (p.itemsPerMin || p.dcpm || 0))), date: p.date || p.timestamp })));
-        const latestWCPM = fluencyData.length > 0 ? fluencyData[fluencyData.length - 1].value : 0;
+        const latestWCPM = fluencyData.length > 0 ? fluencyData[fluencyData.length - 1].value : null;
         const aimline = studentGoal ? calculateAimline(studentGoal, fluencyData, rtiDecisionRuleThreshold, rtiDecisionRuleMethod) : null;
         return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
           style: { marginBottom: '6px' }
@@ -12812,7 +12964,7 @@ try {
           }
         }, "Baseline"), /*#__PURE__*/React.createElement("input", {
           type: "number",
-          placeholder: latestWCPM || '—',
+          placeholder: latestWCPM ?? '—',
           "aria-label": "Baseline score",
           defaultValue: studentGoal?.baseline || '',
           id: `rti-baseline-${selectedStudent.name}`,
@@ -13344,7 +13496,7 @@ try {
       }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, t('fluency.error_rate') || 'Error Rate', ":"), " 1:", rr.errorRate), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, t('fluency.sc_rate') || 'SC Rate', ":"), " ", rr.scRate), /*#__PURE__*/React.createElement("span", {
         className: `px-2 py-0.5 rounded-full font-medium ${rr.accuracy >= 95 ? 'bg-emerald-100 text-emerald-700' : rr.accuracy >= 90 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}`
       }, rr.accuracy >= 95 ? t('fluency.independent') || 'Independent' : rr.accuracy >= 90 ? t('fluency.instructional') || 'Instructional' : t('fluency.frustrational') || 'Frustrational', " (", rr.accuracy, "%)")));
-    })(), selectedStudent.data.fluencyAssessments.length >= 2 && /*#__PURE__*/React.createElement("div", {
+    })(), chartReady && selectedReadings.length >= 2 && /*#__PURE__*/React.createElement("div", {
       className: "bg-white border border-slate-400 rounded-xl p-4",
       style: {
         height: '220px'
@@ -13354,8 +13506,12 @@ try {
       role: "img",
       "aria-label": "Reading fluency trend chart for selected student showing words per minute over time"
     })), (() => {
-      const latest = selectedStudent.data.fluencyAssessments[selectedStudent.data.fluencyAssessments.length - 1];
-      if (!latest?.wcpm) return null;
+      const latest = selectedReadings[selectedReadings.length - 1];
+      if (saReadingNumber(latest?.wcpm) === null || latest.noScore) return null;
+      if (latest.sourceKind === 'adventure-scene' || latest.benchmarkEligible === false || latest.passageMetadata?.calibrated === false) {
+        return React.createElement('div', { className: 'text-sm font-medium text-slate-700' },
+          latest.wcpm, ' WCPM (', _acWsText(t, 'class_analytics.ws_practice_only', 'practice only'), ')');
+      }
       const rawGrade = latest.grade || selectedStudent.grade || selectedStudent.data?.grade || selectedStudent.data?.gradeLevel || '';
       const normGradeMatch = String(rawGrade).trim().match(/^(k|\d{1,2})/i);
       const normGrade = normGradeMatch ? normGradeMatch[1].toUpperCase() : '';
@@ -13558,7 +13714,7 @@ try {
       }, s.best > s.initial ? `+${Math.round(s.best - s.initial)}%` : '—'), /*#__PURE__*/React.createElement("div", {
         className: "text-xs text-slate-600 uppercase"
       }, "Growth"))));
-    }))), _acSrRounds(React.createElement, t, selectedStudent), selectedStudent.data?.labelChallengeResults?.length > 0 && /*#__PURE__*/React.createElement("div", {
+    }))), _acSrRounds(React.createElement, t, selectedStudent), selectedLabels.length > 0 && /*#__PURE__*/React.createElement("div", {
       "data-help-key": "dashboard_detail_label_challenge",
       className: "mb-4 p-4 bg-blue-50 border border-blue-200 rounded-xl"
     }, /*#__PURE__*/React.createElement("h4", {
@@ -13585,16 +13741,17 @@ try {
       className: "text-xs text-slate-600"
     }, "Attempts"))), /*#__PURE__*/React.createElement("div", {
       className: "space-y-2 max-h-48 overflow-y-auto"
-    }, selectedStudent.data.labelChallengeResults.map((result, ri) => /*#__PURE__*/React.createElement("div", {
+    }, selectedLabels.map((result, ri) => /*#__PURE__*/React.createElement("div", {
       key: ri,
       className: "bg-white p-2 rounded-lg border border-blue-100 text-sm"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex justify-between items-center"
     }, /*#__PURE__*/React.createElement("span", {
       className: `font-bold ${result.score >= 80 ? 'text-emerald-600' : result.score >= 50 ? 'text-amber-600' : 'text-rose-600'}`
-    }, result.score, "% \u2014 ", result.totalCorrect, "/", result.totalExpected, " correct"), /*#__PURE__*/React.createElement("span", {
+    }, result.score, "%", saReadingNumber(result.totalCorrect) !== null && saReadingNumber(result.totalExpected) > 0
+      ? ` \u2014 ${result.totalCorrect}/${result.totalExpected} correct` : ''), /*#__PURE__*/React.createElement("span", {
       className: "text-xs text-slate-600"
-    }, result.timestamp ? new Date(result.timestamp).toLocaleDateString() : '')), result.feedback && /*#__PURE__*/React.createElement("div", {
+    }, result.timestamp ? new Date(result.timestamp).toLocaleDateString() : '')), typeof result.feedback === 'string' && result.feedback && /*#__PURE__*/React.createElement("div", {
       className: "text-xs text-slate-600 mt-1 italic"
     }, result.feedback))))), selectedStudent.data?.socraticChatHistory?.messages?.length > 0 && /*#__PURE__*/React.createElement("div", {
       "data-help-key": "dashboard_detail_socratic",

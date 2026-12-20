@@ -23,7 +23,18 @@ const harness = new GlHarness({
   width: 900,
   height: 900,
   probes: `
-    window.__timer = function () { return window._titrationDrillTimer || null; };
+    // Watch the actual 200 ms clock. Each lab now owns its interval in an effect.
+    const drillIntervals = new Set();
+    const schedule = window.setInterval.bind(window);
+    const cancel = window.clearInterval.bind(window);
+    window.setInterval = function(fn, ms, ...args) {
+      const id = schedule(fn, ms, ...args);
+      if (ms === 200) drillIntervals.add(id);
+      return id;
+    };
+    window.clearInterval = function(id) { drillIntervals.delete(id); cancel(id); };
+    window.__timer = function () { return [...drillIntervals][0] || null; };
+    window.__drillClocks = function () { return drillIntervals.size; };
     // Count how often the tool writes state, so a leaked interval is visible as
     // writes continuing after the tool is gone rather than merely as a live handle.
     window.__writes = 0;
@@ -43,7 +54,7 @@ test.afterAll(async () => { await harness.stop(); });
 async function mountGate(page: any, extra: Record<string, unknown> = {}) {
   await harness.mount(page, {
     titrationLab: Object.assign({
-      safetyChecked: false, safetyStation: 3,
+      safetyChecked: false, safetyStation: 4,
       drillActive: true, drillStartTime: Date.now(), drillAnswer: null, drillResult: null,
     }, extra),
   }, undefined, { expectCanvas: false });
@@ -62,6 +73,8 @@ test.describe('safety drill countdown lifecycle', () => {
     await page.waitForTimeout(900);
     const after = await page.evaluate(() => (window as any).__timer());
     expect(after, 'the interval id changed — a second timer was started').toBe(before);
+    expect(await page.evaluate(() => (window as any).__drillClocks())).toBe(1);
+    expect(await page.evaluate(() => (window as any).__toolData.titrationLab._drillTick)).toBeGreaterThan(0);
   });
 
   // THE regression this spec exists for.
@@ -106,52 +119,47 @@ test.describe('safety drill countdown lifecycle', () => {
  * each time the volume slider moved, and rebuilding the canvas backing store, the
  * ResizeObserver and the visibilitychange listener along with it.
  *
- * Counted rather than eyeballed: the ref publishes its teardown on
- * window.__alloTitrationAnimCleanup, so assignments to that property count setups.
+ * Observe the actual canvas and its per-mount teardown function.
  */
 test.describe('animated curve canvas lifecycle', () => {
   test.afterEach(async ({ page }) => { await harness.destroy(page); });
 
   test('re-rendering does not restart the animation', async ({ page }) => {
-    await page.addInitScript(() => {
-      (window as any).__animSetups = 0;
-      let v: any = null;
-      Object.defineProperty(window, '__alloTitrationAnimCleanup', {
-        get() { return v; },
-        set(x) { if (x) (window as any).__animSetups++; v = x; },
-        configurable: true,
-      });
-    });
     await harness.mount(page,
       { titrationLab: { safetyChecked: true, labTab: 'titrate', presetId: 'sa_sb', volumeAdded: 5 } },
       undefined, { expectCanvas: false });
     await page.waitForTimeout(900);
-    const atMount = await page.evaluate(() => (window as any).__animSetups);
-    expect(atMount, 'the animation never started').toBeGreaterThan(0);
+    const canvas = page.locator('[data-titration-anim="true"]');
+    await expect(canvas).toHaveCount(1);
+    const initial = await canvas.evaluateHandle((el: any) => el._ttCleanup);
+    expect(await initial.evaluate(fn => typeof fn), 'the animation never started').toBe('function');
 
     // Ten ordinary state changes — exactly what dragging the volume slider produces.
     for (let i = 0; i < 10; i++) {
       await page.evaluate((v) => (window as any).__ctx.update('titrationLab', 'volumeAdded', v), 6 + i);
       await page.waitForTimeout(60);
+      expect(await canvas.evaluate((el: any, original) => el._ttCleanup === original, initial)).toBe(true);
     }
     await page.waitForTimeout(400);
-    const after = await page.evaluate(() => (window as any).__animSetups);
-
-    expect(after - atMount,
-      `the animation restarted ${after - atMount} times across 10 re-renders — the ref is not stable`)
-      .toBe(0);
+    expect(await canvas.evaluate((el: any, original) => el._ttCleanup === original, initial)).toBe(true);
+    await initial.dispose();
   });
 
-  test('leaving the tool still tears the animation down', async ({ page }) => {
-    await harness.mount(page,
-      { titrationLab: { safetyChecked: true, labTab: 'titrate', presetId: 'sa_sb', volumeAdded: 5 } },
-      undefined, { expectCanvas: false });
-    await page.waitForTimeout(700);
-    expect(await page.evaluate(() => !!(window as any).__alloTitrationAnimCleanup)).toBe(true);
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`leaving the tool tears the animation down (${reducedMotion})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await harness.mount(page,
+        { titrationLab: { safetyChecked: true, labTab: 'titrate', presetId: 'sa_sb', volumeAdded: 5 } },
+        undefined, { expectCanvas: false });
+      await page.waitForTimeout(700);
+      const canvas = await page.locator('[data-titration-anim="true"]').elementHandle();
+      expect(await canvas!.evaluate((el: any) => typeof el._ttCleanup)).toBe('function');
 
-    await page.evaluate(() => (window as any).__destroy());
-    await page.waitForTimeout(400);
-    expect(await page.evaluate(() => (window as any).__alloTitrationAnimCleanup),
-      'the animation kept running after the tool was unmounted').toBeNull();
-  });
+      await page.evaluate(() => (window as any).__destroy());
+      await page.waitForTimeout(400);
+      expect(await canvas!.evaluate((el: any) => [el.isConnected, !!el._ttCleanup, !!el._ttAnim, !!el._ttSetPaused]))
+        .toEqual([false, false, false, false]);
+      await canvas!.dispose();
+    });
+  }
 });

@@ -10,6 +10,7 @@
 (function (root) {
   'use strict';
   var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
+  var mathDI = (root && root.AlloPacketMathInstruction) || (typeof require === 'function' ? require('./packets_math_instruction.js') : null);
 
   var FIRMUP_KIND = 'alloflow-numline-teach-firmup/1';
   var LOCAL_KEY = 'alloflow-numline-teach-firmup/1';
@@ -258,7 +259,7 @@
 
     // Direction cue badge at top
     var dirTxt = prob.op === 'add' ? 'Adding → move RIGHT along the number line' : 'Subtracting ← move LEFT along the number line';
-    svg.appendChild(svgEl(doc, 'text', { x: W / 2, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: prob.op === 'add' ? '#047857' : '#b91c1c' }, dirTxt));
+    if (!o.independent) svg.appendChild(svgEl(doc, 'text', { x: W / 2, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: prob.op === 'add' ? '#047857' : '#b91c1c' }, dirTxt));
 
     // Main horizontal axis with left/right arrowheads
     svg.appendChild(svgEl(doc, 'line', { x1: lx1 - 12, y1: ly, x2: lx2 + 12, y2: ly, stroke: '#0f172a', 'stroke-width': 3 }));
@@ -266,7 +267,7 @@
     svg.appendChild(svgEl(doc, 'polygon', { points: (lx2 + 18) + ',' + ly + ' ' + (lx2 + 6) + ',' + (ly - 6) + ' ' + (lx2 + 6) + ',' + (ly + 6), fill: '#0f172a' }));
 
     // Highlight Zero benchmark whenever 0 lies on the line!
-    if (lo < 0 && hi > 0) {
+    if (!o.independent && lo < 0 && hi > 0) {
       var zx = xOf(0);
       svg.appendChild(svgEl(doc, 'line', { x1: zx.toFixed(1), y1: ly - 64, x2: zx.toFixed(1), y2: ly + 14, stroke: '#d97706', 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }));
       svg.appendChild(svgEl(doc, 'rect', { x: (zx - 14).toFixed(1), y: ly + 18, width: 28, height: 22, rx: 6, fill: '#fef3c7', stroke: '#d97706', 'stroke-width': 1.2 }));
@@ -274,11 +275,12 @@
     }
 
     // Start marker
-    var sx = xOf(prob.start100);
+    var sx = o.independent ? W / 2 : xOf(prob.start100);
     svg.appendChild(svgEl(doc, 'circle', { cx: sx.toFixed(1), cy: ly, r: 6.5, fill: '#124e45', stroke: '#ffffff', 'stroke-width': 2 }));
     svg.appendChild(svgEl(doc, 'text', { x: sx.toFixed(1), y: ly + 26, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 900, fill: '#124e45' }, fmt100(prob.start100)));
     svg.appendChild(svgEl(doc, 'text', { x: sx.toFixed(1), y: ly + 42, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#475569' }, 'Start'));
 
+    if (o.independent) return svg;
     if (showJumps && prob.jumps.length) {
       var arcColor = prob.op === 'add' ? '#047857' : '#b91c1c';
       prob.jumps.forEach(function (j, idx) {
@@ -330,7 +332,7 @@
 
   function buildNumberLineFormLines(problems) {
     var list = Array.isArray(problems) ? problems : [];
-    return list.map(function (p) {
+    var lines = list.map(function (p) {
       var ans = p.answerAscii;
       var cands100 = [];
       // Authentic sign/magnitude & direction misconceptions!
@@ -361,7 +363,8 @@
         step += (p.isDecimal ? 10 : 100);
       }
       return 'Use an open number line to solve ' + fmtAscii100(p.start100) + ' ' + (p.op === 'add' ? '+' : '-') + ' ' + fmtAscii100(p.mag100) + '. | *' + ans + ' | ' + distractors.join(' | ');
-    }).join('\n');
+    });
+    return mathDI ? mathDI.balanceAnswers(lines) : lines.join('\n');
   }
 
   function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Number Line Quick Check"); }
@@ -383,6 +386,7 @@
         raw: p.raw,
         equation: p.expr,
         cleanDays: days.slice(-5),
+          lastMiss: /^\d{4}-\d{2}-\d{2}$/.test(r.lastMiss) ? r.lastMiss : '',
         active: r.active !== false
       };
     });
@@ -413,6 +417,7 @@
         var mergedDays = Array.from(new Set((base.items[k].cleanDays || []).concat(inItem.cleanDays || []))).sort().slice(-5);
         base.items[k] = Object.assign({}, base.items[k], {
           cleanDays: mergedDays,
+          lastMiss: base.items[k].lastMiss || inItem.lastMiss,
           active: mergedDays.length >= base.moveOnDays ? false : (base.items[k].active || inItem.active)
         });
       }
@@ -434,7 +439,7 @@
       var p = item.entry;
       var existing = next.items[p.id];
       if (!item.firstTryCorrect) {
-        next.items[p.id] = { raw: p.raw, equation: p.expr, cleanDays: [], active: true };
+        next.items[p.id] = { raw: p.raw, equation: p.expr, cleanDays: [], lastMiss: day, active: true };
       } else if (existing && existing.active) {
         if (existing.cleanDays.indexOf(day) < 0) existing.cleanDays.push(day);
         if (existing.cleanDays.length >= next.moveOnDays) existing.active = false;
@@ -444,186 +449,10 @@
   }
 
   function createNumberLineSession(problems, opts) {
-    var o = opts || {};
-    var learners = Array.isArray(o.learners) && o.learners.length ? o.learners.slice(0, 6) : parseLearnerCodes(o.learner);
-    var queue = [];
-    var seen = Object.create(null);
-
-    function enqueue(entry, isFirmUp) {
-      if (!entry || seen[entry.id]) return;
-      seen[entry.id] = true;
-      queue.push({ entry: entry, isFirmUp: !!isFirmUp, isRecheck: false });
-    }
-    (Array.isArray(o.firmUpEntries) ? o.firmUpEntries : []).forEach(function (e) { enqueue(e, true); });
-    (Array.isArray(problems) ? problems : []).forEach(function (e) { enqueue(e, false); });
-
-    var idx = 0;
-    var phase = 'predict'; // predict -> jumps -> check -> fix
-    var jumpsShown = false;
-    var revealed = false;
-    var outcomesById = Object.create(null);
-    var outcomeOrder = [];
-    var history = [];
-    var startedAt = Date.now();
-
-    function current() { return idx < queue.length ? queue[idx] : null; }
-
-    function cloneOutcomes() {
-      var copy = Object.create(null);
-      Object.keys(outcomesById).forEach(function (k) {
-        var r = outcomesById[k];
-        copy[k] = {
-          entry: r.entry,
-          firstTryCorrect: r.firstTryCorrect,
-          recheckCorrect: r.recheckCorrect,
-          tries: r.tries,
-          studentMarks: r.studentMarks ? Object.assign({}, r.studentMarks) : null
-        };
-      });
-      return copy;
-    }
-
-    function pushUndoSnapshot() {
-      history.push({
-        queue: queue.slice(),
-        idx: idx,
-        phase: phase,
-        jumpsShown: jumpsShown,
-        revealed: revealed,
-        outcomesById: cloneOutcomes(),
-        outcomeOrder: outcomeOrder.slice()
-      });
-      if (history.length > 30) history.shift();
-    }
-
-    function recordOutcome(cur, gotIt, studentMarks) {
-      var id = cur.entry.id;
-      var rec = outcomesById[id];
-      if (!rec) {
-        rec = {
-          entry: cur.entry,
-          firstTryCorrect: !!gotIt,
-          recheckCorrect: null,
-          tries: 1,
-          studentMarks: studentMarks ? Object.assign({}, studentMarks) : null
-        };
-        outcomesById[id] = rec;
-        outcomeOrder.push(id);
-      } else {
-        rec.tries += 1;
-        if (cur.isRecheck) rec.recheckCorrect = !!gotIt;
-        if (studentMarks) rec.studentMarks = Object.assign({}, studentMarks);
-      }
-    }
-
-    function scheduleDelayedRecheck(cur) {
-      var hasLater = false;
-      for (var i = idx + 1; i < queue.length; i++) {
-        if (queue[i].entry.id === cur.entry.id && queue[i].isRecheck) { hasLater = true; break; }
-      }
-      if (hasLater) return;
-      var insertAt = Math.min(queue.length, idx + 1 + RECHECK_GAP);
-      queue.splice(insertAt, 0, { entry: cur.entry, isFirmUp: cur.isFirmUp, isRecheck: true });
-    }
-
-    function advanceCard() {
-      idx += 1;
-      var next = current();
-      phase = next && next.isRecheck ? 'check' : 'predict';
-      jumpsShown = false;
-      revealed = false;
-    }
-
-    return {
-      learners: function () { return learners.slice(); },
-      totalTurns: function () { return queue.length; },
-      turnIndex: function () { return idx; },
-      current: current,
-      phase: function () { return phase; },
-      jumpsShown: function () { return jumpsShown; },
-      revealed: function () { return revealed; },
-      done: function () { return idx >= queue.length; },
-      canUndo: function () { return history.length > 0; },
-      toggleJumps: function () { jumpsShown = !jumpsShown; return jumpsShown; },
-      undo: function () {
-        if (!history.length) return false;
-        var snap = history.pop();
-        queue = snap.queue;
-        idx = snap.idx;
-        phase = snap.phase;
-        jumpsShown = snap.jumpsShown;
-        revealed = snap.revealed;
-        outcomesById = snap.outcomesById;
-        outcomeOrder = snap.outcomeOrder;
-        return true;
-      },
-      advancePhase: function () {
-        if (this.done()) return phase;
-        if (phase === 'predict') { phase = 'jumps'; jumpsShown = true; }
-        else if (phase === 'jumps') { phase = 'check'; revealed = false; }
-        else if (phase === 'fix') { advanceCard(); }
-        return phase;
-      },
-      reveal: function () {
-        revealed = true;
-        jumpsShown = true;
-        return true;
-      },
-      mark: function (gotIt) {
-        var cur = current();
-        if (!cur) return { done: true };
-        pushUndoSnapshot();
-        recordOutcome(cur, !!gotIt, null);
-        if (gotIt) {
-          advanceCard();
-          return { done: this.done(), phase: phase };
-        }
-        scheduleDelayedRecheck(cur);
-        phase = 'fix';
-        jumpsShown = true;
-        revealed = true;
-        return { done: false, phase: phase };
-      },
-      markGroup: function (marksMap) {
-        var cur = current();
-        if (!cur) return { done: true };
-        pushUndoSnapshot();
-        var map = {};
-        var anyMissed = false;
-        learners.forEach(function (code) {
-          var ok = !(marksMap && marksMap[code] === false);
-          map[code] = ok;
-          if (!ok) anyMissed = true;
-        });
-        recordOutcome(cur, !anyMissed, map);
-        if (!anyMissed) {
-          advanceCard();
-          return { done: this.done(), phase: phase };
-        }
-        scheduleDelayedRecheck(cur);
-        phase = 'fix';
-        jumpsShown = true;
-        revealed = true;
-        return { done: false, phase: phase };
-      },
-      summary: function () {
-        var outcomes = outcomeOrder.map(function (id) { return outcomesById[id]; });
-        var firstTryRight = outcomes.filter(function (o) { return o.firstTryCorrect; });
-        var recheckRight = outcomes.filter(function (o) { return !o.firstTryCorrect && o.recheckCorrect === true; });
-        var needFirmUp = outcomes.filter(function (o) { return !o.firstTryCorrect; });
-        return {
-          learners: learners.slice(),
-          startedAt: startedAt,
-          finishedAt: Date.now(),
-          durationSec: Math.max(1, Math.round((Date.now() - startedAt) / 1000)),
-          outcomes: outcomes,
-          firstTryRight: firstTryRight,
-          recheckRight: recheckRight,
-          needFirmUp: needFirmUp,
-          taughtEntries: outcomes.map(function (o) { return o.entry; })
-        };
-      }
-    };
+    return mathDI.createModelSession(problems, opts, {
+      model: 'predict', guided: 'jumps', control: 'jumps', showGuided: true,
+      parseLearners: parseLearnerCodes, gap: RECHECK_GAP
+    });
   }
 
   function csvCell(v) { return CORE.csvCell(v); }
@@ -656,7 +485,8 @@
         var stGot = item.studentMarks && Object.prototype.hasOwnProperty.call(item.studentMarks, code)
           ? !!item.studentMarks[code]
           : !!item.firstTryCorrect;
-        var finalRight = stGot || item.recheckCorrect === true;
+        var response = item.byLearner && item.byLearner[code];
+        var finalRight = response ? response.finalGotIt : stGot || item.recheckCorrect === true;
         lines.push([
           'alloflow-packet-result/1', sid, packetId, '1', 'number-line-studio', 'practice', code,
           started, finished, duration,
@@ -666,8 +496,8 @@
           finalRight ? '1' : '0',
           stGot ? '1' : '0',
           String(item.tries || 1),
-          '0',
-          'number_line_studio',
+          String(response ? response.timeMs : 0),
+          'number_line_studio' + (response ? ';' + mathDI.supports(response) : ''),
           stGot ? '' : 'firm_up'
         ].map(csvCell).join(','));
       });
@@ -921,16 +751,10 @@
       }
       grid.hidden = false;
       session.learners().forEach(function (code) {
-        var ok = pendingGroupMarks[code] !== false;
         var btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'nl-student-chip';
-        btn.setAttribute('aria-pressed', String(ok));
-        btn.textContent = code + (ok ? ' · Got it' : ' · Not yet');
-        btn.addEventListener('click', function () {
-          pendingGroupMarks[code] = !ok;
-          renderGroupChips(true);
-        });
+        mathDI.groupButton(btn, code, pendingGroupMarks, session);
         grid.appendChild(btn);
       });
     }
@@ -960,22 +784,24 @@
       var prob = item.entry;
       var ph = session.phase();
       var rev = session.revealed();
+      var independent = ph === 'check' && !rev && !session.hintShown();
       var showJ = session.jumpsShown();
       var isMulti = session.learners().length > 1;
 
       $('nl-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
-      $('nl-tag').textContent = item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.tag);
+      $('nl-tag').textContent = independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.tag);
       $('nl-expr-text').textContent = prob.expr;
 
       var ansBox = $('nl-ans-box');
       ansBox.textContent = rev ? prob.answerText : '?';
       ansBox.classList.toggle('nl-ans-revealed', rev);
 
-      $('nl-cue-box').textContent = rev ? (prob.jumpsText + ' → ' + prob.equation) : prob.cue;
+      $('nl-cue-box').hidden = independent;
+      $('nl-cue-box').textContent = independent ? '' : rev ? (prob.jumpsText + ' → ' + prob.equation) : prob.cue;
 
       var visWrap = $('nl-visual');
       visWrap.replaceChildren();
-      visWrap.appendChild(buildNumberLineSvg(doc, prob, showJ ? 'jumps' : 'start', { revealAnswer: rev }));
+      visWrap.appendChild(buildNumberLineSvg(doc, prob, showJ ? 'jumps' : 'start', { revealAnswer: rev, independent: independent }));
 
       renderBilingualBar(ph);
       $('nl-correction').hidden = ph !== 'fix';
@@ -1026,6 +852,7 @@
         $('nl-got-it').hidden = true; $('nl-not-yet').hidden = true;
         $('nl-save-group-turn').hidden = true;
       }
+      if (mathDI) mathDI.renderSupport(doc, 'nl', session, renderLive, resetGroupMarks);
     }
 
     function finishSession() {
@@ -1033,6 +860,7 @@
       doc.body.classList.remove('nl-board-mode');
       if ($('nl-board-toggle')) $('nl-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
+      if (mathDI) mathDI.renderEvidence(doc, 'nl', lastSummary);
       firmUpStore = applyOutcomesToFirmUp(firmUpStore, lastSummary.outcomes, { moveOnDays: firmUpStore.moveOnDays });
       persistFirmUpIfOptedIn();
       renderFirmUpBanner();
@@ -1045,7 +873,7 @@
       stats.replaceChildren();
       [
         [String(lastSummary.firstTryRight.length) + ' / ' + total, 'Got it on first try'],
-        [String(lastSummary.recheckRight.length), 'Fixed on delayed return'],
+        [String(lastSummary.recheckRight.length), 'Corrected on return'],
         [String(lastSummary.needFirmUp.length), 'Queued for next firm-up']
       ].forEach(function (pair) {
         var box = doc.createElement('div');
@@ -1083,7 +911,7 @@
       }
       var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Open Number Line';
-      session = createNumberLineSession(list, { firmUpEntries: useFirmUp, learners: parseLearnerCodes($('nl-learner').value) });
+      session = createNumberLineSession(list, { firmUpEntries: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: parseLearnerCodes($('nl-learner').value) });
       resetGroupMarks();
       $('nl-setup-status').textContent = '';
       $('nl-setup').hidden = true;

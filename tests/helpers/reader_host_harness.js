@@ -4,7 +4,6 @@
 // at scratch copies so a mutant never reaches the shared files.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { readHostSource } from './host_source.js';
 import { loadAlloModule } from '../setup.js';
 
 export const REPO = process.cwd();
@@ -28,9 +27,10 @@ export function boot() {
 }
 
 // Verbatim host blocks, found by anchors (line numbers move under other sessions).
-// Handlers moved to host_handlers_source.jsx are put back in place by readHostSource.
+// Exercise the host's real delegates. Inlining individual handlers loses private
+// module helpers such as the check for the selected copy of a reading.
 export function antiBlocks() {
-  const src = process.env.ALLO_ANTI_CANDIDATE ? readFileSync(process.env.ALLO_ANTI_CANDIDATE, 'utf8') : readHostSource('AlloFlowANTI.txt');
+  const src = readFileSync(process.env.ALLO_ANTI_CANDIDATE || REPO + '/AlloFlowANTI.txt', 'utf8');
   const cut = (start, end) => {
     const s = src.indexOf(start), e = s < 0 ? -1 : src.indexOf(end, s);
     if (s < 0 || e < 0) throw new Error('ANTI anchor missing: ' + start);
@@ -38,23 +38,27 @@ export function antiBlocks() {
     return src.slice(s, e);
   };
   return {
-    simplifiedChange: cut('  const handleSimplifiedTextChange = (value) => {', '  const handleSelectReadingSource = (item) => {'),
+    identity: cut('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY'),
+    viewerKey: cut('<ErrorBoundary key={', '} fallbackMessage=').slice('<ErrorBoundary key={'.length),
+    simplifiedChange: cut('  const handleSimplifiedTextChange = ', '  const handleSelectReadingSource = (item) => {'),
     textUndo: cut('  const textUndoRef = useRef({ undo: [], redo: [], prevInput: null', '  const handleAiRefineSource = async'),
     complexity: cut('  const handleComplexityAdjustment = async (plan) => {', '  const handlePresentationOptionClick'),
   };
 }
 
 export function makeHostHook(blocks, patch = body => body) {
+  const ensureArtifactInstanceId = new Function('window', blocks.identity + '\nreturn ensureArtifactInstanceId;')({});
   const body = `
+    const activeView = 'simplified';
     const { supportDraftSessionRef, requestReadingSupportTransition, generatedContent, addToast, getArtifactInstanceId, _alloArtifactMatchesInstanceId,
-      _alloHostHandlers, setGeneratedContent, setHistory, inputText, history, t, annotationUndoStackRef, handleAnnotationUndo, _alloGenerationHelpersDeps } = env;
+      _alloHostHandlers, setGeneratedContent, setHistory, inputText, history, textUndoScope = 'reader', t, annotationUndoStackRef, handleAnnotationUndo, _alloGenerationHelpersDeps } = env;
     const _applySimplifiedTextMutation = (...__a) => _alloHostHandlers()._applySimplifiedTextMutation(...__a);
     ${blocks.simplifiedChange}
     ${blocks.textUndo}
     ${blocks.complexity}
-    return { handleSimplifiedTextChange, textUndoRef, _textUndoLiveRef, _recordTextChange, _readTextDomain, _applyTextDomain, _textDomainLabel, _shiftTextStack, handleTextUndo, handleTextRedo, handleComplexityAdjustment };
+    return { viewerKey: ${blocks.viewerKey}, handleSimplifiedTextChange, textUndoRef, _textUndoLiveRef, _recordTextChange, _readTextDomain, _applyTextDomain, _textDomainLabel, _shiftTextStack, handleTextUndo, handleTextRedo, handleComplexityAdjustment };
   `;
-  return new Function('React', 'useRef', 'env', patch(body));
+  return new Function('ensureArtifactInstanceId', 'React', 'useRef', 'env', patch(body)).bind(null, ensureArtifactInstanceId);
 }
 
 export function readerBaseProps() {
@@ -97,14 +101,17 @@ export function makeHost({ hook, item, generate, gradeLevel = 'Grade 4', saveOri
       setError: () => {}, setComplexityLevel, setWordSoundsCustomTerms: () => {}, setWsPreloadedWords: () => {}, callGemini: async () => { throw new Error('no model in probe'); },
       cleanJson: v => v, addToast, t, warnLog: (...a) => exposed.warnings.push(a), extractSourceTextForProcessing: TP.extractSourceTextForProcessing, generateBilingualText: generate,
       getDefaultTitle: () => 'Leveled Text' });
-    const h = hook(React, React.useRef, { supportDraftSessionRef: { current: null }, requestReadingSupportTransition: () => {}, generatedContent, addToast,
-      getArtifactInstanceId: () => '', _alloArtifactMatchesInstanceId: () => false, _alloHostHandlers, setGeneratedContent, setHistory, inputText, history, t,
+    const reading = { supportDraftSessionRef: { current: null }, requestReadingSupportTransition: () => {}, generatedContent, addToast,
+      getArtifactInstanceId: row => row?._artifactInstanceId || '', _alloArtifactMatchesInstanceId: (row, id) => row?._artifactInstanceId === id };
+    const h = hook(React, React.useRef, { ...reading, _alloHostHandlers, setGeneratedContent, setHistory, inputText, history, t,
       annotationUndoStackRef: { current: [] }, handleAnnotationUndo: () => {}, _alloGenerationHelpersDeps: deps });
-    liveRef.current = { textUndoRef: h.textUndoRef, _textUndoLiveRef: h._textUndoLiveRef, _readTextDomain: h._readTextDomain, _textDomainLabel: h._textDomainLabel, t, addToast,
+    liveRef.current = { ...reading, _recordTextChange: h._recordTextChange, textUndoRef: h.textUndoRef, _textUndoLiveRef: h._textUndoLiveRef, _textDomainLabel: h._textDomainLabel, t,
       setInputText, setHistory, setGeneratedContent, gradeLevel, leveledTextLanguage: 'English', activeResolvedStandardsContext: null, standardsInput: '', targetStandards: [],
       splitReferencesFromBody: TP.splitReferencesFromBody, extractSourceTextForProcessing: TP.extractSourceTextForProcessing };
     Object.assign(exposed, { history, generatedContent, h, setHistory, setGeneratedContent, setIsEditingLeveledText, inputText });
-    return React.createElement(M.SimplifiedView, { ...readerBaseProps(), t, generatedContent, history, setGeneratedContent, setHistory,
+    // Matching the viewer's real key is essential. A remount during Apply
+    // cancels the layout effect that publishes the accepted item to history.
+    return React.createElement(M.SimplifiedView, { key: h.viewerKey, ...readerBaseProps(), t, generatedContent, history, setGeneratedContent, setHistory,
       handleSimplifiedTextChange: h.handleSimplifiedTextChange, handleComplexityAdjustment: h.handleComplexityAdjustment, complexityLevel, setComplexityLevel,
       saveOriginalOnAdjust, isTeacherMode: true, isZenMode: false, isTeacherToolbarExpanded: true, isEditingLeveledText,
       handleToggleIsEditingLeveledText: () => setIsEditingLeveledText(v => !v), inputText, isProcessing, readingLearnerKey: 'teacher|default',

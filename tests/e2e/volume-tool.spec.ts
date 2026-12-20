@@ -50,8 +50,10 @@ test.describe('3D Volume Explorer', () => {
     await viewport.waitFor({ state: 'visible', timeout: 15000 });
     await expect(viewport).toBeVisible();
 
-    // Verify Tools Row is present
-    await expect(page.locator('text=📏 Display as:')).toBeVisible();
+    // Open the units and saved constructions panel by keyboard.
+    const tools = page.locator('[data-volume-tools-panel]');
+    await tools.locator('summary').press('Enter');
+    await expect(tools.getByText('📏 Display as:')).toBeVisible();
 
     // Switch unit selector to cubic feet
     const unitSelect = page.locator('select[aria-label="Real-world unit selector"]');
@@ -60,12 +62,14 @@ test.describe('3D Volume Explorer', () => {
 
     // Open shape selector and switch to cylinder
     const cylBtn = page.locator('button[role="radio"]').filter({ hasText: /Cylinder/ });
-    await cylBtn.click({ force: true });
-    await expect(page.locator('text=V = π·r²·h')).toBeVisible();
+    await cylBtn.click();
+    await expect(cylBtn).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByLabel('Formula with dimensions').getByText('V = π·r²·h', { exact: true })).toBeVisible();
 
     // Switch back to prism
     const prismBtn = page.locator('button[role="radio"]').filter({ hasText: /Rectangular prism/ });
-    await prismBtn.click({ force: true });
+    await prismBtn.click();
+    await expect(prismBtn).toHaveAttribute('aria-checked', 'true');
 
     // Enable fractional dimensions
     const fractCheck = page.locator('input[type="checkbox"][aria-label="Allow fractional dimensions"]');
@@ -79,9 +83,9 @@ test.describe('3D Volume Explorer', () => {
     await expect(page.locator('text=/Cut at layer/')).toBeVisible();
 
     // Switch to freeform mode and test undo
-    const freeformBtn = page.locator('button').filter({ hasText: /Freeform/ }).first();
-    await freeformBtn.click({ force: true });
-    await page.waitForTimeout(500);
+    const freeformBtn = page.getByRole('tab', { name: 'Build with cubes', exact: true });
+    await freeformBtn.click();
+    await expect(freeformBtn).toHaveAttribute('aria-selected', 'true');
 
     // Undo button should be disabled when stack is empty
     const undoBtn = page.locator('button[aria-label*="Undo last placement"]');
@@ -94,11 +98,8 @@ test.describe('3D Volume Explorer', () => {
     const firstPlacementCell = page.locator('[data-volume-cell="0-0-0"]');
     await expect(firstPlacementCell).toHaveAttribute('aria-pressed', 'false');
     const layerColor = page.locator('#volume-layer-color');
-    await layerColor.evaluate((input: HTMLInputElement) => {
-      input.value = '#00aa55';
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    await layerColor.fill('#00aa55');
+    await expect(layerColor).toHaveValue('#00aa55');
     await firstPlacementCell.click();
     await expect(firstPlacementCell).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-volume-cube="true"][data-volume-layer="0"]')).toHaveAttribute('data-volume-layer-color', '#00aa55');

@@ -483,6 +483,8 @@
     // 2026-11-23: a read-along page's answers hold "read" or "played" and then the student's answers to its
     // "Check your understanding" questions, typed ones up to 240 characters: those are kept whole.
     var answerMax = activity === 'read_along' ? 260 : 40;
+    // Math worksheets use the word column for a complete problem, including story questions.
+    var promptMax = activity === 'math_studio_worksheet' ? 160 : 40;
     var responses = (Array.isArray(raw.responses) ? raw.responses : []).slice(0, 8).map(function (r) { return text(r, answerMax); }).filter(Boolean);
     var tries = Math.max(0, Math.min(99, Math.floor(Number(raw.tries)) || 0));
     var flag = idOf(raw.flag, 40);
@@ -493,7 +495,7 @@
     var part = text(raw.part, 20).toLowerCase();
     if (part !== 'pretest' && part !== 'teaching' && part !== 'posttest' && part !== 'transfer') part = '';
     var item = { n: whole(raw.n, 9999) || 0, itemId: text(raw.itemId, 80), activity: activity, activityTitle: text(raw.activityTitle, 60),
-      word: text(raw.word, 40), target: text(raw.target, 40), responses: responses, correct: correct, firstTry: correct && raw.firstTry === true, tries: tries,
+      word: text(raw.word, promptMax), target: text(raw.target, 40), responses: responses, correct: correct, firstTry: correct && raw.firstTry === true, tries: tries,
       // Letter Trace, teaching moments and unscored items are practice: counted apart, never graded.
       practice: raw.scored === false || activity === 'letter_tracing' || part === 'teaching',
       attempted: !setAside && (raw.done === true || tries > 0 || responses.length > 0 || correct),
@@ -3301,7 +3303,10 @@
     diag_clock_drift: 'Read the next hour early near :45-:55',
     diag_clock_hand_swap: 'Swapped the short hour hand and long minute hand',
     diag_tens_zero: 'Dropped the zero on the tens partial product',
-    diag_add_not_mul: 'Added sides instead of multiplying in the area model',
+    diag_add_not_mul: 'Added the factors instead of multiplying',
+    diag_wrong_operation: 'Used a different operation',
+    diag_group_count: 'Counted the groups or group size incorrectly',
+    diag_zero_rule: 'Check what zero does in this operation',
     diag_area_perimeter_swap: 'Swapped area (inside tiles) and perimeter (outer edges)',
     diag_change_countup: 'Used count-up change guide while making change',
     diag_circuit_loop: 'Missed closed-loop or Ohm\u2019s Law circuit cue',
@@ -3342,9 +3347,48 @@
     return bag;
   }
 
+  // These are mutually exclusive outcomes for a single problem, never extra
+  // points for a retry. A same-session retry cannot establish retention.
+  var MATH_EVIDENCE = {
+    pending: ['Not yet', 'Model the missed step, then try a similar problem together.'],
+    prompted: ['Prompted', 'Cover the cue and ask again after other problems.'],
+    corrected: ['Corrected', 'Check again without help at the next lesson.'],
+    independent: ['Independent', 'Change the numbers or the context and ask why the method works.'],
+    retained: ['Retained', 'Mix this skill into a later review.'],
+    transferred: ['Transferred', 'Ask the learner to explain how the new problem is related.']
+  };
+
+  function mathAssisted(bag) {
+    return !!(bag.math_hint || bag.math_prompted || bag.workedexample || bag.copied);
+  }
+
+  // Cues during rehearsal can follow an unaided miss. Keep this separate
+  // from the scored attempt, and never take report wording from a CSV token.
+  function mathStepHelp(bag, slot) {
+    var notes = [];
+    ['A', 'B'].forEach(function (letter, index) {
+      var key = 'math_step_' + letter.toLowerCase() + '_';
+      var shown = bag[key + 'model'] ? 'a worked model' : bag[key + 'cue'] ? 'a cue' : '';
+      var step = slot === 13 || slot === 14 ? 'Problem ' + (slot === 13 ? 'C' : 'D') + ' · Step ' + (index + 1) : 'Step ' + letter;
+      if (shown) notes.push({ index: index, note: step + ' showed ' + shown + '.' });
+    });
+    return notes;
+  }
+
+  // A model may have been checked during an unscored correction. These
+  // observations inform the next lesson without changing scored evidence.
+  function mathModelNote(bag) {
+    if (bag.math_build_match) return (bag.math_build_cue ? 'A model check gave a cue. ' : '') +
+      'A model matched the problem. Ask the learner to write the equation with the model covered.';
+    if (bag.math_build_cue) return 'A model check gave a cue. Choose Work in steps, then Build a model. Ask what each part represents.';
+    return '';
+  }
+
   function mathTeachingReport(sessions) {
     var factMap = Object.create(null);
     var factList = [];
+    var checks = [];
+    var latestLessons = Object.create(null);
     var diagMap = Object.create(null);
     var manipMap = Object.create(null);
     var stemDiagCounts = Object.create(null);
@@ -3419,6 +3463,12 @@
       var dayMatch = /^(\d{4}-\d{2}-\d{2})/.exec(String(s.date || s.start || s.startedLocal || ''));
       var sessDay = dayMatch ? dayMatch[1] : '';
       var isProbeSess = s.mode === 'probe';
+      var lessonId = s.form === 'math-routine' && /^math-([a-z][a-z0-9-]{0,57})$/.exec(s.packetId || '');
+      // A mixed review can revisit several lessons, including two or
+      // three problems from the same lesson. Keep one group per skill.
+      var mixed = lessonId && /^mix-([abc])-(?:0[1-9]|1[0-9]|20)(?:-(?:0[1-9]|1[0-9]|20)){0,2}$/.exec(lessonId[1]);
+      var sessionLessons = Object.create(null);
+      var original = Object.create(null);
       var isFracTeachSess = String(s.form || '').toLowerCase() === 'fraction-teach';
       var isPlaceValueTeachSess = String(s.form || '').toLowerCase() === 'place-value-studio';
       var isAreaModelTeachSess = String(s.form || '').toLowerCase() === 'area-model-studio';
@@ -3437,13 +3487,84 @@
           return;
         }
         var bag = parseSupportsBag(it.supports);
-        if (act === 'math_ccc' || act === 'math_rehearsal') {
+        var factActivity = act === 'math_ccc' || act === 'math_rehearsal';
+        var outcome = Object.keys(MATH_EVIDENCE).find(function (k) { return bag['math_' + k]; });
+        if ((factActivity || outcome) && it.attempted !== false && it.done !== false) {
+          var id = String(it.itemId || '');
+          var repeat = factActivity && /-again$/.test(id);
+          var prior = repeat && original[id.slice(0, -6)];
+          if (!it.correct) outcome = 'pending';
+          else if (!outcome) {
+            outcome = it.firstTry && !mathAssisted(bag) && !repeat ? 'independent'
+              : (bag.workedexample || (it.firstTry && bag.copied) ? 'prompted' : 'corrected');
+          }
+          if (prior) {
+            prior.outcome = outcome;
+            prior.helped = prior.helped || mathAssisted(bag);
+          } else if (!it.practice || bag.afterteaching || repeat) {
+            var entry = { outcome: outcome, helped: mathAssisted(bag), label: String(it.word || it.target || it.activityTitle || '').trim() };
+            checks.push(entry);
+            if (id) original[id] = entry;
+            var problemId = lessonId && act === 'math_studio_worksheet' && (mixed ?
+              /^([a-z][a-z0-9-]{0,57})-(1[5-9]|2[0-3])$/.exec(id) : /^(.+)-([3-9]|10|13|14)$/.exec(id));
+            if (problemId && (mixed ? it.n >= 1 && it.n <= 3 && Number(problemId[2]) === 14 + 3 * 'abc'.indexOf(mixed[1]) + it.n :
+                problemId[1] === lessonId[1])) {
+              // Use the latest attempt for the link, keeping earlier attempts in the evidence table.
+              var lessonCheck = sessionLessons[problemId[1]];
+              if (!lessonCheck) {
+                lessonCheck = { id: problemId[1], title: String(it.activityTitle || 'Visual math lesson').slice(0, 100),
+                  started: Date.parse(s.startedLocal || s.start || s.date) || 0, needsReview: false, problems: [] };
+                if (mixed) lessonCheck.mixId = 'math-' + mixed[0];
+                sessionLessons[lessonCheck.id] = lessonCheck;
+                var prevLesson = latestLessons[lessonCheck.id];
+                if (!prevLesson || lessonCheck.started >= prevLesson.started) latestLessons[lessonCheck.id] = lessonCheck;
+              }
+              if (outcome === 'pending' || outcome === 'prompted' || outcome === 'corrected') {
+                lessonCheck.needsReview = true;
+                var slot = Number(problemId[2]);
+                var given = it.helpMode === 'practice' && Array.isArray(it.responses) ? it.responses : [];
+                var firstAnswer = String(given[0] || '');
+                var latestAnswer = given.length > 1 ? String(given[given.length - 1]) : '';
+                var responseNote = /^[\d.,% /]{1,18}$/.test(firstAnswer) ? 'First response ' + firstAnswer : '';
+                if (responseNote && /^[\d.,% /]{1,18}$/.test(latestAnswer)) responseNote += ' · Last response ' + latestAnswer;
+                // This form allows one return. A corrected return was unaided,
+                // so any scored help in these two tries was on the first one.
+                if (outcome === 'corrected' && bag.math_corrected && bag.math_hint && it.tries === 2 && it.flag === 'return') {
+                  responseNote += (responseNote ? ' · ' : '') + 'Help on the first try. Correct without help on the retry.';
+                }
+                lessonCheck.problems.push({ slot: slot, number: mixed ? 'Mix ' + mixed[1].toUpperCase() + ' · Problem ' + it.n :
+                  slot > 12 ? 'Compare ' + (slot === 13 ? 'C' : 'D') :
+                  slot > 7 ? 'Practice ' + (slot - 7) : slot > 4 ? 'Review ' + (slot - 4) : 'Problem ' + slot,
+                  prompt: entry.label, outcome: MATH_EVIDENCE[outcome][0], response: responseNote,
+                  modelNote: it.helpMode === 'practice' ? mathModelNote(bag) : '',
+                  stepHelp: it.helpMode === 'practice' ? mathStepHelp(bag, slot) : [] });
+              }
+            }
+          }
+        }
+        function addCue(k) {
+          if (k.indexOf('diag_') !== 0) return;
+          var dk = act + '\t' + k;
+          if (!diagMap[dk]) {
+            diagMap[dk] = {
+              code: k,
+              label: own(MATH_DIAG_LABELS, k) ? MATH_DIAG_LABELS[k] : k.replace(/^diag_/, '').replace(/_/g, ' '),
+              count: 0, activity: act, activityName: extActName(act)
+            };
+          }
+          diagMap[dk].count += bag[k];
+          if (sessDay) recordMissDate(diagMissDates, dk, diagMap[dk].label, sessDay, { kind: 'misconception', activity: act });
+        }
+        if (factActivity) {
+          Object.keys(bag).forEach(addCue);
           var label = String(it.word || it.target || '').replace(/\s+/g, ' ').trim();
           if (!label) return;
           if (sessDay && ((!it.correct && it.attempted !== false && it.done !== false) || bag.adultmathfact > 0)) {
             recordMissDate(factMissDates, label.toLowerCase(), label, sessDay, { kind: 'fact', activity: act });
           }
-          var isTeachStudio = (bag.teacher_modeled || 0) > 0 || (bag.firm_up || 0) > 0 || String(it.helpMode || '').toLowerCase() === 'teach_studio';
+          // Unmodeled retrieval and transfer checks contribute evidence, but are not teaching demonstrations.
+          // Older studio files lack the retrieval flag and still use the original markers.
+          var isTeachStudio = !bag.math_retrieval && (bag.teacher_modeled > 0 || bag.firm_up > 0 || String(it.helpMode || '').toLowerCase() === 'teach_studio');
           var hasTeach = (bag.taughtfact || 0) > 0 || (bag.adultmathfact || 0) > 0 || (bag.afterteaching || 0) > 0 || isTeachStudio;
           if (!hasTeach) return;
           var row = ensureFact(label);
@@ -3455,7 +3576,7 @@
             row.taughtCount += 1;
             if (it.attempted !== false && it.done !== false) {
               row.afterTotal += 1;
-              if (it.correct && it.firstTry) row.afterFirstTry += 1;
+              if (it.correct && it.firstTry && !mathAssisted(bag)) row.afterFirstTry += 1;
               else if (it.correct) row.afterRightWithHelp += 1;
               else {
                 row.afterMissed += 1;
@@ -3464,7 +3585,7 @@
             }
           } else if (bag.afterteaching > 0 && it.attempted !== false && it.done !== false) {
             row.afterTotal += 1;
-            if (it.correct && it.firstTry && !(bag.copied > 0)) row.afterFirstTry += 1;
+            if (it.correct && it.firstTry && !mathAssisted(bag)) row.afterFirstTry += 1;
             else if (it.correct) row.afterRightWithHelp += 1;
             else row.afterMissed += 1;
           }
@@ -3628,22 +3749,12 @@
             } else if (isLife) {
               lifeDiagCounts[act] = (lifeDiagCounts[act] || 0) + n;
             }
-            var dk = act + '\t' + k;
-            if (!diagMap[dk]) {
-              diagMap[dk] = {
-                code: k,
-                label: own(MATH_DIAG_LABELS, k) ? MATH_DIAG_LABELS[k] : k.replace(/^diag_/, '').replace(/_/g, ' '),
-                count: 0,
-                activity: act,
-                activityName: extActName(act),
-              };
-            }
-            diagMap[dk].count += n;
-            if (sessDay) recordMissDate(diagMissDates, dk, diagMap[dk].label, sessDay, { kind: 'misconception', activity: act });
+            addCue(k);
           });
           return;
         }
         if (act === 'math_studio_worksheet') {
+          if (lessonId) return;
           if (isWordProbTeachSess || (bag.bar_model || 0) > 0) {
             wordProblemTotal += 1;
             if (!it.correct || !it.firstTry) {
@@ -3672,6 +3783,15 @@
       });
     });
 
+    var evidence = Object.keys(MATH_EVIDENCE).map(function (key) {
+      var matches = checks.filter(function (c) { return c.outcome === key; });
+      var examples = [];
+      matches.forEach(function (c) {
+        if (c.label && examples.length < 3 && examples.indexOf(c.label) < 0) examples.push(c.label);
+      });
+      return { key: key, label: MATH_EVIDENCE[key][0], next: MATH_EVIDENCE[key][1],
+        count: matches.length, examples: examples, helped: matches.filter(function (c) { return c.helped; }).length };
+    }).filter(function (row) { return row.count; });
     var verdictOrder = { 'Not yet': 0, Partly: 1, 'Taught, not checked': 2, Held: 3 };
     var taughtFacts = factList.filter(function (r) {
       return r.taughtCount > 0 || r.adultFlag;
@@ -3818,7 +3938,10 @@
     })[0] || '';
 
     return {
-      hasData: taughtFacts.length > 0 || misconceptions.length > 0 || manipRows.length > 0 || studioFollowup || wordProblemFollowup || persistentItems.length > 0,
+      hasData: evidence.length > 0 || taughtFacts.length > 0 || misconceptions.length > 0 || manipRows.length > 0 || studioFollowup || wordProblemFollowup || persistentItems.length > 0,
+      evidence: evidence,
+      reviewLessons: Object.values(latestLessons).filter(function (lesson) { return lesson.needsReview; })
+        .sort(function (a, b) { return b.started - a.started; }),
       taughtFacts: taughtFacts,
       factsToTeachAgain: factsToTeachAgain.slice(0, 12),
       adultFacts: taughtFacts.filter(function (r) { return r.adultFlag; }).map(function (r) { return r.fact; }),
@@ -3872,6 +3995,17 @@
     var pats = classifyMathCheckErrors(sessions);
     var cols = ['student', 'section', 'item_or_pattern', 'activity', 'count', 'after_first_try', 'after_total', 'outcome_or_notes'];
     var lines = [cols.map(csvCell).join(',')];
+    rep.evidence.forEach(function (r) {
+      lines.push([who, 'math_response', r.label, 'Math practice', String(r.count), '', '',
+        (r.examples.length ? r.examples.join(' · ') + ' — ' : '') + (r.helped ? r.helped + ' with help. ' : '') + r.next].map(csvCell).join(','));
+    });
+    rep.reviewLessons.forEach(function (lesson) {
+      lesson.problems.forEach(function (problem) {
+        var notes = [problem.outcome, problem.response, problem.modelNote].concat(problem.stepHelp.map(function (step) { return step.note; }));
+        lines.push([who, 'math_revisit', problem.prompt, lesson.title, '1', '', '',
+          notes.filter(Boolean).join(' · ')].map(csvCell).join(','));
+      });
+    });
     rep.taughtFacts.forEach(function (r) {
       lines.push([
         who,
@@ -4009,7 +4143,8 @@
           if (!acc[bk].byDate[day]) acc[bk].byDate[day] = { items: 0, firstTryRight: 0 };
           acc[bk].byDate[day].items += 1;
         }
-        var ok = (s.mode === 'probe') ? !!it.correct : (!!it.correct && it.firstTry !== false);
+        var ok = (s.mode === 'probe') ? !!it.correct
+          : (!!it.correct && it.firstTry !== false && !mathAssisted(parseSupportsBag(it.supports)));
         if (ok) {
           acc[bk].firstTryRight += 1;
           if (day) acc[bk].byDate[day].firstTryRight += 1;
@@ -4386,7 +4521,7 @@
     });
     if (!lines.length) return '';
     var title = text((scopeLabel ? (scopeLabel + ' — ') : '') + 'Focus Math Facts Exit Ticket', 110) || 'Focus Math Facts Exit Ticket';
-    var encLines = encodeURIComponent(lines.join('\n'));
+    var encLines = encodeURIComponent(orderMathFollowup(lines));
     if (!encLines || encLines.length > 11000) return '';
     return 'packets-quiz-export.html#from=results&form-title=' + encodeURIComponent(title) + '&form-lines=' + encLines;
   }
@@ -6586,6 +6721,19 @@
     return 'What is ' + a + ' ' + sym + ' ' + b + '? | *' + ans + ' | ' + dist.join(' | ');
   }
 
+  // Rotate choices only for the reader's own four-choice math items.
+  function orderMathFollowup(lines) {
+    var slots = [];
+    return lines.map(function (line) {
+      var parts = line.split(' | ');
+      if (parts.length !== 5 || parts[1].charAt(0) !== '*') return line;
+      if (!slots.length) slots = [1, 2, 3, 4];
+      var pos = slots.splice(parseInt(fnv1a(line), 16) % slots.length, 1)[0];
+      parts.splice(pos, 0, parts.splice(1, 1)[0]);
+      return parts.join(' | ');
+    }).join('\n');
+  }
+
   function smallGroupOfflineQuizLines(learners, opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
     var rep = smallGroupDiHuddleReport(learners, o.openMarks);
@@ -6617,7 +6765,7 @@
         });
       }
     });
-    return lines.join('\n');
+    return orderMathFollowup(lines);
   }
 
   function smallGroupOfflineQuizHref(learners, opts) {

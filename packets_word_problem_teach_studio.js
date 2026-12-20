@@ -6,6 +6,7 @@
 (function (root) {
   'use strict';
   var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
+  var mathDI = (root && root.AlloPacketMathInstruction) || (typeof require === 'function' ? require('./packets_math_instruction.js') : null);
 
   var FIRMUP_KIND = 'alloflow-wordprob-firmup/1';
   var STORE_KEY = 'alloflow-wordprob-teach-firmup/1';
@@ -246,7 +247,8 @@
         var days = Array.isArray(it.firstTryDays)
           ? it.firstTryDays.filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); })
           : [];
-        items[key] = Object.assign({}, entry, { firstTryDays: Array.from(new Set(days)).sort(), active: it.active !== false });
+        items[key] = Object.assign({}, entry, { firstTryDays: Array.from(new Set(days)).sort(),
+          lastMiss: /^\d{4}-\d{2}-\d{2}$/.test(it.lastMiss) ? it.lastMiss : '', active: it.active !== false });
       });
     }
     return { kind: FIRMUP_KIND, moveOnDays: moveDays, items: items };
@@ -270,6 +272,7 @@
         var mergedDays = Array.from(new Set((base.items[k].firstTryDays || []).concat(inItem.firstTryDays || []))).sort();
         base.items[k] = Object.assign({}, base.items[k], {
           firstTryDays: mergedDays,
+          lastMiss: base.items[k].lastMiss || inItem.lastMiss,
           active: mergedDays.length >= base.moveOnDays ? false : (base.items[k].active || inItem.active)
         });
       }
@@ -291,7 +294,7 @@
       if (!out || !out.entry || !out.entry.story) return;
       var key = probKey(out.entry);
       if (out.firstTryGotIt === false) {
-        st.items[key] = Object.assign({}, out.entry, { firstTryDays: [], active: true });
+        st.items[key] = Object.assign({}, out.entry, { firstTryDays: [], lastMiss: day, active: true });
       } else if (out.firstTryGotIt === true && st.items[key] && st.items[key].active) {
         var days = st.items[key].firstTryDays.slice();
         if (days.indexOf(day) < 0) days.push(day);
@@ -304,188 +307,10 @@
   }
 
   function createSchemaSession(entries, opts) {
-    var o = opts || {};
-    var learners = Array.isArray(o.learners) && o.learners.length ? o.learners.slice(0, 6) : parseLearnerCodes(o.learner);
-    var queue = [];
-    var seen = Object.create(null);
-    (Array.isArray(o.firmUpEntries) ? o.firmUpEntries : []).forEach(function (e) {
-      var k = probKey(e);
-      if (!e || !e.story || seen[k]) return;
-      seen[k] = true;
-      queue.push({ key: k, entry: e, isFirmUp: true, isRecheck: false, recheckNum: 0 });
+    return mathDI.createModelSession(entries, opts, {
+      model: 'read', guided: 'model', check: 'solve', key: probKey, showGuided: true,
+      parseLearners: parseLearnerCodes, maxRechecks: MAX_RECHECKS
     });
-    (Array.isArray(entries) ? entries : []).forEach(function (e) {
-      var k = probKey(e);
-      if (!e || !e.story || seen[k]) return;
-      seen[k] = true;
-      queue.push({ key: k, entry: e, isFirmUp: false, isRecheck: false, recheckNum: 0 });
-    });
-
-    var idx = 0;
-    var phase = 'read'; // read -> model -> solve -> fix
-    var revealed = false;
-    var recheckCount = Object.create(null);
-    var perItem = Object.create(null);
-    var perLearner = Object.create(null);
-    learners.forEach(function (c) { perLearner[c] = Object.create(null); });
-    var startedAt = Date.now();
-    var itemStartedAt = startedAt;
-
-    function current() { return idx < queue.length ? queue[idx] : null; }
-
-    function advancePhase() {
-      if (!current()) return 'done';
-      if (phase === 'read') phase = 'model';
-      else if (phase === 'model') { phase = 'solve'; revealed = false; itemStartedAt = Date.now(); }
-      else if (phase === 'fix') {
-        idx++;
-        revealed = false;
-        phase = current() && current().isRecheck ? 'solve' : 'read';
-        itemStartedAt = Date.now();
-      }
-      return phase;
-    }
-
-    function reveal() { revealed = true; return revealed; }
-
-    var undoStack = [];
-    function cloneMap(obj) {
-      var out = Object.create(null);
-      Object.keys(obj).forEach(function (k) { out[k] = Object.assign({}, obj[k]); });
-      return out;
-    }
-    function pushUndo() {
-      var learnersCopy = Object.create(null);
-      learners.forEach(function (c) { learnersCopy[c] = cloneMap(perLearner[c]); });
-      undoStack.push({
-        idx: idx, phase: phase, revealed: revealed,
-        queue: queue.slice(),
-        recheckCount: Object.assign(Object.create(null), recheckCount),
-        perItem: cloneMap(perItem),
-        perLearner: learnersCopy
-      });
-      if (undoStack.length > 40) undoStack.shift();
-    }
-    function undo() {
-      if (!undoStack.length) return false;
-      var snap = undoStack.pop();
-      idx = snap.idx; phase = snap.phase; revealed = snap.revealed;
-      queue = snap.queue; recheckCount = snap.recheckCount; perItem = snap.perItem; perLearner = snap.perLearner;
-      itemStartedAt = Date.now();
-      return true;
-    }
-
-    function markGroup(marksByLearner, nowMs) {
-      var item = current();
-      if (!item) return { action: 'done' };
-      pushUndo();
-      var now = typeof nowMs === 'number' ? nowMs : Date.now();
-      var elapsed = Math.max(0, now - itemStartedAt);
-      var allRight = true;
-      learners.forEach(function (code) {
-        var gotIt = !marksByLearner || marksByLearner[code] !== false;
-        if (!gotIt) allRight = false;
-        var lr = perLearner[code][item.key];
-        if (!lr) {
-          lr = {
-            key: item.key,
-            entry: item.entry,
-            isFirmUp: item.isFirmUp,
-            firstTryGotIt: gotIt,
-            finalGotIt: gotIt,
-            tries: 0,
-            timeMs: elapsed
-          };
-          perLearner[code][item.key] = lr;
-        }
-        lr.tries += 1;
-        lr.finalGotIt = gotIt;
-        lr.timeMs = elapsed;
-      });
-
-      var rec = perItem[item.key];
-      if (!rec) {
-        rec = {
-          key: item.key,
-          entry: item.entry,
-          isFirmUp: item.isFirmUp,
-          firstTryGotIt: allRight,
-          finalGotIt: allRight,
-          tries: 0,
-          rechecked: false
-        };
-        perItem[item.key] = rec;
-      }
-      rec.tries += 1;
-      if (item.isRecheck) rec.rechecked = true;
-      rec.finalGotIt = allRight;
-
-      if (allRight) {
-        idx++;
-        revealed = false;
-        phase = current() && current().isRecheck ? 'solve' : 'read';
-        itemStartedAt = Date.now();
-        return { action: 'next', done: idx >= queue.length };
-      }
-      var prev = recheckCount[item.key] || 0;
-      var scheduled = false;
-      if (prev < MAX_RECHECKS) {
-        recheckCount[item.key] = prev + 1;
-        queue.splice(Math.min(queue.length, idx + 3), 0, {
-          key: item.key,
-          entry: item.entry,
-          isFirmUp: item.isFirmUp,
-          isRecheck: true,
-          recheckNum: recheckCount[item.key]
-        });
-        scheduled = true;
-      }
-      phase = 'fix';
-      revealed = true;
-      return { action: 'fix', scheduledReturn: scheduled, done: false };
-    }
-
-    function mark(gotIt, nowMs) {
-      var map = Object.create(null);
-      learners.forEach(function (c) { map[c] = !!gotIt; });
-      return markGroup(map, nowMs);
-    }
-
-    function summary() {
-      var outcomes = Object.keys(perItem).map(function (k) { return perItem[k]; });
-      var outcomesByLearner = {};
-      learners.forEach(function (c) {
-        outcomesByLearner[c] = Object.keys(perLearner[c]).map(function (k) { return perLearner[c][k]; });
-      });
-      return {
-        startedAt: startedAt,
-        finishedAt: Date.now(),
-        learners: learners.slice(),
-        outcomes: outcomes,
-        outcomesByLearner: outcomesByLearner,
-        firstTryRight: outcomes.filter(function (o) { return o.firstTryGotIt === true; }),
-        recheckRight: outcomes.filter(function (o) { return o.firstTryGotIt === false && o.finalGotIt === true; }),
-        needFirmUp: outcomes.filter(function (o) { return o.firstTryGotIt === false; }),
-        taughtEntries: outcomes.map(function (o) { return o.entry; })
-      };
-    }
-
-    return {
-      learners: function () { return learners.slice(); },
-      queue: function () { return queue.slice(); },
-      index: function () { return idx; },
-      phase: function () { return phase; },
-      revealed: function () { return revealed; },
-      current: current,
-      isDone: function () { return idx >= queue.length; },
-      advancePhase: advancePhase,
-      reveal: reveal,
-      mark: mark,
-      markGroup: markGroup,
-      canUndo: function () { return undoStack.length > 0; },
-      undo: undo,
-      summary: summary
-    };
   }
 
   function csvCell(v) { return CORE.csvCell(v); }
@@ -527,7 +352,7 @@
           it.firstTryGotIt ? '1' : '0',
           Math.max(1, Number(it.tries) || 1),
           Math.max(0, Math.round(Number(it.timeMs) || 0)),
-          it.isFirmUp ? 'bar_model;firm_up' : 'bar_model',
+          (it.isFirmUp ? 'bar_model;firm_up' : 'bar_model') + ';' + mathDI.supports(it),
           ''
         ].map(csvCell).join(','));
       });
@@ -773,14 +598,7 @@
         var btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'wp-student-chip';
-        var ok = pendingGroupMarks[code] !== false;
-        btn.setAttribute('data-learner-chip', code);
-        btn.setAttribute('aria-pressed', String(ok));
-        btn.textContent = code + ': ' + (ok ? 'Got it' : 'Not yet');
-        btn.addEventListener('click', function () {
-          pendingGroupMarks[code] = !(pendingGroupMarks[code] !== false);
-          renderGroupChips(true);
-        });
+        mathDI.groupButton(btn, code, pendingGroupMarks, session);
         host.appendChild(btn);
       });
     }
@@ -792,18 +610,19 @@
       var q = session.queue();
       var ph = session.phase();
       var rev = session.revealed();
+      var independent = ph === 'solve' && !rev && !session.hintShown();
       var isMulti = session.learners().length > 1;
       var info = SCHEMA_INFO[item.entry.schema] || SCHEMA_INFO.total;
 
       $('wp-progress').textContent = (session.index() + 1) + ' of ' + q.length;
-      $('wp-tag').textContent = item.isRecheck ? ('Delayed return #' + item.recheckNum) : (item.isFirmUp ? '1-minute firm-up' : info.label);
+      $('wp-tag').textContent = independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? ('Delayed return #' + item.recheckNum) : (item.isFirmUp ? '1-minute firm-up' : info.label);
 
       renderBilingualBar(ph);
       $('wp-story').textContent = item.entry.story;
 
       var diag = $('wp-diagram');
       diag.replaceChildren();
-      if (ph === 'read') {
+      if (ph === 'read' || independent) {
         diag.hidden = true;
       } else {
         diag.hidden = false;
@@ -871,6 +690,7 @@
         $('wp-got-it').hidden = true; $('wp-not-yet').hidden = true;
         $('wp-save-group-turn').hidden = true;
       }
+      if (mathDI) mathDI.renderSupport(doc, 'wp', session, renderLive, resetGroupMarks);
     }
 
     function finishSession() {
@@ -878,6 +698,7 @@
       doc.body.classList.remove('wp-board-mode');
       if ($('wp-board-toggle')) $('wp-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
+      if (mathDI) mathDI.renderEvidence(doc, 'wp', lastSummary);
       firmUpStore = applyOutcomesToFirmUp(firmUpStore, lastSummary.outcomes, { moveOnDays: firmUpStore.moveOnDays });
       persistFirmUpIfOptedIn();
       renderFirmUpBanner();
@@ -890,7 +711,7 @@
       stats.replaceChildren();
       [
         [String(lastSummary.firstTryRight.length) + ' / ' + total, 'Got it on first try'],
-        [String(lastSummary.recheckRight.length), 'Fixed on delayed return'],
+        [String(lastSummary.recheckRight.length), 'Corrected on return'],
         [String(lastSummary.needFirmUp.length), 'Queued for next firm-up']
       ].forEach(function (pair) {
         var box = doc.createElement('div');
@@ -928,7 +749,7 @@
       }
       var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Word-Problem Schemas';
-      session = createSchemaSession(entries, { firmUpEntries: useFirmUp, learners: parseLearnerCodes($('wp-learner').value) });
+      session = createSchemaSession(entries, { firmUpEntries: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: parseLearnerCodes($('wp-learner').value) });
       resetGroupMarks();
       $('wp-setup-status').textContent = '';
       $('wp-setup').hidden = true;
@@ -1119,7 +940,7 @@
   function buildSchemaFormLines(entries) {
     var list = Array.isArray(entries) ? entries : [];
     var schemaKeys = ['total', 'compare', 'change', 'groups'];
-    return list.map(function (e) {
+    var lines = list.map(function (e) {
       var prompt = cleanStr(e.story, 340).replace(/\|/g, ' - ');
       var ansStr = cleanStr(e.answer, 120).replace(/\|/g, ' - ');
       var mAns = /^(\d+(?:\.\d+)?)(.*)$/.exec(ansStr);
@@ -1157,7 +978,8 @@
         return sk === normalizeSchema(e.schema) ? ('*' + lbl) : lbl;
       });
       return 'Which schema matches this story? ' + prompt + ' | ' + opts.join(' | ');
-    }).join('\n');
+    });
+    return mathDI ? mathDI.balanceAnswers(lines) : lines.join('\n');
   }
 
   function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Word-Problem Schema Quick Check"); }

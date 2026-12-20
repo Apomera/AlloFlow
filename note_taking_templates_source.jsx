@@ -2410,60 +2410,59 @@ const _accentClasses = (accent, kind) => {
   return (map[accent] || map.slate)[kind] || '';
 };
 
+// Preview only printable values. One damaged import must not hide every other note.
+const _ntStr = (value) => (typeof value === 'string' || typeof value === 'number') ? String(value) : '';
+const _firstNotebookText = (rows, field) => {
+  if (!Array.isArray(rows)) return '';
+  for (const row of rows) {
+    const text = _ntStr(row?.[field]);
+    if (text.trim()) return text;
+  }
+  return '';
+};
+
 const _entryPreview = (entry) => {
   const data = (entry && entry.data) || {};
-  if (entry && entry.type === 'anchor-chart') {
+  if (entry?.type === 'anchor-chart') {
     const sections = Array.isArray(data.sections) ? data.sections : [];
-    if (sections.length === 0) return '';
-    const labels = sections.slice(0, 4).map(s => s && s.label).filter(Boolean).join(' · ');
-    return labels || (sections[0] && Array.isArray(sections[0].bullets) && sections[0].bullets[0]) || '';
+    const labels = sections.slice(0, 4).map(s => _ntStr(s?.label)).filter(Boolean).join(' · ');
+    return labels || (Array.isArray(sections[0]?.bullets) ? _ntStr(sections[0].bullets[0]) : '');
   }
-  if (entry?.type === 'memory-aid') return (data.cards || []).slice(0,3).map(card=>card.studentDraft || card.target || '').filter(Boolean).join(' · ');
-  if (entry?.type === 'applied-challenge') return data.workspace?.response || data.brief?.drivingQuestion || '';
+  if (entry?.type === 'memory-aid') {
+    const cards = Array.isArray(data.cards) ? data.cards : [];
+    return cards.slice(0, 3).map(card => _ntStr(card?.studentDraft) || _ntStr(card?.target)).filter(Boolean).join(' · ');
+  }
+  if (entry?.type === 'applied-challenge') return _ntStr(data.workspace?.response) || _ntStr(data.brief?.drivingQuestion);
   const tt = data.templateType;
   if (tt === 'cornell-notes') {
-    const firstNote = (Array.isArray(data.notes) ? data.notes : []).find(n => n && (n.text || '').trim());
-    if (firstNote) return firstNote.text;
-    const firstCue = (Array.isArray(data.cues) ? data.cues : []).find(n => n && (n.text || '').trim());
-    if (firstCue) return firstCue.text;
-    if (data.summary) return data.summary;
-    return '';
+    return _firstNotebookText(data.notes, 'text') || _firstNotebookText(data.cues, 'text') || _ntStr(data.summary);
   }
   if (tt === 'lab-report') {
-    return data.question || data.hypothesis || data.conclusion || '';
+    return _ntStr(data.question) || _ntStr(data.hypothesis) || _ntStr(data.conclusion);
   }
   if (tt === 'reading-response') {
-    return data.thinkings || data.favoriteLine || (data.connection && data.connection.text) || '';
+    return _ntStr(data.thinkings) || _ntStr(data.favoriteLine) || _ntStr(data.connection?.text);
   }
   if (tt === 'double-entry') {
-    const entries = Array.isArray(data.entries) ? data.entries : [];
-    const withResp = entries.find(en => en && (en.response || '').trim());
-    if (withResp) return withResp.response;
-    const withQuote = entries.find(en => en && (en.quote || '').trim());
-    if (withQuote) return withQuote.quote;
-    return '';
+    return _firstNotebookText(data.entries, 'response') || _firstNotebookText(data.entries, 'quote');
   }
   if (tt === 'guided-notes') {
-    if ((data.notesExtra || '').trim()) return data.notesExtra;
+    const notes = _ntStr(data.notesExtra);
+    if (notes.trim()) return notes;
     const blanks = Array.isArray(data.blanks) ? data.blanks : [];
-    const first = blanks.find(b => b && ((b.before || '').trim() || (b.studentAnswer || '').trim()));
-    if (first) return ((first.before || '') + ((first.studentAnswer || '').trim() || '___') + (first.after || '')).trim();
-    return '';
+    const first = blanks.find(b => _ntStr(b?.before).trim() || _ntStr(b?.studentAnswer).trim());
+    return first ? (_ntStr(first.before) + (_ntStr(first.studentAnswer).trim() || '___') + _ntStr(first.after)).trim() : '';
   }
   if (tt === 'q-and-a') {
-    const pairs = Array.isArray(data.pairs) ? data.pairs : [];
-    const firstQ = pairs.find(p => p && (p.question || '').trim());
-    if (firstQ) return firstQ.question;
-    const firstA = pairs.find(p => p && (p.answer || '').trim());
-    if (firstA) return firstA.answer;
-    return '';
+    return _firstNotebookText(data.pairs, 'question') || _firstNotebookText(data.pairs, 'answer');
   }
   return '';
 };
 
 const _entryTitle = (entry) => {
   const data = (entry && entry.data) || {};
-  if (data.title && data.title.trim()) return data.title.trim();
+  const title = _ntStr(data.title).trim();
+  if (title) return title;
   const kind = _entryKind(entry);
   const meta = NOTEBOOK_TEMPLATE_META[kind];
   return meta ? `Untitled ${meta.label}` : 'Untitled entry';
@@ -2474,7 +2473,6 @@ const _entryTitle = (entry) => {
 // Only learner-visible fields are printed: Guided Notes print the student's
 // answers, never the answer key.
 const _ntEsc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const _ntStr = (value) => (typeof value === 'string' || typeof value === 'number') ? String(value) : '';
 function _notebookEntryPrintHtml(entry, t) {
   const L = (key, fallback) => _ntEsc(_noteText(t, 'note_taking.' + key, fallback));
   const data = (entry && entry.data) || {};
@@ -2915,9 +2913,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
   }, [callGemini, noteEntries, addToast, t]);
 
 
-  if (!isOpen) return null;
-
-  const notebookEntries = history.filter(h => h && _entryKind(h));
+  const notebookEntries = isOpen ? history.filter(h => h && _entryKind(h)) : [];
   // Newest first. IDs are strings (Date.now() + suffix), so compare real times; ties keep later history first.
   const _entryTime = (entry) => {
     const stamps = [entry.data && entry.data.lessonRef && entry.data.lessonRef.generatedAt, entry.timestamp, entry.createdAt];
@@ -2934,6 +2930,12 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
   const filtered = activeFilter === 'all'
     ? sortedEntries
     : sortedEntries.filter(e => _entryKind(e) === activeFilter);
+  // Numbered voice commands must refer to the cards on screen, including an empty filter.
+  React.useImperativeHandle(props.visibleEntriesRef, () => isOpen
+    ? filtered.map(entry => ({ id: entry.id, type: entry.type, title: _entryTitle(entry) }))
+    : null, [isOpen, filtered]);
+  if (!isOpen) return null;
+
   const counts = {
     all: sortedEntries.length,
     'cornell-notes':    sortedEntries.filter(e => _entryKind(e) === 'cornell-notes').length,

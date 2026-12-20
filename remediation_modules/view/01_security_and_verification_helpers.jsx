@@ -1079,6 +1079,52 @@ function _pdfSafeT(tFn, key, english, params) {
   }
   return out;
 }
+// Only render ordinal positions. URLs, cell contents and nearby source text
+// are not needed here, even if an older saved result supplied extra fields.
+function _PdfSourceCheckLocations({ note, t }) {
+  const isLink = note?.kind === 'linkDestination';
+  if ((!isLink && note?.kind !== 'tableAssociation') || !Array.isArray(note.evidence)) return null;
+  const say = (id, text, params) => _pdfSafeT(t, 'pdf_audit.source_check.' + id, text, params);
+  const positive = n => Number.isSafeInteger(n) && n > 0;
+  const locations = note.evidence.slice(0, 8).filter(e => e && (isLink ? positive(e.link)
+    : positive(e.table) && positive(e.row) && positive(e.column)));
+  if (!locations.length) return null;
+  const messages = {
+    'wrong-target': say('wrong_target', 'The name leads to another destination.'),
+    'missing-target': say('missing_target', 'Check for a missing or unnamed link.'),
+    'missing-table': say('missing_table', 'The table is missing from the reading copy.'),
+    'missing-column': say('missing_column', 'Check the column heading.'),
+    'missing-row': say('missing_row', 'Check for a missing row.'),
+    'duplicate-row': say('duplicate_row', 'More than one row has this label.'),
+    'wrong-header': say('wrong_header', 'Check which headings a screen reader announces.'),
+    'changed-cell': say('changed_cell', 'The entry differs or is missing.'),
+  };
+  const total = positive(note.count) ? Math.max(note.count, locations.length) : locations.length;
+  return (
+    <details className="mt-1 rounded border border-sky-200 bg-white px-2 py-1 font-normal text-slate-900" data-source-locations={note.kind}>
+      <summary className="cursor-pointer font-bold text-indigo-900">
+        {say('locations', 'Source locations ({shown} of {total})', { shown: locations.length, total })}
+      </summary>
+      <ul className="my-1 space-y-1 list-none">
+        {locations.map((e, i) => (
+          <li key={i}>
+            <strong>
+              {positive(e.page) ? say('page', 'Page {page}', { page: e.page }) + ' · ' : ''}
+              {isLink ? say('link', 'Link {link}', { link: e.link }) :
+                say('cell', 'Table {table}, row {row}, column {column}', { table: e.table, row: e.row, column: e.column })}
+            </strong>
+            {' — '}{typeof e.reason === 'string' && Object.prototype.hasOwnProperty.call(messages, e.reason)
+              ? messages[e.reason] : say('compare', 'Compare with the original.')}
+          </li>
+        ))}
+      </ul>
+      <p>{isLink
+        ? say('links_help', 'Compare the name and address of each link with the original. Check the destination before opening it.')
+        : say('tables_help', 'Count the heading row as row 1. Read each flagged entry together with its row and column headings.')}</p>
+    </details>
+  );
+}
+
 function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons, t }) {
   const __t = (key, english, params) => _pdfSafeT(t, key, english, params);
   const value = coverage || {};

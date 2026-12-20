@@ -30,9 +30,10 @@ describe('Live Sync is gone', () => {
     for (const gone of ['showLiveSyncInput', 'isLiveListening', 'liveProgressData', 'liveSyncCode', '_progressUnsub']) {
       expect(ac, gone + ' must not survive').not.toContain(gone);
     }
-    // The only studentProgress mentions left are the different
-    // studentProgressSummary identifier and the removal note itself.
-    expect(ac.match(/studentProgress(?!Summary)/g)).toHaveLength(1);
+    // The local project log and summary are unrelated to the retired
+    // studentProgress collection. Its only mention is the removal note.
+    expect(ac.match(/studentProgress(?!(?:Summary|Log)\b)/g)).toHaveLength(1);
+    expect(ac).not.toMatch(/['"`]studentProgress['"`]/);
     expect(ac).toContain('Live Sync removed 2026-08-23');
   });
 

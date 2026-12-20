@@ -3476,15 +3476,16 @@ var createDocPipeline = function(deps) {
     .replace(/­/g, '')
     .replace(/\s+/g, ' ')
     .trim();
-  const _recomputeContentFidelity = (sourceText, html) => {
+  const _recomputeContentFidelity = (sourceText, html, previous) => {
     try {
-      const src = _alloNormForCoverage(sourceText);
-      if (!src.length) return null; // no text-layer ground truth → nothing to measure
+      const src = _alloNormForCoverage(typeof _alloSourceRelationships === 'undefined'
+        ? sourceText : _alloSourceRelationships.coverageText(sourceText));
+      if (!src.length && !previous?.sourceRelationScope) return null; // an image-only link may still have an annotation
       const _stripSinks = (h) => String(h || '')
         .replace(/<section\b[^>]*\bdata-content-recovery\s*=\s*["']true["'][^>]*>[\s\S]*?<\/section>/gi, ' ')
         .replace(/<section\b[^>]*\bdata-source-preserved-block\s*=\s*["']true["'][^>]*>[\s\S]*?<\/section>/gi, ' ');
       const inOrder = _alloNormForCoverage(htmlToPlainText(_stripSinks(html))).length;
-      const coverage = Math.min(100, Math.round((inOrder / src.length) * 100));
+      const coverage = src.length ? Math.min(100, Math.round((inOrder / src.length) * 100)) : null;
       const out = { integrityCoverage: coverage, coverageWarning: null, placementWarn: null, orphanCount: 0 };
       if (inOrder < src.length * 0.97) {
         // Present-anywhere refinement (R1): content routed to the preserved-box is PRESENT, out of
@@ -3536,7 +3537,14 @@ var createDocPipeline = function(deps) {
         const _st = (typeof window !== 'undefined') ? window.__alloSourceTables : null;
         if (_st) _srcCounts = Object.assign({}, _srcCounts, { tables: _st });
       } catch (_) {}
-      try { out.structuralNotes = _computeStructuralFidelityNotes(sourceText, html, _srcCounts) || []; } catch (_) { out.structuralNotes = []; }
+      if (previous?.sourceCountBaseline) _srcCounts = previous.sourceCountBaseline;
+      if (previous?.sourceRelationScope) {
+        _srcCounts = Object.assign({}, _srcCounts, { sourceRelationScope: previous.sourceRelationScope, documentDigest: previous.documentDigest });
+      }
+      try { out.structuralNotes = _computeStructuralFidelityNotes(sourceText, html, _srcCounts) || []; }
+      catch (_) {
+        out.structuralNotes = [{ kind: 'sourceCheckIncomplete', msg: 'Reopen the source and check the links and tables before sharing this edit.' }];
+      }
       out.fidelityNotes = (out.structuralNotes || []).slice();
       if (out.placementWarn) out.fidelityNotes.push({ kind: 'placement', msg: out.placementWarn });
       if (out.numericWarn) out.fidelityNotes.push({ kind: 'numeric', msg: out.numericWarn, evidence: out.numericEvidence || [] });
@@ -3545,7 +3553,7 @@ var createDocPipeline = function(deps) {
   };
   // The note kinds _recomputeContentFidelity can re-derive — the host replaces these per round and
   // carries every other kind forward from the original run.
-  const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, placement: 1, numeric: 1, addedLinkText: 1, addedCaptionText: 1 };
+  const _RECOMPUTABLE_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, placement: 1, numeric: 1, addedLinkText: 1, addedCaptionText: 1, linkDestination: 1, tableAssociation: 1, sourceCheckIncomplete: 1 };
   // C1 (audit 2026-07-26): the SINGLE rule for how a follow-up pass updates fidelity notes.
   // Notes come in two flavours. Recomputable ones (links/tables/refusal/placement/numeric, plus
   // reading-order for the re-fix lanes) are a property of the CURRENT html and must be replaced.
@@ -3566,12 +3574,13 @@ var createDocPipeline = function(deps) {
   //
   // The rule this encodes: NEVER FILTER A KIND YOU DO NOT RECOMPUTE. Exported so the two lanes
   // share one definition instead of each keeping a literal that can drift apart again.
-  const _REFIX_LANE_RECOMPUTED_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, numeric: 1, 'reading-order': 1 };
+  const _REFIX_LANE_RECOMPUTED_FIDELITY_KINDS = { links: 1, tables: 1, tablesFlattened: 1, refusal: 1, numeric: 1, 'reading-order': 1, linkDestination: 1, tableAssociation: 1, sourceCheckIncomplete: 1 };
   const _mergeFidelityNotes = function (prevNotes, freshNotes, recomputedKinds) {
     const kinds = recomputedKinds || _REFIX_RECOMPUTED_FIDELITY_KINDS;
     const prev = Array.isArray(prevNotes) ? prevNotes : [];
     const fresh = Array.isArray(freshNotes) ? freshNotes : [];
-    return prev.filter((n) => !(n && kinds[n.kind])).concat(fresh);
+    const refreshedForm = fresh.some(n => n?.kind === 'formFields');
+    return prev.filter((n) => !(n && (kinds[n.kind] || (refreshedForm && n.kind === 'formFields')))).concat(fresh);
   };
 
   // ── #6-full: the FINALIZATION REDUCER (2026-07-16) ─────────────────────────────────────────
@@ -3610,7 +3619,7 @@ var createDocPipeline = function(deps) {
     if (!aiAudit || typeof aiAudit.score !== 'number' || !Number.isFinite(aiAudit.score)) {
       throw new Error('finalizeRemediationRound: a scored aiAudit is required (callers bail on a null re-verification instead of merging).');
     }
-    const auditOnly = !!(round && round.auditOnly);
+    const auditOnly = !!(round && round.auditOnly && html === cur.accessibleHtml);
     // Evidence validity: only SCORED fresh audits are retained; empty/error objects replace,
     // rather than inherit, prior successes — except on an audit-only refresh (C6).
     const _scored = (a) => !!(a && typeof a.score === 'number' && Number.isFinite(a.score));
@@ -3627,8 +3636,8 @@ var createDocPipeline = function(deps) {
     // the RECOMPUTABLE note kinds, carry run-scoped kinds forward. Audit-only rounds changed
     // nothing → keep the prior fields.
     let _roundFid = null;
-    if (!auditOnly && round && round.sourceText) {
-      try { _roundFid = _recomputeContentFidelity(round.sourceText, html); } catch (_) { _roundFid = null; }
+    if (!auditOnly && (cur.sourceText || round?.sourceText || cur.sourceRelationScope)) {
+      try { _roundFid = _recomputeContentFidelity(cur.sourceText || round.sourceText || '', html, cur); } catch (_) { _roundFid = null; }
     }
     const _roundNotes = _roundFid
       ? _mergeFidelityNotes(cur.fidelityNotes, _roundFid.fidelityNotes, _RECOMPUTABLE_FIDELITY_KINDS)
@@ -3755,6 +3764,7 @@ var createDocPipeline = function(deps) {
     };
     return Object.assign({}, cur, _staleEstimateReset, {
       accessibleHtml: html,
+      sourceText: cur.sourceText || round.sourceText || '',
       axeAudit: _freshAxe,
       _detScore: _det,
       verificationAudit: aiAudit,
@@ -4282,7 +4292,7 @@ var createDocPipeline = function(deps) {
             if (ah.length && ah.every(i => i >= 0) && JSON.stringify(ah) !== JSON.stringify(bh)) return rejectAt('table-semantics-changed', loc);
           }
         }
-        const formState = doc => {
+        const nameReader = doc => {
           // Canonical equivalence keeps accents interchangeable without folding
           // meaningful superscripts/subscripts in names, descriptions or groups.
           const norm = s => String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim();
@@ -4315,6 +4325,10 @@ var createDocPipeline = function(deps) {
             const text = Array.from(domValue(node, 'childNodes')).map(child => textAlternative(child, excluded, referenced, nextSeen, includeHidden)).join('');
             return /^(P|DIV|SECTION|ARTICLE|LI|H[1-6])$/.test(domValue(node, 'tagName')) ? ' ' + text + ' ' : text;
           };
+          return { norm, hiddenForName, textAlternative };
+        };
+        const formState = doc => {
+          const { norm, hiddenForName, textAlternative } = nameReader(doc);
           const labelsByControl = new Map(), namesByControl = new Map();
           for (const label of nodes(doc, 'label')) {
             const control = label.control;
@@ -4577,6 +4591,36 @@ var createDocPipeline = function(deps) {
         if (JSON.stringify(sourceLinks.map(boundDestination)) !== JSON.stringify(outputLinks.map(boundDestination))) {
           const at = sourceLinks.findIndex((link, i) => !outputLinks[i] || boundDestination(link) !== boundDestination(outputLinks[i]));
           return rejectAt('link-destination-changed', 'link:' + (at < 0 ? sourceLinks.length + 1 : at + 1));
+        }
+        // An unchanged href and visible text can still announce the name of a
+        // different form. Reuse the control-name reader for references, image
+        // alternatives and hidden children. Do not constrain new descriptions.
+        if (sourceLinks.length) {
+          const spoken = (doc, links) => {
+            const reader = nameReader(doc);
+            return links.map(a => {
+              for (let el = a; el; el = domValue(el, 'parentElement')) {
+                if (reader.hiddenForName(el) || hasAttribute(el, 'inert')) return '';
+              }
+              return reader.norm(reader.textAlternative(a) || attribute(a, 'title')).toLowerCase();
+            });
+          };
+          const oldNames = spoken(before, sourceLinks), newNames = spoken(after, outputLinks);
+          const owner = new Map();
+          sourceLinks.forEach((a, i) => {
+            if (!oldNames[i]) return;
+            const href = destination(a);
+            for (const label of [oldNames[i], norm(a.textContent).toLowerCase()]) {
+              if (label) owner.set(label, owner.has(label) && owner.get(label) !== href ? null : href);
+            }
+          });
+          for (let i = 0; i < sourceLinks.length; i++) {
+            if (oldNames[i] === newNames[i]) continue;
+            const other = owner.get(newNames[i]);
+            if ((oldNames[i] && !newNames[i]) || (other && other !== destination(sourceLinks[i]))) {
+              return rejectAt('link-destination-changed', 'link:' + (i + 1));
+            }
+          }
         }
         let markerPrefix = 'alloflowpreservation';
         while (String(original).includes(markerPrefix) || String(fixed).includes(markerPrefix)) markerPrefix += 'x';

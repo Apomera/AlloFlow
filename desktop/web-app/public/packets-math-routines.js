@@ -1,0 +1,2927 @@
+// The live lesson and the downloadable student file share one teaching sequence.
+// A route selects an existing lesson ID. Only built-in examples supply the drawings.
+(function (root) {
+  'use strict';
+  var browser = !(typeof module === 'object' && module.exports) && root && root.document;
+  var di = browser ? root.AlloPacketMathInstruction : require('./packets_math_instruction.js');
+  var bank = browser ? root.AlloPacketMathRoutines : require('./packets_math_routines.js');
+  var mathModels = browser ? root.AlloPacketMathModels : require('./packets_math_models.js');
+  var models = mathModels();
+  var verify = browser ? root.AlloPacketVerify : require('./packets_verify_core.js');
+  var routines = bank.routines;
+
+  // In an HTML document <svg> already establishes the SVG namespace.
+  function shape(item, phase) { return bank.visual(item, phase).replace(' xmlns="http://www.w3.org/2000/svg"', ''); }
+  function prepare(item, demo) {
+    var drawing = {
+      question: shape(item, 'question'), hint: shape(item, 'hint'), model: shape(item, 'model'),
+      working: shape(item, 'working')
+    };
+    if (demo) {
+      drawing.first = shape(item, 'first');
+      drawing.second = shape(item, 'second');
+    }
+    return Object.assign({}, item, { drawing: drawing });
+  }
+
+  function compile(id, set, from) {
+    var r = routines.find(function (entry) { return entry.id === id; });
+    if (!r) throw Error('Choose a lesson from the list.');
+    if (set === 'focus') {
+      var p = r.practice;
+      return { lessonId: 'math-' + r.id, revision: '13', form: 'math-routine', mode: 'practice',
+        number: routines.indexOf(r) + 1, title: r.title,
+        focus: { names: p.names, ask: p.ask, listen: p.listen, from: from === 1 || from === 2 ? from : 0 },
+        blocks: [{ activity: 'math_studio_worksheet', items: p.items.map(function (item) { return prepare(item); }) }] };
+    }
+    var extra = set === 'extra';
+    var review = set === true;
+    var compare = set === 'compare';
+    var entries = (compare ? r.compare.items : extra ? r.extra : review ? r.review : r.items).map(function (item, index) {
+      return prepare(item, !review && !extra && index === 0);
+    });
+    return { lessonId: 'math-' + r.id, revision: '13', form: 'math-routine', mode: 'practice', review: review, extra: extra,
+      compare: compare ? r.compare.predict : null,
+      reason: review || extra || compare ? null : Object.assign({}, r.reason, { item: prepare(r.reason.item) }),
+      explain: compare ? r.compare.explain : review || extra ? null : r.explain,
+      warmup: review || extra ? null : r.warmup,
+      number: routines.indexOf(r) + 1, title: r.title, goal: r.goal, blocks: [{ activity: 'math_studio_worksheet', items: entries }] };
+  }
+
+  // Each skill has its own bank of nine problems. Cycling the first skill
+  // puts a different one in the application position on each of three days.
+  var shortNames = [
+    'Five-frame', 'Ten-frame', 'Count on', 'Doubles', 'Near doubles', 'Make ten', 'Subtract via ten',
+    'Share equally', 'Count groups', 'Full groups', 'Room for all', 'Equal fractions',
+    'Like fractions', 'Unlike fractions', 'Decimal to %', '% to decimal', 'Fraction to %',
+    'Add and share', 'Groups then take', 'Missing start'
+  ];
+  var mixes = [
+    ['Frames and counting on', 1, 2, 3], ['Counting on and doubles', 3, 4, 5],
+    ['Through ten', 5, 6, 7], ['Sharing and grouping', 8, 9, 10],
+    ['What to do with leftovers', 9, 10, 11], ['Fraction operations', 12, 13, 14],
+    ['Decimals and percents', 15, 16, 17], ['Two-step stories', 18, 19, 20]
+  ].map(function (group) {
+    return { name: group[0], ids: group.slice(1).map(function (n) { return routines[n - 1].id; }) };
+  });
+
+  function mixLesson(ids, round) {
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 3 || new Set(ids).size !== ids.length ||
+        !['A', 'B', 'C'].includes(round)) throw Error('Choose one to three different lessons and a review letter.');
+    var skills = Array.from(ids, function (id) {
+      var skill = routines.find(function (r) { return r.id === id; });
+      if (!skill) throw Error('Choose a lesson from the list.');
+      return skill;
+    });
+    var n = 'ABC'.indexOf(round);
+    var code = skills.map(function (r) { return String(routines.indexOf(r) + 1).padStart(2, '0'); }).join('-');
+    var order = [0, 1, 2].map(function (i) { return skills[(i + n) % skills.length]; });
+    // Keep the story in place, but leave an earlier question with a
+    // different answer for the unscored practice before a final retry.
+    if (order.every(function (r, i) { return r.rounds[3 * n + i].answer === order[2].rounds[3 * n + 2].answer; })) {
+      order = [order[1], order[0], order[2]];
+    }
+    var items = order.map(function (r, i) {
+      var item = prepare(r.rounds[3 * n + i]);
+      item.skill = { id: r.id, number: routines.indexOf(r) + 1, title: r.title };
+      return item;
+    });
+    return { lessonId: 'math-mix-' + round.toLowerCase() + '-' + code, revision: '13',
+      form: 'math-routine', mode: 'practice', review: true, mix: round, number: code, title: 'Mixed review ' + round + ' · Set ' + code,
+      blocks: [{ activity: 'math_studio_worksheet', items: items }] };
+  }
+
+  // Reconstruct the selected set from the compact code. Do not accept any
+  // text from a returned CSV as a question, cue, HTML fragment or link.
+  function mixFromId(id) {
+    var parts = /^math-mix-([abc])-([0-9]{2}(?:-[0-9]{2}){0,2})$/.exec(id || '');
+    if (!parts) return null;
+    var ids = parts[2].split('-').map(function (n) { var r = routines[Number(n) - 1]; return r && r.id; });
+    if (ids.includes(undefined) || new Set(ids).size !== ids.length) return null;
+    return { ids: ids, round: parts[1].toUpperCase() };
+  }
+
+  // Only the skills on this form travel with it. Neither a future review
+  // nor a learner's responses are needed to teach the step again.
+  function withPractice(lesson) {
+    if (!lesson.focus) {
+      var ids = lesson.mix ? lesson.blocks[0].items.map(function (i) { return i.skill.id; }) : [lesson.lessonId.slice(5)];
+      lesson.stepPractice = Array.from(new Set(ids), function (id) { return compile(id, 'focus'); });
+    }
+    return lesson;
+  }
+
+  function workMat(lesson, itemId) {
+    if (!lesson.mix) return models.matPage(lesson);
+    var item = lesson.blocks[0].items.find(function (i) { return i.id === itemId; });
+    if (!item) return studentSheet(lesson);
+    return models.matPage({ lessonId: 'math-' + item.skill.id, number: item.skill.number, title: item.skill.title,
+      blocks: [{ items: [item] }] });
+  }
+
+  function showDrawing(host, svg) {
+    var paper = new DOMParser().parseFromString(svg, 'text/html');
+    host.replaceChildren(host.ownerDocument.importNode(paper.body.firstElementChild, true));
+  }
+
+  // An incomplete entry is a formatting prompt, not a scored attempt.
+  function checkEntry(item, input) {
+    var value = String(input).trim().replace(/\s*\/\s*/g, '/');
+    var expected = item.answer;
+    if (expected.indexOf('/') >= 0) {
+      if (!/^\d{1,6}\/\d{1,6}$/.test(value)) return null;
+      var parts = value.split('/').map(Number);
+      var key = expected.split('/').map(Number);
+      if (!parts[1]) return null;
+      if (/^equivalent-fractions-/.test(item.id) && parts[1] !== key[1]) return false;
+      return parts[0] * key[1] === parts[1] * key[0];
+    }
+    if (/%$/.test(expected)) {
+      expected = expected.slice(0, -1);
+      value = value.replace(/\s*%$/, '');
+    }
+    if (!/^(?:\d+|\d*[.,]\d+)$/.test(value)) return null;
+    return Number(value.replace(',', '.')) === Number(expected);
+  }
+
+  function accepts(item, input) {
+    return checkEntry(item, input) === true;
+  }
+
+  function download(doc, file, body, type) {
+    var view = doc.defaultView;
+    var a = doc.createElement('a');
+    a.href = view.URL.createObjectURL(new view.Blob([body], { type: type + ';charset=utf-8' }));
+    a.download = file;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    view.setTimeout(function () { view.URL.revokeObjectURL(a.href); }, 10000);
+  }
+
+  function makeCsv(lesson, summary, code, answers, student, prior) {
+    function cell(x) {
+      var s = String(x);
+      if (/^[\s\uFEFF]*[=+\-@|]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    var header = 'format session_id packet_id packet_version form mode learner started_local finished_local duration_s item_n item_id activity activity_title scored word target responses correct first_try tries time_ms supports flag help_mode modeled_first phase'.split(' ');
+    var rows = prior ? [] : [header];
+    var who = String(code || '').replace(/\s+/g, ' ').trim().slice(0, 40) || (student ? 'Learner' : 'SmallGroup');
+    summary.outcomes.forEach(function (row, index) {
+      var item = row.entry;
+      var supports = di.supports(row);
+      var parts = summary.stepHelp[item.id];
+      if (parts) parts.forEach(function (help, step) {
+        supports += ';math_step_' + (step ? 'b_' : 'a_') + help;
+      });
+      var built = summary.modelHelp[item.id];
+      if (built && built.cue) supports += ';math_build_cue';
+      if (built && built.match) supports += ';math_build_match';
+      rows.push(['alloflow-packet-result/1', lesson.lessonId + '-' + summary.startedAt, lesson.lessonId, lesson.revision,
+        lesson.form, lesson.mode, who, new Date(summary.startedAt).toISOString(), new Date(summary.finishedAt).toISOString(),
+        summary.durationSec, index + 1, item.id, 'math_studio_worksheet', lesson.mix ? item.skill.title : lesson.title, 'yes',
+        (lesson.mix ? 'Mix ' + lesson.mix + ' · ' + (index + 1) :
+          lesson.compare ? 'Compare ' + (index ? 'D' : 'C') : lesson.extra ? 'Practice ' + (index + 1) :
+          lesson.review ? 'Review ' + (index + 1) : row.isTransfer ? '#4' : '#3') + ' · ' + item.prompt, item.answer,
+        student ? (answers[item.id] || []).join(' | ') : (row.finalGotIt ? item.answer : 'not_yet'),
+        row.finalGotIt ? 'yes' : 'no', row.firstTryGotIt ? 'yes' : 'no', row.tries, row.timeMs,
+        supports, row.rechecked ? 'return' : '', student ? 'practice' : 'teach_studio', lesson.review || lesson.extra ? 'no' : 'yes',
+        row.isTransfer ? 'transfer' : 'independent']);
+    });
+    var prefix = prior ? makeCsv(prior.lesson, prior.summary, code, prior.responses, student) : '\uFEFF';
+    return prefix + rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
+  }
+
+  // A response can fit more than one path. Ask the learner to check the
+  // quantity or operation without assigning a misconception or saving a label.
+  function errorCue(item, raw) {
+    if (raw == null || checkEntry(item, raw) !== false) return item.hint;
+    var value = String(raw).replace(/\s|%/g, '').replace(',', '.');
+    var match = item.step.match;
+    var spec = item.build;
+    var fraction = value.indexOf('/') >= 0;
+    if (fraction && spec.bars && spec.bars.length === 1) {
+      var given = value.split('/').map(Number);
+      var required = item.answer.split('/').map(Number);
+      if (given[1] !== required[1] && given[0] * required[1] === required[0] * given[1]) {
+        return 'You have the same amount. This time the bottom number needs to be ' + required[1] +
+          '. How many pieces of that size cover the same length?';
+      }
+    }
+    if (match && item.step.cue && (fraction ? match === value : Number(value) === Number(match))) return item.step.cue;
+    var n = Number(value);
+    var result = Number(item.answer.replace('%', ''));
+    if (spec.kind === 'frame') {
+      var split = spec.pattern.length === 5 ? 2 : 5;
+      if (n === Number(item.work[0].answer) || n === Number(item.work[1].answer)) {
+        return split === 2 ? 'Touch the dots on one side of the divider. Keep that count as you look across the line.' :
+          'Keep the count from the top row as you count on through the dots below.';
+      }
+      if (n === spec.pattern.length - result) return 'Point to a dot and then an empty space. Which ones does the question count?';
+      if (Math.abs(n - result) === 1) return 'Tap each dot once. Slide past any empty spaces without saying a number.';
+    }
+    if (spec.kind === 'line') {
+      if (n === spec.start) return 'That is the starting point. Trace the jumps, then read the number where you stop.';
+      if (n === spec.start - spec.distance) return 'Check the sign. Should your jumps take you left or right from the start?';
+      if (spec.ones) {
+        if (n === result + 1) return 'Count the spaces between marks as you jump. Check where to stop before taking another jump.';
+        if (n === spec.distance) return 'The number of jumps tells how far to move. What number do you start on?';
+      } else {
+        var rest = Math.abs(10 - result);
+        if (n === 10) return 'Ten is a stop along the way. How much of the second number is still unused?';
+        if (n === rest) return 'That is the distance left after reaching ten. Move that distance from ten and read the landing point.';
+        if (n === 10 + (10 - result)) return 'Check the direction of the second jump. Keep moving the same way after you reach ten.';
+      }
+    }
+    if (spec.kind === 'pairs') {
+      if (spec.top !== spec.bottom && n === 2 * Math.max(spec.top, spec.bottom)) {
+        return 'Line up the two rows. If you double the longer row, which dot has no partner in the shorter row?';
+      }
+      if (n === spec.top || n === spec.bottom) return 'Trace one row. Now include the other row, counting a single dot only once.';
+      if (Math.abs(n - result) === 1) return 'Match one dot from each row. Check whether any dot sits outside the pairs.';
+    }
+    if (spec.kind === 'groups') {
+      var size = spec.size, remainder = spec.total % size;
+      if (n === spec.total) return 'That counts the whole collection. Does the question ask for groups or for the size of one group?';
+      if (spec.mode === 'share') {
+        if (n === result - 1) return 'Include the first round of sharing. Check that the same share in every group uses the whole pile.';
+        if (n * size > spec.total) return 'Give each group that many. Are there enough items for all the groups to get an equal share?';
+      } else {
+        if (remainder && n === remainder) return 'Check what is left over. Now count the groups the question asks for.';
+        if (n * size < spec.total - remainder) return 'Fill that many groups. Can you still make a complete group from what is loose?';
+        if (n > result) return spec.mode === 'fit' ?
+          'Try taking away one group. Can everything still fit without going over the limit?' :
+          'Check each circle. Does every one have enough items to count as a full group?';
+      }
+    }
+    if (spec.kind === 'bars') {
+      var parts = spec.parts, a = spec.bars[0], b = spec.bars[1];
+      var pair = value.split('/').map(Number);
+      var top = pair[0], bottom = pair[1];
+      if (!b) {
+        if (bottom !== parts) return 'Find the requested denominator. Count all the equal parts in the new whole before counting the shaded ones.';
+        return 'Look at one old piece. How many new pieces fit under it? Repeat for every shaded piece.';
+      }
+      var m = a[0] * (parts / a[1]), p = b[0] * (parts / b[1]);
+      var sign = spec.subtract ? -1 : 1;
+      if (top * parts === (m - sign * p) * bottom) {
+        return spec.subtract ? 'Look at the minus sign. Start with the first strip and cross out the amount shown on the second.' :
+          'Look at the plus sign. Start with the first strip and join the second amount to it.';
+      }
+      if (bottom === parts && a[1] !== b[1]) {
+        if (a[1] !== parts && top === a[0] + sign * p) return 'Check the first strip. How many new pieces cover each of its original pieces?';
+        if (b[1] !== parts && top === m + sign * b[0]) return 'Check the second strip. How many new pieces cover each of its original pieces?';
+        if (top === a[0] + sign * b[0]) return 'You found a common unit. Recount the shaded pieces in that unit on both strips.';
+      }
+      if (bottom !== parts && a[1] === b[1]) return 'Start with the size of one piece. Keep that unit as you count the pieces, then simplify if you want.';
+    }
+    if (spec.kind === 'grid') {
+      if (spec.groups) {
+        if (n === spec.groups) return 'That is the number of equal groups in the grid. How many squares are in one group? How many groups do you need?';
+        if (n === 100 / spec.groups) return 'That is the size of one group. Check how many groups the numerator names.';
+      }
+      if (spec.mode === 'percent' && n === spec.amount) return 'That number counts squares out of 100. Write the amount as part of one whole.';
+      if (spec.mode !== 'percent' && n === spec.amount / 100) return 'That is the decimal. A percent counts how many squares out of 100 are shaded.';
+      if (Math.abs(n * 10 - result) < 1e-8 || Math.abs(n - result * 10) < 1e-8) {
+        return 'Compare a single square with a full row. Does your digit count hundredths or tenths?';
+      }
+      if (n === 100 - spec.amount || n === (100 - spec.amount) / 100) return 'Check which part you counted. Follow the shaded squares across the grid.';
+    }
+    if (spec.kind === 'story') {
+      var first = spec.values[0], second = spec.values[1], change = spec.values[2];
+      var total = spec.share ? first + second : first * second;
+      if (spec.share && (n === total - change || n === total + change)) return 'Who gets a share, or where does each share go? Use the number of shares to split the total equally.';
+      if (spec.share && (n === first / change || n === second / change)) return 'Check that both kinds of items are in the total before sharing it.';
+      if (!spec.share && n === total + change) return 'Read what happened after the groups were made. Should you have more or fewer than the starting total?';
+      if (!spec.share && (n === first + second - change || n === first + second)) {
+        return 'Draw one whole group. Repeat that same amount for every group before you take anything away.';
+      }
+    }
+    if (spec.kind === 'reverse') {
+      var changes = spec.changes;
+      if (n === spec.end) return 'That is the ending amount. Move back across both arrows to look for the start.';
+      if (n === spec.end + changes[0] + changes[1] || n === spec.end + changes[1]) {
+        return 'Read the last arrow backward. Which operation would undo it? Then undo the first arrow.';
+      }
+      if (n === spec.end - changes[0]) return 'Try your starting amount in the story. Check that both changes take you to the ending amount.';
+    }
+    return item.hint;
+  }
+
+  function put(host, tag, text, cls) {
+    var el = host.ownerDocument.createElement(tag);
+    if (text != null) el.textContent = text;
+    if (cls) el.className = cls;
+    host.appendChild(el);
+    return el;
+  }
+  function button(host, text, action, primary) {
+    var b = put(host, 'button', text, primary ? 'btn btn-primary' : 'btn');
+    b.type = 'button';
+    b.addEventListener('click', action);
+    return b;
+  }
+
+  function focusPrompt(node) {
+    var doc = node.ownerDocument;
+    // Let the viewer finish opening the file before moving keyboard focus.
+    if (doc.readyState !== 'loading' || doc.defaultView.parent === doc.defaultView) node.focus();
+  }
+
+  function respond(card, item, judge, mode) {
+    var small = mode === 'step';
+    var percent = /%$/.test(item.answer);
+    var fraction = item.answer.indexOf('/') >= 0;
+    var label = put(card, 'label', small ? 'Number for this step' : fraction ? 'Your fraction (use /)' : percent ? 'Your answer in percent' : 'Your answer');
+    var entry = percent || item.unit ? put(label, 'span', '', 'mr-entry') : label;
+    var input = put(entry, 'input');
+    input.autocomplete = 'off';
+    input.maxLength = 18;
+    if (!fraction) input.inputMode = small ? 'numeric' : 'decimal';
+    if (percent || item.unit) put(entry, 'span', percent ? '%' : item.unit);
+    var warning = put(card, 'p', '', 'hint');
+    warning.setAttribute('role', 'status');
+    var actions = put(card, 'div', '', 'actions');
+    function check() {
+      var raw = input.value.trim();
+      var correct = checkEntry(item, raw);
+      if (correct === null) {
+        warning.textContent = fraction ? 'Use a slash between the numbers. The bottom number must be greater than zero.' : 'Type a number in the box.';
+        input.focus();
+        return;
+      }
+      judge(correct, raw, actions, warning);
+    }
+    button(actions, small ? 'Check this step' : mode === 'reason' ? 'Compare the steps' : 'Check my answer', check, true);
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.isComposing && !event.repeat) { event.preventDefault(); check(); }
+    });
+    return actions;
+  }
+
+  // This activity owns its moves, never the learner's whole-answer draft.
+  // A scored problem only offers it after the session has recorded support.
+  function offerModel(card, item, controls, withinStep, onCheck, demonstrate) {
+    var history = [[]];
+    var open = button(controls, 'Build a model', function () {
+      var doc = card.ownerDocument;
+      var original = doc.createDocumentFragment();
+      while (card.firstChild) original.appendChild(card.firstChild);
+      var spec = item.build;
+      var frame = spec.kind === 'frame';
+      var box = put(card, 'div', '', 'mr-build mr-build-' + spec.kind);
+      put(box, 'p', 'Build a model · unscored', 'mr-eyebrow');
+      var title = put(box, 'h2', item.prompt);
+      var how = put(box, 'p');
+      how.tabIndex = -1;
+      var example;
+      function watch() {
+        example = models.firstMove(spec);
+        paint();
+        how.focus();
+      }
+      if (frame) {
+        var reference = put(box, 'div', '', 'mr-art');
+        showDrawing(reference, item.drawing.question);
+        var cover = button(box, 'Cover the pattern', function () {
+          reference.hidden = !reference.hidden;
+          cover.textContent = reference.hidden ? 'See the pattern' : 'Cover the pattern';
+        });
+      }
+      var visual = put(box, 'div', '', 'mr-art');
+      var readout = put(box, 'p', '', 'mr-progress');
+      readout.setAttribute('role', 'status');
+      readout.setAttribute('aria-atomic', 'true');
+      var rows = put(box, 'div', '', 'mr-moves');
+      var actions = put(box, 'div', '', 'mr-choices');
+      var current;
+      button(actions, 'Check my model', function () {
+        feedback.replaceChildren();
+        feedback.hidden = false;
+        var message = put(feedback, 'h3', current.cue ? 'Check this part' : 'Your model works');
+        if (current.joined) showDrawing(put(feedback, 'div', '', 'mr-art'), current.joined);
+        put(feedback, 'p', current.cue || current.talk);
+        if (onCheck) onCheck(current.cue ? 'cue' : 'match');
+        if (current.cue) {
+          var tryAgain = put(feedback, 'div', '', 'mr-choices');
+          button(tryAgain, 'Keep building', function () {
+            rows.querySelector('button:not([aria-disabled=true])').focus();
+          });
+          if (!demonstrate) button(tryAgain, 'Watch one move', watch);
+        } else {
+          var equation = put(feedback, 'details');
+          put(equation, 'summary', 'Connect to the equation');
+          put(equation, 'p', current.equation, 'mr-progress');
+          put(equation, 'p', 'Point to each number in your model. What belongs in the blank? Cover the model and solve again.');
+        }
+        message.tabIndex = -1;
+        message.focus();
+      }, true);
+      var undo = button(actions, 'Undo move', function () {
+        if (history.length > 1) { history.pop(); paint(); }
+      });
+      var reset = button(actions, 'Clear model', function () {
+        if (history[history.length - 1].length) { history.push([]); paint(); }
+      });
+      if (demonstrate) button(actions, 'Watch one move', watch);
+      var retry = button(box, 'Cover and try the move', function () {
+        example = null;
+        paint();
+        how.focus();
+      }, true);
+      var feedback = put(box, 'div', '', 'mr-step');
+      var back = put(box, 'div', '', 'mr-choices');
+      button(back, withinStep ? 'Back to this step' : 'Back to the problem', function () {
+        card.replaceChildren(original);
+        open.focus();
+      });
+      var savePaper = card.ownerDocument.getElementById('mr-board').dataset.savePaper;
+      var print = put(back, 'button', savePaper ? 'Save a work mat to print' : 'Print a blank work mat', 'btn mr-print-model');
+      print.dataset.item = item.id;
+      print.type = 'button';
+
+      function paint(focusRow, focusMove) {
+        var state = example ? example.state : history[history.length - 1];
+        current = models.task(spec, state);
+        actions.hidden = !!example;
+        retry.hidden = !example;
+        how.textContent = example ? 'Watch one move. ' + example.explain : current.guide;
+        how.className = example ? 'mr-coach' : '';
+        readout.textContent = current.readout;
+        visual.hidden = !current.drawing;
+        if (current.drawing) showDrawing(visual, current.drawing);
+        feedback.hidden = true;
+        feedback.replaceChildren();
+        undo.setAttribute('aria-disabled', String(history.length < 2));
+        reset.setAttribute('aria-disabled', String(!state.length));
+        rows.replaceChildren();
+        var target;
+        current.rows.forEach(function (row, r) {
+          var group = put(rows, 'div', '', 'mr-move');
+          group.setAttribute('role', 'group');
+          group.setAttribute('aria-label', row.label);
+          var name = put(group, 'span', row.label, 'mr-move-name');
+          if (row.dots != null) {
+            var dots = put(name, 'span', '', 'mr-pile');
+            dots.setAttribute('aria-hidden', 'true');
+            for (var i = 0; i < row.dots; i++) put(dots, 'i');
+          }
+          var buttons = put(group, 'div', '', 'mr-tools' + (frame && spec.pattern.length === 5 ? ' mr-divider' : ''));
+          row.moves.forEach(function (move, m) {
+            var label = frame ? (move.selected ? '●' : '○') : move.title;
+            var control = button(buttons, label, function () {
+              if (example || !move.next) return;
+              history.push(move.next);
+              paint(r, m);
+            });
+            if (frame) control.setAttribute('aria-label', move.title);
+            if (/^[+−]\s*\d+$/.test(move.title)) {
+              var change = move.title.charAt(0) === '+' ? 'Add ' : 'Take away ';
+              control.setAttribute('aria-label', move.title + ', ' + change + move.title.slice(1).trim());
+            }
+            if (example) control.disabled = true;
+            if (!move.next) control.setAttribute('aria-disabled', 'true');
+            if (move.selected != null) control.setAttribute('aria-pressed', String(move.selected));
+            if (r === focusRow && m === focusMove) target = control;
+          });
+        });
+        // A group can disappear when the last counter goes back to the pile.
+        if (focusRow != null) (target || undo).focus({ preventScroll: true });
+      }
+      paint();
+      title.tabIndex = -1;
+      title.focus();
+    });
+  }
+
+  // This short rehearsal has no access to marks, stored responses or CSV data.
+  // Show a cue on an error. A modeled quantity must be covered and tried again.
+  function practiceSteps(card, item, student, close, onHelp, onCheck, practice) {
+    function focus(node) { node.tabIndex = -1; node.focus(); }
+    function ask(index) {
+      card.replaceChildren();
+      var part = item.work[index];
+      var last = index === item.work.length - 1;
+      var stepLabel = item.problemLetter ? 'Problem ' + item.problemLetter + ' · Step ' : 'Step ' + (index ? 'B' : 'A') + ' · ';
+      var caption = practice ? 'Together · ' + (index ? 'B' : 'A') + ' · ' + practice.names[index] :
+        stepLabel + (index + 1) + ' of ' + item.work.length;
+      put(card, 'p', caption + ' · unscored', 'mr-eyebrow');
+      var heading = put(card, 'h2', item.prompt);
+      showDrawing(put(card, 'div', '', 'mr-art'), index ? item.drawing.working : item.drawing.hint);
+      if (index) put(card, 'p', item.work[index - 1].model, 'mr-previous');
+      var box = put(card, 'div', '', 'mr-step mr-part');
+      var question = put(box, 'h3', part.question);
+      question.id = 'mr-part-question';
+      var task = put(box, 'div');
+      function model(correct) {
+        task.replaceChildren();
+        var explanation = put(task, 'p', (correct ? 'Yes. ' : '') + part.model, 'mr-step-note');
+        var row = put(task, 'div', '', 'mr-choices');
+        if (correct || !student) {
+          button(row, last ? 'Finish the problem' : 'Next step', function () {
+            if (last) close(true);
+            else ask(index + 1);
+          }, true);
+        }
+        if (!correct) button(row, 'Cover and try this step', function () { ask(index); }, student);
+        focus(explanation);
+      }
+      if (student) {
+        var offer;
+        respond(task, part, function (right, raw, row, warning) {
+          if (right) { model(true); return; }
+          warning.textContent = part.cue + ' Try this step again.';
+          if (onHelp) onHelp(index, 'cue');
+          if (!offer) offer = button(row, 'Show this step', function () {
+            if (onHelp) onHelp(index, 'model');
+            model(false);
+          });
+          task.querySelector('input').select();
+        }, 'step');
+        task.querySelector('input').setAttribute('aria-describedby', question.id);
+      } else {
+        put(task, 'p', 'Wait for a response. Invite the learner to point, draw or say the number.', 'hint');
+        var row = put(task, 'div', '', 'mr-choices');
+        button(row, 'Show this step', function () { model(false); }, true);
+        var cue = button(row, 'Give a cue', function () {
+          cue.remove();
+          focus(put(task, 'p', part.cue, 'mr-step-note'));
+        });
+      }
+      var options = put(card, 'div', '', 'mr-choices');
+      offerModel(card, item, options, true, onCheck);
+      button(options, practice ? practice.exit : 'Back to the problem', function () { close(false); });
+      var boardEl = card.ownerDocument.getElementById('mr-board');
+      if (boardEl && boardEl.dataset.practice) {
+        var large = put(card, 'button', boardEl.dataset.savePaper ? 'Save this problem in large type to print' : 'Print this problem in large type', 'btn btn-small mr-print-large');
+        large.type = 'button';
+        large.dataset.item = item.id;
+      }
+      focus(index ? question : heading);
+    }
+    ask(practice ? practice.from : 0);
+  }
+
+  function verdictText(code) {
+    return code === 'Both' ? 'Both steps work.' : 'Step ' + code + ' is the first step to fix.';
+  }
+
+  // Solve before reading a proposed explanation. End with a correct model.
+  // The draft and verdict belong to this activity only, never to the checks.
+  function discuss(panel, reason, student, leave) {
+    var item = reason.item;
+    var previous = panel.dataset.set;
+    panel.dataset.set = 'reason';
+    panel.hidden = false;
+    panel.replaceChildren();
+    var card = put(panel, 'div', '', 'mr-card');
+    button(put(panel, 'div', '', 'mr-foot'), 'Back to the lesson', function () {
+      panel.dataset.set = previous || 'lesson';
+      leave();
+    });
+    function show(stage, solved) {
+      card.replaceChildren();
+      put(card, 'p', stage + ' · unscored', 'mr-eyebrow');
+      var heading = put(card, 'h2', item.prompt);
+      showDrawing(put(card, 'div', '', 'mr-art'), solved ? item.drawing.model : item.drawing.question);
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+    function solve(rehearsed) {
+      show('Check the reasoning', false);
+      if (rehearsed === true) put(card, 'p', item.finish, 'mr-coach');
+      put(card, 'p', student ? 'Solve first. Then check someone else’s thinking.' :
+        'Let everyone solve privately before you show the two steps. Accept a drawing or an oral answer.', 'hint');
+      var actions = student ? respond(card, item, compare, 'reason') : put(card, 'div', '', 'actions');
+      if (!student) button(actions, 'Compare the steps', function () { compare(); }, true);
+      offerModel(card, item, actions);
+    }
+    function compare(right, raw) {
+      show('Check each step', false);
+      if (student && /%$/.test(item.answer) && !/%$/.test(raw)) raw += '%';
+      if (student) put(card, 'p', 'Your answer was ' + raw + '.');
+      var box = put(card, 'div', '', 'mr-step mr-claims');
+      put(box, 'h3', 'Someone else’s thinking');
+      reason.lines.forEach(function (text, index) { put(box, 'p', (index ? 'B. ' : 'A. ') + text); });
+      var question = put(card, 'h3', 'Which step needs fixing first, if any?');
+      var group = put(card, 'div', '', 'mr-choices');
+      group.setAttribute('role', 'group');
+      question.id = 'mr-verdict';
+      group.setAttribute('aria-labelledby', question.id);
+      var cue = put(card, 'p', '', 'mr-step-note');
+      cue.setAttribute('role', 'status');
+      var tried = false;
+      ['A', 'B', 'Both'].forEach(function (code) {
+        var pick = button(group, code === 'Both' ? 'Both work' : 'Step ' + code, function () {
+          if (code !== reason.verdict && !tried) {
+            tried = true;
+            pick.disabled = true;
+            cue.textContent = reason.cue + ' Check the steps again.';
+            group.querySelector('button:not(:disabled)').focus();
+            return;
+          }
+          show(code === reason.verdict ? 'You checked the reasoning' : 'Let’s check together', true);
+          put(card, 'p', verdictText(reason.verdict), 'mr-answer');
+          put(card, 'p', reason.why);
+          if (student && !right) put(card, 'p', 'You wrote ' + raw + '. Compare your work with the model.', 'hint');
+          put(card, 'p', 'Solution · ' + item.answer + (item.unit ? ' ' + item.unit : '') +
+            (student && right ? ' · Your answer checks out.' : ''), 'mr-coach');
+          put(card, 'h3', reason.ask);
+          put(card, 'p', 'Explain, point or draw to show how you know.', 'hint');
+          var example = put(card, 'details', '', 'mr-explain');
+          put(example, 'summary', student ? 'Show one explanation' : 'What to listen for');
+          put(example, 'p', reason.reply);
+          var retry = put(card, 'div', '', 'actions');
+          button(retry, 'Cover and solve again', function () { solve(); });
+          button(retry, 'Work in steps', function () { practiceSteps(card, item, student, solve); });
+        });
+      });
+    }
+    solve();
+  }
+
+  // Check the finished answer with a different relationship. The learner
+  // can reconstruct an original quantity without seeing the original prompt.
+  // The same questions and equations are used on the paper cards.
+  function anotherWay(item) {
+    var s = item.build, result = Number(item.answer), whole, change, used;
+    function check(ask, value, hint, why) {
+      return { question: ask, answer: String(value), hint: hint, model: why };
+    }
+    if (s.kind === 'frame') {
+      whole = s.pattern.length;
+      var blank = whole - result;
+      return check('A frame has ' + whole + ' spaces and ' + result + (result === 1 ? ' dot.' : ' dots.') + ' How many spaces are empty?', blank,
+        'Count the spaces without a dot. Write zero if every space is full.',
+        result + ' filled + ' + blank + ' empty = ' + whole + ' spaces. Every space must be counted once.');
+    }
+    if (s.kind === 'pairs') {
+      if (s.top === s.bottom) {
+        return check('Split ' + result + ' dots into two equal rows. How many belong in one row?', s.top,
+          'Deal one dot to each row until there are none left.',
+          result + ' ÷ 2 = ' + s.top + '. Each row matches the number we doubled.');
+      }
+      return check('There are ' + result + ' dots and one has no partner. How many pairs can you make?', (result - 1) / 2,
+        'Cover the single dot. Now put two dots in each pair.',
+        result + ' − 1 = ' + (result - 1) + '. Divide by 2 to get ' + (result - 1) / 2 + ' pairs, one for each dot in the shorter row.');
+    }
+    if (s.kind === 'line') {
+      var add = s.distance < 0;
+      change = Math.abs(s.distance);
+      return check('Start at ' + result + '. Move ' + change + ' spaces ' + (add ? 'right' : 'left') + '. Where do you land?', s.start,
+        'The starting dot counts as zero jumps. Move one space for each count.',
+        result + (add ? ' + ' : ' − ') + change + ' = ' + s.start + '. Reversing the move brings us back to the start.');
+    }
+    if (s.kind === 'groups') {
+      var objects = item.contents;
+      if (s.mode === 'share' || s.mode === 'group') {
+        var groups = s.mode === 'share' ? s.size : result;
+        var each = s.mode === 'share' ? result : s.size;
+        var label = s.mode === 'share' ? 'equal shares' : item.unit;
+        return check('There are ' + groups + ' ' + label + ' with ' + each + ' ' + objects + ' each. How many ' + objects + ' in all?', s.total,
+          'Draw one mark for each group. Count by ' + each + 's, once per mark.',
+          groups + ' × ' + each + ' = ' + s.total + '. That accounts for all ' + s.total + ' ' + objects + '.');
+      }
+      used = result * s.size;
+      if (s.mode === 'full') {
+        var left = s.total - used;
+        return check('You make ' + result + ' complete ' + item.unit + ' with ' + s.size + ' ' + objects + ' each. How many of the ' + s.total + ' ' + objects + ' are left?', left,
+          'Multiply to find how many you used. Subtract that from the starting amount.',
+          result + ' × ' + s.size + ' = ' + used + '. ' + s.total + ' − ' + used + ' = ' + left +
+          (left ? '. You need ' + s.size + ' for another complete group.' : '. Every one was used.'));
+      }
+      var seats = item.unit === 'cars' || item.unit === 'benches';
+      var capacity = seats ? result + ' ' + item.unit + ' have ' + s.size + ' seats each. After ' + s.total + ' ' + objects +
+        ' sit down, how many seats are empty?' : 'You have ' + result + ' ' + item.unit + ' with room for ' + s.size + ' ' + objects +
+        ' each. After the first ' + s.total + ' ' + objects + ', how many more will fit?';
+      return check(capacity, used - s.total,
+        'Find the total number of spaces, then take away the filled spaces.',
+        result + ' × ' + s.size + ' = ' + used + '. ' + used + ' − ' + s.total + ' = ' + (used - s.total) +
+        '. Removing a group would take away ' + s.size + ' spaces and leave too little room.');
+    }
+    if (s.kind === 'bars') {
+      whole = s.parts;
+      var top = Number(item.answer.split('/')[0]);
+      if (s.bars.length === 1) {
+        return check('A strip has ' + whole + ' equal pieces. If ' + top + ' are shaded, how many are unshaded?', whole - top,
+          'Count the pieces from the end of the shading to the end of the strip.',
+          item.answer + ' + ' + (whole - top) + '/' + whole + ' = 1. That leaves the same unshaded length as in the original strip.');
+      }
+      change = s.bars[1][0] * (whole / s.bars[1][1]);
+      var first = s.bars[0][0] * (whole / s.bars[0][1]);
+      return check('Start with ' + item.answer + '. ' + (s.subtract ? 'Add back ' : 'Take away ') + change + '/' + whole +
+        '. How many pieces of size 1/' + whole + ' do you have now?', first,
+        'Keep the size of each piece. Work with the counts above the lines.',
+        item.answer + (s.subtract ? ' + ' : ' − ') + change + '/' + whole + ' = ' + first + '/' + whole +
+        '. That matches the first amount, ' + s.bars[0].join('/') + '.');
+    }
+    if (s.kind === 'grid') {
+      return check('The shaded part of a 100-square grid is ' + item.answer + '. How many squares are unshaded?', 100 - s.amount,
+        'Find the shaded squares first. One full row counts as ten squares.',
+        s.amount + ' shaded + ' + (100 - s.amount) + ' unshaded = 100 squares. The shaded part is ' + s.amount + '/100.');
+    }
+    if (s.kind === 'story') {
+      change = s.values[2];
+      whole = s.share ? s.values[0] + s.values[1] : s.values[0] * s.values[1];
+      return s.share ? check('Combine ' + change + ' equal shares of ' + result + '. How many items did you start with?', whole,
+        'Keep the same number in each share and add all the shares.',
+        change + ' × ' + result + ' = ' + whole + '. That matches the original total of ' + s.values[0] + ' + ' + s.values[1] + '.') :
+        check('You have ' + result + ' left. Put back the ' + change + ' that were taken away. What was the starting total?', whole,
+          'Putting items back makes the total larger.',
+          result + ' + ' + change + ' = ' + whole + '. That matches ' + s.values[0] + ' groups of ' + s.values[1] + '.');
+    }
+    function move(n) { return (n < 0 ? ' − ' : ' + ') + Math.abs(n); }
+    var expression = result + move(s.changes[0]) + move(s.changes[1]);
+    return check('Work forward from the starting amount. What is ' + expression + '?', s.end,
+      'Start at the first number. Follow each change from left to right.',
+      expression + ' = ' + s.end + '. This matches the ending amount in the story.');
+  }
+
+  function offerCheck(card, container, item, student, number) {
+    var start = button(container, 'Check problem ' + number + ' another way', function () {
+      var original = card.ownerDocument.createDocumentFragment();
+      while (card.firstChild) original.appendChild(card.firstChild);
+      var check = anotherWay(item);
+      put(card, 'p', 'Check another way · unscored', 'mr-eyebrow');
+      var heading = put(card, 'h2', check.question);
+      var attempt = put(card, 'div', '', 'mr-step');
+      var back = put(card, 'div', '', 'actions');
+      function restore() {
+        card.replaceChildren(original);
+        start.focus();
+      }
+      button(back, 'Back to results', restore);
+      function show() {
+        attempt.replaceChildren();
+        var title = put(attempt, 'h3', check.model);
+        put(attempt, 'p', 'Original problem · ' + item.prompt);
+        showDrawing(put(attempt, 'div', '', 'mr-art'), item.drawing.model);
+        put(attempt, 'p', 'How does this check support the answer? Explain it, draw it or point.');
+        button(attempt, 'Cover and try again', function () { restore(); start.click(); });
+        title.tabIndex = -1;
+        title.focus();
+      }
+      if (!student) {
+        put(attempt, 'p', 'Ask for a response before showing the check.');
+        button(attempt, 'Give a cue', function () {
+          put(attempt, 'p', check.hint, 'mr-coach').setAttribute('role', 'status');
+          this.disabled = true;
+        });
+        button(attempt, 'Show the check', show, true);
+      } else {
+        var cue = false;
+        respond(attempt, check, function (right, raw, controls, warning) {
+          if (right) { show(); return; }
+          warning.textContent = check.hint;
+          if (!cue) button(controls, 'Show the check', show);
+          cue = true;
+          attempt.querySelector('input').select();
+        });
+      }
+      heading.tabIndex = -1;
+      heading.focus();
+    });
+  }
+
+  // The same three unscored examples run on the board, after a check and
+  // in the stand-alone file. Do not pass a score session into this activity.
+  function runStepPractice(panel, lesson, student, from, leave, back) {
+    var items = lesson.blocks[0].items;
+    var focus = lesson.focus;
+    var start = from === 1 || from === 2 ? from : focus.from;
+    var stages = ['Watch', 'Together', 'Try alone'];
+    var parts = ['A', 'B', 'Finish'];
+    var attempted = false, helped = false;
+    var card;
+    panel.hidden = false;
+    panel.dataset.practice = lesson.lessonId;
+    function point(node) { node.tabIndex = -1; focusPrompt(node); }
+    function startStage(stage) {
+      panel.replaceChildren();
+      var track = put(panel, 'ol', '', 'mr-track mr-review-track');
+      track.setAttribute('aria-label', 'Step practice');
+      stages.forEach(function (name, n) {
+        var li = put(track, 'li', (n + 1) + '. ' + name, n < stage ? 'mr-complete' : '');
+        if (n === stage) li.setAttribute('aria-current', 'step');
+      });
+      card = put(panel, 'div', '', 'mr-card mr-focus');
+      var footer = put(panel, 'div', '', 'mr-foot');
+      if (!student) button(footer, 'Print step practice', function () { panel.ownerDocument.defaultView.print(); });
+      if (leave) button(footer, back, function () {
+        delete panel.dataset.practice;
+        leave();
+      });
+    }
+    function heading(item, caption, drawing) {
+      put(card, 'p', caption + ' · unscored', 'mr-eyebrow');
+      var title = put(card, 'h2', item.prompt);
+      if (drawing) showDrawing(put(card, 'div', '', 'mr-art'), item.drawing[drawing]);
+      return title;
+    }
+    function addLargePrint(item) {
+      var label = panel.dataset.savePaper ? 'Save this problem in large type to print' : 'Print this problem in large type';
+      var large = put(card, 'button', label, 'btn btn-small mr-print-large');
+      large.type = 'button';
+      large.dataset.item = item.id;
+    }
+    function previous(item, count) {
+      if (!count) return;
+      var box = put(card, 'div', '', 'mr-previous');
+      item.work.slice(0, count).forEach(function (p, i) {
+        put(box, 'p', parts[i] + ' · ' + p.model);
+      });
+    }
+    function solution(item, raw) {
+      var value = item.answer + (item.unit ? ' ' + item.unit : '');
+      var note = put(card, 'p', value, 'mr-answer');
+      if (raw && raw.includes('/') && raw.replace(/\s/g, '') !== item.answer && checkEntry(item, raw)) {
+        put(card, 'p', raw + ' and ' + item.answer + ' name the same amount.');
+      }
+      put(card, 'p', item.explanation);
+      return note;
+    }
+    function watch(index, reveal) {
+      startStage(0);
+      var item = items[0], finish = index === 2;
+      var title = heading(item, 'Watch · Set ' + lesson.number, finish && reveal ? 'model' :
+        index || reveal ? 'working' : 'hint');
+      if (index === start && !reveal) {
+        var label = put(card, 'label', student ? 'Start with' : 'Which step needs practice?', 'mr-focus-picker');
+        var picker = put(label, 'select');
+        focus.names.forEach(function (name, n) {
+          var choice = put(picker, 'option', n === 2 ? parts[n] : 'Step ' + parts[n]);
+          choice.setAttribute('aria-label', choice.textContent + ' · ' + name);
+          choice.value = String(n);
+        });
+        picker.value = String(start);
+        picker.addEventListener('change', function () {
+          start = Number(picker.value);
+          watch(start, false);
+          card.querySelector('select').focus();
+        });
+      }
+      previous(item, index);
+      var box = put(card, 'div', '', 'mr-step');
+      var line = put(box, 'h3', parts[index] + ' · ' + focus.names[index]);
+      put(box, 'p', finish ? item.finish : item.work[index].question);
+      if (reveal && !finish) put(box, 'p', item.work[index].model, 'mr-step-note');
+      if (reveal && finish) solution(item);
+      if (!reveal) put(card, 'p', student ? 'Point to the part you will use. Say what you would do.' :
+        'Think aloud. Point to the part of the picture that matches each number.', 'hint');
+      var row = put(card, 'div', '', 'actions');
+      if (reveal) {
+        if (finish) button(row, 'Practice with new numbers', together, true);
+        else button(row, index ? 'Finish the example' : 'Go to step B', function () { watch(index + 1, false); }, true);
+        button(row, 'Cover this step', function () { watch(index, false); });
+      } else {
+        button(row, finish ? 'Show the answer' : 'Show step ' + parts[index], function () { watch(index, true); }, true);
+        if (index > start) button(row, 'Previous step', function () { watch(index - 1, true); });
+      }
+      offerModel(card, item, row, true, null, true);
+      addLargePrint(item);
+      point(index === start && !reveal ? title : line);
+    }
+    function together() {
+      if (start === 2) { whole(false); return; }
+      startStage(1);
+      practiceSteps(card, items[1], student, function (complete) {
+        if (complete) whole(false);
+        else watch(start, false);
+      }, null, null, { from: start, names: focus.names, exit: 'Back to the example' });
+    }
+    function whole(alone) {
+      startStage(alone ? 2 : 1);
+      var item = items[alone ? 2 : 1];
+      var title = heading(item, alone ? helped || attempted ? 'Try again' : 'Try alone' : 'Finish together',
+        alone ? (item.build.kind === 'frame' ? 'question' : '') : 'working');
+      if (!alone) previous(item, 2);
+      put(card, 'p', alone ? (student ? 'Solve the whole problem. You can draw or write on paper.' :
+        'Wait for a response. Ask how the learner decided before giving a cue.') : item.finish, 'hint');
+      var actions, shown = false;
+      if (student) {
+        actions = respond(card, item, function (right, raw, row, warning) {
+          if (right) { solved(alone, raw); return; }
+          if (alone) attempted = true;
+          warning.textContent = errorCue(item, raw) + ' Try again.';
+          card.querySelector('input').select();
+          if (!shown) button(row, 'Show the solution', function () {
+            if (alone) helped = true;
+            solved(alone);
+          });
+          shown = true;
+        });
+      } else {
+        actions = put(card, 'div', '', 'actions');
+        button(actions, 'Show the solution', function () { solved(alone); }, true);
+        button(actions, 'Give a cue', function () {
+          if (alone) helped = true;
+          this.remove();
+          point(put(card, 'p', item.hint, 'mr-coach'));
+        });
+      }
+      if (!alone) {
+        offerModel(card, item, actions, true);
+        button(actions, 'Back to the example', function () { watch(start, false); });
+      }
+      button(actions, 'Work in steps', function () {
+        if (alone) helped = true;
+        var saved = card.ownerDocument.createDocumentFragment();
+        while (card.firstChild) saved.appendChild(card.firstChild);
+        var trigger = this;
+        practiceSteps(card, item, student, function (complete) {
+          card.replaceChildren(saved);
+          if (complete) point(title);
+          else trigger.focus();
+        });
+      });
+      addLargePrint(item);
+      point(title);
+    }
+    function solved(alone, raw) {
+      startStage(alone ? 2 : 1);
+      var item = items[alone ? 2 : 1];
+      var message = !student || !raw ? 'Worked solution' : alone && (attempted || helped) ? 'Correct after practice' : 'Correct';
+      var title = heading(item, message, 'model');
+      solution(item, raw);
+      if (alone) {
+        var box = put(card, 'div', '', 'mr-step');
+        put(box, 'h3', focus.ask);
+        put(box, 'p', 'Say it, draw it or point before looking at an explanation.');
+        var sample = put(box, 'details');
+        put(sample, 'summary', student ? 'See one explanation' : 'What to listen for');
+        put(sample, 'p', focus.listen);
+        put(card, 'p', 'Use a different problem on another day to check again without help.', 'hint');
+      }
+      var row = put(card, 'div', '', 'actions');
+      if (!alone) button(row, 'Try one without steps', function () { whole(true); }, !student || !!raw);
+      button(row, 'Cover and solve again', function () {
+        if (alone) helped = true;
+        whole(alone);
+      }, student && !raw);
+      if (alone) button(row, 'Practice another step', function () {
+        helped = true;
+        watch(start, false);
+      });
+      addLargePrint(item);
+      point(title);
+    }
+    watch(start, false);
+  }
+
+  // Reuse the same form once per skill, even if two questions needed help.
+  // Detach the entire results view so codes and marks stay off the screen.
+  function offerStepPractice(panel, lesson, end, host, student) {
+    var missed = end.outcomes.filter(function (row) { return !row.firstTryGotIt; });
+    var practice = lesson.stepPractice.filter(function (option) {
+      return missed.some(function (row) { return !lesson.mix || row.entry.skill.number === option.number; });
+    });
+    if (!practice.length) return;
+    var box = put(host, 'div', '', 'mr-step');
+    put(box, 'h3', 'Practice a step');
+    put(box, 'p', 'Watch one example, finish one together and try one on your own. This practice leaves your results unchanged.', 'hint');
+    var buttons = put(box, 'div', '', 'mr-choices');
+    practice.forEach(function (option) {
+      var parts = missed.filter(function (row) { return !lesson.mix || row.entry.skill.number === option.number; })
+        .map(function (row) { return end.stepHelp[row.entry.id] || []; });
+      var from = parts.some(function (p) { return p[1]; }) && !parts.some(function (p) { return p[0]; }) ? 1 : 0;
+      var trigger = button(buttons, 'Practice · ' + option.title, function () {
+        var original = panel.ownerDocument.createDocumentFragment();
+        while (panel.firstChild) original.appendChild(panel.firstChild);
+        runStepPractice(panel, option, student, from, function () {
+          panel.replaceChildren(original);
+          trigger.focus();
+        }, 'Back to results');
+      });
+    });
+  }
+
+  function board(doc, lesson, student, leave, nextLesson, prior, printExtra) {
+    if (nextLesson) nextLesson.stepPractice = lesson.stepPractice;
+    var panel = doc.getElementById('mr-board');
+    var skipModel = lesson.review || lesson.extra;
+    panel.dataset.set = lesson.mix ? 'mix' : lesson.compare ? 'compare' : lesson.extra ? 'extra' : lesson.review ? 'review' : 'lesson';
+    if (student && skipModel) {
+      doc.title = lesson.mix ? lesson.title : (lesson.extra ? 'More practice' : 'Math review') + ' · Set ' + lesson.number;
+      doc.querySelector('h1').textContent = doc.title;
+    }
+    var items = lesson.blocks[0].items;
+    var startedAt = Date.now();
+    var stage = 0;
+    var steps = 0;
+    var guided = false;
+    var guidedResponse = '';
+    var explaining = false;
+    var session;
+    var displayed;
+    var spaced;
+    var responses = Object.create(null);
+    // Record the strongest help actually shown per part. Keep rehearsal
+    // entries and all discussion work out of the response history.
+    var stepHelp = Object.create(null);
+    var modelHelp = Object.create(null);
+    var phases = lesson.compare ? ['Watch', 'Compare', 'Solve', 'Apply'] : skipModel ? ['Try one', 'Try another', 'Apply'] :
+      student ? ['Watch', 'Together', 'Your turn', 'Apply'] : ['I do', 'We do', 'You do', 'Apply'];
+    var labels = { pending: 'Not yet', independent: 'Independent', corrected: 'Corrected', prompted: 'Prompted', transferred: 'Transferred' };
+    var end;
+    function beginChecks() {
+      stage = skipModel ? 0 : 2;
+      session = di.createModelSession(items.slice(stage), { learners: ['Learner'] },
+        { startAtCheck: true, transferId: items[items.length - 1].id, maxRechecks: 1 });
+      render();
+    }
+    function footer() {
+      if (student) return;
+      var foot = put(panel, 'div', '', 'mr-foot');
+      button(foot, 'Print a blank student copy', function () { doc.defaultView.print(); });
+      if (session && session.canUndo()) {
+        button(foot, 'Undo last mark', function () {
+          session.undo();
+          render();
+        });
+      }
+      var exit = button(foot, end ? 'Choose another lesson' : 'End lesson', function () {
+        if (end || !session || !session.canUndo()) { leave(); return; }
+        exit.hidden = true;
+        var confirm = put(panel, 'div', '', 'mr-step');
+        var prompt = put(confirm, 'h3', 'Leave this lesson?');
+        put(confirm, 'p', 'Leaving now clears the marks from this lesson.');
+        var choices = put(confirm, 'div', '', 'actions');
+        function cancel() {
+          confirm.remove();
+          exit.hidden = false;
+          exit.focus();
+        }
+        button(choices, 'Keep this lesson', cancel);
+        button(choices, 'Leave and discard marks', leave);
+        confirm.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') { event.stopPropagation(); cancel(); }
+        });
+        prompt.tabIndex = -1;
+        prompt.focus();
+      });
+    }
+    function finish() {
+      end = session.summary();
+      end.stepHelp = stepHelp;
+      end.modelHelp = modelHelp;
+      end.startedAt = startedAt;
+      end.durationSec = Math.max(1, Math.round((end.finishedAt - startedAt) / 1000));
+      var card = put(panel, 'div', '', 'mr-card');
+      if (!student) put(card, 'p', lesson.title, 'mr-eyebrow');
+      var heading = put(card, 'h2', lesson.compare ? 'Comparison complete' : lesson.review ? 'Review complete' : student || lesson.extra ? 'Practice complete' : 'Lesson complete');
+      var body = put(card, 'ol', '', 'mr-outcomes');
+      if (lesson.compare) body.type = 'A';
+      body.start = skipModel ? 1 : 3;
+      var review = [];
+      end.outcomes.forEach(function (row, index) {
+        var result = put(body, 'li');
+        var key = di.evidence(row);
+        put(result, 'strong', row.entry.prompt);
+        var support = row.prompted && key !== 'prompted' ? ' · hint used' : '';
+        if (row.prompted && key === 'corrected' && row.tries === 2 && row.recheckCorrect) {
+          support = ' · Help on the first try. Correct without help on the retry.';
+        }
+        put(result, 'p', labels[key] + ' · ' + row.tries + (row.tries === 1 ? ' try' : ' tries') +
+          support, 'hint');
+        offerCheck(card, result, row.entry, student, lesson.compare ? 'CD'[index] : index + body.start);
+        if (!row.firstTryGotIt) review.push(row);
+      });
+      put(card, 'p', review.length
+        ? (student ? 'Try the tricky step again tomorrow. ' : 'Check again without a cue next lesson. ') + review[0].entry.hint
+        : 'Next time, make up a new problem that uses this idea and explain how to solve it.', 'mr-coach');
+      put(card, 'p', (skipModel ? 'The three new problems count.' : 'Only the last two problems count.') +
+        ' A retry never replaces the first try.' + (prior ? ' Your file will include both the lesson and the extra practice.' : ''), 'hint');
+      if (Object.keys(stepHelp).length || (prior && Object.keys(prior.summary.stepHelp).length)) {
+        put(card, 'p', 'The file notes which steps showed extra cues or models. Your practice answers for those steps stay out of the file.', 'hint');
+      }
+      if (Object.keys(modelHelp).length || (prior && Object.keys(prior.summary.modelHelp).length)) {
+        put(card, 'p', 'The file notes whether a model check gave a cue or matched the problem. Your moves stay private.', 'hint');
+      }
+      offerStepPractice(panel, lesson, end, card, student);
+      var label = put(card, 'label', 'Code name for results (optional)');
+      var code = put(label, 'input', null, 'mr-code');
+      code.autocomplete = 'off';
+      code.maxLength = 40;
+      code.placeholder = 'Code only, e.g. Blue7';
+      if (prior) code.value = prior.code;
+      var row = put(card, 'div', '', 'actions');
+      var status = put(card, 'p', '', 'hint');
+      status.setAttribute('role', 'status');
+      button(row, 'Save results CSV', function () {
+        var suffix = prior ? '-lesson-and-practice' : lesson.compare ? '-compare' : lesson.review ? '-review' : lesson.extra ? '-practice' : '';
+        download(doc, lesson.lessonId + suffix + '-results.csv', makeCsv(lesson, end, code.value, responses, student, prior), 'text/csv');
+        status.textContent = student ? 'Give the saved CSV file to your teacher.' : 'Open the downloaded CSV in Packets Results.';
+      }, true);
+      if (nextLesson) {
+        button(row, 'Try three new problems', function () {
+          board(doc, nextLesson, student, leave, null, { lesson: lesson, summary: end, responses: responses, code: code.value });
+        });
+        button(row, panel.dataset.savePaper ? 'Save extra practice to print' : 'Print extra practice', printExtra);
+        put(card, 'p', 'Use the same three problems on screen or on paper. On screen you can save both sets of results together. Save the different review problems for another day.', 'hint');
+      }
+      if (student) button(row, 'Repeat this set', function () {
+        var repeat = this;
+        repeat.hidden = true;
+        var confirm = put(card, 'div', '', 'mr-step');
+        var prompt = put(confirm, 'h3', 'Start this set again?');
+        put(confirm, 'p', 'Starting again clears these results. Save your CSV first if you want to keep it.');
+        var choices = put(confirm, 'div', '', 'actions');
+        function cancel() {
+          confirm.remove();
+          repeat.hidden = false;
+          repeat.focus();
+        }
+        button(choices, 'Keep these results', cancel);
+        button(choices, 'Start again', function () { board(doc, lesson, true, null, nextLesson, null, printExtra); });
+        confirm.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') { event.stopPropagation(); cancel(); }
+        });
+        prompt.tabIndex = -1;
+        prompt.focus();
+      });
+      footer();
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+    function answer(card, item, response) {
+      put(card, 'p', item.answer + (item.unit ? ' ' + item.unit : ''), 'mr-answer');
+      if (response && item.answer.indexOf('/') >= 0) {
+        var fraction = response.replace(/\s/g, '');
+        if (fraction !== item.answer && checkEntry(item, fraction)) {
+          put(card, 'p', 'Your answer ' + fraction + ' and ' + item.answer + ' name the same amount.', 'mr-coach');
+        }
+      }
+      put(card, 'p', item.explanation);
+    }
+    function warmUp() {
+      panel.replaceChildren();
+      var probe = lesson.warmup;
+      var card = put(panel, 'div', '', 'mr-card');
+      put(card, 'p', 'Warm-up · unscored', 'mr-eyebrow');
+      var prompt = put(card, 'h2', probe.prompt);
+      var attempt = put(card, 'div');
+      function show(right) {
+        attempt.replaceChildren();
+        var feedback = put(attempt, 'p', student ? (right ? 'Correct.' : 'Try this step with me.') : 'Listen for the reasoning.', 'hint');
+        feedback.setAttribute('role', 'status');
+        put(attempt, 'p', probe.answer, 'mr-answer');
+        put(attempt, 'p', probe.model);
+        button(attempt, student ? 'Cover and try again' : 'Cover and ask again', warmUp);
+        feedback.tabIndex = -1;
+        feedback.focus();
+      }
+      if (student) respond(attempt, probe, show);
+      else {
+        put(attempt, 'p', 'Ask for an answer before showing the model. Let the learner say, draw or point to the idea.', 'hint');
+        button(attempt, 'Show warm-up answer', show, true);
+      }
+      button(put(card, 'div', '', 'actions'), 'Back to the lesson', render);
+      footer();
+      prompt.tabIndex = -1;
+      prompt.focus();
+    }
+    function firstStep(card, item, ready, prediction) {
+      var step = prediction || item.step;
+      var box = put(card, 'div', '', 'mr-step');
+      box.setAttribute('role', 'group');
+      var prompt = put(box, 'h3', step.question);
+      prompt.id = 'mr-step-question';
+      box.setAttribute('aria-labelledby', prompt.id);
+      var choices = put(box, 'div', '', 'mr-choices');
+      var feedback = put(box, 'p', '', 'mr-step-note');
+      feedback.setAttribute('role', 'status');
+      step.choices.forEach(function (choice) {
+        var pick = button(choices, choice, function () {
+          if (choice !== step.answer) {
+            pick.disabled = true;
+            feedback.textContent = prediction ? step.cue + ' Predict again.' : step.why + ' Try this step again.';
+            choices.querySelector('button:not(:disabled)').focus();
+            return;
+          }
+          choices.remove();
+          feedback.textContent = 'Yes. ' + step.why;
+          ready();
+          feedback.tabIndex = -1;
+          feedback.focus();
+        });
+      });
+    }
+    function offerSteps(card, item, controls) {
+      var recap;
+      function modelChecked(event) {
+        if (!student || !session) return;
+        var used = modelHelp[item.id] || (modelHelp[item.id] = {});
+        used[event] = true;
+      }
+      offerModel(card, item, controls, false, modelChecked);
+      var start = button(controls, 'Work in steps', function () {
+        // Restore the original controls and any unfinished whole answer, even
+        // when the learner returns early. Never reset the support flag here.
+        var original = doc.createDocumentFragment();
+        while (card.firstChild) original.appendChild(card.firstChild);
+        practiceSteps(card, item, student, function (complete) {
+          card.replaceChildren(original);
+          if (!complete) { start.focus(); return; }
+          if (recap) recap.remove();
+          recap = put(card, 'div', '', 'mr-step mr-recap');
+          card.insertBefore(recap, card.querySelector('label') || controls);
+          var title = put(recap, 'h3', item.finish);
+          var details = put(recap, 'details');
+          put(details, 'summary', 'Review both steps');
+          item.work.forEach(function (part) { put(details, 'p', part.model); });
+          title.tabIndex = -1;
+          title.focus();
+        }, function (index, help) {
+          if (!student || !session) return;
+          var used = stepHelp[item.id] || (stepHelp[item.id] = []);
+          if (used[index] !== 'model') used[index] = help;
+        }, modelChecked);
+      });
+    }
+    function supportedRetry(card, item) {
+      function advance() { session.advancePhase(); render(); }
+      var attempts = responses[item.id] || [];
+      put(card, 'p', student ? errorCue(item, attempts[attempts.length - 1]) : item.hint, 'mr-coach');
+      firstStep(card, item, function () {
+        if (!student) {
+          put(card, 'p', 'Have the learner finish the problem and explain each step.', 'hint');
+          var controls = put(card, 'div', '', 'actions');
+          button(controls, 'Continue after practicing', advance, true);
+          offerSteps(card, item, controls);
+          return;
+        }
+        put(card, 'p', 'Now solve the whole problem. This practice try is unscored.', 'hint');
+        var buttons = respond(card, item, function (right, raw) {
+          card.replaceChildren();
+          var note = put(card, 'p', right ? 'You worked it out.' : 'Follow the worked example.', 'mr-eyebrow');
+          note.setAttribute('role', 'status');
+          put(card, 'h2', item.prompt);
+          showDrawing(put(card, 'div', '', 'mr-art'), item.drawing.model);
+          if (!right) put(card, 'p', item.correction, 'mr-coach');
+          answer(card, item, raw);
+          var next = put(card, 'div', '', 'actions');
+          if (!right) button(next, 'Cover and practice again', render, true);
+          button(next, 'Continue', advance, right);
+          note.tabIndex = -1;
+          note.focus();
+        });
+        offerSteps(card, item, buttons);
+      });
+    }
+    function recall(card, other, turn) {
+      card.replaceChildren();
+      put(card, 'p', turn ? 'One other problem · unscored' : 'Finish the example · unscored', 'mr-eyebrow');
+      var prompt = put(card, 'h2', other.prompt);
+      showDrawing(put(card, 'div', '', 'mr-art'), other.drawing.question);
+      put(card, 'p', turn ? 'Try this earlier example before coming back to the last problem.' : other.finish, 'hint');
+      var controls = put(card, 'div');
+      function check(right, raw) {
+        controls.replaceChildren();
+        var feedback = put(controls, 'p', student ? (right ? 'Correct.' : other.correction) : 'Check the response together.', 'mr-coach');
+        answer(controls, other, raw);
+        button(put(controls, 'div', '', 'actions'), turn ? 'Return to the check' : 'Back to the lesson', function () {
+          if (turn) spaced = turn;
+          render();
+        }, true);
+        feedback.tabIndex = -1;
+        feedback.focus();
+      }
+      if (student) respond(controls, other, check);
+      else button(put(controls, 'div', '', 'actions'), 'Show the solution', check, true);
+      prompt.tabIndex = -1;
+      prompt.focus();
+    }
+    function spaceLastReturn(turn) {
+      // A short set can end with an immediate repeat. Recall an earlier
+      // example with a different answer first, outside the scored session.
+      if (!turn.isRecheck || spaced === turn || session.phase() === 'fix') return false;
+      var previous = session.queue()[session.index() - 1];
+      if (!previous || previous.key !== turn.key) return false;
+      var other = items.find(function (example) { return example.answer !== turn.entry.answer; });
+      if (!other) return false;
+      recall(put(panel, 'div', '', 'mr-card'), other, turn);
+      footer();
+      return true;
+    }
+    function render() {
+      panel.replaceChildren();
+      panel.hidden = false;
+      end = null;
+      if (session && session.done()) { finish(); return; }
+      var turn = session && session.current();
+      if (turn) {
+        if (spaceLastReturn(turn)) return;
+        if (displayed !== turn) session.beginResponse();
+        displayed = turn;
+        stage = items.indexOf(turn.entry);
+      }
+      var item = items[stage];
+      var fix = turn && session.phase() === 'fix';
+      var shown = turn ? session.revealed() && !(fix && student) : stage === 0 ? steps === 3 : guided && !explaining;
+      var hint = turn ? session.hintShown() : !explaining && (stage === 1 || steps > 0);
+      var track = put(panel, 'ol', '', 'mr-track' + (skipModel ? ' mr-review-track' : ''));
+      track.setAttribute('aria-label', 'Lesson steps');
+      phases.forEach(function (text, i) {
+        var part = put(track, 'li', (lesson.compare ? 'ABCD'[i] : i + 1) + '. ' + text, i < stage ? 'mr-complete' : '');
+        if (i === stage) part.setAttribute('aria-current', 'step');
+      });
+      var card = put(panel, 'div', '', 'mr-card');
+      var context = fix ? 'Check one step · unscored' : turn && turn.isRecheck ? 'Try again without help'
+        : !turn ? (stage === 0 ? 'Watch the model' : explaining ? 'Explain your thinking · unscored' : 'Solve together · unscored')
+        : turn.isTransfer ? 'Use the idea in a new problem' : lesson.mix ? 'Review ' + lesson.mix + ' · solve on your own'
+        : lesson.review ? 'Fresh review · solve on your own'
+        : lesson.extra ? 'More practice · solve on your own' : 'Solve on your own';
+      var paired = lesson.compare && stage === 1;
+      if (paired && !guided) context = 'Predict what changes · unscored';
+      put(card, 'p', context, 'mr-eyebrow');
+      var heading = put(card, 'h2', paired ? 'What changed from A to B?' : item.prompt);
+      heading.tabIndex = -1;
+      var current = card;
+      if (paired) {
+        var pair = put(card, 'div', '', 'mr-compare');
+        var first = put(pair, 'div');
+        put(first, 'p', 'A · ' + items[0].prompt);
+        showDrawing(put(first, 'div', '', 'mr-art'), items[0].drawing[shown ? 'model' : 'question']);
+        current = put(pair, 'div');
+        put(current, 'p', 'B · ' + item.prompt);
+      }
+      // A dot frame is the question. Other diagrams fade on transfer and review.
+      var frame = /^(five|ten)-frame-/.test(item.id);
+      var drawing;
+      if (!turn || shown || hint || frame || (!lesson.compare && !skipModel && !turn.isTransfer && !turn.isRecheck)) {
+        drawing = put(current, 'div', '', 'mr-art');
+        var illustration = !turn && stage === 0 ? ['question', 'first', 'second', 'model'][steps] :
+          shown ? 'model' : hint && !paired ? 'hint' : 'question';
+        showDrawing(drawing, item.drawing[illustration]);
+      }
+      if (!shown && frame) {
+        var cover = button(card, 'Cover dots', function () {
+          var hidden = !drawing.hidden;
+          card.querySelectorAll('.mr-art').forEach(function (art) { art.hidden = hidden; });
+          cover.textContent = drawing.hidden ? 'See dots again' : 'Cover dots';
+        });
+      }
+      if (!turn && stage === 0) {
+        var list = put(card, 'ol', '', 'mr-steps');
+        list.setAttribute('aria-live', 'polite');
+        item.steps.slice(0, steps).forEach(function (step) { put(list, 'li', step); });
+        if (!steps) put(card, 'p', student ? 'Look at the picture. What do you notice?' : 'Ask what the learner notices. Think aloud as you reveal each step.', 'hint');
+        var controls = put(card, 'div', '', 'actions');
+        button(controls, shown ? 'Solve one together' : 'Show step ' + (steps + 1) + ' of 3', function () {
+          if (shown) stage = 1;
+          else steps++;
+          render();
+        }, true);
+        if (!steps) button(controls, 'Warm up first', warmUp);
+        offerModel(card, item, controls, false, null, true);
+        if (shown) button(controls, 'Work in steps', function () {
+          practiceSteps(card, item, student, function (complete) {
+            if (complete) recall(card, item);
+            else render();
+          });
+        });
+        if (steps) button(controls, 'Previous step', function () { steps--; render(); });
+      } else if (!turn) {
+        if (guided) {
+          if (shown) {
+            if (student) {
+              var correct = checkEntry(item, guidedResponse);
+              put(card, 'p', correct ? 'Correct.' : item.correction, correct ? 'hint' : 'mr-coach').setAttribute('role', 'status');
+            }
+            answer(card, item, guidedResponse);
+          }
+          var check = put(card, 'div', '', 'mr-step');
+          put(check, 'h3', lesson.explain.question);
+          if (explaining) {
+            put(check, 'p', student ? 'Say it, draw it or point to the picture. Then check your idea.' :
+              'Invite a drawing, a gesture or an explanation. If the idea is unclear, work the example together again.', 'hint');
+            var example = put(check, 'details');
+            put(example, 'summary', student ? 'Show one explanation' : 'What to listen for');
+            put(example, 'p', lesson.explain.listen);
+          } else {
+            button(check, 'Cover and explain', function () { explaining = true; render(); });
+          }
+          var release = put(card, 'div', '', 'actions');
+          button(release, 'Try one independently', beginChecks, true);
+          if (lesson.reason) button(release, 'Check the reasoning', function () { discuss(panel, lesson.reason, student, render); });
+          button(release, 'Work this one again', function () { guided = false; guidedResponse = ''; explaining = false; render(); });
+        } else {
+          if (paired) put(card, 'p', student ? 'Compare the two problems. Make a prediction before solving B.' :
+            'Give the learner time to predict and explain. Then select their prediction and solve B together.', 'hint');
+          else if (!student) put(card, 'p', 'Ask the learner to choose a step and explain it. Select their response.', 'hint');
+          firstStep(card, item, function () {
+            if (paired) put(card, 'h3', 'Solve B · ' + item.prompt);
+            if (!student) {
+              put(card, 'p', 'Work the rest together before revealing the solution.', 'hint');
+              var actions = put(card, 'div', '', 'actions');
+              button(actions, 'Show the solution', function () { guided = true; render(); }, true);
+              offerSteps(card, item, actions);
+              return;
+            }
+            var retry = false;
+            var buttons = respond(card, item, function (right, raw, row, warning) {
+              if (!right && !retry) {
+                retry = true;
+                warning.textContent = errorCue(item, raw) + ' Try the whole problem once more.';
+                card.querySelector('input').select();
+                return;
+              }
+              guided = true;
+              guidedResponse = raw;
+              render();
+            });
+            offerSteps(card, item, buttons);
+          }, lesson.compare);
+        }
+      } else if (fix && student) {
+        supportedRetry(card, item);
+      } else if (fix) {
+        answer(card, item);
+        if (!student) put(card, 'p', 'Watch for this mistake. ' + item.misconception, 'hint');
+        put(card, 'p', item.correction, 'mr-coach');
+        button(put(card, 'div', '', 'actions'), 'Cover and try together', function () {
+          var retry = card;
+          retry.replaceChildren();
+          put(retry, 'p', 'Supported practice · unscored', 'mr-eyebrow');
+          var prompt = put(retry, 'h2', item.prompt);
+          showDrawing(put(retry, 'div', '', 'mr-art'), item.drawing.hint);
+          supportedRetry(retry, item);
+          prompt.tabIndex = -1;
+          prompt.focus();
+        }, true);
+      } else {
+        if (shown) answer(card, item);
+        else if (hint) put(card, 'p', item.hint, 'mr-coach');
+        if (session.helped()) put(card, 'p', 'A hint was used. This attempt counts as supported.', 'hint');
+        var buttons;
+        if (student) {
+          buttons = respond(card, item, function (right, raw) {
+            (responses[item.id] || (responses[item.id] = [])).push(raw);
+            session.mark(right);
+            if (!right) { render(); return; }
+            card.replaceChildren();
+            put(card, 'p', 'Correct', 'mr-eyebrow').setAttribute('role', 'status');
+            put(card, 'h2', item.prompt);
+            showDrawing(put(card, 'div', '', 'mr-art'), item.drawing.model);
+            answer(card, item, raw);
+            button(put(card, 'div', '', 'actions'), 'Continue', render, true).focus();
+          });
+        } else {
+          put(card, 'p', shown ? 'Mark the response given before the reveal.' : 'Wait for a response. Reveal only after the learner answers.', 'hint');
+          buttons = put(card, 'div', '', 'actions');
+          if (!shown) button(buttons, 'Reveal answer', function () { session.reveal(); render(); }, true);
+          if (!session.helped()) button(buttons, 'Correct independently', function () { session.mark(true); render(); }, shown);
+          button(buttons, 'Correct with help', function () { session.mark('prompted'); render(); });
+          button(buttons, 'Not yet', function () { session.mark(false); render(); });
+        }
+        if (!shown && !hint) button(buttons, 'Show a hint', function () {
+          var input = card.querySelector('input');
+          var typed = input && input.value;
+          session.toggleHint();
+          render();
+          if (input) panel.querySelector('input').value = typed;
+        });
+        if (!shown && hint) offerSteps(card, item, buttons);
+      }
+      if (turn) {
+        var largeLabel = panel.dataset.savePaper ? 'Save this problem in large type to print' : 'Print this problem in large type';
+        var single = put(card, 'button', largeLabel, 'btn btn-small mr-print-large');
+        single.type = 'button';
+        single.dataset.item = item.id;
+      }
+      footer();
+      focusPrompt(heading);
+    }
+    if (skipModel) beginChecks();
+    else render();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function safeJson(data) {
+    return JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  }
+
+  function page(title, csp, style, content) {
+    return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="' + csp + '"><meta name="referrer" content="no-referrer">' +
+      '<title>' + escapeHtml(title) + '</title><style>' +
+      '*{box-sizing:border-box}body{font:1.05rem/1.48 system-ui,sans-serif;margin:0 auto;padding:1rem;color:#18243b;max-width:50rem}' +
+      'h1,h2,p{margin:0 0 .7rem}h1,h2{line-height:1.22}svg{display:block;width:100%;max-height:13rem;margin:.8rem 0}' +
+      style + '</style></head><body>' + content + '</body></html>';
+  }
+  function policy(script) {
+    return "default-src 'none'; script-src '" + script + "'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  }
+
+  function studentFile(id, set, from) {
+    var lesson = compile(id, set, from);
+    if (!lesson.review && !lesson.extra && !lesson.compare && !lesson.focus) lesson.followup = compile(id, 'extra');
+    return packStudent(lesson);
+  }
+
+  function mixStudentFile(ids, round) { return packStudent(mixLesson(ids, round)); }
+
+  // The Packets viewer allows local downloads but blocks modal dialogs.
+  // Use the same blank sheet builder in both paths. Never copy the live DOM.
+  function studentPrinting(doc, lesson, panel) {
+    var framed = doc.defaultView.parent !== doc.defaultView;
+    if (framed) panel.dataset.savePaper = 'yes';
+    var status = doc.createElement('p');
+    status.className = 'hint';
+    status.setAttribute('role', 'status');
+    function practice() {
+      return lesson.focus ? lesson : lesson.stepPractice.find(function (p) { return p.lessonId === panel.dataset.practice; });
+    }
+    function build(extra, itemId) {
+      var active = practice();
+      if (active) return extra === 'mat' ? models.matPage(active) : extra === 'large' ? largeProblem(active, itemId) : practiceSheet(active);
+      if (extra === 'mat') return workMat(lesson, itemId);
+      if (panel.dataset.set === 'reason') return reasoningPage(lesson, false);
+      var more = extra === true || panel.dataset.set === 'extra';
+      var set = more && lesson.followup ? lesson.followup : lesson;
+      return extra === 'large' ? largeProblem(set, itemId) : studentSheet(set);
+    }
+    function save(content, request, itemId, trigger) {
+      var kind = request === 'mat' ? 'work-mat' : request === 'large' ? 'large-print' :
+        panel.dataset.practice ? 'step-practice' : request === true ? 'extra' : panel.dataset.set;
+      var name = (itemId || panel.dataset.practice || lesson.lessonId) + '-' + kind + '.html';
+      var selected = practice();
+      var match = request === 'mat' && lesson.mix && lesson.blocks[0].items.find(function (i) { return i.id === itemId; });
+      var number = selected ? selected.number : match ? match.skill.number : lesson.number;
+      var title = 'Math · ' + kind.replace(/-/g, ' ') + ' · Set ' + number;
+      download(doc, name, worksheetDocument(title, content), 'text/html');
+      trigger.after(status);
+      status.textContent = 'Open the saved file from Downloads in a browser. Choose Print to print it or save it as a PDF.';
+    }
+    var print = installSheetPrint(doc, build, framed ? save : null);
+    var copy = button(doc.querySelector('main'), framed ? 'Save a blank copy to print' : 'Print a blank copy of this set',
+      function () { print(false, this); });
+    copy.id = 'mr-print';
+    return print;
+  }
+
+  function packStudent(lesson) {
+    withPractice(lesson);
+    var title = lesson.focus ? 'Step practice · Set ' + lesson.number : lesson.mix ? lesson.title :
+      lesson.compare ? 'Compare and check · Set ' + lesson.number :
+      lesson.extra ? 'More practice · Set ' + lesson.number : lesson.review ? 'Math review · Set ' + lesson.number : lesson.title;
+    // The exact same check, retry and evidence functions run offline. Normalize
+    // line endings before hashing so a file built on Windows verifies anywhere.
+    var script = [
+      '(function(){', '"use strict";',
+      // The verifier reads the complete lesson JSON up to the labels declaration.
+      'var lesson=' + safeJson(lesson) + ';', 'var labels={};',
+      showDrawing.toString(), checkEntry.toString(), errorCue.toString(), escapeHtml.toString(),
+      mathModels.toString(), 'var models=mathModels();',
+      put.toString(), button.toString(), respond.toString(), offerModel.toString(), practiceSteps.toString(),
+      runStepPractice.toString(), practiceSheet.toString(), largeProblem.toString(), installSheetPrint.toString(),
+      studentPrinting.toString(), focusPrompt.toString(), download.toString(), page.toString(), policy.toString(),
+      paperStyle.toString(), worksheetDocument.toString(),
+      lesson.focus ? '' : [
+        di.laterReview.toString(), di.createModelSession.toString(), di.evidence.toString(), di.supports.toString(),
+        'var di={createModelSession:createModelSession,evidence:evidence,supports:supports};',
+        makeCsv.toString(), verdictText.toString(), discuss.toString(), reasoningPage.toString(),
+        anotherWay.toString(), offerCheck.toString(), workMat.toString(), offerStepPractice.toString(),
+        comparePage.toString(), studentSheet.toString(), board.toString()
+      ].join('\n'),
+      'var panel=document.getElementById("mr-board");',
+      'var printSheet=studentPrinting(document,lesson,panel);',
+      lesson.focus ? 'runStepPractice(panel,lesson,true);' :
+        'board(document,lesson,true,null,lesson.followup,null,function(){printSheet(true,this);});', '})();'
+    ].join('\n').replace(/\r\n?/g, '\n');
+    var hash = verify.sha256(new TextEncoder().encode(script));
+    var csp = policy('sha256-' + hash.base64);
+    var manifest = { kind: 'alloflow-packet-manifest', version: 1,
+      packet: { id: lesson.lessonId, version: lesson.revision, mode: lesson.mode, title: title },
+      csp: csp, scriptSha256: hash.hex };
+    return page(title, csp,
+      'body{background:#f6f8fc}h1{font-size:1.2rem}h2{font-size:clamp(1.35rem,4vw,2rem)}h2:focus{outline:none}' +
+      '.mr-card{background:white;padding:clamp(.85rem,3vw,1.6rem);border:1px solid #c8d4e1;border-radius:1rem}' +
+      '.mr-track,.actions{display:flex;gap:.55rem;flex-wrap:wrap;list-style:none;padding:0}.mr-track li{flex:1;border-top:4px solid #bdcadd;padding:.4rem 0;font-size:.9rem}' +
+      '.mr-track [aria-current]{font-weight:750;border-color:#3730a3;color:#3730a3}' +
+      '.mr-step{background:#eef0fb;border-left:.25rem solid #3730a3;padding:.8rem;border-radius:.35rem;margin:.9rem 0}' +
+      '.mr-step h3{font-size:1.07em;line-height:1.35;margin:0}.mr-choices{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 0}' +
+      '.mr-choices button:disabled{text-decoration:line-through;color:#475569}.mr-step-note:not(:empty){margin:.65rem 0 0}.mr-step-note:focus{outline-offset:.15rem}' +
+      '.mr-coach,.mr-answer{padding:.8rem;border-radius:.5rem;background:#eef0fb}.mr-answer{font-weight:bold;font-size:1.4rem}' +
+      '.mr-eyebrow{color:#3730a3;font-weight:bold}.hint{color:#475569}.mr-steps li{margin-bottom:.65rem}' +
+      '.mr-focus-picker{display:block;font-weight:650;margin:.7rem 0}' +
+      '.mr-focus-picker select{display:block;width:100%;max-width:100%;min-height:2.8rem;font:inherit;color:inherit;background:var(--surface,#fff);padding:.5rem;border:1px solid var(--line-strong,#64748b);border-radius:.5rem;margin-top:.3rem}' +
+      '.mr-focus .mr-step p,.mr-focus .mr-previous p{margin:.4rem 0 0}.mr-focus .mr-previous{margin:.75rem 0;padding:.6rem .85rem;border-left:3px solid var(--line-strong,#64748b)}' +
+      '.mr-focus .mr-art svg{forced-color-adjust:none}.mr-focus button,.mr-step .mr-choices button{white-space:normal;overflow-wrap:anywhere;max-width:100%}' +
+      '.mr-compare{display:grid;gap:.8rem;margin:1rem 0}.mr-compare>div{border:1px solid #b4c4d9;border-radius:.65rem;padding:.7rem;font-weight:600}' +
+      '.mr-compare svg{margin:.25rem 0 0;forced-color-adjust:none}@media (min-width:42rem){.mr-compare{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
+      'input,button{font:inherit;border:1px solid #64748b;border-radius:.55rem;min-height:3rem;padding:.5rem .8rem;max-width:100%}' +
+      'input{display:block;width:12rem;margin:.45rem 0}button{font-weight:650;color:#1e293b;cursor:pointer;background:white}' +
+      '.mr-entry{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.45rem 0 .7rem}.mr-entry input{width:min(10rem,70%);margin:0}' +
+      '.mr-entry span{font-weight:600}.mr-step-note{margin-bottom:0}' +
+      '.btn-primary{color:white;background:#3730a3;border-color:#3730a3}:focus-visible{outline:3px solid #a64a00;outline-offset:3px}' +
+      '.mr-outcomes{padding-left:1.35rem}.mr-outcomes p{margin-top:.25rem}.mr-outcomes li::marker{color:#3730a3;font-weight:bold}' +
+      '.mr-step>button,.mr-step>p.hint,.mr-step details p{margin-top:.65rem}.mr-step summary{font-weight:650;cursor:pointer;padding:.5rem 0}' +
+      '.mr-part h3{margin-bottom:.7rem}.mr-part :focus-visible,.mr-recap :focus-visible{outline-offset:.2rem}' +
+      '.mr-print-large{margin-top:.85rem}' +
+      '.mr-claims p{margin:.75rem 0 0}.mr-foot{margin:1rem 0}.mr-explain summary{cursor:pointer;font-weight:650;padding:.65rem 0}' +
+      '.mr-build [hidden]{display:none!important}.mr-build .mr-art{margin:.85rem 0}' +
+      '.mr-build .mr-art svg{margin:auto;max-height:14.5rem}' +
+      '.mr-build .mr-progress{font-weight:650;margin:.85rem 0 .5rem}' +
+      '.mr-build .mr-step p{margin:.4rem 0 0}' +
+      '.mr-move{display:flex;align-items:center;gap:.4rem .8rem;flex-wrap:wrap;padding:.4rem 0;border-top:1px solid var(--line,#c8d4e1)}' +
+      '.mr-move-name{flex:1 1 7rem;font-size:1rem;font-weight:600}' +
+      '.mr-pile{display:flex;flex-wrap:wrap;gap:.2rem;margin-top:.22rem}' +
+      '.mr-pile i{border:.39rem solid var(--accent,#3730a3);border-radius:50%}' +
+      '.mr-pile i:nth-child(5n){margin-right:.3rem}' +
+      '.mr-tools{display:flex;gap:.45rem;flex-wrap:wrap}' +
+      '.mr-build button{max-width:100%}' +
+      '#mr-board .mr-tools button{min-width:2.8rem;padding:.46rem .8rem;font-size:1.05rem}' +
+      '#mr-board .mr-build button[aria-disabled=true]{opacity:.58;cursor:default;border-style:dashed}' +
+      '#mr-board .mr-tools button[aria-pressed=true]{position:relative;background:var(--accent-soft,#eef0fb);border-color:var(--accent,#3730a3);box-shadow:inset 0 0 0 2px var(--accent,#3730a3)}' +
+      '.mr-build:not(.mr-build-frame) .mr-tools button[aria-pressed=true]::after{content:"";position:absolute;top:.32rem;right:.43rem;width:.28rem;height:.52rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}' +
+      '.mr-build .mr-choices{margin-top:.9rem}' +
+      '.mr-build-frame .mr-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem;width:min(100%,23rem)}' +
+      '#mr-board .mr-build-frame .mr-tools button{min-width:0;font-size:1.4rem;padding:.25rem;text-decoration:none}' +
+      '.mr-divider button:nth-child(2){margin-right:.24rem}' +
+      '.mr-divider button:nth-child(3){border-left:4px solid currentColor}' +
+      '.mr-build-story .mr-tools{display:grid;width:min(100%,32rem);grid-template-columns:repeat(2,minmax(0,1fr))}' +
+      '@media (min-width:42rem){.mr-build-story .mr-move:nth-child(n+3) .mr-tools{grid-template-columns:repeat(4,minmax(0,1fr))}}' +
+      '@media (max-width:32rem){' +
+      '#mr-board .mr-build button{padding-inline:.55rem}' +
+      '.mr-build .mr-move:first-child .mr-move-name{flex-basis:100%}' +
+      '.mr-build .mr-move{gap:.35rem}' +
+      '}' +
+      '@media (forced-colors:active){' +
+      '#mr-board .mr-tools button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-5px}' +
+      '.mr-build .mr-art svg{forced-color-adjust:none;background:white}' +
+      '}' +
+      '#mr-printout{display:none}@page{margin:13mm}@media print{' + paperStyle() +
+      'body{padding:0}body.mr-printing>:not(#mr-printout){display:none!important}#mr-printout{display:block}}',
+      '<main><h1>' + escapeHtml(title) + '</h1><div id="mr-board" role="region" aria-label="Math practice"><p>Open this file in a browser with JavaScript enabled.</p></div>' +
+      '<p class="hint">Works offline. ' + (lesson.focus ? 'Step practice is unscored. No results are saved.' :
+        'Save your results before closing. Nothing is sent automatically.') + '</p></main>\n' +
+      '<script type="application/json" id="packet-manifest">' + safeJson(manifest) + '</script>\n<script>' + script + '</script>');
+  }
+
+  function comparePage(lesson) {
+    var items = lesson.blocks[0].items;
+    var body = '<main class="mr-sheet mr-compare-sheet"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Compare and check &nbsp; / &nbsp; Set ' +
+      lesson.number + '</p><h1>What changed?</h1></header><p>Code name ____________________ &nbsp; Date ____________</p>' +
+      '<p>Watch A. Predict what changes before you solve B together.</p><section class="pair-grid">';
+    [0, 1].forEach(function (i) {
+      var item = items[i];
+      body += '<div><h2>' + (i ? 'B · Solve together' : 'A · Watch and draw') + '</h2><p><b>' + escapeHtml(item.prompt) +
+        '</b></p>' + item.drawing.question + '<p class="answer">Answer ______________</p></div>';
+    });
+    body += '</section><section><h2>Predict before solving B</h2><p>' + escapeHtml(lesson.compare.question) +
+      '</p><div class="line"></div><p class="answer"><b>Explain</b> &nbsp; What stayed the same? What changed? Show how you know.</p>' +
+      '<div class="line"></div><div class="line"></div></section>';
+    [2, 3].forEach(function (i) {
+      var item = items[i];
+      body += (i === 2 ? '<section class="fold"><h2>C · Cover the top and solve on your own</h2>' :
+        '<section><h2>D · Use the idea in a new problem</h2>') +
+        '<p><b>' + escapeHtml(item.prompt) + '</b></p>' +
+        (item.build.kind === 'frame' ? item.drawing.question : '<div class="work"></div>') +
+        '<p class="answer">Answer _______________________' + (item.unit ? ' ' + escapeHtml(item.unit) : '') + '</p></section>';
+    });
+    return body + '</main>';
+  }
+
+  function comparisonKey(lesson) {
+    var items = lesson.blocks[0].items, predict = lesson.compare;
+    // Show a different follow-up for D. These are possible answers, never
+    // attributed to a particular learner or copied into the student file.
+    var examples = {
+      'five-frame': '1', 'ten-frame': '5', 'count-on': '16', 'doubles': '25', 'near-doubles': '26',
+      'make-ten': '10', 'bridge-ten': '12', 'equal-sharing': '5', 'equal-groups': '1', 'full-groups': '2',
+      'enough-space': '1', 'equivalent-fractions': '2/4', 'like-denominators': '7/10', 'unlike-denominators': '13/10',
+      'decimal-to-percent': '0.72%', 'percent-to-decimal': '54', 'fraction-to-percent': '10%',
+      'combine-and-share': '30', 'groups-then-change': '45', 'missing-start': '35'
+    };
+    function answer(item) { return escapeHtml(item.answer + (item.unit ? ' ' + item.unit : '')); }
+    var body = '<main class="mr-key mr-comparison-key"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Comparison key &nbsp; / &nbsp; Set ' +
+      lesson.number + '</p><h1>' + escapeHtml(lesson.title) + '</h1></header><p>' + escapeHtml(lesson.goal) + '</p>' +
+      '<section><h2>A · Model aloud</h2><p><b>' + escapeHtml(items[0].prompt) + '</b></p><ol>' +
+      items[0].steps.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') +
+      '</ol><p><b>Answer</b> &nbsp; ' + answer(items[0]) + '</p></section>' +
+      '<section><h2>B · Predict, then solve together</h2><p><b>' + escapeHtml(items[1].prompt) +
+      '</b></p><p><b>Ask</b> &nbsp; ' + escapeHtml(predict.question) + '</p><p><b>If unsure</b> &nbsp; ' +
+      escapeHtml(predict.cue) + '</p><p><b>Prediction</b> &nbsp; ' + escapeHtml(predict.answer) +
+      '. ' + escapeHtml(predict.why) + '</p><p><b>Answer</b> &nbsp; ' + answer(items[1]) +
+      ' &nbsp; ' + escapeHtml(items[1].explanation) + '</p></section>' +
+      '<aside class="foot"><p><b>Cover the answers</b> &nbsp; ' + escapeHtml(lesson.explain.question) +
+      '</p><p><b>Listen for</b> &nbsp; ' + escapeHtml(lesson.explain.listen) + '</p></aside>';
+    [2, 3].forEach(function (i) {
+      var item = items[i];
+      var sample = i === 2 ? item.step.match : examples[lesson.lessonId.slice(5)];
+      body += '<section><h2>' + (i === 2 ? 'C · Independent check' : 'D · Apply the idea') + ' &nbsp; / &nbsp; ' + answer(item) +
+        '</h2><p><b>' + escapeHtml(item.prompt) + '</b></p><p>' + escapeHtml(item.explanation) +
+        '</p><p class="cue"><b>If you hear ' + escapeHtml(sample) + '</b> &nbsp; ' + escapeHtml(errorCue(item, sample)) + '</p></section>';
+    });
+    return body + '<aside class="foot"><p><b>Record C and D only.</b> &nbsp; Code ___________ &nbsp; Date ___________ &nbsp; Circle each first try.</p>' +
+      '<p><b>C</b> &nbsp; Independent / Helped / Not yet &nbsp; &nbsp; &nbsp; <b>D</b> &nbsp; Independent / Helped / Not yet</p>' +
+      '<p>After a miss, model one step, cover it and return after another problem. If both were independent, use Fresh review ' +
+      lesson.number + ' another day.</p></aside></main>';
+  }
+
+  // Build blank sheets only from the built-in questions. Never clone the live
+  // board, which may currently show a solution, a code or a response.
+  // The only picture needed to read an independent question is a dot
+  // frame. Omit all other cues, including any visible on the live board.
+  function largeProblem(lesson, itemId) {
+    var items = lesson.blocks[0].items;
+    var index = items.findIndex(function (item) { return item.id === itemId; });
+    if (index < 0) throw Error('Choose a problem from this set.');
+    var item = items[index];
+    var set = lesson.focus ? 'Step practice' : lesson.mix ? 'Mixed review ' + lesson.mix : lesson.extra ? 'Extra practice' : lesson.review ? 'Review' :
+      lesson.compare ? 'Compare' : 'Lesson';
+    var label = item.problemLetter || index + 1;
+    var unit = item.unit || (/%$/.test(item.answer) ? '%' : '');
+    return '<main class="mr-sheet mr-large"><header><p class="paper-type">' + set + ' &nbsp; / &nbsp; Set ' +
+      escapeHtml(lesson.number) + ' &nbsp; / &nbsp; Problem ' + label + '</p>' +
+      '<div class="ident"><span>Code __________________</span><span>Date __________</span></div>' +
+      '<h1>' + escapeHtml(item.prompt) + '</h1></header>' +
+      (item.build.kind === 'frame' ? item.drawing.question : '') +
+      '<div class="write"><b>My work</b> &nbsp; Draw or write.</div>' +
+      '<p class="response"><b>My answer</b><span></span>' + escapeHtml(unit) + '</p>' +
+      '<p><b>How I know</b> &nbsp; Write, draw or tell someone.</p><div class="line"></div><div class="line"></div></main>';
+  }
+
+  function largeBody(id, choice, paired, set) {
+    var which = set === 'focus' || set === true || set === false ? set : 'extra';
+    var lessons = id === 'all' ? routines : routines.filter(function (r) { return r.id === id; });
+    if (!lessons.length || !['all', '1', '2', '3'].includes(choice)) throw Error('Choose a lesson and a problem.');
+    return lessons.map(function (r) {
+      var lesson = compile(r.id, which);
+      var mat = paired ? '\n' + models.matPage(lesson) : '';
+      var items = which === false ? lesson.blocks[0].items.slice(1) : lesson.blocks[0].items;
+      return items.map(function (item, i) {
+        return choice === 'all' || Number(choice) === i + 1 ? largeProblem(lesson, item.id) + mat : '';
+      }).filter(Boolean).join('\n');
+    }).join('\n');
+  }
+
+  function largeFile(id, choice, paired, set) {
+    var which = set === 'focus' ? 'Step practice' : set === true ? 'Fresh review' : set === false ? 'Math practice' : 'Extra practice';
+    return printDocument(which + ' · Large print' + (paired ? ' with work mats' : ''), 'paper', largeBody(id, choice, paired, set));
+  }
+
+  function practiceSheet(lesson) {
+    var esc = escapeHtml;
+    var body = '<main class="mr-sheet mr-practice"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Step practice &nbsp; / &nbsp; Lesson ' +
+      lesson.number + '</p><h1>' + esc(lesson.title) + '</h1></header>' +
+      '<p>Code name ____________________ &nbsp; Date ____________</p>';
+    lesson.blocks[0].items.forEach(function (item, i) {
+      body += '<section' + (i === 2 ? ' class="fold"' : '') + '><h2>' +
+        ['1. Follow the example', '2. Finish one together', '3. Fold back the top. Try this one on your own.'][i] +
+        '</h2><p><strong>' + esc(item.prompt) + '</strong></p>';
+      if (i < 2) {
+        body += '<div class="mr-practice-parts"><div>' + item.drawing[i ? 'question' : 'hint'] + '</div><div>';
+        item.work.forEach(function (p, k) {
+          body += '<p><b>' + (k ? 'B' : 'A') + '</b><span>' + esc(p.question) + '</span><i></i></p>';
+        });
+        body += '</div></div>';
+      } else {
+        body += item.build.kind === 'frame' ? item.drawing.question : '<div class="work"></div>';
+      }
+      body += '<p class="answer">Answer _______________________' + (i === 2 && item.unit ? ' &nbsp; Unit _____________' : '') + '</p>';
+      if (i === 2) body += '<p>Show how you know. You can draw, write or explain.</p><div class="line"></div>';
+      body += '</section>';
+    });
+    return body + '</main>';
+  }
+
+  function practiceKey(lesson) {
+    var esc = escapeHtml, p = lesson.focus;
+    var body = '<main class="mr-sheet mr-practice-key"><header><p class="paper-type">Step practice &nbsp; / &nbsp; Teacher key &nbsp; / &nbsp; Lesson ' +
+      lesson.number + '</p><h1>' + esc(lesson.title) + '</h1></header>' +
+      '<p>Start where help is needed. Supply any earlier step, then pause. Accept a spoken answer, a drawing or a gesture.</p>';
+    lesson.blocks[0].items.forEach(function (item, i) {
+      body += '<section><h2>' + ['1. Model the steps aloud', '2. Ask the questions on the sheet. Give one cue if needed.',
+        '3. Cover the examples. Wait for a first response.'][i] + '</h2><p><strong>' + esc(item.prompt) + '</strong></p>';
+      if (!i) {
+        body += '<div class="mr-practice-parts"><div>' + item.drawing.model + '</div><div>';
+        item.work.forEach(function (part, k) {
+          body += '<p><b>' + (k ? 'B' : 'A') + ' · ' + esc(p.names[k]) + '</b> &nbsp; ' + esc(part.model) + '</p>';
+        });
+        body += '</div></div>';
+      } else if (i === 1) {
+        item.work.forEach(function (part, k) {
+          body += '<p><b>' + (k ? 'B' : 'A') + ' · ' + esc(part.answer) + '</b> &nbsp; ' + esc(part.cue) +
+            '<br><b>Model</b> &nbsp; ' + esc(part.model) + '</p>';
+        });
+        body += '<p><b>Finish</b> &nbsp; ' + esc(item.finish) + '</p>';
+      }
+      body += '<p><b>' + esc(item.answer + (item.unit ? ' ' + item.unit : '')) + '</b> &nbsp; ' + esc(item.explanation) + '</p>';
+      if (i === 2) {
+        body += '<p><b>If you hear ' + esc(item.step.match) + '</b> &nbsp; ' + esc(errorCue(item, item.step.match)) + '</p>' +
+          '<p><b>Ask</b> &nbsp; ' + esc(p.ask) + '</p><p><b>Listen for</b> &nbsp; ' + esc(p.listen) + '</p>';
+      }
+      body += '</section>';
+    });
+    return body + '<aside class="foot"><p><b>First try</b> &nbsp; ' + firstTryBoxes() +
+      ' &nbsp; Later try ____________</p><p>Circle the part to revisit &nbsp; A &nbsp; / &nbsp; B &nbsp; / &nbsp; Finish. &nbsp; Try a different problem on ____________.</p></aside></main>';
+  }
+
+  function studentSheet(lesson) {
+    if (lesson.focus) return practiceSheet(lesson);
+    if (lesson.compare) return comparePage(lesson);
+    var solo = lesson.extra || lesson.review;
+    var title = lesson.extra ? 'Extra practice' : lesson.review ? 'Fresh review' : 'Math practice';
+    var heading = solo && !lesson.mix ? (lesson.extra ? 'Extra practice' : 'Math review') + ' · Set ' + lesson.number : lesson.title;
+    var body = '<main class="mr-sheet' + (lesson.mix ? ' mr-mix-sheet' : '') + '"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; ' +
+      (lesson.mix ? 'Independent math' : title + ' &nbsp; / &nbsp; Lesson ' + lesson.number) + '</p><h1>' + escapeHtml(heading) + '</h1></header>' +
+      '<p>Code name ____________________ &nbsp; Date ____________</p><p>' +
+      (solo ? 'Solve each problem on your own. Draw or write how you know. Include units when they help explain your answer.' :
+        'Do the first one together. Try the next two on your own. Draw or write how you know.') + '</p>';
+    lesson.blocks[0].items.forEach(function (item, i) {
+      if (!solo && i === 0) return;
+      var n = solo ? i + 1 : i;
+      var frame = /^(five|ten)-frame-/.test(item.id);
+      var phase = n === 3 ? 'Apply' : solo ? 'Solve' : n === 1 ? 'Together' : 'Your turn';
+      body += (solo ? '<section class="review">' : '<section>') + '<h2>' + n + '. ' + phase +
+        '</h2><p><strong>' + escapeHtml(item.prompt) + '</strong></p>';
+      if (!solo && n === 1) body += '<p><b>First step</b> &nbsp; ' + escapeHtml(item.step.question) + '</p>';
+      body += (frame || (!solo && n < 3) ? item.drawing.question : '<div class="work"></div>') +
+        '<p class="answer">Answer _______________________' + (lesson.extra && item.unit ? ' ' + escapeHtml(item.unit) : '') +
+        '</p><div class="line"></div></section>';
+    });
+    if (lesson.mix) body += '<aside class="foot"><p><b>After you finish</b> &nbsp; Pick one answer. Show another way to check it.</p><div class="line"></div></aside>';
+    return body + '</main>';
+  }
+
+  // The native print dialog, including Ctrl+P, receives only the blank set.
+  // The same code runs inside each self-contained practice file.
+  function installSheetPrint(doc, build, save) {
+    var view = doc.defaultView;
+    var request = false;
+    var printItem;
+    var host = doc.createElement('div');
+    host.id = 'mr-printout';
+    function clear() {
+      request = false;
+      printItem = null;
+      host.remove();
+      host.replaceChildren();
+      doc.body.classList.remove('mr-printing');
+    }
+    view.addEventListener('beforeprint', function () {
+      var paper = new view.DOMParser().parseFromString(build(request, printItem), 'text/html');
+      host.replaceChildren();
+      paper.querySelectorAll('main.mr-sheet').forEach(function (sheet) {
+        host.appendChild(doc.importNode(sheet, true));
+      });
+      doc.body.appendChild(host);
+      doc.body.classList.add('mr-printing');
+    });
+    view.addEventListener('afterprint', clear);
+    view.addEventListener('pagehide', clear);
+    doc.addEventListener('click', function (event) {
+      var target = event.target;
+      if (!target.classList) return;
+      if (target.classList.contains('mr-print-model') || target.classList.contains('mr-print-large')) {
+        printItem = target.dataset.item;
+        printSheet(target.classList.contains('mr-print-large') ? 'large' : 'mat', target);
+      }
+    });
+    function printSheet(which, trigger) {
+      request = ['steps', 'mat', 'mix', 'mix-steps', 'selection', 'original', 'plan', 'large'].includes(which) ? which : which === true;
+      if (save) {
+        try { save(build(request, printItem), request, printItem, trigger); }
+        finally { clear(); }
+      } else view.print();
+    }
+    return printSheet;
+  }
+
+  function paperStyle() {
+    return 'body{font-size:11pt;line-height:1.32;background:white}h1{font-size:18pt}h2,.paper-type{color:#3730a3;font-size:11pt;font-weight:700}' +
+      '.paper-type{font-size:9pt;text-transform:uppercase;letter-spacing:.06em;border-top:3pt solid #3730a3;padding-top:.45rem}' +
+      'header span,h2 span{float:right;color:#495771;font-size:9pt}p,h1,h2,ol{margin:0 0 .36rem}ol{padding-left:1.4rem}' +
+      'section{border-top:1px solid #889ab1;break-inside:avoid;padding:.62rem 0 .52rem}.answer{margin:.6rem 0 .2rem}' +
+      '.work{height:.95in;border-bottom:1px dotted #a7b4c3}.record{color:#373e5c;font-size:10pt;margin:.65rem 0 .15rem}' +
+      '.line{height:1.62rem;border-bottom:1px dotted #64748b}.foot{padding:.62rem .75rem .25rem;border:1px solid #64748b;font-size:10pt;break-inside:avoid}' +
+      'svg{max-height:1.22in;margin:.36rem 0}.mr-sheet svg{max-height:1.04in}.mr-sheet .review{font-size:12pt}' +
+      '.mr-sheet .review .work{height:1.1in}.mr-sheet .review .line{height:1.28rem}' +
+      '.mr-mix-sheet .review .work{height:.87in}.mr-mix-sheet .review svg{max-height:.88in}' +
+      '.mr-mix-sheet section{padding:6pt 0 5pt}.mr-mix-sheet .foot{font-size:11pt}.mr-mix-sheet .foot .line{height:23pt;margin-bottom:5pt}' +
+      '.mr-mix-key section{padding:6pt 0 4pt;font-size:10.5pt}.mr-mix-key section p,.mr-mix-key h2{margin:0 0 3pt}' +
+      '.mr-mix-key .cue{padding-left:10pt;color:#394961}.mr-mix-key .record{margin:5pt 0 0}' +
+      '.mr-record section{padding:6pt 0 7pt}.mr-record table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10pt}' +
+      '.mr-record td,.mr-record th{padding:4pt;text-align:left;border:1px solid #8796aa}.mr-record tbody th{font-weight:500}' +
+      '.mr-record th:first-child{width:28%}.mr-record th:nth-child(2){width:39%}.mr-record tbody tr{height:24pt}' +
+      '.mr-mark{display:inline-block;width:8pt;height:8pt;vertical-align:baseline;border:1px solid #475569}' +
+      '.mr-record section:last-of-type{font-size:10.5pt}.mr-record section:last-of-type p{margin-bottom:6pt}' +
+      '@media screen and (max-width:38rem){.mr-record{overflow-wrap:anywhere}.mr-record table{table-layout:auto}}' +
+      '.mr-checks section{display:flex;flex-direction:column;margin:7pt 0;min-height:195pt;border:1px dashed #475569;padding:0}' +
+      '.mr-checks section>div{padding:8pt 10pt 4pt}.mr-checks .answer{margin:15pt 0 3pt}.mr-checks .record{margin:4pt 0}' +
+      '.mr-checks .fold{border-top:1px dotted #475569;margin-top:auto;min-height:75pt}' +
+      '.mr-reason{font-size:12pt}.mr-reason svg{max-height:1.55in}.mr-reason .fold{border-top:1.4pt dashed #475569;margin-top:8pt}' +
+      '.mr-reason .line{height:25pt}.mr-reason .work{height:1.15in}' +
+      '.mr-compare-sheet .pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:20pt}.pair-grid>div{display:flex;flex-direction:column;min-width:0}' +
+      '.pair-grid svg{margin:auto 0 0}.mr-compare-sheet .fold{border-top:1.4pt dashed #475569;margin-top:6pt}' +
+      '.mr-compare-sheet .work{height:.88in}.mr-compare-sheet .line{height:19pt}.mr-compare-sheet .answer{margin:7pt 0 2pt}' +
+      '.mr-large{font-size:18pt;line-height:1.35;overflow-wrap:anywhere;display:flex;flex-direction:column;min-height:9.2in}' +
+      '.mr-large .paper-type{font-size:14pt;letter-spacing:.025em;margin-bottom:14pt}' +
+      '.mr-large h1{font-size:22pt;line-height:1.28;margin:18pt 0 14pt}' +
+      '.mr-large svg{max-height:1.36in;margin:8pt 0}' +
+      '.mr-large .write{border:1.1pt solid #586879;border-radius:7pt;flex:1 0 auto;min-height:2.9in;padding:10pt 13pt;margin:14pt 0 22pt}' +
+      '.mr-large .response{display:flex;gap:9pt;align-items:baseline;flex-wrap:wrap;margin:0 0 17pt}' +
+      '.mr-large .response span{flex:1 1 110pt;border-bottom:1.2pt solid #334155}' +
+      '.mr-large .line{height:36pt;border-color:#53687e}' +
+      '.mr-large .ident{display:flex;justify-content:space-between;gap:6pt;flex-wrap:wrap;font-size:16pt}' +
+      '.mr-large .ident span{font:inherit;float:none;color:#18243b}' +
+      '.mr-practice{font-size:12pt}.mr-practice .mr-practice-parts p{display:flex;gap:6pt;align-items:baseline}' +
+      '.mr-practice-parts i{flex:none;margin-left:auto;width:43pt;border-bottom:1.1pt solid #475569;align-self:end;margin-bottom:4pt}' +
+      '.mr-practice-parts{display:grid;grid-template-columns:38% minmax(0,1fr);gap:12pt;align-items:center;margin:7pt 0}' +
+      '.mr-practice-parts svg{margin:0;max-height:1.24in}.mr-practice-parts p{margin:0;min-height:31pt}' +
+      '.mr-practice-parts p+p{margin-top:7pt}.mr-practice .fold{border-top:1.4pt dashed #475569;margin-top:5pt}' +
+      '.mr-practice .work{height:.95in}.mr-practice .answer{margin:8pt 0}.mr-practice .line{height:28pt}' +
+      '.mr-practice-key section{padding:6pt 0 3pt}.mr-practice-key .mr-practice-parts p{min-height:0}' +
+      '@media screen and (max-width:35rem){.mr-practice-parts{grid-template-columns:minmax(0,1fr)}}' +
+      '.mr-comparison-key section{padding:5pt 0 3pt}.mr-comparison-key .foot:not(:last-child){font-size:11pt;border-left:3pt solid #3730a3}' +
+      '.mr-sheet.mr-mat svg{max-height:5.05in;margin:8pt auto}.mr-sheet.mr-pieces svg{max-height:7.7in}' +
+      'main+main{margin-top:2rem}.mr-hints section{border:1px dashed #677793;padding:.6rem .8rem .35rem;margin:.5rem 0}' +
+      '.mr-hints svg{max-height:1.23in;margin:.32rem auto}.mr-hints h2{font-size:12pt}.mr-hints .cue{font-weight:650}' +
+      '.mr-key .cue{font-size:10.5pt}.mr-key section{padding:.48rem 0}.mr-key .record{margin-top:.4rem}' +
+      '.checks,main+main{break-before:page}';
+  }
+
+  function reasoningPage(lesson, key) {
+    var reason = lesson.reason;
+    var item = reason.item;
+    var body = '<main class="' + (key ? 'mr-reason-key' : 'mr-sheet mr-reason') +
+      '"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; ' + (key ? 'Discussion key' : 'Math discussion') +
+      ' &nbsp; / &nbsp; Lesson ' + lesson.number + '</p><h1>' +
+      (key ? escapeHtml(lesson.title) : 'Check the reasoning · Set ' + lesson.number) + '</h1></header>' +
+      (key ? '<p>Cover the two steps. Let each learner solve privately before discussing the work.</p>' :
+        '<p>Fold the bottom of the page back on the dashed line. Solve first, then unfold.</p>') +
+      '<section><h2>1. Solve the problem</h2><p><strong>' + escapeHtml(item.prompt) + '</strong></p>' +
+      (key ? item.drawing.model + '<p><b>Solution</b> &nbsp; ' + escapeHtml(item.answer + (item.unit ? ' ' + item.unit : '')) + '</p>' :
+        item.drawing.question + '<div class="work"></div><p class="answer">My answer ______________________</p>') +
+      '</section><section class="fold"><h2>2. Check someone else’s thinking</h2>' +
+      '<p><b>A.</b> &nbsp; ' + escapeHtml(reason.lines[0]) + '</p><p><b>B.</b> &nbsp; ' + escapeHtml(reason.lines[1]) + '</p>';
+    if (key) {
+      body += '<p><b>If needed, ask</b> &nbsp; ' + escapeHtml(reason.cue) + '</p>' +
+        '<p><b>' + escapeHtml(verdictText(reason.verdict)) + '</b> &nbsp; ' + escapeHtml(reason.why) + '</p></section>' +
+        '<section><h2>3. Ask for evidence</h2><p><b>' + escapeHtml(reason.ask) + '</b></p>' +
+        '<p><b>One explanation</b> &nbsp; ' + escapeHtml(reason.reply) + '</p>' +
+        '<p>Invite the learner to show the idea in the model. Cover the work, then ask for a fresh explanation in their own words.</p>' +
+        '</section><section><h2>If the learner needs help solving</h2>' +
+        '<p>Cover the proposed work. Ask one question at a time. Model only the part that needs practice.</p>';
+      item.work.forEach(function (part) {
+        body += '<p><b>' + escapeHtml(part.question) + '</b> &nbsp; ' + escapeHtml(part.model) + '</p>';
+      });
+      body += '<p><b>Finish together</b> &nbsp; ' + escapeHtml(item.finish) + '</p>';
+    } else {
+      body += '<p><b>Circle the first step to fix, if there is one.</b></p>' +
+        '<p>Step A &nbsp; &nbsp; &nbsp; Step B &nbsp; &nbsp; &nbsp; Both work</p></section>' +
+        '<section><h2>3. Explain your decision</h2><p>Show how to fix the work. If both steps work, show how you can check them. Use words, numbers or a drawing.</p>' +
+        '<div class="work"></div><div class="line"></div><div class="line"></div>';
+    }
+    return body + '</section></main>';
+  }
+
+  function stripStyle() {
+    return '.mr-strips section{display:flex;flex-direction:column;min-height:194pt;border:1px dashed #64748b;margin:6pt 0;padding:8pt 9pt;font-size:11.5pt}' +
+      '.strip-grid{display:grid;flex:1;align-items:center;grid-template-columns:38% 1fr;gap:10pt;margin:4pt 0}' +
+      '.mr-strips .strip-grid svg{max-height:1.18in;margin:0}' +
+      '.strip-grid p{display:flex;gap:6pt;align-items:baseline;margin:0;min-height:29pt}' +
+      '.strip-grid p+p{margin-top:6pt}.strip-grid span{flex:none;width:42pt;border-bottom:1px solid #475569;margin-left:auto;align-self:end}' +
+      '.mr-strips .finish{display:flex;align-items:baseline;gap:8pt;margin:5pt 0 0;min-height:24pt}.finish span{flex:none;margin-left:auto;font-weight:600;align-self:end}' +
+      '.mr-strip-key .cue{font-size:10.5pt;margin-left:12pt;color:#394961}.mr-strip-key section{padding:7pt 0}.mr-strip-key .result{margin-bottom:0}' +
+      '@media screen and (max-width:36rem){.strip-grid{display:block}.mr-strips .strip-grid svg{margin:8pt auto}.mr-strips .finish{flex-wrap:wrap}}';
+  }
+
+  // Match the student worksheet numbering. The demonstration is teacher-only.
+  function stripPage(lesson, key) {
+    var name = lesson.mix ? 'Mixed review ' + lesson.mix :
+      lesson.compare ? 'Compare and check' : lesson.extra ? 'Extra practice' : lesson.review ? 'Fresh review' : 'Teaching lesson';
+    var parts = lesson.blocks[0].items.slice(lesson.extra || lesson.review ? 0 : 1);
+    var body = '<main class="' + (key ? 'mr-strip-key' : 'mr-sheet mr-strips') +
+      '"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; ' + name + ' &nbsp; / &nbsp; ' +
+      (lesson.mix ? 'Set ' : 'Lesson ') + lesson.number +
+      '</p><h1>' + (key ? 'Step key · ' + escapeHtml(lesson.title) : 'Work in steps · Set ' + lesson.number) + '</h1></header>' +
+      (key ? '<p>Ask for each number. Offer a cue if needed, then model just that step. Cover the strip and ask for the whole answer again.</p>' :
+        '<p>Cut on the dashed lines. Use one strip after a first try. Write a number on each line.</p>');
+    parts.forEach(function (item, i) {
+      body += '<section><h2>' + name + ' · Set ' + lesson.number + ' &nbsp; / &nbsp; Problem ' + (lesson.compare ? 'BCD'[i] : i + 1) +
+        '</h2><p><strong>' + escapeHtml(item.prompt) + '</strong></p>';
+      if (!key) body += '<div class="strip-grid">' + item.drawing.hint + '<div>';
+      item.work.forEach(function (part, index) {
+        var mark = lesson.compare ? String(index + 1) : index ? 'B' : 'A';
+        if (key) {
+          body += '<p><b>' + mark + ' &nbsp; ' + escapeHtml(part.answer) + '</b> &nbsp; ' + escapeHtml(part.model) +
+            '</p><p class="cue"><b>Cue</b> &nbsp; ' + escapeHtml(part.cue) + '</p>';
+        } else {
+          body += '<p><b>' + mark + '</b> ' + escapeHtml(part.question) + '<span></span></p>';
+        }
+      });
+      body += key ? '<p class="result"><b>Whole answer &nbsp; ' + escapeHtml(item.answer + (item.unit ? ' ' + item.unit : '')) +
+        '</b> &nbsp; ' + escapeHtml(item.explanation) + '</p>' :
+        '</div></div><p class="finish"><b>Finish</b> ' + escapeHtml(item.finish) + '<span>Answer &nbsp; ____________</span></p>';
+      body += '</section>';
+    });
+    return body + '</main>';
+  }
+
+  function cardPage(lesson) {
+    var body = '<main class="mr-hints"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Extra practice &nbsp; / &nbsp; Lesson ' +
+      lesson.number + '</p><h1>Hint cards · Set ' + lesson.number + '</h1></header>' +
+      '<p>Cut on the dashed lines. Offer one card after a first try. Cover the card before asking again.</p>';
+    lesson.blocks[0].items.forEach(function (item, i) {
+      body += '<section><h2>Extra practice · Set ' + lesson.number + ' &nbsp; / &nbsp; Problem ' + (i + 1) + '</h2>' +
+        '<p>' + escapeHtml(item.prompt) + '</p>' + item.drawing.hint + '<p class="cue">' +
+        escapeHtml(item.step.question) + '</p><p>' + escapeHtml(item.hint) + '</p></section>';
+    });
+    return body + '</main>';
+  }
+
+  // These pages include answers. They are offered as separate downloads
+  // and never passed to the native print handler for student sheets.
+  function checkCards(lesson) {
+    var body = '<main class="mr-checks"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; After extra practice</p>' +
+      '<h1>Check another way · Set ' + lesson.number + '</h1></header>' +
+      '<p>Cut out the three cards. Fold the answer panels back. Use one card after solving its problem.</p>';
+    lesson.blocks[0].items.forEach(function (item, index) {
+      var check = anotherWay(item);
+      body += '<section><div><h2>Extra practice · Set ' + lesson.number + ' &nbsp; / &nbsp; Problem ' + (index + 1) + '</h2>' +
+        '<p><strong>' + escapeHtml(check.question) + '</strong></p><p class="record">If you get stuck &nbsp; ' +
+        escapeHtml(check.hint) + '</p><p class="answer">My check _____________________________</p></div>' +
+        '<div class="fold"><p><b>Unfold to check</b> &nbsp; ' + escapeHtml(check.model) + '</p>' +
+        '<p>Original answer &nbsp; <b>' + escapeHtml(item.answer + (item.unit ? ' ' + item.unit : '')) +
+        '</b> &nbsp; How do the two answers fit together?</p></div></section>';
+    });
+    return body + '</main>';
+  }
+
+  function mixKey(lesson) {
+    var body = '<main class="mr-mix-key"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Teacher key</p>' +
+      '<h1>' + escapeHtml(lesson.title) + '</h1></header>' +
+      '<p>Listen for a first answer before helping. If needed, ask the cue, model the step and cover the work. ' +
+      'Save the check for after all three problems.</p>';
+    lesson.blocks[0].items.forEach(function (item, i) {
+      var check = anotherWay(item);
+      var s = item.step;
+      var answer = item.answer + (item.unit ? ' ' + item.unit : '');
+      var match = s.match + (/%$/.test(item.answer) && !/%$/.test(s.match) ? '%' : '');
+      body += '<section><h2>' + (i + 1) + '. ' + escapeHtml(item.skill.title) + ' &nbsp; / &nbsp; Mat ' + item.skill.number + '</h2>' +
+        '<p>' + escapeHtml(item.prompt) + '</p>' +
+        '<p><b>' + escapeHtml(answer) + '</b> &nbsp; ' + escapeHtml(item.explanation) + '</p>' +
+        '<p><b>If you hear ' + escapeHtml(match) + '</b> &nbsp; ' + escapeHtml(s.cue) + '</p>' +
+        '<p><b>Check</b> &nbsp; ' + escapeHtml(check.question) + ' &nbsp; <b>' + escapeHtml(check.answer) + '</b></p>' +
+        '<p class="cue">' + escapeHtml(check.model) + '</p>' +
+        '<p class="record">First try &nbsp; ' + firstTryBoxes() + ' &nbsp; &nbsp; Later try __________</p></section>';
+    });
+    return body + '<aside class="foot"><p><b>Next time</b> &nbsp; ' +
+      (lesson.mix === 'C' ? 'If a step still needs help, use that lesson’s comparison. If the learner is independent, ask them to write and solve a new story.' :
+        'Revisit a difficult step with its mat or strip. On another day, give review ' + (lesson.mix === 'A' ? 'B' : 'C') + ' from this set without cues.') +
+      '</p></aside></main>';
+  }
+
+  function firstTryBoxes() {
+    return ['Independent', 'Helped', 'Not yet'].map(function (word) {
+      return '<span class="mr-mark"></span> ' + word;
+    }).join(' &nbsp; ');
+  }
+
+  function mixRecord(ids) {
+    var lessons = ['A', 'B', 'C'].map(function (round) { return mixLesson(ids, round); });
+    var body = '<main class="mr-record"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Teacher record</p>' +
+      '<h1>Three-day review · Set ' + lessons[0].number + '</h1></header>' +
+      '<p>Code name _____________________ &nbsp; Keep this sheet private.</p>' +
+      '<p>Mark the first try before giving a cue. For a retry, cover the work and ask again after a different problem. Note any help the learner still needs.</p>';
+    lessons.forEach(function (lesson) {
+      body += '<section><h2>Review ' + lesson.mix + ' &nbsp; / &nbsp; Date ___________</h2>' +
+        '<table><thead><tr><th>Problem and skill</th><th>First try</th><th>Later try or note</th></tr></thead><tbody>';
+      lesson.blocks[0].items.forEach(function (item, i) {
+        body += '<tr><th scope="row">' + (i + 1) + '. ' + shortNames[item.skill.number - 1] + '</th>' +
+          '<td>' + firstTryBoxes() + '</td><td></td></tr>';
+      });
+      body += '</tbody></table></section>';
+    });
+    body += '<section><h2>After the check</h2>' +
+      '<p>Choose one skill. Let the learner explain, point or draw before you model the idea.</p>';
+    ids.forEach(function (id) {
+      var skill = routines.find(function (r) { return r.id === id; });
+      body += '<p><b>' + escapeHtml(shortNames[routines.indexOf(skill)]) + '</b> &nbsp; ' + escapeHtml(skill.explain.question) +
+        '<br><b>Listen for</b> &nbsp; ' + escapeHtml(skill.explain.listen) + '</p>';
+    });
+    return body + '</section><p>Next lesson ___________________________________________________________________</p></main>';
+  }
+
+  function mixBody(ids, round, kind, all, paired) {
+    if (kind === 'record') return mixRecord(ids);
+    return (all ? ['A', 'B', 'C'] : [round]).map(function (letter) {
+      var lesson = mixLesson(ids, letter);
+      if (kind === 'guide') return mixKey(lesson);
+      if (kind === 'strips' || kind === 'strips-key') return stripPage(lesson, kind === 'strips-key');
+      if (kind === 'large') return lesson.blocks[0].items.map(function (item) {
+        return largeProblem(lesson, item.id) + (paired ? '\n' + workMat(lesson, item.id) : '');
+      }).join('\n');
+      return studentSheet(lesson);
+    }).join('\n');
+  }
+
+  function mixFile(ids, round, kind, all, paired) {
+    var names = { paper: 'Student pages', large: 'Large print' + (paired ? ' with work mats' : ''), guide: 'Teacher key', strips: 'Step strips', 'strips-key': 'Step key', record: 'Three-day record' };
+    var presetBook = ids === 'all';
+    var name = presetBook ? 'Eight sets' : 'Set ' + mixLesson(ids, round).number + ' · ' + (all || kind === 'record' ? 'A, B and C' : round);
+    var body = presetBook ? mixes.map(function (group) { return mixBody(group.ids, 'A', kind, true, paired); }).join('\n') :
+      mixBody(ids, round, kind, all, paired);
+    return printDocument('Mixed review · ' + name + ' · ' + names[kind], kind, body);
+  }
+
+  function worksheetDocument(title, content, extraStyle) {
+    return page(title, policy('none'), paperStyle() + (extraStyle || '') +
+      '@page{margin:13mm}@media print{body{padding:0}main+main{margin-top:0}}', content);
+  }
+
+  function printDocument(title, kind, content) {
+    var strips = kind === 'strips' || kind === 'strips-key';
+    return worksheetDocument(title, content, strips ? stripStyle() : '');
+  }
+
+  function teacherPage(lesson, explain) {
+    var extra = lesson.extra;
+    var shortSet = extra || lesson.review;
+    var labels = ['I do', 'We do', 'You do', 'Apply'];
+    var title = extra ? 'Extra practice key' : lesson.review ? 'Review key' : 'Teacher guide';
+    function header(part) {
+      return '<header' + (part === 2 ? ' class="checks"' : '') + '><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; ' +
+        title + ' &nbsp; / &nbsp; Lesson ' + lesson.number + (!shortSet ? ' <span>Page ' + part + ' of 2</span>' : '') +
+        '</p><h1>' + escapeHtml(lesson.title) + '</h1></header>';
+    }
+    function ask(item) {
+      return '<p><b>Ask</b> &nbsp; ' + escapeHtml(item.step.question) + ' &nbsp; <b>Listen for</b> &nbsp; ' + escapeHtml(item.step.answer) + '</p>';
+    }
+    function check() {
+      return '<aside class="foot"><p><b>Cover and explain</b> &nbsp; ' + escapeHtml(explain.question) +
+        '</p><p><b>One possible explanation</b> &nbsp; ' + escapeHtml(explain.listen) + '</p></aside>';
+    }
+    var body = (extra ? '<main class="mr-key">' : '<main>') + header(1);
+    if (extra) body += '<p>Record the first try before offering the matching hint card. Cover it and check again after a different problem.</p>';
+    else if (lesson.review) body += '<p>Save these problems for a new check. Get a first answer to each problem before offering help. Keep this key private.</p>';
+    else body += '<p>' + escapeHtml(lesson.goal) + ' Model the first problem. Pause at each step.</p>' +
+      '<aside class="foot"><p><b>Optional warm-up</b> &nbsp; ' + escapeHtml(lesson.warmup.prompt) + ' &nbsp; <b>' +
+      escapeHtml(lesson.warmup.answer) + '</b></p><p><b>If needed</b> &nbsp; ' + escapeHtml(lesson.warmup.model) + '</p></aside>';
+    lesson.blocks[0].items.forEach(function (item, index) {
+      var answer = '<p><b>Answer &nbsp; ' + escapeHtml(item.answer + (item.unit ? ' ' + item.unit : '')) + '</b> &nbsp; ' + escapeHtml(item.explanation) + '</p>';
+      if (shortSet) {
+        body += '<section class="review"><h2>' + (index + 1) + '. ' + (index === 2 ? 'Apply' : 'Solve') +
+          '</h2><p><strong>' + escapeHtml(item.prompt) + '</strong></p>' + answer + ask(item);
+        body += extra ? '<p class="cue"><b>If you hear ' + escapeHtml(item.step.match) + '</b> &nbsp; ' + escapeHtml(item.step.cue) + '</p>' :
+          '<p><b>Model if needed</b> &nbsp; ' + escapeHtml(item.step.why) + '</p>';
+        body += '<p class="record">First response __________ &nbsp; Independent / Prompted / Not yet &nbsp; Later try __________</p></section>';
+        return;
+      }
+      if (index === 2) body += check() + header(2) + '<p>Ask for a first answer before you give a cue. Have the learner show how they know.</p>';
+      var phase = labels[index] + (index ? ' <span>Worksheet ' + index + '</span>' : ' <span>Teacher model</span>');
+      body += '<section><h2>' + (index + 1) + '. ' + phase + '</h2><p><strong>' + escapeHtml(item.prompt) + '</strong></p>' + item.drawing.model;
+      if (!index) body += '<ol>' + item.steps.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ol>';
+      else if (index === 1) body += ask(item);
+      else body += '<p><b>Optional cue</b> &nbsp; ' + escapeHtml(item.hint) + '</p>';
+      body += answer + '<p><b>Watch for</b> &nbsp; ' + escapeHtml(item.misconception) + ' ' + escapeHtml(item.correction) + '</p></section>';
+    });
+    if (extra) body += check();
+    else if (lesson.review) body += '<aside class="foot"><p><b>Next step</b> &nbsp; For a missed problem, ask the smaller question, show the step and cover it. Recheck after a different problem. If all three were independent, ask the learner to explain the strategy with new numbers.</p></aside>';
+    else body += '<aside class="foot"><p><b>Check for independence</b> &nbsp; Record the first answer and any help. If needed, model the missed step, cover it and try together. Ask again without cues after another problem and at the next lesson.</p>' +
+      '<p>Code ____________ &nbsp; First try ____________ &nbsp; New problem ____________ &nbsp; Recheck date __________</p></aside>';
+    return body + '</main>';
+  }
+
+  function paperBody(id, kind, set) {
+    if (kind === 'mat' && id === 'pieces') return models.piecesPage();
+    var lessons = id === 'all' ? routines : routines.filter(function (r) { return r.id === id; });
+    if (!lessons.length) throw Error('Choose a lesson from the list.');
+    var pages = lessons.map(function (r) {
+      var lesson = compile(r.id, set);
+      if (kind === 'mat') return models.matPage(lesson);
+      // Preserve front/back order even in an all-lesson run. The optional
+      // reverse is always blank, with no key or cut-apart sheet interleaved.
+      if (kind === 'pair') return (set === 'reason' ? reasoningPage(lesson, false) : studentSheet(lesson)) +
+        '\n' + models.matPage(lesson);
+      if (set === 'reason') return reasoningPage(lesson, kind === 'guide');
+      if (set === 'focus') return kind === 'guide' ? practiceKey(lesson) : practiceSheet(lesson);
+      if (kind === 'cards') return cardPage(lesson);
+      if (kind === 'checks') return checkCards(lesson);
+      if (kind === 'strips' || kind === 'strips-key') return stripPage(lesson, kind === 'strips-key');
+      if (lesson.compare && kind === 'guide') return comparisonKey(lesson);
+      return kind === 'guide' ? teacherPage(lesson, r.explain) : studentSheet(lesson);
+    });
+    if (kind === 'mat' && id === 'all') pages.push(models.piecesPage());
+    return pages.join('\n');
+  }
+
+  function paperFile(id, kind, set) {
+    var strips = kind === 'strips' || kind === 'strips-key';
+    var title = kind === 'mat' ? 'Build a model' : set === 'reason' ? (kind === 'guide' ? 'Discussion key' : 'Check the reasoning') :
+      strips ? (kind === 'strips' ? 'Work in steps' : 'Step key') :
+      set === 'focus' ? (kind === 'guide' ? 'Step practice key' : 'Step practice') :
+      set === 'compare' ? (kind === 'guide' ? 'Comparison key' : 'Compare and check') :
+      kind === 'checks' ? 'Check another way' : kind === 'cards' ? 'Extra practice hint cards' : set === 'extra' ?
+      (kind === 'guide' ? 'Extra practice key' : 'Extra practice') : set ?
+      (kind === 'guide' ? 'Review key' : 'Fresh review') : kind === 'guide' ? 'Teacher guide' : 'Math practice';
+    if (kind === 'pair') title += ' with work mats';
+    var content = paperBody(id, kind, set);
+    var name = id === 'all' ? 'All 20 lessons' : id === 'pieces' ? 'Counters and signs' :
+      'Set ' + (routines.findIndex(function (r) { return r.id === id; }) + 1);
+    return printDocument(title + ' · ' + name, kind, content);
+  }
+
+  function printFile(id, teacher, set, withMat) { return paperFile(id, teacher ? 'guide' : withMat ? 'pair' : 'paper', set); }
+  function hintFile(id) { return paperFile(id, 'cards', 'extra'); }
+  function checkFile(id) { return paperFile(id, 'checks', 'extra'); }
+  function stepFile(id, key, set) { return paperFile(id, key ? 'strips-key' : 'strips', set); }
+  function matFile(id) { return paperFile(id, 'mat'); }
+
+  function mount(doc) {
+    var view = doc.defaultView;
+    function get(id) { return doc.getElementById('mr-' + id); }
+    var categories = [];
+    routines.forEach(function (r) { if (categories.indexOf(r.category) < 0) categories.push(r.category); });
+    var chosen;
+    var target;
+    // A saved student file always carries a single three-question form.
+    // The range control applies to paper copies only.
+    var fields = ['first', 'second', 'third'].map(function (key) { return get('mix-' + key); });
+    var preset = get('mix-preset');
+    var round = get('mix-round');
+    var printAll = get('mix-all');
+    var mixLarge = get('mix-large');
+    var mixAddMat = get('mix-add-mat');
+    var mixEdited = false;
+    var selectedMix, activeMix, targetMix;
+    var mixActions = ['start', 'print', 'print-steps', 'paper', 'guide', 'strips', 'strips-key', 'offline', 'record'];
+    fields.forEach(function (field) {
+      categories.forEach(function (name) {
+        var group = put(field, 'optgroup');
+        group.label = name;
+        routines.forEach(function (r, i) {
+          if (r.category === name) put(group, 'option', (i + 1) + ' · ' + shortNames[i]).value = r.id;
+        });
+      });
+      field.addEventListener('change', function () {
+        mixEdited = true;
+        preset.value = '';
+        updateMix();
+      });
+    });
+    mixes.forEach(function (g, i) { put(preset, 'option', g.name).value = String(i + 1); });
+    function updateMix() {
+      var ids = fields.map(function (field) { return field.value; }).filter(Boolean);
+      var duplicate = new Set(ids).size !== ids.length;
+      var valid = !duplicate && fields[0].value && ['A', 'B', 'C'].includes(round.value);
+      selectedMix = valid ? { ids: ids, round: round.value } : null;
+      mixActions.forEach(function (id) { get('mix-' + id).disabled = !valid; });
+      get('mix-mat-wrap').hidden = !mixLarge.checked;
+      var mixPaired = mixLarge.checked && mixAddMat.checked;
+      get('mix-pair-note').hidden = !mixPaired;
+      var mixPages = (printAll.checked ? 9 : 3) * (mixPaired ? 2 : 1);
+      get('mix-print').textContent = mixLarge.checked
+        ? (printAll.checked ? 'Print all 3 reviews · large type' : 'Print mixed review ' + round.value + ' · large type') +
+          (mixPaired ? ' with mats' : '') + ' (' + mixPages + ' pages)'
+        : (printAll.checked ? 'Print all 3 reviews' : 'Print mixed review ' + round.value);
+      get('mix-paper').textContent = mixLarge.checked
+        ? ('Save large-print sheets' + (mixPaired ? ' with mats' : ''))
+        : 'Save student sheets';
+      get('mix-print-steps').textContent = printAll.checked ? 'Print strips for all 3 reviews' : 'Print strips for review ' + round.value;
+      get('mix-status').textContent = '';
+      var preview = get('mix-preview');
+      preview.replaceChildren();
+      if (!valid) {
+        preview.textContent = duplicate ? 'Choose each skill once. Choose None if you want fewer skills.' : 'Choose a first skill and a review letter.';
+        return;
+      }
+      var lesson = mixLesson(ids, round.value);
+      var title = put(preview, 'strong', 'Mixed review ' + lesson.mix + ' · ');
+      put(title, 'span', 'Set ' + lesson.number);
+      var list = put(preview, 'ol');
+      lesson.blocks[0].items.forEach(function (item, index) {
+        put(list, 'li', (index === 2 ? 'Story · ' : '') + item.skill.title);
+      });
+    }
+    function fillMix(ids, letter) {
+      fields.forEach(function (field, i) { field.value = ids[i] || ''; });
+      var match = mixes.findIndex(function (g) { return g.ids.join(',') === ids.join(','); });
+      preset.value = match >= 0 ? String(match + 1) : '';
+      round.value = letter;
+      updateMix();
+    }
+    function openMix(ids, letter) {
+      clearReturn();
+      get('return').open = false;
+      mixEdited = true;
+      printAll.checked = false;
+      fillMix(ids, letter);
+      get('mix').open = true;
+      round.focus();
+    }
+    preset.addEventListener('change', function () {
+      mixEdited = true;
+      var group = mixes[Number(preset.value) - 1];
+      fillMix(group ? group.ids : [chosen.id], 'A');
+    });
+    get('mix-current').addEventListener('click', function () {
+      mixEdited = true;
+      fillMix([chosen.id], 'A');
+    });
+    round.addEventListener('change', function () { mixEdited = true; updateMix(); });
+    printAll.addEventListener('change', updateMix);
+    mixLarge.addEventListener('change', updateMix);
+    mixAddMat.addEventListener('change', updateMix);
+    get('mix-start').addEventListener('click', function () {
+      if (!selectedMix) return;
+      enterBoard();
+      activeMix = mixLesson(selectedMix.ids, selectedMix.round);
+      board(doc, withPractice(activeMix), false, function () { exitBoard('mix-start'); });
+    });
+    get('mix-print').addEventListener('click', function () { printSheet('mix'); });
+    get('mix-print-steps').addEventListener('click', function () { printSheet('mix-steps'); });
+    ['paper', 'guide', 'strips', 'strips-key', 'offline', 'record'].forEach(function (kind) {
+      get('mix-' + kind).addEventListener('click', function () {
+        if (!selectedMix) return;
+        var ids = selectedMix.ids, letter = selectedMix.round;
+        var offline = kind === 'offline';
+        var all = kind === 'record' || (!offline && printAll.checked);
+        var mode = kind === 'paper' && mixLarge.checked ? 'large' : kind;
+        var paired = mode === 'large' && mixAddMat.checked;
+        var name = 'Packets-mix-' + mixLesson(ids, letter).number + '-' + (all ? 'ABC' : letter) +
+          '-' + (offline ? 'interactive' : mode === 'large' ? 'large-print' + (paired ? '-with-mats' : '') : kind) + '.html';
+        var body = offline ? mixStudentFile(ids, letter) : mixFile(ids, letter, mode, all, paired);
+        download(doc, name, body, 'text/html');
+        get('mix-status').textContent = offline ? 'Give the learner the file for review ' + letter + '. Ask them to save their results.' :
+          'Open ' + name + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep this key private.' : '');
+      });
+    });
+
+    function problemAt(routine, slot) {
+      return routine.items.concat(routine.review, routine.extra, routine.compare.items, routine.rounds)[slot - 1];
+    }
+    function preview() {
+      var item = target || chosen.items[0];
+      showDrawing(get('picture'), bank.visual(item, target && get('model').open ? 'model' : 'question'));
+    }
+    get('model').addEventListener('toggle', preview);
+    get('cover').addEventListener('click', function () {
+      get('model').open = false;
+      preview();
+      get('ask').tabIndex = -1;
+      get('ask').focus();
+    });
+    function choice(host, label, onSelect) {
+      var b = doc.createElement('button');
+      b.textContent = label;
+      b.type = 'button';
+      b.addEventListener('click', onSelect);
+      host.appendChild(b);
+      return b;
+    }
+    function labelChoice(btn, routine) {
+      btn.replaceChildren();
+      var label = put(btn, 'span', routine.title);
+      if (get('when').checked) put(label, 'span', routine.when, 'mr-observe');
+    }
+    get('when').addEventListener('change', function () {
+      Array.from(get('lessons').children).forEach(function (btn) {
+        labelChoice(btn, routines.find(function (r) { return r.id === btn.dataset.lesson; }));
+      });
+    });
+    function labelPractice(part) {
+      var picker = get('focus-part');
+      var step = Number(picker.value);
+      get('focus-desc').textContent = chosen.practice.names[step];
+      get('practice').textContent = target && part != null ?
+        ['Reteach step A', 'Reteach step B', 'Reteach the last step'][step] : 'Reteach a step';
+    }
+    get('focus-part').addEventListener('change', function () { labelPractice(this.value); });
+    function select(next, slot, mix, part) {
+      var rebuild = !chosen || chosen.category !== next.category;
+      chosen = next;
+      targetMix = mix || null;
+      if (!mixEdited) fillMix([chosen.id], 'A');
+      Array.from(get('topics').children).forEach(function (el) {
+        el.setAttribute('aria-pressed', String(el.textContent === chosen.category));
+      });
+      if (rebuild) {
+        get('category').textContent = chosen.category;
+        get('lessons').replaceChildren();
+        routines.filter(function (r) { return r.category === chosen.category; }).forEach(function (r) {
+          var btn = choice(get('lessons'), r.title, function () { select(r); });
+          btn.dataset.lesson = r.id;
+          labelChoice(btn, r);
+        });
+      }
+      Array.from(get('lessons').children).forEach(function (el) {
+        el.setAttribute('aria-pressed', String(el.dataset.lesson === chosen.id));
+      });
+      get('choice').textContent = chosen.title;
+      get('selection').textContent = 'Lesson ' + (routines.indexOf(chosen) + 1) + ' · ' + chosen.title;
+      get('goal').textContent = chosen.goal;
+      target = slot ? problemAt(chosen, slot) : null;
+      get('focus-part').value = part === 1 ? '1' : '0';
+      labelPractice(part);
+      get('eyebrow').textContent = target ? 'Revisit one step' : 'Lesson preview';
+      get('question').textContent = (target || chosen.items[0]).prompt;
+      get('reteach').hidden = !target;
+      get('reprint').hidden = !target || !targetMix;
+      get('finish').hidden = true;
+      get('finish').textContent = '';
+      get('model').open = false;
+      get('method').replaceChildren();
+      if (target) {
+        get('ask').textContent = target.step.question;
+        target.steps.forEach(function (text) {
+          var li = doc.createElement('li');
+          li.textContent = text;
+          get('method').appendChild(li);
+        });
+      }
+      get('status').textContent = '';
+      preview();
+    }
+    categories.forEach(function (name) {
+      choice(get('topics'), name, function () { select(routines.find(function (r) { return r.category === name; })); });
+    });
+    // Use the same reader as Packets Results. Only a known lesson and problem
+    // number cross from the private planning controls to the teaching board.
+    var loadId = 0;
+    var planSkills = [];
+    var planLarge = false;
+    var planMat = false;
+    function clearReturn() {
+      planSkills = [];
+      planLarge = false;
+      planMat = false;
+      loadId++;
+      get('file').value = '';
+      get('plan').replaceChildren();
+      get('return-status').textContent = '';
+      get('clear').hidden = true;
+    }
+    function mixedHistory(plan, sessions, ids) {
+      var rows = sessions.map(function (session) {
+        var form = mixFromId(session.packetId);
+        var lesson = mixLesson(ids, form.round);
+        var report = view.AlloPacketResults.mathTeachingReport([session]);
+        var date = new Date(session.startedLocal);
+        return { letter: form.round,
+          date: Number.isFinite(date.getTime()) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '',
+          results: lesson.blocks[0].items.map(function (item, i) {
+            var skill = report.reviewLessons.find(function (r) { return r.id === item.skill.id; });
+            var problem = skill && skill.problems.find(function (p) { return p.slot === Number(item.id.split('-').pop()); });
+            return { id: item.skill.id, n: i + 1, outcome: problem ? problem.outcome : i === 2 ? 'Transferred' : 'Independent', needsHelp: !!problem };
+          })
+        };
+      });
+      put(plan, 'h3', 'First tries and retries by skill');
+      if (['Learner', 'SmallGroup', ''].includes(sessions[0].learner)) {
+        put(plan, 'p', 'These files use a default code. Check that all the files belong to one learner or group.', 'mr-coach');
+      }
+      var dated = rows.map(function (row) { return row.date; }).filter(Boolean);
+      var separateDays = new Set(dated).size === rows.length;
+      put(plan, 'p', separateDays ? 'Listed by the date on this device. Look for an independent first try on another day.' :
+        'Some dates match or are missing. Treat same-day tries as practice. Check again on another day.');
+      put(plan, 'p', 'Independent means correct on the first try without help. Transferred means the same on a new story. Corrected means the retry was independent. Prompted means the last try used help.', 'hint');
+      ids.forEach(function (id) {
+        var skill = routines.find(function (r) { return r.id === id; });
+        var section = put(plan, 'section', '', 'mr-history');
+        put(section, 'h3', skill.title);
+        var days = put(section, 'ol');
+        var needed = rows.map(function (row) {
+          var here = put(days, 'li');
+          put(here, 'strong', 'Review ' + row.letter + (row.date ? ' · ' + row.date : ''));
+          var results = row.results.filter(function (r) { return r.id === id; });
+          results.forEach(function (r) { put(here, 'div', 'Problem ' + r.n + ' · ' + r.outcome); });
+          return results.some(function (r) { return r.needsHelp; });
+        });
+        if (needed[needed.length - 1]) {
+          put(section, 'p', (needed.filter(Boolean).length > 1 ? 'This skill needed another try or help on more than one review. ' : '') +
+            'Model the decision, then cover it. Ask “' + skill.explain.question + '”');
+          var next = put(section, 'div', '', 'mr-choices');
+          choice(next, 'Compare examples for this skill', function () {
+            select(skill);
+            start('compare');
+          }).className = 'btn btn-small';
+          choice(next, 'Reteach a step for this skill', function () {
+            select(skill);
+            enterBoard();
+            runStepPractice(get('board'), compile(skill.id, 'focus'), false, 0, function () {
+              exitBoard('practice');
+            }, 'Back to lesson choices');
+          }).className = 'btn btn-small';
+        } else {
+          put(section, 'p', (needed.some(Boolean) ? 'The latest review was independent. ' : '') +
+            'Ask the learner to explain. “' + skill.explain.question + '”');
+        }
+      });
+    }
+
+    function planFromReturn(sources) {
+      var reader = view.AlloPacketResults;
+      var parsed = sources.map(function (source) { return reader.readCsv(source); });
+      if (parsed.some(function (p) { return !p.ok || !p.sessions.length; })) return false;
+      var list = parsed.reduce(function (sessions, p) { return sessions.concat(p.sessions); }, []);
+      var mix = mixFromId(list[0].packetId);
+      var routine = routines.find(function (r) { return 'math-' + r.id === list[0].packetId; });
+      if (!mix && (!routine || sources.length > 1)) return false;
+      if (mix && (list.length !== sources.length || new Set(list.map(function (s) { return s.packetId; })).size !== list.length)) return false;
+      function isExtra(s) {
+        return s.items.some(function (response) { return response.itemId === routine.extra[0].id; });
+      }
+      function isComparison(s) {
+        return s.items.some(function (response) { return response.itemId === routine.compare.items[2].id; });
+      }
+      var valid = list.every(function (s) {
+        if (s.form !== 'math-routine' || s.mode !== 'practice' || s.learner !== list[0].learner) return false;
+        var form = mix && mixFromId(s.packetId);
+        if (mix ? !form || form.ids.join(',') !== mix.ids.join(',') : s.packetId !== list[0].packetId) return false;
+        var expected = mix ? mixLesson(form.ids, form.round).blocks[0].items : isComparison(s) ? routine.compare.items.slice(2) :
+          s.items.length === 3 ? (isExtra(s) ? routine.extra : routine.review) : routine.items.slice(2);
+        return s.items.length === expected.length && expected.every(function (item, i) {
+          return s.items.some(function (response) {
+            return response.activity === 'math_studio_worksheet' && response.attempted && !response.practice &&
+              response.itemId === item.id && response.target === item.answer && (!mix || response.n === i + 1);
+          });
+        });
+      });
+      if (!valid) return false;
+      if (mix) {
+        list.sort(function (a, b) {
+          return Date.parse(a.startedLocal) - Date.parse(b.startedLocal) || a.packetId.localeCompare(b.packetId);
+        });
+        mix = mixFromId(list[list.length - 1].packetId);
+      }
+      var report = reader.mathTeachingReport(list);
+      if (report.evidence.reduce(function (n, row) { return n + row.count; }, 0) !==
+          list.reduce(function (n, s) { return n + s.items.length; }, 0)) return false;
+      var latest = mix ? list[list.length - 1] :
+        list.reduce(function (a, b) { return Date.parse(b.startedLocal) >= Date.parse(a.startedLocal) ? b : a; });
+      var plan = get('plan');
+      function note(host, tag, value) {
+        var node = doc.createElement(tag);
+        node.textContent = value;
+        host.appendChild(node);
+      }
+      function returnToLesson(host, skill, slot, part) {
+        var go = choice(host, slot ? 'Practice this problem' : 'Open this lesson', function () {
+          clearReturn();
+          get('return').open = false;
+          get('mix').open = false;
+          select(skill, slot, mix, part);
+          get('choice').tabIndex = -1;
+          get('choice').focus();
+        });
+        go.className = 'btn btn-small';
+      }
+      var forms = mix && list.map(function (s) { return mixFromId(s.packetId).round; });
+      var title = mix ? 'Mixed review ' + forms.join(', ') + ' · Set ' + mixLesson(mix.ids, mix.round).number : routine.title;
+      get('return-status').textContent = title + ' · ' + report.evidence.map(function (row) {
+        return row.label + ' ' + row.count;
+      }).join(' · ');
+      if (mix && list.length > 1) mixedHistory(plan, list, mix.ids);
+      if (report.reviewLessons.length) {
+        note(plan, 'p', 'Revisit these steps from the latest set. Open a problem to clear the responses and teach it with the solution covered.');
+        report.reviewLessons.forEach(function (review) {
+          var skill = routines.find(function (r) { return r.id === review.id; });
+          review.problems.forEach(function (p) {
+            var item = problemAt(skill, p.slot);
+            var data = latest.items.find(function (it) { return it.itemId === item.id; });
+            var group = doc.createElement('section');
+            if (mix) note(group, 'p', p.number + ' · ' + skill.title);
+            note(group, 'h3', p.outcome + ' · ' + item.prompt);
+            if (p.response) note(group, 'p', p.response);
+            if (p.modelNote) note(group, 'p', p.modelNote);
+            note(group, 'p', errorCue(item, data && data.responses[0]));
+            (p.stepHelp || []).forEach(function (step) {
+              note(group, 'p', step.note + ' Ask again without help. ' + item.work[step.index].question);
+            });
+            var firstPart = p.stepHelp && p.stepHelp.length ? p.stepHelp[0].index : undefined;
+            returnToLesson(group, skill, p.slot, firstPart);
+            plan.appendChild(group);
+          });
+        });
+        planSkills = Array.from(new Set(report.reviewLessons.map(function (review) { return review.id; })));
+        note(plan, 'p', 'Use different numbers to teach the step again. Print one blank practice page per skill listed above, or switch to large print for one problem per page. Keep the keys private.');
+        var planChecks = put(plan, 'div', '', 'mr-check-row');
+        var largeOpt = put(planChecks, 'label', '', 'mr-pair');
+        var largeCheck = put(largeOpt, 'input');
+        largeCheck.type = 'checkbox';
+        largeOpt.appendChild(doc.createTextNode(' Large print · 1 problem per page'));
+        var matOpt = put(planChecks, 'label', '', 'mr-pair');
+        var matCheck = put(matOpt, 'input');
+        matCheck.type = 'checkbox';
+        var matText = doc.createTextNode(' Add a work mat after each sheet');
+        matOpt.appendChild(matText);
+        var copies = put(plan, 'div', '', 'mr-choices');
+        var planPrint = button(copies, 'Print step practice for these skills', function () { printSheet('plan'); });
+        var planSave = button(copies, 'Save step practice sheets', function () {
+          var pages = planSkills.map(function (id) {
+            return planLarge ? largeBody(id, 'all', planMat, 'focus') : paperBody(id, planMat ? 'pair' : 'paper', 'focus');
+          }).join('\n');
+          var name = 'Packets-step-practice-' + (planLarge ? 'large-print' : 'sheets') + (planMat ? '-with-mats' : '') + '.html';
+          var title = 'Step practice' + (planLarge ? ' · Large print' : '') + (planMat ? ' with work mats' : '');
+          download(doc, name, printDocument(title, 'paper', pages), 'text/html');
+          get('return-status').textContent = 'Open ' + name + ' and choose Print.';
+        });
+        function updatePlanLabels() {
+          planLarge = largeCheck.checked;
+          planMat = matCheck.checked;
+          matText.nodeValue = planLarge ? ' Add a work mat after each problem' : ' Add a work mat after each sheet';
+          var count = planSkills.length * (planLarge ? 3 : 1) * (planMat ? 2 : 1);
+          planPrint.textContent = (planLarge || planMat)
+            ? 'Print step practice for these skills' + (planMat ? (count === 2 ? ' with mat' : ' with mats') : '') + ' (' + count + ' pages)'
+            : 'Print step practice for these skills';
+          planSave.textContent = (planLarge ? 'Save large-print step practice' : 'Save step practice sheets') +
+            (planMat ? (count === 2 ? ' with mat' : ' with mats') : '');
+        }
+        largeCheck.addEventListener('change', updatePlanLabels);
+        matCheck.addEventListener('change', updatePlanLabels);
+        button(copies, 'Save matching teacher keys', function () {
+          var pages = planSkills.map(function (id) { return paperBody(id, 'guide', 'focus'); });
+          download(doc, 'Packets-step-practice-keys.html', printDocument('Step practice · Teacher keys', 'guide', pages.join('\n')), 'text/html');
+        });
+        if (!mix && !isComparison(latest)) {
+          note(plan, 'p', 'Then compare two examples and try two new checks. Opening the comparison clears the private responses.');
+          choice(plan, 'Start comparison', function () { select(routine); start('compare'); }).className = 'btn btn-small';
+        }
+      } else if (mix) {
+        note(plan, 'p', 'All three answers on the latest review were independent. Ask the learner to check one answer another way.');
+      } else {
+        note(plan, 'p', isExtra(latest) ? 'The extra practice was independent. Save the fresh review for the next lesson.' : latest.items.length === 3 ?
+          'The latest review was independent. Ask how the learner would use the same idea with new numbers.' :
+          'Both checks were independent. Use the fresh review at the next lesson.');
+        returnToLesson(plan, routine, 0);
+      }
+      if (!mix) {
+        choice(plan, 'Plan a mixed review', function () { openMix([routine.id], 'A'); }).className = 'btn btn-small';
+      } else if (forms.length === 2 || (forms.length === 1 && mix.round !== 'C')) {
+        var nextRound = forms.length === 2 ? ['A', 'B', 'C'].find(function (letter) { return !forms.includes(letter); }) :
+          mix.round === 'A' ? 'B' : 'C';
+        note(plan, 'p', 'Save the next three problems for another day. Preparing them clears the private responses.');
+        choice(plan, 'Prepare review ' + nextRound, function () { openMix(mix.ids, nextRound); }).className = 'btn btn-small';
+      } else {
+        note(plan, 'p', 'This was the last review in the set. Choose a skill to teach again or use a fresh review from its lesson.');
+        mix.ids.forEach(function (id) {
+          var skill = routines.find(function (r) { return r.id === id; });
+          var group = put(plan, 'section');
+          note(group, 'h3', skill.title);
+          returnToLesson(group, skill, 0);
+        });
+      }
+      return true;
+    }
+    get('file').addEventListener('change', async function () {
+      var files = Array.from(get('file').files);
+      clearReturn();
+      if (!files.length) return;
+      var request = loadId;
+      get('clear').hidden = false;
+      var message = get('return-status');
+      if (files.length > 3) {
+        message.textContent = 'Choose one CSV per mixed review letter, up to three files.';
+        return;
+      }
+      if (files.some(function (file) { return file.size > 2 * 1024 * 1024; })) {
+        message.textContent = 'Choose a lesson results CSV smaller than 2 MB.';
+        return;
+      }
+      try {
+        var sources = await Promise.all(files.map(function (file) { return file.text(); }));
+        if (request !== loadId || !get('return').open) return;
+        if (!planFromReturn(sources)) message.textContent = files.length > 1 ?
+          'Choose different review letters from the same set for one learner. Check the set number and learner code in each file.' :
+          'Choose a complete CSV from a visual math lesson, comparison, extra practice or review for one learner.';
+      } catch (_) {
+        if (request !== loadId) return;
+        get('plan').replaceChildren();
+        message.textContent = 'The results could not be read. Choose the original CSV from the lesson.';
+      }
+    });
+    get('clear').addEventListener('click', function () { clearReturn(); get('file').focus(); });
+    get('return').addEventListener('toggle', function () { if (!get('return').open) clearReturn(); });
+    view.addEventListener('pagehide', clearReturn);
+    function selectedSet() {
+      return get('save-focus').checked ? 'focus' : get('save-compare').checked ? 'compare' : get('save-reason').checked ? 'reason' :
+        get('save-extra').checked ? 'extra' : get('save-review').checked;
+    }
+    function paperRange() {
+      return get('range').value === 'all' ? 'all' : chosen.id;
+    }
+    var printSheet = installSheetPrint(doc, function (request, itemId) {
+      if (request === 'plan') {
+        return planSkills.map(function (id) {
+          return planLarge ? largeBody(id, 'all', planMat, 'focus') : paperBody(id, planMat ? 'pair' : 'paper', 'focus');
+        }).join('\n');
+      }
+      var practice = get('board').dataset.practice;
+      if (practice) {
+        var id = practice.slice(5);
+        return request === 'large' ? largeProblem(compile(id, 'focus'), itemId) : paperBody(id, request === 'mat' ? 'mat' : 'paper', 'focus');
+      }
+      if (request === 'large') {
+        var which = get('board').dataset.set;
+        var form = activeMix || compile(chosen.id, which === 'review' ? true : which);
+        return largeProblem(form, itemId);
+      }
+      if (activeMix) return request === 'mat' ? workMat(activeMix, itemId) : studentSheet(activeMix);
+      if (request === 'mat') return paperBody(get('board').hidden ? paperRange() : chosen.id, 'mat');
+      if (request === 'steps') return paperBody(paperRange(), 'strips', selectedSet());
+      if (request === true) return paperBody(chosen.id, 'paper', 'extra');
+      var focus = doc.activeElement;
+      if (targetMix && target && get('board').hidden && (request === 'original' ||
+          (!request && (get('preview').contains(focus) || focus === doc.body)))) {
+        return mixBody(targetMix.ids, targetMix.round, 'paper', false);
+      }
+      var inMix = get('mix').open && (get('mix').contains(focus) || focus === doc.body);
+      if (get('board').hidden && (request === 'mix' || request === 'mix-steps' || (!request && inMix))) {
+        if (!selectedMix) return '<main class="mr-sheet"><p>Choose different skills before printing a review.</p></main>';
+        var mixKind = request === 'mix-steps' ? 'strips' : mixLarge.checked ? 'large' : 'paper';
+        return mixBody(selectedMix.ids, selectedMix.round, mixKind, printAll.checked, mixKind === 'large' && mixAddMat.checked);
+      }
+      if (get('board').hidden) {
+        var set = selectedSet();
+        if (set === 'extra' && get('layout').value !== 'sheet') {
+          return largeBody(paperRange(), get('layout').value, get('add-mat').checked, 'extra');
+        }
+        if ((set === 'focus' || set === true || set === false) && get('large-toggle').checked) {
+          return largeBody(paperRange(), 'all', get('add-mat').checked, set);
+        }
+        return paperBody(paperRange(), get('add-mat').checked ? 'pair' : 'paper', set);
+      }
+      var current = get('board').dataset.set;
+      return paperBody(chosen.id, 'paper', current === 'compare' || current === 'extra' || current === 'reason' ? current : current === 'review');
+    });
+    function enterBoard() {
+      clearReturn();
+      get('return').open = false;
+      get('picker').hidden = true;
+    }
+    function exitBoard(focus) {
+      activeMix = null;
+      get('board').replaceChildren();
+      get('board').hidden = true;
+      get('picker').hidden = false;
+      get(focus).focus();
+    }
+    get('reprint').addEventListener('click', function () { printSheet('original'); });
+    get('rehearse').addEventListener('click', function () {
+      if (!target) return;
+      enterBoard();
+      get('model').open = false;
+      preview();
+      var item = Object.assign({}, target, { drawing: {
+        question: bank.visual(target, 'question'), hint: bank.visual(target, 'hint'), working: bank.visual(target, 'working')
+      } });
+      var panel = get('board');
+      panel.hidden = false;
+      var mixIndex = chosen.rounds.indexOf(target);
+      if (mixIndex >= 0) activeMix = mixLesson(targetMix ? targetMix.ids : [chosen.id], 'ABC'[Math.floor(mixIndex / 3)]);
+      panel.dataset.set = activeMix ? 'mix' : chosen.compare.items.includes(target) ? 'compare' :
+        chosen.extra.includes(target) ? 'extra' : chosen.review.includes(target) ? 'review' : 'lesson';
+      practiceSteps(put(panel, 'div', '', 'mr-card'), item, false, function (complete) {
+        get('finish').hidden = !complete;
+        get('finish').tabIndex = -1;
+        get('finish').textContent = complete ? item.finish : '';
+        exitBoard(complete ? 'finish' : 'rehearse');
+      });
+    });
+    function start(set) {
+      enterBoard();
+      board(doc, withPractice(compile(chosen.id, set)), false, function () {
+        exitBoard(set === 'compare' ? 'compare' : set === 'extra' ? 'extra' : set ? 'review' : 'start');
+      }, set ? null : compile(chosen.id, 'extra'), null, function () { printSheet(true); });
+    }
+    get('start').addEventListener('click', function () { start(false); });
+    get('practice').addEventListener('click', function () {
+      enterBoard();
+      get('model').open = false;
+      preview();
+      var part = Number(get('focus-part').value);
+      runStepPractice(get('board'), compile(chosen.id, 'focus'), false, part, function () {
+        exitBoard('practice');
+      }, 'Back to lesson choices');
+    });
+    get('compare').addEventListener('click', function () { start('compare'); });
+    get('discuss').addEventListener('click', function () {
+      enterBoard();
+      discuss(get('board'), compile(chosen.id).reason, false, function () { exitBoard('discuss'); });
+    });
+    get('extra').addEventListener('click', function () { start('extra'); });
+    get('review').addEventListener('click', function () { start(true); });
+    function resourceLabels() {
+      var set = selectedSet();
+      var extra = set === 'extra';
+      var reason = set === 'reason';
+      var all = get('range').value === 'all';
+      get('offline').textContent = reason ? 'Save lesson with reasoning' : extra ? 'Save interactive extra practice' : set ? 'Save student review' : 'Save student practice';
+      get('paper').textContent = reason ? 'Save reasoning sheet' : extra ? 'Save printable extra practice' : set ? 'Save printable review' : 'Save printable worksheet';
+      get('guide').textContent = reason ? 'Save discussion key' : extra ? 'Save extra practice key' : set ? 'Save review key' : 'Save teacher guide';
+      if (set === 'compare') {
+        get('offline').textContent = 'Save interactive comparison';
+        get('paper').textContent = 'Save comparison sheet';
+        get('guide').textContent = 'Save comparison key';
+      }
+      var focus = set === 'focus';
+      get('focus-label').hidden = !focus;
+      if (focus) {
+        get('offline').textContent = 'Save interactive step practice';
+        get('paper').textContent = 'Save step practice sheet';
+        get('guide').textContent = 'Save step practice key';
+      }
+      get('cards').hidden = !extra;
+      get('checks').hidden = !extra;
+      get('step-files').hidden = reason || focus;
+      get('print').textContent = all ? 'Print 20 student sheets' : 'Print student sheet';
+      get('pair-note').hidden = !get('add-mat').checked;
+      if (get('add-mat').checked) {
+        get('print').textContent = all ? 'Print 20 sheets and mats (40 pages)' : 'Print sheet and mat (2 pages)';
+        get('paper').textContent += all ? ' with mats' : ' with mat';
+      }
+      get('extra-layout').hidden = !extra;
+      var supportsLarge = focus || set === true || set === false;
+      get('large-wrap').hidden = !supportsLarge;
+      var layout = get('layout').value;
+      var largeSet = (extra && layout !== 'sheet') || (supportsLarge && get('large-toggle').checked);
+      if (largeSet) {
+        var perLesson = extra && layout !== 'all' ? 1 : 3;
+        var pages = (all ? routines.length : 1) * perLesson * (get('add-mat').checked ? 2 : 1);
+        var suffix = get('add-mat').checked ? (pages === 2 ? ' with mat' : ' with mats') : '';
+        get('print').textContent = 'Print large type' + suffix + ' (' + pages + (pages === 1 ? ' page)' : ' pages)');
+        get('paper').textContent = 'Save large print' + suffix;
+      }
+      get('print-steps').textContent = all ? 'Print 20 pages of step strips' : 'Print step strips';
+      get('print-mat').textContent = all ? 'Print 20 mats and counters' : 'Print work mat';
+      get('mat').textContent = all ? 'Save 20 mats and counters' : 'Save work mat';
+      get('pieces').hidden = all;
+      get('format-note').textContent = reason ? 'Solve first, then check two steps. The interactive lesson offers this discussion after the shared example.' :
+        focus ? 'Model one problem, finish the next together and cover both before the last one. The step practice file is unscored.' :
+        set === 'compare' ? 'Model A. Predict what changes and solve B together. Cover A and B for the two independent checks.' :
+        extra ? 'These are the three problems from “Try three new problems”. Offer a hint card after a first try. Fold the answers back on the self-check cards and give them out after practice.' :
+        set ? 'Save these three problems for another day. They start without a worked example.' :
+        'Model one example from the guide. The student sheet starts with the problem you solve together.';
+      get('status').textContent = '';
+    }
+    ['save-lesson', 'save-focus', 'save-reason', 'save-compare', 'save-extra', 'save-review', 'range', 'layout', 'large-toggle', 'add-mat'].forEach(function (key) {
+      get(key).addEventListener('change', resourceLabels);
+    });
+    resourceLabels();
+    get('print').addEventListener('click', function () { printSheet('selection'); });
+    get('print-steps').addEventListener('click', function () { printSheet('steps'); });
+    get('pieces').addEventListener('click', function () {
+      download(doc, 'Packets-model-pieces.html', matFile('pieces'), 'text/html');
+      get('status').textContent = 'Open Packets-model-pieces.html and print one set of counters and signs.';
+    });
+    ['paper', 'guide', 'cards', 'checks', 'strips', 'strips-key', 'mat', 'offline'].forEach(function (kind) {
+      get(kind).addEventListener('click', function () {
+        var set = selectedSet();
+        if ((kind === 'cards' || kind === 'checks') && set !== 'extra') return;
+        if (kind === 'offline' && set === 'reason') set = false;
+        var id = kind === 'offline' ? chosen.id : paperRange();
+        var number = id === 'all' ? 'all' : String(routines.indexOf(chosen) + 1).padStart(2, '0');
+        var filename = 'Packets-' + (set === 'focus' ? 'step-practice-' : set === 'compare' ? 'compare-' : set === 'reason' ? 'reasoning-' :
+          set === 'extra' ? 'extra-practice-' : set ? 'review-' : 'lesson-') + number + '-' +
+          (kind === 'offline' ? 'interactive' : kind === 'guide' ? (set ? 'key' : 'teacher-guide') :
+            kind === 'strips' ? 'step-strips' : kind === 'strips-key' ? 'step-key' :
+            kind === 'cards' ? 'hint-cards' : kind === 'checks' ? 'self-check-cards' : 'worksheet') + '.html';
+        if (kind === 'mat') filename = 'Packets-model-mat-' + number + '.html';
+        var paired = kind === 'paper' && get('add-mat').checked;
+        if (paired) filename = filename.replace('worksheet.html', 'worksheet-with-mat.html');
+        var layout = get('layout').value;
+        var extraLarge = kind === 'paper' && set === 'extra' && layout !== 'sheet';
+        var otherLarge = kind === 'paper' && (set === 'focus' || set === true || set === false) && get('large-toggle').checked;
+        var large = extraLarge || otherLarge;
+        if (large) filename = filename.replace('worksheet', 'large-' + (extraLarge && layout !== 'all' ? 'problem-' + layout : 'print'));
+        var content = large ? largeFile(id, extraLarge ? layout : 'all', paired, set) :
+          kind === 'offline' ? studentFile(id, set, Number(get('focus-part').value)) : paperFile(id, paired ? 'pair' : kind, set);
+        download(doc, filename, content, 'text/html');
+        get('status').textContent = kind === 'offline' && set === 'focus' ?
+          'Share the step practice file. It works offline and saves no answers.' :
+          kind === 'offline' ? 'Give the practice file to the learner. Ask them to save results before closing.'
+          : 'Open ' + filename + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep the answers with the teacher.' : '');
+      });
+    });
+    var params = new URLSearchParams(view.location.hash.slice(1));
+    var route = routines.find(function (r) { return r.id === params.get('routine'); });
+    var slot = params.get('problem');
+    var incoming = mixFromId(params.get('mix'));
+    var problem = route && /^(?:[3-9]|10|1[3-9]|2[0-3])$/.test(slot) ? Number(slot) : 0;
+    // The skill and the problem number must match the form before the
+    // form can supply a worksheet. Never place a response in the link.
+    var original = incoming && problem >= 15 && mixLesson(incoming.ids, incoming.round).blocks[0].items.some(function (item) {
+      return item.id === route.id + '-' + problem;
+    });
+    select(route || routines[0], problem, original ? incoming : null);
+    if (original) {
+      mixEdited = true;
+      fillMix(incoming.ids, incoming.round);
+    }
+    if (!route && incoming) openMix(incoming.ids, incoming.round);
+  }
+  var api = { compile: compile, accepts: accepts, errorCue: errorCue, studentFile: studentFile, printFile: printFile,
+    largeFile: largeFile, hintFile: hintFile, checkFile: checkFile, stepFile: stepFile, matFile: matFile, anotherWay: anotherWay,
+    mixes: mixes, mixLesson: mixLesson, mixStudentFile: mixStudentFile, mixFile: mixFile, mount: mount };
+  if (browser) { root.AlloPacketVisualMath = api; mount(root.document); }
+  else module.exports = api;
+})(typeof window === 'object' ? window : null);

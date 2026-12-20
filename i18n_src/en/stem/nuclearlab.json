@@ -652,10 +652,12 @@
     "aria_claim_mastered": ", mastered",
     "aria_claim_unmastered": ", not yet mastered",
     "aria_review_claim_topic": "Review the supporting topic for claim {num}",
-    "aria_read_evidence_feedback": "Read evidence feedback aloud"
-  },
-  "nuclearLab": {
-    "enter_fullscreen": "View the decay curve fullscreen",
-    "exit_fullscreen": "Exit fullscreen decay curve (Escape)"
+    "aria_read_evidence_feedback": "Read evidence feedback aloud",
+    "studio_detector_at": "Detector at {position} m",
+    "studio_elevation_view": "Side diagram",
+    "studio_detector_view": "3D detector",
+    "quick_status": "Quick launch and lab status",
+    "core_view_controls": "Core view controls",
+    "core_cutaway": "Cutaway"
   }
 }

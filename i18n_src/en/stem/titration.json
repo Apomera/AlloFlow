@@ -1268,6 +1268,9 @@
     "animated_reference_curve_showing_ph_versus_t": "Animated reference curve showing pH versus titrant volume for a strong acid titrated by a strong base.",
     "buffer_observations": "Buffer observations",
     "chemical_hazard_information_aria": "Chemical hazard information",
-    "quick_safety_reference_aria": "Quick safety reference"
+    "quick_safety_reference_aria": "Quick safety reference",
+    "jump_bench": "View apparatus",
+    "change_setup": "Change setup",
+    "guide": "Guide"
   }
 }

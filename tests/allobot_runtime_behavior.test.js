@@ -1472,6 +1472,26 @@ describe('AlloBot phone resting spot', () => {
   };
   afterEach(() => { setViewport(realWidth, realHeight); });
 
+  it('stays beside the workspace tabs when the reading area is hidden', async () => {
+    setViewport(390, 844);
+    addReadingArea(0, { width: 0, height: 0 });
+    const tabs = document.createElement('div');
+    tabs.setAttribute('role', 'tablist');
+    const create = document.createElement('button');
+    create.id = 'workspace-tab-create';
+    tabs.appendChild(create);
+    document.body.appendChild(tabs);
+    tabs.getBoundingClientRect = () => ({ top: 100, width: 346, height: 72 });
+    const bot = await mountBot();
+    expect(surfaceOf(bot).getAttribute('data-allobot-default-rest')).toBe('true');
+    expect(surfaceOf(bot).style.top).toBe('104px');
+    await advance(400);
+    expect(JSON.parse(localStorage.getItem('allo_bot_pos_v2'))).toEqual({ x: 24, y: 20 });
+    tabs.remove();
+    await resize();
+    expect(surfaceOf(bot).style.top).toBe('20px');
+  });
+
   it('rests just inside the reading area on a phone and leaves the stored position alone', async () => {
     setViewport(320);
     addReadingArea(223);
@@ -1502,6 +1522,7 @@ describe('AlloBot phone resting spot', () => {
     const bot = await mountBot();
     expect(surfaceOf(bot).style.top).toBe('60px');
     expect(surfaceOf(bot).style.right).toBe('40px');
+    expect(surfaceOf(bot).hasAttribute('data-allobot-default-rest')).toBe(false);
     expect(surfaceOf(bot).hasAttribute('data-allobot-phone-rest')).toBe(false);
   });
 

@@ -659,6 +659,14 @@
     "harm_aria_rule": "Harmonic n is n times the lowest frequency and 1/n as tall. The bottom wave is all of them added together.",
     "harm_sum_label": "= Added together",
     "harm_scale_note": "×3 means 3 times the lowest frequency; 1/3 is how tall it is. All rows use one height scale. Two cycles of the lowest harmonic are shown.",
-    "iv_marker_note": "Dashed lines with triangles mark where the waves start together again."
+    "iv_marker_note": "Dashed lines with triangles mark where the waves start together again.",
+    "study_tasks_toggle": "Tasks & Starters ▾",
+    "study_harm_cap": "Front gold tube sums partials 1f–10f ({wf}). Gold wall marks LPF {hz} Hz; cyan beacon marks centroid {c} Hz.",
+    "study_env_cap": "ADSR curtain shapes the {wf} wave amplitude: A {a}s · D {dc}s · S {s}% · R {r}s.",
+    "study_scope": "Oscilloscope",
+    "study_views": "Sound wave views",
+    "study_harmonics_3d": "3D harmonics",
+    "study_envelope_3d": "3D envelope",
+    "study_compare": "Compare"
   }
 }

@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -111,6 +111,24 @@ afterEach(async () => {
 });
 
 describe('Wave 4A: Sentence Frames Grading Hardening & Writing Portfolio', () => {
+  it.each([true, false])('downloads feedback only with the matching writing assignment (open=%s)', isOpen => {
+    const { blobs } = captureHtmlDownloads();
+    const gradingSession = { isOpen, status: 'revision', resourceId: 'A', feedback: { rawScore: 72, feedback: { strength: 'First draft strength' } } };
+    for (const id of ['B', 'A']) {
+      const el = mountEl(React.createElement(SentenceFramesView, {
+        generatedContent: { id, type: 'sentence-frames', data: { mode: 'paragraph', text: 'Plants need [a gas].' } },
+        studentResponses: { A: { 'paragraph-1': 'oxygen' }, B: { 'paragraph-1': 'carbon dioxide' } },
+        gradingSession,
+      }));
+      act(() => el.querySelector('[data-scaffolds-download-portfolio]').click());
+    }
+    expect(blobs).toHaveLength(2);
+    expect(blobs[0].content).toContain('carbon dioxide');
+    expect(blobs[0].content).not.toContain('First draft strength');
+    expect(blobs[0].content).not.toContain('72/100');
+    expect(blobs[1].content).toContain('First draft strength');
+  });
+
   it('fences handleAutoGrade prompt inputs with <UNTRUSTED_*> and enforces UDL 0% conventions policy', async () => {
     let capturedPrompt = '';
     const callGemini = vi.fn(async (prompt) => {
@@ -560,6 +578,366 @@ describe('Wave 4D: Teacher Dashboard Review Cards & Additive CSV Columns', () =>
     },
   };
 
+  it('omits removed assignments and replaces stale annotations with the current student marks in both submission maps', async () => {
+    const mark = (content, author = 'student') => ({ kind: 'note', content, author });
+    const history = [STUDENT.history[0], STUDENT.history[1]];
+    const first = history[0].id, second = history[1].id;
+    const responses = { retired: { 0: 'removed answer' },
+      [first]: { 0: 'live', annotations: [mark('prior'), mark('private hint', 'teacher')] },
+      [second]: { p1: '4', annotations: [mark('cleared')] } };
+    const deps = { history, studentResponses: responses, studentNickname: 'Blue Fox', studentProjectSettings: {},
+      stickersMapRef: { current: { retired: [mark('removed note')], [first]: [mark('edited'), mark('teacher note', 'teacher')] } },
+      generatedContent: history[1], stickers: [], sourceTopic: 'Plants', alloStableAssignmentId: () => 'plants',
+      t: key => key, pasteEvents: [], adventureState: { level: 1 }, globalPoints: 0, gameCompletions: {},
+      _alloCheckpointRecordsRef: { current: [] }, _alloLedgerRef: { current: null }, downloadSubmissionBackup: vi.fn(),
+      addToast: vi.fn(), setIsSaveActionPulsing: vi.fn(), activeSessionCode: null };
+    const host = createHostHandlers(deps);
+    deps.sanitizeSubmissionData = host.sanitizeSubmissionData;
+    await host.handleSubmitAssignment('Blue Fox', {});
+    const payload = deps.downloadSubmissionBackup.mock.calls[0][0];
+    expect(payload.answers).toEqual(payload.responses);
+    expect(Object.keys(payload.responses).sort()).toEqual([first, second].sort());
+    expect(payload.responses[first]).toEqual({ 0: 'live', annotations: [mark('edited')] });
+    expect(payload.responses[second].p1).toBe('4');
+    expect(payload.responses[second].annotations ?? []).toEqual([]);
+    expect(responses[first].annotations[0].content).toBe('prior');
+    expect(responses.retired[0]).toBe('removed answer');
+  });
+
+  it('keeps repeated assignments separate through Submit Work, saved files, dashboard review and downloads', async () => {
+    const source = readFileSync('AlloFlowANTI.txt', 'utf8');
+    const identity = new Function('window', source.slice(source.indexOf('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY'),
+      source.indexOf('// END ALLO_ARTIFACT_INSTANCE_IDENTITY')) + '\nreturn window.AlloArtifactIdentity;')({ crypto });
+    const original = window.AlloArtifactIdentity;
+    const warn = window.warnLog;
+    try {
+      window.AlloArtifactIdentity = identity;
+      window.warnLog = vi.fn();
+      const history = identity.normalizeArtifactInstanceIds(['Leaves', 'Roots'].map(title => ({
+        ...STUDENT.history[0], title, id: 'shared'
+      })));
+      const keys = history.map(identity.getArtifactResponseId);
+      const responses = { [keys[0]]: { 0: 'first answer marker' }, [keys[1]]: { 0: 'other answer marker' } };
+      const deps = {
+        history, getArtifactResponseId: identity.getArtifactResponseId, studentResponses: responses, studentNickname: 'Blue Fox',
+        studentProjectSettings: {}, sourceTopic: 'Plants', generatedContent: history[1], alloStableAssignmentId: () => 'plants',
+        t: key => key, pasteEvents: [], adventureState: { level: 1 }, globalPoints: 0, gameCompletions: {},
+        _alloCheckpointRecordsRef: { current: [] }, _alloLedgerRef: { current: null }, downloadSubmissionBackup: vi.fn(),
+        addToast: vi.fn(), setIsSaveActionPulsing: vi.fn(), activeSessionCode: null,
+      };
+      const host = createHostHandlers(deps);
+      deps.sanitizeSubmissionData = host.sanitizeSubmissionData;
+      await host.handleSubmitAssignment('Blue Fox', {});
+      const payload = deps.downloadSubmissionBackup.mock.calls[0][0];
+      expect(payload.answers).toEqual(payload.responses);
+      expect(payload.content.map(row => row.id)).toEqual(keys);
+      expect(history.map(row => row.id)).toEqual(['shared', 'shared']);
+      const project = {
+        id: 'same-file-id', mode: 'student', studentNickname: 'Green Fox', history: [...history].reverse(), responses,
+        probeHistory: { 'Green Fox': [{ wcpm: 94 }], 'Other Learner': [{ wcpm: 12 }] },
+        interventionLogs: { 'Green Fox': [{ goal: 'phonics' }], 'Other Learner': [{ goal: 'writing' }] },
+        externalCBMScores: { 'Green Fox': [{ score: 80 }], 'Other Learner': [{ score: 20 }] },
+        surveyResponses: {
+          'student_Green Fox': [{ respondent: 'Green Fox', type: 'student', ease: 3 }],
+          'student_Other Learner': [{ respondent: 'Other Learner', type: 'student', ease: 4 }],
+        },
+        fidelityLog: [{ student: 'Green Fox' }, { student: 'Other Learner' }], sessionCounter: 55,
+      };
+      const legacy = { ...project, history: history.map(({ type, id, title, data }) => ({ type, id, title, data })),
+        responses: { shared: { 0: 'only legacy answer' } } };
+      const props = { onClose: vi.fn(), addToast: vi.fn(), setDashboardView: vi.fn(), setSelectedStudentId: vi.fn(), setDashboardData: vi.fn() };
+      const list = mountEl(React.createElement(TeacherDashboard, { ...props, dashboardData: [], dashboardView: 'list' }));
+      const input = list.querySelector('[data-help-key="dashboard_drop_zone_input"]');
+      const files = [project, payload, legacy, { mode: 'teacher', history: [] }].map((data, i) =>
+        new File([JSON.stringify(data)], 'copy-' + i + '.json', { type: 'application/json' }));
+      Object.defineProperty(input, 'files', { value: files });
+      await act(async () => {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await vi.waitFor(() => expect(props.addToast).toHaveBeenCalled());
+      });
+      expect(props.setDashboardData).toHaveBeenCalledTimes(1);
+      const students = props.setDashboardData.mock.calls[0][0]([]);
+      expect(students.map(s => s.studentNickname)).toEqual(['Green Fox', 'Blue Fox', 'Green Fox']);
+      expect.soft(JSON.stringify(students).includes('Other Learner')).toBe(false);
+      expect.soft(students[0].sessionCounter).toBeUndefined();
+      expect.soft(students[0].probeHistory).toEqual({ 'Green Fox': [{ wcpm: 94 }] });
+      expect.soft(students[0].surveyResponses).toEqual(project.surveyResponses['student_Green Fox']);
+      expect(new Set(students.map(s => s.id)).size).toBe(3);
+      expect(students[0].history.map(row => row.id)).toEqual([...keys].reverse());
+      expect(students[1].history.map(row => row.id)).toEqual(keys);
+      const { blobs } = captureHtmlDownloads();
+      for (const student of students) {
+        const detail = mountEl(React.createElement(TeacherDashboard, { ...props, dashboardData: students,
+          selectedStudentId: student.id, dashboardView: 'detail' }));
+        if (student === students[0]) {
+          expect.soft(detail.textContent).toContain('research.intervention_logs');
+          expect.soft(detail.textContent).toContain('research.survey_responses');
+        }
+        const buttons = detail.querySelectorAll('[data-testid="teacher-sentence-frames-export-portfolio"]');
+        expect(buttons).toHaveLength(2);
+        buttons.forEach(button => act(() => button.click()));
+      }
+      expect(blobs).toHaveLength(6);
+      ['other', 'first', 'first', 'other'].forEach((which, i) => {
+        expect(blobs[i].content).toContain(which + ' answer marker');
+        expect(blobs[i].content).not.toContain((which === 'other' ? 'first' : 'other') + ' answer marker');
+      });
+      expect(blobs[4].content).toContain('only legacy answer');
+      expect(blobs[5].content).not.toContain('only legacy answer');
+    } finally {
+      if (original === undefined) delete window.AlloArtifactIdentity;
+      else window.AlloArtifactIdentity = original;
+      if (warn === undefined) delete window.warnLog;
+      else window.warnLog = warn;
+    }
+  });
+
+  it('imports a saved student HTML file alongside JSON and rejects damaged files and teacher backups', async () => {
+    const priorEnvelope = window.AlloModules.LessonFileEnvelope;
+    const saved = { mode: 'student', studentFileId: 'student-work-1', studentNickname: 'Maple', history: [STUDENT.history[0]], responses: STUDENT.responses };
+    const envelope = new Function('globalThis', 'module', readFileSync('lesson_file_envelope_module.js', 'utf8') + '\nreturn module.exports;')({}, { exports: {} });
+    const html = envelope.build(saved, { kind: 'student' });
+    const files = [
+      new File([html], 'student.html'),
+      new File([JSON.stringify({ ...saved, studentNickname: 'River' })], 'older.json'),
+      new File([html.replace('Maple', 'Mango')], 'damaged.htm'),
+      new File([envelope.build(saved, { kind: 'backup' })], 'backup.html'),
+      new File([envelope.build({ ...saved, mode: 'teacher' }, { kind: 'student' })], 'teacher.html'),
+      new File(['<p>Printable homework</p>'], 'worksheet.html'),
+      new File([JSON.stringify({ ...saved, responses: 'damaged responses' })], 'damaged.json'),
+      new File([JSON.stringify({ mode: 'teacher', kind: 'alloflow-student-submission', content: [] })], 'teacher.json'),
+    ];
+    const load = vi.fn(async name => {
+      if (name === 'LessonFileEnvelope') window.AlloModules.LessonFileEnvelope = envelope;
+    });
+    try {
+      delete window.AlloModules.LessonFileEnvelope;
+      vi.stubGlobal('__alloEnsureLazyModule', load);
+      const props = { onClose: vi.fn(), addToast: vi.fn(), setDashboardView: vi.fn(), setSelectedStudentId: vi.fn(), setDashboardData: vi.fn() };
+      const list = mountEl(React.createElement(TeacherDashboard, { ...props, dashboardData: [], dashboardView: 'list' }));
+      const input = list.querySelector('[data-help-key="dashboard_drop_zone_input"]');
+      Object.defineProperty(input, 'files', { value: files });
+      await act(async () => {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await vi.waitFor(() => expect(props.addToast).toHaveBeenCalled());
+      });
+      expect(props.setDashboardData).toHaveBeenCalledTimes(1);
+      const students = props.setDashboardData.mock.calls[0][0]([]);
+      expect(students.map(s => s.studentNickname)).toEqual(['Maple', 'River']);
+      expect(props.addToast).toHaveBeenCalledWith(expect.stringContaining('2 of 8'), 'warning');
+      expect(props.addToast).not.toHaveBeenCalledWith(expect.anything(), 'success');
+      expect(students[0].studentFileId).toBe('student-work-1');
+      expect(students[0].responses['sf-1']).toEqual(STUDENT.responses['sf-1']);
+      expect(load).toHaveBeenCalledTimes(1);
+      const populated = mountEl(React.createElement(TeacherDashboard, { ...props, dashboardData: students, dashboardView: 'list' }));
+      for (const picker of [input, populated.querySelector('[data-help-key="dashboard_add_file_btn_input"]')]) {
+        expect(picker.accept).toBe('.json,.html,.htm');
+        expect(picker.getAttribute('aria-label')).toContain('.html');
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      if (priorEnvelope === undefined) delete window.AlloModules.LessonFileEnvelope;
+      else window.AlloModules.LessonFileEnvelope = priorEnvelope;
+    }
+  });
+
+  it('keeps file order across batches when a read aborts or throws and includes over-limit files in the warning', async () => {
+    let peak = 0, active = 0;
+    const files = Array.from({ length: 253 }, (_, index) => ({ index, name: 'input-' + index + '.json', size: 150 }));
+    const calls = [];
+    try {
+      vi.stubGlobal('FileReader', class {
+        readAsText({ index }) {
+          calls.push(index);
+          if (index === 1) throw new Error('Missing file');
+          peak = Math.max(peak, ++active);
+          queueMicrotask(() => {
+            active--;
+            if (index === 5) this.onabort();
+            else this.onload({ target: { result: JSON.stringify({ mode: 'student', history: [], studentNickname: 'Learner ' + index }) } });
+          });
+        }
+      });
+      const addToast = vi.fn(), setDashboardData = vi.fn();
+      const list = mountEl(React.createElement(TeacherDashboard, { onClose: vi.fn(), addToast, setDashboardData, dashboardData: [] }));
+      const input = list.querySelector('[data-help-key="dashboard_drop_zone_input"]');
+      Object.defineProperty(input, 'files', { value: files });
+      await act(async () => {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await vi.waitFor(() => expect(addToast).toHaveBeenCalled());
+      });
+      expect(calls).toHaveLength(250);
+      expect(peak).toBeLessThanOrEqual(8);
+      expect(addToast).toHaveBeenCalledWith(expect.stringContaining('248 of 253'), 'warning');
+      const rows = setDashboardData.mock.calls[0][0]([]);
+      expect(rows).toHaveLength(248);
+      expect(rows.slice(0, 8).map(x => x.studentNickname)).toEqual([0, 2, 3, 4, 6, 7, 8, 9].map(i => 'Learner ' + i));
+      expect(rows.at(-1).studentNickname).toBe('Learner 249');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  describe('saving dashboard notes and teacher grades on this device', () => {
+    const notes = 'allo_teacher_comments';
+    const grades = 'allo_teacher_adv_overrides_v1';
+    const thread = '[data-help-key="dashboard_teacher_comment_thread"]';
+    const key = STUDENT.id + ':sf-1';
+    const open = (addToast = vi.fn()) => mountEl(React.createElement(TeacherDashboard, {
+      onClose: vi.fn(), dashboardData: [{ ...STUDENT, history: STUDENT.history.slice(0, 1) }],
+      selectedStudentId: STUDENT.id, dashboardView: 'detail', addToast,
+    }));
+    const click = button => act(() => button.click());
+    const write = (input, text) => act(() => {
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, text);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const add = (el, text) => {
+      const start = el.querySelector('[data-help-key="dashboard_teacher_comment_add"]');
+      if (start) click(start);
+      const input = el.querySelector(thread + ' textarea');
+      write(input, text);
+      const event = new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, cancelable: true, bubbles: true });
+      act(() => { input.dispatchEvent(event); });
+      expect(event.defaultPrevented).toBe(true);
+    };
+    const grade = (el, text) => {
+      click(el.querySelector('[data-testid="teacher-sentence-frames-override-toggle"]'));
+      const form = el.querySelector('[data-testid="teacher-sentence-frames-override-form"]');
+      write(form.querySelector('input'), text);
+      click(form.querySelector('[type="submit"]'));
+    };
+    const read = store => new Map(JSON.parse(localStorage.getItem(store) || '[]'));
+    let saved;
+    beforeEach(() => {
+      saved = [notes, grades].map(k => [k, localStorage.getItem(k)]);
+      for (const [k] of saved) localStorage.removeItem(k);
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      for (const [k, raw] of saved) {
+        if (raw == null) localStorage.removeItem(k);
+        else localStorage.setItem(k, raw);
+      }
+    });
+
+    it('preserves other open dashboards’ notes and grades instead of replacing their changes', () => {
+      const one = open(), two = open();
+      add(one, 'first note');
+      add(two, 'second note');
+      expect(read(notes).get(key).map(c => c.text)).toEqual(['first note', 'second note']);
+      click(one.querySelector(thread + ' li button'));
+      expect(read(notes).get(key).map(c => c.text)).toEqual(['second note']);
+      localStorage.setItem(grades, JSON.stringify([['another-student:sf-1', { score: '90' }]]));
+      grade(two, '0');
+      expect(read(grades).get('another-student:sf-1')).toEqual({ score: '90' });
+      expect(read(grades).get(key).score).toBe('0');
+    });
+
+    it('keeps failed edits available, warns and retries each write without duplicating notes', () => {
+      const toast = vi.fn();
+      const el = open(toast);
+      const set = Storage.prototype.setItem;
+      const blocked = new Set([notes, grades]);
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (name, value) {
+        if (blocked.has(name)) throw new DOMException('full', 'QuotaExceededError');
+        return set.call(this, name, value);
+      });
+      add(el, 'recover this note');
+      grade(el, '83%');
+      expect(el.textContent).toContain('recover this note');
+      expect(el.textContent).toContain('83%');
+      expect.soft(toast.mock.calls.filter(([, kind]) => kind === 'success')).toHaveLength(0);
+      const alert = () => el.querySelector('[data-testid="teacher-review-storage-alert"]');
+      expect(alert()?.getAttribute('role')).toBe('alert');
+      expect(read(notes).size).toBe(0);
+      expect(read(grades).size).toBe(0);
+      blocked.delete(notes);
+      click(alert().querySelector('button'));
+      expect(read(notes).get(key)).toHaveLength(1);
+      expect(alert()).toBeTruthy();
+      blocked.clear();
+      click(alert().querySelector('button'));
+      expect(alert()).toBeNull();
+      expect(read(notes).get(key)).toHaveLength(1);
+      expect(read(grades).get(key).score).toBe('83%');
+      const restored = open();
+      expect(restored.textContent).toContain('recover this note');
+      expect(restored.textContent).toContain('83%');
+    });
+
+    it('leaves unreadable saved data untouched and can merge edits once it is readable again', () => {
+      const damaged = '[["bad"';
+      const old = JSON.stringify([[key, [{ id: 'a', text: 'previous note', timestamp: STUDENT.timestamp }]]]);
+      localStorage.setItem(notes, damaged);
+      const el = open();
+      expect(localStorage.getItem(notes)).toBe(damaged);
+      add(el, 'pending note');
+      expect(localStorage.getItem(notes)).toBe(damaged);
+      localStorage.setItem(notes, old);
+      click(el.querySelector('[data-testid="teacher-review-storage-alert"] button'));
+      expect(read(notes).get(key).map(c => c.text)).toEqual(['previous note', 'pending note']);
+    });
+  });
+
+  it('keeps pending private notes with their submission when teachers navigate a shared assignment', () => {
+    const key = 'allo_teacher_comments';
+    const old = localStorage.getItem(key);
+    const roster = ['Otter', 'Heron'].map(name => ({
+      ...STUDENT, studentNickname: name, id: 'upload-' + name, studentFileId: 'student-' + name,
+      history: STUDENT.history.slice(0, 2),
+    }));
+    function Classroom() {
+      const [selectedStudentId, setSelectedStudentId] = React.useState(roster[0].id);
+      return React.createElement(TeacherDashboard, {
+        onClose: vi.fn(), dashboardData: roster, setDashboardData: vi.fn(), addToast: vi.fn(),
+        selectedStudentId, setSelectedStudentId, dashboardView: 'detail', generateResourceHTML: () => '',
+      });
+    }
+    try {
+      localStorage.removeItem(key);
+      const el = mountEl(React.createElement(Classroom));
+      const click = button => act(() => button.click());
+      const go = direction => click(el.querySelector('[data-testid="teacher-detail-' + direction + '-student"]'));
+      const add = () => click(el.querySelector('[data-help-key="dashboard_teacher_comment_add"]'));
+      const editors = () => [...el.querySelectorAll('[data-help-key="dashboard_teacher_comment_thread"] textarea')];
+      const type = (i, value) => act(() => {
+        const input = editors()[i];
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, value);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      const save = i => click(editors()[i].closest('form').querySelector('[type="submit"]'));
+      add();
+      type(0, 'Otter writing draft');
+      add();
+      type(1, 'Otter math draft');
+      go('next');
+      expect([...el.querySelectorAll('h2')].some(h => h.textContent.includes('Heron'))).toBe(true);
+      expect(editors().map(e => e.value)).toEqual([]);
+      add();
+      type(0, 'Heron writing note');
+      save(0);
+      expect(JSON.parse(localStorage.getItem(key))).toMatchObject([
+        ['sf:student-Heron:sf-1', [{ text: 'Heron writing note' }]],
+      ]);
+      go('prev');
+      expect(editors().map(e => e.value)).toEqual(['Otter writing draft', 'Otter math draft']);
+      expect(el.textContent).not.toContain('Heron writing note');
+      save(1);
+      click(editors()[0].closest('form').querySelector('[type="button"]'));
+      go('next');
+      expect(editors().map(e => e.value)).toEqual(['']);
+      expect(el.textContent).toContain('Heron writing note');
+      go('prev');
+      expect(editors().map(e => e.value)).toEqual(['']);
+      expect(el.textContent).toContain('Otter math draft');
+      expect(localStorage.getItem(key)).not.toContain('Otter writing draft');
+      expect(new Map(JSON.parse(localStorage.getItem(key))).get('sf:student-Otter:math-1')[0].text).toBe('Otter math draft');
+    } finally {
+      if (old == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, old);
+    }
+  });
+
   it('renders all 4 new Teacher Dashboard review cards in Student Detail and supports overrides + exports', () => {
     const container = mountEl(
       React.createElement(TeacherDashboard, {
@@ -600,6 +978,31 @@ describe('Wave 4D: Teacher Dashboard Review Cards & Additive CSV Columns', () =>
     blobs.forEach((b) => expect(b.content).toContain("default-src 'none'"));
   });
 
+  it('shows numeric teacher scores, including zero, from saved overrides on review cards and downloads', () => {
+    const key = 'allo_teacher_adv_overrides_v1';
+    const old = localStorage.getItem(key);
+    try {
+      localStorage.setItem(key, JSON.stringify(STUDENT.history.slice(0, 2).map((item, i) => [STUDENT.id + ':' + item.id, { score: i * 90 }])));
+      const el = mountEl(React.createElement(TeacherDashboard, {
+        dashboardData: [STUDENT], selectedStudentId: STUDENT.id, dashboardView: 'detail',
+        onClose: vi.fn(), setDashboardData: vi.fn(), setSelectedStudentId: vi.fn(), setDashboardView: vi.fn(), addToast: vi.fn(),
+      }));
+      const { blobs } = captureHtmlDownloads();
+      for (const [prefix, value] of [['sentence-frames', '0'], ['math', '90']]) {
+        const find = part => el.querySelector('[data-testid="teacher-' + prefix + '-' + part + '"]');
+        expect(find('override-banner')?.textContent).toContain(value);
+        act(() => find('export-portfolio').click());
+        act(() => find('override-toggle').click());
+        expect(find('override-form').querySelector('input').value).toBe(value);
+        act(() => find('override-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+      }
+      expect(blobs[0].content).toContain('Final Grade:</strong> 0');
+    } finally {
+      if (old == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, old);
+    }
+  });
+
   it('persists teacher grade overrides via SentenceFramesReviewCard, MathWorkReviewCard, ConceptSortReviewCard, and TimelineReviewCard', () => {
     const onSave = vi.fn();
     const cards = [
@@ -628,6 +1031,26 @@ describe('Wave 4D: Teacher Dashboard Review Cards & Additive CSV Columns', () =>
       act(() => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
     });
     expect(onSave).toHaveBeenCalledTimes(4);
+  });
+
+  it('distinguishes an unattempted quiz from 0% in dashboard exports and preserves zero points', () => {
+    const copy = 'colors::artifact:artifact-second-row';
+    const history = ['colors', copy].map(id => ({ id, type: 'quiz', data: { questions: [
+      { question: 'Which color?', type: 'mcq', options: ['Blue', 'Red'], correctAnswer: 'Blue' },
+    ] } }));
+    const right = { assessmentSubmitted: { answered: 1, items: [{ answered: true, answer: { optionIdx: 0, optionText: 'Blue' } }] } };
+    const dashboardData = [{ [copy]: right }, { colors: { 0: 1 } }, {}, { colors: { 0: 1 }, [copy]: right }]
+      .map((responses, id) => ({ id: 'row-' + id, studentNickname: 'Test ' + id, timestamp: STUDENT.timestamp, history, responses, stats: { totalXP: 0 } }));
+    const list = mountEl(React.createElement(TeacherDashboard, {
+      dashboardData, dashboardView: 'list', onClose: vi.fn(), addToast: vi.fn(), setDashboardData: vi.fn(),
+      setSelectedStudentId: vi.fn(), setDashboardView: vi.fn(),
+    }));
+    const { blobs } = captureHtmlDownloads();
+    act(() => list.querySelector('[data-help-key="dashboard_export_csv_btn"]').click());
+    const rows = blobs.at(-1).content.split(/\r?\n/).slice(1).map(line =>
+      [...line.matchAll(/"((?:[^"]|"")*)"/g)].map(match => match[1]));
+    expect(rows.map(row => row[3])).toEqual(['100%', '0%', 'N/A', '50%']);
+    expect(rows.map(row => row[4])).toEqual(['0', '0', '0', '0']);
   });
 
   it('exports additive Math Avg Score, Math Problems Checked, and Writing Supports Completion columns in Teacher Dashboard CSV', () => {

@@ -590,6 +590,20 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .btn-primary:not(:disabled):hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); }
 .btn-primary:disabled:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn-small { min-height: 2.75rem; padding: 0.35rem 0.9rem; font-size: 0.9375rem; }
+.math-coach { margin-bottom: .95rem; }
+.math-review { padding:.85rem 0; border-bottom:1px solid var(--line); }
+.math-review summary { font-weight:650; cursor:pointer; }
+.math-review summary:focus-visible { outline:3px solid var(--accent); outline-offset:.2rem; }
+.math-review[open] summary, .math-review .hint { margin-bottom:.7rem; }
+.math-coach .actions { margin: .5rem 0 .85rem; }
+.math-coach .btn[aria-pressed="true"], .math-coach .btn[aria-pressed="true"]:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+@media (forced-colors: active) { .math-coach .btn[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -5px; } }
+.math-coach [role="status"] { padding: .8rem 1rem; margin-bottom: .85rem; background: var(--surface); color: var(--ink); border-left: .25rem solid var(--accent); }
+[data-learner-chip][aria-pressed="mixed"] { border-style: double; border-width: 4px; color: var(--accent-dark); background: var(--accent-soft); }
+.math-retry { color: var(--text); background: var(--surface); width: min(48rem, 94%); margin: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(1rem, 4vw, 2rem); }
+.math-retry::backdrop { background: var(--bg); }
+.math-retry h2 { font-size: clamp(1.5rem, 4vw, 2.25rem); margin: 1rem 0; }
+.math-retry svg { display: block; max-width: 100%; max-height: 45vh; margin: 1rem auto; }
 .btn-text { border-color: transparent; background: none; padding-left: 0.25rem; padding-right: 0.25rem; color: var(--accent); text-decoration: underline; text-underline-offset: 0.18em; }
 .btn-text:not(:disabled):hover { border-color: transparent; color: var(--accent-dark); }
 

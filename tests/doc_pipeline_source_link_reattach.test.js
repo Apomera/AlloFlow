@@ -35,6 +35,30 @@ const JAWS = { text: 'Freedom Scientific download page for Jaws', url: 'https://
 const NVDA = { text: 'NVDA on-line user guide', url: 'https://www.nvaccess.org/files/nvda/documentation/userGuide.html' };
 
 describe('source hyperlinks are re-attached, never invented', () => {
+  it('does not guess which same-named action to attach, even if one is already present', () => {
+    const links = ['Morning', 'Evening'].map(path => ({ text: 'Application form', url: 'https://example.edu/' + path }));
+    for (const prefix of ['', '<a href="https://example.edu/Evening">Application form</a>']) {
+      const html = prefix + '<p>Application form</p><p>Application form</p>';
+      expect(reattach(html, links)).toEqual({ count: 0, html });
+    }
+    expect(reattach('<p>Application form</p>', links.slice(1)).html).toContain('href="https://example.edu/Evening"');
+  });
+
+  it('spends the source occurrence only on ordinary readable prose', () => {
+    const hidden = ['hidden', 'inert', 'role="button"', 'style="display: none !important"', 'style="color:navy; visibility:HIDDEN;"',
+      'style="opacity:0"', 'data-source-preserved-block="true"'].map(attr => '<section ' + attr + '><em>' + NVDA.text + '</em></section>').join('');
+    const protectedText = ['code', 'pre', 'template', 'label', 'summary', 'button'].map(tag => '<' + tag + '>' + NVDA.text + '</' + tag + '>').join('');
+    const r = reattach(hidden + protectedText + '<p>' + NVDA.text + '</p>', [NVDA]);
+    expect(r).toEqual({ html: hidden + protectedText + '<p><a href="' + NVDA.url + '">' + NVDA.text + '</a></p>', count: 1 });
+  });
+
+  it('distinguishes a directory from the adjacent file, and counts unquoted working links', () => {
+    const directory = { text: 'Full directory', url: 'https://example.edu/Read/' };
+    const html = '<a href=https://example.edu/Read>Summary</a><p>Full directory</p>';
+    expect(reattach(html, [directory]).count).toBe(1);
+    expect(reattach(html.replace('Read>', 'Read/>'), [directory]).count).toBe(0);
+  });
+
   it('wraps anchor text that arrived as plain words', () => {
     const html = '<ul><li>Freedom Scientific download page for Jaws</li></ul>';
     const r = reattach(html, [JAWS]);

@@ -18,6 +18,7 @@
 <script src="packets_family_note.js" defer></script>
 <script src="packets_teach_studio_core.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
+<script src="packets_math_instruction.js" defer></script>
 <script src="packets_place_value_teach_studio.js" defer></script>
 </head>
 <body>
@@ -120,6 +121,7 @@
   <div class="wrap wrap-narrow">
     <h1 class="pv-hide-board">Teach Place Value &amp; Regrouping</h1>
     <p class="lead pv-hide-board">Explicit visual routine that builds true base-10 understanding: <strong>Decompose &amp; check regrouping (I do)</strong> &rarr; <strong>Model Base-10 blocks &amp; 10-for-1 trades on screen (We do)</strong> &rarr; <strong>Solve on boards &amp; explain (You do)</strong>.</p>
+    <p class="hint pv-hide-board"><a href="packets-math-routines.html#routine=bridge-ten">Practice subtracting through ten on a number line</a></p>
 
     <section class="strand" id="pv-setup" aria-labelledby="pv-setup-title">
       <h2 id="pv-setup-title">1. Choose place-value &amp; regrouping problems</h2>
@@ -243,24 +245,27 @@
           <progress id="pv-wait-bar" class="pv-wait-bar" value="0" max="5000"></progress>
         </div>
 
-        <div id="pv-group-marks" class="pv-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+        <p id="pv-help-note" class="small" hidden></p>
+        <div id="pv-group-marks" class="pv-group-grid" role="group" aria-label="Per-student marks for Got it, Not yet or With help" hidden></div>
 
         <div class="pv-controls">
           <button type="button" class="btn" id="pv-toggle-trade" hidden>Show 10-for-1 trade (V)</button>
           <button type="button" class="btn btn-primary" id="pv-next-phase">Model with Base-10 chart (Space)</button>
           <button type="button" class="btn" id="pv-reveal" hidden>Reveal answer &amp; trade proof (R)</button>
           <button type="button" class="btn btn-primary" id="pv-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="pv-prompted" hidden>Correct with help</button>
           <button type="button" class="btn" id="pv-not-yet" hidden>Not yet (N)</button>
           <button type="button" class="btn btn-primary" id="pv-save-group-turn" hidden>Record group marks</button>
         </div>
 
         <div id="pv-correction" class="pv-correction" hidden>
+          <div id="pv-coach" class="math-coach"></div>
           <p><strong>Fix a regrouping error right away (4 steps):</strong></p>
           <ol>
             <li><strong>Start in the ones place:</strong> Compare or add the ones blocks first before touching tens.</li>
             <li><strong>Show the 10-for-1 trade:</strong> <span id="pv-fix-trade"></span></li>
             <li><strong>Check every place value together:</strong> <strong id="pv-fix-equation"></strong>.</li>
-            <li><strong>Come back later:</strong> Scheduled automatically after 2 problems.</li>
+            <li id="pv-return-plan">Revisit the problem without help.</li>
           </ol>
           <div class="pv-controls">
             <button type="button" class="btn btn-primary" id="pv-fix-continue">Continue (Space)</button>
@@ -281,8 +286,9 @@
       <h2 id="pv-done-title">Place-value lesson complete</h2>
       <p id="pv-done-lead" class="sheet-intro"></p>
       <div class="pv-summary-grid" id="pv-stats"></div>
+      <p class="hint" id="pv-evidence" role="status"></p>
       <div id="pv-still-box" class="pv-firmup-box" hidden>
-        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p><strong>Revisit without help in the next firm-up:</strong></p>
         <p id="pv-still-list"></p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="pv-reteach-missed">Re-teach missed problems now</button>
@@ -324,6 +330,7 @@
       <a class="btn" href="packets.html">Packets home</a>
     </p>
   </div>
+<noscript><p class="note">Turn on JavaScript to open this math lesson.</p></noscript>
 </main>
 
 <footer class="foot">

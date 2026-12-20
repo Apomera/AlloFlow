@@ -6,6 +6,41 @@ const THREE = require('../vendor/three-r128/three.min.js');
 const source = readFileSync('stem_lab/stem_tool_coasterlab.js', 'utf8');
 const block = source.slice(source.indexOf('function fittedOrbitRadius('), source.indexOf('/* @clab-camera-fit-end */'));
 const fit = new Function(block + '; return fittedOrbitRadius;')();
+describe('Coaster perspective fit for the swept path', () => {
+  const code = source.slice(source.indexOf('const lastCoasterFit = {}'), source.indexOf('let stationShot ='));
+  const makeFit = new Function('orbit', 'camera', 'orbitFrameBounds', 'track', 'M', 'orbitFramePaddingY',
+    code + '; return trackFitRadius;');
+  it.each([[-0.95, 0.42], [0, 1.55], [0, 0.08], [2.1, 0.8]])('centers asymmetric layouts at %j/%j after resize', (theta, phi) => {
+    const pos = [[420,4,-310], [435,46,-298], [500,8,-284], [508,31,-230], [448,10,-202], [437,8,-295]]
+      .map(p => new THREE.Vector3(...p));
+    const box = new THREE.Box3().setFromPoints(pos);
+    box.min.y = 0;
+    box.expandByScalar(3);
+    const orbit = { theta, phi, target: box.getCenter(new THREE.Vector3()) };
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 2600);
+    const fitTrack = makeFit(orbit, camera, box, { pos }, pos.length, 0.72);
+    let first;
+    for(const aspect of [0.33, 0.5, 1, 1.8, 4, 0.33]){
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+      const radius = fitTrack(), target = orbit.target.clone();
+      expect(fitTrack()).toBe(radius);
+      expect(orbit.target.equals(target)).toBe(true);
+      if(!first) first = { radius, target };
+      else if(aspect === 0.33) expect({ radius, target }).toEqual(first);
+      camera.position.set(target.x + radius*Math.cos(phi)*Math.sin(theta), target.y + radius*Math.sin(phi),
+        target.z + radius*Math.cos(phi)*Math.cos(theta));
+      camera.lookAt(target);
+      camera.updateMatrixWorld();
+      for(const p of pos) for(const y of [0, p.y]){
+        const projected = new THREE.Vector3(p.x, y, p.z).project(camera);
+        expect(Math.abs(projected.x)).toBeLessThan(0.85);
+        expect(Math.abs(projected.y)).toBeLessThan(0.72);
+        expect(Math.abs(projected.z)).toBeLessThan(1);
+      }
+    }
+  });
+});
 const bounds = { min: { x: -260, y: -3, z: -260 }, max: { x: 263, y: 48, z: 263 } };
 describe('Coaster perspective camera framing', () => {
   for(const aspect of [0.33, 0.5, 1, 1.8, 4]){

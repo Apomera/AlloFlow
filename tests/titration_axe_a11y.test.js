@@ -16,7 +16,7 @@
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
-import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { extractReactSsrStyles, loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
 const require = createRequire(import.meta.url);
 let axe;
@@ -49,8 +49,23 @@ const DISABLED = {
   'heading-order': { enabled: false },
 };
 
+// React serializes quotes and child selectors as HTML entities. Decode each
+// style once so jsdom sees the same selectors and grid areas as the client.
+function mountState(state) {
+  const { html, cssSheets } = extractReactSsrStyles(renderTool('titrationLab', { titrationLab: state }));
+  host.innerHTML = html;
+  for (const css of cssSheets) {
+    const style = document.createElement('style');
+    style.textContent = css;
+    host.appendChild(style);
+  }
+  if (state.safetyStation) {
+    expect(host.querySelector('#titration-safety-station-' + state.safetyStation)).toBeTruthy();
+  }
+}
+
 async function auditState(state) {
-  host.innerHTML = renderTool('titrationLab', { titrationLab: state });
+  mountState(state);
   const results = await axe.run(host, { rules: DISABLED, resultTypes: ['violations'] });
   return results.violations.map((v) => ({
     id: v.id,
@@ -69,8 +84,15 @@ function report(violations) {
 
 // Every surface a student can actually reach, including the ones added most recently
 // (the graded run, its 3D station, the trials table, the glassware bench).
+const gear = { safetyChecks: { goggles: true, gloves: true, coat: true, shoes: true } };
+const scan = { ...gear, labMapFound: { eyewash: true, extinguisher: true, sds: true } };
+const drill = { ...scan, presetId: 'sa_sb', chemsReviewed: { HCl: true, NaOH: true }, safetyStation: 4 };
 const SURFACES = [
   ['safety walkthrough gate', { safetyChecked: false }],
+  ['safety walkthrough — locate equipment', { ...gear, safetyStation: 2 }],
+  ['safety walkthrough — review hazards', { ...scan, safetyStation: 3 }],
+  ['safety walkthrough — begin drill', drill],
+  ['safety walkthrough — feedback and entry', { ...drill, drillAnswer: 'rinse', drillResult: 'correct' }],
   ['titrate — strong/strong', { safetyChecked: true, labTab: 'titrate', presetId: 'sa_sb', volumeAdded: 12 }],
   ['titrate — redox potentiometry', { safetyChecked: true, labTab: 'titrate', presetId: 'redox_kmno4', volumeAdded: 5 }],
   ['challenge — graded, fresh', { safetyChecked: true, labTab: 'challenge', chMode: 'graded', gRun: 1 }],
@@ -109,12 +131,10 @@ describe('titrationLab — axe audit of every reachable surface', () => {
 
 describe('titrationLab — checks axe cannot make for us', () => {
   it('the run log and trials tables mark up their headers', async () => {
-    host.innerHTML = renderTool('titrationLab', {
-      titrationLab: {
-        safetyChecked: true, labTab: 'challenge', chMode: 'graded', gRun: 1,
-        gTrials: [{ vb: 21.25, eyeCm: 0, recorded: 21.25 }],
-        gLog: [{ run: 1, name: 'Household vinegar', band: 'good', volErrMl: -0.1, concErrPct: -0.5, seconds: 42 }],
-      },
+    mountState({
+      safetyChecked: true, labTab: 'challenge', chMode: 'graded', gRun: 1,
+      gTrials: [{ vb: 21.25, eyeCm: 0, recorded: 21.25 }],
+      gLog: [{ run: 1, name: 'Household vinegar', band: 'good', volErrMl: -0.1, concErrPct: -0.5, seconds: 42 }],
     });
     const tables = host.querySelectorAll('table');
     expect(tables.length).toBeGreaterThan(0);
@@ -127,7 +147,7 @@ describe('titrationLab — checks axe cannot make for us', () => {
   // else. axe covers most of these, but the 3D containers are custom enough to pin.
   it('every focusable element has an accessible name', async () => {
     for (const [name, state] of SURFACES) {
-      host.innerHTML = renderTool('titrationLab', { titrationLab: state });
+      mountState(state);
       const focusables = host.querySelectorAll(
         'button, [tabindex="0"], input, select, textarea, a[href]');
       for (const el of focusables) {
@@ -152,7 +172,7 @@ describe('titrationLab — checks axe cannot make for us', () => {
 
   it('no id is emitted twice on any surface', async () => {
     for (const [name, state] of SURFACES) {
-      host.innerHTML = renderTool('titrationLab', { titrationLab: state });
+      mountState(state);
       const ids = [...host.querySelectorAll('[id]')].map((e) => e.id);
       const dupes = ids.filter((v, i) => ids.indexOf(v) !== i);
       expect(dupes, `${name}: duplicate ids ${dupes.join(', ')}`).toEqual([]);

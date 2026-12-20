@@ -66,6 +66,15 @@
     "pill_coils": "Seams",
     "a11y_studio_presets": "Quick studio presets",
     "presets_label": "Starter studies:",
-    "pill_maturity_v2": "Typical maturity"
+    "pill_maturity_v2": "Typical maturity",
+    "study_ring": "Ring",
+    "study_wall": "Wall",
+    "study_gauge": "Inspect wall thickness by ring",
+    "study_cut": "Cutaway",
+    "study_whole": "3D vessel",
+    "study_views": "Vessel views",
+    "study_shape": "Shape clay",
+    "study_tools": "How to shape and read the clay",
+    "study_presets": "Starter studies and readings"
   }
 }

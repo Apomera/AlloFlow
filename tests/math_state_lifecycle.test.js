@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readHostSource } from './helpers/host_source.js';
+import { readHostSource, sliceBetween } from './helpers/host_source.js';
 
 const hostPaths = [
   'AlloFlowANTI.txt',
@@ -96,11 +96,9 @@ describe('math resource state lifecycle', () => {
 
   it('prunes deleted resources and clears all math state with the workspace', () => {
     for (const [path, host] of readHosts()) {
-      const deleteStart = host.indexOf('const handleDeleteHistoryItem');
-      const deleteBlock = host.slice(deleteStart, deleteStart + 2600);
+      const deleteBlock = sliceBetween(host, 'const handleDeleteHistoryItem =', 'const handleStartEdit =');
       const clearStart = host.indexOf('const handleClearHistory');
       const clearBlock = host.slice(clearStart, clearStart + 900);
-      expect(deleteStart, path).toBeGreaterThan(-1);
       expect(deleteBlock, path).toContain('itemRef = null');
       expect(deleteBlock, path).toContain('getMathResourceStateKey(deletedArtifact)');
       expect(deleteBlock, path).toContain('clearMathResourceState(mathStateResourceId, deletingActiveResource, getMathStoredProblemKeys(deletedArtifact))');
@@ -132,8 +130,7 @@ describe('math resource state lifecycle', () => {
     const panelSource = readFileSync('view_history_panel_source.jsx', 'utf8');
     expect(panelSource).toContain('handleDeleteHistoryItem(e, itemPublicId, item)');
     for (const [path, host] of readHosts()) {
-      const deleteStart = host.indexOf('const handleDeleteHistoryItem');
-      const deleteBlock = host.slice(deleteStart, deleteStart + 3600);
+      const deleteBlock = sliceBetween(host, 'const handleDeleteHistoryItem =', 'const handleStartEdit =');
       expect(deleteBlock, path).toContain('const requestedInstanceId = getArtifactInstanceId(itemRef)');
       expect(deleteBlock, path).toContain('findArtifactInstanceIndex(history, requestedInstanceId, safePublicId)');
       expect(deleteBlock, path).toContain('removeArtifactInstanceFromList(prev, requestedInstanceId, safePublicId)');

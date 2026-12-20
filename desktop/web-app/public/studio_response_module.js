@@ -514,7 +514,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
   function Boundary(props) {
     const React = window.React;
     if (!React || typeof React.createElement !== 'function' || !record(props)) return null;
-    const { View, generatedContent: resource, studentResponses, onResponseChange, studentWorkStatus, isTeacherMode, ...viewProps } = props;
+    const { View, generatedContent: resource, studentResponses, onResponseChange, studentWorkStatus, isTeacherMode, voiceEditorRef, ...viewProps } = props;
     if (!record(resource) || !View) return null;
     const [preview, setPreview] = React.useState(!!props.startInPreview);
     const [previewResponse, setPreviewResponse] = React.useState(null);
@@ -533,7 +533,7 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
     const tr = (key, fallback) => { const value = viewProps.t?.('studio_response.' + key); return value && value !== 'studio_response.' + key ? value : fallback; };
     const handleNoteUpdate = React.useCallback((key, change) => {
       const state = current.current;
-      if (state.identity !== identity) return;
+      if (!mounted.current || state.identity !== identity) return;
       const shown = project(state.resource, state.response);
       if (state.isTeacherMode && !state.preview) {
         if (typeof viewProps.handleNoteUpdate !== 'function') return;
@@ -566,6 +566,10 @@ ${SC} :focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2p
       else if (typeof state.onResponseChange === 'function') state.onResponseChange(state.resource.id, next);
     }, [viewProps.handleNoteUpdate, identity, scope]);
     const shown = project(resource, response);
+    // Dictation goes through the same response, preview and authoring rules as typing.
+    React.useImperativeHandle(voiceEditorRef, () => ({
+      resource, shown, handleNoteUpdate, learnerReadOnly: !!isTeacherMode && !preview
+    }));
     const download = () => {
       try {
         const file = new Blob([serializeBackup(resource, response)], { type: 'application/json;charset=utf-8' });

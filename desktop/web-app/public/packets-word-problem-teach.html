@@ -18,6 +18,7 @@
 <script src="packets_family_note.js" defer></script>
 <script src="packets_teach_studio_core.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
+<script src="packets_math_instruction.js" defer></script>
 <script src="packets_word_problem_teach_studio.js" defer></script>
 <script src="packets_di_audio_refresher.js" defer></script>
 </head>
@@ -121,6 +122,7 @@
   <div class="wrap wrap-narrow">
     <h1 class="wp-hide-board">Teach Math Word-Problem Schemas &amp; Bar Models</h1>
     <p class="lead wp-hide-board">Explicit Schema-Based Instruction for math word problems (no keyword guessing): <strong>Read &amp; Name Schema (I do)</strong> &rarr; <strong>Map the SVG Tape Diagram Together (We do)</strong> &rarr; <strong>Write Equation &amp; Solve (You do)</strong> with automatic delayed return after 2 problems.</p>
+    <p class="hint wp-hide-board"><a href="packets-math-routines.html#routine=combine-and-share">Teach two-step stories with extra information</a></p>
 
     <section class="strand" id="wp-setup" aria-labelledby="wp-setup-title">
       <h2 id="wp-setup-title">1. Choose a word-problem schema set</h2>
@@ -222,23 +224,27 @@
           <progress id="wp-wait-bar" class="wp-wait-bar" value="0" max="5000"></progress>
         </div>
 
-        <div id="wp-group-marks" class="wp-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+        <p id="wp-help-note" class="small" hidden></p>
+        <div id="wp-group-marks" class="wp-group-grid" role="group" aria-label="Per-student marks for Got it, Not yet or With help" hidden></div>
 
         <div class="wp-controls">
           <button type="button" class="btn btn-primary" id="wp-next-phase">Map the bar model together (Space)</button>
+          <button type="button" class="btn" id="wp-help-visual" hidden>Show visual hint</button>
           <button type="button" class="btn" id="wp-reveal" hidden>Reveal equation &amp; answer (R)</button>
           <button type="button" class="btn btn-primary" id="wp-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="wp-prompted" hidden>Correct with help</button>
           <button type="button" class="btn" id="wp-not-yet" hidden>Not yet (N)</button>
           <button type="button" class="btn btn-primary" id="wp-save-group-turn" hidden>Record group marks</button>
         </div>
 
         <div id="wp-correction" class="wp-correction" hidden>
+          <div id="wp-coach" class="math-coach"></div>
           <p><strong>Fix a schema miss right away (4 steps):</strong></p>
           <ol>
             <li><strong>Name the structure:</strong> <span id="wp-fix-schema"></span></li>
             <li><strong>Point to the bar model:</strong> Trace the known bars and the missing <code>?</code> bar together.</li>
             <li><strong>Match the equation:</strong> <strong id="wp-fix-eq"></strong> &rarr; <strong id="wp-fix-ans"></strong> (always include the unit label!).</li>
-            <li><strong>Come back later:</strong> Scheduled automatically after 2 problems.</li>
+            <li id="wp-return-plan">Revisit the problem without help.</li>
           </ol>
           <div class="wp-controls">
             <button type="button" class="btn btn-primary" id="wp-fix-continue">Continue (Space)</button>
@@ -259,8 +265,9 @@
       <h2 id="wp-done-title">Schema lesson complete</h2>
       <p id="wp-done-lead" class="sheet-intro"></p>
       <div class="wp-summary-grid" id="wp-stats"></div>
+      <p class="hint" id="wp-evidence" role="status"></p>
       <div id="wp-still-box" class="wp-firmup-box" hidden>
-        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p><strong>Revisit without help in the next firm-up:</strong></p>
         <p id="wp-still-list"></p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="wp-reteach-missed">Re-teach missed problems now</button>
@@ -302,6 +309,7 @@
       <a class="btn" href="packets.html">Packets home</a>
     </p>
   </div>
+<noscript><p class="note">Turn on JavaScript to open this math lesson.</p></noscript>
 </main>
 
 <footer class="foot">

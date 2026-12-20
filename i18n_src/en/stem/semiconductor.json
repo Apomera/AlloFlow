@@ -481,6 +481,19 @@
     "vis1129_amp_rail": "red = supply rail",
     "coach_opened_workspace": "Opened explore workspace",
     "subject_badge": "Engineering · Solid-State",
-    "header_explore_hint": "Change a control and watch the model respond."
+    "header_explore_hint": "Change a control and watch the model respond.",
+    "study_band_tip": "Vertical height represents electron energy (not distance). Gold marks Eg; amber plane shows the Fermi level.",
+    "study_diagram": "Diagram",
+    "study_band_views": "Band gap views",
+    "study_bands_3d": "3D bands",
+    "study_compare": "Compare",
+    "study_junction_tip": "Blue is P-type, red is N-type. Top ribbon shows the energy barrier lowering under forward bias and rising under reverse bias.",
+    "study_junction_views": "P-N junction views",
+    "study_junction_3d": "3D junction",
+    "study_cmos_tip": "Shared gate switches complementary PMOS and NMOS blocks. Beacon reflects the inverter output.",
+    "study_mos_tip": "Green channel forms beneath gate oxide above threshold and pinches toward the drain in saturation.",
+    "study_bjt_tip": "Qualitative N-P-N emitter/base/collector layer stack showing conduction onset near 0.6 V.",
+    "study_device_views": "Transistor views",
+    "study_device_3d": "3D device"
   }
 }

@@ -41,7 +41,7 @@ const HARNESS = `<!doctype html>
 <script src="/stem_lab/stem_tool_archstudio.js"></script>
 <script>
   var e = React.createElement;
-  window.__mount = function (bucket) {
+  window.__mount = function (bucket, withProvider) {
     var cfg = window.StemLab._registry.archStudio || window.StemLab._registry.archstudio;
     window.__toolData = { archStudio: Object.assign({}, bucket || {}) };
     var bump = null;
@@ -66,7 +66,10 @@ const HARNESS = `<!doctype html>
       addToast: function () {}, awardXP: function () {}, getXP: function () { return 0; },
       announceToSR: function (m) { window.__events.sr.push(String(m)); },
       celebrate: function () {}, beep: function () {},
-      callGemini: null, gradeLevel: '5th Grade', toolSnapshots: [], props: {},
+      // Layout fixtures with saved AI notes need a provider to display that
+      // panel. No provider requests are expected while reviewing a design.
+      callGemini: withProvider || (bucket && bucket.showAI) ? function () { throw Error('Unexpected provider request'); } : null,
+      gradeLevel: '5th Grade', toolSnapshots: [], props: {},
       t: function (k, fb) { return fb || k; },
       icons: new Proxy({}, { get: function () { return function () { return e('span'); }; } }),
       a11yClick: function (fn) { return { onClick: fn, role: 'button', tabIndex: 0 }; },
@@ -166,6 +169,63 @@ test.describe('Architecture Studio — real WebGL', () => {
     expect(gl.blockCount).toBe(13);      // 12 tower + 1 wing
     expect(gl.outlineCount).toBe(13);
     expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
+  });
+
+  test('phone presets stay clear of the canvas and the palette starts on a complete mode row', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mount3d(page, { blocks: tower() });
+    await page.addStyleTag({ content: '#wrap{width:100%;height:auto!important}' });
+    for (const width of [390, 320, 520]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect.poll(() => page.evaluate(() => {
+        const bounds = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const nav = bounds('[data-arch-view-nav]'), canvas = bounds('canvas[data-arch-gl]');
+        const tools = bounds('#arch-studio-tools'), modes = bounds('[aria-labelledby="arch-mode-heading"]');
+        const shapes = bounds('#arch-shapes-heading');
+        return nav.bottom <= canvas.top + 1 && canvas.height >= 260 && nav.right <= innerWidth + 1 &&
+          modes.top >= tools.top && modes.bottom <= tools.bottom && shapes.top >= tools.bottom - 1 &&
+          document.documentElement.scrollWidth <= innerWidth;
+      })).toBe(true);
+    }
+    await page.getByRole('button', { name: /^Choose shape,/ }).click();
+    await expect(page.getByRole('button', { name: 'Block shape', exact: true })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Block shape', exact: true })).toBeInViewport();
+  });
+
+  test('the palette fits an auto-height host and its shortcuts preserve the build and camera', async ({ page }) => {
+    await page.setViewportSize({ width: 1250, height: 918 });
+    const blocks = [...tower(), { x: 2, y: 0, z: 1, shape: 'arch', rotation: 90, material: 'wood', color: '#8a4510' }];
+    await mount3d(page, { blocks, activeShape: 'door', activeMaterial: 'brick', activeRotation: 90, undoStack: [] });
+    await page.addStyleTag({ content: '#wrap{width:100%;height:auto!important}' });
+    await expect.poll(() => page.evaluate(() => {
+      const canvas = document.querySelector('canvas[data-arch-gl]')!.getBoundingClientRect();
+      return canvas.top > 0 && canvas.height > 320 && canvas.bottom <= innerHeight;
+    })).toBe(true);
+    const before = await page.evaluate(() => {
+      const w = window as any;
+      w.__originalCanvas = document.querySelector('canvas[data-arch-gl]');
+      return { blocks: w.__bucket().blocks, view: w.__gl().view };
+    });
+    const brush = page.getByRole('group', { name: 'Current building tool', exact: true });
+    for (const [label, heading] of [['mode', 'mode'], ['shape', 'shapes'], ['material', 'materials'],
+      ['rotation', 'rotation'], ['color', 'colors']]) {
+      await page.getByRole('button', { name: 'Hide tools', exact: true }).click();
+      const shortcut = brush.getByRole('button', { name: new RegExp('^Choose ' + label + ',') });
+      await shortcut.focus();
+      await page.keyboard.press('Enter');
+      const group = page.locator('#arch-studio-tools [aria-labelledby="arch-' + heading + '-heading"]');
+      const choice = group.locator('button[aria-pressed=true]');
+      await expect((await choice.count()) ? choice : page.locator('#arch-color-toggle')).toBeFocused();
+      await expect(page.locator('#arch-studio-tools :focus')).toBeInViewport();
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(brush).toBeInViewport();
+    expect(await page.evaluate(() => {
+      const w = window as any;
+      return { blocks: w.__bucket().blocks, undo: w.__bucket().undoStack, view: w.__gl().view,
+        same: w.__originalCanvas === document.querySelector('canvas[data-arch-gl]'), errors: w.__events.errors };
+    })).toEqual({ ...before, undo: [], same: true, errors: [] });
   });
 
   test('the model spans the full extent of the build, including height', async ({ page }) => {
@@ -286,7 +346,7 @@ test.describe('Architecture Studio — real WebGL', () => {
     const region = page.locator('#arch-studio-region');
     await region.focus();
     await region.press('i');
-    await expect(page.getByRole('button', { name: 'Pick mode' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Pick mode', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.locator('button[data-arch-cell="0,0,0"]').click();
 
     await expect.poll(() => page.evaluate(() => (window as any).__bucket().mode)).toBe('place');
@@ -317,6 +377,9 @@ test.describe('Architecture Studio — real WebGL', () => {
     await expect.poll(() => page.evaluate(() => (window as any).__gl()?.selectedCount)).toBe(1);
     await expect.poll(() => page.evaluate(() => (window as any).__gl()?.selectionOutlineVisible)).toBe(true);
     await expect.poll(() => page.evaluate(() => (window as any).__gl()?.renderHexes?.[0])).toBe(0x123456);
+    expect(await page.evaluate(() => (window as any).__bucket().blocks[0]))
+      .toEqual({ x: 0, y: 0, z: 0, shape: 'ramp', material: 'wood', color: '#123456', rotation: 270 });
+    expect(await page.evaluate(() => (window as any).__bucket().undoStack)).toEqual([]);
 
     await page.getByRole('button', { name: 'Move selected block right along X' }).click();
     await expect.poll(() => page.evaluate(() => (window as any).__bucket().selectedBlockKey)).toBe('1,0,0');
@@ -2395,10 +2458,19 @@ test.describe('Architecture Studio — real WebGL', () => {
 
 
 
+  test('the offline toolbox offers all 28 local tools and omits the provider action', async ({ page }) => {
+    await mount3d(page, { blocks: tower(), soundEnabled: false });
+    await page.getByRole('button', { name: 'All tools', exact: true }).click();
+    const tools = page.locator('#arch-tool-browser [data-arch-tool]');
+    await expect(tools).toHaveCount(28);
+    await expect(page.locator('[data-arch-tool="ai"]')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
+  });
+
   test('tool browser searches and filters without changing the model or history', async ({ page }, testInfo) => {
     await page.goto(base + '/__harness');
     await page.waitForFunction(() => !!(window as any).StemLab?._registry?.archStudio);
-    await page.evaluate(blocks => (window as any).__mount({ blocks, editorView: 'grid', soundEnabled: false, undoStack: [[]], projectName: 'Studio study', filterMaterial: 'stone' }), tower());
+    await page.evaluate(blocks => (window as any).__mount({ blocks, editorView: 'grid', soundEnabled: false, undoStack: [[]], projectName: 'Studio study', filterMaterial: 'stone' }, true), tower());
     await page.addStyleTag({ content: '#wrap{font-family:Arial,Helvetica,sans-serif;height:920px}' });
     const before = await page.evaluate(() => JSON.stringify((window as any).__bucket()));
     const toggle = page.getByRole('button', { name: 'All tools', exact: true });

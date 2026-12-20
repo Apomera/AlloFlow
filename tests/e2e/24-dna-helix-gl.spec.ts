@@ -250,6 +250,60 @@ test.describe('DNA helix — real WebGL', () => {
     expect(gl.contextLost).toBe(false);
   });
 
+  test('frames the helix across panel sizes and zooms without replacing it', async ({ page }) => {
+    await mount3d(page);
+    const gl = () => page.evaluate(() => (window as any).__gl());
+    const scene = page.locator('canvas[data-dna-gl]');
+    const original = await scene.elementHandle();
+    await expect.poll(gl).toMatchObject({ railCount: 2, beadCount: 36, rungCount: 36, drawCalls: 4 });
+    const initial = (await gl()).strandSample;
+    await scene.press('=');
+    await expect.poll(() => page.evaluate(() => (window as any).__toolData.dnaLab.helix3dRot.scale)).toBeGreaterThan(1);
+    await page.getByRole('button', { name: 'Upright', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Upright', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await scene.press('0');
+    await expect.poll(() => page.evaluate(() => (window as any).__toolData.dnaLab.helix3dRot))
+      .toMatchObject({ rotX: -6, rotY: -28, scale: 1, upright: false });
+    await scene.scrollIntoViewIfNeeded();
+    const rect = (await scene.boundingBox())!;
+    const x = rect.x + rect.width * 0.5, y = rect.y + rect.height * 0.5;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 70, y + 20, { steps: 5 });
+    await page.mouse.up();
+    await expect.poll(() => page.evaluate(() => (window as any).__toolData.dnaLab.helix3dRot.rotY)).toBeGreaterThan(-28);
+    await page.getByRole('button', { name: 'Reset view', exact: true }).click();
+    for (const width of [320, 900]) {
+      await page.locator('#wrap').evaluate((el, w) => { el.style.width = w + 'px'; }, width);
+      await expect.poll(async () => (await gl()).canvas.w).toBeLessThanOrEqual(width);
+      await expect.poll(async () => (await gl()).canvas.w).toBeGreaterThan(width * .7);
+      await expect.poll(async () => {
+        const { left, right, top, bottom } = (await gl()).frame;
+        return left > -1 && right < 1 && bottom > -1 && top < 1 &&
+          (width === 320 ? top - bottom : right - left) > .85;
+      }).toBe(true);
+      expect((await gl()).strandSample).toEqual(initial);
+      expect(await scene.evaluate((el, first) => el === first, original)).toBe(true);
+    }
+    await original!.dispose();
+  });
+
+  test('activity shortcuts move focus to the requested panel and back to the station', async ({ page }) => {
+    await mount3d(page);
+    const shortcuts = page.locator('nav.dna-quick-nav');
+    await shortcuts.getByRole('button', { name: 'Scenario', exact: true }).press('Enter');
+    await expect(page.locator('[data-dna-scenario-challenge]')).toBeFocused();
+    await shortcuts.getByRole('button', { name: 'Guided investigation', exact: true }).press('Enter');
+    await expect(page.locator('[data-dna-guided] > summary')).toBeFocused();
+    await shortcuts.getByRole('button', { name: 'Achievements', exact: true }).press('Enter');
+    await expect(page.locator('.dna-achievements > summary')).toBeFocused();
+    await page.getByRole('button', { name: 'Return to station', exact: true }).click();
+    await expect(page.locator('#dna-tab-build')).toBeFocused();
+    await page.locator('[data-dna-mission] > summary').press('Space');
+    await expect(page.locator('[data-dna-start-sequence]')).toBeVisible();
+    await expect(page.locator('[data-dna-recommendation]')).toBeVisible();
+  });
+
   test('tears the renderer down on unmount', async ({ page }) => {
     await mount3d(page);
     await page.evaluate(() => (window as any).__destroy());

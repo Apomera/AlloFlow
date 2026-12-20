@@ -198,7 +198,7 @@ describe('every lane reads the same baseline', () => {
     expect(SRC).toContain("if (kinds.tablesFlattened) cautions.push(");
   });
   it('the shared recompute passes the baseline', () => {
-    const lane = sliceBetween(SRC, 'const _recomputeContentFidelity = (sourceText, html) => {', 'out.structuralNotes = _computeStructuralFidelityNotes(sourceText, html, _srcCounts)');
+    const lane = sliceBetween(SRC, 'const _recomputeContentFidelity = (sourceText, html, previous) => {', 'out.structuralNotes = _computeStructuralFidelityNotes(sourceText, html, _srcCounts)');
     expect(lane).toContain('{ tables: _st }');
   });
   it('a new run starts empty, so one document never inherits another\'s count', () => {

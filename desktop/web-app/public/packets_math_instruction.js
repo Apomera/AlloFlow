@@ -1,0 +1,450 @@
+// Shared by the eight teacher-led math studios. Keep generated answer order stable across exports.
+(function (root) {
+  'use strict';
+
+  function balanceAnswers(lines) {
+    var seed = 1;
+    var text = lines.join('\n');
+    for (var i = 0; i < text.length; i++) seed = (Math.imul(seed, 31) + text.charCodeAt(i)) >>> 0;
+    function pick(n) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return Math.floor((seed / 4294967296) * n);
+    }
+    var counts = {};
+    var last = -1;
+    return lines.map(function (line) {
+      var choices = line.split(' | ');
+      var question = choices.shift();
+      var n = choices.length;
+      var key = choices.findIndex(function (s) { return s.charAt(0) === '*'; });
+      if (n < 2 || key < 0) return line;
+      var used = counts[n] || (counts[n] = choices.map(function () { return 0; }));
+      var min = Math.min.apply(null, used);
+      var available = [];
+      used.forEach(function (count, j) { if (count === min && j !== last) available.push(j); });
+      var slot = available.length ? available[pick(available.length)] : used.indexOf(min);
+      used[slot]++;
+      last = slot;
+      var answer = choices.splice(key, 1)[0];
+      for (var j = choices.length - 1; j > 0; j--) {
+        var k = pick(j + 1);
+        var swap = choices[j];
+        choices[j] = choices[k];
+        choices[k] = swap;
+      }
+      choices.splice(slot, 0, answer);
+      return [question].concat(choices).join(' | ');
+    }).join('\n');
+  }
+
+  // Only a first answer given without a prompt can earn a clean review day.
+  function evidence(record) {
+    if (!record || !record.finalGotIt) return 'pending';
+    if (record.lastPrompted) return 'prompted';
+    if (!record.firstTryGotIt) return 'corrected';
+    if (record.isTransfer) return 'transferred';
+    if (record.isFirmUp && record.laterReview) return 'retained';
+    return 'independent';
+  }
+
+  function supports(record) {
+    return 'math_' + evidence(record) + (record.prompted ? ';math_hint' : '');
+  }
+
+  // Reopening a review on the same day is useful retrieval practice. Reserve
+  // "Retained" for a check with a documented earlier lesson date.
+  function laterReview(store, key, day) {
+    var records = store && (store.facts || store.items);
+    var row = records && records[key];
+    if (!row || !day) return false;
+    var dates = [row.lastMiss, row.updated].concat(row.firstTryDays || row.cleanDays || row.daysGotIt || []);
+    return dates.some(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && d < day; });
+  }
+
+  // The studios keep their own problem formats, phases and visual controls. This
+  // state machine keeps the original attempt and later evidence for each learner.
+  function createModelSession(entries, opts, config) {
+    var o = opts || {};
+    var learners = Array.isArray(o.learners) && o.learners.length
+      ? o.learners.slice(0, 6) : config.parseLearners(o.learner);
+    var check = config.check || 'check';
+    var queue = [];
+    var seen = Object.create(null);
+    function enqueue(entry, review) {
+      if (!entry) return;
+      var key = config.key ? config.key(entry) : entry.id;
+      if (!key || seen[key]) return;
+      seen[key] = true;
+      queue.push({ entry: entry, key: key, isFirmUp: review, laterReview: review && laterReview(o.firmUpStore, key, o.day),
+        isTransfer: !!(config.transferId && config.transferId === key), isRecheck: false, recheckNum: 0 });
+    }
+    (Array.isArray(o.firmUpEntries) ? o.firmUpEntries : []).forEach(function (entry) { enqueue(entry, true); });
+    (Array.isArray(entries) ? entries : []).forEach(function (entry) { enqueue(entry, false); });
+
+    var index = 0;
+    var phase, shown, revealed, assisted, itemStarted;
+    var startedAt = Date.now();
+    // Each mark replaces a row. Snapshots can safely share untouched rows.
+    var rows = new Map();
+    var history = [];
+    function current() { return queue[index] || null; }
+    function done() { return !current(); }
+    function beginTurn() {
+      var item = current();
+      phase = item && (config.startAtCheck || item.isRecheck || item.isFirmUp) ? check : config.model;
+      shown = revealed = assisted = false;
+      itemStarted = Date.now();
+    }
+    beginTurn();
+
+    function advancePhase() {
+      if (done()) return 'done';
+      if (phase === config.model) {
+        phase = config.guided;
+        shown = !!config.showGuided;
+      } else if (phase === config.guided) {
+        phase = check;
+        shown = revealed = assisted = false;
+        itemStarted = Date.now();
+      } else if (phase === 'fix') {
+        index++;
+        beginTurn();
+      }
+      return phase;
+    }
+    function toggle() {
+      shown = !shown;
+      if (phase === check && shown && !revealed) assisted = true;
+      return shown;
+    }
+    function record(previous, turn, right, prompted, elapsed) {
+      var first = previous ? previous.firstTryCorrect : right && !prompted;
+      return {
+        key: turn.key, entry: turn.entry, isFirmUp: turn.isFirmUp, laterReview: turn.laterReview, isTransfer: turn.isTransfer,
+        firstTryCorrect: first, firstTryGotIt: first, finalGotIt: right,
+        rechecked: turn.isRecheck, recheckCorrect: turn.isRecheck ? right && !prompted : null,
+        prompted: prompted || !!(previous && previous.prompted), lastPrompted: prompted,
+        tries: previous ? previous.tries + 1 : 1, timeMs: (previous ? previous.timeMs : 0) + elapsed
+      };
+    }
+    function markGroup(marks, now) {
+      var turn = current();
+      if (!turn || phase !== check) return { done: done(), phase: phase };
+      history.push({ index: index, phase: phase, queue: queue.slice(), rows: new Map(rows),
+        shown: shown, revealed: revealed, assisted: assisted });
+      if (history.length > 30) history.shift();
+      var elapsed = Math.max(0, (typeof now === 'number' ? now : Date.now()) - itemStarted);
+      var previous = rows.get(turn.key);
+      var byLearner = Object.create(null);
+      var firstMarks = Object.create(null);
+      var allRight = true;
+      var anyPrompt = assisted;
+      learners.forEach(function (code) {
+        var mark = marks && marks[code];
+        var right = mark === true || mark === 'prompted';
+        var help = assisted || mark === 'prompted';
+        var prior = previous && previous.byLearner[code];
+        var result = record(prior, turn, right, help, elapsed);
+        byLearner[code] = result;
+        firstMarks[code] = result.firstTryCorrect;
+        if (!right) allRight = false;
+        if (help) anyPrompt = true;
+      });
+      var row = record(previous, turn, allRight, anyPrompt, elapsed);
+      row.studentMarks = firstMarks;
+      row.byLearner = byLearner;
+      rows.set(turn.key, row);
+      var schedule = (!allRight || anyPrompt) && turn.recheckNum < (config.maxRechecks || 2);
+      if (schedule) {
+        queue.splice(Math.min(queue.length, index + 1 + (config.gap || 2)), 0,
+          Object.assign({}, turn, { isRecheck: true, recheckNum: turn.recheckNum + 1 }));
+      }
+      if (allRight) {
+        index++;
+        beginTurn();
+      } else {
+        phase = 'fix';
+        shown = revealed = true;
+      }
+      return { action: allRight ? 'next' : 'fix', done: done(), phase: phase, scheduledReturn: schedule };
+    }
+
+    function summary() {
+      var outcomes = Array.from(rows.values());
+      var byLearner = Object.create(null);
+      learners.forEach(function (code) {
+        byLearner[code] = outcomes.map(function (row) { return row.byLearner[code]; });
+      });
+      var end = Date.now();
+      return {
+        learners: learners.slice(), startedAt: startedAt, finishedAt: end,
+        durationSec: Math.max(1, Math.round((end - startedAt) / 1000)),
+        outcomes: outcomes, outcomesByLearner: byLearner,
+        firstTryRight: outcomes.filter(function (r) { return r.firstTryCorrect; }),
+        recheckRight: outcomes.filter(function (r) { return !r.firstTryCorrect && r.recheckCorrect; }),
+        needFirmUp: outcomes.filter(function (r) { return !r.firstTryCorrect; }),
+        taughtEntries: outcomes.map(function (r) { return r.entry; })
+      };
+    }
+    var session = {
+      learners: function () { return learners.slice(); },
+      current: current, done: done, isDone: done, advancePhase: advancePhase,
+      queue: function () { return queue.slice(); },
+      totalTurns: function () { return queue.length; },
+      index: function () { return index; },
+      turnIndex: function () { return index; },
+      phase: function () { return phase; },
+      // The visual lessons can show unscored feedback between scored prompts.
+      beginResponse: function () { if (phase === check) itemStarted = Date.now(); },
+      revealed: function () { return revealed; },
+      reveal: function () { if (phase === check) shown = revealed = true; return revealed; },
+      helped: function () { return assisted; },
+      hintShown: function () { return shown; },
+      toggleHint: toggle,
+      mark: function (value, now) {
+        var marks = Object.create(null);
+        learners.forEach(function (code) { marks[code] = value === 'prompted' ? value : !!value; });
+        return markGroup(marks, now);
+      },
+      markGroup: markGroup,
+      canUndo: function () { return history.length > 0; },
+      undo: function () {
+        var snap = history.pop();
+        if (!snap) return false;
+        index = snap.index; queue = snap.queue; rows = snap.rows; phase = snap.phase;
+        shown = snap.shown; revealed = snap.revealed; assisted = snap.assisted;
+        itemStarted = Date.now();
+        return true;
+      },
+      summary: summary
+    };
+    if (config.control) {
+      session[config.control + 'Shown'] = session.hintShown;
+      session['toggle' + config.control.charAt(0).toUpperCase() + config.control.slice(1)] = toggle;
+    }
+    return session;
+  }
+
+  function coachingChoices(kind, turn) {
+    var p = turn.fact || turn.entry;
+    var a = p.a, b = p.b;
+    var choices = [];
+    function add(label, cue) { choices.push([label, cue]); }
+    if (kind === 'mt' || kind === 'am') {
+      if (kind === 'am' || p.op === 'mul') {
+        if (a && b && a + b !== a * b) {
+          add('Added the factors (' + (a + b) + ')', 'Draw ' + a + ' equal rows of ' + b + '. Count the objects in the rows. Adding the two labels counts something different.');
+        }
+        if (kind === 'am') {
+          add('Missed a box', 'Trace each row across all the columns. Tick off each partial product once, then combine the products.');
+          add('Lost a place value', 'Name the units first. Tens times ones give tens. Tens times tens give hundreds. Label each box with its units.');
+        } else if (a && b) {
+          add('Missed a group', 'Point to one row at a time and add ' + b + ' for each row. Check that you counted exactly ' + a + ' rows.');
+        } else add('Used the other factor', 'Build the groups and check whether there are any objects in them. No objects gives a product of zero.');
+      } else if (p.op === 'div') {
+        add('Confused groups and group size', 'Share ' + a + ' objects into ' + b + ' groups. Point to one group. The number in it is the quotient.');
+        add('Guessed the quotient', 'Multiply the proposed answer by ' + b + '. Does that rebuild the total of ' + a + '?');
+      }
+    }
+    if (kind === 'pv' || (kind === 'mt' && (p.op === 'add' || p.op === 'sub'))) {
+      if (p.op === 'add' && a % 10 + b % 10 >= 10) {
+        var ones = a % 10 + b % 10;
+        add('Missed the new ten (' + (a + b - 10) + ')', 'There are ' + ones + ' ones. Circle 10, exchange them for one ten, and leave ' + (ones - 10) + ' ones. Include that new ten when you count the tens.');
+      }
+      if (p.op === 'sub' && a % 10 < b % 10) {
+        add('Subtracted the smaller digit from the larger', (p.acrossZero ? 'Trade a hundred for ten tens first. ' : '') +
+          'Trade one ten for 10 ones. Now take ' + b % 10 + ' from ' + (10 + a % 10) + ' ones. Use one fewer ten in the tens column.');
+      }
+      add('Counted the starting number', 'Put a finger on ' + a + '. Say “zero jumps” there. Count one only after the first move ' + (p.op === 'sub' ? 'left.' : 'right.'));
+      add('Used the other operation', p.op === 'sub' ? 'Remove the amount being taken away. Add it back to your answer to check the starting number.' : 'Join both amounts. Check by removing one part from the total.');
+    }
+    if (kind === 'fr') {
+      add('Used the bigger denominator', 'Draw equal wholes. Divide the first into ' + p.da + ' equal parts and the second into ' + p.db + '. Compare the size of a single piece before counting pieces.');
+      add('Changed only one number', 'Split every piece in two. The shaded piece count doubles and the total piece count doubles. The amount shaded stays the same.');
+      add('Reversed the symbol', 'Find the larger amount on the number line. The open end faces that amount. Use = when the points coincide.');
+    }
+    if (kind === 'nl') {
+      add('Jumped the wrong way', 'Put a finger on the starting value. The operation tells the direction. ' + (p.op === 'sub' ? 'Subtract a positive amount by moving left.' : 'Add a positive amount by moving right.'));
+      add('Lost part of a jump', 'Label each jump with its size. Add the sizes and compare their sum with the amount you needed to move.');
+    }
+    if (kind === 'bs') {
+      add('Changed one side only', 'Make the same move on both pans. Compare the two sides after the move. They must still have the same value.');
+      if (p.a > 1) add('Stopped before dividing', 'The total belongs to ' + p.a + ' equal groups. Divide both sides by ' + p.a + ' to find the value of one group.');
+      add('Chose the wrong inverse', 'Read the operation attached to x. Undo it, then put your proposed value into the original equation to check both sides.');
+    }
+    if (kind === 'tm') {
+      if (p.mode === 'tell') {
+        add('Read the next hour', 'Follow the short hand back to the last hour mark it reached. ' +
+          (p.nearNextHour ? 'It is near ' + (p.start.h % 12 + 1) + ' but still in the ' + p.start.h + ' o’clock zone.' : 'The long hand tells how far through that hour we are.'));
+        add('Read the minute hand as hours', 'Start at 12 with zero minutes. Count five minutes per large mark, then count the remaining small ticks one at a time.');
+      } else {
+        add('Counted an hour as 100 minutes', 'Mark the next full hour if the interval crosses one. Count the minutes on each side. Each complete hour is 60 minutes.');
+        add('Confused duration and clock time', p.mode === 'add' ? 'Start on the given time and jump forward by the duration. Read where you land.' : 'Label the starting and ending times. Add the sizes of the jumps between them.');
+      }
+    }
+    if (kind === 'wp') {
+      add('Chose by a keyword', 'Cover the numbers. Retell what is happening. Point to what is known and what is missing on the diagram before choosing an operation.');
+      add('Found a different quantity', 'Read the final question aloud. Label the missing part with its unit, write the equation with a box for that part, then check your answer against the story.');
+    }
+    return choices;
+  }
+
+  function rehearse(doc, prefix, item, clock) {
+    var p = item.entry || item.fact;
+    var problem = prefix === 'fr' ? p.labelA + '  ?  ' + p.labelB
+      : item.expr || p.expr || p.story || p.displayEq || p.taskText;
+    var modal = doc.createElement('dialog');
+    modal.className = 'math-retry';
+    modal.setAttribute('aria-labelledby', 'retry-question');
+    function add(tag, text, cls) {
+      var element = doc.createElement(tag);
+      element.textContent = text;
+      if (cls) element.className = cls;
+      modal.appendChild(element);
+      return element;
+    }
+    add('p', 'Try together · unscored', 'hint');
+    add('h2', problem).id = 'retry-question';
+    if (clock) modal.appendChild(clock.cloneNode(true));
+    add('p', 'Work the first step together. Then ask the learner to finish and explain the answer.');
+    var controls = add('div', '', 'actions');
+    function action(label, advance) {
+      var b = doc.createElement('button');
+      b.type = 'button';
+      b.className = advance ? 'btn btn-primary' : 'btn';
+      b.textContent = label;
+      b.onclick = function () {
+        if (modal.close) modal.close();
+        modal.remove();
+        if (advance) doc.getElementById(prefix + '-fix-continue').click();
+      };
+      controls.appendChild(b);
+    }
+    action('Continue after practice', true);
+    action('Show the model again', false);
+    modal.addEventListener('keydown', function (event) { event.stopPropagation(); });
+    modal.addEventListener('close', function () { modal.remove(); });
+    doc.body.appendChild(modal);
+    if (modal.showModal) modal.showModal();
+    else modal.setAttribute('open', '');
+  }
+
+  function renderCorrection(doc, prefix, session) {
+    var item = session.current();
+    var host = doc.getElementById(prefix + '-coach');
+    if (!host) return;
+    var plan = doc.getElementById(prefix + '-return-plan');
+    if (plan) {
+      var gap = session.queue().slice(session.index() + 1).findIndex(function (q) { return q.key === item.key; });
+      plan.textContent = gap < 0 ? 'Keep this problem for review next lesson.'
+        : gap === 0 ? 'This will come back next. Pause or do another problem aloud before checking.'
+        : 'This will come back after ' + gap + (gap === 1 ? ' other problem.' : ' other problems.');
+    }
+    var choices = coachingChoices(prefix, item);
+    if (host.turn === item) return;
+    host.turn = item;
+    host.replaceChildren();
+    if (!choices.length) return;
+    var label = doc.createElement('strong');
+    label.textContent = 'What did you notice?';
+    host.appendChild(label);
+    var controls = doc.createElement('div');
+    controls.className = 'actions';
+    var cue = doc.createElement('p');
+    cue.setAttribute('role', 'status');
+    cue.hidden = true;
+    choices.forEach(function (choice) {
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = choice[0];
+      btn.addEventListener('click', function () {
+        Array.prototype.forEach.call(controls.children, function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        cue.textContent = choice[1] + ' Try the step together, then have the learner explain it.';
+        cue.hidden = false;
+      });
+      controls.appendChild(btn);
+    });
+    host.appendChild(controls);
+    host.appendChild(cue);
+    var retry = doc.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn';
+    retry.textContent = 'Cover and try together';
+    retry.addEventListener('click', function () { rehearse(doc, prefix, item, host.clock); });
+    host.appendChild(retry);
+  }
+
+  function renderSupport(doc, prefix, session, rerender, resetMarks) {
+    var ph = session.phase();
+    var check = ph === 'check' || ph === 'solve' || ph === 'ask';
+    var single = session.learners().length === 1;
+    function el(id) { return doc.getElementById(prefix + '-' + id); }
+    if (prefix === 'tm' && check && !session.revealed() && !session.hintShown()) {
+      // Retain the unmarked face to ask a telling-time question without its answer.
+      var clock = el('visual').querySelector('svg');
+      el('coach').clock = clock && clock.cloneNode(true);
+    }
+    var hint = el('help-visual');
+    if (hint) {
+      hint.hidden = !check || session.revealed();
+      hint.setAttribute('aria-pressed', String(session.hintShown()));
+      hint.textContent = session.hintShown() ? 'Hide visual hint' : 'Show visual hint';
+      hint.onclick = function () { session.toggleHint(); rerender(); };
+    }
+    var prompted = el('prompted');
+    if (prompted) {
+      prompted.hidden = !check || !single || session.helped();
+      prompted.onclick = function () { session.mark('prompted'); resetMarks(); rerender(); };
+    }
+    var note = el('help-note');
+    if (note) {
+      note.hidden = !check;
+      note.textContent = session.helped()
+        ? 'A hint was shown. Correct answers count as prompted. Check again without the hint.'
+        : single ? 'Use “Correct with help” if you gave a cue. Reveal checks an answer already given.'
+          : 'Tap a learner to cycle through Got it, Not yet and With help. Then record the group marks.';
+    }
+    if (check && session.helped()) el('got-it').textContent = (single ? 'Correct with help' : 'All correct with help') + ' (G)';
+    if (ph === 'fix') renderCorrection(doc, prefix, session);
+    else if (el('coach')) el('coach').turn = null;
+  }
+
+  function renderEvidence(doc, prefix, summary) {
+    var host = doc.getElementById(prefix + '-evidence');
+    if (!host) return;
+    var counts = { independent: 0, prompted: 0, corrected: 0, retained: 0, transferred: 0, pending: 0 };
+    var labels = { independent: 'Independent', prompted: 'Prompted', corrected: 'Corrected', retained: 'Retained', transferred: 'Transferred', pending: 'Not yet' };
+    summary.outcomes.forEach(function (row) { counts[evidence(row)]++; });
+    host.textContent = Object.keys(counts).filter(function (k) { return counts[k]; }).map(function (k) {
+      return labels[k] + ' ' + counts[k];
+    }).join(' · ');
+    var assisted = summary.outcomes.filter(function (r) { return r.prompted; }).length;
+    if (assisted) host.textContent += '. Help was used on ' + assisted + (assisted === 1 ? ' item.' : ' items.') + ' Revisit these without hints.';
+  }
+
+  function groupButton(btn, code, pending, session) {
+    function label() {
+      var mark = pending[code];
+      var helped = mark === 'prompted' || session.helped();
+      btn.setAttribute('aria-pressed', mark === false ? 'false' : (helped ? 'mixed' : 'true'));
+      btn.textContent = code + ' · ' + (mark === false ? 'Not yet' : (helped ? 'With help' : 'Got it'));
+    }
+    btn.setAttribute('data-learner-chip', code);
+    btn.addEventListener('click', function () {
+      var mark = pending[code];
+      pending[code] = mark === false ? (session.helped() ? true : 'prompted') : (mark === 'prompted' ? true : false);
+      label();
+    });
+    label();
+  }
+
+  var api = {
+    balanceAnswers: balanceAnswers, createModelSession: createModelSession,
+    evidence: evidence, supports: supports, renderEvidence: renderEvidence, laterReview: laterReview,
+    groupButton: groupButton, renderSupport: renderSupport
+  };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.AlloPacketMathInstruction = api;
+})(typeof window !== 'undefined' ? window : null);

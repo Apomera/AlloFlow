@@ -52,6 +52,191 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe('Host recording ownership', () => {
+  function setupRecorder() {
+    const stop = vi.fn(), start = vi.fn();
+    const stream = { getTracks: () => [{ stop }] };
+    const getUserMedia = vi.fn(async () => stream);
+    const readers = [];
+    const previous = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
+    cleanups.push(() => {
+      if (previous) Object.defineProperty(navigator, 'mediaDevices', previous);
+      else delete navigator.mediaDevices;
+    });
+    vi.stubGlobal('MediaRecorder', class {
+      constructor(media) { this.stream = media; }
+      state = 'inactive';
+      mimeType = 'audio/ogg';
+      start() { start(); this.state = 'recording'; }
+      stop() {
+        this.state = 'inactive';
+        this.ondataavailable?.({ data: new Blob(['sample']) });
+        this.onstop?.();
+      }
+    });
+    vi.stubGlobal('FileReader', class {
+      readAsDataURL() { this.readyState = 1; readers.push(this); }
+      abort = vi.fn();
+    });
+    const src = readFileSync('AlloFlowANTI.txt', 'utf8');
+    const body = src.slice(src.indexOf('const useAudioRecorder ='), src.indexOf('// 4 fluency-assessment functions'));
+    const useRecorder = new Function('React', 'useState', 'useRef', 't', 'warnLog', body + '\nreturn useAudioRecorder;')(
+      React, React.useState, React.useRef, k => k, vi.fn());
+    const discard = vi.fn();
+    let recorder;
+    function Host({ owner }) {
+      recorder = useRecorder(owner, discard);
+      return null;
+    }
+    const root = ReactDOMClient.createRoot(document.createElement('div'));
+    const render = owner => act(() => root.render(React.createElement(Host, { owner })));
+    render('first');
+    cleanups.push(() => act(() => root.unmount()));
+    return { get recorder() { return recorder; }, stream, getUserMedia, stop, start, discard, readers, render };
+  }
+
+  it('refuses a second request and releases a delayed microphone grant after a switch', async () => {
+    const h = setupRecorder();
+    let grant;
+    h.getUserMedia.mockImplementationOnce(() => new Promise(resolve => { grant = resolve; }));
+    const pending = h.recorder.startRecording();
+    const again = h.recorder.startRecording();
+    h.render('second');
+    await act(async () => { grant(h.stream); await Promise.all([pending, again]); });
+    expect(h.getUserMedia).toHaveBeenCalledTimes(1);
+    expect(h.start).not.toHaveBeenCalled();
+    expect(h.stop).toHaveBeenCalledTimes(1);
+    expect(h.recorder.isRecording).toBe(false);
+  });
+
+  it('stops a live recording on pagehide without creating a file', async () => {
+    const h = setupRecorder();
+    await act(async () => { await h.recorder.startRecording(); });
+    expect(h.recorder.isRecording).toBe(true);
+    act(() => window.dispatchEvent(new Event('pagehide')));
+    expect(h.stop).toHaveBeenCalledTimes(1);
+    expect(h.recorder.isRecording).toBe(false);
+    expect(h.readers).toHaveLength(0);
+  });
+
+  it('settles a pending read on replacement and keeps the next recording’s real media type', async () => {
+    const h = setupRecorder();
+    await act(async () => { await h.recorder.startRecording(); });
+    let first, second;
+    act(() => { first = h.recorder.stopRecording(); });
+    const done = h.readers[0].onloadend;
+    h.render('second');
+    expect(h.readers[0].abort).toHaveBeenCalledTimes(1);
+    await expect(first).resolves.toBeNull();
+    await act(async () => { await h.recorder.startRecording(); });
+    act(() => { done(); second = h.recorder.stopRecording(); });
+    const reader = h.readers[1];
+    reader.readyState = 2;
+    reader.result = 'data:audio/ogg;base64,YQ==';
+    act(() => reader.onloadend());
+    await expect(second).resolves.toEqual({ base64: 'YQ==', mimeType: 'audio/ogg' });
+    expect(h.stop).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not show listening after a denied microphone request', async () => {
+    const status = vi.fn();
+    await window.AlloModules.PhaseKHelpers.toggleFluencyRecording({
+      fluencyStatus: 'idle', startFluencyRecording: async () => false, fluencyStartTimeRef: { current: 0 },
+      setFluencyTranscript: vi.fn(), setFluencyResult: vi.fn(), setFluencyFeedback: vi.fn(),
+      setShowFluencyConfetti: vi.fn(), setFluencyStatus: status, t: k => k, warnLog: vi.fn(),
+    });
+    expect(status).not.toHaveBeenCalledWith('listening');
+  });
+
+  function voiceNotes() {
+    vi.useFakeTimers();
+    cleanups.push(() => vi.useRealTimers());
+    const suite = {
+      VOICE_MAX_SECONDS: 1,
+      createVoicePlaceholder: () => ({ id: 'new', kind: 'voice', pending: true, x: 8, y: 32 }),
+      attachAudioToVoiceNote: (items, id, audio) => items.map(item =>
+        item.id === id ? { ...item, ...audio, pending: false } : item),
+    };
+    const create = new Function('window', readFileSync('host_handlers_source.jsx', 'utf8') + '\nreturn createHostHandlers;')(
+      { AlloModules: { AnnotationSuite: suite } });
+    let saved = [{ id: 'before' }];
+    const deps = {
+      annotationMode: 'voice', contentAreaRef: { current: {} }, voiceCaptureRef: { current: null },
+      voiceTickRef: { current: null }, voiceCapTimeoutRef: { current: null }, voiceStartTimeRef: { current: 0 },
+      startVoiceRecording: vi.fn(async () => true),
+      stopVoiceRecording: vi.fn(async () => ({ base64: 'YQ==', mimeType: 'audio/ogg' })),
+      setStickers: update => { saved = typeof update === 'function' ? update(saved) : update; },
+      setVoiceRecording: vi.fn(), playSound: vi.fn(), addToast: vi.fn(), t: key => key,
+    };
+    return { deps, handlers: create(deps), saved: () => saved };
+  }
+
+  it('auto-stops a voice note from the starting render and keeps newer annotations', async () => {
+    const { deps, handlers, saved } = voiceNotes();
+    handlers.handleContentClick({});
+    handlers.handleContentClick({});
+    await Promise.resolve();
+    expect(deps.startVoiceRecording).toHaveBeenCalledTimes(1);
+    expect(saved()).toEqual([{ id: 'before' }]);
+    deps.setStickers(items => [...items, { id: 'newer' }]);
+    await vi.advanceTimersByTimeAsync(1200);
+    expect(deps.stopVoiceRecording).toHaveBeenCalledTimes(1);
+    expect(saved()).toEqual([{ id: 'before' }, { id: 'newer' },
+      expect.objectContaining({ id: 'new', pending: false, audioBase64: 'YQ==', mimeType: 'audio/ogg' })]);
+    expect(deps.voiceCaptureRef.current).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('cannot attach a delayed voice note to the next worksheet', async () => {
+    const { deps, handlers, saved } = voiceNotes();
+    let finish;
+    deps.stopVoiceRecording.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    handlers.handleContentClick({});
+    await Promise.resolve();
+    const pending = handlers.handleVoiceRecordingStop();
+    deps.voiceCaptureRef.current = null;
+    deps.setStickers([{ id: 'next' }]);
+    finish({ base64: 'YQ==', mimeType: 'audio/ogg' });
+    await pending;
+    expect(saved()).toEqual([{ id: 'next' }]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not store a placeholder or run a timer on denied voice access', async () => {
+    const { deps, handlers, saved } = voiceNotes();
+    deps.startVoiceRecording.mockResolvedValue(false);
+    handlers.handleContentClick({});
+    await Promise.resolve();
+    expect(saved()).toEqual([{ id: 'before' }]);
+    expect(deps.voiceCaptureRef.current).toBeNull();
+    expect(deps.setVoiceRecording).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('does not apply a finished fluency analysis to a different learner', async () => {
+    let finish;
+    const resolveAnalysis = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+    const deps = {
+      fluencyStatus: 'listening', fluencyOperationRef: { current: null },
+      stopFluencyRecording: async () => ({ base64: 'YQ==', mimeType: 'audio/ogg' }),
+      fluencyStartTimeRef: { current: Date.now() - 1000 }, generatedContent: { id: 'first', data: 'A red apple' },
+      analyzeFluencyWithGemini: resolveAnalysis, setFluencyStatus: vi.fn(), setFluencyTranscript: vi.fn(), t: k => k,
+      setHistory: vi.fn(), setFluencyResult: vi.fn(), setFluencyAssessments: vi.fn(), addToast: vi.fn(), warnLog: vi.fn(),
+    };
+    const pending = window.AlloModules.PhaseKHelpers.toggleFluencyRecording(deps);
+    await Promise.resolve();
+    expect(resolveAnalysis).toHaveBeenCalledWith('YQ==', 'audio/ogg', 'A red apple');
+    deps.fluencyOperationRef.current = null;
+    deps.setFluencyStatus.mockClear();
+    finish({ wordData: [] });
+    await pending;
+    for (const fn of [deps.setHistory, deps.setFluencyAssessments, deps.setFluencyResult, deps.setFluencyStatus, deps.warnLog]) {
+      expect(fn).not.toHaveBeenCalled();
+    }
+  });
+});
+
 describe('Batch 1: Audio, Speech, and Read-Aloud Runtime (#1-#10)', () => {
   it('#1 toggleFluencyRecording invokes startFluencyRecording from deps and resets fluencyStatus to idle on error', async () => {
     const startFluencyRecording = vi.fn(async () => {});

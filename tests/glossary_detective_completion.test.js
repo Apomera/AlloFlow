@@ -9,7 +9,8 @@ beforeAll(() => {
   const end = source.indexOf('const computeAnomalyFlags =', start);
   expect(start).toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
-  calculate = new Function(source.slice(start, end) + '\nreturn calculateStudentStats;')();
+  const quizHelpers = source.slice(source.indexOf('  function saHasQuizData('), source.indexOf('  function saEscapeReportText('));
+  calculate = new Function(quizHelpers + source.slice(start, end) + '\nreturn calculateStudentStats;')();
 });
 describe('Definition Detective completion integration', () => {
   it('reports comparable accuracy across glossary sizes while preserving raw points', () => {

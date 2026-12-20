@@ -862,6 +862,20 @@
     "viz_ribo_now_1129": "Next codon {k} of {n}: {codon}. Chain so far: {chain}.",
     "viz_ribo_caption_1129": "Model, not to scale. The ribosome reads one codon (3 bases) at a time. Each codon adds one amino acid to the chain until a stop codon.",
     "viz_read_one_codon_1129": "Read one codon",
-    "viz_ribo_anim_1129": "Show the animated ribosome view"
+    "viz_ribo_anim_1129": "Show the animated ribosome view",
+    "quick_sections": "Lab activities",
+    "scenario_jump": "Scenario",
+    "guide_jump": "Guided investigation",
+    "achievements_jump": "Achievements",
+    "turn_hint": "Drag to turn. Use the sequence strip below to change a base.",
+    "camera": "Camera",
+    "zoom_out": "Zoom out",
+    "zoom_in": "Zoom in",
+    "upright": "Upright",
+    "reset_view": "Reset view",
+    "model_view": "Model view",
+    "flat_ladder": "Flat ladder",
+    "helix_3d": "3D helix",
+    "return_station": "Return to station"
   }
 }

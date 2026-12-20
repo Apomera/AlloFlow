@@ -561,21 +561,38 @@ function csSummarizeDashboardStudent(student, commentTexts) {
     const questions = Array.isArray(quiz.data && quiz.data.questions) ? quiz.data.questions : [];
     if (!questions.length) return;
     const resps = csPlainRecord(s.responses) && csPlainRecord(s.responses[quiz.id]) ? s.responses[quiz.id] : {};
-    let correct = 0;
+    const grade = window.AlloModules?.QuizLiveAggregators?.evaluateSavedQuiz?.(quiz.data, resps);
+    if (grade) {
+      if (grade.totalPossible) {
+        quizTotal += 100 * grade.totalEarned / grade.totalPossible;
+        quizCount++;
+      }
+      return;
+    }
+    if (quiz.data.answerKeysWithheld || resps.assessmentSubmitted || resps.assessmentDraft) return;
+    const norm = (value) => String(value ?? "").trim().toLowerCase();
+    let correct = 0, total = 0;
     questions.forEach((q, i) => {
       const resp = resps[i];
-      if (resp === void 0 || resp === null || !q) return;
-      let val = resp;
-      if (!isNaN(parseInt(resp, 10)) && Array.isArray(q.options) && q.options[resp] !== void 0) val = q.options[resp];
-      if (String(val).trim().toLowerCase() === String(q.correctAnswer == null ? "" : q.correctAnswer).trim().toLowerCase()) correct += 1;
+      if (!norm(resp) || !norm(q?.correctAnswer) || q.type && q.type !== "mcq" || q.requireReasoning || q.answerKeyDisputed) return;
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const label = typeof resp === "string" && opts.some((opt) => norm(opt) === norm(resp));
+      const val = !label && /^\d+$/.test(norm(resp)) ? opts[norm(resp)] ?? resp : resp;
+      if (norm(val) === norm(q.correctAnswer)) correct++;
+      total++;
     });
-    quizTotal += correct / questions.length * 100;
-    quizCount += 1;
+    if (total) {
+      quizTotal += correct / total * 100;
+      quizCount++;
+    }
   });
   const probes = csPlainRecord(s.probeHistory) ? Object.values(s.probeHistory).flat().filter(Boolean) : [];
-  const wcpm = probes.filter((x) => csPlainRecord(x) && Number.isFinite(Number(x.wcpm))).map((x) => Number(x.wcpm));
+  const measured = (v) => Number.isFinite(v) || typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v));
+  const wcpm = probes.map((x) => x.wcpm).filter(measured).map(Number);
   const notebook = hist.filter((h) => h && (h.type === "note-taking" || h.type === "anchor-chart")).length;
-  const xp = csPlainRecord(s.stats) && Number.isFinite(Number(s.stats.totalXP)) ? Number(s.stats.totalXP) : null;
+  const points = [s.globalPoints, s.stats?.totalXP, s.studentProgressSummary?.overview?.globalPoints].find(measured);
+  const xp = points == null ? null : Number(points);
+  const surveys = Array.isArray(s.surveyResponses) ? s.surveyResponses : csPlainRecord(s.surveyResponses) ? Object.values(s.surveyResponses).flat() : [];
   return {
     id: s.id == null ? "" : String(s.id),
     nickname: typeof s.studentNickname === "string" ? s.studentNickname.trim() : "",
@@ -585,7 +602,7 @@ function csSummarizeDashboardStudent(student, commentTexts) {
     notebook,
     probeCount: probes.length,
     avgWcpm: wcpm.length ? Math.round(wcpm.reduce((a, b) => a + b, 0) / wcpm.length) : null,
-    surveyCount: Array.isArray(s.surveyResponses) ? s.surveyResponses.length : 0,
+    surveyCount: surveys.filter(csPlainRecord).length,
     comments: (Array.isArray(commentTexts) ? commentTexts : []).map((x) => String(x || "").trim()).filter(Boolean).slice(0, 12)
   };
 }
@@ -597,7 +614,9 @@ function csReadTeacherComments(rawJson) {
     });
     (Array.isArray(entries) ? entries : []).forEach((entry) => {
       if (!Array.isArray(entry) || typeof entry[0] !== "string") return;
-      const studentId = entry[0].split(":")[0];
+      const stable = /^(sf:[A-Za-z0-9-]{8,64}):/.exec(entry[0]);
+      if (!stable && entry[0].startsWith("sf:")) return;
+      const studentId = stable ? stable[1] : entry[0].split(":")[0];
       if (!studentId || studentId === "__proto__" || studentId === "constructor" || studentId === "prototype") return;
       (Array.isArray(entry[1]) ? entry[1] : []).forEach((c) => {
         if (c && typeof c.text === "string" && c.text.trim()) (out[studentId] = out[studentId] || []).push(c.text.trim());
@@ -633,14 +652,18 @@ function csBuildEvidence(roster, dashboardData, commentsByStudent) {
   const byLabel = /* @__PURE__ */ Object.create(null);
   const unmatched = [];
   (Array.isArray(dashboardData) ? dashboardData : []).slice(0, 500).forEach((student) => {
-    const sid = student && student.id != null ? String(student.id) : "";
+    const sid = typeof student?.studentFileId === "string" && /^[A-Za-z0-9-]{8,64}$/.test(student.studentFileId) ? "sf:" + student.studentFileId : String(student?.id ?? "");
     const commentsForStudent = commentsByStudent && Object.prototype.hasOwnProperty.call(commentsByStudent, sid) ? commentsByStudent[sid] : void 0;
     const summary = csSummarizeDashboardStudent(student, commentsForStudent);
     const key = csNormalizeCodename(summary.nickname);
-    const codename = index.codenames.find((c) => csNormalizeCodename(c) === key);
     if (!key) return;
-    if (codename) byLabel[codename] = summary;
-    else if (!unmatched.includes(summary.nickname)) unmatched.push(summary.nickname);
+    const matches = index.codenames.filter((c) => csNormalizeCodename(c) === key);
+    if (matches.length === 1 && !Object.prototype.hasOwnProperty.call(byLabel, matches[0])) {
+      byLabel[matches[0]] = summary;
+    } else {
+      if (matches.length === 1) byLabel[matches[0]] = null;
+      if (!unmatched.includes(summary.nickname)) unmatched.push(summary.nickname);
+    }
   });
   const rows = index.codenames.map((codename) => {
     const rosterFacts = { sessionsHeld: index.sessionsHeld, attended: index.attended[codename], engagement: index.engagement[codename] };
@@ -825,7 +848,7 @@ function CommunicationsStudioPanel(props) {
     } catch (_) {
     }
     return csBuildEvidence(props.roster, props.dashboardData, comments);
-  }, [props.roster, props.dashboardData]);
+  }, [props.roster, props.dashboardData, props.isOpen]);
   const rosterCodenames = React.useMemo(() => evidence.rows.map((r) => r.codename), [evidence]);
   const rollupLine = React.useMemo(() => {
     try {

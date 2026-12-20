@@ -15,7 +15,9 @@ const MINUS = String.fromCharCode(0x2212);
 const DIVIDE = String.fromCharCode(0xf7);
 
 const openWindows = [];
-afterEach(() => {
+afterEach(async () => {
+  // Let pending <details> toggle events finish while the page still has a document.
+  if (openWindows.length) await new Promise(resolve => setTimeout(resolve, 0));
   while (openWindows.length) {
     try { openWindows.pop().close(); } catch (_) {}
   }

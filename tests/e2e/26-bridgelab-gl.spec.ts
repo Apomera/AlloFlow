@@ -2740,6 +2740,39 @@ test.describe('Bridge Lab — real WebGL', () => {
     expect(after.rotY).toBeGreaterThan((before?.rotY ?? 26) + 10);
   });
 
+  test('benchmarks and all six loading controls follow the live view across screen sizes', async ({ page }) => {
+    await mountWorkflow(page, 1100, { bridgeView: '3d', span: 30, nBays: 4 });
+    const panel = page.locator('[data-bl-quick-presets]');
+    const models = panel.getByRole('button');
+    const sliders = page.locator('.bl-load-grid input[type="range"]');
+    const scene = page.locator('canvas[data-bridge-gl="true"]');
+    const layout = () => page.evaluate(() => {
+      const view = document.querySelector('canvas[data-bridge-gl]')!.getBoundingClientRect();
+      const inputs = document.querySelector('.bl-load-grid')!.getBoundingClientRect();
+      return { beside: inputs.left >= view.right, below: inputs.top >= view.bottom };
+    });
+    await expect(sliders).toHaveCount(6);
+    await expect.poll(layout).toMatchObject({ beside: true });
+    await panel.locator('summary').press('Enter');
+    await expect(models).toHaveCount(4);
+    await models.filter({ hasText: 'Timber Footbridge' }).click();
+    await expect(sliders.first()).toHaveValue('20');
+    await panel.locator('summary').press('Space');
+    await sliders.first().press('ArrowRight');
+    const span = Number(await sliders.first().inputValue());
+    expect(span).toBeGreaterThan(20);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(layout).toMatchObject({ below: true });
+    await expect(sliders).toHaveCount(6);
+    await expect(sliders.first()).toHaveValue(String(span));
+    await page.locator('.bl-load-guide summary').press('Enter');
+    await expect(sliders.first()).toHaveAccessibleDescription(/.+/);
+    await scene.scrollIntoViewIfNeeded();
+    await expect.poll(() => page.evaluate(() => (window as any).__gl()?.state)).toBe('ready');
+    expect(await page.evaluate(() => (window as any).__canvasCount())).toBe(1);
+    await checkWorkflowHealth(page);
+  });
+
   test('changing the span does not remount the canvas', async ({ page }) => {
     await mount(page, { span: 30, height: 6, nBays: 4 });
     for (const span of [36, 44, 52]) {
@@ -8707,7 +8740,7 @@ test.describe('Bridge Lab — real WebGL', () => {
       const measurementToggle = page.locator('[data-bridge-scene-readout] > summary');
       await measurementToggle.press('Enter');
       await expect(page.locator('[data-motion-frame]')).toHaveCount(0);
-      await expect(page.locator('[data-bridge-scene-readout]')).toContainText('A · reference · 8.00 s');
+      await expect(measurementToggle).toContainText('A · reference · 8.000 s');
       await expect.poll(() => page.evaluate(() => (window as any).__gl().motionReferenceVisible)).toBe(true);
       await stage.screenshot({ path: join(ENHANCEMENT_REPORT, 'bridge-' + width + '-bank-immersive.png') });
       await page.getByRole('button', { name: 'Switch to deck viewpoint', exact: true }).click();

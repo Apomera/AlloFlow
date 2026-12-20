@@ -6,7 +6,7 @@
 (function (sw) {
   'use strict';
 
-  var CACHE_NAME = 'alloflow-packets-open-shell-v1';
+  var CACHE_NAME = 'alloflow-packets-open-shell-v2';
   // Intentionally omits packets_mailbox_lite_turnin.js (network-only live turn-in; offline launcher guards cleanly when absent).
   var ALLOWED_FILES = [
     'packets-open.html',

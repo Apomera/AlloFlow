@@ -11,12 +11,14 @@ const anti = () => readFileSync(process.env.HEADER_HELP_ANTI || 'AlloFlowANTI.tx
 describe('Help in the compact header bar', () => {
   it('has a labelled help toggle, shown only while the header is compact, placed before "Settings & more"', () => {
     const src = header();
-    const at = indexOfOrThrow(src, 'data-compact-help-toggle', { file: 'view_header_source.jsx', label: 'compact help toggle' });
+    // Match the control itself, not its responsive CSS selector above the JSX.
+    const at = indexOfOrThrow(src, 'data-compact-help-toggle=""', { file: 'view_header_source.jsx', label: 'compact help toggle' });
     const blockStart = src.lastIndexOf('{headerCollapsed && (', at);
     expect(blockStart).toBeGreaterThanOrEqual(0);
     const block = src.slice(blockStart, indexOfOrThrow(src, "{t('header.more_settings') || 'Settings & more'}", { from: at, file: 'view_header_source.jsx', label: 'more_settings' }));
     expect(block).toContain('onClick={handleHelpButton} aria-pressed={(!helpMenuAvailable || isHelpMode) ? isHelpMode : undefined}');
     expect(block).toContain('aria-label={helpButtonLabel}');
+    expect(block).toMatch(/<span className="allo-compact-help-label [^"]+">\{helpMenuTitle\}<\/span>/);
     expect(block).toContain('{helpMenu}');
     expect(block).toContain('data-compact-help-tip');
     expect(block).toContain('onClick={dismissHelpOnboarding}');

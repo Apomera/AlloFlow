@@ -101,6 +101,41 @@ window.StemLab = window.StemLab || {
       '.allo-vol-bg-word     { background: radial-gradient(ellipse 1100px 480px at 50% -10%, rgba(217,119,6,0.10) 0%, rgba(217,119,6,0.04) 35%, rgba(255,255,255,0) 70%), linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border-radius: 16px; padding: 10px; }',
       '.allo-vol-bg-displacement { background: radial-gradient(ellipse 1100px 480px at 50% -10%, rgba(2,132,199,0.13) 0%, rgba(14,116,144,0.05) 38%, rgba(255,255,255,0) 72%), linear-gradient(180deg, #ffffff 0%, #f0fdfa 100%); border-radius: 16px; padding: 10px; }',
       '[data-volume-root] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}',
+      '[data-volume-root]{container-type:inline-size;container-name:vol;min-width:0}',
+      '[data-volume-root] .vol-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 22rem;max-width:29rem;gap:4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}',
+      '[data-volume-root] .vol-metrics>div+div{border-inline-start:1px solid #ffffff36}',
+      '[data-volume-root] .vol-toolbar{margin-top:10px;gap:6px}',
+      '[data-volume-root] #volume-predictor-hypothesis{color:var(--allo-stem-text,#0f172a);background:var(--allo-stem-canvas,#fff);font-size:13px;padding:8px}',
+      '[data-volume-root] #volume-predictor-hypothesis::placeholder{color:var(--allo-stem-text-soft,#475569);opacity:1}',
+      '[data-volume-root] .vol-tap{min-height:36px;padding:6px 10px;font-size:12px}',
+      '@media(pointer:coarse){[data-volume-root] .vol-tap{min-height:44px}}',
+      '[data-volume-root] .vol-toolbar [role=tablist]{margin-inline-end:auto}',
+      '[data-volume-root] .vol-toolbar button,#volume-3d-workspace .vol-camera button{min-height:36px;min-width:34px;font-size:12px;overflow-wrap:anywhere}',
+      '[data-volume-root] .vol-toolbar [role=tablist] button[aria-selected=true]{background:#0f766e;color:#fff}',
+      '[data-volume-root] [data-volume-guide] summary{list-style:revert}',
+      '[data-volume-root] .vol-extras{padding:0 12px;min-width:0;font-size:12px}',
+      '[data-volume-root] .vol-extras[open]{padding-bottom:12px}',
+      '[data-volume-root] .vol-extras :is(button,select,label){min-height:36px;font-size:12px;max-width:100%}',
+      '[data-volume-root] .vol-extras label{display:inline-flex;align-items:center}',
+      '@media(pointer:coarse){[data-volume-root] .vol-extras :is(button,select,label){min-height:44px}}',
+      '[data-volume-root] .vol-extras>summary{display:list-item;list-style:revert;min-height:44px;cursor:pointer;line-height:20px;padding:12px 0;font-weight:800}',
+      '[data-volume-root] .vol-shortcuts>span{display:inline-block;padding:5px 9px;margin:3px;border:1px solid #cbd5e1;border-radius:6px}',
+      '[data-volume-root] #volume-3d-workspace{margin-top:10px;min-width:0;background:#0a192b;border:1px solid #28445c}',
+      '[data-volume-root] #volume-3d-viewport{background:radial-gradient(ellipse at 50% 66%,#214258 0%,#112a40 49%,#081827 95%);border:0;border-radius:15px 15px 0 0}',
+      '[data-volume-root] #volume-3d-viewport:focus-visible{outline:3px solid #5eead4;outline-offset:-4px}',
+      '#volume-3d-workspace .vol-camera{order:1;padding:7px;flex-shrink:0;background:#091a2b;border-top:1px solid #29465d;border-radius:0 0 15px 15px}',
+      '#volume-3d-workspace .vol-zoom{padding-inline-start:10px;border-inline-start:1px solid #49637c}#volume-3d-workspace .vol-zoom span{color:#e0f2fe}#volume-3d-workspace .vol-zoom button{background:#1e3549;color:#f0fdfa;border-color:#5e7f92}',
+      '#volume-3d-workspace .vol-camera button:focus-visible{outline-color:#5eead4}',
+      '#volume-3d-workspace [data-volume-dimension-controls]{border-radius:0 0 15px 15px;background:#f8fbff;border:0;margin:0;padding:10px 16px}',
+      '#volume-3d-workspace .vol-axis{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:0;min-width:0;color:var(--axis)}',
+      '#volume-3d-workspace .vol-axis input{min-width:0;height:32px;accent-color:var(--axis);background:transparent;appearance:auto}',
+      '#volume-3d-workspace .vol-axis div{font-variant-numeric:tabular-nums;min-width:2ch;text-align:end}',
+      '@container vol (max-width:820px){[data-volume-root] .vol-toolbar [role=tablist]{order:-1;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}[data-volume-root] .vol-toolbar [role=tablist] button{padding-inline:5px}[data-volume-root] .vol-toolbar{justify-content:center}[data-volume-root] .vol-metrics{max-width:none}}',
+      '@container vol (max-width:640px){[data-volume-command] h3{font-size:18px;line-height:1.2}[data-volume-command] p{font-size:13px}[data-volume-root] .vol-toolbar [role=tablist]{grid-template-columns:repeat(2,minmax(0,1fr))}[data-volume-root] .vol-toolbar{gap:4px;padding:5px}[data-volume-root] .vol-toolbar>button{margin:0;padding-inline:5px}[data-volume-root] .vol-metrics>div:first-child{grid-column:span 2}[data-volume-root] .vol-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}[data-volume-root] .vol-metrics>div>div:last-child{font-size:10px;letter-spacing:0}[data-volume-root] #volume-3d-viewport{min-height:clamp(280px,85cqi,390px)!important}#volume-3d-workspace [data-volume-dimension-controls]>div{grid-template-columns:1fr;gap:2px}#volume-3d-workspace .vol-axis{grid-template-columns:4rem 1fr 3ch}#volume-3d-workspace .vol-camera{gap:5px}#volume-3d-workspace .vol-camera button{padding-inline:8px}}',
+      '@container vol (max-width:420px){[data-volume-guide]:not([open]) summary>span+span{display:none}[data-volume-guide][open] summary>span+span{display:block;margin-top:4px}[data-volume-command]{padding:10px!important}[data-volume-command]>div:first-child{gap:8px}}',
+      '@container vol (max-width:325px){[data-volume-command] h3{font-size:16px}[data-volume-command]>div:first-child>div:first-child{gap:6px}[data-volume-root] .vol-metrics{grid-template-columns:minmax(0,1.8fr) repeat(3,minmax(0,1fr));gap:2px}[data-volume-root] .vol-metrics>div:first-child{grid-column:span 1}[data-volume-root] .vol-metrics>div>div:first-child{font-size:12px}}',
+      '@container vol (max-width:275px){[data-volume-root] .vol-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+      '@media(max-height:500px){#volume-3d-workspace .vol-camera{max-height:28vh;overflow:auto}}',
       '[data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #059669;outline-offset:2px}',
       '.theme-contrast [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
       '@media (prefers-reduced-motion: reduce) { .allo-vol-cube { animation: none !important; } }',
@@ -404,6 +439,7 @@ window.StemLab = window.StemLab || {
     var state = 'idle';              // 'idle' | 'loading' | 'ready' | 'failed'
     var canvasEl = null, renderer = null, scene = null, camera = null;
     var batch = null, analyticMesh = null, shadowPlane = null, gridHelper = null, ghostLines = null, sliceGlow = null;
+    var floorGrid = null;
     var clipPlane = null, dirLight = null, rimLight = null;
     var rafId = 0, capacity = 0, resizeObs = null;
     var dummy = null, colorTmp = null, raycaster = null, ndc = null;
@@ -429,20 +465,22 @@ window.StemLab = window.StemLab || {
 
       // Hemisphere fill + 3-point studio rim & warm bounce keeps undersides and
       // edge silhouettes crisp when rotating below or around the solid.
-      scene.add(new T.HemisphereLight(0xe0f2fe, 0x1e293b, 0.88));
-      dirLight = new T.DirectionalLight(0xfffbeb, 0.82);
+      scene.add(new T.HemisphereLight(0xe0f2fe, 0x8897b2, 0.45));
+      dirLight = new T.DirectionalLight(0xfffbeb, 1.08);
       dirLight.position.set(6, 12, 8);
       dirLight.castShadow = true;
       dirLight.shadow.mapSize.width = 1024;
       dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.bias = -0.00025;
+      dirLight.shadow.normalBias = 0.022;
       var sc = dirLight.shadow.camera;
       sc.left = -14; sc.right = 14; sc.top = 14; sc.bottom = -14; sc.near = 0.5; sc.far = 60;
       scene.add(dirLight);
       scene.add(dirLight.target);
-      rimLight = new T.DirectionalLight(0x7dd3fc, 0.44);
+      rimLight = new T.DirectionalLight(0x8cddff, 0.42);
       rimLight.position.set(-8, 7, -10);
       scene.add(rimLight);
-      var bounceLight = new T.DirectionalLight(0xfef08a, 0.18);
+      var bounceLight = new T.DirectionalLight(0xffdeb5, 0.26);
       bounceLight.position.set(3, -8, -5);
       scene.add(bounceLight);
 
@@ -451,11 +489,36 @@ window.StemLab = window.StemLab || {
       // plane (rotation.x can reach ±180 here).
       shadowPlane = new T.Mesh(
         new T.PlaneGeometry(80, 80),
-        new T.ShadowMaterial({ opacity: 0.3, depthWrite: false })
+        new T.ShadowMaterial({ opacity: 0.48, depthWrite: false })
       );
       shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.y = 0.012;
       shadowPlane.receiveShadow = true;
       scene.add(shadowPlane);
+
+      // A unit-spaced drafting grid, fading away from the working area.
+      var tile = document.createElement('canvas');
+      tile.width = tile.height = 1024;
+      var pen = tile.getContext('2d');
+      if (pen) {
+        pen.strokeStyle = 'rgba(143,205,225,0.21)';
+        pen.lineWidth = 1.25;
+        for (var j = 0; j <= 1024; j += 32) {
+          pen.moveTo(0, j); pen.lineTo(1024, j);
+          pen.moveTo(j, 0); pen.lineTo(j, 1024);
+        }
+        pen.stroke();
+        var fade = pen.createRadialGradient(512, 512, 50, 512, 512, 510);
+        fade.addColorStop(0, '#fff'); fade.addColorStop(1, 'transparent');
+        pen.globalCompositeOperation = 'destination-in';
+        pen.fillStyle = fade; pen.fillRect(0, 0, 1024, 1024);
+        floorGrid = new T.Mesh(new T.PlaneGeometry(32, 32), new T.MeshBasicMaterial({
+          map: new T.CanvasTexture(tile), transparent: true, depthWrite: false, toneMapped: false
+        }));
+        floorGrid.rotation.x = -Math.PI / 2;
+        floorGrid.renderOrder = -1;
+        scene.add(floorGrid);
+      }
 
       clipPlane = new T.Plane(new T.Vector3(0, -1, 0), 1e6);
       dummy = new T.Object3D();
@@ -469,6 +532,7 @@ window.StemLab = window.StemLab || {
       scene.remove(m);
       if (typeof m.traverse === 'function') {
         m.traverse(function (c) {
+          if (c.isInstancedMesh && c.dispose) c.dispose();
           if (c.geometry && c.geometry.dispose) c.geometry.dispose();
           if (c.material) {
             if (Array.isArray(c.material)) c.material.forEach(function (mt) { if (mt && mt.dispose) mt.dispose(); });
@@ -481,28 +545,44 @@ window.StemLab = window.StemLab || {
       }
     }
 
-    // Voxel body + a coincident wireframe cage. The cage is what keeps the
-    // stack *countable* — without it a lit voxel blob reads as one solid lump
-    // and the whole "volume = how many unit cubes" idea is lost.
-    // Voxel body + a coincident outline cage. The cage is what keeps the
-    // stack *countable* — without it a lit voxel blob reads as one solid lump
-    // and the whole "volume = how many unit cubes" idea is lost. Both live in
-    // the host helper now (StemLab.makeVoxelBatch), which also carries the two
-    // r128 traps: instanceColor must exist before the first render, and
-    // outlines must be real box edges rather than wireframe:true.
+    // One bevelled die shared by all instances. Broad planar faces keep each
+    // unit countable; the small edge band catches the light as the stack turns.
+    function unitGeometry() {
+      var geo = new T.BoxGeometry(1, 1, 1, 3, 3, 3);
+      var pos = geo.attributes.position, norm = geo.attributes.normal;
+      var p = new T.Vector3(), core = new T.Vector3();
+      for (var i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i);
+        core.copy(p).multiplyScalar(3).clampScalar(-0.452, 0.452);
+        // Interior vertices lie on the boundary of the flat face.
+        if (Math.abs(p.x) < 0.4) p.x = core.x;
+        if (Math.abs(p.y) < 0.4) p.y = core.y;
+        if (Math.abs(p.z) < 0.4) p.z = core.z;
+        p.sub(core).normalize();
+        norm.setXYZ(i, p.x, p.y, p.z);
+        core.addScaledVector(p, 0.048);
+        pos.setXYZ(i, core.x, core.y, core.z);
+      }
+      return geo;
+    }
+
     function ensureCapacity(n) {
       if (batch && capacity >= n) return;
-      if (batch) batch.dispose(scene);
+      if (batch) { if (batch.mesh.dispose) batch.mesh.dispose(); batch.dispose(scene); }
       capacity = Math.max(16, n);
       batch = window.StemLab.makeVoxelBatch(T, {
         capacity: capacity,
-        size: 0.94,
-        doubleSided: true,          // keeps cross-sectioned cubes reading solid
+        geometry: unitGeometry(),
+        material: new T.MeshPhongMaterial({
+          color: 0xffffff, specular: 0x394859, shininess: 32, side: T.DoubleSide,
+          clippingPlanes: [clipPlane], clipShadows: true
+        }),
         clippingPlanes: [clipPlane],
         castShadow: true,
         receiveShadow: true,
         edges: true,
-        edgeOpacity: 0.3
+        edgeColor: 0x052e3a,
+        edgeOpacity: 0.42
       });
       batch.addTo(scene);
     }
@@ -553,9 +633,13 @@ window.StemLab = window.StemLab || {
       var ox = (mdl.gl - 1) / 2, oz = (mdl.gw - 1) / 2;
       for (var i = 0; i < n; i++) {
         var v = vox[i];
-        batch.set(i, v.x - ox, v.z + 0.5, v.y - oz, 1, v.color);
+        batch.set(i, v.x - ox, v.z + 0.5, v.y - oz, 0.967, v.color);
       }
       batch.commit(n);
+      if (floorGrid) {
+        floorGrid.visible = !mdl.isFreeform;
+        floorGrid.position.set((mdl.gl % 2) / 2, 0, (mdl.gw % 2) / 2);
+      }
 
       buildAnalytic(mdl);
 
@@ -593,9 +677,8 @@ window.StemLab = window.StemLab || {
         scene.add(gridHelper);
       }
 
-      // Cut through the MIDDLE of the chosen layer, not between layers, so the
-      // cross-section face is actually visible. DoubleSide on the body material
-      // keeps the sliced cubes reading as solid rather than hollow shells.
+      // Clip through the middle of the chosen layer. Cap only its occupied
+      // cells so the exposed area matches the cross-section diagram.
       clipPlane.constant = mdl.crossSection != null ? (mdl.crossSection + 0.5) : 1e6;
 
       // Luminous cross-section slice glow plane + rim contour when slicing is active.
@@ -605,6 +688,19 @@ window.StemLab = window.StemLab || {
         var slY = mdl.crossSection + 0.502;
         var slW = Math.max(1, mdl.gl) + 0.45, slD = Math.max(1, mdl.gw) + 0.45;
         sliceGlow = new T.Group();
+        var cut = vox.filter(function (v) { return v.z === mdl.crossSection; });
+        if (cut.length) {
+          var caps = new T.InstancedMesh(new T.PlaneGeometry(0.95, 0.95),
+            new T.MeshPhongMaterial({ color: 0xff8c38, side: T.DoubleSide, shininess: 12 }), cut.length);
+          caps.frustumCulled = false;
+          dummy.rotation.x = -Math.PI / 2;
+          cut.forEach(function (v, i) {
+            dummy.position.set(v.x - ox, slY - 0.002, v.y - oz);
+            dummy.updateMatrix();
+            caps.setMatrixAt(i, dummy.matrix);
+          });
+          sliceGlow.add(caps);
+        }
         var slPlane = new T.Mesh(
           new T.PlaneGeometry(slW, slD),
           new T.MeshBasicMaterial({
@@ -632,14 +728,53 @@ window.StemLab = window.StemLab || {
       }
 
       var span = Math.max(mdl.gl, mdl.gw, mdl.gh, 1);
-      dirLight.position.set(span * 0.9, span * 1.9, span * 1.2);
+      dirLight.position.set(-span * 0.85, span * 2.2, span * 1.35);
       dirLight.target.position.set(0, mdl.gh / 2, 0);
       dirLight.target.updateMatrixWorld();
-      if (rimLight) rimLight.position.set(-span * 1.2, span * 1.1, -span * 1.4);
+      if (rimLight) rimLight.position.set(span * 1.2, span * 0.9, -span * 1.6);
       var sc = dirLight.shadow.camera;
       var pad = span * 1.4 + 4;
       sc.left = -pad; sc.right = pad; sc.top = pad; sc.bottom = -pad; sc.far = pad * 6;
       sc.updateProjectionMatrix();
+    }
+
+    // Project the three rulers from the same corners the camera fits. Only
+    // silhouette edges qualify, so a ruler never crosses a face or another label.
+    function placeRulers(mdl) {
+      var overlay = canvasEl.parentNode.querySelector('[data-volume-rulers]');
+      if (!overlay) return;
+      var width = canvasEl.clientWidth, height = canvasEl.clientHeight;
+      camera.updateMatrixWorld();
+      var points = [];
+      for (var i = 0; i < 8; i++) {
+        var p = new T.Vector3((i & 1 ? 0.5 : -0.5) * mdl.gl,
+          i & 2 ? mdl.gh : 0, (i & 4 ? 0.5 : -0.5) * mdl.gw).project(camera);
+        points.push({ x: (1 + p.x) * width / 2, y: (1 - p.y) * height / 2 });
+      }
+      var placed = [];
+      [1, 4, 2].forEach(function (axis, index) {
+        var group = overlay.children[index], best = null;
+        points.forEach(function (a, j) {
+          if (j & axis) return;
+          var b = points[j | axis], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+          if (len < 28) return;
+          var nx = -dy / len, ny = dx / len;
+          if (nx * (a.x - width / 2) + ny * (a.y - height / 2) < 0) { nx = -nx; ny = -ny; }
+          if (points.some(function (q) { return nx * (q.x - a.x) + ny * (q.y - a.y) > 0.1; })) return;
+          var x = (a.x + b.x) / 2 + nx * 24, y = (a.y + b.y) / 2 + ny * 24;
+          if (x < 23 || x > width - 23 || y < 14 || y > height - 14 ||
+            placed.some(function (t) { return Math.abs(x - t.x) < 46 && Math.abs(y - t.y) < 28; })) return;
+          var score = len + 24 * (axis === 2 ? -nx : ny);
+          if (!best || score > best.score) best = { x: x, y: y, a: a, b: b, nx: nx, ny: ny, score: score };
+        });
+        group.style.display = best ? '' : 'none';
+        if (!best) return;
+        placed.push(best);
+        function at(p, d) { return (p.x + best.nx * d).toFixed(1) + ',' + (p.y + best.ny * d).toFixed(1); }
+        group.children[0].setAttribute('d', 'M' + at(best.a, 7) + 'L' + at(best.a, 29) + 'M' + at(best.a, 24) +
+          'L' + at(best.b, 24) + 'M' + at(best.b, 7) + 'L' + at(best.b, 29));
+        group.children[1].setAttribute('transform', 'translate(' + best.x + ' ' + best.y + ')');
+      });
     }
 
     // CSS `rotateX(a) rotateY(b)` on a y-down stage == this camera on a y-up
@@ -650,9 +785,24 @@ window.StemLab = window.StemLab || {
     function applyCamera(mdl) {
       var el = Math.max(-89.5, Math.min(89.5, -mdl.rotX)) * DEG;
       var az = -mdl.rotY * DEG;
-      var radius = 0.5 * Math.sqrt(mdl.gl * mdl.gl + mdl.gw * mdl.gw + mdl.gh * mdl.gh);
-      var dist = (radius / Math.sin(22.5 * DEG)) * 1.05 / Math.max(0.2, mdl.scale);
-      var ty = mdl.gh / 2;
+      var height = mdl.showAnalytic && mdl.shape !== 'prism' ? mdl.dh : mdl.gh;
+      var ty = height / 2;
+      // Fit the projected box in both axes before applying the user's zoom.
+      var margin = mdl.rulers ? 48 : 22;
+      var fy = Math.tan(camera.fov * DEG / 2);
+      var fx = fy * camera.aspect * Math.max(0.52, 1 - margin * 2 / canvasEl.clientWidth);
+      fy *= Math.max(0.52, 1 - margin * 2 / canvasEl.clientHeight);
+      var dist = 0;
+      for (var i = 0; i < 8; i++) {
+        var x = (i & 1 ? 0.5 : -0.5) * Math.ceil(mdl.gl);
+        var y = (i & 2 ? 0.5 : -0.5) * Math.ceil(height);
+        var z = (i & 4 ? 0.5 : -0.5) * Math.ceil(mdl.gw);
+        var depth = x * Math.sin(az) + z * Math.cos(az);
+        var side = x * Math.cos(az) - z * Math.sin(az);
+        var up = y * Math.cos(el) - depth * Math.sin(el);
+        dist = Math.max(dist, depth * Math.cos(el) + y * Math.sin(el) + Math.max(Math.abs(side) / fx, Math.abs(up) / fy));
+      }
+      dist = dist * 1.03 / Math.max(0.2, mdl.scale);
       camera.position.set(
         dist * Math.cos(el) * Math.sin(az),
         ty + dist * Math.sin(el),
@@ -662,6 +812,7 @@ window.StemLab = window.StemLab || {
       camera.near = Math.max(0.05, dist * 0.02);
       camera.far = dist * 6 + 50;
       camera.updateProjectionMatrix();
+      if (mdl.rulers) placeRulers(mdl);
     }
 
     function resize() {
@@ -671,6 +822,7 @@ window.StemLab = window.StemLab || {
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, hgt, false);
       camera.aspect = w / hgt;
+      appliedCamSig = '';
       camera.updateProjectionMatrix();
       dirty = true;
     }
@@ -731,7 +883,7 @@ window.StemLab = window.StemLab || {
       // blanks" failure mode. Fail once, loudly, and fall back to blocks.
       try {
         if (mdl.sig !== appliedSig) { applyModel(mdl); appliedSig = mdl.sig; dirty = true; }
-        var camSig = mdl.rotX + ',' + mdl.rotY + ',' + mdl.scale + ',' + mdl.gl + ',' + mdl.gw + ',' + mdl.gh;
+        var camSig = [mdl.rotX, mdl.rotY, mdl.scale, mdl.gl, mdl.gw, mdl.gh, mdl.rulers, mdl.showAnalytic, mdl.shape, mdl.dh].join(',');
         if (camSig !== appliedCamSig) { applyCamera(mdl); appliedCamSig = camSig; dirty = true; }
         if (!dirty) return;               // idle stacks cost nothing on a Chromebook
         dirty = false;
@@ -790,7 +942,7 @@ window.StemLab = window.StemLab || {
           renderer.setClearColor(0x000000, 0);
           if (T.ACESFilmicToneMapping !== undefined) {
             renderer.toneMapping = T.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.06;
+            renderer.toneMappingExposure = 0.94;
           }
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -817,7 +969,11 @@ window.StemLab = window.StemLab || {
         if (resizeObs) { try { resizeObs.disconnect(); } catch (e) {} resizeObs = null; }
         else window.removeEventListener('resize', resize);
         if (canvasEl) canvasEl.removeEventListener('webglcontextlost', onContextLost, false);
-        if (scene) { if (batch) batch.dispose(scene); disposeMesh(analyticMesh); disposeMesh(shadowPlane); disposeMesh(gridHelper); disposeMesh(ghostLines); disposeMesh(sliceGlow); }
+        if (scene) {
+          if (batch) { if (batch.mesh.dispose) batch.mesh.dispose(); batch.dispose(scene); }
+          if (floorGrid) { floorGrid.material.map.dispose(); disposeMesh(floorGrid); floorGrid = null; }
+          disposeMesh(analyticMesh); disposeMesh(shadowPlane); disposeMesh(gridHelper); disposeMesh(ghostLines); disposeMesh(sliceGlow);
+        }
         if (renderer) { try { renderer.dispose(); } catch (e) {} }
         batch = null; analyticMesh = shadowPlane = gridHelper = ghostLines = sliceGlow = null;
         renderer = scene = camera = dirLight = rimLight = null; canvasEl = null; pending = null;
@@ -1897,6 +2053,7 @@ window.StemLab = window.StemLab || {
     volumeLayerColorToHsl: volumeLayerColorToHsl,
     volumeLayerTextColor: volumeLayerTextColor,
     volumeExportFaceColors: volumeExportFaceColors,
+    volumeSheetSVG: volumeSheetSVG,
     cameraPresets: VOLUME_CAMERA_PRESETS,
     computeCavalieriOblique: computeCavalieriOblique,
     computeConeCylinderScaling: computeConeCylinderScaling,
@@ -2477,7 +2634,7 @@ window.StemLab = window.StemLab || {
         || (isFreeform && !!builderChallenge && builderChallenge.type === 'volume');
 
       var cubeUnit = isSlider
-        ? Math.max(18, Math.min(36, 240 / Math.max(dims.l, dims.w, dims.h)))
+        ? Math.min(70, 264 / Math.hypot(Math.ceil(dims.l), Math.ceil(dims.w), Math.ceil(dims.h)))
         : 30;
 
       // ── 3D Cube rendering ──
@@ -2485,15 +2642,13 @@ window.StemLab = window.StemLab || {
         var isPaint = paintSurfaceArea && !isGhost;
         var actHue = isPaint ? 25 : hue;
         var sat = isPaint ? 90 : (satOverride != null ? satOverride : 70);
-        var op1 = isPaint ? 0.95 : 0.85;
-        var op2 = isPaint ? 0.90 : 0.70;
-        var op3 = isPaint ? 0.92 : 0.80;
+        var op1 = 1, op2 = 1, op3 = 1;
 
         var faces = [
           { transform: 'translateZ(' + unit/2 + 'px)', bg: isGhost ? 'hsla(210,100%,70%,0.1)' : 'hsla('+actHue+','+sat+'%,'+lt+'%,'+op1+')' },
           { transform: 'rotateY(180deg) translateZ(' + unit/2 + 'px)', bg: isGhost ? 'hsla(210,100%,70%,0.1)' : 'hsla('+actHue+','+(sat-5)+'%,'+(lt+5)+'%,'+op2+')' },
           { transform: 'rotateY(-90deg) translateZ(' + unit/2 + 'px)', bg: isGhost ? 'hsla(210,100%,70%,0.1)' : 'hsla('+(actHue+10)+','+(sat-10)+'%,'+(lt-5)+'%,'+op3+')' },
-          { transform: 'rotateY(90deg) translateZ(' + unit/2 + 'px)', bg: isGhost ? 'hsla(210,100%,70%,0.1)' : 'hsla('+(actHue+10)+','+(sat-10)+'%,'+(lt+3)+'%,'+op3+')' },
+          { transform: 'rotateY(90deg) translateZ(' + unit/2 + 'px)', bg: isGhost ? 'hsla(210,100%,70%,0.1)' : 'hsla('+(actHue+10)+','+(sat-10)+'%,'+(lt-10)+'%,'+op3+')' },
           { transform: 'rotateX(90deg) translateZ(' + unit/2 + 'px)', bg: isGhost ? 'hsla(210,100%,70%,0.1)' : 'hsla('+(actHue-5)+','+(sat+5)+'%,'+(lt+8)+'%,'+Math.min(1, op1+0.05)+')' },
           { transform: 'rotateX(-90deg) translateZ(' + unit/2 + 'px)', bg: isGhost ? 'hsla(210,100%,70%,0.1)' : 'hsla('+(actHue+5)+','+(sat-15)+'%,'+(lt-8)+'%,'+(isPaint?0.8:0.6)+')' }
         ];
@@ -2510,14 +2665,15 @@ window.StemLab = window.StemLab || {
           style: {
             position: 'absolute', width: unit+'px', height: unit+'px',
             transform: 'translate3d('+x*unit+'px,'+-z*unit+'px,'+y*unit+'px)',
-            transformStyle: 'preserve-3d',
+                transformStyle: 'preserve-3d',
             cursor: clickable ? 'pointer' : 'default',
             pointerEvents: isGhost ? 'none' : 'auto'
           }
         }, faces.map(function(f, i) {
           return h('div', { key: i, style: {
             position: 'absolute', width: '100%', height: i >= 4 ? unit+'px' : '100%',
-            transform: f.transform, background: f.bg,
+            transform: f.transform, background: f.bg, backfaceVisibility: isGhost ? 'visible' : 'hidden',
+            boxShadow: isGhost ? 'none' : 'inset 1px 1px 2px #ffffff66, inset -1px -1px 3px #062f403d',
             border: borderStyle, boxSizing: 'border-box'
           }});
         }));
@@ -2555,7 +2711,7 @@ window.StemLab = window.StemLab || {
             x: vox.x, y: vox.y, z: vox.z,
             color: paintSurfaceArea
               ? 'hsl(25,90%,58%)'
-              : 'hsl(' + (140 + vox.z * 12) + ',70%,' + Math.min(80, 55 + vox.z * 4) + '%)'
+              : 'hsl(' + (154 + vox.z * 12) + ',84%,' + Math.min(75, 47 + vox.z * 5) + '%)'
           });
           // Cross-section: when showCrossSection is on, dim/cut cubes at the
           // chosen layer so the interior is visible.
@@ -2564,7 +2720,7 @@ window.StemLab = window.StemLab || {
           var isAboveCut = showCrossSection && vox.z > Math.min(crossSectionLayer, Math.ceil(dims.h) - 1);
           if (isAboveCut) return; // hide cubes above cut plane
           var hue = isCutLayer ? 20 : 140 + vox.z * 12;
-          var lt = isCutLayer ? 65 : 55 + vox.z * 4;
+          var lt = isCutLayer ? 65 : Math.min(77, 54 + vox.z * 3);
           cubes.push(renderCube(vox.x, vox.y, vox.z, hue, lt, cubeUnit, false));
         });
       } else {
@@ -2656,7 +2812,10 @@ window.StemLab = window.StemLab || {
       var glCrossSection = (isSlider && showCrossSection)
         ? Math.min(crossSectionLayer, Math.ceil(dims.h) - 1)
         : null;
+      var canMeasure = isSlider && !isWord && !answerMasked && solid === 'prism' && glCrossSection == null &&
+        glStackH === dims.h && [dims.l, dims.w, dims.h].every(Number.isInteger);
       var glModel = {
+        rulers: canMeasure && _v.showRulers !== false,
         voxels: glVoxels,
         gl: isSlider ? dims.l : 8,
         gw: isSlider ? dims.w : 8,
@@ -4583,8 +4742,8 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'grid grid-cols-1 gap-3 sm:grid-cols-3' },
             ['l','w','h'].map(function(dim) {
               var label = dim === 'l' ? 'Length' : dim === 'w' ? 'Width' : 'Height';
-              return h('div', { key: dim, className: 'rounded-lg border border-emerald-100 bg-emerald-50 p-3' },
-                h('label', { htmlFor: 'volume-dimension-' + dim, className: 'block text-xs text-emerald-700 mb-1 font-bold uppercase' }, label),
+              return h('div', { key: dim, className: 'vol-axis', style: { '--axis': {l:'#0f766e',w:'#1d4ed8',h:'#92400e'}[dim] } },
+                h('label', { htmlFor: 'volume-dimension-' + dim, className: 'text-xs font-bold' }, label),
                 h('input', { id: 'volume-dimension-' + dim,
                   type: 'range',
                   min: _v.allowFractional ? '0.5' : '1',
@@ -4612,7 +4771,7 @@ window.StemLab = window.StemLab || {
                   'aria-valuemax': VOLUME_DIM_MAX,
                   className: 'h-3 w-full cursor-pointer appearance-none rounded-lg bg-emerald-200 accent-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2'
                 }),
-                h('div', { className: 'mt-1 text-center text-lg font-bold text-emerald-700' }, dims[dim])
+                h('div', { className: 'text-base font-bold' }, dims[dim])
               );
             })
           )
@@ -5454,51 +5613,36 @@ window.StemLab = window.StemLab || {
           onClearCrisis: _volOnClearCrisis
         }),
         renderW43CrisisBanner(),
-        // Header
-        h('section', { 'data-volume-command': 'true', className: 'overflow-hidden rounded-2xl border border-emerald-300/40 bg-gradient-to-br from-slate-950 via-emerald-950 to-teal-950 text-white shadow-xl' },
-          h('div', { className: 'p-4 sm:p-5' },
-            h('div', { className: 'flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between' },
-              h('div', { className: 'min-w-0 flex-1' },
-                h('div', { className: 'flex items-center gap-2.5 flex-wrap' },
-!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-300', 'aria-label': __alloT('stem.volume.back', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
-                  renderVolumeEmblemSvg(h),
-                  h('span', { className: 'rounded-full bg-emerald-300/15 px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.18em] text-emerald-100 ring-1 ring-emerald-200/30' }, isDisplacement ? 'Measurement lab' : 'Volume design brief'),
-                  h('span', { className: 'rounded-full bg-sky-300/15 px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.14em] text-sky-100 ring-1 ring-sky-200/30' }, 'Math · 3D Geometry')
-                ),
-                h('h3', { className: 'mt-3 text-xl font-black tracking-tight sm:text-2xl' }, __alloT('stem.volume.3d_volume_explorer', '\uD83D\uDCE6 3D Volume Explorer')),
-                h('p', { className: 'mt-1 max-w-2xl text-sm leading-6 text-emerald-100' }, headerDescription),
-                h('div', { className: 'mt-3 rounded-xl border border-white/15 bg-white/10 p-3' },
-                  h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[0.16em] text-emerald-200' }, 'Recommended next move'),
-                  h('p', { className: 'mt-1 text-sm font-semibold text-white' }, volumeNext)
-                )
-              ),
-              h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 lg:w-[22rem]' },
+        h('section', { 'data-volume-command': 'true', className: 'rounded-2xl text-white', style: { background: 'linear-gradient(115deg,#082637,#073c3c)', padding: '12px 16px' } },
+          h('div', { className: 'flex flex-wrap items-center justify-between gap-3' },
+            h('div', { className: 'flex items-center gap-2.5 min-w-0' },
+              !(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', style: { minWidth: 38, minHeight: 38 }, onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-emerald-300', 'aria-label': __alloT('stem.volume.back', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
+              renderVolumeEmblemSvg(h),
+              h('div', { className: 'min-w-0' },
+                h('div', { className: 'text-[0.6875rem] font-bold tracking-wider text-emerald-200 uppercase' }, 'Math · 3D Geometry'),
+                h('h3', { className: 'text-xl font-black tracking-tight' }, __alloT('stem.volume.3d_volume_explorer', '3D Volume Explorer'))
+              )
+            ),
+            h('div', { className: 'vol-metrics' },
                 [
                   { label: 'Mode', value: volumeModeLabel },
                   { label: 'Volume', value: isDisplacement ? ((dispFeedback && dispFeedback.correct) ? dispTrial.measuredVolume + ' mL' : '?') : (answerMasked ? '?' : String(volumeShown)) },
                   { label: 'Surface', value: isDisplacement ? (dispTrial.initial + ' mL start') : (answerMasked ? '?' : String(surfaceShown)) },
-                  { label: 'Solved', value: String(score.correct) }
+                  { label: 'Solved', value: score.total ? score.correct + '/' + score.total : String(score.correct) }
                 ].map(function(metric) {
-                  return h('div', { key: metric.label, className: 'min-w-0 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2.5 text-center' },
-                    h('div', { className: 'truncate text-sm font-black text-white', title: metric.value }, metric.value),
-                    h('div', { className: 'mt-1 text-[0.625rem] font-bold uppercase tracking-wider text-emerald-200' }, metric.label)
+                  return h('div', { key: metric.label, className: 'min-w-0 text-center' },
+                    h('div', { className: 'text-sm font-black text-white', title: metric.value }, metric.value),
+                    h('div', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider text-emerald-200' }, metric.label)
                   );
                 })
-              )
-            ),
-            h('ol', { className: 'mt-4 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': isDisplacement ? 'Displacement investigation pathway' : 'Volume reasoning pathway' },
-              volumePathway.map(function(step) {
-                return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-2.5' },
-                  h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-300 font-black text-slate-950' }, step.n),
-                  h('span', null, h('strong', { className: 'block text-white' }, step.title), h('span', { className: 'text-emerald-200' }, step.detail))
-                );
-              })
             )
-          )
+          ),
+          h('p', { className: 'text-sm text-emerald-100 mt-2', style: { lineHeight: 1.45 } },
+            h('strong', { className: 'sr-only' }, 'Recommended next move '), volumeNext)
         ),
-        h('div', { className: 'flex flex-wrap items-center gap-2 rounded-xl border border-emerald-100 bg-white/80 p-2' },
-          h('div', { className: 'flex items-center gap-2' },
-            h('div', { className: 'text-xs font-bold text-emerald-700' }, score.correct + '/' + score.total),
+        h('div', { className: 'vol-toolbar flex flex-wrap items-center gap-2 rounded-xl border border-emerald-100 bg-white/80 p-2' },
+          ((_v.attemptHist && _v.attemptHist.length > 1) || streak >= 2 || earnedCount > 0 || _aiOn) &&
+          h('div', { className: 'flex flex-wrap items-center gap-2' },
             (_v.attemptHist && _v.attemptHist.length > 1) && h('div', { className: 'flex items-center gap-px', title: __alloT('stem.volume.recent_attempts_newest_at_right', 'Recent attempts (newest at right)'), role: 'img', 'aria-label': _v.attemptHist.slice(-12).filter(function (x) { return x; }).length + ' correct of your last ' + Math.min(12, _v.attemptHist.length) + ' attempts' },
               _v.attemptHist.slice(-12).map(function (v, i) { return h('span', { key: i, className: 'inline-block w-1 h-3.5 rounded-sm ' + (v ? 'bg-emerald-500' : 'bg-rose-400') }); })),
             streak >= 2 && h('div', {
@@ -5513,7 +5657,6 @@ window.StemLab = window.StemLab || {
               title: __alloT('stem.volume.ai_tutor', 'AI Tutor (?)')
             }, __alloT('stem.volume.ai', '\uD83E\uDDE0 AI'))
           ),
-          h('div', { className: 'flex-1' }),
           // Mode toggle: dimensions, freeform, word problems, and displacement.
           h('div', { className: 'grid grid-cols-2 sm:flex sm:flex-wrap w-full min-w-0 max-w-full gap-1 bg-emerald-50 rounded-lg p-1 border border-emerald-200 sm:w-auto', role: 'tablist', 'aria-label': __alloT('stem.volume.volume_modes', 'Volume modes') },
             h('button', { type: 'button', 'aria-label': __alloT('stem.volume.tab_set_dimensions', 'Set dimensions'),
@@ -5600,13 +5743,7 @@ window.StemLab = window.StemLab || {
             },
             className: 'px-3 py-1 ml-2 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none border ' + (paintSurfaceArea ? 'bg-orange-100 text-orange-700 border-orange-600 shadow-inner' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'),
             title: __alloT('stem.volume.toggle_paint_p_2', 'Toggle paint (P)')
-          }, paintSurfaceArea ? '\uD83E\uDDFC Wash Paint' : '\uD83C\uDFA8 Paint Surface'),
-          // Zoom
-          !isDisplacement && h('div', { className: 'flex items-center gap-1' },
-            h('button', { type: 'button', 'aria-label': __alloT('stem.volume.zoom_out', 'Zoom out'), onClick: function() { upd({ scale: Math.max(0.4, scale - 0.15) }); }, className: 'w-7 h-7 rounded-full bg-white border border-emerald-600 text-emerald-700 font-bold text-sm hover:bg-emerald-100 flex items-center justify-center' }, '\u2212'),
-            h('span', { className: 'text-[0.6875rem] text-emerald-700 font-mono w-10 text-center' }, Math.round(scale*100)+'%'),
-            h('button', { type: 'button', 'aria-label': __alloT('stem.volume.zoom_in', 'Zoom in'), onClick: function() { upd({ scale: Math.min(2.5, scale + 0.15) }); }, className: 'w-7 h-7 rounded-full bg-white border border-emerald-600 text-emerald-700 font-bold text-sm hover:bg-emerald-100 flex items-center justify-center' }, '+'),
-            h('button', { type: 'button', 'aria-label': __alloT('stem.volume.reset_3d_view_rotation_and_zoom', 'Reset 3D view rotation and zoom'), onClick: function() { upd({ rotation: { x: -25, y: -35 }, scale: 1.0 }); }, className: 'ml-1 px-2 py-1 rounded-md bg-white border border-emerald-600 text-emerald-700 font-bold text-[0.6875rem] hover:bg-emerald-100' }, '\u21BA'))
+          }, paintSurfaceArea ? '\uD83E\uDDFC Wash Paint' : '\uD83C\uDFA8 Paint Surface')
         ),
 
         // ── Badge panel ──
@@ -5649,7 +5786,7 @@ window.StemLab = window.StemLab || {
           }, __alloT('stem.volume.ask_again_2', '\uD83D\uDD04 Ask Again'))
         ),
 
-        // ── Topic-accent hero band per mode ──
+        // Keep the walkthrough with its selected mode.
         (function() {
           var MODE_META = {
             slider:   { accent: '#065f46', soft: 'rgba(5,150,105,0.10)',  icon: '\uD83C\uDF9A', title: __alloT('stem.volume.slider_v_l_w_h_watch_it_grow', 'Slider \u2014 V = l \u00d7 w \u00d7 h, watch it grow'),     hint: __alloT('stem.volume.sliders_snap_to_integer_dimensions_gre', 'Sliders snap to integer dimensions \u2014 great for the early visual: doubling each side multiplies volume by 8 (2\u00b3). Surface area scales as 2\u00b2; volume as 2\u00b3. The square-cube law explains why elephants have thick legs and shrews can fall safely.') },
@@ -5664,20 +5801,25 @@ window.StemLab = window.StemLab || {
             id: 'stem-volume-panel-' + modeKey,
             'aria-labelledby': 'stem-volume-tab-' + modeKey,
             tabIndex: 0,
-            style: {
-              margin: '0 0 12px',
-              padding: '12px 14px',
-              borderRadius: 12,
-              background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
-              border: '1px solid ' + meta.accent + '55',
-              borderLeft: '4px solid ' + meta.accent,
-              display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
-            }
+            style: { margin: '6px 0 10px', padding: '0 12px', borderRadius: 10, background: meta.soft, borderLeft: '3px solid ' + meta.accent }
           },
-            h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-            h('div', { style: { flex: 1, minWidth: 220 } },
-              h('h3', { style: { color: meta.accent, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-              h('p', { style: { margin: '3px 0 0', color: '#475569', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+            h('details', { 'data-volume-guide': 'true' },
+              h('summary', { className: 'cursor-pointer text-xs font-bold', style: { padding: '10px 0', color: meta.accent } },
+                h('span', { className: 'mr-2' }, isDisplacement ? 'Measurement lab' : 'Volume design brief'),
+                h('span', { style: { fontWeight: 500 } }, meta.title)
+              ),
+              h('div', { className: 'pb-3 text-sm text-slate-700' },
+                h('p', null, headerDescription),
+                h('p', { className: 'mt-1' }, meta.hint),
+                h('ol', { className: 'mt-2 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': isDisplacement ? 'Displacement investigation pathway' : 'Volume reasoning pathway' },
+                  volumePathway.map(function(step) {
+                    return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-2.5' },
+                      h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-300 font-black text-slate-950' }, step.n),
+                      h('span', null, h('strong', { className: 'block text-slate-900' }, step.title), h('span', { className: 'text-emerald-900' }, step.detail))
+                    );
+                  })
+                )
+              )
             )
           );
         })(),
@@ -5914,7 +6056,7 @@ window.StemLab = window.StemLab || {
           'data-volume-workspace': 'true',
           role: 'region',
           'aria-label': isSlider ? 'Rectangular prism model and dimension controls' : '3D volume model workspace',
-          className: 'space-y-3 rounded-2xl'
+          className: 'rounded-2xl'
         },
           h('style', null,
             '#volume-3d-workspace:fullscreen,#volume-3d-workspace:-webkit-full-screen,' +
@@ -5962,75 +6104,20 @@ window.StemLab = window.StemLab || {
           onWheel: function(e) { upd({ scale: Math.max(0.4, Math.min(2.5, scale + (e.deltaY > 0 ? -0.08 : 0.08))) }); }
         },
           isFreeform && h('div', { className: 'pointer-events-none absolute left-3 top-3 z-20 rounded-full border border-indigo-300/40 bg-slate-950/80 px-3 py-1 text-[0.6875rem] font-bold text-indigo-100' }, '3D preview - build with the layer grid above'),
-          h('div', {
-            className: 'absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-slate-950/85 p-2 shadow-lg',
-            role: 'group',
-            'aria-label': __alloT('stem.volume.a11y_3d_camera_and_fullscreen_controls', '3D camera and fullscreen controls'),
-            onPointerDown: function(e) { e.stopPropagation(); },
-            onPointerMove: function(e) { e.stopPropagation(); },
-            onPointerUp: function(e) { e.stopPropagation(); }
-          },
-            h('span', { className: 'mr-1 text-[0.625rem] font-black uppercase tracking-wider text-slate-300' }, 'View'),
-            Object.keys(VOLUME_CAMERA_PRESETS).map(function(presetId) {
-              var preset = VOLUME_CAMERA_PRESETS[presetId];
-              var active = Math.abs(rotation.x - preset.rotation.x) < 0.1 && Math.abs(rotation.y - preset.rotation.y) < 0.1 && Math.abs(scale - preset.scale) < 0.01;
-              return h('button', {
-                key: presetId,
-                type: 'button',
-                'data-volume-camera': presetId,
-                'aria-pressed': active,
-                onClick: function() {
-                  upd({ rotation: { x: preset.rotation.x, y: preset.rotation.y }, scale: preset.scale });
-                  announceToSR(preset.label + ' camera view selected.');
-                },
-                className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (active ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
-              }, preset.label);
-            }),
-            h('button', {
-              type: 'button',
-              'data-volume-gl-toggle': 'true',
-              'aria-pressed': glMode,
-              onClick: function() {
-                upd({ glMode: !glMode });
-                announceToSR(glMode
-                  ? __alloT('stem.volume.gl_off', 'Switched to block view.')
-                  : __alloT('stem.volume.gl_on', 'Switched to solid 3D view.'));
-              },
-              className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (glMode ? 'border-sky-800 bg-sky-700 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
-            }, glMode ? __alloT('stem.volume.view_solid', 'Solid 3D') : __alloT('stem.volume.view_blocks', 'Blocks')),
-            // Only offered where it teaches: on a prism the smooth solid and
-            // the cube stack are the same object.
-            glLive && isSlider && shape !== 'prism' && h('button', {
-              type: 'button',
-              'data-volume-analytic-toggle': 'true',
-              'aria-pressed': showAnalytic,
-              title: __alloT('stem.volume.analytic_hint', 'Show the smooth shape the formula describes, over the cubes that approximate it'),
-              onClick: function() {
-                upd({ showAnalytic: !showAnalytic });
-                announceToSR(showAnalytic
-                  ? __alloT('stem.volume.analytic_off', 'Smooth formula shape hidden.')
-                  : __alloT('stem.volume.analytic_on', 'Smooth formula shape shown over the cubes.'));
-              },
-              className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (showAnalytic ? 'border-cyan-800 bg-cyan-700 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
-            }, __alloT('stem.volume.formula_shape', 'Formula shape')),
-            h('button', {
-              type: 'button',
-              'data-volume-fullscreen': 'true',
-              'aria-label': isSlider
-                ? 'Toggle fullscreen for the rectangular prism and dimension sliders'
-                : 'Toggle fullscreen for the 3D volume preview',
-              onClick: function() {
-                var el = document.getElementById('volume-3d-workspace');
-                if (!el) return;
-                if (window.__alloStemFS) { window.__alloStemFS(el); return; }
-                var inFull = document.fullscreenElement === el || document.webkitFullscreenElement === el;
-                if (inFull) { var exit = document.exitFullscreen || document.webkitExitFullscreen; if (exit) exit.call(document); }
-                else { var enter = el.requestFullscreen || el.webkitRequestFullscreen; if (enter) enter.call(el); }
-              },
-              className: 'min-h-8 rounded-lg border border-emerald-400/60 bg-emerald-700 px-3 py-1 text-[0.6875rem] font-black text-white transition-colors motion-reduce:transition-none hover:bg-emerald-800'
-            }, 'Fullscreen')
-          ),
-          // WebGL surface. Sits under the control bar and over the CSS stage.
+          glMode && glModel.rulers && h('svg', {
+            'data-volume-rulers': 'true', 'aria-hidden': 'true', focusable: false,
+            style: { pointerEvents: 'none', position: 'absolute', inset: 0, zIndex: 6, width: '100%', height: '100%', visibility: glLive ? 'visible' : 'hidden' }
+          }, ['l','w','h'].map(function (axis, i) {
+            var ink = ['#5eead4','#93c5fd','#fcd34d'][i];
+            return h('g', { key: axis, style: { display: 'none' } },
+              h('path', { fill: 'none', stroke: ink, strokeWidth: 1.5, strokeLinecap: 'round' }),
+              h('g', null,
+                h('rect', { x: -20, y: -11, width: 40, height: 22, rx: 6, fill: '#081c2e', stroke: ink }),
+                h('text', { y: 4, fill: ink, fontSize: 12, fontWeight: 800, textAnchor: 'middle' }, axis.toUpperCase() + ' ' + dims[axis])
+              )
+            );
+          })),
+          // The WebGL surface sits over the CSS stage.
           // pointerEvents stay ON so freeform picking works; the rotate-drag
           // handler on the viewport still gets the same events by bubbling.
           glMode && h('canvas', {
@@ -6079,12 +6166,89 @@ window.StemLab = window.StemLab || {
           h('div', {
           style: {
             transformStyle: 'preserve-3d',
-            transform: 'rotateX('+rotation.x+'deg) rotateY('+rotation.y+'deg) scale3d('+scale+','+scale+','+scale+')',
-            transition: 'transform 0.15s ease-out',
-            position: 'relative', width: fw+'px', height: fh+'px',
+            transform: 'rotateX('+rotation.x+'deg) rotateY('+rotation.y+'deg) scale3d('+scale+','+scale+','+scale+')' +
+              ' translate3d(0,' + ((fh + (glStackH - 2) * cubeUnit) / 2) + 'px,' + ((1 - glModel.gw) * cubeUnit / 2) + 'px)',
+            transition: reducedMotion ? 'none' : 'transform 0.15s ease-out',
+            position: 'relative', flexShrink: 0, width: fw+'px', height: fh+'px',
             visibility: glLive ? 'hidden' : 'visible'
           }
           }, cubes)),
+          h('div', {
+            className: 'vol-camera flex flex-wrap items-center justify-center gap-1.5',
+            role: 'group',
+            'aria-label': __alloT('stem.volume.a11y_3d_camera_and_fullscreen_controls', '3D camera and fullscreen controls')
+          },
+            h('span', { className: 'mr-1 text-[0.625rem] font-black uppercase tracking-wider text-slate-300' }, 'View'),
+            Object.keys(VOLUME_CAMERA_PRESETS).map(function(presetId) {
+              var preset = VOLUME_CAMERA_PRESETS[presetId];
+              var active = Math.abs(rotation.x - preset.rotation.x) < 0.1 && Math.abs(rotation.y - preset.rotation.y) < 0.1 && Math.abs(scale - preset.scale) < 0.01;
+              return h('button', {
+                key: presetId,
+                type: 'button',
+                'data-volume-camera': presetId,
+                'aria-pressed': active,
+                onClick: function() {
+                  upd({ rotation: { x: preset.rotation.x, y: preset.rotation.y }, scale: preset.scale });
+                  announceToSR(preset.label + ' camera view selected.');
+                },
+                className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (active ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
+              }, preset.label);
+            }),
+            h('button', {
+              type: 'button',
+              'data-volume-gl-toggle': 'true',
+              'aria-pressed': glMode,
+              onClick: function() {
+                upd({ glMode: !glMode });
+                announceToSR(glMode
+                  ? __alloT('stem.volume.gl_off', 'Switched to block view.')
+                  : __alloT('stem.volume.gl_on', 'Switched to solid 3D view.'));
+              },
+              className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (glMode ? 'border-sky-800 bg-sky-700 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
+            }, glMode ? __alloT('stem.volume.view_solid', 'Solid 3D') : __alloT('stem.volume.view_blocks', 'Blocks')),
+            glLive && canMeasure && h('button', {
+              type: 'button', 'data-volume-ruler-toggle': 'true', 'aria-pressed': glModel.rulers,
+              onClick: function() { upd({ showRulers: !glModel.rulers }); },
+              className: 'rounded-lg border px-2.5 py-1 text-xs font-bold ' + (glModel.rulers ? 'border-teal-500 bg-teal-700 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
+            }, __alloT('stem.volume.show_dimensions', 'Show dimensions')),
+            // Only offered where it teaches: on a prism the smooth solid and
+            // the cube stack are the same object.
+            glLive && isSlider && shape !== 'prism' && h('button', {
+              type: 'button',
+              'data-volume-analytic-toggle': 'true',
+              'aria-pressed': showAnalytic,
+              title: __alloT('stem.volume.analytic_hint', 'Show the smooth shape the formula describes, over the cubes that approximate it'),
+              onClick: function() {
+                upd({ showAnalytic: !showAnalytic });
+                announceToSR(showAnalytic
+                  ? __alloT('stem.volume.analytic_off', 'Smooth formula shape hidden.')
+                  : __alloT('stem.volume.analytic_on', 'Smooth formula shape shown over the cubes.'));
+              },
+              className: 'min-h-8 rounded-lg border px-2.5 py-1 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (showAnalytic ? 'border-cyan-800 bg-cyan-700 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
+            }, __alloT('stem.volume.formula_shape', 'Formula shape')),
+            h('button', {
+              type: 'button',
+              'data-volume-fullscreen': 'true',
+              'aria-label': isSlider
+                ? 'Toggle fullscreen for the rectangular prism and dimension sliders'
+                : 'Toggle fullscreen for the 3D volume preview',
+              onClick: function() {
+                var el = document.getElementById('volume-3d-workspace');
+                if (!el) return;
+                if (window.__alloStemFS) { window.__alloStemFS(el); return; }
+                var inFull = document.fullscreenElement === el || document.webkitFullscreenElement === el;
+                if (inFull) { var exit = document.exitFullscreen || document.webkitExitFullscreen; if (exit) exit.call(document); }
+                else { var enter = el.requestFullscreen || el.webkitRequestFullscreen; if (enter) enter.call(el); }
+              },
+              className: 'min-h-8 rounded-lg border border-emerald-400/60 bg-emerald-700 px-3 py-1 text-[0.6875rem] font-black text-white transition-colors motion-reduce:transition-none hover:bg-emerald-800'
+            }, 'Fullscreen'),
+            // Zoom
+            h('div', { className: 'vol-zoom flex items-center gap-1' },
+              h('button', { type: 'button', 'aria-label': __alloT('stem.volume.zoom_out', 'Zoom out'), onClick: function() { upd({ scale: Math.max(0.4, scale - 0.15) }); }, className: 'w-7 h-7 rounded-full bg-white border border-emerald-600 text-emerald-700 font-bold text-sm hover:bg-emerald-100 flex items-center justify-center' }, '\u2212'),
+              h('span', { className: 'text-[0.6875rem] text-emerald-700 font-mono w-10 text-center' }, Math.round(scale*100)+'%'),
+              h('button', { type: 'button', 'aria-label': __alloT('stem.volume.zoom_in', 'Zoom in'), onClick: function() { upd({ scale: Math.min(2.5, scale + 0.15) }); }, className: 'w-7 h-7 rounded-full bg-white border border-emerald-600 text-emerald-700 font-bold text-sm hover:bg-emerald-100 flex items-center justify-center' }, '+'),
+              h('button', { type: 'button', 'aria-label': __alloT('stem.volume.reset_3d_view_rotation_and_zoom', 'Reset 3D view rotation and zoom'), onClick: function() { upd({ rotation: { x: -25, y: -35 }, scale: 1.0 }); }, className: 'ml-1 px-2 py-1 rounded-md bg-white border border-emerald-600 text-emerald-700 font-bold text-[0.6875rem] hover:bg-emerald-100' }, '\u21BA'))
+          ),
           renderDimensionSliders()
         ),
 
@@ -6111,7 +6275,7 @@ window.StemLab = window.StemLab || {
                     upd({ dims: pr.dims, showLayers: null });
                     announceToSR('Loaded ' + pr.label + ' preset.');
                   },
-                  className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition-colors motion-reduce:transition-none'
+                  className: 'vol-tap rounded-lg font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition-colors motion-reduce:transition-none'
                 }, pr.label);
               })
             )
@@ -6435,7 +6599,7 @@ window.StemLab = window.StemLab || {
             ),
             h('textarea', { id: 'volume-predictor-hypothesis', 'aria-label': __alloT('stem.volume.a11y_volume_prediction_hypothesis', 'Volume prediction hypothesis'), value: effHypText, onChange: function(e) { _volProfileTracker.hadUserEdit = true; var val = e.target.value; var nextPred = _volSafeAssignPlain(iq, { hypothesis: val }); var patch = { _volPred: nextPred, _w43DraftProfile: activeProfileId }; if (!_volScreenCrisis(val, 'volume_predictor_hypothesis').flagged && !(_volScreenCrisis(effDispExpText, 'volume_displacement_explanation').flagged || _volScreenCrisis(effExpText, 'volume_predictor_explanation').flagged || _volScreenCrisis(effCoachText, 'volume_offline_coach').flagged)) { _volClearPersistedCrisis(activeProfileId); patch._w43CrisisState = null; } upd(patch); }, onBlur: function(e) { _volCheckInputOnBlur(e.target.value, 'volume_predictor_hypothesis'); }, placeholder: __alloT('stem.volume.hypothesis_how_do_you_build_intuition_', 'Hypothesis: How do you build intuition for predicting volume?'),
               className: 'w-full text-[0.6875rem] border border-slate-300 rounded p-1 font-mono leading-snug mb-2', rows: 2 }),
-            !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'px-2 py-0.5 rounded bg-amber-50 text-[0.625rem] font-bold text-amber-800 border border-amber-300 mb-2' }, __alloT('stem.volume.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
+            !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, className: 'vol-tap rounded-lg bg-amber-50 font-bold text-amber-800 border border-amber-300 mb-2' }, __alloT('stem.volume.stuck_show_open_prompts', '🤔 Stuck — show open prompts')),
             iq.stuckRevealed && h('div', { className: 'p-2 rounded bg-amber-50 border border-amber-200 text-[0.625rem] text-slate-700 leading-relaxed mb-2' },
               h('ul', { className: 'list-disc pl-4 space-y-0.5' },
                 h('li', null, __alloT('stem.volume.which_dimension_affects_volume_the_mos', 'Which dimension affects volume the most?')),
@@ -6609,178 +6773,174 @@ window.StemLab = window.StemLab || {
           builderFeedback && h('p', { className: 'text-sm font-bold mt-2 ' + (builderFeedback.correct ? 'text-green-600' : 'text-red-600') }, builderFeedback.msg)
         ),
 
-        // ── v4: Tools row — units, fractional, save/load, export (progressive disclosure) ──
+        // ── v4: Tools row — units, fractional, save/load, export ──
         !isDisplacement && h('details', {
-          'data-volume-tools-panel': 'true',
-          className: 'bg-white rounded-xl p-3 border border-emerald-200'
+          'data-volume-tools-panel': 'true', className: 'vol-extras rounded-xl border border-emerald-200 bg-white space-y-2'
         },
-          h('summary', {
-            className: 'cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-emerald-800 list-none'
-          },
-            h('span', null, '🛠️ ' + __alloT('stem.volume.tools_summary', 'Units, Save/Load & Export PNG') + ' · ' + (unit && unit.short ? unit.short : unitId) + ' · ' + Object.keys(saved).length + ' saved'),
-            h('span', { className: 'text-[0.6875rem] text-emerald-700' }, __alloT('stem.volume.tools_expand', 'Expand tools ▾'))
-          ),
-          h('div', { className: 'mt-2.5 pt-2.5 border-t border-emerald-100 space-y-2' },
-            h('div', { className: 'flex flex-wrap items-center gap-2' },
-              // Real-world unit selector
-              h('label', { className: 'text-[0.6875rem] font-bold text-emerald-700 mr-1' }, __alloT('stem.volume.display_as', '📏 Display as:')),
-              h('select', {
-                value: unitId,
+          h('summary', null, __alloT('stem.volume.tools_summary', 'Units, Save/Load & Export PNG'),
+            unit.short && h('span', { className: 'ms-2 text-emerald-700' }, ' \u00b7 ' + unit.short)),
+          h('div', { className: 'flex flex-wrap items-center gap-2' },
+            // Real-world unit selector
+            h('label', { className: 'text-[0.6875rem] font-bold text-emerald-700 mr-1' }, __alloT('stem.volume.display_as', '📏 Display as:')),
+            h('select', {
+              value: unitId,
+              onChange: function(e) {
+                upd({ unitId: e.target.value });
+                announceToSR('Display unit changed to ' + (REAL_UNITS.find(function(u) { return u.id === e.target.value; }) || {}).long);
+              },
+              'aria-label': __alloT('stem.volume.real_world_unit_selector', 'Real-world unit selector'),
+              className: 'text-[0.6875rem] px-2 py-1 rounded border border-emerald-600 bg-emerald-50 text-emerald-800 font-mono'
+            }, REAL_UNITS.map(function(u) {
+              return h('option', { key: u.id, value: u.id, title: u.desc }, u.short + ' — ' + u.long);
+            })),
+            // Fractional toggle (slider mode only)
+            isSlider && h('label', { className: 'flex items-center gap-1.5 text-[0.6875rem] font-bold text-emerald-700 cursor-pointer' },
+              h('input', {
+                type: 'checkbox',
+                checked: allowFractional,
                 onChange: function(e) {
-                  upd({ unitId: e.target.value });
-                  announceToSR('Display unit changed to ' + (REAL_UNITS.find(function(u) { return u.id === e.target.value; }) || {}).long);
+                  var on = e.target.checked;
+                  upd({ allowFractional: on });
+                  announceToSR(on ? 'Fractional dimensions enabled, 0.5 increments' : 'Integer dimensions only');
                 },
-                'aria-label': __alloT('stem.volume.real_world_unit_selector', 'Real-world unit selector'),
-                className: 'text-[0.6875rem] px-2 py-1 rounded border border-emerald-600 bg-emerald-50 text-emerald-800 font-mono'
-              }, REAL_UNITS.map(function(u) {
-                return h('option', { key: u.id, value: u.id, title: u.desc }, u.short + ' — ' + u.long);
-              })),
-              // Fractional toggle (slider mode only)
-              isSlider && h('label', { className: 'flex items-center gap-1.5 text-[0.6875rem] font-bold text-emerald-700 cursor-pointer' },
-                h('input', {
-                  type: 'checkbox',
-                  checked: allowFractional,
-                  onChange: function(e) {
-                    var on = e.target.checked;
-                    upd({ allowFractional: on });
-                    announceToSR(on ? 'Fractional dimensions enabled, 0.5 increments' : 'Integer dimensions only');
-                  },
-                  'aria-label': __alloT('stem.volume.allow_fractional_dimensions', 'Allow fractional dimensions'),
-                  className: 'accent-emerald-600'
-                }),
-                __alloT('stem.volume.fractional_dims', '½ Fractional dims')
-              ),
-              // Spacer
-              h('div', { className: 'flex-1' }),
-              // Save current construction
-              h('button', {
-                type: 'button',
-                onClick: async function() {
-                  // AlloFlowUX.prompt may use a native fallback during startup.
-                  // Require the real accessible dialog and fail closed instead.
-                  var dialogModule = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PromptDialog && window.AlloModules.PromptDialog.PromptDialog;
-                  var promptApi = typeof window !== 'undefined' && window.AlloFlowUX && window.AlloFlowUX.prompt;
-                  if (typeof dialogModule !== 'function' || typeof promptApi !== 'function') {
-                    var unavailable = __alloT('stem.volume.save_name_dialog_unavailable', 'The save-name dialog is unavailable, so this construction was not saved.');
-                    if (addToast) addToast(unavailable, 'warning');
-                    if (announceToSR) announceToSR(unavailable);
-                    return;
-                  }
-                  var name = null;
-                  try {
-                    name = await promptApi(
-                      __alloT('stem.volume.name_this_construction', 'Name this construction.'),
-                      __alloT('stem.volume.default_construction_name', 'My build') + ' ' + new Date().toLocaleDateString(),
-                      {
-                        title: __alloT('stem.volume.save_construction_title', 'Save construction'),
-                        placeholder: __alloT('stem.volume.construction_name_placeholder', 'Construction name'),
-                        confirmText: __alloT('stem.volume.save_construction_confirm', 'Save construction'),
-                        cancelText: __alloT('common.cancel', 'Cancel'),
-                        maxLength: 40
-                      }
+                'aria-label': __alloT('stem.volume.allow_fractional_dimensions', 'Allow fractional dimensions'),
+                className: 'accent-emerald-600'
+              }),
+              __alloT('stem.volume.fractional_dims', '½ Fractional dims')
+            ),
+            // Spacer
+            h('div', { className: 'flex-1' }),
+            // Save current construction
+            h('button', {
+              type: 'button',
+              onClick: async function() {
+                // AlloFlowUX.prompt may use a native fallback during startup.
+                // Require the real accessible dialog and fail closed instead.
+                var dialogModule = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PromptDialog && window.AlloModules.PromptDialog.PromptDialog;
+                var promptApi = typeof window !== 'undefined' && window.AlloFlowUX && window.AlloFlowUX.prompt;
+                if (typeof dialogModule !== 'function' || typeof promptApi !== 'function') {
+                  var unavailable = __alloT('stem.volume.save_name_dialog_unavailable', 'The save-name dialog is unavailable, so this construction was not saved.');
+                  if (addToast) addToast(unavailable, 'warning');
+                  if (announceToSR) announceToSR(unavailable);
+                  return;
+                }
+                var name = null;
+                try {
+                  name = await promptApi(
+                    __alloT('stem.volume.name_this_construction', 'Name this construction.'),
+                    __alloT('stem.volume.default_construction_name', 'My build') + ' ' + new Date().toLocaleDateString(),
+                    {
+                      title: __alloT('stem.volume.save_construction_title', 'Save construction'),
+                      placeholder: __alloT('stem.volume.construction_name_placeholder', 'Construction name'),
+                      confirmText: __alloT('stem.volume.save_construction_confirm', 'Save construction'),
+                      cancelText: __alloT('common.cancel', 'Cancel'),
+                      maxLength: 40
+                    }
+                  );
+                } catch (err) {
+                  var failed = __alloT('stem.volume.save_name_dialog_failed', 'The save-name dialog could not open, so this construction was not saved.');
+                  if (addToast) addToast(failed, 'warning');
+                  if (announceToSR) announceToSR(failed);
+                  return;
+                }
+                if (name === null) {
+                  if (announceToSR) announceToSR(__alloT('stem.volume.save_cancelled', 'Save cancelled.'));
+                  return;
+                }
+                name = String(name).trim();
+                if (!name) {
+                  if (announceToSR) announceToSR(__alloT('stem.volume.save_name_required', 'Enter a name before saving this construction.'));
+                  return;
+                }
+                saveCurrent(name);
+              },
+              'aria-label': __alloT('stem.volume.save_current_construction', 'Save current construction'),
+              title: __alloT('stem.volume.save_current_dims_cubes_with_a_name', 'Save current dims + cubes with a name'),
+              className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100'
+            }, __alloT('stem.volume.save', '💾 Save')),
+            // Toggle saved-list panel
+            h('button', { type: 'button',
+              id: 'volume-saved-toggle',
+              onClick: function() { upd({ showSaved: !showSaved }); },
+              'aria-expanded': showSaved,
+              'aria-label': __alloT('stem.volume.show_saved_constructions', 'Show saved constructions'),
+              title: 'Saved constructions (' + Object.keys(saved).length + ')',
+              className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100'
+            }, '📂 Load (' + Object.keys(saved).length + ')'),
+            // Export PNG
+            h('button', { type: 'button',
+              onClick: function() {
+                var meta = SHAPES_META.find(function(s) { return s.id === solid; }) || SHAPES_META[0];
+                exportConstructionPNG({
+                  positions: positions, dims: dims, isFreeform: isFreeform, layerColors: layerColors,
+                  solid: solid, title: isFreeform ? __alloT('stem.volume.tab_build_cubes', 'Build with cubes')
+                    : (solid === 'pyramid' ? __alloT('stem.volume.pyramid', 'Pyramid') : meta.label),
+                  volumeLabel: __alloT('stem.volume.volume', 'Volume'), surfaceLabel: __alloT('stem.volume.surface_area', 'Surface Area'),
+                  volume: volume, surfaceArea: surfaceArea, unit: unit.id, masked: answerMasked,
+                  date: new Date().toLocaleDateString()
+                });
+              },
+              'aria-label': __alloT('stem.volume.export_current_construction_as_png_ima', 'Export current construction as PNG image'),
+              title: __alloT('stem.volume.download_a_png_snapshot_of_the_current', 'Download a PNG snapshot of the current build'),
+              className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'
+            }, __alloT('stem.volume.export_png', '🖼 Export PNG'))
+          ),
+          // Real-world unit display strip
+          unitId !== 'unit' && h('div', { className: 'bg-emerald-50 rounded-md p-2 border border-emerald-200 text-[0.6875rem] text-emerald-800' },
+            __alloT('stem.volume.in_real_world_units_volume', '🌍 In real-world units: Volume = '), h('b', null, answerMasked ? '?' : formatVolumeWithUnit(volume)),
+            __alloT('stem.volume.surface_area_2', ' · Surface area = '), h('b', null, ((isSlider && challenge && !feedback) || (isFreeform && builderChallenge && builderChallenge.type === 'volume')) ? '?' : surfaceShown + ' ' + unit.short.replace('³', '²'))
+          ),
+          // Saved constructions list
+          showSaved && h('div', { className: 'border-t border-emerald-100 pt-2' },
+            h('p', { className: 'text-[0.6875rem] font-bold text-indigo-700 mb-1' }, '📂 Saved constructions (' + Object.keys(saved).length + '):'),
+            Object.keys(saved).length === 0
+              ? h('p', { className: 'text-[0.6875rem] text-slate-600 italic' }, __alloT('stem.volume.nothing_saved_yet_build_something_and_', 'Nothing saved yet. Build something and click 💾 Save.'))
+              : h('div', { className: 'space-y-1 max-h-48 overflow-y-auto' },
+                  Object.keys(saved).sort(function(a, b) {
+                    return (saved[b].createdAt || 0) - (saved[a].createdAt || 0);
+                  }).map(function(name) {
+                    var entry = saved[name];
+                    var label = entry.mode === 'freeform'
+                      ? (entry.positions.length + ' cubes')
+                      : (entry.dims.l + '×' + entry.dims.w + '×' + entry.dims.h);
+                    return h('div', { key: name, className: 'flex items-center gap-2 bg-indigo-50 rounded-md p-1.5 border border-indigo-100' },
+                      h('span', { className: 'text-[0.6875rem] font-bold text-indigo-800 flex-1 truncate', title: name }, name),
+                      h('span', { className: 'text-[0.625rem] text-indigo-600 font-mono' }, label),
+                      h('button', { type: 'button',
+                        onClick: function() { loadSaved(name); },
+                        'aria-label': 'Load ' + name,
+                        title: __alloT('stem.volume.load_this_construction', 'Load this construction'),
+                        className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold bg-white text-indigo-700 border border-indigo-300 hover:bg-indigo-100'
+                      }, __alloT('stem.volume.load', 'Load')),
+                      h('button', { type: 'button',
+                        onClick: function() { requestDeleteSaved(name); },
+                        'aria-label': 'Delete ' + name,
+                        title: __alloT('stem.volume.delete_this_construction', 'Delete this construction'),
+                        className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold bg-white text-rose-700 border border-rose-300 hover:bg-rose-100'
+                      }, '×')
                     );
-                  } catch (err) {
-                    var failed = __alloT('stem.volume.save_name_dialog_failed', 'The save-name dialog could not open, so this construction was not saved.');
-                    if (addToast) addToast(failed, 'warning');
-                    if (announceToSR) announceToSR(failed);
-                    return;
-                  }
-                  if (name === null) {
-                    if (announceToSR) announceToSR(__alloT('stem.volume.save_cancelled', 'Save cancelled.'));
-                    return;
-                  }
-                  name = String(name).trim();
-                  if (!name) {
-                    if (announceToSR) announceToSR(__alloT('stem.volume.save_name_required', 'Enter a name before saving this construction.'));
-                    return;
-                  }
-                  saveCurrent(name);
-                },
-                'aria-label': __alloT('stem.volume.save_current_construction', 'Save current construction'),
-                title: __alloT('stem.volume.save_current_dims_cubes_with_a_name', 'Save current dims + cubes with a name'),
-                className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-blue-50 text-blue-700 border border-blue-300 hover:bg-blue-100'
-              }, __alloT('stem.volume.save', '💾 Save')),
-              // Toggle saved-list panel
-              h('button', { type: 'button',
-                id: 'volume-saved-toggle',
-                onClick: function() { upd({ showSaved: !showSaved }); },
-                'aria-expanded': showSaved,
-                'aria-label': __alloT('stem.volume.show_saved_constructions', 'Show saved constructions'),
-                title: 'Saved constructions (' + Object.keys(saved).length + ')',
-                className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-indigo-50 text-indigo-700 border border-indigo-300 hover:bg-indigo-100'
-              }, '📂 Load (' + Object.keys(saved).length + ')'),
-              // Export PNG
-              h('button', { type: 'button',
-                onClick: function() {
-                  // Simple SVG export: serialize the cube grid as SVG with isometric projection.
-                  // Pure JS, no html2canvas dependency. Downloads as PNG via a Blob URL.
-                  exportConstructionPNG(positions, dims, isFreeform, unit, volume, surfaceArea, layerColors);
-                },
-                'aria-label': __alloT('stem.volume.export_current_construction_as_png_ima', 'Export current construction as PNG image'),
-                title: __alloT('stem.volume.download_a_png_snapshot_of_the_current', 'Download a PNG snapshot of the current build'),
-                className: 'px-2.5 py-1 rounded-md text-[0.6875rem] font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'
-              }, __alloT('stem.volume.export_png', '🖼 Export PNG'))
-            ),
-            // Real-world unit display strip
-            unitId !== 'unit' && h('div', { className: 'bg-emerald-50 rounded-md p-2 border border-emerald-200 text-[0.6875rem] text-emerald-800' },
-              __alloT('stem.volume.in_real_world_units_volume', '🌍 In real-world units: Volume = '), h('b', null, answerMasked ? '?' : formatVolumeWithUnit(volume)),
-              __alloT('stem.volume.surface_area_2', ' · Surface area = '), h('b', null, ((isSlider && challenge && !feedback) || (isFreeform && builderChallenge && builderChallenge.type === 'volume')) ? '?' : surfaceShown + ' ' + unit.short.replace('³', '²'))
-            ),
-            // Saved constructions list
-            showSaved && h('div', { className: 'border-t border-emerald-100 pt-2' },
-              h('p', { className: 'text-[0.6875rem] font-bold text-indigo-700 mb-1' }, '📂 Saved constructions (' + Object.keys(saved).length + '):'),
-              Object.keys(saved).length === 0
-                ? h('p', { className: 'text-[0.6875rem] text-slate-600 italic' }, __alloT('stem.volume.nothing_saved_yet_build_something_and_', 'Nothing saved yet. Build something and click 💾 Save.'))
-                : h('div', { className: 'space-y-1 max-h-48 overflow-y-auto' },
-                    Object.keys(saved).sort(function(a, b) {
-                      return (saved[b].createdAt || 0) - (saved[a].createdAt || 0);
-                    }).map(function(name) {
-                      var entry = saved[name];
-                      var label = entry.mode === 'freeform'
-                        ? (entry.positions.length + ' cubes')
-                        : (entry.dims.l + '×' + entry.dims.w + '×' + entry.dims.h);
-                      return h('div', { key: name, className: 'flex items-center gap-2 bg-indigo-50 rounded-md p-1.5 border border-indigo-100' },
-                        h('span', { className: 'text-[0.6875rem] font-bold text-indigo-800 flex-1 truncate', title: name }, name),
-                        h('span', { className: 'text-[0.625rem] text-indigo-600 font-mono' }, label),
-                        h('button', { type: 'button',
-                          onClick: function() { loadSaved(name); },
-                          'aria-label': 'Load ' + name,
-                          title: __alloT('stem.volume.load_this_construction', 'Load this construction'),
-                          className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold bg-white text-indigo-700 border border-indigo-300 hover:bg-indigo-100'
-                        }, __alloT('stem.volume.load', 'Load')),
-                        h('button', { type: 'button',
-                          onClick: function() { requestDeleteSaved(name); },
-                          'aria-label': 'Delete ' + name,
-                          title: __alloT('stem.volume.delete_this_construction', 'Delete this construction'),
-                          className: 'px-2 py-0.5 rounded text-[0.625rem] font-bold bg-white text-rose-700 border border-rose-300 hover:bg-rose-100'
-                        }, '×')
-                      );
-                    })
-                  )
-            )
+                  })
+                )
           )
         ),
 
-        // ── Keyboard shortcuts legend (progressive disclosure) ──
+        // ── Keyboard shortcuts legend ──
         !isDisplacement && h('details', {
-          'data-volume-shortcuts': 'true',
-          className: 'text-[0.6875rem] text-slate-600 text-center'
+          'data-volume-shortcuts': 'true', className: 'vol-extras vol-shortcuts rounded-xl border border-slate-200 bg-white text-slate-700'
         },
-          h('summary', { className: 'cursor-pointer select-none font-bold text-slate-600 list-none inline-block px-2 py-1' }, '⌨️ ' + __alloT('stem.volume.shortcuts_summary', 'Keyboard Shortcuts ▾')),
-          h('div', { className: 'mt-1 space-x-3 flex flex-wrap justify-center gap-y-1' },
-            h('span', null, __alloT('stem.volume.s_slider', 'S Slider')),
-            h('span', null, __alloT('stem.volume.f_freeform', 'F Freeform')),
-            h('span', null, __alloT('stem.volume.w_word', 'W Word')),
-            h('span', null, 'D Displacement'),
-            h('span', null, __alloT('stem.volume.n_challenge', 'N Challenge')),
-            h('span', null, __alloT('stem.volume.p_paint', 'P Paint')),
-            h('span', null, __alloT('stem.volume.b_badges', 'B Badges')),
-            h('span', null, __alloT('stem.volume.u_undo', 'U Undo')),
-            h('span', null, __alloT('stem.volume.rotate', '↑↓←→ Rotate')),
-            h('span', null, __alloT('stem.volume.zoom', '+/- Zoom')),
-            h('span', null, __alloT('stem.volume.r_reset_view', 'R Reset view')),
-            h('span', null, __alloT('stem.volume.ai_2', '? AI'))
-          )
+          h('summary', null, __alloT('stem.volume.shortcuts_summary', 'Keyboard shortcuts')),
+          h('span', null, __alloT('stem.volume.s_slider', 'S Slider')),
+          h('span', null, __alloT('stem.volume.f_freeform', 'F Freeform')),
+          h('span', null, __alloT('stem.volume.w_word', 'W Word')),
+          h('span', null, 'D Displacement'),
+          h('span', null, __alloT('stem.volume.n_challenge', 'N Challenge')),
+          h('span', null, __alloT('stem.volume.p_paint', 'P Paint')),
+          h('span', null, __alloT('stem.volume.b_badges', 'B Badges')),
+          h('span', null, __alloT('stem.volume.u_undo', 'U Undo')),
+          h('span', null, __alloT('stem.volume.rotate', '↑↓←→ Rotate')),
+          h('span', null, __alloT('stem.volume.zoom', '+/- Zoom')),
+          h('span', null, __alloT('stem.volume.r_reset_view', 'R Reset view')),
+          h('span', null, __alloT('stem.volume.ai_2', '? AI'))
         ),
 
         // ═══════════════════════════════════════════════════════
@@ -7006,105 +7166,125 @@ window.StemLab = window.StemLab || {
   // Renders an isometric SVG of the current construction with stats overlay,
   // converts to PNG via Image+Canvas, triggers a download. Works offline.
   // ──────────────────────────────────────────────────────────────
-  function exportConstructionPNG(positions, dims, isFreeform, unit, volume, surfaceArea, layerColors) {
-    var cubeSize = 36;
-    var cosA = Math.cos(Math.PI / 6); // 30 degrees
-    var sinA = Math.sin(Math.PI / 6);
-
-    // Build cube list — either from freeform positions or from slider dims grid
-    var cubeList = [];
-    if (isFreeform) {
-      positions.forEach(function(pos) {
-        var p = pos.split('-').map(Number);
-        cubeList.push({ x: p[0], y: p[1], z: p[2], color: normalizeVolumeLayerColor((layerColors || {})[String(p[2])], p[2]) });
+  // Build a printable, offline vector sheet. Project the actual solids instead
+  // of making every export into a stack of whole cubes. +z is up. The eye is
+  // in the (+x,+y,+z) octant, so only the three positive voxel faces can show.
+  function volumeSheetSVG(options) {
+    var dims = options.dims, l = dims.l, w = dims.w, h = dims.h;
+    var solid = options.solid, free = options.isFreeform, masked = options.masked;
+    var colors = options.layerColors || {};
+    var faces = [], xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+    function face(vertices, fill, stroke) {
+      var points = vertices.map(function(p) {
+        var x = (p[0] - p[1]) * Math.sqrt(3) / 2;
+        var y = (p[0] + p[1]) / 2 - p[2];
+        xmin = Math.min(xmin, x); xmax = Math.max(xmax, x);
+        ymin = Math.min(ymin, y); ymax = Math.max(ymax, y);
+        return [x, y];
       });
-    } else {
-      for (var z = 0; z < dims.h; z++)
-        for (var y = 0; y < dims.w; y++)
-          for (var x = 0; x < dims.l; x++)
-            cubeList.push({ x: x, y: y, z: z });
+      faces.push({ points: points, fill: fill, stroke: stroke });
     }
-    // Sort painter's-algorithm style: back-to-front ascending (farther x+y and lower z first)
-    cubeList.sort(function(a, b) {
-      return (a.x + a.y) - (b.x + b.y) || (a.z - b.z);
-    });
 
-    // Compute SVG bounds
-    var minPx = Infinity, maxPx = -Infinity, minPy = Infinity, maxPy = -Infinity;
-    cubeList.forEach(function(c) {
-      var px = (c.x - c.y) * cubeSize * cosA;
-      var py = (c.x + c.y) * cubeSize * sinA - c.z * cubeSize;
-      minPx = Math.min(minPx, px - cubeSize * cosA);
-      maxPx = Math.max(maxPx, px + cubeSize * cosA);
-      minPy = Math.min(minPy, py - cubeSize);
-      maxPy = Math.max(maxPy, py + cubeSize);
-    });
-    if (cubeList.length === 0) { minPx = 0; maxPx = 200; minPy = 0; maxPy = 200; }
-
-    var pad = 40;
-    var w = (maxPx - minPx) + pad * 2;
-    var h2 = (maxPy - minPy) + pad * 2 + 80; // extra room for stats line
-    var ox = pad - minPx;
-    var oy = pad - minPy;
-
-    var svgParts = [];
-    svgParts.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h2 + '" viewBox="0 0 ' + w + ' ' + h2 + '">');
-    svgParts.push('<rect width="100%" height="100%" fill="#f8fafc"/>');
-    svgParts.push('<text x="20" y="28" font-family="sans-serif" font-size="16" font-weight="bold" fill="#065f46">📦 AlloFlow Volume Explorer</text>');
-
-    cubeList.forEach(function(c) {
-      var px = (c.x - c.y) * cubeSize * cosA + ox;
-      var py = (c.x + c.y) * cubeSize * sinA - c.z * cubeSize + oy + 30;
-      var faceColors;
-      if (isFreeform) {
-        faceColors = volumeExportFaceColors(c.color, c.z);
+    if (!free && (solid === 'cone' || solid === 'cylinder' || solid === 'pyramid')) {
+      var pyramid = solid === 'pyramid', cylinder = solid === 'cylinder';
+      var base = [], cap = [], steps = pyramid ? 4 : 96;
+      for (var i = 0; i < steps; i++) {
+        var a = i * 2 * Math.PI / steps;
+        var x = (l / 2) * (pyramid ? (i === 1 || i === 2 ? 1 : -1) : Math.cos(a));
+        var y = (w / 2) * (pyramid ? (i >= 2 ? 1 : -1) : Math.sin(a));
+        base.push([x, y, 0]);
+        cap.push([x, y, h]);
+      }
+      base.forEach(function(p, i) {
+        var j = (i + 1) % steps, q = base[j];
+        // The base runs counterclockwise. Cull by the outward normal, even
+        // for a low, wide cone with its apex inside the projected base.
+        var nx = (q[1] - p[1]) * h, ny = (p[0] - q[0]) * h;
+        var nz = cylinder ? 0 : p[0] * q[1] - p[1] * q[0];
+        if (nx + ny + nz <= 0) return;
+        var light = (0.13 * nx + 0.84 * ny + 0.52 * nz) / Math.hypot(nx, ny, nz);
+        var tone = Math.round(32 + 26 * light);
+        var fill = 'hsl(172,55%,' + tone + '%)';
+        face(cylinder ? [p, q, cap[j], cap[i]] : [p, q, [0, 0, h]], fill, pyramid ? '#155e5a' : null);
+      });
+      if (cylinder) face(cap, '#91dfcd', '#155e5a');
+    } else {
+      var cells = [], occupied = new Set();
+      function add(x, y, z) {
+        var key = [x,y,z].join('-');
+        if (occupied.has(key)) return;
+        occupied.add(key);
+        cells.push({ x: x, y: y, z: z });
+      }
+      if (free) {
+        options.positions.forEach(function(pos) {
+          var p = String(pos).split('-').map(Number);
+          if (p.length === 3 && p.every(Number.isInteger)) add(p[0], p[1], p[2]);
+        });
       } else {
-        var hue = 140 + c.z * 12;
-        faceColors = {
-          stroke: 'hsl(' + hue + ',60%,30%)',
-          top: 'hsl(' + hue + ',70%,65%)',
-          left: 'hsl(' + hue + ',60%,45%)',
-          right: 'hsl(' + (hue + 10) + ',55%,55%)'
+        for (var z = 0; z < h; z++) for (var y = 0; y < w; y++) for (var x = 0; x < l; x++) add(x, y, z);
+      }
+      cells.sort(function(a,b) { return (a.x+a.y+a.z) - (b.x+b.y+b.z); });
+      cells.forEach(function(c) {
+        var x = c.x, y = c.y, z = c.z;
+        var X = free ? x+1 : Math.min(l, x+1);
+        var Y = free ? y+1 : Math.min(w, y+1);
+        var Z = free ? z+1 : Math.min(h, z+1);
+        var hue = 161 + z * 10;
+        var ink = free ? volumeExportFaceColors(colors[z], z) : {
+          top: 'hsl(' + hue + ',52%,73%)', left: 'hsl(' + hue + ',54%,53%)',
+          right: 'hsl(' + hue + ',60%,36%)', stroke: 'hsl(' + hue + ',64%,23%)'
         };
-      }
-      // Top face (diamond)
-      var top = [
-        [px, py - cubeSize],
-        [px + cubeSize * cosA, py - cubeSize + cubeSize * sinA],
-        [px, py - cubeSize + cubeSize * 2 * sinA],
-        [px - cubeSize * cosA, py - cubeSize + cubeSize * sinA]
-      ];
-      // Left face
-      var left = [
-        [px - cubeSize * cosA, py - cubeSize + cubeSize * sinA],
-        [px, py - cubeSize + cubeSize * 2 * sinA],
-        [px, py + cubeSize * 2 * sinA],
-        [px - cubeSize * cosA, py + cubeSize * sinA]
-      ];
-      // Right face
-      var right = [
-        [px + cubeSize * cosA, py - cubeSize + cubeSize * sinA],
-        [px, py - cubeSize + cubeSize * 2 * sinA],
-        [px, py + cubeSize * 2 * sinA],
-        [px + cubeSize * cosA, py + cubeSize * sinA]
-      ];
-      function poly(pts, fill, stroke) {
-        return '<polygon points="' + pts.map(function(p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="0.8"/>';
-      }
-      svgParts.push(poly(top, faceColors.top, faceColors.stroke));
-      svgParts.push(poly(left, faceColors.left, faceColors.stroke));
-      svgParts.push(poly(right, faceColors.right, faceColors.stroke));
-    });
+        if (!occupied.has([x,y,z+1].join('-'))) face([[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]], ink.top, ink.stroke);
+        if (!occupied.has([x,y+1,z].join('-'))) face([[x,Y,Z],[X,Y,Z],[X,Y,z],[x,Y,z]], ink.left, ink.stroke);
+        if (!occupied.has([x+1,y,z].join('-'))) face([[X,y,Z],[X,Y,Z],[X,Y,z],[X,y,z]], ink.right, ink.stroke);
+      });
+    }
 
-    // Stats footer
-    // unit.short already carries the cube (cm³); appending ³ and ² printed cm³³ and cm³².
-    var unitShort = (unit && unit.id && unit.id !== 'unit') ? unit.id : 'unit';
-    var statY = h2 - 40;
-    svgParts.push('<text x="20" y="' + statY + '" font-family="monospace" font-size="13" fill="#0f172a">Volume: ' + (Math.round(volume * 100) / 100) + ' ' + unitShort + '³ &#160;·&#160; Surface area: ' + (Math.round(surfaceArea * 100) / 100) + ' ' + unitShort + '²</text>');
-    svgParts.push('<text x="20" y="' + (statY + 18) + '" font-family="sans-serif" font-size="10" fill="#64748b">' + (isFreeform ? cubeList.length + ' unit cubes' : (dims.l + ' × ' + dims.w + ' × ' + dims.h + ' prism')) + ' · generated ' + new Date().toLocaleDateString() + '</text>');
-    svgParts.push('</svg>');
+    // A fixed page prevents narrow builds from trimming the text on the right.
+    // Coordinates use a 640 x 536 viewBox and rasterize at three times that size.
+    var sheet = [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1608" viewBox="0 0 640 536" font-family="Arial, sans-serif">',
+      '<rect width="640" height="536" fill="white"/>',
+      '<path d="M28 24l14 -7 14 7-14 8z" fill="#5eead4"/><path d="M28 24l14 8v16l-14-8z" fill="#0d9488"/><path d="M56 24l-14 8v16l14-8z" fill="#115e59"/>',
+      '<path d="M28 64H612" stroke="#cbd5e1"/>'
+    ];
+    function text(x, y, value, size, bold, fill, align) {
+      var str = String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      sheet.push('<text x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="' +
+        (bold ? 700 : 400) + '" fill="' + fill + '" text-anchor="' + (align || 'start') + '">' + str + '</text>');
+    }
+    text(66, 39, 'AlloFlow Volume Explorer', 20, true, '#12324a');
+    text(612, 38, options.date, 13, false, '#475569', 'end');
+    text(28, 94, options.title, 19, true, '#0f766e');
+    if (!masked) text(612, 94, free ? cells.length + ' unit cubes' : [l,w,h].join(' \u00d7 '), 17, true, '#1e293b', 'end');
+    if (faces.length) {
+      var scale = Math.min(546 / (xmax - xmin), 295 / (ymax - ymin));
+      var cx = (xmax + xmin) / 2, cy = (ymax + ymin) / 2;
+      var width = (xmax - xmin) * scale, height = (ymax - ymin) * scale;
+      sheet.push('<ellipse cx="320" cy="' + (257 + height / 2) + '" rx="' + width * 0.43 + '" ry="7" fill="#e2e8f0"/>');
+      faces.forEach(function(f) {
+        var pts = f.points.map(function(p) {
+          return (320 + (p[0] - cx) * scale).toFixed(2) + ',' + (257 + (p[1] - cy) * scale).toFixed(2);
+        });
+        sheet.push('<polygon points="' + pts.join(' ') + '" fill="' + f.fill + '" stroke="' + (f.stroke || f.fill) +
+          '" stroke-linejoin="round" stroke-width="' + (f.stroke ? 1.1 : 0.55) + '"/>');
+      });
+    }
+    sheet.push('<rect x="28" y="433" width="584" height="80" rx="12" fill="#f0fdfa"/>',
+      '<path d="M320 447v52" stroke="#99d6cf"/>');
+    function measurement(x, label, value, power) {
+      text(x, 460, label, 14, true, '#115e59');
+      text(x, 492, (masked ? '?' : Math.round(value * 100) / 100) + ' ' + options.unit + power, 23, true, '#0f263a');
+    }
+    measurement(48, options.volumeLabel, options.volume, '\u00b3');
+    measurement(342, options.surfaceLabel, options.surfaceArea, '\u00b2');
+    sheet.push('</svg>');
+    return sheet.join('');
+  }
 
-    var svg = svgParts.join('');
+  function exportConstructionPNG(options) {
+    var svg = volumeSheetSVG(options);
     var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
     var url = URL.createObjectURL(blob);
 
@@ -7116,15 +7296,14 @@ window.StemLab = window.StemLab || {
       canvas.setAttribute('role', 'presentation');
       canvas.setAttribute('aria-label', 'Export-only image conversion canvas');
       canvas.setAttribute('aria-hidden', 'true');
-      canvas.width = w;
-      canvas.height = h2;
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
       var c2d = canvas.getContext('2d');
-      c2d.fillStyle = '#f8fafc';
-      c2d.fillRect(0, 0, w, h2);
-      c2d.drawImage(img, 0, 0);
-      URL.revokeObjectURL(url);
+      if (!c2d || !canvas.toBlob) return downloadSVG();
+      c2d.drawImage(img, 0, 0, canvas.width, canvas.height);
       canvas.toBlob(function(pngBlob) {
-        if (!pngBlob) return;
+        if (!pngBlob) return downloadSVG();
+        URL.revokeObjectURL(url);
         var pngUrl = URL.createObjectURL(pngBlob);
         var a = document.createElement('a');
         a.href = pngUrl;
@@ -7135,7 +7314,7 @@ window.StemLab = window.StemLab || {
         setTimeout(function() { URL.revokeObjectURL(pngUrl); }, 1000);
       }, 'image/png');
     };
-    img.onerror = function() {
+    function downloadSVG() {
       // Fallback: download the raw SVG
       var a = document.createElement('a');
       a.href = url;
@@ -7144,7 +7323,8 @@ window.StemLab = window.StemLab || {
       a.click();
       document.body.removeChild(a);
       setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-    };
+    }
+    img.onerror = downloadSVG;
     img.src = url;
   }
 })();

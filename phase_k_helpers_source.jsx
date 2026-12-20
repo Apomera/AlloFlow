@@ -29,7 +29,14 @@ const _alloStudentFileId = (nickname, adopt) => {
     const map = Object.create(null);
     // Student, QR and shared devices keep the ID for this session only.
     let store = null;
-    try { store = hasWin && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true) ? window.sessionStorage : (typeof localStorage !== 'undefined' ? localStorage : null); } catch (_) {}
+    try {
+        // A student file is adopted before React switches the view to student mode.
+        const inSession = hasWin && (valid(adopt) || Boolean(window.__alloQrStudentMode)
+            || window.__alloStudentView === true || window.__alloStudentMode === true
+            || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true
+            || window.__alloShouldSuppressLearnerDeviceStorage?.() || window.__alloDeviceVault?.isSharedDevice?.());
+        store = inSession ? window.sessionStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+    } catch (_) {}
     try {
         const parsed = store ? JSON.parse(store.getItem('allo_student_file_ids') || '{}', (key, v) => (blocked(key) ? undefined : v)) : null;
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -1876,6 +1883,124 @@ const handleSpeak = async (text, contentId, startIndex = 0, deps, forceRestart =
     }
 };
 
+// Saved projects and progress sync must join each answer to the same copy as
+// the learner view. Older single-copy files still use the public resource id.
+const _projectResponseId = item => window.AlloArtifactIdentity?.getArtifactResponseId?.(item) ?? item?.id;
+const _projectStickers = (deps, stickers) => {
+  const map = { ...(deps.stickersMapRef?.current || {}) };
+  if (Array.isArray(stickers)) map[_projectResponseId(deps.generatedContent) ?? 'default'] = stickers;
+  return map;
+};
+const _progressResponsesFor = (item, responses) => {
+  const key = _projectResponseId(item);
+  return responses && Object.prototype.hasOwnProperty.call(responses, key) ? responses[key] || {} : {};
+};
+const _quizProgress = (history, responses) => {
+  let sum = 0, quizCount = 0, quizzesAnswered = 0;
+  const grader = window.AlloModules?.QuizLiveAggregators;
+  for (const quiz of Array.isArray(history) ? history : []) {
+    const questions = quiz?.data?.questions;
+    if (quiz?.type !== 'quiz' || !Array.isArray(questions) || !questions.length) continue;
+    const work = _progressResponsesFor(quiz, responses);
+    const grade = grader?.evaluateSavedQuiz?.(quiz.data, work);
+    // Preserve participation during offline startup, even before the
+    // gradebook can validate the snapshot's question signatures.
+    const snapshot = work.assessmentSubmitted || work.assessmentDraft;
+    const attempted = grade ? grade.hasWork : Array.isArray(snapshot?.items)
+      ? snapshot.items.some(row => row?.answered || row?.hasResponse)
+      : questions.some((_, i) => work[i] != null && String(work[i]).trim());
+    if (!attempted) continue;
+    quizzesAnswered++;
+    if (quiz.data.answerKeysWithheld || ['teacher-graded', 'teacher-release'].includes(quiz.data.deliverySettings?.feedbackTiming)) continue;
+    if (grade?.totalPossible) {
+      sum += grade.totalEarned / grade.totalPossible * 100;
+    } else if (!grade && !snapshot) {
+      // Standalone legacy saves may have only numbered text/choice answers.
+      const norm = value => String(value ?? '').trim().toLowerCase();
+      let total = 0, correct = 0;
+      questions.forEach((q, i) => {
+        if (!norm(work[i]) || !norm(q?.correctAnswer) || (q.type && q.type !== 'mcq') || q.requireReasoning || q.answerKeyDisputed) return;
+        const value = norm(work[i]);
+        const label = typeof work[i] === 'string' && q.options?.some(opt => norm(opt) === value);
+        const answer = !label && /^\d+$/.test(value) ? q.options?.[value] ?? value : value;
+        if (norm(answer) === norm(q.correctAnswer)) correct++;
+        total++;
+      });
+      if (!total) continue;
+      sum += correct / total * 100;
+    } else continue;
+    quizCount++;
+  }
+  return { quizAverage: quizCount ? Math.round(sum / quizCount) : 0, quizCount, quizzesAnswered };
+};
+
+const _recentGameProgress = completions => {
+  const groups = Array.isArray(completions) ? [['', completions]] : Object.entries(completions || {});
+  let count = 0;
+  const recent = [];
+  for (const [type, values] of groups) {
+    const list = Array.isArray(values) ? values : values ? [values] : [];
+    count += list.length;
+    for (const entry of list.slice(-10)) {
+      if (entry) recent.push({ game: entry.game || type, score: entry.score ?? null, time: Date.parse(entry.completedAt || entry.date) || 0 });
+    }
+  }
+  recent.sort((a, b) => a.time - b.time);
+  return { count, scores: recent.slice(-10).map(({ game, score }) => ({ game, score })) };
+};
+// With no learner id (a teacher or own-device save), keep the device record.
+const filterWordSoundsHistoryForLearner = (history, learnerIds) => {
+  const rows = Array.isArray(history) ? history : [];
+  const ids = (Array.isArray(learnerIds) ? learnerIds : [learnerIds])
+    .map(value => (value == null ? '' : String(value).trim())).filter(Boolean);
+  if (!ids.length) return rows;
+  return rows.filter(row => row && row.learnerId != null && ids.includes(String(row.learnerId).trim()));
+};
+
+const _wordSoundsProgress = (rows, score) => {
+  const graded = rows.filter(row => row && row.practiceOnly !== true && row.activity !== 'letter_tracing' &&
+    (typeof row.correct === 'boolean' || typeof row.isCorrect === 'boolean'));
+  const legacy = !rows.length && Number.isInteger(score?.total) && score.total > 0 &&
+    Number.isInteger(score.correct) && score.correct >= 0 && score.correct <= score.total;
+  const attempts = legacy ? score.total : graded.length;
+  const correct = legacy ? score.correct : graded.filter(row => typeof row.correct === 'boolean' ? row.correct : row.isCorrect).length;
+  return { words: rows.length || attempts, attempts, accuracy: attempts ? Math.round(correct / attempts * 100) : null };
+};
+
+// The download and classroom sync should report the same measured attempts.
+// Keep recorded zeroes and exclude untimed readings and blank scores.
+const _measuredProgress = (fluencyAssessments, labelChallengeResults) => {
+  const number = value => {
+    if (typeof value !== 'number' && !(typeof value === 'string' && value.trim())) return null;
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  };
+  const readings = [];
+  for (const row of Array.isArray(fluencyAssessments) ? fluencyAssessments : []) {
+    const wcpm = number(row?.wcpm);
+    if (wcpm === null || row.noScore) continue;
+    const date = row.timestamp || row.date;
+    const dated = (typeof date === 'string' || typeof date === 'number' || date instanceof Date)
+      && Number.isFinite(new Date(date).getTime());
+    readings.push({ wcpm, date: dated ? date : null });
+  }
+  // Match the Assessment Center. Older undated files retain their input order.
+  if (readings.every(row => row.date !== null)) readings.sort((a, b) => new Date(a.date) - new Date(b.date));
+  let total = 0, attempts = 0;
+  for (const row of Array.isArray(labelChallengeResults) ? labelChallengeResults : []) {
+    const score = number(row?.score);
+    if (score === null || score > 100 || row.noScore) continue;
+    total += score;
+    attempts++;
+  }
+  return {
+    readings,
+    latest: readings[readings.length - 1]?.wcpm ?? null,
+    labelAverage: attempts ? Math.round(total / attempts) : null,
+    labelAttempts: attempts
+  };
+};
+
 const syncProgressToFirestore = async (deps) => {
   const { isPlaying, isPaused, isMuted, selectedVoice, voiceSpeed, voiceVolume, currentUiLanguage, leveledTextLanguage, selectedLanguages, gradeLevel, studentInterests, sourceTopic, sourceLength, sourceTone, textFormat, inputText, leveledTextCustomInstructions, standardsInput, targetStandards, dokLevel, history, generatedContent, pdfFixResult, fluencyAssessments, currentFluencyText, isFluencyRecording, fluencyAudioBlob, studentNickname, activeSessionCode, activeSessionAppId, appId, apiKey, studentResponses, studentReflections, socraticMessages, socraticInput, isSocraticThinking, socraticChatHistory, studentProjectSettings, persistedLessonDNA, isAutoConfigEnabled, resourceCount, fullPackTargetGroup, rosterKey, enableEmojiInline, isShowMeMode, flashcardIndex, flashcardLang, flashcardMode, standardDeckLang, playbackSessionRef, audioRef, isPlayingRef, playbackRateRef, persistentVoiceMapRef, lastReadTurnRef, projectFileInputRef, fluencyRecorderRef, fluencyChunksRef, fluencyStreamRef, setIsPlaying, setIsPaused, setPlayingContentId, setError, setSocraticMessages, setSocraticInput, setIsSocraticThinking, setSocraticChatHistory, setIsFluencyRecording, setFluencyAssessments, setFluencyAudioBlob, setCurrentFluencyText, setStudentReflections, setInputText, setIsExtracting, setGenerationStep, setIsProcessing, setActiveView, setGeneratedContent, setHistory, setSelectedLanguages, addToast, t, warnLog, debugLog, callGemini, callGeminiVision, callTTS, cleanJson, safeJsonParse, fetchTTSBytes, addBlobUrl, stopPlayback, splitTextToSentences, sanitizeTruncatedCitations, normalizeResourceLinks, extractSourceTextForProcessing, getReadableContent, handleGenerate, handleScoreUpdate, flyToElement, getStageElementId, detectClimaxArchetype, pcmToWav, pcmToMp3, storageDB, AVAILABLE_VOICES, SOCRATIC_SYSTEM_PROMPT, _isCanvasEnv, _ttsState, personaState, adventureState, glossaryAudioCache, playingContentId, aiSafetyFlags, focusData, gameCompletions, globalPoints, isCanvas, labelChallengeResults, pasteEvents, wordSoundsHistory, adventureChanceMode, adventureCustomInstructions, adventureDifficulty, adventureFreeResponseEnabled, adventureInputMode, adventureLanguageMode, completedActivities, escapeRoomState, externalCBMScores, fidelityLog, flashcardEngagement, interventionLogs, isIndependentMode, phonemeMastery, pointHistory, probeHistory, saveFileName, saveType, studentProgressLog, surveyResponses, timeOnTask, wordSoundsAudioLibrary, wordSoundsBadges, wordSoundsConfusionPatterns, wordSoundsDailyProgress, wordSoundsFamilies, wordSoundsScore, focusMode, latestGlossary, toFocusText, personaReflectionInput, fluencyStatus, fluencyTimeLimit, selectedGrammarErrors, audioBufferRef, activeBlobUrlsRef, alloBotRef, isSystemAudioActiveRef, lastHandleSpeakRef, playbackTimeoutRef, recognitionRef, fluencyStartTimeRef, setIsGeneratingAudio, setPlaybackState, setDoc, setIsProgressSyncing, setLastProgressSync, setIsSaveActionPulsing, setLastJsonFileSave, setShowSaveModal, setStudentProgressLog, setIsGradingReflection, setIsPersonaReflectionOpen, setPersonaReflectionInput, setPersonaState, setReflectionFeedback, setShowReadThisPage, setFluencyFeedback, setFluencyResult, setFluencyStatus, setFluencyTimeRemaining, setFluencyTranscript, setShowFluencyConfetti, setSelectedGrammarErrors, releaseBlob, getSideBySideContent, playSequence, sessionCounter, SafetyContentChecker, db, doc, getFocusRatio, MathSymbol, getDefaultTitle, handleRestoreView, highlightGlossaryTerms, playSound, handleAiSafetyFlag, analyzeFluencyWithGemini, calculateLocalFluencyMetrics, applyGlobalCitations, chunkText, stickers, generationSignal } = deps;
   try { if (window._DEBUG_PHASE_K) console.log("[PhaseK] syncProgressToFirestore fired"); } catch(_) {}
@@ -1903,53 +2028,32 @@ const syncProgressToFirestore = async (deps) => {
                   return (asciiPrefix ? asciiPrefix + '_' : 'u_') + hashHex;
               })();
           const progressRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode, 'studentProgress', safeId);
-          let quizzesAnswered = 0;
-          const quizAvg = (() => {
-              const quizItems = history.filter(h => h.type === 'quiz');
-              let total = 0, count = 0;
-              quizItems.forEach(quiz => {
-                  const questions = quiz.data?.questions || [];
-                  if (!questions.length) return;
-                  let correct = 0;
-                  const resps = studentResponses[quiz.id] || {};
-                  if (!questions.some((q, i) => resps[i] != null)) return; // not started is not 0%
-                  quizzesAnswered++;
-                  questions.forEach((q, i) => {
-                      const resp = resps[i];
-                      if (resp != null) {
-                          let val = resp;
-                          if (!isNaN(parseInt(resp)) && q.options?.[resp]) val = q.options[resp];
-                          if (String(val).trim().toLowerCase() === String(q.correctAnswer).trim().toLowerCase()) correct++;
-                      }
-                  });
-                  total += (correct / questions.length) * 100;
-                  count++;
-              });
-              return count > 0 ? Math.round(total / count) : 0;
-          })();
-          const wsHistory = Array.isArray(wordSoundsHistory) ? wordSoundsHistory : [];
-          const wsGraded = wsHistory.filter(row => row && row.practiceOnly !== true && row.activity !== 'letter_tracing' &&
-              (typeof row.correct === 'boolean' || typeof row.isCorrect === 'boolean'));
-          const legacyScoreAvailable = !wsHistory.length && Number.isFinite(wordSoundsScore?.total) && wordSoundsScore.total > 0 && Number.isFinite(wordSoundsScore.correct);
-          const wsGradedAttempts = wsHistory.length ? wsGraded.length : legacyScoreAvailable ? wordSoundsScore.total : 0;
-          const wsCorrect = wsHistory.length ? wsGraded.filter(row => row.correct ?? row.isCorrect).length : legacyScoreAvailable ? wordSoundsScore.correct : 0;
-          const wsAcc = wsGradedAttempts > 0 ? Math.round(wsCorrect / wsGradedAttempts * 100) : null;
+          const { quizAverage: quizAvg, quizCount, quizzesAnswered } = _quizProgress(history, studentResponses);
+          const games = _recentGameProgress(gameCompletions);
+          const deviceRows = Array.isArray(wordSoundsHistory) ? wordSoundsHistory : [];
+          // Older sessions have no learner ids. Once rows are tagged, require a match.
+          const wsHistory = deviceRows.some(row => String(row?.learnerId ?? '').trim())
+              ? filterWordSoundsHistoryForLearner(deviceRows, [deps.user?.uid, studentNickname]) : deviceRows;
+          const ws = _wordSoundsProgress(wsHistory, deviceRows.length ? null : wordSoundsScore);
+          const measured = _measuredProgress(fluencyAssessments, labelChallengeResults);
           const progressData = {
               studentNickname,
               lastSynced: new Date().toISOString(),
               stats: {
                   quizAvg,
-                  quizCount: quizzesAnswered,
-                  wsAccuracy: wsAcc,
-                  wsGradedAttempts,
-                  fluencyWCPM: fluencyAssessments?.length > 0 ? (fluencyAssessments[fluencyAssessments.length - 1]?.wcpm || 0) : 0,
-                  gamesPlayed: gameCompletions?.length || 0,
-                  totalActivities: (history?.length || 0) + (wordSoundsHistory?.length > 0 ? 1 : 0) + (gameCompletions?.length || 0),
-                  labelChallengeAvg: labelChallengeResults?.length > 0
-                      ? Math.round(labelChallengeResults.reduce((a, b) => a + (b.score || 0), 0) / labelChallengeResults.length)
-                      : 0,
+                  quizCount,
+                  quizzesAnswered,
+                  wsAccuracy: ws.accuracy,
+                  wsGradedAttempts: ws.attempts,
+                  fluencyWCPM: measured.latest,
+                  fluencyCount: measured.readings.length,
+                  gamesPlayed: games.count,
+                  totalActivities: (history?.length || 0) + (ws.words > 0 ? 1 : 0) + games.count
+                      + measured.readings.length + measured.labelAttempts,
+                  labelChallengeAvg: measured.labelAverage,
+                  labelChallengeAttempts: measured.labelAttempts,
                   globalPoints: globalPoints || 0,
-                  wsWordsCompleted: wordSoundsHistory?.filter(h => h.correct)?.length || 0,
+                  wsWordsCompleted: ws.words,
                   focusRatio: getFocusRatio(),
                   engagedMinutes: focusData.engagedMinutes || 0,
                   idleMinutes: focusData.idleMinutes || 0,
@@ -1963,7 +2067,7 @@ const syncProgressToFirestore = async (deps) => {
                           const dbqItems = history.filter(h => h.type === 'dbq');
                           if (dbqItems.length === 0) return null;
                           const latest = dbqItems[dbqItems.length - 1];
-                          const resps = studentResponses[latest.id] || {};
+                          const resps = _progressResponsesFor(latest, studentResponses);
                           const happNotes = resps._happNotes || {};
                           const docs = latest.data?.documents || [];
                           const docsAnalyzed = docs.filter(d => {
@@ -1973,7 +2077,7 @@ const syncProgressToFirestore = async (deps) => {
                           const hasFeedback = docs.some(d => resps[`_docFeedback_${d.id}`] && typeof resps[`_docFeedback_${d.id}`] === 'object');
                           const essayWords = (resps._essayText || '').split(/\s+/).filter(Boolean).length;
                           const essayFeedback = resps._aiFeedback && typeof resps._aiFeedback === 'object' ? resps._aiFeedback.overallScore : null;
-                          return { title: latest.data?.title, totalDocs: docs.length, docsAnalyzed, hasFeedback, essayWords, essayScore: essayFeedback };
+                          return { title: latest.data?.title ?? null, totalDocs: docs.length, docsAnalyzed, hasFeedback, essayWords, essayScore: essayFeedback ?? null };
                       } catch (e) { return null; }
                   })()
               },
@@ -1985,8 +2089,8 @@ const syncProgressToFirestore = async (deps) => {
                   longestStreak: focusData.longestStreak || 0
               },
               pasteEvents: pasteEvents.slice(-20),
-              fluencyHistory: (fluencyAssessments || []).slice(-10).map(a => ({ wcpm: a.wcpm, date: a.timestamp || a.date })),
-              gameScoreHistory: (gameCompletions || []).slice(-10).map(g => ({ score: g.score, game: g.game, date: g.timestamp || g.date }))
+              fluencyHistory: measured.readings.slice(-10),
+              gameScoreHistory: games.scores
               // No safety-flag data in this record (Aaron, 2026-11-23): no teacher screen reads
               // it (live dashboard removed 2026-08-23), so flags stay on the student's device.
               // The educator guide promises this; do not add a flag count back without a screen.
@@ -2044,28 +2148,7 @@ const buildStudentProgressSummary = ({
   wordSoundsBadges = wordSoundsBadges || {};
   wordSoundsDailyProgress = wordSoundsDailyProgress || {};
 
-  const quizItems = asArray(history).filter(h => h && h.type === 'quiz');
-  let quizTotal = 0;
-  let quizCount = 0;
-  let quizzesAnswered = 0;
-  quizItems.forEach(quiz => {
-    const questions = quiz.data?.questions || [];
-    if (!questions.length) return;
-    let correct = 0;
-    const studentResps = studentResponses[quiz.id] || {};
-    if (!questions.some((q, i) => studentResps[i] != null)) return; // not started is not 0%
-    quizzesAnswered++;
-    questions.forEach((q, i) => {
-      const resp = studentResps[i];
-      if (resp === undefined || resp === null) return;
-      let val = resp;
-      if (!isNaN(parseInt(resp)) && q.options && q.options[resp]) val = q.options[resp];
-      if (String(val).trim().toLowerCase() === String(q.correctAnswer).trim().toLowerCase()) correct++;
-    });
-    quizTotal += (correct / questions.length) * 100;
-    quizCount++;
-  });
-  const quizAverage = quizCount > 0 ? Math.round(quizTotal / quizCount) : 0;
+  const { quizCount, quizAverage, quizzesAnswered } = _quizProgress(history, studentResponses);
 
   const completedCount = completedActivities instanceof Map
     ? completedActivities.size
@@ -2085,19 +2168,13 @@ const buildStudentProgressSummary = ({
     });
   }
 
-  const labelScores = asArray(labelChallengeResults).map(r => toNumber(r && r.score)).filter(n => n > 0);
-  const labelAverage = labelScores.length
-    ? Math.round(labelScores.reduce((a, b) => a + b, 0) / labelScores.length)
-    : 0;
-  const latestFluency = asArray(fluencyAssessments)[asArray(fluencyAssessments).length - 1] || null;
+  const measured = _measuredProgress(fluencyAssessments, labelChallengeResults);
 
-  const wsHistory = asArray(wordSoundsHistory);
-  const wsTotal = toNumber(wordSoundsScore.total) || wsHistory.length;
-  const wsGraded = wsHistory.filter(item => item && item.practiceOnly !== true && item.activity !== 'letter_tracing' &&
-    (typeof item.correct === 'boolean' || typeof item.isCorrect === 'boolean'));
-  const wsGradedAttempts = wsHistory.length ? wsGraded.length : toNumber(wordSoundsScore.total);
-  const wsCorrect = wsHistory.length ? wsGraded.filter(item => item.correct ?? item.isCorrect).length : toNumber(wordSoundsScore.correct);
-  const wordSoundsAccuracy = wsGradedAttempts > 0 ? Math.round((wsCorrect / wsGradedAttempts) * 100) : null;
+  const { words: wsTotal, attempts: wsGradedAttempts, accuracy: wordSoundsAccuracy } =
+    _wordSoundsProgress(asArray(wordSoundsHistory), wordSoundsScore);
+  // The player stores one local day. Older projects used a date-keyed map.
+  const wsDays = (wordSoundsDailyProgress.date ? [wordSoundsDailyProgress] : Object.values(wordSoundsDailyProgress))
+    .filter(day => Number(day?.completed ?? day?.total) > 0).length;
 
   let focusRatio = null;
   try {
@@ -2151,10 +2228,10 @@ const buildStudentProgressSummary = ({
   const totalActivities = Math.max(
     completedCount,
     asArray(history).length
-      + asArray(fluencyAssessments).length
+      + measured.readings.length
       + gamesPlayed
-      + labelScores.length
-      + (wsTotal > 0 ? 1 : 0)
+      + measured.labelAttempts
+      + Math.max(wsDays, wsTotal > 0 ? 1 : 0)
       + selSnapshotCount
       + stationQuestComplete
   );
@@ -2187,9 +2264,9 @@ const buildStudentProgressSummary = ({
       wordSoundsAccuracy,
       wordSoundsBestStreak: toNumber(wordSoundsScore.streak),
       wordSoundsBadges: wordSoundsBadges && typeof wordSoundsBadges === 'object' ? Object.keys(wordSoundsBadges).length : 0,
-      wordSoundsPracticeDays: wordSoundsDailyProgress && typeof wordSoundsDailyProgress === 'object' ? Object.keys(wordSoundsDailyProgress).length : 0,
-      fluencyWCPM: toNumber(latestFluency && latestFluency.wcpm),
-      fluencyAssessments: asArray(fluencyAssessments).length,
+      wordSoundsPracticeDays: wsDays,
+      fluencyWCPM: measured.latest,
+      fluencyAssessments: measured.readings.length,
       flashcardSessions: Array.isArray(flashcardEngagement?.sessions) ? flashcardEngagement.sessions.length : toNumber(flashcardEngagement?.sessions)
     },
     sel: {
@@ -2218,8 +2295,8 @@ const buildStudentProgressSummary = ({
       adventureEnergy: toNumber(adventureState.energy),
       escapeCompletion: escapePuzzles > 0 ? Math.round((escapeSolved / escapePuzzles) * 100) : 0,
       gamesPlayed,
-      labelChallengeAverage: labelAverage,
-      labelChallengeAttempts: labelScores.length
+      labelChallengeAverage: measured.labelAverage,
+      labelChallengeAttempts: measured.labelAttempts
     },
     recent: {
       lastSavedAt: nowIso,
@@ -2227,16 +2304,6 @@ const buildStudentProgressSummary = ({
       recentActivityTypes: asArray(history).slice(-5).map(item => item && (item.type || item.kind || 'activity')).filter(Boolean)
     }
   };
-};
-
-// A student file carries only the saving learner's Word Sounds rows. With no
-// learner id (a teacher or own-device save) every row is kept.
-const filterWordSoundsHistoryForLearner = (history, learnerIds) => {
-  const rows = Array.isArray(history) ? history : [];
-  const ids = (Array.isArray(learnerIds) ? learnerIds : [learnerIds])
-    .map(value => (value == null ? '' : String(value).trim())).filter(Boolean);
-  if (!ids.length) return rows;
-  return rows.filter(row => row && row.learnerId != null && ids.includes(String(row.learnerId).trim()));
 };
 
 const executeSaveFile = async (deps, interactionOptions = {}) => {
@@ -2253,34 +2320,14 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       let currentLog = [...studentProgressLog];
       const hasPendingTeacherAssessment = saveType === 'student' && history.some(quiz => quiz?.type === 'quiz' && (['teacher-graded', 'teacher-release'].includes(quiz.data?.deliverySettings?.feedbackTiming) || quiz.data?.answerKeysWithheld === true));
       if (saveType === 'student' && !hasPendingTeacherAssessment) {
-        const quizItems = history.filter(h => h.type === 'quiz');
-        let totalScore = 0;
-        let count = 0;
-        quizItems.forEach(quiz => {
-             const questions = quiz.data?.questions || [];
-             if (!questions.length) return;
-             let correct = 0;
-             const studentResps = studentResponses[quiz.id] || {};
-             if (!questions.some((q, i) => studentResps[i] != null)) return; // not started is not 0%
-             questions.forEach((q, i) => {
-                 const resp = studentResps[i];
-                 if (resp !== undefined && resp !== null) {
-                      let val = resp;
-                      if (!isNaN(parseInt(resp)) && q.options && q.options[resp]) val = q.options[resp];
-                      if (String(val).trim().toLowerCase() === String(q.correctAnswer).trim().toLowerCase()) correct++;
-                 }
-             });
-             const qScore = (correct / questions.length) * 100;
-             totalScore += qScore;
-             count++;
-        });
-        const avgQuiz = count > 0 ? Math.round(totalScore / count) : 0;
+        const { quizAverage: avgQuiz, quizCount } = _quizProgress(history, studentResponses);
         const newLogEntry = {
             timestamp: new Date().toISOString(),
             xp: globalPoints,
             level: adventureState.level,
             energy: adventureState.energy,
             quizAverage: avgQuiz,
+            quizCount,
             resourcesCreated: history.length
         };
         const lastEntry = currentLog[currentLog.length - 1];
@@ -2363,8 +2410,29 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       // Student-authored permanent products, such as SEL Share Packets.
       // AlloHaven reads this as a read-only portfolio shelf.
       const studentArtifacts = (typeof window !== 'undefined' && window.__alloflowStudentArtifacts) || null;
-      const savedWordSoundsHistory = saveType === 'teacher' ? wordSoundsHistory
-          : filterWordSoundsHistoryForLearner(wordSoundsHistory, [user && user.uid, studentNickname]);
+      const wsName = typeof studentNickname === 'string' ? studentNickname.trim() : '';
+      const anonymousSharedSave = saveType === 'student' && !wsName && !user?.uid &&
+          (window.__alloSharedDevice === true || !!window.__alloQrStudentMode);
+      const learnerRows = saveType === 'teacher' ? wordSoundsHistory : anonymousSharedSave ? []
+          : filterWordSoundsHistoryForLearner(wordSoundsHistory, [user?.uid, wsName]);
+      // A browser UID can change when the student reopens the file elsewhere.
+      // Keep both sets of verified rows under the file's portable nickname.
+      const savedWordSoundsHistory = saveType === 'student' && wsName
+          ? learnerRows.map(row => row.learnerId === wsName ? row : { ...row, learnerId: wsName }) : learnerRows;
+      // Badges, daily totals, confusion patterns and the last score have no
+      // learner id. A filtered history cannot safely inherit those totals.
+      const filtered = anonymousSharedSave || (Array.isArray(wordSoundsHistory) && savedWordSoundsHistory.length !== wordSoundsHistory.length);
+      const savedWordSounds = {
+          history: savedWordSoundsHistory,
+          badges: filtered ? [] : wordSoundsBadges,
+          phonemeMastery: filtered ? {} : phonemeMastery,
+          ...(filtered ? {} : deps.wordSoundsFileLanguages),
+          dailyProgress: filtered ? {} : wordSoundsDailyProgress,
+          confusionPatterns: filtered ? {} : wordSoundsConfusionPatterns,
+          families: wordSoundsFamilies,
+          audioLibrary: wordSoundsAudioLibrary,
+          sessionScore: filtered ? { correct: 0, total: 0, streak: 0 } : wordSoundsScore
+      };
       const studentProgressSummary = buildStudentProgressSummary({
           history,
           studentResponses,
@@ -2375,9 +2443,9 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
           gameCompletions,
           labelChallengeResults,
           wordSoundsHistory: savedWordSoundsHistory,
-          wordSoundsScore,
-          wordSoundsBadges,
-          wordSoundsDailyProgress,
+          wordSoundsScore: savedWordSounds.sessionScore,
+          wordSoundsBadges: savedWordSounds.badges,
+          wordSoundsDailyProgress: savedWordSounds.dailyProgress,
           fluencyAssessments,
           flashcardEngagement,
           timeOnTask,
@@ -2588,28 +2656,14 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
               // teacher device (the common K-2 RTI setup) lost history, phoneme
               // mastery, and confusion patterns on save→load. Same shape as the
               // student branch below; the load side restores it for both modes.
-              wordSoundsState: {
-                  history: savedWordSoundsHistory,
-                  badges: wordSoundsBadges,
-                  phonemeMastery: phonemeMastery,
-                  dailyProgress: wordSoundsDailyProgress,
-                  confusionPatterns: wordSoundsConfusionPatterns,
-                  families: wordSoundsFamilies,
-                  audioLibrary: wordSoundsAudioLibrary,
-                  sessionScore: wordSoundsScore
-              },
+              wordSoundsState: savedWordSounds,
               // Stickers (annotation overlays placed on the output area) ride
               // the project JSON so a teacher's feedback / a student's marks
               // survive save→load. Serialize both active stickers and full
               // per-resource stickersByResource map so non-active resources
               // are never lost.
               stickers: Array.isArray(stickers) ? stickers : [],
-              stickersByResource: (() => {
-                  const map = Object.assign({}, deps.stickersMapRef && deps.stickersMapRef.current && typeof deps.stickersMapRef.current === 'object' ? deps.stickersMapRef.current : {});
-                  const activeKey = (deps.generatedContent && deps.generatedContent.id) ? String(deps.generatedContent.id) : 'default';
-                  if (Array.isArray(stickers)) map[activeKey] = stickers;
-                  return map;
-              })(),
+              stickersByResource: _projectStickers(deps, stickers),
               ...(deps.adventureRigorConfig && typeof deps.adventureRigorConfig === 'object' ? { adventureRigorConfig: deps.adventureRigorConfig } : {}),
               personaRigorConfig: {
                   rigorLevel: ['accessible', 'standard', 'honors'].includes(deps.personaRigorLevel) ? deps.personaRigorLevel : 'standard',
@@ -2647,12 +2701,22 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
               return { ok: false, reason: studentHelpersMissing ? 'student-resource-projection-unavailable' : 'student-resource-not-safe', narration: message };
           }
           const studentFileId = _alloStudentFileId(studentNickname);
+          // Only projected assignments belong in a portable student file.
+          // Never filter the live workspace in place, including during a retry.
+          const included = new Set(studentHistory.map(item => String(_projectResponseId(item))));
+          const retained = map => {
+              const entries = window.AlloArtifactIdentity?.mathWorkForHistory?.(history, map) ?? map;
+              return Object.fromEntries(Object.entries(entries || {}).filter(([id]) => included.has(id)));
+          };
+          const activeId = _projectResponseId(deps.generatedContent);
+          const checklists = deps.getDirectionChecklists?.(studentHistory);
           dataStr = JSON.stringify({
               mode: 'student',
               studentNickname: studentNickname,
               ...(studentFileId ? { studentFileId } : {}),
               history: studentHistory,
-              responses: studentResponses,
+              responses: retained(studentResponses),
+              ...(checklists && Object.keys(checklists).length ? { directionChecklists: checklists } : {}),
               settings: {
                   ...studentProjectSettings,
                   researchMode: Boolean(studentProjectSettings && studentProjectSettings.researchMode),
@@ -2734,16 +2798,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
                   messageCount: socraticMessages.length,
                   savedAt: new Date().toISOString()
               } : null,
-              wordSoundsState: {
-                  history: savedWordSoundsHistory,
-                  badges: wordSoundsBadges,
-                  phonemeMastery: phonemeMastery,
-                  dailyProgress: wordSoundsDailyProgress,
-                  confusionPatterns: wordSoundsConfusionPatterns,
-                  families: wordSoundsFamilies,
-                  audioLibrary: wordSoundsAudioLibrary,
-                  sessionScore: wordSoundsScore
-              },
+              wordSoundsState: savedWordSounds,
               // Device-local concept mastery travels WITH the student's file
               // (FERPA model: user-controlled sharing, never cloud-synced).
               // uid lets the teacher's retention dashboard re-key an imported
@@ -2761,12 +2816,7 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
               pointHistory: pointHistory,
               completedActivities: Array.from(completedActivities.entries()),
               progressLog: currentLog,
-              probeHistory: probeHistory,
-              interventionLogs: interventionLogs,
-              surveyResponses: surveyResponses,
-              fidelityLog: fidelityLog,
-              sessionCounter: sessionCounter,
-              externalCBMScores: externalCBMScores,
+              ...window.AlloArtifactIdentity?.learnerAssessmentRecords?.(deps, studentNickname),
               selEngagement: selEngagement,
               birdLab: birdLab,
               petsLab: petsLab,
@@ -2787,13 +2837,8 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
               studentArtifacts: Array.isArray(studentArtifacts) ? studentArtifacts : [],
               // See teacher-save above — stickers persist with the project so
               // a student's marks aren't wiped on reload.
-              stickers: Array.isArray(stickers) ? stickers : [],
-              stickersByResource: (() => {
-                  const map = Object.assign({}, deps.stickersMapRef && deps.stickersMapRef.current && typeof deps.stickersMapRef.current === 'object' ? deps.stickersMapRef.current : {});
-                  const activeKey = (deps.generatedContent && deps.generatedContent.id) ? String(deps.generatedContent.id) : 'default';
-                  if (Array.isArray(stickers)) map[activeKey] = stickers;
-                  return map;
-              })(),
+              stickers: activeId != null && included.has(String(activeId)) && Array.isArray(stickers) ? stickers : [],
+              stickersByResource: retained(_projectStickers(deps, stickers)),
               timestamp: new Date()
           }, null, 2);
           if (adventureState.turnCount > 0 || adventureState.xp > 0) {
@@ -5276,9 +5321,18 @@ const toggleFluencyRecording = async (deps) => {
           window.__alloFluencyPartnerResult = null;
           return recordPartnerFluencyCheck(deps, _partnerHandoff.result, _partnerHandoff.sourceText);
       }
+      // Opening another passage, closing the panel or changing learners
+      // invalidates this operation even if the analysis has already started.
+      const owner = deps.fluencyOperationRef;
+      if (owner?.current) return;
+      const operation = {};
+      if (owner) owner.current = operation;
+      const isCurrent = () => !owner || owner.current === operation;
       try {
           if ((fluencyStatus === 'idle' || fluencyStatus === 'complete') && (window.__alloStudentAiDisabled === true || window.__alloFluencyPartnerActive === true)) return;
           if (fluencyStatus === 'idle' || fluencyStatus === 'complete') {
+              const started = await startFluencyRecording();
+              if (!isCurrent() || started === false) return;
               setFluencyTranscript(t('fluency.listening'));
               setFluencyResult(null);
               setFluencyFeedback('');
@@ -5286,16 +5340,16 @@ const toggleFluencyRecording = async (deps) => {
               if (fluencyTimeLimit > 0) {
                   setFluencyTimeRemaining(fluencyTimeLimit);
               }
-              await startFluencyRecording();
               fluencyStartTimeRef.current = Date.now();
               setFluencyStatus('listening');
           } else if (fluencyStatus === 'listening') {
               setFluencyStatus('processing');
               setFluencyTranscript(t('fluency.processing'));
               const audioData = await stopFluencyRecording();
+              if (!isCurrent()) return;
               const durationMs = Date.now() - fluencyStartTimeRef.current;
               const durationSeconds = durationMs / 1000;
-              if (audioData) {
+              if (audioData && window.__alloStudentAiDisabled !== true && window.__alloFluencyPartnerActive !== true) {
                   let sourceText = "";
                   if (typeof generatedContent?.data === 'string') {
                       sourceText = generatedContent?.data.split('--- ENGLISH TRANSLATION ---')[0];
@@ -5315,6 +5369,7 @@ const toggleFluencyRecording = async (deps) => {
                       audioData.mimeType,
                       sourceText
                   );
+                  if (!isCurrent()) return;
                   if (analysis && analysis.wordData) {
                       const recordId = Date.now().toString() + Math.random().toString(36).substr(2, 9);
                       const recordedAt = new Date().toISOString();
@@ -5411,8 +5466,11 @@ const toggleFluencyRecording = async (deps) => {
               }
           }
       } catch (e) {
+          if (!isCurrent()) return;
           warnLog("Unhandled error in toggleFluencyRecording:", e);
           setFluencyStatus('idle');
+      } finally {
+          if (owner && isCurrent()) owner.current = null;
       }
 };
 

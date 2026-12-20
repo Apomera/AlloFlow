@@ -207,6 +207,16 @@ describe('a save file holds only the saving learner\'s Word Sounds rows', () => 
     expect(file.wordSoundsState.history.map(row => row.word)).toEqual(['sun']);
   });
 
+  it('keeps earlier languages in the learner file and removes them with mixed practice records', async () => {
+    const wordSoundsFileLanguages = { masteryLanguage: 'es', otherLanguageMastery: { en: { sh: { total: 3 } } } };
+    const own = await saved({ wordSoundsFileLanguages, wordSoundsHistory: [rows[2]] });
+    expect(own.wordSoundsState).toMatchObject({ ...wordSoundsFileLanguages, phonemeMastery: {} });
+    const mixed = await saved({ wordSoundsFileLanguages, phonemeMastery: { rr: { total: 2 } } });
+    expect(mixed.wordSoundsState.phonemeMastery).toEqual({});
+    expect(mixed.wordSoundsState).not.toHaveProperty('otherLanguageMastery');
+    expect(mixed.wordSoundsState).not.toHaveProperty('masteryLanguage');
+  });
+
   it('a student with no learner id at all keeps every row (own-device save)', async () => {
     const file = await saved({ user: null, studentNickname: '' });
     expect(file.wordSoundsState.history.map(row => row.word)).toEqual(['cat', 'dog', 'sun', 'old', 'pin']);
@@ -348,7 +358,14 @@ describe('first-try accuracy beside the with-retries figure', () => {
     expect(analytics).toContain("_acWsText(t, 'class_analytics.ws_first_try', 'First try: {percent}%', { percent: _first })");
     expect(analytics).toContain("'Accuracy (with second tries)'");
     expect(analytics).toMatch(/stats\.wsFirstTryAccuracy = firstTry\.accuracy;/);
-    expect(analytics).toMatch(/const wsFirstTryAccuracy = _acWsFirstTryStats\(wsHistory\)\.accuracy;/);
+    // A restored roster can retain only a sample of the original history.
+    // Check the full totals, missing evidence and the raw-history fallback.
+    const reportAccuracy = new Function('totals', 'wsHistory', '_acWsFirstTryStats',
+      between(analytics, 'const wsFirstTryAccuracy =', 'const xp =') + 'return wsFirstTryAccuracy;');
+    const sample = [{ correct: true, firstTry: true }];
+    expect(reportAccuracy({ wsFirstTryItems: 8, wsFirstTryAccuracy: 0 }, sample, ac._acWsFirstTryStats)).toBe(0);
+    expect(reportAccuracy({ wsFirstTryItems: 0 }, sample, ac._acWsFirstTryStats)).toBeNull();
+    expect(reportAccuracy(null, sample, ac._acWsFirstTryStats)).toBe(100);
     const header = between(analytics, "[['Student', 'Sound', 'Attempts',", ']]');
     expect(header, 'old columns keep their names and order; first-try columns follow')
       .toBe("[['Student', 'Sound', 'Attempts', 'Correct', 'Accuracy %', 'Mastered', 'Last practiced', 'First-try items', 'First-try correct', 'First-try accuracy %'");

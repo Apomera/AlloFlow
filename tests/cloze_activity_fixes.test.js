@@ -11,6 +11,7 @@
 // - With no glossary the activity showed a passage with no blanks.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 const require = createRequire(import.meta.url);
@@ -34,6 +35,43 @@ beforeAll(() => {
 });
 afterEach(() => { if (root) act(() => root.unmount()); host?.remove(); root = null; });
 const GLOSSARY = [{ term: 'photosynthesis', definition: 'how plants make food', isSelected: true }];
+it('keeps solved blanks with the selected reading, the current passage and the current learner', () => {
+  const source = readFileSync('AlloFlowANTI.txt', 'utf8');
+  const part = (start, end) => {
+    const i = source.indexOf(start), j = source.indexOf(end, i);
+    if (i < 0 || j <= i) throw Error('Missing host block ' + start);
+    return source.slice(i, j);
+  };
+  const useBlanks = new Function('React', 'generatedContent', 'studentWorkHydrationGenerationRef', 'studentNickname', `
+    const useState = React.useState, studentWorkActorRef = { current: 'student' };
+    const getArtifactInstanceId = row => row._artifactInstanceId, activeResponseId = generatedContent.id;
+    ${part('  const learnerWorkspaceScope = ', '  // Sync the map with current stickers')}
+    ${part('  const [clozeCompletedSet,', '  const [revisionData,')}
+    return { solved: [...clozeInstanceSet], set: setClozeInstanceSet };
+  `);
+  let current;
+  const show = (copy, name = 'Owl', generation = 1, passage = 'Same text') => {
+    act(() => root.render(React.createElement(Probe, { copy, name, generation, passage })));
+    return current.solved;
+  };
+  function Probe({ copy, name, generation, passage }) {
+    current = useBlanks(React, { type: 'simplified', id: 'pond', _artifactInstanceId: copy, data: passage }, { current: generation }, name);
+    return null;
+  }
+  host = document.createElement('div'); document.body.append(host); root = createRoot(host);
+  expect(show('first')).toEqual([]);
+  act(() => current.set(previous => new Set(previous).add('water')));
+  expect(show('second')).toEqual([]);
+  act(() => current.set(new Set(['fish'])));
+  expect(show('first')).toEqual(['water']);
+  act(() => current.set(new Set()));
+  expect(show('second')).toEqual(['fish']);
+  expect(show('second', 'Owl', 1, 'Rewritten')).toEqual([]);
+  expect(show('second', 'Wren')).toEqual([]);
+  expect(show('second')).toEqual([]);
+  act(() => current.set(new Set(['fish'])));
+  expect(show('second', 'Owl', 2)).toEqual([]);
+});
 const walk = (node, out = []) => {
   if (Array.isArray(node)) { node.forEach(n => walk(n, out)); return out; }
   if (node && typeof node === 'object' && node.props) {
@@ -44,11 +82,18 @@ const walk = (node, out = []) => {
 };
 
 describe('each blank is its own blank', () => {
-  const deps = solved => ({ clozeInstanceSet: new Set(solved), setClozeInstanceSet: vi.fn(), playSound: vi.fn(), handleScoreUpdate: vi.fn(), generatedContent: { id: 'r' }, leveledTextLanguage: 'English', latestGlossary: GLOSSARY });
+  const deps = solved => ({
+    ClozeInput: window.AlloModules.ClozeInput,
+    clozeInstanceSet: new Set(solved), setClozeInstanceSet: vi.fn(), playSound: vi.fn(), handleScoreUpdate: vi.fn(),
+    generatedContent: { id: 'r' }, leveledTextLanguage: 'English', latestGlossary: GLOSSARY
+  });
   it('the same bolded term in two sentences gets two different ids', () => {
     const d = deps([]);
+    expect(d.ClozeInput).toBeTruthy();
     const first = walk(textUtil.highlightGlossaryTerms('photosynthesis', GLOSSARY, true, false, d, 's1.1.0'))[0];
     const second = walk(textUtil.highlightGlossaryTerms('photosynthesis', GLOSSARY, true, false, d, 's4.1.0'))[0];
+    expect(first.type).toBe(d.ClozeInput);
+    expect(second.type).toBe(d.ClozeInput);
     act(() => first.props.onCorrect('photosynthesis'));
     const added = d.setClozeInstanceSet.mock.calls[0][0](new Set());
     expect([...added]).toEqual(['cloze-s1.1.0-1-photosynthesis']);

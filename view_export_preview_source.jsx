@@ -4697,7 +4697,7 @@ function _builderIsOriginalReading(item) {
 function _builderResourceOptions(history, t) {
   const translate = typeof t === 'function' ? t : () => '';
   const entries = [
-    ['includeAnalysis', '📊 Source Analysis', 'analysis'],
+    ['includeAnalysis', '📊 ' + (translate('meta.analysis_standard') || 'Source Analysis'), 'analysis'],
     ['includeOriginalReading', '📖 Original with supports', 'same-text-supported'],
     ['includeSimplified', '📖 Adapted Text', 'simplified'],
     ['includeGlossary', '📚 Glossary', 'glossary'],
@@ -4777,9 +4777,17 @@ function _builderVisibleDocumentTitle(doc, fallback) {
   const title = doc?.querySelector?.('h1')?.textContent || doc?.title || fallback || 'Untitled document';
   return String(title).replace(/\s+/g, ' ').trim().slice(0, 160) || 'Untitled document';
 }
-function _builderSaveStatusLabel(state, at) {
-  const labels = { capturing: 'Saving changes…', saved: 'Saved on this device', restored: 'Local draft restored', captured: 'Session only — download a backup', ready: 'No local changes yet', error: 'Changes not captured. Try Save again.' };
-  const label = labels[state] || 'Local save unavailable';
+function _builderSaveStatusLabel(state, at, text) {
+  const labels = {
+    capturing: ["export_preview.ui.draft_saving", "Saving changes…"],
+    saved: ["export_preview.ui.draft_saved_locally", "Saved on this device"],
+    restored: ["export_preview.ui.draft_restored_locally", "Local draft restored"],
+    captured: ["export_preview.ui.draft_session_only", "Session only — download a backup"],
+    ready: ["export_preview.ui.draft_no_changes", "No local changes yet"],
+    error: ["export_preview.ui.draft_save_error", "Changes not captured. Try Save again."],
+  };
+  const [key, english] = labels[state] || ["export_preview.ui.draft_unavailable", "Local save unavailable"];
+  const label = typeof text === 'function' ? text(key, english) : english;
   const date = new Date(at || 0);
   return at && Number.isFinite(date.getTime()) && ['saved', 'restored', 'captured'].includes(state)
     ? label + ' · ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : label;
@@ -4999,13 +5007,15 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
 .allo-docsuite #builder-document-templates > div { z-index:85; }
 .allo-docsuite #builder-word-count-panel { z-index:95; }
 .allo-docsuite .builder-tool-tray [role="tabpanel"] { min-width:0; }
-.allo-docsuite .builder-header-menu { position:relative; }
-.allo-docsuite .builder-export-panel { position:absolute; top:calc(100% + .5rem); right:0; width:21rem; max-width:calc(100vw - 1.5rem); max-height:calc(100dvh - 5.5rem); overflow:auto; overscroll-behavior:contain; padding:.75rem .75rem .9rem; display:flex; flex-direction:column; gap:.65rem; }
+.allo-docsuite .builder-header-menu { position:static; }
+.allo-docsuite .builder-export-panel { position:absolute; top:100%; inset-inline:auto 1rem; width:21rem; max-width:calc(100vw - 1.5rem); max-height:calc(100dvh - 100% - 1rem); overflow:auto; overscroll-behavior:contain; padding:.75rem .75rem .9rem; display:flex; flex-direction:column; gap:.65rem; }
+.allo-docsuite .builder-export-panel > * { flex-shrink:0; }
 .allo-docsuite .builder-export-panel .allo-builder-export-formats { position:static; width:100%; max-width:100%; max-height:none; overflow:visible; }
 .allo-docsuite .builder-export-primary { display:none; }
 .allo-docsuite .builder-format-switch-header { display:none; }
 .allo-docsuite .builder-format-switch-menu { display:flex; flex-wrap:wrap; }
 @media(min-width:1024px) {
+  .allo-docsuite .builder-dialog { container:allo-builder / inline-size; }
   .allo-docsuite .builder-format-switch-header { display:inline-flex; }
   .allo-docsuite .builder-format-switch-menu { display:none; }
   .allo-docsuite .builder-export-primary { display:inline-flex; border-radius:.5rem 0 0 .5rem; margin-right:calc(1px - .35rem); }
@@ -5018,37 +5028,175 @@ const _BUILDER_RESPONSIVE_LAYOUT_CSS = `
 .allo-docsuite .builder-dialog [hidden] { display:none !important; }
 .allo-docsuite .builder-dialog[data-builder-focus="true"] #document-builder-navigation,
 .allo-docsuite .builder-dialog[data-builder-focus="true"] #document-builder-advanced-review { display:none; }
-.allo-docsuite .builder-dialog [aria-label="Document status bar"] { padding:.25rem .75rem; }
-.allo-docsuite .builder-dialog [aria-label="Document status bar"] input[type="range"] { width:4.5rem; }
+.allo-docsuite .builder-dialog [data-builder-status-bar] { padding:.25rem .75rem; }
+.allo-docsuite .builder-dialog [data-builder-status-bar] input[type="range"] { width:4.5rem; }
+.allo-docsuite .builder-details-short,.allo-docsuite .builder-short-settings,.allo-docsuite .builder-settings-icon,.allo-docsuite .builder-quick-icon,
+.allo-docsuite .builder-close-icon,.allo-docsuite .builder-find-icon,.allo-docsuite [data-builder-status-toggle] { display:none; }
+.allo-docsuite #builder-status-info,.allo-docsuite .builder-tool-nav { display:contents; }
+/* Use the available space at the reader's chosen text size for desktop tools. */
+@container allo-builder (max-width:79rem) {
+  .allo-docsuite .builder-workspace-header { padding:.25rem .5rem; gap:.25rem; }
+  .allo-docsuite .builder-document-heading { display:flex; align-items:baseline; flex-basis:100%; gap:.5rem; }
+  .allo-docsuite .builder-workspace-actions { width:100%; gap:.25rem; }
+  .allo-docsuite .builder-workspace-actions > button { padding-inline:.5rem; }
+  .allo-docsuite .builder-format-switch-header { margin-inline:auto; }
+  .allo-docsuite .builder-ribbon-tabs button { padding-inline:.45rem; }
+}
+@container allo-builder (max-width:74rem) {
+  .allo-docsuite .builder-format-switch-header > span[aria-hidden] { display:none; }
+  .allo-docsuite .builder-format-switch-header button { padding-inline:.4rem; }
+  .allo-docsuite .builder-quick-icon { display:block; margin:auto; }
+  .allo-docsuite .builder-quick-icon + span { display:none; }
+  .allo-docsuite #builder-quick-access-toolbar :is(button,summary) { min-width:2rem; padding-inline:.25rem; }
+}
+@container allo-builder (max-width:64rem) {
+  .allo-docsuite .builder-settings-label { display:none; }
+  .allo-docsuite .builder-settings-icon { display:block; }
+  .allo-docsuite .builder-ribbon-toggle > span:first-child,.allo-docsuite .builder-wide-label,
+  .allo-docsuite .builder-editing-state { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; white-space:nowrap; clip-path:inset(50%); }
+  .allo-docsuite .builder-close-icon { display:inline; font-size:1.25rem; }
+  .allo-docsuite .builder-details-short { display:inline; }
+  .allo-docsuite .builder-status-main { column-gap:.35rem; }
+  .allo-docsuite .builder-status-zoom > select { max-width:8.5rem; }
+}
 @media(max-width:1023px) {
+  /* Keep the full-screen editor edge to edge when the shell loads its shared dialog styles. */
+  .allo-docsuite[data-export-preview="true"] > .builder-dialog { max-width:100% !important; }
   .allo-docsuite .builder-dialog[data-builder-settings-open="true"] { grid-template-columns:minmax(0,1fr); }
   .allo-docsuite .builder-dialog[data-builder-settings-open="true"] > .builder-settings-panel { grid-column:1; }
   .allo-docsuite .builder-dialog[data-builder-settings-open="true"] > .builder-editor-pane { display:none; }
   .allo-docsuite .builder-ribbon-tabs { margin-left:0; }
   .allo-docsuite .builder-tool-tray { right:0; width:100%; max-height:55dvh; }
+  /* A warning, large text or a customized toolbar must never squeeze the editable page to zero. */
+  .allo-docsuite .builder-editor-pane { overflow-y:auto; overscroll-behavior:contain; }
+  .allo-docsuite .builder-preview-stage { min-height:clamp(9rem,35dvh,16rem); }
+  .allo-docsuite .builder-preview-shell { padding:.375rem; }
+  .allo-docsuite .builder-workspace-header { gap:.25rem; padding:.25rem .5rem; }
+  .allo-docsuite .builder-document-heading { flex-basis:7rem; }
+  .allo-docsuite .builder-workspace-actions { gap:.2rem; min-width:0; }
+  .allo-docsuite .builder-workspace-actions > button { padding-inline:.4rem; }
+  .allo-docsuite .builder-header-menu > summary { display:flex; align-items:center; justify-content:center; gap:.25rem; padding-inline:.6rem; }
+  .allo-docsuite .builder-export-panel { inset-inline:auto .375rem; max-width:calc(100% - .75rem); max-height:calc(100dvh - 100% - 1.5rem); }
+  .allo-docsuite .builder-command-bar { padding:.2rem .375rem; gap:.25rem; }
+  .allo-docsuite #builder-quick-access-toolbar { flex-wrap:wrap; min-width:0; max-width:100%; }
+  .allo-docsuite #builder-quick-access-customize { position:static; }
+  .allo-docsuite #builder-quick-access-customize > div { inset-inline:.375rem auto; max-width:calc(100% - .75rem); max-height:50dvh; overflow:auto; }
+  .allo-docsuite .builder-compact-format { flex-wrap:wrap; }
+  .allo-docsuite .builder-ribbon-tabs { flex:1 1 12rem; min-width:0; flex-wrap:nowrap; gap:.25rem; }
+  .allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-inline-end:.25rem; border-inline-end:1px solid #e2e8f0; }
+  .allo-docsuite .builder-ribbon-tabs [role="tablist"]::-webkit-scrollbar { display:none; }
+  .allo-docsuite .builder-ribbon-tabs button { padding-inline:.5rem; }
+  .allo-docsuite .builder-ribbon-tabs [role="tablist"]:focus-within { scrollbar-width:thin; }
+  .allo-docsuite .builder-ribbon-tabs [role="tab"]:focus-visible { outline-offset:-2px; }
+  .allo-docsuite .builder-ribbon-tabs .builder-ribbon-toggle { justify-content:center; min-width:44px; margin:0; }
+  .allo-docsuite .builder-ribbon-toggle > span:first-child,
+  .allo-docsuite .builder-wide-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; white-space:nowrap; clip-path:inset(50%); }
+  .allo-docsuite .builder-details-short { display:inline; }
+  .allo-docsuite .builder-close-icon { display:inline; font-size:1.25rem; }
+  .allo-docsuite .builder-workspace-actions > button:not([aria-controls]) { width:44px; justify-content:center; }
+  .allo-docsuite [data-builder-left-out] { padding:.15rem .5rem; gap:.15rem .45rem; overflow-wrap:anywhere; }
+  .allo-docsuite [data-builder-left-out] > strong + span:nth-last-child(2) { display:contents; }
+  .allo-docsuite [data-builder-left-out]:has(> strong + span:nth-last-child(2)) { display:grid; grid-template-columns:minmax(0,1fr) auto 44px; grid-template-rows:auto auto; column-gap:.35rem; row-gap:0; }
+  .allo-docsuite [data-builder-left-out] > strong + span:nth-last-child(2) > button { grid-column:2; grid-row:1 / span 2; max-width:35vw; }
+  .allo-docsuite [data-builder-left-out] > strong + span + [data-builder-left-out-dismiss] { grid-column:3; grid-row:1 / span 2; }
+  .allo-docsuite [data-builder-left-out-dismiss] { margin-inline:auto 0; min-width:44px; }
+  .allo-docsuite .builder-editor-pane:has([data-status-open="true"]) .builder-preview-stage { min-height:clamp(6rem,24dvh,10rem); }
+  .allo-docsuite .builder-dialog [data-builder-status-bar] { position:relative; padding:.15rem .375rem; gap:.25rem; }
+  .allo-docsuite .builder-status-main,.allo-docsuite .builder-status-zoom { display:contents; }
+  .allo-docsuite [data-builder-save-status] { min-width:0; flex:1 1 0; overflow-wrap:anywhere; }
+  .allo-docsuite .builder-page-summary { display:none; }
+  .allo-docsuite [data-builder-status-toggle] { display:inline-block; }
+  .allo-docsuite .builder-status-zoom > select { max-width:38%; min-width:0; padding-inline:.25rem; }
+  .allo-docsuite [data-status-open="false"] :is(.builder-editing-state,[data-tracking-active="false"],#builder-status-info > div,.builder-status-details,#builder-zoom-buttons) { display:none; }
+  .allo-docsuite .builder-status-zoom > select,.allo-docsuite .builder-compact-format select { padding-inline-end:1.1rem !important; background-position:right .1rem center !important; background-size:1rem !important; text-overflow:ellipsis; }
+  .allo-docsuite .builder-status-zoom > select:dir(rtl),.allo-docsuite .builder-compact-format select:dir(rtl) { background-position:left .1rem center !important; }
+  .allo-docsuite .builder-status-details,.allo-docsuite #builder-status-info > div { position:static; }
+  .allo-docsuite .builder-status-popover,.allo-docsuite #builder-word-count-panel { inset-inline:.375rem auto; bottom:100%; max-width:calc(100% - .75rem); max-height:50dvh; overflow:auto; }
 }
 @media(max-width:639px) {
-  .allo-docsuite .builder-document-heading { flex-basis:100%; }
-  .allo-docsuite .builder-workspace-header { gap:.25rem; padding:.35rem .5rem; }
-  .allo-docsuite .builder-workspace-actions { width:100%; justify-content:space-between; gap:.1rem; }
-  .allo-docsuite .builder-workspace-actions > button { padding-left:.35rem; padding-right:.35rem; }
-  .allo-docsuite .builder-header-menu { position:static; }
-  .allo-docsuite .builder-export-panel { right:.5rem; top:100%; max-height:calc(100dvh - 9rem); }
-  .allo-docsuite .builder-ribbon-tabs { width:100%; flex-wrap:nowrap; gap:.25rem; }
-  .allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding-right:.25rem; border-right:1px solid #e2e8f0; }
-  .allo-docsuite .builder-ribbon-tabs [role="tablist"]::-webkit-scrollbar { display:none; }
-  .allo-docsuite .builder-ribbon-tabs button { padding-left:.5rem; padding-right:.5rem; }
-  .allo-docsuite .builder-status-details { position:static; }
-  .allo-docsuite .builder-status-popover { left:.5rem; bottom:5rem; }
+  .allo-docsuite[data-export-preview="true"] { padding:0 !important; }
+  .allo-docsuite .builder-document-heading { display:flex; align-items:baseline; gap:.5rem; flex-basis:100%; }
+  .allo-docsuite .builder-document-heading h2 { flex-shrink:0; max-width:50%; }
+  .allo-docsuite .builder-workspace-actions { display:flex; width:100%; gap:2px; flex-wrap:nowrap; }
+  .allo-docsuite .builder-workspace-actions > button { flex-shrink:0; }
+  .allo-docsuite .builder-workspace-actions > [aria-controls="builder-settings-panel"] { display:flex; align-items:center; justify-content:center; min-width:44px; }
+  .allo-docsuite .builder-settings-label { display:none; }
+  .allo-docsuite .builder-short-settings { display:inline; }
+  .allo-docsuite .builder-header-menu { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .allo-docsuite .builder-header-menu > summary { padding-inline:.25rem; }
+  .allo-docsuite .builder-command-bar { display:flex; flex-wrap:wrap; }
+  .allo-docsuite #builder-quick-access-toolbar button,.allo-docsuite #builder-quick-access-toolbar summary { padding-inline:.15rem; min-width:clamp(30px,9.5vw,44px); overflow-wrap:anywhere; }
+  .allo-docsuite .builder-quick-icon { display:block; margin:auto; }
+  .allo-docsuite .builder-quick-icon + span { display:none; }
+  .allo-docsuite .builder-compact-format { flex:1 0 100%; }
+  .allo-docsuite [data-standard-tools="true"] + [data-context-tools="false"] { flex:1 1 0; min-width:0; flex-wrap:nowrap; gap:0; }
+  .allo-docsuite .builder-compact-format select { flex:1; width:0; max-width:none; min-width:0; padding-inline:.25rem; }
+  .allo-docsuite .builder-tool-nav { display:flex; align-items:center; flex:1 0 100%; min-width:0; gap:.35rem; }
+  .allo-docsuite .builder-tool-nav > [aria-controls="builder-tool-search-panel"] { max-width:34vw; padding-inline:.5rem; overflow-wrap:anywhere; }
+  .allo-docsuite [data-status-open="true"] :is(#builder-status-info,.builder-status-zoom) { display:flex; flex:1 1 100%; align-items:center; justify-content:space-between; gap:.2rem; flex-wrap:wrap; }
+  .allo-docsuite .builder-status-details summary { padding-inline:.2rem; }
+  .allo-docsuite #builder-zoom-buttons { flex:1 1 50%; min-width:0; }
+  .allo-docsuite #builder-zoom-buttons > input[type="range"] { flex:1; min-width:0; max-width:none; }
   .allo-docsuite #document-builder-navigation { position:absolute; inset:0; z-index:45; width:100% !important; max-width:100% !important; border-right:0; }
-  .allo-docsuite .builder-dialog [aria-label="Document status bar"] { position:relative; gap:.1rem; }
+}
+@media(max-width:419px) {
+  .allo-docsuite .builder-short-settings { display:none; }
+  .allo-docsuite .builder-settings-icon { display:block; }
+}
+@media(max-width:374px) {
+  .allo-docsuite .builder-workspace-actions > button:not([aria-controls]),.allo-docsuite .builder-workspace-actions > [aria-controls="builder-settings-panel"] { min-width:37px; width:37px; }
+  .allo-docsuite .builder-compact-format[data-context-tools="false"] > button { width:30px; }
+}
+@media(max-width:359px) {
+  .allo-docsuite .builder-command-bar .builder-compact-format button { min-width:30px; padding-inline:.1rem; }
+  .allo-docsuite .builder-command-bar .builder-compact-format select { padding-inline:.15rem; }
+}
+/* Short landscape viewports need the header and the default tools on one line each. */
+@media(min-width:480px) and (max-width:1023px) and (max-height:480px) {
+  .allo-docsuite[data-export-preview="true"] { padding:0 !important; }
+  .allo-docsuite .builder-workspace-header { flex-wrap:nowrap; padding:1px .375rem; }
+  .allo-docsuite .builder-document-heading { display:block; flex:1 1 0; min-width:0; }
+  .allo-docsuite .builder-document-heading h2 { max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .allo-docsuite .builder-workspace-actions { width:auto; flex-wrap:nowrap; }
+  .allo-docsuite .builder-header-menu { flex:0 1 auto; }
+  .allo-docsuite .builder-header-menu > summary { padding-inline:.5rem; }
+  .allo-docsuite .builder-command-bar { padding:.125rem .375rem; }
+  .allo-docsuite #builder-quick-access-toolbar { padding-block:0; }
+  .allo-docsuite #builder-quick-access-toolbar[data-standard-tools="true"] :is(button,summary) { padding-inline:.1rem; min-width:32px; }
+  .allo-docsuite .builder-quick-icon { display:block; margin:auto; }
+  .allo-docsuite .builder-quick-icon + span { display:none; }
+  .allo-docsuite [data-standard-tools="true"] + [data-context-tools="false"] { flex:0 1 clamp(8rem,33vw,11.5rem); gap:0; flex-wrap:nowrap; }
+  .allo-docsuite .builder-compact-format[data-context-tools="false"] select { min-width:0; flex:1; padding-inline-start:.2rem; }
+  .allo-docsuite .builder-compact-format[data-context-tools="false"] button { min-width:30px; padding-inline:.1rem; }
+  .allo-docsuite .builder-tool-nav { display:flex; flex:1 1 8rem; align-items:center; gap:.25rem; min-width:0; }
+  .allo-docsuite .builder-tool-nav > button { padding-inline:.25rem; max-width:7rem; }
+  .allo-docsuite .builder-ribbon-tabs { flex:1 1 0; }
+  .allo-docsuite .builder-preview-stage { min-height:28dvh; }
+  .allo-docsuite .builder-preview-shell { padding:.125rem; }
+  .allo-docsuite [data-builder-left-out] { padding-block:0; }
+  .allo-docsuite .builder-dialog [data-builder-status-bar] { padding-block:1px; }
+  .allo-docsuite .builder-tool-search-panel { max-height:55dvh; }
+}
+@media(min-width:480px) and (max-width:639px) and (max-height:480px) {
+  .allo-docsuite .builder-tool-nav > button { min-width:44px; }
+  .allo-docsuite .builder-find-icon { display:block; margin:auto; }
+  .allo-docsuite .builder-find-icon + span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+/* Keep high-contrast outlines on the controls, without boxing every parent. */
+@media(max-width:1023px) and (max-height:600px) {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite :is(.builder-dialog,.builder-preview-shell,#builder-quick-access-toolbar,.builder-command-bar,[data-builder-status-bar]) { border-width:0 !important; }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite .builder-dialog :is(.builder-workspace-header,[data-builder-left-out]) { border-width:0 0 2px !important; }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite :is(.builder-workspace-header,.builder-command-bar,[data-builder-status-bar]) { padding-block:1px; }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite .builder-preview-shell { padding-block:2px; }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite #builder-quick-access-toolbar { padding-block:0; }
 }
 @media(pointer:coarse) {
   .allo-docsuite .builder-workspace-header button, .allo-docsuite .builder-workspace-header summary,
   .allo-docsuite .builder-command-bar button, .allo-docsuite .builder-command-bar select,
-  .allo-docsuite .builder-dialog [aria-label="Document status bar"] button,
-  .allo-docsuite .builder-dialog [aria-label="Document status bar"] select,
-  .allo-docsuite .builder-dialog [aria-label="Document status bar"] summary { min-height:44px; }
+  .allo-docsuite .builder-command-bar summary,
+  .allo-docsuite .builder-dialog [data-builder-status-bar] button,
+  .allo-docsuite .builder-dialog [data-builder-status-bar] select,
+  .allo-docsuite .builder-dialog [data-builder-status-bar] summary { min-height:44px; }
   .allo-docsuite .builder-compact-format button { min-width:36px; }
 }
 .allo-docsuite .builder-dialog button, .allo-docsuite .builder-dialog a, .allo-docsuite .builder-dialog summary, .allo-docsuite .builder-dialog [role="tab"], .allo-docsuite .builder-dialog [role="button"], .allo-docsuite .builder-dialog [role="radio"], .allo-docsuite .builder-dialog [role="slider"], .allo-docsuite .builder-dialog input, .allo-docsuite .builder-dialog select, .allo-docsuite .builder-dialog textarea, .allo-docsuite .builder-dialog label { touch-action:manipulation; }
@@ -6093,7 +6241,7 @@ function ExportPreviewView(props) {
     exportAuditResult, exportConfig, exportPresets, exportPreviewMode,
     exportPreviewRef, exportStylePrompt, exportTheme, generateCustomExportStyle,
     getExportPreviewHTML, getSkippedResources, history, isAgentRunning, isGeneratingStyle,
-    handleExportH5P, handleExportIMS, handleExportQTI,
+    handleExportH5P, handleExportIMS, handleExportQTI, onToggleBuilderHelp, builderHelpActive,
     openInAlloStudio,
     pdfFixResult, pptxLoaded, processExpertCommand, proposeRestyles, runAxeAudit,
     saveExportPreset, selectedFont, setAgentActivityLog, setAgentLogFullView,
@@ -6175,6 +6323,7 @@ function ExportPreviewView(props) {
   const [documentStatistics, setDocumentStatistics] = React.useState(() => _builderTextStatistics(''));
   const [selectionStatistics, setSelectionStatistics] = React.useState(() => ({ active: false, ..._builderTextStatistics('') }));
   const [showWordCountDetails, setShowWordCountDetails] = React.useState(false);
+  const [compactStatusOpen, setCompactStatusOpen] = React.useState(false);
   const [headingOutline, setHeadingOutline] = React.useState([]);
   const [activeHeadingIndex, setActiveHeadingIndex] = React.useState(null);
   const [tocDepth, setTocDepth] = React.useState(3);
@@ -6468,6 +6617,13 @@ function ExportPreviewView(props) {
   const imageAltInputRef = React.useRef(null);
   const imageInsertionRangeRef = React.useRef(null);
   const exportDialogRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (!compactStatusOpen) return;
+    const bar = exportDialogRef.current?.querySelector('[data-builder-status-bar]');
+    if (bar?.querySelector('[data-builder-status-toggle]')?.getClientRects().length) {
+      bar.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
+  }, [compactStatusOpen]);
   const imageDialogRef = React.useRef(null);
   const wordCountButtonRef = React.useRef(null);
   const wordCountPanelRef = React.useRef(null);
@@ -6776,7 +6932,12 @@ function ExportPreviewView(props) {
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
-        if (dialog.getAttribute('data-builder-settings-open') === 'true') {
+        const statusToggle = event.target?.closest?.('[data-builder-status-bar]')?.querySelector('[data-builder-status-toggle][aria-expanded="true"]');
+        if (statusToggle?.getClientRects().length) {
+          event.stopPropagation();
+          setCompactStatusOpen(false);
+          statusToggle.focus();
+        } else if (dialog.getAttribute('data-builder-settings-open') === 'true') {
           event.stopPropagation(); setMobileSettingsOpen(false);
           window.setTimeout(() => mobileSettingsButtonRef.current?.focus(), 0);
         } else if (dialog.getAttribute('data-builder-focus') === 'true') {
@@ -7415,6 +7576,7 @@ function ExportPreviewView(props) {
     wordCountOpenerRef.current = opener?.focus ? opener : (exportPreviewRef.current || wordCountButtonRef.current);
     refreshDocumentStats();
     refreshSelectionStatistics();
+    setCompactStatusOpen(true);
     setShowWordCountDetails(true);
     window.setTimeout(() => wordCountPanelRef.current?.focus(), 0);
   }, [exportPreviewRef, refreshDocumentStats, refreshSelectionStatistics]);
@@ -7708,13 +7870,15 @@ function ExportPreviewView(props) {
     try {
       const zoom = _builderClampEditorZoom(iframe.__alloBuilderZoom);
       const pageView = iframe.__alloBuilderPageView !== false;
-      const pageAdvanceBase = _builderPageDimensions(pageSetup).heightPx + (pageView ? 24 : 0);
+      const pageAdvanceBase = _builderPageDimensions(iframe.__alloBuilderPageSetup || pageSetup).heightPx + (pageView ? 24 : 0);
       _builderSyncBreakFill(doc, pageAdvanceBase, zoom, pageView);
       const pageHeight = pageAdvanceBase * (zoom / 100);
       const scrollTop = Number(doc.defaultView?.scrollY || doc.documentElement?.scrollTop || doc.body?.scrollTop || 0);
       const bodyTop = doc.body.getBoundingClientRect().top + scrollTop;
-      const totalHeight = Math.max(doc.documentElement?.scrollHeight || 0, doc.body?.scrollHeight || 0);
-      const count = Math.max(1, Math.min(200, Math.ceil((totalHeight + 12) / pageHeight)));
+      // Body layout sizes are in unzoomed CSS pixels. The root also includes
+      // the viewport and outer page margins, which can add a blank last page.
+      const contentHeight = Math.max(doc.body.scrollHeight, doc.body.offsetHeight);
+      const count = Math.max(1, Math.min(200, Math.ceil(contentHeight / pageAdvanceBase)));
       const pageForNode = (node) => {
         if (!node?.getBoundingClientRect) return 0;
         const top = node.getBoundingClientRect().top + scrollTop - bodyTop;
@@ -7744,8 +7908,35 @@ function ExportPreviewView(props) {
   }, [exportPreviewRef, pageSetup.size, pageSetup.orientation, pageSetup.margin]);
 
   React.useEffect(() => {
-    refreshPageMetrics();
-  }, [refreshPageMetrics, editorZoom, editorPageView, showExportPreview]);
+    if (!showExportPreview) return;
+    const iframe = exportPreviewRef.current;
+    if (!iframe || !window.ResizeObserver) {
+      refreshPageMetrics();
+      return;
+    }
+    // A fit change, late image or font can reflow the page after the iframe
+    // resize event. Read the finished layout, including after doc.write().
+    let pending = 0;
+    const observer = new window.ResizeObserver(() => {
+      if (pending) return;
+      pending = window.requestAnimationFrame(() => {
+        pending = 0;
+        if (iframe.clientWidth) refreshPageMetrics();
+      });
+    });
+    const observeBody = () => {
+      observer.disconnect();
+      const body = iframe.contentDocument?.body;
+      if (body) observer.observe(body);
+    };
+    observeBody();
+    iframe.addEventListener('load', observeBody);
+    return () => {
+      iframe.removeEventListener('load', observeBody);
+      observer.disconnect();
+      if (pending) window.cancelAnimationFrame(pending);
+    };
+  }, [exportPreviewRef, refreshPageMetrics, editorZoom, editorPageView, showExportPreview]);
 
   const jumpToPage = React.useCallback((pageIndex) => {
     const iframe = exportPreviewRef.current;
@@ -10694,15 +10885,28 @@ function ExportPreviewView(props) {
     }
   }, [formQuizzes, selectedFormQuizKey, addToast, openMailboxSetup, exportConfig, _isSafeDriveUrl]);
   const runExportFromPreview = React.useCallback(async () => {
-    const preflight = runBuilderPreflight(exportPreviewMode, false);
-    if (preflight.errors) { addToast && addToast(builderText("export_preview.ui.export_stopped_fix_the_blocking_preflight", "Export stopped: fix the blocking preflight issues first."), 'error'); return; }
     if (exportActionLockRef.current) return;
     exportActionLockRef.current = true;
-    setExportActionBusy(true);
     let resumeReviewComments = () => {};
     let resumeTrackedChanges = () => {};
     try {
-      const liveRoot = exportPreviewRef.current?.contentDocument?.documentElement;
+      // Disabling the focused action drops focus to the page. Keep it on the
+      // progress label so Escape dismisses an open menu before the whole editor.
+      exportDialogRef.current?.querySelector('#builder-export-menu > summary')?.focus({ preventScroll: true });
+      setExportActionBusy(true);
+      const frame = exportPreviewRef.current;
+      const liveRoot = frame?.contentDocument?.documentElement;
+      if (!window.AlloModules?.ExportHandlers && typeof window.__alloEnsureLazyModule === 'function') {
+        // Keep the first click, but never apply it to a replacement preview or format.
+        const context = draftContextRef.current;
+        const config = frame?.__alloPendingLiveState?.config;
+        await window.__alloEnsureLazyModule('ExportHandlersModule', () => window.__alloPromoteModule?.('ExportHandlersModule'), 'ExportHandlers');
+        if (!mountedRef.current || !frame?.isConnected || frame !== exportPreviewRef.current ||
+            !liveRoot || frame.contentDocument?.documentElement !== liveRoot || draftContextRef.current !== context ||
+            frame.__alloPendingLiveState?.mode !== exportPreviewMode || frame.__alloPendingLiveState?.config !== config) return;
+      }
+      const preflight = runBuilderPreflight(exportPreviewMode, false);
+      if (preflight.errors) { addToast && addToast(builderText("export_preview.ui.export_stopped_fix_the_blocking_preflight", "Export stopped: fix the blocking preflight issues first."), 'error'); return; }
       resumeTrackedChanges = _builderSuspendTrackedChanges(liveRoot);
       resumeReviewComments = _builderSuspendReviewComments(liveRoot);
       const exported = await executeExportFromPreview();
@@ -10815,6 +11019,7 @@ function ExportPreviewView(props) {
   // vennExportMode is the older, Venn-only name of organizerExportMode; presets may still carry only it.
   const effectiveOrganizerExportMode = exportConfig.assessmentMode === true ? 'activity' : _builderOrganizerExportMode(exportConfig);
   const textAccessExportReview = React.useMemo(() => _builderReadingAccessReview(history, exportConfig), [history, exportConfig]);
+  const pageSummary = <>{builderText("export_preview.ui.page", "Page")} {pageMetrics.active + 1} {builderText("export_preview.ui.of", "of")} {pageMetrics.count}</>;
 
   if (!showExportPreview) return null;
   try { _ensureExportPreviewA11yCss(); } catch (_) {}
@@ -10943,13 +11148,21 @@ function ExportPreviewView(props) {
                   <h3 id="builder-current-document-title" className="truncate text-sm font-semibold text-slate-700" title={previewDocumentTitle}>{previewDocumentTitle}</h3>
                 </div>
                 <div className="builder-workspace-actions">
-                  <button ref={mobileSettingsButtonRef} type="button" aria-controls="builder-settings-panel" aria-expanded={mobileSettingsOpen && !isFocusMode}
+                  <button ref={mobileSettingsButtonRef} type="button" aria-label={builderText("export_preview.document_settings", "Document settings")} title={builderText("export_preview.document_settings", "Document settings")} aria-controls="builder-settings-panel" aria-expanded={mobileSettingsOpen && !isFocusMode}
                     onClick={() => { if (isFocusMode) { setBuilderFocusMode(false); setMobileSettingsOpen(true); } else setMobileSettingsOpen((open) => !open); }}
-                    className={`min-h-9 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${mobileSettingsOpen && !isFocusMode ? 'bg-indigo-100 text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-200/70' : 'border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800'}`}>{builderText("export_preview.document_settings", "Document settings")}</button>
+                    className={`min-h-9 rounded-lg px-3 py-1 text-xs font-bold transition-colors ${mobileSettingsOpen && !isFocusMode ? 'bg-indigo-100 text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-200/70' : 'border border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800'}`}>
+                      <span className="builder-settings-label">{builderText("export_preview.document_settings", "Document settings")}</span>
+                      <span className="builder-short-settings">{builderText("common.settings", "Settings")}</span>
+                      <svg className="builder-settings-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                        <path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>
+                      </svg>
+                    </button>
                     <button type="button" onClick={() => setBuilderFocusMode()} aria-pressed={isFocusMode}
                       className={`text-xs font-bold flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-all ${isFocusMode ? 'bg-indigo-700 text-white shadow-sm' : 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'}`}
                       title={isFocusMode ? builderText("export_preview.ui.exit_focus_mode_and_restore_the", "Exit focus mode and restore the settings panel") : builderText("export_preview.ui.hide_settings_for_a_distraction_free", "Hide settings for a distraction-free drafting surface")}>
-                      <span aria-hidden="true">{isFocusMode ? '↙' : '↗'}</span> {isFocusMode ? builderText("export_preview.ui.exit_focus", "Exit focus") : builderText("export_preview.ui.focus_mode", "Focus mode")}
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={isFocusMode ? "M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3" : "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"} />
+                      </svg><span className="builder-wide-label">{isFocusMode ? builderText("export_preview.ui.exit_focus", "Exit focus") : builderText("export_preview.ui.focus_mode", "Focus mode")}</span>
                     </button>
 
                   {renderFormatSwitch('header')}
@@ -13138,7 +13351,14 @@ const _downloadBRF = (brf) => {
                   </details>
                     <button type="button" onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }} className="p-1.5 rounded-full hover:bg-indigo-50 text-slate-600 transition-colors text-sm" aria-label={t('a11y.toggle_theme') || 'Toggle color theme'} title={theme === 'contrast' ? (t('theme.high_contrast') || 'High Contrast') : theme === 'dark' ? (t('theme.dark') || 'Dark Mode') : (t('theme.light') || 'Light Mode')}><span aria-hidden="true">{theme === 'contrast' ? '👁' : theme === 'dark' ? '🌙' : '☀️'}</span></button>
 
-                  <button type="button" onClick={() => setShowExportPreview(false)} aria-label={t('a11y.close_doc_builder') || 'Close Document Builder'} className="min-h-9 rounded px-2 text-xs font-bold text-slate-700 hover:bg-red-50">{builderText("export_preview.ui.close", "Close")}</button>
+                  {typeof onToggleBuilderHelp === 'function' && (
+                    <button type="button" data-builder-help-toggle data-help-ignore="true" aria-pressed={!!builderHelpActive}
+                      aria-label={builderText("common.help", "Help")}
+                      title={builderHelpActive ? t("help_mode.deactivate") : t("help_mode.activate")}
+                      onClick={onToggleBuilderHelp}
+                      className={`min-h-9 rounded-full px-3 text-base font-bold ${builderHelpActive ? 'bg-yellow-400 text-slate-900' : 'text-indigo-700 hover:bg-indigo-50'}`}>?</button>
+                  )}
+                  <button type="button" onClick={() => setShowExportPreview(false)} aria-label={t('a11y.close_doc_builder') || 'Close Document Builder'} className="min-h-9 rounded px-2 text-xs font-bold text-slate-700 hover:bg-red-50"><span className="builder-close-icon" aria-hidden="true">×</span><span className="builder-wide-label">{builderText("export_preview.ui.close", "Close")}</span></button>
                 </div>
                 <button type="button" aria-controls="document-builder-preview" onClick={() => exportPreviewRef.current?.focus()} className="sr-only focus:not-sr-only focus:relative focus:z-10 focus:rounded focus:bg-indigo-700 focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-white">{builderText("export_preview.ui.skip_to_editable_preview", "Skip to editable preview")}</button>
 
@@ -14613,13 +14833,21 @@ const _downloadBRF = (brf) => {
                 )}
                 <div className="builder-controls" hidden={isFocusMode}>
                   <div className="builder-command-bar bg-white border-b border-slate-200">
-                    <div id="builder-quick-access-toolbar" role="toolbar" onKeyDown={_handleBuilderToolbarKeyDown} aria-label={t("export_preview.accessibility.quick_access") || "Quick Access"} className="flex min-h-8 items-center gap-0.5 rounded-lg border border-slate-300 bg-slate-50 p-0.5 shadow-sm">
+                    <div id="builder-quick-access-toolbar" data-standard-tools={quickAccessItems.every(id => ['save', 'undo', 'redo'].includes(id))} role="toolbar" onKeyDown={_handleBuilderToolbarKeyDown} aria-label={t("export_preview.accessibility.quick_access") || "Quick Access"} className="flex min-h-8 items-center gap-0.5 rounded-lg border border-slate-300 bg-slate-50 p-0.5 shadow-sm">
                       {quickAccessItems.map((itemId) => {
                         const option = _BUILDER_QUICK_ACCESS_OPTIONS.find((item) => item.id === itemId);
                         const command = quickAccessActions[itemId];
                         if (!option || !command) return null;
                         const pressed = typeof command.pressed === 'boolean' ? command.pressed : undefined;
-                        return <button key={itemId} type="button" onMouseDown={(event) => event.preventDefault()} onClick={command.action} aria-pressed={pressed} aria-keyshortcuts={option.shortcut} aria-label={option.label} title={option.shortcut ? option.label + ' (' + option.shortcut + ')' : option.label} className={'h-7 rounded px-2 text-[10px] font-bold transition-colors ' + (pressed ? 'bg-indigo-700 text-white shadow-inner' : 'text-slate-700 hover:bg-indigo-100 hover:text-indigo-800')}>{option.shortLabel}</button>;
+                        return <button key={itemId} type="button" onMouseDown={(event) => event.preventDefault()} onClick={command.action} aria-pressed={pressed} aria-keyshortcuts={option.shortcut} aria-label={option.label} title={option.shortcut ? option.label + ' (' + option.shortcut + ')' : option.label} className={'h-7 rounded px-2 text-[10px] font-bold transition-colors ' + (pressed ? 'bg-indigo-700 text-white shadow-inner' : 'text-slate-700 hover:bg-indigo-100 hover:text-indigo-800')}>
+                          {['save', 'undo', 'redo'].includes(itemId) && (
+                            <svg className="builder-quick-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d={itemId === 'save' ? 'M4 3h12l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM8 3v6h8V3M7 21v-7h10v7'
+                                : itemId === 'undo' ? 'M8 4 3 9l5 5M3 9h12a6 6 0 0 1 0 12h-3' : 'M16 4l5 5-5 5m5-5H9a6 6 0 0 0 0 12h3'} />
+                            </svg>
+                          )}
+                          <span>{option.shortLabel}</span>
+                        </button>;
                       })}
                       <details id="builder-quick-access-customize" className="relative" onKeyDownCapture={(event) => {
                         if (event.key !== 'Escape' || !event.currentTarget.open) return;
@@ -14647,8 +14875,8 @@ const _downloadBRF = (brf) => {
                       </details>
                     </div>
 
-                    <button ref={toolSearchButtonRef} type="button" onClick={openBuilderToolSearch} aria-keyshortcuts="Alt+Q" aria-expanded={toolSearchOpen} aria-controls="builder-tool-search-panel" className="min-h-8 rounded border border-slate-300 px-2 text-xs font-bold text-slate-700 hover:bg-indigo-50" title={t("export_preview.accessibility.find_a_document_tool_alt_q") || "Find a document tool (Alt+Q)"}>{builderText("export_preview.ui.find_a_tool", "Find a tool")}</button>
-                    <div className="builder-compact-format" role="group" aria-label={hasSelectedImage ? builderText("export_preview.ui.selected_image_tools", "Selected image tools") : tableContext.active ? builderText("export_preview.selected_table_tools", "Selected table tools") : builderText("export_preview.ui.quick_formatting", "Quick formatting")}>
+
+                    <div className="builder-compact-format" data-context-tools={hasSelectedImage || tableContext.active ? 'true' : 'false'} role="group" aria-label={hasSelectedImage ? builderText("export_preview.ui.selected_image_tools", "Selected image tools") : tableContext.active ? builderText("export_preview.selected_table_tools", "Selected table tools") : builderText("export_preview.ui.quick_formatting", "Quick formatting")}>
                       {hasSelectedImage ? <>
                         <span className="text-xs font-semibold text-slate-600">{builderText("export_preview.ui.image", "Image")}</span>
                         <button type="button" onMouseDown={event => event.preventDefault()} onClick={editSelectedImageAlt} className="min-h-8 rounded px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">{builderText("export_preview.ui.alt_text", "Alt text")}</button>
@@ -14665,6 +14893,13 @@ const _downloadBRF = (brf) => {
                       {['bold', 'italic', 'underline'].map((command) => <button key={command} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => runEditorCommand(command)} aria-label={command === 'bold' ? builderText("export_preview.ui.bold", "Bold") : command === 'italic' ? builderText("export_preview.ui.italic", "Italic") : builderText("export_preview.ui.underline", "Underline")} aria-pressed={formatState[command]} className={'w-8 h-8 rounded text-sm font-bold ' + (formatState[command] ? 'bg-indigo-700 text-white' : 'text-slate-700 hover:bg-indigo-50')}><span style={{ fontStyle: command === 'italic' ? 'italic' : undefined, textDecoration: command === 'underline' ? 'underline' : undefined }}>{command[0].toUpperCase()}</span></button>)}
                       </>}
                     </div>
+                    <div className="builder-tool-nav">
+                      <button ref={toolSearchButtonRef} type="button" onClick={openBuilderToolSearch} aria-keyshortcuts="Alt+Q" aria-expanded={toolSearchOpen} aria-controls="builder-tool-search-panel" className="min-h-8 rounded border border-slate-300 px-2 text-xs font-bold text-slate-700 hover:bg-indigo-50" title={t("export_preview.accessibility.find_a_document_tool_alt_q") || "Find a document tool (Alt+Q)"}>
+                        <svg className="builder-find-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                          <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
+                        </svg>
+                        <span>{builderText("export_preview.ui.find_a_tool", "Find a tool")}</span>
+                      </button>
                 <div className="builder-ribbon-tabs flex flex-wrap items-center gap-1">
                   <div role="tablist" aria-label={t("export_preview.accessibility.document_builder_ribbon") || "Document Builder ribbon"} className="flex flex-wrap items-center gap-1">
                   {/* The Expert Workbench IS here and always has been — this tab
@@ -14672,25 +14907,40 @@ const _downloadBRF = (brf) => {
                       which reads as a difficulty setting rather than as the same
                       named tool the remediation panel offers, so nobody found it.
                       Same name in both places now. */}
-                  {[['home', 'Home'], ['insert', 'Insert'], ['layout', 'Layout'], ['review', 'Review'], ['view', 'View'], ['expert', isAgentRunning ? '🤖 Expert Workbench •' : '🤖 Expert Workbench']].map(([tab, label]) => {
+                        {[
+                          ['home', builderText("common.home", "Home")],
+                          ['insert', builderText("export_preview.ui.insert", "Insert")],
+                          ['layout', builderText("export_preview.ui.ribbon_layout", "Layout")],
+                          ['review', builderText("common.review", "Review")],
+                          ['view', builderText("export_preview.ui.view", "View")],
+                          ['expert', '🤖 ' + builderText("export_preview.ui.expert_workbench", "Expert Workbench") + (isAgentRunning ? ' •' : '')],
+                        ].map(([tab, label]) => {
                     const selected = activeRibbonTab === tab;
                     return <button key={tab} id={`builder-ribbon-tab-${tab}`} type="button" role="tab" aria-selected={selected} aria-controls={`builder-ribbon-panel-${tab}`} aria-expanded={selected && !ribbonCollapsed} tabIndex={selected ? 0 : -1}
                       onClick={() => { setActiveRibbonTab(tab); setRibbonCollapsed(activeRibbonTab === tab ? !ribbonCollapsed : false); }}
                       onKeyDown={(event) => {
                         const tabs = ['home', 'insert', 'layout', 'review', 'view', 'expert'];
                         const current = tabs.indexOf(tab);
-                        const next = event.key === 'ArrowRight' ? (current + 1) % tabs.length : event.key === 'ArrowLeft' ? (current - 1 + tabs.length) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
+                        const right = getComputedStyle(event.currentTarget).direction === 'rtl' ? -1 : 1;
+                        const next = event.key === 'ArrowRight' ? (current + right + tabs.length) % tabs.length : event.key === 'ArrowLeft' ? (current - right + tabs.length) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
                         if (next < 0) return;
                         event.preventDefault();
                         setActiveRibbonTab(tabs[next]);
                         setRibbonCollapsed(false);
-                        window.setTimeout(() => document.getElementById(`builder-ribbon-tab-${tabs[next]}`)?.focus(), 0);
+                        window.setTimeout(() => {
+                          const target = document.getElementById(`builder-ribbon-tab-${tabs[next]}`);
+                          if (!target) return;
+                          // Focus alone can leave only a sliver of the selected tab visible.
+                          target.focus({ preventScroll: true });
+                          target.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+                        }, 0);
                       }}
                       className={`shrink-0 rounded px-3 py-1.5 text-[11px] font-bold transition-colors ${selected && !ribbonCollapsed ? 'bg-white text-indigo-800 shadow-sm ring-1 ring-slate-300' : 'text-slate-600 hover:bg-white hover:text-indigo-700'}`}>{label}{tab === 'review' && preflightResult && (preflightResult.errors + preflightResult.warnings > 0) ? ` · ${preflightResult.errors + preflightResult.warnings}` : ''}</button>;
                   })}
                   </div>
                   <button type="button" onClick={() => setRibbonCollapsed((value) => !value)} aria-expanded={!ribbonCollapsed} aria-controls={`builder-ribbon-panel-${activeRibbonTab}`} className={`builder-ribbon-toggle ml-auto inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold shadow-sm transition-colors ${ribbonCollapsed ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`} title={ribbonCollapsed ? builderText("export_preview.ui.expand_the_ribbon", "Expand the ribbon") : builderText("export_preview.ui.collapse_the_ribbon", "Collapse the ribbon")}><span>{ribbonCollapsed ? builderText("export_preview.ui.expand_ribbon", "Expand ribbon") : builderText("export_preview.ui.collapse_ribbon", "Collapse ribbon")}</span><span aria-hidden="true" className="text-[11px] leading-none">{ribbonCollapsed ? '▾' : '▴'}</span></button>
                 </div>
+                  </div>
                   </div>
                   {toolSearchOpen && (
                   <section id="builder-tool-search-panel" data-builder-tool-search role="dialog" aria-modal="false" aria-labelledby="builder-tool-search-title" className="builder-tool-search-panel" onKeyDown={event => {
@@ -15596,7 +15846,7 @@ const _downloadBRF = (brf) => {
                 {/* Say which lesson resources the document leaves out, and how to get each one. */}
                 {!isFocusMode && !leftOutDismissed && leftOutResources.total > 0 && (
                   <div data-builder-left-out role="status" className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-950">
-                    <strong>{builderText("export_preview.ui.left_out_heading", "Not in this document:")}</strong>
+                    <strong>{builderText("export_preview.ui.left_out_heading", "Left out of this document")}</strong>
                     {leftOutResources.optional.length > 0 && <span className="inline-flex flex-wrap items-center gap-1.5">{leftOutResources.optional.map(entry => entry.label).join(', ')}
                       <button type="button" data-builder-left-out-include onClick={() => setExportConfigAndRefresh(p => ({ ...p, ...Object.fromEntries(leftOutResources.optional.map(entry => [entry.key, true])) }))} className="min-h-7 rounded border border-amber-700 bg-white px-2 font-bold text-amber-950 hover:bg-amber-100">{builderText("export_preview.ui.left_out_include", "Include")}</button></span>}
                     {leftOutResources.teacherOnly.length > 0 && <span className="inline-flex flex-wrap items-center gap-1.5">{leftOutResources.teacherOnly.map(entry => entry.label).join(', ')} {builderText("export_preview.ui.left_out_teacher_only", "(teacher copy only)")}
@@ -16405,15 +16655,22 @@ const _downloadBRF = (brf) => {
                     </aside>
                   )}
                 </div>
-                <div role="group" data-builder-status-bar="true" className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-1.5 text-[11px] text-slate-600 shrink-0" aria-label={t("export_preview.accessibility.document_status_bar") || "Document status bar"}>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="font-semibold text-slate-700">{isFocusMode ? builderText("export_preview.ui.focus_mode", "Focus mode") : builderText("export_preview.ui.editing_enabled", "Editing enabled")}</span>
+                <div role="group" data-builder-status-bar="true" data-status-open={compactStatusOpen ? 'true' : 'false'} className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-1.5 text-[11px] text-slate-600 shrink-0" aria-label={t("export_preview.accessibility.document_status_bar") || "Document status bar"}>
+                  <div className="builder-status-main flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="builder-editing-state font-semibold text-slate-700">{isFocusMode ? builderText("export_preview.ui.focus_mode", "Focus mode") : builderText("export_preview.ui.editing_enabled", "Editing enabled")}</span>
                     <span data-builder-save-status role="status" aria-live="polite" className={`inline-flex items-center gap-1 font-medium ${['capturing', 'captured'].includes(draftCaptureState) ? 'text-amber-800' : draftCaptureState === 'error' ? 'text-red-700' : ['saved', 'restored'].includes(draftCaptureState) ? 'text-emerald-700' : 'text-slate-500'}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${draftCaptureState === 'capturing' ? 'bg-amber-500 animate-pulse motion-reduce:animate-none' : draftCaptureState === 'captured' ? 'bg-amber-600' : draftCaptureState === 'error' ? 'bg-red-600' : ['saved', 'restored'].includes(draftCaptureState) ? 'bg-emerald-600' : 'bg-slate-400'}`} aria-hidden="true"></span>
-                      {_builderSaveStatusLabel(draftCaptureState, draftCaptureAt)}
+                      {_builderSaveStatusLabel(draftCaptureState, draftCaptureAt, builderText)}
                     </span>
                     {['captured', 'error'].includes(draftCaptureState) && <button type="button" onClick={downloadBuilderBackup} className="rounded border border-amber-700 bg-amber-50 px-2 py-1 font-bold text-amber-900 hover:bg-amber-100" title={t("export_preview.accessibility.download_the_current_document_as_html_before_closing_saving_on_this_device") || "Download the current document as HTML before closing. Saving on this device is unavailable."}>{builderText("export_preview.ui.download_backup", "Download backup")}</button>}
-                    <button type="button" onClick={() => openTrackedChanges(activeTrackedChangeId)} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className={`rounded px-1.5 py-1 font-semibold ${trackChangesEnabled ? 'bg-violet-100 text-violet-800 hover:bg-violet-200' : pendingTrackedChangeCount ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'text-slate-600 hover:bg-slate-200'}`} title={t("export_preview.accessibility.open_tracked_changes_review") || "Open tracked changes review"}>{builderText("export_preview.ui.track", "Track:")} {trackChangesEnabled ? builderText("export_preview.ui.on", "On") : builderText("export_preview.ui.off", "Off")} &middot; {pendingTrackedChangeCount} {builderText("export_preview.ui.change", "change")}{pendingTrackedChangeCount === 1 ? '' : 's'}</button>
+                    <button type="button" data-builder-status-toggle aria-expanded={compactStatusOpen} aria-controls="builder-status-info builder-zoom-buttons"
+                      title={t("export_preview.accessibility.document_status_bar") || "Document status bar"}
+                      onClick={() => setCompactStatusOpen(open => !open)} className="rounded px-1.5 py-1 font-bold text-indigo-700 hover:bg-indigo-100">
+                      {pageSummary} <span aria-hidden="true">{compactStatusOpen ? '▾' : '▴'}</span>
+                      <span className="sr-only"> {t("export_preview.accessibility.document_status_bar") || "Document status bar"}</span>
+                    </button>
+                    <div id="builder-status-info" className="contents">
+                    <button type="button" data-tracking-active={trackChangesEnabled || pendingTrackedChangeCount > 0} onClick={() => openTrackedChanges(activeTrackedChangeId)} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className={`rounded px-1.5 py-1 font-semibold ${trackChangesEnabled ? 'bg-violet-100 text-violet-800 hover:bg-violet-200' : pendingTrackedChangeCount ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'text-slate-600 hover:bg-slate-200'}`} title={t("export_preview.accessibility.open_tracked_changes_review") || "Open tracked changes review"}>{builderText("export_preview.ui.track", "Track:")} {trackChangesEnabled ? builderText("export_preview.ui.on", "On") : builderText("export_preview.ui.off", "Off")} &middot; {pendingTrackedChangeCount} {builderText("export_preview.ui.change", "change")}{pendingTrackedChangeCount === 1 ? '' : 's'}</button>
                     <div className="relative">
                       <button ref={wordCountButtonRef} type="button" onClick={(event) => showWordCountDetails ? closeWordCountDetails(true) : openWordCountDetails(event)} aria-expanded={showWordCountDetails} aria-controls="builder-word-count-panel" aria-keyshortcuts="Control+Shift+G" className="rounded px-1.5 py-1 font-semibold text-slate-700 hover:bg-indigo-100 hover:text-indigo-800" title={t("export_preview.accessibility.open_detailed_word_count_ctrl_shift_g") || "Open detailed Word Count (Ctrl+Shift+G)"}>{selectionStatistics.active ? builderText("export_preview.ui.words_of", "Words: {v1} of {v2}", { v1: selectionStatistics.words.toLocaleString(), v2: wordCount.toLocaleString() }) : builderText("export_preview.ui.words_2", "Words: {v1}", { v1: wordCount.toLocaleString() })}</button>
                       {showWordCountDetails && (
@@ -16468,9 +16725,12 @@ const _downloadBRF = (brf) => {
                         </section>
                       )}
                     </div>
-                    <span>{builderText("export_preview.ui.page", "Page")} {pageMetrics.active + 1} {builderText("export_preview.ui.of", "of")} {pageMetrics.count}</span>
+                    <span className="builder-page-summary">{pageSummary}</span>
                     <details className="builder-status-details relative" onKeyDownCapture={handleBuilderMenuEscape}>
-                      <summary className="cursor-pointer rounded px-2 py-1 font-semibold hover:bg-slate-200">{builderText("export_preview.ui.details_shortcuts", "Details & shortcuts")}</summary>
+                      <summary className="cursor-pointer rounded px-2 py-1 font-semibold hover:bg-slate-200">
+                        <span className="builder-wide-label">{builderText("export_preview.ui.details_shortcuts", "Details & shortcuts")}</span>
+                        <span className="builder-details-short" aria-hidden="true">{builderText("export_preview.ui.left_out_details", "Details")}</span>
+                      </summary>
                       <div className="builder-status-popover absolute bottom-full left-0 mb-2 rounded-lg border border-slate-300 bg-white p-3 shadow-xl space-y-2">
                         <p data-builder-document-context>{documentSourceLabel}{!isRemediationDocument && ' · ' + includedResourceCount + ' of ' + resourceItems.length + ' resources'}</p>
                         <p>{headingOutline.length} {builderText("export_preview.ui.headings_section", "headings · Section")} {pageMetrics.activeSection + 1} {builderText("export_preview.ui.of", "of")} {pageMetrics.documentSections.length}: {activeDocumentSection.name}</p>
@@ -16479,10 +16739,14 @@ const _downloadBRF = (brf) => {
                         <button type="button" onClick={resetBuilderViewPreferences} className="min-h-8 rounded border border-indigo-200 bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition-colors" aria-label={t("export_preview.accessibility.reset_builder_view_preferences") || "Reset Builder view preferences"}>{builderText("export_preview.ui.reset_view", "Reset view")}</button>
                       </div>
                     </details>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <select aria-label={t("export_preview.accessibility.preview_zoom_mode") || "Preview zoom mode"} value={editorZoomMode} onChange={(event) => event.target.value === 'custom' ? setCustomEditorZoom(editorZoom) : useEditorZoomPreset(event.target.value)} className="h-8 rounded border border-slate-300 bg-white px-2 text-xs text-slate-700"><option value="fit-width">{builderText("export_preview.ui.fit_width", "Fit width")}</option><option value="fit-page">{builderText("export_preview.ui.fit_page", "Fit page")}</option><option value="custom">{builderText("export_preview.ui.custom_zoom", "Custom zoom")}</option></select>
-                    <div role="group" className="flex items-center gap-1" aria-label={t("export_preview.accessibility.editor_zoom_controls") || "Editor zoom controls"}>
+                  <div className="builder-status-zoom flex flex-wrap items-center gap-2">
+                    <select aria-label={t("export_preview.accessibility.preview_zoom_mode") || "Preview zoom mode"} value={editorZoomMode} onChange={(event) => {
+                      if (event.target.value === 'custom') { setCompactStatusOpen(true); setCustomEditorZoom(editorZoom); }
+                      else useEditorZoomPreset(event.target.value);
+                    }} className="h-8 rounded border border-slate-300 bg-white px-2 text-xs text-slate-700"><option value="fit-width">{builderText("export_preview.ui.fit_width", "Fit width")}</option><option value="fit-page">{builderText("export_preview.ui.fit_page", "Fit page")}</option><option value="custom">{builderText("export_preview.ui.custom_zoom", "Custom zoom")}</option></select>
+                    <div id="builder-zoom-buttons" role="group" className="flex items-center gap-1" aria-label={t("export_preview.accessibility.editor_zoom_controls") || "Editor zoom controls"}>
                       <button type="button" onClick={() => setCustomEditorZoom((value) => value - 5)} className="h-7 min-w-7 rounded border border-slate-300 bg-white px-1.5 font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700" aria-label={t("export_preview.accessibility.zoom_out") || "Zoom out"} title={t("export_preview.accessibility.zoom_out") || "Zoom out"}>−</button>
                       <input type="range" min="50" max="200" step="5" value={editorZoom} onChange={(event) => setCustomEditorZoom(Number(event.target.value))} className="w-24 accent-indigo-600" aria-label={t("export_preview.accessibility.editor_zoom") || "Editor zoom"} aria-valuetext={builderText("export_preview.ui.percent", "{v1}{v2} percent", { v1: editorZoomMode === 'custom' ? '' : editorZoomMode === 'fit-width' ? 'Fit width, ' : 'Fit page, ', v2: editorZoom })} />
                       <button type="button" onClick={() => setCustomEditorZoom((value) => value + 5)} className="h-7 min-w-7 rounded border border-slate-300 bg-white px-1.5 font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700" aria-label={t("export_preview.accessibility.zoom_in") || "Zoom in"} title={t("export_preview.accessibility.zoom_in") || "Zoom in"}>+</button>
@@ -16711,7 +16975,9 @@ async function updateExportPreview(deps) {
       html = `<!DOCTYPE html><html lang="${_errLang}" dir="${_errRtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Preview error</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body data-allo-preview-error="1" style="font-family:system-ui;padding:2rem;color:#991b1b;background:#fef2f2;text-align:start"><main><h1>Preview error</h1><pre style="white-space:pre-wrap;font-size:12px">${escapedMsg}</pre><p style="font-size:12px;color:#7f1d1d;margin-top:1rem">If this persists, the CDN-loaded doc pipeline likely needs a redeploy with the latest fix.</p></main></body></html>`;
     }
     try { if (iframe.contentWindow) iframe.contentWindow.__alloflowBuilderPreview = true; } catch (_) {}
-    try { delete doc.__alloBuilderDocInit; } catch (_) {}
+    // document.open() clears listeners but can retain properties from the loading page.
+    // Bind both the editor and its paste/input handlers to the replacement document.
+    try { delete doc.__alloPasteGuard; delete doc.__alloBuilderDocInit; } catch (_) {}
     doc.open();
     doc.write(html);
     doc.close();

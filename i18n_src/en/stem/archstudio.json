@@ -1028,6 +1028,12 @@
     "wind_tip_high_drag": "💡 Use domes, pyramids, or cylinders to reduce drag!",
     "wind_tip_very_aero": "✅ Very aerodynamic design!",
     "xp_buckling_lab": "Beam Deflection & Buckling Forecast",
-    "xp_cantilever_lab": "Cantilever Overhang Forecast"
+    "xp_cantilever_lab": "Cantilever Overhang Forecast",
+    "choose_mode": "Choose mode",
+    "choose_shape": "Choose shape",
+    "choose_material": "Choose material",
+    "choose_rotation": "Choose rotation",
+    "choose_color": "Choose color",
+    "start_template": "Browse templates"
   }
 }

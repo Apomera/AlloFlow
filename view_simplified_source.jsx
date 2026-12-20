@@ -659,6 +659,25 @@
     return { text: '', artifact: null, selection: 'original-not-captured' };
   }
 
+  // A portable ID and the passage text can both repeat in the same lesson.
+  function sameReadingCopy(item, source) {
+    return !!item && !!source && item.id === source.id && item.type === source.type
+      && (item._artifactInstanceId || '') === (source._artifactInstanceId || '');
+  }
+  function findReadingCopy(rows, source) {
+    if (!source || !Array.isArray(rows)) return null;
+    if (rows.includes(source)) return source;
+    const matches = rows.filter(item => sameReadingCopy(item, source));
+    return matches.length === 1 ? matches[0] : null;
+  }
+  function replaceReadingCopy(rows, source, updated) {
+    const target = findReadingCopy(rows, source);
+    if (!target || target.data !== source.data) return rows;
+    const next = rows.slice();
+    next[rows.indexOf(target)] = updated;
+    return next;
+  }
+
   // Identical passages can belong to different lessons or source families.
   // Both ownership and the complete captured text must agree before reusing supports.
   function sameSimplifiedReadingSnapshot(left, right) {
@@ -965,6 +984,7 @@
             }
         `;
       var result = await callGemini(prompt, true);
+      if (options.isCurrent && !options.isCurrent()) return;
       var parsedAnalysis = JSON.parse(cleanJson(result), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       var fingerprintText = contextModule && typeof contextModule.fingerprintText === 'function'
         ? contextModule.fingerprintText(textToCheck)
@@ -986,15 +1006,14 @@
       };
       var updatedContent = { ...generatedContent, alignmentCheck: analysis };
       setGeneratedContent(updatedContent);
-      setHistory(function (previous) {
-        return previous.map(function (item) { return item.id === generatedContent.id ? updatedContent : item; });
-      });
+      setHistory(previous => replaceReadingCopy(previous, generatedContent, updatedContent));
       addToast(t('alignment.notifications.check_complete'), 'success');
       var feedbackKey = 'bot.rigor_feedback_misaligned';
       if (analysis.status === 'Aligned') feedbackKey = 'bot.rigor_feedback_aligned';
       else if (analysis.status === 'Partially Aligned') feedbackKey = 'bot.rigor_feedback_partial';
       speak(t(feedbackKey));
     } catch (error) {
+      if (options.isCurrent && !options.isCurrent()) return;
       warnLog('Unhandled error:', error);
       setError(t('alignment.notifications.error_check'));
       addToast(t('alignment.notifications.check_failed'), 'error');
@@ -1183,6 +1202,7 @@
         ? resolveTranslationPolicy(translationMode, rigorLanguage, currentUiLanguage, rigorTranslationChoices)
         : { enabled: false, target: 'English', mode: 'off' };
       var newText = await generateBilingualText(prompt, rigorLanguage, callGemini, rigorTranslationPolicy);
+      if (options.isCurrent && !options.isCurrent()) return;
       var rigorCitationAudit = null;
       if (isLeveledText) {
         var candidateParts = splitReferencesFromBody(newText);
@@ -1279,11 +1299,10 @@
         if (updatedContent.levelCheck) delete updatedContent.levelCheck;
       }
       setGeneratedContent(updatedContent);
-      setHistory(function (previous) {
-        return previous.map(function (item) { return item.id === generatedContent.id ? updatedContent : item; });
-      });
+      setHistory(previous => replaceReadingCopy(previous, generatedContent, updatedContent));
       addToast(t('alignment.notifications.regenerated_success'), 'success');
     } catch (error) {
+      if (options.isCurrent && !options.isCurrent()) return;
       if (error?.code === 'citation-conservation-failed') {
         warnLog('[CitationConservation] Rigor regeneration rejected; original resource retained.', error.details || error);
         addToast(simplifiedText('simplified.rigor_citations_kept', 'The rigor rewrite could not preserve and verify every source citation, so the original citation-safe version was retained.', undefined, t), 'warning');
@@ -6735,7 +6754,7 @@
     var adaptRequestRef = React.useRef(0), adaptMountedRef = React.useRef(true), adaptPendingCommitRef = React.useRef(null);
     var [adaptBusy, setAdaptBusy] = React.useState(false), [adaptCommitRevision, setAdaptCommitRevision] = React.useState(0);
     var [adaptFocus, setAdaptFocus] = React.useState(null);
-    var adaptationKeyFor = content => JSON.stringify([content?.id, content?.data, content?.type, content?.instructionalText?.form,
+    var adaptationKeyFor = content => JSON.stringify([props.readingWorkspaceKey, content?.id, content?._artifactInstanceId, content?.data, content?.type, content?.instructionalText?.form,
       content?.config, content?.translationTarget, content?.translationPolicy, complexityLevel, saveOriginalOnAdjust, adaptOptions, props.translationMode, props.currentUiLanguage, leveledTextLanguage]);
     var adaptKey = adaptationKeyFor(generatedContent);
     var adaptNotice = adaptNoticeRecord?.key === adaptKey ? adaptNoticeRecord.message : '';
@@ -6761,9 +6780,12 @@
       // Equal text alone cannot acknowledge a declined no-op rewrite.
       const accepted = !pending.cancelled && generatedContent === pending.item;
       pending.cancelled = !accepted;
-      if (accepted && typeof setHistory === 'function') setHistory(previous => pending.keepOriginal
-        ? (previous.some(item => item.id === pending.baseId && item.data === pending.baseData) && !previous.some(item => item.id === pending.item.id) ? [...previous, pending.item] : previous)
-        : previous.map(item => item.id === pending.baseId && item.data === pending.baseData ? pending.item : item));
+      if (accepted && typeof setHistory === 'function') setHistory(previous => {
+        if (!pending.keepOriginal) return replaceReadingCopy(previous, pending.previousItem, pending.item);
+        const target = findReadingCopy(previous, pending.previousItem);
+        if (!target || target.data !== pending.baseData) return previous;
+        return previous.some(item => item?.id === pending.item.id) ? previous : [...previous, pending.item];
+      });
       pending.resolve(accepted);
     }, [generatedContent, adaptCommitRevision]);
     var adaptVocabulary = window.AlloModules?.GenerationHelpers?.preservedVocabulary;
@@ -6789,7 +6811,10 @@
       : adaptReadiness && !adaptReadiness.valid ? adaptVocabulary.feedback(adaptReadiness, t) : '';
     var currentAdaptOptions = () => ({ shorterSentences: adaptOptions.shorterSentences, explainVocabulary: adaptOptions.explainVocabulary, keepTerms: adaptTerms });
     var adaptHasOptions = adaptOptions.shorterSentences || adaptOptions.explainVocabulary || adaptTerms.length > 0;
-    var adaptUndoAvailable = !!adaptUndo && (adaptUndo.keptOriginal ? generatedContent?.id === adaptUndo.newId : generatedContent?.id === adaptUndo.previousId && generatedContent?.data !== adaptUndo.previousData && (adaptUndo.appliedData == null || generatedContent?.data === adaptUndo.appliedData));
+    var adaptUndoAvailable = !!adaptUndo && adaptUndo.workspace === props.readingWorkspaceKey
+      && sameReadingCopy(generatedContent, adaptUndo.appliedItem)
+      && (adaptUndo.keptOriginal ? !!findReadingCopy(props.history, adaptUndo.previousItem)
+        : generatedContent.data !== adaptUndo.previousData && generatedContent.data === adaptUndo.appliedData);
     function startAdaptRequest() {
       const serial = ++adaptRequestRef.current, key = adaptKey;
       setAdaptBusy(true);
@@ -6827,10 +6852,10 @@
       const commit = transaction => {
         if (!isCurrent() || typeof setGeneratedContent !== 'function' || typeof setHistory !== 'function') return Promise.resolve(false);
         return new Promise(resolve => {
-          const pending = { ...transaction, resolve: value => { committed = value; resolve(value); }, cancelled: false };
+          const pending = { ...transaction, previousItem, resolve: value => { committed = value; resolve(value); }, cancelled: false };
           adaptPendingCommitRef.current = pending;
           setGeneratedContent(previous => {
-            if (pending.cancelled || !isCurrent() || previous?.id !== pending.baseId || previous?.data !== pending.baseData
+            if (pending.cancelled || !isCurrent() || !sameReadingCopy(previous, previousItem) || previous.data !== pending.baseData
               || ['original', 'same-text-supported'].includes(previous.instructionalText?.form || previous.config?.instructionalText?.form)) return previous;
             // The new version was built from the item as it was at Apply. Word help
             // saved since (via "Save and continue") rides along; the acknowledgement
@@ -6850,7 +6875,7 @@
         const result = await handleComplexityAdjustment({ apply: adaptPreview, options: currentAdaptOptions(), isCurrent, commit });
         if (!adaptMountedRef.current) return;
         if (result?.status === 'applied' && committed && adaptLiveRef.current.content?.id === result.newId && adaptLiveRef.current.content?.data === result.data) {
-          setAdaptUndo({ previousId: result.previousId, previousData, previousItem, newId: result.newId, keptOriginal: result.newId !== result.previousId, appliedData: result.data, appliedItem: adaptLiveRef.current.content });
+          setAdaptUndo({ workspace: props.readingWorkspaceKey, previousData, previousItem, keptOriginal: result.newId !== result.previousId, appliedData: result.data, appliedItem: adaptLiveRef.current.content });
           dismissAdaptationPreview('undo');
           setAdaptNotice(viewText('simplified.adapt_applied', 'Change applied. You can go back to the previous version.'));
         } else if (isCurrent()) adaptationFailure(result);
@@ -6860,10 +6885,10 @@
     function undoAdaptation() {
       if (supportDraftSession?.blocked()) return requestSupportTransition(undoAdaptation);
       var undo = adaptUndo;
-      if (!undo) return;
+      if (!adaptUndoAvailable || !sameReadingCopy(adaptLiveRef.current.content, undo.appliedItem)) return;
       if (document.activeElement === adaptUndoButtonRef.current) adaptFocusRecoveryRef.current = 'preview';
       if (undo.keptOriginal) {
-        var previous = (props.history || []).find(item => item && item.id === undo.previousId);
+        var previous = findReadingCopy(props.history, undo.previousItem);
         if (previous && typeof setGeneratedContent === 'function') setGeneratedContent(previous);
       } else if (typeof handleSimplifiedTextChange === 'function') {
         handleSimplifiedTextChange(undo.previousData);
@@ -6872,7 +6897,7 @@
         var prior = undo.previousItem, applied = undo.appliedItem;
         if (prior && typeof setGeneratedContent === 'function' && typeof setHistory === 'function') {
           var restore = item => {
-            if (!item || item.id !== undo.previousId || item.data !== undo.previousData) return item;
+            if (!sameReadingCopy(item, prior) || item.data !== undo.previousData) return item;
             var next = { ...item };
             ['config', 'instructionalText', 'targetGradeLevel', 'localStats', 'levelCheck', 'alignmentCheck', 'dataEncoding'].forEach(key => { if (prior[key] === undefined) delete next[key]; else next[key] = prior[key]; });
             if (applied && item.adaptedReadingSupports !== applied.adaptedReadingSupports) { if (prior.adaptedReadingSupports === undefined) delete next.adaptedReadingSupports; else next.adaptedReadingSupports = prior.adaptedReadingSupports; }

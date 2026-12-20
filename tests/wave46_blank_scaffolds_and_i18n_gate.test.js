@@ -157,7 +157,7 @@ describe('Wave 46: Zero-AI Blank Writing Scaffolds (sentence-frames)', () => {
       },
     });
     act(() => { elWithItems.querySelector('[data-scaffolds-remove="0"]').click(); });
-    expect(handleScaffoldTextChange).toHaveBeenCalledWith('items', [{ text: 'Second, ___' }]);
+    expect(handleScaffoldTextChange).toHaveBeenCalledWith('items', [{ text: 'Second, ___' }], { removedIndex: 0 });
   });
 
   it('wires blank sentence-frames edit-mode auto-entry across all 3 hosts and Lesson Map Grab & Go Open blank button', async () => {

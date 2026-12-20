@@ -2169,6 +2169,228 @@ window.StemLab = window.StemLab || {
   })();
 
 
+  // The orbit view is a second display for the same samples, including
+  // inspection and replay. It never advances the clock or scores a shot.
+  var physFlightStudy = {
+    attr: 'data-physics-flight-stage', clearColor: 0x0b1e34, fov: 31,
+    minPitch: 4, fitPad: .13, fitSlack: 1.025, rot: { x: 26, y: -16 },
+    subscribe: function (host, update) {
+      var root = host.closest('#physics-fs-outer'), chart = root && root.querySelector('#physicsCanvas');
+      if (!chart) return;
+      chart._flightStudy = update;
+      if (chart._physScheduleFrame) chart._physScheduleFrame();
+      return function () { if (chart._flightStudy === update) chart._flightStudy = null; };
+    },
+    lights: function (T, scene) {
+      scene.add(new T.HemisphereLight(0xe1f4ff, 0x8b9ab4, .55));
+      var sun = new T.DirectionalLight(0xffedc4, .74);
+      sun.position.set(-6, 9, 4);
+      scene.add(sun);
+      var rim = new T.DirectionalLight(0x84d9ff, .52);
+      rim.position.set(4, 6, -5);
+      scene.add(rim);
+    },
+    build: function (T, S, model) {
+      var range = window.StemLab.makeStudySolids(T), box = range.box, pole = range.column;
+      var ink = 0x18334b, chalk = 0xe4fff6, gold = 0xffb737, light = 0x65e3ea;
+      var baseX = -5, baseY = .21, deck = 11.6, hc = model.contrast;
+      // A miniature range. The strip along the near edge is a metre
+      // ruler, rescaled together with the trajectory at every launch.
+      box(0, -.51, 0, deck-.16, .37, 3.85, ink);
+      box(0, -.51, 0, deck-.08, .035, 3.98, light);
+      box(0, -.22, 0, deck, .16, 4, 0x354b60);
+      for (var i = 0; i < 20; i++) {
+        box(-deck/2+(i+.5)*deck/20, -.06, 0, deck/20, .06, 3.98,
+          hc ? 0x152930 : i%2 ? 0x246f5d : 0x30836b);
+      }
+      [-1,1].forEach(function (side) {
+        box(0, .001, side*1.09, 11, .009, .045, chalk);
+        box(0, .001, side*1.78, deck, .01, .42, ink);
+        if (side < 0) for (var j=0; j<17; j++) box(-5.2+.65*j, -.18, side*2, .35,.07,.013, j%4 ? 0x507089 : light);
+        box(side*5.46, .002, 0, .035, .01, 2.2, chalk);
+        for (var k=0; k<4; k++) {
+          var x = side * (5.33 - k*.49), z = -1.63 + (k%2)*.21, r = .23 + (k%3)*.047;
+          pole(x+.09,.012,z+.06,r*1.25,r*1.25,.01,0x144437,10);
+          pole(x,0,z,.055,.043,.44,0x604435);
+          for (var b=0; b<3; b++) pole(x,.18+b*r*.82,z,r*(1-b*.14),0,r*1.63,[0x116355,0x229265,0x6fbc78][b],7,b);
+        }
+        // Floodlight gantries and seating, outside the measurement lane.
+        pole(3.15*side,0,-1.76,.16,.13,.23,ink);
+        pole(3.15*side,.23,-1.76,.054,.041,1.17,0xa6bcc9);
+        box(3.15*side,1.32,-1.76,.7,.3,.12,ink);
+        for (var f=-2; f<=2; f++) box(3.15*side+.128*f,1.36,-1.69,.095,.22,.024,0xfffac2);
+        for (var row=0; row<3; row++) {
+          box(side*1.35,0,-1.35-row*.25,2.44,.135+row*.133,.25,0x415e78);
+          for (var col=0; col<10; col++) {
+            box(side*(.28+col*.237),.14+row*.133,-1.35-row*.25,.19,.057,.18,(col+row)%4 ? 0x6cbad9 : 0xf8bd65);
+          }
+        }
+      });
+      // The origin and every mark refer to the centre of the projectile.
+      pole(baseX,.01,0,.49,.44,.085,ink,24);
+      pole(baseX,.095,0,.43,.43,.04,gold,24);
+      pole(baseX,.135,0,.37,.33,.058,ink,24);
+      range.mesh(S.model, 'Launch range');
+      function piece(name, geom, mat) {
+        var mesh = new T.Mesh(geom, mat);
+        mesh.name = name;
+        S.model.add(mesh);
+        return mesh;
+      }
+      function solid(color) { return new T.MeshBasicMaterial({ color: color }); }
+      function enamel(color) { return new T.MeshPhongMaterial({ color: color, shininess: 52, specular: 0x58503c }); }
+      var ball = piece('Projectile', new T.SphereGeometry(.15, 28, 18), enamel(hc ? 0xffff00 : 0xff8725));
+      var band = piece('Ball stripe', new T.TorusGeometry(.148, .014, 8, 32), solid(0xfff6d1));
+      var spot = piece('Ground projection', new T.RingGeometry(.14, .19, 32), solid(hc ? 0xffff00 : 0xffde78));
+      spot.rotation.x = -Math.PI/2;
+      var tower = piece('Launch height', new T.CylinderGeometry(.13,.21,1,12), enamel(0x8cbbd3));
+      var pad = piece('Launch pad', new T.CylinderGeometry(.3,.35,.08,24), enamel(0xffb737));
+      var plumb = piece('Vertical projection', new T.CylinderGeometry(.009,.009,1,6), solid(0x64e8ec));
+      var aim = piece('Elevation', new T.ConeGeometry(.085,.23,10), solid(0xffd979));
+      var arrow = piece('Launch direction', new T.CylinderGeometry(.03,.03,.48,10), solid(0xf9c865));
+      var axis = new T.Vector3(0,1,0), dir = new T.Vector3(), stamp = new T.Object3D();
+      function strokes(name, color, size, geometry) {
+        var mesh = new T.InstancedMesh(geometry || new T.CylinderGeometry(1,1,1,8), solid(color), size);
+        mesh.name = name;
+        mesh.frustumCulled = false;
+        mesh.count = 0;
+        mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+        S.model.add(mesh);
+        return mesh;
+      }
+      function stroke(mesh, x, y, endX, endY, radius) {
+        dir.set(endX-x, endY-y, 0);
+        var length = dir.length();
+        if (length < .00001) return;
+        stamp.position.set((x+endX)/2,(y+endY)/2,0);
+        stamp.quaternion.setFromUnitVectors(axis, dir.normalize());
+        stamp.scale.set(radius, length, radius);
+        stamp.updateMatrix();
+        mesh.setMatrixAt(mesh.count++,stamp.matrix);
+      }
+      var ghost = strokes('Vacuum reference', hc ? 0xffffff : 0xc0f7ff, 40);
+      var trace = strokes('Measured flight', hc ? 0xffff00 : 0xffb837, 180);
+      var ticks = strokes('Distance scale', 0xe1fff6, 64, new T.BoxGeometry(1,1,1));
+      var lastKey = '', previousTrail, extent, scale;
+      // One texture for all scale labels. Redraw only when the scale changes.
+      var ruler = document.createElement('canvas');
+      ruler.width = 1536; ruler.height = 60;
+      var pen = ruler.getContext('2d');
+      var texture = new T.CanvasTexture(ruler);
+      var labels = piece('Distance in metres', new T.PlaneGeometry(deck-.13,.45),
+        new T.MeshBasicMaterial({ map:texture, transparent:true, depthWrite:false }));
+      labels.position.set(0,-.249,2.022);
+      labels.dispose = function () { texture.dispose(); };
+      if (!hc) {
+        var sky = document.createElement('canvas');
+        sky.width = sky.height = 256;
+        var brush = sky.getContext('2d'), dusk = brush.createRadialGradient(117,170,5,117,170,195);
+        dusk.addColorStop(0,'#365671');
+        dusk.addColorStop(.64,'#17324d');
+        dusk.addColorStop(1,'#091c31');
+        brush.fillStyle = dusk;
+        brush.fillRect(0,0,256,256);
+        var backdrop = new T.CanvasTexture(sky);
+        S.scene.background = backdrop;
+        labels.dispose = function () { S.scene.background = null; backdrop.dispose(); texture.dispose(); };
+      }
+      function distanceScale() {
+        var span = 10/scale;
+        var unit = Math.pow(10,Math.floor(Math.log(span/5)/Math.LN10));
+        var step = (span/unit > 25 ? 10 : span/unit > 10 ? 5 : span/unit > 5 ? 2 : 1)*unit;
+        ticks.count = 0;
+        pen.clearRect(0,0,ruler.width,ruler.height);
+        pen.font = 'bold 41px sans-serif';
+        pen.fillStyle = '#e1fff6';
+        pen.textAlign = 'center';
+        stamp.rotation.set(0,0,0);
+        for (var j=0; j*step/5<=span+.00001 && j<64; j++) {
+          var at = j*step/5, x = baseX+at*scale, major = j%5===0;
+          stamp.position.set(x,.022,major?1.29:1.41);
+          stamp.scale.set(major ? .038 : .017,.014,major ? .46 : .21);
+          stamp.updateMatrix();
+          ticks.setMatrixAt(ticks.count++,stamp.matrix);
+          if (major) pen.fillText((Math.round(at*1000)/1000)+' m', (x/(deck-.13)+.5)*ruler.width, 44, 176);
+        }
+        texture.needsUpdate = ticks.instanceMatrix.needsUpdate = true;
+      }
+      S.tick = function () {
+        var data = S.data.sample;
+        if (!data) { S.model.visible = false; return; }
+        S.model.visible = true;
+        var p = data.params, trail = data.trail, pick = data.pick;
+        var h0 = p.launchHeight || 0, angle = p.angle*Math.PI/180;
+        var key = [p.angle, p.velocity, p.gravity, h0].join('|');
+        if (key !== lastKey) {
+          lastKey = key;
+          extent = physVacuum(p.angle, p.velocity, p.gravity, h0);
+          if (extent.status !== 'landed') { S.model.visible = false; lastKey = ''; return; }
+          scale = Math.min(10/Math.max(.01,extent.range), 5/Math.max(.01,extent.maxH));
+          var top = extent.maxH*scale+baseY;
+          S.target = new T.Vector3(0, Math.max(.07,top*.18), 0);
+          S.fitPts = [];
+          [-1,1].forEach(function (sign) {
+            [-2,2].forEach(function (z) { S.fitPts.push(new T.Vector3(sign*deck/2,-.51,z)); });
+            S.fitPts.push(new T.Vector3(sign*3.15,1.68,-1.8), new T.Vector3(sign*5.5,1.45,-1.73));
+          });
+          var origin = h0*scale+baseY, dx = Math.cos(angle), dy = Math.sin(angle);
+          tower.visible = pad.visible = h0*scale > .05;
+          tower.scale.y = Math.max(.01,h0*scale);
+          tower.position.set(baseX,.09+h0*scale/2,0);
+          pad.position.set(baseX,origin-.17,0);
+          aim.rotation.z = arrow.rotation.z = angle - Math.PI/2;
+          aim.position.set(baseX+.66*dx,origin+.66*dy,0);
+          arrow.position.set(baseX+.31*dx,origin+.31*dy,0);
+          S.fitPts.push(new T.Vector3(baseX-.35,origin+.3,0), new T.Vector3(baseX+.75*dx,origin+.75*dy,0));
+          var vy = p.velocity*dy;
+          function height(t) { return baseY+scale*Math.max(0,h0+vy*t-.5*p.gravity*t*t); }
+          ghost.count = 0;
+          for (var i=0; i<40; i++) {
+            var a = i/40, b = (i+.61)/40;
+            var x = baseX+extent.range*scale*a, y = height(extent.time*a);
+            stroke(ghost,x,y,baseX+extent.range*scale*b,height(extent.time*b),.027);
+            if (i%4===0) S.fitPts.push(new T.Vector3(x,y+.18,0));
+          }
+          ghost.instanceMatrix.needsUpdate = true;
+          distanceScale();
+          previousTrail = null;
+        }
+        ghost.visible = !!data.preview;
+        // Do not present an old shot as a measurement of edited settings.
+        if (trail && (trail.angle!==p.angle || trail.velocity!==p.velocity || trail.gravity!==p.gravity ||
+            trail.launchHeight!==h0 || trail.mass!==p.mass || !!trail.drag!==!!p.airResist)) trail = null;
+        var end = trail && trail.length ? trail[trail.length-1] : null;
+        var point = pick ? { mX:pick.x, mY:pick.y } : end;
+        var px = baseX + (point ? point.mX*scale : 0), py = baseY+(point ? point.mY : h0)*scale;
+        var atOrigin = !point || point.mX===0;
+        aim.visible = arrow.visible = atOrigin;
+        ball.position.set(px,py,0);
+        band.position.copy(ball.position);
+        band.rotation.z = -px*2.1;
+        band.rotation.y = .92;
+        spot.position.set(px,.027,0);
+        plumb.visible = py > baseY+.01;
+        plumb.position.set(px,py/2,0);
+        plumb.scale.y = py;
+        if (trail !== previousTrail || trace.userData.last !== end) {
+          trace.count = 0;
+          if (end) {
+            var segments = Math.min(180,trail.length-1), last = trail[0];
+            for (var j=1; j<=segments; j++) {
+              var next = trail[Math.round(j*(trail.length-1)/segments)];
+              stroke(trace,baseX+last.mX*scale,baseY+last.mY*scale,
+                baseX+next.mX*scale,baseY+next.mY*scale,.042);
+              last = next;
+            }
+          }
+          trace.instanceMatrix.needsUpdate = true;
+          trace.userData.last = end;
+          previousTrail = trail;
+        }
+      };
+    }
+  };
+
   // ═══ 🔬 physics (physics) ═══
   window.StemLab.registerTool('physics', {
     darkRemap: true, // paints its own dark panels; keeps the hub's dark text remap (WCAG 1.4.3)
@@ -5404,6 +5626,10 @@ window.StemLab = window.StemLab || {
 
               canvasEl._launched = launched; canvasEl._impactParticles = impactParticles; canvasEl._landingMarkers = landingMarkers;
               canvasEl._shockwaves = shockwaves; canvasEl._muzzleRecoil = muzzleRecoil;
+              if (canvasEl._flightStudy) canvasEl._flightStudy({
+                params: displayParams, preview: !!canvasEl._visualPreview, pick: inspection,
+                trail: inspection ? canvasEl._inspection.trail : trails[trails.length-1]
+              });
 
               // Idle and paused canvases redraw on changes or resize. They do
               // not keep repainting a static scene sixty times per second.
@@ -6975,7 +7201,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer :is(button,input,textarea,select,summary):focus-visible{outline:3px solid var(--phys-accent);outline-offset:3px}
               #physics-fs-outer :is(button,summary){touch-action:manipulation}
               #physics-fs-outer [data-physics-command]{background:#112d43;background-image:radial-gradient(ellipse at 95% 0,rgba(40,150,172,.24),transparent 55%);border:1px solid #355d73;border-radius:20px;box-shadow:0 12px 28px rgba(13,40,60,.12);margin-bottom:16px;overflow:hidden}
-              #physics-fs-outer .phys-command-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:22px 24px}
+              #physics-fs-outer .phys-command-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:12px 16px}
               #physics-fs-outer .phys-command-title{display:flex;align-items:center;gap:12px;min-width:0}
               #physics-fs-outer .phys-command-title>button{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
               #physics-fs-outer .phys-command-title h3{font-size:clamp(24px,3.3cqi,34px);line-height:1.12;letter-spacing:-.035em;margin:0;color:#fff}
@@ -6994,7 +7220,19 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-pathway-number{border:1px solid #5b8aa1;color:#c2e5f2;border-radius:50%;width:23px;height:23px;display:flex;align-items:center;justify-content:center;flex:none;font-size:11px;font-weight:700}
               #physics-fs-outer .phys-pathway strong{display:block;font-size:12px;color:#eff8fd}
               #physics-fs-outer .phys-pathway-detail{display:block;font-size:11px;color:#bdd7e6;line-height:1.4;margin-top:2px}
-              #physics-fs-outer .phys-header-guidance-toggle{display:none}
+              #physics-fs-outer .phys-launch-coach{display:flex;align-items:stretch;flex-wrap:wrap;background:#18394f}
+              #physics-fs-outer .phys-launch-coach .phys-next{flex:1 1 380px;padding:8px 16px}
+              #physics-fs-outer .phys-header-guidance-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 16px;color:#def3ff;background:#122e43;border-top:1px solid #416477;font-size:13px;font-weight:700;min-height:44px}
+              #physics-fs-outer .phys-header-guidance-toggle:focus-visible{outline-color:#b3edf3;outline-offset:-4px}
+              #physics-fs-outer [data-physics-command][data-guidance-open="false"] [data-physics-header-guidance]{display:none}
+              #physics-fs-outer .phys-scene-tools{flex-wrap:wrap}
+              #physics-fs-outer [data-physics-flight-toggle]{display:inline-flex;align-items:center;gap:7px;border-color:var(--phys-accent);min-height:44px}
+              #physics-fs-outer [data-physics-flight-toggle][aria-expanded="true"]{background:#0e637b;color:#fff}
+              #physics-fs-outer .phys-flight-key{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-weight:650;font-size:13px;padding:7px 10px;background:#132f46;color:#ecf8ff;border-radius:0 0 12px 12px}
+              #physics-fs-outer .phys-flight-key>span{display:inline-flex;align-items:center;gap:7px}
+              #physics-fs-outer .phys-flight-key i{width:22px}
+              #physics-fs-outer .phys-flight-key>a{display:inline-flex;align-items:center;min-height:32px;text-decoration:underline;color:#c6fcff}
+              #physics-fs-outer[data-physics-theme="contrast"] :is(.phys-header-guidance-toggle,.phys-flight-key,[data-physics-flight-toggle][aria-expanded="true"]){background:#000;color:#ff0;border-color:#fff}
               #physics-fs-outer .phys-guidance-copy{padding:12px 24px;background:#18394f;border-top:1px solid #416477}
               #physics-fs-outer .phys-guidance-copy .phys-command-intro{margin:0;max-width:none}
               #physics-fs-outer .phys-guidance-copy .phys-next-copy{margin:6px 0 0;font-weight:650}
@@ -7181,17 +7419,15 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 #physics-fs-outer .phys-command-title{gap:9px}
                 #physics-fs-outer .phys-command-title h3{font-size:1.25rem;letter-spacing:-.02em}
                 #physics-fs-outer .phys-command-eyebrow{display:none}
-                #physics-fs-outer .phys-command-metrics{display:flex;justify-content:flex-end;gap:0}
-                #physics-fs-outer .phys-command-metric{display:none}
-                #physics-fs-outer .phys-command-metric[data-header-metric="launches"]{display:flex;align-items:baseline;gap:5px;padding:0;border:0}
-                #physics-fs-outer .phys-command-metric[data-header-metric="launches"]>div:first-child{font-size:.8125rem;letter-spacing:0}
-                #physics-fs-outer .phys-command-metric[data-header-metric="launches"]>div:last-child{font-size:.75rem;letter-spacing:0;text-transform:none;margin:0}
+                #physics-fs-outer .phys-command-metrics{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}
+                #physics-fs-outer .phys-command-metric{display:flex;flex-direction:row-reverse;align-items:baseline;gap:5px;padding:0;border:0}
+                #physics-fs-outer .phys-command-metric>div:first-child{font-size:.8125rem;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+                #physics-fs-outer .phys-command-metric>div:last-child{font-size:.75rem;letter-spacing:0;text-transform:none;margin:0;overflow-wrap:anywhere}
                 #physics-fs-outer .phys-next{padding:10px 14px;flex-direction:row;align-items:center;gap:10px}
                 #physics-fs-outer .phys-next-label{font-size:.6875rem;letter-spacing:.04em;max-width:105px}
                 #physics-fs-outer [data-physics-next-cta]{width:auto;max-width:65%;min-width:0;min-height:44px;padding:8px 11px;white-space:normal;font-size:.75rem;line-height:1.4;overflow-wrap:anywhere}
                 #physics-fs-outer .phys-header-guidance-toggle{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#0d2538;color:#c9e5f1;border:0;border-top:1px solid #416477;text-align:left;font-size:.75rem;font-weight:650;line-height:1.4}
-                #physics-fs-outer .phys-header-guidance-toggle:focus-visible{outline-color:#b3edf3;outline-offset:-4px}
-                #physics-fs-outer [data-physics-command][data-guidance-open="false"] [data-physics-header-guidance]{display:none}
+
                 #physics-fs-outer .phys-guidance-copy{padding:12px 14px}
                 #physics-fs-outer .phys-guidance-copy .phys-command-intro,#physics-fs-outer .phys-guidance-copy .phys-next-copy{font-size:.75rem;line-height:1.6}
                 #physics-fs-outer .phys-pathway{padding:12px 14px;grid-template-columns:1fr;gap:11px}
@@ -7471,6 +7707,16 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill{background:#000!important;border:1px solid #ff0!important;color:#ff0!important}
               #physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill strong,#physics-fs-outer[data-physics-theme="contrast"] .phys-preset-lbl{color:#0f0!important}
               #physics-fs-outer[data-physics-theme="contrast"] .phys-preset-chip{background:#000!important;border:2px solid #0f0!important;color:#ff0!important}
+              @container(max-width:550px){
+                #physics-fs-outer .phys-hero-strip{padding:8px 10px;gap:5px}
+                #physics-fs-outer .phys-launch-coach{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+                #physics-fs-outer .phys-launch-coach .phys-next{display:block;padding:6px}
+                #physics-fs-outer .phys-launch-coach .phys-next-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+                #physics-fs-outer .phys-launch-coach [data-physics-next-cta]{width:100%;max-width:100%;padding:5px;min-height:44px}
+                #physics-fs-outer .phys-header-guidance-toggle{gap:4px;padding:6px 10px}
+                #physics-fs-outer .phys-scene-tools>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(86px,100%),1fr));gap:5px;width:100%}
+                #physics-fs-outer .phys-scene-tools button{padding:6px 3px;min-width:0;gap:4px;white-space:normal;justify-content:center;overflow-wrap:anywhere;line-height:1.25}
+              }
               .theme-contrast #physics-fs-outer :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}
               @media(prefers-reduced-motion:reduce){#physics-fs-outer :is(button,input,summary){transition:none!important;animation:none!important}}
               @media(forced-colors:active){#physics-fs-outer :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}#physics-fs-outer :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}}
@@ -7537,13 +7783,14 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                     )
                   );
                 })(),
-                React.createElement("div", { className: "phys-next" },
-                  React.createElement("div", { style: { minWidth: 0 } },
-                    React.createElement("p", { className: "phys-next-label" }, __alloT('stem.physics.recommended_next_move', 'Recommended next move'))),
-                  React.createElement("button", { type: "button", "data-physics-next-cta": "true", 'aria-describedby': 'physics-header-recommendation', onClick: physicsNextStep.run }, physicsNextStep.cta + " →")),
-                React.createElement('button', { type: 'button', className: 'phys-header-guidance-toggle', 'data-physics-header-guidance-toggle': true, 'aria-expanded': !!d.headerGuidanceOpen, 'aria-controls': 'physics-header-guidance', onClick: function() { upd('headerGuidanceOpen', !d.headerGuidanceOpen); } },
-                  React.createElement('span', null, __alloT('stem.physics.header_guidance', 'Investigation guide')),
-                  React.createElement('span', { 'aria-hidden': true }, d.headerGuidanceOpen ? '−' : '+')),
+                React.createElement("div", { className: "phys-launch-coach" },
+                  React.createElement("div", { className: "phys-next" },
+                    React.createElement("div", { style: { minWidth: 0 } },
+                      React.createElement("p", { className: "phys-next-label" }, __alloT('stem.physics.recommended_next_move', 'Recommended next move'))),
+                    React.createElement("button", { type: "button", "data-physics-next-cta": "true", 'aria-describedby': 'physics-header-recommendation', onClick: physicsNextStep.run }, physicsNextStep.cta + " →")),
+                  React.createElement('button', { type: 'button', className: 'phys-header-guidance-toggle', 'data-physics-header-guidance-toggle': true, 'aria-expanded': !!d.headerGuidanceOpen, 'aria-controls': 'physics-header-guidance', onClick: function() { upd('headerGuidanceOpen', !d.headerGuidanceOpen); } },
+                    React.createElement('span', null, __alloT('stem.physics.header_guidance', 'Investigation guide')),
+                    React.createElement('span', { 'aria-hidden': true }, d.headerGuidanceOpen ? '−' : '+'))),
                 React.createElement('div', { id: 'physics-header-guidance', 'data-physics-header-guidance': true },
                   React.createElement('div', { className: 'phys-guidance-copy' },
                     React.createElement('p', { className: 'phys-command-intro' }, __alloT('stem.physics.tool_intro_blurb', 'Investigate how launch conditions shape motion, then support each claim with trajectory evidence.')),
@@ -7644,6 +7891,13 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               React.createElement('div', { className: 'phys-scene-tools' },
                 React.createElement('h3', null, __alloT('stem.physics.flight_view_heading', 'Flight view')),
                 React.createElement('div', { className: 'flex flex-wrap items-center gap-2' },
+                  window.StemLab.OrbitStudy && window.StemLab.makeStudySolids && React.createElement('button', {
+                    type:'button', className:'phys-tier3-btn', 'data-physics-flight-toggle':true,
+                    'aria-expanded': !!d.flightStudyOpen, 'aria-controls': d.flightStudyOpen ? 'physics-flight-study' : undefined,
+                    onClick: function () { upd('flightStudyOpen', !d.flightStudyOpen); }
+                  }, React.createElement('svg', {width:17,height:17,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,'aria-hidden':true},
+                      React.createElement('path',{ d:'M12 2 22 7.5V17L12 22 2 17V7.5Z M2 7.5 12 13 22 7.5M12 13V22' })),
+                    __alloT('stem.physics.flight_toggle', '3D flight')),
                   React.createElement('button', {
                     type: 'button',
                     'data-physics-tape-toggle': true,
@@ -7677,6 +7931,29 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                   }, React.createElement('span', { 'aria-hidden': true }, physicsFullscreen ? '✕' : '⛶'), React.createElement('span', null, physicsFullscreen ? __alloT('stem.physics.exit_fullscreen', 'Exit fullscreen') : __alloT('stem.physics.fullscreen', 'Fullscreen')))
                 )
               ),
+              window.StemLab.OrbitStudy && window.StemLab.makeStudySolids && d.flightStudyOpen &&
+                React.createElement('section', { id: 'physics-flight-study', style: {marginBottom:10} },
+                  React.createElement(window.StemLab.OrbitStudy, {
+                    React: React, cfg: physFlightStudy, t: __alloT,
+                    model: { sig: 'flight-' + !!isContrast, contrast: !!isContrast },
+                    label: __alloT('stem.physics.flight_scene_label', 'Launch range. Measurements and controls are in the flight plot below.'),
+                    height: 'clamp(214px,31vw,352px)',
+                    fallback: React.createElement('p', {style:{margin:'auto',padding:16,color:'#ffffff'}},
+                      __alloT('stem.physics.flight_plot_available', 'The interactive flight plot is available below.'))
+                  }),
+                  React.createElement('div', { className:'phys-flight-key' },
+                    React.createElement('span', null,
+                      React.createElement('i', {style:{borderTop:'3px dashed currentColor'},'aria-hidden':true}),
+                      __alloT('stem.physics.flight_ideal', 'No drag')),
+                    React.createElement('span', null,
+                      React.createElement('i', {style:{borderTop:'4px solid #ffc753'},'aria-hidden':true}),
+                      __alloT('stem.physics.flight_measured', 'Recorded path')),
+                    React.createElement('a', {href:'#physicsCanvas', onClick:function(e) {
+                      var plot = document.getElementById('physicsCanvas');
+                      if (plot) {e.preventDefault(); plot.focus(); plot.scrollIntoView({block:'center'});}
+                    }}, __alloT('stem.physics.flight_to_plot', 'Go to plot'))
+                  )
+                ),
             React.createElement("div", { id: "physics-fs-wrap", className: "relative rounded-xl overflow-hidden border-2 border-sky-300 shadow-lg mb-3", style: d.physFsMode ? { position: 'relative', height: 'calc(75vh + var(--physics-band-extra, 0px))', minHeight: 'calc(480px + var(--physics-band-extra, 0px))' } : { height: 'calc(480px + var(--physics-band-extra, 0px))' } },
 
               React.createElement("canvas", {
@@ -11065,7 +11342,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                   iq.understood && (iq.explanation || '').trim().length >= 40 && h('div', { className: 'mt-2 text-[0.625rem] italic text-emerald-700' },
                     '\u2713 ' + __alloT('stem.physics.iq_saved_note', 'Saved. Notice \u2014 nobody checked your answer.'))
                 ),
-                h('div', { className: 'mt-3 p-2 rounded bg-slate-50 border border-slate-200 text-[0.625rem] italic text-slate-600' },
+                h('div', { className: 'mt-3 p-2 rounded border text-xs italic', style: { background: 'var(--phys-soft)', color: 'var(--phys-ink)', borderColor: 'var(--phys-line)' } },
                   __alloT('stem.physics.iq_design_note', 'Design note: no numeric range target, no reveal button. Range quality is shown as a discrete 3-state marker, not a continuous gradient \u2014 by design, to discourage optimization-gaming behavior.'))
               );
             })(),

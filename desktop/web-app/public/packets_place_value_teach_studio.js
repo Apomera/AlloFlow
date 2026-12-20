@@ -9,6 +9,7 @@
 (function (root) {
   'use strict';
   var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
+  var mathDI = (root && root.AlloPacketMathInstruction) || (typeof require === 'function' ? require('./packets_math_instruction.js') : null);
 
   var FIRMUP_KIND = 'alloflow-placeval-teach-firmup/1';
   var LOCAL_KEY = 'alloflow-placeval-teach-firmup/1';
@@ -470,7 +471,7 @@
 
   function buildPlaceValueFormLines(problems) {
     var list = Array.isArray(problems) ? problems : [];
-    return list.map(function (p) {
+    var lines = list.map(function (p) {
       var ans = p.answer;
       var cands = [];
       // Diagnostic distractors targeting authentic regrouping misconceptions!
@@ -508,7 +509,8 @@
         step += 1;
       }
       return 'Solve ' + p.a + ' ' + (p.op === 'add' ? '+' : '-') + ' ' + p.b + ' (regroup if needed). | *' + ans + ' | ' + distractors.join(' | ');
-    }).join('\n');
+    });
+    return mathDI ? mathDI.balanceAnswers(lines) : lines.join('\n');
   }
 
   function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Place Value Quick Check"); }
@@ -532,6 +534,7 @@
         b: prob.b,
         equation: prob.expr,
         cleanDays: days.slice(-5),
+          lastMiss: /^\d{4}-\d{2}-\d{2}$/.test(r.lastMiss) ? r.lastMiss : '',
         active: r.active !== false
       };
     });
@@ -562,6 +565,7 @@
         var mergedDays = Array.from(new Set((base.items[k].cleanDays || []).concat(inItem.cleanDays || []))).sort().slice(-5);
         base.items[k] = Object.assign({}, base.items[k], {
           cleanDays: mergedDays,
+          lastMiss: base.items[k].lastMiss || inItem.lastMiss,
           active: mergedDays.length >= base.moveOnDays ? false : (base.items[k].active || inItem.active)
         });
       }
@@ -583,7 +587,7 @@
       var p = item.entry;
       var existing = next.items[p.id];
       if (!item.firstTryCorrect) {
-        next.items[p.id] = { a: p.a, op: p.op, b: p.b, equation: p.expr, cleanDays: [], active: true };
+        next.items[p.id] = { a: p.a, op: p.op, b: p.b, equation: p.expr, cleanDays: [], lastMiss: day, active: true };
       } else if (existing && existing.active) {
         if (existing.cleanDays.indexOf(day) < 0) existing.cleanDays.push(day);
         if (existing.cleanDays.length >= next.moveOnDays) existing.active = false;
@@ -593,186 +597,10 @@
   }
 
   function createPlaceValueSession(problems, opts) {
-    var o = opts || {};
-    var learners = Array.isArray(o.learners) && o.learners.length ? o.learners.slice(0, 6) : parseLearnerCodes(o.learner);
-    var queue = [];
-    var seen = Object.create(null);
-
-    function enqueue(entry, isFirmUp) {
-      if (!entry || seen[entry.id]) return;
-      seen[entry.id] = true;
-      queue.push({ entry: entry, isFirmUp: !!isFirmUp, isRecheck: false });
-    }
-    (Array.isArray(o.firmUpEntries) ? o.firmUpEntries : []).forEach(function (e) { enqueue(e, true); });
-    (Array.isArray(problems) ? problems : []).forEach(function (e) { enqueue(e, false); });
-
-    var idx = 0;
-    var phase = 'expand'; // expand -> model -> check -> fix
-    var tradeShown = false;
-    var revealed = false;
-    var outcomesById = Object.create(null);
-    var outcomeOrder = [];
-    var history = [];
-    var startedAt = Date.now();
-
-    function current() { return idx < queue.length ? queue[idx] : null; }
-
-    function cloneOutcomes() {
-      var copy = Object.create(null);
-      Object.keys(outcomesById).forEach(function (k) {
-        var r = outcomesById[k];
-        copy[k] = {
-          entry: r.entry,
-          firstTryCorrect: r.firstTryCorrect,
-          recheckCorrect: r.recheckCorrect,
-          tries: r.tries,
-          studentMarks: r.studentMarks ? Object.assign({}, r.studentMarks) : null
-        };
-      });
-      return copy;
-    }
-
-    function pushUndoSnapshot() {
-      history.push({
-        queue: queue.slice(),
-        idx: idx,
-        phase: phase,
-        tradeShown: tradeShown,
-        revealed: revealed,
-        outcomesById: cloneOutcomes(),
-        outcomeOrder: outcomeOrder.slice()
-      });
-      if (history.length > 30) history.shift();
-    }
-
-    function recordOutcome(cur, gotIt, studentMarks) {
-      var id = cur.entry.id;
-      var rec = outcomesById[id];
-      if (!rec) {
-        rec = {
-          entry: cur.entry,
-          firstTryCorrect: !!gotIt,
-          recheckCorrect: null,
-          tries: 1,
-          studentMarks: studentMarks ? Object.assign({}, studentMarks) : null
-        };
-        outcomesById[id] = rec;
-        outcomeOrder.push(id);
-      } else {
-        rec.tries += 1;
-        if (cur.isRecheck) rec.recheckCorrect = !!gotIt;
-        if (studentMarks) rec.studentMarks = Object.assign({}, studentMarks);
-      }
-    }
-
-    function scheduleDelayedRecheck(cur) {
-      var hasLater = false;
-      for (var i = idx + 1; i < queue.length; i++) {
-        if (queue[i].entry.id === cur.entry.id && queue[i].isRecheck) { hasLater = true; break; }
-      }
-      if (hasLater) return;
-      var insertAt = Math.min(queue.length, idx + 1 + RECHECK_GAP);
-      queue.splice(insertAt, 0, { entry: cur.entry, isFirmUp: cur.isFirmUp, isRecheck: true });
-    }
-
-    function advanceCard() {
-      idx += 1;
-      var next = current();
-      phase = next && next.isRecheck ? 'check' : 'expand';
-      tradeShown = false;
-      revealed = false;
-    }
-
-    return {
-      learners: function () { return learners.slice(); },
-      totalTurns: function () { return queue.length; },
-      turnIndex: function () { return idx; },
-      current: current,
-      phase: function () { return phase; },
-      tradeShown: function () { return tradeShown; },
-      revealed: function () { return revealed; },
-      done: function () { return idx >= queue.length; },
-      canUndo: function () { return history.length > 0; },
-      toggleTrade: function () { tradeShown = !tradeShown; return tradeShown; },
-      undo: function () {
-        if (!history.length) return false;
-        var snap = history.pop();
-        queue = snap.queue;
-        idx = snap.idx;
-        phase = snap.phase;
-        tradeShown = snap.tradeShown;
-        revealed = snap.revealed;
-        outcomesById = snap.outcomesById;
-        outcomeOrder = snap.outcomeOrder;
-        return true;
-      },
-      advancePhase: function () {
-        if (this.done()) return phase;
-        if (phase === 'expand') { phase = 'model'; tradeShown = false; }
-        else if (phase === 'model') { phase = 'check'; revealed = false; }
-        else if (phase === 'fix') { advanceCard(); }
-        return phase;
-      },
-      reveal: function () {
-        revealed = true;
-        tradeShown = true;
-        return true;
-      },
-      mark: function (gotIt) {
-        var cur = current();
-        if (!cur) return { done: true };
-        pushUndoSnapshot();
-        recordOutcome(cur, !!gotIt, null);
-        if (gotIt) {
-          advanceCard();
-          return { done: this.done(), phase: phase };
-        }
-        scheduleDelayedRecheck(cur);
-        phase = 'fix';
-        tradeShown = true;
-        revealed = true;
-        return { done: false, phase: phase };
-      },
-      markGroup: function (marksMap) {
-        var cur = current();
-        if (!cur) return { done: true };
-        pushUndoSnapshot();
-        var map = {};
-        var anyMissed = false;
-        learners.forEach(function (code) {
-          var ok = !(marksMap && marksMap[code] === false);
-          map[code] = ok;
-          if (!ok) anyMissed = true;
-        });
-        recordOutcome(cur, !anyMissed, map);
-        if (!anyMissed) {
-          advanceCard();
-          return { done: this.done(), phase: phase };
-        }
-        scheduleDelayedRecheck(cur);
-        phase = 'fix';
-        tradeShown = true;
-        revealed = true;
-        return { done: false, phase: phase };
-      },
-      summary: function () {
-        var outcomes = outcomeOrder.map(function (id) { return outcomesById[id]; });
-        var firstTryRight = outcomes.filter(function (o) { return o.firstTryCorrect; });
-        var recheckRight = outcomes.filter(function (o) { return !o.firstTryCorrect && o.recheckCorrect === true; });
-        var needFirmUp = outcomes.filter(function (o) { return !o.firstTryCorrect; });
-        return {
-          learners: learners.slice(),
-          startedAt: startedAt,
-          finishedAt: Date.now(),
-          durationSec: Math.max(1, Math.round((Date.now() - startedAt) / 1000)),
-          outcomes: outcomes,
-          firstTryRight: firstTryRight,
-          recheckRight: recheckRight,
-          needFirmUp: needFirmUp,
-          taughtEntries: outcomes.map(function (o) { return o.entry; })
-        };
-      }
-    };
+    return mathDI.createModelSession(problems, opts, {
+      model: 'expand', guided: 'model', control: 'trade',
+      parseLearners: parseLearnerCodes, gap: RECHECK_GAP
+    });
   }
 
   function csvCell(v) { return CORE.csvCell(v); }
@@ -805,7 +633,8 @@
         var stGot = item.studentMarks && Object.prototype.hasOwnProperty.call(item.studentMarks, code)
           ? !!item.studentMarks[code]
           : !!item.firstTryCorrect;
-        var finalRight = stGot || item.recheckCorrect === true;
+        var response = item.byLearner && item.byLearner[code];
+        var finalRight = response ? response.finalGotIt : stGot || item.recheckCorrect === true;
         lines.push([
           'alloflow-packet-result/1', sid, packetId, '1', 'place-value-studio', 'practice', code,
           started, finished, duration,
@@ -815,8 +644,8 @@
           finalRight ? '1' : '0',
           stGot ? '1' : '0',
           String(item.tries || 1),
-          '0',
-          'base10_regroup_studio',
+          String(response ? response.timeMs : 0),
+          'base10_regroup_studio' + (response ? ';' + mathDI.supports(response) : ''),
           stGot ? '' : 'firm_up'
         ].map(csvCell).join(','));
       });
@@ -1077,16 +906,10 @@
       }
       grid.hidden = false;
       session.learners().forEach(function (code) {
-        var ok = pendingGroupMarks[code] !== false;
         var btn = doc.createElement('button');
         btn.type = 'button';
         btn.className = 'pv-student-chip';
-        btn.setAttribute('aria-pressed', String(ok));
-        btn.textContent = code + (ok ? ' · Got it' : ' · Not yet');
-        btn.addEventListener('click', function () {
-          pendingGroupMarks[code] = !ok;
-          renderGroupChips(true);
-        });
+        mathDI.groupButton(btn, code, pendingGroupMarks, session);
         grid.appendChild(btn);
       });
     }
@@ -1116,23 +939,26 @@
       var prob = item.entry;
       var ph = session.phase();
       var rev = session.revealed();
+      var independent = ph === 'check' && !rev && !session.hintShown();
       var showTrade = session.tradeShown();
       var isMulti = session.learners().length > 1;
 
       $('pv-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
-      $('pv-tag').textContent = item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.regroupTag);
+      $('pv-tag').textContent = independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.regroupTag);
       $('pv-expr-text').textContent = prob.expr;
 
       var ansBox = $('pv-ans-box');
       ansBox.textContent = rev ? String(prob.answer) : '?';
       ansBox.classList.toggle('pv-ans-revealed', rev);
 
-      $('pv-expanded-box').textContent = 'Expanded form:  (' + prob.expandedA + ')  ' + prob.opSym + '  (' + prob.expandedB + ')';
-      $('pv-cue-box').textContent = rev ? prob.proof : prob.cue;
+      $('pv-expanded-box').hidden = independent;
+      $('pv-expanded-box').textContent = independent ? '' : 'Expanded form:  (' + prob.expandedA + ')  ' + prob.opSym + '  (' + prob.expandedB + ')';
+      $('pv-cue-box').hidden = independent;
+      $('pv-cue-box').textContent = independent ? '' : rev ? prob.proof : prob.cue;
 
       var visWrap = $('pv-visual');
       visWrap.replaceChildren();
-      if (ph === 'model' || ph === 'check' || ph === 'fix') {
+      if (ph === 'model' || (ph === 'check' && !independent) || ph === 'fix') {
         visWrap.hidden = false;
         visWrap.appendChild(buildPlaceValueChartSvg(doc, prob, showTrade ? 'trade' : 'setup', { revealAnswer: rev }));
       } else {
@@ -1190,6 +1016,7 @@
         $('pv-got-it').hidden = true; $('pv-not-yet').hidden = true;
         $('pv-save-group-turn').hidden = true;
       }
+      if (mathDI) mathDI.renderSupport(doc, 'pv', session, renderLive, resetGroupMarks);
     }
 
     function finishSession() {
@@ -1197,6 +1024,7 @@
       doc.body.classList.remove('pv-board-mode');
       if ($('pv-board-toggle')) $('pv-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
+      if (mathDI) mathDI.renderEvidence(doc, 'pv', lastSummary);
       firmUpStore = applyOutcomesToFirmUp(firmUpStore, lastSummary.outcomes, { moveOnDays: firmUpStore.moveOnDays });
       persistFirmUpIfOptedIn();
       renderFirmUpBanner();
@@ -1209,7 +1037,7 @@
       stats.replaceChildren();
       [
         [String(lastSummary.firstTryRight.length) + ' / ' + total, 'Got it on first try'],
-        [String(lastSummary.recheckRight.length), 'Fixed on delayed return'],
+        [String(lastSummary.recheckRight.length), 'Corrected on return'],
         [String(lastSummary.needFirmUp.length), 'Queued for next firm-up']
       ].forEach(function (pair) {
         var box = doc.createElement('div');
@@ -1247,7 +1075,7 @@
       }
       var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
       activeTitle = sel ? sel.title : 'Place Value & Regrouping';
-      session = createPlaceValueSession(list, { firmUpEntries: useFirmUp, learners: parseLearnerCodes($('pv-learner').value) });
+      session = createPlaceValueSession(list, { firmUpEntries: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: parseLearnerCodes($('pv-learner').value) });
       resetGroupMarks();
       $('pv-setup-status').textContent = '';
       $('pv-setup').hidden = true;

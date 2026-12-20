@@ -209,6 +209,7 @@
   function shuffleQuizChoices(items, seed) {
     var list = Array.isArray(items) ? items : parseFormLines(items);
     var state = hashSeed32(seed || 'form-b');
+    var positions = {};
     function nextRand() {
       state = (state + 0x6D2B79F5) >>> 0;
       var t = Math.imul(state ^ (state >>> 15), 1 | state);
@@ -226,8 +227,27 @@
         arr[i] = arr[j];
         arr[j] = tmp;
       }
-      var same = arr.every(function (v, idx) { return v === it.options[idx]; });
-      if (same) arr.push(arr.shift());
+      // A short exit ticket can otherwise shuffle to the same letter on every item.
+      var answerAt = it.correct ? arr.indexOf(it.correct) : -1;
+      if (answerAt >= 0) {
+        var used = positions[arr.length] || (positions[arr.length] = arr.map(function () { return 0; }));
+        var min = Math.min.apply(null, used);
+        var slots = [];
+        used.forEach(function (count, pos) { if (count === min) slots.push(pos); });
+        var target = slots[Math.floor(nextRand() * slots.length)];
+        used[target]++;
+        arr.splice(target, 0, arr.splice(answerAt, 1)[0]);
+      }
+      if (arr.every(function (v, idx) { return v === it.options[idx]; })) {
+        if (answerAt < 0) arr.push(arr.shift());
+        else if (arr.length > 2) {
+          var first = (target + 1) % arr.length;
+          var second = (target + 2) % arr.length;
+          var saved = arr[first];
+          arr[first] = arr[second];
+          arr[second] = saved;
+        }
+      }
       copy.options = arr;
       return copy;
     });

@@ -874,7 +874,13 @@ function LaunchPadView(props) {
     };
   }, []);
   React.useEffect(function() {
-    if (studentOpen && classCodeRef.current) classCodeRef.current.focus();
+    if (!studentOpen || !classCodeRef.current) return;
+    var field = classCodeRef.current;
+    var panel = field.closest('.lp-student-panel');
+    if (panel && panel.scrollIntoView) {
+      panel.scrollIntoView({ block: panel.offsetHeight > launchPadRef.current.clientHeight ? 'start' : 'nearest' });
+    }
+    field.focus();
   }, [studentOpen]);
   // Always show both names when they differ, matching the header picker. The
   // separator avoids nested parentheses for regional language variants.
@@ -1049,8 +1055,13 @@ function LaunchPadView(props) {
             .lp-mode-badge { position: absolute; top: 14px; inset-inline-end: 14px; }
             .lp-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
             .lp-role-cell { min-width: 0; display: grid; align-content: start; }
-            .lp-role-grid .lp-card { min-height: 164px; padding-block: 20px 18px; padding-inline: 18px 45px; border-radius: 8px; }
-            .lp-role-grid .lp-card-icon { margin-bottom: 12px; }
+            .lp-role-grid .lp-card { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-content: center; column-gap: 12px; min-height: 136px; padding-block: 16px; padding-inline: 16px 40px; border-radius: 14px; }
+            .lp-role-grid .lp-card-icon { grid-column: 1; grid-row: 1 / span 2; }
+            .lp-role-grid .lp-card-desc, .lp-role-grid .lp-role-last { grid-column: 2; }
+            .lp-role-grid .lp-card::after { inset-inline-end: 14px; }
+            .lp-role-brand { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; }
+            .lp-role-brand .lp-brand-mark { width: 50px; height: 50px; border-radius: 14px; margin: 0; }
+            .lp-role-brand h1 { margin: 0 !important; }
             .lp-role-grid .lp-card-title, .lp-role-grid .lp-card-desc { letter-spacing: 0; overflow-wrap: anywhere; }
             .lp-role-grid .lp-card[data-pathway="teacher"] .lp-card-icon { color: #fef08a; border-color: #a16207; background: #422006; }
             .lp-role-grid .lp-card[data-pathway="student"] .lp-card-icon { color: #a7f3d0; border-color: #047857; background: #022c22; }
@@ -1114,12 +1125,14 @@ function LaunchPadView(props) {
             @media (max-width: 680px), (max-height: 820px) { .lp-root { justify-content: flex-start !important; } }
             @media (max-width: 680px) {
               .lp-root { padding: 18px 0 32px !important; }
-              .lp-utility-bar { position: static; width: 100%; padding: 0 16px; margin-bottom: 22px; }
-              .lp-shell { padding: 0 16px; gap: 24px; }
+              .lp-utility-bar { position: static; width: 100%; padding: 0 16px; margin-bottom: 16px; }
+              .lp-shell { padding: 0 16px; gap: 16px; }
+              .lp-role-brand .lp-brand-mark { width: 40px; height: 40px; border-radius: 12px; }
               .lp-logo-block { margin-bottom: 2px !important; }
               .lp-mode-grid, .lp-direct-grid { grid-template-columns: 1fr !important; }
               .lp-role-grid, .lp-student-options { grid-template-columns: minmax(0, 1fr); }
-              .lp-role-grid .lp-card { min-height: 124px; }
+              .lp-role-grid .lp-card { min-height: 88px; padding-block: 12px; padding-inline: 12px 36px; }
+              .lp-role-grid .lp-card-desc { margin-top: 4px; }
               .lp-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
               .lp-mode-grid .lp-card { min-height: 142px; padding-block: 20px 19px; padding-inline: 19px 54px; }
               .lp-direct-grid .lp-card { min-height: 92px; }
@@ -1127,6 +1140,11 @@ function LaunchPadView(props) {
               .lp-mic-actions button { width: 100%; }
               .lp-voice-grid { grid-template-columns: 1fr !important; }
               .lp-voice-summary-meta { display: none; }
+            }
+            @media (min-width: 361px) and (max-width: 490px) {
+              .lp-utility-bar > * { flex: 1 1 42%; }
+              .lp-utility-bar .lp-ai-settings { justify-content: center; }
+              .lp-lang-switcher > .lp-lang-trigger { width: 100%; justify-content: center; }
             }
             @media (max-width: 390px) {
               .lp-utility-bar { justify-content: space-between; }
@@ -1346,10 +1364,10 @@ function LaunchPadView(props) {
                 )}
               </div>
             )}
-          <div className="lp-logo-block">
+          <div className={legacyHost ? 'lp-logo-block' : 'lp-logo-block lp-role-brand'}>
             <img className="lp-brand-mark" src="rainbow-book.jpg" alt="" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <h1 style={{ fontSize: 'clamp(2rem, 5vw, 2.5625rem)', lineHeight: 1, fontWeight: 900, background: 'linear-gradient(100deg,#fff7d6,#fcd34d 42%,#fb923c)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', margin: '0 0 10px', letterSpacing: '-1.45px' }}>AlloFlow</h1>
-            <p style={{ fontSize: '0.75rem', color: '#aebbd2', fontWeight: 780, letterSpacing: '2.25px', textTransform: 'uppercase', margin: 0 }}>{copy('launch_pad.subtitle', 'Adaptive Levels, Layers, & Outputs')}</p>
+            {legacyHost && <p style={{ fontSize: '0.75rem', color: '#aebbd2', fontWeight: 780, letterSpacing: '2.25px', textTransform: 'uppercase', margin: 0 }}>{copy('launch_pad.subtitle', 'Adaptive Levels, Layers, & Outputs')}</p>}
           </div>
           {legacyHost ? (<>
           <section className="lp-choice-section" data-help-key="launch_pad_role_doors" aria-labelledby="launch-pad-choice-title">

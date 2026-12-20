@@ -59,9 +59,12 @@ const _miscIsAiBlocked = (kind, fn) => {
 };
 
 // A random ID (no name in it) kept with this student's saves, so a teacher's private dashboard notes find them again.
-const _miscStudentStorage = () => {
+const _miscStudentStorage = (incomingStudent = false) => {
     try {
-        if (typeof window !== 'undefined' && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true)) {
+        if (typeof window !== 'undefined' && (incomingStudent || Boolean(window.__alloQrStudentMode)
+            || window.__alloStudentView === true || window.__alloStudentMode === true
+            || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true
+            || window.__alloShouldSuppressLearnerDeviceStorage?.() || window.__alloDeviceVault?.isSharedDevice?.())) {
             return window.sessionStorage;
         }
         return typeof localStorage !== 'undefined' ? localStorage : null;
@@ -79,7 +82,14 @@ const _alloStudentFileId = (nickname, adopt) => {
     const map = Object.create(null);
     // Student, QR and shared devices keep the ID for this session only.
     let store = null;
-    try { store = hasWin && (Boolean(window.__alloQrStudentMode) || window.__alloStudentView === true || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true) ? window.sessionStorage : (typeof localStorage !== 'undefined' ? localStorage : null); } catch (_) {}
+    try {
+        // A student file is adopted before React switches the view to student mode.
+        const inSession = hasWin && (valid(adopt) || Boolean(window.__alloQrStudentMode)
+            || window.__alloStudentView === true || window.__alloStudentMode === true
+            || window.__alloSharedDevice === true || window.__alloStudentAiDisabled === true
+            || window.__alloShouldSuppressLearnerDeviceStorage?.() || window.__alloDeviceVault?.isSharedDevice?.());
+        store = inSession ? window.sessionStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+    } catch (_) {}
     try {
         const parsed = store ? JSON.parse(store.getItem('allo_student_file_ids') || '{}', (key, v) => (blocked(key) ? undefined : v)) : null;
         if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -952,20 +962,69 @@ const handleLoadProject = (e, deps) => {
             if (!projectLoadIsCurrent()) return;
             const lifecycleHistory = Array.isArray(rawData) ? rawData : rawData?.history;
             if (!Array.isArray(lifecycleHistory)) throw new Error('Project JSON does not contain a history array.');
+            if (rawData.mode === 'student') {
+                const records = window.AlloArtifactIdentity?.learnerAssessmentRecords?.(rawData, rawData.studentNickname || rawData.settings?.nickname);
+                const ws = records?.wordSoundsState || rawData.wordSoundsState || {};
+                rawData = {
+                    ...rawData, probeHistory: {}, interventionLogs: {}, surveyResponses: [], fidelityLog: [], externalCBMScores: {},
+                    ...records, sessionCounter: 0, progressLog: Array.isArray(rawData.progressLog) ? rawData.progressLog : [],
+                    wordSoundsState: {
+                        history: Array.isArray(ws.history) ? ws.history : [], families: ws.families || {}, audioLibrary: ws.audioLibrary || {},
+                        badges: ws.badges || [], phonemeMastery: ws.phonemeMastery || {}, confusionPatterns: ws.confusionPatterns || {},
+                        masteryLanguage: ws.masteryLanguage, otherLanguageMastery: ws.otherLanguageMastery,
+                        dailyProgress: ws.dailyProgress || { date: new Date().toDateString(), completed: 0, goalMet: false },
+                        sessionScore: ws.sessionScore || { correct: 0, total: 0, streak: 0 }
+                    }
+                };
+            }
             if (!_projectLoadOperations.startLifecycle(projectLoadOwner, { rawData, history: lifecycleHistory })) return;
+            // Prepare the last asynchronous part before replacing learner state.
+            // A canceled import must leave the active project intact.
+            const hydrated = hydrateHistory(lifecycleHistory);
+            const hydratedHistory = typeof normalizeArtifactInstanceIds === 'function'
+                ? normalizeArtifactInstanceIds(hydrated)
+                : hydrated;
+            if (!Array.isArray(hydratedHistory)) throw new Error('Project history could not be restored.');
+            let commitBuilderDraft;
+            if (typeof deps.restoreBuilderDraft === 'function') {
+                await deps.restoreBuilderDraft(rawData && rawData.builderDraft, hydratedHistory, {
+                    signal: projectLoadOwner.signal,
+                    isCurrent: projectLoadIsCurrent,
+                    deferCommit: commit => { commitBuilderDraft = commit; },
+                });
+            }
+            if (!projectLoadIsCurrent()) return;
+            if (commitBuilderDraft) commitBuilderDraft();
+            // A full backup omits an empty source. A portable pack can instead
+            // accompany the current teacher source. Never carry a learner's
+            // passage across a project change, even into such a pack.
+            // A class lesson opened inside the student view remains a learner
+            // workspace. Its first save must not include the previous file's work.
+            const learnerFile = rawData.mode === 'student' || (deps.studentFileView === true && rawData.mode !== 'independent');
+            const replaceProjectSource = learnerFile || deps.importedStudentProjectRef?.current === true
+                || typeof rawData.inputText === 'string'
+                || (!rawData.allopack && (rawData.mode === 'teacher' || rawData.mode === 'independent'));
+            const resetActivity = deps.startLearnerWorkspace?.(learnerFile,
+                rawData.studentNickname || rawData.settings?.nickname, rawData.wordSoundsState);
+            if (deps.importedStudentProjectRef) deps.importedStudentProjectRef.current = learnerFile;
+            // Choose once for both removal and restore. The current view can
+            // still be the teacher's when opening a student's saved project.
+            const _restoreStore = _miscStudentStorage(learnerFile);
+            const _mirrorWrite = (k, v) => { try { _restoreStore?.setItem(k, v); } catch (_) {} };
+            const _mirrorClear = k => { try { _restoreStore?.removeItem(k); } catch (_) {} };
             if (rawData.progressLog && Array.isArray(rawData.progressLog)) {
                 setStudentProgressLog(rawData.progressLog);
             }
             if (rawData.studentProgressSummary && typeof rawData.studentProgressSummary === 'object') {
                 try {
                     window.__alloflowStudentProgressSummary = rawData.studentProgressSummary;
-                    try { const st = _miscStudentStorage(); if (st) st.setItem('alloflow_student_progress_summary', JSON.stringify(rawData.studentProgressSummary)); } catch (e) {}
+                    _mirrorWrite('alloflow_student_progress_summary', JSON.stringify(rawData.studentProgressSummary));
                     window.dispatchEvent(new CustomEvent('alloflow-student-progress-summary-restored'));
                 } catch (e) { warnLog && warnLog('Student progress summary restore failed:', _projectDiagnosticErrorSummary(e)); }
             } else {
                 try {
                     window.__alloflowStudentProgressSummary = null;
-                    try { const st = _miscStudentStorage(); if (st) st.removeItem('alloflow_student_progress_summary'); } catch (e) {}
+                    _mirrorClear('alloflow_student_progress_summary');
                     window.dispatchEvent(new CustomEvent('alloflow-student-progress-summary-restored'));
                 } catch (_) {}
             }
@@ -1007,12 +1066,8 @@ const handleLoadProject = (e, deps) => {
                     addToast(t('guided.resume_version_skip') || 'This saved tutorial progress is from a newer version and was not restored.', 'info');
                 }
             }
-            let loadedHistory = [];
             let isStudentSave = false;
-            if (Array.isArray(rawData)) {
-                loadedHistory = rawData;
-            } else if (rawData.history && Array.isArray(rawData.history)) {
-                loadedHistory = rawData.history;
+            if (!Array.isArray(rawData)) {
                 if (rawData.mode === 'student' && deps.preserveMode !== true) {
                     isStudentSave = true;
                 } else if (rawData.mode === 'independent' && deps.preserveMode !== true) {
@@ -1116,7 +1171,13 @@ const handleLoadProject = (e, deps) => {
                     setStudentNickname('');
                     setStudentProjectSettings(prev => ({ ...prev, nickname: '' }));
                 }
-                if (isStudentSave) {
+                if (rawData.mode === 'student') {
+                     // Optional sections of a prior learner's project must not
+                     // survive when an older or shorter file omits them.
+                     if (deps.initialAdventure) {
+                         setAdventureState(deps.initialAdventure);
+                         setHasSavedAdventure(false);
+                     }
                      if (rawData.adventureSnapshot && (rawData.adventureSnapshot.turnCount > 0 || rawData.adventureSnapshot.currentScene || rawData.adventureSnapshot.xp > 0 || rawData.adventureSnapshot.isGameOver)) {
                          const snapshot = rawData.adventureSnapshot;
                          setAdventureState(prev => ({
@@ -1165,27 +1226,23 @@ const handleLoadProject = (e, deps) => {
                      if (rawData.escapeRoomStats && rawData.escapeRoomStats.xpEarned > 0) {
                          addToast(t('escape_room.stats_restored', { xp: rawData.escapeRoomStats.xpEarned }), "info");
                      }
-                     if (rawData.gameCompletions) setGameCompletions(rawData.gameCompletions);
-                     if (rawData.labelChallengeResults) setLabelChallengeResults(rawData.labelChallengeResults);
-                     if (rawData.socraticChatHistory?.messages) setSocraticMessages(rawData.socraticChatHistory.messages);
+                     setGameCompletions(rawData.gameCompletions || {});
+                     setLabelChallengeResults(Array.isArray(rawData.labelChallengeResults) ? rawData.labelChallengeResults : []);
+                     setSocraticMessages(Array.isArray(rawData.socraticChatHistory?.messages) ? rawData.socraticChatHistory.messages : []);
+                     if (typeof setConceptMasteryLocal === 'function') setConceptMasteryLocal({ attempts: rawData.conceptMastery?.attempts || {} });
                      if (rawData.conceptMastery && rawData.conceptMastery.attempts) {
-                         // Student re-loading their own work: restore device-local mastery.
-                         if (typeof setConceptMasteryLocal === 'function') setConceptMasteryLocal({ attempts: rawData.conceptMastery.attempts });
                          // Teacher importing a submitted file: bank it (keyed by the
                          // student's uid when present) so the retention dashboard can
                          // read mastery from files instead of any cloud store.
                          if (typeof bankImportedConceptMastery === 'function') bankImportedConceptMastery(rawData.conceptMastery);
                      }
-                     if (rawData.fluencyAssessments) setFluencyAssessments(rawData.fluencyAssessments);
-                     if (rawData.flashcardEngagement) setFlashcardEngagement(rawData.flashcardEngagement);
-                     if (rawData.timeOnTask) setTimeOnTask(rawData.timeOnTask);
-                     if (rawData.globalPoints !== undefined) setGlobalPoints(rawData.globalPoints);
-                     if (rawData.pointHistory) setPointHistory(rawData.pointHistory);
-                     if (rawData.completedActivities) {
-                          try {
-                              setCompletedActivities(new Map(rawData.completedActivities));
-                          } catch(e) { warnLog("Failed to restore completed activities", _projectDiagnosticErrorSummary(e)); }
-                     }
+                     setFluencyAssessments(Array.isArray(rawData.fluencyAssessments) ? rawData.fluencyAssessments : []);
+                     setFlashcardEngagement(rawData.flashcardEngagement || {});
+                     setTimeOnTask(rawData.timeOnTask || {});
+                     setGlobalPoints(Number(rawData.globalPoints ?? rawData.studentProgressSummary?.overview?.globalPoints) || 0);
+                     setPointHistory(Array.isArray(rawData.pointHistory) ? rawData.pointHistory : []);
+                     const completed = Array.isArray(rawData.completedActivities) ? rawData.completedActivities : [];
+                     setCompletedActivities(new Map(completed.filter(entry => Array.isArray(entry) && entry.length === 2)));
                 }
                 // Word Sounds state restores for BOTH save modes (was inside the
                 // isStudentSave guard, which silently dropped it from teacher-mode
@@ -1197,7 +1254,7 @@ const handleLoadProject = (e, deps) => {
                     if (rawData.wordSoundsState.families) setWordSoundsFamilies(rawData.wordSoundsState.families);
                     if (rawData.wordSoundsState.audioLibrary) setWordSoundsAudioLibrary(rawData.wordSoundsState.audioLibrary);
                     if (rawData.wordSoundsState.badges) setWordSoundsBadges(rawData.wordSoundsState.badges);
-                    if (rawData.wordSoundsState.phonemeMastery) setPhonemeMastery(rawData.wordSoundsState.phonemeMastery);
+                    if (!resetActivity && rawData.wordSoundsState.phonemeMastery) setPhonemeMastery(rawData.wordSoundsState.phonemeMastery);
                     if (rawData.wordSoundsState.dailyProgress) setWordSoundsDailyProgress(rawData.wordSoundsState.dailyProgress);
                     if (rawData.wordSoundsState.confusionPatterns) setWordSoundsConfusionPatterns(rawData.wordSoundsState.confusionPatterns);
                     if (rawData.wordSoundsState.sessionScore !== undefined && typeof deps.setWordSoundsScore === 'function') deps.setWordSoundsScore(rawData.wordSoundsState.sessionScore);
@@ -1235,33 +1292,32 @@ const handleLoadProject = (e, deps) => {
                 ['__alloflowSelToolData', [], 'alloflow-sel-tooldata-restored', !rawData.selToolData],
                 ['__alloflowSelSnapshots', ['alloflow_sel_snapshots'], 'alloflow-sel-snapshots-restored', !Array.isArray(rawData.selSnapshots)],
             ].forEach(([winKey, lsKeys, evName, shouldClear]) => {
-                if (!shouldClear) return;
+                // A student's partial record also replaces any omitted subfields.
+                if (!shouldClear && rawData.mode !== 'student') return;
                 try {
                     window[winKey] = null;
-                    lsKeys.forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} });
-                    if (winKey === '__alloflowSelToolData' && typeof localStorage !== 'undefined' && typeof localStorage.length === 'number') {
+                    lsKeys.forEach(_mirrorClear);
+                    if (winKey === '__alloflowSelToolData' && typeof _restoreStore?.length === 'number') {
                         const dedicatedSelKeys = new Set([
                             'alloflow_sel_streak', 'alloflow_sel_tool_usage', 'alloflow_sel_stations',
                             'alloflow_sel_station_progress', 'alloflow_sel_snapshots'
                         ]);
                         const staleKeys = [];
-                        for (let i = 0; i < localStorage.length; i++) {
-                            const k = localStorage.key(i);
+                        for (let i = 0; i < _restoreStore.length; i++) {
+                            const k = _restoreStore.key(i);
                             if (typeof k === 'string' && !dedicatedSelKeys.has(k)
                                 && /^(?:alloSel[A-Za-z0-9_.:-]{1,80}|alloflow_sel_[a-z0-9_.:-]{1,80}|sel_[a-z0-9_.:-]{1,80})$/.test(k)) {
                                 staleKeys.push(k);
                             }
                         }
-                        staleKeys.forEach((k) => { try { localStorage.removeItem(k); } catch (_) {} });
+                        staleKeys.forEach(_mirrorClear);
                     }
-                    window.dispatchEvent(new CustomEvent(evName));
+                    if (shouldClear) window.dispatchEvent(new CustomEvent(evName));
                 } catch (_) {}
             });
             // SEL Hub engagement (streak, per-tool usage). The hub itself
             // listens for the custom event so a load mid-session refreshes
             // its UI without remount.
-            const _restoreStore = _miscStudentStorage();
-            const _mirrorWrite = (k, v) => { try { if (_restoreStore) _restoreStore.setItem(k, v); } catch (e) {} };
             if (rawData.selEngagement && typeof rawData.selEngagement === 'object') {
                 try {
                     window.__alloflowSelEngagement = rawData.selEngagement;
@@ -1480,44 +1536,39 @@ const handleLoadProject = (e, deps) => {
                     if (Array.isArray(rawData.stickersByResource[k])) _loadedStickersMap[k] = rawData.stickersByResource[k];
                 });
             }
-            const _legacyFlatStickers = Array.isArray(rawData.stickers) ? rawData.stickers : [];
+            // A flat list can belong to a different page than the one reopened.
+            // Only older files without a per-resource map need this fallback.
+            const _legacyFlatStickers = !Object.keys(_loadedStickersMap).length && Array.isArray(rawData.stickers) ? rawData.stickers : [];
             if (deps.stickersMapRef) deps.stickersMapRef.current = Object.assign({}, _loadedStickersMap);
             if (typeof setStickers === 'function') {
                 setStickers(_legacyFlatStickers);
             }
-            if (Array.isArray(loadedHistory)) {
-                const hydrated = hydrateHistory(loadedHistory);
-                const hydratedHistory = typeof normalizeArtifactInstanceIds === 'function'
-                    ? normalizeArtifactInstanceIds(hydrated)
-                    : hydrated;
-                // Restore only after the loaded resource list is known. The
-                // host validates the draft envelope against this exact history,
-                // sanitizes imported HTML, and clears any previous-project draft.
-                if (typeof deps.restoreBuilderDraft === 'function') {
-                    await deps.restoreBuilderDraft(rawData && rawData.builderDraft, hydratedHistory, {
-                        signal: projectLoadOwner.signal,
-                        isCurrent: projectLoadIsCurrent,
-                    });
-                }
-                if (!projectLoadIsCurrent()) return;
+            // Publish the selected resource and the project history together.
+            {
+                const studentProject = rawData?.mode === 'student';
                 if (typeof deps.setSourceTopic === 'function') {
                     const restoredTopic = typeof rawData?.sourceTopic === 'string' && rawData.sourceTopic.trim()
                         ? rawData.sourceTopic.trim()
                         : (typeof rawData?.allopack?.title === 'string' && rawData.allopack.title.trim() ? rawData.allopack.title.trim() : '');
-                    if (restoredTopic) deps.setSourceTopic(restoredTopic.slice(0, 160));
+                    // Submit Work prefers this title to the active resource's title.
+                    if (restoredTopic || replaceProjectSource) deps.setSourceTopic(restoredTopic.slice(0, 160));
                 }
                 const restoredGrade = rawData?.gradeLevel || rawData?.allopack?.gradeLevel || '';
                 if (restoredGrade && typeof deps.setGradeLevel === 'function') deps.setGradeLevel(String(restoredGrade));
                 const restoredLang = rawData?.leveledTextLanguage || rawData?.allopack?.language || '';
                 if (restoredLang && typeof deps.setLeveledTextLanguage === 'function') deps.setLeveledTextLanguage(String(restoredLang));
-                if (typeof rawData?.inputText === 'string' && rawData.inputText && typeof deps.setInputText === 'function') deps.setInputText(rawData.inputText);
+                const input = typeof rawData?.inputText === 'string' ? rawData.inputText : '';
+                if (replaceProjectSource && typeof deps.setInputText === 'function') deps.setInputText(input);
                 if (Array.isArray(rawData?.targetStandards) && rawData.targetStandards.length && typeof deps.setTargetStandards === 'function') deps.setTargetStandards(rawData.targetStandards);
                 if (Array.isArray(rawData?.selectedLanguages) && rawData.selectedLanguages.length && typeof deps.setSelectedLanguages === 'function') deps.setSelectedLanguages(rawData.selectedLanguages);
                 if (rawData?.exportConfig && typeof rawData.exportConfig === 'object' && !Array.isArray(rawData.exportConfig) && typeof deps.setExportConfig === 'function') {
                     deps.setExportConfig((prev) => ({ ...(prev || {}), ...rawData.exportConfig }));
                 }
-                if (rawData?.persistedLessonDNA && typeof rawData.persistedLessonDNA === 'object' && typeof deps.setPersistedLessonDNA === 'function') {
-                    deps.setPersistedLessonDNA(rawData.persistedLessonDNA);
+                const dna = rawData?.persistedLessonDNA;
+                const lessonDNA = dna && typeof dna === 'object' && !Array.isArray(dna) ? dna : null;
+                if (replaceProjectSource) deps.restoreProjectSource?.(lessonDNA);
+                if (!studentProject && lessonDNA && typeof deps.setPersistedLessonDNA === 'function') {
+                    deps.setPersistedLessonDNA(lessonDNA);
                 }
                 setHistory(hydratedHistory);
                 if (isStudentSave) {
@@ -1529,7 +1580,7 @@ const handleLoadProject = (e, deps) => {
 
                     if (!rawData.studentNickname) addToast(t('toasts.loaded_student_view'), "info");
                 } else {
-                     addToast(t('toasts.project_loaded'), "success");
+                     addToast(deps.successMessage || t('toasts.project_loaded'), "success");
                 }
                 if (hydratedHistory.length > 0) {
                     // An AlloPack opens on its directions (the run sheet, goals and quest map),
@@ -1550,7 +1601,7 @@ const handleLoadProject = (e, deps) => {
                         // type/data/id discarded text role, source linkage,
                         // standards context, and complexity evidence immediately
                         // after a successful project load.
-                        const _activeLoadedId = lastItem.id || 'default';
+                        const _activeLoadedId = deps.getArtifactResponseId?.(lastItem) ?? lastItem.id ?? 'default';
                         if (deps.stickersMapRef && deps.stickersMapRef.current) {
                             if (!Array.isArray(deps.stickersMapRef.current[_activeLoadedId]) && _legacyFlatStickers.length) {
                                 deps.stickersMapRef.current[_activeLoadedId] = _legacyFlatStickers;
@@ -1574,9 +1625,6 @@ const handleLoadProject = (e, deps) => {
                     setActiveView('input');
                 }
                 projectLoadSucceeded = true;
-            } else {
-                addToast(t('errors.project_file_invalid') || t('toasts.invalid_project_file') || 'This project file is not valid.', 'error');
-
             }
         } catch (err) {
             if (!projectLoadIsCurrent()) return;
@@ -1787,7 +1835,8 @@ function handleRestoreView(item, options = {}, deps = {}) {
             const _sgDir = (Array.isArray(history) ? history : []).find(h => h && h.type === 'directions' && _alloNormalizeDirectionsData(h.data).softGate);
             if (_sgDir && _softGateNudgedRef && _softGateNudgedRef.current && !_softGateNudgedRef.current.has(item.id)) {
                 const _sgNorm = _alloNormalizeDirectionsData(_sgDir.data);
-                const _sgProg = (directionsProgress && typeof directionsProgress === 'object' && typeof _sgDir.id === 'string' && !_miscIsBlockedKey(_sgDir.id) && Object.prototype.hasOwnProperty.call(directionsProgress, _sgDir.id)) ? directionsProgress[_sgDir.id] : {};
+                const _sgKey = deps.getArtifactResponseId?.(_sgDir) ?? _sgDir.id;
+                const _sgProg = (directionsProgress && typeof directionsProgress === 'object' && typeof _sgKey === 'string' && !_miscIsBlockedKey(_sgKey) && Object.prototype.hasOwnProperty.call(directionsProgress, _sgKey)) ? directionsProgress[_sgKey] : {};
                 const _sgEval = _alloEvaluateObjectives(_sgNorm.objectives, _alloObjectiveSignals, _sgProg || {});
                 const _sgDone = _sgEval.filter(o => o.done).length;
                 if (_sgEval.length && _sgDone < _sgEval.length) {

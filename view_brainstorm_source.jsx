@@ -89,6 +89,13 @@ function projectStudentActivityResource(resource) {
   ['id', 'artifactInstanceId', 'unitId', 'sourceFingerprint', 'title', 'timestamp', 'language', 'gradeLevel', 'sourceTitle', 'sourceId', 'lessonId'].forEach(key => {
     if (typeof resource[key] === 'string' || typeof resource[key] === 'number') result[key] = resource[key];
   });
+  // Reordered copies must rejoin their own work when the student file opens.
+  const instance = resource._artifactInstanceId;
+  if (typeof instance === 'string' && /^artifact-[A-Za-z0-9_-]{8,128}$/.test(instance)) {
+    result._artifactInstanceId = instance;
+    const key = String(result.id ?? '').slice(0, 240) + '::artifact:' + instance;
+    if (resource._learnerResponseId === key) result._learnerResponseId = key;
+  }
   if (resource.config && typeof resource.config === 'object') {
     const config = {};
     ['language', 'grade', 'gradeLevel'].forEach(key => {

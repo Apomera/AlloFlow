@@ -109,7 +109,8 @@ describe('Sprint 20: Fraction Comparison Studio, All-Studios Firm-Up Radar, and 
     w.TextDecoder = TextDecoder;
 
     const ctx = dom.getInternalVMContext();
-    for (const s of ['packets-page.js', 'packets_station_bilingual.js', 'packets_handoff.js', 'packets_teach_studio_core.js', 'packets_fraction_teach_studio.js']) {
+    for (const script of dom.window.document.querySelectorAll('script[src]')) {
+      const s = script.getAttribute('src');
       vm.runInContext(read(s), ctx, { filename: s });
     }
 

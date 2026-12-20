@@ -127,6 +127,8 @@ const TERMINAL_CHECKPOINT_REMEDIATION_FIELDS = Object.freeze([
   'integrityCoverage',
   'integrityWarning',
   'fidelityNotes',
+  'sourceRelationScope',
+  'sourceCountBaseline',
   'candidateRejectionCount',
   'candidateRejections',
   'needsExpertReview',
@@ -3079,6 +3081,8 @@ function createDriver(options) {
         // figureText (2026-11-07): words printed inside described charts and maps, which the figures stand for.
         const contentCoverage=(0,eval)('('+sourceCoverageFn+')')({
           numericReviewRequired: Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n => n?.kind === 'numeric'),
+          relationshipReviewRequired: Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n =>
+            ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete'].includes(n?.kind)),
           sourceText:cur?.sourceText,outputHtml:cur?.accessibleHtml,pages:cur?.groundTruthPages,method:cur?.groundTruthMethod,pageErrors:coverageExtraction.pageErrors,lowConfidencePages:coverageExtraction.lowConfidencePages,pageRange,figureText:Array.isArray(window.__alloFigureText)?window.__alloFigureText:null,furniture:window.__alloPageFurniture&&Array.isArray(window.__alloPageFurniture.removed)?window.__alloPageFurniture.removed.map(x=>x&&x.text):null,corrections:Array.isArray(window.__alloProofreadCorrections)?window.__alloProofreadCorrections.slice(0,500):null});
         let verdict = null;
         let textLayerCaution = null; // set after tagging a scan (scanLayerCaution); read when the verdict is final
@@ -3272,7 +3276,12 @@ function createDriver(options) {
           // caution and the correction list travel too (2026-11-05, trust): the report cannot offer a release without them.
           // removed (2026-11-08): the page numbers and running headers/footers taken out of the text, so "glance at the list" has a
           // list and an edited version finalized later (pdf_finalize_edited_html) can credit exactly them.
-          fidelityNotes: ((cur && cur.fidelityNotes) || []).map((n) => ({ kind: n.kind, msg: (n.msg || n.message || '').slice(0, 400), ...(n.caution === true ? { caution: true } : {}), ...(Array.isArray(n.corrections) ? { corrections: n.corrections.slice(0, 300), correctionCount: n.correctionCount } : {}), ...(n.kind === 'pageFurniture' && Array.isArray(n.removed) ? { removed: n.removed.slice(0, 200).map((x) => ({ kind: String((x && x.kind) || '').slice(0, 20), text: String((x && x.text) || '').slice(0, 300) })) } : {}) })),
+          fidelityNotes: ((cur && cur.fidelityNotes) || []).map((n) => ({ kind: n.kind, msg: (n.msg || n.message || '').slice(0, 400), ...(
+            ['linkDestination', 'tableAssociation'].includes(n.kind) && Array.isArray(n.evidence)
+              ? { count: n.count, evidence: n.evidence.slice(0, 8).map(e => ({
+                  ...Object.fromEntries(['page', 'link', 'table', 'row', 'column'].filter(k => Number.isSafeInteger(e?.[k]) && e[k] > 0).map(k => [k, e[k]])),
+                  reason: ['wrong-target', 'missing-target', 'missing-table', 'missing-column', 'missing-row', 'duplicate-row', 'wrong-header', 'changed-cell'].includes(e?.reason) ? e.reason : 'compare',
+                })) } : {}), ...(n.caution === true ? { caution: true } : {}), ...(Array.isArray(n.corrections) ? { corrections: n.corrections.slice(0, 300), correctionCount: n.correctionCount } : {}), ...(n.kind === 'pageFurniture' && Array.isArray(n.removed) ? { removed: n.removed.slice(0, 200).map((x) => ({ kind: String((x && x.kind) || '').slice(0, 20), text: String((x && x.text) || '').slice(0, 300) })) } : {}) })),
           // (2026-10-28) How to decide each judgment call this run leaves to a person (remediation_decision_guides.js,
           // shipped inside the pipeline module): plain data, so the Node side and MCP clients can show it.
           decisionGuides: (() => {
@@ -5645,6 +5654,16 @@ function createDriver(options) {
           return _applyLookalikes ? _applyLookalikes(t, lookalikeCorrections) : t;
         };
         const coverageSourceText = _applyLookalikes ? _applyLookalikes(_personSource, lookalikeCorrections) : _personSource;
+        // A person can change an href or transpose cells without changing a
+        // single token. Use the freshly extracted PDF, never the prior report.
+        let relationshipNotes;
+        try {
+          const sourceRelationScope = pipeline.captureSourceRelationships(coverageSourceText);
+          relationshipNotes = pipeline.computeStructuralFidelityNotes(coverageSourceText, html, { sourceRelationScope })
+            .filter(n => ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete'].includes(n?.kind));
+        } catch (_) {
+          relationshipNotes = [{ kind: 'sourceCheckIncomplete', msg: 'The source links and table entries could not be verified. Reopen the original and compare this edit before sharing.' }];
+        }
         const basePages = scanned ? scanReading.pages : (Array.isArray(det && det.pages) ? det.pages : null);
         const coveragePages = ((_confirmedEdits.length || _applyLookalikes) && Array.isArray(basePages))
           ? basePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: _forCheck(pg.text) }, typeof pg.rowText === 'string' ? { rowText: _forCheck(pg.rowText) } : {}) : pg))
@@ -5664,6 +5683,7 @@ function createDriver(options) {
         } catch (_) { numericLossValues = []; }
         const contentCoverage = (0, eval)('(' + sourceCoverageFn + ')')({
           numericReviewRequired: numericLossValues.length > 0,
+          relationshipReviewRequired: relationshipNotes.length > 0,
           numericLosses: numericLossValues.slice(0, 25),
           sourceText: coverageSourceText, outputHtml: html, pages: coveragePages, method: scanned ? (scanReading.method || 'ocr') : 'pdf-text-layer',
           pageErrors: [], lowConfidencePages: [], pageRange: null, figureText, furniture,
@@ -5673,6 +5693,7 @@ function createDriver(options) {
         const axeCount = axe && Number.isSafeInteger(axe.totalViolations) ? axe.totalViolations : null;
         const eaCount = equalAccess && Number.isSafeInteger(equalAccess.failViolations) ? equalAccess.failViolations : null;
         const failures = [];
+        for (const note of relationshipNotes) failures.push(note.msg);
         if (!axe) failures.push('axe-core could not run on the edited version');
         else if (axeCount > 0) failures.push('axe-core found ' + axeCount + ' violation(s) in the edited version' + (Array.isArray(axe.violations) && axe.violations.length ? ' (' + axe.violations.slice(0, 5).map((v) => String((v && v.id) || '')).filter(Boolean).join(', ') + ')' : ''));
         if (!equalAccess) failures.push('IBM Equal Access could not run on the edited version');
@@ -5786,7 +5807,7 @@ function createDriver(options) {
             : ('Built from an accessible version that ' + reviewer + ' edited and approved. The AI review was not repeated on the edits; axe-core, IBM Equal Access, word coverage of ' + (scanned ? 'the run\'s reading of the scan' : 'the original') + ' and the PDF checks were.'));
         const cautions = [aiSummaryLine];
         const verdict = { level: review.length ? 'review' : 'caution', review, cautions };
-        const fidelityNotes = [{ kind: 'personEdit', caution: true, msg: cautions[0] }];
+        const fidelityNotes = [{ kind: 'personEdit', caution: true, msg: cautions[0] }, ...relationshipNotes];
         if (lookalikeCorrections.length) {
           const n = lookalikeCorrections.length;
           const pairs = lookalikeCorrections.map((c) => '"' + c.before + '" to "' + c.after + '"');

@@ -400,8 +400,10 @@ function scaffoldBuildPortfolioHtml(opts) {
   let exportedDate = '';
   try { exportedDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { exportedDate = ''; }
 
-  const overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note)
-    ? `<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ${esc(teacherOverride.score || teacherOverride.grade || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p></section>`
+  const overrideGrade = [teacherOverride?.score, teacherOverride?.grade].find(value =>
+    Number.isFinite(value) || (typeof value === 'string' && value.trim()));
+  const overrideHtml = overrideGrade != null || teacherOverride?.note
+    ? `<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ${esc(overrideGrade ?? 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p></section>`
     : '';
   const wbHtml = audit.totalWordBankCount > 0
     ? `<p class="wb"><strong>Word Bank Used (${audit.usedWordBankCount}/${audit.totalWordBankCount}):</strong> ${audit.usedWordBank.length ? audit.usedWordBank.map(w => `<span class="chip">${esc(w)}</span>`).join(' ') : 'None yet'}</p>`
@@ -492,6 +494,7 @@ function SentenceFramesView(props) {
   var DraftFeedbackInterface = props.DraftFeedbackInterface;
   var ErrorBoundary = props.ErrorBoundary;
   const activeFieldRef = React.useRef(null);
+  const draftPanelRef = React.useRef(null);
   const gradingTriggerRef = React.useRef(null);
   const draftOpenerRef = React.useRef(null);
   const scaffoldMountedRef = React.useRef(true);
@@ -549,8 +552,14 @@ function SentenceFramesView(props) {
   })();
   // A Mastery Check draft belongs to the scaffold it was started on.
   const sessionResourceId = gradingSession.resourceId;
-  const ownsSession = prev => !!prev && String(prev.resourceId) === String(sessionResourceId);
-  const isSessionOpen = !!gradingSession.isOpen && textAiUsable && (sessionResourceId == null || String(sessionResourceId) === String(generatedContent?.id));
+  const ownsSession = prev => !!prev && prev.sessionId === gradingSession.sessionId && String(prev.resourceId) === String(sessionResourceId);
+  const isCurrentScaffold = sessionResourceId != null && String(sessionResourceId) === String(generatedContent?.id)
+    && (!gradingSession.instanceId || gradingSession.instanceId === generatedContent?._artifactInstanceId);
+  const isSessionOpen = !!gradingSession.isOpen && textAiUsable && (sessionResourceId == null || isCurrentScaffold);
+  const showDraftFeedback = isSessionOpen && (typeof DraftFeedbackInterface === 'function' || (!!DraftFeedbackInterface && typeof DraftFeedbackInterface === 'object'));
+  const setDraftText = draftText => {
+    if (typeof setGradingSession === 'function') setGradingSession(prev => ownsSession(prev) ? { ...prev, draftText } : prev);
+  };
   const wasSessionOpenRef = React.useRef(isSessionOpen);
   const restoreDraftOpenerFocus = () => {
     const candidate = (draftOpenerRef.current && draftOpenerRef.current.isConnected)
@@ -690,17 +699,12 @@ function SentenceFramesView(props) {
   };
   const handleRemoveScaffoldItem = (idx) => {
     if (!canMutateScaffolds || idx < 0 || idx >= usableItems.length) return;
-    handleScaffoldTextChange('items', usableItems.filter((_, i) => i !== idx));
+    handleScaffoldTextChange('items', usableItems.filter((_, i) => i !== idx), { removedIndex: idx });
     announceScaffold(label('scaffolds.removed_prompt_sr', 'Removed writing prompt.'));
   };
   const handleSwitchScaffoldMode = (nextMode) => {
     if (!canMutateScaffolds || (nextMode !== 'list' && nextMode !== 'paragraph')) return;
     handleScaffoldTextChange('mode', nextMode);
-    if (nextMode === 'paragraph' && typeof scaffoldData?.text !== 'string') {
-      handleScaffoldTextChange('text', '');
-    } else if (nextMode === 'list' && !Array.isArray(scaffoldData?.items)) {
-      handleScaffoldTextChange('items', []);
-    }
     announceScaffold(nextMode === 'paragraph'
       ? label('scaffolds.mode_switched_paragraph_sr', 'Switched to Paragraph Frame mode.')
       : label('scaffolds.mode_switched_list_sr', 'Switched to Sentence Starters mode.'));
@@ -710,24 +714,30 @@ function SentenceFramesView(props) {
     const terms = String(raw || '').split(/[\n,;]+/).map(w => w.trim()).filter(Boolean).slice(0, 40);
     handleScaffoldTextChange('wordBank', terms);
   };
+  const canInsertWord = !isTeacherMode && (!showDraftFeedback ||
+    (typeof setGradingSession === 'function' && ['writing', 'revision'].includes(gradingSession.status)));
   const insertWordBankTerm = (word) => {
-    if (!generatedContent || typeof handleStudentInput !== 'function') return;
+    if (!canInsertWord || !generatedContent) return;
     const resId = generatedContent.id;
     const data = generatedContent.data || {};
     let targetKey = null;
-    const tracked = activeFieldRef.current && activeFieldRef.current.resourceId === resId ? activeFieldRef.current : null;
-    if (tracked && tracked.key != null) {
+    const tracked = activeFieldRef.current;
+    let el = null;
+    if (showDraftFeedback) {
+      el = draftPanelRef.current?.querySelector('[data-help-key="mastery_draft_input"]');
+      if (!el) return;
+    } else if (tracked?.resourceId === resId && tracked?.el?.isConnected) {
       targetKey = tracked.key;
+      el = tracked.el;
     } else if (data.mode === 'list') {
-      const firstIdx = usableItems.findIndex(isUsableItem);
+      const firstIdx = usableItems.findIndex(isVisibleItem);
       if (firstIdx >= 0) targetKey = firstIdx;
     } else {
       const firstBlank = scaffoldParagraphParts(data.text).find(p => p.responseKey);
       if (firstBlank) targetKey = firstBlank.responseKey;
     }
-    if (targetKey == null) return;
-    const currentVal = String(safeRespVal(safeRespBucket(resId), targetKey) || '');
-    const el = tracked && tracked.el && tracked.el.isConnected ? tracked.el : null;
+    if (!showDraftFeedback && (targetKey == null || typeof handleStudentInput !== 'function')) return;
+    const currentVal = showDraftFeedback ? String(gradingSession.draftText || '') : String(safeRespVal(safeRespBucket(resId), targetKey) || '');
     const hasSelection = el && typeof el.selectionStart === 'number' && typeof el.selectionEnd === 'number';
     const start = hasSelection ? Math.max(0, Math.min(currentVal.length, el.selectionStart)) : currentVal.length;
     const end = hasSelection ? Math.max(start, Math.min(currentVal.length, el.selectionEnd)) : start;
@@ -737,7 +747,8 @@ function SentenceFramesView(props) {
     const needsTrailingSpace = after.length > 0 && !/^[\s.,!?;:)\]"'”’/-]/.test(after);
     const inserted = (needsLeadingSpace ? ' ' : '') + word + (needsTrailingSpace ? ' ' : '');
     const nextVal = before + inserted + after;
-    handleStudentInput(resId, targetKey, nextVal);
+    if (showDraftFeedback) setDraftText(nextVal);
+    else handleStudentInput(resId, targetKey, nextVal);
     announceScaffold(label('scaffolds.inserted_word_sr', 'Inserted word: {word}').replace('{word}', word));
     if (el) {
       const caretPos = before.length + (needsLeadingSpace ? 1 : 0) + word.length;
@@ -757,7 +768,7 @@ function SentenceFramesView(props) {
     }
   };
   const assembleStudentDraft = () => {
-    const resKey = generatedContent?.id || 'current';
+    const resKey = generatedContent?.id ?? 'current';
     const respMap = safeRespBucket(resKey);
     if (scaffoldData?.mode === 'paragraph' && typeof scaffoldData?.text === 'string') {
       return serializeScaffoldParagraph(scaffoldData.text, respMap, '_____').trim();
@@ -922,7 +933,7 @@ function SentenceFramesView(props) {
       data: scaffoldData,
       responses: currentRespMap,
       audit: scaffoldDraftAudit,
-      gradingSession: isSessionOpen || gradingSession?.feedback ? gradingSession : null,
+      gradingSession: isCurrentScaffold ? gradingSession : null,
       language: leveledTextLanguage || generatedContent?.config?.language || 'en',
       readingTheme: activeTheme
     });
@@ -958,20 +969,8 @@ function SentenceFramesView(props) {
     });
     return { filled, total, nonEffortCount, words: chunks.join(' ').split(/\s+/).filter(Boolean).length, isParagraph: false };
   })();
-  const studentCombinedLower = Object.values(currentRespMap).filter(v => typeof v === 'string').join(' ').toLowerCase();
-  const isWordBankTermUsed = (word) => {
-    if (!studentCombinedLower || !word) return false;
-    const needle = String(word).trim().toLowerCase();
-    if (!needle) return false;
-    if (/^[a-z0-9\s'-]+$/i.test(needle)) {
-      const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'i').test(studentCombinedLower);
-    }
-    return studentCombinedLower.indexOf(needle) !== -1;
-  };
-  const usedWordBankCount = (!isTeacherMode && !effectiveEditingScaffolds && wordBank.length > 0)
-    ? wordBank.reduce((n, w) => n + (isWordBankTermUsed(w) ? 1 : 0), 0)
-    : 0;
+  const isWordBankTermUsed = word => scaffoldDraftAudit?.usedWordBank.includes(word);
+  const usedWordBankCount = wordBank.filter(isWordBankTermUsed).length;
   const tierCounts = { emerging: 0, expanding: 0, bridging: 0 };
   if (scaffoldData?.mode === 'list') {
     usableItems.forEach((item) => {
@@ -983,6 +982,7 @@ function SentenceFramesView(props) {
   const presentTiers = ['emerging', 'expanding', 'bridging'].filter(k => tierCounts[k] > 0);
   const showTierFilter = scaffoldData?.mode === 'list' && !effectiveEditingScaffolds && !isSessionOpen && presentTiers.length >= 2;
   const effectiveTierFilter = (showTierFilter && presentTiers.includes(activeTierFilter)) ? activeTierFilter : 'all';
+  const isVisibleItem = item => isUsableItem(item) && (effectiveTierFilter === 'all' || tierOf(item) === effectiveTierFilter);
   const checkDraftCrisis = (text) => {
     let clean = String(text || '');
     try { clean = clean.normalize('NFKC'); } catch (_) {}
@@ -1242,22 +1242,22 @@ function SentenceFramesView(props) {
                             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                                 <div className="flex items-center gap-2">
                                     <h4 id={wordBankHeadingId} className="text-xs font-bold text-amber-900 uppercase tracking-wider">{label('scaffolds.word_bank', 'Word bank')}</h4>
-                                    {!isTeacherMode && !effectiveEditingScaffolds && (
+                                    {!isTeacherMode && !showDraftFeedback && (
                                         <span data-scaffold-word-bank-count className={`text-xs font-bold px-2 py-0.5 rounded-full border ${usedWordBankCount === wordBank.length ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-white text-amber-900 border-amber-300'}`}>
                                             {label('scaffolds.word_bank_used_count', '{used}/{total} used').replace('{used}', String(usedWordBankCount)).replace('{total}', String(wordBank.length))}
                                         </span>
                                     )}
                                 </div>
-                                {!isTeacherMode && !effectiveEditingScaffolds && (
+                                {canInsertWord && (
                                     <span className="text-xs font-medium text-amber-800">{label('scaffolds.word_bank_hint', 'Click a word to insert it into your active response box')}</span>
                                 )}
                             </div>
                             <ul className="flex flex-wrap gap-2">
                                 {wordBank.map((word, i) => {
-                                    const used = !isTeacherMode && !effectiveEditingScaffolds && isWordBankTermUsed(word);
+                                    const used = !showDraftFeedback && isWordBankTermUsed(word);
                                     return (
                                     <li key={i}>
-                                        {(!isTeacherMode && !effectiveEditingScaffolds) ? (
+                                        {canInsertWord ? (
                                             <button
                                                 type="button"
                                                 dir="auto"
@@ -1303,14 +1303,14 @@ function SentenceFramesView(props) {
                             )}
                         </div>
                     )}
-                    {isSessionOpen && (typeof DraftFeedbackInterface === 'function' || (!!DraftFeedbackInterface && typeof DraftFeedbackInterface === 'object')) ? (() => {
+                    {showDraftFeedback ? (() => {
                         const effectiveDraftStatus = gradingSession.status === 'supported_criteria_met' ? 'mastery' : gradingSession.status;
                         const effectiveDraftScore = (gradingSession.feedback && typeof gradingSession.feedback.rawScore === 'number' && Number.isFinite(gradingSession.feedback.rawScore))
                             ? gradingSession.feedback.rawScore
                             : (typeof gradingSession.finalScore === 'number' && Number.isFinite(gradingSession.finalScore) ? gradingSession.finalScore : null);
                         const unmetCriteria = Array.isArray(gradingSession.feedback?.criteriaCheck?.unmetCriteria) ? gradingSession.feedback.criteriaCheck.unmetCriteria : [];
                         const feedbackNode = (
-                        <div data-scaffolds-draft-feedback-wrap="true" className="space-y-3">
+                        <div ref={draftPanelRef} data-scaffolds-draft-feedback-wrap="true" className="space-y-3">
                         <div data-scaffolds-supported-draft-note="true" role="note" className="rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-2 text-xs text-indigo-950">
                             <strong>{label('scaffolds.supported_draft_label', 'Supported-draft progress:')}</strong>{' '}
                             {label('scaffolds.supported_draft_disclaimer', 'Feedback reflects your draft written with frames and starters. Meeting draft criteria shows strong supported progress and does not by itself establish independent mastery.')}
@@ -1323,7 +1323,7 @@ function SentenceFramesView(props) {
                         <DraftFeedbackInterface
                             status={effectiveDraftStatus}
                             draftText={gradingSession.draftText}
-                            setDraftText={(val) => { if (typeof setGradingSession === 'function') setGradingSession(prev => ownsSession(prev) ? { ...prev, draftText: val } : prev); }}
+                            setDraftText={setDraftText}
                             previousDraft={gradingSession.previousDraft}
                             gradingDetails={gradingSession.feedback}
                             draftCount={gradingSession.draftCount}
@@ -1363,7 +1363,7 @@ function SentenceFramesView(props) {
                                  </div>
                              )}
                              {usableItems.map((item, idx) => {
-                                 if (!(isUsableItem(item) && (effectiveTierFilter === 'all' || tierOf(item) === effectiveTierFilter))) return null;
+                                 if (!isVisibleItem(item)) return null;
                                  const frameGroupKey = 'frame:' + idx;
                                  const isFrameActive = Boolean(sfAudio && sfAudio.isPlaying && sfAudio.activeGroupKey === frameGroupKey);
                                  const frameStartIdx = sfKaraokeModel.firstIndexByGroup[frameGroupKey];

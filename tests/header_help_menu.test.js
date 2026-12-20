@@ -108,6 +108,28 @@ describe('teacher Help menu, compact header', () => {
     expect(document.activeElement).toBe(helpButton());
   });
 
+  it('keeps a large Help menu on screen after the toolbar wraps and can scroll in landscape', () => {
+    mount(TEACHER);
+    act(() => helpButton().click());
+    const panel = menu();
+    const anchor = panel.parentElement;
+    // jsdom has no layout. Model a 17.5rem menu at 24px next to a wrapped trigger.
+    let x = 30;
+    const y = window.innerHeight - 135;
+    anchor.getBoundingClientRect = () => ({ left: x, right: x + 89, top: y, bottom: y + 44, height: 44 });
+    panel.getBoundingClientRect = () => ({ width: 420 });
+    act(() => window.dispatchEvent(new Event('resize')));
+    expect(x + parseFloat(panel.style.left)).toBeGreaterThanOrEqual(0);
+    expect(panel.style.overflowY).toBe('auto');
+    expect(y + parseFloat(panel.style.top) + parseFloat(panel.style.maxHeight)).toBeLessThan(window.innerHeight);
+
+    x = window.innerWidth - 100;
+    anchor.style.direction = 'rtl';
+    act(() => window.dispatchEvent(new Event('resize')));
+    expect(x + parseFloat(panel.style.left) + 420).toBeLessThanOrEqual(window.innerWidth);
+    expect(document.activeElement).toBe(panel.querySelector('button'));
+  });
+
   it('a click elsewhere closes the menu', () => {
     mount(TEACHER);
     act(() => helpButton().click());
@@ -159,6 +181,16 @@ describe('students', () => {
     expect(handleToggleIsHelpMode).toHaveBeenCalledTimes(1);
     expect(menu()).toBeNull();
   });
+
+  it('uses a concise visible Help label in the expanded mobile header while preserving the full aria-label', () => {
+    mount(STUDENT, { isHelpMode: false }, false);
+    expect(helpButton().querySelector('.allo-expanded-help-label').textContent).toBe('Help');
+    expect(helpButton().getAttribute('aria-label')).toBe('help_mode.activate');
+    act(() => root.unmount()); host.remove(); root = null;
+    mount(STUDENT, { isHelpMode: true }, false);
+    expect(helpButton().querySelector('.allo-expanded-help-label').textContent).toBe('Help');
+    expect(helpButton().getAttribute('aria-label')).toBe('help_mode.deactivate');
+  });
 });
 
 describe('expanded header', () => {
@@ -183,5 +215,100 @@ describe('expanded header', () => {
     act(() => helpButton().click());
     expect(menu().querySelector('[data-help-menu-bot]')).toBeNull();
     expect(menu().querySelectorAll('button')).toHaveLength(3);
+  });
+
+  it('supports RTL arrow, Home, and End navigation across More sections', () => {
+    mount(TEACHER, {}, false);
+    const nav = host.querySelector('.allo-more-nav');
+    const shell = host.querySelector('.allo-expanded-shell');
+    const btn = (id) => nav.querySelector(`[data-more-section="${id}"]`);
+    nav.style.direction = 'rtl';
+    expect(shell.getAttribute('data-more-current')).toBe('tools');
+    act(() => {
+      btn('tools').focus();
+      btn('tools').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    });
+    expect(shell.getAttribute('data-more-current')).toBe('reading');
+    expect(document.activeElement).toBe(btn('reading'));
+    act(() => {
+      btn('reading').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    });
+    expect(shell.getAttribute('data-more-current')).toBe('tools');
+    expect(document.activeElement).toBe(btn('tools'));
+    act(() => {
+      btn('tools').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    });
+    expect(shell.getAttribute('data-more-current')).toBe('setup');
+    expect(document.activeElement).toBe(btn('setup'));
+    act(() => {
+      btn('setup').dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    });
+    expect(shell.getAttribute('data-more-current')).toBe('tools');
+    expect(document.activeElement).toBe(btn('tools'));
+    // Two-row 2x2 grid: ArrowDown moves by 2 columns.
+    Object.defineProperty(btn('tools'), 'offsetTop', { value: 0, configurable: true });
+    Object.defineProperty(btn('reading'), 'offsetTop', { value: 0, configurable: true });
+    Object.defineProperty(btn('language'), 'offsetTop', { value: 48, configurable: true });
+    Object.defineProperty(btn('setup'), 'offsetTop', { value: 48, configurable: true });
+    act(() => {
+      btn('tools').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    });
+    expect(shell.getAttribute('data-more-current')).toBe('language');
+    expect(document.activeElement).toBe(btn('language'));
+  });
+
+  it('reveals every group simultaneously during the tour without losing the active tab choice', () => {
+    mount(TEACHER, { tourRevealHeader: true }, false);
+    const shell = host.querySelector('.allo-expanded-shell');
+    expect(shell.getAttribute('data-more-current')).toBe('all');
+    expect(host.querySelector('.allo-more-nav')).toBeNull();
+    for (const pane of ['tools', 'reading', 'language', 'setup']) {
+      expect(host.querySelector(`[data-more-pane="${pane}"]`), `missing pane ${pane}`).not.toBeNull();
+    }
+  });
+
+  it('moves focus to the collapse toggle when More navigation hides on resize and switches pane on focus capture', () => {
+    mount(TEACHER, {}, false);
+    const nav = host.querySelector('.allo-more-nav');
+    const shell = host.querySelector('.allo-expanded-shell');
+    const setupBtn = nav.querySelector('[data-more-section="setup"]');
+    const collapseBtn = host.querySelector('[data-help-key="header_settings_toggle"]');
+    setupBtn.focus();
+    nav.checkVisibility = () => false;
+    act(() => {
+      setupBtn.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+    });
+    expect(document.activeElement).toBe(collapseBtn);
+    act(() => {
+      host.querySelector('[data-help-key="header_settings_theme"]').focus();
+    });
+    expect(shell.getAttribute('data-more-current')).toBe('reading');
+  });
+
+  it('keeps a tall Documents panel inside a short landscape viewport with a scrollable list', () => {
+    const prevW = window.innerWidth, prevH = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { value: 568, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 320, configurable: true });
+    try {
+      mount(TEACHER, { showExportMenu: true }, false);
+      const dialog = document.querySelector('[aria-labelledby="header-documents-dialog-title"]');
+      expect(dialog).not.toBeNull();
+      expect(dialog.className).toContain('allo-header-sheet');
+      const scrollBody = dialog.querySelector('.allo-sheet-scroll');
+      expect(scrollBody).not.toBeNull();
+      expect(scrollBody.className).toContain('allo-sheet-list');
+      const closeBtn = dialog.querySelector('[aria-label="common.close"]');
+      expect(closeBtn).not.toBeNull();
+      expect(scrollBody.contains(closeBtn)).toBe(false);
+      Object.defineProperty(dialog, 'offsetWidth', { value: 384, configurable: true });
+      Object.defineProperty(dialog, 'scrollHeight', { value: 640, configurable: true });
+      act(() => window.dispatchEvent(new Event('resize')));
+      expect(parseFloat(dialog.style.maxHeight)).toBeLessThanOrEqual(296);
+      expect(dialog.style.overflowY).toBe('auto');
+      expect(dialog.style.translate).toBe('0 -50%');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: prevW, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: prevH, configurable: true });
+    }
   });
 });

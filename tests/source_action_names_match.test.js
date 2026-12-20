@@ -35,7 +35,8 @@ describe('the five source actions share one name everywhere', () => {
     expect(cards).toContain("label: t('input.reading_catalog') || 'Reading catalog'");
     expect(cards).toContain("label: t('input.actions.write_with_ai') || 'Write with AI'");
     // The big button names its action; the panel title above it already says Source Material.
-    expect(cards).toContain("{t('sidebar.source_paste_or_type') || 'Paste or type your own text'}\n          </button>");
+    const paste = cards.match(/<button\s+type="button"\s+data-help-key="empty_workspace_paste_text"[\s\S]*?<\/button>/);
+    expect(paste?.[0]).toMatch(/\{t\('sidebar\.source_paste_or_type'\) \|\| 'Paste or type your own text'\}\s*<\/button>/);
     for (const old of ["'Find a resource online'", "'Generate from a topic'", "'Open reading catalog'"]) {
       expect(cards, old).not.toContain(`|| ${old},`);
       expect(anti, old).not.toContain(`|| ${old},`);

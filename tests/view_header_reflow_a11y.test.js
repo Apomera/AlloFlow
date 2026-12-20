@@ -52,7 +52,7 @@ describe('header narrow-viewport reflow', () => {
     const langBlock = source.indexOf('data-help-key="header_language"');
     const cluster = source.indexOf('data-header-utility-cluster="teacher"');
     const navRow = source.indexOf('<div className="flex flex-wrap items-center justify-end gap-2">', cluster);
-    const aiButton = source.indexOf('data-help-key="header_ai_backend"');
+    const aiButton = source.indexOf('data-help-key="header_ai_backend"', cluster);
     expect(langBlock).toBeGreaterThan(0);
     expect(cluster).toBeGreaterThan(langBlock);
     expect(navRow).toBeGreaterThan(cluster);

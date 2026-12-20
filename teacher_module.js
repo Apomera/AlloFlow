@@ -6547,84 +6547,101 @@ const _tdSurveyConstructScore = (row, constructKey) => {
   }
   return null;
 };
+const _tdHasMeasure = (value) => Number.isFinite(value) || typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value));
+const _tdSessionCount = (student) => {
+  const value = student?.sessionCounter;
+  return _tdHasMeasure(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+};
+const _tdSessionStats = (students) => {
+  const counts = students.map(_tdSessionCount).filter((value) => value !== null);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  return { total: counts.length ? total : null, average: counts.length ? (total / counts.length).toFixed(1) : "N/A" };
+};
+const _tdProbeAccuracy = (probe) => {
+  if (probe?.invalid || !_tdHasMeasure(probe?.accuracy)) return null;
+  const value = Number(probe.accuracy);
+  if (value < 0 || value > 100) return null;
+  if (value > 0 && value < 1) return value * 100;
+  if (value === 1 && Number(probe.total) > 0 && Number(probe.correct) === Number(probe.total)) return 100;
+  return value;
+};
+const _tdProbeDate = (probe) => {
+  for (const value of [probe?.timestamp, probe?.date]) {
+    if (!Number.isFinite(value) && !(typeof value === "string" && value.trim())) continue;
+    const day = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const date = new Date(day ? value + "T00:00:00" : value);
+    if (Number.isFinite(date.getTime())) return date;
+  }
+  return null;
+};
+const _tdQuizCompleted = (quiz, responses) => {
+  const work = responses?.[quiz.id];
+  if (!work) return false;
+  const grader = typeof window !== "undefined" && window.AlloModules?.QuizLiveAggregators;
+  if (grader?.savedQuizAttempt) {
+    const attempt = grader.savedQuizAttempt(quiz.data, work);
+    return attempt.aligned && attempt.hasWork && (!attempt.snapshot || attempt.submitted);
+  }
+  const snapshot = work.assessmentSubmitted;
+  if (!snapshot && work.assessmentDraft) return false;
+  if (Array.isArray(snapshot?.items)) return snapshot.items.some((item) => item?.answered || item?.hasResponse);
+  return Array.isArray(quiz.data?.questions) && quiz.data.questions.some((_, i) => work[i] != null && String(work[i]).trim());
+};
 const _tdEvaluateQuizForStudent = (quiz, responses) => {
   const questions = Array.isArray(quiz?.data?.questions) ? quiz.data.questions : [];
-  if (!questions.length) return { total: 0, correct: 0, scorePct: null, missedQuestions: [] };
-  const quizResp = responses && responses[quiz.id] || null;
-  const snapshot = quizResp && typeof quizResp === "object" && !Array.isArray(quizResp) ? quizResp.assessmentSubmitted || quizResp.assessmentDraft || null : null;
-  const snapshotItems = snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
-  const grader = typeof window !== "undefined" && window.AlloModules && window.AlloModules.QuizLiveAggregators;
-  const normText = (v) => String(v == null ? "" : v).trim().toLowerCase();
-  const resolveOptIdx = (opts, cand) => {
-    if (!Array.isArray(opts) || !opts.length || cand === void 0 || cand === null) return -1;
-    if (typeof cand === "number" && Number.isInteger(cand)) return cand >= 0 && cand < opts.length ? cand : -1;
-    const s = String(cand).trim();
-    if (!s) return -1;
-    const low = normText(s);
-    const byText = opts.findIndex((o) => normText(o && typeof o === "object" ? o.text || o.label || o.value : o) === low);
-    if (byText >= 0) return byText;
-    if (/^[A-Za-z]$/.test(s)) {
-      const li = s.toUpperCase().charCodeAt(0) - 65;
-      if (li >= 0 && li < opts.length) return li;
+  const work = responses?.[quiz?.id];
+  const empty = { total: 0, correct: 0, scorePct: null, missedQuestions: [] };
+  if (!questions.length || !work || quiz.data.answerKeysWithheld) return empty;
+  const grader = typeof window !== "undefined" && window.AlloModules?.QuizLiveAggregators;
+  if (grader?.evaluateSavedQuiz) {
+    const row = grader.evaluateSavedQuiz(quiz.data, work);
+    if (!row.totalPossible) return empty;
+    return {
+      total: row.totalPossible,
+      correct: row.totalCorrect,
+      scorePct: 100 * row.totalEarned / row.totalPossible,
+      missedQuestions: row.byQuestion.filter((cell) => cell?.maxPoints > 0 && cell.status !== "correct" && cell.questionText).map((cell) => cell.questionText)
+    };
+  }
+  const snapshot = work.assessmentSubmitted || work.assessmentDraft;
+  if (snapshot && (!Array.isArray(snapshot.items) || snapshot.items.length !== questions.length || snapshot.items.some((entry) => entry?.questionSignature) || quiz.data.scoringPolicy)) return empty;
+  const norm = (value) => String(value ?? "").trim().toLowerCase();
+  const index = (options, value) => {
+    if (typeof value !== "number") {
+      const match = options.findIndex((opt) => norm(opt?.text ?? opt?.label ?? opt?.value ?? opt) === norm(value));
+      if (match >= 0) return match;
     }
-    if (/^\d+$/.test(s)) {
-      const ni = Number(s);
-      if (ni >= 0 && ni < opts.length) return ni;
-    }
-    return -1;
+    const n = /^[a-z]$/.test(norm(value)) ? norm(value).charCodeAt(0) - 97 : /^\d+$/.test(norm(value)) ? Number(value) : -1;
+    return Number.isInteger(n) && n < options.length ? n : -1;
   };
-  let correct = 0;
+  let correct = 0, total = 0;
   const missedQuestions = [];
-  questions.forEach((q, qIdx) => {
-    if (!q) return;
-    let isCorrect = false;
-    const snapRow = snapshotItems ? snapshotItems.find((it) => it && Number(it.questionIndex) === qIdx) || snapshotItems[qIdx] : null;
-    if (snapRow && snapRow.answered) {
-      if (grader && typeof grader.evaluateAssessmentItem === "function") {
-        try {
-          const ev = grader.evaluateAssessmentItem(q, snapRow.answer, quiz.data?.scoringPolicy);
-          if (ev && ev.scorable) {
-            isCorrect = ev.verdict === "correct" || typeof ev.score === "number" && typeof ev.maxScore === "number" && ev.maxScore > 0 && ev.score >= ev.maxScore;
-          }
-        } catch (_) {
-        }
-      }
-      if (!isCorrect && snapRow.answer !== void 0 && snapRow.answer !== null) {
-        const a = snapRow.answer;
-        const opts = Array.isArray(q.options) ? q.options : [];
-        if (q.type === "multi-select" || Array.isArray(a.selectedIndices)) {
-          const expectedRaw = Array.isArray(q.correctIndices) ? q.correctIndices : Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
-          const expected = expectedRaw.map((c) => resolveOptIdx(opts, c)).filter((n) => n >= 0).sort((x, y) => x - y);
-          const chosen = (Array.isArray(a.selectedIndices) ? a.selectedIndices : []).map(Number).filter((n) => Number.isInteger(n) && n >= 0).sort((x, y) => x - y);
-          isCorrect = expected.length > 0 && expected.length === chosen.length && expected.every((v, i) => v === chosen[i]);
-        } else if (a.optionIndex !== void 0 || a.optionText !== void 0) {
-          const keyCand = q.correctIndex !== void 0 && q.correctIndex !== null ? q.correctIndex : q.correct !== void 0 && q.correct !== null ? q.correct : q.correctAnswer;
-          const expectedIdx = resolveOptIdx(opts, keyCand);
-          const chosenIdx = typeof a.optionIndex === "number" ? a.optionIndex : resolveOptIdx(opts, a.optionText);
-          if (expectedIdx >= 0 && chosenIdx >= 0) isCorrect = expectedIdx === chosenIdx;
-          else if (a.optionText && q.correctAnswer != null) isCorrect = normText(a.optionText) === normText(q.correctAnswer);
-        } else if (a.text !== void 0 || a.value !== void 0) {
-          const studentVal = normText(a.text !== void 0 ? a.text : a.value);
-          const accepted = [q.expectedFill, q.correctAnswer, q.answer, q.correctValue].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : []).filter((v) => v !== void 0 && v !== null && String(v).trim() !== "").map(normText);
-          isCorrect = Boolean(studentVal) && accepted.includes(studentVal);
-        }
-      }
-    } else if (quizResp && quizResp[qIdx] !== void 0 && quizResp[qIdx] !== null) {
-      const legacyResp = quizResp[qIdx];
-      const opts = Array.isArray(q.options) ? q.options : [];
-      const keyCand = q.correctIndex !== void 0 && q.correctIndex !== null ? q.correctIndex : q.correct !== void 0 && q.correct !== null ? q.correct : q.correctAnswer;
-      const expectedIdx = resolveOptIdx(opts, keyCand);
-      const chosenIdx = resolveOptIdx(opts, legacyResp);
-      if (expectedIdx >= 0 && chosenIdx >= 0) {
-        isCorrect = expectedIdx === chosenIdx;
-      } else {
-        isCorrect = normText(legacyResp) === normText(q.correctAnswer != null ? q.correctAnswer : q.answer);
-      }
-    }
-    if (isCorrect) correct += 1;
+  questions.forEach((q, i) => {
+    if (!q || q.requireReasoning || q.answerKeyDisputed) return;
+    const row = snapshot?.items.find((it) => it?.questionIndex === i || it?.number === i + 1) || snapshot?.items[i];
+    const a = snapshot ? row?.answer : work[i];
+    if (a == null || a.idk || !norm(a) || row?.answered === false) return;
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const key = q.correctAnswer ?? q.correctIndex ?? q.correct ?? q.answer;
+    let isCorrect;
+    if (q.type === "multi-select") {
+      const expected = (q.correctIndices || q.correctAnswers || []).map((v) => index(opts, v));
+      if (!expected.length || expected.includes(-1) || !Array.isArray(a.selectedIndices)) return;
+      isCorrect = a.selectedIndices.length === expected.length && expected.every((n) => a.selectedIndices.includes(n));
+    } else if (q.type === "fill-blank" || !q.type && !opts.length) {
+      const accepted = [q.expectedFill ?? key, ...q.acceptableAlternatives || []].map(norm).filter(Boolean);
+      if (!accepted.length) return;
+      isCorrect = accepted.includes(norm(a.text ?? a.value ?? a));
+    } else if (!q.type || q.type === "mcq") {
+      const expected = index(opts, key);
+      if (key == null || expected < 0) return;
+      isCorrect = index(opts, a.optionIdx ?? a.optionIndex ?? a.optionText ?? a) === expected;
+    } else return;
+    total++;
+    if (isCorrect) correct++;
     else if (q.question) missedQuestions.push(q.question);
   });
-  return { total: questions.length, correct, scorePct: correct / questions.length * 100, missedQuestions };
+  return { total, correct, scorePct: total ? correct / total * 100 : null, missedQuestions };
 };
 const _tdGetAdventureRubricApi = () => {
   try {
@@ -7207,7 +7224,7 @@ const calculateAnalyticsMetrics = (dashboardData) => {
   let studentsWithAtLeastOneQuiz = 0;
   let totalAdventureLevels = 0;
   let studentsWithAdventureData = 0;
-  const missedQuestionsFrequency = {};
+  const missedQuestionsFrequency = /* @__PURE__ */ Object.create(null);
   dashboardData.forEach((student) => {
     const history = student.history || [];
     const responses = student.responses || {};
@@ -7223,7 +7240,7 @@ const calculateAnalyticsMetrics = (dashboardData) => {
     }
     const quizItems = history.filter((h) => h.type === "quiz");
     if (quizItems.length > 0) {
-      studentHasQuiz = true;
+      studentHasQuiz = quizItems.some((quiz) => _tdQuizCompleted(quiz, responses));
       quizItems.forEach((quiz) => {
         const evaluated = _tdEvaluateQuizForStudent(quiz, responses);
         if (evaluated.total === 0) return;
@@ -7245,6 +7262,7 @@ const calculateAnalyticsMetrics = (dashboardData) => {
   const misconceptions = Object.entries(missedQuestionsFrequency).map(([question, count]) => ({ question, count })).sort((a, b) => b.count - a.count).slice(0, 5);
   return {
     averageScore: Number(averageScore.toFixed(1)),
+    scoredQuizCount: totalQuizzesCount,
     quizCompletionRate: Number(quizCompletionRate.toFixed(1)),
     avgAdventureLevel: Number(avgAdventureLevel.toFixed(1)),
     misconceptions
@@ -7758,15 +7776,20 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
   if (signals.noteTaking.length === 0 && signals.sentenceFrames.length === 0 && signals.conceptSort.length === 0 && (signals.adventureWriting || []).length === 0) return null;
   return /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-400", "data-help-key": "dashboard_cross_tool_misconceptions" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-bold text-slate-800 mb-1 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 20, className: "text-orange-500" }), t("dashboard.cross_misconceptions.title") || "Cross-Tool Pattern Detection"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 mb-4 italic" }, t("dashboard.cross_misconceptions.subtitle") || "Structural gaps in student work across non-quiz tools. Each pattern is a class-wide instructional opportunity."), signals.noteTaking.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-violet-700 uppercase tracking-wider mb-2" }, "\u{1F4D3} ", t("dashboard.cross_misconceptions.notebook_label") || "Note-taking field gaps"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.noteTaking.slice(0, 6).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "bg-orange-50 border-l-4 border-orange-400 rounded-r-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-orange-900" }, s.template, ": ", s.fieldLabel), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-orange-700 bg-white border border-orange-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.missingPct, _alloW2DT("teacher.ui.missing", "% missing"))), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, s.missingCount, " ", _alloW2DT("teacher.ui.of", "of"), " ", s.totalCount, " ", _alloW2DT("teacher.ui.entries_across_the_class_have_this", "entries across the class have this field empty.")))))), signals.sentenceFrames.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mb-4" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2" }, "\u270D\uFE0F ", t("dashboard.cross_misconceptions.frames_label") || "Sentence-frame response gaps"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.sentenceFrames.slice(0, 5).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "bg-indigo-50 border-l-4 border-indigo-400 rounded-r-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-indigo-900 truncate" }, s.generationTitle), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-700 bg-white border border-indigo-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.missingPct, _alloW2DT("teacher.ui.blank", "% blank"))), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, s.frameCount, " ", _alloW2DT("teacher.ui.frame", "frame"), s.frameCount === 1 ? "" : "s", " \xB7 ", s.studentsAttempted, " ", _alloW2DT("teacher.ui.student", "student"), s.studentsAttempted === 1 ? "" : "s", " ", _alloW2DT("teacher.ui.attempted_2", "attempted")))))), signals.conceptSort.length > 0 && /* @__PURE__ */ React.createElement("div", { className: (signals.adventureWriting || []).length > 0 ? "mb-4" : "" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-rose-700 uppercase tracking-wider mb-2" }, "\u{1F0CF} ", t("dashboard.cross_misconceptions.concept_sort_label") || "Concept Sort misplacement patterns"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.conceptSort.slice(0, 6).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "bg-rose-50 border-l-4 border-rose-400 rounded-r-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-rose-900 truncate" }, '"', s.itemText, _alloW2DT("teacher.ui.placed_in", '" \u2192 placed in "'), s.placedLabel, '"'), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-rose-700 bg-white border border-rose-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.count, "\xD7 (", s.missPct, "%)")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1" }, _alloW2DT("teacher.ui.correct_category", "Correct category:"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, '"', s.correctLabel, '"'), _alloW2DT("teacher.ui.likely_conflation_between_these_two_concepts", ". Likely conflation between these two concepts.")))))), (signals.adventureWriting || []).length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-purple-700 uppercase tracking-wider mb-2" }, "\u{1F5FA}\uFE0F Adventure Writing Misconceptions"), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, signals.adventureWriting.slice(0, 6).map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "bg-purple-50 border-l-4 border-purple-400 rounded-r-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-baseline gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-purple-900" }, s.text), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-purple-700 bg-white border border-purple-300 px-2 py-0.5 rounded whitespace-nowrap" }, s.count, "/", s.totalStudents, " students (", s.pct, "%)")))))));
 });
-const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAdd, onDelete, t }) => {
-  const [draft, setDraft] = React.useState("");
-  const [expanded, setExpanded] = React.useState(false);
+const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAdd, onDelete, t, drafts, draftId }) => {
+  const [draft, setDraft] = React.useState(() => drafts.current.get(draftId) || "");
+  const [expanded, setExpanded] = React.useState(Boolean(draft));
+  const edit = (text) => {
+    if (text) drafts.current.set(draftId, text);
+    else drafts.current.delete(draftId);
+    setDraft(text);
+  };
   const list = comments || [];
   const handleSubmit = (e) => {
     if (e) e.preventDefault();
     if (!draft.trim()) return;
     onAdd(studentId, resourceId, draft);
-    setDraft("");
+    edit("");
   };
   if (list.length === 0 && !expanded) {
     return /* @__PURE__ */ React.createElement(
@@ -7796,10 +7819,10 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
     "textarea",
     {
       value: draft,
-      onChange: (e) => setDraft(e.target.value),
+      onChange: (e) => edit(e.target.value),
       onKeyDown: (e) => {
         if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
-        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") handleSubmit();
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") handleSubmit(e);
       },
       placeholder: t("dashboard.comments.placeholder") || "Note to yourself about this resource (Cmd/Ctrl+Enter to save)",
       className: "flex-1 text-sm bg-white border border-slate-300 rounded-md p-2 outline-none focus:ring-2 focus:ring-amber-300 resize-y min-h-[60px]",
@@ -7818,12 +7841,18 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
     "button",
     {
       type: "button",
-      onClick: () => setExpanded(false),
+      onClick: () => {
+        edit("");
+        setExpanded(false);
+      },
       className: "px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-700"
     },
     t("common.cancel") || "Cancel"
   ))));
 });
+function normalizeTeacherOverride(value) {
+  return Number.isFinite(value?.score) ? { ...value, score: String(value.score) } : value;
+}
 function useTeacherGradeText() {
   const language = useContext(LanguageContext);
   const translate = language?.t || _alloW2DTFn || window.__alloT;
@@ -8470,7 +8499,9 @@ const _tdResolveMathResourceRecords = (item, studentResponses, mathCheckResults,
   return { ans: mergedAns, checks: rawChecks, hints: rawHints };
 };
 const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHintData, mathAnswers) => {
-  const problems = Array.isArray(item?.data?.problems) ? item.data.problems.filter(Boolean) : Array.isArray(item?.data) ? item.data.filter(Boolean) : [];
+  const data = item?.data;
+  const raw = Array.isArray(data?.problems) ? data.problems : Array.isArray(data) ? data : data?.problem != null || data?.question != null ? [{ question: data.problem ?? data.question, answer: data.answer, taskType: data.taskType, steps: data.steps }] : [];
+  const problems = raw.filter((p) => p && typeof p === "object" && !Array.isArray(p));
   const { ans, checks, hints } = _tdResolveMathResourceRecords(item, studentResponses, mathCheckResults, mathHintData, mathAnswers);
   try {
     const h = typeof window !== "undefined" && window.AlloModules?.MathView?.helpers;
@@ -8479,8 +8510,9 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
       if (delegated && Array.isArray(delegated.rows)) {
         let formMismatchCount2 = 0;
         let nonEffortCount2 = 0;
+        const delegatedKeys = new Set(delegated.rows.map((r) => String(r.key)));
         delegated.rows = delegated.rows.map((r) => {
-          const cr = Object.prototype.hasOwnProperty.call(checks, r.key) ? checks[r.key] : Object.prototype.hasOwnProperty.call(checks, r.index) ? checks[r.index] : null;
+          const cr = Object.prototype.hasOwnProperty.call(checks, r.key) ? checks[r.key] : !delegatedKeys.has(String(r.index)) && Object.prototype.hasOwnProperty.call(checks, r.index) ? checks[r.index] : null;
           const capsApplied = Array.isArray(r.capsApplied) ? r.capsApplied : Array.isArray(cr && cr.capsApplied) ? cr.capsApplied : [];
           const nonEffort = r.nonEffort === true || !!(cr && cr.nonEffort === true) || capsApplied.includes("non_effort_fast_path");
           if (capsApplied.includes("form_mismatch_cap")) formMismatchCount2 += 1;
@@ -8503,12 +8535,21 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
   let solutionsViewedCount = 0;
   let formMismatchCount = 0;
   let nonEffortCount = 0;
+  const usedKeys = /* @__PURE__ */ new Set();
+  const keys = problems.map((prob, idx) => {
+    const baseKey = String(prob.__viewKey || _tdMathProblemKeyFallback(prob, idx, item?.id));
+    let key = baseKey, collision = 0;
+    while (usedKeys.has(key)) key = `${baseKey}-duplicate-${idx}-${++collision}`;
+    usedKeys.add(key);
+    return key;
+  });
   const rows = problems.map((prob, idx) => {
-    const key = prob.__viewKey || _tdMathProblemKeyFallback(prob, idx, item?.id);
-    const answerVal = Object.prototype.hasOwnProperty.call(ans, key) ? ans[key] : Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : "";
+    const key = keys[idx];
+    const allowIndex = !usedKeys.has(String(idx));
+    const answerVal = Object.prototype.hasOwnProperty.call(ans, key) ? ans[key] : allowIndex && Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : "";
     const studentWork = String(answerVal == null ? "" : answerVal).trim();
-    const cr = Object.prototype.hasOwnProperty.call(checks, key) ? checks[key] : Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null;
-    const hintEntry = Object.prototype.hasOwnProperty.call(hints, key) ? hints[key] : Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null;
+    const cr = Object.prototype.hasOwnProperty.call(checks, key) ? checks[key] : allowIndex && Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null;
+    const hintEntry = Object.prototype.hasOwnProperty.call(hints, key) ? hints[key] : allowIndex && Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null;
     const hintsUsed = Math.max(
       Number(cr && cr.hintsUsed) || 0,
       Number(hintEntry && hintEntry.count) || (Array.isArray(hintEntry && hintEntry.hints) ? hintEntry.hints.length : 0)
@@ -9189,7 +9230,9 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
   }
   const safeData = item?.data && typeof item.data === "object" ? item.data : {};
   const questions = Array.isArray(safeData.questions) ? safeData.questions.filter(Boolean) : [];
-  const snapshot = resp.assessmentSubmitted || resp.assessmentDraft || null;
+  const grader = typeof window !== "undefined" && window.AlloModules?.QuizLiveAggregators;
+  const grade = grader?.evaluateSavedQuiz?.(safeData, resp);
+  const snapshot = grade ? grade.snapshot : resp.assessmentSubmitted || resp.assessmentDraft || null;
   const snapItems = snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
   const norm = (v) => String(v == null ? "" : v).trim().toLowerCase();
   const resolveOptIdx = (opts, cand) => {
@@ -9216,8 +9259,8 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
   const rows = questions.map((q, idx) => {
     const qType = String(q.type || "mcq");
     const opts = Array.isArray(q.options) ? q.options : [];
-    const snapRow = snapItems ? snapItems.find((it) => it && Number(it.questionIndex) === idx) || snapItems[idx] : null;
-    const legacyVal = Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx] : void 0;
+    const snapRow = grade ? grade.items[idx] : snapItems ? snapItems.find((it) => it && Number(it.questionIndex) === idx) || snapItems[idx] : null;
+    const legacyVal = !snapshot && Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx] : void 0;
     let studentAnswer = "";
     let answered = false;
     let status = "unanswered";
@@ -9228,7 +9271,7 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
       answerKey = expIdx >= 0 ? String(opts[expIdx]?.text || opts[expIdx] || "") : String(q.correctAnswer || "");
       let chosenIdx = -1;
       if (snapRow && snapRow.answered && snapRow.answer) {
-        chosenIdx = typeof snapRow.answer.optionIndex === "number" ? snapRow.answer.optionIndex : resolveOptIdx(opts, snapRow.answer.optionText);
+        chosenIdx = snapRow.answer.optionIdx ?? snapRow.answer.optionIndex ?? resolveOptIdx(opts, snapRow.answer.optionText);
         studentAnswer = chosenIdx >= 0 ? String(opts[chosenIdx]?.text || opts[chosenIdx] || "") : String(snapRow.answer.optionText || "");
         answered = Boolean(studentAnswer);
       } else if (legacyVal !== void 0 && legacyVal !== null && legacyVal !== "") {
@@ -9295,15 +9338,21 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
       explanation: String(q.explanation || "")
     };
   });
-  return {
+  const prompts = Array.isArray(safeData.reflections) ? safeData.reflections : safeData.reflection ? [safeData.reflection] : [];
+  const reflections = prompts.map((prompt, i) => prompt && {
+    prompt: String(typeof prompt === "string" ? prompt : prompt.text || prompt.prompt || prompt.question || ""),
+    response: String(snapshot?.reflections?.[i]?.response || "").trim()
+  }).filter(Boolean);
+  const audit = {
     totalQuestions: rows.length,
     answeredCount,
     autoScoredCount,
     correctCount,
     scorePct: autoScoredCount > 0 ? Math.round(correctCount / autoScoredCount * 100) : null,
     rows,
-    reflections: []
+    reflections
   };
+  return grade ? grader.applySavedQuizGrade(audit, grade) : audit;
 };
 const _tdAuditOutlineFallback = (data) => {
   try {
@@ -9728,6 +9777,15 @@ const _tdCollectStudentIntegrityFlags = (student) => {
   }
   return flags;
 };
+const _tdGradeResourceId = (item, responses) => {
+  if (item?.type !== "quiz") return item?.id;
+  const work = responses?.[item.id];
+  if (!work) return item.id;
+  const grader = typeof window !== "undefined" && window.AlloModules?.QuizLiveAggregators;
+  const snapshot = grader?.savedQuizAttempt ? grader.savedQuizAttempt(item.data, work).snapshot : work.assessmentSubmitted || work.assessmentDraft;
+  const id = snapshot?.attemptId;
+  return typeof id === "string" && id.trim() ? JSON.stringify(["quiz-attempt", item.id, id]) : item.id;
+};
 const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   const s = student && typeof student === "object" ? student : {};
   const cfg = opts && typeof opts === "object" ? opts : {};
@@ -9868,7 +9926,7 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
     return `${String(item.type || "activity")} entry`;
   };
   const itemsHtml = hist.length > 0 ? hist.map((item, idx) => {
-    const ov = getOverride(item.id);
+    const ov = getOverride(_tdGradeResourceId(item, responses));
     const comments = getCommentsFor(item.id) || [];
     const summaryLine = summarizeItem(item);
     return `<article class="item"><div class="item-head"><span class="badge">${esc(String(item.type || "activity").toUpperCase())}</span><strong>${esc(item.title || `Activity ${idx + 1}`)}</strong></div><p class="summary">${esc(summaryLine)}</p>` + (ov && (ov.score || ov.note) ? `<div class="grade"><strong>Teacher Grade:</strong> ${esc(ov.score || "Reviewed")}${ov.note ? " &mdash; " + esc(ov.note) : ""}</div>` : "") + (comments.length ? `<div class="notes"><strong>Teacher Notes:</strong><ul>${comments.map((c) => `<li>${esc(c.text || "")}</li>`).join("")}</ul></div>` : "") + `</article>`;
@@ -9911,7 +9969,10 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
   }).join("") : `<tr><td colspan="6" class="muted">No students loaded.</td></tr>`;
   return `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Class Support Triage &amp; Small-Group Plan</title><style>@page{margin:12mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:0 auto;padding:22px 16px;color:#0f172a;line-height:1.5;background:#f8fafc}header{border-bottom:3px solid #d97706;padding-bottom:10px;margin-bottom:16px}h1{margin:0 0 4px;font-size:20px;color:#78350f}.meta{font-size:12px;color:#475569}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.stat{flex:1;min-width:120px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}.stat-val{font-size:19px;font-weight:800;color:#0f172a}.stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase}.card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#92400e}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:start;vertical-align:top}th{background:#fef3c7;color:#78350f}.plan-col{min-width:180px}.flag{color:#b45309;font-weight:700}.ok{color:#047857;font-weight:700}.muted{color:#64748b;font-style:italic}footer{margin-top:16px;font-size:11px;color:#64748b;text-align:center}@media print{body{background:#fff;padding:0}}</style></head><body><header><h1>Class Support Triage &amp; Small-Group Plan</h1><div class="meta"><strong>Students Included:</strong> ${list.length}` + (cfg.filterLabel ? ` &bull; <strong>Filter:</strong> ${esc(cfg.filterLabel)}` : "") + (exportedDate ? ` &bull; <strong>Exported:</strong> ${esc(exportedDate)}` : "") + ` &bull; UDL 0% mechanics penalty</div></header><div class="stats"><div class="stat"><div class="stat-val">${list.length}</div><div class="stat-lbl">Total Students</div></div><div class="stat"><div class="stat-val">${triage.flagged.length}</div><div class="stat-lbl">Priority Follow-Up</div></div><div class="stat"><div class="stat-val">${onTrackCount}</div><div class="stat-lbl">On Track</div></div>${integrityAlertCount > 0 ? `<div class="stat"><div class="stat-val">${integrityAlertCount}</div><div class="stat-lbl">Integrity Alerts</div></div>` : ""}</div><section class="card"><h2>Priority Follow-Up &amp; Small-Group Notes</h2><table><thead><tr><th scope="col">Student</th><th scope="col">Cross-Tool Support Signals</th><th scope="col">Small-Group / Conference Plan</th></tr></thead><tbody>${priorityRows}</tbody></table></section><section class="card"><h2>Class Snapshot</h2><table><thead><tr><th scope="col">Student</th><th scope="col">Items</th><th scope="col">Quiz Avg</th><th scope="col">Math Avg</th><th scope="col">Notebooks</th><th scope="col">Status</th></tr></thead><tbody>${rosterRows}</tbody></table></section><footer>Generated by AlloFlow Teacher Dashboard &bull; Offline-safe CSP HTML Triage Export</footer></body></html>`;
 };
-const QuizReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+const QuizReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride: suppliedOverride, getOverride, onSaveOverride, addToast }) => {
+  const gradeId = getOverride ? _tdGradeResourceId(item, studentResponses) : item?.id;
+  const teacherOverride = getOverride ? getOverride(studentId, gradeId) : suppliedOverride;
+  const earlierGrade = gradeId !== item?.id && !teacherOverride ? getOverride(studentId, item.id) : null;
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || "");
   const gradeText = useTeacherGradeText();
@@ -9919,20 +9980,21 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
   React.useEffect(() => {
     setOverrideScore(teacherOverride?.score || "");
     setOverrideNote(teacherOverride?.note || "");
-  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, gradeId]);
   if (!item || item.type !== "quiz") return null;
   const audit = _tdAuditQuizFallback(item, studentResponses);
   if (audit.totalQuestions === 0) return null;
+  const statusLabel = (status) => status === "correct" ? "Correct" : status === "partially-correct" ? "Partial Credit" : status === "incorrect" ? "Needs Review" : status === "recorded" ? "Response Recorded" : "Unanswered";
   const handleSave = (e) => {
     if (e) e.preventDefault();
     if (!onSaveOverride) return;
-    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    onSaveOverride(studentId, gradeId, { score: overrideScore.trim(), note: overrideNote.trim() });
     setShowOverrideForm(false);
   };
   const handleClearOverride = () => {
     setOverrideScore("");
     setOverrideNote("");
-    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    if (onSaveOverride) onSaveOverride(studentId, gradeId, null);
     setShowOverrideForm(false);
   };
   const handleExportPortfolio = () => {
@@ -9951,7 +10013,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Quiz Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#134e4a;border-bottom:2px solid #0f766e;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.ans{white-space:pre-wrap;background:#f8fafc;padding:8px;border-inline-start:3px solid #0d9488}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalQuestions}${audit.scorePct !== null ? " &bull; <strong>Auto-Scored:</strong> " + audit.correctCount + "/" + audit.autoScoredCount + " (" + audit.scorePct + "%)" : ""} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}${audit.rows.map((r) => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.question)}</strong> (${esc(r.status)})</p><div class="ans">${esc(r.studentAnswer || "(No response)")}</div>${r.answerKey ? `<p><em>Answer Guide: ${esc(r.answerKey)}</em></p>` : ""}</div>`).join("")}</body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Quiz Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#134e4a;border-bottom:2px solid #0f766e;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.ans{white-space:pre-wrap;background:#f8fafc;padding:8px;border-inline-start:3px solid #0d9488}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || "Student")} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalQuestions}${audit.scorePct !== null ? " &bull; <strong>Auto-Scored:</strong> " + (audit.earnedPoints ?? audit.correctCount) + "/" + audit.autoScoredCount + " (" + audit.scorePct + "%)" : ""} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? " &mdash; " + esc(teacherOverride.note) : ""}</p>` : ""}${audit.rows.map((r) => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.question)}</strong> (${esc(statusLabel(r.status))})</p><div class="ans">${esc(r.studentAnswer || "(No response)")}</div>${r.answerKey ? `<p><em>Answer Guide: ${esc(r.answerKey)}</em></p>` : ""}</div>`).join("")}${audit.reflections.map((r) => `<div class="card"><p><strong>${esc(r.prompt)}</strong></p><div class="ans">${esc(r.response || "(No reflection entered.)")}</div></div>`).join("")}</body></html>`;
     }
     const slug = String(studentName || "student").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "student";
     try {
@@ -9973,7 +10035,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
     } catch (_) {
     }
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-quiz-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-teal-100 text-teal-900 border-teal-300" }, "Quiz / Assessment"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" }, "Answered: ", audit.answeredCount, "/", audit.totalQuestions), audit.scorePct !== null && /* @__PURE__ */ React.createElement("span", { className: `text-xs font-black px-2.5 py-0.5 rounded-full border ${audit.scorePct >= 70 ? "bg-emerald-50 text-emerald-900 border-emerald-300" : "bg-amber-50 text-amber-900 border-amber-300"}` }, "Auto-Scored: ", audit.correctCount, "/", audit.autoScoredCount, " (", audit.scorePct, "%)")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-quiz-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-teal-100 text-teal-900 border-teal-300" }, "Quiz / Assessment"), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300" }, "Answered: ", audit.answeredCount, "/", audit.totalQuestions), audit.scorePct !== null && /* @__PURE__ */ React.createElement("span", { className: `text-xs font-black px-2.5 py-0.5 rounded-full border ${audit.scorePct >= 70 ? "bg-emerald-50 text-emerald-900 border-emerald-300" : "bg-amber-50 text-amber-900 border-amber-300"}` }, "Auto-Scored: ", audit.earnedPoints ?? audit.correctCount, "/", audit.autoScoredCount, " (", audit.scorePct, "%)")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -9994,7 +10056,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
     },
     /* @__PURE__ */ React.createElement(FileDown, { size: 13 }),
     " Export Quiz Portfolio"
-  ))), (teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2", "data-testid": "teacher-quiz-override-banner" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold uppercase tracking-wider text-emerald-800 mr-2" }, gradeText("final", "Teacher Final Grade"), ":"), /* @__PURE__ */ React.createElement("span", { className: "font-black text-sm text-emerald-900" }, teacherOverride.score || gradeText("reviewed", "Reviewed")), teacherOverride.note && /* @__PURE__ */ React.createElement("span", { className: "ml-2 text-emerald-900" }, "\u2014 ", teacherOverride.note)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_grade_override", onClick: () => setShowOverrideForm(true), className: "text-xs font-bold text-emerald-800 underline" }, gradeText("common.edit", "Edit"))), showOverrideForm && /* @__PURE__ */ React.createElement("form", { onSubmit: handleSave, className: "p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2", "data-testid": "teacher-quiz-override-form" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-900 uppercase tracking-wider" }, gradeText("override", "Teacher grade override"), " \xB7 ", gradeText("private", "Private to your dashboard")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement(
+  ))), (teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && /* @__PURE__ */ React.createElement("div", { className: "p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2", "data-testid": "teacher-quiz-override-banner" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold uppercase tracking-wider text-emerald-800 mr-2" }, gradeText("final", "Teacher Final Grade"), ":"), /* @__PURE__ */ React.createElement("span", { className: "font-black text-sm text-emerald-900" }, teacherOverride.score || gradeText("reviewed", "Reviewed")), teacherOverride.note && /* @__PURE__ */ React.createElement("span", { className: "ml-2 text-emerald-900" }, "\u2014 ", teacherOverride.note)), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_grade_override", onClick: () => setShowOverrideForm(true), className: "text-xs font-bold text-emerald-800 underline" }, gradeText("common.edit", "Edit"))), earlierGrade && /* @__PURE__ */ React.createElement("details", { className: "text-sm text-slate-700", "data-testid": "teacher-quiz-unlinked-grade" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, gradeText("unlinked", "Earlier grade without an attempt ID")), /* @__PURE__ */ React.createElement("p", null, earlierGrade.score, " ", earlierGrade.note), /* @__PURE__ */ React.createElement("p", null, gradeText("unlinked_hint", "This grade is saved separately. Review this attempt before entering a final grade."))), showOverrideForm && /* @__PURE__ */ React.createElement("form", { onSubmit: handleSave, className: "p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2", "data-testid": "teacher-quiz-override-form" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-900 uppercase tracking-wider" }, gradeText("override", "Teacher grade override"), " \xB7 ", gradeText("private", "Private to your dashboard")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-3 gap-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
@@ -10016,7 +10078,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       "aria-label": gradeText("note", "Teacher quiz grade override rationale"),
       className: "sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, audit.rows.map((row) => /* @__PURE__ */ React.createElement("div", { key: row.index, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800" }, row.index + 1, ". ", row.question), /* @__PURE__ */ React.createElement("span", { className: `text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${row.status === "correct" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : row.status === "incorrect" ? "bg-rose-50 text-rose-800 border-rose-200" : row.status === "recorded" ? "bg-indigo-50 text-indigo-800 border-indigo-200" : "bg-slate-100 text-slate-700 border-slate-200"}` }, row.status === "correct" ? "Correct" : row.status === "incorrect" ? "Needs Review" : row.status === "recorded" ? "Response Recorded" : "Unanswered")), /* @__PURE__ */ React.createElement("div", { className: "whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-teal-500 px-2.5 py-1.5 rounded-r" }, row.studentAnswer || "(No student response recorded.)"), (row.answerKey || row.explanation) && /* @__PURE__ */ React.createElement("details", { className: "text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, "Teacher answer guide & explanation"), /* @__PURE__ */ React.createElement("div", { className: "mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 space-y-1" }, row.answerKey && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Answer Guide:"), " ", row.answerKey), row.explanation && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Explanation:"), " ", row.explanation)))))));
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "submit", "data-help-key": "review_card_save_grade", className: "text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white" }, gradeText("save", "Save Grade")), teacherOverride && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "review_card_clear_override", onClick: handleClearOverride, className: "text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200" }, gradeText("clear", "Clear Override")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setShowOverrideForm(false), className: "text-xs font-bold px-2.5 py-1.5 text-slate-600" }, gradeText("common.cancel", "Cancel")))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2.5" }, audit.rows.map((row) => /* @__PURE__ */ React.createElement("div", { key: row.index, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-800" }, row.index + 1, ". ", row.question), /* @__PURE__ */ React.createElement("span", { className: `text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${row.status === "correct" ? "bg-emerald-50 text-emerald-800 border-emerald-200" : row.status === "incorrect" ? "bg-rose-50 text-rose-800 border-rose-200" : row.status === "partially-correct" ? "bg-amber-50 text-amber-800 border-amber-200" : row.status === "recorded" ? "bg-indigo-50 text-indigo-800 border-indigo-200" : "bg-slate-100 text-slate-700 border-slate-200"}` }, statusLabel(row.status))), /* @__PURE__ */ React.createElement("div", { className: "whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-teal-500 px-2.5 py-1.5 rounded-r" }, row.studentAnswer || "(No student response recorded.)"), (row.answerKey || row.explanation) && /* @__PURE__ */ React.createElement("details", { className: "text-emerald-900" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold" }, "Teacher answer guide & explanation"), /* @__PURE__ */ React.createElement("div", { className: "mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 space-y-1" }, row.answerKey && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Answer Guide:"), " ", row.answerKey), row.explanation && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Explanation:"), " ", row.explanation))))), audit.reflections?.map((reflection, i) => /* @__PURE__ */ React.createElement("div", { key: "reflection-" + i, className: "p-3 rounded-lg bg-white border border-slate-200 text-xs" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-800" }, reflection.prompt), /* @__PURE__ */ React.createElement("p", { className: "mt-1 whitespace-pre-wrap text-slate-800" }, reflection.response || "(No reflection entered.)")))));
 });
 const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || "");
@@ -11758,6 +11820,15 @@ Return ONLY JSON:
     }
   )))), insightsLoading ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-8" }, /* @__PURE__ */ React.createElement("div", { className: "text-4xl mb-2 animate-pulse motion-reduce:animate-none" }, "\u{1F4D3}"), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 font-bold" }, t("dashboard.class_notebook.loading") || "AI is reading across the class...")) : insights ? /* @__PURE__ */ React.createElement("div", { className: "space-y-3 mt-4 bg-slate-50 rounded-xl p-4 border border-slate-200" }, insights.classSummary && /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-200 rounded-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-slate-600 uppercase tracking-wider mb-1" }, t("dashboard.class_notebook.overview_label") || "Class overview"), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 leading-relaxed" }, insights.classSummary)), Array.isArray(insights.patterns) && insights.patterns.map((p, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "bg-white border-l-4 border-violet-400 rounded-r-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-black text-violet-800 mb-1" }, p.title), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 leading-relaxed mb-2" }, p.observation), /* @__PURE__ */ React.createElement("div", { className: "text-xs bg-violet-50 border border-violet-200 rounded p-2 text-violet-900" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("dashboard.class_notebook.mini_lesson_label") || "Try a mini-lesson:"), " ", p.miniLesson))), insights.celebration && /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 border-2 border-emerald-300 rounded-md p-3" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black text-emerald-800 uppercase tracking-wider mb-1" }, "\u{1F331} ", t("dashboard.class_notebook.celebration_label") || "Class strength"), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-700 leading-relaxed" }, insights.celebration))) : null);
 });
+const _tdProgressRecord = (row) => !!row && typeof row === "object" && !Array.isArray(row);
+const _tdProgressRows = (list) => !Array.isArray(list) ? [] : list.every(_tdProgressRecord) ? list : list.filter(_tdProgressRecord);
+const _tdGradedWord = (h) => h.practiceOnly !== true && h.activity !== "letter_tracing" && (typeof h.correct === "boolean" || typeof h.isCorrect === "boolean");
+const _tdWordCorrect = (row) => typeof row.correct === "boolean" ? row.correct : row.isCorrect;
+const _tdWordFirstTry = (row) => {
+  const pickedWrong = Array.isArray(row.wrong) && row.wrong.length > 0;
+  const first = typeof row.firstTry === "boolean" ? row.firstTry : Array.isArray(row.wrong) ? !pickedWrong : Number.isFinite(row.attempts) ? row.attempts <= 1 : null;
+  return first === null ? null : _tdWordCorrect(row) && first && !pickedWrong;
+};
 const LearnerProgressView = React.memo(({
   globalPoints = 0,
   globalLevel = 1,
@@ -11765,6 +11836,7 @@ const LearnerProgressView = React.memo(({
   currentLevelXP = 0,
   globalXPNext = 100,
   history = [],
+  studentResponses = {},
   wordSoundsHistory = [],
   phonemeMastery = {},
   studentProgressLog = [],
@@ -11784,7 +11856,12 @@ const LearnerProgressView = React.memo(({
   onShareWithTeacher
 }) => {
   if (typeof t === "function") _alloW2DTFn = t;
-  gameCompletions = Array.isArray(gameCompletions) ? gameCompletions : Object.values(gameCompletions || {}).flat().filter((g) => g && typeof g === "object");
+  history = _tdProgressRows(history);
+  wordSoundsHistory = _tdProgressRows(wordSoundsHistory);
+  pointHistory = _tdProgressRows(pointHistory);
+  studentProgressLog = _tdProgressRows(studentProgressLog);
+  gameCompletions = _tdProgressRows(Array.isArray(gameCompletions) ? gameCompletions : Object.values(gameCompletions || {}).flat());
+  const soundRecords = useMemo(() => Object.entries(phonemeMastery || {}).filter(([, value]) => _tdProgressRecord(value)), [phonemeMastery]);
   const [showDiagnostics, setShowDiagnostics] = useState(() => isIndependentMode);
   const [selectedChild, setSelectedChild] = useState(null);
   const [sessionLimit, setSessionLimit] = useState(10);
@@ -11822,19 +11899,24 @@ const LearnerProgressView = React.memo(({
     return independentAttempts >= 5 && Number.isFinite(independentAccuracy) && independentAccuracy >= 80;
   };
   const stats = useMemo(() => {
-    const quizzes = history.filter((h) => h.type === "quiz");
-    const wsGraded = wordSoundsHistory.filter(
-      (h) => h && h.practiceOnly !== true && h.activity !== "letter_tracing"
-    );
-    const wsCorrect = wsGraded.filter((h) => h.correct).length;
-    const wsGradedTotal = wsGraded.length;
-    const wsTotal = wordSoundsHistory.length;
-    const wsAccuracy = wsGradedTotal > 0 ? Math.round(wsCorrect / wsGradedTotal * 100) : 0;
-    const wsFirstTryCorrect = wsGraded.filter((h) => h.correct && (h.attempts || 1) === 1).length;
-    const wsFirstTryAccuracy = wsGradedTotal > 0 ? Math.round(wsFirstTryCorrect / wsGradedTotal * 100) : 0;
-    const wsHasPracticeOnly = wsTotal > wsGradedTotal;
-    const masteredPhonemes = Object.entries(phonemeMastery).filter(([_, v]) => isPhonemeMastered(v));
-    const practicingPhonemes = Object.entries(phonemeMastery).filter(([_, v]) => (v.total || 0) > 0 && !isPhonemeMastered(v));
+    const quizzes = history.filter((h) => {
+      if (h?.type !== "quiz") return false;
+      const id = window.AlloArtifactIdentity?.getArtifactResponseId?.(h) ?? h.id;
+      return _tdQuizCompleted({ ...h, id }, studentResponses);
+    });
+    const wsGraded = wordSoundsHistory.filter(_tdGradedWord);
+    const savedScore = !wordSoundsHistory.length && Number.isInteger(wordSoundsScore?.total) && wordSoundsScore.total > 0 && Number.isInteger(wordSoundsScore.correct) && wordSoundsScore.correct >= 0 && wordSoundsScore.correct <= wordSoundsScore.total;
+    const wsCorrect = savedScore ? wordSoundsScore.correct : wsGraded.filter(_tdWordCorrect).length;
+    const wsGradedTotal = savedScore ? wordSoundsScore.total : wsGraded.length;
+    const wsTotal = wordSoundsHistory.length || wsGradedTotal;
+    const wsAccuracy = wsGradedTotal > 0 ? Math.round(wsCorrect / wsGradedTotal * 100) : null;
+    const firstTries = wsGraded.map(_tdWordFirstTry).filter((result) => result !== null);
+    const wsFirstTryTotal = firstTries.length;
+    const wsFirstTryCorrect = firstTries.filter(Boolean).length;
+    const wsFirstTryAccuracy = wsFirstTryTotal ? Math.round(wsFirstTryCorrect / wsFirstTryTotal * 100) : null;
+    const wsHasPracticeOnly = wordSoundsHistory.some((row) => row.practiceOnly === true || row.activity === "letter_tracing");
+    const masteredPhonemes = soundRecords.filter(([_, v]) => isPhonemeMastered(v));
+    const practicingPhonemes = soundRecords.filter(([_, v]) => (v.total || 0) > 0 && !isPhonemeMastered(v));
     const STUDIO_BREAKDOWN_DEFS = [
       { types: ["note-taking", "guided-notes", "anchor-chart"], label: _alloW2DT("teacher.ui.notebooks", "Notebooks"), icon: "\u{1F4D3}", color: "bg-violet-50 text-violet-800" },
       { types: ["sentence-frames"], label: _alloW2DT("teacher.ui.scaffolds", "Scaffolds"), icon: "\u270D\uFE0F", color: "bg-teal-50 text-teal-800" },
@@ -11862,6 +11944,7 @@ const LearnerProgressView = React.memo(({
       wsGradedTotal,
       wsFirstTryAccuracy,
       wsFirstTryCorrect,
+      wsFirstTryTotal,
       wsHasPracticeOnly,
       masteredPhonemes,
       practicingPhonemes,
@@ -11873,7 +11956,7 @@ const LearnerProgressView = React.memo(({
       sessionCount: studentProgressLog.length,
       trend
     };
-  }, [history, wordSoundsHistory, phonemeMastery, gameCompletions, fluencyAssessments, labelChallengeResults, studentProgressLog]);
+  }, [history, studentResponses, wordSoundsHistory, wordSoundsScore, soundRecords, gameCompletions, fluencyAssessments, labelChallengeResults, studentProgressLog]);
   const heading = isParentMode ? progressText("parent_mode.dashboard_title", "Family Dashboard") : progressText("learner.my_learning_journey", "My Learning Journey");
   return /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-4xl mx-auto p-3 sm:p-4 md:p-6 space-y-6 animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-500", "data-help-key": "learner_progress_panel" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1 basis-56" }, /* @__PURE__ */ React.createElement("h2", { ref: headingRef, tabIndex: -1, id: panelId + "-heading", className: "text-2xl md:text-3xl font-black text-slate-800 flex items-start gap-3 break-words" }, /* @__PURE__ */ React.createElement("div", { className: "w-10 h-10 shrink-0 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg" }, /* @__PURE__ */ React.createElement(TrendingUp, { size: 22, className: "text-white" })), heading), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 mt-1 font-medium" }, isParentMode ? progressText("learner.device_activity_notice", "Activity totals show work saved on this device. Choose a family member to view their saved sessions.") : progressText("learner.progress_intro", "Track your learning growth over time"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
     "button",
@@ -11916,7 +11999,7 @@ const LearnerProgressView = React.memo(({
       className: `min-h-11 max-w-full break-words px-4 py-2 rounded-xl font-bold text-sm transition-all motion-reduce:transition-none flex items-center gap-2 ${selectedChild === child.name ? "bg-white text-indigo-700 shadow-md ring-2 ring-indigo-300" : "bg-white/60 text-slate-600 hover:bg-white"}`
     },
     /* @__PURE__ */ React.createElement("span", { className: "min-w-0 break-words" }, child.name),
-    child.sessions.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full font-mono" }, child.sessions.length, " ", progressText("learner.sessions", "Sessions"))
+    child.sessions.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "text-xs bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full font-mono" }, progressText("learner.sessions", "Sessions"), " (", child.sessions.length, ")")
   ))), /* @__PURE__ */ React.createElement("section", { className: "mt-4 rounded-xl bg-white p-3 text-slate-800", "aria-labelledby": panelId + "-sessions", "data-help-key": "learner_progress_saved_sessions" }, /* @__PURE__ */ React.createElement("h4", { id: panelId + "-sessions", className: "font-bold break-words" }, selectedChild && /* @__PURE__ */ React.createElement("span", null, selectedChild, " \xB7 "), progressText("learner.session_history", "Session History"), " (", savedSessions.length, ")"), savedSessions.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm" }, progressText("learner.no_saved_sessions", "No saved sessions for this family member yet.")) : /* @__PURE__ */ React.createElement("ul", { id: panelId + "-session-list", className: "mt-2 space-y-2" }, savedSessions.slice(0, sessionLimit).map(({ child, row }, index) => {
     const date = new Date(row.timestamp);
     const validDate = row.timestamp && Number.isFinite(date.getTime());
@@ -11957,13 +12040,13 @@ const LearnerProgressView = React.memo(({
     { label: _alloW2DT("teacher.ui.games", "Games"), value: stats.gamesPlayed, icon: "\u{1F3AE}", color: "bg-green-50 text-green-800" },
     { label: _alloW2DT("teacher.ui.fluency_tests", "Fluency Tests"), value: stats.fluencyTests, icon: "\u23F1\uFE0F", color: "bg-orange-50 text-orange-800" },
     ...stats.studioBreakdown.slice(0, 6)
-  ].map((item) => /* @__PURE__ */ React.createElement("div", { key: item.label, className: `${item.color} rounded-lg px-3 py-2 text-center` }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black" }, item.icon, " ", item.value), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider" }, item.label))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none", "data-help-key": "learner_progress_skills_chart" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Target, { size: 14 }), " ", _alloW2DT("teacher.ui.skills_progress", "Skills Progress")), stats.wsTotal === 0 && Object.keys(phonemeMastery).length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-6 text-slate-600 italic text-sm" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 32, className: "mx-auto mb-2 opacity-40" }), _alloW2DT("teacher.ui.start_practicing_to_see_your_skills", "Start practicing to see your skills grow!")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, stats.wsGradedTotal > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-slate-600" }, progressText("learner.ws_accuracy", "Word Sounds Accuracy")), /* @__PURE__ */ React.createElement("span", { className: `text-sm font-black ${stats.wsAccuracy >= 80 ? "text-green-800" : stats.wsAccuracy >= 60 ? "text-amber-800" : "text-orange-800"}` }, stats.wsAccuracy, "%")), /* @__PURE__ */ React.createElement("div", { className: "w-full bg-slate-100 rounded-full h-2.5" }, /* @__PURE__ */ React.createElement(
+  ].map((item) => /* @__PURE__ */ React.createElement("div", { key: item.label, className: `${item.color} rounded-lg px-3 py-2 text-center` }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black" }, item.icon, " ", item.value), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider" }, item.label))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none", "data-help-key": "learner_progress_skills_chart" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Target, { size: 14 }), " ", _alloW2DT("teacher.ui.skills_progress", "Skills Progress")), stats.wsTotal === 0 && soundRecords.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "text-center py-6 text-slate-600 italic text-sm" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 32, className: "mx-auto mb-2 opacity-40" }), _alloW2DT("teacher.ui.start_practicing_to_see_your_skills", "Start practicing to see your skills grow!")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, stats.wsGradedTotal > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mb-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-slate-600" }, progressText("learner.ws_accuracy", "Word Sounds Accuracy")), /* @__PURE__ */ React.createElement("span", { className: `text-sm font-black ${stats.wsAccuracy >= 80 ? "text-green-800" : stats.wsAccuracy >= 60 ? "text-amber-800" : "text-orange-800"}` }, stats.wsAccuracy, "%")), /* @__PURE__ */ React.createElement("div", { className: "w-full bg-slate-100 rounded-full h-2.5" }, /* @__PURE__ */ React.createElement(
     "div",
     {
       className: `h-full rounded-full transition-all motion-reduce:transition-none duration-500 ${stats.wsAccuracy >= 80 ? "bg-green-500" : stats.wsAccuracy >= 60 ? "bg-yellow-500" : "bg-orange-400"}`,
       style: { width: `${stats.wsAccuracy}%` }
     }
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mt-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, progressText("learner.ws_first_try_accuracy", "Right First Try")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-black text-slate-700" }, stats.wsFirstTryAccuracy, "% ", /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, "(", stats.wsFirstTryCorrect, "/", stats.wsGradedTotal, ")"))), stats.wsHasPracticeOnly && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1 leading-snug" }, progressText("learner.ws_practice_only_note", "Letter tracing practice rows are counted in volume, not graded accuracy."))), stats.masteredPhonemes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-green-800 uppercase tracking-wider mb-1.5" }, "\u2728 ", stats.masteredPhonemes.length, " ", _alloW2DT("teacher.ui.sounds_mastered", "Sounds Mastered")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, stats.masteredPhonemes.slice(0, 12).map(([phoneme]) => /* @__PURE__ */ React.createElement("span", { key: phoneme, className: "px-2 py-0.5 bg-green-50 text-green-700 text-xs font-bold rounded-full border border-green-200" }, "/", phoneme, "/")), stats.masteredPhonemes.length > 12 && /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 bg-green-50 text-green-800 text-xs font-bold rounded-full" }, "+", stats.masteredPhonemes.length - 12, " ", _alloW2DT("teacher.ui.more", "more")))), showDiagnostics && stats.practicingPhonemes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-600 uppercase tracking-wider mb-1.5" }, "\u{1F504} ", stats.practicingPhonemes.length, " ", _alloW2DT("teacher.ui.sounds_in_progress", "Sounds In Progress")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, stats.practicingPhonemes.slice(0, 8).map(([phoneme, data]) => {
+  )), stats.wsFirstTryTotal > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-center mt-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider" }, progressText("learner.ws_first_try_accuracy", "Right First Try")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-black text-slate-700" }, stats.wsFirstTryAccuracy, "% ", /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-600" }, "(", stats.wsFirstTryCorrect, "/", stats.wsFirstTryTotal, ")"))), stats.wsHasPracticeOnly && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-1 leading-snug" }, progressText("learner.ws_practice_only_note", "Letter tracing practice rows are counted in volume, not graded accuracy."))), stats.masteredPhonemes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-green-800 uppercase tracking-wider mb-1.5" }, "\u2728 ", stats.masteredPhonemes.length, " ", _alloW2DT("teacher.ui.sounds_mastered", "Sounds Mastered")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, stats.masteredPhonemes.slice(0, 12).map(([phoneme]) => /* @__PURE__ */ React.createElement("span", { key: phoneme, className: "px-2 py-0.5 bg-green-50 text-green-700 text-xs font-bold rounded-full border border-green-200" }, "/", phoneme, "/")), stats.masteredPhonemes.length > 12 && /* @__PURE__ */ React.createElement("span", { className: "px-2 py-0.5 bg-green-50 text-green-800 text-xs font-bold rounded-full" }, "+", stats.masteredPhonemes.length - 12, " ", _alloW2DT("teacher.ui.more", "more")))), showDiagnostics && stats.practicingPhonemes.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-600 uppercase tracking-wider mb-1.5" }, "\u{1F504} ", stats.practicingPhonemes.length, " ", _alloW2DT("teacher.ui.sounds_in_progress", "Sounds In Progress")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-1" }, stats.practicingPhonemes.slice(0, 8).map(([phoneme, data]) => {
     const accNum = Number(data?.accuracy);
     const safeAcc = Number.isFinite(accNum) ? Math.max(0, Math.min(100, Math.round(accNum))) : 0;
     return /* @__PURE__ */ React.createElement("span", { key: phoneme, className: "px-2 py-0.5 bg-amber-50 text-amber-700 text-xs font-bold rounded-full border border-amber-200", title: typeof t === "function" ? t("dashboard.phoneme_accuracy_title", { percent: safeAcc }) : `${safeAcc}% accuracy` }, "/", phoneme, "/ ", /* @__PURE__ */ React.createElement("span", { className: "opacity-60" }, safeAcc, "%"));
@@ -11985,16 +12068,16 @@ const LearnerProgressView = React.memo(({
     const today = (/* @__PURE__ */ new Date()).toDateString();
     const todayXP = pointHistory.filter((e) => e.timestamp && new Date(e.timestamp).toDateString() === today);
     const todayWords = wordSoundsHistory.filter((h) => h && h.timestamp && new Date(h.timestamp).toDateString() === today);
-    const todayGradedWords = todayWords.filter((h) => h.practiceOnly !== true && h.activity !== "letter_tracing");
+    const todayGradedWords = todayWords.filter(_tdGradedWord);
     if (todayXP.length === 0 && todayWords.length === 0) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-blue-600 uppercase tracking-wider mb-3 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Clock, { size: 14 }), " ", _alloW2DT("teacher.ui.todays_activity", "Today's Activity")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-3 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-blue-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-blue-700" }, todayXP.reduce((s, e) => s + (e.points || 0), 0)), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-700 uppercase" }, progressText("learner.xp_earned", "XP Earned"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-blue-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-blue-700" }, todayXP.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-700 uppercase" }, _alloW2DT("teacher.ui.activities_2", "Activities"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-blue-100", "data-testid": "learner-progress-today-words" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-blue-700" }, todayGradedWords.length > 0 ? `${todayGradedWords.filter((w) => w.correct).length}/${todayGradedWords.length}` : todayWords.length > 0 ? `${todayWords.length} traced` : "0/0"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-700 uppercase" }, progressText("learner.words_today", "Words Today")))), todayXP.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "space-y-1 max-h-24 overflow-y-auto" }, todayXP.slice(0, 8).map((entry, i) => /* @__PURE__ */ React.createElement("div", { key: entry.id || i, className: "flex justify-between items-center text-xs px-2 py-1 rounded bg-white/60" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-medium truncate max-w-[220px]" }, entry.activity), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-green-800 whitespace-nowrap" }, "+", entry.points, " XP")))));
+    return /* @__PURE__ */ React.createElement("div", { className: "bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-blue-600 uppercase tracking-wider mb-3 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Clock, { size: 14 }), " ", _alloW2DT("teacher.ui.todays_activity", "Today's Activity")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-3 gap-3 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-blue-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-blue-700" }, todayXP.reduce((s, e) => s + (e.points || 0), 0)), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-700 uppercase" }, progressText("learner.xp_earned", "XP Earned"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-blue-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-blue-700" }, todayXP.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-700 uppercase" }, _alloW2DT("teacher.ui.activities_2", "Activities"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-blue-100", "data-testid": "learner-progress-today-words" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-blue-700" }, todayGradedWords.length > 0 ? `${todayGradedWords.filter(_tdWordCorrect).length}/${todayGradedWords.length}` : todayWords.length && todayWords.every((row) => row.activity === "letter_tracing") ? `${todayWords.length} traced` : todayWords.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-700 uppercase" }, progressText("learner.words_today", "Words Today")))), todayXP.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "space-y-1 max-h-24 overflow-y-auto" }, todayXP.slice(0, 8).map((entry, i) => /* @__PURE__ */ React.createElement("div", { key: entry.id || i, className: "flex justify-between items-center text-xs px-2 py-1 rounded bg-white/60" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-medium truncate max-w-[220px]" }, entry.activity), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-green-800 whitespace-nowrap" }, "+", entry.points, " XP")))));
   })(), (() => {
     const now = /* @__PURE__ */ new Date();
     const weekAgo = new Date(now);
     weekAgo.setDate(now.getDate() - 7);
     const weekXP = pointHistory.filter((e) => e.timestamp && new Date(e.timestamp) >= weekAgo);
     const weekWords = wordSoundsHistory.filter((h) => h && h.timestamp && new Date(h.timestamp) >= weekAgo && new Date(h.timestamp) <= now);
-    const weekGradedWords = weekWords.filter((h) => h.practiceOnly !== true && h.activity !== "letter_tracing");
+    const weekGradedWords = weekWords.filter(_tdGradedWord);
     const weekGames = gameCompletions?.filter((g) => g.timestamp && new Date(g.timestamp) >= weekAgo) || [];
     const prevWeekStart = new Date(weekAgo);
     prevWeekStart.setDate(prevWeekStart.getDate() - 7);
@@ -12002,10 +12085,10 @@ const LearnerProgressView = React.memo(({
     const weekTotalXP = weekXP.reduce((s, e) => s + (e.points || 0), 0);
     const prevTotalXP = prevWeekXP.reduce((s, e) => s + (e.points || 0), 0);
     const xpDelta = weekTotalXP - prevTotalXP;
-    const weekAccuracy = weekGradedWords.length > 0 ? Math.round(weekGradedWords.filter((w) => w.correct).length / weekGradedWords.length * 100) : null;
+    const weekAccuracy = weekGradedWords.length > 0 ? Math.round(weekGradedWords.filter(_tdWordCorrect).length / weekGradedWords.length * 100) : null;
     if (weekXP.length === 0 && weekWords.length === 0) return null;
     return /* @__PURE__ */ React.createElement("div", { className: "bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100 p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-emerald-600 uppercase tracking-wider mb-3 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(Calendar, { size: 14 }), " ", _alloW2DT("teacher.ui.this_weeks_progress", "This Week's Progress")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-3 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-emerald-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-emerald-700" }, weekTotalXP), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-700 uppercase" }, progressText("learner.xp_this_week", "XP This Week")), xpDelta !== 0 && /* @__PURE__ */ React.createElement("div", { className: `text-xs font-bold mt-0.5 ${xpDelta > 0 ? "text-green-500" : "text-red-400"}` }, xpDelta > 0 ? "\u2191" : "\u2193", " ", Math.abs(xpDelta), " ", _alloW2DT("teacher.ui.vs_last_week", "vs last week"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-emerald-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-emerald-700" }, weekXP.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-700 uppercase" }, _alloW2DT("teacher.ui.activities_2", "Activities"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-emerald-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-emerald-700" }, weekWords.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-700 uppercase" }, progressText("learner.words_this_week", "Words This Week"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 text-center border border-emerald-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-emerald-700" }, weekAccuracy !== null ? weekAccuracy + "%" : "\u2014"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-700 uppercase" }, progressText("learner.ws_accuracy", "Word Sounds Accuracy")))), weekGames.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-emerald-600 font-medium bg-white/60 rounded-lg px-3 py-2" }, "\u{1F3AE} ", weekGames.length, " ", _alloW2DT("teacher.ui.game", "game"), weekGames.length !== 1 ? "s" : "", " ", _alloW2DT("teacher.ui.played_this_week", "played this week")));
-  })(), studentProgressLog.length >= 2 && /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none", "data-help-key": "learner_progress_growth_chart" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(TrendingUp, { size: 14 }), " ", _alloW2DT("teacher.ui.growth_over_time", "Growth Over Time")), /* @__PURE__ */ React.createElement(LongitudinalProgressChart, { logs: studentProgressLog })), /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { id: panelId + "-details", hidden: !showDiagnostics, className: "bg-slate-50 rounded-2xl border border-slate-400 p-5 space-y-4 animate-in motion-reduce:animate-none slide-in-from-top-2 duration-300", "data-help-key": "learner_progress_diagnostics_panel" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(BarChart3, { size: 14 }), " ", _alloW2DT("teacher.ui.detailed_metrics", "Detailed Metrics")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-slate-400 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, stats.wsCorrect, "/", stats.wsGradedTotal), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, progressText("learner.words_correct", "Words Correct"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-slate-400 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, Object.keys(phonemeMastery).length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, progressText("learner.phonemes_touched", "Phonemes Practiced"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-slate-400 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, stats.sessionCount), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, _alloW2DT("teacher.ui.sessions_2", "Sessions"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-slate-400 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, stats.labelChallenges), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, progressText("learner.label_challenges", "Label Challenges")))), pointHistory.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" }, progressText("learner.recent_activity", "Recent Activity")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1 max-h-32 overflow-y-auto" }, pointHistory.slice(0, 10).map((entry, i) => /* @__PURE__ */ React.createElement("div", { key: entry.id || i, className: "flex justify-between items-center text-xs px-2 py-1 rounded hover:bg-white" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-medium truncate max-w-[200px]" }, entry.activity), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-green-800" }, "+", entry.points, " XP"))))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-3 pt-2" }, (() => {
+  })(), studentProgressLog.length >= 2 && /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none", "data-help-key": "learner_progress_growth_chart" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(TrendingUp, { size: 14 }), " ", _alloW2DT("teacher.ui.growth_over_time", "Growth Over Time")), /* @__PURE__ */ React.createElement(LongitudinalProgressChart, { logs: studentProgressLog })), /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { id: panelId + "-details", hidden: !showDiagnostics, className: "bg-slate-50 rounded-2xl border border-slate-400 p-5 space-y-4 animate-in motion-reduce:animate-none slide-in-from-top-2 duration-300", "data-help-key": "learner_progress_diagnostics_panel" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(BarChart3, { size: 14 }), " ", _alloW2DT("teacher.ui.detailed_metrics", "Detailed Metrics")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-slate-400 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, stats.wsGradedTotal ? `${stats.wsCorrect}/${stats.wsGradedTotal}` : "\u2014"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, progressText("learner.words_correct", "Words Correct"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-slate-400 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, soundRecords.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, progressText("learner.phonemes_touched", "Phonemes Practiced"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-slate-400 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, stats.sessionCount), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, _alloW2DT("teacher.ui.sessions_2", "Sessions"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl p-3 border border-slate-400 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, stats.labelChallenges), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, progressText("learner.label_challenges", "Label Challenges")))), pointHistory.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" }, progressText("learner.recent_activity", "Recent Activity")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1 max-h-32 overflow-y-auto" }, pointHistory.slice(0, 10).map((entry, i) => /* @__PURE__ */ React.createElement("div", { key: entry.id || i, className: "flex justify-between items-center text-xs px-2 py-1 rounded hover:bg-white" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-medium truncate max-w-[200px]" }, entry.activity), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-green-800" }, "+", entry.points, " XP"))))))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap justify-center gap-3 pt-2" }, (() => {
     const buildLearnerProgressReportHtml = () => {
       const escapePrintText = (value) => String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
       const date = (/* @__PURE__ */ new Date()).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -12014,8 +12097,8 @@ const LearnerProgressView = React.memo(({
         const barColor = pct >= 80 ? "#16a34a" : pct >= 50 ? "#d97706" : "#e11d48";
         return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span style="font-size:13px;font-weight:600;color:#334155">${escapePrintText(icon)} ${escapePrintText(label)}</span><span style="font-size:14px;font-weight:800;color:${barColor}">${escapePrintText(value)}${escapePrintText(unit)}</span></div><div style="background:#f1f5f9;border-radius:6px;height:10px;overflow:hidden"><div style="background:${barColor};height:100%;border-radius:6px;width:${pct}%"></div></div></div>`;
       };
-      const masteredCount = Object.entries(phonemeMastery).filter(([_, v]) => isPhonemeMastered(v)).length;
-      return `<!DOCTYPE html><html lang="${String(document.documentElement.lang || "en").replace(/[^\w-]/g, "")}"${document.documentElement.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapePrintText(progressText("learner.progress_report", "Learning Progress Report"))}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;background:#f8fafc;padding:32px;line-height:1.5}.report{max-width:700px;margin:0 auto;background:white;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);overflow:hidden}.header{padding:28px 32px;background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);color:white}.header h1{font-size:22px;font-weight:800;margin-bottom:4px}.header p{font-size:13px;opacity:.85}.content{padding:28px 32px}.section-title{font-size:15px;font-weight:800;color:#334155;margin:20px 0 12px;padding-bottom:6px;border-bottom:2px solid #e2e8f0}.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.badge{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fef9c3;border:1px solid #fcd34d;border-radius:10px;font-size:12px;font-weight:700;color:#92400e}.footer{padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-size:11px;color:#94a3b8}@media print{body{padding:0;background:white}.report{box-shadow:none;border-radius:0}.header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="report"><div class="header"><h1>\u{1F31F} ${isParentMode ? "Your Child's" : "My"} Learning Progress Report</h1><p>${isParentMode ? "Family Progress Overview" : "Personal Progress Overview"} &bull; ${escapePrintText(date)}</p></div><div class="content"><div style="display:flex;align-items:center;gap:16px;padding:16px;background:linear-gradient(135deg,#fef3c7,#fef9c3);border:2px solid #fcd34d;border-radius:12px;margin-bottom:20px"><div style="width:56px;height:56px;background:#eab308;border-radius:50%;display:flex;align-items:center;justify-content:center;border:4px solid #1e1b4b;font-size:24px;font-weight:900;color:#1e1b4b">Lv${escapePrintText(globalLevel)}</div><div><div style="font-size:20px;font-weight:800;color:#1e1b4b">${escapePrintText(globalPoints.toLocaleString())} Total XP</div><div style="font-size:12px;color:#92400e;font-weight:600">Level ${escapePrintText(globalLevel)} Learner &bull; ${Math.round(globalProgress)}% to next level</div></div></div><div class="section-title">\u{1F4CA} Performance Summary</div>${stats.wsGradedTotal > 0 ? metricBar("Word Sounds Accuracy", stats.wsAccuracy, 100, "%", "\u{1F50A}") : ""}${stats.wsGradedTotal > 0 ? metricBar("Right First Try", stats.wsFirstTryAccuracy, 100, "%", "\u{1F3AF}") : ""}${stats.quizCount > 0 || stats.studioBreakdown.length === 0 ? metricBar("Quizzes Completed", stats.quizCount, 10, "", "\u{1F4DD}") : ""}${stats.wsTotal > 0 ? metricBar("Words Practiced", stats.wsTotal, 50, "", "\u{1F524}") : ""}${stats.gamesPlayed > 0 ? metricBar("Games Played", stats.gamesPlayed, 10, "", "\u{1F3AE}") : ""}${stats.fluencyTests > 0 ? metricBar("Fluency Tests", stats.fluencyTests, 5, "", "\u23F1\uFE0F") : ""}${stats.studioBreakdown.map((sb) => metricBar(sb.label, sb.value, 10, "", sb.icon)).join("")}${metricBar("Total Activities", stats.totalActivities, 20, "", "\u{1F4CA}")}${stats.wsTotal > 0 || Object.keys(phonemeMastery).length > 0 ? `<div class="section-title">\u{1F3AF} Skills Mastered</div><div style="font-size:13px;color:#475569;margin-bottom:8px"><strong>${masteredCount}</strong> phoneme sounds mastered${masteredCount > 0 ? ":" : ""}</div>${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + Object.entries(phonemeMastery).filter(([_, v]) => isPhonemeMastered(v)).map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + "/</span>").join("") + "</div>" : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}` : ""}<div class="section-title">\u{1F3C5} Achievements Earned</div><div class="badge-row">${globalPoints >= 10 ? '<div class="badge">\u{1F463} First Steps</div>' : ""}${stats.quizCount >= 3 ? '<div class="badge">\u{1F9E0} Quiz Whiz</div>' : ""}${stats.wsTotal >= 20 ? '<div class="badge">\u{1F50D} Word Explorer</div>' : ""}${stats.gamesPlayed >= 5 ? '<div class="badge">\u{1F3C6} Game Champion</div>' : ""}${globalLevel >= 2 ? '<div class="badge">\u2B50 Level Up!</div>' : ""}${globalLevel >= 5 ? '<div class="badge">\u{1F31F} Super Scholar</div>' : ""}${stats.masteredPhonemes.length >= 5 ? '<div class="badge">\u{1F3B5} Sound Master</div>' : ""}${stats.sessionCount >= 3 ? '<div class="badge">\u{1F4C5} Consistent</div>' : ""}</div></div><div class="footer">Generated ${escapePrintText(date)} &bull; Created with AlloFlow &bull; Offline-safe CSP Learning Progress Report</div></div></body></html>`;
+      const masteredCount = stats.masteredPhonemes.length;
+      return `<!DOCTYPE html><html lang="${String(document.documentElement.lang || "en").replace(/[^\w-]/g, "")}"${document.documentElement.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapePrintText(progressText("learner.progress_report", "Learning Progress Report"))}</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;background:#f8fafc;padding:32px;line-height:1.5}.report{max-width:700px;margin:0 auto;background:white;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);overflow:hidden}.header{padding:28px 32px;background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);color:white}.header h1{font-size:22px;font-weight:800;margin-bottom:4px}.header p{font-size:13px;opacity:.85}.content{padding:28px 32px}.section-title{font-size:15px;font-weight:800;color:#334155;margin:20px 0 12px;padding-bottom:6px;border-bottom:2px solid #e2e8f0}.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.badge{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:#fef9c3;border:1px solid #fcd34d;border-radius:10px;font-size:12px;font-weight:700;color:#92400e}.footer{padding:16px 32px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-size:11px;color:#94a3b8}@media print{body{padding:0;background:white}.report{box-shadow:none;border-radius:0}.header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="report"><div class="header"><h1>\u{1F31F} ${isParentMode ? "Your Child's" : "My"} Learning Progress Report</h1><p>${isParentMode ? "Family Progress Overview" : "Personal Progress Overview"} &bull; ${escapePrintText(date)}</p></div><div class="content"><div style="display:flex;align-items:center;gap:16px;padding:16px;background:linear-gradient(135deg,#fef3c7,#fef9c3);border:2px solid #fcd34d;border-radius:12px;margin-bottom:20px"><div style="width:56px;height:56px;background:#eab308;border-radius:50%;display:flex;align-items:center;justify-content:center;border:4px solid #1e1b4b;font-size:24px;font-weight:900;color:#1e1b4b">Lv${escapePrintText(globalLevel)}</div><div><div style="font-size:20px;font-weight:800;color:#1e1b4b">${escapePrintText(globalPoints.toLocaleString())} Total XP</div><div style="font-size:12px;color:#92400e;font-weight:600">Level ${escapePrintText(globalLevel)} Learner &bull; ${Math.round(globalProgress)}% to next level</div></div></div><div class="section-title">\u{1F4CA} Performance Summary</div>${stats.wsGradedTotal > 0 ? metricBar("Word Sounds Accuracy", stats.wsAccuracy, 100, "%", "\u{1F50A}") : ""}${stats.wsFirstTryTotal > 0 ? metricBar("Right First Try", stats.wsFirstTryAccuracy, 100, "%", "\u{1F3AF}") : ""}${stats.quizCount > 0 || stats.studioBreakdown.length === 0 ? metricBar("Quizzes Completed", stats.quizCount, 10, "", "\u{1F4DD}") : ""}${stats.wsTotal > 0 ? metricBar("Words Practiced", stats.wsTotal, 50, "", "\u{1F524}") : ""}${stats.gamesPlayed > 0 ? metricBar("Games Played", stats.gamesPlayed, 10, "", "\u{1F3AE}") : ""}${stats.fluencyTests > 0 ? metricBar("Fluency Tests", stats.fluencyTests, 5, "", "\u23F1\uFE0F") : ""}${stats.studioBreakdown.map((sb) => metricBar(sb.label, sb.value, 10, "", sb.icon)).join("")}${metricBar("Total Activities", stats.totalActivities, 20, "", "\u{1F4CA}")}${stats.wsTotal > 0 || soundRecords.length > 0 ? `<div class="section-title">\u{1F3AF} Skills Mastered</div><div style="font-size:13px;color:#475569;margin-bottom:8px"><strong>${masteredCount}</strong> phoneme sounds mastered${masteredCount > 0 ? ":" : ""}</div>${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + stats.masteredPhonemes.map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + "/</span>").join("") + "</div>" : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}` : ""}<div class="section-title">\u{1F3C5} Achievements Earned</div><div class="badge-row">${globalPoints >= 10 ? '<div class="badge">\u{1F463} First Steps</div>' : ""}${stats.quizCount >= 3 ? '<div class="badge">\u{1F9E0} Quiz Whiz</div>' : ""}${stats.wsTotal >= 20 ? '<div class="badge">\u{1F50D} Word Explorer</div>' : ""}${stats.gamesPlayed >= 5 ? '<div class="badge">\u{1F3C6} Game Champion</div>' : ""}${globalLevel >= 2 ? '<div class="badge">\u2B50 Level Up!</div>' : ""}${globalLevel >= 5 ? '<div class="badge">\u{1F31F} Super Scholar</div>' : ""}${stats.masteredPhonemes.length >= 5 ? '<div class="badge">\u{1F3B5} Sound Master</div>' : ""}${stats.sessionCount >= 3 ? '<div class="badge">\u{1F4C5} Consistent</div>' : ""}</div></div><div class="footer">Generated ${escapePrintText(date)} &bull; Created with AlloFlow &bull; Offline-safe CSP Learning Progress Report</div></div></body></html>`;
     };
     const canDownloadReport = typeof document !== "undefined" && typeof document.createElement === "function" && typeof Blob === "function" && typeof URL !== "undefined" && typeof URL.createObjectURL === "function";
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
@@ -12068,7 +12151,14 @@ const LearnerProgressView = React.memo(({
     "button",
     {
       type: "button",
-      onClick: onShareWithTeacher,
+      onClick: () => onShareWithTeacher({
+        quizzes: stats.quizCount,
+        wordsPracticed: stats.wsTotal,
+        wordsAttempted: stats.wsGradedTotal,
+        wordsCorrect: stats.wsCorrect,
+        phonemesMastered: stats.masteredPhonemes.length,
+        progressLog: studentProgressLog
+      }),
       className: "px-5 py-2.5 bg-gradient-to-r from-indigo-700 to-purple-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all motion-reduce:transition-none hover:scale-[1.02] flex items-center gap-2 text-sm",
       "data-help-key": "learner_progress_share_teacher_btn"
     },
@@ -12077,6 +12167,50 @@ const LearnerProgressView = React.memo(({
     progressText("learner.download_device_progress_report", "Download device progress report")
   )));
 });
+function readTeacherReviews(storageKey) {
+  const records = /* @__PURE__ */ new Map();
+  let problem = null;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    const rows = raw == null ? [] : JSON.parse(raw, _teacherSafeJsonReviver);
+    if (!Array.isArray(rows)) return { records, problem: "read" };
+    for (const row of rows) {
+      const [key, value] = Array.isArray(row) ? row : [];
+      const valid = storageKey === "allo_teacher_comments" ? Array.isArray(value) && value.every((c) => typeof c?.text === "string" && (c.id == null || typeof c.id === "string" || Number.isFinite(c.id))) : value && typeof value === "object" && !Array.isArray(value) && (value.score == null || typeof value.score === "string" || Number.isFinite(value.score)) && (value.note == null || typeof value.note === "string");
+      if (typeof key !== "string" || !valid || records.has(key)) problem = "read";
+      else records.set(key, value);
+    }
+  } catch (_) {
+    problem = "read";
+  }
+  return { records, problem };
+}
+function useTeacherReviews(storageKey) {
+  const [state, setState] = useState(() => readTeacherReviews(storageKey));
+  const pending = useRef([]);
+  const update = React.useCallback((edit) => {
+    if (edit) pending.current.push(edit);
+    const latest = readTeacherReviews(storageKey);
+    if (latest.problem) {
+      if (edit) setState((prev) => {
+        const records = new Map(prev.records);
+        edit(records);
+        return { records, problem: "pending" };
+      });
+      return false;
+    }
+    for (const apply of pending.current) apply(latest.records);
+    try {
+      if (pending.current.length) localStorage.setItem(storageKey, JSON.stringify([...latest.records]));
+      pending.current = [];
+    } catch (_) {
+      latest.problem = "pending";
+    }
+    setState(latest);
+    return !latest.problem;
+  }, [storageKey]);
+  return [state.records, update, state.problem];
+}
 const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboardData, addToast, setSelectedStudentId: setSelectedStudentIdProp, setDashboardView: setDashboardViewProp, dashboardView: dashboardViewProp, selectedStudentId: selectedStudentIdProp, generateResourceHTML, onOpenBehaviorLens, callGemini, onSafetyFlag }) => {
   const [internalSelectedStudentId, setInternalSelectedStudentId] = useState(null);
   const [internalDashboardView, setInternalDashboardView] = useState("list");
@@ -12095,20 +12229,8 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const modalRef = useRef(null);
   useFocusTrap(modalRef, true, onClose);
   const [gradedIds, setGradedIds] = useState(/* @__PURE__ */ new Set());
-  const [teacherComments, setTeacherComments] = useState(() => {
-    try {
-      const stored = localStorage.getItem("allo_teacher_comments");
-      if (stored) return new Map(JSON.parse(stored, _teacherSafeJsonReviver));
-    } catch (_) {
-    }
-    return /* @__PURE__ */ new Map();
-  });
-  React.useEffect(() => {
-    try {
-      localStorage.setItem("allo_teacher_comments", JSON.stringify(Array.from(teacherComments.entries())));
-    } catch (_) {
-    }
-  }, [teacherComments]);
+  const commentDrafts = useRef(/* @__PURE__ */ new Map());
+  const [teacherComments, updateComments, commentProblem] = useTeacherReviews("allo_teacher_comments");
   const _commentKey = (studentId, resourceId) => `${studentId || "unknown"}:${resourceId || "unknown"}`;
   const _notesStudentId = (s) => s && typeof s.studentFileId === "string" && /^[A-Za-z0-9-]{8,64}$/.test(s.studentFileId) ? "sf:" + s.studentFileId : s && s.id;
   const getCommentsFor = React.useCallback((studentId, resourceId) => {
@@ -12117,61 +12239,42 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const addComment = (studentId, resourceId, text) => {
     const trimmed = (text || "").trim();
     if (!trimmed) return;
-    setTeacherComments((prev) => {
-      const next = new Map(prev);
-      const key = _commentKey(studentId, resourceId);
+    const key = _commentKey(studentId, resourceId);
+    const comment = { id: "c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), text: trimmed, timestamp: (/* @__PURE__ */ new Date()).toISOString() };
+    const saved = updateComments((next) => {
       const list = next.get(key) || [];
-      next.set(key, [...list, { id: "c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), text: trimmed, timestamp: (/* @__PURE__ */ new Date()).toISOString() }]);
-      return next;
+      next.set(key, [...list, comment]);
     });
-    if (addToast) addToast(tr("dashboard.comments.saved", "Comment saved.", void 0, t), "success");
+    if (saved && addToast) addToast(tr("dashboard.comments.saved", "Comment saved.", void 0, t), "success");
   };
   const deleteComment = (studentId, resourceId, commentId) => {
-    setTeacherComments((prev) => {
-      const next = new Map(prev);
-      const key = _commentKey(studentId, resourceId);
+    const key = _commentKey(studentId, resourceId);
+    updateComments((next) => {
       const list = next.get(key) || [];
       const updated = list.filter((c) => c.id !== commentId);
       if (updated.length === 0) next.delete(key);
       else next.set(key, updated);
-      return next;
     });
   };
-  const [adventureOverrides, setAdventureOverrides] = useState(() => {
-    try {
-      const stored = localStorage.getItem("allo_teacher_adv_overrides_v1");
-      if (stored) return new Map(JSON.parse(stored, _teacherSafeJsonReviver));
-    } catch (_) {
-    }
-    return /* @__PURE__ */ new Map();
-  });
-  React.useEffect(() => {
-    try {
-      localStorage.setItem("allo_teacher_adv_overrides_v1", JSON.stringify(Array.from(adventureOverrides.entries())));
-    } catch (_) {
-    }
-  }, [adventureOverrides]);
+  const [adventureOverrides, updateOverrides, gradeProblem] = useTeacherReviews("allo_teacher_adv_overrides_v1");
   const getAdventureOverride = React.useCallback((studentId, resourceId) => {
-    return adventureOverrides.get(_commentKey(studentId, resourceId)) || null;
+    return normalizeTeacherOverride(adventureOverrides.get(_commentKey(studentId, resourceId))) || null;
   }, [adventureOverrides]);
   const gradeText = useTeacherGradeText();
-  const saveAdventureOverride = React.useCallback((studentId, resourceId, overrideData) => {
-    setAdventureOverrides((prev) => {
-      const next = new Map(prev);
-      const key = _commentKey(studentId, resourceId);
-      if (!overrideData || !overrideData.score && !overrideData.note) {
-        next.delete(key);
-      } else {
-        next.set(key, {
-          score: String(overrideData.score || "").slice(0, 60),
-          note: String(overrideData.note || "").slice(0, 400),
-          updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-        });
-      }
-      return next;
+  const saveAdventureOverride = React.useCallback((studentId, resourceId, value) => {
+    const overrideData = normalizeTeacherOverride(value);
+    const key = _commentKey(studentId, resourceId);
+    const entry = overrideData && (overrideData.score || overrideData.note) ? {
+      score: String(overrideData.score || "").slice(0, 60),
+      note: String(overrideData.note || "").slice(0, 400),
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    } : null;
+    const saved = updateOverrides((next) => {
+      if (entry) next.set(key, entry);
+      else next.delete(key);
     });
-    if (addToast) addToast(overrideData && (overrideData.score || overrideData.note) ? tr("teacher.grade_review.saved", "Teacher grade override saved.", void 0, t) : tr("teacher.grade_review.cleared", "Teacher grade override cleared.", void 0, t), "success");
-  }, [addToast, gradeText]);
+    if (saved && addToast) addToast(entry ? tr("teacher.grade_review.saved", "Teacher grade override saved.", void 0, t) : tr("teacher.grade_review.cleared", "Teacher grade override cleared.", void 0, t), "success");
+  }, [addToast, t, updateOverrides]);
   const [studentFilter, setStudentFilter] = useState("all");
   const [studentSearch, setStudentSearch] = useState("");
   const [studentSort, setStudentSort] = useState("default");
@@ -12874,11 +12977,11 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     }
     document.body.removeChild(container);
   };
-  const calculateScore = (history) => {
+  const calculateScore = (history, responses) => {
     if (!history || !Array.isArray(history)) return t("dashboard.status.zero_activities");
     let quizCount = 0;
     history.forEach((item) => {
-      if (item.type === "quiz") {
+      if (item.type === "quiz" && _tdQuizCompleted(item, responses)) {
         quizCount++;
       }
     });
@@ -12914,12 +13017,13 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     value: m.count
   })), [analytics.misconceptions]);
   const selectedStudent = useMemo(() => dashboardData.find((s) => s.id === selectedStudentId), [dashboardData, selectedStudentId]);
+  const selectedInterventionCount = Object.values(selectedStudent?.interventionLogs || {}).flat().filter((row) => row && typeof row === "object").length;
   const getStudentAvgScore = (student) => {
-    if (!student) return 0;
+    if (!student) return null;
     const history = student.history || [];
     const responses = student.responses || {};
     const quizzes = history.filter((h) => h.type === "quiz");
-    if (quizzes.length === 0) return 0;
+    if (quizzes.length === 0) return null;
     let totalPct = 0;
     let scoredQuizzes = 0;
     quizzes.forEach((quiz) => {
@@ -12928,14 +13032,16 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       totalPct += evaluated.scorePct;
       scoredQuizzes += 1;
     });
-    return scoredQuizzes > 0 ? Math.round(totalPct / scoredQuizzes) : 0;
+    return scoredQuizzes > 0 ? Math.round(totalPct / scoredQuizzes) : null;
   };
-  const studentAvg = selectedStudent ? getStudentAvgScore(selectedStudent) : 0;
+  const studentAvg = selectedStudent ? getStudentAvgScore(selectedStudent) : null;
+  const classAvg = analytics.scoredQuizCount ? analytics.averageScore : null;
   const handleClearAll = (event) => {
     clearConfirmTriggerRef.current = event?.currentTarget || document.activeElement;
     setShowClearConfirm(true);
   };
   const confirmClearAll = () => {
+    commentDrafts.current.clear();
     setDashboardData([]);
     setGradedIds(/* @__PURE__ */ new Set());
     closeClearConfirm();
@@ -12970,13 +13076,13 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     const easeStats = calcStats(tamConstructs.ease);
     const intStats = calcStats(tamConstructs.intention);
     const allProbes = dashboardData.flatMap((s) => s.probeHistory ? Object.values(s.probeHistory).flat() : []);
-    const wcpmProbes = allProbes.filter((p) => p.wcpm !== void 0);
-    const dcpmProbes = allProbes.filter((p) => p.dcpm !== void 0);
-    const accProbes = allProbes.filter((p) => p.accuracy !== void 0);
-    const wcpmStats = calcStats(wcpmProbes.map((p) => p.wcpm));
-    const dcpmStats = calcStats(dcpmProbes.map((p) => p.dcpm));
-    const accStats = calcStats(accProbes.map((p) => p.accuracy));
-    const totalSessions = dashboardData.reduce((s, st) => s + (Number(st && st.sessionCounter) || 0), 0);
+    const wcpmProbes = allProbes.filter((p) => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
+    const dcpmProbes = allProbes.filter((p) => !p?.invalid && _tdHasMeasure(p?.dcpm) && Number(p.dcpm) >= 0);
+    const accuracyValues = allProbes.map(_tdProbeAccuracy).filter((value) => value !== null);
+    const wcpmStats = calcStats(wcpmProbes.map((p) => Number(p.wcpm)));
+    const dcpmStats = calcStats(dcpmProbes.map((p) => Number(p.dcpm)));
+    const accStats = calcStats(accuracyValues);
+    const sessions = _tdSessionStats(dashboardData);
     const totalFidelity = dashboardData.reduce((s, st) => s + (Array.isArray(st && st.fidelityLog) ? st.fidelityLog.length : 0), 0);
     const reportHtml = `
         <div style="font-family: 'Times New Roman', serif; padding: 40px; color: #333; max-width: 800px; margin: 0 auto;">
@@ -13059,8 +13165,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 </thead>
                 <tbody>
                     <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("class_analytics.total_students")}</td><td style="text-align: center; padding: 6px 8px;">${dashboardData.length}</td></tr>
-                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("class_analytics.total_sessions")}</td><td style="text-align: center; padding: 6px 8px;">${totalSessions}</td></tr>
-                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("research.avg_sessions")}</td><td style="text-align: center; padding: 6px 8px;">${dashboardData.length > 0 ? (totalSessions / dashboardData.length).toFixed(1) : 0}</td></tr>
+                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("class_analytics.total_sessions")}</td><td style="text-align: center; padding: 6px 8px;">${sessions.total ?? "N/A"}</td></tr>
+                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("research.avg_sessions")}</td><td style="text-align: center; padding: 6px 8px;">${sessions.average}</td></tr>
                     <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t("research.fidelity_records")}</td><td style="text-align: center; padding: 6px 8px;">${totalFidelity}</td></tr>
                     <tr style="border-bottom: 2px solid #333;"><td style="padding: 6px 8px;">${t("research.total_probes")}</td><td style="text-align: center; padding: 6px 8px;">${allProbes.length}</td></tr>
                 </tbody>
@@ -13079,10 +13185,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     }).map((student, idx) => {
       const sProbes = student.probeHistory ? Object.values(student.probeHistory).flat() : [];
       const sSurveys = _tdNormalizeSurveyList(student.surveyResponses);
-      const sQuizzes = (student.history || []).filter((h) => h.type === "quiz");
+      const sQuizzes = (student.history || []).filter((h) => h?.type === "quiz" && _tdQuizCompleted(h, student.responses));
       const sExplore = (student.history || []).filter((h) => h.type === "explore-challenge");
-      const sSessions = Number(student && student.sessionCounter) || 0;
-      const sProbeWcpm = sProbes.filter((p) => p && p.wcpm !== void 0 && Number.isFinite(Number(p.wcpm)));
+      const sSessions = _tdSessionCount(student) ?? "N/A";
+      const sProbeWcpm = sProbes.filter((p) => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
       const avgWcpm = sProbeWcpm.length > 0 ? (sProbeWcpm.reduce((s, p) => s + Number(p.wcpm), 0) / sProbeWcpm.length).toFixed(1) : "N/A";
       const sNotes = (student.history || []).filter((h) => h.type === "note-taking");
       const sAnchorCharts = (student.history || []).filter((h) => h.type === "anchor-chart");
@@ -13135,7 +13241,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px;">
                         ${sQuizzes.map((q) => {
         const ev = _tdEvaluateQuizForStudent(q, student.responses || {});
-        const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + "%" : q.score !== void 0 ? String(q.score) : "\u2014";
+        const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + "%" : "\u2014";
         const labelTxt = q.title || q.label || "";
         return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #ede9fe; color: #5b21b6; font-weight: bold;">${_tdEscapeHtml(scoreTxt)}${labelTxt ? " " + _tdEscapeHtml(labelTxt) : ""}</span>`;
       }).join("")}
@@ -13205,7 +13311,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             <div style="display: flex; gap: 20px; margin-bottom: 40px;">
                 <div style="flex: 1; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b;">${t("dashboard.report.avg_score")}</div>
-                    <div style="font-size: 32px; font-weight: bold; color: #4f46e5;">${analytics.averageScore}%</div>
+                    <div style="font-size: 32px; font-weight: bold; color: #4f46e5;">${classAvg == null ? "\u2014" : classAvg + "%"}</div>
                 </div>
                 <div style="flex: 1; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b;">${t("dashboard.report.participation")}</div>
@@ -13241,7 +13347,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 </div>
                 <div style="flex: 1; padding: 20px; background: #ecfdf5; border: 1px solid #bbf7d0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #065f46;">${t("class_analytics.total_sessions")}</div>
-                    <div style="font-size: 32px; font-weight: bold; color: #059669;">${dashboardData.reduce((sum, s) => sum + (Number(s && s.sessionCounter) || 0), 0)}</div>
+                    <div style="font-size: 32px; font-weight: bold; color: #059669;">${_tdSessionStats(dashboardData).total ?? "N/A"}</div>
                 </div>
             </div>
             <div style="margin-top: 50px; font-size: 10px; color: #999; text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
@@ -13274,13 +13380,25 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       if (document.body.contains(container)) document.body.removeChild(container);
     }
   };
+  const studentFileLabel = tr("class_analytics.import_files", "Import Student Files", void 0, t) + " (.json, .html, .htm)";
   const handleBatchUpload = async (e) => {
     const MAX_BATCH_FILES = 250;
     const MAX_BATCH_FILE_BYTES = 10 * 1024 * 1024;
     const safeJsonReviver = (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v;
+    const selectedCount = e.target.files?.length || 0;
     const files = Array.from(e.target.files || []).slice(0, MAX_BATCH_FILES);
     if (files.length === 0) return;
-    const promises = files.map((file) => new Promise((resolve) => {
+    e.target.value = "";
+    const isHtmlProject = (file) => /\.html?$/i.test(file?.name || "");
+    if (files.some((file) => isHtmlProject(file) && file.size <= MAX_BATCH_FILE_BYTES) && !window.AlloModules?.LessonFileEnvelope?.read) {
+      try {
+        await window.__alloEnsureLazyModule?.("LessonFileEnvelope", () => window.__alloPromoteModule?.("LessonFileEnvelope"), "LessonFileEnvelope");
+      } catch (_) {
+        warnLog("Student project reader unavailable. Continuing with JSON files.");
+      }
+    }
+    const envelope = window.AlloModules?.LessonFileEnvelope;
+    const readSubmission = (file) => new Promise((resolve) => {
       if (file && typeof file.size === "number" && file.size > MAX_BATCH_FILE_BYTES) {
         warnLog("Skipping oversized submission file (bytes):", file.size);
         resolve(null);
@@ -13294,13 +13412,47 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             resolve(null);
             return;
           }
-          const parsed = JSON.parse(rawText, safeJsonReviver);
-          if (parsed && parsed.mode === "student" && Array.isArray(parsed.history)) {
-            const safeNick = typeof parsed.studentNickname === "string" && parsed.studentNickname.trim() ? parsed.studentNickname.trim() : parsed.settings && typeof parsed.settings.nickname === "string" && parsed.settings.nickname.trim() ? parsed.settings.nickname.trim() : "Anonymous";
-            const crisisScan = _tdScanStudentSubmissionForCrisis(parsed);
+          let text = rawText;
+          if (isHtmlProject(file) || envelope?.isHtmlText?.(rawText)) {
+            const result = envelope?.read?.(rawText);
+            if (!result?.ok || result.meta?.kind !== "student") {
+              resolve(null);
+              return;
+            }
+            text = result.text;
+          }
+          const parsed = JSON.parse(text.replace(/^\uFEFF/, ""), safeJsonReviver);
+          const project = parsed?.mode === "student" && Array.isArray(parsed.history);
+          const submitted = parsed?.kind === "alloflow-student-submission" && Array.isArray(parsed.content);
+          if ((project || submitted) && parsed.mode !== "teacher" && !parsed.ciphertext) {
+            const safeNick = [parsed.studentNickname, parsed.settings?.nickname, parsed.nickname, parsed.studentName].find((name) => typeof name === "string" && name.trim())?.trim() || "Anonymous";
+            const responses = parsed.responses ?? parsed.answers ?? {};
+            if (typeof responses !== "object" || Array.isArray(responses)) {
+              resolve(null);
+              return;
+            }
+            const history = project ? window.AlloArtifactIdentity?.projectResponseHistory?.(parsed.history, responses) ?? parsed.history : parsed.content;
+            if (project && history.length !== parsed.history.length || history.some((item) => !item || typeof item !== "object" || Array.isArray(item))) {
+              resolve(null);
+              return;
+            }
+            if (project) {
+              const records = window.AlloArtifactIdentity?.learnerAssessmentRecords?.(parsed, parsed.studentNickname || parsed.settings?.nickname);
+              if (records?.wordSoundsState) parsed.wordSoundsState = records.wordSoundsState;
+              if (records?.studentProgressSummary) parsed.studentProgressSummary = records.studentProgressSummary;
+              parsed.probeHistory = records?.probeHistory || {};
+              parsed.interventionLogs = records?.interventionLogs || {};
+              parsed.externalCBMScores = records?.externalCBMScores || {};
+              parsed.surveyResponses = _tdNormalizeSurveyList(records?.surveyResponses);
+              parsed.fidelityLog = records?.fidelityLog || [];
+              delete parsed.sessionCounter;
+            }
+            const crisisScan = _tdScanStudentSubmissionForCrisis({ ...parsed, history, responses });
             const validSubmission = {
-              id: generateUUID(),
               ...parsed,
+              id: alloTeacherStableId("submission"),
+              history,
+              responses,
               studentNickname: safeNick,
               timestamp: typeof parsed.timestamp === "string" && parsed.timestamp ? parsed.timestamp : (/* @__PURE__ */ new Date()).toISOString(),
               sourceFilename: file.name,
@@ -13316,13 +13468,18 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           resolve(null);
         }
       };
-      reader.onerror = () => {
+      reader.onabort = reader.onerror = () => {
         warnLog("Error reading a file of", file.size, "bytes");
         resolve(null);
       };
       reader.readAsText(file);
-    }));
-    const results = await Promise.all(promises);
+    });
+    const results = [];
+    const chunkSize = 8;
+    for (let i = 0; i < files.length; i += chunkSize) {
+      const chunk = files.slice(i, i + chunkSize);
+      results.push(...await Promise.all(chunk.map((file) => readSubmission(file).catch(() => null))));
+    }
     const validSubmissions = results.filter((item) => item !== null);
     if (validSubmissions.length > 0 && setDashboardData) {
       const flaggedUploads = validSubmissions.filter((sub) => sub && sub._safetyAlert && Array.isArray(sub._safetyAlert.categories) && sub._safetyAlert.categories.length > 0);
@@ -13348,11 +13505,17 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         });
       }
       setDashboardData((prev) => [...prev, ...validSubmissions]);
-      if (addToast) addToast(t("dashboard.toasts.submissions_loaded", { count: validSubmissions.length }), "success");
+      if (addToast && validSubmissions.length < selectedCount) {
+        addToast(tr(
+          "class_analytics.student_files_skipped",
+          "Imported {count} of {total} files. Choose up to 250 student JSON or HTML files, each 10 MB or smaller.",
+          { count: validSubmissions.length, total: selectedCount },
+          t
+        ), "warning");
+      } else if (addToast) addToast(t("dashboard.toasts.submissions_loaded", { count: validSubmissions.length }), "success");
     } else if (files.length > 0) {
       if (addToast) addToast(t("dashboard.toasts.no_files"), "error");
     }
-    e.target.value = "";
   };
   const handleExportCSV = () => {
     if (!dashboardData || dashboardData.length === 0) return;
@@ -13437,7 +13600,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       const dbqGradeEntry = dbqItemsForGrade.slice().reverse().map((h) => getAdventureOverride(sid, h.id)).find((ov) => ov && ov.score);
       const dbqTeacherGrade = dbqGradeEntry?.score || "N/A";
       const otherOverrideList = (student.history || []).filter((h) => h && h.id && !["adventure", "persona-reflection", "dbq"].includes(h.type)).map((h) => {
-        const ov = getAdventureOverride(sid, h.id);
+        const ov = getAdventureOverride(sid, _tdGradeResourceId(h, student.responses));
         if (!ov || !ov.score) return null;
         return `${h.title || h.type} (${h.type}): ${ov.score}`;
       }).filter(Boolean);
@@ -13460,12 +13623,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         quizCount++;
       });
       const quizAvg = quizCount > 0 ? Math.round(totalQuizScore / quizCount) + "%" : "N/A";
-      const xp = student.stats?.totalXP || "N/A";
+      const xp = [student.globalPoints, student.stats?.totalXP, student.studentProgressSummary?.overview?.globalPoints].find(_tdHasMeasure) ?? "N/A";
       const probeCount = student.probeHistory ? Object.values(student.probeHistory).flat().length : 0;
-      const wcpmProbes = student.probeHistory ? Object.values(student.probeHistory).flat().filter((x) => x && Number.isFinite(Number(x.wcpm))) : [];
+      const wcpmProbes = student.probeHistory ? Object.values(student.probeHistory).flat().filter((x) => !x?.invalid && _tdHasMeasure(x?.wcpm) && Number(x.wcpm) >= 0) : [];
       const avgWcpm = wcpmProbes.length > 0 ? (wcpmProbes.reduce((sum, x) => sum + Number(x.wcpm), 0) / wcpmProbes.length).toFixed(0) : "N/A";
       const surveyCount = _tdNormalizeSurveyList(student.surveyResponses).length;
-      const sessionCount = student.sessionCounter || 0;
+      const sessionCount = _tdSessionCount(student) ?? "N/A";
       const hist = student.history || [];
       const noteEntries = hist.filter((h) => h && h.type === "note-taking");
       const cornellCount = noteEntries.filter((e) => (e.data && e.data.templateType) === "cornell-notes").length;
@@ -13495,7 +13658,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       }
     }, 1e3);
   };
-  const quizHistory = useMemo(() => selectedStudent?.history?.filter((h) => h.type === "quiz") || [], [selectedStudent?.history]);
+  const quizHistory = useMemo(() => selectedStudent?.history?.filter((h) => h.type === "quiz" && _tdQuizCompleted(h, selectedStudent.responses)) || [], [selectedStudent?.history, selectedStudent?.responses]);
   const dashboardCrisisAlerts = useMemo(() => {
     const merged = runtimeCrisisAlerts.slice();
     (dashboardData || []).forEach((sub) => {
@@ -13518,7 +13681,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       "aria-modal": "true",
       "aria-labelledby": "teacher-grading-dashboard-title"
     },
-    /* @__PURE__ */ React.createElement("div", { className: "bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm shrink-0 z-10 flex flex-col" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 sm:p-4 flex flex-wrap justify-between items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 sm:gap-3 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-2 rounded-lg text-indigo-600 shrink-0" }, /* @__PURE__ */ React.createElement(Layout, { size: 24 })), /* @__PURE__ */ React.createElement("h2", { id: "teacher-grading-dashboard-title", className: "text-base sm:text-xl font-black text-slate-800 truncate" }, t("dashboard.grading_dashboard"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 sm:gap-2 flex-wrap" }, dashboardData.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+    /* @__PURE__ */ React.createElement("div", { className: "bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm shrink-0 z-10 flex flex-col" }, (commentProblem || gradeProblem) && /* @__PURE__ */ React.createElement("div", { role: "alert", "data-testid": "teacher-review-storage-alert", className: "flex flex-wrap items-center gap-2 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-950" }, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0" }, commentProblem === "pending" || gradeProblem === "pending" ? gradeText("pending_changes", "Some notes or grades are saved only in this window. Retry saving before closing the dashboard.") : gradeText("read_failed", "Some saved notes or grades could not be read. The original data is unchanged.")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "min-h-11 rounded-lg bg-amber-800 px-4 font-bold text-white", onClick: () => {
+      if (commentProblem) updateComments();
+      if (gradeProblem) updateOverrides();
+    } }, gradeText("common.retry", "Retry"))), /* @__PURE__ */ React.createElement("div", { className: "p-3 sm:p-4 flex flex-wrap justify-between items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 sm:gap-3 min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-2 rounded-lg text-indigo-600 shrink-0" }, /* @__PURE__ */ React.createElement(Layout, { size: 24 })), /* @__PURE__ */ React.createElement("h2", { id: "teacher-grading-dashboard-title", className: "text-base sm:text-xl font-black text-slate-800 truncate" }, t("dashboard.grading_dashboard"))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 sm:gap-2 flex-wrap" }, dashboardData.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -13710,11 +13876,11 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       {
         data: [
           { label: t("dashboard.charts.student_avg"), value: studentAvg },
-          { label: t("dashboard.charts.class_avg"), value: analytics.averageScore }
-        ],
-        color: studentAvg >= analytics.averageScore ? "green" : "orange"
+          { label: t("dashboard.charts.class_avg"), value: classAvg }
+        ].filter((point) => point.value != null),
+        color: studentAvg == null ? "indigo" : studentAvg >= classAvg ? "green" : "orange"
       }
-    )), /* @__PURE__ */ React.createElement("div", { className: "w-1/2 flex flex-col justify-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 rounded-lg border border-slate-100 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-indigo-900" }, studentAvg, "%"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.charts.student_avg"))), /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 rounded-lg border border-slate-100 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-xl font-bold text-slate-600" }, analytics.averageScore, "%"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.charts.class_avg")))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm flex flex-col justify-center" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" }, t("dashboard.charts.quiz_participation")), /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-4xl font-black text-slate-800" }, quizHistory.length), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-medium text-slate-600 mb-1" }, t("dashboard.charts.quizzes_taken"))))), /* @__PURE__ */ React.createElement(AllToolActivityPanel, { student: selectedStudent, t }), (selectedStudent.probeHistory || selectedStudent.interventionLogs || selectedStudent.surveyResponses || selectedStudent.fluencyAssessments) && /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6 mt-6" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2" }, _alloW2DT("teacher.ui.assessment_research_data", "\u{1F4CA} Assessment & Research Data")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" }, selectedStudent.probeHistory && Object.keys(selectedStudent.probeHistory).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 rounded-xl p-4 border border-amber-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-amber-700" }, Object.values(selectedStudent.probeHistory).flat().length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-600 uppercase mt-1" }, t("probes.probe_results")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, Object.keys(selectedStudent.probeHistory).map((name) => /* @__PURE__ */ React.createElement("div", { key: name, className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, name), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, selectedStudent.probeHistory[name].length, " ", _alloW2DT("teacher.ui.probes_2", "probes")))))), selectedStudent.interventionLogs && selectedStudent.interventionLogs.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-blue-50 rounded-xl p-4 border border-blue-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-blue-700" }, selectedStudent.interventionLogs.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-600 uppercase mt-1" }, t("research.intervention_logs"))), selectedStudent.surveyResponses && selectedStudent.surveyResponses.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-purple-50 rounded-xl p-4 border border-purple-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-purple-700" }, selectedStudent.surveyResponses.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-purple-600 uppercase mt-1" }, t("research.survey_responses")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, selectedStudent.surveyResponses.slice(-1).map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i }, _alloW2DT("teacher.ui.latest", "Latest:"), " ", r.type || "survey", " (", new Date(r.timestamp || Date.now()).toLocaleDateString(), ")")))), selectedStudent.sessionCounter !== void 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 rounded-xl p-4 border border-emerald-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-emerald-700" }, selectedStudent.sessionCounter), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-600 uppercase mt-1" }, t("research.sessions_completed")), selectedStudent.fidelityLog && selectedStudent.fidelityLog.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, selectedStudent.fidelityLog.length, " ", _alloW2DT("teacher.ui.fidelity_records", "fidelity records"))), (() => {
+    )), /* @__PURE__ */ React.createElement("div", { className: "w-1/2 flex flex-col justify-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 rounded-lg border border-slate-100 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-indigo-900" }, studentAvg == null ? "\u2014" : studentAvg + "%"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.charts.student_avg"))), /* @__PURE__ */ React.createElement("div", { className: "p-3 bg-slate-50 rounded-lg border border-slate-100 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-xl font-bold text-slate-600" }, classAvg == null ? "\u2014" : classAvg + "%"), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.charts.class_avg")))))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm flex flex-col justify-center" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-2" }, t("dashboard.charts.quiz_participation")), /* @__PURE__ */ React.createElement("div", { className: "flex items-end gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-4xl font-black text-slate-800" }, quizHistory.length), /* @__PURE__ */ React.createElement("span", { className: "text-sm font-medium text-slate-600 mb-1" }, t("dashboard.charts.quizzes_taken"))))), /* @__PURE__ */ React.createElement(AllToolActivityPanel, { student: selectedStudent, t }), (selectedStudent.probeHistory || selectedStudent.interventionLogs || selectedStudent.surveyResponses || selectedStudent.fluencyAssessments) && /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm mb-6 mt-6" }, /* @__PURE__ */ React.createElement("h4", { className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2" }, _alloW2DT("teacher.ui.assessment_research_data", "\u{1F4CA} Assessment & Research Data")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" }, selectedStudent.probeHistory && Object.keys(selectedStudent.probeHistory).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 rounded-xl p-4 border border-amber-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-amber-700" }, Object.values(selectedStudent.probeHistory).flat().length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-amber-600 uppercase mt-1" }, t("probes.probe_results")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, Object.keys(selectedStudent.probeHistory).map((name) => /* @__PURE__ */ React.createElement("div", { key: name, className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, name), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, selectedStudent.probeHistory[name].length, " ", _alloW2DT("teacher.ui.probes_2", "probes")))))), selectedInterventionCount > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-blue-50 rounded-xl p-4 border border-blue-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-blue-700" }, selectedInterventionCount), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-blue-600 uppercase mt-1" }, t("research.intervention_logs"))), selectedStudent.surveyResponses && selectedStudent.surveyResponses.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "bg-purple-50 rounded-xl p-4 border border-purple-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-purple-700" }, selectedStudent.surveyResponses.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-purple-600 uppercase mt-1" }, t("research.survey_responses")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, selectedStudent.surveyResponses.slice(-1).map((r, i) => /* @__PURE__ */ React.createElement("div", { key: i }, _alloW2DT("teacher.ui.latest", "Latest:"), " ", r.type || "survey", " (", new Date(r.timestamp || Date.now()).toLocaleDateString(), ")")))), _tdSessionCount(selectedStudent) !== null && /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 rounded-xl p-4 border border-emerald-200" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-emerald-700" }, _tdSessionCount(selectedStudent)), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-emerald-600 uppercase mt-1" }, t("research.sessions_completed")), selectedStudent.fidelityLog && selectedStudent.fidelityLog.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2" }, selectedStudent.fidelityLog.length, " ", _alloW2DT("teacher.ui.fidelity_records", "fidelity records"))), (() => {
       const hist = selectedStudent.history || [];
       const noteEntries = hist.filter((h) => h && h.type === "note-taking");
       const anchorEntries = hist.filter((h) => h && h.type === "anchor-chart");
@@ -13732,8 +13898,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       const feedbackEvents = noteEntries.reduce((sum, e) => sum + (e.data && e.data.feedbackCount || 0), 0);
       return /* @__PURE__ */ React.createElement("div", { className: "bg-violet-50 rounded-xl p-4 border border-violet-200", "data-help-key": "dashboard_notebook_activity_tile" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-violet-700" }, totalNotebook), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-violet-600 uppercase mt-1" }, t("dashboard.notebook_activity") || "Notebook Activity"), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 mt-2 space-y-0.5" }, byType["cornell-notes"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.cornell", "\u{1F4D3} Cornell")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["cornell-notes"])), byType["lab-report"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.lab_report", "\u{1F9EA} Lab Report")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["lab-report"])), byType["reading-response"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.reading", "\u{1F4D6} Reading")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["reading-response"])), byType["double-entry"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.double_entry", "\u270D\uFE0F Double-Entry")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["double-entry"])), byType["guided-notes"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.guided_notes", "\u{1F4DD} Guided Notes")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["guided-notes"])), byType["q-and-a"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, "\u2753 Q&A"), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["q-and-a"])), byType["anchor-chart"] > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.anchor_chart", "\u{1F4CB} Anchor Chart")), /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, byType["anchor-chart"])), feedbackEvents > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-violet-700 font-semibold pt-1 mt-1 border-t border-violet-200" }, /* @__PURE__ */ React.createElement("span", null, _alloW2DT("teacher.ui.ai_feedback", "\u{1F4AC} AI feedback")), /* @__PURE__ */ React.createElement("span", null, feedbackEvents, "\xD7"))));
     })()), selectedStudent.probeHistory && Object.keys(selectedStudent.probeHistory).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-4 space-y-2" }, /* @__PURE__ */ React.createElement("h5", { className: "text-xs font-bold text-slate-600 uppercase" }, t("research.recent_probe_results")), /* @__PURE__ */ React.createElement("div", { className: "space-y-1.5" }, Object.entries(selectedStudent.probeHistory).flatMap(
-      ([name, probes]) => probes.slice(-3).map((p, i) => /* @__PURE__ */ React.createElement("div", { key: name + "-" + i, className: "flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700" }, name), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, p.probeType || p.type || _alloW2DT("teacher.ui.probe", "Probe")), p.wcpm !== void 0 && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-amber-700" }, p.wcpm, " WCPM"), p.dcpm !== void 0 && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-amber-700" }, p.dcpm, " DCPM"), p.accuracy !== void 0 && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-emerald-700" }, Math.round(p.accuracy * 100), "%"), p.score !== void 0 && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-indigo-700" }, p.score), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, new Date(p.timestamp || p.date || Date.now()).toLocaleDateString()))))
-    ))), selectedStudent.externalCBMScores && Object.keys(selectedStudent.externalCBMScores).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-4" }, /* @__PURE__ */ React.createElement("h5", { className: "text-xs font-bold text-slate-600 uppercase mb-2" }, t("research.external_cbm_scores")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-3 gap-2" }, Object.entries(selectedStudent.externalCBMScores).map(([source, scores]) => /* @__PURE__ */ React.createElement("div", { key: source, className: "bg-slate-50 rounded-lg px-3 py-2 border border-slate-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, source), Array.isArray(scores) ? scores.slice(-1).map((s, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "text-sm font-bold text-slate-800" }, s.score || s.value || JSON.stringify(s))) : /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-800" }, JSON.stringify(scores))))))), /* @__PURE__ */ React.createElement("div", { className: "flex-grow overflow-y-auto custom-scrollbar space-y-6 pb-10" }, (selectedStudent.history || []).map((item, idx) => /* @__PURE__ */ React.createElement("div", { key: item.id || idx, className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-300 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start mb-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-lg text-slate-800" }, item.title || _alloW2DT("teacher.ui.untitled_resource_2", "Untitled Resource")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100" }, item.type)), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 font-mono" }, new Date(item.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))), item.meta && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 italic border-l-2 border-slate-200 pl-3 mb-4" }, item.meta), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg p-4 border border-slate-100 overflow-x-auto" }, _tdIsPlayableAdventureItem(item) ? /* @__PURE__ */ React.createElement(
+      ([name, probes]) => (Array.isArray(probes) ? probes : []).filter((p) => p && !p.invalid).slice(-3).map((p, i) => /* @__PURE__ */ React.createElement("div", { key: name + "-" + i, className: "flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700" }, name), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, p.probeType || p.type || _alloW2DT("teacher.ui.probe", "Probe")), _tdHasMeasure(p?.wcpm) && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-amber-700" }, p.wcpm, " WCPM"), _tdHasMeasure(p?.dcpm) && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-amber-700" }, p.dcpm, " DCPM"), _tdProbeAccuracy(p) !== null && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-emerald-700" }, Math.round(_tdProbeAccuracy(p)), "%"), p.score !== void 0 && /* @__PURE__ */ React.createElement("span", { className: "font-mono font-bold text-indigo-700" }, p.score), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, _tdProbeDate(p)?.toLocaleDateString() || "N/A"))))
+    ))), selectedStudent.externalCBMScores && Object.keys(selectedStudent.externalCBMScores).length > 0 && /* @__PURE__ */ React.createElement("div", { className: "mt-4" }, /* @__PURE__ */ React.createElement("h5", { className: "text-xs font-bold text-slate-600 uppercase mb-2" }, t("research.external_cbm_scores")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-3 gap-2" }, Object.entries(selectedStudent.externalCBMScores).map(([source, scores]) => /* @__PURE__ */ React.createElement("div", { key: source, className: "bg-slate-50 rounded-lg px-3 py-2 border border-slate-100" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, source), Array.isArray(scores) ? scores.slice(-1).map((s, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "text-sm font-bold text-slate-800" }, s.score || s.value || JSON.stringify(s))) : /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-800" }, JSON.stringify(scores))))))), /* @__PURE__ */ React.createElement("div", { key: selectedStudent.id, className: "flex-grow overflow-y-auto custom-scrollbar space-y-6 pb-10" }, (selectedStudent.history || []).map((item, idx) => /* @__PURE__ */ React.createElement("div", { key: item.id ?? idx, className: "bg-white p-6 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-300 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between items-start mb-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "font-bold text-lg text-slate-800" }, item.title || _alloW2DT("teacher.ui.untitled_resource_2", "Untitled Resource")), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100" }, item.type)), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 font-mono" }, new Date(item.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))), item.meta && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 italic border-l-2 border-slate-200 pl-3 mb-4" }, item.meta), /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 rounded-lg p-4 border border-slate-100 overflow-x-auto" }, _tdIsPlayableAdventureItem(item) ? /* @__PURE__ */ React.createElement(
       AdventureWritingReviewCard,
       {
         item,
@@ -13855,7 +14021,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         studentName: selectedStudent.studentNickname,
         studentId: _notesStudentId(selectedStudent),
         studentResponses: selectedStudent.responses || {},
-        teacherOverride: getAdventureOverride(_notesStudentId(selectedStudent), item.id),
+        getOverride: getAdventureOverride,
         onSaveOverride: saveAdventureOverride,
         addToast
       }
@@ -13952,6 +14118,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     )), /* @__PURE__ */ React.createElement(
       TeacherCommentThread,
       {
+        drafts: commentDrafts,
+        draftId: JSON.stringify([selectedStudent.id, item.id ?? idx]),
         studentId: _notesStudentId(selectedStudent),
         resourceId: item.id,
         comments: getCommentsFor(_notesStudentId(selectedStudent), item.id),
@@ -13959,13 +14127,13 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         onDelete: deleteComment,
         t
       }
-    ))), selectedStudent.history.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "text-center py-12 text-slate-600 italic" }, t("dashboard.empty.no_history")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, dashboardData.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "relative flex flex-col items-center justify-center h-full text-slate-600 gap-4 border-4 border-dashed border-slate-300 rounded-3xl hover:bg-slate-100 hover:border-indigo-300 hover:text-indigo-700 transition-all motion-reduce:transition-none cursor-pointer group min-h-[400px] bg-white" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-6 rounded-full shadow-sm mb-2 group-hover:scale-110 transition-transform motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement(Upload, { size: 48, className: "text-slate-600 group-hover:text-indigo-700" })), /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black text-slate-600 group-hover:text-indigo-700" }, t("dashboard.drop_files")), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-700 bg-slate-200 px-3 py-1 rounded-full group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors motion-reduce:transition-none" }, t("dashboard.batch_supported")), /* @__PURE__ */ React.createElement(
+    ))), selectedStudent.history.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "text-center py-12 text-slate-600 italic" }, t("dashboard.empty.no_history")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, dashboardData.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "relative flex flex-col items-center justify-center h-full text-slate-600 gap-4 border-4 border-dashed border-slate-300 rounded-3xl hover:bg-slate-100 hover:border-indigo-300 hover:text-indigo-700 transition-all motion-reduce:transition-none cursor-pointer group min-h-[400px] bg-white" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-50 p-6 rounded-full shadow-sm mb-2 group-hover:scale-110 transition-transform motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement(Upload, { size: 48, className: "text-slate-600 group-hover:text-indigo-700" })), /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black text-slate-600 group-hover:text-indigo-700" }, studentFileLabel), /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-slate-700 bg-slate-200 px-3 py-1 rounded-full group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors motion-reduce:transition-none" }, t("dashboard.batch_supported")), /* @__PURE__ */ React.createElement(
       "input",
       {
-        "aria-label": t("common.upload_json_file"),
+        "aria-label": studentFileLabel,
         type: "file",
         multiple: true,
-        accept: ".json",
+        accept: ".json,.html,.htm",
         onChange: handleBatchUpload,
         "data-help-key": "dashboard_drop_zone_input",
         className: "absolute inset-0 opacity-0 cursor-pointer w-full h-full"
@@ -13973,10 +14141,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     )) : /* @__PURE__ */ React.createElement(React.Fragment, null, activeTab === "students" && /* @__PURE__ */ React.createElement("div", { role: "tabpanel", id: "teacher-dashboard-panel-students", "aria-labelledby": "teacher-dashboard-tab-students", tabIndex: 0, className: "max-w-6xl mx-auto space-y-6 animate-in motion-reduce:animate-none fade-in slide-in-from-left-4 focus:outline-none focus:ring-2 focus:ring-indigo-500" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl shadow-sm border border-slate-400 flex items-center gap-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-blue-100 p-3 rounded-full text-blue-800" }, /* @__PURE__ */ React.createElement(Users, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-black text-slate-800" }, dashboardData.length), /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-slate-600 uppercase" }, t("dashboard.stats.students_loaded")))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-4 rounded-xl shadow-sm border border-slate-400 flex items-center gap-4 relative group cursor-pointer hover:border-indigo-300 transition-colors motion-reduce:transition-none" }, /* @__PURE__ */ React.createElement("div", { className: "bg-green-100 p-3 rounded-full text-green-800" }, /* @__PURE__ */ React.createElement(Upload, { size: 24 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-green-700" }, t("dashboard.stats.add_files")), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600" }, t("dashboard.stats.click_upload"))), /* @__PURE__ */ React.createElement(
       "input",
       {
-        "aria-label": t("common.upload_json_file"),
+        "aria-label": studentFileLabel,
         type: "file",
         multiple: true,
-        accept: ".json",
+        accept: ".json,.html,.htm",
         onChange: handleBatchUpload,
         "data-help-key": "dashboard_add_file_btn_input",
         className: "absolute inset-0 opacity-0 cursor-pointer w-full h-full"
@@ -14216,7 +14384,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       })(), (() => {
         const commentCount = Array.from(teacherComments.keys()).filter((k) => k.startsWith(`${_notesStudentId(student)}:`)).reduce((sum, k) => sum + (teacherComments.get(k) || []).length, 0);
         return commentCount > 0 ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ml-1 border border-amber-200", title: commentCount + (" " + _alloW2DT("teacher.ui.private_teacher_notes_on_this_students", "private teacher notes on this student's work")) }, "\u{1F4AC}") : null;
-      })()), /* @__PURE__ */ React.createElement("td", { className: "p-4 text-slate-600 font-mono text-xs" }, new Date(student.timestamp).toLocaleDateString(), " ", /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, new Date(student.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))), /* @__PURE__ */ React.createElement("td", { className: "p-4" }, /* @__PURE__ */ React.createElement("span", { className: "bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-bold border border-green-200" }, calculateScore(student.history))), /* @__PURE__ */ React.createElement("td", { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, level !== "N/A" ? /* @__PURE__ */ React.createElement("span", { className: "bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full font-bold border border-purple-200 flex items-center gap-1 w-fit" }, /* @__PURE__ */ React.createElement(MapIcon, { size: 10 }), " ", _alloW2DT("teacher.ui.lvl", "Lvl"), " ", level) : /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-xs" }, "-"), (() => {
+      })()), /* @__PURE__ */ React.createElement("td", { className: "p-4 text-slate-600 font-mono text-xs" }, new Date(student.timestamp).toLocaleDateString(), " ", /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, new Date(student.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))), /* @__PURE__ */ React.createElement("td", { className: "p-4" }, /* @__PURE__ */ React.createElement("span", { className: "bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-bold border border-green-200" }, calculateScore(student.history, student.responses))), /* @__PURE__ */ React.createElement("td", { className: "p-4" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, level !== "N/A" ? /* @__PURE__ */ React.createElement("span", { className: "bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full font-bold border border-purple-200 flex items-center gap-1 w-fit" }, /* @__PURE__ */ React.createElement(MapIcon, { size: 10 }), " ", _alloW2DT("teacher.ui.lvl", "Lvl"), " ", level) : /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 text-xs" }, "-"), (() => {
         const advItem = _tdGetStudentLatestAdventure(student);
         const advPort = advItem ? _tdExtractAdventurePortfolio(advItem) : null;
         const advOv = advItem ? getAdventureOverride(_notesStudentId(student), advItem.id) : null;
@@ -14273,8 +14441,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       SimpleDonutChart,
       {
         percentage: analytics.averageScore,
-        label: `${analytics.averageScore}%`,
-        color: analytics.averageScore >= 80 ? "green" : analytics.averageScore >= 60 ? "yellow" : "red"
+        label: classAvg == null ? "\u2014" : classAvg + "%",
+        color: classAvg == null ? "indigo" : analytics.averageScore >= 80 ? "green" : analytics.averageScore >= 60 ? "yellow" : "red"
       }
     )), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col items-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-slate-600 uppercase tracking-wider mb-4" }, t("dashboard.insights.quiz_completion")), /* @__PURE__ */ React.createElement(
       SimpleDonutChart,
@@ -14334,10 +14502,11 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         (s) => s.probeHistory ? Object.values(s.probeHistory).flat() : []
       );
       const allSurveys = dashboardData.flatMap((s) => _tdNormalizeSurveyList(s.surveyResponses));
-      const totalSessions = dashboardData.reduce((sum, s) => sum + (s.sessionCounter || 0), 0);
+      const sessions = _tdSessionStats(dashboardData);
+      const hasFidelity = dashboardData.some((student) => Array.isArray(student.fidelityLog) && student.fidelityLog.length);
       const studentsWithProbes = dashboardData.filter((s) => s.probeHistory && Object.keys(s.probeHistory).length > 0).length;
       const studentsWithSurveys = dashboardData.filter((s) => _tdNormalizeSurveyList(s.surveyResponses).length > 0).length;
-      if (allProbes.length === 0 && allSurveys.length === 0 && totalSessions === 0) return null;
+      if (allProbes.length === 0 && allSurveys.length === 0 && sessions.total === null && !hasFidelity) return null;
       return React.createElement(
         "div",
         { className: "space-y-6" },
@@ -14370,9 +14539,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               React.createElement("div", { className: "text-xs font-bold text-amber-500 uppercase mt-1" }, t("dashboard.insights.students_assessed"))
             ),
             (() => {
-              const wcpmProbes = allProbes.filter((p) => p.wcpm !== void 0);
+              const wcpmProbes = allProbes.filter((p) => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
               if (wcpmProbes.length === 0) return null;
-              const avgWcpm = Math.round(wcpmProbes.reduce((s, p) => s + p.wcpm, 0) / wcpmProbes.length);
+              const avgWcpm = Math.round(wcpmProbes.reduce((s, p) => s + Number(p.wcpm), 0) / wcpmProbes.length);
               return React.createElement(
                 "div",
                 { className: "bg-amber-50 rounded-xl p-4 text-center border border-amber-100" },
@@ -14381,9 +14550,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               );
             })(),
             (() => {
-              const dcpmProbes = allProbes.filter((p) => p.dcpm !== void 0);
+              const dcpmProbes = allProbes.filter((p) => !p?.invalid && _tdHasMeasure(p?.dcpm) && Number(p.dcpm) >= 0);
               if (dcpmProbes.length === 0) return null;
-              const avgDcpm = Math.round(dcpmProbes.reduce((s, p) => s + p.dcpm, 0) / dcpmProbes.length);
+              const avgDcpm = Math.round(dcpmProbes.reduce((s, p) => s + Number(p.dcpm), 0) / dcpmProbes.length);
               return React.createElement(
                 "div",
                 { className: "bg-amber-50 rounded-xl p-4 text-center border border-amber-100" },
@@ -14392,9 +14561,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               );
             })(),
             (() => {
-              const accProbes = allProbes.filter((p) => p.accuracy !== void 0);
-              if (accProbes.length === 0) return null;
-              const avgAcc = Math.round(accProbes.reduce((s, p) => s + p.accuracy, 0) / accProbes.length * 100);
+              const accuracyValues = allProbes.map(_tdProbeAccuracy).filter((value) => value !== null);
+              if (!accuracyValues.length) return null;
+              const avgAcc = Math.round(accuracyValues.reduce((sum, value) => sum + value, 0) / accuracyValues.length);
               return React.createElement(
                 "div",
                 { className: "bg-amber-50 rounded-xl p-4 text-center border border-amber-100" },
@@ -14465,7 +14634,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             );
           })()
         ),
-        totalSessions > 0 && React.createElement(
+        (sessions.total !== null || hasFidelity) && React.createElement(
           "div",
           { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400" },
           React.createElement(
@@ -14479,7 +14648,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             React.createElement(
               "div",
               { className: "bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100" },
-              React.createElement("div", { className: "text-3xl font-black text-emerald-700" }, totalSessions),
+              React.createElement("div", { className: "text-3xl font-black text-emerald-700" }, sessions.total ?? "N/A"),
               React.createElement("div", { className: "text-xs font-bold text-emerald-500 uppercase mt-1" }, t("dashboard.insights.total_sessions"))
             ),
             React.createElement(
@@ -14488,7 +14657,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               React.createElement(
                 "div",
                 { className: "text-3xl font-black text-emerald-700" },
-                dashboardData.length > 0 ? (totalSessions / dashboardData.length).toFixed(1) : "0"
+                sessions.average
               ),
               React.createElement("div", { className: "text-xs font-bold text-emerald-500 uppercase mt-1" }, t("dashboard.insights.avg_per_student"))
             ),
@@ -14504,7 +14673,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             })()
           )
         ),
-        allProbes.length > 2 && React.createElement(
+        allProbes.length >= 2 && React.createElement(
           "div",
           { className: "bg-white p-6 rounded-2xl shadow-sm border border-slate-400" },
           React.createElement(
@@ -14513,9 +14682,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             "\u{1F4C8} Probe Trends Over Time"
           ),
           (() => {
-            const sorted = allProbes.filter((p) => p.date && p.wcpm !== void 0).sort((a, b) => new Date(a.date) - new Date(b.date));
+            const sorted = allProbes.filter((p) => !p?.invalid && _tdHasMeasure(p?.wcpm)).map((p) => ({ date: _tdProbeDate(p), wcpm: Number(p.wcpm) })).filter((p) => p.date && p.wcpm >= 0).sort((a, b) => a.date - b.date);
             if (sorted.length < 2) return React.createElement("p", { className: "text-sm text-slate-600 italic" }, "Need at least 2 probes with dates to show trends.");
-            const maxWcpm = Math.max(...sorted.map((p) => p.wcpm), 10);
+            const maxWcpm = sorted.reduce((max, p) => Math.max(max, p.wcpm), 10);
             const chartH = 160;
             const barW = Math.max(20, Math.min(50, 600 / sorted.length));
             return React.createElement(
@@ -14535,7 +14704,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     React.createElement(
                       "div",
                       { className: "text-xs text-slate-600 mt-1 text-center", style: { width: barW + "px" } },
-                      p.date ? new Date(p.date).toLocaleDateString("en", { month: "short", day: "numeric" }) : ""
+                      p.date.toLocaleDateString("en", { month: "short", day: "numeric" })
                     )
                   );
                 })

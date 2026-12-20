@@ -3519,20 +3519,38 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
   // Selman-leveled re-shoot suggestion. A lens and a conversation
   // scaffold — never a measurement, never a prediction.
   //
-  // INVARIANT-6 (ephemeral footage): recordings and analysis live ONLY in
-  // this transient module variable — never in ctx.update/toolData, never in
-  // any browser storage, never uploaded except the single in-memory
-  // analysis call. Tags persist ONLY via the explicit adult Save button.
-  var _crT = { stream: null, rec: null, chunks: [], blob: null, url: null, timer: null, secs: 0, takes: [null, null], analyzing: false, err: null };
-  function _crRelease(full) {
-    try { if (_crT.stream) _crT.stream.getTracks().forEach(function(t) { t.stop(); }); } catch (_) {}
-    try { if (_crT.url) URL.revokeObjectURL(_crT.url); } catch (_) {}
-    if (_crT.timer) { clearInterval(_crT.timer); }
-    _crT.stream = null; _crT.rec = null; _crT.chunks = []; _crT.blob = null; _crT.url = null; _crT.timer = null; _crT.secs = 0; _crT.analyzing = false; _crT.err = null;
-    if (full) { _crT.takes = [null, null]; }
+  // INVARIANT-6 (ephemeral footage): each mounted group owns its permission
+  // request, recording and analysis. Only an explicit adult save exports tags.
+  function _crStopTracks(stream) {
+    if (stream) stream.getTracks().forEach(function(track) { try { track.stop(); } catch (_) {} });
   }
-  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('beforeunload', function() { _crRelease(true); });
+  function _crStopCapture(state) {
+    clearInterval(state.timer);
+    state.timer = null;
+    var recorder = state.rec;
+    state.rec = null;
+    if (recorder) {
+      recorder.ondataavailable = recorder.onstop = recorder.onerror = null;
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch (_) {}
+    }
+    _crStopTracks(state.stream);
+    state.stream = null;
+    if (state.preview) state.preview.srcObject = null;
+    state.preview = null;
+    state.chunks = [];
+    state.secs = 0;
+  }
+  function _crRelease(state, full) {
+    state.request = null;
+    _crStopCapture(state);
+    if (state.reader) {
+      state.reader.onload = state.reader.onerror = state.reader.onabort = null;
+      try { state.reader.abort(); } catch (_) {}
+      state.reader = null;
+    }
+    if (state.url) { try { URL.revokeObjectURL(state.url); } catch (_) {} }
+    state.url = null;
+    if (full) state.takes = [null, null];
   }
 
   // INVARIANT-3 caption — rendered on every analysis surface.
@@ -3563,26 +3581,67 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       if (!j || typeof j !== 'object') return null;
       if (j.crisis === true) return { crisis: true };
       if (!Array.isArray(j.tags) || !Array.isArray(j.arc)) return null;
-      // Fail-closed field validation: drop malformed entries rather than invent.
-      j.tags = j.tags.filter(function(t) { return t && _CR_TAG_META[t.type] && typeof t.kidLine === 'string' && (t.speaker === 'A' || t.speaker === 'B'); }).slice(0, 24);
-      j.pausePoints = (Array.isArray(j.pausePoints) ? j.pausePoints : []).slice(0, 3);
+      // Keep only fields the replay uses. A malformed tag or timestamp must
+      // not break playback or bring extra response data into the adult save.
+      var timed = function(x) { return x && Number.isFinite(x.t) && x.t >= 0 && x.t <= 180; };
+      j.tags = j.tags.filter(function(t) {
+        return timed(t) && typeof t.type === 'string' && Object.prototype.hasOwnProperty.call(_CR_TAG_META, t.type)
+          && typeof t.kidLine === 'string' && (t.speaker === 'A' || t.speaker === 'B');
+      }).slice(0, 24).map(function(t) {
+        return { t: t.t, type: t.type, speaker: t.speaker, kidLine: t.kidLine,
+          evidence: typeof t.evidence === 'string' ? t.evidence : '', received: typeof t.received === 'boolean' ? t.received : null };
+      });
+      var phases = ['trigger', 'agitation', 'acceleration', 'peak', 'deescalation', 'recovery'];
+      j.arc = j.arc.filter(function(x) { return timed(x) && phases.indexOf(x.phase) !== -1; })
+        .map(function(x) { return { t: x.t, phase: x.phase }; });
+      j.pausePoints = (Array.isArray(j.pausePoints) ? j.pausePoints : []).filter(timed).slice(0, 3);
       j.debriefSeeds = (Array.isArray(j.debriefSeeds) ? j.debriefSeeds : []).filter(function(x) { return typeof x === 'string'; }).slice(0, 4);
       j.repairSuggestion = typeof j.repairSuggestion === 'string' ? j.repairSuggestion : '';
       return j;
     } catch (_) { return null; }
   }
 
+  // Replay is a child component so its cleanup runs even when the rest of
+  // Conflict Theater stays mounted. Saved tool data cannot grant permission.
   window.SelHubConflictReplay = { render: function(ctx, env) {
-    var h = env.h, fg = env.fg, bg = env.bg, d = env.d, upd = env.upd, announceSR = env.announceSR;
-    var r = (d && d.replay && typeof d.replay === 'object' && !Array.isArray(d.replay)) ? d.replay : {};
-    var updR = function(patch) { var next = _cftSafeMerge(r, patch); upd('replay', next); };
+    return env.h(ConflictReplaySession, { key: _cftGetProfileId(ctx), ctx: ctx, env: env });
+  } };
+  function ConflictReplaySession(props) {
+    var ctx = props.ctx, env = props.env, React = ctx.React;
+    var h = env.h, fg = env.fg, bg = env.bg, upd = env.upd, announceSR = env.announceSR;
+    var draft = React.useState({}), r = draft[0], setDraft = draft[1];
+    var updR = function(patch) { setDraft(function(prev) { return _cftSafeMerge(prev, patch); }); };
     var step = r.step || 'consent';
     var take = r.take === 2 ? 2 : 1;
-    var visionUsable = _cftIsAiUsable(ctx, 'vision', ctx.callGeminiVision);
-    var vision = visionUsable ? ctx.callGeminiVision : null;
-    var exit = function() { _crRelease(true); if (ctx.updateMulti) ctx.updateMulti('conflicttheater', { mode: 'select', replay: { savedTags: r.savedTags || null } }); else upd('mode', 'select'); };
+    var vision = _cftIsAiUsable(ctx, 'vision', ctx.callGeminiVision) ? ctx.callGeminiVision : null;
+    var session = React.useRef(null);
+    if (!session.current) session.current = { takes: [null, null] };
+    var _crT = session.current;
+    var live = React.useRef(null), playback = React.useRef(null);
+    React.useLayoutEffect(function() {
+      if (!vision) setDraft({});
+      function discard() {
+        _crRelease(_crT, true);
+        setDraft({});
+      }
+      window.addEventListener('beforeunload', discard);
+      window.addEventListener('pagehide', discard);
+      return function() {
+        window.removeEventListener('beforeunload', discard);
+        window.removeEventListener('pagehide', discard);
+        _crRelease(_crT, true);
+      };
+    }, [!!vision]);
+    var exit = function() {
+      _crRelease(_crT, true);
+      upd('mode', 'select');
+    };
+    var debrief = function() {
+      _crRelease(_crT, false);
+      updR({ step: 'debrief' });
+    };
     var card = function(children, extra) { return h('div', Object.assign({ style: { padding: 14, borderRadius: 12, background: bg('#1e293b'), border: '1px solid #334155', marginBottom: 12 } }, extra || {}), children); };
-    var caption = h('p', { role: 'note', style: { fontSize: 11, color: fg('#94a3b8'), fontStyle: 'italic', margin: '8px 0 0' } }, '🔍 ' + _CR_CAPTION);
+    var caption = h('p', { key: 'caption', role: 'note', style: { fontSize: 11, color: fg('#94a3b8'), fontStyle: 'italic', margin: '8px 0 0' } }, '🔍 ' + _CR_CAPTION);
     var head = h('div', { style: { textAlign: 'center', marginBottom: 14 } },
       h('div', { style: { fontSize: 40 } }, '🎬'),
       h('h2', { tabIndex: -1, style: { fontSize: 20, fontWeight: 800, color: fg('#f1f5f9'), margin: '2px 0' } }, 'Conflict Replay'),
@@ -3594,7 +3653,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       var c1 = !!r.cActors, c2 = !!r.cSend, c3 = !!r.cAdult;
       var all = c1 && c2 && c3;
       var chk = function(key, val, label) {
-        return h('label', { style: { display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12.5, color: fg('#e2e8f0'), cursor: 'pointer', marginBottom: 8, lineHeight: 1.5 } },
+        return h('label', { key: key, style: { display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12.5, color: fg('#e2e8f0'), cursor: 'pointer', marginBottom: 8, lineHeight: 1.5 } },
           h('input', { type: 'checkbox', checked: val, onChange: function(ev) { var p = {}; p[key] = ev.target.checked; updR(p); } }), label);
       };
       return h('div', { style: { padding: 20, maxWidth: 640, margin: '0 auto' } }, head,
@@ -3612,7 +3671,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           h('button', {
             type: 'button',
             disabled: !all || !vision,
-            onClick: function() { if (all) { updR({ step: 'record' }); announceSR('Consent affirmed. Recorder ready.'); } },
+            onClick: function() { if (all && vision) { updR({ step: 'record' }); announceSR('Consent affirmed. Recorder ready.'); } },
             style: { padding: '8px 18px', borderRadius: 10, border: 'none', fontWeight: 800, fontSize: 13, cursor: all && vision ? 'pointer' : 'not-allowed', background: all && vision ? '#f59e0b' : '#475569', color: all && vision ? '#1e293b' : '#f8fafc' }
           }, vision ? '🎥 Open the recorder' : 'AI features are turned off')));
     }
@@ -3621,73 +3680,110 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
     if (step === 'record') {
       var recording = !!(_crT.rec && _crT.rec.state === 'recording');
       var startRec = function() {
+        if (_crT.request || !r.cActors || !r.cSend || !r.cAdult || !_cftIsAiUsable(ctx, 'vision', vision)) return;
         if (typeof navigator === 'undefined' || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
-          _crT.err = 'Recording is not supported in this browser.';
-          updR({ step: 'record' });
+          updR({ err: 'Recording is not supported in this browser.' });
           return;
         }
-        navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(function(stream) {
-          _crT.stream = stream; _crT.chunks = []; _crT.secs = 0;
-          var v = document.getElementById('cr-live'); if (v) { v.srcObject = stream; v.muted = true; v.play().catch(function() {}); }
-          var mr = new MediaRecorder(stream);
-          _crT.rec = mr;
-          mr.ondataavailable = function(ev) { if (ev.data && ev.data.size) _crT.chunks.push(ev.data); };
-          mr.onstop = function() {
-            var blob = new Blob(_crT.chunks, { type: mr.mimeType || 'video/webm' });
-            _crT.chunks = [];
-            try { if (_crT.stream) _crT.stream.getTracks().forEach(function(t) { t.stop(); }); } catch (_) {}
-            _crT.stream = null;
-            if (blob.size > 19 * 1024 * 1024) { _crT.err = 'That take is too big to analyze (' + Math.round(blob.size / 1048576) + ' MB — limit ~19). Try a shorter or lower-light take.'; updR({ step: 'record' }); return; }
-            if (_crT.url) { try { URL.revokeObjectURL(_crT.url); } catch (_) {} }
-            _crT.blob = blob; _crT.url = URL.createObjectURL(blob); _crT.err = null;
-            updR({ step: 'analyzing' });
+        // Invalidate every pending callback on exit, including a permission
+        // prompt which the browser can resolve long after this view is gone.
+        var request = {};
+        _crT.request = request;
+        var current = function() { return _crT.request === request; };
+        var fail = function(message) {
+          if (!current()) return;
+          _crRelease(_crT, false);
+          updR({ step: 'record', err: message });
+        };
+        var complete = function(parsed) {
+          if (!current()) return;
+          _crT.reader = null;
+          if (parsed && parsed.crisis) {
+            _crRelease(_crT, true); // INVARIANT-9: stop, discard, route to adults
+            if (typeof ctx.onSafetyFlag === 'function') { try { ctx.onSafetyFlag({ category: 'replay_crisis', severity: 'critical', source: 'sel_conflicttheater_replay', tool: 'conflicttheater', kind: 'replay-crisis', aiGenerated: true }); } catch (_) {} }
+            updR({ step: 'crisis' });
+            return;
+          }
+          _crT.request = null;
+          _crT.takes[take - 1] = parsed;
+          updR({ step: 'replay' });
+          announceSR(parsed ? 'Replay ready with ' + parsed.tags.length + ' tagged moments.' : 'Replay ready. Analysis unavailable.');
+        };
+        var finish = function(mr) {
+          if (!current() || mr !== _crT.rec) return;
+          var chunks = _crT.chunks;
+          _crStopCapture(_crT);
+          var blob = new Blob(chunks, { type: mr.mimeType || 'video/webm' });
+          if (!blob.size) { fail('The recording was empty. Please try again.'); return; }
+          if (blob.size > 19 * 1024 * 1024) { fail('That take is too big to analyze (' + Math.round(blob.size / 1048576) + ' MB — limit ~19). Try a shorter take.'); return; }
+          try { _crT.url = URL.createObjectURL(blob); }
+          catch (_) { fail('Could not open this recording. Please try again.'); return; }
+          updR({ step: 'analyzing' });
+          try {
             var fr = new FileReader();
+            _crT.reader = fr;
+            fr.onerror = fr.onabort = function() { complete(null); };
             fr.onload = function() {
+              if (!current()) return;
               var b64 = String(fr.result || '').split(',')[1] || '';
-              if (!vision || !r.cSend || !_cftIsAiUsable(ctx, 'vision', vision)) { _crT.takes[take - 1] = null; _crT.analyzing = false; updR({ step: 'replay' }); return; }
-              Promise.resolve().then(function() { return vision(_CR_PROMPT, b64, blob.type || 'video/webm'); }).then(function(res) {
-                var parsed = _crParse(res);
-                if (parsed && parsed.crisis) {
-                  _crRelease(); // INVARIANT-9: stop, discard, route to adults
-                  if (typeof ctx.onSafetyFlag === 'function') { try { ctx.onSafetyFlag({ category: 'replay_crisis', severity: 'critical', source: 'sel_conflicttheater_replay', tool: 'conflicttheater', kind: 'replay-crisis', aiGenerated: true }); } catch (_) {} }
-                  updR({ step: 'crisis' }); return;
-                }
-                _crT.takes[take - 1] = parsed; // may be null → "analysis unavailable"
-                _crT.analyzing = false;
-                updR({ step: 'replay' });
-                announceSR(parsed ? 'Replay ready with ' + parsed.tags.length + ' tagged moments.' : 'Replay ready. Analysis unavailable.');
-              }).catch(function() { _crT.takes[take - 1] = null; updR({ step: 'replay' }); });
+              if (!b64 || !_cftIsAiUsable(ctx, 'vision', vision)) { complete(null); return; }
+              try {
+                Promise.resolve(vision(_CR_PROMPT, b64, blob.type || 'video/webm')).then(function(res) {
+                  if (current()) complete(_crParse(res));
+                }, function() { complete(null); });
+              } catch (_) { complete(null); }
             };
             fr.readAsDataURL(blob);
-          };
+          } catch (_) { complete(null); }
+        };
+        var cameraReady = function(stream) {
+          if (!current()) { _crStopTracks(stream); return; }
+          _crT.stream = stream;
+          if (!live.current || !_cftIsAiUsable(ctx, 'vision', vision)) { fail('The recorder is no longer available.'); return; }
+          var v = _crT.preview = live.current;
+          v.srcObject = stream;
+          v.muted = true;
+          Promise.resolve(v.play()).catch(function() {});
+          var mr = _crT.rec = new MediaRecorder(stream);
+          _crT.chunks = [];
+          _crT.secs = 0;
+          mr.ondataavailable = function(ev) { if (current() && ev.data && ev.data.size) _crT.chunks.push(ev.data); };
+          mr.onerror = function() { fail('Recording stopped unexpectedly. Please try again.'); };
+          mr.onstop = function() { finish(mr); };
           mr.start();
           _crT.timer = setInterval(function() {
+            if (!current() || mr !== _crT.rec) return;
             _crT.secs++;
-            var el = document.getElementById('cr-timer'); if (el) el.textContent = _crFmtT(_crT.secs) + ' / 3:00';
-            if (_crT.secs >= 180 && mr.state === 'recording') { clearInterval(_crT.timer); _crT.timer = null; mr.stop(); }
+            updR({ seconds: _crT.secs });
+            if (_crT.secs >= 180 && mr.state === 'recording') mr.stop();
           }, 1000);
-          updR({ step: 'record' });
-        }).catch(function() { _crT.err = 'Camera and microphone permission is needed to record the scene.'; updR({ step: 'record' }); });
+          updR({ seconds: 0 });
+        };
+        updR({ err: null });
+        var unavailable = function() { fail('Could not start recording. Check the camera and microphone permissions and try again.'); };
+        try { navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(cameraReady).catch(unavailable); }
+        catch (_) { unavailable(); }
       };
       return h('div', { style: { padding: 20, maxWidth: 640, margin: '0 auto' } }, head,
         card([
-          h('video', { key: 'v', id: 'cr-live', playsInline: true, style: { width: '100%', borderRadius: 10, background: '#000', minHeight: 200 } }),
+          h('video', { key: 'v', id: 'cr-live', ref: live, playsInline: true, style: { width: '100%', borderRadius: 10, background: '#000', minHeight: 200 } }),
           h('div', { key: 't', id: 'cr-timer', 'aria-live': 'polite', style: { textAlign: 'center', fontVariantNumeric: 'tabular-nums', fontSize: 13, fontWeight: 700, color: fg('#fbbf24'), marginTop: 6 } }, recording ? _crFmtT(_crT.secs) + ' / 3:00' : 'Up to 3 minutes'),
-          _crT.err ? h('p', { key: 'e', style: { fontSize: 12, color: fg('#fbbf24'), marginTop: 6 } }, '⚠️ ' + _crT.err) : null,
+          r.err ? h('p', { key: 'e', style: { fontSize: 12, color: fg('#fbbf24'), marginTop: 6 } }, '⚠️ ' + r.err) : null,
           take === 2 && r.tryThis ? h('p', { key: 'g', style: { fontSize: 12.5, color: fg('#e2e8f0'), background: bg('#0f172a'), padding: 10, borderRadius: 8, marginTop: 8, lineHeight: 1.5 } }, '🎯 This take: ' + r.tryThis) : null
         ]),
         h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center' } },
           backBtn,
           recording
             ? h('button', { type: 'button', onClick: function() { if (_crT.timer) { clearInterval(_crT.timer); _crT.timer = null; } if (_crT.rec && _crT.rec.state === 'recording') _crT.rec.stop(); }, style: { padding: '8px 18px', borderRadius: 10, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: '#b91c1c', color: '#fff' } }, '⏹ Stop & watch back')
-            : h('button', { type: 'button', onClick: startRec, style: { padding: '8px 18px', borderRadius: 10, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: '#f59e0b', color: '#1e293b' } }, '⏺ Action!')));
+            : h('button', { type: 'button', onClick: startRec, disabled: !!_crT.request, style: { padding: '8px 18px', borderRadius: 10, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: '#f59e0b', color: '#1e293b' } }, _crT.request ? 'Waiting for camera…' : '⏺ Action!')));
     }
 
     if (step === 'analyzing') {
       return h('div', { style: { padding: 40, textAlign: 'center' } },
         h('div', { style: { fontSize: 40 } }, '🎞️'),
         h('p', { style: { color: fg('#e2e8f0'), fontSize: 14, fontWeight: 700 } }, 'Watching your scene for repair moments…'),
-        h('p', { style: { color: fg('#94a3b8'), fontSize: 12 } }, 'The AI service is looking at this take. AlloFlow does not save it, and the copy on this device is deleted when you finish.'));
+        h('p', { style: { color: fg('#94a3b8'), fontSize: 12 } }, 'The AI service is looking at this take. AlloFlow does not save it, and the copy on this device is deleted when you finish.'),
+        backBtn);
     }
 
     // ── Step: crisis (INVARIANT-9) ──
@@ -3697,7 +3793,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
           h('h3', { key: 'h', style: { color: fg('#fbbf24'), fontSize: 15, marginTop: 0 } }, '🧡 Let\'s pause here'),
           h('p', { key: 'p', style: { color: fg('#e2e8f0'), fontSize: 13, lineHeight: 1.6 } },
             'This looked bigger than a practice conflict, so the recording was deleted and no tags were made. That\'s not a judgment — some things deserve a person, not a camera. Please talk with the teacher or counselor in the room.'),
-          window.SelHub && typeof window.SelHub.renderCrisisResources === 'function' ? window.SelHub.renderCrisisResources(h, env.band) : null
+          window.SelHub && typeof window.SelHub.renderCrisisResources === 'function' ? h('div', { key: 'resources' }, window.SelHub.renderCrisisResources(h, env.band)) : null
         ]),
         h('div', { style: { textAlign: 'center' } }, backBtn));
     }
@@ -3706,7 +3802,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
     if (step === 'replay') {
       var a = _crT.takes[take - 1];
       var removed = r.removedIdx || {};
-      var seek = function(t) { var v = document.getElementById('cr-play'); if (v && isFinite(t)) { v.currentTime = t; v.play().catch(function() {}); } };
+      var seek = function(t) { var v = playback.current; if (v && isFinite(t)) { v.currentTime = t; v.play().catch(function() {}); } };
       var tagRows = a ? a.tags.map(function(tg, i) {
         if (removed[take + ':' + i]) return null;
         var m = _CR_TAG_META[tg.type];
@@ -3720,7 +3816,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
       }).filter(Boolean) : null;
       return h('div', { style: { padding: 20, maxWidth: 720, margin: '0 auto' } }, head,
         card([
-          _crT.url ? h('video', { key: 'v', id: 'cr-play', src: _crT.url, controls: true, playsInline: true, style: { width: '100%', borderRadius: 10, background: '#000' } }) : h('p', { key: 'nv', style: { color: fg('#94a3b8'), fontSize: 12 } }, 'The recording was already released.'),
+          _crT.url ? h('video', { key: 'v', id: 'cr-play', ref: playback, src: _crT.url, controls: true, playsInline: true, style: { width: '100%', borderRadius: 10, background: '#000' } }) : h('p', { key: 'nv', style: { color: fg('#94a3b8'), fontSize: 12 } }, 'The recording was already released.'),
           a && a.arc.length ? h('div', { role: 'group', key: 'arc', 'aria-label': 'Conflict arc', style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 8 } }, a.arc.map(function(ph, i) {
             return h('button', { type: 'button', key: i, onClick: function() { seek(ph.t); }, style: { fontSize: 10.5, padding: '3px 8px', borderRadius: 999, border: '1px solid #475569', background: 'transparent', color: fg('#cbd5e1'), cursor: 'pointer' } }, ph.phase + ' ' + _crFmtT(ph.t));
           })) : null,
@@ -3738,13 +3834,18 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
         ]) : null,
         h('div', { style: { display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' } },
           backBtn,
-          take === 1 && a && a.repairSuggestion ? h('button', { type: 'button', onClick: function() { updR({ step: 'record', take: 2, tryThis: a.repairSuggestion }); announceSR('Re-shoot with one change.'); }, style: { minHeight: 44, padding: '10px 18px', borderRadius: 10, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: '#f59e0b', color: '#1e293b' } }, '🎬 Re-shoot with one change') : null,
-          take === 2 ? h('button', { type: 'button', onClick: function() { updR({ step: 'debrief' }); }, style: { minHeight: 44, padding: '10px 18px', borderRadius: 10, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: '#22c55e', color: '#0f172a' } }, '🗣️ Debrief') : (a ? h('button', { type: 'button', onClick: function() { updR({ step: 'debrief' }); }, style: { minHeight: 44, padding: '10px 14px', borderRadius: 10, border: '1px solid #475569', background: 'transparent', color: fg('#cbd5e1'), fontSize: 12, cursor: 'pointer' } }, 'Skip to debrief') : null)));
+          take === 1 && a && a.repairSuggestion ? h('button', { type: 'button', onClick: function() { _crRelease(_crT, false); updR({ step: 'record', take: 2, tryThis: a.repairSuggestion }); announceSR('Re-shoot with one change.'); }, style: { minHeight: 44, padding: '10px 18px', borderRadius: 10, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: '#f59e0b', color: '#1e293b' } }, '🎬 Re-shoot with one change') : null,
+          take === 2 ? h('button', { type: 'button', onClick: debrief, style: { minHeight: 44, padding: '10px 18px', borderRadius: 10, border: 'none', fontWeight: 800, fontSize: 13, cursor: 'pointer', background: '#22c55e', color: '#0f172a' } }, '🗣️ Debrief') : (a ? h('button', { type: 'button', onClick: debrief, style: { minHeight: 44, padding: '10px 14px', borderRadius: 10, border: '1px solid #475569', background: 'transparent', color: fg('#cbd5e1'), fontSize: 12, cursor: 'pointer' } }, 'Skip to debrief') : null)));
     }
 
     // ── Step: debrief (restorative + Peacemakers + emotion-coaching cue card) ──
     if (step === 'debrief') {
-      var t1 = _crT.takes[0], t2 = _crT.takes[1];
+      var reviewed = _crT.takes.map(function(analysis, index) {
+        if (!analysis) return null;
+        var kept = analysis.tags.filter(function(tag, i) { return !(r.removedIdx || {})[(index + 1) + ':' + i]; });
+        return { tags: kept, arc: analysis.arc };
+      });
+      var t1 = reviewed[0], t2 = reviewed[1];
       var col = function(title, ta) {
         return h('div', { style: { flex: 1, minWidth: 220 } },
           h('h4', { style: { fontSize: 12, fontWeight: 800, color: fg('#f1f5f9'), margin: '0 0 6px' } }, title),
@@ -3772,8 +3873,8 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
             type: 'button',
             onClick: function() {
               // Explicit adult action: the ONLY path by which any analysis output persists (de-identified tags, no footage).
-              var save = { when: new Date().toISOString(), takes: [t1, t2].map(function(ta) { return ta ? { tags: ta.tags, arc: ta.arc } : null; }) };
-              updR({ savedTags: save });
+              var save = { when: new Date().toISOString(), takes: reviewed };
+              upd('replay', { savedTags: save });
               if (ctx.addToast) ctx.addToast('Saved the de-identified tags (Speaker A/B only). The recordings themselves are gone.', 'success');
             },
             style: { padding: '8px 14px', borderRadius: 10, border: '1px solid #475569', background: 'transparent', color: fg('#cbd5e1'), fontSize: 12, cursor: 'pointer' }
@@ -3782,5 +3883,5 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
     }
 
     return h('div', null, backBtn);
-  } };
+  }
 })();

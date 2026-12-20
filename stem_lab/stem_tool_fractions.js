@@ -1319,6 +1319,9 @@ window.StemLab = window.StemLab || {
       '.frac-preset-chip:hover{background:rgba(251,113,133,.28);border-color:#fda4af;color:#ffffff}',
       '[data-fractions-root] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}',
       '[data-fractions-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #2563eb;outline-offset:2px}',
+      '[data-fractions-root]{container-type:inline-size}[data-fractions-root]>:not([hidden])~:not([hidden]){margin-top:9px}[data-fractions-root] .frac-hero-deck{padding:10px 14px 4px;border-radius:14px}[data-fractions-root] .frac-hero-deck>div:first-child{gap:6px;align-items:center}.frac-hero-deck>div:first-child>div:first-child{align-items:center;gap:9px}.frac-hero-deck .frac-mini-gauge{padding:4px 8px;gap:7px}.frac-hero-deck .frac-mini-gauge svg{width:38px;height:auto}.frac-hero-deck .frac-start{margin-top:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}.frac-hero-deck .frac-start>div{margin:0;gap:4px}.frac-hero-deck .frac-start summary{cursor:pointer;font-size:13px;font-weight:800;color:#ffe4e6;min-height:38px;padding:9px 4px}.frac-start details[open]{flex:1 1 100%;padding-bottom:6px}.frac-start .frac-preset-bar{margin-top:7px;padding-top:7px}.frac-start .frac-hero-badge{font-size:12px}',
+      '[data-fractions-root] .fraction-lab-goals{grid-template-columns:repeat(3,minmax(0,1fr))}[data-fractions-root] .fraction-lab-navigation{padding:6px}.fraction-lab-navigation .fraction-lab-activity-heading{margin:-4px 0 0;gap:4px}.fraction-lab-activity-heading p{padding-inline-start:6px}.fraction-lab-navigation .fraction-lab-activities,.fraction-lab-navigation .fraction-lab-goals{gap:3px}[data-fractions-root] .fraction-lab-guidance{padding:6px 9px}[data-fractions-root] .fraction-lab-guidance p{font-size:13px}[data-fractions-root] .fraction-lab-mode-toggle button{min-height:40px;min-width:44px}.fraction-lab-visual-panel [data-study-stage]{margin:4px 0 10px}',
+      '@container(max-width:645px){[data-fractions-root] .frac-hero-deck{padding:7px 9px 3px}.frac-hero-deck h3{font-size:17px;line-height:1.25;overflow-wrap:anywhere}.frac-hero-deck>div:first-child>div:first-child{flex:1 1 148px;gap:5px}.frac-hero-deck>div:first-child>div:first-child>svg{width:27px;height:auto}.frac-hero-deck .frac-mini-gauge svg{width:30px}.frac-hero-deck .frac-mini-gauge{padding:4px;gap:4px}.frac-hero-deck .frac-start{margin-top:2px}.fraction-lab-navigation .fraction-lab-activities{grid-template-columns:repeat(2,minmax(0,1fr))}[data-fractions-root] .fraction-lab-navigation button{padding:4px;font-size:12px;overflow-wrap:anywhere}[data-fractions-root] .fraction-lab-practice-grid{grid-template-columns:minmax(0,1fr)}.fraction-lab-practice-grid .fraction-lab-panel-inner{padding:9px}.fraction-lab-practice-grid .fraction-lab-toolbar{align-items:center;gap:5px;flex-wrap:wrap}.fraction-lab-toolbar h4{font-size:16px}[data-fractions-root] .fraction-lab-activity-heading{gap:2px}}',
       '.theme-contrast .frac-hero-deck{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffff00!important}',
       '.theme-contrast .frac-hero-deck h3,.theme-contrast .frac-hero-deck p{color:#ffff00!important}',
       '.theme-contrast .frac-hero-badge,.theme-contrast .frac-telemetry-pill,.theme-contrast .frac-mini-gauge{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
@@ -2834,6 +2837,196 @@ window.StemLab = window.StemLab || {
     return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000000' : 'white';
   }
 
+  // Equal sectors and equal lengths use the same counts as the numbered
+  // strip. A second cut bisects each piece without changing the chosen share.
+  var fractionObjects = {
+    attr: 'data-fraction-pieces', rot: { x: 44, y: -15 }, fov: 32, fitSlack: 1.07, minPitch: 8,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene); },
+    build: function (T, S, m) {
+      var place = window.StemLab.studyBackdrop(T,S,m.hc?0:0x190f27,m.hc?0:0x654452);
+      var varnish=Object.create(null);
+      function finish(ink,shine,spec) {
+        var key=ink+':'+(shine||15)+':'+(spec||'');
+        if(!varnish[key])varnish[key]=new T.MeshPhongMaterial({
+          color:ink,shininess:shine||15,specular:spec!=null?spec:(shine?0x322729:0x101116)
+        });
+        return varnish[key];
+      }
+      function solid(parent, shape, ink, x,y,z, name, shine, spec) {
+        var material=finish(ink,shine,spec);
+        if(name==='Sponge' && !material.map) {
+          var grain=new Uint8Array(128*128*3), seed=2607;
+          for(var k=0;k<grain.length;k+=3) {
+            seed=(Math.imul(seed,1103515245)+12345)>>>0;
+            var v=seed/4294967296;
+            var value=v<.05?92:Math.round(184+70*v);
+            grain[k]=grain[k+1]=grain[k+2]=value;
+          }
+          var crumb=new T.DataTexture(grain,128,128,T.RGBFormat);
+          crumb.wrapT=crumb.wrapS=T.RepeatWrapping;
+          crumb.magFilter=crumb.minFilter=T.LinearFilter;crumb.needsUpdate=true;
+          material.map=material.bumpMap=crumb;material.bumpScale=.014;
+          material.addEventListener('dispose',function(){crumb.dispose();});
+        }
+        var obj = new T.Mesh(shape,material);
+        obj.position.set(x,y,z);obj.name = name;
+        parent.add(obj);return obj;
+      }
+      function pin(parent,x,y,z,rx,ry,rz,ink,name,shine) {
+        var obj = solid(parent,new T.SphereGeometry(1,14,10),ink,x,y,z,name,shine);
+        obj.scale.set(rx,ry,rz);return obj;
+      }
+      function group(x,z) {
+        var obj=new T.Group();
+        obj.position.set(x,0,z);S.model.add(obj);return obj;
+      }
+      function edge(parent,r,y,ink,thickness) {
+        var bead=solid(parent,new T.TorusGeometry(r,thickness,8,96),ink,0,y,0,'Rim',50);
+        bead.rotation.x=Math.PI/2;
+      }
+      function raise(shape,h,bevel,segments) {
+        var geometry=new T.ExtrudeGeometry(shape,{
+          depth:h-2*bevel,bevelSegments:2,bevelSize:bevel,bevelThickness:bevel,
+          steps:1,curveSegments:segments,bevelEnabled:bevel>0
+        });
+        geometry.rotateX(-Math.PI/2);geometry.translate(0,bevel,0);
+        return geometry;
+      }
+      var empty=m.hc?0x080808:0x857b88, border=m.hc?0xffffff:0x322030;
+      var gold=m.hc?0xffff00:0xd69741, red=m.hc?0xffff00:0xb8123b;
+      S.fitPts=[];
+      function limit(x,y,z){S.fitPts.push(new T.Vector3(x,y,z));}
+      if (m.compare) {
+        // The two tracks have identical unit lengths, including the spaces
+        // between whole units. Recutting uses the diagram's common denominator.
+        var rows=m.rows, count=m.wholes;
+        var unit=8.8/count;
+        var board=group(0,0);
+        place(0,-.41,0,7.4,3.1,.82);
+        solid(board,new T.BoxGeometry(9.35,.34,4.04),border,0,-.23,0,'Board');
+        var ticks=window.StemLab.makeStudySolids(T);
+        for(var t=0;t<=count;t++) {
+          var guideX=-4.4+t*unit;
+          ticks.box(guideX,-.05,0,.033,.04,3.88,gold);
+          ticks.box(guideX,-.05,-1.88,.055,.21,.11,gold);
+          ticks.box(guideX,-.05,1.88,.055,.21,.11,gold);
+        }
+        rows.forEach(function(row,k) {
+          var z=k? .94:-.94, width=unit/row.d;
+          for(var i=0;i<row.d*count;i++) {
+            var x=-4.4+(i+.5)*width, filled=i<row.n;
+            var tone=filled?(k?red:(m.hc?0x00ffff:0x1075c3)):empty;
+            ticks.box(x,0,z,width-Math.min(width*.09,.023),filled? .54:.095,1.49,tone);
+            if (filled) ticks.box(x,.542,z,width*.56,.012,.035,m.hc?0:0xfff0d2);
+          }
+          var end=-4.4+row.n*width;
+          ticks.box(end,.58,z,.038,.04,1.65,gold);
+          ticks.column(end,.58,z,.079,.079,.16,gold,12);
+        });
+        ticks.mesh(board,'Fraction lengths');
+        S.target.set(0,.06,0);
+        S.half=new T.Vector3(4.75,.84,2.16);S.fitPts=null;
+        return;
+      }
+
+      var d=m.d*m.factor, n=m.n*m.factor, units=Math.max(1,Math.ceil(n/d));
+      var cols=m.pie?Math.ceil(Math.sqrt(units)):Math.ceil(Math.sqrt(units/3));
+      var layers=Math.ceil(units/cols), stride=m.pie?6.42:7.05, pitch=m.pie?6.42:2.65;
+      var arc=2*Math.PI/d;
+      function part(index,x,z) {
+        var item=group(x,z);
+        item.userData.studyPick=Math.floor(index/m.factor);
+        return item;
+      }
+      for (var u=0;u<units;u++) {
+        var col=u%cols, row=Math.floor(u/cols);
+        var cx=(col-(Math.min(cols,units-row*cols)-1)/2)*stride,cz=(row-(layers-1)/2)*pitch;
+        var tray=group(cx,cz);
+        if(m.pie){
+          place(cx,-.25,cz,3.67,3.67,.92);
+          solid(tray,new T.CylinderGeometry(3.04,2.84,.19,96),border,0,-.12,0,'Plate');
+          solid(tray,new T.CylinderGeometry(3.01,3.04,.04,96),m.hc?0:0x6b5865,0,-.012,0,'Porcelain',22,0x171418);
+          edge(tray,2.93,.043,gold,.039);
+          edge(tray,2.8,.038,0xd2bc90,.014);
+          for(var p=0;p<20;p++) {
+            var a=p*Math.PI/10;
+            limit(cx+3.04*Math.cos(a),-.26,cz+3.04*Math.sin(a));
+            limit(cx+2.67*Math.cos(a),1.32,cz+2.67*Math.sin(a));
+          }
+        } else {
+          place(cx,-.245,cz,4.37,1.58,.84);
+          solid(tray,new T.BoxGeometry(6.72,.19,2.23),border,0,-.105,0,'Mould');
+          [-1,1].forEach(function(s) {
+            solid(tray,new T.BoxGeometry(6.64,.05,.055),gold,0,.005,s*1.04,'Trim');
+            [-1,1].forEach(function(f) {
+              limit(cx+3.36*s,-.22,cz+f*1.13);limit(cx+3.36*s,.91,cz+f*1.13);
+            });
+          });
+        }
+        for(var i=0;i<d;i++) {
+          var index=u*d+i,filled=index<n;
+          if(m.pie) {
+            var angle=Math.PI/2-(i+.5)*arc, c=Math.cos(angle), s=-Math.sin(angle);
+            var shift=d===1?0:Math.min(.056,arc*.104);
+            var slice=part(index,cx+c*shift,cz+s*shift);
+            var outline=new T.Shape(),right=angle+arc/2,left=angle-arc/2;
+            var r=2.62;
+            if(d>1){outline.moveTo(0,0);outline.lineTo(r*Math.cos(left),r*Math.sin(left));}
+            outline.absarc(0,0,r,left,right,false);outline.closePath();
+            var curve=Math.max(3,Math.ceil(52/d));
+            var slot=raise(outline,.039,0,curve);
+            solid(slice,slot,empty,0,.018,0,'Empty sector');
+            if(d>1){
+              var line=solid(tray,new T.BoxGeometry(2.62,.009,d>22? .012:.024),m.hc?0xffffff:0x534353,
+                1.316*Math.cos(left),.059,-1.316*Math.sin(left),'Equal cut');
+              line.rotation.y=left;
+            }
+            if(!filled)continue;
+            var bevel=Math.min(.017,arc*.032);
+            var cake=raise(outline,.222,bevel,curve),cream=raise(outline,.096,bevel,curve);
+            solid(slice,cake,0x873c25,0,.059,0,'Sponge');
+            solid(slice,cream,0xd59a62,0,.281,0,'Filling');
+            solid(slice,cake,0x783522,0,.377,0,'Sponge');
+            solid(slice,cream,0xfcd39c,0,.599,0,'Cream');
+            solid(slice,raise(outline,.13,bevel,curve),red,0,.695,0,'Berry icing',38,0x181014);
+            // Pipe one continuous border, divided at the same cut marks.
+            var scallops=Math.max(1,Math.round(54/d));
+            var petal=Math.min(.14,1.19*arc/scallops);
+            var beadShape=new T.SphereGeometry(1,12,8);
+            for(var mo=0;mo<scallops;mo++) {
+              var ang=left+(mo+.5)*arc/scallops;
+              var pip=solid(slice,beadShape,0xffe4bf,2.432*Math.cos(ang),.84,-2.432*Math.sin(ang),'Piped cream');
+              pip.scale.set(petal*.74,petal*.79,petal*1.15);pip.rotation.y=ang-.48;
+            }
+            var garnish=Math.min(.197,arc*.71);
+            pin(slice,1.98*c,.84,1.98*s,garnish*1.47,garnish*.66,garnish*1.47,0xffd9a7,'Cream swirl');
+            pin(slice,1.98*c,.84+garnish,1.98*s,garnish,garnish*1.08,garnish,0x9c0229,'Berry',42);
+            var leaf=pin(slice,1.73*c,.89+garnish*.62,1.73*s,garnish*1.12,.045,garnish*.51,0x3c8134,'Leaf');
+            leaf.rotation.y=angle+.42;
+            leaf.rotation.z=.29;
+            if(d<=20)pin(slice,1.97*c,.89+garnish*1.96,1.97*s,.043,.012,.044,0x511b29,'Stem');
+          } else {
+            var w=6.42/d;
+            var brick=part(index,cx-3.21+(i+.5)*w,cz);
+            var size=w-Math.min(.034,w*.09);
+            solid(brick,new T.BoxGeometry(size,.092,1.87),empty,0,.035,0,'Empty part');
+            if(!filled)continue;
+            var crumb=Math.min(.056,w*.11);
+            var rectangle=new T.Shape();
+            var wide=size/2-crumb;
+            rectangle.moveTo(-wide,-.86);rectangle.lineTo(wide,-.86);
+            rectangle.lineTo(wide,.86);rectangle.lineTo(-wide,.86);rectangle.closePath();
+            solid(brick,raise(rectangle,.56,crumb,1),m.hc?0xffff00:0x914124,0,.081,0,'Chocolate',22);
+            solid(brick,new T.BoxGeometry(size,.088,1.81),0xedc283,0,.33,0,'Filling');
+            solid(brick,new T.BoxGeometry(size*.78,.075,1.26),m.hc?0:0x60271d,0,.655,0,'Stamp',42);
+            pin(brick,0,.691,0,Math.min(size*.23,.19),.044,.285,gold,'Cocoa bean');
+          }
+        }
+      }
+      S.target.set(0,m.pie? .41:.26,0);
+    }
+  };
+
   function renderFractionLab(ctx) {
     var React = ctx.React;
     var h = React.createElement;
@@ -3885,14 +4078,14 @@ window.StemLab = window.StemLab || {
       return frvCard('compare-same', __alloT('stem.fractions.frv_compare_title', 'Same whole, side by side'), h(React.Fragment, null,
         h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 } },
           frvBtn('recut', __alloT('stem.fractions.frv_compare_recut', 'Cut both into same-size pieces'), recut, function() { sfxClick(); upd({ compareRecut: !_f.compareRecut }); })),
-        frvFrame('compare-same', aria, 160, [
+        fractionTracks(frvFrame('compare-same', aria, 160, [
           h('text', { key: 'al', x: FRV_X0, y: 15, fontSize: 14, fontWeight: 800, fill: frvT.a }, aLbl),
           frvStripEls('sa', sa, 21, 28, frvT.a, unitW),
           h('text', { key: 'bl', x: FRV_X0, y: 69, fontSize: 14, fontWeight: 800, fill: frvT.b }, bLbl),
           frvStripEls('sb', sb, 75, 28, frvT.b, unitW),
           guides,
           frvAxisEls('ca', 0, r.hi, axisY, { half: true })
-        ]),
+        ]), sa, sb, r.hi, aLbl, bLbl),
         _f.compareRecut && !recut && frvTooMany(),
         frvNote(recut
           ? __alloAriaFill(__alloT('stem.fractions.frv_compare_recut_note', 'Both wholes are cut into {lcd} equal pieces. Now count: A has {an} pieces and B has {bn}.'), { lcd: lcd, an: sa.n, bn: sb.n })
@@ -5097,6 +5290,44 @@ window.StemLab = window.StemLab || {
     if (!window.__fracTabTracked) { window.__fracTabTracked = true; setTimeout(function() { trackTab(tab); }, 0); }
 
     // ═══ TAB: PRACTICE ═══
+    function fractionView(editor, pn, pd, idOpen) {
+      if (!window.StemLab.StudyStage) return editor;
+      var first = pn + '/' + pd;
+      var prompt = __alloT('stem.fractions.study_tap', 'Tap a piece or use the strip below to change the share.');
+      var question = __alloT('stem.fractions.study_count', 'How many equal parts are filled?');
+      function show(factor) {
+        var name = factor === 2 ? __alloT('stem.fractions.study_split', 'Split each')
+          : mode === 'pie' ? __alloT('stem.fractions.study_cake', '3D cake') : __alloT('stem.fractions.study_bar', '3D bar');
+        var readout = idOpen ? question : first + (factor === 2 ? ' = ' + pn*2 + '/' + pd*2 : '');
+        return { label: name, description: name+' · '+readout, caption: idOpen ? question : readout+' · '+prompt,
+          onPick: idOpen ? null : function (index) {
+            if (!Number.isInteger(index) || index<0 || index>=Math.max(pn,pd)) return;
+            var value=index<pn ? index : index+1;
+            sfxClick();
+            upd({pieces:{denominator:pd,numerator:value}});
+          },
+          model: { sig: [mode,pn,pd,factor,isContrast].join('/'), pie:mode==='pie',
+            n:pn, d:pd, hc:isContrast, factor:factor, pitch:mode==='pie'?42:32 }
+        };
+      }
+      return h(window.StemLab.StudyStage, {React:React, t:ctx.t, cfg:fractionObjects, name:'partition', contrast:isContrast,
+        title: __alloT('stem.fractions.study_views', 'Fraction views'), editorLabel: __alloT('stem.fractions.study_flat', 'Diagram'),
+        height: mode==='pie' ? 'clamp(244px,36vw,344px)' : 'clamp(185px,24vw,254px)',
+        views:idOpen ? [show(1)] : [show(1),show(2)]}, editor);
+    }
+
+    function fractionTracks(editor, sa, sb, wholeCount, aLbl, bLbl) {
+      if (!window.StemLab.StudyStage || Math.max(sa.d,sb.d)*wholeCount > FRV_MAX_PIECES) return editor;
+      var name=__alloT('stem.fractions.study_tracks','3D strips');
+      var desc=__alloT('stem.fractions.study_rear','Back') + ' · ' + aLbl + '   ' +
+        __alloT('stem.fractions.study_front','Front') + ' · ' + bLbl;
+      return h(window.StemLab.StudyStage,{React:React,t:ctx.t,cfg:fractionObjects,name:'compare-pieces',contrast:isContrast,
+        title:__alloT('stem.fractions.study_compare','Fraction comparisons'), editorLabel:__alloT('stem.fractions.study_flat','Diagram'),
+        height:'clamp(206px,33vw,316px)',views:[{label:name,caption:desc,description:desc,model:{
+          sig: [aLbl,bLbl,wholeCount,isContrast].join('/'), compare:true, rows:[sa,sb], wholes:wholeCount, hc:isContrast, pitch:52
+        }}]},editor);
+    }
+
     var renderPractice = function() {
       var pn = pieces.numerator;
       var pd = pieces.denominator;
@@ -5140,7 +5371,7 @@ window.StemLab = window.StemLab || {
                 })
               )
             ),
-            h('div', {
+            fractionView(h('div', {
               className: 'fraction-lab-model-stage',
               role: 'img',
               'aria-label': 'Visual model showing ' + pn + ' of ' + pd + ' equal parts selected'
@@ -5148,7 +5379,7 @@ window.StemLab = window.StemLab || {
               mode === 'pie'
                 ? drawPie(pn, pd, 260, null, idOpen ? { unlabeled: true } : undefined)
                 : h('div', { style: { width: '100%', maxWidth: 460 } }, drawBar(pn, pd, null))
-            ),
+            ), pn, pd, idOpen),
             h('div', {
               className: 'fraction-lab-strip-grid',
               role: 'group',
@@ -14702,9 +14933,7 @@ window.StemLab = window.StemLab || {
             h('button', { type: 'button', onClick: function() { if (window._fracKbHandler) { window.removeEventListener('keydown', window._fracKbHandler); window._fracKbHandler = null; } setStemLabTool(null); }, className: 'frac-hero-back', 'aria-label': __alloT('stem.fractions.back', 'Back') }, h(ArrowLeft, { size: 18 })),
             fracEmblemSvg,
             h('div', { className: 'min-w-0' },
-              h('span', { className: 'frac-hero-badge' }, __alloT('stem.fractions.hero_badge', 'Math · Visual Fractions, Equivalence & Number Lines')),
-              h('h3', { className: 'text-xl font-black tracking-tight mt-0.5' }, __alloT('stem.fractions.fraction_lab', '\uD83C\uDF55 Fraction Lab')),
-              h('p', { className: 'text-xs text-rose-100/90 mt-0.5' }, __alloT('stem.fractions.hero_sub', 'Partition wholes, line up equivalent pieces, compare models, and step through fraction arithmetic.'))
+              h('h3', { className: 'text-xl font-black tracking-tight mt-0.5' }, __alloT('stem.fractions.fraction_lab', '\uD83C\uDF55 Fraction Lab'))
             )
           ),
           showHeroFractionGauge && h('div', { className: 'frac-mini-gauge' },
@@ -14715,12 +14944,17 @@ window.StemLab = window.StemLab || {
             )
           )
         ),
+        h('div', { className: 'frac-start' },
         h('div', { className: 'flex flex-wrap items-center gap-2 mt-2.5' },
           h('span', { className: 'frac-telemetry-pill' }, __alloT('stem.fractions.pill_mode', 'Focus'), ' ', h('strong', null, MODE_LABELS[navMode] ? MODE_LABELS[navMode].label : navMode)),
           streak > 0 && h('span', { className: 'frac-telemetry-pill' }, '\uD83D\uDD25 ', h('strong', null, String(streak))),
           bestStreak > 0 && h('span', { className: 'frac-telemetry-pill' }, __alloT('stem.fractions.pill_best', 'Best'), ' ', h('strong', null, String(bestStreak))),
           score.total > 0 && h('span', { className: 'frac-telemetry-pill' }, __alloT("stem.fractions.nav_practice_score", "Practice score:"), ' ', h('strong', null, score.correct + '/' + score.total))
         ),
+        h('details', { className:'frac-starters' },
+          h('summary', null, __alloT('stem.fractions.study_start', 'Quick start and guide')),
+              h('span', { className: 'frac-hero-badge' }, __alloT('stem.fractions.hero_badge', 'Math · Visual Fractions, Equivalence & Number Lines')),
+              h('p', { className: 'text-xs text-rose-100/90 mt-0.5' }, __alloT('stem.fractions.hero_sub', 'Partition wholes, line up equivalent pieces, compare models, and step through fraction arithmetic.')),
         h('div', { className: 'frac-preset-bar', role: 'group', 'aria-label': __alloT('stem.fractions.a11y_starter_studies', 'Quick fraction starters') },
           h('details', { 'data-frac-quick-starters': 'true', style: { width: '100%' } },
             h('summary', { className: 'cursor-pointer select-none text-xs font-extrabold uppercase tracking-wider text-rose-200', style: { listStylePosition: 'inside' } }, __alloT('stem.fractions.presets_label', 'Quick start:') + ' (5)'),
@@ -14732,6 +14966,8 @@ window.StemLab = window.StemLab || {
               h('button', { type: 'button', className: 'frac-preset-chip', onClick: function() { sfxClick(); upd({ navMode: 'practice', tab: 'operations', opMode: 'add', num1: 1, den1: 4, num2: 1, den2: 2 }); } }, '➕ ' + __alloT('stem.fractions.preset_ops', 'Add Fractions'))
             )
           )
+        )
+        )
         )
       ),
       h('div', { className: 'fraction-lab-navigation', style: navStyle },

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Build packets_story_trail_kokoro_bank.js from the repo's pre-recorded
- * Kokoro-82M (af_heart) word/phoneme/instruction banks and Gemini (Aoede)
- * DI direction clips so Wordwright's Cottage never falls back to browser TTS.
+ * Build the lazy local recordings, the matching sound index and student CSS.
+ * The last two are embedded in the engine so its single-file export works
+ * identically without a network, a separate stylesheet or a DI script.
  *
  * Usage:
  *   node dev-tools/build_story_trail_kokoro_bank.cjs
@@ -22,6 +22,27 @@ const PHONEMES_FILE = path.join(ROOT, 'audio_bank', 'phonemes.json');
 const INSTRUCTIONS_FILE = path.join(ROOT, 'audio_bank', 'instructions.json');
 const DI_BANK_FILE = path.join(ROOT, 'audio_bank_di_teach.json');
 const OUT_FILE = path.join(ROOT, 'packets_story_trail_kokoro_bank.js');
+const dictionary = require('../word_sounds_phonemes_en.js');
+const syllableTable = require('../syllable_table_en.js');
+// Reviewed classroom additions, drawn from our Word Sounds recording index.
+// Selection informed by CYP-LEX, ages 7–9, Korochkina et al. (2024),
+// https://doi.org/10.1177/17470218241229694 (CC BY 4.0). This is a subset
+// selected and supplemented for teaching, with no frequency data included.
+const classroomWords = require('./story_trail_words_en.json');
+// Explicit relationships only. A final string of letters is not enough
+// to call something an ending (bed, thing), or to infer a verb (singed).
+const verbFamilies = require('./story_trail_verbs_en.json');
+const PACK_COUNT = 10;
+// Keep starter lessons together, independent of the alphabetical word packs.
+const SUPPORT_PACK = 8;
+// Keep these legacy recordings available for explicit teacher choices, but
+// out of generated alternatives. Mirrors the Word Sounds first-pass filter.
+const skipAutomatic = new Set('ben brat choke dan drown fat hate knob lice moan scat shot slit spit thigh'.split(' '));
+const teach = require('../packets_sound_teach_lines_en.js');
+const di = require('../packets_di_example_builder.js');
+const core = new Function(fs.readFileSync(path.join(ROOT, 'word_sounds_core.js'), 'utf8') + '; return createWordSoundsCore();')();
+const MATH_WORDS = ('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen ' +
+  'twenty thirty forty fifty sixty seventy eighty ninety hundred thousand negative plus minus times divided by equals').split(' ');
 
 const INSTRUCTION_KEYS = [
   'fb_amazing',
@@ -45,6 +66,9 @@ const INSTRUCTION_KEYS = [
   'inst_which_word_did_you_hear',
   'inst_find_start_sound',
   'inst_find_end_sound',
+  'inst_missing_letter',
+  'inst_segmentation',
+  'inst_syllable_blending',
 ];
 
 const DI_DIRECTION_KEYS = [
@@ -107,9 +131,18 @@ const MORPH_EXPLAIN_CLIPS = {
   hopeless: 'morph_ex_4_hope_less',
   preview: 'morph_ex_5_pre_view',
   disagree: 'morph_ex_6_dis_agree',
+  unpredictable: 'morph_ex_7_un_predict_able',
+  reconstruction: 'morph_ex_8_re_construct_ion',
+  transportation: 'morph_ex_9_trans_port_ation',
+  disagreement: 'morph_ex_10_dis_agree_ment',
   invisible: 'morph_ex_11_in_vis_ible',
   renewable: 'morph_ex_12_re_new_able',
+  autobiography: 'morph_ex_13_auto_bio_graph_y',
   microscope: 'morph_ex_14_micro_scope',
+  thermometer: 'morph_ex_15_thermo_meter',
+  chronological: 'morph_ex_16_chrono_log_ical',
+  beneficial: 'morph_ex_17_bene_fic_ial',
+  contradict: 'morph_ex_18_contra_dict',
 };
 
 const AUDIO_URI_RE = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm)(?:;[a-z0-9.=+-]+)?;base64,[A-Za-z0-9+/=]+$/i;
@@ -122,7 +155,20 @@ function isAudioUri(val) {
   return typeof val === 'string' && AUDIO_URI_RE.test(val.trim());
 }
 
+const COMPARISON_WORDS = [
+  'looked', 'filled', 'added', 'hats', 'bags', 'buses', 'key', 'sock', 'gift', 'jet', 'rope', 'round', 'green', 'red', 'day', 'quit', 'wax',
+];
 const EXTRA_VOICE_WORDS = [
+  // Common classroom words and the people, places and actions along the trail.
+  'fruit', 'through', 'thought', 'enough', 'ghost', 'school', 'teacher', 'library', 'science', 'turtle',
+  'orange', 'sugar', 'heart', 'glass', 'music', 'street', 'flower', 'because', 'whole', 'enjoy',
+  'measure', 'should', 'friend', 'very', 'where', 'these', 'why', 'most', 'little', 'together',
+  'nothing', 'circle', 'birds', 'crates', 'orchard', 'village', 'wonder', 'campfire', 'answer', 'total',
+  'equal', 'double', 'difference', 'product', 'multiply', 'subtract', 'even', 'odd', 'greater', 'less',
+  'queen', 'middle', 'wrong', 'count', 'says', 'dear', 'quiet', 'happy', 'afternoon', 'welcome',
+  'clover', 'bunny', 'otter', 'sky', 'letter', 'example', 'lesson', 'story', 'year', 'season',
+  'poor', 'place', 'behind', 'purple', 'family', 'idea', 'talk', 'begin', 'told', 'kitchen',
+  'noise', 'sure',
   'rain', 'main', 'pain', 'paid', 'maid', 'wait', 'tail', 'sail', 'rail', 'nail', 'mail',
   'play', 'stay', 'clay', 'tray', 'gray', 'day', 'way', 'say', 'may', 'bay', 'pay',
   'tree', 'seed', 'feet', 'keep', 'deep', 'read', 'leaf', 'team', 'beam', 'heat', 'meat', 'seat',
@@ -145,9 +191,11 @@ const EXTRA_VOICE_WORDS = [
   'copper', 'golden', 'autumn', 'summer', 'winter', 'spring', 'morning', 'evening',
   'shadow', 'spark', 'flame', 'breeze', 'brook', 'stream', 'creek', 'pond', 'shore', 'ocean', 'pearl', 'coral',
   'unhappy', 'careful', 'hopeless', 'preview', 'disagree', 'invisible', 'renewable', 'microscope',
+  'knock', 'write', 'knee', 'wrap', 'wren', 'lamb', 'thumb', 'comb', 'knot', 'knit', 'knob', 'gnaw', 'knife', 'gnash',
+  'bridge', 'stitch', 'spoon', 'goose', 'rocket', 'jacket', 'dress', 'cliff', 'grass', 'buzz', 'off', 'mess', 'key', 'sign',
 ];
 
-function extractStoryTrailWords() {
+function extractStoryTrailWords(coreWords, shardWords) {
   const api = require(ENGINE_FILE);
   const words = new Set();
   const add = (w) => {
@@ -161,26 +209,446 @@ function extractStoryTrailWords() {
   quoted.forEach((token) => add(token.slice(1, -1)));
   (api.DEFAULT_PHONICS_WORDS || []).forEach(add);
   (api.DEFAULT_VOCAB_ENTRIES || []).forEach((entry) => add(entry && entry.word));
-  EXTRA_VOICE_WORDS.forEach(add);
-  return Array.from(words).sort();
+  const support = new Set(EXTRA_VOICE_WORDS);
+  for (const id of Object.keys(api.TRAIL_BOOKS)) {
+    api.storyTokens(id).filter(w => w !== 'a' && w !== 'i').forEach(add);
+  }
+  // Include the selected book's words with other optional reading support.
+  // Neither a new topic nor a new ending should force loading all packs.
+  api.soundStoryWords('all').filter(w => w !== 'i' && w !== 'a').forEach(w => support.add(w));
+  for (const [focus, line] of Object.entries(api.TRAIL_LINES)) {
+    const tokens = line.toLowerCase().match(/[a-z'-]+/g);
+    if (!tokens.includes(focus)) throw new Error('Read-back does not contain its focus word: ' + focus);
+    add(focus);
+    tokens.filter(w => w !== 'i' && w !== 'a').forEach(w => support.add(w));
+  }
+  for (const entries of [api.DEFAULT_VOCAB_ENTRIES, api.ACADEMIC_VOCAB_ENTRIES, api.MORPH_VOCAB_ENTRIES, api.ROOT_VOCAB_ENTRIES]) {
+    for (const entry of entries) {
+      const reading = api.vocabularyReading(entry.word);
+      if (!reading) continue;
+      reading.words.filter(w => w !== 'a' && w !== 'i').forEach(w => support.add(w));
+    }
+  }
+  Object.keys(VOCAB_DI_CLIPS).forEach(add);
+  Object.keys(PHONICS_SENTENCE_CLIPS).forEach(add);
+  Object.keys(MORPH_EXPLAIN_CLIPS).forEach(add);
+  Object.values(teach.LINES).forEach(line => add(line.key));
+  MATH_WORDS.forEach(add);
+  COMPARISON_WORDS.forEach(add);
+  const primary = new Set(words);
+  support.forEach(add);
+  Object.keys(coreWords).forEach(add);
+  di.LEXICON.filter(w => coreWords[w] || shardWords[w]).forEach(add);
+  if (new Set(classroomWords).size !== classroomWords.length) throw new Error('Duplicate classroom word');
+  for (const w of classroomWords) {
+    if (!/^[a-z]+$/.test(w) || Object.hasOwn(Object.prototype, w) || skipAutomatic.has(w)) throw new Error('Check classroom word ' + w);
+    add(w);
+  }
+  for (const [topic, list] of Object.entries(api.CLASSROOM_TOPICS)) {
+    const group = list.split(' ');
+    if (!topic || new Set(group).size !== group.length) throw new Error('Check topic ' + topic);
+    for (const w of group) {
+      if (!/^[a-z]+$/.test(w) || w in Object.prototype || skipAutomatic.has(w)) throw new Error('Check topic word ' + w);
+      add(w);
+    }
+  }
+  const forms = new Set();
+  for (const [base, related] of Object.entries(verbFamilies)) {
+    if (!related.length || related.length > 2) throw new Error('Check word family ' + base);
+    // A single changed ending should not need another alphabetical pack.
+    // Keep every family used by read-back lessons with the sentence words.
+    const family = [base, ...related];
+    if (family.some(w => Object.hasOwn(api.TRAIL_LINES, w))) family.forEach(w => support.add(w));
+    for (const w of family) {
+      if (!/^[a-z]+$/.test(w) || w in Object.prototype || skipAutomatic.has(w) || forms.has(w)) throw new Error('Check verb ' + w);
+      forms.add(w);
+      add(w);
+    }
+  }
+  return { targetWords: Array.from(words).sort(), primary, support };
+}
+
+// Reviewed print divisions and the shorter pronunciation used by the
+// recording in words such as bubbling and listening. These are spelling
+// divisions paired with sound sequences, not a universal accent rule.
+const reducedEndings = new Set([
+  'bubbling','circling','dangling','dazzling','giggling','grumbling','huddling','mumbling','puzzling','ruffling',
+  'rumbling','scrambling','settling','struggling','stumbling','trembling','tumbling','wobbling','wrinkling','listening'
+]);
+const reviewedParts = {};
+for (const row of [
+  'ad.just ad.just.ed ad.just.ing an.to.nym a.round ar.range ar.ranged ar.rang.ing ar.ray',
+  'cam.era dif.ference dif.ferenc.es dif.ferent fav.orite',
+  'bur.row cat.e.go.ry dif.ferent.ly e.vap.o.ra.tion in.terest in.terest.ed in.terest.ing',
+  'nat.ural nat.ural.ly per.im.e.ter sep.arate sev.eral tem.pera.ture time.line vege.ta.ble vege.ta.bles wet.land',
+  'ar.riv.al ar.rive ar.rived ar.riv.ing bath.mat be.loved be.yond',
+  'book.bag bub.bling cas.tle cen.tu.ry cho.rus cir.cling corn.flake',
+  'cor.ri.dor cur.rent dan.gling daz.zling dec.o.rate dec.o.rat.ed dec.o.rat.ing',
+  'desk.top di.rect di.rec.tion di.rec.tions di.rect.ly eer.ie ev.ery',
+  'ev.ery.bod.y ev.ery.thing ex.pres.sion fair.y.tale fish.tail fur.ry gig.gling',
+  'gi.raffe glo.ri.ous gold.mine grum.bling gum.drop hand.print his.to.ry',
+  'home.grown ho.ri.zon hot.dog hud.dling hur.ried hur.ried.ly hur.ry',
+  'hur.ry.ing im.pres.sion liq.uids lis.ten lis.tened lis.tening lit.ter.bug',
+  'love.bug lunch.box mem.o.ries mem.o.ry milk.shake min.i.van mis.sion',
+  'mon.o.rail mum.bling mus.cle mus.cles oc.cur.ring of.ten or.gan.i.sm',
+  'o.rig.i.nal per.mis.sion pro.fes.sion.al puz.zling rhy.thm road.map roof.top',
+  'ra.ti.o prep.o.si.tion wor.ried dia.mond ex.cit.ed av.erage',
+  'ruf.fling rum.bling rus.tling sand.pit scram.bling scur.ried scur.ry',
+  'scur.ry.ing sea.horse sep.a.rat.ed set.tling shut.ter.bug stink.bug stir.ring',
+  'sto.ries sto.ry strug.gling stum.bling sur.round sur.round.ed sur.round.ing',
+  'tail.light thing.a.ma.jig time.zone tree.house trem.bling tum.bling vic.to.ry',
+  'wea.ry whis.tle whis.tled whis.tling white.board wob.bling wrin.kling'
+]) {
+  for (const spelling of row.split(' ')) {
+    const parts = spelling.split('.');
+    reviewedParts[parts.join('')] = parts;
+  }
+}
+
+function soundIndex(words, phonemes) {
+  const spellings = {};
+  const syllables = {};
+  const source = fs.readFileSync(ENGINE_FILE, 'utf8');
+  const partsBlock = source.match(/var SYLLABLE_PARTS = (\{[\s\S]*?\n  \});/);
+  if (!partsBlock) throw new Error('Missing manual syllable parts');
+  const manual = Function('return ' + partsBlock[1])();
+  const divisions = {};
+  const vowels = new Set('a e i o u ay ee ie oa oo oo_short oy ow aw ar or er ir ur air ear schwa'.split(' '));
+  const syllableBank = readJson(path.join(ROOT, 'audio_bank_syllables.json')).clips;
+  // Pick the sense spoken by the standalone clip for ambiguous words.
+  const prefer = {
+    record: 'r e k er d', decrease: 'd ee k r ee s', recess: 'r ee s e s',
+    unit: 'y oo n i t', schedule: 's k e j oo l', peanut: 'p ee n u t',
+    address: 'schwa d r e s', artist: 'ar t i s t', dentist: 'd e n t i s t',
+    digit: 'd i j i t', average: 'a v r i j',
+    jacket: 'j a k i t', packet: 'p a k i t', units: 'y oo n i t s',
+    // Match these recordings, including their reduced syllables. Other
+    // dialects and other senses of a word can sound different.
+    accent: 'a k s e n t', accept: 'schwa k s e p t', accepted: 'schwa k s e p t e d',
+    accepting: 'schwa k s e p t i ng', adventure: 'schwa d v e n ch ur', advice: 'schwa d v ie s',
+    ancient: 'ay n sh schwa n t', concrete: 'k o n k r ee t',
+    detail: 'd ee t ay l', details: 'd ee t ay l z', mascot: 'm a s k o t',
+    really: 'r ee l ee', report: 'r i p or t', reported: 'r i p or t e d', reporting: 'r i p or t i ng',
+    sometimes: 's u m t ie m z', stronger: 's t r o ng g er', syrup: 's i r schwa p',
+    translate: 't r a n s l ay t', umbrella: 'u m b r e l schwa', unfair: 'u n f air',
+    update: 'u p d ay t', upright: 'u p r ie t', upset: 'u p s e t', without: 'w i dh ow t',
+    read: 'r ee d', wind: 'w i n d', lead: 'l ee d', rabbit: 'r a b i t', liquid: 'l i k w i d',
+    // These are the readings in the stand-alone clips. In particular
+    // "lives" is the plural of life and "tears" are on a cheek.
+    tears: 't ear z', lives: 'l ie v z', leaped: 'l ee p t', route: 'r ow t',
+    with: 'w i th', yours: 'y or z',
+    tear: 't ear', bow: 'b oa', putting: 'p oo_short t i ng', suspect: 's u s p e k t',
+    every: 'e v r ee', liquids: 'l i k w i d z', direct: 'd i r e k t'
+  };
+  // Keep the vowel of the recorded base when adding the ending.
+  const teachingForms = {
+    // The current takes use these variants, absent from the source table.
+    apricots: 'ay p r schwa k o t s', umbrellas: 'u m b r e l schwa z', toothbrush: 't oo th b r u sh',
+    corridor: 'k or schwa d or', exit: 'e k s i t', houses: 'h ow z i z',
+    miniature: 'm i n i ch ur', opposite: 'o p schwa s i t', pentagon: 'p e n t schwa g schwa n',
+    shone: 'sh o n', tour: 't or', sure: 'sh or', blouse: 'b l ow z',
+    array: 'schwa r ay', perimeter: 'p schwa r i m schwa t er',
+    preposition: 'p r e p schwa z i sh schwa n', correct: 'k schwa r e k t', subject: 's u b j e k t',
+    replaying: 'r ee p l ay i ng', growling: 'g r ow l i ng',
+    called: 'k aw l d', calling: 'k aw l i ng', falling: 'f aw l i ng',
+    around: 'schwa r ow n d', arrange: 'schwa r ay n j', arranged: 'schwa r ay n j d',
+    arranging: 'schwa r ay n j i ng', arrival: 'schwa r ie v schwa l', arrive: 'schwa r ie v',
+    arrived: 'schwa r ie v d', arriving: 'schwa r ie v i ng', beyond: 'b ee y o n d',
+    giraffe: 'j schwa r a f', horizon: 'h schwa r ie z schwa n', monorail: 'm o n schwa r ay l',
+    original: 'schwa r i j schwa n schwa l', surround: 's schwa r ow n d', surrounded: 's schwa r ow n d e d',
+    surrounding: 's schwa r ow n d i ng', stinkbug: 's t i ng k b u g', direction: 'd i r e k sh schwa n',
+    directions: 'd i r e k sh schwa n z', directly: 'd i r e k t l ee'
+  };
+  // These spellings need word-specific groupings. Keep the pronunciation
+  // checked against the dictionary and reuse the same tiles for syllables.
+  const specialTiles = {
+    camera: 'c:k a m e:_ r a:schwa', favorite: 'f a:ay v or:r i:schwa te:t',
+    different: 'd i ff:f e:_ r e:schwa n t', difference: 'd i ff:f e:_ r e:schwa n ce:s',
+    differences: 'd i ff:f e:_ r e:schwa n c:s e:schwa s:z',
+    herb: 'h:_ er b', sure: 's:sh ur:or e:_',
+    iron: 'i:ie ro:er n', ratio: 'r a:ay t:sh i:ee o:oa', diamond: 'd ia:ie m o:schwa n d',
+    worried: 'w orr:er ie:ee d', excited: 'e:i x:k c:s i:ie t e d',
+    natural: 'n a t:ch ur:r a:schwa l', naturally: 'n a t:ch ur:r a:schwa ll:l y:ee',
+    separate: 's e pa:p r a:schwa te:t'
+  };
+  // In this model the extra syllable after /t/ and /d/ has a quick /ɪ/,
+  // as in waited. The dictionary uses the vowel of bed for this ending.
+  // Limit the correction to reviewed forms. Keep red, bed and fed intact.
+  const pastForms = new Set(Object.values(verbFamilies).flat().filter(w => w.endsWith('ed')));
+  for (const w of ['deserted', 'excited', 'hesitated', 'protested', 'separated', 'suspected', 'unexpected']) pastForms.add(w);
+  const byWord = {};
+  const compounds = [];
+  for (const word of Object.keys(words)) {
+    const variants = teachingForms[word] ? [teachingForms[word].split(' ')] : dictionary.lookup(word);
+    const tilesForWord = specialTiles[word] && specialTiles[word].split(' ');
+    const target = tilesForWord && tilesForWord.map(t => t.split(':').pop()).filter(k => k !== '_').join(' ');
+    const mapped = tilesForWord ? variants.find(v => v.join(' ') === target) : (reducedEndings.has(word)
+      ? variants.find(v => !v.includes('schwa') && core.soundAnalysis(word, v).chunks)
+      : variants.find(v => v.join(' ') === prefer[word]) || variants.find(v => core.soundAnalysis(word, v).chunks));
+    if (!mapped || mapped.some(k => !phonemes[k])) throw new Error('Missing sound alignment for ' + word);
+    const sounds = pastForms.has(word) && ['t','d'].includes(mapped.at(-3)) && mapped.at(-2) === 'e' && mapped.at(-1) === 'd'
+      ? mapped.slice(0, -2).concat('i', 'd') : mapped;
+    byWord[word] = sounds;
+    let offset = 0, soundAt = 0;
+    const chunks = tilesForWord ? tilesForWord.map(tile => {
+      const text = tile.split(':')[0], at = offset, start = soundAt;
+      const size = tile.endsWith(':_') ? 0 : 1;
+      offset += text.length;
+      soundAt += size;
+      return { text, at, start, size };
+    }) : core.soundAnalysis(word, sounds).chunks;
+    if (!chunks) throw new Error('Check recorded pronunciation for ' + word);
+    const tiles = [];
+    for (const chunk of chunks) {
+      const spelling = chunk.silentE ? chunk.text.slice(0, -1) : chunk.text;
+      const labels = chunk.size ? sounds.slice(chunk.start, chunk.start + chunk.size).join('+') : '_';
+      tiles.push(spelling === labels ? spelling : spelling + ':' + labels);
+      if (chunk.silentE) tiles.push('e:_');
+    }
+    if (tiles.map(t => t.split(':')[0]).join('') !== word) throw new Error('Spelling mismatch for ' + word);
+    spellings[word] = tiles.join(' ');
+    const candidate = syllableTable.lookup(word);
+    const parts = manual[word] || reviewedParts[word] || (candidate && !candidate.check && candidate.parts.length > 1 ? candidate.parts : null);
+    if (parts) {
+      // Use only units attested in the word. Never sound out an isolated
+      // syllable with a different vowel or say a doubled letter twice.
+      const ends = parts.map((_, i) => parts.slice(0, i + 1).join('').length);
+      const groups = parts.map(() => []);
+      let splitSpelling = false;
+      for (const chunk of chunks) {
+        // In ad·just and mis·sion the sound shared by the letters starts
+        // the second syllable. Keep it whole on both playback paths.
+        const at = chunk.at + (chunk.text === 'dj' || chunk.text === 'ssi' ? 1 : 0);
+        const group = ends.findIndex(end => at < end);
+        if (group < 0) throw new Error('Invalid syllable boundary ' + word);
+        // A doubled letter can straddle a print division (rab·bit) but
+        // contributes only one sound. Never break a digraph in a new card.
+        if (chunk.at + chunk.text.length > ends[group] && !/^([a-z])\1$/.test(chunk.text)) splitSpelling = true;
+        const labels = sounds.slice(chunk.start, chunk.start + chunk.size);
+        // liq·uid splits qu between /k/ and /w/. This does not apply to
+        // two letters spelling one sound, like the bb in rab·bit.
+        if (chunk.size === chunk.text.length && chunk.size > 1) {
+          labels.forEach((label, i) => groups[ends.findIndex(end => chunk.at + i < end)].push(label));
+        } else groups[group].push(...labels);
+      }
+      if (parts.join('') !== word) throw new Error('Incorrect syllable spelling ' + word);
+      const aligned = groups.every(group => group.filter(k => vowels.has(k)).length === 1);
+      if (reviewedParts[word]) {
+        if (!aligned) throw new Error('Invalid reviewed division ' + word);
+        divisions[word] = parts.join(' ');
+      } else if (!manual[word]) {
+        if (splitSpelling || !aligned) continue;
+        divisions[word] = parts.join(' ');
+      } else if (!aligned) throw new Error('Review syllables in ' + word);
+      if (parts.length === 2 && !splitSpelling) compounds.push({parts, groups});
+      groups.forEach(group => {
+        const key = group.join('_');
+        if (group.length > 1 && isAudioUri(syllableBank[key])) syllables[key] = syllableBank[key];
+      });
+    }
+  }
+  // A verb and its homograph may have different vowels. Accept only the
+  // reviewed reduction before -ing or an unchanged base pronunciation.
+  const comparable = keys => keys.map(k => /^(ir|ur)$/.test(k) ? 'er' : k).join(' ');
+  for (const [base, forms] of Object.entries(verbFamilies)) {
+    const last = byWord[base].at(-1);
+    const past = ['t','d'].includes(last) ? ['i','d'] : ['p','k','s','sh','ch','f','th'].includes(last) ? ['t'] : ['d'];
+    for (const form of forms) {
+      const suffix = form.endsWith('ing') ? ['i','ng'] : past;
+      const stem = byWord[base].slice();
+      if (reducedEndings.has(form)) {
+        if (stem.at(-2) !== 'schwa' || !['n','l'].includes(last)) throw new Error('Unexpected reduction ' + base);
+        stem.splice(-2, 1);
+      }
+      if (!/(?:ed|ing)$/.test(form) || comparable(stem.concat(suffix)) !== comparable(byWord[form])) {
+        throw new Error('Mismatched base and ending for ' + base + ' → ' + form);
+      }
+    }
+  }
+  // When a printed part of a two-part word is itself recorded (rain in
+  // raincoat), reuse the natural take only if every phoneme matches.
+  // Keep the dedicated syllable takes first. Skip reduced or ambiguous
+  // readings, split spellings and words with corrected vowel recordings.
+  const pieces = new Map();
+  for (const { parts, groups } of compounds) {
+    if (!parts.every((part, i) => part.length > 1 && byWord[part] && !skipAutomatic.has(part) &&
+        !groups[i].includes('schwa') && !groups[i].includes('oy') &&
+        dictionary.lookup(part).length === 1 && groups[i].join(' ') === byWord[part].join(' '))) continue;
+    parts.forEach((part,i) => {
+      const key = groups[i].join('_');
+      if (groups[i].length < 2 || syllables[key] || pieces.has(key)) return;
+      pieces.set(key, part);
+    });
+  }
+  for (const [key, part] of pieces) syllables[key] = words[part];
+  return { spellings, syllables, divisions };
+}
+
+function renderEngine(src, spellings, sentences, divisions, scripts) {
+  const license = fs.readFileSync(path.join(ROOT, 'word_sounds_phonemes_en.js'), 'utf8').match(/\/\*![\s\S]*?\*\//)[0];
+  const lines = Object.entries(spellings).map(([w, spec]) => JSON.stringify(w) + ':' + JSON.stringify(spec));
+  const rows = [];
+  for (let i = 0; i < lines.length; i += 6) rows.push('    ' + lines.slice(i, i + 6).join(', '));
+  const index = [
+    '  // BEGIN generated sound index',
+    '  // Generated by dev-tools/build_story_trail_kokoro_bank.cjs from the Word Sounds dictionary.',
+    license,
+    '  var TRAIL_SPELLINGS = {\n' + rows.join(',\n') + '\n  };',
+    '  // ' + syllableTable.source.moby + '. Verified against the sound mapping.',
+    '  var TRAIL_DIVISIONS = ' + JSON.stringify(divisions, null, 2).replace(/\n/g, '\n  ') + ';',
+    '  var SOUND_GUIDES = ' + JSON.stringify(teach.LINES, null, 2).replace(/\n/g, '\n  ') + ';',
+    '  var RECORDED_LINES = ' + JSON.stringify(sentences, null, 2).replace(/\n/g, '\n  ') + ';',
+    '  var LISTENING_TEXT = ' + JSON.stringify(scripts, null, 2).replace(/\n/g, '\n  ') + ';',
+    '  var TRAIL_EXACT_SEARCH = ' + JSON.stringify([...skipAutomatic]) + ';',
+    '  var TRAIL_REDUCED_ENDINGS = ' + JSON.stringify([...reducedEndings]) + ';',
+    '  var TRAIL_VERBS = ' + JSON.stringify(verbFamilies, null, 2).replace(/\n/g, '\n  ') + ';',
+    '  var TRAIL_LEXICON = ' + JSON.stringify(di.LEXICON.filter(w => spellings[w] && !skipAutomatic.has(w)).join(' ')) + ".split(' ');",
+    '  // END generated sound index',
+  ].join('\n');
+  const css = fs.readFileSync(path.join(ROOT, 'packets-story-trail.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
+  if (/<\/style|@import/i.test(css)) throw new Error('Unsafe offline stylesheet');
+  const studentCss = '    // BEGIN generated student CSS\n    var css = ' + JSON.stringify(css) + ';\n    // END generated student CSS';
+  const replaceBlock = (text, name, value) => {
+    const re = new RegExp('^ +// BEGIN generated ' + name + '[\\s\\S]*?// END generated ' + name, 'gm');
+    if ((text.match(re) || []).length !== 1) throw new Error('Missing or duplicated generated ' + name);
+    return text.replace(re, () => value);
+  };
+  return replaceBlock(replaceBlock(src, 'sound index', index), 'student CSS', studentCss);
+}
+
+// Keep the boundaries tied to the reviewed recordings. The engine can
+// replay one sentence without carrying a second set of spoken files.
+function verifyPassageFrames(id, clip) {
+  const approved = {
+    read1: '123967d451dd95f87567f8f7fbd8589ff1b82a828705db9eae2ab946a4c98831',
+    read2: 'bf20162037b1943beadf8a1194e754f67bf91da9cb3d07e3581ce3d6dbbf92b9',
+    read3: 'cc5090f3c292387d67977c7fe92b6b688ecc4b2c8c648a42f760ab6cfb768f98'
+  };
+  const bytes = Buffer.from(clip.split(',')[1], 'base64');
+  if (require('node:crypto').createHash('sha256').update(bytes).digest('hex') !== approved[id]) {
+    throw new Error('Review the sentence timings in ' + id);
+  }
+  const api = require(ENGINE_FILE);
+  const pieces = api.listeningTask(id).data.marks.map((_, i) => {
+    const uri = api.echoClip(id, i, clip);
+    if (!uri) throw new Error('Missing sentence in ' + id);
+    const part = Buffer.from(uri.split(',')[1], 'base64');
+    for (let j = 0; j < part.length; j += 144) {
+      if (part[j] !== 0xff || part[j+1] !== 0xf3 || part[j+2] !== 0x64) throw new Error('Review frame in ' + id);
+    }
+    return part;
+  });
+  if (!Buffer.concat(pieces).equals(bytes.subarray(id === 'read2' ? 0 : 237))) {
+    throw new Error('Incomplete passage cuts in ' + id);
+  }
+}
+
+// Keep transcriptions paired with the project's natural speech. Passage 2
+// ends after "repeat the line." The final source sentence confuses direction
+// relative to the sun with direction toward it. See NC State Extension
+// https://content.ces.ncsu.edu/honey-bee-dance-language
+function listeningLibrary(raw) {
+  const clips = {}, scripts = {};
+  function add(id, key) {
+    const source = raw.directions[key], meta = raw.metadata[key];
+    if (!isAudioUri(source) || !meta || !meta.text || meta.voice !== 'Aoede') throw new Error('Check narration ' + key);
+    let text = meta.text.trim(), clip = source;
+    if (id === 'read2') {
+      const bytes = Buffer.from(source.split(',')[1], 'base64');
+      const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+      if (hash !== 'cae3ce59839931c226d49add81f45beae1653db11ac7222fc3ddccce44b825a6') {
+        throw new Error('Review the honeybee excerpt and its audio boundary');
+      }
+      // 24 kHz mono CBR. Drop the ID3 and Info duration header. Copy whole
+      // 144-byte frames into the silence between 24.28 and 25.05 seconds.
+      const end = 237 + 1029 * 144;
+      if (bytes[237] !== 255 || bytes[end] !== 255) throw new Error('Honeybee frame boundary changed');
+      clip = 'data:audio/mpeg;base64,' + bytes.subarray(237, end).toString('base64');
+      text = text.split(' The angle of her dance')[0];
+      if (!text.endsWith('repeat the line.')) throw new Error('Honeybee transcript changed');
+    }
+    if (/^read[1-3]$/.test(id)) verifyPassageFrames(id, clip);
+    clips[id] = clip;
+    scripts[id] = text;
+  }
+  for (let i=1; i<=3; i++) add('read' + i, 'fluency_passage_' + i);
+  for (const [label, prefix, n] of [['math','wp_story_',12],['sentence','sent_stem_',9]]) {
+    for (let i=1; i<=n; i++) {
+      const keys = Object.keys(raw.directions).filter(k => k.startsWith(prefix + i + '_'));
+      if (keys.length !== 1) throw new Error('Missing or duplicate ' + prefix + i);
+      add(label + i, keys[0]);
+    }
+  }
+  for (const kind of ['combine','compare','change','equal_groups']) add(kind, 'wp_' + kind);
+  return { clips, scripts };
+}
+
+// Edited vowel intervals refer to the source takes and the bank's own
+// isolated /oy/. Stop on a new recording so it gets a listening review.
+function applyReviewedGlides(words, phonemes, spellings) {
+  const edits = readJson(path.join(ROOT, 'dev-tools', 'story_trail_oy_en.json'));
+  const sha = uri => require('node:crypto').createHash('sha256')
+    .update(Buffer.from(uri.split(',')[1], 'base64')).digest('hex');
+  if (sha(phonemes.oy) !== edits.reference) throw new Error('The oy reference recording changed');
+  const credits = {};
+  for (const [word, entry] of Object.entries(edits.words)) {
+    if (!words[word] || sha(words[word]) !== entry.original || !isAudioUri(entry.audio) ||
+        !spellings[word].split(' ').some(tile => tile.split(':').pop() === 'oy')) {
+      throw new Error('Review the oi/oy recording for ' + word);
+    }
+    words[word] = entry.audio;
+    credits[word] = 'Kokoro af_heart · vowel adjusted against the local oy guide';
+  }
+  return credits;
+}
+
+// A bank key is the complete printed line. Fail the build if an edit
+// creates a gap or leaves an obsolete take in an offline reading.
+function readNarration() {
+  const scripts = require(ENGINE_FILE).narrationScripts();
+  const result = {};
+  for (const [name, lines] of Object.entries(scripts)) {
+    const bank = readJson(path.join(__dirname, 'story_trail_' + name + '_en.json'));
+    if (bank.voice !== 'en_US-amy-medium' || !bank.clips || !/^[a-f0-9]{64}$/.test(bank.modelSHA256)) {
+      throw new Error('Check local narration source: ' + name);
+    }
+    for (const text of lines) {
+      const marks = bank.marks && bank.marks[text];
+      const clip = bank.clips[text];
+      if (!Array.isArray(marks) || marks.length !== text.split(/\s+/).length || marks[0] !== 0 ||
+          marks.some((ms,i) => !Number.isInteger(ms) || (i > 0 && ms <= marks[i-1]))) {
+        throw new Error('Check word timings: ' + text);
+      }
+      if (!isAudioUri(clip) || !clip.startsWith('data:audio/mpeg;base64,') || clip.length < 2600) {
+        throw new Error('Missing ' + name + ' recording: ' + text);
+      }
+    }
+    if (lines.length !== Object.keys(bank.clips).length) throw new Error('Check unused ' + name + ' recordings');
+    result[name] = bank.clips;
+    result[name+'At'] = bank.marks;
+  }
+  return result;
 }
 
 function buildPayload() {
-  const targetWords = extractStoryTrailWords();
   const kokoroBank = readJson(KOKORO_BANK_FILE);
   const kokoroWords = kokoroBank && kokoroBank.words && typeof kokoroBank.words === 'object' ? kokoroBank.words : {};
   const shardIndex = readJson(SHARD_INDEX_FILE);
   const shardWordMap = shardIndex && shardIndex.words && typeof shardIndex.words === 'object' ? shardIndex.words : {};
-  const shardCache = Object.create(null);
+  const { targetWords, primary, support } = extractStoryTrailWords(kokoroWords, shardWordMap);
+  const rawDi = readJson(DI_BANK_FILE);
+  const library = listeningLibrary(rawDi);
+  let lastId, lastShard;
 
   const loadShard = (shardId) => {
     if (!shardId) return null;
-    if (shardCache[shardId]) return shardCache[shardId];
+    if (lastId === shardId) return lastShard;
     const filePath = path.join(SHARD_DIR, shardId + '.json');
     if (!fs.existsSync(filePath)) return null;
     const raw = readJson(filePath);
-    shardCache[shardId] = (raw && raw.words && typeof raw.words === 'object') ? raw.words : raw;
-    return shardCache[shardId];
+    lastId = shardId;
+    lastShard = (raw && raw.words && typeof raw.words === 'object') ? raw.words : raw;
+    return lastShard;
   };
 
   const words = {};
@@ -201,7 +669,8 @@ function buildPayload() {
       fromShards += 1;
       return;
     }
-    missingWords.push(w);
+    if (w === 'replaying' && isAudioUri(rawDi.words[w])) words[w] = rawDi.words[w].trim();
+    else missingWords.push(w);
   });
 
   const rawPhonemes = readJson(PHONEMES_FILE);
@@ -212,7 +681,19 @@ function buildPayload() {
   });
 
   const rawInstructions = readJson(INSTRUCTIONS_FILE);
-  const rawDi = readJson(DI_BANK_FILE);
+  const { spellings, syllables, divisions } = soundIndex(words, phonemes);
+  const glideEdits = applyReviewedGlides(words, phonemes, spellings);
+  const letters = {}, guides = {};
+  for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
+    const clip = rawInstructions['letter_' + letter];
+    if (!isAudioUri(clip)) throw new Error('Missing letter ' + letter);
+    letters[letter] = clip;
+  }
+  const teachBank = readJson(path.join(ROOT, 'audio_bank_teach.json')).clips;
+  for (const [label, line] of Object.entries(teach.LINES)) {
+    if (!phonemes[label] || !isAudioUri(teachBank[line.say]) || !isAudioUri(teachBank[line.key])) throw new Error('Incomplete sound guide for ' + label);
+    guides[label] = [teachBank[line.say], teachBank[line.key]];
+  }
   const diDirs = rawDi && rawDi.directions && typeof rawDi.directions === 'object' ? rawDi.directions : {};
   const cues = {};
   const cueVoices = {};
@@ -282,26 +763,38 @@ function buildPayload() {
     throw new Error('Missing pre-recorded morphology clips: ' + missingMorph.join(', '));
   }
 
+  const sentences = Object.fromEntries(Object.entries(PHONICS_SENTENCE_CLIPS).map(([w, clip]) => [w, rawDi.metadata[clip].text]));
   return {
+    spellings, sentences, divisions, primary, support, scripts: library.scripts,
     payload: {
-      version: 1,
+      version: 2,
       engine: 'Kokoro-82M',
       voice: 'af_heart',
       directionVoice: 'Aoede',
       cueVoices,
       words,
       phonemes,
+      letters,
+      guides,
+      syllables,
+      wordVoices: { replaying: 'Gemini Aoede', ...glideEdits },
       cues,
       vocabDefs,
       vocabExamples,
       wordSentences,
       morphExplains,
+      listening: library.clips,
+      ...readNarration(),
     },
     stats: {
       words: Object.keys(words).length,
       fromBank,
       fromShards,
+      adjustedGlides: Object.keys(glideEdits).length,
       phonemes: Object.keys(phonemes).length,
+      letters: Object.keys(letters).length,
+      guides: Object.keys(guides).length,
+      syllables: Object.keys(syllables).length,
       cues: Object.keys(cues).length,
       vocabDefs: Object.keys(vocabDefs).length,
       vocabExamples: Object.keys(vocabExamples).length,
@@ -311,40 +804,104 @@ function buildPayload() {
   };
 }
 
-function renderBundle(payload) {
-  const json = JSON.stringify(payload);
-  return [
-    '// Generated by dev-tools/build_story_trail_kokoro_bank.cjs (do not edit by hand).',
-    '// Pre-recorded Kokoro-82M (af_heart) words, phonemes, praise/retry cues + Gemini (Aoede) directions.',
+function makeBundles(payload, primary, support) {
+  // Core words, facts, clues and directions play from the base. Keep the
+  // supporting words from every reading together so one sentence cannot
+  // require a download of the whole alphabet.
+  const initial = { ...payload, version: 3, wordPacks: {}, words: {} };
+  const extra = {
+    listening: { listening: payload.listening },
+    books: { books: payload.books, booksAt: payload.booksAt,
+      questions: payload.questions, questionsAt: payload.questionsAt },
+    readback: { readback: payload.readback, readbackAt: payload.readbackAt },
+    sounds: { guides: payload.guides, syllables: payload.syllables },
+    examples: { wordSentences: payload.wordSentences, vocabDefs: payload.vocabDefs,
+      vocabExamples: payload.vocabExamples, morphExplains: payload.morphExplains }
+  };
+  for (const obj of Object.values(extra)) for (const key of Object.keys(obj)) delete initial[key];
+  const later = [];
+  const packs = Array.from({ length: PACK_COUNT }, () => ({}));
+  for (const [word, audio] of Object.entries(payload.words)) {
+    if (primary.has(word)) initial.words[word] = audio;
+    else if (support.has(word)) {
+      packs[SUPPORT_PACK - 1][word] = audio;
+      initial.wordPacks[word] = SUPPORT_PACK;
+    }
+    else later.push([word, audio]);
+  }
+  const target = later.reduce((n, pair) => n + pair[1].length, 0) / (PACK_COUNT - 1);
+  let size = 0;
+  for (const [word, audio] of later) {
+    const segment = Math.min(PACK_COUNT - 2, Math.floor(size / target));
+    const index = segment >= SUPPORT_PACK - 1 ? segment + 1 : segment;
+    packs[index][word] = audio;
+    initial.wordPacks[word] = index + 1;
+    size += audio.length;
+  }
+  const header = '// Generated by dev-tools/build_story_trail_kokoro_bank.cjs (do not edit by hand).';
+  const files = new Map();
+  const imports = [];
+  const revision = require('node:crypto').createHash('sha256').update(JSON.stringify([packs, extra])).digest('hex').slice(0, 14);
+  initial.packRevision = revision;
+  function addFile(id, pack, destination) {
+    const file = 'packets_story_trail_' + id + '.js';
+    imports.push("    Object.assign(" + destination + ", require('./" + file + "'));");
+    const js = [
+      header,
+      '(function (root) {',
+      "  'use strict';",
+      '  var clips = ' + JSON.stringify(pack) + ';',
+      '  var bank = root && root.AlloPacketStoryTrailVoices;',
+      "  if (bank && bank.packRevision === '" + revision + "') Object.assign(" + destination + ", clips);",
+      "  if (typeof module === 'object' && module.exports) module.exports = clips;",
+      "})(typeof window !== 'undefined' ? window : null);",
+      '',
+    ].join('\n');
+    if (!Object.keys(pack).length || Buffer.byteLength(js) > 8 * 1024 * 1024) throw new Error('Check pack size: ' + file);
+    files.set(path.join(ROOT, file), js);
+  }
+  packs.forEach((pack, i) => addFile('words_' + (i + 1), pack, 'bank.words'));
+  for (const [id, pack] of Object.entries(extra)) addFile(id, pack, 'bank');
+  files.set(OUT_FILE, [
+    header,
+    '// Kokoro words and local sound clips. Gemini Aoede teaching, syllables, directions and replaying.',
     '(function (root) {',
     "  'use strict';",
-    '  var bank = ' + json + ';',
+    '  var bank = ' + JSON.stringify(initial) + ';',
+    "  if (typeof module === 'object' && module.exports && typeof require === 'function') {",
+    ...imports,
+    '    module.exports = bank;',
+    '  }',
     '  if (root) root.AlloPacketStoryTrailVoices = bank;',
-    "  if (typeof module === 'object' && module.exports) module.exports = bank;",
     "})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null));",
     '',
-  ].join('\n');
+  ].join('\n'));
+  return files;
 }
 
 function main() {
   const checkOnly = process.argv.includes('--check');
-  const { payload, stats } = buildPayload();
-  const output = renderBundle(payload);
-  if (checkOnly) {
-    if (!fs.existsSync(OUT_FILE)) {
-      console.error('Missing ' + path.basename(OUT_FILE));
-      process.exit(1);
-    }
-    const existing = fs.readFileSync(OUT_FILE, 'utf8');
-    if (existing !== output) {
-      console.error(path.basename(OUT_FILE) + ' is out of date. Run node dev-tools/build_story_trail_kokoro_bank.cjs');
-      process.exit(1);
-    }
-    console.log('OK ' + path.basename(OUT_FILE) + ': ' + stats.words + ' words (' + stats.fromBank + ' bank, ' + stats.fromShards + ' shards), ' + stats.phonemes + ' phonemes, ' + stats.cues + ' cues, ' + stats.vocabDefs + ' vocabDefs, ' + stats.vocabExamples + ' vocabExamples, ' + stats.wordSentences + ' wordSentences, ' + stats.morphExplains + ' morphExplains, ' + Buffer.byteLength(output, 'utf8') + ' bytes');
-    return;
+  const src = fs.readFileSync(ENGINE_FILE, 'utf8');
+  const { payload, stats, spellings, sentences, divisions, primary, support, scripts } = buildPayload();
+  const engine = renderEngine(src, spellings, sentences, divisions, scripts);
+  const bundles = makeBundles(payload, primary, support);
+  const bytes = Array.from(bundles.values(), js => Buffer.byteLength(js));
+  console.log(Object.keys(payload.books).length + ' book lines, ' + Object.keys(payload.readback).length + ' practice recordings, ' + Object.keys(payload.questions).length + ' spoken prompts');
+  console.log(Object.keys(scripts).length + ' listening clips, ' + stats.letters + ' letters, ' + stats.guides + ' sound guides, ' + stats.syllables + ' syllable recordings, ' +
+    Object.keys(divisions).length + ' new syllable maps');
+  if (fs.readFileSync(ENGINE_FILE, 'utf8') !== src) throw new Error('Engine changed during generation');
+  bundles.set(ENGINE_FILE, engine);
+  const outdated = [];
+  for (const [file, output] of bundles) {
+    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === output) continue;
+    if (checkOnly) outdated.push(path.basename(file));
+    else fs.writeFileSync(file, output, 'utf8');
   }
-  fs.writeFileSync(OUT_FILE, output, 'utf8');
-  console.log('Wrote ' + path.basename(OUT_FILE) + ': ' + stats.words + ' words (' + stats.fromBank + ' bank, ' + stats.fromShards + ' shards), ' + stats.phonemes + ' phonemes, ' + stats.cues + ' cues, ' + stats.vocabDefs + ' vocabDefs, ' + stats.vocabExamples + ' vocabExamples, ' + stats.wordSentences + ' wordSentences, ' + stats.morphExplains + ' morphExplains, ' + Buffer.byteLength(output, 'utf8') + ' bytes');
+  if (outdated.length) throw new Error('Run node dev-tools/build_story_trail_kokoro_bank.cjs to refresh ' + outdated.join(', '));
+  console.log((checkOnly ? 'OK ' : 'Built ') + path.basename(OUT_FILE) + ': ' + stats.words + ' words (' + stats.fromBank + ' bank, ' +
+    stats.fromShards + ' shards, 1 teaching clip), ' + stats.phonemes + ' phonemes, ' + stats.cues + ' cues, ' +
+    stats.vocabDefs + ' definitions, ' + stats.vocabExamples + ' examples, ' + stats.wordSentences + ' sentences, ' +
+    stats.morphExplains + ' explanations. Base ' + bytes.pop() + ' bytes. Extra files ' + bytes.join(', '));
 }
 
 main();

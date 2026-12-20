@@ -71,6 +71,19 @@ describe('optional data-provider initialization uses its browser export', () => 
 });
 
 describe('the bilingual host wrapper shares its scoped module waiter', () => {
+  it('keeps background loading quiet while still reporting a failure', async () => {
+    const { ctx, window } = bilingualFixture();
+    const wait = vm.runInContext(moduleWaitSource + '\n_alloAwaitModules;', ctx);
+    const load = () => wait([['UtilsPure', 'UtilsPure']], 'saved work storage', undefined, { background: true });
+    window.__alloEnsureLazyModule.mockResolvedValueOnce({});
+    await load();
+    expect(ctx.addToast).not.toHaveBeenCalled();
+    expect(window.__alloModuleWaitToasts).toEqual({});
+    window.__alloEnsureLazyModule.mockRejectedValueOnce(new Error('Offline'));
+    await expect(load()).rejects.toThrow('Could not finish loading saved work storage');
+    expect(ctx.addToast).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('saved work storage'), 'error');
+  });
+
   it('passes the original request to an already registered helper', async () => {
     const helper = vi.fn(async () => 'Translated passage');
     const { window, generate } = bilingualFixture({ TextPipelineHelpers: { generateBilingualText: helper } });

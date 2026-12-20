@@ -122,6 +122,52 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
     var st = document.createElement('style');
     st.id = 'allo-worldbuilder-studio-css';
     st.textContent = [
+      '.wb-adventure{container:wbroom / inline-size;min-width:0}',
+      '.wb-hero-pill select,.wb-adventure .wb-spark-chip{min-height:34px;font-size:12px}',
+      '.wb-adventure .wb-new-world{font-size:12px;min-height:40px;padding:6px 12px;background:#eef2ff;color:#452d82;border:1px solid #a799d1;border-radius:8px}',
+      '.theme-dark .wb-adventure .wb-new-world{background:#211b41;color:#e9e6ff;border-color:#8e87c3}',
+      '.theme-contrast .wb-adventure .wb-new-world{background:#000;color:#fff;border-color:#fff}',
+      '.wb-adventure .wb-new-world:hover{text-decoration:underline}.wb-adventure .wb-new-world:focus-visible{outline:3px solid #836af5;outline-offset:2px}',
+      '@media(pointer:coarse){.wb-hero-pill select,.wb-adventure .wb-spark-chip,.wb-adventure .wb-new-world{min-height:44px}}',
+      '.wb-location{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}',
+      '.wb-location>*{min-width:0;overflow-wrap:anywhere}.wb-location>div:first-child{background:#101e37;color:#e0eaff;border:1px solid #48618b;border-radius:16px;overflow:hidden}',
+      '.wb-location .allo-orbit-study{border-width:1px 0 0!important;border-radius:0!important}',
+      '.wb-location .allo-orbit-study:is([data-orbit-status=flat],[data-orbit-status=failed])>div:first-child{min-height:0!important}',
+      '.wb-room-copy{padding:12px 15px}.wb-room-copy p{font-size:14px;line-height:1.5;color:#d9e8f9}.wb-room-copy .wb-room-event{color:#ffe195}',
+      '.wb-room-copy>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.wb-room-copy h3{flex:1 1 165px;line-height:1.26}',
+      '.wb-room-copy button,.wb-location .allo-orbit-study button{min-height:40px!important;line-height:1.3;font-size:12px;font-weight:700}',
+      '.wb-room-copy button{padding:6px 12px;border:1px solid #92a5c5;background:#223c5b;color:#f4faff;border-radius:9px}',
+      '.wb-room-copy .wb-jump-write{background:#b7f3ed;border-color:#b7f3ed;color:#0b3443}.wb-room-copy button:hover{box-shadow:inset 0 0 0 2px currentColor}',
+      '.wb-room-copy .wb-player{min-width:0;max-width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#f5f3ff}',
+      '.wb-room-copy .wb-player img{width:41px;height:41px;object-fit:cover;border-radius:50%;border:2px solid #c4b5fd}',
+      '.wb-location button:focus-visible{outline:3px solid #ffe87e;outline-offset:1px}.wb-location [data-wb-room]:focus-visible{outline:3px solid #226dc3;outline-offset:1px}',
+      '.wb-location .wb-realm-art{width:100%;padding:12px}.wb-realm-art svg{height:auto}',
+      '.wb-location .wb-map-panel{padding:13px;border-radius:16px}.wb-location .wb-map-panel svg{width:100%;height:auto}',
+      '.theme-dark .wb-location [data-wb-room]:focus-visible{outline-color:#ffe48a}',
+      '.theme-contrast .wb-location>div,.theme-contrast .wb-room-copy,.theme-contrast .wb-room-copy :is(h3,p,span,strong){color:#fff!important;background:#000!important;border-color:#fff!important}',
+      '.theme-contrast .wb-location [data-wb-room]:focus-visible{outline-color:#ffff00}',
+      '@container wbroom (max-width:800px){.wb-location{grid-template-columns:minmax(0,1fr);gap:10px}.wb-location .wb-map-panel{padding:10px}.wb-room-copy{padding:10px 12px}.wb-room-copy>div{gap:6px}.wb-room-copy button{min-height:44px!important}}',
+      '@container wbroom (max-width:435px){.wb-room-copy h3{flex-basis:100%}.wb-room-copy button{flex:auto}.wb-location .wb-map-panel{padding:7px}}',
+      '@media(forced-colors:active){.wb-location :is(button,[data-wb-room]):focus-visible{outline:3px solid Highlight!important}}',
+      ".wb-inquiry-card{container-type:inline-size;container-name:wbworld;overflow-wrap:anywhere}",
+      ".wb-inquiry-card button,.wb-inquiry-card summary{min-height:38px;font-size:12px;line-height:1.35}",
+      ".wb-inquiry-card :is(button,summary,input,textarea):focus-visible{outline:3px solid #ffe87e;outline-offset:2px}",
+      ".wb-field-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;margin:0 0 12px}",
+      ".wb-field-heading h3{margin-right:auto;font-size:14px;line-height:1.35;letter-spacing:.025em;text-transform:none}",
+      ".wb-field{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(348px,1fr);gap:14px;margin:0 0 10px;align-items:start}",
+      ".wb-field>*{min-width:0}.wb-field .allo-orbit-study{flex:1}.wb-model{display:flex;flex-direction:column;align-self:stretch}",
+      ".wb-model-info summary{display:flex;align-items:center;cursor:pointer;gap:7px;font-weight:700;color:#a5f3fc}.wb-model-info summary:before{content:\"+\"}.wb-model-info[open] summary:before{content:\"\\2212\"}",
+      ".wb-model-info p,.wb-settings>p{line-height:1.5;font-size:12px}.wb-settings>p{margin:8px 0}",
+      ".wb-settings{padding:12px;border-radius:13px;background:rgba(5,15,30,.5);border:1px solid #354c63}",
+      ".wb-presets,.wb-biomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}.wb-presets>span{grid-column:1/-1}.wb-field button{padding-inline:6px}",
+      ".wb-biomes{padding-top:9px;border-top:1px solid #364a63}.wb-inquiry-card .wb-biomes button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #f8fafc}",
+      ".wb-sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px}.wb-sliders label{font-weight:600;font-size:12px;display:block}.wb-sliders input{width:100%;margin:0;height:28px;accent-color:#5eead4;cursor:pointer}",
+      ".wb-metrics{display:grid;gap:6px 12px;grid-template-columns:1.3fr 1fr;margin-top:6px;font-size:12px}.wb-metrics>div:first-child,.wb-metrics>div:last-child{grid-column:1/-1}.wb-metrics>div:not(:first-child,:last-child){display:grid;gap:2px;color:#cbd5e1;border-bottom:0;padding:0}.wb-metrics>div:last-child{margin-top:0}",
+      ".wb-metrics .font-mono{font-size:13px;line-height:1.35}.wb-log-btns{display:flex;gap:8px}.wb-inquiry-card .wb-choose-link{padding:6px 12px;background:#e2e8ff;color:#25346c;border:1px solid #cad6f3;font-weight:800;border-radius:9px}",
+      "@container wbworld (max-width:760px){.wb-field{grid-template-columns:minmax(0,1fr);gap:4px}.wb-settings{padding:10px}.wb-model-info summary{padding:3px 0}.wb-field .wb-presets {display:flex;flex-wrap:wrap}.wb-presets>span{flex-basis:100%}.wb-presets>button{flex:1 1 82px}}",
+      "@container wbworld (max-width:380px){.wb-presets>button,.wb-biomes>button{font-size:11.5px}.wb-biomes{grid-template-columns:repeat(2,minmax(0,1fr))}.wb-metrics,.wb-sliders{column-gap:10px}}",
+      "@container wbworld (max-width:245px){.wb-presets,.wb-biomes,.wb-sliders,.wb-metrics{grid-template-columns:minmax(0,1fr)}}",
+      ".theme-contrast .wb-field :is(button,summary){color:white!important;background:black!important;border:1px solid white!important}.theme-contrast .wb-field button[aria-pressed=true]{background:#ff0!important;color:#000!important}",
       '.wb-hero{background:linear-gradient(135deg,#1e1145 0%,#2d1b69 52%,#172554 100%);border:1px solid rgba(167,139,250,0.42);box-shadow:0 10px 26px rgba(30,17,69,0.22);color:#f8fafc;}',
       '.wb-hero-pill{background:rgba(15,23,42,0.52);border:1px solid rgba(196,181,253,0.38);color:#f8fafc;}',
       '.wb-world-card{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;}',
@@ -154,6 +200,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
       '.wb-mode-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:8px 10px;}',
       '.wb-mode-btn{min-height:40px;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;border:2px solid transparent;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;}',
       '.wb-mode-btn:focus-visible{outline:2px solid #7c3aed;outline-offset:2px;}',
+      '.theme-contrast .wb-field-heading .inline-block{background:#000!important;color:#ff0!important;border:1px solid #ff0}',
+      '.wb-field-heading .wb-choose-link{margin-left:auto}.wb-field-heading h3{margin-right:0;flex-grow:1}',
+      '.wb-inquiry-card label[for],.wb-inquiry-card textarea{font-size:12px}.wb-inquiry-card textarea{max-width:100%;line-height:1.5}',
+      '@media(max-width:560px){[data-wb-engine] .wb-hero{gap:6px;padding:9px}.wb-hero>.flex-1{min-width:120px}.wb-hero>.flex-1>.flex{gap:4px}.wb-hero .flex-1 h2{font-size:17px}.wb-hero>.flex:empty{display:none}.wb-mode-bar{gap:5px;padding:5px}.wb-mode-bar>div:first-child{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:4px}.wb-mode-bar .wb-mode-btn{padding:4px 5px;line-height:1.3}.wb-mode-bar>span{font-size:10px;padding-inline:5px}.wb-inquiry-card{padding:9px}.wb-field-heading{gap:4px 6px;margin-bottom:6px}.wb-field-heading h3{font-size:12px}.wb-field-heading .wb-choose-link{font-size:11px;padding:5px 7px;min-height:34px}[data-wb-engine]>.wb-mode-bar,[data-wb-engine]>.wb-inquiry-card{margin-top:7px}}',
       '.wb-forge-panel{background:#ffffff;border:2px solid #c4b5fd;border-radius:16px;padding:18px;color:#0f172a;}',
       '.wb-forge-opt{min-height:44px;text-align:left;width:100%;padding:12px 14px;border-radius:12px;border:2px solid #cbd5e1;background:#ffffff;color:#0f172a;cursor:pointer;transition:border-color .15s ease,background-color .15s ease;}',
       '.wb-forge-opt:hover,.wb-forge-opt:focus-visible{border-color:#7c3aed;background:#f5f3ff;}',
@@ -3374,6 +3424,615 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
     );
   }
 
+  // A scale model for story planning. The metrics below remain the source
+  // of truth. Keep terrain reproducible while the author changes a slider.
+  var WB_LAND = {
+    arctic:    [0xc3e7f5,0x9dbfdb,0xe6f8ff,0x8eafca,0x4f8993,0x75abb0,0x517a97],
+    desert:    [0xe7ac61,0xeac07a,0xf5d28b,0xad623b,0x368875,0x83a460,0x9f4d30],
+    steppe:    [0xa9b456,0xc4b659,0xe9c887,0x9a755c,0x587846,0x96a04c,0x975c40],
+    temperate: [0x73ac55,0x9ac65c,0xe6cb8f,0x8c8379,0x16705b,0x36986f,0xb04b37],
+    tropical:  [0x50ac51,0x82c34d,0xffdb95,0x517665,0x126653,0x55a535,0xcf6423],
+    island:    [0x63bc72,0x94ce5c,0xffdfa7,0x727f74,0x207b4c,0x43b466,0x367c9d]
+  };
+  var wbLandCfg = {
+    attr: 'data-wb-landscape', clearColor: 0x10273b, fov: 30, minPitch: 11, fitPad: 0.16, fitSlack: 1.035,
+    rot: { x: 31, y: 18 },
+    lights: function (T, scene, S) {
+      scene.add(new T.HemisphereLight(0xfffef1, 0x9acaff, 0.44));
+      var key = new T.DirectionalLight(0xffe9c0, 0.60);
+      key.position.set(-7,13,7);
+      key.castShadow = true;
+      Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 0.5, far: 36 });
+      key.shadow.camera.updateProjectionMatrix();
+      key.shadow.mapSize.set(1024,1024); key.shadow.bias = -0.00045; key.shadow.normalBias = 0.028;
+      S.renderer.shadowMap.enabled = true;
+      S.renderer.shadowMap.type = T.PCFSoftShadowMap;
+      scene.add(key);
+      var rim = new T.DirectionalLight(0x94dcff, 0.24);
+      rim.position.set(3,5,-7); scene.add(rim);
+    },
+    build: function (T, S, m) {
+      var land = window.StemLab.makeStudySolids(T), town = window.StemLab.makeStudySolids(T);
+      var palette = WB_LAND[m.biome], C = palette;
+      var ice = m.biome === 'arctic', dry = m.biome === 'desert', archipelago = m.biome === 'island';
+      var palms = archipelago || m.biome === 'tropical';
+      var pi = Math.PI, sin = Math.sin, cos = Math.cos, hypot = Math.hypot;
+      var seed = 2381;
+      function rand() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
+      function river(z) { return -1.8 + sin(z * 0.86) * 0.57 + z * 0.095; }
+      function peak(x,z,px,pz,h,w) { return h * Math.max(0,1-hypot(x-px,z-pz)/w); }
+      function elevation(x,z) {
+        var edge = hypot(x,z*1.04) + 0.44*sin(2*x+z)*cos(z) - 0.23*cos(x+2*z);
+        var shore = Math.max(0,edge-5.21);
+        var hills = peak(x,z,0.6,-3.65,3.7,2.34) + peak(x,z,-3.2,-2.95,2.35,2.2) + peak(x,z,3.3,-2.85,2.45,1.9);
+        if (dry) hills = Math.min(1.8,hills) + Math.min(0.5,0.3*hills);
+        if (m.biome === 'steppe') hills *= 0.61;
+        if (archipelago) {
+          shore += Math.max(0,1.15 - Math.abs(z+1.87+0.38*sin(x*1.8)));
+          hills *= 0.68;
+        }
+        var h = 0.47 + hills + 0.075*sin(2*x+z) + 0.084*cos(3*z-x) + 0.052*sin(5*x+1.5*z) - shore*0.72;
+        h = Math.min(h,(Math.abs(x-river(z))-(archipelago ? 0.82 : 0.26)) * 1.65);
+        return edge >= 7.42 ? -0.3 : Math.max(-0.3,h);
+      }
+      function paint(a,b,c) {
+        var h=(a[1]+b[1]+c[1])/3;
+        if (h < -0.04) return;
+        var snow = !dry && (h > (ice ? 0.82 : 2.08 + 0.24*sin(a[0]*3)));
+        var color = snow ? 0xe4f7ff : h > 0.93 ? C[3] : h < 0.235 ? C[2] : (sin(a[0]*1.51 + a[2])*cos(c[2]*1.23) > 0.17 ? C[1] : C[0]);
+        land.triangle(a,b,c,color);
+      }
+      // Irregular triangulation creates connected shorelines and alpine ridges.
+      var rows=[], count=42;
+      for (var i=0;i<=count;i++) {
+        var row=[];
+        for (var j=0;j<=count;j++) {
+          var x=(j-count/2)*0.36+0.17*(rand()-0.5), z=(i-count/2)*0.36+0.17*(rand()-0.5);
+          row.push([x,elevation(x,z),z]);
+          if (i && j) {
+            var prev=rows[i-1];
+            paint(prev[j-1],row[j-1],row[j]); paint(prev[j-1],row[j],prev[j]);
+          }
+        }
+        rows.push(row);
+      }
+      // Stacked ocean shelf and bronze survey marks on the rim.
+      land.column(0,-0.92,0,7.65,7.94,0.28,0x27384e,96);
+      land.column(0,-0.64,0,7.95,7.97,0.11,0xd5ac63,96);
+      land.column(0,-0.53,0,7.96,8,0.52,ice?0x3188a4:0x136585,96);
+      // Static depth bands and light chop. No clock or extra render loop.
+      var water = new T.Mesh(new T.CircleGeometry(8.012,96),new T.ShaderMaterial({
+        uniforms:{shoal:{value:new T.Color(ice ? 0x87d9f1 : palms ? 0x2fe2ca : 0x42bbce)}},
+        vertexShader: 'varying vec2 pos; void main(){pos=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+        fragmentShader: [
+          'varying vec2 pos; uniform vec3 shoal; void main(){',
+          'float swell=sin(pos.y*16.+sin(pos.x*6.))*.035+sin(pos.x*7.+pos.y*20.)*.023;',
+          'float surf=1.-smoothstep(4.8,8.4,length(pos)+swell*5.);',
+          'vec3 col=mix(vec3(.035,.29,.48),shoal,surf*.88);',
+          'col+=vec3(.32,.66,.68)*swell;',
+          'col+=vec3(.16,.38,.37)*smoothstep(.048,.058,swell);',
+          'gl_FragColor=vec4(col,1.);}'
+        ].join('\n')
+      }));
+      water.rotation.x=-pi/2; water.position.y=0.002;
+      water.name='Ocean shelf'; S.model.add(water);
+      for (i=0;i<92;i++) {
+        var theta=rand()*2*pi, d=Math.sqrt(rand())*7.82, sx=cos(theta)*d, sz=sin(theta)*d;
+        if (elevation(sx,sz)<0) land.box(sx,0.008,sz,0.08+rand()*0.23,0.012,0.026,0x9cebec,-0.12);
+      }
+      for(i=0;i<48;i++){
+        var mark=i*pi/24;
+        land.box(sin(mark)*7.89,0.01,cos(mark)*7.89,0.04,0.02,i%4===0?0.2:0.08,i%4===0?0xffdc95:0x8edddd,-mark);
+      }
+      var ground = land.mesh(S.model,'Coast, relief and river');
+      ground.receiveShadow = true;
+
+      // The same lots fill in the same order as population changes.
+      var lots = [], n = Math.round(4+Math.sqrt(m.population/500)*47);
+      for (i=-1;i<=5;i++) for(j=-1;j<=5;j++) {
+        x=j*0.76+0.35; z=i*0.72+0.22;
+        var floor=elevation(x,z);
+        if(floor>=0.34 && floor<0.79 && hypot(x,z)<5.36 && Math.abs(z-1.64)>0.32) lots.push({x:x,z:z,floor:floor,dist:hypot(x-0.8,z-0.5)+rand()*2});
+      }
+      lots.sort(function(a,b){return a.dist-b.dist;});
+      lots.slice(0,n).forEach(function(l,k){
+        var roof=m.tech>=7?0x297195:C[6];
+        var size=0.43+rand()*0.1, levels=m.tech>5?1+Math.round(rand()*(m.tech-5)):1;
+        var h=0.42*levels, y=l.floor-0.18, wall=ice?0xffd48d:k%4===0?0xf0c781:0xf9e4bf;
+        town.box(l.x,y,l.z,size,h+0.2,0.46,wall);
+        town.box(l.x,y+h+0.19,l.z,size+0.06,0.075,0.54,roof);
+        if(m.tech<7) town.column(l.x,y+h+0.26,l.z,0.43,0,0.28,roof,4,pi/4);
+        else town.box(l.x-0.04,y+h+0.26,l.z,0.29,0.035,0.36,0x6fcdde);
+        for(var f=0;f<levels;f++){
+          var shade=f%2===0?0x234260:0x27769a;
+          town.box(l.x,y+0.41+f*0.42,l.z+0.232,size*0.58,0.12,0.014,shade);
+          town.box(l.x+size/2,y+0.41+f*0.42,l.z,0.014,0.12,0.25,shade);
+        }
+        if(m.tech>=6&&k%5===0)town.column(l.x,y+h+0.265,l.z,0.022,0.012,0.39,0xdedee2,5);
+      });
+      // Timber causeway with stone piers. The span follows the channel.
+      var mid = river(1.64), bridgeLength = archipelago ? 2.83 : 1.74;
+      for(i=-1;i<=1;i+=2){
+        var px=mid+i*(bridgeLength/2-0.23);
+        town.box(px,-0.06,1.64,0.28,0.74,0.52,0x847b70);
+        town.box(mid,0.89,1.64+i*0.25,bridgeLength,0.045,0.048,0xf7cc87);
+        for(j=-1;j<=1;j++)town.box(mid+j*(bridgeLength/2-0.1),0.7,1.64+i*0.25,0.045,0.22,0.045,0x8e573a);
+      }
+      town.box(mid,0.63,1.64,bridgeLength,0.11,0.56,0xb57b4b);
+      // Place a civic tower and signal flags above the town.
+      var tower=lots[0], top=tower.floor+1.4+m.tech*0.09;
+      town.column(tower.x,tower.floor-0.15,tower.z,0.45,0.35,top-tower.floor+0.15,0xffe1a4,8);
+      town.column(tower.x,top,tower.z,0.44,0.44,0.13,0x526886,8);
+      town.column(tower.x,top+0.13,tower.z,0.53,0,0.62,0x295073,8);
+      town.column(tower.x,top+0.7,tower.z,0.021,0.021,0.72,0xffdfae,6);
+      town.triangle([tower.x,top+1.41,tower.z],[tower.x+0.69,top+1.28,tower.z+0.06],[tower.x,top+1.14,tower.z],m.signal);
+      // Conflict and stability affect pennants and fortifications, not terrain.
+      var outposts = Math.max(1,Math.round((m.conflict+(10-m.stability))/2));
+      for(i=0;i<outposts;i++){
+        theta=0.32+i*0.43;
+        x=cos(theta)*4.78;z=sin(theta)*4.68;
+        var py=elevation(x,z);
+        if(py<0.3)continue;
+        town.column(x,py-0.14,z,0.17,0.135,0.52,0x697689,7);
+        town.column(x,py+0.34,z,0.023,0.017,0.62,0x4a3735,5);
+        town.triangle([x,py+0.97,z],[x+0.39,py+0.85,z],[x,py+0.76,z],m.conflict>5?0xf04022:0xffd656);
+      }
+      seed=4570;
+      for(i=0;i<(dry || ice ? 95 : 340);i++){
+        x=rand()*12-6; z=rand()*12-6;
+        var y=elevation(x,z)-0.1;
+        if(y<0.21 || y>1.06 || (x>-1&&x<4.8&&z>-1.21&&z<4.45) || Math.abs(z-1.64)<0.4)continue;
+        var scale=0.41+rand()*0.6, leaf=rand()>0.46?C[5]:C[4];
+        if(m.biome==='steppe')scale*=0.58;
+        town.column(x,y,z,0.074*scale,0.056*scale,0.71*scale,0x67442f,5);
+        if(palms || dry){
+          for(j=0;j<6;j++){
+            var ang=j*pi/3+scale,a=[x,y+0.7*scale,z],q=[x+cos(ang)*0.38*scale,y+0.63*scale,z+sin(ang)*0.38*scale];
+            town.triangle(a,[x+cos(ang+0.5)*0.25*scale,y+0.86*scale,z+sin(ang+0.5)*0.25*scale],q,leaf);
+            town.triangle(a,q,[x+cos(ang-0.5)*0.24*scale,y+0.81*scale,z+sin(ang-0.5)*0.24*scale],leaf);
+          }
+        }else{
+          town.column(x,y+0.24*scale,z,scale*0.235,0,scale*0.65,leaf,6);
+          town.column(x,y+0.52*scale,z,scale*0.19,0,scale*0.58,ice?0xecffff:leaf,6);
+        }
+      }
+      // A little sailboat gives the shoreline a recognizable scale.
+      for (i=0;i<2;i++) {
+        var bx=-3+i*7.6,bz=i?4.96:6.2;
+        town.box(bx,0.01,bz,0.64,0.10,0.24,0x79371f);
+        town.column(bx,0.1,bz,0.017,0.017,0.8,0x733d2a,5);
+        town.triangle([bx,0.88,bz],[bx-0.36,0.2,bz],[bx,0.21,bz],0xfffff0);
+        town.triangle([bx+0.03,0.7,bz],[bx+0.05,0.2,bz],[bx+0.32,0.19,bz],0xffbd37);
+      }
+      var props=town.mesh(S.model,'Settlement, bridge and vegetation');
+      props.castShadow=props.receiveShadow=true;
+      S.target = new T.Vector3(0,0.42,0);
+      S.fitPts = [];
+      for(i=0;i<32;i++) {
+        theta=pi*i/16;
+        S.fitPts.push(new T.Vector3(8*cos(theta),-0.92,8*sin(theta)),new T.Vector3(8*cos(theta),0,8*sin(theta)));
+      }
+      S.fitPts.push(new T.Vector3(tower.x,top+1.42,tower.z), new T.Vector3(0.6,4.32,-3.65));
+    }
+  };
+
+  // Illustrated locations for offline adventures. Only the built-in world,
+  // room IDs and local structure count enter the geometry. Visiting a room
+  // never sends a prompt, reads student prose or advances the adventure.
+  var wbRoomCfg = {
+    attr: 'data-wb-room-model', clearColor: 0x111d36, fov: 29, minPitch: 7,
+    fitPad: 0.12, fitSlack: 1.04, rot: { x: 27, y: 22 }, lights: wbLandCfg.lights,
+    build: function (T, S, m) {
+      var base = window.StemLab.makeStudySolids(T), kit = window.StemLab.makeStudySolids(T);
+      var box = kit.box, col = kit.column, rod = kit.rod, tri = kit.triangle, quad = kit.quad;
+      var sin = Math.sin, cos = Math.cos, pi = Math.PI, i, j, k, x, y, z, a;
+      var id = m.room, space = m.world === 'scifi', coast = m.world === 'historical', school = m.world === 'mystery';
+      var brass = 0xf4b452, wood = 0x854d34, dark = 0x293453, mint = 0x60e0d6, lamp = 0xffdf83;
+      var stone = school ? 0xb38b71 : coast ? 0xf4c784 : 0xd2cfed;
+      var cap = school ? 0x46558b : coast ? 0x19858b : 0x5952c6;
+      var leaf = school ? 0xd16a3c : 0x248966;
+      var water = id === 'harbor' || id === 'lake';
+      var floor = space ? 0x435a79 : water ? 0x177aa0 : coast ? 0xe9b677 : school ? 0x887673 : 0x769d54;
+      var seed = 736;
+      function rand() { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; }
+      function sphere(x, y, z, r, c, lift) {
+        var sy = lift || 1;
+        function at(a,b){return [x+r*cos(b)*sin(a),y+r*sy*sin(b),z+r*cos(b)*cos(a)];}
+        for (var k=0;k<6;k++) for (var s=0;s<10;s++) {
+          var a=s*pi/5,b=k*pi/6-pi/2;
+          quad(at(a,b),at(a+pi/5,b),at(a+pi/5,b+pi/6),at(a,b+pi/6),c);
+        }
+      }
+      function hoop(x,y,z,r,t,c) {
+        for (var k=0;k<24;k++) {
+          var a=k*pi/12, b=a+pi/12;
+          rod([x+r*cos(a),y+r*sin(a),z],[x+r*cos(b),y+r*sin(b),z],t,t,c,6);
+        }
+      }
+      function banner(x,y,z,scale,c) {
+        col(x,y,z,.034*scale,.024*scale,.89*scale,brass,6);
+        tri([x,y+.87*scale,z],[x,y+.49*scale,z],[x+.64*scale,y+.67*scale,z+.1*scale],c);
+      }
+      function tree(x,z,s,y,c) {
+        y=y||0;
+        col(x,y,z,.1*s,.066*s,.94*s,wood,6);
+        if (school || coast) {
+          sphere(x,y+1.08*s,z,.48*s,c||leaf,1.3);
+          sphere(x+.25*s,y+.84*s,z+.1*s,.31*s,c||(school?0xe69835:0x429658));
+        } else for (var k=0;k<3;k++) col(x,y+(.32+k*.39)*s,z,(.51-k*.08)*s,0,.88*s,c||(k===1?0x267c6c:leaf),7);
+      }
+      function crystal(x,y,z,h,c) {
+        col(x,y,z,h*.2,h*.14,h*.71,c,5);
+        col(x,y+h*.71,z,h*.14,0,h*.29,0xbaefff,5);
+      }
+      function stairs(x,z,n,w) {
+        for (var k=0;k<n;k++) box(x,0,z-.27*k,w,(k+1)*.16,.29,stone);
+      }
+      function bookcase(x,z) {
+        box(x,0,z,2.1,2.95,.28,wood);
+        for(var k=0;k<5;k++) {
+          box(x,k*.58,z+.14,2.14,.08,.46,0xb17844);
+          for(var n=0;n<10;n++) box(x-.91+n*.202,k*.58+.08,z+.24,.18,.3+rand()*.19,.22,
+            [0x354680,0x17726c,0xb64254,0xb99240,0x694776][Math.floor(rand()*5)]);
+        }
+        box(x,2.9,z,2.2,.17,.55,brass);
+      }
+      function house(x,z,w,h,c) {
+        var r=w*.56, d=w*.48;
+        box(x,0,z,w,h,w*.88,stone);
+        box(x,h-.16,z,w+.06,.15,w*.9,wood);
+        tri([x-r,h,z+d],[x+r,h,z+d],[x,h+r,z+d],c);
+        tri([x+r,h,z-d],[x-r,h,z-d],[x,h+r,z-d],c);
+        for(var k=-1;k<=1;k+=2){
+          quad([x+r*k,h,z-d],[x+r*k,h,z+d],[x,h+r,z+d],[x,h+r,z-d],c);
+          box(x+k*w*.29,h*.4,z+w*.44,w*.16,h*.28,.04,dark);
+          box(x+k*w*.29,h*.45,z+w*.44+.02,w*.115,h*.20,.04,lamp);
+        }
+        box(x,.005,z+w*.44,w*.22,h*.52,.09,wood);
+        box(x+w*.3,h,z-w*.23,.16,h*.62,.21,0x9c4737);
+      }
+      function tower(x,z,h,r) {
+        col(x,0,z,r*1.12,r*1.06,.24,stone,10);
+        col(x,.23,z,r,r*.88,h-.23,stone,10);
+        col(x,h-.2,z,r,r*1.14,.2,brass,10);
+        for(var k=0;k<6;k++){
+          var a=k*pi/3;
+          box(x+.88*r*sin(a),h*.59,z+.88*r*cos(a),.28*r,.45,.09,dark,-a);
+        }
+        col(x,h,z,r*1.25,0,r*1.95,cap,10);
+        banner(x,h+r*1.88,z,.68,0xff6c88);
+      }
+      function stall(x,z,c) {
+        for(var k=-1;k<=1;k+=2) {
+          col(x+k*.83,0,z,.05,.05,1.6,wood,6);
+          col(x+k*.83,0,z+.8,.05,.05,1.25,wood,6);
+        }
+        box(x,0,z+.6,1.76,.52,.46,wood);
+        for (var i=0;i<7;i++) {
+          var l=x-1+i*2/7, r=l+2/7, cloth=i%2 ? 0xffebb8 : c;
+          quad([l,1.65,z-.22],[r,1.65,z-.22],[r,1.26,z+.94],[l,1.26,z+.94],cloth);
+          box((l+r)/2,1.09,z+.94,2/7,.18,.03,cloth);
+          col((l+r)/2,.51,z+.66,.127,0,.23,[0xf69432,0xc54938,0x527b39][i%3],8);
+        }
+      }
+      function boat(x,z,s,c){
+        box(x,.02,z,2.1*s,.26*s,.65*s,wood);
+        box(x,.26*s,z,2.17*s,.08*s,.71*s,brass);
+        col(x,.32*s,z,.05,.03,2.3*s,wood,7);
+        tri([x-.08*s,2.53*s,z],[x-1.02*s,.53*s,z],[x-.08*s,.52*s,z+.24*s],0xffefc0);
+        tri([x+.08*s,2.1*s,z],[x+.08*s,.5*s,z+.18*s],[x+1.08*s,.55*s,z],c);
+        banner(x,2.45*s,z,s*.5,c);
+      }
+
+      // A shallow, stepped plinth gives every location the same local scale.
+      base.column(0,-.68,0,3.65,4,.48,space?dark:school?0x434462:0x604f52,32);
+      base.column(0,-.21,0,4.01,4.01,.07,space?mint:brass,32);
+      base.column(0,-.14,0,4,4,.14,floor,32);
+      if(water) for(i=0;i<95;i++){
+        var wx=rand()*7.5-3.75, wz=rand()*7.5-3.75;
+        if(wx*wx+wz*wz<13.4)base.box(wx,.009,wz,.09+rand()*.35,.014,.018,i%3?0x4ea9b2:0xace3d7);
+      }
+      if(space){
+        for(i=-3;i<=3;i++){
+          var len=Math.sqrt(15.7-i*i)*2;
+          base.box(i,.006,0,.022,.008,len,dark);
+          base.box(0,.006,i,len,.008,.022,dark);
+        }
+        for(i=0;i<16;i++){
+          var theta=i*pi/8;
+          box(sin(theta)*3.76,0,cos(theta)*3.76,.94,.09,.18,i%4?0x708198:mint,-theta);
+          if(i>4&&i<12) {
+            col(sin(theta)*3.58,0,cos(theta)*3.58,.11,.1,2.1,0x95afca,8);
+            for(j=0;j<2;j++)box(sin(theta)*3.51,.3+j*1.63,cos(theta)*3.51,1.48,.12,.16,j?mint:dark,-theta);
+          }
+        }
+        sphere(-1.32,3.76,-2.5,.64,0xd45d40);
+        sphere(-.53,3.85,-2.38,.14,0xffcb79);
+        for(i=0;i<35;i++){
+          var star=.015+rand()*.035;
+          box(rand()*4.7-2.35,2.23+rand()*2.3,-2.91,star,star,star,0xffefbd);
+        }
+      } else if(!water){
+        for(i=0;i<9;i++) {
+          var t=i*pi/6+pi/3;
+          if (i===4 || (i>2 && i<6 && (id==='cave'||id==='mountain'||school))) continue;
+          tree(3.35*sin(t),3.35*cos(t),.64+rand()*.48);
+        }
+        if(!school && id!=='mountain' && id!=='cave')for (i=0;i<7;i++)
+          base.box(0,.015,3.53-i*.43,1.12,.025,.38,i%2?0xd9b990:0xcaa674);
+      }
+
+      if (m.world==='fantasy') {
+        if (id==='castle') {
+          // Cut-crystal spires, corner turrets, a portcullis and three moons.
+          box(0,0,-.4,3.58,2.28,2.25,stone);
+          box(0,2.24,-.4,3.64,.14,2.32,brass);
+          box(0,0,.76,1.24,1.39,.18,dark);
+          rod([0,1.33,.7],[0,1.33,.86],.62,.62,dark,16);
+          for(i=-2;i<=2;i++)box(i*.225,.33,.87,.048,1.31,.04,brass);
+          for(i=0;i<4;i++)tower(i%2?-1.72:1.72,i<2? .73:-1.5,i<2?2.68:3.17,.57);
+          tower(0,-.74,4.07,.84);
+          for(i=-1;i<=1;i+=2) {
+            crystal(i*1.44,.02,2.06,1.33,0x76bcfc);
+            crystal(i*1.91,.02,1.93,.81,0xbe83fc);
+          }
+          for(i=0;i<3;i++)sphere(-3.18+i*.69,4.64+.61*sin(i*1.48),-1.52,.16+i*.08,[0xfbe9a8,0x81ccf9,0xdfaafe][i]);
+        } else if (id==='forest') {
+          for(i=0;i<18;i++){
+            var f=i*2.4, r=1.24+(i%5)*.42;
+            tree(cos(f)*r,sin(f)*r,.84+(i%7)*.19,0,i%4?0x249689:0xd8f0f2);
+          }
+          tree(0,-.84,2.4,0,0xbde7eb);
+          for(i=0;i<19;i++)sphere(rand()*4-2,rand()*1.5+.2,rand()*2.1,.049,0xffeca0);
+        } else if (id==='cave' || id==='mountain') {
+          for(i=-1;i<=1;i++) {
+            var h=(i?3.49:5.04)*(id==='cave'? .81:1);
+            col(i*1.49,0,i?-.3:-1.32,i?1.61:2.36,.12,h,0x585672,7);
+            if (id==='mountain')col(i*1.49,h*.65,i?-.3:-1.32,i? .65:.94,0,h*.42,0xedf6ff,7);
+          }
+          if(id==='cave'){
+            rod([0,.56,.45],[0,.56,1.26],1.63,1.48,0x4c3c4f,12);
+            rod([0,.56,1.27],[0,.56,1.32],1.08,1.06,0x180f28,12);
+            for (i=0;i<7;i++) {
+              col(sin(i)*.68,.02,1.52+rand()*.45,.29,.24,.12+rand()*.36,brass,9);
+              crystal((i%2?1:-1)*(1.45+rand()*.8),.04,1+rand()*.8,.6+rand(),i%2?0xfb6948:0xfaaf34);
+            }
+            for(i=-1;i<=1;i+=2)sphere(i*.28,1.17,1.41,.095,lamp,.55);
+          } else {
+            banner(0,5.19,-1.32,.92,0xf35359);
+            for(i=-2;i<=2;i++)tree(i*.91,1.52,.92-.21*cos(i));
+            [[-2.9,4.11,.1],[-2.14,4.56,1.23],[2.2,3.71,.56]].forEach(function(p) {
+              for(var wing=-1;wing<=1;wing+=2) tri(p,[p[0]+wing*.48,p[1]+.19,p[2]],[p[0]+wing*.14,p[1]-.03,p[2]+.16],dark);
+            });
+          }
+        } else if (id==='village') {
+          house(-1.49,-.33,1.76,1.67,0xbc4a38);
+          house(.4,-1.61,1.52,2.18,0x90496f);
+          house(1.44,.44,1.59,1.3,0x315baa);
+          col(-1.05,0,1.55,.57,.63,.42,stone,12);
+          col(-1.05,.41,1.55,.49,.49,.03,0x3d87b1,12);
+        } else if (id==='lake') {
+          for (i=0;i<11;i++){
+            a=i*pi/12-pi*.42;
+            col(2.84*sin(a),-.02,-2.84*cos(a),.81,.58,.38,0x4b9371,7);
+            tree(2.84*sin(a),-2.84*cos(a),.82+rand()*.97,.34);
+          }
+          boat(-.42,.7,1.03,0x8e65d1);
+          sphere(.3,3.48,-2.56,.61,0xffeda6);
+          for(i=0;i<7;i++)box(.3,.03,-1.63+i*.25,.24+rand()*.73,.02,.074,0xffedbe);
+        } else {
+          stall(-1.23,.09,0xa04aba);stall(1.29,.09,0x287aa5);
+          col(0,0,-1.46,1.64,1.5,1.75,0x734ba2,12);
+          col(0,1.75,-1.46,1.84,0,1.34,0xf8536d,12);
+          banner(0,3.05,-1.46,.96,brass);
+          for (i=-2;i<=2;i++) crystal(.66*i,0,1.96,.48+rand()*.48,i%2?0x49c4bf:0xbc76ee);
+        }
+      } else if (space) {
+        if(id==='bridge' || id==='lab') {
+          for(i=-1;i<=1;i++){
+            x=i*1.8;
+            box(x,0,-1.5,1.65,2.45,.54,dark);
+            box(x,.95,-1.22,1.52,1.36,.055,0x153554);
+            for(j=0;j<8;j++)
+              box(x-.62+j*.18,1.06,-1.17,.118,.12+rand()*.79,.034,j===6?0xff8655:mint);
+            box(x,0,-.78,1.75,.74,.75,0x8097b6);
+            for(j=0;j<5;j++)box(x-.5+j*.25,.75,-.68,.16,.04,.27,j%3?0x242f52:lamp);
+          }
+          if(id==='bridge'){
+            hoop(0,1.67,-1.06,.44,.04,0xa9efff);
+            for (i=-1;i<=1;i+=2){
+              col(i,0,.91,.33,.21,.65,dark,9);
+              box(i,.64,.84,.9,.21,.84,0x8bcbdb);
+              box(i,.67,1.17,.93,1.21,.21,0x7193a7);
+              box(i,1.67,1.26,.61,.07,.06,mint);
+            }
+          }else{
+            col(0,0,.83,.93,.94,.92,0xb9e0ea,12);col(0,.92,.83,.96,.96,.07,mint,12);
+            sphere(0,1.98,.83,.49,0x548ee9);hoop(0,1.98,.83,.79,.04,mint);
+          }
+        } else if (id==='engine') {
+          col(0,0,0,1.72,1.09,.74,0x8ca6bf,12);
+          col(0,.72,0,.96,.96,2.08,0x215a85,16);
+          sphere(0,2.68,0,.88,0x4ac8e6);
+          for(i=0;i<7;i++)col(0,.68+i*.32,0,1.19,1.19,.11,i%2?mint:dark,24);
+          for(i=0;i<6;i++){
+            a=pi*i/3;
+            col(1.68*sin(a),0,1.68*cos(a),.2,.16,2.68,0xadbcc3,7);
+            rod([1.68*sin(a),2.68,1.68*cos(a)],[sin(a),3.15,cos(a)],.15,.12,brass,6);
+          }
+          hoop(0,2.75,-.05,1.61,.085,0xf0be51);
+        } else if (id==='quarters') {
+          for(i=-1;i<=1;i+=2)for(j=0;j<2;j++){
+            box(i*1.66,.11+j*1.33,-.62,1.66,.29,2.92,0xd9e5ee);
+            box(i*1.66,.4+j*1.33,.03,1.64,.13,1.59,0x3299a4);
+            box(i*1.66,.4+j*1.33,-1.54,1.36,.21,.48,0xf9e9c6);
+            for(k=0;k<2;k++)col(i*2.41,0,-2+k*2.79,.071,.071,2.82,dark,7);
+          }
+          hoop(0,1.85,-2.06,.69,.115,brass);
+          box(0,0,1.78,1.92,.48,.87,dark);box(0,.48,1.78,1.92,.08,.87,0xcfa273);
+        } else if (id==='garden') {
+          for(i=-1;i<=1;i+=2){
+            box(i*1.36,.03,-.06,1.46,.57,4,0xa2bfcb);
+            box(i*1.36,.59,-.06,1.34,.04,3.86,0x2a708d);
+            for(j=0;j<5;j++)tree(i*1.36,-1.68+j*.79,.48+rand()*.42,.62);
+            for(j=0;j<2;j++)col(i*1.99,0,-2.13+j*4.12,.065,.065,2.63,dark);
+            box(i*1.99,2.61,-.07,.34,.12,4.26,0xa1fbea);
+          }
+        } else {
+          for(i=0;i<3;i++)for(j=0;j<3;j++)for(k=0;k<1+(i*2+j)%3;k++){
+            if(i===1&&j===2)continue;
+            x=1.52*i-1.53;z=1.49*j-1.6;y=k*1.13;
+            box(x,y,z,1.36,1.1,1.33,(i+j+k)%2?0xdc752c:0x738dab);
+            for(var sign=-1;sign<=1;sign+=2)box(x+sign*.49,y,z,.08,1.12,1.35,dark);
+            box(x,y+.39,z+.69,.56,.19,.04,lamp);
+          }
+        }
+
+      } else if (school) {
+        if (id==='library') {
+          bookcase(-1.17,-1.66);bookcase(1.17,-1.66);
+          for (i=-1;i<=1;i+=2)for(j=0;j<2;j++)box(i*1.17,0,.32+j*.79,.12,.94,.12,wood);
+          box(0,.93,.74,2.94,.12,1.32,wood);
+          for (i=-1;i<=1;i+=2)
+            quad([0,1.11,.29],[i*.74,1.22,.29],[i*.74,1.22,1.13],[0,1.11,1.13],0xffe9a9);
+          col(1.08,1.02,.47,.21,.08,.6,brass);
+          col(1.08,1.53,.47,.41,.25,.32,0x11705e);
+          for (i=0;i<3;i++)box(-2.17,i*.21,.8,.89,.2,.8,i%2?0x654080:0xb8474f,i*.11);
+        } else if (id==='hall') {
+          for(i=-2;i<=2;i++){
+            box(i*.94,0,-1.85,.92,3.1,.33,wood);
+            box(i*.94,1.23,-1.65,.81,1.29,.08,brass);
+            box(i*.94,1.32,-1.58,.68,1.11,.051,dark);
+            sphere(i*.94,2.04,-1.55,.17,0xffd699);
+            sphere(i*.94,1.58,-1.55,.29,leaf,.74);
+          }
+          box(0,0,.33,1.46,.92,3.68,wood);
+          box(0,.91,.33,1.77,.14,3.91,0xcb8854);
+          for(i=-1;i<=1;i+=2)for(j=0;j<4;j++){
+            var seatZ=-1.05+j*.97;
+            col(i*1.45,0,seatZ,.33,.42,.63,wood);
+            col(i*.54,1.06,seatZ,.26,.26,.04,0xfffff4,14);
+          }
+          for(j=-1;j<=1;j++)col(0,1.08,j*1.13+.26,.056,.056,.67,lamp);
+        } else if (id==='tower') {
+          box(0,0,-.48,2.02,3.94,1.96,0x9b6255);
+          for(i=0;i<4;i++)box(0,i*1.25,-.48,2.14,.12,2.09,stone);
+          for(i=-1;i<=1;i+=2)for(j=0;j<2;j++)box(i*.49,.37+j*1.18,.54,.28,.68,.08,lamp);
+          rod([0,3.15,.48],[0,3.15,.61],.57,.57,0xffefaf,32);
+          hoop(0,3.15,.63,.59,.065,brass);
+          for(i=0;i<12;i++)box(.46*cos(i*pi/6),3.12+.46*sin(i*pi/6),.65,.052,.075,.05,dark);
+          box(0,3.15,.67,.07,.38,.05,dark);
+          col(0,3.92,-.48,1.78,0,1.74,cap,4,pi/4);
+          banner(0,5.55,-.48,.63,0xcf5558);
+          stairs(0,2.07,6,1.16);
+        } else if (id==='basement') {
+          for(i=-1;i<=1;i++){
+            z=i*1.41-.18;
+            for(j=0;j<12;j++){
+              a=j*pi/12;var b=(j+1)*pi/12;
+              rod([2.1*cos(a),.62+2.1*sin(a),z],[2.1*cos(b),.62+2.1*sin(b),z],.27,.27,j%2?0x756879:0x978894,6);
+            }
+            for(j=-1;j<=1;j+=2)box(j*2.1,0,z,.52,.72,.58,0x736278);
+          }
+          for(i=-3;i<=3;i++)box(0,.025,i*.87,1.48,.05,.29,wood);
+          for(i=-1;i<=1;i+=2)box(i*.48,.08,0,.11,.07,6.28,dark);
+          sphere(0,2.13,1.21,.19,lamp);
+        } else if (id==='grounds') {
+          base.column(0,.003,0,3.78,3.78,.06,0x70a24e,32);
+          for(i=-2;i<=2;i++)box(i*1.29,.07,i%2? .48:-.41,.49,.78,i%2?4.31:3.76,0x265941);
+          for(i=-1;i<=1;i+=2){
+            box(0,.07,i*2.71,4.33,.78,.47,0x27784b);
+            tree(i*1.52,1.37,1.42,.06);
+          }
+        } else {
+          for(i=-2;i<=2;i++){
+            z=i*.93;
+            for(j=-1;j<=1;j+=2) {
+              col(j*1.79,0,z,.052,.052,1.87,mint);
+              rod([j*1.79,1.86,z],[0,2.9,z],.059,.059,0xabede2);
+              col(j*1.05,0,z,.25,.35,.53,0xaf5539);
+              tree(j*1.05,z,.65+rand()*.48,.46,0x3e9f67);
+            }
+          }
+          box(0,2.86,0,.12,.12,4.26,mint);
+          for (i=-1;i<=1;i+=2) box(1.8*i,1.78,0,.14,.14,4.16,mint);
+        }
+      } else if(coast){
+        if(id==='harbor'){
+          boat(-.9,-1.56,1.14,0xed702f);
+          boat(1.32,.17,.81,0x56d1d2);
+          boat(-1.36,1.35,.78,0xf8ae37);
+          for(i=0;i<9;i++)box(1.9,.24,1.08+i*.243,1.05,.13,.22,i%2?0xa9623f:0xbe7b46);
+          for(i=0;i<3;i++)for(j=-1;j<=1;j+=2)col(1.9+.42*j,.01,1.15+.91*i,.07,.07,.61,wood);
+        } else if(id==='bazaar'){
+          for(i=-1;i<=1;i+=2) {
+            stall(1.39*i,-1.79,0xb84848);stall(1.39*i,.42,i>0?cap:0x8b4da6);
+            col(2.58*i,.02,1.49,.04,.04,2.32,brass,6);
+          }
+          rod([-2.58,2.3,1.49],[2.58,2.3,1.49],.021,.021,wood,5);
+          for(i=-4;i<=4;i++)tri([i*.57-.21,2.28,1.49],[i*.57+.21,2.28,1.49],[i*.57,1.95,1.57],i%2?0xd74e37:cap);
+        } else if(id==='garden'){
+          for(i=0;i<3;i++){
+            var rad=2.71-i*.73;
+            col(0,.05+i*.79,-.43,rad,rad,.71,stone,12);
+            col(0,.75+i*.79,-.43,rad+.09,rad+.09,.12,0x459956,12);
+            for(j=1;j<10;j++){
+              a=j*pi/5;
+              tree(sin(a)*(rad-.24),cos(a)*(rad-.24)-.43,.43,.85+i*.79);
+            }
+            box(0,.1+i*.79,rad-.43,.46,.8,.08,0x329fc3);
+            box(0,.08+i*.79,rad-.06,.45,.06,.8,mint);
+          }
+          sphere(0,2.64,-.41,.29,mint);
+        } else if(id==='academy'){
+          bookcase(-1.21,-1.67);bookcase(1.21,-1.67);
+          for(i=-1;i<=1;i+=2) tower(i*2.43,-.35,2.5,.42);
+          box(0,.01,.53,2.35,.93,1.17,0xbd7853);
+          box(0,.95,.53,2.55,.13,1.35,stone);
+          for(i=0;i<6;i++)rod([-1.02,1.22+i%2*.12,.07+i*.19],[.53,1.22+i%2*.12,.07+i*.19],.086,.086,0xffefbb,9);
+          sphere(1.03,1.52,.62,.43,cap);hoop(1.03,1.52,.65,.54,.05,brass);
+        } else {
+          var palace=id==='palace';
+          box(0,0,-.43,3.78,1.88,2.2,stone);
+          for(i=-2;i<=2;i++) {
+            col(i*.84,.03,1,.149,.133,2.04,0xffefc0,9);
+            col(i*.84,1.93,1,.153,.236,.21,brass,9);
+          }
+          box(0,2.08,-.19,4.24,.24,2.98,0x914d31);
+          box(0,2.29,-.19,4.46,.18,3.14,stone);
+          col(0,2.43,-.36,1.19,1.19,.3,brass,24);
+          sphere(0,2.59,-.36,1.13,palace?cap:0xe59725);
+          col(0,3.62,-.36,.11,.023,.65,brass);
+          if(palace)for(i=-1;i<=1;i+=2)tower(i*2.21,-.63,2.55,.48);
+          stairs(0,2.39,5,1.33);
+        }
+      }
+
+      // A pennant marks each of the first six structures built at this stop.
+      for(i=0;i<Math.min(6,m.built);i++) {
+        var angle=.55+i*.15;
+        banner(sin(angle)*3.75,.07,cos(angle)*3.75,.84,i%2?0xf8a86a:0xa889ff);
+      }
+      var plinth=base.mesh(S.model,'Landscape');
+      var model=kit.mesh(S.model,m.world+'/'+m.room);
+      model.castShadow=model.receiveShadow=plinth.receiveShadow=true;
+      model.geometry.computeBoundingBox();
+      var high=model.geometry.boundingBox.max.y;
+      S.target = new T.Vector3(0,Math.max(.52, high*.43-.38),0);
+      // Sample the rim and use the outermost vertex in each vertical slice.
+      // The viewer needs a small hull to re-frame as the camera turns.
+      var points=[], hull=[], coords=model.geometry.attributes.position;
+      for (i=0;i<32;i++)for(j=0;j<2;j++)points.push(new T.Vector3(4*sin(i*pi/16),j?0:-.68,4*cos(i*pi/16)));
+      for(i=0;i<coords.count;i++){
+        var px=coords.getX(i), py=coords.getY(i), pz=coords.getZ(i);
+        var key=Math.floor((Math.atan2(px,pz)+pi)*12/pi)+25*Math.floor(py*2);
+        var p=hull[key];
+        if (!p || px*px+pz*pz>p.x*p.x+p.z*p.z) hull[key]=new T.Vector3(px,py,pz);
+      }
+      S.fitPts=points.concat(hull.filter(Boolean));
+    }
+  };
+
   window.StemLab.registerTool('worldBuilder', {
     icon: '\u270D\uFE0F',
     label: 'WriteCraft',
@@ -4098,6 +4757,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
 
       var world = WORLDS.find(function(w) { return w.id === selectedWorld; });
       var room = world ? world.rooms.find(function(r) { return r.id === currentRoom; }) : null;
+      // A partial save can contain a world but no valid room. Show its entrance
+      // without recording a visit, spending a turn or rewriting the save.
+      if (world && !room) {
+        room = world.rooms[0];
+        currentRoom = room.id;
+      }
 
       // ── Handwriting Capture ──
       var handleHandwritingCapture = function(e) {
@@ -4708,23 +5373,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
             { id: 'frontier', label: __alloT('stem.worldbuilder.preset_frontier', '⚡ Frontier Tension'), patch: { biome: 'steppe', popMillions: 110, techLevel: 5, conflictLevel: 6, govStability: 5 } },
             { id: 'brink', label: __alloT('stem.worldbuilder.preset_brink', '🔥 Brink of Collapse'), patch: { biome: 'desert', popMillions: 95, techLevel: 3, conflictLevel: 9, govStability: 2 } }
           ];
-          return h('div', { className: 'wb-inquiry-card rounded-2xl p-4 mb-3', style: { background: sm.bg, border: '1px solid ' + sm.border, color: '#f1f5f9' } },
-            h('div', { className: 'flex items-start justify-between gap-2 flex-wrap mb-1.5' },
-              h('h3', { className: 'text-xs font-black uppercase tracking-wider m-0', style: { color: sm.color } }, __alloT('stem.worldbuilder.world_inquiry_predict_the_story_tensio', '🔬 World Inquiry — Explore the Story Tension')),
-              h('div', { className: 'inline-block px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold', style: { background: sm.color, color: '#000000' } }, biome.emoji + ' ' + biome.name + ' · ' + sm.label)
-            ),
-            h('p', { className: 'text-xs mb-2 leading-snug', style: { color: '#e2e8f0' } }, __alloT('stem.worldbuilder.set_biome_population_tech_conflict_and', 'Set biome, population, technology, conflict, and government, then observe how the modeled world-state changes. The result updates live; record a hypothesis or pattern before writing your first scene.')),
-            h('p', { className: 'text-xs mb-2.5 px-2.5 py-1.5 rounded-lg', style: { background: 'rgba(2,6,23,0.42)', border: '1px solid rgba(148,163,184,0.28)', color: '#f8fafc' } }, sm.desc),
-            h('details', { 'data-worldbuilder-presets': 'true', className: 'mb-3' },
-              h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold uppercase tracking-wider', style: { color: '#cbd5e1', listStylePosition: 'inside' } }, __alloT('stem.worldbuilder.quick_presets', 'Presets:') + ' (' + iqPresets.length + ')'),
-              h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5' },
-                iqPresets.map(function(pr) {
-                  return h('button', { key: pr.id, type: 'button', onClick: function() { setIQ(pr.patch); }, className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold', style: { background: '#0f172a', color: '#e2e8f0', border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer' } }, pr.label);
-                })
-              )
-            ),
-            h('div', { className: 'flex gap-4 items-center mb-3 flex-wrap' },
-              h('svg', { role: 'img', 'aria-label': __alloT('stem.worldbuilder.orbit_img', 'Orbit diagram'), width: 210, height: 184, viewBox: '0 0 210 184', style: { flex: '0 0 210px', maxWidth: '100%' } },
+          var radar = h('svg', { role: 'img', 'aria-label': __alloT('stem.worldbuilder.orbit_img', 'Orbit diagram'), width: 210, height: 184, viewBox: '0 0 210 184', style: { flex: '0 0 210px', maxWidth: '100%' } },
                 !isContrast && h('defs', null,
                   h('radialGradient', { id: 'wb-radar-field', cx: '50%', cy: '50%', r: '54%' },
                     h('stop', { offset: '0%', stopColor: sm.color, stopOpacity: 0.16 }),
@@ -4759,63 +5408,99 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
                   );
                 }),
                 labelPts.map(function(lp, i) { return h('text', { key: 'l' + i, x: lp[0], y: lp[1] + 3, textAnchor: 'middle', fill: '#e2e8f0', fontSize: 9.5, fontWeight: 700 }, axes[i].short); })
-              ),
-              h('div', { className: 'flex-1 text-xs min-w-[200px]' },
-                h('div', { className: 'font-bold mb-1.5 uppercase tracking-wider text-[0.6875rem]', style: { color: '#cbd5e1' } }, __alloT('stem.worldbuilder.world_metrics', 'World metrics')),
-                h('div', { className: 'flex justify-between py-1 border-b border-slate-700' }, h('span', null, __alloT('stem.worldbuilder.population', 'Population')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.popMillions + 'M (' + (popPressure * 100).toFixed(0) + '% of carrying)')),
-                h('div', { className: 'flex justify-between py-1 border-b border-slate-700' }, h('span', null, __alloT('stem.worldbuilder.carrying_cap', 'Carrying cap')), h('span', { className: 'font-mono', style: { color: sm.color } }, maxPop.toFixed(0) + 'M')),
-                h('div', { className: 'flex justify-between py-1 border-b border-slate-700' }, h('span', null, __alloT('stem.worldbuilder.fragility_index', 'Fragility index')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, (fragility * 100).toFixed(0) + '%')),
-                h('div', { className: 'flex justify-between py-1 border-b border-slate-700' }, h('span', null, __alloT('stem.worldbuilder.story_tension', 'Story tension')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, sm.label)),
-                // Segmented tension scale meter SVG with glass specular bevel & glowing needle
-                h('div', { className: 'mt-2.5' },
-                  h('svg', { viewBox: '0 0 220 28', width: '100%', height: 28, 'aria-hidden': 'true', style: { display: 'block' } },
-                    !isContrast && h('rect', { x: 3, y: 9, width: 214, height: 9, rx: 4, fill: '#020617', opacity: 0.55 }),
-                    h('rect', { x: 4, y: 10, width: 42, height: 7, rx: 3, fill: '#4ade80' }),
-                    h('rect', { x: 47, y: 10, width: 42, height: 7, fill: '#22d3ee' }),
-                    h('rect', { x: 90, y: 10, width: 42, height: 7, fill: '#facc15' }),
-                    h('rect', { x: 133, y: 10, width: 42, height: 7, fill: '#fb923c' }),
-                    h('rect', { x: 176, y: 10, width: 40, height: 7, rx: 3, fill: '#f87171' }),
-                    !isContrast && h('rect', { x: 6, y: 11, width: 208, height: 2, rx: 1, fill: '#ffffff', opacity: 0.35 }),
-                    !isContrast && h('line', { x1: 6, y1: 13.5, x2: 214, y2: 13.5, stroke: '#ffffff', strokeWidth: 1.2, strokeDasharray: '6 10', opacity: 0.42, className: 'wb-anim-flow-slow' }),
-                    !isContrast && h('circle', { cx: 4 + fragilityPct * 2.12, cy: 13.5, r: 6.5, fill: sm.color, opacity: 0.34, className: 'wb-anim-beacon' }),
-                    h('polygon', { points: (4 + fragilityPct * 2.12) + ',2 ' + (4 + fragilityPct * 2.12 - 4) + ',9 ' + (4 + fragilityPct * 2.12 + 4) + ',9', fill: '#ffffff', stroke: '#020617', strokeWidth: 0.6 }),
-                    h('text', { x: 4, y: 26, fill: '#cbd5e1', fontSize: 7.5, fontWeight: 700 }, 'Utopian'),
-                    h('text', { x: 110, y: 26, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 7.5, fontWeight: 700 }, 'Tense'),
-                    h('text', { x: 216, y: 26, textAnchor: 'end', fill: '#cbd5e1', fontSize: 7.5, fontWeight: 700 }, 'Collapsing')
-                  )
+              );
+          var terrain = _wbSafeGet(WB_LAND, iq.biome, null) ? iq.biome : 'temperate';
+          var live = { biome: terrain, population: iq.popMillions, tech: iq.techLevel, stability: iq.govStability, conflict: iq.conflictLevel, signal: sm.color };
+          live.sig = [terrain,live.population,live.tech,live.stability,live.conflict,live.signal].join('|');
+          var view = window.StemLab.OrbitStudy && window.StemLab.makeStudySolids ? h(window.StemLab.OrbitStudy, {
+            React: React, t: __alloT, cfg: wbLandCfg, model: live, height: 'clamp(244px,30vw,385px)',
+            viewName: __alloT('stem.worldbuilder.landscape_view', '3D landscape'),
+            altName: __alloT('stem.worldbuilder.stress_chart', 'Stress chart'), fallback: radar,
+            label: __alloT('stem.worldbuilder.landscape_view', '3D landscape') + ', ' + biome.name + ', ' + sm.label + ', ' + iq.popMillions + 'M'
+          }) : radar;
+          return h('div', { className: 'wb-inquiry-card rounded-2xl p-4 mb-3', style: { background: sm.bg, border: '1px solid ' + sm.border, color: '#f1f5f9' } },
+            h('div', { className: 'wb-field-heading' },
+              h('h3', { className: 'text-xs font-black uppercase tracking-wider m-0', style: { color: sm.color } }, __alloT('stem.worldbuilder.world_inquiry_predict_the_story_tensio', '🔬 World Inquiry — Explore the Story Tension')),
+              h('div', { className: 'inline-block px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold', style: { background: sm.color, color: '#000000' } }, biome.emoji + ' ' + biome.name + ' · ' + sm.label),
+              h('button', { className: 'wb-choose-link', type: 'button', onClick: function(e) {
+                var panel = e.currentTarget.closest('.wb-inquiry-card');
+                var heading = panel && panel.nextElementSibling && panel.nextElementSibling.querySelector('[data-wb-choose]');
+                if (heading) { heading.focus(); heading.scrollIntoView({ block: 'start' }); }
+              } }, __alloT('stem.worldbuilder.choose_your_world', 'Choose Your World') + ' \u2193')
+            ),
+            h('div', { className: 'wb-field' },
+              h('div', { className: 'wb-model' }, view,
+                h('details', { className: 'wb-model-info' },
+                  h('summary', null, __alloT('stem.worldbuilder.how_to_read_the_model', 'How to read the model')),
+                  h('p', { className: 'text-xs mb-2 leading-snug', style: { color: '#e2e8f0' } }, __alloT('stem.worldbuilder.set_biome_population_tech_conflict_and', 'Set biome, population, technology, conflict, and government, then observe how the modeled world-state changes. The result updates live; record a hypothesis or pattern before writing your first scene.')),
+                  h('p', null, __alloT('stem.worldbuilder.landscape_key', 'The terrain follows the biome. Population changes the size of the settlement. Technology shapes the buildings, and conflict and government stability influence the outposts. These are story cues. Use the stress chart and readings for the model values.'))
                 )
+              ),
+              h('div', { className: 'wb-settings' },
+                h('div', { className: 'wb-presets' },
+                  h('span', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider', style: { color: '#cbd5e1' } }, __alloT('stem.worldbuilder.quick_presets', 'Presets:')),
+                  iqPresets.map(function(pr) {
+                    return h('button', { key: pr.id, type: 'button', onClick: function() { setIQ(pr.patch); }, className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold', style: { background: '#0f172a', color: '#e2e8f0', border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer' } }, pr.label);
+                  })
+                ),
+                h('div', { className: 'wb-biomes' },
+                  Object.keys(biomes).map(function(b) {
+                    var active = iq.biome === b;
+                    return h('button', { key: b, type: 'button', 'aria-pressed': active, onClick: function() { setKey('biome', b); }, className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold', style: { background: active ? sm.color : '#0f172a', color: active ? '#000000' : '#e2e8f0', border: '1px solid ' + (active ? sm.color : '#334155'), cursor: 'pointer' } }, biomes[b].emoji + ' ' + biomes[b].name);
+                  })
+                ),
+                h('div', { className: 'wb-sliders' },
+                  h('label', { className: 'text-[0.6875rem]' },
+                    h('div', { className: 'flex justify-between mb-0.5' }, h('span', null, __alloT('stem.worldbuilder.population_m', 'Population (M)')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.popMillions)),
+                    h('input', { type: 'range', min: 1, max: 500, step: 1, value: iq.popMillions, onChange: function(e) { setKey('popMillions', parseInt(e.target.value, 10)); }, className: 'w-full' })
+                  ),
+                  h('label', { className: 'text-[0.6875rem]' },
+                    h('div', { className: 'flex justify-between mb-0.5' }, h('span', null, __alloT('stem.worldbuilder.tech_level_1_10', 'Tech level (1-10)')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.techLevel)),
+                    h('input', { type: 'range', min: 1, max: 10, step: 1, value: iq.techLevel, onChange: function(e) { setKey('techLevel', parseInt(e.target.value, 10)); }, className: 'w-full' })
+                  ),
+                  h('label', { className: 'text-[0.6875rem]' },
+                    h('div', { className: 'flex justify-between mb-0.5' }, h('span', null, __alloT('stem.worldbuilder.conflict_1_10', 'Conflict (1-10)')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.conflictLevel)),
+                    h('input', { type: 'range', min: 1, max: 10, step: 1, value: iq.conflictLevel, onChange: function(e) { setKey('conflictLevel', parseInt(e.target.value, 10)); }, className: 'w-full' })
+                  ),
+                  h('label', { className: 'text-[0.6875rem]' },
+                    h('div', { className: 'flex justify-between mb-0.5' }, h('span', null, __alloT('stem.worldbuilder.govt_stability', 'Govt stability')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.govStability)),
+                    h('input', { type: 'range', min: 1, max: 10, step: 1, value: iq.govStability, onChange: function(e) { setKey('govStability', parseInt(e.target.value, 10)); }, className: 'w-full' })
+                  )
+                ),
+                h('div', { className: 'wb-metrics' },
+                    h('div', { className: 'font-bold mb-1.5 uppercase tracking-wider text-[0.6875rem]', style: { color: '#cbd5e1' } }, __alloT('stem.worldbuilder.world_metrics', 'World metrics')),
+                    h('div', { className: 'flex justify-between py-1 border-b border-slate-700' }, h('span', null, __alloT('stem.worldbuilder.population', 'Population')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.popMillions + 'M (' + (popPressure * 100).toFixed(0) + '% of carrying)')),
+                    h('div', { className: 'flex justify-between py-1 border-b border-slate-700' }, h('span', null, __alloT('stem.worldbuilder.carrying_cap', 'Carrying cap')), h('span', { className: 'font-mono', style: { color: sm.color } }, maxPop.toFixed(0) + 'M')),
+                    h('div', { className: 'flex justify-between py-1 border-b border-slate-700' }, h('span', null, __alloT('stem.worldbuilder.fragility_index', 'Fragility index')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, (fragility * 100).toFixed(0) + '%')),
+                    h('div', { className: 'flex justify-between py-1 border-b border-slate-700' }, h('span', null, __alloT('stem.worldbuilder.story_tension', 'Story tension')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, sm.label)),
+                    // Segmented tension scale meter SVG with glass specular bevel & glowing needle
+                    h('div', { className: 'mt-2.5' },
+                      h('svg', { viewBox: '0 0 220 28', width: '100%', height: 28, 'aria-hidden': 'true', style: { display: 'block' } },
+                        !isContrast && h('rect', { x: 3, y: 9, width: 214, height: 9, rx: 4, fill: '#020617', opacity: 0.55 }),
+                        h('rect', { x: 4, y: 10, width: 42, height: 7, rx: 3, fill: '#4ade80' }),
+                        h('rect', { x: 47, y: 10, width: 42, height: 7, fill: '#22d3ee' }),
+                        h('rect', { x: 90, y: 10, width: 42, height: 7, fill: '#facc15' }),
+                        h('rect', { x: 133, y: 10, width: 42, height: 7, fill: '#fb923c' }),
+                        h('rect', { x: 176, y: 10, width: 40, height: 7, rx: 3, fill: '#f87171' }),
+                        !isContrast && h('rect', { x: 6, y: 11, width: 208, height: 2, rx: 1, fill: '#ffffff', opacity: 0.35 }),
+                        !isContrast && h('line', { x1: 6, y1: 13.5, x2: 214, y2: 13.5, stroke: '#ffffff', strokeWidth: 1.2, strokeDasharray: '6 10', opacity: 0.42, className: 'wb-anim-flow-slow' }),
+                        !isContrast && h('circle', { cx: 4 + fragilityPct * 2.12, cy: 13.5, r: 6.5, fill: sm.color, opacity: 0.34, className: 'wb-anim-beacon' }),
+                        h('polygon', { points: (4 + fragilityPct * 2.12) + ',2 ' + (4 + fragilityPct * 2.12 - 4) + ',9 ' + (4 + fragilityPct * 2.12 + 4) + ',9', fill: '#ffffff', stroke: '#020617', strokeWidth: 0.6 }),
+                        h('text', { x: 4, y: 26, fill: '#cbd5e1', fontSize: 7.5, fontWeight: 700 }, 'Utopian'),
+                        h('text', { x: 110, y: 26, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 7.5, fontWeight: 700 }, 'Tense'),
+                        h('text', { x: 216, y: 26, textAnchor: 'end', fill: '#cbd5e1', fontSize: 7.5, fontWeight: 700 }, 'Collapsing')
+                      )
+                    )
+                  ),
+                h('p', { className: 'text-xs mb-2.5 px-2.5 py-1.5 rounded-lg', style: { background: 'rgba(2,6,23,0.42)', border: '1px solid rgba(148,163,184,0.28)', color: '#f8fafc' } }, sm.desc),
+                h('div', { className: 'wb-log-btns' },
+                  h('button', { type: 'button', onClick: function() {
+                    var ts = new Date().toISOString().slice(11, 19);
+                    setIQ({ log: iq.log.concat([{ t: ts, b: iq.biome, p: iq.popMillions, tech: iq.techLevel, conf: iq.conflictLevel, gov: iq.govStability, frag: (fragility * 100).toFixed(0), state: sm.label }]) });
+                  }, className: 'flex-1 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold', style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, __alloT('stem.worldbuilder.log_this_world', '📋 Log this world')),
+                  h('button', { type: 'button', onClick: function() { setIQ({ biome: 'temperate', popMillions: 50, techLevel: 5, conflictLevel: 3, govStability: 7 }); }, className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold', style: { background: '#0f172a', color: '#e2e8f0', border: '1px solid #334155', cursor: 'pointer' } }, __alloT('stem.worldbuilder.reset', 'Reset'))
+                ),
               )
-            ),
-            h('div', { className: 'flex flex-wrap gap-1.5 mb-2.5' },
-              Object.keys(biomes).map(function(b) {
-                var active = iq.biome === b;
-                return h('button', { key: b, type: 'button', 'aria-pressed': active, onClick: function() { setKey('biome', b); }, className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold', style: { background: active ? sm.color : '#0f172a', color: active ? '#000000' : '#e2e8f0', border: '1px solid ' + (active ? sm.color : '#334155'), cursor: 'pointer' } }, biomes[b].emoji + ' ' + biomes[b].name);
-              })
-            ),
-            h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5' },
-              h('label', { className: 'text-[0.6875rem]' },
-                h('div', { className: 'flex justify-between mb-0.5' }, h('span', null, __alloT('stem.worldbuilder.population_m', 'Population (M)')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.popMillions)),
-                h('input', { type: 'range', min: 1, max: 500, step: 1, value: iq.popMillions, onChange: function(e) { setKey('popMillions', parseInt(e.target.value, 10)); }, className: 'w-full' })
-              ),
-              h('label', { className: 'text-[0.6875rem]' },
-                h('div', { className: 'flex justify-between mb-0.5' }, h('span', null, __alloT('stem.worldbuilder.tech_level_1_10', 'Tech level (1-10)')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.techLevel)),
-                h('input', { type: 'range', min: 1, max: 10, step: 1, value: iq.techLevel, onChange: function(e) { setKey('techLevel', parseInt(e.target.value, 10)); }, className: 'w-full' })
-              ),
-              h('label', { className: 'text-[0.6875rem]' },
-                h('div', { className: 'flex justify-between mb-0.5' }, h('span', null, __alloT('stem.worldbuilder.conflict_1_10', 'Conflict (1-10)')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.conflictLevel)),
-                h('input', { type: 'range', min: 1, max: 10, step: 1, value: iq.conflictLevel, onChange: function(e) { setKey('conflictLevel', parseInt(e.target.value, 10)); }, className: 'w-full' })
-              ),
-              h('label', { className: 'text-[0.6875rem]' },
-                h('div', { className: 'flex justify-between mb-0.5' }, h('span', null, __alloT('stem.worldbuilder.govt_stability', 'Govt stability')), h('span', { className: 'font-mono font-bold', style: { color: sm.color } }, iq.govStability)),
-                h('input', { type: 'range', min: 1, max: 10, step: 1, value: iq.govStability, onChange: function(e) { setKey('govStability', parseInt(e.target.value, 10)); }, className: 'w-full' })
-              )
-            ),
-            h('div', { className: 'flex gap-2 mb-2' },
-              h('button', { type: 'button', onClick: function() {
-                var ts = new Date().toISOString().slice(11, 19);
-                setIQ({ log: iq.log.concat([{ t: ts, b: iq.biome, p: iq.popMillions, tech: iq.techLevel, conf: iq.conflictLevel, gov: iq.govStability, frag: (fragility * 100).toFixed(0), state: sm.label }]) });
-              }, className: 'flex-1 px-2.5 py-1.5 rounded-lg text-[0.6875rem] font-bold', style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, __alloT('stem.worldbuilder.log_this_world', '📋 Log this world')),
-              h('button', { type: 'button', onClick: function() { setIQ({ biome: 'temperate', popMillions: 50, techLevel: 5, conflictLevel: 3, govStability: 7 }); }, className: 'px-3 py-1.5 rounded-lg text-[0.6875rem] font-bold', style: { background: '#0f172a', color: '#e2e8f0', border: '1px solid #334155', cursor: 'pointer' } }, __alloT('stem.worldbuilder.reset', 'Reset'))
             ),
             iq.log.length > 0 && h('div', { className: 'p-2 rounded-lg text-[0.6875rem] font-mono mb-2', style: { background: '#0a0a1a', maxHeight: 74, overflow: 'auto', border: '1px solid #334155', color: '#e2e8f0' } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · ' + e.b + ' · p' + e.p + ' tech' + e.tech + ' conf' + e.conf + ' gov' + e.gov + ' → frag ' + e.frag + '%'); })
@@ -4916,6 +5601,38 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
           Array.isArray(forgeState.revisedIds) && forgeState.revisedIds.indexOf(c.id) >= 0;
       }).length;
 
+      function visitRoomControl(event, selector) {
+        var adventure = event.currentTarget.closest('.wb-adventure');
+        var target = adventure && adventure.querySelector(selector);
+        if (!target) return;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'center',inline:'nearest'});
+      }
+
+      function renderRoomScene() {
+        var illustration = sceneImage && h('img', {
+          src: sceneImage, alt: wbFmt(t('stem.worldBuilder.room_illustration_alt', '{value1} illustration'), { value1: room.name }),
+          className: 'w-full h-48 object-cover'
+        });
+        if (sceneImageLoading && !sceneImage) return h('div', { className: 'w-full h-48 bg-slate-800 flex items-center justify-center' },
+          h('span', { className: 'text-3xl' + (reduceMotion ? '' : ' motion-safe:animate-pulse motion-reduce:animate-none') }, room.emoji));
+        var art = illustration || h('div', { className: 'wb-realm-art' }, renderWorldRealmArt(h, world.id));
+        var engine = window.StemLab;
+        if (!engine.OrbitStudy || !engine.makeStudySolids) return art;
+        var built = structures.filter(function (s) { return s.roomId === room.id; }).length;
+        // Generated illustrations still open first. In offline mode keep a
+        // single viewer across travel and change only its two geometry batches.
+        return h(engine.OrbitStudy, {
+          key: illustration ? 'art' : 'model', React: React, t: __alloT, cfg: wbRoomCfg,
+          label: room.name + '. ' + room.desc,
+          model: { world: world.id, room: room.id, built: built, sig: [world.id,room.id,built].join('/') },
+          height: 'clamp(226px,29vw,360px)', fallback: art, startFlat: !!illustration,
+          badge: built ? wbFmt(__alloT('stem.worldbuilder.scene_built', 'Structures here: {value1}'), { value1: built }) : null,
+          altName: __alloT('stem.worldbuilder.scene_art', 'Illustration'),
+          viewName: __alloT('stem.worldbuilder.scene_view', '3D scene')
+        });
+      }
+
       // ═══ RENDER ═══
       return h('div', { className: 'space-y-4 animate-in fade-in duration-200' + (reduceMotion ? ' wb-reduce-motion' : ''), 'data-wb-engine': useAiStoryteller ? 'ai-enhanced' : 'offline-local' },
 
@@ -5005,8 +5722,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
 
         // ═══ WORLD SELECTION ═══
         studioView === 'rpg' && !selectedWorld && h('div', { className: 'space-y-4' },
-          h('div', { className: 'text-center mb-4' },
-            h('h3', { className: 'text-lg font-black ' + (isContrast ? 'text-white' : (isDark ? 'text-slate-100' : 'text-slate-800')) }, __alloT('stem.worldbuilder.choose_your_world', 'Choose Your World')),
+          h('div', { className: 'text-center mb-4', style: isDark ? { background: '#0f172a', padding: '12px', borderRadius: 12 } : undefined },
+            h('h3', { 'data-wb-choose': true, tabIndex: -1, className: 'text-lg font-black ' + (isContrast ? 'text-white' : (isDark ? 'text-slate-100' : 'text-slate-800')) }, __alloT('stem.worldbuilder.choose_your_world', 'Choose Your World')),
             h('p', { className: 'text-sm ' + (isContrast ? 'text-white' : (isDark ? 'text-slate-100' : 'text-slate-600')) }, __alloT('stem.worldbuilder.each_world_is_a_living_story_your_writ', 'Each world is a living story. Your writing determines what happens.'))
           ),
 
@@ -5144,61 +5861,79 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
         ),
 
         // ═══ ACTIVE WORLD ═══
-        studioView === 'rpg' && selectedWorld && room && h('div', { className: 'space-y-4' },
-
-          // Room header + image + character portrait
-          h('div', { className: 'bg-gradient-to-b from-slate-900 to-slate-800 rounded-2xl overflow-hidden border-2 border-violet-500/30' },
-            h('div', { className: 'relative' },
-              sceneImage && h('img', { src: sceneImage, alt: wbFmt(t('stem.worldBuilder.room_illustration_alt', '{value1} illustration'), { value1: room.name }), className: 'w-full h-48 object-cover' }),
-              sceneImageLoading && !sceneImage && h('div', { className: 'w-full h-48 bg-slate-800 flex items-center justify-center' }, h('span', { className: 'text-3xl' + (reduceMotion ? '' : ' motion-safe:animate-pulse motion-reduce:animate-none') }, room.emoji)),
-              // Character portrait overlay
-              characterPortrait && h('div', { className: 'absolute bottom-2 left-2' },
-                h('img', { src: characterPortrait, alt: wbFmt(t('stem.worldBuilder.character_portrait_alt', '{value1} portrait'), { value1: characterName || t('stem.worldBuilder.character_default', 'Character') }), className: 'w-14 h-14 rounded-full object-cover border-2 border-violet-400 shadow-lg' }),
-                h('div', { className: 'text-[0.6875rem] text-white font-bold text-center mt-0.5 bg-black/50 rounded px-1' }, characterName || 'You')
-              ),
-              // Harmony meter overlay (visible when interacting with NPCs)
-              harmonyScore > 0 && h('div', { className: 'absolute top-2 right-2 bg-black/60 backdrop-blur-sm rounded-lg px-2 py-1' },
-                h('div', { className: 'text-[0.6875rem] font-bold text-indigo-300 uppercase tracking-wider' }, __alloT('stem.worldbuilder.harmony', '✨ Harmony')),
-                h('div', { className: 'w-20 h-1.5 bg-slate-600 rounded-full overflow-hidden mt-0.5' },
-                  h('div', { role: 'progressbar', 'aria-label': t('stem.worldBuilder.harmony_meter_aria', 'Community harmony'), 'aria-valuemin': '0', 'aria-valuenow': harmonyScore, 'aria-valuemax': '100', className: 'h-full bg-gradient-to-r from-red-400 via-yellow-400 to-green-500 transition-all duration-500', style: { width: harmonyScore + '%' } })
+        studioView === 'rpg' && selectedWorld && room && h('div', { className: 'wb-adventure space-y-4' },
+          h('div', { className: 'wb-location' },
+            h('div', { 'data-wb-location': room.id },
+              h('div', { className: 'wb-room-copy' },
+                (characterPortrait || harmonyScore > 0) && h('div', null,
+                  characterPortrait && h('div', { className: 'wb-player' },
+                    h('img', { src: characterPortrait, alt: wbFmt(t('stem.worldBuilder.character_portrait_alt', '{value1} portrait'), { value1: characterName || t('stem.worldBuilder.character_default', 'Character') }), className: 'w-14 h-14 rounded-full object-cover border-2 border-violet-400 shadow-lg' }),
+                    h('span', null, characterName || 'You')
+                  ),
+                  harmonyScore > 0 && h('div', { className: 'bg-black/60 backdrop-blur-sm rounded-lg px-2 py-1' },
+                    h('div', { className: 'text-[0.6875rem] font-bold text-indigo-300 uppercase tracking-wider' }, __alloT('stem.worldbuilder.harmony', '✨ Harmony')),
+                    h('div', { className: 'w-20 h-1.5 bg-slate-600 rounded-full overflow-hidden mt-0.5' },
+                      h('div', { role: 'progressbar', 'aria-label': t('stem.worldBuilder.harmony_meter_aria', 'Community harmony'), 'aria-valuemin': '0', 'aria-valuenow': harmonyScore, 'aria-valuemax': '100', className: 'h-full bg-gradient-to-r from-red-400 via-yellow-400 to-green-500 transition-all duration-500', style: { width: harmonyScore + '%' } })
+                    ),
+                    h('div', { className: 'text-[0.6875rem] text-white font-bold text-center mt-0.5' }, harmonyScore + '%')
+                  )
                 ),
-                h('div', { className: 'text-[0.6875rem] text-white font-bold text-center mt-0.5' }, harmonyScore + '%')
-              )
+                h('div', null,
+                  h('h3', { className: 'text-lg font-black text-white m-0' }, h('span', { 'aria-hidden': 'true' }, room.emoji), ' ', room.name),
+                  h('button', { type: 'button', onClick: function (ev) { visitRoomControl(ev, '[data-wb-room]'); } },
+                    __alloT('stem.worldbuilder.scene_travel', 'Go to map')),
+                  h('button', { type: 'button', className: 'wb-jump-write', disabled: !!(actionLoading || hwLoading),
+                    onClick: function (ev) { visitRoomControl(ev, '[data-wb-writing]'); } },
+                    __alloT('stem.worldbuilder.scene_write', 'Write')),
+                  callTTS && h('button', {
+                    type: 'button',
+                    onClick: function() { _wbSpeak(callTTS, room.name + '. ' + room.desc); },
+                    'aria-label': t('stem.worldBuilder.read_room_aloud_aria', 'Read location description aloud'),
+                    className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border transition-colors',
+                    style: isContrast
+                      ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00', minHeight: 32 }
+                      : { background: 'rgba(255,255,255,0.12)', color: '#f8fafc', borderColor: 'rgba(196,181,253,0.45)', minHeight: 32 }
+                  }, t('stem.worldBuilder.read_aloud_short', '🔊 Read aloud'))
+                ),
+                h('p', { className: 'text-sm text-slate-300 leading-relaxed m-0' }, room.desc),
+                actionResult && actionResult.worldEvent && h('p', { className: 'wb-room-event text-sm text-amber-300 italic mt-2 mb-0' }, '✨ ' + actionResult.worldEvent)
+              ),
+              renderRoomScene()
             ),
-            h('div', { className: 'p-4' },
-              h('div', { className: 'flex items-center justify-between gap-2 mb-1 flex-wrap' },
-                h('div', { className: 'flex items-center gap-2' },
-                  h('span', { className: 'text-2xl', 'aria-hidden': 'true' }, room.emoji),
-                  h('h3', { className: 'text-lg font-black text-white m-0' }, room.name)
-                ),
-                callTTS && h('button', {
-                  type: 'button',
-                  onClick: function() { _wbSpeak(callTTS, room.name + '. ' + room.desc); },
-                  'aria-label': t('stem.worldBuilder.read_room_aloud_aria', 'Read location description aloud'),
-                  className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border transition-colors',
-                  style: isContrast
-                    ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00', minHeight: 32 }
-                    : { background: 'rgba(255,255,255,0.12)', color: '#f8fafc', borderColor: 'rgba(196,181,253,0.45)', minHeight: 32 }
-                }, t('stem.worldBuilder.read_aloud_short', '🔊 Read aloud'))
-              ),
-              h('p', { className: 'text-sm text-slate-300 leading-relaxed m-0' }, room.desc),
-              actionResult && actionResult.worldEvent && h('p', { className: 'text-sm text-amber-300 italic mt-2 mb-0' }, '✨ ' + actionResult.worldEvent)
-            )
-          ),
 
           // World map — SVG node-link cartography graph of the WHOLE world
-          h('div', { className: isDark ? 'bg-slate-900 rounded-2xl border border-slate-700 p-4 shadow-sm text-slate-100' : 'bg-white rounded-2xl border border-slate-300 p-4 shadow-sm' },
+          h('div', { className: 'wb-map-panel ' + (isDark ? 'bg-slate-900 rounded-2xl border border-slate-700 p-4 shadow-sm text-slate-100' : 'bg-white rounded-2xl border border-slate-300 p-4 shadow-sm') },
             h('div', { className: 'flex items-center justify-between gap-2 flex-wrap mb-2' },
               h('div', { className: isDark ? 'text-[0.6875rem] font-extrabold text-slate-200 uppercase tracking-widest' : 'text-[0.6875rem] font-extrabold text-slate-700 uppercase tracking-widest' }, __alloT('stem.worldbuilder.world_map', '🗺️ World Map') + ' — ' + world.name),
               h('span', { className: isDark ? 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-violet-950 text-violet-200 border border-violet-700' : 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800' }, roomsVisited.length + ' / ' + world.rooms.length + ' discovered')
             ),
             (function() {
-              var rooms = world.rooms, N = rooms.length, W = 340, Hh = 240, cx = W / 2, cy = 114, R = 74;
+              // Spread the branches into lanes. Tapping a label and tapping
+              // its marker both follow the original room's connections.
+              var rooms = world.rooms, N = rooms.length, W = 340, Hh = 258, cx = W / 2, cy = 126, R = 80;
+              var places = {
+                fantasy: { castle:[74,54], village:[176,54], market:[278,54], forest:[154,126], lake:[272,126], cave:[61,202], mountain:[201,202] },
+                scifi: { bridge:[78,72], lab:[179,56], engine:[280,78], quarters:[60,181], garden:[161,199], cargo:[260,179] },
+                mystery: { tower:[76,84], library:[173,56], hall:[274,89], basement:[277,186], grounds:[160,199], greenhouse:[59,179] },
+                historical: { harbor:[68,94], bazaar:[170,71], palace:[275,56], academy:[279,176], temple:[167,199], garden:[60,180] }
+              }[world.id];
               var pos = Object.create(null);
               rooms.forEach(function(rm, i) {
+                var point = places && places[rm.id];
                 var ang = (i / N) * Math.PI * 2 - Math.PI / 2;
-                pos[rm.id] = { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) };
+                pos[rm.id] = point ? { x: point[0], y: point[1] } : { x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang) };
               });
+              function labelLines(name) {
+                if (name.length <= 13) return [name];
+                // Keep both halves readable without shortening place names.
+                var words = name.split(' '), lines = [name], best = name.length;
+                for (var i = 1; i < words.length; i++) {
+                  var first = words.slice(0,i).join(' '), last = words.slice(i).join(' ');
+                  var longest = Math.max(first.length, last.length);
+                  if (longest < best) { best = longest; lines = [first,last]; }
+                }
+                return lines;
+              }
               var neighbors = room.connections || [];
               var seen = Object.create(null), edges = [];
               rooms.forEach(function(rm) {
@@ -5290,6 +6025,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
                       moveToRoom(id);
                     }; }(rm.id) : null,
                     'aria-label': canGo ? (t('stem.worldBuilder.travel_to_prefix', 'Travel to ') + rm.name) : (rm.name + (isCur ? t('stem.worldBuilder.you_are_here_suffix', ' — you are here') : '')) },
+                    canGo && h('circle', { cx:p.x, cy:p.y, r:25, fill:'transparent', pointerEvents:'all' }),
                     !isContrast && h('ellipse', { cx: p.x, cy: p.y + 15.5, rx: 13, ry: 3.5, fill: 'rgba(15,23,42,0.14)' }),
                     isCur && !isContrast ? h('circle', { cx: p.x, cy: p.y, r: 23, fill: '#7c3aed', opacity: 0.14 }) : null,
                     isCur && !isContrast ? h('circle', { cx: p.x, cy: p.y, r: 19, fill: 'none', stroke: '#8b5cf6', strokeWidth: 2, className: 'wb-anim-beacon' }) : null,
@@ -5299,13 +6035,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
                     h('circle', { cx: p.x, cy: p.y, r: 15.5, fill: fill, stroke: stroke, strokeWidth: isCur ? 3 : 2, opacity: bright ? 1 : 0.75 }),
                     !isContrast && h('path', { d: 'M' + (p.x - 10) + ' ' + (p.y - 6) + ' A 12 12 0 0 1 ' + (p.x + 10) + ' ' + (p.y - 6), fill: 'none', stroke: '#ffffff', strokeWidth: 1.6, strokeLinecap: 'round', opacity: 0.65 }),
                     h('text', { x: p.x, y: p.y + 5, textAnchor: 'middle', fontSize: 15 }, rm.emoji),
-                    h('text', { x: p.x, y: p.y + 29, textAnchor: 'middle', fontSize: 8.5, fontWeight: isCur ? 800 : 700, fill: isContrast ? '#ffffff' : (isDark ? (bright ? '#f8fafc' : '#cbd5e1') : (bright ? '#1e293b' : '#475569')) }, rm.name.length > 16 ? rm.name.slice(0, 15) + '…' : rm.name),
+                    h('text', {
+                      textAnchor: 'middle', fontSize: 10.8, fontWeight: isCur ? 800 : 700,
+                      fill: isContrast ? '#ffffff' : (isDark ? (bright ? '#f8fafc' : '#d8e4f8') : (bright ? '#172339' : '#3c526a')),
+                      stroke: isContrast ? '#000000' : (isDark ? '#101b31' : '#eff6fc'), strokeWidth: 3.6,
+                      strokeLinejoin: 'round', paintOrder: 'stroke'
+                    }, labelLines(rm.name).map(function (line, index, lines) {
+                      var dy = p.y < 110 ? -25 - (lines.length - index - 1) * 12 : 32 + index * 12;
+                      return h('tspan', { key: index, x: p.x, y: p.y + dy }, line);
+                    })),
                     (isVisited && !isCur) ? h('text', { x: p.x + 12, y: p.y - 10, textAnchor: 'middle', fontSize: 9.5, fontWeight: 800, fill: isContrast ? '#00ff00' : (isDark ? '#4ade80' : '#15803d') }, '✓') : null
                   );
                 })
               );
             })(),
             h('div', { className: isDark ? 'text-[0.6875rem] text-slate-300 text-center mt-2 font-medium' : 'text-[0.6875rem] text-slate-600 text-center mt-2 font-medium' }, __alloT('stem.worldbuilder.you_are_here_visited_tap_a_connected_l', '🟣 you are here · ✓ visited · tap a connected location to travel'))
+          )
           ),
 
           // NPCs in this room (built-in world residents + GM-created characters)
@@ -5625,6 +6370,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
               })
             ),
             h('textarea', {
+              'data-wb-writing': true,
               value: actionText,
               onChange: handleActionInput,
               onPaste: handleActionPaste,
@@ -6042,7 +6788,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
             )
           ),
 
-          h('button', { type: 'button', 'aria-label': __alloT('stem.worldbuilder.start_a_new_world', 'Start a New World'), onClick: function() { updMulti({ selectedWorld: null, currentRoom: null, writingPower: 0, totalXP: 0, actionLog: [], actionResult: null, sceneImage: null, roomsVisited: [], battlesWon: 0, legendaryActions: 0, vocabTermsUsed: [], gmCharacters: [], activeNPC: null, npcHistory: [], conflictsResolved: 0, selSkillsUsed: [], activeBattle: null, battleLog: [], playerBase: null, characterPortrait: null, characterPortraitLoading: false, characterAppearance: '', inventory: [], craftedThisTurn: false, activeItem: null, npcRapport: {}, npcQuests: {}, harmonyScore: 0, completedQuests: 0, battleImage: null, structures: [], structureCooldown: 0, craftSubMode: 'item', playerGradeLevel: null, hwResult: null, hwLoading: false }); }, className: isDark ? 'text-[0.6875rem] text-slate-300 hover:text-white font-bold' : 'text-[0.6875rem] text-slate-500 hover:text-slate-700 font-bold' }, __alloT('stem.worldbuilder.start_a_new_world_2', '🔄 Start a New World'))
+          h('button', { type: 'button', 'aria-label': __alloT('stem.worldbuilder.start_a_new_world', 'Start a New World'), onClick: function() { updMulti({ selectedWorld: null, currentRoom: null, writingPower: 0, totalXP: 0, actionLog: [], actionResult: null, sceneImage: null, roomsVisited: [], battlesWon: 0, legendaryActions: 0, vocabTermsUsed: [], gmCharacters: [], activeNPC: null, npcHistory: [], conflictsResolved: 0, selSkillsUsed: [], activeBattle: null, battleLog: [], playerBase: null, characterPortrait: null, characterPortraitLoading: false, characterAppearance: '', inventory: [], craftedThisTurn: false, activeItem: null, npcRapport: {}, npcQuests: {}, harmonyScore: 0, completedQuests: 0, battleImage: null, structures: [], structureCooldown: 0, craftSubMode: 'item', playerGradeLevel: null, hwResult: null, hwLoading: false }); }, className: 'wb-new-world font-bold' }, __alloT('stem.worldbuilder.start_a_new_world_2', '🔄 Start a New World'))
         )
       );
     }

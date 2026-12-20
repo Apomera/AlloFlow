@@ -1533,6 +1533,19 @@
     "v1129_run_h": "Shrink h toward 0",
     "v1129_run_x": "Slide x₀ across to trace f′",
     "v1129_show_fprime": "Draw the whole f′ curve",
-    "v1129_clear_trail": "Clear the traced dots"
+    "v1129_clear_trail": "Clear the traced dots",
+    "study_hidden_sum": "Commit your estimate first to see the numeric sum. Blue is above x-axis; orange is below.",
+    "study_slab_cap": "Blue is positive area (+); orange is negative area (−). {m} sum ≈ {s}.",
+    "study_hidden_vol": "Commit your estimate first to see the volume. Both positive and negative f(x) revolve into positive volume.",
+    "study_rev_cap": "Disk/frustum volume around x-axis: V ≈ {v} units³. Negative f(x) (orange) still adds positive volume.",
+    "study_diagram": "Diagram",
+    "study_int_views": "Integral views",
+    "study_slabs": "3D slabs",
+    "study_revolve": "Revolve 3D",
+    "study_compare": "Compare",
+    "study_about": "About",
+    "study_deriv_tip": "Blue tube is f(x); gold beam is the tangent at x0. Back bars show signed slope f′(x): green positive, red negative.",
+    "study_deriv_views": "Derivative views",
+    "study_slope_3d": "3D slope"
   }
 }

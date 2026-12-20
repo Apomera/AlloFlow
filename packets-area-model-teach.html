@@ -18,6 +18,7 @@
 <script src="packets_family_note.js" defer></script>
 <script src="packets_teach_studio_core.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
+<script src="packets_math_instruction.js" defer></script>
 <script src="packets_area_model_teach_studio.js" defer></script>
 </head>
 <body>
@@ -120,6 +121,7 @@
   <div class="wrap wrap-narrow">
     <h1 class="am-hide-board">Teach Multiplication Area Models &amp; Partial Products</h1>
     <p class="lead am-hide-board">Explicit visual routine that builds distributive multiplication fluency: <strong>Decompose factors by place value (I do)</strong> &rarr; <strong>Fill SVG area-model partial products (We do)</strong> &rarr; <strong>Sum partials on boards &amp; explain (You do)</strong>.</p>
+    <p class="hint am-hide-board"><a href="packets-math-routines.html#routine=equal-groups">Connect equal groups to division</a></p>
 
     <section class="strand" id="am-setup" aria-labelledby="am-setup-title">
       <h2 id="am-setup-title">1. Choose multiplication area-model problems</h2>
@@ -227,24 +229,27 @@
           <progress id="am-wait-bar" class="am-wait-bar" value="0" max="5000"></progress>
         </div>
 
-        <div id="am-group-marks" class="am-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+        <p id="am-help-note" class="small" hidden></p>
+        <div id="am-group-marks" class="am-group-grid" role="group" aria-label="Per-student marks for Got it, Not yet or With help" hidden></div>
 
         <div class="am-controls">
           <button type="button" class="btn" id="am-toggle-partials" hidden>Show partial products (V)</button>
           <button type="button" class="btn btn-primary" id="am-next-phase">Show SVG area-model box (Space)</button>
           <button type="button" class="btn" id="am-reveal" hidden>Reveal total product (R)</button>
           <button type="button" class="btn btn-primary" id="am-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="am-prompted" hidden>Correct with help</button>
           <button type="button" class="btn" id="am-not-yet" hidden>Not yet (N)</button>
           <button type="button" class="btn btn-primary" id="am-save-group-turn" hidden>Record group marks</button>
         </div>
 
         <div id="am-correction" class="am-correction" hidden>
+          <div id="am-coach" class="math-coach"></div>
           <p><strong>Fix an area-model or partial-product error right away (4 steps):</strong></p>
           <ol>
             <li><strong>Check every box:</strong> Make sure every row part multiplied every column part (no skipped cross boxes!).</li>
             <li><strong>Verify trailing zeros:</strong> <span id="am-fix-partials"></span></li>
             <li><strong>Sum cleanly together:</strong> <strong id="am-fix-equation"></strong>.</li>
-            <li><strong>Come back later:</strong> Scheduled automatically after 2 problems.</li>
+            <li id="am-return-plan">Revisit the problem without help.</li>
           </ol>
           <div class="am-controls">
             <button type="button" class="btn btn-primary" id="am-fix-continue">Continue (Space)</button>
@@ -265,8 +270,9 @@
       <h2 id="am-done-title">Area-model lesson complete</h2>
       <p id="am-done-lead" class="sheet-intro"></p>
       <div class="am-summary-grid" id="am-stats"></div>
+      <p class="hint" id="am-evidence" role="status"></p>
       <div id="am-still-box" class="am-firmup-box" hidden>
-        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p><strong>Revisit without help in the next firm-up:</strong></p>
         <p id="am-still-list"></p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="am-reteach-missed">Re-teach missed problems now</button>
@@ -308,6 +314,7 @@
       <a class="btn" href="packets.html">Packets home</a>
     </p>
   </div>
+<noscript><p class="note">Turn on JavaScript to open this math lesson.</p></noscript>
 </main>
 
 <footer class="foot">

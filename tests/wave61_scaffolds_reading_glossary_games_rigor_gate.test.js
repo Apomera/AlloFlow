@@ -287,8 +287,19 @@ describe('Wave 61 — Sentence Frames Rigor & Mastery Plumbing, Adapted Reading/
       const hostSrc = readFileSync(resolve(ROOT, hostPath), 'utf8');
       expect(hostSrc, hostPath).toContain('const scopedId = generatedContent?.id ? `${generatedContent.id}:${actSlug}` : null;');
       expect(hostSrc, hostPath).toContain('if (item.isSelected === false || item.selected === false) return;');
-      expect(hostSrc, hostPath).toContain('supportDraftSessionRef, setStudentResponses,');
-      expect(hostSrc, hostPath).toContain('selectedLanguages, displayLanguages, setStudentResponses,');
+      expect(hostSrc, hostPath).toContain('supportDraftSessionRef, setStudentResponses: setActiveStudentResponses,');
+      expect(hostSrc, hostPath).toContain('selectedLanguages, displayLanguages, setStudentResponses: setActiveStudentResponses,');
+      const start = hostSrc.indexOf('const activeResponseId = getArtifactResponseId(generatedContent);');
+      const end = hostSrc.indexOf('const [mathCheckResults', start);
+      expect(start).toBeGreaterThan(0);
+      expect(end).toBeGreaterThan(start);
+      const mount = new Function('useCallback', 'generatedContent', 'getArtifactResponseId', 'studentResponses', 'setStudentResponses',
+        hostSrc.slice(start, end) + 'return { activeStudentResponses, setActiveStudentResponses };');
+      let work = { shared: { text: 'original' }, second: { text: 'second' }, unrelated: { text: 'unchanged' } };
+      const props = mount(fn => fn, { id: 'shared' }, () => 'second', work, update => { work = update(work); });
+      expect(props.activeStudentResponses.shared.text).toBe('second');
+      props.setActiveStudentResponses(prev => ({ ...prev, shared: { ...prev.shared, text: 'revised' } }));
+      expect(work).toEqual({ shared: { text: 'original' }, second: { text: 'revised' }, unrelated: { text: 'unchanged' } });
     }
   });
 });

@@ -4368,7 +4368,10 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
       if (wasTop && previouslyFocused && previouslyFocused.isConnected && typeof previouslyFocused.focus === 'function') previouslyFocused.focus();
     };
   }, [runTour, !!tourRect]);
-  React.useEffect(() => { tourDialogRef.current?.querySelectorAll('.allo-tour-copy').forEach(el => { el.scrollTop = 0; }); }, [tourStep, spotlightMessage]);
+  React.useEffect(() => {
+    if (tourDialogRef.current) tourDialogRef.current.scrollTop = 0;
+    tourDialogRef.current?.querySelectorAll('.allo-tour-copy').forEach(el => { el.scrollTop = 0; });
+  }, [tourStep, spotlightMessage]);
   if (!(runTour && tourRect)) return null;
   const activeTourStep = Array.isArray(tourSteps) ? tourSteps[tourStep] : null;
   if (!spotlightMessage && !activeTourStep) return null;
@@ -4709,16 +4712,16 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
     ? { background: 'rgba(0,0,0,0.32)', pointerEvents: 'auto' }
     : { background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(4px)', pointerEvents: 'auto' };
   return (
-        <div role="presentation" data-help-ignore="true" style={{ zIndex: 11050 }} className="fixed inset-0 pointer-events-none font-sans">
-            <style>{`.allo-tour-copy{min-height:0;overflow-y:auto} [data-tour-layout] button{min-height:44px} [data-tour-layout] button:focus-visible,[data-tour-layout] a:focus-visible{outline:3px solid ${focusRingColor};outline-offset:2px} .allo-tour-controls{position:sticky;bottom:0;background:${controlsBg};flex-wrap:wrap;gap:8px;flex-shrink:0;padding-bottom:4px} .allo-tour-pills button{min-height:36px} @media(min-width:601px) and (max-width:1120px){[data-tour-layout="main"]{width:min(420px,44vw)!important;padding:20px!important}} @media(max-width:600px){[data-tour-layout="main"]{left:12px!important;right:12px!important;width:auto!important;max-height:52vh;max-height:52dvh;padding:16px!important;border:2px solid #fcd34d;border-radius:18px;gap:10px!important}[data-tour-layout="main"][data-tour-mobile-dock="bottom"]{top:auto!important;bottom:12px!important}[data-tour-layout="main"][data-tour-mobile-dock="top"]{top:12px!important;bottom:auto!important}}`}</style>
-            <div className="absolute inset-0 pointer-events-none transition-all duration-300">
+        <div role="presentation" data-help-ignore="true" className="contents font-sans">
+            <style>{`.allo-tour-copy{min-height:0;overflow-y:auto} .allo-tour-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;flex-shrink:0} .allo-tour-head>h4{flex:1 1 10rem;min-width:0;overflow-wrap:break-word} .allo-tour-head-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;margin-inline-start:auto;max-width:100%} .allo-tour-head-actions button{min-width:44px;min-height:44px} [dir="rtl"] [data-tour-layout] .allo-tour-next-arrow{transform:scaleX(-1)} [data-tour-layout] [data-tour-progress]{white-space:normal;max-width:100%} [data-tour-layout="main"][data-tour-theme="contrast"] [data-tour-progress],[data-tour-layout="minimized"][data-tour-theme="contrast"] [data-tour-progress]{background:#facc15!important;color:#000!important} [data-tour-layout] [data-tour-progress] bdi{color:inherit!important} [data-tour-layout] button{min-height:44px} [data-tour-layout] button:focus-visible,[data-tour-layout] a:focus-visible{outline:3px solid ${focusRingColor};outline-offset:2px} .allo-tour-controls{position:sticky;bottom:0;background:${controlsBg};flex-wrap:wrap;gap:8px;flex-shrink:0;padding-bottom:4px} .allo-tour-pills button{min-height:36px} @media(min-width:601px) and (max-width:1120px){[data-tour-layout="main"]{width:min(420px,44vw)!important;padding:20px!important}} @media(max-width:600px){[data-tour-layout="main"]{left:12px!important;right:12px!important;width:auto!important;max-height:58vh;max-height:58dvh;padding:12px!important;border:2px solid #fcd34d;border-radius:18px;gap:8px!important}[data-tour-layout="main"][data-tour-mobile-dock="bottom"]{top:auto!important;bottom:12px!important}[data-tour-layout="main"][data-tour-mobile-dock="top"]{top:12px!important;bottom:auto!important}[data-tour-layout="main"] [data-tour-section-pills]{display:none!important}[data-tour-layout="main"] .allo-tour-head-actions{width:100%}[data-tour-layout="main"] .allo-tour-head-actions [data-tour-progress]{margin-inline-end:auto}[data-tour-layout="main"] .allo-tour-controls{margin-top:0!important;padding-top:6px!important;padding-bottom:0!important;gap:6px}[data-tour-layout="main"] .allo-tour-controls span[aria-hidden="true"]{display:none}} @media(max-width:360px),(max-height:660px){[data-tour-layout="main"] .allo-tour-controls{position:static!important}}`}</style>
+            <div style={{ zIndex: 11050 }} className="fixed inset-0 pointer-events-none transition-all duration-300">
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: safeRect.top, ...maskStyleBase }}></div>
                 <div style={{ position: 'absolute', top: safeRect.top, left: 0, width: safeRect.left, height: safeRect.height, ...maskStyleBase }}></div>
                 <div style={{ position: 'absolute', top: safeRect.top, right: 0, left: safeRect.right, height: safeRect.height, ...maskStyleBase }}></div>
                 <div style={{ position: 'absolute', top: safeRect.bottom, left: 0, right: 0, bottom: 0, ...maskStyleBase }}></div>
             </div>
             {isSpotlightMode && _beam && (
-                <svg className="absolute inset-0 pointer-events-none" style={{ overflow: 'visible', zIndex: 11051 }} aria-hidden="true">
+                <svg className="fixed inset-0 pointer-events-none" style={{ overflow: 'visible', zIndex: 11051 }} aria-hidden="true">
                     <defs>
                         <radialGradient
                             id="beamGradient"
@@ -4761,7 +4764,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
             )}
             {!(isSpotlightMode && _beam) && (
                 <div className="animate-pulse motion-reduce:animate-none" style={{
-                    position: 'absolute',
+                    position: 'fixed',
                     top: Math.max(0, safeRect.top - 4),
                     left: Math.max(0, safeRect.left - 4),
                     width: safeRect.width + 8,
@@ -4813,11 +4816,11 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                 <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{tourAccessibleTitle}. {tourAccessibleText}</div>
                 {spotlightMessage ? (
                     <div className="allo-tour-copy flex flex-col gap-3">
-                        <div className="flex justify-between items-start gap-2 shrink-0">
+                        <div className="allo-tour-head">
                             <h4 className={`${headingClass} flex items-center gap-2`}>
                                 <Sparkles size={18} aria-hidden="true" className={isContrast ? 'text-yellow-400 fill-current' : 'text-amber-500 fill-current'}/> {spotlightMessage.title || t('tour.spotlight_title')}
                             </h4>
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="allo-tour-head-actions">
                                 {canReadAloud && (
                                     <button
                                         type="button"
@@ -4909,7 +4912,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                     <>
                         <div className="min-w-[140px] flex items-center gap-2 flex-1">
                             <span data-tour-progress className={`shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${isContrast ? 'bg-yellow-400 text-black' : isDark ? 'bg-indigo-900 text-indigo-100 border border-indigo-700' : 'bg-indigo-100 text-indigo-800'}`}>
-                                {tourProgress ? `${tourProgress.current}/${tourProgress.total}` : `${tourStep + 1}/${(Array.isArray(tourSteps) ? tourSteps.length : 0)}`}
+                                <bdi dir="ltr">{tourProgress ? `${tourProgress.current}/${tourProgress.total}` : `${tourStep + 1}/${(Array.isArray(tourSteps) ? tourSteps.length : 0)}`}</bdi>
                             </span>
                             <span className={`truncate text-sm font-bold ${isContrast ? 'text-yellow-400' : isDark ? 'text-indigo-200' : 'text-indigo-900'}`}>
                                 {activeTourStep?.title || ''}
@@ -4971,11 +4974,11 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                     </>
                 ) : (
                     <>
-                        <div className="flex justify-between items-start gap-2 shrink-0">
+                        <div className="allo-tour-head">
                             <h4 className={`${headingClass} rounded-lg transition-colors duration-200 ${ttsState === 'playing' && tourReadingLine === -2 ? (isContrast ? 'bg-yellow-400/20 ring-1 ring-yellow-400 px-2 py-0.5 -mx-2' : isDark ? 'bg-amber-300/15 ring-1 ring-amber-300/30 px-2 py-0.5 -mx-2' : 'bg-amber-100 ring-1 ring-amber-400 px-2 py-0.5 -mx-2') : ''}`}>{activeTourStep?.title || ''}</h4>
-                            <div className="flex items-center gap-1.5 shrink-0">
-                                <span data-tour-progress className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${isContrast ? 'bg-yellow-400 text-black' : isDark ? 'bg-indigo-900 text-indigo-100 border border-indigo-700' : 'bg-indigo-100 text-indigo-800'}`}>
-                                    {tourProgress ? `${tourProgress.label} · ${tourProgress.current} / ${tourProgress.total}` : `${tourStep + 1} / ${(Array.isArray(tourSteps) ? tourSteps.length : 0)}`}
+                            <div className="allo-tour-head-actions">
+                                <span data-tour-progress className={`text-xs font-bold px-2.5 py-1 rounded-full ${isContrast ? 'bg-yellow-400 text-black' : isDark ? 'bg-indigo-900 text-indigo-100 border border-indigo-700' : 'bg-indigo-100 text-indigo-800'}`}>
+                                    {tourProgress ? <>{tourProgress.label}{' · '}<bdi dir="ltr">{tourProgress.current} / {tourProgress.total}</bdi></> : <bdi dir="ltr">{tourStep + 1} / {(Array.isArray(tourSteps) ? tourSteps.length : 0)}</bdi>}
                                 </span>
                                 {typeof onRefocusTarget === 'function' && (
                                     <button
@@ -5429,7 +5432,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                     onClick={handleNextTourStep}
                                     className={`min-h-11 px-4 py-2 rounded-lg text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 shadow-sm flex items-center gap-2 ${isContrast ? 'bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : isDark ? 'bg-indigo-600 hover:bg-indigo-700 text-white focus-visible:ring-indigo-300' : 'bg-indigo-700 hover:bg-indigo-800 text-white focus-visible:ring-indigo-700'}`}
                                 >
-                                    {!canGoForward ? (t('common.finish') || 'Finish') : (t('common.next') || 'Next')} <ArrowRight size={14} aria-hidden="true"/>
+                                    {!canGoForward ? (t('common.finish') || 'Finish') : (t('common.next') || 'Next')} <ArrowRight size={14} className="allo-tour-next-arrow" aria-hidden="true"/>
                                 </button>
                             </div>
                         </>

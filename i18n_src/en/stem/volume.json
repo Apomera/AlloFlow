@@ -336,6 +336,7 @@
     "slice_cubes": "cubes in the cut",
     "slice_smooth": "smooth shape",
     "a_fish_tank_with_5_3_4_60_cubes_of_wat_v2": "A fish tank, a lunchbox, a sandbox: each is a box with a length, a width and a height. Every multiplication of three dimensions is a real container with a real capacity. CCSS 5.MD.5b: solve real-world problems involving volume.",
-    "gl_alt_freeform_lblock": "Solid 3D view of the L-shaped block. Count its cubes layer by layer."
+    "gl_alt_freeform_lblock": "Solid 3D view of the L-shaped block. Count its cubes layer by layer.",
+    "show_dimensions": "Show dimensions"
   }
 }

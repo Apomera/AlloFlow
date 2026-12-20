@@ -1047,6 +1047,7 @@ describe('P12: Richer Subtraction/Zero Diagnostics, Live Math Teach Studio Loop,
     mw.AlloWordSoundsTakeHome = loader;
     mw.AlloPacketMathPractice = mathBuilder;
     mw.AlloPacketHandoff = handoff;
+    if (!mw.AlloPacketTeachCore) mw.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     mw.eval(read('packets_math_teach_studio.js'));
     expect(mw.document.getElementById('mt-learner').value).toBe('BlueOwl5');
     expect(mw.document.getElementById('mt-facts').value).toContain('6');
@@ -1166,6 +1167,7 @@ describe('P13: Live SVG Concrete Visual Models in Math Teach Studio, Tally Teach
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7, 12 - 5, 6 x 7, 12 / 3';
@@ -1346,6 +1348,7 @@ describe('P14: Live Math Teach Studio CSV -> Results Loop, Visual Fading & Devic
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.getElementById('mt-learner').value).toBe('BlueFox, RedPanda, GreenOwl');
@@ -1454,6 +1457,7 @@ describe('P15: Math Teach Studio Small-Group Breakdown & Pacing Timer, 6-8 Pre-A
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7, 7 + 8';
@@ -1537,6 +1541,7 @@ describe('P16: Math Teach UDL Wait Time & Turnarounds, Printable Small-Group DI 
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Untimed + turnaround pairing: 6 + 7 (adds 7 + 6), 4 + 4 (double, no dup), 12 - 5 (sub, no turnaround)
@@ -1684,6 +1689,7 @@ describe('P17: Math Teach Inverse Pairing & Live Undo (Z), Single-Learner 1-Page
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7, 7 x 8';
@@ -1875,6 +1881,7 @@ describe('P18: Math Teach Re-Teach Now & Printable Summary, Results/Check Quick-
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7, 7 + 8';
@@ -1988,6 +1995,7 @@ describe('P19: Math Teach Firm-Up-Only & Shuffle, Small-Group DI Huddle CSV, & C
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Session 1: miss 6 + 7 once so it enters firmUpStore, then finish
@@ -2104,6 +2112,7 @@ describe('P20: Math Teach Graduation Callout, Clear Firm-Up & Copy Summary, Inte
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Session 1: miss 6 + 7 -> enters firm-up queue
@@ -2187,6 +2196,7 @@ describe('P21: Math Teach Quick Retrieval Mode (#mt-ask-only) & Sibling Studio L
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.querySelector('a[href="packets-fraction-teach.html"]')).toBeTruthy();
@@ -2243,6 +2253,7 @@ describe('P22: Math Teach Live Tally Pill & #learners= Alias, Results/Playlist F
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // #learners= alias populated #mt-learner cleanly
@@ -2298,6 +2309,7 @@ describe('P23: Math Teach Fact-Count Selector & #quick=1 Hash, Manipulative Star
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Loaded exactly 4 facts from mul-7 and enabled Quick retrieval mode
@@ -2345,6 +2357,7 @@ describe('P24: Math Teach Mastered Bank, Take-Home Card & Mixed Screeners; Fract
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Mixed-operation placement screener selectable in #mt-family
@@ -2582,9 +2595,10 @@ describe('P26: Math Teach Google Form Export & Shareable Links, 5-Studio Math In
     const formLines = studio.buildMathFormLines(sampleFacts);
     const linesArr = formLines.split('\n');
     expect(linesArr.length).toBe(4);
-    expect(linesArr[0]).toContain('What is 6 + 7? | *13 |');
-    expect(linesArr[2]).toContain('What is 6 \u00d7 7? | *42 | 13 |'); // authentic wrong-op distractor (6+7=13)!
-    expect(linesArr[3]).toContain('What is 42 \u00f7 6? | *7 |');
+    expect(linesArr[0].split(' | ')).toEqual(expect.arrayContaining(['What is 6 + 7?', '*13']));
+    expect(linesArr[2].split(' | ')).toEqual(expect.arrayContaining(['What is 6 \u00d7 7?', '*42', '13']));
+    expect(linesArr[3].split(' | ')).toEqual(expect.arrayContaining(['What is 42 \u00f7 6?', '*7']));
+    expect(new Set(linesArr.map(line => line.split(' | ').findIndex(choice => choice.startsWith('*')))).size).toBe(4);
 
     const formHref = studio.buildDriveFormHandoffHref('Exit Check: Multiply by 6', formLines);
     expect(formHref).toContain('packets-drive.html#form-title=Exit%20Check%3A%20Multiply%20by%206&form-lines=');
@@ -2613,6 +2627,7 @@ describe('P26: Math Teach Google Form Export & Shareable Links, 5-Studio Math In
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.getElementById('mt-wait-seconds').value).toBe('5');
@@ -2782,6 +2797,7 @@ describe('P27: Math Teach Cue Fading (H) & Missed-Only Printables, 3-Pillar Hudd
     w.URL.createObjectURL = () => 'blob:p27';
     w.URL.revokeObjectURL = () => {};
     w.HTMLAnchorElement.prototype.click = function () { if (this.download) savedNames.push(this.download); };
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.querySelector('a[href="packets-time-teach.html"]')).toBeTruthy();
@@ -2944,6 +2960,7 @@ describe('P28: Math Teach Timer Presets, Clear Mastered Bank & Missed-Only Quick
         'add:8:9': { fact: { a: 8, b: 9, op: 'add' }, status: 'mastered', cleanDays: ['2026-12-09', '2026-12-10'] },
       },
     }));
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.querySelector('a[href="packets-balance-teach.html"]')).toBeTruthy();
@@ -3057,6 +3074,7 @@ describe('P29: Math Teach Timer Reset & #pace Deep-Links, Native Open Number Lin
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.querySelector('a[href="packets-number-line-teach.html"]')).toBeTruthy();
@@ -3219,6 +3237,7 @@ describe('P31: Math Teach Strategy-Cluster Diagnosis & Companion Studio Recommen
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 x 7, 7 x 8';
@@ -3386,6 +3405,7 @@ describe('P32: True 5/5 Live Literacy Studio CSV Ingestion in Results, Math Teac
     const spoken = [];
     w.SpeechSynthesisUtterance = function (txt) { this.text = txt; };
     w.speechSynthesis = { cancel: () => {}, speak: (u) => spoken.push(u.text) };
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '6 + 7';
@@ -3471,6 +3491,7 @@ describe('P33: 13-Studio Humanized Support Labels, Board-Mode Recording Sheet & 
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.getElementById('mt-recording-sheet')).toBeTruthy();
@@ -3545,6 +3566,7 @@ describe('P34: Incremental Rehearsal Mixer & Live Count Preview in Math Teach St
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Live count hint updates when toggling turnarounds!
@@ -3862,6 +3884,7 @@ describe('P36: Results -> Lesson Block Live Launch, Class/RTI 14-Studio Live Par
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     const saveBtn = d.getElementById('mt-save-firmup-bank');
@@ -3908,6 +3931,7 @@ describe('P37: Math Teach -> Follow-Up Lesson Block & Copy Missed Facts, Playlis
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '7 x 8, 6 x 8';
@@ -4118,6 +4142,7 @@ describe('P39: Air-Gapped Offline Quiz End-to-End Loop (Math Teach <-> Quiz Expo
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '7 x 8, 6 x 8';
@@ -4215,6 +4240,7 @@ describe('P40: Data-Driven Air-Gapped Exit Tickets Across Results, Vocab, Live-T
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Live immediately on mount for default Near Doubles set
@@ -4292,6 +4318,7 @@ describe('P41: Offline Exit Tickets in Class/Present/Phonics, Math Fact Practice
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     expect(d.getElementById('mt-load-roster')).toBeTruthy();
@@ -4339,6 +4366,7 @@ describe('P42: RTI Measure-Matched Lesson Block Launcher, Math Teach Family Appe
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     // Start with 2 custom facts, then append a second family via #mt-append-family
@@ -4394,7 +4422,8 @@ describe('P43: Targeted Misconception Fix Coaching, 2-Minute Partner Fluency Gri
     const mt = require('../packets_math_teach_studio.js');
     expect(mt.misconceptionFixHint({ a: 6, b: 0, op: 'mul' })).toContain('0/1 swap');
     expect(mt.misconceptionFixHint({ a: 7, b: 8, op: 'mul' })).toContain('\u00d75 landmark');
-    expect(mt.misconceptionFixHint({ a: 9, b: 7, op: 'mul' })).toContain('sum to 9');
+    expect(mt.misconceptionFixHint({ a: 9, b: 7, op: 'mul' })).toContain('Remove one group of 7 to get 63');
+    expect(mt.misconceptionFixHint({ a: 9, b: 12, op: 'mul' })).toContain('Remove one group of 12 to get 108');
     expect(mt.misconceptionFixHint({ a: 13, b: 7, op: 'sub' })).toContain('bridge down to 10');
     expect(mt.misconceptionFixHint({ a: 56, b: 8, op: 'div' })).toContain('flip to multiplication');
 
@@ -4408,6 +4437,7 @@ describe('P43: Targeted Misconception Fix Coaching, 2-Minute Partner Fluency Gri
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-facts').value = '7 x 8, 6 + 7';
@@ -4449,6 +4479,7 @@ describe('P43: Targeted Misconception Fix Coaching, 2-Minute Partner Fluency Gri
     w.AlloPacketMathPractice = require('../packet_math_practice_builder.js');
     w.AlloPacketStationBilingual = require('../packets_station_bilingual.js');
     w.AlloPacketHandoff = handoff;
+    if (!w.AlloPacketTeachCore) w.AlloPacketTeachCore = require('../packets_teach_studio_core.js');
     w.eval(read('packets_math_teach_studio.js'));
 
     d.getElementById('mt-fluency-grid').click();
@@ -5178,6 +5209,8 @@ describe('Wave 47 / P47: Results Mastery-Driven Weekly Rotation & Focus Lesson B
     // Advance to Together -> Cover & ask (answer MUST be hidden as '?')
     doc.getElementById('mt-next-phase').click();
     doc.getElementById('mt-next-phase').click();
+    expect(doc.getElementById('mt-visual').hidden).toBe(true);
+    doc.getElementById('mt-visual-toggle').click();
     const askTri = doc.getElementById('mt-visual').querySelector('[data-mt-fact-triangle="1"]');
     expect(doc.getElementById('mt-visual').hidden).toBe(false);
     expect(askTri.textContent).toContain('?');
@@ -5246,6 +5279,8 @@ describe('Wave 48 / P48: Math Teach 3-Mode CRA Switcher (Number-Line Jump Arc), 
     expect(mDoc.getElementById('mt-visual').querySelector('[data-mt-number-line="1"]').textContent).toContain('13');
     mDoc.getElementById('mt-next-phase').click(); // together
     mDoc.getElementById('mt-next-phase').click(); // ask
+    expect(mDoc.getElementById('mt-visual').hidden).toBe(true);
+    mDoc.getElementById('mt-visual-toggle').click(); // explicitly request a masked visual
     const askNl = mDoc.getElementById('mt-visual').querySelector('[data-mt-number-line="1"]');
     expect(askNl.textContent).toContain('?');
     expect(askNl.textContent).not.toContain('13');

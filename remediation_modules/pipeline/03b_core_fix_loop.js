@@ -4619,6 +4619,8 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
       window.__lastGroundTruthMethod = null;
       window.__lastOcrPageErrors = []; // audit #17: per-page extraction failures, fresh each run
       window.__alloSourceLinkCount = 0; // M12: source hyperlink annotations, fresh each run (a prior document's count must never become this one's baseline)
+      window.__alloSourceLinks = null;
+      window.__alloSourceLinkTargets = null;
       window.__alloSourceTables = null; // same rule for the measured table baseline
       window.__alloSourceTableGrids = null; // and for the cells a flattened table is rebuilt from
       window.__alloImagePairingUncertain = null; // H14: image/caption pairing doubt, fresh each run
@@ -8437,7 +8439,9 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       // Here, not later: captions and header scope, every checker and the tagged PDF all need to see the rebuilt tables.
       let _tablesRebuilt = [];
       try {
-        const _grids = (typeof window !== 'undefined') ? window.__alloSourceTableGrids : null;
+        const _allGrids = (typeof window !== 'undefined') ? window.__alloSourceTableGrids : null;
+        const _grids = _pageRange && Array.isArray(_allGrids)
+          ? _allGrids.filter(t => t.page >= (_pageRange[0] || 1) && t.page <= (_pageRange[1] || Infinity)) : _allGrids;
         if (_grids) {
           const _rb = _alloRebuildFlattenedTables(accessibleHtml, _grids);
           if (_rb.rebuilt.length) {
@@ -8799,7 +8803,8 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         let groundTruth, finalText, groundTruthMethod;
         if (_srcRaw) {
           // Preferred: normalized source TEXT vs normalized output TEXT (de-hyphenation-safe).
-          groundTruth = _normIntegrity(_srcRaw).length;
+          groundTruth = _normIntegrity(typeof _alloSourceRelationships === 'undefined'
+            ? _srcRaw : _alloSourceRelationships.coverageText(_srcRaw)).length;
           finalText = _normIntegrity(htmlToPlainText(_finalForIntegrity)).length;
           groundTruthMethod = (window.__lastGroundTruthMethod || 'extracted-text') + '+normalized';
         } else {
@@ -8936,9 +8941,11 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
 
       // ── Structural fidelity nets (2026-06-18) ── The char-coverage gate above measures bulk text;
       // these catch losses it barely registers: dropped hyperlinks, collapsed/lost tables, and AI
-      // refusal/meta text leaked into the shipped doc. WARN-level — they feed the same content-
-      // fidelity concern (review banner) + the diagnostics log, never block.
+      // refusal/meta text leaked into the shipped doc. The reading copy stays
+      // available for review. Severe findings hold unattended distribution.
       let _structuralFidelityNotes = [];
+      let _sourceRelationScope = null;
+      let _sourceCountBaseline = {};
       try {
         // M12: pdf.js Link annotations counted at extraction time, when the deterministic path
         // produces no markdown for the link net to count. Null on the OCR path, where the Vision
@@ -8963,6 +8970,13 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
           const _st = (typeof window !== 'undefined') ? window.__alloSourceTables : null;
           if (_st) _srcStructCounts = Object.assign({}, _srcStructCounts, { tables: _st });
         } catch (_) {}
+        // Even an empty measurement belongs to this run. A later recheck
+        // must not borrow counts from whatever PDF was processed most recently.
+        _sourceCountBaseline = _srcStructCounts || {};
+        _sourceRelationScope = _alloSourceRelationships.capture(window,
+          (extractedText || '').replace(_ALLO_MARKER_RE, ''), _pageRange, _documentKey);
+        if (_sourceRelationScope) _srcStructCounts = Object.assign({}, _srcStructCounts,
+          { sourceRelationScope: _sourceRelationScope, documentDigest: _documentKey });
         _structuralFidelityNotes = _computeStructuralFidelityNotes((extractedText || '').replace(_ALLO_MARKER_RE, ''), accessibleHtml, _srcStructCounts);
         if (_tablesRebuilt.length) {
           const _rbPages = _tablesRebuilt.map((t) => t.page).filter((v, i, l) => l.indexOf(v) === i);
@@ -8982,7 +8996,10 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
           if (_ip && _ip.msg) _structuralFidelityNotes.push({ kind: 'imagePairing', msg: _ip.msg });
         } catch (_) {}
         _structuralFidelityNotes.forEach((n) => warnLog('[Fidelity] ' + _alloLogSafeFidelityMsg(n.msg))); // FERPA: see _alloLogSafeFidelityMsg
-      } catch (_sfErr) { warnLog('[Fidelity] structural net failed (non-critical): ' + (_sfErr && _sfErr.message)); }
+      } catch (_sfErr) {
+        _structuralFidelityNotes.push({ kind: 'sourceCheckIncomplete', msg: 'Reopen the source and check the links and tables before sharing this version.' });
+        warnLog('[Fidelity] structural comparison could not be completed');
+      }
       // A changed NUMBER is the highest-stakes fidelity loss for an assessment report, but the bulk
       // char-coverage % barely moves on it and the structural nets don't look for it. Push it into the
       // SAME persistent notes the panel renders + that drive fidelityLimited, so the score carries the
@@ -9632,6 +9649,8 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       const _result = {
         reviewTriage: _reviewTriage,
         documentDigest: _documentKey,
+        sourceRelationScope: _sourceRelationScope,
+        sourceCountBaseline: _sourceCountBaseline,
         documentEpoch: _runDocumentEpoch,
         sourceKind: _sourceKind,
         sourceMimeType: _mimeType,

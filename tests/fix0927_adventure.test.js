@@ -61,6 +61,7 @@ describe('AD1: dashboard adventure level uses data.snapshot.level', () => {
     const helpers = cut('const _tdGetAdventureRubricApi = () => {', 'const _tdAggregateClassAdventureWriting = (dashboardData) => {')
       + cut('const _tdSummarizeMathAndScaffolds = (student) => {', 'const SentenceFramesReviewCard = React.memo(')
       + cut('const _tdBuildCrossToolSupportTriage = (students) => {', 'const _tdBuildStudentMasterPortfolioHtml = ')
+      + cut('function normalizeTeacherOverride(value)', 'function useTeacherGradeText()')
       + cut('  const _commentKey = (studentId, resourceId) => ', '  const getCommentsFor = React.useCallback(')
       // 2026-12-14: cf737513fd put `const gradeText = useTeacherGradeText();` (card wording, unused by the CSV row)
       // between the two callbacks, so the cut now ends with getAdventureOverride's own closing line.

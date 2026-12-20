@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Visual Math Lessons</title>
+<meta name="description" content="Teach a short math lesson with a visual model, guided practice, an independent check and a new application. Save a printable sheet or an offline student file.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-math-routines.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_verify_core.js" defer></script>
+<script src="packets_results_reader.js" defer></script>
+<script src="packets_math_instruction.js" defer></script>
+<script src="packets_math_routines.js" defer></script>
+<script src="packets_math_models.js" defer></script>
+<script src="packets-math-routines.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the lesson</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-math-studio.html">Math Intervention Studio</a>
+  </div>
+  <details class="proof">
+    <summary class="wrap">
+      <span class="proof-line">This page runs without AI. No account. Nothing you enter leaves your device.</span>
+      <span class="proof-open proof-open-closed">See the details</span>
+      <span class="proof-open proof-open-opened">Hide the details</span>
+    </summary>
+    <div class="wrap proof-body">
+      <ul>
+        <li>All lessons and drawings come with this page. It uses no trackers, cookies or remote services.</li>
+        <li>Closing the page clears the lesson. Only the files you choose to download keep a copy.</li>
+        <li>Use a code name for results. Keep the teacher guide and any results private.</li>
+      </ul>
+    </div>
+  </details>
+</header>
+<main class="maker" id="main" tabindex="-1">
+  <div class="wrap">
+    <section id="mr-picker" aria-labelledby="mr-title">
+      <h1 id="mr-title">Visual math lessons</h1>
+      <p class="lead">Show one example, build a model together, then see whether the learner can use the idea twice without help.</p>
+      <details id="mr-return">
+        <summary>Plan from a returned CSV</summary>
+        <p class="hint" id="mr-return-help">Teacher only. On a private screen, open one CSV or select up to three mixed reviews from the same set for one learner. Use the same code on each day. Closing this section clears the results.</p>
+        <label for="mr-file">Lesson, comparison, extra practice, fresh review or mixed review CSV</label>
+        <input type="file" id="mr-file" accept=".csv,text/csv" aria-describedby="mr-return-help" multiple>
+        <p id="mr-return-status" role="status"></p>
+        <div id="mr-plan"></div>
+        <button type="button" class="btn btn-small" id="mr-clear" hidden>Clear results</button>
+      </details>
+      <details id="mr-mix">
+        <summary>Mix skills for a three-day review</summary>
+        <p>Use three problems on each of three different days. Start with a set or choose up to three skills the learner has practiced.</p>
+        <div class="mr-choices mr-mix-options">
+          <label>Ready-made set
+            <select id="mr-mix-preset"><option value="">Choose my own</option></select>
+          </label>
+          <button type="button" id="mr-mix-current" class="btn btn-small">Use just the selected lesson</button>
+        </div>
+        <div class="mr-mix-skills">
+          <label>First skill<select id="mr-mix-first"></select></label>
+          <label>Second skill<select id="mr-mix-second"><option value="">None</option></select></label>
+          <label>Third skill<select id="mr-mix-third"><option value="">None</option></select></label>
+        </div>
+        <div class="mr-mix-run">
+          <label>Review for today
+            <select id="mr-mix-round">
+              <option value="A">A · First day</option>
+              <option value="B">B · Another day</option>
+              <option value="C">C · Later in the week</option>
+            </select>
+          </label>
+          <div id="mr-mix-preview" role="status"></div>
+        </div>
+        <div class="mr-choices">
+          <button type="button" class="btn btn-primary" id="mr-mix-start">Start mixed review</button>
+          <button type="button" class="btn" id="mr-mix-offline">Save student review file</button>
+        </div>
+        <p class="hint">The board and the offline file use only today’s three questions. For the next day, keep the skills in order and change the review letter.</p>
+        <div class="mr-mix-paper">
+          <div class="mr-check-row">
+            <label class="mr-pair"><input type="checkbox" id="mr-mix-all"> Print or save paper copies for all three days</label>
+            <label class="mr-pair"><input type="checkbox" id="mr-mix-large"> Large print · 1 problem per page</label>
+            <label class="mr-pair" id="mr-mix-mat-wrap" hidden><input type="checkbox" id="mr-mix-add-mat" aria-controls="mr-mix-pair-note"> Add each skill’s work mat after its problem</label>
+          </div>
+          <p id="mr-mix-pair-note" class="hint" hidden>For each problem on the front and its matching mat on the back, print on both sides and flip on the long edge.</p>
+          <div class="mr-choices">
+            <button type="button" class="btn btn-primary" id="mr-mix-print">Print mixed review</button>
+            <button type="button" class="btn" id="mr-mix-paper">Save student sheets</button>
+            <button type="button" class="btn" id="mr-mix-guide">Save teacher keys</button>
+            <button type="button" class="btn" id="mr-mix-record">Save three-day record</button>
+          </div>
+          <p class="hint">Use a step strip only after a first try. Keep both keys with the teacher.</p>
+          <div class="mr-choices">
+            <button type="button" class="btn" id="mr-mix-print-steps">Print mixed step strips</button>
+            <button type="button" class="btn" id="mr-mix-strips">Save mixed step strips</button>
+            <button type="button" class="btn" id="mr-mix-strips-key">Save mixed step keys</button>
+          </div>
+        </div>
+        <p id="mr-mix-status" role="status"></p>
+      </details>
+      <nav id="mr-topics" aria-label="Math topics"></nav>
+      <div class="mr-layout">
+        <div class="mr-list">
+          <h2 id="mr-category">Choose a lesson</h2>
+          <label class="mr-when"><input type="checkbox" id="mr-when" aria-controls="mr-lessons"> Show when to use each lesson</label>
+          <div id="mr-lessons" role="group" aria-labelledby="mr-category"></div>
+        </div>
+        <section id="mr-preview" aria-labelledby="mr-choice">
+          <p id="mr-eyebrow" class="mr-eyebrow">Lesson preview</p>
+          <h2 id="mr-choice"></h2>
+          <p id="mr-goal"></p>
+          <div id="mr-picture" class="mr-art"></div>
+          <p id="mr-question"></p>
+          <section id="mr-reteach" class="mr-step" hidden>
+            <h3 id="mr-ask"></h3>
+            <p class="hint">Ask for a first step and an explanation. This practice is unscored.</p>
+            <button type="button" id="mr-rehearse" class="btn">Work in steps</button>
+            <button type="button" id="mr-reprint" class="btn" hidden>Print original review</button>
+            <p id="mr-finish" hidden></p>
+            <details id="mr-model">
+              <summary>Show the worked example</summary>
+              <ol id="mr-method"></ol>
+              <button type="button" id="mr-cover" class="btn">Cover and ask again</button>
+            </details>
+          </section>
+          <div class="mr-choices">
+            <button type="button" id="mr-start" class="btn btn-primary">Teach this lesson</button>
+            <button type="button" id="mr-discuss" class="btn">Check the reasoning</button>
+            <button type="button" id="mr-extra" class="btn">Start extra practice</button>
+            <button type="button" id="mr-review" class="btn" aria-describedby="mr-review-note">Start a fresh review</button>
+            <button type="button" id="mr-compare" class="btn" aria-describedby="mr-compare-note">Compare and check</button>
+            <button type="button" id="mr-practice" class="btn" aria-describedby="mr-practice-note">Reteach a step</button>
+          </div>
+          <p id="mr-compare-note" class="hint">Compare two examples, predict what changes and explain why. Only the last two problems count.</p>
+          <p id="mr-practice-note" class="hint">Reteach one step with three different problems. Model it, finish one together and try one without cues. This practice is unscored.</p>
+          <p id="mr-review-note" class="hint">Save the fresh review for another day. Its three problems start without a demonstration.</p>
+        </section>
+      </div>
+      <section class="mr-resources" aria-labelledby="mr-materials">
+        <h2 id="mr-materials">Print or take home</h2>
+        <p id="mr-selection"></p>
+        <fieldset class="mr-files">
+          <legend>Which problems do you want?</legend>
+          <label><input type="radio" name="mr-format" id="mr-save-lesson" checked> Teaching lesson</label>
+          <label><input type="radio" name="mr-format" id="mr-save-reason"> Check the reasoning</label>
+          <label><input type="radio" name="mr-format" id="mr-save-compare"> Compare and check</label>
+          <label><input type="radio" name="mr-format" id="mr-save-focus"> Step practice</label>
+          <label><input type="radio" name="mr-format" id="mr-save-extra"> Extra practice</label>
+          <label><input type="radio" name="mr-format" id="mr-save-review"> Fresh review</label>
+        </fieldset>
+        <p class="hint" id="mr-format-note"></p>
+        <label id="mr-focus-label" class="mr-focus-picker" hidden>Start the interactive practice with
+          <select id="mr-focus-part">
+            <option value="0">Step A</option>
+            <option value="1">Step B</option>
+            <option value="2">Finish</option>
+          </select>
+          <span id="mr-focus-desc" aria-live="polite"></span>
+        </label>
+        <label id="mr-extra-layout" class="mr-focus-picker" hidden>Extra practice on paper
+          <select id="mr-layout">
+            <option value="sheet">3 on one page</option>
+            <option value="all">Large print · 1 per page</option>
+            <option value="1">Large print · Problem 1</option>
+            <option value="2">Large print · Problem 2</option>
+            <option value="3">Large print · Problem 3</option>
+          </select>
+        </label>
+        <label id="mr-large-wrap" class="mr-pair" hidden><input id="mr-large-toggle" type="checkbox"> Large print · 1 problem per page</label>
+        <div class="mr-choices mr-print-options">
+          <label for="mr-range">Paper copies</label>
+          <select id="mr-range">
+            <option value="one">This lesson</option>
+            <option value="all">All 20 lessons</option>
+          </select>
+          <label class="mr-pair"><input id="mr-add-mat" type="checkbox" aria-controls="mr-pair-note"> Add a work mat after each student sheet</label>
+        </div>
+        <p id="mr-pair-note" class="hint" hidden>For a worksheet on the front and a mat on the back, print on both sides and flip on the long edge. Try the problem before using the mat.</p>
+        <div class="mr-choices">
+          <button type="button" id="mr-print" class="btn btn-primary">Print student sheet</button>
+          <button type="button" id="mr-paper" class="btn">Save printable worksheet</button>
+          <button type="button" id="mr-cards" class="btn" hidden>Save hint cards</button>
+          <button type="button" id="mr-checks" class="btn" hidden>Save self-check cards</button>
+          <button type="button" id="mr-guide" class="btn">Save teacher guide</button>
+        </div>
+        <p class="hint">Print opens a blank student copy. Open a saved sheet in your browser to print it later. Keep the keys and guide private.</p>
+        <details id="mr-mat-files">
+          <summary>Build a model on paper</summary>
+          <p class="hint">Use the same blank mat with any problem from this lesson. Draw on it or use counters. Cover it before an independent try.</p>
+          <div class="mr-choices">
+            <button type="button" id="mr-print-mat" class="btn mr-print-model">Print work mat</button>
+            <button type="button" id="mr-mat" class="btn">Save work mat</button>
+            <button type="button" id="mr-pieces" class="btn">Save counters and signs</button>
+          </div>
+        </details>
+        <details id="mr-step-files">
+          <summary>Work in steps on paper</summary>
+          <p class="hint">Cut apart the three strips. Give just one after a first try. Cover the strip before asking for the whole answer again. Keep the step key private.</p>
+          <div class="mr-choices">
+            <button type="button" id="mr-print-steps" class="btn">Print step strips</button>
+            <button type="button" id="mr-strips" class="btn">Save step strips</button>
+            <button type="button" id="mr-strips-key" class="btn">Save step key</button>
+          </div>
+        </details>
+        <div class="mr-choices mr-download">
+          <button type="button" id="mr-offline" class="btn">Save student practice</button>
+          <span class="hint">One interactive file for the selected lesson. Works offline.</span>
+        </div>
+        <p id="mr-status" role="status"></p>
+      </section>
+      <p class="hint">For a longer session, open <a href="packets-math-teach.html">Math Facts</a>, <a href="packets-fraction-teach.html">Fraction Comparisons</a> or <a href="packets-word-problem-teach.html">Word Problems</a>. Bring saved CSV files to <a href="packets-results.html">Results</a>.</p>
+    </section>
+    <section id="mr-board" aria-label="Math lesson" hidden></section>
+    <noscript>Turn on JavaScript to open the visual lessons.</noscript>
+  </div>
+</main>
+</body>
+</html>

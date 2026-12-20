@@ -66,6 +66,54 @@ function typeInto(input, value) {
 }
 const analysisOf = (text, data = {}) => ({ id: 'analysis-1', type: 'analysis', title: 'Garden', data: { originalText: text, ...data } });
 
+describe('empty workspace', () => {
+  const paste = '[data-help-key="empty_workspace_paste_text"]';
+  const example = '[data-empty-lesson-sample]';
+  const icon = () => null;
+  const renderEmpty = (props = {}) => mount(api.EmptyWorkspaceView, {
+    isTeacherMode: true, isWide: true, sidebarHasPaste: true, history: [], t: () => '',
+    FileText: icon, Sparkles: icon, History: icon, Search: icon, BookOpen: icon,
+    openSourceView: vi.fn(), setExpandedTools: vi.fn(), ...props,
+  });
+
+  it('lets a teacher read an example without importing anything or repeating the sidebar action', () => {
+    const { el, props } = renderEmpty();
+    expect(q(el, paste)).toBeNull();
+    expect(q(el, example).textContent).toContain('How plants make food');
+    const details = q(el, example + ' details');
+    expect(details.open).toBe(false);
+    act(() => details.querySelector('summary').click());
+    expect(details.open).toBe(true);
+    expect(details.textContent).toContain('From sunlight');
+    expect(props.openSourceView).not.toHaveBeenCalled();
+    expect(props.setExpandedTools).not.toHaveBeenCalled();
+  });
+
+  it.each([[true, false], [false, true], [false, false]])(
+    'keeps one paste shortcut when the sidebar action is out of view (wide %s, sidebar paste %s)',
+    (isWide, sidebarHasPaste) => {
+      const { el, props } = renderEmpty({ isWide, sidebarHasPaste });
+      expect(q(el, example)).toBeNull();
+      expect(el.querySelectorAll(paste)).toHaveLength(1);
+      act(() => q(el, paste).click());
+      expect(props.setExpandedTools.mock.calls[0][0]([])).toEqual(['source-input']);
+      expect(props.openSourceView).toHaveBeenCalledWith({ focus: true });
+      expect(!!q(el, '[data-help-key="empty_workspace_quickstart"]')).toBe(!isWide);
+    }
+  );
+
+  it('keeps recent work and student and guided empty states separate from the example', () => {
+    const { el, render } = renderEmpty({ history: [analysisOf(PASSAGE)] });
+    expect(q(el, example)).toBeNull();
+    expect(q(el, '[data-help-key="empty_workspace_history"]')).toBeTruthy();
+    for (const opts of [{ isTeacherMode: false }, { isTeacherMode: true, guidedMode: true }]) {
+      render({ history: [], sidebarHasPaste: false, ...opts });
+      expect(q(el, example)).toBeNull();
+      expect(q(el, paste)).toBeNull();
+    }
+  });
+});
+
 function writer(extra = {}) {
   return mount(Writer, {
     aiStandardQuery: '', aiStandardRegion: '', gradeLevel: '5th Grade', addToast: noop,

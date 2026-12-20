@@ -412,7 +412,7 @@
   CLAB_HTML = CLAB_HTML.replace(fxControl, fxControl + '\n      <select id="clab-visualTheme" class="clab-sel" aria-label="Environment theme" title="Change the coaster environment"><option value="dusk">Dusk park</option><option value="daylight">Daylight</option><option value="neon">Neon night</option><option value="blueprint">Blueprint</option></select>\n      <select id="clab-trackViz" class="clab-sel" aria-label="Track analysis overlay" title="Color the track by a predicted physics measure"><option value="track">Track colors</option><option value="speed">Speed heatmap</option><option value="vertical">Vertical g heatmap</option><option value="lateral">Lateral g heatmap</option><option value="curvature">Curvature heatmap</option></select>\n      <button type="button" id="clab-btnVectors" aria-pressed="false" title="Show velocity, seat-force, and gravity arrows on the lead car">Vectors: Off</button>\n      <button type="button" id="clab-btnComfort" aria-pressed="false" title="Reduce camera movement, pulses, and decorative animation">Motion: Standard</button>');
   var packetShare = '<button id="clab-btnPacketExport" class="ghost" type="button">⬆ Lab packet</button><button id="clab-btnPacketImport" class="ghost" type="button">⬇ Open packet</button>';
   CLAB_HTML = CLAB_HTML.replace('<button type="button" id="clab-btnImport">⬇ Import</button>', '<button type="button" id="clab-btnImport">⬇ Import</button>' + packetShare);
-  var guidedWelcome = '<div class="card" id="clab-guidedWelcome" hidden style="border-color:rgba(89,201,141,.55);background:linear-gradient(145deg,rgba(89,201,141,.11),rgba(63,143,210,.08)),var(--card);box-shadow:inset 3px 0 0 var(--good)"><p class="eyebrow">Guided first coaster</p><h3>Build, test, explain, and revise</h3><p class="hint" id="clab-guidedText" style="margin:0">Start with a small editable track. We will shape one hill, make a prediction, and run it before the advanced lab opens up.</p><ol style="display:grid;gap:6px;margin:10px 0 12px;padding:0;list-style:none"><li>1. Choose a glowing node and shape a hill.</li><li>2. Predict what will happen, then test the ride.</li><li>3. Read the evidence and revise one node.</li></ol><div id="clab-guidedStep" role="status" aria-live="polite" style="margin:8px 0;color:var(--ink2);font:600 11px var(--mono)"><b style="color:var(--good)">Step 1 of 4</b> - Shape the track</div><div id="clab-guidedRecord" role="status" aria-live="polite" style="color:var(--ink3);font:600 10px var(--mono);margin-top:5px">Attempts: 0 - revisions: 0</div><p id="clab-guidedConditions" role="status" aria-live="polite" style="color:var(--ink3);font:600 10px var(--mono);margin:4px 0 0">Controlled experiment starts with the current settings.</p><div id="clab-guidedPrediction" hidden style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><p class="eyebrow">Before the test</p><p class="hint" style="margin-bottom:8px">Make a prediction first. Then we will compare it with measured telemetry.</p><label class="hint" for="clab-guidedSpeed" style="display:block;margin:7px 0 4px">After the first drop, the train will</label><select id="clab-guidedSpeed" class="clab-sel" style="width:100%"><option value="">Choose one...</option><option value="speedUp">speed up</option><option value="slowDown">slow down</option></select><label class="hint" for="clab-guidedForce" style="display:block;margin:9px 0 4px">The strongest vertical force will appear near the</label><select id="clab-guidedForce" class="clab-sel" style="width:100%"><option value="">Choose one...</option><option value="valley">valley</option><option value="hill">hill</option><option value="turn">turn</option></select><p id="clab-guidedFeedback" role="status" aria-live="polite" hidden style="margin:9px 0 0;color:var(--ink2);font-size:12px"></p><p id="clab-guidedCompare" role="status" aria-live="polite" hidden style="margin:7px 0 0;color:var(--ink3);font:600 10px var(--mono)"></p></div><div class="btnrow"><button id="clab-guidedAction" class="primary" type="button">Begin guided build</button><button id="clab-guidedRevise" class="ghost" type="button" hidden>Revise one node</button><button id="clab-guidedExport" class="ghost" type="button" disabled>Copy experiment log</button><button id="clab-guidedClear" class="ghost" type="button" disabled>Clear notebook</button><button id="clab-guidedSkip" class="ghost" type="button">Use full lab</button></div></div>'
+  var guidedWelcome = '<div class="card" id="clab-guidedWelcome" hidden style="border-color:rgba(89,201,141,.55);background:linear-gradient(145deg,rgba(89,201,141,.11),rgba(63,143,210,.08)),var(--card);box-shadow:inset 3px 0 0 var(--good)"><p class="eyebrow">Guided first coaster</p><div id="clab-guidedStep" role="status" aria-live="polite" style="margin:8px 0;color:var(--ink2);font:600 11px var(--mono)"><b style="color:var(--good)">Step 1 of 4</b> - Shape the track</div><p class="hint" id="clab-guidedText" style="margin:0">Start with a small editable track. We will shape one hill, make a prediction, and run it before the advanced lab opens up.</p><div id="clab-guidedPrediction" hidden style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><p class="eyebrow">Before the test</p><p class="hint" style="margin-bottom:8px">Make a prediction first. Then we will compare it with measured telemetry.</p><label class="hint" for="clab-guidedSpeed" style="display:block;margin:7px 0 4px">After the first drop, the train will</label><select id="clab-guidedSpeed" class="clab-sel" style="width:100%"><option value="">Choose one...</option><option value="speedUp">speed up</option><option value="slowDown">slow down</option></select><label class="hint" for="clab-guidedForce" style="display:block;margin:9px 0 4px">The strongest vertical force will appear near the</label><select id="clab-guidedForce" class="clab-sel" style="width:100%"><option value="">Choose one...</option><option value="valley">valley</option><option value="hill">hill</option><option value="turn">turn</option></select><p id="clab-guidedFeedback" role="status" aria-live="polite" hidden style="margin:9px 0 0;color:var(--ink2);font-size:12px"></p><p id="clab-guidedCompare" role="status" aria-live="polite" hidden style="margin:7px 0 0;color:var(--ink3);font:600 10px var(--mono)"></p></div><div class="clab-guide-actions"><button id="clab-guidedAction" class="primary" type="button">Begin guided build</button><button id="clab-guidedRevise" class="ghost" type="button" hidden>Revise one node</button><button id="clab-guidedSkip" class="ghost" type="button">Use full lab</button></div><details class="clab-build-instructions"><summary><h3>Build, test, explain, and revise</h3></summary><ol style="display:grid;gap:6px;margin:10px 0 12px;padding:0;list-style:none"><li>1. Choose a glowing node and shape a hill.</li><li>2. Predict what will happen, then test the ride.</li><li>3. Read the evidence and revise one node.</li></ol></details><div id="clab-guidedRecord" role="status" aria-live="polite" style="color:var(--ink3);font:600 10px var(--mono);margin-top:5px">Attempts: 0 - revisions: 0</div><p id="clab-guidedConditions" role="status" aria-live="polite" style="color:var(--ink3);font:600 10px var(--mono);margin:4px 0 0">Controlled experiment starts with the current settings.</p><div class="btnrow"><button id="clab-guidedExport" class="ghost" type="button" disabled>Copy experiment log</button><button id="clab-guidedClear" class="ghost" type="button" disabled>Clear notebook</button></div></div>'
   guidedWelcome = guidedWelcome
     .replace('id="clab-guidedPrediction"', 'id="clab-guidedPrediction" data-clab-hypothesis-credit="commit-test-explain-revise"')
     .replace('Make a prediction first. Then we will compare it with measured telemetry.', 'Commit an ungraded hypothesis first. Match or difference is evidence, not a score.');
@@ -539,8 +539,261 @@
     .clab-root #clab-banner,.clab-root [data-station-shot] #clab-banner{top:auto;bottom:var(--clab-view-bottom,120px);left:8px;right:8px;transform:none;max-width:none;z-index:5;padding:8px 12px}
     .clab-root #clab-viewport:has(#clab-rideQ:not([hidden]),#clab-rideEnd:not([hidden]),#clab-guide:not([hidden])) #clab-banner{bottom:8px}
   }
+  /* The physics guide and inspection shortcuts stay beside the current lab
+     progress. A short first row leaves space for the working track. */
+  .clab-workbench-shell{width:100%;box-sizing:border-box;gap:6px}
+  .clab-root .clab-track-sketch{flex:none;width:min(100%,520px);margin:0 auto;overflow:hidden;border:1px solid #547591;border-radius:12px;background:#102235;font-size:14px;color:#fff}
+  .clab-root .clab-track-sketch figcaption{padding:6px 10px;font-weight:700}
+  .clab-root .clab-track-sketch svg{display:block;width:100%;height:auto;max-height:32svh}
+  .clab-root .clab-track-sketch>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px}
+  .clab-root .clab-track-sketch button{padding:5px 2px;white-space:normal;min-height:44px;justify-content:center;overflow-wrap:anywhere;color:#f8fafc;border:1px solid #779bb6}
+  .clab-root .clab-track-sketch button[aria-pressed=true]{color:#082036;background:#9cecdf;font-weight:750;border-color:#9cecdf}
+  .clab-root .clab-track-sketch button:focus-visible{outline:3px solid #fcd34d;outline-offset:1px}
+  .clab-root .clab-stage-surface:has(.clab-track-sketch){overflow:auto}
+  .clab-root [role=alert]:has(.clab-track-sketch){overflow:auto;justify-content:safe center!important;padding:15px!important;gap:10px!important}
+  .clab-root [role=alert]:has(.clab-track-sketch)>*{flex-shrink:0}
+  @media(forced-colors:active){.clab-root .clab-track-sketch button[aria-pressed=true]{border:3px solid Highlight}.clab-root .clab-track-sketch svg{forced-color-adjust:none}}
+  .clab-root{box-sizing:border-box}
+  /* Switching from a stacked toolbar to a side panel must be atomic.
+     Even a short transition from width:100% leaves the GL buffer at
+     zero width for the first landscape frame. */
+  .clab-root :is(#clab-main,#clab-side,#clab-viewport,#clab-gl){transition:none!important}
+  .clab-studio-hero{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;background:#101e2c;border:1px solid #3a536c;border-radius:12px;padding:8px 12px;box-shadow:none}
+  .clab-hero-top{flex:1 1 auto;gap:6px 16px}
+  .clab-hero-identity{flex:1 1 280px;gap:10px}
+  .clab-hero-title{margin:0;letter-spacing:-.02em;font-size:17px}
+  .clab-emblem-box{width:38px;height:38px;flex:none;border-radius:10px}
+  .clab-telemetry-strip{gap:6px 12px}
+  .clab-telemetry-pill{color:#d4e5f2;background:none;padding:2px 0;border:none;font-size:12px;font-weight:600;line-height:1.5}
+  .clab-telemetry-pill:first-child{color:#9decd1}
+  .clab-physics-guide{min-width:0;color:#deebfa}
+  .clab-physics-guide[open]{flex:1 1 100%}
+  .clab-physics-guide summary{box-sizing:border-box;min-height:44px;padding:11px 14px;width:fit-content;border:1px solid #9c793c;border-radius:9px;cursor:pointer;line-height:20px;color:#ffdb91;font-weight:750;font-size:13px;background:#242b35}
+  .clab-physics-guide summary:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+  .clab-physics-guide summary:hover{background:#363838}
+  .clab-physics-guide .clab-lesson{flex:1 1 320px;min-width:0}
+  .clab-physics-guide .clab-hero-sub{font-size:13px;margin-top:5px}
+  .clab-physics-guide .clab-energy-schematic{display:block;min-width:0;overflow-x:auto}
+  .clab-physics-guide .clab-energy-schematic svg{min-width:520px;max-width:none}
+  .clab-physics-guide .clab-starter-bar{display:flex;flex-basis:100%}
+  .clab-physics-guide .clab-starter-chip{background:#142435;font-size:13px;border-color:#56738b;color:#edf5ff}
+  .clab-physics-guide .clab-starter-chip:hover{background:#243b53}
+  .theme-contrast .clab-physics-guide summary{background:#000;color:#ff0;border-color:#ff0}
+  @media(max-width:760px){
+    .clab-studio-hero{padding:7px 10px;gap:5px}
+    .clab-hero-title{font-size:15px}
+    .clab-telemetry-strip{display:grid;grid-template-columns:repeat(2,auto);gap:0 12px}
+    .clab-physics-guide summary{padding-inline:11px}
+    .clab-physics-guide .clab-starter-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .clab-physics-guide .clab-starter-chip{padding:6px;font-size:12px;white-space:normal;justify-content:center}
+  }
+  /* Give the controls and telemetry real rows. The renderer, raycaster,
+     label layout and camera fit all measure the same unobstructed canvas. */
+  .clab-root #clab-viewport{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+  .clab-root #clab-gl{position:relative;inset:auto;grid-area:1/1;min-width:0;min-height:0}
+  .clab-root #clab-viewTools{position:relative;inset:auto;grid-area:2/1;box-sizing:border-box;max-width:none;width:100%;justify-content:center;gap:6px;padding:6px 9px;border-radius:0;background:#142435;box-shadow:none;backdrop-filter:none;border:0;border-block:1px solid #394e62}
+  .clab-root #clab-viewTools button{min-height:40px;padding:6px 15px;font-weight:650}
+  .clab-root #clab-hud{position:relative;inset:auto;grid-area:3/1;padding:9px 14px;gap:6px 12px;width:100%;border:0;border-radius:0;background:#0e1b29;box-shadow:none;backdrop-filter:none}
+  .clab-root #clab-hud .hudcol{gap:2px}
+  .clab-root #clab-hud .hudk{min-height:auto;letter-spacing:.025em}
+  .clab-root #clab-hud .gmeter>.gval{height:auto;min-height:15px}
+  .clab-root #clab-hud .clab-energy-col{padding-top:6px}
+  .clab-root #clab-hud .clab-energy-heading{line-height:1.25}
+  .clab-root #clab-hud .ebar{height:8px;margin-block:2px}
+  .clab-root #clab-hud .elegend{margin-top:2px}
+  .clab-root #clab-buildCoach{top:12px;left:12px;transform:none;max-width:calc(100% - 24px);border-radius:10px;padding:6px 10px;text-align:left;font-size:13px;pointer-events:none}
+  .clab-root #clab-buildCoach small{font-size:12px}
+  .clab-root #clab-top{box-shadow:none}
+  .clab-root #clab-top .controls>button{min-height:40px}
+  .clab-root #clab-side{width:clamp(296px,27vw,360px)}
+  .clab-root #clab-side section{overscroll-behavior:contain;scrollbar-color:#57718b var(--panel);scrollbar-width:thin}
+  .clab-root #clab-side .card{box-shadow:none}
+  .clab-root #clab-guidedWelcome .eyebrow{color:#96ddc0}
+  .clab-root #clab-top #clab-settings{max-height:min(50svh,330px);overflow-y:auto}
+  @container clab-stage (max-width:660px){
+    .clab-root #clab-viewTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px}
+    .clab-root #clab-viewTools button{min-height:44px;white-space:normal;line-height:1.15;padding:4px 2px;overflow-wrap:anywhere}
+    .clab-root #clab-hud{padding:8px;gap:6px}
+    .clab-root #clab-hud .hudcol{padding-left:5px;min-width:0}
+    .clab-root #clab-hud .hudcol:first-child{padding-left:0}
+    .clab-root #clab-hud .hudk{font-size:12px;line-height:1.15;letter-spacing:0;overflow-wrap:anywhere}
+    .clab-root #clab-hud .elegend{gap:6px}
+    .clab-root #clab-hud .hudv,.clab-root #clab-hud #clab-hudH{font-size:17px}
+    .clab-root #clab-hud .elegend b{flex-wrap:wrap;gap:2px}
+    .clab-root #clab-hud .clab-energy-col{padding-left:0}
+    .clab-root #clab-viewport:has(#clab-rideQ:not([hidden]),#clab-rideEnd:not([hidden]),#clab-guide:not([hidden])) #clab-viewTools{display:none}
+  }
+  @media(max-width:760px){
+    .clab-root #clab-top{padding:6px 8px}
+    .clab-root #clab-top .controls{padding-bottom:0;gap:5px}
+    .clab-root #clab-top .controls>button{padding-inline:8px;min-height:44px;font-size:12px}
+    .clab-root #clab-side{width:100%;max-height:clamp(178px,26svh,280px)}
+    .clab-root #clab-side section{padding:9px}
+    .clab-root #clab-buildCoach{top:6px;left:6px;gap:6px;line-height:1.25;padding:4px 8px}
+    /* Scene focus can occupy the full phone screen. Keep the camera switcher
+       near Restore panels, with space below it for the station inspector. */
+    .clab-root [data-scene-focus="true"] #clab-viewport{grid-template-rows:auto minmax(0,1fr) auto}
+    .clab-root [data-scene-focus="true"] #clab-viewTools{grid-area:1/1}
+    .clab-root [data-scene-focus="true"] #clab-gl{grid-area:2/1}
+    .clab-root #clab-buildCoach b,.clab-root #clab-buildCoach small{font-size:12px}
+    .clab-root #clab-app[data-active-tab="report"] #clab-side{max-height:57%;flex-basis:57%}
+    .clab-root #clab-top #clab-settings{max-height:min(58svh,485px)}
+  }
+  `;
+  CLAB_CSS += `
+  /* Group the opening instructions with the relevant actions. Leave the
+     live hypothesis, feedback, history counter and status in the tab order. */
+  .clab-root .clab-build-instructions{margin:8px 0;color:var(--ink2)}
+  .clab-root .clab-build-instructions summary{display:list-item;min-height:40px;box-sizing:border-box;padding:9px 5px;cursor:pointer;font-weight:700;font-size:13px;color:var(--ink)}
+  .clab-root .clab-build-instructions summary h3{display:inline;font-size:13px}
+  .clab-root .clab-build-instructions summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+  .clab-root .clab-build-instructions .hint{color:var(--ink2)}
+  .clab-root #clab-guidedWelcome button,.clab-root #clab-buildStart button{min-height:40px}
+  .clab-root #clab-guidedStep{font-size:12px!important;line-height:1.4!important}
+  .clab-root #clab-guidedStep b{color:var(--good)}
+  .clab-root :is(#clab-guidedRecord,#clab-guidedConditions){font-size:12px!important;line-height:1.4!important;color:var(--ink2)!important}
+  .clab-root .clab-guide-actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .clab-root #clab-guidedAction{flex:1 1 120px}
+  .clab-root #clab-guidedWelcome .btnrow{display:flex;gap:6px;flex-wrap:wrap}
+  .clab-root #clab-guidedWelcome .btnrow button{flex:1 0 100px}
+  .clab-root #clab-guidedWelcome button:disabled{color:#adbfd1;opacity:1;background:#182939}
+  .clab-root #clab-buildStart button{margin:2px 1px}
+  .clab-root #clab-buildStart .clab-edit-track{font-weight:750}
+  .clab-root #clab-buildStart .clab-build-instructions{margin:0 0 5px}
+  .clab-root #clab-top #clab-btnRide{background:#253749;border-color:#7090aa;color:#f2f8ff}
+  .clab-root #clab-top #clab-btnRide:hover{background:#36546c}
+  @media(max-width:760px){
+    .clab-studio-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+    .clab-hero-top{display:contents}
+    .clab-hero-identity,.clab-physics-guide[open]{grid-column:1/-1}
+    .clab-hero-identity{gap:8px}
+    .clab-telemetry-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
+    .clab-telemetry-pill{display:block;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+    .clab-physics-guide summary{max-width:108px;text-align:center;line-height:1.2;padding:8px}
+    .clab-physics-guide[open] summary{max-width:100%}
+    /* With the host's title in view, give the track the redundant wordmark row. */
+    .clab-workbench-shell:has(.clab-studio-hero) .clab-root #clab-top .brand{display:none}
+    .clab-root #clab-top .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    .clab-root #clab-top .controls>button{min-width:0;min-height:44px;padding:4px 3px;white-space:normal;line-height:1.25;justify-content:center;overflow-wrap:anywhere}
+    .clab-root #clab-top #clab-settings{min-width:0}
+    .clab-root #clab-side{--clab-dock-height:clamp(206px,26svh,280px);max-height:var(--clab-dock-height)}
+    .clab-root #clab-side:has(#clab-tab-build:not([hidden]) #clab-guidedWelcome:not([hidden])){max-height:clamp(244px,30svh,310px)}
+    .clab-root #clab-side section{padding:7px}
+    .clab-root #clab-guidedWelcome{padding:7px 9px}
+    .clab-root #clab-guidedWelcome .clab-guide-actions{margin:4px 0}
+    .clab-root #clab-guidedWelcome details{margin:0}
+    /* Keep all five starting actions above the track at phone widths.
+       The instructions can still expand into the scrollable panel. */
+    .clab-root #clab-buildStart:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:5px 6px;box-sizing:border-box;min-height:calc(var(--clab-dock-height) - 54px)}
+    .clab-root #clab-buildStart .eyebrow{grid-column:span 3;align-self:center;margin:0;padding:0 4px;line-height:1.3;font-size:11px;letter-spacing:.06em}
+    .clab-root #clab-buildStart .clab-build-instructions{grid-column:span 3;min-width:0;margin:0}
+    .clab-root #clab-buildStart .clab-build-instructions[open],
+    .clab-root #clab-buildStart:has(details[open]) .eyebrow{grid-column:1/-1}
+    .clab-root #clab-buildStart .clab-build-instructions summary{padding:6px 4px;line-height:1.25;background:var(--card);border-radius:6px}
+    .clab-root #clab-buildStart .clab-build-instructions summary h3{font-size:12px}
+    .clab-root #clab-buildStart button{grid-column:span 2;min-width:0;margin:0;padding:5px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:12px}
+    .clab-root #clab-buildStart :is(#clab-btnStartSimple,.clab-edit-track){grid-column:span 3}
+    .clab-root #clab-guidedWelcome .eyebrow{font-size:11px;margin:0 0 4px}
+    .clab-root #clab-guidedText{font-size:12px;line-height:1.3}
+    .clab-root #clab-guidedStep{margin:4px 0!important}
+    .clab-root #clab-guidedWelcome button,.clab-root #clab-buildStart button,.clab-root .clab-build-instructions summary{min-height:44px}
+    .clab-root #clab-guidedWelcome button{padding-inline:7px;font-size:12px}
+    .clab-root:has(#clab-app:not([data-running]):not([data-scene-focus="true"])){min-height:790px!important}
+    .clab-root:has(#clab-app:not([data-running]):not([data-scene-focus="true"]) #clab-guidedWelcome:not([hidden])){min-height:828px!important}
+    .clab-root #clab-guidedConditions{max-width:100%}
+  }
+  @media(max-width:370px){
+    .clab-studio-hero{padding:7px 8px}
+    .clab-hero-title{font-size:14px}
+    .clab-telemetry-pill{font-size:11px}
+    .clab-physics-guide summary{width:89px;font-size:12px}
+    .clab-physics-guide[open] summary{width:auto}
+    .clab-root #clab-top .controls>button{font-size:11.5px}
+  }
   `;
   /* @clab-settings-end */
+  CLAB_HTML = CLAB_HTML.replace('<h3>Shape the track yourself</h3>', '<details class="clab-build-instructions"><summary><h3>Shape the track yourself</h3></summary>')
+    .replace(/(<ol class="clab-build-steps">[\s\S]*?<\/ol>)/, '$1</details>');
+
+  // Keep just the sampled centerline. The restart screen must not retain
+  // a renderer, a live design object, or any graphics resources.
+  function clabSketchPath(THREE, points) {
+    try {
+      if (!points || points.length < 3) return null;
+      var nodes = points.map(function (p) { return new THREE.Vector3(p.x, p.y, p.z); });
+      var curve = new THREE.CatmullRomCurve3(nodes, true, 'centripetal', 0.5);
+      return curve.getPoints(256).map(function (p) { return [p.x, p.y, p.z]; });
+    } catch (_e) { return null; }
+  }
+
+  function clabMountSketch(panel, points, __alloT) {
+    if (!Array.isArray(points) || points.length !== 257 || !points.every(function (p) {
+      return Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
+    })) return;
+    var doc = panel.ownerDocument;
+    var frame = doc.createElement('figure');
+    frame.className = 'clab-track-sketch';
+    var caption = doc.createElement('figcaption');
+    caption.textContent = __alloT('stem.coasterlab.sketch_caption', 'Track sketch · View only');
+    frame.appendChild(caption);
+    function make(name, attrs, parent) {
+      var node = doc.createElementNS('http://www.w3.org/2000/svg', name);
+      Object.keys(attrs).forEach(function (key) { node.setAttribute(key, String(attrs[key])); });
+      parent.appendChild(node);
+      return node;
+    }
+    var sheet = make('svg', { viewBox: '0 0 520 218', role: 'img', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, frame);
+    var bar = doc.createElement('div');
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', caption.textContent);
+    var choices = [
+      __alloT('stem.coasterlab.sketch_angle', 'Angled view'),
+      __alloT('stem.coasterlab.sketch_top', 'Top view'),
+      __alloT('stem.coasterlab.sketch_side', 'Side view')
+    ];
+    function draw(view) {
+      var top = view === 1;
+      function project(p, ground) {
+        var x = p[0], y = ground ? 0 : p[1], z = p[2];
+        return top ? [x, z] : view === 2 ? [x, -y] : [0.8*x + 0.6*z, 0.38*(0.8*z - 0.6*x) - 0.92*y];
+      }
+      var rail = points.map(function (p) { return project(p, false); });
+      var base = points.map(function (p) { return project(p, true); });
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      rail.concat(base).forEach(function (p) {
+        minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
+        minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
+      });
+      var scale = Math.min(474 / Math.max(1, maxX - minX), 178 / Math.max(1, maxY - minY));
+      function xy(p) { return [(260 + (p[0] - (minX + maxX)/2) * scale).toFixed(1), (109 + (p[1] - (minY + maxY)/2) * scale).toFixed(1)]; }
+      sheet.textContent = '';
+      sheet.setAttribute('aria-label', caption.textContent + ', ' + choices[view]);
+      var grid = '', piers = '';
+      for (var x = 0; x < 520; x += 26) grid += 'M' + x + ' 0v218';
+      for (var y = 5; y < 218; y += 26) grid += 'M0 ' + y + 'h520';
+      make('path', { d: grid, stroke: '#264158', fill: 'none' }, sheet);
+      if (!top) {
+        for (var i = 0; i < rail.length - 1; i += 9) piers += 'M' + xy(base[i]) + 'L' + xy(rail[i]);
+        make('path', { d: 'M' + base.map(xy).join('L'), stroke: '#466479', 'stroke-width': 4, fill: 'none' }, sheet);
+        make('path', { d: piers, stroke: '#81acc4', 'stroke-width': 2, fill: 'none' }, sheet);
+      }
+      var d = 'M' + rail.map(xy).join('L') + 'Z';
+      make('path', { d: d, stroke: '#0b1825', 'stroke-width': 10, fill: 'none' }, sheet);
+      make('path', { d: d, stroke: '#ffbf54', 'stroke-width': 5, fill: 'none' }, sheet);
+      var start = xy(rail[0]);
+      make('circle', { cx: start[0], cy: start[1], r: 8, fill: '#6ee7d7', stroke: '#0b1825', 'stroke-width': 3 }, sheet);
+      choices.forEach(function (_, i) { bar.children[i].setAttribute('aria-pressed', String(i === view)); });
+    }
+    choices.forEach(function (label, i) {
+      var button = doc.createElement('button');
+      button.type = 'button'; button.textContent = label;
+      button.addEventListener('click', function () { draw(i); });
+      bar.appendChild(button);
+    });
+    draw(0);
+    frame.appendChild(bar);
+    panel.appendChild(frame);
+  }
 
   function bootCoasterLab(rootEl, THREE, bridge){
 'use strict';
@@ -1517,8 +1770,10 @@ let renderer;
 try{
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 }catch(e){
-  showFatal('WebGL is not available in this browser: ' + e.message);
-  throw e;
+  const fault = new Error('WebGL is not available in this browser: ' + e.message);
+  fault.trackSketch = clabSketchPath(THREE, design.points);
+  showFatal(fault.message);
+  throw fault;
 }
 __clabResources.renderer = renderer;
 /* A context lost after init (GPU reset, low-memory eviction) used to leave the
@@ -1528,8 +1783,11 @@ canvas.addEventListener('webglcontextlost', ev => {
   if(!canvas.isConnected) return;   // a teardown that already removed it
   ev.preventDefault();
   if(canvas._clabTearingDown || __clabDead) return;   // our own dispose
+  const sketch = clabSketchPath(THREE, design.points);
   __clabDestroy();
-  setTimeout(() => { if(rootEl.isConnected) rootEl.dispatchEvent(new CustomEvent('clab-gl-lost')); }, 0);
+  setTimeout(() => {
+    if(rootEl.isConnected) rootEl.dispatchEvent(new CustomEvent('clab-gl-lost', { detail: { sketch } }));
+  }, 0);
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -2214,7 +2472,7 @@ function updateStationFoundation(){
 /* distant park atmosphere: low-poly ridge line and a landmark Ferris wheel */
 const atmosphereGroup = new THREE.Group();
 const atmosphereMat = new THREE.MeshBasicMaterial({ color: 0x101827, transparent: true, opacity: 0.62, depthWrite: false });
-const ferrisMat = new THREE.MeshBasicMaterial({ color: 0xf2a63c, transparent: true, opacity: 0.78, toneMapped: false });
+const ferrisMat = new THREE.MeshBasicMaterial({ color: 0xf2a63c, toneMapped: false });
 const ferrisCabinMat = new THREE.MeshBasicMaterial({ color: 0x59c98d, toneMapped: false });
 /* @clab-ridge-start: deterministic closed terrain; no animation or extra textures */
 function buildRidgeData(radius, height, phase, segments = 96){
@@ -2236,14 +2494,42 @@ function buildRidgeData(radius, height, phase, segments = 96){
   return { positions, indices };
 }
 /* @clab-ridge-end */
+// Give each range shoulders and folded spurs. The innermost edge stays
+// outside the editable park, with a continuous seam at the panorama join.
+function mountainRange(layer){
+  const segments = 176, radius = 460 + layer * 150;
+  const base = buildRidgeData(radius, 54 + layer * 24, layer * 1.7, segments);
+  const pos = [], colors = [], idx = [], bands = 6;
+  for(let i = 0; i <= segments; i++){
+    const a = (i % segments) * Math.PI * 2 / segments, b = a + layer * 1.74;
+    const peak = base.positions[i * 9 + 4] * (0.86 + 0.12*Math.cos(23*b) + 0.08*Math.sin(59*b));
+    const fold = Math.sin(14*b) + 0.5 * Math.cos(39*b);
+    for(let j=0; j<bands; j++){
+      const r = radius + [-55,-40,-26,-13,0,100][j] + (j>0 && j<5 ? 5*fold : 0);
+      const elevation = [-3,0.14*peak,0.37*peak,0.66*peak,peak,-3][j];
+      const y = elevation + (j>0 && j<4 ? 0.08*peak*Math.sin(32*b + j*0.7) : 0);
+      pos.push(r*Math.cos(a), y, r*Math.sin(a));
+      const value = (0.28 + 0.14*j) * (0.94 + Math.sin(11*b)*0.075 + fold*0.04);
+      const rock = j===4 ? 1.27 : 1;
+      colors.push(value*rock, value*(j<3 ? 1.09 : 1)*rock, value*(j>2 ? 1.12 : 0.78)*rock);
+      if(i && j){
+        const k = i * bands + j;
+        idx.push(k-bands-1, k-1, k-bands, k-bands, k-1, k);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  return geo;
+}
 const ridgeMaterials = [];
 const ridgeGroup = new THREE.Group();
 for(let layer = 0; layer < 3; layer++){
-  const data = buildRidgeData(460 + layer * 150, 88 + layer * 24, layer * 1.7);
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(data.positions, 3));
-  geometry.setIndex(data.indices); geometry.computeVertexNormals();
-  const material = new THREE.MeshLambertMaterial({ color: 0x405552, side: THREE.DoubleSide, flatShading: true });
+  const geometry = mountainRange(layer);
+  const material = new THREE.MeshPhongMaterial({ color:0x405552, specular:0x080908,
+    side:THREE.DoubleSide, vertexColors:true, flatShading:true });
   ridgeMaterials.push(material);
   ridgeGroup.add(new THREE.Mesh(geometry, material));
 }
@@ -2251,31 +2537,87 @@ atmosphereGroup.add(ridgeGroup);
 const ferrisWheel = new THREE.Group();
 const ferrisRotor = new THREE.Group();
 ferrisRotor.position.y = 20; ferrisWheel.add(ferrisRotor);
-const wheelRing = new THREE.Mesh(new THREE.TorusGeometry(14, 0.28, 8, 64), ferrisMat);
-ferrisRotor.add(wheelRing);
-for(let i = 0; i < 10; i++){
-  const a = i / 10 * Math.PI * 2;
-  const spoke = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.11, 0.11), ferrisMat);
-  spoke.rotation.z = a; ferrisRotor.add(spoke);
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.85, 1.0), ferrisCabinMat);
-  cabin.position.set(Math.cos(a) * 14, Math.sin(a) * 14, 0); ferrisRotor.add(cabin);
+// The wheel turns on a fixed axle. Cabin centres follow the pins, while the
+// suspended cars stay upright. Each type of hardware is a single instanced draw.
+const wheelCount = 12, wheelRadius = 14;
+const wheelSteel = new THREE.MeshStandardMaterial({ color:0x40647b, roughness:0.56, metalness:0.31 });
+const wheelGlazing = new THREE.MeshPhongMaterial({ color:0x325b70, specular:0x9dcfe5, shininess:64 });
+const wheelPart = new THREE.Object3D();
+function wheelBatch(parent, geo, mat, count){
+  const batch = new THREE.InstancedMesh(geo, mat, count);
+  batch.frustumCulled = false; parent.add(batch);
+  return batch;
 }
-for(const side of [-1, 1]){
-  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.42, 31, 0.42), atmosphereMat);
-  leg.position.set(side * 6.6, 8.3, 0); leg.rotation.z = side * -0.43; ferrisWheel.add(leg);
+function wheelAt(batch, index, x, y, z, sx, sy, sz, roll = 0){
+  wheelPart.position.set(x, y, z); wheelPart.scale.set(sx, sy, sz);
+  wheelPart.rotation.set(0, 0, roll); wheelPart.updateMatrix();
+  batch.setMatrixAt(index, wheelPart.matrix);
 }
+const wheelRims = wheelBatch(ferrisRotor, new THREE.TorusGeometry(wheelRadius, 0.175, 6, 64), ferrisMat, 2);
+const wheelSpokes = wheelBatch(ferrisRotor, new THREE.BoxGeometry(1,1,1), wheelSteel, wheelCount * 3);
+const wheelBulbs = wheelBatch(ferrisRotor, new THREE.SphereGeometry(0.235, 6, 5), ferrisMat, 48);
+for(let i = 0; i < wheelCount; i++){
+  const a = i * Math.PI * 2 / wheelCount, x = Math.cos(a) * wheelRadius, y = Math.sin(a) * wheelRadius;
+  for(let j = 0; j < 2; j++) wheelAt(wheelSpokes, 3*i+j, x/2, y/2, j ? -1.18 : 1.18, wheelRadius, 0.19, 0.19, a);
+  wheelAt(wheelSpokes, 3*i+2, x, y, 0, 0.25, 0.25, 2.6);
+}
+for(let i = 0; i < 48; i++){
+  const a = i * Math.PI / 24;
+  wheelAt(wheelBulbs, i, Math.cos(a)*14, Math.sin(a)*14, 1.23, 1, 1, 1);
+}
+const wheelSupports = wheelBatch(ferrisWheel, new THREE.BoxGeometry(1,1,1), wheelSteel, 7);
+for(let j = 0; j < 2; j++){
+  const face = j ? -1 : 1;
+  wheelAt(wheelRims, j, 0, 0, 1.18 * face, 1, 1, 1);
+  for(let k = 0; k < 2; k++){
+    const side = k ? -1 : 1;
+    wheelAt(wheelSupports, j*2+k, side * 4.25, 10, face * 2, 0.72, Math.hypot(20,8.5), 0.72, side*Math.atan2(8.5,20));
+  }
+  wheelAt(wheelSupports, 4+j, 0, 4, face * 2, 13.6, 0.4, 0.5);
+}
+wheelAt(wheelSupports, 6, 0, 0.35, 0, 20, 0.7, 8);
+const wheelAxle = new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.12,5.5,20).rotateX(Math.PI/2),ferrisMat);
+wheelAxle.position.y = 20; ferrisWheel.add(wheelAxle);
+const wheelCars = wheelBatch(ferrisWheel, new THREE.BoxGeometry(2.18, 0.8, 1.78), ferrisCabinMat, wheelCount);
+const wheelWindows = wheelBatch(ferrisWheel, new THREE.BoxGeometry(1.9, 1.06, 1.6), wheelGlazing, wheelCount);
+const wheelRoofs = wheelBatch(ferrisWheel, new THREE.BoxGeometry(2.26, 0.24, 1.84), ferrisMat, wheelCount);
+function suspendWheelCars(){
+  for(let i = 0; i < wheelCount; i++){
+    const a = i * Math.PI * 2 / wheelCount + ferrisRotor.rotation.z;
+    const x = Math.cos(a) * wheelRadius, y = 20 + Math.sin(a) * wheelRadius;
+    wheelAt(wheelRoofs,i,x,y-0.16,0,1,1,1);
+    wheelAt(wheelWindows,i,x,y-0.81,0,1,1,1);
+    wheelAt(wheelCars,i,x,y-1.74,0,1,1,1);
+  }
+  wheelCars.instanceMatrix.needsUpdate = wheelRoofs.instanceMatrix.needsUpdate = wheelWindows.instanceMatrix.needsUpdate = true;
+}
+suspendWheelCars();
 ferrisWheel.position.set(110, 0, -94); ferrisWheel.rotation.y = -0.34;
-atmosphereGroup.add(ferrisWheel);
-/* theme-aware clouds and a distant bird flock add depth without dense geometry */
-const cloudMat = new THREE.MeshBasicMaterial({ color: 0xdde9f4, transparent: true, opacity: 0.18, depthWrite: false });
+const parkGround = new THREE.Group();
+parkGround.add(ferrisWheel);
+atmosphereGroup.add(parkGround);
+// One soft silhouette per bank instead of overlapping translucent shells.
+const cloudTex = (() => {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 80;
+  const g = cv.getContext('2d');
+  if(!g) return null;
+  for(let j=0; j<16; j++){
+    const t = j / 15, x = 28 + 200*t, y = 54 - Math.sin(t * Math.PI)*15 + 6*Math.cos(13*t);
+    const r = 12 + 17*Math.sin(t*Math.PI) + 4*Math.cos(24*t);
+    const grad = g.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,'rgba(255,254,251,0.83)'); grad.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle = grad; g.fillRect(x-r, y-r, r*2, r*2);
+  }
+  return new THREE.CanvasTexture(cv);
+})();
+const cloudMat = new THREE.SpriteMaterial({ map:cloudTex, color:0xdde9f4, transparent:true, opacity:0.22, depthWrite:false });
 const cloudGroup = new THREE.Group();
 for(let i = 0; i < 6; i++){
-  const cluster = new THREE.Group();
-  for(let j = 0; j < 4; j++){
-    const puff = new THREE.Mesh(new THREE.SphereGeometry(5 + (j % 2) * 2, 8, 5), cloudMat);
-    puff.position.set(j * 5.2, (j % 2) * 2.1, (j - 1.5) * 1.8);
-    cluster.add(puff);
-  }
+  const cluster = new THREE.Sprite(cloudMat);
+  // A cloud is a camera-facing glow with no physical surface. In particular
+  // it must not intercept the camera-free clearance rays around a rider.
+  cluster.raycast = function(){};
+  cluster.scale.set(57+4*i, 13+(i%3)*2, 1);
   cluster.position.set(Math.cos(i * 1.73) * (150 + i * 13), 58 + (i % 3) * 9, Math.sin(i * 1.73) * (150 + i * 13));
   cloudGroup.add(cluster);
 }
@@ -2954,6 +3296,7 @@ function disposeGroup(g){
     if(c.geometry) c.geometry.dispose();
     if(c.material && c.material.map) c.material.map.dispose();
     if(c.isSprite && c.material) c.material.dispose();
+    if(c.isInstancedMesh && c.dispose) c.dispose();
     g.remove(c);
   }
 }
@@ -3518,6 +3861,118 @@ function placeFerrisWheel(ctr, rad){
   }
   ferrisWheel.position.set(ctr.x + dx / len * (rad + 200), 0, ctr.z + dz / len * (rad + 200));
 }
+/* @clab-infield-start */
+// Locate clear space inside the closed route. Test the segments in scaled
+// plan coordinates, so a long straight can never cut through the shore
+// between sample points. Preserve the whole station apron and wheel base.
+function coasterInfield(points, station, wheel){
+  if(!points || points.length < 3) return null;
+  let minX=Infinity, maxX=-Infinity, minZ=Infinity, maxZ=-Infinity;
+  for(const p of points){
+    if(!Number.isFinite(p.x) || !Number.isFinite(p.z)) return null;
+    minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x);
+    minZ=Math.min(minZ,p.z); maxZ=Math.max(maxZ,p.z);
+  }
+  if(Math.min(maxX-minX,maxZ-minZ)<24) return null;
+  let best = null;
+  const first = points[points.length-1];
+  for(let ix=2; ix<=6; ix++) for(let iz=2; iz<=6; iz++){
+    const x=minX+(maxX-minX)*ix/8, z=minZ+(maxZ-minZ)*iz/8;
+    let inside=false, prev=first;
+    for(const p of points){
+      if((p.z>z)!==(prev.z>z) && x < (prev.x-p.x)*(z-p.z)/(prev.z-p.z)+p.x) inside=!inside;
+      prev=p;
+    }
+    if(!inside) continue;
+    const space=Math.min(Math.hypot(x-station.x,z-station.z)-25, Math.hypot(x-wheel.x,z-wheel.z)-15);
+    if(space < 5) continue;
+    for(const aspect of [1,1.6,2.1,0.625,1/2.1]){
+      let minSq=Infinity, a=first;
+      for(const b of points){
+        const ax=(a.x-x)/aspect, az=a.z-z, dx=(b.x-a.x)/aspect, dz=b.z-a.z;
+        const t=Math.min(1,Math.max(0,-(ax*dx+az*dz)/(dx*dx+dz*dz || 1)));
+        minSq=Math.min(minSq, (ax+t*dx)**2+(az+t*dz)**2);
+        a=b;
+      }
+      const rz=Math.min(Math.sqrt(minSq)-7/Math.min(1,aspect), Math.min(space,39)/Math.max(1,aspect));
+      const rx=rz*aspect;
+      if(Math.min(rx,rz)>=5 && (!best || rx*rz>best.rx*best.rz)) best={x,z,rx,rz};
+    }
+  }
+  return best;
+}
+/* @clab-infield-end */
+// Shared unit shoreline, scaled when the design changes. The water is
+// purely visual and never participates in node picking or the simulation.
+const infield = new THREE.Group();
+parkGround.add(infield);
+const poolWater = new THREE.ShaderMaterial({
+  uniforms: {
+    time: sky.material.uniforms ? sky.material.uniforms.uTime : {value:0},
+    deep: {value:new THREE.Color(0x143854)}, edge:{value:new THREE.Color(0x368c95)},
+    glow: {value:new THREE.Color(0xffce80)}
+  },
+  vertexShader: [
+    'attribute float rim; varying float vRim; varying vec3 vPosition;',
+    'void main(){vec4 p=modelMatrix*vec4(position,1.0); vPosition=p.xyz;',
+    'vRim=rim; gl_Position=projectionMatrix*viewMatrix*p;}'
+  ].join('\n'),
+  fragmentShader: [
+    'varying vec3 vPosition; varying float vRim; uniform float time;',
+    'uniform vec3 deep, edge, glow;',
+    'void main(){',
+    '  vec3 view=normalize(cameraPosition-vPosition);',
+    '  float fresnel=pow(1.0-abs(view.y),3.0);',
+    '  vec2 p=vPosition.xz;',
+    '  float swell=sin(0.53*p.x+0.44*p.y+time*0.36)+0.57*sin(1.35*p.x-0.57*p.y-time*0.47);',
+    '  float wave=sin(swell*2.7+4.35*p.y+time*0.81)+sin(3.07*p.x-5.2*p.y-time*0.45);',
+    '  float glints=smoothstep(1.4,1.97,wave+0.14*swell);',
+    '  vec3 c=mix(deep,edge,0.1+0.77*smoothstep(0.04,1.0,vRim+0.015*swell));',
+    '  c=mix(c,glow,0.34*fresnel)+0.013*swell+0.009*wave;',
+    '  c+=glow*(0.12+0.32*fresnel)*glints;',
+    '  c+=0.085*smoothstep(0.95,1.0,vRim);',
+    '  gl_FragColor=vec4(c,1.0);',
+    '}'
+  ].join('\n'),
+  polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1
+});
+const promenadeMat = new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+{
+  const n=72, water=[0,0.055,0], rim=[0], shore=[], color=[], triangles=[], land=[];
+  const path=[0.82,0.856,0.88,0.95,0.97,1], colors=[0x987b5f,0xd0bc93,0x867056,0xd6c19f,0x847052,0x4e7738];
+  for(let i=0; i<n; i++){
+    const a=i*2*Math.PI/n, r=0.91+0.052*Math.sin(a*3)+0.037*Math.cos(a*5);
+    const x=r*Math.cos(a), z=r*Math.sin(a), next=(i+1)%n;
+    water.push(0.82*x,0.055,0.82*z); rim.push(1);
+    triangles.push(0,next+1,i+1);
+    for(let j=0; j<path.length; j++){
+      const c=new THREE.Color(colors[j]);
+      color.push(c.r,c.g,c.b);
+      shore.push(path[j]*x,[0.055,0.17,0.2,0.2,0.16,0][j],path[j]*z);
+      if(j>0){
+        const k=i*path.length+j, l=next*path.length+j;
+        land.push(k-1,l-1,k,k,l-1,l);
+      }
+    }
+  }
+  const pool = new THREE.BufferGeometry(), bank = new THREE.BufferGeometry();
+  pool.setAttribute('position',new THREE.Float32BufferAttribute(water,3));
+  pool.setAttribute('rim',new THREE.Float32BufferAttribute(rim,1)); pool.setIndex(triangles);
+  bank.setAttribute('position',new THREE.Float32BufferAttribute(shore,3));
+  bank.setAttribute('color',new THREE.Float32BufferAttribute(color,3));
+  bank.setIndex(land); bank.computeVertexNormals();
+  const pathMesh = new THREE.Mesh(bank,promenadeMat);
+  pathMesh.receiveShadow = true;
+  infield.add(new THREE.Mesh(pool,poolWater),pathMesh);
+}
+function showInfield(){
+  infield.visible = !!infield.userData.plot && visualTheme !== 'blueprint' && !isCoasterHighContrast();
+  const palette = visualTheme === 'neon' ? [0x170d46,0x14648a,0xff5ced]
+    : visualTheme === 'daylight' ? [0x136882,0x54bbbc,0xe7fbff] : [0x173657,0x357e8b,0xffca85];
+  poolWater.uniforms.deep.value.setHex(palette[0]); poolWater.uniforms.edge.value.setHex(palette[1]);
+  poolWater.uniforms.glow.value.setHex(palette[2]);
+  promenadeMat.color.setHex(visualTheme === 'neon' ? 0x635caa : 0xebe5d3);
+}
 /* ---------------- trees (deterministic scatter, avoids the track) ------- */
 const treeGroup = new THREE.Group();
 scene.add(treeGroup);
@@ -3531,31 +3986,78 @@ function rebuildTrees(){
   const ctr = box.getCenter(new THREE.Vector3());
   const rad = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * 0.5;
   placeFerrisWheel(ctr, rad);
+  const plot=coasterInfield(track.pos,station.position,ferrisWheel.position);
+  infield.userData.plot = plot;
+  if(plot){ infield.position.set(plot.x,0,plot.z); infield.scale.set(plot.rx,1,plot.rz); }
+  showInfield();
   const spots = [];
   for(let tries = 0; tries < 170 && spots.length < 46; tries++){
     const ang = rnd() * Math.PI * 2;
     const rr = rad * (0.5 + rnd() * 1.5) + 12;
     const x = ctr.x + Math.cos(ang) * rr, z = ctr.z + Math.sin(ang) * rr * 0.85;
     if(Math.hypot(x - ctr.x, z - ctr.z) > 300) continue;
-    let ok = Math.hypot(x - track.pos[0].x, z - track.pos[0].z) > 16 && !insideForecourt(x,z);
+    let ok = Math.hypot(x - track.pos[0].x, z - track.pos[0].z) > 16 && !insideForecourt(x,z)
+      && Math.hypot(x-ferrisWheel.position.x,z-ferrisWheel.position.z)>17
+      && (!plot || Math.hypot((x-plot.x)/plot.rx,(z-plot.z)/plot.rz)>1.28);
     for(let i = 0; ok && i < M; i += 12){
       if(Math.hypot(x - track.pos[i].x, z - track.pos[i].z) < 10) ok = false;
     }
     if(ok) spots.push({ x, z, th: 1.4 + rnd() * 2.2, ch: 3 + rnd() * 3.4, cr: 1.5 + rnd() * 1.7 });
   }
+  // Wooded belts sit beyond the course. Add them to the same instanced
+  // batches as the near trees, retaining one draw per canopy layer.
+  const belt = Math.hypot(box.max.x-box.min.x,box.max.z-box.min.z)*0.5 + 34;
+  for(let group=0; group<58; group++){
+    const a=group*2.4, r=belt+rnd()*135;
+    const cx=ctr.x+Math.cos(a)*r, cz=ctr.z+Math.sin(a)*r;
+    for(let j=0; j<6; j++){
+      const x=cx+20*rnd()-10, z=cz+20*rnd()-10;
+      if(Math.hypot(x-ferrisWheel.position.x,z-ferrisWheel.position.z)<19 || insideForecourt(x,z)) continue;
+      spots.push({ x, z, th:1.5+rnd()*1.8, ch:6+rnd()*8, cr:2.7+rnd()*2.9 });
+    }
+  }
+  if(plot){
+    for(let j=0; j<24; j++){
+      const a = j * 2.4, r = 1 + rnd()*0.07;
+      const x = plot.x + Math.cos(a)*plot.rx*r, z=plot.z+Math.sin(a)*plot.rz*r;
+      if(insideForecourt(x,z)) continue;
+      spots.push({ x, z, th:0.32+rnd()*0.3, ch:0.9+rnd()*1.3, cr:0.4+rnd()*0.66 });
+    }
+  }
   const n = spots.length;
   if(!n) return;
   const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.38, 1, 6), MAT.trunk, n);
-  const con1 = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), MAT.leaf, n);
-  const con2 = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), MAT.leaf, n);
-  const m4 = new THREE.Matrix4();
-  spots.forEach((p, i) => {
-    m4.makeScale(1, p.th, 1).setPosition(p.x, p.th / 2, p.z); trunk.setMatrixAt(i, m4);
-    m4.makeScale(p.cr, p.ch, p.cr).setPosition(p.x, p.th + p.ch * 0.42, p.z); con1.setMatrixAt(i, m4);
-    m4.makeScale(p.cr * 0.66, p.ch * 0.72, p.cr * 0.66).setPosition(p.x, p.th + p.ch * 0.88, p.z); con2.setMatrixAt(i, m4);
+  // Model the whole crown as a single object, including the underside,
+  // so the three tiers bend together in the wind.
+  const pineProfile = [[0,-0.5],[1,-0.43],[0.58,-0.15],[0.83,-0.19],
+    [0.39,0.1],[0.58,0.06],[0,0.5]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const pines = new THREE.InstancedMesh(new THREE.LatheGeometry(pineProfile,7), MAT.leaf,n);
+  const broadleaf = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),MAT.leaf,n);
+  const m4 = new THREE.Matrix4(), tint = new THREE.Color();
+  const tones = [0x7098a4,0x91afa2,0x90b98a,0xc0bf89,0x86ad9d,0x9acce0];
+  let evergreens=0, crowns=0;
+  spots.forEach((p,i)=>{
+    const stem = Math.min(1,p.cr*0.41);
+    m4.makeScale(stem,p.th,stem).setPosition(p.x,p.th/2,p.z);
+    trunk.setMatrixAt(i,m4);
+    if(i%5===1 || p.th<1){
+      const height = p.ch*0.52;
+      m4.makeScale(p.cr,height,p.cr*0.94).setPosition(p.x,p.th+height*0.68,p.z);
+      broadleaf.setMatrixAt(crowns,m4);
+      tint.setHex(i%3===2 ? 0xd9aa48 : 0xade96c);
+      if(i%7===1) tint.setRGB(3.48,0.49,0.35);
+      broadleaf.setColorAt(crowns++,tint);
+    }else{
+      m4.makeScale(p.cr,p.ch*1.42,p.cr).setPosition(p.x,p.th+p.ch*0.57,p.z);
+      pines.setMatrixAt(evergreens,m4);
+      tint.setHex(tones[Math.floor(rnd()*tones.length)]);
+      pines.setColorAt(evergreens++,tint);
+    }
   });
-  for(const im of [trunk, con1, con2]){
+  pines.count=evergreens; broadleaf.count=crowns;
+  for(const im of [trunk,pines,broadleaf]){
     im.instanceMatrix.needsUpdate = true;
+    if(im.instanceColor) im.instanceColor.needsUpdate = true;
     im.castShadow = true;
     treeGroup.add(im);
   }
@@ -3623,16 +4125,19 @@ function makeSectionSprite(label){
   const g = cv.getContext('2d');
   const accent = '#' + cfg.rail.toString(16).padStart(6, '0');
   const bg = visualTheme === 'daylight' ? 'rgba(20,42,36,0.9)' : visualTheme === 'blueprint' ? 'rgba(7,34,55,0.92)' : 'rgba(10,16,23,0.9)';
-  g.fillStyle = bg; g.fillRect(4, 4, 376, 88);
-  g.strokeStyle = accent; g.lineWidth = 4;
-  g.strokeRect(5, 5, 374, 86);
-  g.font = '600 34px Segoe UI, sans-serif';
+  g.beginPath();
+  if(g.roundRect) g.roundRect(5, 5, 374, 86, 22);
+  else g.rect(5, 5, 374, 86);
+  g.fillStyle = bg; g.fill();
+  g.strokeStyle = accent; g.lineWidth = 4; g.stroke();
+  g.fillStyle = accent; g.beginPath(); g.arc(39,48,11,0,Math.PI*2); g.fill();
+  g.font = '700 41px Segoe UI, sans-serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = accent;
-  g.fillText(label.toUpperCase(), 192, 50);
+  g.fillStyle = '#fff';
+  g.fillText(label, 210, 49, 296);
   const tex = new THREE.CanvasTexture(cv);
   tex.encoding = THREE.sRGBEncoding;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
   sp.scale.set(7.8, 1.95, 1);
   sp.center.set(0.5, 0);
   sp.renderOrder = 4;
@@ -3651,6 +4156,26 @@ function visibleSectionLabels(items, width, height){
 }
 /* @clab-label-layout-end */
 const sectionLabelPoint = new THREE.Vector3();
+const labelVertices = new THREE.BufferAttribute(new Float32Array(4 * 2 * 3), 3);
+labelVertices.setUsage(THREE.DynamicDrawUsage);
+const labelLeaders = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', labelVertices),
+  new THREE.LineBasicMaterial({ color:0xe3f4ff, transparent:true, opacity:0.84, depthTest:false, depthWrite:false, toneMapped:false }));
+labelLeaders.frustumCulled = false;
+labelLeaders.renderOrder = 3;
+labelLeaders.visible = false;
+scene.add(labelLeaders);
+const labelRoute = new Float32Array(2 * Math.ceil(M / 20));
+const labelProbe = new THREE.Vector3();
+function projectLabelRoute(w,h){
+  let end = 0;
+  for(let i=0; i<M; i+=20){
+    labelProbe.copy(track.pos[i]).project(camera);
+    if(labelProbe.z < -1 || labelProbe.z > 1) continue;
+    labelRoute[end++]=(labelProbe.x+1)*w/2;
+    labelRoute[end++]=(1-labelProbe.y)*h/2;
+  }
+  return end;
+}
 function updateTrackReadability(){
   const h = canvas.clientHeight, w = canvas.clientWidth;
   if(h < 1 || w < 1) return;
@@ -3660,17 +4185,50 @@ function updateTrackReadability(){
     mesh.material = isSpine ? (xrayMode ? (emphasized ? readableHeatMat : MAT.xray) : (emphasized ? readableSpineMat : MAT.spine))
       : xrayMode ? (emphasized ? readableDimMat : MAT.railDim) : (emphasized ? readableRailMat : MAT.rail);
   }
+  // Draw labels in screen space at their anchor's depth. Keep the leaders
+  // in a single dynamic buffer, outside sectionGroup's four readable labels.
+  labelLeaders.visible = sectionGroup.visible;
   if(!sectionGroup.visible) return;
   camera.updateMatrixWorld();
-  const positions = sectionGroup.children.map(sprite => {
-    const depth = -sectionLabelPoint.copy(sprite.position).applyMatrix4(camera.matrixWorldInverse).z;
-    const height = 28 * trackWorldPerPixel.value * Math.max(depth, 0.1);
-    sprite.scale.set(height * 4, height, 1);
-    sectionLabelPoint.copy(sprite.position).project(camera);
-    return { x: (sectionLabelPoint.x + 1) * w / 2, y: (1 - sectionLabelPoint.y) * h / 2, depth };
-  });
-  const visible = visibleSectionLabels(positions, w, h);
-  sectionGroup.children.forEach((sprite, i) => { sprite.visible = visible[i]; });
+  const accepted = [], samples = track ? projectLabelRoute(w,h) : 0;
+  const hint = __clabGet('clab-buildCoach'), hintShown = hint && !hint.hidden;
+  let count = 0;
+  for(const sprite of sectionGroup.children){
+    const anchor = sprite.userData.anchor;
+    const depth = -sectionLabelPoint.copy(anchor).applyMatrix4(camera.matrixWorldInverse).z;
+    const px = 28 * trackWorldPerPixel.value * Math.max(depth, 0.1);
+    sprite.scale.set(px * 4, px, 1);
+    const projected = sectionLabelPoint.copy(anchor).project(camera);
+    const x = (projected.x + 1) * w / 2, y = (1 - projected.y) * h / 2;
+    sprite.visible = false;
+    if(depth < 0.1 || x < 0 || x > w || y < 0 || y > h) continue;
+    const side = x < w / 2 ? -1 : 1;
+    const reach = Math.min(48, w * 0.065);
+    const options = [[side * reach, -26], [0, -32], [-side * reach, -28],
+      [side * reach, 56], [0, 60], [0, -60]];
+    let spot = null, overlap = Infinity;
+    for(const [dx, dy] of options){
+      const candidate = { x: Math.max(65, Math.min(w - 65, x + dx)), y: y + dy, depth };
+      if(candidate.y < 72 && candidate.x < 292 && hintShown) continue;
+      if(!visibleSectionLabels(accepted.concat(candidate), w, h)[accepted.length]) continue;
+      let covered = 0;
+      for(let i=0; i<samples; i+=2){
+        if(Math.abs(labelRoute[i]-candidate.x)<61 && Math.abs(labelRoute[i+1]-candidate.y+14)<21) covered++;
+      }
+      if(covered<overlap){ spot=candidate; overlap=covered; }
+      if(!covered) break;
+    }
+    if(!spot) continue;
+    accepted.push(spot);
+    sprite.visible = true;
+    sprite.position.set(2*spot.x/w-1, 1-2*spot.y/h, projected.z).unproject(camera);
+    labelVertices.setXYZ(count++, anchor.x, anchor.y, anchor.z);
+    const end = spot.y > y ? spot.y-28 : spot.y;
+    labelProbe.set(2*spot.x/w-1,1-2*end/h,projected.z).unproject(camera);
+    labelVertices.setXYZ(count++, labelProbe.x, labelProbe.y, labelProbe.z);
+  }
+  labelVertices.needsUpdate = true;
+  labelLeaders.geometry.setDrawRange(0, count);
 }
 function renderSectionLabels(){
   disposeGroup(sectionGroup);
@@ -3724,7 +4282,8 @@ function renderSectionLabels(){
     }
     sectionLandmarks.push({ arc, parts: landmarkMeshes });
     const sp = makeSectionSprite(label);
-    sp.position.copy(track.pos[idx]).add(new THREE.Vector3(0, 4.8, 0));
+    sp.userData.anchor = track.pos[idx].clone().add(new THREE.Vector3(0, 1.35, 0));
+    sp.position.copy(sp.userData.anchor);
     sectionGroup.add(sp);
   }
 }
@@ -7284,6 +7843,45 @@ function fittedOrbitRadius(bounds, theta, phi, aspect, paddingY = 0.8, minimumRa
 }
 /* @clab-camera-fit-end */
 let orbitFrameBounds = null, orbitAutoFit = true, orbitFitRadius = 175, orbitFramePaddingY = 0.8;
+// Fit the swept track and its supports directly. A sphere around each sample leaves room for the rails, train and
+// editable handles. No allocations on a frame, and no work for a still view.
+const lastCoasterFit = {};
+function trackFitRadius(){
+  if (!track || !track.pos || !track.pos.length) {
+    return fittedOrbitRadius(orbitFrameBounds, orbit.theta, orbit.phi, camera.aspect, orbitFramePaddingY);
+  }
+  const { theta, phi, target } = orbit, aspect = camera.aspect;
+  const last = lastCoasterFit;
+  if (last.bounds === orbitFrameBounds && last.theta === theta && last.phi === phi &&
+      last.aspect === aspect && last.pad === orbitFramePaddingY && last.x === target.x &&
+      last.y === target.y && last.z === target.z) return last.radius;
+  const ct = Math.cos(theta), st = Math.sin(theta), cp = Math.cos(phi), sp = Math.sin(phi);
+  const tangent = Math.tan(55 * Math.PI / 360);
+  const tx = tangent * Math.max(0.01, aspect) * 0.85, ty = tangent * orbitFramePaddingY;
+  const insetX = 3.1 * Math.hypot(1, 1 / tx), insetY = 3.1 * Math.hypot(1, 1 / ty);
+  // Perspective foreshortening brings the station toward the near edge.
+  // Balance opposite projected limits along the camera's horizontal axis.
+  const midX = (orbitFrameBounds.min.x + orbitFrameBounds.max.x) * 0.5;
+  const midZ = (orbitFrameBounds.min.z + orbitFrameBounds.max.z) * 0.5;
+  let radius = 15, positive = -Infinity, negative = -Infinity;
+  for (let i = 0; i < M; i++) {
+    const p = track.pos[i], x = p.x - midX, y = p.y - target.y, z = p.z - midZ;
+    const along = st * x + ct * z, right = ct * x - st * z;
+    const up = cp * y - sp * along, depth = cp * along + sp * y;
+    const baseUp = -cp * target.y - sp * along, baseDepth = cp * along - sp * target.y;
+    const reach = Math.max(depth,baseDepth) + (i===0 ? 2*insetX : insetX);
+    positive = Math.max(positive, reach + right / tx);
+    negative = Math.max(negative, reach - right / tx);
+    radius = Math.max(radius, depth + Math.abs(up) / ty + insetY, baseDepth + Math.abs(baseUp) / ty + insetY);
+  }
+  radius = Math.max(radius, 0.5 * (positive + negative));
+  const shiftX = 0.5 * (positive - negative) * tx;
+  target.x = midX + ct * shiftX;
+  target.z = midZ - st * shiftX;
+  last.bounds = orbitFrameBounds; last.theta = theta; last.phi = phi; last.aspect = aspect;
+  last.pad = orbitFramePaddingY; last.x = target.x; last.y = target.y; last.z = target.z; last.radius = radius;
+  return radius;
+}
 let stationShot = null, stationShotAutoFit = false;
 const stationViews = __clabGet('clab-stationViews');
 const stationShotHints = { overview: 'See the station and approach together.', platform: 'Find your numbered bay and inspect the boarding gates.', forecourt: 'Explore the benches, planting, and paved approach.' };
@@ -7328,12 +7926,14 @@ function updateViewClearance(){
   const h = canvas.clientHeight;
   if(h <= 0) return;
   const hud = __clabGet('clab-hud');
-  const bottom = !sceneFocus && hud && hud.offsetHeight ? hud.offsetHeight + 24 : 0;
-  rootEl.style.setProperty('--clab-view-bottom', (bottom ? bottom + 8 : 12) + 'px');
-  const viewTools = __clabGet('clab-viewTools');
-  const controlsHeight = viewTools && viewTools.offsetHeight || 44;
-  const top = stationViews && !stationViews.hidden ? stationViews.offsetHeight + 24 : 64;
-  orbitFramePaddingY = Math.max(0.25, 1 - 2 * Math.min(h * 0.35, Math.max(top, bottom + controlsHeight + 12)) / h);
+  const dock = __clabGet('clab-viewTools');
+  const bottom = (hud && !sceneFocus ? hud.offsetHeight : 0) +
+    (dock && dock.offsetTop > canvas.offsetTop ? dock.offsetHeight : 0);
+  rootEl.style.setProperty('--clab-view-bottom', (bottom + 8) + 'px');
+  // Camera buttons and meters occupy separate grid rows. Only the station
+  // inspector and in-scene captions can overlap the rendered track.
+  const top = stationViews && !stationViews.hidden ? stationViews.offsetHeight + 12 : Math.min(48, h * 0.12);
+  orbitFramePaddingY = Math.max(0.3, Math.min(0.86, 1 - 2 * top / h));
 }
 function stationVisualBounds(){
   station.updateWorldMatrix(true, true);
@@ -7390,7 +7990,7 @@ function fitCoasterView(view = 'overview', announce = true){
 }
 function applyOrbit(){
   if(orbitAutoFit && orbitFrameBounds){
-    orbitFitRadius = fittedOrbitRadius(orbitFrameBounds, orbit.theta, orbit.phi, camera.aspect, orbitFramePaddingY);
+    orbitFitRadius = trackFitRadius();
     orbit.radius = orbitFitRadius;
   }
   const far = Math.max(2600, orbit.radius + 1200);
@@ -7416,6 +8016,7 @@ function updateOrbitTarget(){
   updateSceneLightFrame();
   atmosphereGroup.position.set(orbit.target.x, 0, orbit.target.z);
   ridgeGroup.position.set(-orbit.target.x, 0, -orbit.target.z);
+  parkGround.position.copy(ridgeGroup.position);
 }
 
 const raycaster = new THREE.Raycaster();
@@ -9052,7 +9653,7 @@ function applyVisualTheme(name, announce = true){
   u.zenColor.value.setHex(cfg.zen); u.midColor.value.setHex(cfg.mid); u.horizonColor.value.setHex(cfg.horizon);
   u.sunGlow.value.setHex(cfg.sunGlow); u.starStrength.value = cfg.stars;
   ground.material.color.setHex(cfg.ground);
-  MAT.leaf.color.setHex(name === 'daylight' ? 0x16380c : name === 'neon' ? 0x102a31 : 0x122a13);
+  MAT.leaf.color.setHex(name === 'daylight' ? 0x45742e : name === 'neon' ? 0x164244 : 0x255432);
   MAT.trunk.color.setHex(name === 'daylight' ? 0x68513b : 0x3d3026);
   const ridgePalette = name === 'daylight' ? [0x688980, 0x849f9b, 0x9eb6b6]
     : name === 'neon' ? [0x292345, 0x292846, 0x242b45]
@@ -9067,6 +9668,7 @@ function applyVisualTheme(name, announce = true){
   ground.material.needsUpdate = true;
   terrainGrid.visible = !fxLite && name === 'blueprint';
   treeGroup.visible = !fxLite && name !== 'blueprint';
+  showInfield();
   MAT.rail.color.setHex(cfg.rail); MAT.rail.emissive.setHex(cfg.railGlow);
   readableRailMat.color.setHex(cfg.rail);
   readableDimMat.color.setHex(name === 'daylight' ? 0x334352 : 0x61758a);
@@ -9129,6 +9731,8 @@ function applyVisualTheme(name, announce = true){
   atmosphereMat.opacity = name === 'daylight' ? 0.36 : 0.62;
   atmosphereMat.wireframe = name === 'blueprint'; atmosphereMat.needsUpdate = true;
   ferrisMat.color.setHex(cfg.rail); ferrisCabinMat.color.setHex(name === 'neon' ? 0xff62c7 : 0x59c98d);
+  wheelSteel.color.setHex(name === 'blueprint' ? 0x569ac3 : name === 'neon' ? 0x175997 : 0x648595);
+  wheelGlazing.emissive.setHex(name === 'neon' ? 0x731b59 : name === 'dusk' ? 0x573114 : 0x072334);
   cloudMat.color.setHex(name === 'daylight' ? 0xf3f8fb : name === 'neon' ? 0x7869b8 : 0xdde9f4);
   cloudMat.opacity = name === 'daylight' ? 0.3 : 0.18; birdMat.color.setHex(name === 'blueprint' ? 0x8bd7ff : 0xb9cedd);
   for(const flag of stationFlags){ flag.material.color.setHex(cfg.rail); flag.material.emissive.setHex(cfg.railGlow); }
@@ -11426,6 +12030,7 @@ function updateParkAtmosphere(dt){
   if(fxLite || reducedMotion()) return;
   const step = Math.min(dt, 0.05);
   ferrisRotor.rotation.z += step * 0.035;
+  suspendWheelCars();
   cloudGroup.rotation.y += step * 0.0025;
   birdFlock.rotation.y += step * 0.018;
   const now = performance.now() * 0.002;
@@ -11490,6 +12095,7 @@ function placeCamera(){
 
 function resize(){
   const w = canvas.clientWidth, h = canvas.clientHeight;
+  if(w < 1 || h < 1) return;
   if(canvas.width !== Math.floor(w * renderer.getPixelRatio()) ||
      canvas.height !== Math.floor(h * renderer.getPixelRatio())){
     renderer.setSize(w, h, false);
@@ -11557,12 +12163,37 @@ function placeXrRig(){
 
 let lastT = performance.now();
 let fpsAcc = 0, fpsN = 0, fpsSuggested = false;
+// A stationary reduced-motion overview does not need a new shadow pass or
+// a complete render every animation frame. Keep the ride clock independent
+// and invalidate on input, resize, camera moves, model changes and replay.
+let stillFrame = null, lastStillDraw = 0;
+function wakeCoasterView(){ stillFrame = null; }
+for(const type of ['click','keydown','input','change','wheel','pointerdown','pointerup','focusin'])
+  __clabListen(rootEl, type, wakeCoasterView);
+function sameStillView(now){
+  if(sim.running || sim.wantPhoto || xrOn || camMode !== 'orbit' || !reducedMotion() ||
+      telemetryReplay.playing || dragging || orbiting || Math.abs(camera.fov - 55) > 0.05){
+    stillFrame = null; return false;
+  }
+  const before = stillFrame, w = canvas.clientWidth, h = canvas.clientHeight;
+  if(before && now-lastStillDraw < 2200 && before.w === w && before.h === h &&
+     before.highContrast === isCoasterHighContrast() && before.track === track && before.theme === visualTheme && before.s === sim.S &&
+     before.slot === telemetryReplay.index && before.focus === sceneFocus && before.lite === fxLite &&
+     before.selected === selIdx && before.theta === orbit.theta && before.phi === orbit.phi &&
+     before.radius === orbit.radius && before.target.equals(orbit.target)) return true;
+  stillFrame = {w, h, track, highContrast:isCoasterHighContrast(), theme:visualTheme, s:sim.S, slot:telemetryReplay.index,
+    focus:sceneFocus, lite:fxLite, selected:selIdx, theta:orbit.theta, phi:orbit.phi,
+    radius:orbit.radius, target:orbit.target.clone()};
+  lastStillDraw = now;
+  return false;
+}
 function animate(){
   if(!rootEl.isConnected){ __clabDestroy(); return; }
   const now = performance.now();
   updateTelemetryReplay(now);
   const dt = (now - lastT) / 1000;
   lastT = now;
+  if(sameStillView(now)) return;
   /* gentle nudge toward FX Lite on struggling machines (once per session) */
   if(!fpsSuggested && !fxLite && !xrOn && dt > 0 && dt < 1){
     fpsAcc += dt; fpsN++;
@@ -12124,7 +12755,7 @@ return { destroy: __clabDestroy };
         el.addEventListener('pointerdown', function () { try { el.focus({ preventScroll: true }); } catch (e) {} });
         var restart = refCb._restart;
         // The engine tore itself down after a lost context: say so, offer a way back.
-        el.addEventListener('clab-gl-lost', function () {
+        el.addEventListener('clab-gl-lost', function (event) {
           el.innerHTML = '';
           var panel = document.createElement('div');
           panel.setAttribute('role', 'alert');
@@ -12141,7 +12772,9 @@ return { destroy: __clabDestroy };
           btn.style.cssText = 'min-height:44px;padding:0 18px;border:0;border-radius:8px;background:#f2a63c;color:#0f151c;font-size:14px;font-weight:700;cursor:pointer';
           btn.textContent = __alloT('stem.coasterlab.webgl_lost_restart', 'Restart 3D view');
           btn.addEventListener('click', function () { if (typeof restart === 'function') restart(); });
-          panel.appendChild(title); panel.appendChild(body); panel.appendChild(btn);
+          panel.appendChild(title); panel.appendChild(body);
+          clabMountSketch(panel, event.detail && event.detail.sketch, __alloT);
+          panel.appendChild(btn);
           // The dead engine's shortcut listeners are still on el: keep keys from them.
           panel.addEventListener('keydown', function (e) { e.stopPropagation(); });
           el.addEventListener('keydown', function (e) { if (e.target === el) e.stopImmediatePropagation(); }, true);
@@ -12153,21 +12786,31 @@ return { destroy: __clabDestroy };
         note.style.cssText = 'padding:28px;text-align:center;color:#cbd5e1;font-family:Segoe UI,system-ui,sans-serif;font-size:14px';
         note.textContent = '🎢 Building the midway…';
         el.appendChild(note);
-        function showBootError(msg) {
+        function showBootError(msg, sketch) {
           el.innerHTML = '';
           var errBox = document.createElement('div');
           errBox.setAttribute('role', 'alert');
           errBox.style.cssText = 'padding:28px;text-align:center;color:#f8fafc;font-family:Segoe UI,system-ui,sans-serif;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:12px';
           var errP = document.createElement('p');
           errP.style.margin = '0';
-          errP.textContent = msg;
+          errP.textContent = sketch ? __alloT('stem.coasterlab.sketch_unavailable', '3D could not start. You can inspect the track here and retry when graphics are available.') : msg;
           var retryBtn = document.createElement('button');
           retryBtn.type = 'button';
           retryBtn.textContent = __alloT('common.retry', 'Try again');
           retryBtn.style.cssText = 'min-height:44px;padding:0 18px;border:0;border-radius:8px;background:#f2a63c;color:#0f151c;font-size:14px;font-weight:700;cursor:pointer';
           retryBtn.addEventListener('click', function () { startCoasterBoot(); });
           errBox.appendChild(errP);
+          clabMountSketch(errBox, sketch, __alloT);
           errBox.appendChild(retryBtn);
+          if (sketch) {
+            var diagnostic = document.createElement('details');
+            var summary = document.createElement('summary');
+            summary.textContent = __alloT('stem.coasterlab.sketch_details', 'Error details');
+            summary.style.cssText = 'cursor:pointer;min-height:44px;padding:12px;text-decoration:underline';
+            diagnostic.appendChild(summary);
+            diagnostic.appendChild(document.createTextNode(msg));
+            errBox.appendChild(diagnostic);
+          }
           el.appendChild(errBox);
         }
         function startCoasterBoot() {
@@ -12187,7 +12830,7 @@ return { destroy: __clabDestroy };
             } catch (err) {
               try { if (typeof el._clabCleanup === 'function') el._clabCleanup(); } catch (_cleanupErr) {}
               el._clabCleanup = null;
-              showBootError('Coaster Lab could not start here: ' + ((err && err.message) || err));
+              showBootError('Coaster Lab could not start here: ' + ((err && err.message) || err), err && err.trackSketch);
             }
           });
         }
@@ -12197,6 +12840,8 @@ return { destroy: __clabDestroy };
       function triggerClabControl(action) {
         var root = refCb._el;
         if (!root || !root.querySelector) return;
+        var retry = root.querySelector('.clab-track-sketch + button');
+        if (retry) { retry.focus(); return; }
         if (action === 'speed' || action === 'vertical') {
           var sel = root.querySelector('#clab-trackViz');
           if (sel) { sel.value = action; sel.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -12230,51 +12875,7 @@ return { destroy: __clabDestroy };
                 )
               ),
               h('div', { style: { flex: 1, minWidth: 0 } },
-                h('span', { className: 'clab-subject-badge' }, __alloT('stem.coasterlab.subject_badge', 'Kinematics · Energy Conservation · G-Force Lab')),
-                h('h2', { className: 'clab-hero-title' }, __alloT('stem.coasterlab.hero_title', 'Coaster Physics & Track Engineering Lab')),
-                h('p', { className: 'clab-hero-sub' }, __alloT('stem.coasterlab.hero_sub', 'Shape 3D track curves, inspect speed and g-force heatmaps, predict energy conversions, and certify your coaster safely.'))
-              )
-            ),
-            h('div', { className: 'clab-energy-schematic' },
-              h('svg', {
-                viewBox: '0 0 580 56',
-                style: { width: '100%', height: 'auto', maxHeight: 50, display: 'block' },
-                role: 'img',
-                'aria-label': __alloT('stem.coasterlab.schematic_aria', 'Roller coaster energy conservation cycle from lift hill potential energy through drop kinetic energy, banked g-forces, and thermal braking')
-              },
-                h('line', { x1: 126, y1: 28, x2: 156, y2: 28, stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '4 3' }),
-                h('line', { x1: 272, y1: 28, x2: 302, y2: 28, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '4 3' }),
-                h('line', { x1: 418, y1: 28, x2: 448, y2: 28, stroke: '#fb923c', strokeWidth: 2, strokeDasharray: '4 3' }),
-                [
-                  { x: 10, w: 116, k: '1. LIFT (PE)', v: __alloT('stem.coasterlab.stage_pe', 'm·g·h Height'), idx: 0, stroke: '#c084fc' },
-                  { x: 156, w: 116, k: '2. DROP (KE)', v: __alloT('stem.coasterlab.stage_ke', '½·m·v² Speed'), idx: 1, stroke: '#38bdf8' },
-                  { x: 302, w: 116, k: '3. CURVES (g)', v: __alloT('stem.coasterlab.stage_g', 'v²/r Bank & G'), idx: 2, stroke: '#fbbf24' },
-                  { x: 448, w: 122, k: '4. BRAKES (Q)', v: __alloT('stem.coasterlab.stage_heat', 'Thermal Stop'), idx: 3, stroke: '#fb923c' }
-                ].map(function (stNode) {
-                  var on = _activePhysicsStage === stNode.idx;
-                  return h('g', { key: stNode.k },
-                    h('rect', {
-                      x: stNode.x, y: 6, width: stNode.w, height: 44, rx: 9,
-                      fill: on ? 'rgba(245,158,11,0.24)' : 'rgba(13,21,32,0.88)',
-                      stroke: on ? '#fde68a' : stNode.stroke,
-                      strokeWidth: on ? 2 : 1.2
-                    }),
-                    h('text', { x: stNode.x + stNode.w / 2, y: 23, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, stNode.k),
-                    h('text', { x: stNode.x + stNode.w / 2, y: 40, textAnchor: 'middle', fill: '#f8fafc', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, stNode.v)
-                  );
-                })
-              )
-            )
-          ),
-          h('div', { className: 'clab-hero-bar' },
-            !isClabLocked && h('details', { 'data-coasterlab-quick-views': 'true', className: 'clab-starter-bar' },
-              h('summary', { className: 'clab-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.coasterlab.quick_views_label', 'Quick Views:') + ' (5)'),
-              h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5', role: 'group', 'aria-label': __alloT('stem.coasterlab.quick_views_aria', 'Quick physics inspection overlays') },
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('speed'); } }, __alloT('stem.coasterlab.quick_speed', 'Speed Heatmap')),
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vertical'); } }, __alloT('stem.coasterlab.quick_vg', 'Vertical G Heatmap')),
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vectors'); } }, __alloT('stem.coasterlab.quick_vectors', 'Toggle Physics Vectors')),
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('blueprint'); } }, __alloT('stem.coasterlab.quick_blueprint', 'Blueprint Mode')),
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('fit'); } }, __alloT('stem.coasterlab.quick_fit', 'Fit Track View'))
+                h('h2', { className: 'clab-hero-title' }, __alloT('stem.coasterlab.hero_title', 'Coaster Physics & Track Engineering Lab'))
               )
             ),
             h('div', { className: 'clab-telemetry-strip', role: 'group', 'aria-label': __alloT('stem.coasterlab.telemetry_aria', 'Coaster engineering progress telemetry') },
@@ -12283,11 +12884,58 @@ return { destroy: __clabDestroy };
               h('span', { className: 'clab-telemetry-pill' }, _clabMs.certified ? __alloT('stem.coasterlab.pill_cert_pass', 'Inspection: Certified') : __alloT('stem.coasterlab.pill_cert_pending', 'Inspection: In Progress')),
               h('span', { className: 'clab-telemetry-pill' }, __alloT('stem.coasterlab.pill_grade', 'Level:') + ' ' + _gradeBadge)
             )
+          ),
+          h('details', { className: 'clab-physics-guide' },
+            h('summary', null, isClabLocked ? __alloT('stem.coasterlab.physics_guide', 'Physics guide') : __alloT('stem.coasterlab.views_guide', 'Quick views & guide')),
+            h('div', { className: 'clab-hero-bar' },
+              h('div', { className: 'clab-lesson' },
+                h('span', { className: 'clab-subject-badge' }, __alloT('stem.coasterlab.subject_badge', 'Kinematics · Energy Conservation · G-Force Lab')),
+                h('p', { className: 'clab-hero-sub' }, __alloT('stem.coasterlab.hero_sub', 'Shape 3D track curves, inspect speed and g-force heatmaps, predict energy conversions, and certify your coaster safely.'))
+              ),
+              h('div', { className: 'clab-energy-schematic' },
+                h('svg', {
+                  viewBox: '0 0 580 56',
+                  style: { width: '100%', height: 'auto', maxHeight: 50, display: 'block' },
+                  role: 'img',
+                  'aria-label': __alloT('stem.coasterlab.schematic_aria', 'Roller coaster energy conservation cycle from lift hill potential energy through drop kinetic energy, banked g-forces, and thermal braking')
+                },
+                  h('line', { x1: 126, y1: 28, x2: 156, y2: 28, stroke: '#fbbf24', strokeWidth: 2, strokeDasharray: '4 3' }),
+                  h('line', { x1: 272, y1: 28, x2: 302, y2: 28, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '4 3' }),
+                  h('line', { x1: 418, y1: 28, x2: 448, y2: 28, stroke: '#fb923c', strokeWidth: 2, strokeDasharray: '4 3' }),
+                  [
+                    { x: 10, w: 116, k: '1. LIFT (PE)', v: __alloT('stem.coasterlab.stage_pe', 'm·g·h Height'), idx: 0, stroke: '#c084fc' },
+                    { x: 156, w: 116, k: '2. DROP (KE)', v: __alloT('stem.coasterlab.stage_ke', '½·m·v² Speed'), idx: 1, stroke: '#38bdf8' },
+                    { x: 302, w: 116, k: '3. CURVES (g)', v: __alloT('stem.coasterlab.stage_g', 'v²/r Bank & G'), idx: 2, stroke: '#fbbf24' },
+                    { x: 448, w: 122, k: '4. BRAKES (Q)', v: __alloT('stem.coasterlab.stage_heat', 'Thermal Stop'), idx: 3, stroke: '#fb923c' }
+                  ].map(function (stNode) {
+                    var on = _activePhysicsStage === stNode.idx;
+                    return h('g', { key: stNode.k },
+                      h('rect', {
+                        x: stNode.x, y: 6, width: stNode.w, height: 44, rx: 9,
+                        fill: on ? 'rgba(245,158,11,0.24)' : 'rgba(13,21,32,0.88)',
+                        stroke: on ? '#fde68a' : stNode.stroke,
+                        strokeWidth: on ? 2 : 1.2
+                      }),
+                      h('text', { x: stNode.x + stNode.w / 2, y: 23, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, stNode.k),
+                      h('text', { x: stNode.x + stNode.w / 2, y: 40, textAnchor: 'middle', fill: '#f8fafc', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, stNode.v)
+                    );
+                  })
+                )
+              ),
+              !isClabLocked && h('div', { className: 'clab-starter-bar', role: 'group', 'aria-label': __alloT('stem.coasterlab.quick_views_aria', 'Quick physics inspection overlays') },
+                h('span', { className: 'clab-starter-label' }, __alloT('stem.coasterlab.quick_views_label', 'Quick Views:')),
+                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('speed'); } }, __alloT('stem.coasterlab.quick_speed', 'Speed Heatmap')),
+                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vertical'); } }, __alloT('stem.coasterlab.quick_vg', 'Vertical G Heatmap')),
+                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vectors'); } }, __alloT('stem.coasterlab.quick_vectors', 'Toggle Physics Vectors')),
+                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('blueprint'); } }, __alloT('stem.coasterlab.quick_blueprint', 'Blueprint Mode')),
+                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('fit'); } }, __alloT('stem.coasterlab.quick_fit', 'Fit Track View'))
+              )
+            )
           )
         ),
         h('div', {
           className: 'clab-root',
-          style: { position: 'relative', height: 'min(76vh, 720px)', minHeight: 540, borderRadius: 12, overflow: 'hidden', border: '1px solid #334155', background: '#0f151c' }
+          style: { position: 'relative', height: 'clamp(625px, calc(100svh - 100px), 1020px)', minHeight: 540, borderRadius: 12, overflow: 'hidden', border: '1px solid #334155', background: '#0f151c' }
         },
           h(ClabStage, { React: React, refCb: refCb })
         )

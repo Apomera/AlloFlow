@@ -174,6 +174,8 @@
     // integrity sweep the main path runs (~17270/17290) over THIS run's output, instead of carrying the
     // prior run's fidelity state onto the panel/amber-asterisk. Pure functions, no state binding.
     computeStructuralFidelityNotes: _computeStructuralFidelityNotes,
+    captureSourceRelationships: (text, range, digest) => _alloSourceRelationships.capture(
+      typeof window !== 'undefined' && deps.publishSourceTelemetry !== false ? window : null, text, range, digest),
     calmBudgetMs: _alloCalmBudgetMs, // H15 (2026-07-26): throttle waits clamped to the batch per-file wall
     numericFidelityLosses: _numericFidelityLosses,
     numericValueEvidence: _alloValueEvidence,

@@ -303,7 +303,7 @@ describe('no quest is granted for free', () => {
     expect(m, 'not found: ' + label).toBeTruthy();
     return parseFloat(m[1]);
   };
-  const rodDefault = num(/typeof d\.rods === 'number' \? d\.rods : (\d+)/, 'rod default');
+  const rodDefault = num(/var rods = savedRange\(d\.rods, 0, 100, (\d+)\)/, 'rod default');
   const kIntercept = num(/var kEff = ([\d.]+) - [\d.]+ \* rods/, 'k intercept');
   const kSlope = num(/var kEff = [\d.]+ - ([\d.]+) \* rods/, 'k slope');
   const kAt = (rods) => kIntercept - kSlope * rods;

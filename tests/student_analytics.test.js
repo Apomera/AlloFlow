@@ -286,6 +286,35 @@ describe('calculateAimline — RTI decision-rule thresholds (P2-4)', () => {
   });
 });
 
+describe('class quiz averages and learner reports', () => {
+  it('includes genuine zeroes but not participation-only snapshots', () => {
+    const summary = (quizAverage, quizCount, quizzesAnswered) => SAI.fileQuizStats({
+      studentProgressSummary: { academic: { quizAverage, quizCount, quizzesAnswered } }
+    });
+    const full = summary(100, 1, 1), zero = summary(0, 1, 1), poll = summary(0, 0, 1);
+    const scores = SAI.quizScores([full, zero, poll, { quizCount: 1, quizAvg: null }, summary(0, 3)]);
+    expect(scores).toEqual([100, 0]);
+    expect(scores.reduce((a, b) => a + b) / scores.length).toBe(50);
+    expect(SAI.fileQuizStats({ responses: { q: { score: 0 } } })).toEqual({ quizAvg: 0, quizCount: 1 });
+  });
+
+  it('summarizes raw quiz submissions without accepting a stale grade or counting other activities', () => {
+    loadAlloModule('quiz_live_aggregators.js');
+    const quiz = { type: 'quiz', id: 'q', data: { questions: [{ options: ['A', 'B'], correctAnswer: 'B' }] } };
+    const answers = { q: { score: 0, assessmentSubmitted: { items: [{ answered: true, answer: { optionIdx: 1 } }] } },
+      notes: { score: 10 } };
+    expect(SAI.fileQuizStats({ content: [quiz, { type: 'note-taking', id: 'notes' }], answers })).toEqual({ quizAvg: 100, quizCount: 1 });
+    expect(SAI.fileQuizStats({ history: [{ ...quiz, data: { ...quiz.data, answerKeysWithheld: true } }], responses: answers }).quizCount).toBe(0);
+  });
+
+  it('derives report sessions from the active learner log, preserving a measured zero', () => {
+    const rows = SAI.learnerSnapshots([null, { timestamp: '2026-11-30T10:15:00Z', quizAverage: 0, quizCount: 1, resourcesCreated: 4 }]);
+    expect(rows).toMatchObject([{ date: '2026-11-30', quizAvg: 0, quizCount: 1, totalActivities: 4 }]);
+    expect(SAI.quizScores(rows)).toEqual([0]);
+    expect(SAI.learnerSnapshots(undefined)).toEqual([]);
+  });
+});
+
 // 2026-12-10: quizAvg defaults to 0, so "no quiz taken" used to read as a 0% score.
 describe('no quiz is not a 0% quiz', () => {
   const tier = (stats) => SAI.classifyRTITier(stats, T);

@@ -142,14 +142,18 @@
     try {
       if (typeof window === 'undefined') return false;
       return window.__alloStudentView === true
+        || window.__alloStudentMode === true
+        || window.__alloSharedDevice === true
         || window.__alloLearnerRoleActive === true
         || Boolean(window.__alloQrStudentMode)
-        || window.__alloIndependentMode === true;
+        || window.__alloIndependentMode === true
+        || !!window.__alloShouldSuppressLearnerDeviceStorage?.()
+        || !!window.__alloDeviceVault?.isSharedDevice?.();
     } catch (_) { return false; }
   }
   function _havenStorage() {
     try {
-      if (_havenIsSharedStudentDevice() && typeof sessionStorage !== 'undefined' && sessionStorage) return sessionStorage;
+      if (_havenIsSharedStudentDevice()) return typeof sessionStorage !== 'undefined' ? sessionStorage : null;
       if (typeof localStorage !== 'undefined' && localStorage) return localStorage;
     } catch (_) {}
     return null;
@@ -832,6 +836,9 @@
   }
   function readStudentProgressSummary() {
     try {
+      // The host explicitly sets null when the next project has no summary.
+      // Its decision also applies when a previous storage entry could not be cleared.
+      if (window.__alloflowStudentProgressSummary === null) return null;
       if (window.__alloflowStudentProgressSummary && typeof window.__alloflowStudentProgressSummary === 'object') {
         return window.__alloflowStudentProgressSummary;
       }
@@ -11844,7 +11851,7 @@
       if (!Array.isArray(merged.visits))         merged.visits         = [];
       if (!merged.achievements || typeof merged.achievements !== 'object') merged.achievements = {};
       var restoredProgressSummary = readStudentProgressSummary();
-      if (restoredProgressSummary) {
+      if (restoredProgressSummary || window.__alloflowStudentProgressSummary === null || _havenIsSharedStudentDevice()) {
         merged.studentProgressSummary = restoredProgressSummary;
       } else if (!merged.studentProgressSummary || typeof merged.studentProgressSummary !== 'object') {
         merged.studentProgressSummary = null;
@@ -12009,9 +12016,9 @@
     };
 
     useEffect(function() {
-      function applyRestoredProgressSummary() {
+      function applyRestoredProgressSummary(event) {
         var summary = readStudentProgressSummary();
-        if (!summary) return;
+        if (!event && !summary && window.__alloflowStudentProgressSummary !== null) return;
         setStateField('studentProgressSummary', summary);
       }
       applyRestoredProgressSummary();
@@ -15539,6 +15546,8 @@
     var printPreviewingTuple = useState(false);
     var printPreviewing = printPreviewingTuple[0];
     var setPrintPreviewing = printPreviewingTuple[1];
+    var printPreviewRef = useRef(null);
+    var printActionRef = useRef(null);
 
     // Lock body scroll while the preview overlay is open so the
     // background app doesn't scroll behind the preview when the user
@@ -15546,6 +15555,10 @@
     // on close.
     useEffect(function() {
       if (!printPreviewing || typeof document === 'undefined') return;
+      if (!props.isOpen) { setPrintPreviewing(false); return; }
+      // Focus only when entering the preview. A clock tick or a progress
+      // update must not move focus off Print or Close.
+      if (printPreviewRef.current) printPreviewRef.current.focus({ preventScroll: true });
       // Ref-counted shared body scroll lock — see window.__alloScrollLockState.
       var scrollLock = window.__alloScrollLockState || (window.__alloScrollLockState = { count: 0, prev: '' });
       if (++scrollLock.count === 1) { scrollLock.prev = document.body.style.overflow; document.body.style.overflow = 'hidden'; }
@@ -15553,7 +15566,7 @@
         scrollLock.count = Math.max(0, scrollLock.count - 1);
         if (scrollLock.count === 0) document.body.style.overflow = scrollLock.prev;
       };
-    }, [printPreviewing]);
+    }, [printPreviewing, props.isOpen]);
     useEffect(function() {
       if (!window.AlloFlowVoice || typeof window.AlloFlowVoice.subscribeToVoiceProgress !== 'function') return;
       var unsubscribe = window.AlloFlowVoice.subscribeToVoiceProgress(function(payload) {
@@ -16940,8 +16953,6 @@
         if (typeof onResult === 'function') onResult({ error: 'Could not start AI generation: ' + (err.message || err) });
       }
     }
-
-    if (!props.isOpen) return null;
 
     // ─────────────────────────────────────────────────
     // VIEW: ROOM (wall + floor grids, header, action buttons)
@@ -21762,29 +21773,34 @@
         className: 'ah-preview-clone',
         'aria-hidden': null
       });
-      function close() { setPrintPreviewing(false); }
+      function close() {
+        setPrintPreviewing(false);
+        if (printActionRef.current) printActionRef.current.focus({ preventScroll: true });
+      }
       function printNow() {
         _havenPrintWithFallback('AlloHaven Print Packet', null, addToast);
       }
-      // Esc closes — wire via onKeyDown on the scrim itself (focusable
-      // via tabIndex) and autofocus on mount via callback ref so the
-      // user doesn't have to click into the scrim before Esc works.
-      var scrimRef = function(node) {
-        if (node && typeof node.focus === 'function') {
-          // Defer one tick so React has finished mounting children.
-          setTimeout(function() { try { node.focus({ preventScroll: true }); } catch (e) { try { node.focus(); } catch (_) {} } }, 0);
+      function previewKeyDown(e) {
+        if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+        if (e.key !== 'Tab') return;
+        var controls = e.currentTarget.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])');
+        var first = controls[0], last = controls[controls.length - 1];
+        if (first && (e.target === e.currentTarget || e.target === (e.shiftKey ? first : last))) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
         }
-      };
+      }
       return h('div', {
         key: 'ah-preview',
-        ref: scrimRef,
+        ref: printPreviewRef,
         className: 'ah-preview-scrim',
         role: 'dialog',
         'aria-modal': 'true',
         'aria-label': __alloT('allohaven.print_preview','Print preview'),
         tabIndex: -1,
         onClick: function(e) { if (e.target === e.currentTarget) close(); },
-        onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }
+        onKeyDown: previewKeyDown
       },
         h('div', { className: 'ah-preview-chrome' },
           h('span', { style: { fontSize: '12px', opacity: 0.85 } }, '🔍 Print preview'),
@@ -23541,6 +23557,7 @@
                     generateContext: { returnTo: 'memory-overview' }
                   });
                 },
+                ref: printActionRef,
                 'aria-label': __alloT('allohaven.print_study_packet_pick_sections','Print study packet (pick sections)'),
                 title: __alloT('allohaven.pick_which_sections_to_include_then_print','Pick which sections to include, then print'),
                 style: Object.assign({}, secondaryBtnStyle(palette), { padding: '6px 12px', fontSize: '12px' })
@@ -26025,6 +26042,14 @@
         if (value === null || value === undefined || value === '') return fallback || '0';
         return String(value);
       };
+      var score = function(value, count, unit) {
+        if (typeof value !== 'number' && !(typeof value === 'string' && value.trim())) return 'N/A';
+        var number = Number(value);
+        if (!Number.isFinite(number) || number < 0 || (unit === '%' && number > 100)) return 'N/A';
+        // Older files used zero for an empty activity. Counted attempts distinguish a real zero.
+        if ((number === 0 || count != null) && !(Number(count) > 0)) return 'N/A';
+        return number + unit;
+      };
       var metricBox = function(label, value, sub) {
         return h('div', {
           style: {
@@ -26130,8 +26155,8 @@
             },
               metricBox('Activities', fmt(overview.totalActivities), fmt(overview.resourcesCreated) + ' resources'),
               metricBox('Points', fmt(overview.globalPoints), fmt(overview.pointEvents) + ' point events'),
-              metricBox('Quiz average', academic.quizAverage ? academic.quizAverage + '%' : '0%', fmt(academic.quizCount) + ' quizzes'),
-              metricBox('Word Sounds', academic.wordSoundsAccuracy ? academic.wordSoundsAccuracy + '%' : '0%', fmt(academic.wordSoundsWords) + ' words')
+              metricBox('Quiz average', score(academic.quizAverage, academic.quizCount, '%'), fmt(academic.quizCount) + ' quizzes'),
+              metricBox('Word Sounds', score(academic.wordSoundsAccuracy, academic.wordSoundsGradedAttempts ?? academic.wordSoundsWords, '%'), fmt(academic.wordSoundsWords) + ' words')
             ),
             h('div', {
               style: {
@@ -26143,10 +26168,10 @@
             },
               h('section', { 'aria-label': __alloT('allohaven.learning_practice','Learning practice'), style: { background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '8px', padding: '14px' } },
                 h('h4', { style: { margin: '0 0 8px 0', color: palette.text, fontSize: '13px', fontWeight: 800 } }, 'Learning Practice'),
-                row('Fluency', fmt(academic.fluencyWCPM) + ' WCPM'),
+                row('Fluency', score(academic.fluencyWCPM, academic.fluencyAssessments, ' WCPM')),
                 row('Fluency reads', fmt(academic.fluencyAssessments)),
                 row('Games played', fmt(gameplay.gamesPlayed)),
-                row('Label challenge', gameplay.labelChallengeAverage ? gameplay.labelChallengeAverage + '%' : '0%')
+                row('Label challenge', score(gameplay.labelChallengeAverage, gameplay.labelChallengeAttempts, '%'))
               ),
               h('section', { 'aria-label': __alloT('allohaven.sel_and_reflection','SEL and reflection'), style: { background: palette.surface, border: '1px solid ' + palette.border, borderRadius: '8px', padding: '14px' } },
                 h('h4', { style: { margin: '0 0 8px 0', color: palette.text, fontSize: '13px', fontWeight: 800 } }, 'SEL And Reflection'),
@@ -26174,7 +26199,7 @@
             Array.isArray(recent.recentActivityTypes) && recent.recentActivityTypes.length > 0 ? h('div', {
               style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '16px' }
             },
-              recent.recentActivityTypes.map(function(type, idx) {
+              recent.recentActivityTypes.filter(function(type) { return typeof type === 'string'; }).map(function(type, idx) {
                 return h('span', {
                   key: 'progress-recent-' + idx,
                   style: {
@@ -28279,6 +28304,7 @@
                     generateContext: { returnTo: 'clinical-review' }
                   });
                 },
+                ref: printActionRef,
                 'aria-label': __alloT('allohaven.print_this_packet_pick_sections','Print this packet (pick sections)'),
                 title: __alloT('allohaven.pick_which_sections_to_include_then_prin_2','Pick which sections to include, then print'),
                 style: Object.assign({}, secondaryBtnStyle(palette), { padding: '6px 12px', fontSize: '12px' })
@@ -29852,6 +29878,8 @@
     }, [state.tokens]);
 
     // ── Render ──
+    // Keep the hook order stable for hosts that hide the mounted panel.
+    if (!props.isOpen) return null;
     // Outer modal-style fixed overlay covering the viewport (matches Symbol
     // Studio pattern). Inner ah-root scopes all CSS animations.
     return h('div', {
@@ -29942,16 +29970,14 @@
         // When previewing, wrap the (cloned) packet in an on-screen scrim
         // with control chrome. The original packet stays mounted with
         // display:none so window.print() still works the same way; the
-        // preview clone uses the override class `.ah-preview-on` to show.
+        // preview clone uses the override class `.ah-preview-clone` to show.
         var preview = printPreviewing ? renderPrintPreview(packet) : null;
+        var content = h(React.Fragment, null, packet, preview);
         var ReactDOM = window.ReactDOM;
         if (ReactDOM && ReactDOM.createPortal && typeof document !== 'undefined' && document.body) {
-          return [
-            ReactDOM.createPortal(packet, document.body),
-            preview ? ReactDOM.createPortal(preview, document.body) : null
-          ];
+          return ReactDOM.createPortal(content, document.body);
         }
-        return [packet, preview];
+        return content;
       })()
     );
   }

@@ -1737,6 +1737,39 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"calculus\"] .from-indigo-600.to-purple-600{background-image:none!important;background-color:#000!important}";
     document.head.appendChild(st);
   })();
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-calculus-compact-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-calculus-compact-css';
+    st.textContent = [
+      '.calculus-shell{container-type:inline-size}',
+      '.calc-hero-compact{margin-bottom:8px!important}',
+      '.calc-hero-compact .calc-hero-inner{padding:8px 12px!important}',
+      '.calc-hero-compact .calc-hero-row{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}',
+      '.calc-hero-compact .calc-hero-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 200px}',
+      '.calc-hero-compact h3{margin:0!important;font-size:18px!important;line-height:1.15!important}',
+      '.calc-hero-compact .calc-hero-sub-fold{margin-top:4px}',
+      '.calc-hero-compact .calc-hero-sub-fold>summary{cursor:pointer;font-size:12px;font-weight:700;color:#e0f2fe;min-height:28px;display:inline-flex;align-items:center;gap:5px}',
+      '.theme-contrast .calc-hero-compact .calc-hero-sub-fold>summary{color:#ffff00!important}',
+      '.calc-hero-compact .calc-hero-sub-fold>p{margin:3px 0 0;font-size:12px;line-height:1.4}',
+      '.calc-hero-compact .calc-band-bar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:4px}',
+      '.calc-hero-compact .calc-band-bar button{min-height:32px!important;padding:3px 8px!important;font-size:11px!important}',
+      '.calc-tabs-compact{margin-bottom:6px!important;gap:2px!important;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))!important}',
+      '.calc-tabs-compact button{min-height:38px!important;padding:4px 6px!important;font-size:12px!important;line-height:1.2}',
+      '.calc-tab-note{margin:0 0 6px!important;border-radius:10px;padding:0 10px}',
+      '.calc-tab-note>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;list-style:none;padding:3px 0}',
+      '.calc-tab-note>summary::-webkit-details-marker{display:none}',
+      '.calc-tab-note>p{margin:0 0 8px;font-size:12px;line-height:1.45}',
+      '.calculus-shell [data-calc-function-box]{padding:6px 9px!important;margin-bottom:6px!important}',
+      '.calculus-shell [data-calc-function-box]>div:first-child{margin-bottom:4px!important}',
+      '.calculus-shell [data-calc-methods]{margin-bottom:6px!important;gap:4px!important}',
+      '.calculus-shell [data-calc-methods] button{min-height:36px!important;padding:4px 9px!important}',
+      '.calculus-shell [data-study-stage]{margin-bottom:6px}',
+      '@container(max-width:520px){.calculus-shell [data-study-stage]>[role="group"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.calculus-shell [data-study-stage]>[role="group"] button{min-height:40px!important;padding:4px 6px!important;font-size:12px!important;overflow-wrap:normal!important;word-break:keep-all!important}}',
+      '@container(max-width:600px){.calc-hero-compact .calc-hero-inner{padding:6px 9px!important}.calc-hero-compact .calc-emblem{width:34px!important;height:34px!important}.calc-hero-compact h3{font-size:16px!important}.calc-hero-compact .calc-badge-extra{display:none!important}.calc-tabs-compact{grid-template-columns:repeat(4,minmax(0,1fr))!important}.calc-tabs-compact button{min-height:36px!important;padding:3px 2px!important;font-size:11px!important}.calculus-shell [data-calc-methods] button{font-size:11px!important;padding:3px 7px!important}}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
   // ── Zero-GC pre-allocated typed-array pools & safe canvas helpers for Visualize ──
   var CALC_CURVE_CAP = 256;
   var _calcCurveX = new Float32Array(CALC_CURVE_CAP);
@@ -1836,6 +1869,270 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     _calcFeatOut.nCrit = nCrit; _calcFeatOut.nInfl = nInfl;
     return _calcFeatOut;
   }
+
+  var riemannStudy = {
+    attr: 'data-calc-riemann-3d', rot: { x: 24, y: -22 }, fov: 31, fitSlack: 1.14,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.94); },
+    build: function (T, S, m) {
+      var shade = window.StemLab.studyBackdrop(T, S, m.hc ? 0 : 0x071226, m.hc ? 0 : 0x1b3754);
+      var solids = window.StemLab.makeStudySolids(T);
+      var lo = m.lo, hi = m.hi, spanX = Math.max(0.5, hi - lo), xMid = (lo + hi) / 2;
+      var sx = 7.0 / spanX;
+      var maxAbsY = 0.5, actualMinY = 0, actualMaxY = 0;
+      var curvePts = [];
+      for (var ci = 0; ci <= 96; ci++) {
+        var cx = lo + spanX * ci / 96;
+        var cy = m.fn(cx);
+        if (isFinite(cy)) {
+          cy = Math.max(-50, Math.min(50, cy));
+          if (Math.abs(cy) > maxAbsY) maxAbsY = Math.abs(cy);
+          if (cy < actualMinY) actualMinY = cy;
+          if (cy > actualMaxY) actualMaxY = cy;
+          curvePts.push([cx, cy]);
+        }
+      }
+      var sy = m.revolve ? (2.05 / maxAbsY) : (2.6 / maxAbsY);
+      var gold = m.hc ? 0xffff00 : 0xfbbf24;
+      var posCol = m.hc ? 0x00ffff : 0x2563eb;
+      var negCol = m.hc ? 0xff8800 : 0xea580c;
+      var posCutCol = m.hc ? 0x7ffeff : 0x60a5fa;
+      var negCutCol = m.hc ? 0xffc066 : 0xfb923c;
+      var px = function (x) { return (x - xMid) * sx; };
+      var py = function (y) { return y * sy; };
+      var baseFloor = m.revolve ? -Math.max(2.2, maxAbsY * sy + 0.35) : Math.min(-0.22, actualMinY * sy - 0.28);
+
+      if (m.revolve) {
+        // Cutaway solid of revolution (270 deg) around the x-axis (y = 0), front-top quadrant open so z=0 cut matches f(x)
+        shade(0, baseFloor, 0, 5.2, 2.8, 0.85);
+        solids.rod([-4.0, 0, 0], [4.0, 0, 0], 0.04, 0.04, gold);
+        var phi0 = 0, arc = Math.PI * 1.5, nSeg = 36;
+        var pieces = m.pieces || [];
+        var makeShellMat = function (neg) {
+          return new T.MeshPhongMaterial({
+            color: neg ? negCol : posCol, shininess: 24, specular: 0x1a2a38, side: T.DoubleSide
+          });
+        };
+        var makeCapMat = function (neg) {
+          return new T.MeshPhongMaterial({
+            color: neg ? negCutCol : posCutCol, shininess: 14, specular: 0x16202a, side: T.DoubleSide
+          });
+        };
+        var posShell = makeShellMat(false), negShell = makeShellMat(true);
+        var posCap = makeCapMat(false), negCap = makeCapMat(true);
+        var pushQuad = function (arr, a, b, c, d) {
+          arr.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+          arr.push(c[0], c[1], c[2], d[0], d[1], d[2], a[0], a[1], a[2]);
+        };
+        var addRevSlice = function (prof, neg, idx) {
+          // prof: array of [x, r] with r >= 0 along the slice
+          if (prof.length < 2) return;
+          var xStart = prof[0][0], xEnd = prof[prof.length - 1][0];
+          if (xEnd - xStart <= 0.004) return;
+          // Slight gap between neighboring slices eliminates coplanar end-cap Z-fighting
+          var eps = Math.min(0.008, (xEnd - xStart) * 0.04);
+          var shellPos = [], capPos = [];
+          for (var si = 0; si < prof.length - 1; si++) {
+            var xa = prof[si][0], ra = prof[si][1];
+            var xb = prof[si + 1][0], rb = prof[si + 1][1];
+            if (si === 0) xa += eps;
+            if (si === prof.length - 2) xb -= eps;
+            for (var ai = 0; ai < nSeg; ai++) {
+              var pA = phi0 + arc * ai / nSeg, pB = phi0 + arc * (ai + 1) / nSeg;
+              var sa = Math.sin(pA), ca = Math.cos(pA), sb = Math.sin(pB), cb = Math.cos(pB);
+              pushQuad(shellPos,
+                [xa, -ra * sa, ra * ca], [xb, -rb * sa, rb * ca],
+                [xb, -rb * sb, rb * cb], [xa, -ra * sb, ra * cb]);
+            }
+            // Flat cutaway walls at phi=0 (z=+r, y=0) and phi=3pi/2 (y=+r, z=0)
+            pushQuad(capPos, [xa, 0, 0], [xb, 0, 0], [xb, 0, rb], [xa, 0, ra]);
+            pushQuad(capPos, [xa, 0, 0], [xb, 0, 0], [xb, rb, 0], [xa, ra, 0]);
+          }
+          // End-cap sector fans at xStart+eps and xEnd-eps
+          var xL = prof[0][0] + eps, rL = prof[0][1];
+          var xR = prof[prof.length - 1][0] - eps, rR = prof[prof.length - 1][1];
+          for (var fi = 0; fi < nSeg; fi++) {
+            var fA = phi0 + arc * fi / nSeg, fB = phi0 + arc * (fi + 1) / nSeg;
+            if (rL > 0.005) capPos.push(xL, 0, 0, xL, -rL * Math.sin(fA), rL * Math.cos(fA), xL, -rL * Math.sin(fB), rL * Math.cos(fB));
+            if (rR > 0.005) capPos.push(xR, 0, 0, xR, -rR * Math.sin(fB), rR * Math.cos(fB), xR, -rR * Math.sin(fA), rR * Math.cos(fA));
+          }
+          if (shellPos.length) {
+            var sg = new T.BufferGeometry();
+            sg.setAttribute('position', new T.Float32BufferAttribute(shellPos, 3));
+            sg.computeVertexNormals();
+            var sm = new T.Mesh(sg, neg ? negShell : posShell);
+            sm.name = 'Disk shell ' + idx; S.model.add(sm);
+          }
+          if (capPos.length) {
+            var cg = new T.BufferGeometry();
+            cg.setAttribute('position', new T.Float32BufferAttribute(capPos, 3));
+            cg.computeVertexNormals();
+            var cm = new T.Mesh(cg, neg ? negCap : posCap);
+            cm.name = 'Disk cut face ' + idx; S.model.add(cm);
+          }
+        };
+        for (var i = 0; i < pieces.length; i++) {
+          var p = pieces[i];
+          var x0 = px(p.x), x1 = px(p.x + p.w);
+          var prof = [], neg = false;
+          if (p.type === 'rect' && isFinite(p.h)) {
+            var rr = Math.min(2.25, Math.abs(p.h) * sy);
+            neg = p.h < 0;
+            prof.push([x0, rr], [x1, rr]);
+          } else if (p.type === 'trap' && isFinite(p.hL) && isFinite(p.hR)) {
+            var rL = Math.min(2.25, Math.abs(p.hL) * sy), rR = Math.min(2.25, Math.abs(p.hR) * sy);
+            neg = (p.hL + p.hR) < 0;
+            prof.push([x0, rL], [x1, rR]);
+          } else if (p.type === 'simp' && isFinite(p.hL) && isFinite(p.hM) && isFinite(p.hR)) {
+            neg = (p.hL + 4 * p.hM + p.hR) < 0;
+            for (var s = 0; s <= 6; s++) {
+              var u = s / 6;
+              var qy = p.hL * (1 - u) * (1 - 2 * u) + p.hM * 4 * u * (1 - u) + p.hR * u * (2 * u - 1);
+              prof.push([x0 + (x1 - x0) * u, Math.min(2.25, Math.abs(qy) * sy)]);
+            }
+          }
+          addRevSlice(prof, neg, i);
+        }
+        // Plot the exact f(x) profile on z = 0 (aligns directly with the vertical +Y cut edge)
+        if (curvePts.length > 1) {
+          var vPts = curvePts.map(function (q) { return new T.Vector3(px(q[0]), py(q[1]), 0.03); });
+          var spine = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(vPts), 64, 0.048, 8, false), new T.MeshBasicMaterial({ color: gold }));
+          spine.name = 'Revolved profile';
+          S.model.add(spine);
+        }
+        solids.mesh(S.model, 'Axis and frame');
+        S.target.set(0, 0.05, 0);
+        S.fitPts = [
+          new T.Vector3(-4.15, -2.4, -2.35), new T.Vector3(4.15, 2.45, 2.35)
+        ];
+        return;
+      }
+
+      // Signed 3D Riemann slabs on a translucent x-z reference plane (no Z-fighting on negative slabs)
+      shade(0, baseFloor - 0.04, 0, 5.2, 2.6, 0.85);
+      var refGeo = new T.PlaneGeometry(7.6, 2.3);
+      refGeo.rotateX(-Math.PI / 2);
+      var refMat = new T.MeshBasicMaterial({ color: m.hc ? 0x1e293b : 0x1e3a5f, transparent: true, opacity: m.hc ? 0.35 : 0.24, depthWrite: false, side: T.DoubleSide });
+      var refPlane = new T.Mesh(refGeo, refMat);
+      refPlane.name = 'Reference glass plane'; S.model.add(refPlane);
+      solids.box(0, -0.015, -1.14, 7.6, 0.03, 0.03, 0x3b6590);
+      solids.box(0, -0.015, 1.14, 7.6, 0.03, 0.03, 0x3b6590);
+      solids.box(0, -0.012, 0, 7.6, 0.024, 0.04, gold);
+      var pcs = m.pieces || [];
+      var matPos = new T.MeshPhongMaterial({ color: posCol, transparent: true, opacity: 0.80, shininess: 32, specular: 0x1e3446, side: T.DoubleSide });
+      var matNeg = new T.MeshPhongMaterial({ color: negCol, transparent: true, opacity: 0.80, shininess: 32, specular: 0x362018, side: T.DoubleSide });
+      var extrudeOpts = { depth: 1.35, bevelEnabled: false };
+      for (var k = 0; k < pcs.length; k++) {
+        var pc = pcs[k];
+        var sx0 = px(pc.x), sx1 = px(pc.x + pc.w), wGap = Math.min(0.022, (sx1 - sx0) * 0.08);
+        var lx = sx0 + wGap, rx = sx1 - wGap;
+        if (rx <= lx) continue;
+        if (pc.type === 'rect' && isFinite(pc.h)) {
+          var hy = py(pc.h);
+          if (Math.abs(hy) < 0.015) continue;
+          var sh = new T.Shape();
+          sh.moveTo(lx, 0); sh.lineTo(rx, 0); sh.lineTo(rx, hy); sh.lineTo(lx, hy); sh.closePath();
+          var g = new T.ExtrudeGeometry(sh, extrudeOpts); g.translate(0, 0, -0.675);
+          var rm = new T.Mesh(g, hy >= 0 ? matPos : matNeg);
+          rm.name = 'Slab ' + k; S.model.add(rm);
+        } else if (pc.type === 'trap' && isFinite(pc.hL) && isFinite(pc.hR)) {
+          var yL = py(pc.hL), yR = py(pc.hR);
+          var avg = (yL + yR) / 2;
+          var ts = new T.Shape();
+          ts.moveTo(lx, 0); ts.lineTo(rx, 0); ts.lineTo(rx, yR); ts.lineTo(lx, yL); ts.closePath();
+          var tg = new T.ExtrudeGeometry(ts, extrudeOpts); tg.translate(0, 0, -0.675);
+          var tm = new T.Mesh(tg, avg >= 0 ? matPos : matNeg);
+          tm.name = 'Trapezoid ' + k; S.model.add(tm);
+        } else if (pc.type === 'simp' && isFinite(pc.hL) && isFinite(pc.hM) && isFinite(pc.hR)) {
+          var ps = new T.Shape();
+          ps.moveTo(lx, 0); ps.lineTo(rx, 0);
+          for (var sp = 8; sp >= 0; sp--) {
+            var uu = sp / 8;
+            var qv = pc.hL * (1 - uu) * (1 - 2 * uu) + pc.hM * 4 * uu * (1 - uu) + pc.hR * uu * (2 * uu - 1);
+            ps.lineTo(lx + (rx - lx) * uu, py(qv));
+          }
+          ps.closePath();
+          var pg = new T.ExtrudeGeometry(ps, extrudeOpts); pg.translate(0, 0, -0.675);
+          var pm = new T.Mesh(pg, (pc.hL + 4 * pc.hM + pc.hR) >= 0 ? matPos : matNeg);
+          pm.name = 'Simpson arch ' + k; S.model.add(pm);
+        }
+      }
+      if (curvePts.length > 1) {
+        var cVecs = curvePts.map(function (q) { return new T.Vector3(px(q[0]), py(q[1]), 0.72); });
+        var cTube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cVecs), 64, 0.055, 8, false), new T.MeshBasicMaterial({ color: gold }));
+        cTube.name = 'Function curve';
+        S.model.add(cTube);
+      }
+      solids.mesh(S.model, 'Reference plane');
+      var topY = Math.max(0.8, actualMaxY * sy + 0.3);
+      var botY = Math.min(-0.2, actualMinY * sy - 0.3);
+      S.target.set(0, (topY + botY) * 0.42, 0);
+      S.fitPts = [
+        new T.Vector3(-3.9, botY, -1.3), new T.Vector3(3.9, botY, 1.3),
+        new T.Vector3(-3.9, topY, 1.3), new T.Vector3(3.9, topY, -1.3)
+      ];
+    }
+  };
+
+  var tangentStudy = {
+    attr: 'data-calc-tangent-3d', rot: { x: 20, y: -18 }, fov: 31, fitSlack: 1.14,
+    lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.94); },
+    build: function (T, S, m) {
+      var shade = window.StemLab.studyBackdrop(T, S, m.hc ? 0 : 0x071226, m.hc ? 0 : 0x183450);
+      var solids = window.StemLab.makeStudySolids(T);
+      var lo = m.lo, hi = m.hi, spanX = Math.max(0.5, hi - lo), xMid = (lo + hi) / 2;
+      var sx = 7.0 / spanX;
+      var maxAbsY = 0.6, pts = [];
+      for (var i = 0; i <= 80; i++) {
+        var x = lo + spanX * i / 80, y = m.fn(x);
+        if (isFinite(y)) { y = Math.max(-40, Math.min(40, y)); if (Math.abs(y) > maxAbsY) maxAbsY = Math.abs(y); pts.push([x, y]); }
+      }
+      var sy = 2.5 / maxAbsY;
+      var px = function (v) { return (v - xMid) * sx; };
+      var py = function (v) { return v * sy; };
+      var gold = m.hc ? 0xffff00 : 0xfbbf24;
+      var minY = 0, maxY = 0.6;
+      for (var mi = 0; mi < pts.length; mi++) { if (pts[mi][1] < minY) minY = pts[mi][1]; if (pts[mi][1] > maxY) maxY = pts[mi][1]; }
+      shade(0, Math.min(-1.6, minY * sy - 0.35), 0, 5.2, 2.6, 0.85);
+      var tRefGeo = new T.PlaneGeometry(7.6, 2.1);
+      tRefGeo.rotateX(-Math.PI / 2);
+      var tRef = new T.Mesh(tRefGeo, new T.MeshBasicMaterial({ color: m.hc ? 0x1e293b : 0x1e3a5f, transparent: true, opacity: m.hc ? 0.35 : 0.22, depthWrite: false, side: T.DoubleSide }));
+      tRef.name = 'Reference glass plane'; S.model.add(tRef);
+      solids.box(0, -0.015, -1.04, 7.6, 0.03, 0.03, 0x3b6590);
+      solids.box(0, -0.015, 1.04, 7.6, 0.03, 0.03, 0x3b6590);
+      solids.box(0, -0.012, 0.55, 7.6, 0.024, 0.035, 0x94a3b8);
+      if (pts.length > 1) {
+        var cVecs = pts.map(function (q) { return new T.Vector3(px(q[0]), py(q[1]), 0.55); });
+        var curve = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cVecs), 64, 0.06, 8, false), new T.MeshBasicMaterial({ color: m.hc ? 0x00ffff : 0x38bdf8 }));
+        curve.name = 'Curve'; S.model.add(curve);
+        // Back signed derivative ribbon showing f'(x) positive (emerald, above y=0) vs negative (rose, below y=0)
+        var maxD = 0.5;
+        var dVals = pts.map(function (q) { var d = m.df(q[0]); d = isFinite(d) ? Math.max(-40, Math.min(40, d)) : 0; if (Math.abs(d) > maxD) maxD = Math.abs(d); return d; });
+        var dSy = 1.55 / maxD;
+        for (var j = 0; j < pts.length; j += 2) {
+          var dh = dVals[j] * dSy;
+          if (Math.abs(dh) < 0.04) continue;
+          solids.box(px(pts[j][0]), dh >= 0 ? 0 : dh, -0.58, 0.14, Math.abs(dh), 0.12, dh >= 0 ? (m.hc ? 0x00ff00 : 0x10b981) : (m.hc ? 0xff4444 : 0xf43f5e));
+        }
+      }
+      var fitPts = [new T.Vector3(-3.9, Math.min(-1.7, minY * sy - 0.25), -1.3), new T.Vector3(3.9, Math.max(2.6, maxY * sy + 0.35), 1.3)];
+      if (isFinite(m.x0) && isFinite(m.fy0) && isFinite(m.slope)) {
+        var ax = px(m.x0), ay = py(m.fy0);
+        var ptBall = new T.Mesh(new T.SphereGeometry(0.16, 16, 12), new T.MeshPhongMaterial({ color: gold, emissive: gold, emissiveIntensity: 0.4 }));
+        ptBall.position.set(ax, ay, 0.55); ptBall.name = 'Tangent point'; S.model.add(ptBall);
+        var dxSpan = Math.min(1.5, spanX * 0.28);
+        var xL = m.x0 - dxSpan, xR = m.x0 + dxSpan;
+        var yL = Math.max(-maxAbsY * 1.25, Math.min(maxAbsY * 1.25, m.fy0 + m.slope * (xL - m.x0)));
+        var yR = Math.max(-maxAbsY * 1.25, Math.min(maxAbsY * 1.25, m.fy0 + m.slope * (xR - m.x0)));
+        var p1 = new T.Vector3(px(xL), py(yL), 0.55);
+        var p2 = new T.Vector3(px(xR), py(yR), 0.55);
+        solids.rod([p1.x, p1.y, p1.z], [p2.x, p2.y, p2.z], 0.042, 0.042, gold);
+        fitPts.push(p1, p2);
+      }
+      solids.mesh(S.model, 'Derivative stage');
+      S.target.set(0, (minY + maxY) * sy * 0.25, 0);
+      S.fitPts = fitPts;
+    }
+  };
 
   window.StemLab.registerTool('calculus', {
     icon: '\u222B',
@@ -4699,7 +4996,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           var parsed = fnText.trim() ? calcCompileText(fnText) : null;
           var errId = 'calc-fn-status-' + where;
           var setText = function(v) { updMany({ fnText: v, fnMode: 'typed', overUnderChecked: false, overUnderGuess: null, predictSubmitted: false, overUnderTries: 0, antiChecked: false, derivTypedChecked: false, limitCommitted: false, limitTries: 0, limitLastPred: null }); };
-          return h('section', { className: 'mb-3 rounded-xl border border-slate-300 bg-white p-3', 'data-calc-function-box': where },
+          return h('section', { className: 'mb-2 rounded-xl border border-slate-300 bg-white p-2', 'data-calc-function-box': where },
             h('div', { className: 'flex flex-wrap items-center gap-2 mb-2', role: 'group', 'aria-label': __alloT('stem.calculus.fn_source', 'Function source') },
               h('span', { className: 'text-xs font-bold text-slate-800' }, __alloT('stem.calculus.fn_source', 'Function source')),
               [['quad', __alloT('stem.calculus.fn_mode_quad', 'Quadratic sliders')], ['typed', __alloT('stem.calculus.fn_mode_typed', 'Type a function')]].map(function(opt) {
@@ -6018,11 +6315,40 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               ? fillT(__alloT('stem.calculus.v1129_ov_sum_part', 'Sum so far: {s} ({k} of {n} pieces)'), { s: fix(run.total, 4), k: run.count, n: run.of })
               : fillT(__alloT('stem.calculus.v1129_ov_sum_all', 'All {n} pieces add to {s}'), { n: run.of, s: fix(run.total, 4) }))
             : null;
-          return h('div', { ref: _intGraphRef, style: { position: 'relative' }, 'data-calc-int-graph': true },
+          var intEditor = h('div', { ref: _intGraphRef, style: { position: 'relative' }, 'data-calc-int-graph': true },
             svgGraph(false, true, { showCount: run ? run.count : undefined, overlay: overlay, pieceLabels: !predictOpen, fig: 'integral' }),
             h('svg', { viewBox: '0 0 ' + m.W + ' ' + H, role: 'group', 'aria-label': __alloT('stem.calculus.handles_group', 'Bounds you can drag'), className: 'rounded-xl border-2 border-transparent',
               style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'visible', touchAction: 'pan-y' } },
               handle('xMin'), handle('xMax')));
+          if (!window.StemLab.StudyStage) return intEditor;
+          var diskVol = 0, diskOk = true;
+          for (var di = 0; di < rects.length; di++) {
+            var rp = rects[di];
+            if (rp.type === 'rect' && isFinite(rp.h)) diskVol += Math.PI * rp.h * rp.h * rp.w;
+            else if (rp.type === 'trap' && isFinite(rp.hL) && isFinite(rp.hR)) diskVol += Math.PI * (rp.hL * rp.hL + rp.hL * rp.hR + rp.hR * rp.hR) / 3 * rp.w;
+            else if (rp.type === 'simp' && isFinite(rp.hL) && isFinite(rp.hM) && isFinite(rp.hR)) diskVol += Math.PI * (rp.hL * rp.hL + 4 * rp.hM * rp.hM + rp.hR * rp.hR) / 6 * rp.w;
+            else diskOk = false;
+          }
+          var slabCap = predictOpen
+            ? __alloT('stem.calculus.study_hidden_sum', 'Commit your estimate first to see the numeric sum. Blue is above x-axis; orange is below.')
+            : fillT(__alloT('stem.calculus.study_slab_cap', 'Blue is positive area (+); orange is negative area (−). {m} sum ≈ {s}.'), { m: methodWord(mode), s: areaOk ? fix(area, 3) : '—' });
+          var revCap = predictOpen
+            ? __alloT('stem.calculus.study_hidden_vol', 'Commit your estimate first to see the volume. Both positive and negative f(x) revolve into positive volume.')
+            : fillT(__alloT('stem.calculus.study_rev_cap', 'Disk/frustum volume around x-axis: V ≈ {v} units³. Negative f(x) (orange) still adds positive volume.'), { v: diskOk && isFinite(diskVol) ? fix(diskVol, 3) : '—' });
+          var rSig = [fStr, xMin, xMax2, nRects, mode, isContrast, predictOpen].join('/');
+          var rModel = { sig: rSig + '/slabs', lo: xMin, hi: xMax2, fn: evalF, pieces: rects, revolve: false, hc: isContrast };
+          var vModel = { sig: rSig + '/rev', lo: xMin, hi: xMax2, fn: evalF, pieces: rects, revolve: true, hc: isContrast };
+          return h(window.StemLab.StudyStage, {
+            React: React, t: ctx.t, name: 'riemann', keepWidth: true, compareColumns: 440, cfg: riemannStudy,
+            height: 'clamp(250px,33vw,360px)', contrast: isContrast,
+            editorLabel: __alloT('stem.calculus.study_diagram', 'Diagram'),
+            title: __alloT('stem.calculus.study_int_views', 'Integral views'),
+            views: [
+              { label: __alloT('stem.calculus.study_slabs', '3D slabs'), description: fStr + ' · ' + slabCap, caption: slabCap, model: rModel },
+              { label: __alloT('stem.calculus.study_revolve', 'Revolve 3D'), description: fStr + ' · ' + revCap, caption: revCap, model: vModel },
+              { label: __alloT('stem.calculus.study_compare', 'Compare'), paired: true, description: fStr + ' · ' + slabCap, caption: slabCap, model: rModel }
+            ]
+          }, intEditor);
         }
         function integralGraphControls() {
           var items = [
@@ -6207,15 +6533,16 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           // Header
           h('section', {
             'data-calculus-command': 'true',
-            className: 'mb-4 overflow-hidden rounded-2xl shadow-xl',
+            className: 'calc-hero-compact mb-4 overflow-hidden rounded-2xl shadow-xl',
             style: isContrast
               ? { backgroundColor: '#000000', color: '#ffffff', border: '2px solid #ffff00' }
               : { backgroundColor: '#0c1e38', backgroundImage: 'linear-gradient(135deg, #020617 0%, #082f49 52%, #2e1065 100%)', color: '#ffffff', border: '1px solid rgba(125, 211, 252, 0.35)' }
           },
-            h('div', { className: 'p-3.5 sm:p-4' },
-              h('div', { className: 'flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between' },
-                h('div', { className: 'min-w-0 flex items-start gap-3' },
-                  h('svg', { width: 46, height: 46, viewBox: '0 0 48 48', 'aria-hidden': 'true', style: { flexShrink: 0, marginTop: 2 } },
+            h('div', { className: 'calc-hero-inner p-3.5 sm:p-4' },
+              h('div', { className: 'calc-hero-row' },
+                h('div', { className: 'calc-hero-left' },
+                  !(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function(){setStemLabTool(null);}, className: 'shrink-0 rounded-lg border border-white/25 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-sky-300', style: { minWidth: 38, minHeight: 38 }, 'aria-label': __alloT('stem.calculus.a11y_back_to_tools', 'Back to tools') }, h(ArrowLeft, {size:16})),
+                  h('svg', { className: 'calc-emblem', width: 38, height: 38, viewBox: '0 0 48 48', 'aria-hidden': 'true', style: { flexShrink: 0 } },
                     h('rect', { x: 2, y: 2, width: 44, height: 44, rx: 12, fill: isContrast ? '#000000' : '#0f172a', stroke: isContrast ? '#ffff00' : '#38bdf8', strokeWidth: 1.5 }),
                     h('rect', { x: 10, y: 28, width: 7, height: 11, fill: isContrast ? '#00ffff' : 'rgba(56,189,248,0.45)', stroke: isContrast ? '#ffffff' : '#7dd3fc', strokeWidth: 0.8 }),
                     h('rect', { x: 17, y: 21, width: 7, height: 18, fill: isContrast ? '#00ffff' : 'rgba(56,189,248,0.55)', stroke: isContrast ? '#ffffff' : '#7dd3fc', strokeWidth: 0.8 }),
@@ -6225,30 +6552,30 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                     h('line', { x1: 15, y1: 30, x2: 37, y2: 14, stroke: isContrast ? '#66ff66' : '#fbbf24', strokeWidth: 1.6, strokeDasharray: '3 2' }),
                     h('circle', { cx: 26, cy: 22, r: 3, fill: isContrast ? '#ffff00' : '#fbbf24', stroke: '#020617', strokeWidth: 1 })
                   ),
-                  h('div', { className: 'min-w-0' },
-                    h('div', { className: 'flex flex-wrap items-center gap-2' },
-!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function(){setStemLabTool(null);}, className: 'shrink-0 rounded-lg border border-white/25 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-sky-300', style: { minWidth: 40, minHeight: 40 }, 'aria-label': __alloT('stem.calculus.a11y_back_to_tools', 'Back to tools') }, h(ArrowLeft, {size:18})),
-                      h('span', { className: 'rounded-full px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.16em]', style: { backgroundColor: isContrast ? '#000000' : '#0c4a6e', color: isContrast ? '#ffff00' : '#e0f2fe', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(186,230,253,0.35)') } }, __alloT('stem.calculus.badge_studio', 'Concept studio')),
-                      h('span', { className: 'rounded-full px-2.5 py-1 text-[0.625rem] font-bold uppercase tracking-wider', style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.22)') } }, __alloT('stem.calculus.subject_badge', 'Math · Calculus'))
-                    ),
-                    h('h3', { className: 'mt-2.5 text-xl font-black tracking-tight sm:text-2xl', style: { color: '#ffffff' } }, '\u222B ' + __alloT('stem.calculus.title', 'Calculus Explorer')),
-                    h('p', { className: 'mt-1 max-w-2xl text-sm leading-6', style: { color: isContrast ? '#ffffff' : '#e0f2fe' } }, __alloT('stem.calculus.subtitle', 'Connect change, accumulation, and limits through graphs, numerical evidence, and explanation.')),
-                    h('div', { className: 'mt-2 flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.calculus.band_group', 'Course level') },
-                      h('span', { className: 'text-[0.6875rem] font-bold mr-1', style: { color: isContrast ? '#ffff00' : '#e0f2fe' } }, __alloT('stem.calculus.band_group', 'Course level')),
-                      BANDS.map(function(b) {
-                        var on = band === b;
-                        return h('button', { key: b, type: 'button', 'aria-pressed': on, disabled: bandLocked && !on, onClick: function() { if (!bandLocked) { updMany({ calcBand: b, calcQuiz: null, matchQuiz: null }); say(fillT(__alloT('stem.calculus.sr_band', 'Level set to {b}.'), { b: bandLabel(b) })); } },
-                          className: 'min-h-[36px] px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border ' + (on ? 'bg-sky-300 text-slate-950 border-sky-200' : 'bg-white/10 text-white border-white/30 hover:bg-white/20 disabled:opacity-50') }, bandLabel(b));
-                      }),
-                      bandLocked && h('span', { className: 'text-[0.6875rem] ml-1', style: { color: isContrast ? '#ffffff' : '#e0f2fe' } }, __alloT('stem.calculus.band_locked', '(set by your teacher)'))
-                    )
-                  )
+                  h('h3', { className: 'text-xl font-black tracking-tight sm:text-2xl', style: { color: '#ffffff' } }, '\u222B ' + __alloT('stem.calculus.title', 'Calculus Explorer'))
                 ),
-                h('div', { className: 'flex flex-wrap items-center gap-1.5 lg:justify-end', style: { minWidth: 0 } },
-                  h('span', { className: 'font-mono text-xs font-bold px-2.5 py-1 rounded-full', style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#ffff00' : '#7dd3fc', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(125,211,252,0.38)') } },
+                h('div', { className: 'flex flex-wrap items-center gap-1.5', style: { minWidth: 0 } },
+                  h('span', { className: 'font-mono text-xs font-bold px-2 py-0.5 rounded-full', style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#ffff00' : '#7dd3fc', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(125,211,252,0.38)') } },
                     'f(x) = ' + String(fBody || 'x²').slice(0, 24)),
-                  tab === 'integral' && h('span', { className: 'text-xs font-bold px-2.5 py-1 rounded-full', style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.25)') } },
+                  tab === 'integral' && h('span', { className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full', style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.25)') } },
                     methodName(mode) + ' · [' + calcFmtNum(xMin) + ', ' + calcFmtNum(xMax2) + '] · n = ' + nRects)
+                )
+              ),
+              h('div', { className: 'calc-band-bar', role: 'group', 'aria-label': __alloT('stem.calculus.band_group', 'Course level') },
+                h('span', { className: 'text-[0.6875rem] font-bold mr-1', style: { color: isContrast ? '#ffff00' : '#e0f2fe' } }, __alloT('stem.calculus.band_group', 'Course level')),
+                BANDS.map(function(b) {
+                  var on = band === b;
+                  return h('button', { key: b, type: 'button', 'aria-pressed': on, disabled: bandLocked && !on, onClick: function() { if (!bandLocked) { updMany({ calcBand: b, calcQuiz: null, matchQuiz: null }); say(fillT(__alloT('stem.calculus.sr_band', 'Level set to {b}.'), { b: bandLabel(b) })); } },
+                    className: 'min-h-[32px] px-2 py-0.5 rounded-lg text-[0.6875rem] font-bold border ' + (on ? 'bg-sky-300 text-slate-950 border-sky-200' : 'bg-white/10 text-white border-white/30 hover:bg-white/20 disabled:opacity-50') }, bandLabel(b));
+                }),
+                bandLocked && h('span', { className: 'text-[0.6875rem] ml-1', style: { color: isContrast ? '#ffffff' : '#e0f2fe' } }, __alloT('stem.calculus.band_locked', '(set by your teacher)')),
+                h('details', { className: 'calc-hero-sub-fold' },
+                  h('summary', null, __alloT('stem.calculus.study_about', 'About')),
+                  h('div', { className: 'flex flex-wrap gap-1.5 mt-1' },
+                    h('span', { className: 'rounded-full px-2 py-0.5 text-[0.625rem] font-black uppercase tracking-[0.12em]', style: { backgroundColor: isContrast ? '#000000' : '#0c4a6e', color: isContrast ? '#ffff00' : '#e0f2fe', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(186,230,253,0.35)') } }, __alloT('stem.calculus.badge_studio', 'Concept studio')),
+                    h('span', { className: 'rounded-full px-2 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider', style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.22)') } }, __alloT('stem.calculus.subject_badge', 'Math · Calculus'))
+                  ),
+                  h('p', { style: { color: isContrast ? '#ffffff' : '#e0f2fe' } }, __alloT('stem.calculus.subtitle', 'Connect change, accumulation, and limits through graphs, numerical evidence, and explanation.'))
                 )
               )
             )
@@ -6259,7 +6586,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           teacherPanel(),
 
           // Tab bar
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(118px, 1fr))' }, className: 'gap-1 mb-3 border-b border-slate-200', role: 'tablist', 'aria-label': __alloT('stem.calculus.a11y_calculus_tool_sections', 'Calculus Tool sections') },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(118px, 1fr))' }, className: 'calc-tabs-compact gap-1 mb-3 border-b border-slate-200', role: 'tablist', 'aria-label': __alloT('stem.calculus.a11y_calculus_tool_sections', 'Calculus Tool sections') },
             CALCULUS_TABS.map(function(item, tabIndex){
               // Visual group headings only (aria-hidden): the path above names the core activities.
               var groupHead = tabIndex === 0 ? __alloT('stem.calculus.tabs_core', 'Core for this level') : tabIndex === coreTabIds.length ? __alloT('stem.calculus.tabs_more', 'More activities') : null;
@@ -6286,30 +6613,25 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               derivHunt:  { accent: '#6d28d9', soft: 'rgba(109,40,217,0.10)', icon: '\u2753', title: __alloT('stem.calculus.hero_inquiry_title', 'Inquiry: derivative behaviour'), hint: __alloT('stem.calculus.hero_inquiry_hint', 'Vary one coefficient or the x-point at a time, log what you observe, and build a rule for when a quadratic increases, decreases, or reaches an extremum.') }
             };
             var meta = TAB_META[tab] || TAB_META.integral;
-            return h('div', {
+            var foldTabNote = tab === 'integral' || tab === 'derivative';
+            return h('details', {
+              className: 'calc-tab-note',
+              open: !foldTabNote || undefined,
               style: isContrast ? {
-                margin: '0 0 12px',
-                padding: '12px 14px',
-                borderRadius: 12,
                 backgroundColor: '#000000',
                 border: '2px solid #ffff00',
-                borderLeft: '4px solid #ffff00',
-                display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+                borderLeft: '4px solid #ffff00'
               } : {
-                margin: '0 0 12px',
-                padding: '12px 14px',
-                borderRadius: 12,
                 background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
                 border: '1px solid ' + meta.accent + '55',
-                borderLeft: '4px solid ' + meta.accent,
-                display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+                borderLeft: '4px solid ' + meta.accent
               }
             },
-              h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-              h('div', { style: { flex: 1, minWidth: 220 } },
-                h('h3', { style: { color: isContrast ? '#ffff00' : meta.accent, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-                h('p', { style: { margin: '3px 0 0', color: isContrast ? '#ffffff' : '#334155', fontSize: 11, lineHeight: 1.45 } }, meta.hint)
-              )
+              h('summary', { style: { color: isContrast ? '#ffff00' : meta.accent } },
+                h('span', { style: { fontSize: 16, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+                h('span', null, meta.title)
+              ),
+              h('p', { style: { color: isContrast ? '#ffffff' : '#334155' } }, meta.hint)
             );
           })(),
 
@@ -6661,7 +6983,26 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             ),
 
             derivLegend(),
-            h('div', { ref: _intGraphRef, 'data-calc-deriv-graph': true }, svgGraph(true, false, { riseRun: true, ghosts: derivGhosts(), cursor: true, fig: 'derivative' })),
+            (function() {
+              var drvEditor = h('div', { ref: _intGraphRef, 'data-calc-deriv-graph': true }, svgGraph(true, false, { riseRun: true, ghosts: derivGhosts(), cursor: true, fig: 'derivative' }));
+              if (!window.StemLab.StudyStage) return drvEditor;
+              var drvTip = __alloT('stem.calculus.study_deriv_tip', 'Blue tube is f(x); gold beam is the tangent at x0. Back bars show signed slope f\u2032(x): green positive, red negative.');
+              var drvModel = {
+                sig: [fStr, xMin, xMax2, x0, dh, isContrast].join('/'),
+                lo: Math.min(xMin, x0 - 0.5), hi: Math.max(xMax2, x0 + 0.5),
+                fn: evalF, df: evalDeriv, x0: x0, fy0: fy0, slope: slope, hc: isContrast
+              };
+              return h(window.StemLab.StudyStage, {
+                React: React, t: ctx.t, name: 'derivative', keepWidth: true, compareColumns: 440, cfg: tangentStudy,
+                height: 'clamp(240px,31vw,340px)', contrast: isContrast,
+                editorLabel: __alloT('stem.calculus.study_diagram', 'Diagram'),
+                title: __alloT('stem.calculus.study_deriv_views', 'Derivative views'),
+                views: [
+                  { label: __alloT('stem.calculus.study_slope_3d', '3D slope'), description: fStr + ' · ' + drvTip, caption: drvTip, model: drvModel },
+                  { label: __alloT('stem.calculus.study_compare', 'Compare'), paired: true, description: fStr + ' · ' + drvTip, caption: drvTip, model: drvModel }
+                ]
+              }, drvEditor);
+            })(),
             slopeStrip(),
 
             h('div',{className:'mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2'},

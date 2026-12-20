@@ -6874,6 +6874,8 @@ function SourceInputShellView(props) {
           integrityCoverage: project.integrityCoverage != null ? project.integrityCoverage : null,
           integrityWarning: project.integrityWarning || null,
           fidelityNotes: Array.isArray(project.fidelityNotes) ? project.fidelityNotes : [],
+          sourceRelationScope: project.sourceRelationScope || null,
+          sourceCountBaseline: project.sourceCountBaseline || null,
           fidelityLimited: project.fidelityLimited || false,
           sourceText: project.sourceText || '', finalText: project.finalText || '',
           htmlChars: project.htmlChars || project.accessibleHtml.length,
@@ -7328,12 +7330,13 @@ function GenerationProgressView({
 function EmptyWorkspaceView({
   FileText, _alloStudentExploring, isTeacherMode, isIndependentMode, isStudentLinkMode,
   activeSessionCode, t, studentHomeworkLoadFailed, isParentMode, setShowLearningHub, Sparkles,
-  projectFilePickerRef, FolderOpen, guidedMode, setExpandedTools, openSourceView, isWide,
+  projectFilePickerRef, FolderOpen, guidedMode, setExpandedTools, openSourceView, isWide, sidebarHasPaste = false,
   setIsReadingLibraryOpen, setActiveSidebarTab, setWorkspacePane, setShowUrlInput, disableAnimations,
   setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History,
 }) {
+  const copy = (key, fallback) => { const value = t(key); return value && value !== key ? value : fallback; };
   return (
-    <div data-help-key="empty_workspace_view" className="mx-auto flex h-full w-full max-w-3xl flex-col items-center justify-center px-5 py-10 text-center text-slate-700 sm:px-8">
+    <div data-help-key="empty_workspace_view" className="mx-auto flex min-h-full w-full max-w-3xl flex-col items-center justify-center px-5 py-10 text-center text-slate-700 sm:px-8">
       <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-700 shadow-sm">
         <FileText size={26} aria-hidden="true" />
       </div>
@@ -7380,15 +7383,32 @@ function EmptyWorkspaceView({
       )}
       {isTeacherMode && !guidedMode && (
         <div className="mt-8 w-full max-w-2xl">
-          <button
-            type="button"
-            data-help-key="empty_workspace_paste_text"
-            onClick={() => { setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); openSourceView({ focus: true }); }}
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
-          >
-            <FileText size={18} aria-hidden="true" />
-            {t('sidebar.source_paste_or_type') || 'Paste or type your own text'}
-          </button>
+          {isWide && sidebarHasPaste ? (
+            history.length === 0 && (
+              <section data-empty-lesson-sample aria-labelledby="empty-lesson-sample-title"
+                className="mx-auto max-w-xl rounded-2xl border border-indigo-200 bg-white p-5 text-start shadow-sm">
+                <p className="m-0 text-xs font-bold uppercase tracking-wider text-indigo-700">{copy('input.example_label', 'Example lesson')}</p>
+                <h3 id="empty-lesson-sample-title" className="mt-1 text-lg font-black text-slate-900">{copy('input.example_title', 'How plants make food')}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700">{copy('input.example_reading', 'Plants use energy from sunlight to turn water and carbon dioxide into sugar. This process is called photosynthesis.')}</p>
+                <details className="mt-3 border-t border-slate-200 pt-2 text-sm">
+                  <summary className="min-h-11 cursor-pointer rounded-lg py-3 font-bold text-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-500">
+                    {copy('input.example_question', 'Where does a plant get the energy to make sugar?')}
+                  </summary>
+                  <p className="mb-1 rounded-lg bg-indigo-50 px-3 py-2 leading-relaxed text-indigo-950">{copy('input.example_answer', 'From sunlight. The leaves capture light energy and use it to make sugar.')}</p>
+                </details>
+              </section>
+            )
+          ) : (
+            <button
+              type="button"
+              data-help-key="empty_workspace_paste_text"
+              onClick={() => { setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); openSourceView({ focus: true }); }}
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+            >
+              <FileText size={18} aria-hidden="true" />
+              {t('sidebar.source_paste_or_type') || 'Paste or type your own text'}
+            </button>
+          )}
           {/* Side by side, the sidebar beside this shows the same ways in; on a phone it is a separate pane, so they stay here. */}
           {!isWide && <>
           <p className="mb-3 mt-7 border-t border-slate-200 pt-6 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{t('input.quickstart_heading') || 'Or choose a starting point'}</p>

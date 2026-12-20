@@ -48,7 +48,69 @@
       '.selh-bridgelab{height:auto!important;min-height:100%;}' +
       '.selh-bridgelab>[role="tabpanel"]{flex:none!important;overflow:visible!important;}' +
       '}' +
-      '.selh-bridgelab .bl-hero-deck{position:relative;padding:14px 16px 12px;border-bottom:1px solid rgba(251,191,36,0.28);background:linear-gradient(135deg,#091124 0%,#172540 52%,#6b2d0d 100%);display:flex;flex-direction:column;gap:10px;overflow:hidden;}' +
+      '.selh-bridgelab{container:bridge-lab / inline-size;width:100%;min-width:0;}' +
+      '.selh-bridgelab .bl-hero-deck{position:relative;padding:11px 14px 9px;border-bottom:1px solid #334155;background:linear-gradient(118deg,#0b1222 5%,#192d44 70%,#243d52);display:flex;flex-direction:column;gap:7px;flex:none;}' +
+      '.selh-bridgelab .bl-brief{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;flex:none;padding:5px 14px;background:#142035;border-bottom:1px solid #334155;color:#f8fafc;}' +
+      '.selh-bridgelab .bl-brief-details{flex:1 1 auto;min-width:0;max-width:100%;}' +
+      '.selh-bridgelab .bl-brief-details[open]{flex-basis:100%;}' +
+      '.selh-bridgelab .bl-brief-details summary,.selh-bridgelab .bl-start summary{cursor:pointer;padding:10px 8px;color:#fde68a;font-weight:800;font-size:13px;line-height:20px;min-height:40px;}' +
+      '.selh-bridgelab .bl-brief-details summary:hover,.selh-bridgelab .bl-start summary:hover{background:#263855;border-radius:8px;}' +
+      '.selh-bridgelab .bl-brief-values{display:inline-flex;flex-wrap:wrap;gap:4px 20px;font-variant-numeric:tabular-nums;margin-inline-start:20px;color:#b9cce1;font-size:12px;font-weight:500;}' +
+      '.selh-bridgelab .bl-brief-values strong{font-weight:800;color:#f8fafc;}' +
+      '.selh-bridgelab .bl-brief-details[open] .bl-brief-values{display:none;}' +
+      '.selh-bridgelab .bl-brief-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));padding-block:8px;overflow-wrap:anywhere;}' +
+      '.selh-bridgelab .bl-brief-grid>div:last-child>div:last-child{grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr))!important;}' +
+      '.selh-bridgelab .bl-orientation{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;min-height:36px;margin:0 0 6px;}' +
+      '.selh-bridgelab .bl-start{background:#1a293d;border-radius:8px;max-width:100%;}' +
+      '.selh-bridgelab .bl-start[open]{flex:1 1 100%;padding:0 10px 10px;}' +
+      '.selh-bridgelab .bl-force-key{color:#cbd5e1!important;}' +
+      '.selh-bridgelab .bl-view-controls button[aria-pressed=true]{background:#fbbf24!important;color:#10182a!important;border-color:#fde68a!important;}' +
+      '.selh-bridgelab [role=tab]{min-height:40px;}' +
+      '.selh-bridgelab .bl-view-controls button,.selh-bridgelab [data-bridge-orbit-controls] button{flex:0 1 auto;padding:8px 12px!important;font-size:12px!important;min-height:44px!important;}' +
+      '.selh-bridgelab .bl-quiet-quake{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:7px 12px!important;}' +
+      '.selh-bridgelab .bl-quiet-quake label{cursor:pointer;}' +
+      '.selh-bridgelab .bl-workbench>*{min-width:0;}' +
+      '.selh-bridgelab .bl-workbench>section{padding:12px!important;}' +
+      '.selh-bridgelab .bl-load-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr));gap:7px;margin-bottom:8px;}' +
+      '.selh-bridgelab .bl-load-grid>*{min-width:0;overflow-wrap:anywhere;}' +
+      '.selh-bridgelab .bl-load-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px;}' +
+      '.selh-bridgelab .bl-load-types button{min-height:44px;overflow-wrap:anywhere;}' +
+      '.selh-bridgelab .bl-setting{display:flex;flex-direction:column;justify-content:space-between;padding:10px 9px 3px;background:var(--allo-stem-canvas,#0f172a);border:1px solid var(--allo-stem-border,#334155);border-radius:8px;}' +
+      '.selh-bridgelab .bl-setting>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;color:#cbd5e1;font-size:12px;font-weight:600;}' +
+      '.selh-bridgelab .bl-setting strong{flex-shrink:0;font-size:14px;color:#fbbf24;font-variant-numeric:tabular-nums;}' +
+      '.selh-bridgelab .bl-setting:focus-within{border-color:#fbbf24;}' +
+      '.selh-bridgelab .bl-load-guide{margin:4px 0 8px;font-size:12px;line-height:1.5;}' +
+      '.selh-bridgelab .bl-load-guide summary{padding:10px;cursor:pointer;min-height:40px;color:#fde68a;border-radius:8px;font-weight:800;background:#122038;}' +
+      '.selh-bridgelab .bl-load-guide dl{margin:8px;}.selh-bridgelab .bl-load-guide dt{font-weight:bold;}.selh-bridgelab .bl-load-guide dd{margin:2px 0 10px;color:#cbd5e1;}' +
+      '@container bridge-lab (min-width:1000px){' +
+      '.selh-bridgelab .bl-workbench.bl-side{display:grid;grid-template-columns:minmax(0,1fr) clamp(342px,30%,392px);column-gap:14px;align-items:start;}' +
+      '.selh-bridgelab .bl-side .bl-view-controls button{padding-inline:9px!important;}' +
+      '}' +
+      '@container bridge-lab (max-width:810px){.selh-bridgelab .bl-brief-values{display:none;}.selh-bridgelab .bl-hero-top{gap:6px;}.selh-bridgelab .bl-view-controls button,.selh-bridgelab [data-bridge-orbit-controls] button{flex:1 1 auto;}}' +
+      '@container bridge-lab (max-width:560px){' +
+      '.selh-bridgelab .bl-hero-deck,.selh-bridgelab .bl-stress,.selh-bridgelab .bl-brief{padding-inline:9px!important;}' +
+      '.selh-bridgelab .bl-hero-brand h2{font-size:17px!important;}.selh-bridgelab .bl-hero-brand{gap:8px;}.selh-bridgelab .bl-hero-badges{gap:4px;}' +
+      '.selh-bridgelab .bl-hero-badges .bl-hero-pill{padding:2px 6px;min-height:24px;white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;}' +
+      '.selh-bridgelab .bl-brief .bl-preset-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}' +
+      '.selh-bridgelab .bl-preset-bar .bl-preset-chip{border-radius:8px;min-height:36px;white-space:normal;overflow-wrap:anywhere;}' +
+      '.selh-bridgelab .bl-view-controls,.selh-bridgelab [data-bridge-orbit-controls]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important;}' +
+      '.selh-bridgelab .bl-view-controls button,.selh-bridgelab [data-bridge-orbit-controls] button{padding:5px!important;overflow-wrap:anywhere;}' +
+      '.selh-bridgelab .bl-brief{align-items:center;gap:4px;}.selh-bridgelab .bl-brief>details:not([open]),.selh-bridgelab .bl-brief>button{flex:1 1 0;min-width:0;}' +
+      '.selh-bridgelab .bl-brief>details>summary,.selh-bridgelab .bl-brief>button{font-size:12px;line-height:16px;min-height:44px!important;padding:12px 3px;overflow-wrap:anywhere;}' +
+      '.selh-bridgelab .bl-brief>button{padding:4px!important;}' +
+      '.selh-bridgelab .bl-view-controls{grid-template-columns:repeat(6,minmax(0,1fr))!important;}' +
+      '.selh-bridgelab .bl-view-controls>button{grid-column:span 2;}.selh-bridgelab .bl-view-controls:has(>button:nth-child(5):last-child)>button:nth-last-child(-n+2){grid-column:span 3;}' +
+      '.selh-bridgelab .bl-force-key{display:contents!important;}.selh-bridgelab .bl-force-key>span{color:#cbd5e1;font-size:12px;}.selh-bridgelab .bl-orientation{gap:5px 10px;color:#cbd5e1;}' +
+      '.selh-bridgelab .bl-start summary{font-size:12px;padding-inline:6px;}' +
+      '}' +
+      '@container bridge-lab (max-width:350px){' +
+      '.selh-bridgelab .bl-hero-badges .bl-hero-pill{padding:2px 4px;font-size:11px;gap:3px;}' +
+      '.selh-bridgelab .bl-hero-deck .bl-hero-badges{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);width:100%;}' +
+      '.selh-bridgelab .bl-hero-badges .bl-hero-pill:nth-child(3){grid-column:1/-1;grid-row:2;}.selh-bridgelab .bl-hero-badges .bl-hero-pill:nth-child(4){grid-column:1/-1;}' +
+      '.selh-bridgelab .bl-brief>details>summary{font-size:11px;line-height:15px;padding-inline:0;}.selh-bridgelab .bl-force-key>span{font-size:11px;}' +
+      '}' +
+      '.theme-contrast .selh-bridgelab .bl-brief,.theme-contrast .selh-bridgelab .bl-start{background:#000!important;color:#fff!important;}' +
+      '.theme-contrast .selh-bridgelab .bl-view-controls button[aria-pressed=true]{background:#ffff00!important;color:#000!important;}' +
       '.selh-bridgelab .bl-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}' +
       '.selh-bridgelab .bl-hero-brand{display:flex;align-items:center;gap:12px;min-width:0;}' +
       '.selh-bridgelab .bl-hero-emblem{width:46px;height:46px;border-radius:12px;background:rgba(2,6,23,0.62);border:1px solid rgba(251,191,36,0.45);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 6px 18px rgba(2,6,23,0.45);}' +
@@ -56,7 +118,9 @@
       '.selh-bridgelab .bl-hero-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:rgba(2,6,23,0.58);border:1px solid rgba(148,163,184,0.32);color:#f1f5f9;font-size:11px;font-weight:700;white-space:nowrap;}' +
       '.selh-bridgelab .bl-hero-pill strong{color:#fde68a;font-weight:900;}' +
       '.selh-bridgelab .bl-preset-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}' +
-      '.selh-bridgelab .bl-preset-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#fcd34d;margin-right:2px;}' +
+      '.selh-bridgelab .bl-preset-lbl{display:list-item;list-style:revert;font-size:13px;font-weight:800;cursor:pointer;padding:10px 8px;min-height:40px;line-height:20px;color:#fde68a;}' +
+      '.selh-bridgelab .bl-preset-lbl:hover{background:#172338;border-radius:8px;}' +
+      '.selh-bridgelab [data-bl-quick-presets]{max-width:100%;}.selh-bridgelab [data-bl-quick-presets][open]{flex-basis:100%;}.selh-bridgelab [data-bl-quick-presets][open] .bl-preset-bar{padding:4px 0;}' +
       '.selh-bridgelab .bl-preset-chip{padding:4px 10px;min-height:28px;border-radius:999px;border:1px solid rgba(251,191,36,0.34);background:rgba(15,23,42,0.72);color:#fef3c7;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,transform .12s;}' +
       '.selh-bridgelab .bl-preset-chip:hover:not(:disabled){background:rgba(245,158,11,0.26);border-color:#fbbf24;transform:translateY(-1px);}' +
       '.selh-bridgelab .bl-preset-chip[aria-pressed="true"]{background:#f59e0b;color:#0b1220;border-color:#fde68a;font-weight:900;}' +
@@ -1930,14 +1994,14 @@
           'float blAxis = uBlBowed > 0.5 ? (vBlWorldPos.x * 0.7) : abs(vBlLocalPos.z);\n' +
           'float blDir = uBlSign >= 0.0 ? -1.0 : 1.0;\n' +
           'float blPhase = fract(blAxis * 0.48 + blDir * uBlTime * (0.95 + 0.85 * uBlStress));\n' +
-          'float blPulse = smoothstep(0.12, 0.76, blPhase) * smoothstep(1.0, 0.80, blPhase);\n' +
+          'float blPulse = smoothstep(0.12, 0.76, blPhase) * (1.0 - smoothstep(0.80, 1.0, blPhase));\n' +
           'vec3 blFlowCol = uBlSign > 0.5 ? vec3(1.0, 0.42, 0.36) : (uBlSign < -0.5 ? vec3(0.32, 0.72, 1.0) : vec3(0.76, 0.84, 0.92));\n' +
-          'float blFlowAmt = (abs(uBlSign) > 0.5 ? (0.10 + 0.34 * uBlStress) : 0.04) * blPulse;\n' +
+          'float blFlowAmt = (abs(uBlSign) > 0.5 ? (0.05 + 0.17 * uBlStress) : 0.02) * blPulse;\n' +
           'float blHarmonic = pow(0.5 + 0.5 * sin(blAxis * 3.1 - uBlTime * 3.8), 3.0);\n' +
-          'vec3 blWarnCol = vec3(1.0, 0.78, 0.22) * uBlYield * (0.18 + 0.46 * blHarmonic + 0.24 * blFresnel);\n' +
+          'vec3 blWarnCol = vec3(1.0, 0.65, 0.12) * uBlYield * (0.13 + 0.30 * blHarmonic + 0.14 * blFresnel) * mix(0.12, 1.0, uBlBowed);\n' +
           'float blNearLoad = exp(-abs(vBlWorldPos.x - uBlLoadX) * 0.22);\n' +
           'float blLiveShimmer = (0.06 * blNearLoad + 0.14 * uBlQuake) * (0.6 + 0.4 * sin(vBlWorldPos.x * 0.65 - uBlTime * 2.8));\n' +
-          'gl_FragColor.rgb += blFlowCol * (blFlowAmt + blFresnel * 0.12 * uBlStress + blLiveShimmer) + blWarnCol;\n' +
+          'gl_FragColor.rgb += blFlowCol * (blFlowAmt + blFresnel * 0.09 * uBlStress + blLiveShimmer) * (1.0 - uBlBowed) + blWarnCol;\n' +
           '#include <tonemapping_fragment>'
         );
     };
@@ -1965,19 +2029,19 @@
         .replace('#include <tonemapping_fragment>',
           'vec3 rwN = normalize(normal);\n' +
           'vec3 rwV = normalize(vViewPosition);\n' +
-          'vec2 rwUv1 = vec2(vBlWorldPos.x * 0.14, vBlWorldPos.z * 0.11 - uBlTime * 0.42);\n' +
-          'vec2 rwUv2 = vec2(vBlWorldPos.x * 0.27 + 2.3, vBlWorldPos.z * 0.19 - uBlTime * 0.68);\n' +
+          'vec2 rwUv1 = vec2(vBlWorldPos.x * 0.24, vBlWorldPos.z * 1.15 - uBlTime * 0.39);\n' +
+          'vec2 rwUv2 = vec2(vBlWorldPos.x * 0.46 + 2.3, vBlWorldPos.z * 2.58 - uBlTime * 0.77);\n' +
           'float rwWave1 = blFbm(rwUv1);\n' +
           'float rwWave2 = blFbm(rwUv2);\n' +
           'float rwCurrent = 0.55 * rwWave1 + 0.45 * rwWave2;\n' +
           'float rwCaustic = pow(smoothstep(0.46, 0.86, rwCurrent), 2.4);\n' +
           'float rwGlint = pow(max(0.0, sin(vBlWorldPos.z * 0.52 - uBlTime * 2.1 + rwWave1 * 4.5)), 8.0) * smoothstep(0.42, 0.78, rwWave2);\n' +
           'float rwShore = smoothstep(0.68, 0.98, abs(vBlWorldPos.x) / max(1.0, uBlSpan * 0.52));\n' +
-          'float rwFoam = rwShore * smoothstep(0.48, 0.76, rwWave2) * 0.34;\n' +
+          'float rwFoam = rwShore * smoothstep(0.53, 0.85, rwWave2) * 0.14;\n' +
           'float rwFresnel = pow(1.0 - max(dot(rwN, rwV), 0.0), 3.0);\n' +
-          'vec3 rwSkyReflect = vec3(0.82, 0.90, 0.94) * rwFresnel * 0.32;\n' +
-          'vec3 rwSunSpec = vec3(1.0, 0.92, 0.74) * (rwCaustic * 0.24 + rwGlint * 0.42);\n' +
-          'gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * (0.88 + 0.24 * rwCurrent), 0.65) + rwSunSpec + rwSkyReflect + vec3(0.88, 0.95, 0.96) * rwFoam;\n' +
+          'vec3 rwSkyReflect = vec3(0.56, 0.80, 0.91) * rwFresnel * 0.17;\n' +
+          'vec3 rwSunSpec = vec3(0.86, 0.95, 1.0) * (rwCaustic * 0.13 + rwGlint * 0.22);\n' +
+          'gl_FragColor.rgb = gl_FragColor.rgb * (0.74 + 0.34 * rwCurrent) + rwSunSpec + rwSkyReflect + vec3(0.88, 0.95, 0.96) * rwFoam;\n' +
           '#include <tonemapping_fragment>'
         );
     };
@@ -2048,7 +2112,7 @@
         '  col += vec3(1.0, 0.84, 0.58) * (sunDisc + sunHalo);\n' +
         '  vec2 cloudUv = n.xz / max(0.16, n.y + 0.14) * 1.15 + vec2(uTime * 0.015, uTime * 0.006);\n' +
         '  float cNoise = blFbm(cloudUv);\n' +
-        '  float cMask = smoothstep(0.46, 0.78, cNoise) * smoothstep(0.04, 0.24, h) * smoothstep(0.88, 0.32, h);\n' +
+        '  float cMask = smoothstep(0.46, 0.78, cNoise) * smoothstep(0.04, 0.24, h) * (1.0 - smoothstep(0.32, 0.88, h));\n' +
         '  vec3 cloudTint = mix(vec3(0.94, 0.96, 0.97), vec3(1.0, 0.89, 0.72), pow(sunDot, 2.5));\n' +
         '  col = mix(col, cloudTint, cMask * 0.58);\n' +
         '  float valleyMist = exp(-abs(n.y) * 13.5);\n' +
@@ -2062,18 +2126,59 @@
     });
   }
 
-  /** One member as a thin box stretched between two points. */
-  function bridgeAddMember(THREE, group, p1, p2, colorHex, thick) {
+  /** The end faces stay exactly at the solver joints, including on verticals. */
+  function bridgeAddMember(THREE, group, p1, p2, colorHex, thick, flanged) {
     var dir = new THREE.Vector3().subVectors(p2, p1);
     var len = dir.length();
     if (!(len > 1e-6)) return null;
-    var geo = new THREE.BoxGeometry(thick, thick, len);
-    var mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.42, metalness: 0.32 });
+    var geo = new THREE.BoxGeometry(thick, thick, len, 1, flanged ? 6 : 1, 1);
+    if (flanged) {
+      // One continuous steel profile, so both flanges share the member's
+      // lighting, force color and axial pulse without extra draw calls.
+      var vertices = geo.attributes.position;
+      for (var i = 0; i < vertices.count; i++) {
+        var y = vertices.getY(i), row = Math.round(Math.abs(y) * 6 / thick);
+        vertices.setX(i, vertices.getX(i) * (row < 2 ? 0.24 : 1));
+        vertices.setY(i, Math.sign(y) * thick * [0, 0.33, 0.36, 0.5][row]);
+      }
+      geo.computeVertexNormals();
+    }
+    var mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.53, metalness: 0.19 });
     var mesh = new THREE.Mesh(geo, mat);
     mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+    if (flanged) mesh.up.set(-dir.y, dir.x, 0).normalize();
     mesh.lookAt(p2);
     group.add(mesh);
     return mesh;
+  }
+
+  // Merge two faces of a bolted gusset into a single reusable joint mesh.
+  // The whole assembly moves with the joint in an illustrative buckling mode.
+  function bridgeJointGeometry(THREE, unit) {
+    var positions = [], colors = [];
+    var p = new THREE.Vector3();
+    function hardware(radius, depth, n, x, y, z, tint) {
+      var part = new THREE.CylinderGeometry(radius, radius, depth, n);
+      part.rotateX(Math.PI / 2);
+      var points = part.attributes.position, color = new THREE.Color(tint);
+      for (var i = 0; i < part.index.count; i++) {
+        p.fromBufferAttribute(points, part.index.getX(i));
+        positions.push((p.x + x) * unit, (p.y + y) * unit, (p.z + z) * unit);
+        colors.push(color.r, color.g, color.b);
+      }
+      part.dispose();
+    }
+    [-1, 1].forEach(function(face) {
+      hardware(0.31, 0.075, 8, 0, 0, face * 0.161, 0x41556a);
+      for (var i = 0; i < 4; i++) {
+        hardware(0.048, 0.036, 6, (i & 1 ? 1 : -1) * 0.133, (i & 2 ? 1 : -1) * 0.133, face * 0.211, 0xdce8ee);
+      }
+    });
+    var geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+    return geometry;
   }
 
   /**
@@ -2127,13 +2232,13 @@
     ? window.StemLab.makeOrbitViewer({
     attr: 'data-bridge-gl',
     clearColor: 0x0a0e1a,
-    fov: 42,
+    fov: 33,
     rot: { y: 26, x: 14 },
-    fitSlack: 1.08,
+    fitSlack: 1.10,
     failMessage: '3D bridge view unavailable',
     lights: function (THREE, scene) {
-      scene.add(new THREE.HemisphereLight(0xd9edff, 0x425343, 0.72));
-      var rim = new THREE.DirectionalLight(0xb3d9ef, 0.24);
+      scene.add(new THREE.HemisphereLight(0xe3f2ff, 0x697981, 0.61));
+      var rim = new THREE.DirectionalLight(0xb3d9ef, 0.31);
       rim.position.set(-0.7, 0.35, -0.6);
       scene.add(rim);
     },
@@ -2221,7 +2326,7 @@
       var blShaderUniforms = {
         uBlTime: { value: 1.65 },
         uBlQuake: { value: 0.0 },
-        uBlLoadX: { value: m.loadMode === 'vehicle' ? ((m.vehiclePos || 0.5) - 0.5) * span : 0.0 },
+        uBlLoadX: { value: m.loadMode === 'vehicle' ? ((Number.isFinite(m.vehiclePos) ? m.vehiclePos : 0.5) - 0.5) * span : 0.0 },
         uBlLoadActive: { value: m.loadMode === 'vehicle' ? 1.0 : 0.35 }
       };
       S.blShaderUniforms = blShaderUniforms;
@@ -2262,6 +2367,8 @@
         point.z += (point.z >= 0 ? 1 : -1) * lateralAmplitude * Math.sin(Math.PI * fraction);
       }
       var bowedMembers = [];
+      var sectionUnit = Math.max(0.77, span / 31);
+      var steelSection = !m.materialId || m.materialId === 'steel' || m.materialId === 'iron';
 
       for (var pi = 0; pi < planes.length; pi++) {
         var z = planes[pi];
@@ -2273,10 +2380,10 @@
           var isTension = f == null ? true : f > 0;
           var ratio = f == null ? 0.4 : Math.max(0.22, Math.min(1, Math.abs(f) / maxF));
           var rgb = f == null || Math.abs(f) < 0.001 ? [148, 163, 184] : isTension ? BRIDGE_TENSION_RGB : BRIDGE_COMPRESSION_RGB;
-          // Fade toward the deep background at low force so loaded members read.
-          var mix = 0.35 + 0.65 * ratio;
+          // Retain a clear tension/compression hue even at low forces.
+          var mix = 0.74 + 0.26 * ratio;
           var hex = (Math.round(rgb[0] * mix) << 16) | (Math.round(rgb[1] * mix) << 8) | Math.round(rgb[2] * mix);
-          var thick = (0.06 + 0.10 * ratio) * Math.max(1, span / 30);
+          var thick = (0.126 + 0.18 * ratio) * sectionUnit;
           var a = new THREE.Vector3(j1.x - span / 2, j1.y, z);
           var b = new THREE.Vector3(j2.x - span / 2, j2.y, z);
           var intervalChord = bowedInterval && mem.id.indexOf('TC') === 0
@@ -2295,12 +2402,14 @@
           } else {
             moveTopJoint(a, j1);
             moveTopJoint(b, j2);
-            mesh = bridgeAddMember(THREE, S.model, a, b, hex, thick);
+            mesh = bridgeAddMember(THREE, S.model, a, b, hex, thick, steelSection);
           }
           if (mesh) {
             mesh.userData.bridgeMemberId = mem.id;
             mesh.userData.trussPlane = pi;
             mesh.userData.illustrativeBow = !!(intervalChord || (m.bowedId && mem.id === m.bowedId));
+            mesh.material.emissive.copy(mesh.material.color);
+            mesh.material.emissiveIntensity = contrast ? 0.65 : (pi === 1 ? 0.28 : 0.19);
             if (mesh.userData.illustrativeBow && bowedMembers.indexOf(mem.id) === -1) bowedMembers.push(mem.id);
             if (!contrast && mesh.material) {
               var forceSign = (f == null || Math.abs(f) < 0.001) ? 0 : (isTension ? 1 : -1);
@@ -2326,12 +2435,11 @@
 
       // Visible connection plates clarify the joints at walking distance. Their
       // geometry follows the same illustrative bow as the attached members.
-      var plateGeometry = new THREE.CylinderGeometry(0.19 * Math.max(1, span / 40), 0.19 * Math.max(1, span / 40), 0.06, 6);
-      var plateMaterial = new THREE.MeshStandardMaterial({ color: 0xb6c5d1, roughness: 0.34, metalness: 0.56 });
+      var plateGeometry = bridgeJointGeometry(THREE, sectionUnit);
+      var plateMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.26 });
       planes.forEach(function(z) {
         m.joints.forEach(function(joint) {
           var plate = new THREE.Mesh(plateGeometry, plateMaterial);
-          plate.rotation.x = Math.PI / 2;
           plate.position.set(joint.x - span / 2, joint.y, z);
           moveTopJoint(plate.position, joint);
           S.model.add(plate);
@@ -2348,7 +2456,7 @@
       // grey = bracing, and amber reserved for the one member that has actually
       // failed. Sharing a hue between "here is your bracing" and "here is your
       // failure" would undo the point of drawing either.
-      var braceThick = 0.10 * Math.max(1, span / 30);
+      var braceThick = 0.122 * Math.max(1, span / 30);
       for (var bx = 0; bx < braceStations.length - 1; bx++) {
         var x0 = braceStations[bx] - span / 2;
         var x1 = braceStations[bx + 1] - span / 2;
@@ -2377,35 +2485,43 @@
       S.deck.position.set(0, 0.08, 0);
       S.model.add(S.deck);
 
+      var deckSurface = 0.08 + 0.06 * Math.max(1, span / 30);
       // Keep the moving point-load location visible in the default 3D view.
       // This is a marker for the prescribed load, not a vehicle dynamics model.
       if (m.loadMode === 'vehicle') {
-        var truckScale = Math.max(0.65, span / 35);
         var truck = new THREE.Group();
-        var body = new THREE.Mesh(new THREE.BoxGeometry(1.5 * truckScale, 0.65 * truckScale, 0.75 * truckScale),
-          new THREE.MeshLambertMaterial({ color: 0x10b981 }));
-        body.position.set(-0.2 * truckScale, 0.7 * truckScale, 0);
-        truck.add(body);
-        var cab = new THREE.Mesh(new THREE.BoxGeometry(0.65 * truckScale, 0.55 * truckScale, 0.75 * truckScale),
-          new THREE.MeshLambertMaterial({ color: 0x7dd3fc }));
-        cab.position.set(0.85 * truckScale, 0.65 * truckScale, 0);
-        truck.add(cab);
-        [-0.65, 0.8].forEach(function(wx) {
-          [-0.4, 0.4].forEach(function(wz) {
-            var wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * truckScale, 0.22 * truckScale, 0.12 * truckScale, 10),
-              new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
-            wheel.rotation.x = Math.PI / 2;
-            wheel.position.set(wx * truckScale, 0.3 * truckScale, wz * truckScale);
-            truck.add(wheel);
+        truck.scale.setScalar(Math.max(0.85, Math.min(1.5, span / 30)));
+        box(truck, 0, 0.39, 0, 3.14, 0.22, 0.98, 0x223441);
+        box(truck, -0.54, 1.1, 0, 2.05, 1.21, 1.2, 0x0c9a81);
+        box(truck, -0.54, 1.72, 0, 2.08, 0.06, 1.23, 0xbce8dc);
+        box(truck, 1.07, 0.71, 0, 0.95, 0.46, 1.13, 0xecc579);
+        box(truck, 1.02, 1.16, 0, 0.83, 0.48, 1.1, 0x254453);
+        box(truck, 1.02, 1.44, 0, 0.89, 0.09, 1.14, 0xfaf0dd);
+        box(truck, 1.55, 0.67, 0, 0.05, 0.24, 0.59, 0x32485a);
+        box(truck, 1.59, 0.4, 0, 0.095, 0.12, 1.1, 0x9bb2c2);
+        var tire = new THREE.CylinderGeometry(0.27, 0.27, 0.18, 18);
+        var hub = new THREE.CylinderGeometry(0.14, 0.14, 0.19, 12);
+        var rubber = new THREE.MeshLambertMaterial({ color: 0x131821 });
+        var alloy = new THREE.MeshLambertMaterial({ color: 0x9eb0bd });
+        [-1, 1].forEach(function(side) {
+          box(truck, -0.54, 0.71, side * 0.602, 2.03, 0.08, 0.02, 0xe1f8ee);
+          box(truck, 1.37, 1.16, side * 0.55, 0.052, 0.51, 0.02, 0xf8db94);
+          box(truck, 1.56, 0.73, side * 0.43, 0.045, 0.13, 0.19, 0xfffcd5);
+          box(truck, -1.58, 0.61, side * 0.47, 0.04, 0.11, 0.16, 0xed5351);
+          [-1.04, 1.12].forEach(function(wx) {
+            var wheel = new THREE.Mesh(tire, rubber), center = new THREE.Mesh(hub, alloy);
+            wheel.rotation.x = center.rotation.x = Math.PI / 2;
+            wheel.position.set(wx, 0.27, side * 0.54);
+            center.position.copy(wheel.position);
+            truck.add(wheel, center);
           });
         });
-        truck.position.set((m.vehiclePos - 0.5) * span, 0.15, 0);
+        truck.position.set(blShaderUniforms.uBlLoadX.value, deckSurface + 0.016, 0);
         S.model.add(truck);
       }
 
       // Site details establish scale and perspective. They do not contribute
       // to the planar member forces, mass, or cost in the classroom calculation.
-      var deckSurface = 0.08 + 0.06 * Math.max(1, span / 30);
       S.deckSurfaceY = deckSurface;
       function box(group, x, y, z, sx, sy, sz, color) {
         var object = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshLambertMaterial({ color: color }));
@@ -2466,32 +2582,55 @@
       }); });
       var bankLength = Math.max(50, span * 1.8);
       var landscapeDepth = Math.max(span * 4, 120);
+      // A continuous river bank from submerged rock to meadow. Keep the
+      // abutments exposed and leave the road and observation pad level.
+      function bankCrest(z, side) {
+        var away = Math.min(1, Math.max(0, (Math.abs(z) - halfW - 1.5) / 8));
+        var bend = Math.min(span * 0.18, Math.abs(z) * 0.13) * Math.sin(z * Math.min(0.104, 4 / span));
+        return span / 2 + away * (side * bend + 0.5 * Math.sin(z * 0.52 + side) + 0.32 * Math.cos(z * 0.84));
+      }
+      function bankToe(z, side) {
+        var away = Math.min(1, Math.max(0, (Math.abs(z) - halfW - 1.4) / 4));
+        return bankCrest(z, side) - away * (2.65 + 0.58 * Math.sin(z * 0.71 + side) + 0.32 * Math.cos(z * 1.2));
+      }
+      function bankHeight(x, z) {
+        var offRoad = Math.max(0, Math.min(1, (Math.abs(z) - halfW - 0.6) / 4));
+        var offPad = Math.max(0, Math.min(1, (Math.hypot(x - bankStandpoint.x, z - bankStandpoint.z) - 5.7) / 3));
+        var inland = Math.max(0, Math.min(1, (Math.abs(x) - bankCrest(z, x < 0 ? -1 : 1)) / 8));
+        return -0.1 + offRoad * offPad * inland * (0.65 + 0.34 * Math.sin(x * 0.51 + z * 0.17) + 0.28 * Math.cos(z * 0.67));
+      }
       [-1, 1].forEach(function(side) {
         var bankX = side * (span / 2 + bankLength / 2);
-        box(ground, bankX, -2.1, 0, bankLength, 4, landscapeDepth, 0x456954);
-        // A faceted embankment replaces the vertical green cliff. Separate
-        // upper/lower colors make the bank's slope readable from either view.
-        var shoreVertices = [], shoreColors = [];
-        function shoreVertex(x, y, z, color) {
-          shoreVertices.push(side * x, y, z); shoreColors.push(color.r, color.g, color.b);
+        var lawn = new THREE.PlaneGeometry(1, 1, 18, 72);
+        var terrain = lawn.attributes.position, hues = [];
+        var strata = [0x303e43, 0x5c6661, 0x706c60, 0x667253];
+        var tint = new THREE.Color(), grass = new THREE.Color(0x7c9550);
+        for (var row = 0; row <= 72; row++) {
+          // Sample more densely near the foundations, including on long spans.
+          var t = side * (row / 36 - 1);
+          var z = 28 * t + (landscapeDepth / 2 - 28) * t * t * t;
+          var toe = bankToe(z, side), crest = bankCrest(z, side);
+          for (var col = 0; col <= 18; col++) {
+            var x, y;
+            if (col < 4) {
+              x = side * (toe + (crest - toe) * [0, 0.10, 0.49, 0.83][col]);
+              y = [-4.48, -3.1, -1.68, -0.58][col] + 0.16 * Math.sin(z * 1.4 + side + col * 0.7);
+              tint.setHex(strata[col]).multiplyScalar(0.94 + 0.14 * Math.cos(z * 1.64 + col * 0.38));
+            } else {
+              var f = (col - 4) / 14;
+              x = side * (crest + (span / 2 + bankLength - crest) * f * (0.21 + 0.79 * f));
+              y = bankHeight(x, z);
+              tint.setHex(0x355f46).lerp(grass, 0.49 + 0.28 * Math.sin(x * 0.4 + z * 0.24) + 0.22 * Math.cos(z * 0.69));
+            }
+            terrain.setXYZ(row * 19 + col, x, y, z);
+            hues.push(tint.r, tint.g, tint.b);
+          }
         }
-        for (var shore = 0; shore < 32; shore++) {
-          var z0 = -landscapeDepth / 2 + shore * landscapeDepth / 32;
-          var z1 = z0 + landscapeDepth / 32;
-          var toe0 = span / 2 - 2.1 - 0.65 * Math.sin(shore * 1.7);
-          var toe1 = span / 2 - 2.1 - 0.65 * Math.sin((shore + 1) * 1.7);
-          var topColor = new THREE.Color(shore % 3 ? 0x608060 : 0x698663);
-          var toeColor = new THREE.Color(shore % 2 ? 0x8c9984 : 0x728c81);
-          shoreVertex(span / 2, -0.10, z0, topColor); shoreVertex(toe0, -4.18, z0, toeColor); shoreVertex(span / 2, -0.10, z1, topColor);
-          shoreVertex(toe0, -4.18, z0, toeColor); shoreVertex(toe1, -4.18, z1, toeColor); shoreVertex(span / 2, -0.10, z1, topColor);
-        }
-        var shoreGeometry = new THREE.BufferGeometry();
-        shoreGeometry.setAttribute('position', new THREE.Float32BufferAttribute(shoreVertices, 3));
-        shoreGeometry.setAttribute('color', new THREE.Float32BufferAttribute(shoreColors, 3));
-        shoreGeometry.computeVertexNormals();
-        var shoreMesh = new THREE.Mesh(shoreGeometry, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
-        shoreMesh.receiveShadow = true;
-        ground.add(shoreMesh);
+        lawn.setAttribute('color', new THREE.Float32BufferAttribute(hues, 3));
+        lawn.computeVertexNormals();
+        var meadow = new THREE.Mesh(lawn, new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true, specular: 0x000000 }));
+        meadow.receiveShadow = true;
+        ground.add(meadow);
         box(ground, bankX, deckSurface - 0.23, 0, bankLength, 0.45, halfW * 2, 0x263747);
         box(ground, bankX, deckSurface + 0.01, 0, bankLength, 0.015, 0.08, 0xfde68a);
         box(ground, bankX, deckSurface + 0.01, halfW - 0.62, bankLength, 0.025, 0.92, 0x84909a);
@@ -2502,31 +2641,46 @@
           box(ground, markerX, 0.55, -halfW - 0.3, 0.10, 1.1, 0.10, 0xd6e4e7);
           box(ground, markerX, 1.0, -halfW - 0.3, 0.14, 0.15, 0.14, 0xfbbf24);
         }
-        for (var rock = 0; rock < 9; rock++) {
-          var stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + (rock % 3) * 0.18, 0), new THREE.MeshPhongMaterial({ color: rock % 2 ? 0x8a989a : 0x71878a, flatShading: true, shininess: 0, specular: 0x000000 }));
-          stone.position.set(side * (span / 2 - 1.8 - (rock % 2) * 0.5), -3.76, (rock - 4) * 3.1);
-          stone.scale.set(1.2, 0.6, 0.9); stone.rotation.y = rock * 0.9;
+        var stoneGeometry = new THREE.DodecahedronGeometry(1, 0);
+        var stoneMaterials = [0x85938e, 0x52636a, 0x787968].map(function(tint) {
+          return new THREE.MeshLambertMaterial({ color: tint });
+        });
+        for (var rock = 0; rock < 21; rock++) {
+          var rzStone = (rock - 10) * 1.9 + Math.cos(rock * 1.81 + side);
+          if (Math.abs(rzStone) < halfW + 0.5) continue;
+          var stone = new THREE.Mesh(stoneGeometry, stoneMaterials[rock % 3]);
+          var rockScale = 0.6 + 0.45 * Math.sin(rock * 4.63);
+          stone.position.set(side * (bankToe(rzStone, side) + 0.12), -3.93, rzStone);
+          stone.scale.set(rockScale, rockScale * 0.72, rockScale * 1.14); stone.rotation.y = rock * 0.9;
+          stone.castShadow = true;
           ground.add(stone);
         }
       });
       // Distant ridges and tree clusters frame the crossing without covering the
       // road. Deterministic placement keeps comparisons visually stable.
       var treeCount = 48;
-      var crowns = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7), new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 0, specular: 0x000000 }), treeCount);
+      // Three tiers of branches share a single crown mesh and one draw call.
+      var firShape = [[0,-0.43],[1,-0.5],[0.49,-0.15],[0.85,-0.2],[0.37,0.12],[0.61,0.06],[0,0.5]];
+      var firGeo = new THREE.LatheGeometry(firShape.map(function(point) { return new THREE.Vector2(point[0], point[1]); }), 8);
+      var crowns = new THREE.InstancedMesh(firGeo, new THREE.MeshPhongMaterial({ color: 0xffffff, flatShading: true, shininess: 0, specular: 0x000000 }), treeCount);
       var trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.17, 1, 5), new THREE.MeshLambertMaterial({ color: 0x605b49 }), treeCount);
       var placement = new THREE.Object3D();
       for (var tree = 0; tree < treeCount; tree++) {
         var side = tree % 2 ? 1 : -1;
-        var row = Math.floor(tree / 2), treeSize = 2.4 + (row % 5) * 0.43;
-        var treeX = side * (span / 2 + 4 + (row % 6) * bankLength * 0.14);
-        var treeZ = (row % 2 ? 1 : -1) * (halfW + 5 + Math.floor(row / 6) * 6.3 + Math.sin(row * 2.3) * 1.4);
-        placement.position.set(treeX, treeSize * 0.66, treeZ); placement.scale.set(treeSize * 0.45, treeSize, treeSize * 0.45); placement.rotation.set(0, row * 0.7, 0); placement.updateMatrix();
+        var row = Math.floor(tree / 2), treeSize = 3.6 + Math.sin(tree * 1.79) * 1.1 + (row % 3) * 0.48;
+        var treeX = side * (span / 2 + 4 + (row % 6) * bankLength * 0.105 + Math.sin(tree * 8.51) * 1.7);
+        var treeZ = (row % 3 === 1 ? 1 : -1) * (halfW + 5.5 + Math.floor(row / 6) * 5.5 + Math.sin(tree * 2.3) * 2.1);
+        if (Math.hypot(treeX - bankStandpoint.x, treeZ - bankStandpoint.z) < 6) treeZ = bankStandpoint.z + 7;
+        treeX += side * Math.max(0, bankCrest(treeZ, side) - span / 2);
+        var treeY = bankHeight(treeX, treeZ);
+        placement.position.set(treeX, treeY + treeSize * 0.66, treeZ); placement.scale.set(treeSize * 0.31, treeSize, treeSize * 0.31); placement.rotation.set(0, row * 0.7, 0); placement.updateMatrix();
         crowns.setMatrixAt(tree, placement.matrix);
-        crowns.setColorAt(tree, new THREE.Color([0x376c59, 0x467a61, 0x57866a, 0x326758][row % 4]));
-        placement.position.y = treeSize * 0.2; placement.scale.set(1, treeSize * 0.55, 1); placement.updateMatrix();
+        crowns.setColorAt(tree, new THREE.Color([0x215843, 0x315944, 0x4c7654, 0x264f47][row % 4]));
+        placement.position.y = treeY + treeSize * 0.12; placement.scale.set(1, treeSize * 0.6, 1); placement.updateMatrix();
         trunks.setMatrixAt(tree, placement.matrix);
       }
       crowns.frustumCulled = false; trunks.frustumCulled = false;
+      crowns.castShadow = true; trunks.castShadow = true;
       ground.add(crowns); ground.add(trunks);
       for (var ridge = 0; ridge < 4; ridge++) {
         var ridgeSide = ridge % 2 ? 1 : -1, ridgeBack = ridge > 1;
@@ -2544,12 +2698,36 @@
         ridgeMesh.position.set(ridgeSide * (span / 2 + bankLength * (ridgeBack ? 2 : 1.25)), 0, ridgeBack ? -12 : 8);
         ground.add(ridgeMesh);
       }
+      // Close the upstream and downstream horizons with sloping ridges. The
+      // valley floor meets the water below its surface to avoid a floating seam.
+      [-1, 1].forEach(function(side) {
+        var relief = new THREE.PlaneGeometry(landscapeDepth * 2.4, landscapeDepth * 0.55, 62, 10);
+        relief.rotateX(-Math.PI / 2);
+        var points = relief.attributes.position, colors = [];
+        var rockColor = new THREE.Color(), summit = new THREE.Color(0xb2c6ca);
+        for (var i = 0; i < points.count; i++) {
+          var x = points.getX(i) / landscapeDepth;
+          var z = points.getZ(i) * side / landscapeDepth;
+          var crest = Math.max(0, 1 - Math.abs(z + 0.055 * Math.sin(17 * x)) * 3.85);
+          var peak = 0.149 + 0.055 * Math.sin(x * 11 + side) + 0.023 * Math.cos(23 * x - 5 * z)
+            + 0.015 * Math.cos(72 * x + 13 * z) + 0.012 * Math.sin(45 * x + 23 * z + side);
+          var h = Math.pow(crest, 1.55) * peak * 0.8;
+          points.setY(i, h * landscapeDepth - 4.45);
+          rockColor.setHex(0x285851).lerp(summit, Math.min(1, 5.25 * h));
+          colors.push(rockColor.r, rockColor.g, rockColor.b);
+        }
+        relief.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        relief.computeVertexNormals();
+        var foothills = new THREE.Mesh(relief, new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, specular: 0x000000 }));
+        foothills.position.z = side * landscapeDepth * 0.72;
+        ground.add(foothills);
+      });
       // The river is an external stationary reference, separate from the ground
       // acceleration input; it is scenery, not a fluid simulation.
       var waterGeometry = new THREE.PlaneGeometry(span + bankLength * 4, landscapeDepth * 2.5, 28, 42);
       waterGeometry.rotateX(-Math.PI / 2);
       var waterPositions = waterGeometry.attributes.position, waterColors = [];
-      var deepWaterColor = new THREE.Color(0x174c60), shoreWaterColor = new THREE.Color(0x43838a);
+      var deepWaterColor = new THREE.Color(0x0c374f), shoreWaterColor = new THREE.Color(0x29736e);
       var waterGlintColor = new THREE.Color(0xc1dcd8);
       for (var waterIndex = 0; waterIndex < waterPositions.count; waterIndex++) {
         var waterX = waterPositions.getX(waterIndex), waterZ = waterPositions.getZ(waterIndex);
@@ -2757,11 +2935,11 @@
       if (S.scene) S.scene.fog = new THREE.Fog(0xc4d8db, Math.max(65, span * 2), Math.max(200, span * 6));
       S.landscape = { trees: treeCount, ridges: 4, waterVertices: waterPositions.count, jointPlates: m.joints.length * 2, shadowMapSize: 1024, atmosphere: atmosphere };
       S.extent = { w: span, h: height, d: halfW * 2 };
-      S.target = new THREE.Vector3(0, (height - 4) / 2, 0);
+      S.target = new THREE.Vector3(0, height * 0.39, 0);
       // Bowed members swing outward past the truss planes, so allow for that.
       S.half = new THREE.Vector3(
         span / 2 + 0.5,
-        Math.max((height + 4) / 2 + 0.5, 3),
+        Math.max(height * 0.67 + 0.6, 3),
         halfW * 1.7
       );
       S.tick = function(now) {
@@ -2776,7 +2954,7 @@
           blShaderUniforms.uBlTime.value = (isReduced || isHC) ? 1.65 : ((typeof now === 'number' && isFinite(now)) ? now * 0.001 : 1.65);
           var quakeAmp = quake.enabled ? Math.min(1.0, Math.abs(deckM - groundM) * 6.5) : 0.0;
           blShaderUniforms.uBlQuake.value = quakeAmp;
-          blShaderUniforms.uBlLoadX.value = current.loadMode === 'vehicle' ? ((valid(current.vehiclePos) || 0.5) - 0.5) * span : 0.0;
+          blShaderUniforms.uBlLoadX.value = current.loadMode === 'vehicle' ? ((Number.isFinite(current.vehiclePos) ? current.vehiclePos : 0.5) - 0.5) * span : 0.0;
           blShaderUniforms.uBlLoadActive.value = current.loadMode === 'vehicle' ? 1.0 : 0.35;
         }
         // Fixed tenfold displacement magnification is shared with the visible
@@ -3398,7 +3576,7 @@
 
       var tabBar = h('div', {
         role: 'tablist', 'aria-label': __alloT('stem.bridgelab.bridge_engineering_sections', 'Bridge Engineering sections'),
-        style: { display: 'flex', gap: 4, padding: '10px 12px', borderBottom: '1px solid var(--allo-stem-border, #1e293b)', overflowX: 'auto', flexShrink: 0, background: '#0a0e1a' }
+        style: { display: 'flex', gap: 4, padding: '5px 12px', borderBottom: '1px solid var(--allo-stem-border, #1e293b)', overflowX: 'auto', flexShrink: 0, background: '#0a0e1a' }
       },
         visibleBridgeTabs.map(function(t, tabIndex) {
           var active = d.tab === t.id;
@@ -5510,7 +5688,7 @@
             __alloT('stem.bridgelab.route_hint', 'Move between these steps as you investigate. Each jump pauses motion and keeps your notes and inputs.')));
       }
       function renderBridgeSeismicControls() {
-        return h('section', { 'data-bridge-seismic': true, style: { margin: '10px 0', padding: 12, border: '1px solid #64748b', borderRadius: 10, background: '#172338', color: '#e2e8f0' } },
+        return h('section', { 'data-bridge-seismic': true, className: !d.seismicEnabled ? 'bl-quiet-quake' : '', style: { margin: '10px 0', padding: 12, border: '1px solid #64748b', borderRadius: 10, background: '#172338', color: '#e2e8f0' } },
           h('label', { style: { display: 'flex', gap: 8, alignItems: 'center', fontWeight: 800, fontSize: 14, minHeight: 36 } },
             h('input', { type: 'checkbox', checked: d.seismicEnabled, onChange: function(event) { bridgeChangeSeismic({ seismicEnabled: event.target.checked, autoDriving: false }); } }),
             __alloT('stem.bridgelab.seismic_enable', 'Earthquake experiment')),
@@ -7391,32 +7569,35 @@
           );
         }
 
-        return h('div', { style: { padding: 16 } },
-          // First-run orientation (2026-08-23): what am I looking at, what do I do
-          // first, and what counts as winning. Dismiss persists in tool data.
-          !d.introDismissed ? h('div', { role: 'note', style: { padding: 14, borderRadius: 12, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.45)', marginBottom: 12 } },
-            h('div', { style: { fontSize: 14, fontWeight: 800, color: '#fbbf24', marginBottom: 6 } }, '\uD83E\uDDED ' + __alloT('stem.bridgelab.intro_title', "Start here")),
-            h('ol', { style: { margin: '0 0 8px 18px', padding: 0, fontSize: 12.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7 } },
-              h('li', null, __alloT('stem.bridgelab.intro_step1', "Read the verdict card below the picture: is this bridge SAFE, MARGINAL, or FAILED, and why?")),
-              h('li', null, __alloT('stem.bridgelab.intro_step2', "Drag any slider and watch the verdict, the colors, and the numbers respond instantly. Breaking it on purpose is a great way to learn.")),
-              h('li', null, __alloT('stem.bridgelab.intro_compare', 'Save your starting design in the notebook. Improve its safety margin, then compare material cost under the same applied load.'))
-            ),
-            h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '0 0 10px 0', lineHeight: 1.6 } },
-              __alloT('stem.bridgelab.intro_colors', "In every picture: red pieces are being STRETCHED (tension), blue pieces are being SQUEEZED (compression), and thicker means working harder.")),
-            h('button', { type: 'button',
-              onClick: function() { upd({ introDismissed: true }); },
-              style: { padding: '6px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.6)', background: 'transparent', color: '#fbbf24', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
-            }, __alloT('stem.bridgelab.intro_dismiss', "Got it — hide this"))
-          ) : null,
-          h('p', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 13, marginBottom: 12, lineHeight: 1.6 } },
-            ({ warren: 'Warren', pratt: 'Pratt', howe: 'Howe', ktruss: 'K-truss' }[d.trussStyle] || 'Warren') + ' truss bridge stress test. Adjust the parameters below and see how force distribution changes. ',
-            h('strong', { style: { color: '#f87171' } }, __alloT('stem.bridgelab.red_tension', 'Red = tension')), ', ',
-            h('strong', { style: { color: '#7dd3fc' } }, __alloT('stem.bridgelab.blue_compression', 'blue = compression')),
-            supportsMOJ && moj.ok
-              ? __alloT('stem.bridgelab.thickness_moj', ', thickness shows magnitude. Forces are solved exactly by the method of joints — every member force satisfies equilibrium at both of its ends.')
-              : __alloT('stem.bridgelab.thickness_shows_magnitude_forces_calcu', ', thickness shows magnitude. Forces calculated using the deep-beam approximation (real analysis would use method of joints or matrix structural analysis).')
+        return h('div', { className: 'bl-stress', style: { padding: '8px 14px 16px' } },
+          // The orientation and the live key share one row. Dismissing the
+          // orientation does not remove the key or the design instructions.
+          h('div', { className: 'bl-orientation' },
+            !d.introDismissed ? h('details', { className: 'bl-start' },
+              h('summary', null, '\uD83E\uDDED ' + __alloT('stem.bridgelab.intro_title', "Start here")),
+              h('ol', { style: { margin: '0 0 8px 18px', padding: 0, fontSize: 12.5, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.7 } },
+                h('li', null, __alloT('stem.bridgelab.intro_step1', "Read the verdict card below the picture: is this bridge SAFE, MARGINAL, or FAILED, and why?")),
+                h('li', null, __alloT('stem.bridgelab.intro_step2', "Drag any slider and watch the verdict, the colors, and the numbers respond instantly. Breaking it on purpose is a great way to learn.")),
+                h('li', null, __alloT('stem.bridgelab.intro_compare', 'Save your starting design in the notebook. Improve its safety margin, then compare material cost under the same applied load.'))
+              ),
+              h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '0 0 10px 0', lineHeight: 1.6 } },
+                __alloT('stem.bridgelab.intro_colors', "In every picture: red pieces are being STRETCHED (tension), blue pieces are being SQUEEZED (compression), and thicker means working harder.")),
+              h('button', { type: 'button',
+                onClick: function() { upd({ introDismissed: true }); },
+                style: { padding: '6px 12px', borderRadius: 8, border: '1px solid rgba(245,158,11,0.6)', background: 'transparent', color: '#fbbf24', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+              }, __alloT('stem.bridgelab.intro_dismiss', "Got it — hide this"))
+            ) : null,
+            h('div', { className: 'bl-force-key', style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', margin: 0, fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+              h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 16, height: 4, borderRadius: 2, background: '#f87171', display: 'inline-block' } }), __alloT('stem.bridgelab.tension', 'Tension')),
+              h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 16, height: 4, borderRadius: 2, background: '#7dd3fc', display: 'inline-block' } }), __alloT('stem.bridgelab.compression', 'Compression')),
+              h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 16, height: 8, borderRadius: 2, background: '#94a3b8', display: 'inline-block' } }), __alloT('stem.bridgelab.thicker_larger_force', 'Thicker = larger force')),
+              h('span', null, __alloT('stem.bridgelab.supports_pin_left_roller_right', 'Supports: pin (left) ▲  ·  roller (right) ▲⊙'))
+            )
           ),
 
+          // Keep live inputs in view during ordinary stress tests. Immersive
+          // observation and earthquake evidence use the full available width.
+          h('div', { className: 'bl-workbench' + (!d.seismicEnabled && d.bridgeView === '3d' ? ' bl-side' : '') },
           // 3D view + the elevation it was hiding half of.
           //
           // The elevation is the guaranteed floor: it ALWAYS renders, and is
@@ -7458,14 +7639,14 @@
               static: !!(bridgeReducedMotion || bridgeHighContrast),
               contrast: bridgeHighContrast,
               reduced: !!bridgeReducedMotion,
-              sig: [trussStyle, d.span, d.height, d.nBays, braceEvery, loadMode,
+              sig: [trussStyle, d.materialId, d.span, d.height, d.nBays, braceEvery, loadMode,
                     d.loadPerJoint, d.vehiclePos, d.vehicleLoad, bowedId,
                     governingCompression.braceStartM, governingCompression.braceEndM,
                     bridgeHighContrast ? 'hc' : 'std',
                     moj.ok ? Object.keys(moj.memberForces).map(function (k) {
                       return k + ':' + moj.memberForces[k].toFixed(1);
                     }).join(',') : 'approx'].join('|'),
-              span: d.span, height: d.height, nBays: d.nBays,
+                span: d.span, height: d.height, nBays: d.nBays, materialId: d.materialId,
               loadMode: loadMode, vehiclePos: d.vehiclePos, vehicleLoad: d.vehicleLoad,
               joints: spec ? spec.joints : [], members: spec ? spec.members : [],
               forces: moj.ok ? moj.memberForces : {},
@@ -7486,7 +7667,7 @@
               zoom: d.zoom3d || 1
             });
             return h('div', { ref: bridgeViewerRoot, style: { marginBottom: 8 } },
-              h('div', { role: 'group', 'aria-label': __alloT('stem.bridgelab.view_controls', 'Bridge view'), style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
+              h('div', { className: 'bl-view-controls', role: 'group', 'aria-label': __alloT('stem.bridgelab.view_controls', 'Bridge view'), style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 } },
                 h('button', { type: 'button', 'aria-pressed': show3d && !immersive, disabled: !spec || BridgeGL.status() === 'failed', style: bridgeActionStyle,
                   onClick: function() { bridgeHadViewFailure.current = false; upd({ bridgeView: '3d', seismicPlaying: false }); } }, __alloT('stem.bridgelab.view_3d', '3D structure')),
                 h('button', { type: 'button', 'aria-pressed': immersive && !onBank, disabled: !spec || BridgeGL.status() === 'failed', style: bridgeActionStyle,
@@ -7499,39 +7680,6 @@
                   onClick: function() { upd({ bridgeView: '2d' }); } }, __alloT('stem.bridgelab.view_2d', 'Labelled 2D view')),
                 show3d && !immersive ? h('button', { type: 'button', style: bridgeActionStyle, onClick: function() { upd({ rot3d: { rotY: 26, rotX: 14 }, zoom3d: 1 }); } }, __alloT('stem.bridgelab.reset_view', 'Reset view')) : null
               ),
-              // WCAG 2.5.7: orbiting needed a drag and zooming a wheel. These buttons do the same with single presses.
-              show3d && !immersive ? (function() {
-                var rot = d.rot3d || { rotY: 26, rotX: 14 }, zoom = d.zoom3d || 1;
-                function orbitButton(key, label, change, disabled) {
-                  return h('button', { key: key, type: 'button', 'data-bridge-orbit': key, disabled: disabled, style: Object.assign({}, bridgeActionStyle, { minHeight: 44, minWidth: 44 }),
-                    onClick: function() { upd(change); } }, label);
-                }
-                return h('div', { role: 'group', 'aria-label': __alloT('stem.bridgelab.view_orbit_controls', 'Turn and zoom the 3D bridge'), 'data-bridge-orbit-controls': true,
-                  style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 } },
-                  orbitButton('left', '↺ ' + __alloT('stem.bridgelab.orbit_left', 'Turn left'), { rot3d: { rotY: rot.rotY - 15, rotX: rot.rotX } }, false),
-                  orbitButton('right', __alloT('stem.bridgelab.orbit_right', 'Turn right') + ' ↻', { rot3d: { rotY: rot.rotY + 15, rotX: rot.rotX } }, false),
-                  orbitButton('up', '▲ ' + __alloT('stem.bridgelab.orbit_up', 'Tilt up'), { rot3d: { rotY: rot.rotY, rotX: Math.min(78, rot.rotX + 8) } }, rot.rotX >= 78),
-                  orbitButton('down', '▼ ' + __alloT('stem.bridgelab.orbit_down', 'Tilt down'), { rot3d: { rotY: rot.rotY, rotX: Math.max(-72, rot.rotX - 8) } }, rot.rotX <= -72),
-                  orbitButton('in', '+ ' + __alloT('stem.bridgelab.orbit_zoom_in', 'Zoom in'), { zoom3d: Math.min(3.2, zoom * 1.12) }, zoom >= 3.2),
-                  orbitButton('out', '− ' + __alloT('stem.bridgelab.orbit_zoom_out', 'Zoom out'), { zoom3d: Math.max(0.45, zoom * 0.89) }, zoom <= 0.45));
-              })() : null,
-              immersive ? h('div', { 'data-bridge-immersive-controls': true, style: { padding: 12, border: '1px solid #475569', borderRadius: 10, marginBottom: 10 } },
-                h('p', { 'data-bridge-observer-hint': onBank ? 'bank' : 'deck', style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.6 } }, onBank
-                  ? __alloT('stem.bridgelab.bank_hint', 'Stand at eye level on the riverbank observation pad. Your viewpoint moves with the ground; watch the deck move relative to it. Drag or use arrow keys to look around. Home faces the bridge. Switching viewpoints pauses the experiment at the same moment.')
-                  : __alloT('stem.bridgelab.immersive_hint', 'Stand on the walkway at eye level. Drag to look around. With the view focused, ↑/↓ walk, ←/→ turn, Page Up/Down look vertically, and Home resets. The camera stays level as the deck moves.')),
-                renderBridgeViewpoints(),
-                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,210px),1fr))', gap: 12 } },
-                  !onBank ? bridgeViewSlider('bridge-walk-position', __alloT('stem.bridgelab.immersive_position', 'Position on bridge (%)'), d.bridgeWalkPos * 100, 3, 97, 1,
-                    function(value) { upd({ bridgeWalkPos: value / 100 }); }, (d.bridgeWalkPos * 100).toFixed(0) + '%') : null,
-                  bridgeViewSlider('bridge-look-yaw', __alloT('stem.bridgelab.immersive_yaw', 'Look left or right (°)'), lookYaw, -180, 180, 1,
-                    function(value) { upd(onBank ? { bridgeBankYaw: value } : { bridgeLookYaw: value }); }, lookYaw.toFixed(0) + '°'),
-                  bridgeViewSlider('bridge-look-pitch', __alloT('stem.bridgelab.immersive_pitch', 'Look up or down (°)'), lookPitch, -60, 60, 1,
-                    function(value) { upd(onBank ? { bridgeBankPitch: value } : { bridgeLookPitch: value }); }, lookPitch.toFixed(0) + '°')
-                ),
-                h('button', { type: 'button', style: Object.assign({}, bridgeActionStyle, { marginTop: 8 }), onClick: function() { if (onBank) bridgeChooseBankView(0, 0); else bridgeChooseViewpoint(0.12, 0, 0); } },
-                  __alloT('stem.bridgelab.immersive_reset', 'Reset viewpoint'))
-              ) : null,
-              renderBridgeSeismicControls(),
               bridgeHadViewFailure.current ? h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': true,
                 'data-bridge-view-status': true,
                 style: { marginBottom: 10, padding: 10, border: '1px solid #64748b', borderRadius: 8, fontSize: 12, lineHeight: 1.6, color: '#e2e8f0', background: '#1e293b' }
@@ -7543,7 +7691,7 @@
                 'data-bridge-scene-focus': d.seismicSceneFocus ? 'true' : 'false',
                 'aria-hidden': !show3d,
                 style: {
-                  position: 'relative', height: show3d ? (immersive || seismicSample ? 480 : 340) : 0, visibility: show3d ? 'visible' : 'hidden', borderRadius: 12, overflow: 'hidden',
+                  position: 'relative', height: show3d ? (immersive || seismicSample ? 480 : 'clamp(318px, min(48cqw, 55vh), 568px)') : 0, visibility: show3d ? 'visible' : 'hidden', borderRadius: 12, overflow: 'hidden',
                   background: 'var(--allo-stem-deeper, #0a0e1a)',
                   border: '1px solid var(--allo-stem-border, #334155)', marginBottom: 8
                 }
@@ -7691,8 +7839,9 @@
                     position: 'absolute', width: 1, height: 1, padding: 0, margin: -1,
                     overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0
                   }
-                }, 'The same analysis is reported as text below: span, member forces, safety factor and buckling margin. '
-                  + 'Lateral bracing spacing is adjustable with the "Lateral bracing" slider in the Loading section.')
+                }, 'The text below reports the span, member forces, safety factor and buckling margin. '
+                  + 'To adjust the spacing between braces, use the "Lateral bracing" slider under '
+                  + __alloT('stem.bridgelab.design_parameters', 'Design parameters') + '.')
               ),
               // The elevation. Always rendered; hidden, not removed, when 3D is up.
               h('div', {
@@ -7714,95 +7863,56 @@
               !glLive ? renderBridgeEnergyOrbit(false) : null,
               !glLive ? renderBridgeEnergyFlow(false) : null,
               !glLive ? renderBridgeEnergyInterval(false) : null,
+              // WCAG 2.5.7: orbiting needed a drag and zooming a wheel. These buttons do the same with single presses.
+              show3d && !immersive ? (function() {
+                var rot = d.rot3d || { rotY: 26, rotX: 14 }, zoom = d.zoom3d || 1;
+                function orbitButton(key, label, change, disabled) {
+                  return h('button', { key: key, type: 'button', 'data-bridge-orbit': key, disabled: disabled, style: Object.assign({}, bridgeActionStyle, { minHeight: 44, minWidth: 44 }),
+                    onClick: function() { upd(change); } }, label);
+                }
+                return h('div', { role: 'group', 'aria-label': __alloT('stem.bridgelab.view_orbit_controls', 'Turn and zoom the 3D bridge'), 'data-bridge-orbit-controls': true,
+                  style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 } },
+                  orbitButton('left', '↺ ' + __alloT('stem.bridgelab.orbit_left', 'Turn left'), { rot3d: { rotY: rot.rotY - 15, rotX: rot.rotX } }, false),
+                  orbitButton('right', __alloT('stem.bridgelab.orbit_right', 'Turn right') + ' ↻', { rot3d: { rotY: rot.rotY + 15, rotX: rot.rotX } }, false),
+                  orbitButton('up', '▲ ' + __alloT('stem.bridgelab.orbit_up', 'Tilt up'), { rot3d: { rotY: rot.rotY, rotX: Math.min(78, rot.rotX + 8) } }, rot.rotX >= 78),
+                  orbitButton('down', '▼ ' + __alloT('stem.bridgelab.orbit_down', 'Tilt down'), { rot3d: { rotY: rot.rotY, rotX: Math.max(-72, rot.rotX - 8) } }, rot.rotX <= -72),
+                  orbitButton('in', '+ ' + __alloT('stem.bridgelab.orbit_zoom_in', 'Zoom in'), { zoom3d: Math.min(3.2, zoom * 1.12) }, zoom >= 3.2),
+                  orbitButton('out', '− ' + __alloT('stem.bridgelab.orbit_zoom_out', 'Zoom out'), { zoom3d: Math.max(0.45, zoom * 0.89) }, zoom <= 0.45));
+              })() : null,
               bowedId ? h('p', { style: { fontSize: 11, lineHeight: 1.6, color: '#cbd5e1', margin: '8px 0' } },
-                __alloT('stem.bridgelab.buckling_visual_scope', 'Buckling deformation is exaggerated to show the mode; it is not a displacement prediction.')) : null
+                __alloT('stem.bridgelab.buckling_visual_scope', 'Buckling deformation is exaggerated to show the mode; it is not a displacement prediction.')) : null,
+              h('p', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 13, marginBottom: 12, lineHeight: 1.6 } },
+                ({ warren: 'Warren', pratt: 'Pratt', howe: 'Howe', ktruss: 'K-truss' }[d.trussStyle] || 'Warren') + ' truss bridge stress test. Adjust the parameters and see how force distribution changes. ',
+                h('strong', { style: { color: '#f87171' } }, __alloT('stem.bridgelab.red_tension', 'Red = tension')), ', ',
+                h('strong', { style: { color: '#7dd3fc' } }, __alloT('stem.bridgelab.blue_compression', 'blue = compression')),
+                supportsMOJ && moj.ok
+                  ? __alloT('stem.bridgelab.thickness_moj', ', thickness shows magnitude. Forces are solved exactly by the method of joints — every member force satisfies equilibrium at both of its ends.')
+                  : __alloT('stem.bridgelab.thickness_shows_magnitude_forces_calcu', ', thickness shows magnitude. Forces calculated using the deep-beam approximation (real analysis would use method of joints or matrix structural analysis).')
+              ),
+              immersive ? h('div', { 'data-bridge-immersive-controls': true, style: { padding: 12, border: '1px solid #475569', borderRadius: 10, marginBottom: 10 } },
+                h('p', { 'data-bridge-observer-hint': onBank ? 'bank' : 'deck', style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.6 } }, onBank
+                  ? __alloT('stem.bridgelab.bank_hint', 'Stand at eye level on the riverbank observation pad. Your viewpoint moves with the ground; watch the deck move relative to it. Drag or use arrow keys to look around. Home faces the bridge. Switching viewpoints pauses the experiment at the same moment.')
+                  : __alloT('stem.bridgelab.immersive_hint', 'Stand on the walkway at eye level. Drag to look around. With the view focused, ↑/↓ walk, ←/→ turn, Page Up/Down look vertically, and Home resets. The camera stays level as the deck moves.')),
+                renderBridgeViewpoints(),
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,210px),1fr))', gap: 12 } },
+                  !onBank ? bridgeViewSlider('bridge-walk-position', __alloT('stem.bridgelab.immersive_position', 'Position on bridge (%)'), d.bridgeWalkPos * 100, 3, 97, 1,
+                    function(value) { upd({ bridgeWalkPos: value / 100 }); }, (d.bridgeWalkPos * 100).toFixed(0) + '%') : null,
+                  bridgeViewSlider('bridge-look-yaw', __alloT('stem.bridgelab.immersive_yaw', 'Look left or right (°)'), lookYaw, -180, 180, 1,
+                    function(value) { upd(onBank ? { bridgeBankYaw: value } : { bridgeLookYaw: value }); }, lookYaw.toFixed(0) + '°'),
+                  bridgeViewSlider('bridge-look-pitch', __alloT('stem.bridgelab.immersive_pitch', 'Look up or down (°)'), lookPitch, -60, 60, 1,
+                    function(value) { upd(onBank ? { bridgeBankPitch: value } : { bridgeLookPitch: value }); }, lookPitch.toFixed(0) + '°')
+                ),
+                h('button', { type: 'button', style: Object.assign({}, bridgeActionStyle, { marginTop: 8 }), onClick: function() { if (onBank) bridgeChooseBankView(0, 0); else bridgeChooseViewpoint(0.12, 0, 0); } },
+                  __alloT('stem.bridgelab.immersive_reset', 'Reset viewpoint'))
+              ) : null,
+              renderBridgeSeismicControls()
             );
           })(),
 
-          // Force-color legend (the colors were only described in prose above)
-          renderBridgeDampingGuide(false),
-          renderBridgeSeismicEvidence(),
-          renderBridgeSeismicNotebook(false),
-          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', marginBottom: 14, fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
-            h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 16, height: 4, borderRadius: 2, background: '#f87171', display: 'inline-block' } }), __alloT('stem.bridgelab.tension', 'Tension')),
-            h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 16, height: 4, borderRadius: 2, background: '#7dd3fc', display: 'inline-block' } }), __alloT('stem.bridgelab.compression', 'Compression')),
-            h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 16, height: 8, borderRadius: 2, background: '#94a3b8', display: 'inline-block' } }), __alloT('stem.bridgelab.thicker_larger_force', 'Thicker = larger force')),
-            h('span', null, __alloT('stem.bridgelab.supports_pin_left_roller_right', 'Supports: pin (left) ▲  ·  roller (right) ▲⊙'))
+            !d.seismicEnabled ? renderBridgeLoading() : null
           ),
-
-          renderChallenges(),
-
-          // Load mode toggle
-          sectionCard('Loading',
-            h('div', null,
-              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
-                [
-                  { id: 'uniform', name: __alloT('stem.bridgelab.uniform_load', 'Uniform load'), sub: 'distributed across all top joints (dead load equivalent)' },
-                  { id: 'vehicle', name: __alloT('stem.bridgelab.moving_vehicle', 'Moving vehicle'), sub: 'single point load you can drag across the span' }
-                ].map(function(o) {
-                  var active = loadMode === o.id;
-                  return h('button', { key: o.id, type: 'button', 'aria-pressed': active,
-                    onClick: function() { bridgeDriveArmed.current = false; upd({ loadMode: o.id, autoDriving: false }); },
-                    style: { padding: '8px 12px', borderRadius: 8, background: active ? 'rgba(245,158,11,0.20)' : '#0f172a', border: '1px solid ' + (active ? AMBER : '#334155'), color: active ? '#fbbf24' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer', textAlign: 'left' }
-                  },
-                    h('div', null, o.name),
-                    h('div', { style: { fontSize: 10, opacity: 0.95, fontWeight: 500, marginTop: 2 } }, o.sub)
-                  );
-                })
-              ),
-              loadMode === 'vehicle'
-                ? h('div', { style: { fontSize: 11.5, color: 'var(--allo-stem-text, #fde68a)', lineHeight: 1.6, padding: 8, background: 'rgba(245,158,11,0.10)', borderRadius: 6, border: '1px solid rgba(245,158,11,0.3)' } },
-                    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 6 } },
-                      h('strong', null, __alloT('stem.bridgelab.moving_load_analysis', 'Moving-load analysis: ')),
-                      h('button', { type: 'button', 'aria-pressed': bridgeReducedMotion ? undefined : !!d.autoDriving,
-                        onClick: function() {
-                          if (bridgeReducedMotion) {
-                            upd({ autoDriving: false, vehiclePos: d.vehiclePos >= 1 ? 0 : Math.min(1, Math.round((d.vehiclePos + 0.1) * 100) / 100) });
-                            return;
-                          }
-                          var next = !d.autoDriving;
-                          bridgeDriveArmed.current = next;
-                          upd({ autoDriving: next, vehiclePos: next ? 0 : d.vehiclePos });
-                          if (next) {
-                            playBridgeSound('drive');
-                            announceStatus(__alloT('stem.bridgelab.sr_vehicle_starting_automated_drive_across_bridge_sp', 'Vehicle starting automated drive across bridge span'));
-                          }
-                        },
-                        style: { padding: '5px 12px', borderRadius: 6, background: d.autoDriving ? '#b91c1c' : '#047857', border: 'none', color: '#ffffff', fontWeight: 700, fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }
-                      }, bridgeReducedMotion ? __alloT('stem.bridgelab.vehicle_step', 'Advance vehicle 10%') : d.autoDriving ? '⏸ Stop Drive' : '🚗 Auto-Drive Vehicle Across Bridge')
-                    ),
-                    bridgeReducedMotion && h('p', { style: { margin: '0 0 6px' } }, __alloT('stem.bridgelab.vehicle_reduced_motion', 'Reduced motion is on. Advance the vehicle in steps or use the position slider.')),
-                    __alloT('stem.bridgelab.real_bridges_are_designed_by_sliding_t', 'real bridges are designed by sliding the worst possible vehicle across every point on the span and recording the maximum force in each member. The "influence line" of a member is how its force varies with the load\'s position. Each member has its own worst case — usually NOT in the same place as the worst case for any other member.')
-                  )
-                : h('div', { style: { fontSize: 11.5, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5, padding: 8 } }, __alloT('stem.bridgelab.uniform_applied_load_scope', 'Uniform mode applies the entered load at every top joint. Total applied load changes when the number of top joints changes. Member self-weight is not added automatically.'))
-            )
-          ),
-
-          // Controls
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 14 } },
-            sliderControl('Span (m)', d.span, 10, 80, 5, function(v) { upd({ span: v }); }, AMBER,
-              __alloT('stem.bridgelab.hint_span', "The distance between the two supports. Longer spans are MUCH harder: forces grow fast with span.")),
-            sliderControl('Height (m)', d.height, 2, 15, 0.5, function(v) { upd({ height: v }); }, AMBER,
-              __alloT('stem.bridgelab.hint_height', "A taller truss spreads the load better, like a wider stance. Watch the safety factor rise as you raise it.")),
-            sliderControl(__alloT('stem.bridgelab.label_bays', "Bays (triangle sections)"), d.nBays, 3, 8, 1, function(v) { upd({ nBays: v }); }, AMBER,
-              __alloT('stem.bridgelab.hint_bays', "How many triangles the truss is divided into. More bays = shorter, sturdier pieces, but more joints to build.")),
-            loadMode === 'vehicle'
-              ? sliderControl('Vehicle position (0=left, 1=right)', (typeof d.vehiclePos === 'number' && isFinite(d.vehiclePos)) ? d.vehiclePos : 0.5, 0, 1, 0.02, function(v) { bridgeDriveArmed.current = false; upd({ vehiclePos: v, autoDriving: false }); }, AMBER,
-              __alloT('stem.bridgelab.hint_vehiclepos', "Slide the truck across the bridge and watch the forces chase it."))
-              : sliderControl('Load per joint (kN)', d.loadPerJoint, 0, 200, 10, function(v) { upd({ loadPerJoint: v }); }, AMBER,
-              __alloT('stem.bridgelab.hint_load', "The weight pressing down at each top joint. Imagine trucks parked all along the deck.")),
-            loadMode === 'vehicle'
-              ? sliderControl('Vehicle weight (kN)', d.vehicleLoad, 0, 500, 10, function(v) { upd({ vehicleLoad: v }); }, AMBER)
-              : sliderControl('Member cross-section (mm²)', d.crossSectionMm2, 1000, 30000, 500, function(v) { upd({ crossSectionMm2: v }); }, AMBER),
-            loadMode === 'vehicle'
-              ? sliderControl('Member cross-section (mm²)', d.crossSectionMm2, 1000, 30000, 500, function(v) { upd({ crossSectionMm2: v }); }, AMBER)
-              : null,
-            // The failure text tells students to "add lateral bracing" and
-            // "shorten the unbraced length". Until this control existed that was
-            // advice they had no way to take.
-            sliderControl('Lateral bracing: every N panels (1 = every joint)', braceEvery, 1, Math.max(1, d.nBays), 1, function(v) { upd({ lateralBraceEvery: v }); }, AMBER,
-              __alloT('stem.bridgelab.hint_bracing', "Cross-ties that stop the top chord flexing sideways. Fewer braces = longer free lengths = easier to buckle. This slider decides most verdicts here."))
-          ),
+          d.seismicEnabled ? renderBridgeInvestigation() : null,
+          d.seismicEnabled ? renderBridgeLoading() : null,
 
           // Truss style + Material selector
           sectionCard('Truss style',
@@ -7924,6 +8034,9 @@
             statBox('Estimated material cost', '$' + costUsd.toFixed(0), '#86efac',
               __alloT('stem.bridgelab.hint_cost', "The engineering game: the CHEAPEST design that is still SAFE wins."))
           ),
+
+          !d.seismicEnabled ? renderBridgeInvestigation() : null,
+          renderChallenges(),
 
           // Plain-language glossary (2026-08-23). Native details/summary: free
           // keyboard support, no state. Definitions teach the CONCEPT, not just
@@ -8146,19 +8259,106 @@
           })()
         );
 
-        function sliderControl(label, value, min, max, step, onChange, accent, hint) {
-          return h('div', { style: { padding: 10, borderRadius: 8, background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)' } },
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 6 } },
-              h('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 700 } }, label),
-              h('span', { style: { fontSize: 13, color: accent, fontWeight: 800 } }, value)
-            ),
-            h('input', { type: 'range', min: min, max: max, step: step, value: value,
-              onChange: function(e) { onChange(parseFloat(e.target.value)); },
-              'aria-label': label,
-              'aria-valuetext': label + ': ' + value,
-              style: { width: '100%', minHeight: 44, accentColor: accent }
-            }),
-            hint ? h('div', { style: { fontSize: 10.5, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 5, lineHeight: 1.5 } }, hint) : null
+        function renderBridgeInvestigation() {
+          return h(React.Fragment, null,
+            renderBridgeDampingGuide(false),
+            renderBridgeSeismicEvidence(),
+            renderBridgeSeismicNotebook(false)
+          );
+        }
+
+        function renderBridgeLoading() {
+          function setting(label, value, min, max, step, onChange, hint) {
+            return { label: label, value: value, min: min, max: max, step: step, onChange: onChange, hint: hint };
+          }
+          var controls = [
+            setting('Span (m)', d.span, 10, 80, 5, function(v) { upd({ span: v }); },
+              __alloT('stem.bridgelab.hint_span', "The distance between the two supports. Longer spans are MUCH harder: forces grow fast with span.")),
+            setting('Height (m)', d.height, 2, 15, 0.5, function(v) { upd({ height: v }); },
+              __alloT('stem.bridgelab.hint_height', "A taller truss spreads the load better, like a wider stance. Watch the safety factor rise as you raise it.")),
+            setting(__alloT('stem.bridgelab.label_bays', "Bays (triangle sections)"), d.nBays, 3, 8, 1, function(v) { upd({ nBays: v }); },
+              __alloT('stem.bridgelab.hint_bays', "How many triangles the truss is divided into. More bays = shorter, sturdier pieces, but more joints to build.")),
+            loadMode === 'vehicle'
+              ? setting('Vehicle position (0=left, 1=right)', (typeof d.vehiclePos === 'number' && isFinite(d.vehiclePos)) ? d.vehiclePos : 0.5, 0, 1, 0.02, function(v) { bridgeDriveArmed.current = false; upd({ vehiclePos: v, autoDriving: false }); },
+              __alloT('stem.bridgelab.hint_vehiclepos', "Slide the truck across the bridge and watch the forces chase it."))
+              : setting('Load per joint (kN)', d.loadPerJoint, 0, 200, 10, function(v) { upd({ loadPerJoint: v }); },
+              __alloT('stem.bridgelab.hint_load', "The weight pressing down at each top joint. Imagine trucks parked all along the deck.")),
+            loadMode === 'vehicle'
+              ? setting('Vehicle weight (kN)', d.vehicleLoad, 0, 500, 10, function(v) { upd({ vehicleLoad: v }); })
+              : null,
+            setting('Member cross-section (mm²)', d.crossSectionMm2, 1000, 30000, 500, function(v) { upd({ crossSectionMm2: v }); }),
+            // The failure text tells students to "add lateral bracing" and
+            // "shorten the unbraced length". Until this control existed that was
+            // advice they had no way to take.
+            setting('Lateral bracing: every N panels (1 = every joint)', braceEvery, 1, Math.max(1, d.nBays), 1, function(v) { upd({ lateralBraceEvery: v }); },
+              __alloT('stem.bridgelab.hint_bracing', "Cross-ties that stop the top chord flexing sideways. Fewer braces = longer free lengths = easier to buckle. This slider decides most verdicts here."))
+          ].filter(Boolean);
+          return sectionCard(__alloT('stem.bridgelab.design_parameters', 'Design parameters'),
+            h('div', null,
+              h('div', { className: 'bl-load-types' },
+                [
+                  { id: 'uniform', name: __alloT('stem.bridgelab.uniform_load', 'Uniform load'), sub: 'distributed across all top joints (dead load equivalent)' },
+                  { id: 'vehicle', name: __alloT('stem.bridgelab.moving_vehicle', 'Moving vehicle'), sub: 'single point load you can drag across the span' }
+                ].map(function(o) {
+                  var active = loadMode === o.id;
+                  return h('button', { key: o.id, type: 'button', 'aria-pressed': active,
+                    onClick: function() { bridgeDriveArmed.current = false; upd({ loadMode: o.id, autoDriving: false }); },
+                    style: { padding: '8px 9px', borderRadius: 8, background: active ? 'rgba(245,158,11,0.20)' : '#0f172a', border: '1px solid ' + (active ? AMBER : '#334155'), color: active ? '#fbbf24' : '#cbd5e1', fontSize: 12, fontWeight: 700, cursor: 'pointer', textAlign: 'left' }
+                  },
+                    h('div', null, o.name),
+                    h('div', { style: { fontSize: 11, opacity: 0.95, fontWeight: 500, marginTop: 2 } }, o.sub)
+                  );
+                })
+              ),
+              h('div', { className: 'bl-load-grid' }, controls.map(sliderControl)),
+              h('details', { className: 'bl-load-guide' },
+                h('summary', null, __alloT('stem.bridgelab.how_it_works', 'How it works')),
+                h('dl', null, controls.map(function(control, index) {
+                  if (!control.hint) return null;
+                  return h('div', { key: control.label },
+                    h('dt', null, control.label),
+                    h('dd', { id: 'bl-input-hint-' + index }, control.hint));
+                }))
+              ),
+              loadMode === 'vehicle'
+                ? h('div', { style: { fontSize: 11.5, color: 'var(--allo-stem-text, #fde68a)', lineHeight: 1.6, padding: 8, background: 'rgba(245,158,11,0.10)', borderRadius: 6, border: '1px solid rgba(245,158,11,0.3)' } },
+                    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 6 } },
+                      h('strong', null, __alloT('stem.bridgelab.moving_load_analysis', 'Moving-load analysis: ')),
+                      h('button', { type: 'button', 'aria-pressed': bridgeReducedMotion ? undefined : !!d.autoDriving,
+                        onClick: function() {
+                          if (bridgeReducedMotion) {
+                            upd({ autoDriving: false, vehiclePos: d.vehiclePos >= 1 ? 0 : Math.min(1, Math.round((d.vehiclePos + 0.1) * 100) / 100) });
+                            return;
+                          }
+                          var next = !d.autoDriving;
+                          bridgeDriveArmed.current = next;
+                          upd({ autoDriving: next, vehiclePos: next ? 0 : d.vehiclePos });
+                          if (next) {
+                            playBridgeSound('drive');
+                            announceStatus(__alloT('stem.bridgelab.sr_vehicle_starting_automated_drive_across_bridge_sp', 'Vehicle starting automated drive across bridge span'));
+                          }
+                        },
+                        style: { padding: '5px 12px', borderRadius: 6, background: d.autoDriving ? '#b91c1c' : '#047857', border: 'none', color: '#ffffff', fontWeight: 700, fontSize: 11, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }
+                      }, bridgeReducedMotion ? __alloT('stem.bridgelab.vehicle_step', 'Advance vehicle 10%') : d.autoDriving ? '⏸ Stop Drive' : '🚗 Auto-Drive Vehicle Across Bridge')
+                    ),
+                    bridgeReducedMotion && h('p', { style: { margin: '0 0 6px' } }, __alloT('stem.bridgelab.vehicle_reduced_motion', 'Reduced motion is on. Advance the vehicle in steps or use the position slider.')),
+                    __alloT('stem.bridgelab.real_bridges_are_designed_by_sliding_t', 'real bridges are designed by sliding the worst possible vehicle across every point on the span and recording the maximum force in each member. The "influence line" of a member is how its force varies with the load\'s position. Each member has its own worst case — usually NOT in the same place as the worst case for any other member.')
+                  )
+                : h('div', { style: { fontSize: 11.5, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5, padding: 8 } }, __alloT('stem.bridgelab.uniform_applied_load_scope', 'Uniform mode applies the entered load at every top joint. Total applied load changes when the number of top joints changes. Member self-weight is not added automatically.'))
+            )
+          );
+        }
+
+        function sliderControl(control, index) {
+          return h('div', { key: control.label, className: 'bl-setting' },
+            h('div', null, h('span', null, control.label), h('strong', null, control.value)),
+            h('input', { type: 'range', min: control.min, max: control.max, step: control.step, value: control.value,
+              onChange: function(e) { control.onChange(parseFloat(e.target.value)); },
+              'aria-label': control.label, title: control.hint,
+              'aria-describedby': control.hint ? 'bl-input-hint-' + index : undefined,
+              'aria-valuetext': control.label + ': ' + control.value,
+              style: { width: '100%', minHeight: 44, accentColor: AMBER }
+            })
           );
         }
         // hint (2026-08-23): every number a learner sees carries one plain-language
@@ -11606,31 +11806,7 @@
               h('span', { className: 'bl-hero-pill' }, __alloT('stem.bridgelab.status_material', 'Material') + ' ', h('strong', null, bridgeBriefMat.name)),
               h('span', { className: 'bl-hero-pill', style: { borderColor: bridgeBriefStatusColor } },
                 h('span', { 'aria-hidden': 'true', style: { width: 7, height: 7, borderRadius: '50%', background: bridgeBriefStatusColor, display: 'inline-block' } }),
-                h('strong', { style: { color: bridgeBriefStatusInk } }, 'SF ' + bridgeFactor(bridgeBriefSF))
-              )
-            )
-          ),
-          h('div', { className: 'bl-preset-bar', role: 'group', 'aria-label': __alloT('stem.bridgelab.starter_bridge_presets', 'Starter bridge presets') },
-            h('details', { 'data-bl-quick-presets': 'true', style: { width: '100%' } },
-              h('summary', { className: 'bl-preset-lbl', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.bridgelab.presets_label', 'Benchmarks') + ' (' + bridgeStarterPresets.length + ')'),
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 6 } },
-                bridgeStarterPresets.map(function(preset) {
-                  var isMatched = !bridgeChallengeLocked && d.tab === 'build' && d.trussStyle === preset.patch.trussStyle && d.span === preset.patch.span && d.materialId === preset.patch.materialId && d.loadMode === preset.patch.loadMode;
-                  return h('button', {
-                    key: preset.id,
-                    type: 'button',
-                    className: 'bl-preset-chip',
-                    'aria-pressed': isMatched ? 'true' : 'false',
-                    disabled: bridgeChallengeLocked,
-                    title: bridgeChallengeLocked ? __alloT('stem.bridgelab.presets_locked_challenge', 'Finish or exit the active design challenge to load starter presets') : preset.label,
-                    onClick: function() {
-                      if (bridgeChallengeLocked) return;
-                      playBridgeSound('click');
-                      upd(preset.patch);
-                      announceStatus(preset.label);
-                    }
-                  }, preset.label);
-                })
+                h('strong', { style: { color: bridgeBriefStatusInk } }, bridgeBriefStatusCopy + ' \u00b7 SF ' + bridgeFactor(bridgeBriefSF))
               )
             )
           )
@@ -11638,14 +11814,23 @@
         h('section', { 'data-bridgelab-design-brief': 'true',
           role: 'region',
           'aria-labelledby': 'bridgelab-brief-heading',
-          style: { margin: '12px 16px 10px', padding: 14, borderRadius: 10, background: 'linear-gradient(135deg, rgba(120,53,15,0.84), rgba(15,23,42,0.94))', border: '1px solid rgba(251,191,36,0.32)', color: '#fffbeb', boxShadow: '0 16px 36px rgba(2,8,23,0.22)' } },
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 12, alignItems: 'stretch' } },
+          className: 'bl-brief' },
+          h('details', { className: 'bl-brief-details' },
+            h('summary', null,
+              h('span', { id: 'bridgelab-brief-heading' }, __alloT('stem.bridgelab.design_brief', 'Design brief')),
+              h('span', { className: 'bl-brief-values' },
+                h('span', null, __alloT('stem.bridgelab.status_load', 'Load'), ' ', h('strong', null, (d.loadMode === 'vehicle' ? d.vehicleLoad : d.loadPerJoint) + ' kN')),
+                h('span', null, __alloT('stem.bridgelab.status_stress', 'Stress'), ' ', h('strong', null, bridgeBriefStress.toFixed(0) + ' MPa')),
+                h('span', null, __alloT('stem.bridgelab.status_mass', 'Mass'), ' ', h('strong', null, (bridgeBriefVolumeM3 * bridgeBriefMat.densityKgM3).toFixed(0) + ' kg')),
+                h('span', null, __alloT('stem.bridgelab.status_cost', 'Material cost'), ' ', h('strong', null, '$' + (bridgeBriefVolumeM3 * bridgeBriefMat.costPerM3).toFixed(0)))
+              )
+            ),
+            h('div', { className: 'bl-brief-grid' },
             h('div', null,
-              h('div', { style: { fontSize: 10, fontWeight: 900, textTransform: 'uppercase', color: '#fde68a', letterSpacing: 0, marginBottom: 4 } }, __alloT('stem.bridgelab.design_brief', 'Design brief')),
-              h('h3', { id: 'bridgelab-brief-heading', style: { margin: 0, fontSize: 20, fontWeight: 900, lineHeight: 1.15, marginBottom: 6 } }, currentBridgeTab.label),
+              h('h3', { style: { margin: 0, fontSize: 20, fontWeight: 900, lineHeight: 1.15, marginBottom: 6 } }, currentBridgeTab.label),
               h('p', { style: { margin: '0 0 10px', fontSize: 12, lineHeight: 1.5, color: '#e2e8f0' } },
                 __alloT('stem.bridgelab.design_brief_copy', 'Start by stress-testing a bridge, then use material and force references only when you need evidence for a redesign.')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(120px,1fr))', gap: 8 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 148px),1fr))', gap: 8 } },
                 bridgeRoutes.map(function(route) {
                   var active = d.tab === route.id;
                   return h('button', { key: route.id, type: 'button', 'aria-pressed': active ? 'true' : 'false',
@@ -11659,7 +11844,7 @@
               )
             ),
             h('div', null,
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 112px', gap: 10, alignItems: 'center', padding: 10, borderRadius: 8, background: 'rgba(2,6,23,0.38)', border: '1px solid rgba(148,163,184,0.2)', marginBottom: 8 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(0,1fr) min(35%, 112px)', gap: 10, alignItems: 'center', padding: 10, borderRadius: 8, background: 'rgba(2,6,23,0.38)', border: '1px solid rgba(148,163,184,0.2)', marginBottom: 8 } },
                 h('div', null,
                   h('div', { style: { fontSize: 11, fontWeight: 900, textTransform: 'uppercase', color: '#94a3b8', marginBottom: 3 } }, __alloT('stem.bridgelab.design_readiness', 'Design readiness')),
                   h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' } },
@@ -11693,13 +11878,36 @@
                     h('div', { style: { fontSize: 13, fontWeight: 900, color: '#f8fafc' } }, card.value)
                   );
                 })
-              ),
-              h('button', { type: 'button', 'aria-expanded': showFullBridgeNav ? 'true' : 'false',
-                onClick: function() { upd({ showBridgeLibrary: !d.showBridgeLibrary }); },
-                style: { width: '100%', marginTop: 8, padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(251,191,36,0.32)', background: 'rgba(245,158,11,0.12)', color: '#fde68a', fontSize: 11, fontWeight: 900, cursor: 'pointer' } },
-                showFullBridgeNav ? __alloT('stem.bridgelab.hide_reference_tabs', 'Hide reference tabs') : __alloT('stem.bridgelab.show_reference_tabs', 'Show reference tabs'))
+              )
             )
-          )
+            )
+          ),
+          h('details', { 'data-bl-quick-presets': 'true' },
+            h('summary', { className: 'bl-preset-lbl' }, __alloT('stem.bridgelab.presets_label', 'Benchmarks')),
+            h('div', { className: 'bl-preset-bar', role: 'group', 'aria-label': __alloT('stem.bridgelab.starter_bridge_presets', 'Starter bridge presets') },
+              bridgeStarterPresets.map(function(preset) {
+                var isMatched = !bridgeChallengeLocked && d.tab === 'build' && d.trussStyle === preset.patch.trussStyle && d.span === preset.patch.span && d.materialId === preset.patch.materialId && d.loadMode === preset.patch.loadMode;
+                return h('button', {
+                  key: preset.id,
+                  type: 'button',
+                  className: 'bl-preset-chip',
+                  'aria-pressed': isMatched ? 'true' : 'false',
+                  disabled: bridgeChallengeLocked,
+                  title: bridgeChallengeLocked ? __alloT('stem.bridgelab.presets_locked_challenge', 'Finish or exit the active design challenge to load starter presets') : preset.label,
+                  onClick: function() {
+                    if (bridgeChallengeLocked) return;
+                    playBridgeSound('click');
+                    upd(preset.patch);
+                    announceStatus(preset.label);
+                  }
+                }, preset.label);
+              })
+            )
+          ),
+          h('button', { type: 'button', 'aria-expanded': showFullBridgeNav ? 'true' : 'false',
+            onClick: function() { upd({ showBridgeLibrary: !d.showBridgeLibrary }); },
+            style: { minHeight: 40, maxWidth: '100%', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(251,191,36,0.32)', background: 'rgba(245,158,11,0.12)', color: '#fde68a', fontSize: 11, fontWeight: 900, cursor: 'pointer' } },
+            showFullBridgeNav ? __alloT('stem.bridgelab.hide_reference_tabs', 'Hide reference tabs') : __alloT('stem.bridgelab.show_reference_tabs', 'Show reference tabs'))
         ),
         tabBar,
         h('div', { role: 'tabpanel', id: 'stem-bridgelab-panel-' + d.tab, 'aria-labelledby': 'stem-bridgelab-tab-' + d.tab, tabIndex: 0, style: { flex: 1, overflow: 'auto' } }, body)

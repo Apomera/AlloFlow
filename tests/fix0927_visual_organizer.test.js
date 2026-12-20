@@ -131,7 +131,16 @@ describe('O3/O4: learner 3D and palace work stays out of the teacher resource', 
 
   it('the learner store is handed to the organizer renderers and Reset stays a teacher control', () => {
     const anti = antiSource();
-    expect((anti.match(/organizerLearnerWork: isTeacherMode \? null : \(studentResponses\[generatedContent\?\.id\]\?\.organizerWork \|\| null\)/g) || []).length).toBe(3);
+    const readers = [...anti.matchAll(/organizerLearnerWork: ([^\n,]+)/g)];
+    expect(readers).toHaveLength(3);
+    const responses = { shared: { organizerWork: 'original' }, copy: { organizerWork: 'other' } };
+    for (const [, source] of readers) {
+      const read = new Function('isTeacherMode', 'studentResponses', 'activeResponseId', 'return ' + source);
+      expect(read(false, responses, 'copy')).toBe('other');
+      expect(read(false, responses, 'shared')).toBe('original');
+      expect(read(false, responses, 'missing')).toBeNull();
+      expect(read(true, responses, 'copy')).toBeNull();
+    }
     const renderers = readFileSync(resolve(process.cwd(), process.env.FIX0927_ORG_RENDERERS_SRC || 'view_renderers_source.jsx'), 'utf8');
     expect(renderers).toMatch(/hasContent && persist && isTeacherMode && data\?\.conceptSpace && !failed/);
     expect(renderers).toMatch(/if \(canPersist && opts\.canReset !== false\)/);

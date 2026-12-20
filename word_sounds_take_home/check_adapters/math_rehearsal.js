@@ -162,7 +162,8 @@ module.exports = {
     var exampleText = !ctx.check ? strategyNote(fact, item.workedExample) : '';
     // look: the fact and its answer. type: covered, typed from memory. copy: after a miss, the
     // answer shows and is typed while looking. done: the card is over.
-    var phase = item.study ? 'look' : 'type';
+    var again = ctx.practiceKind && ctx.practiceKind() === 'practice';
+    var phase = item.study && !again && !ctx.check ? 'look' : 'type';
     var copyMisses = 0;
     var outcome = false;
     var slot = ctx.el('span', { 'data-slot': '', style: 'display:inline-block;min-width:2.2em;padding:0 .25em;border:3px solid var(--line);border-radius:12px;text-align:center' });
@@ -187,12 +188,46 @@ module.exports = {
     var input = pad.input;
     var set = pad.set;
     var focusPad = pad.focus;
+    var fix = ctx.el('p', { 'data-math-correction': '', id: tag + '-fix', hidden: true, role: 'status', style: 'max-width:32rem;margin:8px auto;line-height:1.5' });
+    var seen = {};
+    var correction = function (v) {
+      var m = /^(\d{1,3}) ([+\u2212\u00d7\u00f7]) (\d{1,3})$/.exec(fact);
+      if (!m || !ctx.teachFact) return;
+      var a = +m[1], op = m[2], b = +m[3], n = +answer, u = a % 10, t = b % 10;
+      if ((!a || !b) && v === (n ? 0 : a + b)) {
+        return ['diag_zero_rule', n ? 'Adding or taking away zero leaves the number unchanged.' : 'There are no objects to count. Each group is empty or there are zero groups.'];
+      }
+      if (op === '\u00d7' && v === a + b) {
+        return ['diag_add_not_mul', v + ' is the sum. Make ' + a + (a === 1 ? ' row' : ' equal rows') + ' of ' + b + '.' +
+          (a > 5 ? ' Count 5 rows (' + (5 * b) + '), then the rest (' + ((a - 5) * b) + '). Add the two counts.' : ' Count each row once.'), a, b];
+      }
+      if (op === '\u00d7' && b > 1 && Math.abs(v - n) === b) {
+        return ['diag_group_count', 'Count ' + a + ' rows of ' + b + '. ' + (v < n ? 'Add' : 'Take away') + ' one row of ' + b + '.'];
+      }
+      if (op === '+' && u + t >= 10 && v === n - 10) {
+        return ['diag_regroup_trade', u + ' + ' + t + ' makes ' + (u + t) + ' ones. Trade 10 ones for 1 ten. Write ' + (n % 10) + ' in the ones place and add the extra ten.'];
+      }
+      if (op === '\u2212' && a < 100 && u < t && (v === n + 10 || v === (a - u) - (b - t) + (t - u))) {
+        return ['diag_regroup_trade', 'Trade one ten for 10 ones. Now take ' + t + ' from ' + (u + 10) + ' ones. Count the remaining tens.'];
+      }
+      if (op === '+' && (v === Math.abs(a - b) || v === a * b)) return ['diag_wrong_operation', 'The plus sign joins both amounts. Count on from ' + Math.max(a, b) + '.'];
+      if (op === '\u2212' && v === a + b) return ['diag_wrong_operation', 'Start with ' + a + '. Move back ' + b + ' steps.'];
+      if (op === '\u00f7' && v === a * b) return ['diag_wrong_operation', 'How many groups of ' + b + ' make ' + a + '? Multiply to see.'];
+    };
     var draw = function () {
-      var shown = phase !== 'type';
+      fix.hidden = true;
+      fix.textContent = '';
+      input.removeAttribute('aria-describedby');
+      if (exBox && !exBox.hidden) {
+        exBox.hidden = true;
+        exBtn.setAttribute('aria-expanded', 'false');
+        exBtn.textContent = 'See worked example';
+      }
+      var shown = !ctx.check && phase !== 'type';
       slot.textContent = shown ? answer : (input.value || '?');
       slot.style.borderStyle = shown ? 'solid' : 'dashed';
-      slot.style.borderColor = phase === 'look' ? 'var(--accent)' : phase === 'copy' ? 'var(--warn)' : phase === 'done' ? (outcome ? 'var(--ok)' : 'var(--warn)') : 'var(--muted)';
-      slot.style.background = phase === 'type' ? 'var(--soft)' : phase === 'copy' ? 'var(--warn-bg)' : phase === 'done' ? (outcome ? 'var(--ok-bg)' : 'var(--warn-bg)') : '';
+      slot.style.borderColor = phase === 'look' ? 'var(--accent)' : phase === 'copy' ? 'var(--warn)' : phase === 'done' && !ctx.check ? (outcome ? 'var(--ok)' : 'var(--warn)') : 'var(--muted)';
+      slot.style.background = phase === 'type' || ctx.check ? 'var(--soft)' : phase === 'copy' ? 'var(--warn-bg)' : phase === 'done' ? (outcome ? 'var(--ok-bg)' : 'var(--warn-bg)') : '';
       // Keep the visible problem readable to screen readers in every phase (only hidden when not rendered).
       prompt.removeAttribute('aria-hidden');
       coverButton.hidden = phase !== 'look';
@@ -251,9 +286,9 @@ module.exports = {
         else if (a === 2 || b === 2) { var o2 = a === 2 ? b : a; strategyLine = 'Strategy (Double): ' + o2 + ' + ' + o2 + ' = ' + n + '.'; }
         else if (a === 5 || b === 5) { var o5 = a === 5 ? b : a; strategyLine = 'Strategy (Count by 5s): Skip-count by 5s ' + o5 + ' times to reach ' + n + '.'; }
         else if (a === 10 || b === 10) { var o10 = a === 10 ? b : a; strategyLine = 'Strategy (\u00D7 10): Put a 0 in the ones place: 10 \u00D7 ' + o10 + ' = ' + n + '.'; }
-        else if (a === 9 || b === 9) { var o9 = a === 9 ? b : a; strategyLine = 'Strategy (10 groups minus 1): (10 \u00D7 ' + o9 + ' = ' + (10 * o9) + ') \u2212 ' + o9 + ' = ' + n + '.'; }
+        else if (a === 9 || b === 9) { var o9 = a === 9 ? b : a; strategyLine = 'Use 10 groups minus 1. 10 \u00D7 ' + o9 + ' = ' + (10 * o9) + '. Then ' + (10 * o9) + ' \u2212 ' + o9 + ' = ' + n + '.'; }
         else if (a > 10 || b > 10) { var hi = a >= b ? a : b, lo = a >= b ? b : a, t10 = Math.floor(hi / 10) * 10, t1 = hi - t10; strategyLine = t1 > 0 ? 'Strategy (Tens and ones): (' + t10 + ' \u00D7 ' + lo + ' = ' + (t10 * lo) + ') + (' + t1 + ' \u00D7 ' + lo + ' = ' + (t1 * lo) + ') = ' + n + '.' : 'Strategy (Tens): ' + hi + ' \u00D7 ' + lo + ' = ' + n + '.'; }
-        else if (a >= 6 && b >= 6) strategyLine = 'Strategy (Split at 5): (5 \u00D7 ' + b + ' = ' + (5 * b) + ') + (' + (a - 5) + ' \u00D7 ' + b + ' = ' + ((a - 5) * b) + ') = ' + n + '.';
+        else if (a >= 6 && b >= 6) strategyLine = 'Split at 5 rows. 5 \u00D7 ' + b + ' = ' + (5 * b) + ' and ' + (a - 5) + ' \u00D7 ' + b + ' = ' + ((a - 5) * b) + '. Add ' + (5 * b) + ' + ' + ((a - 5) * b) + ' = ' + n + '.';
         else if (a === b) strategyLine = 'Strategy (Square): ' + a + ' equal rows of ' + a + ' make ' + n + '.';
         else if (a === 4 || b === 4) { var o4 = a === 4 ? b : a; strategyLine = 'Strategy (Double twice): ' + o4 + ' -> ' + (o4 * 2) + ' -> ' + n + '.'; }
         else if (a === 3 || b === 3) { var o3 = a === 3 ? b : a; strategyLine = 'Strategy (Double plus one group): (' + o3 + ' + ' + o3 + ' = ' + (o3 * 2) + ') + ' + o3 + ' = ' + n + '.'; }
@@ -355,6 +390,7 @@ module.exports = {
       if (phase !== 'type') return;
       if (ctx.lap && ctx.attempts() === 0) ctx.lap('recall');
       var right = Number(v) === Number(answer);
+      if (ctx.check) { ctx.answer(v, right); pad.lock(); return; }
       var result = ctx.answer(v, right, {
         correctText: ctx.fmt(L.math_rehearsal_correct, { fact: fact, answer: answer }),
         retryText: ctx.fmt(L.math_rehearsal_retry, { typed: v, fact: fact, answer: answer }),
@@ -365,6 +401,18 @@ module.exports = {
         copyMisses = 0;
         set('');
         draw();
+        var cue = correction(Number(v));
+        if (cue) {
+          fix.hidden = false;
+          fix.textContent = cue[1];
+          if (cue[2] <= 10 && cue[3] <= 10) {
+            for (var row = 0; row < cue[2]; row++) {
+              fix.appendChild(ctx.el('span', { 'aria-hidden': 'true', style: 'display:block;text-align:center;line-height:1;letter-spacing:.3em;' + (row === 5 ? 'margin-top:.4em' : ''), text: '\u25cf'.repeat(cue[3]) }));
+            }
+          }
+          input.setAttribute('aria-describedby', fix.id);
+          if (!seen[cue[0]] && ctx.support) { ctx.support(cue[0]); seen[cue[0]] = true; }
+        }
         focusPad();
       } else if (result === 'missed') teachCard();
     };
@@ -372,6 +420,7 @@ module.exports = {
     draw();
     ctx.root.appendChild(prompt);
     ctx.root.appendChild(say);
+    if (!ctx.check && ctx.teachFact) ctx.root.appendChild(fix);
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [coverButton]));
     ctx.root.appendChild(pad.node);
     if (exampleText) {
@@ -382,7 +431,7 @@ module.exports = {
         exBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         exBtn.textContent = open ? 'Hide worked example' : 'See worked example';
         if (open) {
-          if (ctx.support) ctx.support('workedExample');
+          if (ctx.support && !ctx.isDone()) ctx.support('workedExample');
           if (ctx.announce) ctx.announce(exampleText);
         }
       } } }, ['See worked example']);

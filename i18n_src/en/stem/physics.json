@@ -1427,6 +1427,12 @@
     "coach_socratic_prefix": "Socratic check: ",
     "coach_question_label": "Ask about your launch (used offline or fenced for AI tutor):",
     "coach_question_placeholder": "e.g., Why is 45° not optimal with drag? Why is KE not zero at the apex?",
-    "safety_support_announced": "Safety support resources displayed."
+    "safety_support_announced": "Safety support resources displayed.",
+    "flight_toggle": "3D flight",
+    "flight_scene_label": "Launch range. Measurements and controls are in the flight plot below.",
+    "flight_plot_available": "The interactive flight plot is available below.",
+    "flight_ideal": "No drag",
+    "flight_measured": "Recorded path",
+    "flight_to_plot": "Go to plot"
   }
 }

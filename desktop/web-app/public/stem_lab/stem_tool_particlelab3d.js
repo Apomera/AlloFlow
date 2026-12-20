@@ -692,9 +692,12 @@
     return result;
   }
 
+  function speedScaleEnd(temperature) {
+    return Math.max(0.5, Math.sqrt(Math.max(1, temperature) / 120) * 2.2);
+  }
+
   function speedHeat(speed, temperature) {
-    var reference = Math.max(0.5, Math.sqrt(Math.max(1, temperature) / 120) * 2.2);
-    return clamp(Number(speed) / reference, 0, 1);
+    return clamp(Number(speed) / speedScaleEnd(temperature), 0, 1);
   }
 
   // Ideas students bring to kinetic theory, in their own words (Novick and Nussbaum 1981; Osborne and Cosgrove 1983;
@@ -3839,6 +3842,7 @@
       gasSpeciesB: GAS_IDENTITY_IDS.indexOf(s.gasSpeciesB) >= 0 ? s.gasSpeciesB : 'CO2',
       dataStudioAxis: PARTICLE_SWEEP_AXES.indexOf(s.dataStudioAxis) >= 0 ? s.dataStudioAxis : 'boylePV',
       workbenchDomain: WORKBENCH_DOMAIN_IDS.indexOf(s.workbenchDomain) >= 0 ? s.workbenchDomain : 'all',
+      workbenchGrouped: s.workbenchGrouped === true,
       pinnedWorkbenchIds: restorePinnedWorkbenchIds(s.pinnedWorkbenchIds),
       trials: restoreSessionTrials(s.trials),
       experimentLog: restoreExperimentLog(s.experimentLog),
@@ -3905,6 +3909,7 @@
         gasSpeciesB: GAS_IDENTITY_IDS.indexOf(parsed.gasSpeciesB) >= 0 ? parsed.gasSpeciesB : 'CO2',
         dataStudioAxis: PARTICLE_SWEEP_AXES.indexOf(parsed.dataStudioAxis) >= 0 ? parsed.dataStudioAxis : 'boylePV',
         workbenchDomain: WORKBENCH_DOMAIN_IDS.indexOf(parsed.workbenchDomain) >= 0 ? parsed.workbenchDomain : 'all',
+        workbenchGrouped: parsed.workbenchGrouped === true,
         pinnedWorkbenchIds: restorePinnedWorkbenchIds(parsed.pinnedWorkbenchIds),
         trials: restoreSessionTrials(parsed.trials),
         experimentLog: restoreExperimentLog(parsed.experimentLog),
@@ -4530,6 +4535,7 @@
       cssFsRef.current = cssFullscreen;
       var fsActive = isFullscreen || cssFullscreen;
       var [activeProtocol, setActiveProtocol] = useState(bucket.activeProtocol || 'free');
+      var [stepsOpen, setStepsOpen] = useState(false);
       var [prediction, setPrediction] = useState(restoreText(bucket.prediction));
       var [observation, setObservation] = useState(restoreText(bucket.observation));
       var [conclusion, setConclusion] = useState(restoreText(bucket.conclusion));
@@ -4613,6 +4619,11 @@
       var [windSpeedMs, setWindSpeedMs] = useState(restoreOneOf(Number(bucket.windSpeedMs), WIND_SPEED_MS_OPTIONS, 12));
       var [workbenchDomain, setWorkbenchDomain] = useState(restoreOneOf(bucket.workbenchDomain, WORKBENCH_DOMAIN_IDS, 'all'));
       var [workbenchCollapsed, setWorkbenchCollapsed] = useState(bucket.workbenchCollapsed === true);
+      // First visits get a short topic list. Keep the original all-modules
+      // view for saved labs and the original domain IDs for data exchange.
+      var [groupWorkbench, setGroupWorkbench] = useState(bucket.workbenchGrouped === true || bucket.workbenchDomain == null);
+      var [openTopics, setOpenTopics] = useState({});
+      var browsingTopics = groupWorkbench && workbenchDomain === 'all';
       var [workbenchSearch, setWorkbenchSearch] = useState('');
       var [pinnedWorkbenchIds, setPinnedWorkbenchIds] = useState(function () { return restorePinnedWorkbenchIds(bucket.pinnedWorkbenchIds); });
       var [pinDrawerOpen, setPinDrawerOpen] = useState(false);
@@ -4824,35 +4835,45 @@
       // spinning forever. OrbitControls is required (the chamber constructs it
       // unconditionally).
       useEffect(function () {
-        if (ready) return;
+        if (ready || flatFallback) return;
+        if (window.THREE && window.THREE.OrbitControls) { setReady(true); return; }
         var cancelled = false;
         window.StemLab.ensureThree({ orbit: true, orbitRequired: true })
           .then(function () { if (!cancelled) { setLoadError(""); setReady(true); } })
           .catch(function () { if (!cancelled) { setLoadError("The 3D engine could not be loaded from any source. School network filters sometimes block CDNs — press Retry, or check the connection."); setFlatFallback(true); } });
         return function () { cancelled = true; };
-      }, [ready, loadAttempt]);
+      }, [ready, loadAttempt, flatFallback]);
 
       useEffect(function () {
         if (!ready || contextLost || !canvasRef.current || !window.THREE) return;
         var THREE = window.THREE, canvas = canvasRef.current;
         var qualityProfile = quality === 'eco' ? { pixelRatio: 1, stars: 70, sphereW: 12, sphereH: 9, flashes: 6, flow: 5 } : (quality === 'ultra' ? { pixelRatio: 2, stars: 240, sphereW: 26, sphereH: 20, flashes: 16, flow: 12 } : { pixelRatio: 1.5, stars: 140, sphereW: 18, sphereH: 14, flashes: 10, flow: 8 });
         var palettes = { solid: { bg: 0x030817, primary: 0x60a5fa, secondary: 0xe0f2fe, edge: 0x93c5fd }, liquid: { bg: 0x00131f, primary: 0x2dd4bf, secondary: 0x38bdf8, edge: 0x5eead4 }, gas: { bg: 0x100819, primary: 0xfbbf24, secondary: 0x22d3ee, edge: 0x67e8f9 }, diffusion: { bg: 0x090617, primary: 0x22d3ee, secondary: 0xf472b6, edge: 0xa78bfa } };
-        var palette = palettes[preset] || palettes.gas;
+        var palette = isTransportPreset(preset) ? palettes.diffusion : palettes[preset] || palettes.gas;
         var palettePrimaryColor = new THREE.Color(palette.primary), paletteSecondaryColor = new THREE.Color(palette.secondary), hotPrimaryColor = new THREE.Color(0xff6b35), hotSecondaryColor = new THREE.Color(0xff3d81);
         var coldSpeedColor = new THREE.Color(0x22d3ee), midSpeedColor = new THREE.Color(0xa78bfa), hotSpeedColor = new THREE.Color(0xfb4d3d), liveSpeedColor = new THREE.Color();
         var reducedMotion = !!motionRef.current;
-        var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+        var renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+        } catch (error) {
+          // The scripts can load on a device whose browser blocks WebGL.
+          // Keep the same focus target and let Retry request a context again.
+          setFlatFallback(true);
+          setReady(false);
+          return;
+        }
         rendererRef.current = renderer;
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, qualityProfile.pixelRatio));
         renderer.shadowMap.enabled = quality !== 'eco'; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.setClearColor(palette.bg, 1);
-        renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.22;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
         if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
-        var scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(palette.bg, 0.022);
+        var scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(palette.bg, 0.009);
         // Everything sized by the container lives in one group so the live piston can scale it as a unit; particles,
         // flashes and tracer visuals stay in world space.
         var chamberGroup = new THREE.Group(); scene.add(chamberGroup);
-        var camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100); camera.position.set(11, 8, 13);
+        var camera = new THREE.PerspectiveCamera(37, 1, 0.1, 160); camera.position.set(9, 7, 15);
         // Flat view: an orthographic front camera with no perspective, so speed reads from screen motion and every
         // collision is visible, the framing PhET's gas simulations use on purpose. Depth is cued by particle size.
         var flatCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100); flatCamera.position.set(0, 0, 40); flatCamera.lookAt(0, 0, 0);
@@ -4865,14 +4886,46 @@
         canvas.addEventListener('touchstart', onTouchGate, { passive: true }); canvas.addEventListener('touchend', onTouchGate, { passive: true }); canvas.addEventListener('touchcancel', onTouchGate, { passive: true });
         var controls = new THREE.OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = 0.08;
         controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
-        controls.minDistance = 8; controls.maxDistance = 28;
-        scene.add(new THREE.HemisphereLight(0xcffafe, 0x172554, 1.15));
-        var light = new THREE.DirectionalLight(0xffffff, 1.38); light.position.set(5, 9, 7); light.castShadow = quality !== 'eco'; light.shadow.mapSize.set(quality === 'ultra' ? 2048 : 1024, quality === 'ultra' ? 2048 : 1024); light.shadow.camera.left = light.shadow.camera.bottom = -18; light.shadow.camera.right = light.shadow.camera.top = 18; light.shadow.camera.near = 1; light.shadow.camera.far = 35; light.shadow.bias = -0.001; scene.add(light);
-        var rimLight = new THREE.DirectionalLight(0x93c5fd, 0.58); rimLight.position.set(-6, 5, -9); scene.add(rimLight);
-        var cyanLight = new THREE.PointLight(palette.primary, 1.75, 28); cyanLight.position.set(-7, 3, 7); scene.add(cyanLight);
-        var pinkLight = new THREE.PointLight(palette.secondary, 1.28, 24); pinkLight.position.set(7, -2, -5); scene.add(pinkLight);
+        controls.minDistance = 6; controls.maxDistance = 90;
+        // Fit all eight corners, including the near bottom corner, for the actual
+        // shape of the docked viewport. Keep the user's orbit and relative zoom
+        // through a dock change. A compression must still visibly shrink the box.
+        var framedBox = boxSize, framedDistance = 0, framing = cameraView;
+        var frameDirection = new THREE.Vector3(), framePoint = new THREE.Vector3();
+        var frameRotation = new THREE.Quaternion();
+        function fitChamber(shot) {
+          if (shot) {
+            framing = shot;
+            controls.target.set(0, 0, 0);
+            if (shot === 'top') camera.position.set(0.01, 18, 0.01);
+            else if (shot === 'close') camera.position.set(9, 4.5, 10);
+            else camera.position.set(9, 7, 15);
+            camera.lookAt(controls.target);
+          }
+          frameDirection.copy(camera.position).sub(controls.target);
+          var zoom = shot || !framedDistance ? 1 : frameDirection.length() / framedDistance;
+          var tangent = Math.tan(camera.fov * Math.PI / 360);
+          frameRotation.copy(camera.quaternion).invert();
+          var radius = framedBox * 0.5, fit = 0;
+          for (var corner = 0; corner < 8; corner++) {
+            framePoint.set(corner & 1 ? radius : -radius, corner & 2 ? radius : -radius, corner & 4 ? radius : -radius);
+            framePoint.applyQuaternion(frameRotation);
+            fit = Math.max(fit, framePoint.z + Math.max(Math.abs(framePoint.x) / camera.aspect, Math.abs(framePoint.y)) * 1.09 / tangent);
+          }
+          framedDistance = fit * (framing === 'close' ? 0.67 : 1);
+          controls.maxDistance = Math.max(60, framedDistance * 1.8);
+          camera.far = controls.maxDistance + 45;
+          camera.position.copy(controls.target).add(frameDirection.setLength(framedDistance * zoom));
+          camera.updateProjectionMatrix();
+          controls.update();
+        }
+        scene.add(new THREE.HemisphereLight(0xe0f7ff, 0x425778, 0.88));
+        var light = new THREE.DirectionalLight(0xffffff, 1.85); light.position.set(-5, 11, 8); light.castShadow = quality !== 'eco'; light.shadow.mapSize.set(quality === 'ultra' ? 2048 : 1024, quality === 'ultra' ? 2048 : 1024); light.shadow.camera.left = light.shadow.camera.bottom = -18; light.shadow.camera.right = light.shadow.camera.top = 18; light.shadow.camera.near = 1; light.shadow.camera.far = 35; light.shadow.bias = -0.001; scene.add(light);
+        var rimLight = new THREE.DirectionalLight(0xaad8ff, 1.12); rimLight.position.set(6, 5, -9); scene.add(rimLight);
+        var cyanLight = new THREE.PointLight(palette.primary, 0.26, 28); cyanLight.position.set(-7, 3, 7); scene.add(cyanLight);
+        var pinkLight = new THREE.PointLight(palette.secondary, 0.28, 24); pinkLight.position.set(7, -2, -5); scene.add(pinkLight);
         var starGeo = new THREE.BufferGeometry(), starPositions = [], starRandom = seeded(731);
-        for (var si = 0; si < qualityProfile.stars; si += 1) { var sr = 13 + starRandom() * 14, st = starRandom() * Math.PI * 2, sp = Math.acos(2 * starRandom() - 1); starPositions.push(sr * Math.sin(sp) * Math.cos(st), sr * Math.cos(sp), sr * Math.sin(sp) * Math.sin(st)); }
+        for (var si = 0; si < qualityProfile.stars; si += 1) { var sr = 28 + starRandom() * 18, st = starRandom() * Math.PI * 2, sp = Math.acos(2 * starRandom() - 1); starPositions.push(sr * Math.sin(sp) * Math.cos(st), sr * Math.cos(sp), sr * Math.sin(sp) * Math.sin(st)); }
         starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
         var starMat = new THREE.PointsMaterial({ color: palette.edge, size: 0.055, transparent: true, opacity: 0.42, depthWrite: false });
         var stars = new THREE.Points(starGeo, starMat); scene.add(stars);
@@ -4882,7 +4935,7 @@
         var edges = new THREE.LineSegments(edgeGeo, edgeMat); chamberGroup.add(edges);
         var innerEdgeMat = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false });
         var innerEdges = new THREE.LineSegments(edgeGeo, innerEdgeMat); innerEdges.scale.setScalar(0.992); chamberGroup.add(innerEdges);
-        var chamberMat = new THREE.MeshPhysicalMaterial({ color: 0x0e7490, transparent: true, opacity: 0.06, roughness: 0.06, metalness: 0.16, clearcoat: 0.7, clearcoatRoughness: 0.12, side: THREE.BackSide, depthWrite: false });
+        var chamberMat = new THREE.MeshBasicMaterial({ color: 0x0e7490, transparent: true, opacity: 0.037, side: THREE.BackSide, depthWrite: false });
         var chamber = new THREE.Mesh(boxGeo, chamberMat); chamberGroup.add(chamber);
         // Cinema-grade WebGL1 / GLSL ES 1.00 shader kit for ParticleLab3D:
         // Fresnel glass containment walls, heated-floor thermal convection shimmer,
@@ -4901,6 +4954,26 @@
         var plHc0 = pl3dIsHighContrast(canvas);
         var plSharedUniforms = { uTime: { value: 1.55 }, uTemp: { value: clamp((temperature - 40) / 860, 0, 1) }, uHc: { value: plHc0 ? 1.0 : 0.0 } };
         var plShaderDisposables = [];
+        // A single screen-space wash behind the glass. It follows the setpoint
+        // independently of the speed ramp, which only colors the particles.
+        var backdropGeo = new THREE.PlaneGeometry(2, 2);
+        var backdropMat = new THREE.ShaderMaterial({
+          uniforms: plSharedUniforms, depthTest: false, depthWrite: false,
+          vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
+          fragmentShader: [
+            'varying vec2 vUv; uniform float uTemp; uniform float uHc;',
+            'void main(){',
+            '  vec2 p = vUv - vec2(0.47, 0.55);',
+            '  float radial = exp(-6.0 * dot(p,p));',
+            '  vec3 cold = mix(vec3(0.018,0.037,0.089), vec3(0.050,0.157,0.244),radial);',
+            '  vec3 warm = vec3(0.136,0.036,0.022) * uTemp * radial * (1.0-vUv.y);',
+            '  gl_FragColor = vec4((1.0 - uHc) * (cold + warm), 1.0);',
+            '}'
+          ].join('\n')
+        });
+        var backdrop = new THREE.Mesh(backdropGeo, backdropMat);
+        backdrop.frustumCulled = false; backdrop.renderOrder = -100;
+        scene.add(backdrop); plShaderDisposables.push(backdropGeo, backdropMat);
         var plFresnelWallMat = null, plFresnelWallMesh = null, plThermalFloorMat = null, plThermalFloorMesh = null, plConvectionVeilMat = null, plConvectionVeilMesh = null;
         if (typeof THREE.ShaderMaterial === 'function') {
           plFresnelWallMat = new THREE.ShaderMaterial({
@@ -4934,7 +5007,7 @@
               '  float scan = 0.86 + 0.14 * sin(vUv.y * 42.0 - uTime * 2.2);',
               '  vec3 hotTint = vec3(1.0, 0.56, 0.24);',
               '  vec3 col = mix(uBaseColor, hotTint, uTemp * 0.58) + vec3(0.4, 0.8, 1.0) * fres * 0.35;',
-              '  float alpha = (fres * 0.28 + border * 0.20) * scan;',
+              '  float alpha = (fres * 0.15 + border * 0.095) * scan;',
               '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.52));',
               '}'
             ].join('\n'),
@@ -5017,8 +5090,7 @@
           plShaderDisposables.push(plVeilGeo, plConvectionVeilMat);
         }
         function applyParticleAuraShader(mat) {
-          if (!mat || typeof mat.onBeforeCompile !== 'function' || mat.userData._plAuraShader) return mat;
-          mat.userData._plAuraShader = true;
+          if (!mat || typeof mat.onBeforeCompile !== 'function') return mat;
           mat.onBeforeCompile = function (shader) {
             shader.uniforms.uPlTime = plSharedUniforms.uTime;
             shader.uniforms.uPlTemp = plSharedUniforms.uTemp;
@@ -5041,24 +5113,26 @@
                   '  vec3 plMid = vec3(0.72, 0.48, 1.0);',
                   '  vec3 plHot = vec3(1.0, 0.62, 0.22);',
                   '  vec3 plBlackbody = uPlTemp < 0.5 ? mix(plCold, plMid, uPlTemp * 2.0) : mix(plMid, plHot, (uPlTemp - 0.5) * 2.0);',
-                  '  gl_FragColor.rgb += plBlackbody * plFres * plOrb * (0.42 + 0.58 * uPlTemp);',
+                  '  float shine = pow(max(0.0, dot(plN, normalize(plV + vec3(-0.46, 0.62, 0.62)))), 44.0);',
+                    '  gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0), 0.77 * shine);',
+                    '  gl_FragColor.rgb += plBlackbody * plFres * plOrb * (0.22 + 0.32 * uPlTemp);',
                   '}',
                   '#include <dithering_fragment>'
                 ].join('\n')
               );
           };
-          mat.customProgramCacheKey = function () { return 'pl3d-kinetic-aura-v1'; };
+          mat.customProgramCacheKey = function () { return 'pl3d-kinetic-aura-v2'; };
           return mat;
         }
-        var rimCollarGeo = new THREE.RingGeometry(boxSize * 0.47, boxSize * 0.495, 48);
+        var rimCollarGeo = new THREE.RingGeometry(boxSize * 0.472, boxSize * 0.479, 96);
         var rimCollarMat = new THREE.MeshBasicMaterial({ color: palette.edge, transparent: true, opacity: 0.22, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
         var topRimCollar = new THREE.Mesh(rimCollarGeo, rimCollarMat); topRimCollar.rotation.x = -Math.PI / 2; topRimCollar.position.y = boxSize / 2 + 0.015; chamberGroup.add(topRimCollar);
         var botRimCollar = new THREE.Mesh(rimCollarGeo, rimCollarMat); botRimCollar.rotation.x = -Math.PI / 2; botRimCollar.position.y = -boxSize / 2 - 0.015; chamberGroup.add(botRimCollar);
-        var grid = new THREE.GridHelper(boxSize, Math.max(8, boxSize * 2), 0x22d3ee, 0x164e63); grid.position.y = -boxSize / 2 - 0.02; grid.material.transparent = true; grid.material.opacity = 0.3; chamberGroup.add(grid);
+        var grid = new THREE.GridHelper(boxSize, Math.max(8, boxSize * 2), 0x22d3ee, 0x164e63); grid.position.y = -boxSize / 2 - 0.02; grid.material.transparent = true; grid.material.opacity = 0.23; grid.material.depthWrite = false; chamberGroup.add(grid);
         var shadowGeo = new THREE.PlaneGeometry(boxSize * 0.98, boxSize * 0.98), shadowMat = new THREE.ShadowMaterial({ color: 0x000000, transparent: true, opacity: quality === 'ultra' ? 0.34 : 0.22 });
         var shadowFloor = new THREE.Mesh(shadowGeo, shadowMat); shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.position.y = -boxSize / 2 + 0.015; shadowFloor.receiveShadow = quality !== 'eco'; chamberGroup.add(shadowFloor);
-        var baseGeo = new THREE.CylinderGeometry(boxSize * 0.48, boxSize * 0.56, 0.24, 48, 1, true);
-        var baseMat = new THREE.MeshStandardMaterial({ color: 0x082f49, emissive: palette.primary, emissiveIntensity: 0.55, metalness: 0.72, roughness: 0.24, side: THREE.DoubleSide });
+        var baseGeo = new THREE.CylinderGeometry(boxSize * 0.48, boxSize * 0.49, 0.24, 96, 1, true);
+        var baseMat = new THREE.MeshStandardMaterial({ color: 0x082236, emissive: palette.edge, emissiveIntensity: 0.055, metalness: 0.52, roughness: 0.42, side: THREE.DoubleSide });
         var base = new THREE.Mesh(baseGeo, baseMat); base.position.y = -boxSize / 2 - 0.17; chamberGroup.add(base);
         var sensorGeo = new THREE.PlaneGeometry(boxSize * 0.93, boxSize * 0.93), sensorFaces = [], sensorEnergy = { 'x+': 0, 'x-': 0, 'y+': 0, 'y-': 0, 'z+': 0, 'z-': 0 };
         [{ axis: 'x', side: 1 }, { axis: 'x', side: -1 }, { axis: 'y', side: 1 }, { axis: 'y', side: -1 }, { axis: 'z', side: 1 }, { axis: 'z', side: -1 }].forEach(function (face, faceIndex) {
@@ -5070,8 +5144,8 @@
           sensor.userData.faceKey = face.axis + (face.side > 0 ? '+' : '-'); chamberGroup.add(sensor); sensorFaces.push(sensor);
         });
         var sphereGeo = new THREE.SphereGeometry(particleDiameter / 2, qualityProfile.sphereW, qualityProfile.sphereH);
-        var mats = [applyParticleAuraShader(new THREE.MeshStandardMaterial({ color: palette.primary, emissive: palette.primary, emissiveIntensity: 0.42, roughness: 0.2, metalness: 0.14 })), applyParticleAuraShader(new THREE.MeshStandardMaterial({ color: palette.secondary, emissive: palette.secondary, emissiveIntensity: 0.42, roughness: 0.2, metalness: 0.14 }))];
-        var particles = makeParticles(count, preset, temperature, 2048 + resetKey, massRatioB, boxSize), particleMaterials = [];
+        var particleMat = applyParticleAuraShader(new THREE.MeshPhongMaterial({ color: 0xffffff, specular: 0x26334a, shininess: 36, toneMapped: false, fog: false }));
+        var particles = makeParticles(count, preset, temperature, 2048 + resetKey, massRatioB, boxSize);
         function makeGlowTexture() {
           var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext && c.getContext('2d');
           if (g) {
@@ -5086,14 +5160,65 @@
           return new THREE.CanvasTexture(c);
         }
         var glowTexture = makeGlowTexture();
-        var meshes = [], glows = [];
-        function spawnMesh(p) {
-          var particleMat = applyParticleAuraShader(mats[p.type].clone()); particleMaterials.push(particleMat);
-          var m = new THREE.Mesh(sphereGeo, particleMat); m.userData.particleIndex = meshes.length; m.castShadow = quality === 'ultra' || (quality === 'balanced' && meshes.length < 64);
-          var glowMat = new THREE.SpriteMaterial({ map: glowTexture, color: p.type ? palette.secondary : palette.primary, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false });
-          var glow = new THREE.Sprite(glowMat); glow.scale.set(1.55, 1.55, 1.55); m.add(glow); scene.add(m); meshes.push(m); glows.push(glow);
+        // One draw for all spheres and one for their soft halos. Use the live
+        // particle index for picking, even after pumping or opening the lid.
+        var capacity = Math.max(MAX_PARTICLES, particles.length);
+        var instanceCapable = THREE.InstancedMesh && (renderer.capabilities.isWebGL2 || renderer.extensions.has('ANGLE_instanced_arrays'));
+        var batch = instanceCapable ? new THREE.InstancedMesh(sphereGeo, particleMat, capacity) : null;
+        var transform = new THREE.Matrix4(), linearColor = new THREE.Color(), meshes = [];
+        if (batch) {
+          batch.castShadow = quality !== 'eco';
+          batch.frustumCulled = false;
+          batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+          batch.setColorAt(0, linearColor);
+          batch.instanceColor.setUsage(THREE.DynamicDrawUsage);
+          scene.add(batch);
+        }
+        function spawnMesh() {
+          if (batch) return;
+          // Retain the individual sphere path for WebGL 1 without instancing.
+          var m = new THREE.Mesh(sphereGeo, applyParticleAuraShader(particleMat.clone()));
+          m.castShadow = quality === 'ultra' || (quality === 'balanced' && meshes.length < 64);
+          scene.add(m); meshes.push(m);
         }
         particles.forEach(spawnMesh);
+        var haloPositions = new THREE.BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage);
+        var haloTints = new THREE.BufferAttribute(new Float32Array(capacity * 4), 4).setUsage(THREE.DynamicDrawUsage);
+        var haloSizes = new THREE.BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage);
+        var glowGeo = new THREE.BufferGeometry();
+        glowGeo.setAttribute('position', haloPositions);
+        glowGeo.setAttribute('tint', haloTints);
+        glowGeo.setAttribute('sizeInfo', haloSizes);
+        var glowMat = new THREE.ShaderMaterial({
+          uniforms: { uHeight: { value: 1 }, uContrast: plSharedUniforms.uHc, uSpecies: { value: 0 } },
+          vertexShader: [
+            'attribute vec4 tint; attribute vec3 sizeInfo; uniform float uHeight;',
+            'varying vec4 vTint; varying vec3 vSize;',
+            'void main() {',
+            '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+            '  gl_PointSize = sizeInfo.x * uHeight * 0.5 * projectionMatrix[1][1] / max(0.01, gl_Position.w);',
+            '  vTint = tint; vSize = vec3(gl_PointSize, sizeInfo.yz);',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'varying vec4 vTint; varying vec3 vSize; uniform float uContrast; uniform float uSpecies;',
+            'void main() {',
+            '  float d = length(gl_PointCoord - 0.5);',
+            '  float a = (1.0 - smoothstep(0.0, 0.5, d)) * vTint.a * (1.0 - uContrast);',
+            '  vec3 tint = vTint.rgb;',
+            '  if (uSpecies > 0.5) {',
+            '    float px = abs((d - vSize.y) * vSize.x - 1.5);',
+            '    float ring = 1.0 - smoothstep(0.3, 1.25, px);',
+            '    tint = mix(tint, mix(vec3(0.13,0.83,0.93), vec3(0.96,0.45,0.71), vSize.z), ring);',
+            '    a = max(a, ring * 0.9);',
+            '  }',
+            '  gl_FragColor = vec4(tint, a);',
+            '}'
+          ].join('\n'),
+          transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        var particleGlows = new THREE.Points(glowGeo, glowMat);
+        particleGlows.frustumCulled = false; scene.add(particleGlows);
         // Pump nozzles: A enters through the left wall, B through the right (transport presets only). The ring pulses
         // when a batch enters; the stub sits outside the wall, so nothing ever collides with it.
         var nozzleGeo = new THREE.TorusGeometry(0.85, 0.1, 8, 28), nozzleStubGeo = new THREE.CylinderGeometry(0.24, 0.32, 0.8, 12, 1, true), nozzles = [], nozzlePulse = [0, 0];
@@ -5117,23 +5242,17 @@
           // Particles leave through the lid: the highest ones go first, as through an open top.
           var leaving = particles.map(function (p, i) { return { y: p.y, i: i }; }).sort(function (a, b) { return b.y - a.y; }).slice(0, n).map(function (item) { return item.i; }).sort(function (a, b) { return b - a; });
           leaving.forEach(function (index) {
-            var mesh = meshes[index], glow = glows[index]; scene.remove(mesh); particleMaterials.splice(particleMaterials.indexOf(mesh.material), 1); mesh.material.dispose(); glow.material.dispose();
-            meshes.splice(index, 1); glows.splice(index, 1); particles.splice(index, 1);
+            if (!batch) {
+              var mesh = meshes.splice(index, 1)[0]; scene.remove(mesh); mesh.material.dispose();
+            }
+            particles.splice(index, 1);
           });
-          meshes.forEach(function (mesh, i) { mesh.userData.particleIndex = i; });
           if (!reducedMotion) pendingFlashEvents = pendingFlashEvents.concat([{ kind: 'release', species: 0, x: 0, y: liveBoxSize / 2, z: 0, power: n * 0.3 }]).slice(-14);
           return particles.length;
         }
         var focusGeo = new THREE.TorusGeometry(0.53, 0.035, 10, 48), focusMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.95 });
         var focusRing = new THREE.Mesh(focusGeo, focusMat); focusRing.visible = false; scene.add(focusRing);
-        function makeHoloLabelTexture(text) {
-          var labelCanvas = document.createElement('canvas'); labelCanvas.width = 512; labelCanvas.height = 112; var labelCtx = labelCanvas.getContext('2d');
-          labelCtx.clearRect(0, 0, 512, 112); labelCtx.fillStyle = 'rgba(3,7,18,.72)'; labelCtx.strokeStyle = '#' + new THREE.Color(palette.edge).getHexString(); labelCtx.lineWidth = 2; labelCtx.beginPath(); labelCtx.roundRect(8, 8, 496, 96, 18); labelCtx.fill(); labelCtx.stroke();
-          labelCtx.fillStyle = '#' + new THREE.Color(palette.edge).getHexString(); labelCtx.font = '700 28px system-ui, sans-serif'; labelCtx.textAlign = 'center'; labelCtx.textBaseline = 'middle'; labelCtx.fillText(text, 256, 50); labelCtx.font = '600 13px ui-monospace, monospace'; labelCtx.fillStyle = 'rgba(226,232,240,.8)'; labelCtx.fillText('ALLOFLOW PARTICLE CONTAINMENT ARRAY', 256, 78); return new THREE.CanvasTexture(labelCanvas);
-        }
-        var holoTexture = makeHoloLabelTexture(String(preset || 'gas').toUpperCase() + ' CHAMBER');
-        var holoMat = new THREE.SpriteMaterial({ map: holoTexture, transparent: true, opacity: 0.82, depthWrite: false }); var holoLabel = new THREE.Sprite(holoMat); holoLabel.position.set(0, boxSize / 2 + 1.05, 0); holoLabel.scale.set(6.4, 1.4, 1); chamberGroup.add(holoLabel);
-        var beaconGeo = new THREE.SphereGeometry(0.11, 12, 8), beaconMat = new THREE.MeshBasicMaterial({ color: palette.edge }), beacons = [];
+        var beaconGeo = new THREE.SphereGeometry(0.116, 12, 8), beaconMat = new THREE.MeshPhongMaterial({ color: palette.edge, specular: 0xffffff, shininess: 32, emissive: palette.edge, emissiveIntensity: 0.15 }), beacons = [];
         [-1, 1].forEach(function (bx) { [-1, 1].forEach(function (by) { [-1, 1].forEach(function (bz) { var beacon = new THREE.Mesh(beaconGeo, beaconMat); beacon.position.set(bx * boxSize / 2, by * boxSize / 2, bz * boxSize / 2); chamberGroup.add(beacon); beacons.push(beacon); }); }); });
         var attractionGeo = new THREE.BufferGeometry();
         var attractionMat = (typeof THREE.ShaderMaterial === 'function')
@@ -5175,8 +5294,37 @@
         var dividerGeo = new THREE.BoxGeometry(0.14, boxSize * 0.91, boxSize * 0.91), dividerMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.32, depthWrite: false }), dividerSlab = new THREE.Mesh(dividerGeo, dividerMat); dividerSlab.visible = false; chamberGroup.add(dividerSlab);
         var membranePoreGeo = new THREE.TorusGeometry(1, 0.16, quality === 'eco' ? 6 : 10, quality === 'eco' ? 20 : 36), membranePoreAMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), membranePoreBMat = new THREE.MeshBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }), membranePores = [];
         for (var py = -2; py <= 2; py += 1) { for (var pz = -2; pz <= 2; pz += 1) { if (Math.abs(py) === 2 && Math.abs(pz) === 2) continue; var poreSpecies = (py + pz + 8) % 2, pore = new THREE.Mesh(membranePoreGeo, poreSpecies ? membranePoreBMat : membranePoreAMat); pore.rotation.y = Math.PI / 2; pore.position.set(0, py * boxSize * 0.175, pz * boxSize * 0.175); pore.userData.species = poreSpecies; pore.userData.phase = (py + 2) * 0.73 + (pz + 2) * 1.17; pore.visible = false; chamberGroup.add(pore); membranePores.push(pore); } }
-        var speciesHaloGeo = new THREE.SphereGeometry(1, quality === 'eco' ? 12 : 20, quality === 'eco' ? 8 : 14);
-        var speciesHaloAMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false }), speciesHaloBMat = new THREE.MeshBasicMaterial({ color: 0xf472b6, wireframe: true, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false });
+        // Show the measured spread with a contour and a few meridians. The
+        // triangulation of a wireframe sphere obscured individual particles
+        // when the two populations met at the divider.
+        var speciesHaloGeo = new THREE.SphereGeometry(1, quality === 'eco' ? 16 : 32, quality === 'eco' ? 10 : 20);
+        function spreadMaterial(color) {
+          return new THREE.ShaderMaterial({
+            transparent: true, depthWrite: false,
+            uniforms: { uColor: { value: new THREE.Color(color) }, uOpacity: { value: 0.11 }, uContrast: plSharedUniforms.uHc },
+            vertexShader: [
+              'varying vec2 vUV; varying vec3 vNormalView; varying vec3 vEye;',
+              'void main() {',
+              '  vec4 p = modelViewMatrix * vec4(position, 1.0);',
+              '  vUV = uv; vNormalView = normalMatrix * normal; vEye = -p.xyz;',
+              '  gl_Position = projectionMatrix * p;',
+              '}'
+            ].join('\n'),
+            fragmentShader: [
+              'varying vec2 vUV; varying vec3 vNormalView; varying vec3 vEye;',
+              'uniform vec3 uColor; uniform float uOpacity; uniform float uContrast;',
+              'void main() {',
+              '  float facing = clamp(dot(normalize(vNormalView), normalize(vEye)), 0.0, 1.0);',
+              '  vec2 dist = abs(fract(vUV * vec2(8.0, 6.0) + 0.5) - 0.5);',
+              '  float lines = 1.0 - smoothstep(0.002, 0.019, min(dist.x, dist.y));',
+              '  float rim = 1.0 - smoothstep(0.04, 0.31, facing);',
+              '  float alpha = uOpacity * (0.1 + lines * 1.22 + rim * (2.8 + uContrast));',
+              '  gl_FragColor = vec4(uColor, alpha);',
+              '}'
+            ].join('\n')
+          });
+        }
+        var speciesHaloAMat = spreadMaterial(0x22d3ee), speciesHaloBMat = spreadMaterial(0xf472b6);
         var speciesHaloA = new THREE.Mesh(speciesHaloGeo, speciesHaloAMat), speciesHaloB = new THREE.Mesh(speciesHaloGeo, speciesHaloBMat); speciesHaloA.visible = speciesHaloB.visible = false; scene.add(speciesHaloA); scene.add(speciesHaloB);
         var flashPool = [];
         for (var fi = 0; fi < qualityProfile.flashes; fi += 1) { var fm = new THREE.SpriteMaterial({ map: glowTexture, color: 0xfef08a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); var fs = new THREE.Sprite(fm); fs.visible = false; scene.add(fs); flashPool.push({ sprite: fs, life: 0 }); }
@@ -5268,8 +5416,9 @@
           var rect = canvas.getBoundingClientRect();
           if (!rect || !(rect.width > 0) || !(rect.height > 0)) return;
           pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1; pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
-          raycaster.setFromCamera(pointer, activeCamera); var hits = raycaster.intersectObjects(meshes, false);
-          if (hits.length) { var index = hits[0].object.userData.particleIndex || 0; setSelectedParticle(index); setTrace(true); persist({ selectedParticle: index, trace: true, traced: true }); if (ctx.announceToSR) ctx.announceToSR('Selected particle ' + (index + 1) + ' for random walk tracing.'); clearTracerVisuals(particles[index]); }
+          raycaster.setFromCamera(pointer, activeCamera);
+          var hits = batch ? raycaster.intersectObject(batch, false) : raycaster.intersectObjects(meshes, false);
+          if (hits.length) { var index = batch ? hits[0].instanceId : meshes.indexOf(hits[0].object); if (!particles[index]) return; setSelectedParticle(index); setTrace(true); persist({ selectedParticle: index, trace: true, traced: true }); if (ctx.announceToSR) ctx.announceToSR('Selected particle ' + (index + 1) + ' for random walk tracing.'); clearTracerVisuals(particles[index]); }
         }
         canvas.addEventListener('pointerdown', onPointerDown); canvas.addEventListener('pointerup', onPointerUp);
 
@@ -5285,7 +5434,12 @@
           // at DPR 2, quality balanced). Compare in device pixels, and follow the ratio when browser zoom changes it.
           var ratio = Math.min(window.devicePixelRatio || 1, qualityProfile.pixelRatio);
           if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
-          if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(hh * ratio)) { renderer.setSize(w, hh, false); camera.aspect = w / hh; camera.updateProjectionMatrix(); }
+          if (canvas.width !== Math.floor(w * ratio) || canvas.height !== Math.floor(hh * ratio)) { renderer.setSize(w, hh, false); }
+          if (!framedDistance || camera.aspect !== w / hh || liveBoxSize > framedBox + 0.02) {
+            camera.aspect = w / hh;
+            framedBox = Math.max(framedBox, liveBoxSize);
+            fitChamber(framedDistance ? null : framing);
+          }
           // Keyed on the CSS size, not the backing store: a rebuild reuses a canvas that is already the right size, so the
           // block above never runs and the orthographic camera kept its 2-unit default (a giant wireframe slice, captured).
           var flatKey = w + 'x' + hh + '@' + liveBoxSize.toFixed(2);
@@ -5334,28 +5488,45 @@
           }
           particles.forEach(function (p, i) {
             var speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy + p.vz * p.vz), heat = speedHeat(speed, settingsRef.current.temperature);
-            meshes[i].position.set(p.x, p.y, p.z);
             if (settingsRef.current.energyColors) {
               if (heat < 0.5) liveSpeedColor.copy(coldSpeedColor).lerp(midSpeedColor, heat * 2); else liveSpeedColor.copy(midSpeedColor).lerp(hotSpeedColor, (heat - 0.5) * 2);
-              meshes[i].material.color.copy(liveSpeedColor); meshes[i].material.emissive.copy(liveSpeedColor); meshes[i].material.emissiveIntensity = 0.38 + heat * 0.72; glows[i].material.color.copy(liveSpeedColor);
             } else {
-              liveSpeedColor.copy(p.type ? paletteSecondaryColor : palettePrimaryColor); meshes[i].material.color.copy(liveSpeedColor); meshes[i].material.emissive.copy(liveSpeedColor); meshes[i].material.emissiveIntensity = 0.32 + clamp((settingsRef.current.temperature - 40) / 860, 0, 1) * 0.62; glows[i].material.color.copy(liveSpeedColor);
+              liveSpeedColor.copy(p.type ? paletteSecondaryColor : palettePrimaryColor);
             }
             var hotSpark = heat > 0.65 ? (heat - 0.65) / 0.35 : 0;
             var pulse = reducedMotion ? 1 : 1 + Math.sin(now * 0.003 + i * 0.7) * 0.045;
             var hotPulse = reducedMotion ? 0 : Math.sin(now * 0.004 + i * 0.9) * hotSpark * 0.04;
             // The flat view has no perspective, so depth is cued by size and glow: particles nearer the viewer draw larger.
             var depthCue = flat ? 0.8 + clamp(p.z / Math.max(1, settingsRef.current.boxSize) + 0.5, 0, 1) * 0.4 : 1;
-            meshes[i].scale.setScalar((pulse + hotPulse + clamp(speed * 0.012, 0, 0.12)) * depthCue);
-            if (hotSpark > 0) meshes[i].material.emissiveIntensity += hotSpark * 0.28;
-            glows[i].material.opacity = clamp(0.22 + speed * 0.058 + hotSpark * 0.16, 0.22, 0.82) * (flat ? 0.55 + (depthCue - 0.8) : 1);
-            if (p.settling) glows[i].material.opacity = Math.min(1, glows[i].material.opacity + 0.28); // pumped, not yet counted toward pressure
-            var gs = clamp(1.25 + speed * 0.17 + hotSpark * 0.24, 1.35, 2.75); glows[i].scale.set(gs, gs, gs);
+            var size = (pulse + hotPulse + clamp(speed * 0.012, 0, 0.12)) * depthCue;
+            // The r128 renderer encodes once for the display. The palette is
+            // authored in sRGB, so give the lit material a linear input.
+            linearColor.copySRGBToLinear(liveSpeedColor);
+            if (batch) {
+              transform.makeScale(size, size, size); transform.setPosition(p.x, p.y, p.z);
+              batch.setMatrixAt(i, transform); batch.setColorAt(i, linearColor);
+            } else {
+              meshes[i].position.set(p.x, p.y, p.z); meshes[i].scale.setScalar(size);
+              meshes[i].material.color.copy(linearColor);
+            }
+            var alpha = (0.1 + heat * 0.10 + hotSpark * 0.1) * (flat ? 0.55 + (depthCue - 0.8) : 1);
+            if (p.settling) alpha += 0.28; // pumped, not yet counted toward pressure
+            var gs = clamp(1.25 + speed * 0.17 + hotSpark * 0.24, 1.35, 2.75);
+            haloPositions.setXYZ(i, p.x, p.y, p.z);
+            haloTints.setXYZW(i, liveSpeedColor.r, liveSpeedColor.g, liveSpeedColor.b, alpha);
+            haloSizes.setXYZ(i, gs * size, particleDiameter * 0.5 / gs, p.type ? 1 : 0);
           });
+          if (batch) {
+            batch.count = particles.length;
+            batch.instanceMatrix.needsUpdate = true; batch.instanceColor.needsUpdate = true;
+          }
+          glowGeo.setDrawRange(0, particles.length);
+          haloPositions.needsUpdate = haloTints.needsUpdate = haloSizes.needsUpdate = true;
+          glowMat.uniforms.uHeight.value = canvas.height;
+          glowMat.uniforms.uSpecies.value = isTransportPreset(settingsRef.current.preset) && settingsRef.current.energyColors ? 1 : 0;
           if (!reducedMotion) { stars.rotation.y += elapsed * 0.018; stars.rotation.x = Math.sin(now * 0.00008) * 0.08; }
-          sensorFaces.forEach(function (sensor) { var key = sensor.userData.faceKey; sensorEnergy[key] = Math.max(0, sensorEnergy[key] - elapsed * 0.7); sensor.visible = !!settingsRef.current.wallSensors; sensor.material.opacity = sensor.visible ? 0.018 + sensorEnergy[key] * 0.38 : 0; });
+          sensorFaces.forEach(function (sensor) { var key = sensor.userData.faceKey; sensorEnergy[key] = Math.max(0, sensorEnergy[key] - elapsed * 0.7); sensor.visible = !!settingsRef.current.wallSensors; sensor.material.opacity = sensor.visible ? 0.004 + sensorEnergy[key] * 0.26 : 0; });
           beacons.forEach(function (beacon, bi) { var bs = reducedMotion ? 1 : 0.82 + Math.sin(now * 0.003 + bi * 0.75) * 0.22; beacon.scale.setScalar(bs); });
-          if (!reducedMotion) { holoLabel.material.opacity = 0.72 + Math.sin(now * 0.0017) * 0.12; holoLabel.position.y = boxSize / 2 + 1.05 + Math.sin(now * 0.0011) * 0.08; }
           var thermal = clamp((settingsRef.current.temperature - 40) / 860, 0, 1);
           var plHcNow = pl3dIsHighContrast(canvas);
           plSharedUniforms.uHc.value = plHcNow ? 1.0 : 0.0;
@@ -5367,10 +5538,9 @@
           if (plConvectionVeilMesh) plConvectionVeilMesh.visible = !plHcNow && !flat && thermal >= 0.14;
           edgeMat.color.copy(edgeBaseColor).lerp(edgeHotColor, thermal * 0.45);
           rimCollarMat.color.copy(edgeMat.color);
-          rimCollarMat.opacity = 0.18 + thermal * 0.22 + (reducedMotion ? 0 : Math.sin(now * 0.0022) * 0.04);
+          rimCollarMat.opacity = 0.15 + thermal * 0.17 + (reducedMotion ? 0 : Math.sin(now * 0.0022) * 0.04);
           cyanLight.color.copy(palettePrimaryColor).lerp(hotPrimaryColor, thermal * 0.68); pinkLight.color.copy(paletteSecondaryColor).lerp(hotSecondaryColor, thermal * 0.52);
-          cyanLight.intensity = 1.45 + thermal * 0.85 + (reducedMotion ? 0 : Math.sin(now * 0.0014) * 0.16);
-          mats[0].emissiveIntensity = 0.32 + thermal * 0.62; mats[1].emissiveIntensity = 0.32 + thermal * 0.62;
+          cyanLight.intensity = 0.24 + thermal * 0.2 + (reducedMotion ? 0 : Math.sin(now * 0.0014) * 0.04);
           if (!reducedMotion) { energyRing.rotation.z += elapsed * (0.18 + thermal * 0.5); energyRing.material.opacity = 0.2 + thermal * 0.28 + Math.sin(now * 0.002) * 0.06; }
           var membraneVisible = isTransportPreset(settingsRef.current.preset) && !!settingsRef.current.membrane, dividerVisible = membraneVisible && clamp(Number(settingsRef.current.permeability) || 0, 0, 1) <= 0; membranePlane.visible = membraneVisible && !dividerVisible; membranePlane.material.wireframe = !dividerVisible; dividerSlab.visible = dividerVisible; if (dividerVisible && !reducedMotion) dividerSlab.position.x = Math.sin(now * 0.0018) * 0.02; membranePlane.material.opacity = membraneVisible ? (dividerVisible ? 0.3 : 0.06 + (1 - clamp(settingsRef.current.permeability, 0, 1)) * 0.3) : 0; membranePlane.material.color.setHex(settingsRef.current.membraneSelectivity === 'a' ? 0x22d3ee : (settingsRef.current.membraneSelectivity === 'b' ? 0xf472b6 : 0xa78bfa)); if (membraneVisible && !reducedMotion) membranePlane.position.x = Math.sin(now * 0.0018) * 0.025;
           membranePulseA = Math.max(0, membranePulseA - elapsed * 2.8); membranePulseB = Math.max(0, membranePulseB - elapsed * 2.8); membraneBlockPulse = Math.max(0, membraneBlockPulse - elapsed * 3.6); var porePreference = settingsRef.current.membraneSelectivity || 'both', porePermeability = clamp(Number(settingsRef.current.permeability) || 0, 0, 1);
@@ -5410,8 +5580,15 @@
           else attractionMat.opacity = attrOp;
           dropletMergePulse = Math.max(0, dropletMergePulse - elapsed * 2.4); var showDropletHalos = settingsRef.current.attraction > 0.6; dropletHalos.forEach(function (halo, haloIndex) { var group = clusterVisualData.groups && clusterVisualData.groups[haloIndex], visible = showDropletHalos && group && group.size >= 3; halo.visible = !!visible; if (!visible) return; var followRate = reducedMotion ? 1 : clamp(elapsed * 5.2, 0.04, 0.28), targetRadius = Math.max(0.45, Number(group.radius) || 0.45), haloPulse = reducedMotion ? 1 : 1 + Math.sin(now * 0.0022 + halo.userData.phase) * 0.055; halo.position.x += (group.x - halo.position.x) * followRate; halo.position.y += (group.y - halo.position.y) * followRate; halo.position.z += (group.z - halo.position.z) * followRate; var nextScale = halo.scale.x + (targetRadius * haloPulse * (1 + dropletMergePulse * 0.18) - halo.scale.x) * followRate; halo.scale.setScalar(nextScale); halo.material.opacity = clamp(0.07 + group.size / Math.max(1, particles.length) * 0.48 + dropletMergePulse * 0.1 + (reducedMotion ? 0 : Math.sin(now * 0.0018 + halo.userData.phase) * 0.025), 0.07, 0.52); if (!reducedMotion) { halo.rotation.y += elapsed * (0.08 + haloIndex * 0.018); halo.rotation.z -= elapsed * 0.04; } });
           var collective = systemMoments(particles), verticalDensity = heightDistribution(particles, liveBoxSize, 8), liveDiffusion = diffusionMetrics(particles, liveBoxSize), diffusionVisible = isTransportPreset(settingsRef.current.preset), probeVisible = !!settingsRef.current.systemProbe;
-          speciesHaloA.visible = speciesHaloB.visible = diffusionVisible && !flat; // the wireframe halos clutter the flat view
-          if (diffusionVisible) { speciesHaloA.position.set(liveDiffusion.centerA.x, liveDiffusion.centerA.y, liveDiffusion.centerA.z); speciesHaloB.position.set(liveDiffusion.centerB.x, liveDiffusion.centerB.y, liveDiffusion.centerB.z); speciesHaloA.scale.setScalar(Math.max(0.2, liveDiffusion.spreadA)); speciesHaloB.scale.setScalar(Math.max(0.2, liveDiffusion.spreadB)); speciesHaloAMat.opacity = speciesHaloBMat.opacity = 0.07 + (1 - liveDiffusion.entropy) * 0.08; if (!reducedMotion) { speciesHaloA.rotation.y += elapsed * 0.11; speciesHaloB.rotation.y -= elapsed * 0.13; } }
+          speciesHaloA.visible = speciesHaloB.visible = diffusionVisible && !flat;
+          if (diffusionVisible) {
+            speciesHaloA.position.set(liveDiffusion.centerA.x, liveDiffusion.centerA.y, liveDiffusion.centerA.z);
+            speciesHaloB.position.set(liveDiffusion.centerB.x, liveDiffusion.centerB.y, liveDiffusion.centerB.z);
+            speciesHaloA.scale.setScalar(Math.max(0.2, liveDiffusion.spreadA));
+            speciesHaloB.scale.setScalar(Math.max(0.2, liveDiffusion.spreadB));
+            speciesHaloAMat.uniforms.uOpacity.value = speciesHaloBMat.uniforms.uOpacity.value = 0.07 + (1 - liveDiffusion.entropy) * 0.08;
+            if (!reducedMotion) { speciesHaloA.rotation.y += elapsed * 0.11; speciesHaloB.rotation.y -= elapsed * 0.13; }
+          }
           systemBeacon.visible = spreadHalo.visible = densityShell.visible = driftArrow.visible = probeVisible; systemBeacon.position.set(collective.x, collective.y, collective.z); spreadHalo.position.copy(systemBeacon.position); densityShell.position.copy(systemBeacon.position); spreadHalo.scale.setScalar(Math.max(0.15, collective.spread)); densityShell.scale.setScalar(Math.max(0.15, collective.spread)); densityShell.material.opacity = clamp(0.035 + collective.density * 0.16, 0.04, 0.2);
           if (probeVisible) { var driftVector = new THREE.Vector3(collective.vx, collective.vy, collective.vz); if (driftVector.lengthSq() > 0.000001) driftArrow.setDirection(driftVector.normalize()); driftArrow.position.copy(systemBeacon.position); driftArrow.setLength(clamp(collective.drift * 1.4, 0.35, 3), 0.28, 0.14); var beaconPulse = reducedMotion ? 1 : 0.9 + Math.sin(now * 0.004) * 0.18; systemBeacon.scale.setScalar(beaconPulse); spreadHalo.rotation.y += reducedMotion ? 0 : elapsed * 0.18; }
           if (settingsRef.current.trace && selected) {
@@ -5445,11 +5622,11 @@
           }
           if (stageVisible) renderer.render(scene, activeCamera);
         }
-        runtimeRef.current = { renderer: renderer, scene: scene, particles: particles, camera: camera, controls: controls, clearTracerVisuals: clearTracerVisuals, enterReplay: enterReplay, exitReplay: exitReplay, pump: pumpIn, release: releaseOut };
+        runtimeRef.current = { renderer: renderer, scene: scene, particles: particles, camera: camera, controls: controls, frame: function (shot) { framedBox = liveBoxSize; fitChamber(shot); }, clearTracerVisuals: clearTracerVisuals, enterReplay: enterReplay, exitReplay: exitReplay, pump: pumpIn, release: releaseOut };
         setLiveCount(particles.length);
         frameRef.current = requestAnimationFrame(animate);
         return function () {
-          cancelAnimationFrame(frameRef.current); if (visibilityObserver) visibilityObserver.disconnect(); canvas.removeEventListener('pointerdown', onPointerDown); canvas.removeEventListener('pointerup', onPointerUp); canvas.removeEventListener('touchstart', onTouchGate); canvas.removeEventListener('touchend', onTouchGate); canvas.removeEventListener('touchcancel', onTouchGate); controls.dispose(); boxGeo.dispose(); edgeGeo.dispose(); rimCollarGeo.dispose(); baseGeo.dispose(); shadowGeo.dispose(); sensorGeo.dispose(); sphereGeo.dispose(); nozzleGeo.dispose(); nozzleStubGeo.dispose(); nozzles.forEach(function (nozzle) { chamberGroup.remove(nozzle.ring); chamberGroup.remove(nozzle.stub); nozzle.ringMat.dispose(); nozzle.stubMat.dispose(); }); beaconGeo.dispose(); focusGeo.dispose(); probeGeo.dispose(); haloGeo.dispose(); densityGeo.dispose(); dropletHaloGeo.dispose(); attractionGeo.dispose(); energyRingGeo.dispose(); gravityFieldGeo.dispose(); membraneGeo.dispose(); membranePoreGeo.dispose(); dividerGeo.dispose(); dividerMat.dispose(); speciesHaloGeo.dispose(); starGeo.dispose(); trailGeo.dispose(); trailMat.dispose(); currentFlightGeo.dispose(); currentFlightMat.dispose(); waypointGeo.dispose(); collisionWaypoints.forEach(function (waypoint) { waypoint.material.dispose(); }); flowLines.forEach(function (line) { line.geometry.dispose(); line.material.dispose(); }); edgeMat.dispose(); innerEdgeMat.dispose(); rimCollarMat.dispose(); chamberMat.dispose(); baseMat.dispose(); shadowMat.dispose(); beaconMat.dispose(); holoMat.dispose(); holoTexture.dispose(); sensorFaces.forEach(function (sensor) { sensor.material.dispose(); }); focusMat.dispose(); probeMat.dispose(); haloMat.dispose(); densityMat.dispose(); dropletHalos.forEach(function (halo) { halo.material.dispose(); }); attractionMat.dispose(); energyRingMat.dispose(); gravityFieldMat.dispose(); membraneMat.dispose(); membranePoreAMat.dispose(); membranePoreBMat.dispose(); speciesHaloAMat.dispose(); speciesHaloBMat.dispose(); starMat.dispose(); glowTexture.dispose(); flashPool.forEach(function (f) { f.sprite.material.dispose(); }); glows.forEach(function (g) { g.material.dispose(); }); particleMaterials.forEach(function (m) { m.dispose(); }); arrows.forEach(function (a) { scene.remove(a); }); mats.forEach(function (m) { m.dispose(); }); driftArrow.line.geometry.dispose(); driftArrow.line.material.dispose(); driftArrow.cone.geometry.dispose(); driftArrow.cone.material.dispose(); gravityArrow.line.geometry.dispose(); gravityArrow.line.material.dispose(); gravityArrow.cone.geometry.dispose(); gravityArrow.cone.material.dispose(); plShaderDisposables.forEach(function (res) { if (res && typeof res.dispose === 'function') res.dispose(); }); renderer.dispose(); runtimeRef.current = null;
+          cancelAnimationFrame(frameRef.current); if (visibilityObserver) visibilityObserver.disconnect(); canvas.removeEventListener('pointerdown', onPointerDown); canvas.removeEventListener('pointerup', onPointerUp); canvas.removeEventListener('touchstart', onTouchGate); canvas.removeEventListener('touchend', onTouchGate); canvas.removeEventListener('touchcancel', onTouchGate); controls.dispose(); boxGeo.dispose(); edgeGeo.dispose(); rimCollarGeo.dispose(); baseGeo.dispose(); shadowGeo.dispose(); sensorGeo.dispose(); sphereGeo.dispose(); nozzleGeo.dispose(); nozzleStubGeo.dispose(); nozzles.forEach(function (nozzle) { chamberGroup.remove(nozzle.ring); chamberGroup.remove(nozzle.stub); nozzle.ringMat.dispose(); nozzle.stubMat.dispose(); }); beaconGeo.dispose(); focusGeo.dispose(); probeGeo.dispose(); haloGeo.dispose(); densityGeo.dispose(); dropletHaloGeo.dispose(); attractionGeo.dispose(); energyRingGeo.dispose(); gravityFieldGeo.dispose(); membraneGeo.dispose(); membranePoreGeo.dispose(); dividerGeo.dispose(); dividerMat.dispose(); speciesHaloGeo.dispose(); starGeo.dispose(); trailGeo.dispose(); trailMat.dispose(); currentFlightGeo.dispose(); currentFlightMat.dispose(); waypointGeo.dispose(); collisionWaypoints.forEach(function (waypoint) { waypoint.material.dispose(); }); flowLines.forEach(function (line) { line.geometry.dispose(); line.material.dispose(); }); edgeMat.dispose(); innerEdgeMat.dispose(); rimCollarMat.dispose(); chamberMat.dispose(); baseMat.dispose(); shadowMat.dispose(); beaconMat.dispose(); sensorFaces.forEach(function (sensor) { sensor.material.dispose(); }); focusMat.dispose(); probeMat.dispose(); haloMat.dispose(); densityMat.dispose(); dropletHalos.forEach(function (halo) { halo.material.dispose(); }); attractionMat.dispose(); energyRingMat.dispose(); gravityFieldMat.dispose(); membraneMat.dispose(); membranePoreAMat.dispose(); membranePoreBMat.dispose(); speciesHaloAMat.dispose(); speciesHaloBMat.dispose(); starMat.dispose(); glowTexture.dispose(); flashPool.forEach(function (f) { f.sprite.material.dispose(); }); glowGeo.dispose(); glowMat.dispose(); if (batch && batch.dispose) batch.dispose(); meshes.forEach(function (m) { m.material.dispose(); }); particleMat.dispose(); grid.geometry.dispose(); grid.material.dispose(); arrows.forEach(function (a) { scene.remove(a); }); driftArrow.line.geometry.dispose(); driftArrow.line.material.dispose(); driftArrow.cone.geometry.dispose(); driftArrow.cone.material.dispose(); gravityArrow.line.geometry.dispose(); gravityArrow.line.material.dispose(); gravityArrow.cone.geometry.dispose(); gravityArrow.cone.material.dispose(); plShaderDisposables.forEach(function (res) { if (res && typeof res.dispose === 'function') res.dispose(); }); renderer.dispose(); runtimeRef.current = null;
         };
       // boxSize is deliberately NOT a dependency: the container is a live piston (see animate), not a rebuild.
       }, [ready, contextLost, preset, count, particleDiameter, massRatioB, resetKey, quality]);
@@ -5466,13 +5643,13 @@
         canvas.className = 'absolute inset-0 h-full w-full'; canvas.setAttribute('aria-hidden', 'true'); canvas.setAttribute('data-flat-fallback', 'true');
         focusCanvas.parentNode.insertBefore(canvas, focusCanvas);
         var palettes2d = { solid: { bg: '#030817', primary: '#60a5fa', secondary: '#e0f2fe', edge: '#93c5fd' }, liquid: { bg: '#00131f', primary: '#2dd4bf', secondary: '#38bdf8', edge: '#5eead4' }, gas: { bg: '#100819', primary: '#fbbf24', secondary: '#22d3ee', edge: '#67e8f9' }, diffusion: { bg: '#090617', primary: '#22d3ee', secondary: '#f472b6', edge: '#a78bfa' } };
-        var palette = palettes2d[preset] || palettes2d.gas;
+        var palette = isTransportPreset(preset) ? palettes2d.diffusion : palettes2d[preset] || palettes2d.gas;
         var particles = makeParticles(count, preset, temperature, 2048 + resetKey, massRatioB, boxSize);
         var builtBox = boxSize, liveBoxSize = boxSize, wallVelocity = 0, wallRadius = clamp(Number(particleDiameter) || 0.58, 0.36, 0.9) / 2;
         var clock = performance.now(), accumulator = 0, collisionTotal = 0, wallTotal = 0, impulseTotal = 0, metricElapsed = 0, simulationElapsed = 0, transportMilestone = null, membranePassedTotal = 0, membraneBlockedTotal = 0, membranePassedATotal = 0, membranePassedBTotal = 0, membraneNetATotal = 0, membraneNetBTotal = 0, assayPassedA = 0, assayPassedB = 0, assayBlockedA = 0, assayBlockedB = 0, previousClusterSnapshot = null, assayConditionKey = [settingsRef.current.preset, settingsRef.current.membrane, settingsRef.current.permeability, settingsRef.current.membraneSelectivity].join('|'), lastPublishedFingerprint = NaN, sensorEnergy = { 'x+': 0, 'x-': 0, 'y+': 0, 'y-': 0, 'z+': 0, 'z-': 0 }, replaySnapshot = null, liveSnapshot = null;
         function snapshotOf(list) { return list.map(function (p) { return { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy, vz: p.vz, type: p.type }; }); }
         function applySnapshot(snapshot) { if (!Array.isArray(snapshot)) return; snapshot.forEach(function (frame, index) { var p = particles[index]; if (!p || !frame) return; p.x = Number(frame.x) || 0; p.y = Number(frame.y) || 0; p.z = Number(frame.z) || 0; p.vx = Number(frame.vx) || 0; p.vy = Number(frame.vy) || 0; p.vz = Number(frame.vz) || 0; }); }
-        function hexLerp(a, b, t) { var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16), r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t), g = Math.round(((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t), bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t); return 'rgb(' + r + ',' + g + ',' + bl + ')'; }
+        function hexLerp(a, b, t) { var pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16), r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t), g = Math.round(((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t), bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t); return '#' + (0x1000000 + r * 65536 + g * 256 + bl).toString(16).slice(1); }
         function onPointerUp(event) {
           var rect = focusCanvas.getBoundingClientRect();
           if (!rect || !(rect.width > 0) || !(rect.height > 0)) return;
@@ -5504,10 +5681,16 @@
               ctx2d.fillStyle = pColor;
               ctx2d.beginPath(); ctx2d.arc(px2, py2, radius * 1.9, 0, Math.PI * 2); ctx2d.fill();
             }
-            ctx2d.globalAlpha = 0.55 + depth * 0.45; ctx2d.fillStyle = pColor;
+            ctx2d.globalAlpha = 0.64 + depth * 0.36;
+            var sphere = ctx2d.createRadialGradient(px2 - radius * 0.32, py2 - radius * 0.36, 0, px2, py2, radius);
+            sphere.addColorStop(0, '#ffffff'); sphere.addColorStop(0.28, pColor); sphere.addColorStop(0.7, pColor);
+            sphere.addColorStop(1, hexLerp(pColor, '#031129', 0.56));
+            ctx2d.fillStyle = sphere;
             ctx2d.beginPath(); ctx2d.arc(px2, py2, radius, 0, Math.PI * 2); ctx2d.fill();
-            ctx2d.fillStyle = 'rgba(255,255,255,0.52)';
-            ctx2d.beginPath(); ctx2d.arc(px2 - radius * 0.28, py2 - radius * 0.28, Math.max(0.8, radius * 0.32), 0, Math.PI * 2); ctx2d.fill();
+            if (s.energyColors && isTransportPreset(s.preset)) {
+              ctx2d.strokeStyle = p.type ? palette.secondary : palette.primary; ctx2d.lineWidth = 1.5;
+              ctx2d.beginPath(); ctx2d.arc(px2, py2, radius + 1.5, 0, Math.PI * 2); ctx2d.stroke();
+            }
             if (p.settling) { ctx2d.strokeStyle = '#ffffff'; ctx2d.lineWidth = 1.5; ctx2d.stroke(); }
             if (s.trace && i === selectedIndex) { ctx2d.strokeStyle = '#fde047'; ctx2d.lineWidth = 2.5; ctx2d.beginPath(); ctx2d.arc(px2, py2, radius + 5, 0, Math.PI * 2); ctx2d.stroke(); }
           });
@@ -5836,6 +6019,7 @@
           gasSpeciesB: gasSpeciesB,
           dataStudioAxis: dataStudioAxis,
           workbenchDomain: workbenchDomain,
+          workbenchGrouped: browsingTopics,
           pinnedWorkbenchIds: pinnedWorkbenchIds,
           trials: trials,
           experimentLog: experimentLog,
@@ -5888,6 +6072,7 @@
         setGasSpeciesB(dImp.gasSpeciesB);
         setDataStudioAxis(dImp.dataStudioAxis);
         setWorkbenchDomain(dImp.workbenchDomain);
+        setGroupWorkbench(dImp.workbenchGrouped);
         setPinnedWorkbenchIds(dImp.pinnedWorkbenchIds);
         setTrials(dImp.trials);
         setExperimentLog(dImp.experimentLog);
@@ -5964,11 +6149,17 @@
         event.preventDefault(); event.stopPropagation(); setCssFullscreen(false);
         if (ctx.announceToSR) ctx.announceToSR('Exited immersive view.');
       }
+      function returnToChamber() {
+        return h('button', { type: 'button', className: 'particle-return',
+          onClick: function () { focusGuidedTarget('particle-stage'); }
+        }, '\u2191 ' + __alloT('stem.particlelab3d.back_chamber', 'Chamber'));
+      }
       function focusGuidedTarget(targetId) {
+        var block = targetId === 'particle-stage' || /-title$/.test(targetId) ? 'start' : 'center';
         var node = document.getElementById(targetId) || (targetId === 'particle-stage' ? stageRef.current : null);
         if (!node) return;
-        try { node.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' }); } catch (error) { try { node.scrollIntoView(); } catch (ignored) {} }
-        requestAnimationFrame(function () { if (node && typeof node.focus === 'function') node.focus(); });
+        try { node.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: block }); } catch (error) { try { node.scrollIntoView(); } catch (ignored) {} }
+        requestAnimationFrame(function () { if (node && typeof node.focus === 'function') node.focus({ preventScroll: true }); });
       }
       // Keyboard camera. OrbitControls r128 only maps keys to panning, and only after listenToKeyEvents; the chamber help text
       // told keyboard users to fall back to the three preset views. Arrows orbit and plus or minus zoom while the canvas has focus.
@@ -6217,8 +6408,7 @@
         // cameraView was read back on mount but never written, so the chosen framing was lost on every return.
         setAutoCamera(false); setFollowTracer(false); if (viewMode === 'flat') setViewMode('orbit'); persist({ cameraView: shot, autoCamera: false, followTracer: false, viewMode: 'orbit' });
         var rt = runtimeRef.current; if (!rt || !rt.camera || !rt.controls) return;
-        var positions = { hero: [boxSize * 1.05, boxSize * 0.74, boxSize * 1.18], top: [0.01, boxSize * 1.65, 0.01], close: [boxSize * 0.72, boxSize * 0.35, boxSize * 0.78] };
-        var pos = positions[shot] || positions.hero; rt.camera.position.set(pos[0], pos[1], pos[2]); rt.controls.target.set(0, 0, 0); rt.controls.update();
+        rt.frame(shot);
         if (ctx.announceToSR) ctx.announceToSR('Camera changed to ' + shot + ' view.');
       }
       function recordTrial() {
@@ -6358,10 +6548,15 @@
         var nextDomain = (workbenchDomain === 'all' || workbenchDomain === mod.domain || staysPinned) ? workbenchDomain : mod.domain;
         if (workbenchCollapsed) setWorkbenchCollapsed(false);
         if (nextDomain !== workbenchDomain) setWorkbenchDomain(nextDomain);
-        persist({ workbenchCollapsed: false, workbenchDomain: nextDomain });
+        if (browsingTopics) setOpenTopics(function (prior) { return Object.assign({}, prior, { [mod.domain]: true }); });
+        persist({ workbenchCollapsed: false, workbenchDomain: nextDomain, workbenchGrouped: browsingTopics });
         announce(__alloT('stem.particlelab3d.sr_jumped_module', 'Jumping to module: ') + mod.title);
         var focusCard = function () {
           var el = typeof document !== 'undefined' ? document.getElementById(mod.cardId) : null;
+          if (el && typeof el.focus === 'function') {
+            if (!el.hasAttribute('tabindex')) el.tabIndex = -1;
+            el.focus({ preventScroll: true });
+          }
           if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
         };
         if (typeof requestAnimationFrame === 'function') requestAnimationFrame(focusCard);
@@ -8789,7 +8984,10 @@
       var visualOverlayLabels = [vectors && 'velocity arrows', flowTrails && 'flow trails', energyColors && 'speed color', wallSensors && 'wall-impact glow', systemProbe && 'system probe'].filter(Boolean);
       var visualOverlayDisplayLabels = [vectors && 'vectors', flowTrails && 'trails', energyColors && 'speed', wallSensors && 'impacts', systemProbe && 'probe'].filter(Boolean);
       var visualOverlayCueLabel = visualOverlayLabels.length ? 'Active visual overlays: ' + visualOverlayLabels.join(', ') + '.' : 'No visual overlays are active.';
-      var sceneKeyLabel = transportMode ? 'Scene key: cyan particles are species A, pink particles are species B, and a yellow ring marks the traced particle. ' + visualOverlayCueLabel : 'Scene key: cyan particles are the model particles, and a yellow ring marks the traced particle. ' + visualOverlayCueLabel;
+      var sceneKeyLabel = transportMode ? (energyColors ? 'Cyan rims identify A and pink rims identify B. ' : 'Cyan particles are species A. Pink particles are species B. ')
+        : (energyColors ? '' : 'Particle colors indicate the current phase. ');
+      if (energyColors) sceneKeyLabel += 'Slow cyan particles turn violet, then red at speeds of ' + speedScaleEnd(temperature).toFixed(2) + ' model units or more. ';
+      sceneKeyLabel += 'A yellow ring marks the traced particle. ' + visualOverlayCueLabel;
       var transportTimeline = history.filter(function (sample) { return sample && sample.elapsed != null; }), transportPrimary = transportTimeline.map(function (sample) { return preset === 'osmosis' ? sample.solventRight : sample.mixing; }), transportSecondary = transportTimeline.map(function (sample) { return preset === 'osmosis' ? sample.soluteLeak : sample.entropy; }), transportTarget = preset === 'osmosis' ? 0.55 : 0.8;
       var timelineIndex = history.length ? clamp(historyCursor < 0 ? history.length - 1 : historyCursor, 0, history.length - 1) : 0;
       var timelineSample = history[timelineIndex] || null;
@@ -9057,6 +9255,21 @@
         magmaFragmenting: liveMagmaVolatiles.fragmenting
       });
       var completedMissionCount = APPLIED_WORKBENCH_MISSIONS.filter(function (m) { return !!completedMissions[m.id]; }).length;
+      function topicButton(domain) {
+        if (!browsingTopics || workbenchCollapsed) return null;
+        var topic = WORKBENCH_DOMAINS.find(function (d) { return d.id === domain; });
+        var examples = WORKBENCH_MODULE_DIRECTORY.filter(function (m) { return m.domain === domain; }).slice(0, 2);
+        return h('button', {
+          className: 'particle-topic-toggle', type: 'button',
+          'aria-controls': 'particle-workbench-group-' + domain.replace(/_/g, '-'),
+          'aria-expanded': !!openTopics[domain],
+          onClick: function () {
+            setOpenTopics(function (prior) { return Object.assign({}, prior, { [domain]: !prior[domain] }); });
+          }
+        }, h('span', { 'aria-hidden': true }, openTopics[domain] ? '−' : '+'),
+          h('strong', null, topic.label),
+          h('span', null, examples.map(function (m) { return m.title; }).join(' · ')));
+      }
       function showWbCard(modId, domId) {
         if (workbenchCollapsed) return false;
         if (workbenchDomain === 'all' || workbenchDomain === domId) return true;
@@ -9085,8 +9298,28 @@
       // chamber in reading and tab order, matching what sighted users see; a narrow stage forces the dock below
       // (see the container query), so the chamber stays first there.
       var readoutsFirst = readoutsPosition === 'left' && !stageNarrow;
+      // A stacked dock should not separate the experiment from Run / Pause.
+      // Keyed siblings preserve the same live canvas across layout changes.
+      var inlineControls = stageNarrow && !fsActive;
+      var dockControls = showHud && h('div', { className: 'particle-dock-cluster' },
+        h('button', { ref: readoutsToggleRef, type: 'button', onClick: toggleReadouts, 'aria-expanded': readoutsOpen, 'aria-controls': 'particle-readouts', className: 'particle-layout-button' }, readoutsOpen ? 'Collapse readouts' : 'Show readouts'),
+        readoutsOpen && h('label', { className: 'particle-dock-label' }, 'Readouts ', h('select', { value: readoutsPosition, onChange: function (event) { var next = event.target.value; setReadoutsPosition(next); persist({ readoutsPosition: next }); if (ctx.announceToSR) ctx.announceToSR('Readouts moved ' + (next === 'bottom' ? 'below the chamber.' : 'to the ' + next + '. On narrow screens, readouts stay below the chamber.')); }, 'aria-label': __alloT('stem.particlelab3d.chamber_readouts_position','Chamber readouts position'), className: 'particle-layout-button' }, h('option', { value: 'right' }, 'Right'), h('option', { value: 'left' }, 'Left'), h('option', { value: 'bottom' }, 'Below'))),
+        readoutsOpen && stageNarrow && readoutsPosition !== 'bottom' && h('span', { className: 'particle-dock-note' }, 'shown below on this screen'),
+        readoutsOpen && readoutsPosition !== 'bottom' && !stageNarrow && h('label', { className: 'particle-dock-label' }, 'Width ', h('select', { value: readoutsWidth, onChange: function (event) { var next = event.target.value; setReadoutsWidth(next); persist({ readoutsWidth: next }); }, 'aria-label': __alloT('stem.particlelab3d.chamber_readouts_width','Chamber readouts width'), className: 'particle-layout-button' }, h('option', { value: 'compact' }, 'Compact'), h('option', { value: 'standard' }, 'Standard'), h('option', { value: 'wide' }, 'Wide'))),
+        // With the dock collapsed the chamber state would otherwise vanish; keep a one-line summary in the bar (plain text, not a live region).
+        !readoutsOpen && h('span', { className: 'particle-mini-status', 'data-testid': 'particle-mini-status' }, Math.round(displayTemperature) + ' K · ' + liveCount + ' particles · ' + (running ? 'running' : 'paused'))
+      );
+      var essentialControls = h('div', { key: 'controls', id: 'particle-essential-controls', role: 'group', 'aria-label': __alloT('stem.particlelab3d.essential_chamber_controls','Essential chamber controls') },
+        h('button', { type: 'button', onClick: toggleRun, className: 'rounded-lg bg-cyan-500 px-4 py-2 text-sm font-black text-slate-950 hover:bg-cyan-400' }, running ? '\u23F8 Pause' : '\u25B6 Run'),
+        !inlineControls && dockControls,
+        h('button', { type: 'button', onClick: toggleFullscreen, className: 'rounded-lg bg-slate-800 px-3 py-2 text-sm font-bold text-white hover:bg-slate-700', 'aria-label': fsActive ? 'Exit fullscreen particle chamber' : 'Open fullscreen particle chamber' }, fsActive ? '\u2922 Exit' : '\u26F6 Fullscreen'),
+        h('button', { type: 'button', onClick: toggleHud, 'aria-expanded': showHud, 'aria-label': showHud ? 'Hide UI. Hides the simulation controls; press H to show them again.' : undefined, className: 'particle-layout-button' }, showHud ? 'Hide UI' : 'Show controls (H)'),
+        inlineControls && dockControls
+      );
       var particleViewportNode = h('div', { key: 'viewport', id: 'particle-viewport', className: 'relative overflow-hidden bg-slate-950' },
               h('canvas', { ref: canvasRef, tabIndex: chamberLive ? 0 : -1, role: 'application', 'aria-hidden': chamberLive ? undefined : 'true', 'aria-roledescription': flatFallback ? 'Interactive flat 2D particle chamber' : 'Interactive 3D particle chamber', 'aria-label': preset + ' particle simulation', 'aria-describedby': 'particle-chamber-help', 'aria-keyshortcuts': 'Space R T V E M G C L F H D P A 2 ? Escape ArrowLeft ArrowRight ArrowUp ArrowDown Plus -', onKeyDown: onLabKey, onPointerDown: function (event) { if (!chamberLive) return; try { event.currentTarget.focus(); } catch (error) {} }, className: 'h-full w-full saturate-[1.15] contrast-[1.04] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-cyan-200' }),
+        showHud && ready && !contextLost && h('div', { className: 'particle-chamber-id', 'aria-hidden': 'true' },
+          h('strong', null, preset + ' chamber'), h('span', null, 'AlloFlow particle containment array')),
               viewMode !== 'flat' && h('div', { className: 'particle-touch-hint', 'aria-hidden': 'true' }, 'One finger scrolls the page · two fingers orbit and zoom'),
               h('span', { id: 'particle-chamber-help', className: 'sr-only' }, 'Use Space to run or pause and the question mark key for all chamber shortcuts. Arrow keys orbit the camera and plus or minus zoom it while the chamber has focus. On a touch screen, one finger scrolls the page and two fingers orbit and zoom. Use the labeled particle selector for a keyboard alternative to clicking particles. Press P to pump eight particles in through the wall nozzle, 2 for a flat two-dimensional view with a fixed camera, and A for audio cues. If the 3D engine cannot load, the chamber runs as a flat two-dimensional view with the same physics.'),
               h('div', { className: 'pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,rgba(2,6,23,0.7)_100%)]' }),
@@ -9106,7 +9339,9 @@
               );
       var particleReadoutsNode = showHud && h('aside', { key: 'readouts', ref: readoutsRef, id: 'particle-readouts', hidden: !readoutsOpen, tabIndex: 0, 'aria-label': __alloT('stem.particlelab3d.chamber_readouts','Chamber readouts'), className: 'bg-slate-900 p-3 text-slate-200' },
                 h('div', { className: 'particle-readout-heading' }, h('h3', { className: 'text-xs font-black uppercase tracking-wider text-cyan-200' }, 'Chamber readouts')),
-                h('p', { className: 'particle-dock-hint text-xs text-slate-300' }, 'Move or collapse this panel with the controls below the chamber, or press D while the chamber has focus. On narrow screens it always sits below the chamber.'),
+              h('details', { className: 'particle-dock-hint text-xs text-slate-300' },
+                h('summary', { className: 'cursor-pointer py-1 font-bold' }, __alloT('stem.particlelab3d.readout_settings', 'Readout settings')),
+                h('p', null, 'Move or collapse this panel with the controls below the chamber, or press D while the chamber has focus. On narrow screens it always sits below the chamber.')),
                 h('div', { className: 'particle-readout-grid' },
               h('div', { className: 'particle-readout-card rounded-xl border border-cyan-300/20 bg-slate-950/65 p-3 text-right' },
                 h('div', { className: 'flex items-center justify-end gap-2 text-xs font-black uppercase tracking-[0.22em] text-cyan-300' }, h('span', null, preset + ' chamber'), h('span', { className: 'rounded bg-cyan-300/10 px-1.5 py-0.5 font-mono tracking-normal text-cyan-100' }, (fps || '--') + ' FPS \u2022 ' + quality)),
@@ -9120,7 +9355,20 @@
               // Run and pause are already announced through announceToSR in toggleRun, and the visible text
               // stays readable on demand.
               h('div', { id: 'particle-stage-activity', className: 'particle-readout-card rounded-xl border ' + (running ? 'border-emerald-300/30 bg-emerald-950/75 text-emerald-100' : 'border-white/15 bg-slate-950/75 text-slate-200') + ' px-3 py-2' }, h('div', { className: 'flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em]' }, h('span', { className: 'h-2 w-2 rounded-full ' + (running ? 'animate-pulse bg-emerald-300 shadow-[0_0_10px_2px_rgba(110,231,183,0.7)]' : 'bg-slate-400') }), running ? 'Live simulation' : 'Simulation paused'), h('div', { className: 'mt-1 text-xs font-bold' }, stageActivityLabel), h('div', { className: 'mt-0.5 text-xs opacity-75' }, stageActivityDetail)),
-              h('div', { id: 'particle-scene-key', className: 'particle-readout-card rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-xs font-bold text-slate-300', role: 'img', 'aria-label': sceneKeyLabel }, h('div', { className: 'mb-1 text-xs font-black uppercase tracking-[0.18em] text-cyan-300' }, 'Scene key'), h('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-1' }, h('span', { className: 'inline-flex items-center gap-1.5' }, h('span', { className: 'h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.7)]' }), transportMode ? 'A / solvent' : 'particles'), transportMode && h('span', { className: 'inline-flex items-center gap-1.5' }, h('span', { className: 'h-2 w-2 rounded-full bg-fuchsia-300 shadow-[0_0_8px_rgba(244,114,182,0.7)]' }), 'B / solute'), trace && h('span', { className: 'inline-flex items-center gap-1.5 text-yellow-200' }, h('span', { className: 'h-2 w-2 rounded-full border-2 border-yellow-200' }), 'tracer')), visualOverlayLabels.length && h('div', { className: 'mt-1 border-t border-white/10 pt-1 text-xs font-bold text-slate-300' }, 'Cues: ' + visualOverlayDisplayLabels.join(' • '))),
+              h('div', { id: 'particle-scene-key', className: 'particle-readout-card rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2 text-xs font-bold text-slate-300', role: 'img', 'aria-label': sceneKeyLabel },
+                h('div', { className: 'mb-1 text-xs font-black uppercase tracking-[0.18em] text-cyan-300' }, __alloT('stem.particlelab3d.scene_key', 'Scene key')),
+                energyColors && h('div', { className: 'particle-speed-key' },
+                  h('span', null, __alloT('stem.particlelab3d.slow', 'Slow')), h('span', null, __alloT('stem.particlelab3d.speed', 'Speed')), h('span', null, __alloT('stem.particlelab3d.fast', 'Fast')),
+                  h('span', { className: 'particle-speed-ramp' }),
+                  h('span', null, '0'), h('span', null, (speedScaleEnd(temperature) / 2).toFixed(2)), h('span', null, speedScaleEnd(temperature).toFixed(2) + '+')
+                ),
+                h('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-1' },
+                  (transportMode || !energyColors) && h('span', { className: 'inline-flex items-center gap-1.5' },
+                    h('span', { className: 'h-2 w-2 rounded-full', style: { background: transportMode ? '#22d3ee' : preset === 'solid' ? '#60a5fa' : preset === 'liquid' ? '#2dd4bf' : '#fbbf24' } }), transportMode ? 'A / solvent' : 'particles'),
+                  transportMode && h('span', { className: 'inline-flex items-center gap-1.5' }, h('span', { className: 'h-2 w-2 rounded-full', style: { background: '#f472b6' } }), 'B / solute'),
+                  trace && h('span', { className: 'inline-flex items-center gap-1.5 text-yellow-200' }, h('span', { className: 'h-2 w-2 rounded-full border-2 border-yellow-200' }), 'tracer')
+                ),
+                visualOverlayLabels.length && h('div', { className: 'mt-1 border-t border-white/10 pt-1 text-xs font-bold text-slate-300' }, 'Cues: ' + visualOverlayDisplayLabels.join(' • '))),
               transportMode && membrane && h('div', { className: 'particle-readout-card rounded-xl border border-violet-300/20 bg-slate-950/70 p-3', role: 'img', 'aria-label': 'Live membrane pore lattice. Species A channel openness ' + Math.round(poreOpennessA * 100) + ' percent. Species B channel openness ' + Math.round(poreOpennessB * 100) + ' percent. Cyan and pink bursts show successful crossings by A and B; coral bursts show reflections.' },
                 h('div', { className: 'text-xs font-black uppercase tracking-[0.18em] text-violet-200' }, 'Pore lattice'),
                 [['A', poreOpennessA, 'bg-cyan-300', 'text-cyan-200'], ['B', poreOpennessB, 'bg-fuchsia-300', 'text-fuchsia-200']].map(function (row) { return h('div', { key: row[0], className: 'mt-2' }, h('div', { className: 'flex justify-between font-mono text-xs ' + row[3] }, h('span', null, row[0] + ' channels'), h('span', null, Math.round(row[1] * 100) + '%')), h('div', { className: 'mt-1 h-1.5 overflow-hidden rounded-full bg-white/10' }, h('div', { className: 'h-full rounded-full ' + row[2], style: { width: Math.round(row[1] * 100) + '%' } }))); }),
@@ -9214,7 +9462,7 @@
           #particle-stage { container-type: inline-size; }
           #particle-stage[data-fullscreen="false"] { align-self: start; }
           /* The chamber grows with tall desktop viewports (the stage no longer stretches to the sidebar, so this is the only way it gets taller). */
-          #particle-workspace { --particle-dock: 17rem; display: grid; grid-template-columns: minmax(0, 1fr) var(--particle-dock); grid-template-areas: "scene readouts"; height: clamp(520px, 62vh, 780px); min-width: 0; }
+          #particle-workspace { --particle-dock: 17rem; display: grid; grid-template-columns: minmax(0, 1fr) var(--particle-dock); grid-template-areas: "scene readouts"; height: clamp(358px, min(62vh, 100vh - 398px), 780px); min-width: 0; }
           #particle-workspace[data-width="compact"] { --particle-dock: 14rem; }
           #particle-workspace[data-width="wide"] { --particle-dock: 22rem; }
           #particle-lab-root button[aria-disabled="true"], #particle-lab-root input[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
@@ -9222,6 +9470,23 @@
           #particle-lab-root input[type="range"] { min-height: 24px; }
           #particle-lab-root .particle-pulse-button { min-height: 24px; }
           #particle-quantitative-workbench .particle-log-list { max-height: 11.5rem; overflow-y: auto; }
+          #particle-workbench-cards-shell .particle-topic-toggle {
+            display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 10px; text-align: start;
+            width: 100%; margin-top: 10px; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px;
+            background: #f8fafc; color: #0f172a; cursor: pointer; font-size: 14px; line-height: 1.4;
+          }
+          #particle-workbench-cards-shell .particle-topic-toggle:hover,
+          #particle-workbench-cards-shell .particle-topic-toggle[aria-expanded=true] { border-color: #0891b2; background: #ecfeff; }
+          .particle-topic-toggle > span:first-child {
+            grid-row: span 2; align-self: center; text-align: center; border-radius: 50%;
+            color: #155e75; background: #cffafe; font-size: 18px; font-weight: 800;
+          }
+          .particle-topic-toggle > span:last-child { color: #475569; font-size: 12px; overflow-wrap: anywhere; }
+          #particle-workbench-cards-shell .particle-wb-pass[hidden] { display: none; }
+          @media print {
+            #particle-workbench-cards-shell .particle-wb-pass[hidden] { display: block; }
+            #particle-workbench-cards-shell .particle-topic-toggle { display: none; }
+          }
           #particle-workbench-cards-shell.particle-wb-pinned-grid { display: grid; gap: 1rem; margin-top: 1rem; }
           @media (min-width: 1024px) { #particle-workbench-cards-shell.particle-wb-pinned-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
           #particle-workbench-cards-shell.particle-wb-pinned-grid .particle-wb-pass { display: contents; }
@@ -9276,6 +9541,17 @@
             #particle-stage[data-fullscreen="true"] #particle-workspace { grid-template-rows: minmax(100px, 1fr) minmax(0, 30%); }
           }
           #particle-workspace[data-readouts="closed"] { height: clamp(520px, 62vh, 780px); grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "scene"; }
+          #particle-stage[data-fullscreen="false"] #particle-workspace[data-narrow="true"] {
+            height: auto; grid-template-columns: minmax(0, 1fr); grid-template-areas: "scene" "playback" "readouts";
+            grid-template-rows: clamp(308px, min(45vh, 100svh - 540px), 440px) auto 220px;
+          }
+          #particle-stage[data-fullscreen="false"] #particle-workspace[data-narrow="true"][data-readouts="closed"] {
+            grid-template-areas: "scene" "playback"; grid-template-rows: clamp(390px, 62vh, 780px) auto;
+          }
+          #particle-workspace > #particle-essential-controls { grid-area: playback; padding: 8px; gap: 6px; }
+          #particle-workspace > #particle-essential-controls > button { flex: 1 1 auto; padding: 6px 8px; }
+          #particle-workspace > #particle-essential-controls .particle-dock-cluster { flex: 1 0 100%; min-width: 0; max-width: 100%; padding: 4px; gap: 5px; }
+          #particle-workspace > #particle-essential-controls .particle-dock-note { flex: 1 1 88px; }
           #particle-stage[data-fullscreen="true"] #particle-workspace[data-readouts="closed"] { grid-template-rows: minmax(0, 1fr); }
           /* Phone fullscreen: the dock's how-to paragraph and the heading's note + quality toggle cost more than they give. */
           #particle-stage[data-fullscreen="true"] .particle-dock-hint { display: none; }
@@ -9302,7 +9578,120 @@
             #particle-stage[data-fullscreen="true"] #particle-secondary-row details[open] { display: flex; align-items: center; gap: 8px; }
             #particle-stage[data-fullscreen="true"] #particle-secondary-row details[open] > div { margin-top: 0; flex-wrap: nowrap; }
           }
-          .particle-hero-banner { position: relative; overflow: hidden; }
+          #particle-lab-root { container: particle-lab / inline-size; width: 100%; min-width: 0; }
+          #particle-lab-root > * + :not([hidden]) { margin-top: 9px; }
+          #particle-lab-root .particle-hero-banner {
+            display: grid; align-items: center; gap: 6px 14px; padding: 10px 14px; margin-top: 0;
+            grid-template-columns: minmax(188px, 1fr) minmax(260px, auto) minmax(178px, 244px) auto;
+            grid-template-areas: "title stats scale chamber" "title temps scale help";
+          }
+          .particle-heading { grid-area: title; display: flex; gap: 10px; align-items: center; }
+          .particle-hero-banner .particle-phase-svg { grid-area: scale; justify-self: center; }
+          .particle-hero-banner .particle-hero-chips { grid-area: temps; margin: 0; }
+          .particle-hero-banner .particle-hero-telemetry { grid-area: stats; margin: 0; gap: 4px 8px; font-variant-numeric: tabular-nums; }
+          .particle-hero-banner .particle-hero-pill { padding: 1px 0; border: 0; background: transparent; }
+          .particle-skip-chamber { grid-area: chamber; justify-content: center; }
+          .particle-model-help { grid-area: help; padding: 0 10px; }
+          .particle-model-help[open] { grid-column: 1/-1; grid-row: 3; padding: 4px 12px 12px; }
+          .particle-model-help summary { line-height: 1.3; min-height: 36px; padding-block: 10px; }
+          .particle-model-help summary:focus-visible, #particle-investigations summary:focus-visible { outline: 3px solid currentColor; outline-offset: 1px; border-radius: 6px; }
+          #particle-investigations { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 5px 10px; }
+          #particle-investigations > details { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+          #particle-investigations > details[open] { flex-basis: 100%; padding-bottom: 8px; }
+          #particle-investigations summary { min-height: 44px; padding: 10px 8px; cursor: pointer; font-size: 14px; line-height: 24px; }
+          #particle-investigations > button { min-height: 40px; }
+          #particle-investigations #particle-jump:not([open]) { flex: 0 0 auto; }
+          #particle-jump button, #particle-lab-root .particle-return {
+            min-height: 40px; padding: 6px 10px; background: #ecfeff; border: 1px solid #67cbd8; border-radius: 8px;
+            color: #155e75; font-weight: 800; font-size: 12px; line-height: 1.25; text-transform: none; letter-spacing: normal;
+          }
+          #particle-lab-root [id$="-title"][tabindex="-1"] { scroll-margin-block-start: 24px; }
+          #particle-lab-root [id$="-card"][tabindex="-1"]:focus, #particle-lab-root [id$="-title"][tabindex="-1"]:focus { outline: 3px solid #0891b2; outline-offset: 3px; }
+          #particle-stage[data-fullscreen="false"] #particle-stage-heading { padding: 8px 12px; }
+          #particle-experiment-runway { padding: 6px 12px; }
+          #particle-experiment-runway .particle-steps-toggle { min-height: 34px; padding: 0 8px; border: 1px solid #475569; border-radius: 8px; }
+          #particle-experiment-runway .particle-evidence-cue { margin-top: 5px; padding-top: 5px; }
+          #particle-step-guide [role=listitem] span { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+          #particle-viewport { background: #060f20; container: particle-viewport / inline-size; }
+          .particle-chamber-id { position: absolute; z-index: 1; top: 14px; left: 16px; pointer-events: none; display: grid; color: #bae6fd; font-size: 11px; line-height: 1.5; }
+          .particle-chamber-id strong { color: #e0f2fe; text-transform: uppercase; letter-spacing: 0.12em; font-size: 12px; font-weight: 800; }
+          .particle-chamber-id span { color: #94a3b8; }
+          @container particle-viewport (max-width: 735px) { .particle-chamber-id { top: 8px; left: 10px; } .particle-chamber-id span { display: none; } }
+          .particle-speed-key { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 3px 6px; margin: 6px 0; font-variant-numeric: tabular-nums; }
+          .particle-speed-key span:nth-child(3), .particle-speed-key span:last-child { text-align: right; }
+          .particle-speed-key span:nth-child(2), .particle-speed-key span:nth-child(6) { text-align: center; }
+          .particle-speed-ramp { grid-column: 1/-1; height: 7px; border-radius: 4px; background: linear-gradient(90deg,#22d3ee,#a78bfa,#fb4d3d); }
+          .theme-contrast .particle-speed-ramp { border: 1px solid #fff; }
+          .theme-contrast .particle-chamber-id, .theme-contrast .particle-chamber-id * { color: #fff; }
+          #particle-readouts .particle-dock-hint { margin: 0; }
+          @container particle-lab (max-width: 930px) {
+            #particle-lab-root .particle-hero-banner { grid-template-columns: 1fr auto auto; grid-template-areas: "title stats chamber" "scale temps help"; }
+            .particle-hero-banner .particle-phase-svg { justify-self: start; }
+            #particle-investigations > details { flex: 1 1 250px; }
+            #particle-investigations > details[open] { flex-basis: 100%; }
+          }
+          @container particle-lab (max-width: 714px) {
+            #particle-lab-root > * + :not([hidden],.particle-hero-banner) { margin-top: 6px; }
+            #particle-lab-root .particle-hero-banner { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title chamber" "stats stats" "temps temps" "scale help"; gap: 4px 6px; padding: 7px 9px; }
+            .particle-heading { gap: 6px; }
+            .particle-heading .particle-hero-emblem { width: 36px; height: 36px; flex-basis: 36px; }
+            .particle-heading h2 { font-size: 17px; line-height: 1.2; }
+            .particle-hero-banner .particle-hero-telemetry, .particle-hero-banner .particle-hero-chips { justify-content: space-between; }
+            .particle-hero-banner .particle-hero-chip { padding: 4px; flex: 1 1 auto; }
+            .particle-hero-banner .particle-phase-svg { width: 100%; height: 44px; }
+            .particle-hero-banner .particle-skip-chamber { padding: 6px; }
+            .particle-model-help[open] { grid-row: 5; }
+            #particle-investigations { padding: 2px 4px; gap: 2px; }
+            #particle-investigations > details { flex: 1 1 100%; }
+            #particle-investigations > #particle-protocols:not([open]) { flex: 1 1 160px; }
+            #particle-investigations > #particle-common-ideas:not([open]) { flex: 1 1 calc(100% - 92px); }
+            #particle-workbench-domain-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+            #particle-workbench-domain-nav button { grid-column: span 3; min-height: 44px; padding: 5px; border-radius: 8px; overflow-wrap: anywhere; }
+            #particle-workbench-domain-nav button:nth-child(-n+3) { grid-column: span 2; }
+            #particle-investigations > button { padding: 4px 7px; }
+            #particle-investigations summary { font-size: 12px; line-height: 1.35; padding: 12px 5px; }
+            #particle-investigations summary > span + span { margin-inline-start: 4px; }
+            #particle-stage[data-fullscreen="false"] #particle-stage-heading { gap: 6px; padding: 7px; }
+            #particle-stage[data-fullscreen="false"] #particle-preset-row { gap: 4px; width: 100%; }
+            #particle-stage[data-fullscreen="false"] #particle-preset-row button span { display: block; }
+            #particle-stage[data-fullscreen="false"] #particle-stage-heading [role=group] { padding: 2px; gap: 2px; }
+            #particle-stage[data-fullscreen="false"] #particle-stage-heading [role=group] button { min-height: 36px; padding-inline: 7px; }
+            #particle-experiment-runway { padding: 4px 8px; }
+            #particle-experiment-runway:has(.particle-steps-toggle[aria-expanded=false]) > :first-child { gap: 4px; }
+            #particle-experiment-runway:has(.particle-steps-toggle[aria-expanded=false]) > :first-child button { min-width: 0; flex: 0 1 auto; padding-inline: 6px; }
+            #particle-stage[data-fullscreen="false"] #particle-preset-row button { font-size: 11px; padding: 5px 3px; flex: 1 1 58px; min-height: 44px; }
+            #particle-stage[data-fullscreen="false"] #particle-stage-heading > :last-child { flex-wrap: nowrap; width: 100%; justify-content: space-between; }
+            #particle-stage[data-fullscreen="false"] #particle-stage-heading [role=group] { flex-shrink: 0; }
+            #particle-experiment-runway:has(.particle-steps-toggle[aria-expanded=false]) > :first-child > div { display: contents; }
+            #particle-experiment-runway:has(.particle-steps-toggle[aria-expanded=false]) > :first-child > div:first-child > span:not(#particle-replay-indicator),
+            #particle-experiment-runway:has(.particle-steps-toggle[aria-expanded=false]) .particle-evidence-cue { display: none; }
+            #particle-experiment-runway:has(.particle-steps-toggle[aria-expanded=false]) #particle-stage-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+            #particle-experiment-runway .particle-steps-toggle { min-height: 40px; }
+            #particle-step-guide [role=listitem] { flex-direction: column; align-items: start; }
+          }
+          @container particle-lab (max-width: 350px) {
+            .particle-heading p { font-size: 11px; }
+            .particle-hero-banner .particle-hero-telemetry { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; }
+            .particle-hero-banner .particle-hero-pill { justify-content: space-between; padding-inline: 4px; }
+            .particle-hero-banner .particle-hero-chip { padding: 3px; font-size: 11px; }
+            .particle-hero-banner .particle-skip-chamber, .particle-model-help { max-width: 100px; text-align: center; font-size: 11px; }
+            .particle-model-help { padding-inline: 7px; }
+            .particle-model-help summary { padding: 6px 0; }
+            .particle-model-help[open] { max-width: none; }
+            #particle-investigations > #particle-protocols:not([open]) { flex-basis: 48%; }
+            #particle-investigations summary { padding: 7px 4px; }
+            #particle-stage[data-fullscreen="false"] #particle-preset-row { gap: 2px; }
+            #particle-stage[data-fullscreen="false"] #particle-preset-row button { flex: 1 1 15%; min-width: 0; padding: 4px 1px; overflow-wrap: anywhere; }
+            #particle-stage[data-fullscreen="false"] #particle-preset-row button:nth-last-child(-n+2) { flex-basis: 21%; }
+            #particle-stage[data-fullscreen="false"] #particle-stage-heading > :last-child > span { min-width: 0; font-size: 11px; overflow-wrap: anywhere; }
+            #particle-stage[data-fullscreen="false"] #particle-stage-heading [role=group] button { padding-inline: 5px; }
+            #particle-experiment-runway:has(.particle-steps-toggle[aria-expanded=false]) > :first-child { flex-wrap: nowrap; }
+            #particle-workspace > #particle-essential-controls { gap: 4px; padding: 6px; }
+            #particle-workspace > #particle-essential-controls > button { font-size: 12px; padding-inline: 4px; }
+          }
+          @container particle-lab (max-width: 265px) {
+            #particle-stage[data-fullscreen="false"] #particle-stage-heading > :last-child { flex-wrap: wrap; }
+          }
           .particle-hero-emblem { width: 46px; height: 46px; flex: 0 0 46px; border-radius: 13px; display: grid; place-items: center; background: rgba(6, 182, 212, 0.14); border: 1px solid rgba(103, 232, 249, 0.35); }
           .particle-hero-telemetry { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
           .particle-hero-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(103, 232, 249, 0.32); background: rgba(2, 6, 23, 0.52); color: #e0f2fe; font-size: 11px; font-weight: 700; }
@@ -9318,76 +9707,68 @@
           .theme-contrast .particle-hero-chip { background: #000 !important; color: #fff !important; border: 2px solid #fff !important; }
           .theme-contrast .particle-hero-chip[aria-pressed="true"] { background: #ffff00 !important; color: #000 !important; border-color: #ffff00 !important; }
 `),
-        h('div', { className: 'particle-hero-banner rounded-2xl border border-cyan-200 bg-gradient-to-r from-slate-950 via-cyan-950 to-slate-900 p-5 text-white shadow-xl' },
-          h('div', { className: 'flex flex-wrap items-start justify-between gap-4' },
-            h('div', { className: 'min-w-0 flex-1' },
-              h('div', { className: 'flex flex-wrap items-center gap-2' },
-                h('p', { className: 'text-xs font-black uppercase tracking-[0.2em] text-cyan-300' }, 'Interactive physics sandbox'),
-                h('span', { className: 'rounded-full border border-cyan-300/40 bg-cyan-950/70 px-2.5 py-0.5 text-xs font-black uppercase tracking-wider text-cyan-100' }, 'Physics · Kinetic Theory')
-              ),
-              h('div', { className: 'mt-1.5 flex items-center gap-3' },
-                h('span', { className: 'particle-hero-emblem', 'aria-hidden': 'true' },
-                  h('svg', { width: 32, height: 32, viewBox: '0 0 36 36', fill: 'none' },
-                    h('rect', { x: 4, y: 4, width: 28, height: 28, rx: 6, stroke: '#67e8f9', strokeWidth: 1.5, strokeDasharray: '3 2', opacity: 0.75 }),
-                    h('line', { x1: 12, y1: 13, x2: 23, y2: 18, stroke: '#f59e0b', strokeWidth: 1.5, strokeLinecap: 'round' }),
-                    h('line', { x1: 14, y1: 24, x2: 22, y2: 19, stroke: '#38bdf8', strokeWidth: 1.5, strokeLinecap: 'round' }),
-                    h('circle', { cx: 12, cy: 13, r: 3.4, fill: '#38bdf8' }),
-                    h('circle', { cx: 24, cy: 18, r: 4, fill: '#fbbf24' }),
-                    h('circle', { cx: 14, cy: 24, r: 3, fill: '#a78bfa' }),
-                    h('circle', { cx: 24, cy: 10, r: 2.2, fill: '#67e8f9' })
-                  )
-                ),
-                h('h2', { className: 'text-2xl font-black' }, 'Particle Lab 3D')
-              ),
-              h('p', { className: 'mt-2 max-w-3xl text-sm leading-relaxed text-cyan-50' }, 'Change the conditions, run the model, and use measurements to explain what the particles do. Pointer users can drag and zoom; keyboard users can use the labeled particle selector, camera views, and chamber shortcuts.'),
-              h('div', { className: 'particle-hero-telemetry' },
-                h('span', { className: 'particle-hero-pill' }, 'Phase: ', h('strong', null, String(preset || 'gas').toUpperCase())),
-                h('span', { className: 'particle-hero-pill' }, 'Setpoint: ', h('strong', null, Math.round(temperature) + ' K')),
-                h('span', { className: 'particle-hero-pill' }, 'Particles: ', h('strong', null, String(liveCount))),
-                h('span', { className: 'particle-hero-pill' }, 'Logged: ', h('strong', null, String(Array.isArray(experimentLog) ? experimentLog.length : 0)))
-              ),
-              h('div', { className: 'particle-hero-chips', role: 'group', 'aria-label': __alloT('stem.particlelab3d.aria_quick_temp_setpoints', 'Quick temperature setpoints') },
-                [
-                  { k: 80, label: '80 K Cryo' },
-                  { k: 300, label: '300 K Room' },
-                  { k: 650, label: '650 K Hot' }
-                ].map(function (chip) {
-                  var activeChip = Math.abs(temperature - chip.k) <= 20;
-                  return h('button', {
-                    key: chip.k,
-                    type: 'button',
-                    className: 'particle-hero-chip',
-                    'aria-pressed': activeChip,
-                    onClick: function () { setTemp(chip.k); }
-                  }, chip.label);
-                })
+        h('div', { className: 'particle-hero-banner rounded-2xl border border-cyan-200 bg-gradient-to-r from-slate-950 via-cyan-950 to-slate-900 text-white' },
+          h('div', { className: 'particle-heading' },
+            h('span', { className: 'particle-hero-emblem', 'aria-hidden': 'true' },
+              h('svg', { width: 32, height: 32, viewBox: '0 0 36 36', fill: 'none' },
+                h('rect', { x: 4, y: 4, width: 28, height: 28, rx: 6, stroke: '#67e8f9', strokeWidth: 1.5, strokeDasharray: '3 2', opacity: 0.75 }),
+                h('line', { x1: 12, y1: 13, x2: 23, y2: 18, stroke: '#f59e0b', strokeWidth: 1.5, strokeLinecap: 'round' }),
+                h('line', { x1: 14, y1: 24, x2: 22, y2: 19, stroke: '#38bdf8', strokeWidth: 1.5, strokeLinecap: 'round' }),
+                h('circle', { cx: 12, cy: 13, r: 3.4, fill: '#38bdf8' }),
+                h('circle', { cx: 24, cy: 18, r: 4, fill: '#fbbf24' }),
+                h('circle', { cx: 14, cy: 24, r: 3, fill: '#a78bfa' }),
+                h('circle', { cx: 24, cy: 10, r: 2.2, fill: '#67e8f9' })
               )
             ),
-            h('div', { className: 'flex flex-col items-end gap-2.5' },
-              (function () {
-                var normT = Math.max(0, Math.min(1, (temperature - 40) / (900 - 40)));
-                var markerX = Math.round(16 + normT * 212);
-                return h('svg', { className: 'particle-phase-svg', viewBox: '0 0 244 60', fill: 'none', 'aria-hidden': 'true' },
-                  h('text', { x: 16, y: 15, fill: '#94a3b8', fontSize: 10, fontWeight: 800 }, 'THERMAL KINETIC SCALE'),
-                  h('text', { x: 228, y: 15, textAnchor: 'end', fill: '#67e8f9', fontSize: 10, fontWeight: 900 }, Math.round(temperature) + ' K'),
-                  h('rect', { x: 16, y: 24, width: 70, height: 8, rx: 4, fill: '#38bdf8' }),
-                  h('rect', { x: 88, y: 24, width: 68, height: 8, rx: 4, fill: '#22c55e' }),
-                  h('rect', { x: 158, y: 24, width: 70, height: 8, rx: 4, fill: '#f59e0b' }),
-                  h('line', { x1: markerX, y1: 19, x2: markerX, y2: 37, stroke: '#ffffff', strokeWidth: 2.4, strokeLinecap: 'round' }),
-                  h('circle', { cx: markerX, cy: 28, r: 4.5, fill: '#0f172a', stroke: '#ffffff', strokeWidth: 2 }),
-                  h('text', { x: 16, y: 50, fill: '#bae6fd', fontSize: 10, fontWeight: 700 }, 'Cold 40K'),
-                  h('text', { x: 122, y: 50, textAnchor: 'middle', fill: '#bbf7d0', fontSize: 10, fontWeight: 700 }, '300K'),
-                  h('text', { x: 228, y: 50, textAnchor: 'end', fill: '#fde68a', fontSize: 10, fontWeight: 700 }, 'Hot 900K')
-                );
-              })(),
-              h('div', { className: 'flex flex-wrap items-center justify-end gap-2' },
-                h('details', { className: 'max-w-md rounded-xl border border-cyan-700/60 bg-slate-950/60 px-3 py-2 text-xs text-cyan-100' },
-                  h('summary', { className: 'flex min-h-6 cursor-pointer list-none items-center font-bold outline-none focus-visible:ring-2 focus-visible:ring-cyan-200' }, 'Simplified model \u2022 adjustable collision cross section \u2022 fixed timestep \u2022 about this model'),
-                  h('p', { className: 'mt-2 leading-relaxed text-cyan-50' }, 'Lengths, speeds and pressure are model units, not SI, and the chamber has no real-world scale. Pressure is the momentum particles deliver to the walls per unit time and wall area, so it rises with particle count and temperature and falls with volume, as the ideal gas law predicts. The count slider re-seeds the chamber with no work done on the gas. The container slider moves the walls, which do work on the gas while it runs: with the heat bath off, squeezing warms the chamber; with it on, the walls exchange heat and the temperature holds. Hold pressure lets the container respond instead: a warmed gas expands at fixed pressure. The pump adds particles to the running chamber. Attraction turns potential energy into motion, so a condensing chamber warms above its setpoint unless the heat bath is on.')),
-                h('a', { href: '#particle-stage', className: 'inline-flex min-h-11 items-center rounded-xl border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-xs font-black text-cyan-100 transition hover:bg-cyan-300/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 sm:min-h-9', 'aria-label': __alloT('stem.particlelab3d.jump_to_the_3d_particle_chamber','Jump to the 3D particle chamber') }, 'Enter 3D chamber')
-              )
+            h('div', null,
+              h('p', { className: 'text-xs font-bold text-cyan-200' }, 'Physics · Kinetic Theory'),
+              h('h2', { className: 'text-xl font-black' }, 'Particle Lab 3D')
             )
-          )
+          ),
+          h('div', { className: 'particle-hero-telemetry' },
+            h('span', { className: 'particle-hero-pill' }, 'Phase: ', h('strong', null, String(preset || 'gas').toUpperCase())),
+            h('span', { className: 'particle-hero-pill' }, 'Setpoint: ', h('strong', null, Math.round(temperature) + ' K')),
+            h('span', { className: 'particle-hero-pill' }, 'Particles: ', h('strong', null, String(liveCount))),
+            h('span', { className: 'particle-hero-pill' }, 'Logged: ', h('strong', null, String(Array.isArray(experimentLog) ? experimentLog.length : 0)))
+          ),
+          (function () {
+            var normT = Math.max(0, Math.min(1, (temperature - 40) / (900 - 40)));
+            var markerX = Math.round(16 + normT * 212);
+            return h('svg', { className: 'particle-phase-svg', viewBox: '0 0 244 60', fill: 'none', 'aria-hidden': 'true' },
+              h('text', { x: 16, y: 15, fill: '#94a3b8', fontSize: 10, fontWeight: 800 }, 'THERMAL KINETIC SCALE'),
+              h('text', { x: 228, y: 15, textAnchor: 'end', fill: '#67e8f9', fontSize: 10, fontWeight: 900 }, Math.round(temperature) + ' K'),
+              h('rect', { x: 16, y: 24, width: 70, height: 8, rx: 4, fill: '#38bdf8' }),
+              h('rect', { x: 88, y: 24, width: 68, height: 8, rx: 4, fill: '#22c55e' }),
+              h('rect', { x: 158, y: 24, width: 70, height: 8, rx: 4, fill: '#f59e0b' }),
+              h('line', { x1: markerX, y1: 19, x2: markerX, y2: 37, stroke: '#ffffff', strokeWidth: 2.4, strokeLinecap: 'round' }),
+              h('circle', { cx: markerX, cy: 28, r: 4.5, fill: '#0f172a', stroke: '#ffffff', strokeWidth: 2 }),
+              h('text', { x: 16, y: 50, fill: '#bae6fd', fontSize: 10, fontWeight: 700 }, 'Cold 40K'),
+              h('text', { x: 122, y: 50, textAnchor: 'middle', fill: '#bbf7d0', fontSize: 10, fontWeight: 700 }, '300K'),
+              h('text', { x: 228, y: 50, textAnchor: 'end', fill: '#fde68a', fontSize: 10, fontWeight: 700 }, 'Hot 900K')
+            );
+          })(),
+          h('div', { className: 'particle-hero-chips', role: 'group', 'aria-label': __alloT('stem.particlelab3d.aria_quick_temp_setpoints', 'Quick temperature setpoints') },
+            [
+              { k: 80, label: '80 K Cryo' },
+              { k: 300, label: '300 K Room' },
+              { k: 650, label: '650 K Hot' }
+            ].map(function (chip) {
+              var activeChip = Math.abs(temperature - chip.k) <= 20;
+              return h('button', {
+                key: chip.k,
+                type: 'button',
+                className: 'particle-hero-chip',
+                'aria-pressed': activeChip,
+                onClick: function () { setTemp(chip.k); }
+              }, chip.label);
+            })
+          ),
+          h('details', { className: 'particle-model-help rounded-xl border border-cyan-700/60 bg-slate-950/60 text-xs text-cyan-100' },
+            h('summary', { className: 'cursor-pointer font-bold' }, __alloT('stem.particlelab3d.about_this_model', 'About this model')),
+            h('p', { className: 'font-bold text-cyan-200' }, 'Interactive physics sandbox \u2022 Simplified model \u2022 adjustable collision cross section \u2022 fixed timestep'),
+            h('p', { className: 'mt-2 max-w-3xl text-xs leading-relaxed text-cyan-50' }, 'Change the conditions, run the model, and use measurements to explain what the particles do. Pointer users can drag and zoom; keyboard users can use the labeled particle selector, camera views, and chamber shortcuts.'),
+                  h('p', { className: 'mt-2 leading-relaxed text-cyan-50' }, 'Lengths, speeds and pressure are model units, not SI, and the chamber has no real-world scale. Pressure is the momentum particles deliver to the walls per unit time and wall area, so it rises with particle count and temperature and falls with volume, as the ideal gas law predicts. The count slider re-seeds the chamber with no work done on the gas. The container slider moves the walls, which do work on the gas while it runs: with the heat bath off, squeezing warms the chamber; with it on, the walls exchange heat and the temperature holds. Hold pressure lets the container respond instead: a warmed gas expands at fixed pressure. The pump adds particles to the running chamber. Attraction turns potential energy into motion, so a condensing chamber warms above its setpoint unless the heat bath is on.')),
+          h('a', { href: '#particle-stage', className: 'particle-skip-chamber inline-flex min-h-11 items-center rounded-xl border border-cyan-300/30 bg-cyan-300/10 px-3 py-2 text-xs font-black text-cyan-100 transition hover:bg-cyan-300/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 sm:min-h-9', 'aria-label': __alloT('stem.particlelab3d.jump_to_the_3d_particle_chamber','Jump to the 3D particle chamber') }, 'Enter 3D chamber')
         ),
         showIncomingHandoff && h('section', { id: 'particle-incoming-handoff-banner', role: 'region', 'aria-label': __alloT('stem.particlelab3d.incoming_handoff_region', 'Imported cross-lab conditions'), className: 'rounded-2xl border border-cyan-300 bg-cyan-50 p-4 text-slate-950 shadow-sm' },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-3' },
@@ -9401,12 +9782,18 @@
             )
           )
         ),
-        h('section', { className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm', 'aria-labelledby': 'particle-protocols-title' },
-          h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('div', null, h('p', { className: 'text-xs font-black uppercase tracking-[0.18em] text-cyan-700' }, 'Guided investigations'), h('h3', { id: 'particle-protocols-title', className: 'text-lg font-black text-slate-950' }, 'Choose an experiment protocol')), h('button', { type: 'button', onClick: function () { applyProtocol({ id: 'free' }); }, className: 'rounded-lg border px-3 py-2 text-xs font-black ' + (activeProtocol === 'free' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 text-slate-600 hover:bg-slate-100') }, '\u2699 Free laboratory')),
-          h('div', { className: 'mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4' }, protocols.map(function (protocol) { var active = activeProtocol === protocol.id; return h('button', { key: protocol.id, type: 'button', onClick: function () { applyProtocol(protocol); }, 'aria-pressed': active, className: 'group relative min-w-0 overflow-hidden rounded-xl border p-3 text-left transition-all motion-reduce:transition-none ' + (active ? 'border-cyan-400 bg-slate-950 text-white shadow-lg shadow-cyan-900/20' : 'border-slate-200 bg-slate-50 text-slate-900 hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-md'), style: { overflowWrap: 'anywhere' } }, h('span', { className: 'absolute inset-y-0 left-0 w-1 bg-gradient-to-b ' + protocol.accent }), h('div', { className: 'flex items-start gap-3 min-w-0' }, h('span', { className: 'text-2xl shrink-0' }, protocol.icon), h('span', { className: 'min-w-0 break-words' }, h('span', { className: 'block text-sm font-black' }, protocol.title), h('span', { className: 'mt-0.5 block text-xs font-bold uppercase tracking-wide ' + (active ? 'text-cyan-300' : 'text-slate-500') }, protocol.law))), h('span', { className: 'mt-3 block text-xs leading-relaxed ' + (active ? 'text-slate-300' : 'text-slate-600') }, protocol.watch)); }))
-,
-          h('details', { id: 'particle-common-ideas', className: 'mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3', open: !!currentIdea },
-            h('summary', { className: 'min-h-11 cursor-pointer rounded-lg px-2 py-2 text-sm font-black leading-7 text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-cyan-700' }, 'Put a common idea to the test', h('span', { className: 'ml-2 text-xs font-bold text-slate-600' }, currentIdea ? 'testing one now' : (COMMON_IDEAS.length + ' ideas students often bring to this lab' + (resolvedIdeaCount > 0 ? ' \u2022 ' + resolvedIdeaCount + '/' + COMMON_IDEAS.length + ' verified' : '')))),
+        h('section', { id: 'particle-investigations', className: 'rounded-xl border border-slate-200 bg-white', 'aria-labelledby': 'particle-protocols-title' },
+          h('details', { id: 'particle-protocols' },
+            h('summary', { className: 'font-bold text-slate-900' },
+              h('span', { id: 'particle-protocols-title' }, __alloT('stem.particlelab3d.guided_investigations', 'Guided investigations')),
+              h('span', { className: 'ml-2 text-xs font-bold text-cyan-700' }, currentProtocol ? currentProtocol.title : protocols.length + ' protocols')
+            ),
+            h('h3', { className: 'px-2 pt-2 text-sm font-black text-slate-950' }, 'Choose an experiment protocol'),
+            h('div', { className: 'mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4' }, protocols.map(function (protocol) { var active = activeProtocol === protocol.id; return h('button', { key: protocol.id, type: 'button', onClick: function (event) { var deck = event.currentTarget.closest('details'); applyProtocol(protocol); if (deck) { deck.open = false; deck.querySelector('summary').focus(); } }, 'aria-pressed': active, className: 'group relative min-w-0 overflow-hidden rounded-xl border p-3 text-left transition-all motion-reduce:transition-none ' + (active ? 'border-cyan-400 bg-slate-950 text-white shadow-lg shadow-cyan-900/20' : 'border-slate-200 bg-slate-50 text-slate-900 hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-md'), style: { overflowWrap: 'anywhere' } }, h('span', { className: 'absolute inset-y-0 left-0 w-1 bg-gradient-to-b ' + protocol.accent }), h('div', { className: 'flex items-start gap-3 min-w-0' }, h('span', { className: 'text-2xl shrink-0' }, protocol.icon), h('span', { className: 'min-w-0 break-words' }, h('span', { className: 'block text-sm font-black' }, protocol.title), h('span', { className: 'mt-0.5 block text-xs font-bold uppercase tracking-wide ' + (active ? 'text-cyan-300' : 'text-slate-500') }, protocol.law))), h('span', { className: 'mt-3 block text-xs leading-relaxed ' + (active ? 'text-slate-300' : 'text-slate-600') }, protocol.watch)); }))
+          ),
+          h('button', { type: 'button', 'aria-pressed': activeProtocol === 'free', onClick: function () { applyProtocol({ id: 'free' }); }, className: 'rounded-lg border px-3 py-2 text-xs font-black ' + (activeProtocol === 'free' ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 text-slate-600 hover:bg-slate-100') }, '\u2699 Free laboratory'),
+          h('details', { id: 'particle-common-ideas', className: 'rounded-xl bg-slate-50', open: !!currentIdea },
+            h('summary', { className: 'min-h-11 cursor-pointer rounded-lg px-2 py-2 text-sm font-black leading-7 text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-cyan-700' }, 'Put a common idea to the test', h('span', { className: 'ml-2 text-xs font-bold text-slate-600' }, currentIdea ? 'testing one now' : (COMMON_IDEAS.length + ' ideas' + (resolvedIdeaCount > 0 ? ' \u2022 ' + resolvedIdeaCount + '/' + COMMON_IDEAS.length + ' verified' : '')))),
             h('p', { className: 'mt-2 text-xs leading-relaxed text-slate-700' }, 'Each idea below is something students often say about particles. Pick one, write what you expect to see, run the experiment, and only then read what the model shows.'),
             h('ul', { className: 'mt-3 grid gap-2 md:grid-cols-2' }, COMMON_IDEAS.map(function (idea) {
               var protocol = protocols.filter(function (p) { return p.id === idea.protocol; })[0], active = currentIdea && currentIdea.id === idea.id;
@@ -9426,12 +9813,24 @@
                   : h('p', { className: 'mt-2 text-xs italic text-slate-700', id: 'particle-idea-verdict' }, 'Write your prediction, then run the chamber. What the model shows appears here once there is evidence.'))
               );
             }))
+          ),
+          h('details', { id: 'particle-jump' },
+            h('summary', { className: 'font-bold text-cyan-800' }, __alloT('stem.particlelab3d.jump_to', 'Jump to')),
+            h('div', { className: 'flex flex-wrap gap-2' }, [
+              ['particle-controls-title', __alloT('stem.particlelab3d.experiment_controls', 'Experiment controls')], ['particle-measures-title', __alloT('stem.particlelab3d.live_measurements', 'Live measurements')],
+              ['particle-workbench-title', __alloT('stem.particlelab3d.quantitative_workbench', 'Quantitative workbench')], ['particle-notebook-title', __alloT('stem.particlelab3d.scientific_notebook', 'Scientific notebook')]
+            ].map(function (entry) {
+              return h('button', { type: 'button', key: entry[0], onClick: function (event) {
+                event.currentTarget.closest('details').open = false;
+                focusGuidedTarget(entry[0]);
+              } }, entry[1]);
+            }))
           )
         ),
         h('div', { className: 'grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]' },
           h('section', { id: 'particle-stage', 'data-fullscreen': fsActive ? 'true' : 'false', ref: stageRef, tabIndex: -1, onKeyDown: onStageKeyDown, className: 'relative min-w-0 overflow-hidden border border-cyan-500/30 bg-slate-950 shadow-2xl shadow-cyan-950/40 ring-1 ring-white/5 ' + (fsActive ? 'h-screen rounded-none flex flex-col' : 'rounded-[24px]'), style: cssFullscreen ? { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, width: '100vw', height: '100dvh', zIndex: 99990, borderRadius: 0 } : undefined, 'aria-label': __alloT('stem.particlelab3d.three_dimensional_particle_simulation','Three-dimensional particle simulation'), 'aria-busy': chamberLive ? 'false' : 'true' },
             showHud && h('div', { id: 'particle-stage-heading', className: 'flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 px-4 py-3' },
-              h('div', { id: 'particle-preset-row', className: 'flex flex-wrap gap-2' }, presets.map(function (p) { return h('button', { key: p.id, type: 'button', onClick: function () { choosePreset(p.id); }, 'aria-pressed': preset === p.id, className: 'rounded-xl border px-3 py-2 text-xs font-bold transition-all ' + (preset === p.id ? 'border-cyan-200 bg-cyan-300 text-slate-950 shadow-[0_0_18px_rgba(34,211,238,0.35)]' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-500/50 hover:bg-slate-800') }, p.icon + ' ' + p.label); })),
+              h('div', { id: 'particle-preset-row', className: 'flex flex-wrap gap-2' }, presets.map(function (p) { return h('button', { key: p.id, type: 'button', onClick: function () { choosePreset(p.id); }, 'aria-pressed': preset === p.id, className: 'rounded-xl border px-3 py-2 text-xs font-bold transition-all ' + (preset === p.id ? 'border-cyan-200 bg-cyan-300 text-slate-950 shadow-[0_0_18px_rgba(34,211,238,0.35)]' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-500/50 hover:bg-slate-800') }, h('span', { 'aria-hidden': true }, p.icon), ' ' + p.label); })),
               h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('span', { className: 'text-xs text-slate-300' }, chamberLive ? ((presets.filter(function (p) { return p.id === preset; })[0] || presets[0]).note) : 'Loading the 3D engine\u2026'),
                 h('div', { className: 'flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 p-1', role: 'group', 'aria-label': __alloT('stem.particlelab3d.visual_quality','Visual quality') }, ['eco', 'balanced', 'ultra'].map(function (mode) { return h('button', { key: mode, type: 'button', onClick: function () { setQuality(mode); persist({ quality: mode }); }, 'aria-pressed': quality === mode, className: 'min-h-11 rounded px-2 py-1 text-[10px] font-black uppercase tracking-wide sm:min-h-6 ' + (quality === mode ? 'bg-cyan-300 text-slate-950' : 'text-slate-300 hover:bg-slate-700 hover:text-white') }, mode); }))
@@ -9439,13 +9838,13 @@
             ),
             showHud && !fsActive && h('div', { id: 'particle-experiment-runway', role: 'region', 'aria-label': __alloT('stem.particlelab3d.experiment_loop','Experiment loop'), className: 'border-b border-slate-800 bg-slate-900/80 px-4 py-2.5' },
               h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-                h('div', { className: 'flex items-center gap-2' }, h('span', { className: 'text-xs font-black uppercase tracking-[0.18em] text-cyan-300' }, 'Experiment loop'), h('span', { className: 'text-xs font-bold text-slate-300' }, currentProtocol ? currentProtocol.title : 'Free laboratory'), replayMode && h('span', { id: 'particle-replay-indicator', className: 'rounded-md border border-amber-300/50 bg-amber-300/10 px-2 py-1 text-xs font-black uppercase tracking-wide text-amber-200', role: 'status', 'aria-live': 'polite', 'aria-label': 'Replay view at ' + Number(replaySample.elapsed || 0).toFixed(1) + ' seconds' }, (replayPlaying ? 'Replay • playing • ' : 'Replay • ') + Number(replaySample.elapsed || 0).toFixed(1) + ' s')),
+                h('div', { className: 'flex items-center gap-2' }, h('button', { type: 'button', className: 'particle-steps-toggle text-xs font-black text-cyan-300', 'aria-expanded': stepsOpen, 'aria-controls': 'particle-step-guide', onClick: function () { setStepsOpen(!stepsOpen); } }, 'Experiment loop ', stepsOpen ? '\u2212' : '+'), h('span', { className: 'text-xs font-bold text-slate-300' }, currentProtocol ? currentProtocol.title : 'Free laboratory'), replayMode && h('span', { id: 'particle-replay-indicator', className: 'rounded-md border border-amber-300/50 bg-amber-300/10 px-2 py-1 text-xs font-black uppercase tracking-wide text-amber-200', role: 'status', 'aria-live': 'polite', 'aria-label': 'Replay view at ' + Number(replaySample.elapsed || 0).toFixed(1) + ' seconds' }, (replayPlaying ? 'Replay • playing • ' : 'Replay • ') + Number(replaySample.elapsed || 0).toFixed(1) + ' s')),
                 h('div', { className: 'flex flex-wrap items-center justify-end gap-2' },
                   h('div', { id: 'particle-stage-status', role: 'status', 'aria-live': 'polite', className: 'text-xs font-bold text-slate-300' }, 'Now: ', h('span', { className: 'text-cyan-200' }, experimentStepLabel), ' • ', experimentStepHint),
                   h('button', { type: 'button', onClick: function () { if (nextAction.kind === 'run') toggleRun(); else focusGuidedTarget(nextAction.target); }, className: 'min-h-11 rounded-lg bg-cyan-300 px-3 py-1.5 text-xs font-black text-slate-950 shadow-[0_0_16px_rgba(34,211,238,0.18)] transition hover:bg-cyan-200 sm:min-h-6', 'aria-label': nextAction.label + '. Guided experiment next action' }, nextAction.label + ' →')
                 )
               ),
-              h('div', { className: 'mt-2 grid grid-cols-3 gap-1.5', role: 'list', 'aria-label': __alloT('stem.particlelab3d.experiment_steps','Experiment steps') },
+              h('div', { id: 'particle-step-guide', hidden: !stepsOpen, className: stepsOpen ? 'mt-2 grid grid-cols-3 gap-1.5' : '', role: 'list', 'aria-label': __alloT('stem.particlelab3d.experiment_steps','Experiment steps') },
                 [['Predict', 'State what you expect', 'cyan'], ['Observe', 'Run and measure', 'violet'], ['Explain', 'Connect cause and evidence', 'emerald']].map(function (step, index) {
                   var active = index === experimentStep, complete = experimentStepComplete[index];
                   return h('div', { key: step[0], role: 'listitem', className: 'flex min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 ' + (active ? 'border-cyan-300/60 bg-cyan-300/10' : (complete ? 'border-emerald-300/30 bg-emerald-300/5' : 'border-white/10 bg-white/[0.03]')) },
@@ -9454,23 +9853,12 @@
                   );
                 })
               ),
-              h('div', { className: 'mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-white/10 pt-2 text-xs' }, h('span', { className: 'font-black uppercase tracking-[0.14em] text-amber-200' }, 'What to notice'), h('span', { className: 'text-slate-300' }, evidenceCue))
+              h('div', { className: 'particle-evidence-cue mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-white/10 pt-2 text-xs' }, h('span', { className: 'font-black uppercase tracking-[0.14em] text-amber-200' }, 'What to notice'), h('span', { className: 'text-slate-300' }, evidenceCue))
             ),
-            h.apply(null, ['div', { id: 'particle-workspace', 'data-dock': readoutsPosition, 'data-width': readoutsWidth, 'data-readouts': showHud && readoutsOpen ? 'open' : 'closed', 'data-narrow': stageNarrow ? 'true' : 'false' }].concat(readoutsFirst ? [particleReadoutsNode, particleViewportNode] : [particleViewportNode, particleReadoutsNode])),
-            h('div', { id: 'particle-essential-controls', role: 'group', 'aria-label': __alloT('stem.particlelab3d.essential_chamber_controls','Essential chamber controls') },
-              h('button', { type: 'button', onClick: toggleRun, className: 'rounded-lg bg-cyan-500 px-4 py-2 text-sm font-black text-slate-950 hover:bg-cyan-400' }, running ? '\u23F8 Pause' : '\u25B6 Run'),
-              showHud && h('div', { className: 'particle-dock-cluster' },
-              h('button', { ref: readoutsToggleRef, type: 'button', onClick: toggleReadouts, 'aria-expanded': readoutsOpen, 'aria-controls': 'particle-readouts', className: 'particle-layout-button' }, readoutsOpen ? 'Collapse readouts' : 'Show readouts'),
-              readoutsOpen && h('label', { className: 'particle-dock-label' }, 'Readouts ', h('select', { value: readoutsPosition, onChange: function (event) { var next = event.target.value; setReadoutsPosition(next); persist({ readoutsPosition: next }); if (ctx.announceToSR) ctx.announceToSR('Readouts moved ' + (next === 'bottom' ? 'below the chamber.' : 'to the ' + next + '. On narrow screens, readouts stay below the chamber.')); }, 'aria-label': __alloT('stem.particlelab3d.chamber_readouts_position','Chamber readouts position'), className: 'particle-layout-button' }, h('option', { value: 'right' }, 'Right'), h('option', { value: 'left' }, 'Left'), h('option', { value: 'bottom' }, 'Below'))),
-              readoutsOpen && stageNarrow && readoutsPosition !== 'bottom' && h('span', { className: 'particle-dock-note' }, 'shown below on this screen'),
-              readoutsOpen && readoutsPosition !== 'bottom' && !stageNarrow && h('label', { className: 'particle-dock-label' }, 'Width ', h('select', { value: readoutsWidth, onChange: function (event) { var next = event.target.value; setReadoutsWidth(next); persist({ readoutsWidth: next }); }, 'aria-label': __alloT('stem.particlelab3d.chamber_readouts_width','Chamber readouts width'), className: 'particle-layout-button' }, h('option', { value: 'compact' }, 'Compact'), h('option', { value: 'standard' }, 'Standard'), h('option', { value: 'wide' }, 'Wide'))),
-              // With the dock collapsed the chamber state would otherwise vanish; keep a one-line summary in the bar (plain text, not a live region).
-              !readoutsOpen && h('span', { className: 'particle-mini-status', 'data-testid': 'particle-mini-status' }, Math.round(displayTemperature) + ' K · ' + liveCount + ' particles · ' + (running ? 'running' : 'paused'))
-              ),
-              h('button', { type: 'button', onClick: toggleFullscreen, className: 'rounded-lg bg-slate-800 px-3 py-2 text-sm font-bold text-white hover:bg-slate-700', 'aria-label': fsActive ? 'Exit fullscreen particle chamber' : 'Open fullscreen particle chamber' }, fsActive ? '\u2922 Exit' : '\u26F6 Fullscreen'),
-              h('button', { type: 'button', onClick: toggleHud, 'aria-expanded': showHud, 'aria-label': showHud ? 'Hide UI. Hides the simulation controls; press H to show them again.' : undefined, className: 'particle-layout-button' }, showHud ? 'Hide UI' : 'Show controls (H)')
-            ),
-              // Viewport-anchored (fixed), not stage-anchored: the stage is taller than a phone screen and even a 900px desktop, so an absolute overlay centred the dialog off-screen and cut its lower rows.
+            h.apply(null, ['div', { id: 'particle-workspace', 'data-dock': readoutsPosition, 'data-width': readoutsWidth, 'data-readouts': showHud && readoutsOpen ? 'open' : 'closed', 'data-narrow': stageNarrow ? 'true' : 'false' }].concat(inlineControls ? [particleViewportNode, essentialControls, particleReadoutsNode] :
+              readoutsFirst ? [particleReadoutsNode, particleViewportNode] : [particleViewportNode, particleReadoutsNode])),
+            !inlineControls && essentialControls,
+            // Viewport-anchored (fixed), not stage-anchored: the stage is taller than a phone screen and even a 900px desktop, so an absolute overlay centred the dialog off-screen and cut its lower rows.
               showKeys && h('div', { role: 'presentation', style: { zIndex: 99990 }, className: 'fixed inset-0 flex items-center justify-center bg-slate-950/70 p-4', onClick: function (event) { if (event.target === event.currentTarget) closeKeys(); } },
                 h('div', { ref: keysDialogRef, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'particle-keys-title', 'aria-describedby': 'particle-keys-description', tabIndex: -1, className: 'max-h-full w-full max-w-md overflow-y-auto rounded-2xl border border-cyan-300/30 bg-slate-950/95 p-5 shadow-2xl backdrop-blur' },
                   h('div', { className: 'flex items-center justify-between gap-3' }, h('h3', { id: 'particle-keys-title', className: 'text-sm font-black uppercase tracking-wider text-cyan-300' }, 'Keyboard shortcuts'), h('button', { ref: keysCloseRef, type: 'button', onClick: closeKeys, className: 'min-h-6 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-700', 'aria-label': __alloT('stem.particlelab3d.close_the_keyboard_shortcuts_panel','Close the keyboard shortcuts panel') }, 'Close')),
@@ -9537,7 +9925,8 @@
           ),
           h('aside', { className: 'space-y-4' },
             h('div', { className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm' },
-              h('h3', { className: 'font-black text-slate-900' }, 'Experiment controls'),
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                h('h3', { id: 'particle-controls-title', tabIndex: -1, className: 'font-black text-slate-900' }, __alloT('stem.particlelab3d.experiment_controls', 'Experiment controls')), returnToChamber()),
               h('label', { className: 'mt-4 block text-xs font-bold text-slate-700' }, 'Temperature: ', h('output', { className: 'text-cyan-700' }, temperature + ' K')),
               h('input', { type: 'range', min: 40, max: 900, step: 10, value: temperature, onChange: function (e) { setTemp(e.target.value); }, className: 'mt-1 w-full accent-cyan-600', 'aria-label': __alloT('stem.particlelab3d.temperature_in_kelvin','Temperature in kelvin') }),
               h('div', { className: 'mt-2 flex flex-wrap items-center gap-2' },
@@ -9582,7 +9971,7 @@
               ),
             ),
             h('div', { className: 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm' },
-              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('h3', { className: 'font-black text-slate-900' }, 'Live measurements'), h('button', { type: 'button', onClick: describeChamber, className: 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-black text-slate-800 hover:bg-slate-100 sm:min-h-9', 'aria-label': __alloT('stem.particlelab3d.describe_the_chamber_reads_a_summary_of_what','Describe the chamber. Reads a summary of what is in the chamber right now.') }, '🗣 Describe the chamber')),
+              h('div', { className: 'flex flex-wrap items-center justify-between gap-2' }, h('h3', { id: 'particle-measures-title', tabIndex: -1, className: 'font-black text-slate-900' }, __alloT('stem.particlelab3d.live_measurements', 'Live measurements')), h('button', { type: 'button', onClick: describeChamber, className: 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-black text-slate-800 hover:bg-slate-100 sm:min-h-9', 'aria-label': __alloT('stem.particlelab3d.describe_the_chamber_reads_a_summary_of_what','Describe the chamber. Reads a summary of what is in the chamber right now.') }, '🗣 Describe the chamber')),
               chamberDescription && h('p', { id: 'particle-chamber-description', className: 'mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-700' }, chamberDescription),
               h('div', { className: 'mt-3 grid grid-cols-2 gap-2' },
                 [['Temperature', stats.temperature + ' K'], ['Pressure (2 s gauge)', gaugePressure + ' u'], ['Kinetic energy', stats.energy + ' u'], ['Wall hits', wallRate + ' / s'], ['All collisions', stats.collisions + ' / sample'], ['PV / NT', liveGasRatio == null ? '—' : liveGasRatio.toFixed(1)]].map(function (m) { return h('div', { key: m[0], className: 'rounded-xl bg-slate-100 p-3' }, h('div', { className: 'text-xs font-bold uppercase tracking-wide text-slate-600' }, m[0]), h('div', { className: 'mt-1 text-lg font-black text-slate-900' }, m[1])); })
@@ -9876,7 +10265,7 @@
           h('div', { className: 'flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3' },
             h('div', { className: 'min-w-0' },
               h('p', { className: 'text-xs font-black uppercase tracking-[0.2em] text-cyan-900' }, 'Quantitative Kinetic Theory & Data Studio'),
-              h('h3', { id: 'particle-workbench-title', className: 'text-lg font-black text-slate-950' }, 'Real-Gas Deviations, Parametric Sweeps & Chamber Snapshots')
+              h('h3', { id: 'particle-workbench-title', tabIndex: -1, className: 'text-lg font-black text-slate-950' }, 'Real-Gas Deviations, Parametric Sweeps & Chamber Snapshots')
             ),
             h('div', { className: 'flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-wide' },
               h('span', { className: 'rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 text-slate-900' }, 'Z = ' + liveVdw.z.toFixed(2)),
@@ -9892,20 +10281,18 @@
             role: 'group',
             'aria-label': __alloT('stem.particlelab3d.workbench_domain_filter', 'Quantitative workbench domain filter'),
             className: 'mt-3 flex flex-wrap gap-2'
-          }, WORKBENCH_DOMAINS.map(function (dom) {
-            var active = workbenchDomain === dom.id;
+          }, [{ id: 'topics', label: __alloT('stem.particlelab3d.by_topic', 'By topic') }].concat(WORKBENCH_DOMAINS).map(function (dom) {
+            var grouped = dom.id === 'topics', domain = grouped ? 'all' : dom.id;
+            var active = browsingTopics ? grouped : workbenchDomain === dom.id;
             var domLabel = dom.id === 'pinned' ? ('Pinned Deck (' + pinnedWorkbenchIds.length + ')') : dom.label;
             return h('button', {
               key: dom.id,
               type: 'button',
               onClick: function () {
-                setWorkbenchDomain(dom.id);
-                if (workbenchCollapsed) {
-                  setWorkbenchCollapsed(false);
-                  persist({ workbenchDomain: dom.id, workbenchCollapsed: false });
-                } else {
-                  persist({ workbenchDomain: dom.id });
-                }
+                setGroupWorkbench(grouped);
+                setWorkbenchDomain(domain);
+                setWorkbenchCollapsed(false);
+                persist({ workbenchDomain: domain, workbenchGrouped: grouped, workbenchCollapsed: false });
               },
               'aria-pressed': active,
               className: 'min-h-11 sm:min-h-9 rounded-full border px-3 py-1.5 text-xs font-black transition ' + (active ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100')
@@ -9929,6 +10316,7 @@
                 className: 'min-h-11 sm:min-h-9 shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100'
               }, 'Clear')
             ),
+            returnToChamber(),
             h('button', {
               id: 'particle-workbench-pin-btn',
               type: 'button',
@@ -10075,38 +10463,38 @@
                 style: coachCardStyle
               },
                 h('details', { 'data-pl3d-offline-coach-details': 'true' },
-                  h('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wide', style: { listStylePosition: 'inside' } }, 'Offline Particle-Model Claim-Evidence Coach'),
-                  h('div', { className: 'mt-2' },
-                h('p', { className: 'mt-1 text-xs leading-relaxed' }, 'Runs 100% locally with zero network calls. Draft a particle-level explanation and check for mechanism, measurement, and causal reasoning.'),
-                h('label', { htmlFor: 'pl3d-offline-coach-input', className: 'mt-2 block text-xs font-bold' }, 'Claim-evidence draft'),
-                h('textarea', {
-                  id: 'pl3d-offline-coach-input',
-                  rows: 3,
-                  maxLength: 600,
-                  value: offlineCoachDraft,
-                  onChange: function (e) { var v = e.target.value; setOfflineCoachDraft(v); screenFieldCrisis('offlineCoach', v); },
-                  onBlur: function (e) { screenFieldCrisis('offlineCoach', e.target.value); },
-                  placeholder: __alloT('stem.particlelab3d.offline_coach_placeholder', 'Example: Raising T from 300 K to 600 K increased wall collision rate because particles moved faster...'),
-                  className: 'mt-1 w-full rounded-lg border border-slate-500 bg-white p-2 text-xs text-slate-900'
-                }),
-                h('div', { className: 'mt-2 flex flex-wrap gap-2' },
-                  h('button', {
-                    id: 'pl3d-offline-coach-eval-btn',
-                    type: 'button',
-                    onClick: runOfflineClaimCoach,
-                    style: hcBtn,
-                    className: 'min-h-11 sm:min-h-8 rounded-lg bg-slate-900 px-3 py-1 text-xs font-black text-white'
-                  }, 'Evaluate Claim'),
-                  h('button', {
-                    id: 'pl3d-offline-coach-clear-btn',
-                    type: 'button',
-                    onClick: function () { setOfflineCoachDraft(''); setOfflineCoachFeedback(''); screenFieldCrisis('offlineCoach', ''); },
-                    style: { minHeight: '32px' },
-                    className: 'min-h-11 sm:min-h-8 rounded-lg border border-slate-400 bg-white px-3 py-1 text-xs font-bold text-slate-900'
-                  }, 'Clear')
-                ),
-                offlineCoachFeedback && h('p', { id: 'pl3d-offline-coach-feedback', role: 'status', 'aria-live': 'polite', className: 'mt-2 text-xs font-semibold leading-relaxed' }, offlineCoachFeedback)
-                  )
+                  h('summary', { className: 'cursor-pointer text-xs font-black uppercase tracking-wide',
+                    style: { minHeight: 40, paddingBlock: 10, display: 'list-item', listStyle: 'revert' }
+                  }, 'Offline Particle-Model Claim-Evidence Coach'),
+                  h('p', { className: 'mt-1 text-xs leading-relaxed' }, 'Runs 100% locally with zero network calls. Draft a particle-level explanation and check for mechanism, measurement, and causal reasoning.'),
+                  h('label', { htmlFor: 'pl3d-offline-coach-input', className: 'mt-2 block text-xs font-bold' }, 'Claim-evidence draft'),
+                  h('textarea', {
+                    id: 'pl3d-offline-coach-input',
+                    rows: 3,
+                    maxLength: 600,
+                    value: offlineCoachDraft,
+                    onChange: function (e) { var v = e.target.value; setOfflineCoachDraft(v); screenFieldCrisis('offlineCoach', v); },
+                    onBlur: function (e) { screenFieldCrisis('offlineCoach', e.target.value); },
+                    placeholder: __alloT('stem.particlelab3d.offline_coach_placeholder', 'Example: Raising T from 300 K to 600 K increased wall collision rate because particles moved faster...'),
+                    className: 'mt-1 w-full rounded-lg border border-slate-500 bg-white p-2 text-xs text-slate-900'
+                  }),
+                  h('div', { className: 'mt-2 flex flex-wrap gap-2' },
+                    h('button', {
+                      id: 'pl3d-offline-coach-eval-btn',
+                      type: 'button',
+                      onClick: runOfflineClaimCoach,
+                      style: hcBtn,
+                      className: 'min-h-11 sm:min-h-8 rounded-lg bg-slate-900 px-3 py-1 text-xs font-black text-white'
+                    }, 'Evaluate Claim'),
+                    h('button', {
+                      id: 'pl3d-offline-coach-clear-btn',
+                      type: 'button',
+                      onClick: function () { setOfflineCoachDraft(''); setOfflineCoachFeedback(''); screenFieldCrisis('offlineCoach', ''); },
+                      style: { minHeight: '32px' },
+                      className: 'min-h-11 sm:min-h-8 rounded-lg border border-slate-400 bg-white px-3 py-1 text-xs font-bold text-slate-900'
+                    }, 'Clear')
+                  ),
+                  offlineCoachFeedback && h('p', { id: 'pl3d-offline-coach-feedback', role: 'status', 'aria-live': 'polite', className: 'mt-2 text-xs font-semibold leading-relaxed' }, offlineCoachFeedback)
                 )
               );
             })()
@@ -10505,75 +10893,75 @@
                 style: secStyle
               },
                 h('details', { 'data-pl3d-bench-a-details': 'true' },
-                  h('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wide', style: { listStylePosition: 'inside' } }, 'Bench A: Phase-Transition & Latent-Heat Energy Budget'),
-                  h('div', { className: 'mt-2' },
-                h('p', { className: 'mt-1 text-xs leading-relaxed' }, 'Explore how added thermal energy splits between sensible warming (kinetic energy) and latent-heat plateaus (breaking intermolecular attractions).'),
-                h('div', { className: 'mt-2 flex flex-wrap gap-1.5' },
-                  ['water', 'ethanol', 'nitrogen'].map(function (id) {
-                    var active = benchASubstance === id;
-                    return h('button', {
-                      key: id,
-                      id: 'pl3d-bencha-sub-' + id,
-                      type: 'button',
-                      'aria-pressed': active,
-                      style: active ? activeBtnStyle : baseBtnStyle,
-                      onClick: function () { setBenchASubstance(id); },
-                      className: 'min-h-11 sm:min-h-8 rounded-lg border px-2.5 py-1 text-xs font-bold ' + (active ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900')
-                    }, subs[id].name);
-                  })
-                ),
-                h('div', { className: 'mt-2 flex flex-wrap items-center gap-3 text-xs' },
-                  h('span', null, 'Mass: ', h('strong', null, benchAMassG + ' g'), ' ', [50, 100, 200].map(function (m) {
-                    var act = benchAMassG === m;
-                    return h('button', { key: m, type: 'button', 'aria-pressed': act, style: Object.assign({ minHeight: '28px', minWidth: '32px' }, act && activeBtnStyle ? activeBtnStyle : {}), onClick: function () { setBenchAMassG(m); }, className: 'ml-1 min-h-7 min-w-8 rounded border px-2 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900') }, m + 'g');
-                  })),
-                  h('span', null, 'Heat Added: ', h('strong', null, benchAHeatKj + ' kJ'), ' ', [20, 40, 120, 320].map(function (hk) {
-                    var act = benchAHeatKj === hk;
-                    return h('button', { key: hk, type: 'button', 'aria-pressed': act, style: Object.assign({ minHeight: '28px', minWidth: '32px' }, act && activeBtnStyle ? activeBtnStyle : {}), onClick: function () { setBenchAHeatKj(hk); }, className: 'ml-1 min-h-7 min-w-8 rounded border px-2 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900') }, hk + 'kJ');
-                  }))
-                ),
-                h('p', { id: 'pl3d-bencha-readout', className: 'mt-2 text-xs font-bold' }, 'State: ' + phase + ' | T = ' + tempK.toFixed(1) + ' K | Q_melt = ' + qMelt.toFixed(1) + ' kJ | Melt fraction = ' + Math.round(meltFrac * 100) + '%'),
-                h('div', { className: 'sr-only' },
-                  h('table', null,
-                    h('caption', null, 'Phase-transition energy budget summary'),
-                    h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Substance'), h('th', { scope: 'col' }, 'Phase'), h('th', { scope: 'col' }, 'Temp (K)'), h('th', { scope: 'col' }, 'Q_melt (kJ)'))),
-                    h('tbody', null, h('tr', null, h('td', null, sp.name), h('td', null, phase), h('td', null, tempK.toFixed(1)), h('td', null, qMelt.toFixed(1))))
-                  )
-                ),
-                h('div', { className: 'mt-2 border-t border-slate-200 pt-2' },
-                  h('p', { className: 'text-xs font-bold' }, 'Quick Check: During a melting plateau, where does the added heat energy go?'),
-                  h('div', { className: 'mt-1.5 flex flex-wrap gap-1.5' },
-                    [
-                      { id: 'plateau', label: 'Overcoming intermolecular attractions (constant T)' },
-                      { id: 'kinetic', label: 'Increasing average kinetic energy linearly' },
-                      { id: 'mass', label: 'Increasing particle mass' }
-                    ].map(function (opt) {
-                      var sel = benchAGuess === opt.id;
+                  h('summary', { className: 'cursor-pointer text-xs font-black uppercase tracking-wide',
+                    style: { minHeight: 40, paddingBlock: 10, display: 'list-item', listStyle: 'revert' }
+                  }, 'Bench A: Phase-Transition & Latent-Heat Energy Budget'),
+                  h('p', { className: 'mt-1 text-xs leading-relaxed' }, 'Explore how added thermal energy splits between sensible warming (kinetic energy) and latent-heat plateaus (breaking intermolecular attractions).'),
+                  h('div', { className: 'mt-2 flex flex-wrap gap-1.5' },
+                    ['water', 'ethanol', 'nitrogen'].map(function (id) {
+                      var active = benchASubstance === id;
                       return h('button', {
-                        key: opt.id,
-                        id: 'pl3d-bencha-opt-' + opt.id,
+                        key: id,
+                        id: 'pl3d-bencha-sub-' + id,
                         type: 'button',
-                        'aria-pressed': sel,
-                        style: sel ? activeBtnStyle : baseBtnStyle,
-                        onClick: function () { setBenchAGuess(opt.id); },
-                        className: 'min-h-11 sm:min-h-8 rounded-lg border px-2.5 py-1 text-xs font-bold ' + (sel ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900')
-                      }, opt.label);
-                    }),
-                    h('button', {
-                      id: 'pl3d-bencha-reveal-btn',
-                      type: 'button',
-                      disabled: !benchAGuess,
-                      onClick: revealBenchA,
-                      style: activeBtnStyle,
-                      className: 'min-h-11 sm:min-h-8 rounded-lg bg-emerald-800 px-3 py-1 text-xs font-black text-white disabled:opacity-50'
-                    }, 'Check Answer')
+                        'aria-pressed': active,
+                        style: active ? activeBtnStyle : baseBtnStyle,
+                        onClick: function () { setBenchASubstance(id); },
+                        className: 'min-h-11 sm:min-h-8 rounded-lg border px-2.5 py-1 text-xs font-bold ' + (active ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900')
+                      }, subs[id].name);
+                    })
                   ),
-                  benchARevealed && h('p', { id: 'pl3d-bencha-result', role: 'status', 'aria-live': 'polite', className: 'mt-1.5 text-xs font-semibold' },
-                    benchAGuess === 'plateau'
-                      ? ('Correct! Latent heat breaks intermolecular bonds while temperature stays constant.' + (benchAXpLock === 'awarded' ? ' (+15 XP)' : ''))
-                      : 'Not quite — during a phase plateau, temperature stays constant because energy goes into potential energy (breaking attractions).'
-                  )
-                )
+                  h('div', { className: 'mt-2 flex flex-wrap items-center gap-3 text-xs' },
+                    h('span', null, 'Mass: ', h('strong', null, benchAMassG + ' g'), ' ', [50, 100, 200].map(function (m) {
+                      var act = benchAMassG === m;
+                      return h('button', { key: m, type: 'button', 'aria-pressed': act, style: Object.assign({ minHeight: '28px', minWidth: '32px' }, act && activeBtnStyle ? activeBtnStyle : {}), onClick: function () { setBenchAMassG(m); }, className: 'ml-1 min-h-7 min-w-8 rounded border px-2 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900') }, m + 'g');
+                    })),
+                    h('span', null, 'Heat Added: ', h('strong', null, benchAHeatKj + ' kJ'), ' ', [20, 40, 120, 320].map(function (hk) {
+                      var act = benchAHeatKj === hk;
+                      return h('button', { key: hk, type: 'button', 'aria-pressed': act, style: Object.assign({ minHeight: '28px', minWidth: '32px' }, act && activeBtnStyle ? activeBtnStyle : {}), onClick: function () { setBenchAHeatKj(hk); }, className: 'ml-1 min-h-7 min-w-8 rounded border px-2 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900') }, hk + 'kJ');
+                    }))
+                  ),
+                  h('p', { id: 'pl3d-bencha-readout', className: 'mt-2 text-xs font-bold' }, 'State: ' + phase + ' | T = ' + tempK.toFixed(1) + ' K | Q_melt = ' + qMelt.toFixed(1) + ' kJ | Melt fraction = ' + Math.round(meltFrac * 100) + '%'),
+                  h('div', { className: 'sr-only' },
+                    h('table', null,
+                      h('caption', null, 'Phase-transition energy budget summary'),
+                      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Substance'), h('th', { scope: 'col' }, 'Phase'), h('th', { scope: 'col' }, 'Temp (K)'), h('th', { scope: 'col' }, 'Q_melt (kJ)'))),
+                      h('tbody', null, h('tr', null, h('td', null, sp.name), h('td', null, phase), h('td', null, tempK.toFixed(1)), h('td', null, qMelt.toFixed(1))))
+                    )
+                  ),
+                  h('div', { className: 'mt-2 border-t border-slate-200 pt-2' },
+                    h('p', { className: 'text-xs font-bold' }, 'Quick Check: During a melting plateau, where does the added heat energy go?'),
+                    h('div', { className: 'mt-1.5 flex flex-wrap gap-1.5' },
+                      [
+                        { id: 'plateau', label: 'Overcoming intermolecular attractions (constant T)' },
+                        { id: 'kinetic', label: 'Increasing average kinetic energy linearly' },
+                        { id: 'mass', label: 'Increasing particle mass' }
+                      ].map(function (opt) {
+                        var sel = benchAGuess === opt.id;
+                        return h('button', {
+                          key: opt.id,
+                          id: 'pl3d-bencha-opt-' + opt.id,
+                          type: 'button',
+                          'aria-pressed': sel,
+                          style: sel ? activeBtnStyle : baseBtnStyle,
+                          onClick: function () { setBenchAGuess(opt.id); },
+                          className: 'min-h-11 sm:min-h-8 rounded-lg border px-2.5 py-1 text-xs font-bold ' + (sel ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900')
+                        }, opt.label);
+                      }),
+                      h('button', {
+                        id: 'pl3d-bencha-reveal-btn',
+                        type: 'button',
+                        disabled: !benchAGuess,
+                        onClick: revealBenchA,
+                        style: activeBtnStyle,
+                        className: 'min-h-11 sm:min-h-8 rounded-lg bg-emerald-800 px-3 py-1 text-xs font-black text-white disabled:opacity-50'
+                      }, 'Check Answer')
+                    ),
+                    benchARevealed && h('p', { id: 'pl3d-bencha-result', role: 'status', 'aria-live': 'polite', className: 'mt-1.5 text-xs font-semibold' },
+                      benchAGuess === 'plateau'
+                        ? ('Correct! Latent heat breaks intermolecular bonds while temperature stays constant.' + (benchAXpLock === 'awarded' ? ' (+15 XP)' : ''))
+                        : 'Not quite — during a phase plateau, temperature stays constant because energy goes into potential energy (breaking attractions).'
+                    )
                   )
                 )
               );
@@ -10673,75 +11061,75 @@
                 style: secStyle
               },
                 h('details', { 'data-pl3d-bench-b-details': 'true' },
-                  h('summary', { className: 'cursor-pointer select-none text-xs font-black uppercase tracking-wide', style: { listStylePosition: 'inside' } }, 'Bench B: Maxwell-Boltzmann Speed & Pressure Scaling Lab'),
-                  h('div', { className: 'mt-2' },
-                h('p', { className: 'mt-1 text-xs leading-relaxed' }, 'Compare root-mean-square speed v_rms = sqrt(3RT/M) and ideal-gas pressure ratio P/P0 = (T/T0)/(V/V0) deterministically.'),
-                h('div', { className: 'mt-2 flex flex-wrap gap-1.5' },
-                  ['He', 'N2', 'CO2'].map(function (gid) {
-                    var act = benchBGas === gid;
-                    return h('button', {
-                      key: gid,
-                      id: 'pl3d-benchb-gas-' + gid,
-                      type: 'button',
-                      'aria-pressed': act,
-                      style: act ? activeBtnStyle : baseBtnStyle,
-                      onClick: function () { setBenchBGas(gid); },
-                      className: 'min-h-11 sm:min-h-8 rounded-lg border px-2.5 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900')
-                    }, gasSpecs[gid].name);
-                  })
-                ),
-                h('div', { className: 'mt-2 flex flex-wrap items-center gap-3 text-xs' },
-                  h('span', null, 'Temp Scale: ', [1, 2, 4].map(function (tm) {
-                    var act = benchBTempMult === tm;
-                    return h('button', { key: tm, type: 'button', 'aria-pressed': act, style: Object.assign({ minHeight: '28px', minWidth: '32px' }, act && activeBtnStyle ? activeBtnStyle : {}), onClick: function () { setBenchBTempMult(tm); }, className: 'ml-1 min-h-7 min-w-8 rounded border px-2 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900') }, tm + 'x T');
-                  })),
-                  h('span', null, 'Volume Scale: ', [0.5, 1, 2].map(function (vm) {
-                    var act = benchBVolMult === vm;
-                    return h('button', { key: vm, type: 'button', 'aria-pressed': act, style: Object.assign({ minHeight: '28px', minWidth: '32px' }, act && activeBtnStyle ? activeBtnStyle : {}), onClick: function () { setBenchBVolMult(vm); }, className: 'ml-1 min-h-7 min-w-8 rounded border px-2 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900') }, vm + 'x V');
-                  }))
-                ),
-                h('p', { id: 'pl3d-benchb-readout', className: 'mt-2 text-xs font-bold' }, gs.name + ' @ ' + tK + ' K | v_rms = ' + vRms.toFixed(1) + ' m/s (' + vRmsRatio.toFixed(2) + 'x) | P/P0 = ' + pRatio.toFixed(2) + 'x'),
-                h('div', { className: 'sr-only' },
-                  h('table', null,
-                    h('caption', null, 'Maxwell-Boltzmann kinetic speed and pressure scaling summary'),
-                    h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Gas'), h('th', { scope: 'col' }, 'Temp (K)'), h('th', { scope: 'col' }, 'v_rms (m/s)'), h('th', { scope: 'col' }, 'P/P0'))),
-                    h('tbody', null, h('tr', null, h('td', null, gs.name), h('td', null, String(tK)), h('td', null, vRms.toFixed(1)), h('td', null, pRatio.toFixed(2))))
-                  )
-                ),
-                h('div', { className: 'mt-2 border-t border-slate-200 pt-2' },
-                  h('p', { className: 'text-xs font-bold' }, 'Quick Check: If absolute temperature T quadruples (4x) for the same gas, how does v_rms change?'),
-                  h('div', { className: 'mt-1.5 flex flex-wrap gap-1.5' },
-                    [
-                      { id: '2x', label: 'Doubles (2x)' },
-                      { id: '4x', label: 'Quadruples (4x)' },
-                      { id: 'same', label: 'Stays unchanged (1x)' }
-                    ].map(function (opt) {
-                      var sel = benchBGuess === opt.id;
+                  h('summary', { className: 'cursor-pointer text-xs font-black uppercase tracking-wide',
+                    style: { minHeight: 40, paddingBlock: 10, display: 'list-item', listStyle: 'revert' }
+                  }, 'Bench B: Maxwell-Boltzmann Speed & Pressure Scaling Lab'),
+                  h('p', { className: 'mt-1 text-xs leading-relaxed' }, 'Compare root-mean-square speed v_rms = sqrt(3RT/M) and ideal-gas pressure ratio P/P0 = (T/T0)/(V/V0) deterministically.'),
+                  h('div', { className: 'mt-2 flex flex-wrap gap-1.5' },
+                    ['He', 'N2', 'CO2'].map(function (gid) {
+                      var act = benchBGas === gid;
                       return h('button', {
-                        key: opt.id,
-                        id: 'pl3d-benchb-opt-' + opt.id,
+                        key: gid,
+                        id: 'pl3d-benchb-gas-' + gid,
                         type: 'button',
-                        'aria-pressed': sel,
-                        style: sel ? activeBtnStyle : baseBtnStyle,
-                        onClick: function () { setBenchBGuess(opt.id); },
-                        className: 'min-h-11 sm:min-h-8 rounded-lg border px-2.5 py-1 text-xs font-bold ' + (sel ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900')
-                      }, opt.label);
-                    }),
-                    h('button', {
-                      id: 'pl3d-benchb-reveal-btn',
-                      type: 'button',
-                      disabled: !benchBGuess,
-                      onClick: revealBenchB,
-                      style: activeBtnStyle,
-                      className: 'min-h-11 sm:min-h-8 rounded-lg bg-amber-800 px-3 py-1 text-xs font-black text-white disabled:opacity-50'
-                    }, 'Check Answer')
+                        'aria-pressed': act,
+                        style: act ? activeBtnStyle : baseBtnStyle,
+                        onClick: function () { setBenchBGas(gid); },
+                        className: 'min-h-11 sm:min-h-8 rounded-lg border px-2.5 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900')
+                      }, gasSpecs[gid].name);
+                    })
                   ),
-                  benchBRevealed && h('p', { id: 'pl3d-benchb-result', role: 'status', 'aria-live': 'polite', className: 'mt-1.5 text-xs font-semibold' },
-                    benchBGuess === '2x'
-                      ? ('Correct! Because v_rms is proportional to sqrt(T), 4x temperature gives 2x speed.' + (benchBXpLock === 'awarded' ? ' (+15 XP)' : ''))
-                      : 'Not quite — v_rms scales with the square root of T, so 4x T produces 2x v_rms.'
-                  )
-                )
+                  h('div', { className: 'mt-2 flex flex-wrap items-center gap-3 text-xs' },
+                    h('span', null, 'Temp Scale: ', [1, 2, 4].map(function (tm) {
+                      var act = benchBTempMult === tm;
+                      return h('button', { key: tm, type: 'button', 'aria-pressed': act, style: Object.assign({ minHeight: '28px', minWidth: '32px' }, act && activeBtnStyle ? activeBtnStyle : {}), onClick: function () { setBenchBTempMult(tm); }, className: 'ml-1 min-h-7 min-w-8 rounded border px-2 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900') }, tm + 'x T');
+                    })),
+                    h('span', null, 'Volume Scale: ', [0.5, 1, 2].map(function (vm) {
+                      var act = benchBVolMult === vm;
+                      return h('button', { key: vm, type: 'button', 'aria-pressed': act, style: Object.assign({ minHeight: '28px', minWidth: '32px' }, act && activeBtnStyle ? activeBtnStyle : {}), onClick: function () { setBenchBVolMult(vm); }, className: 'ml-1 min-h-7 min-w-8 rounded border px-2 py-1 text-xs font-bold ' + (act ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900') }, vm + 'x V');
+                    }))
+                  ),
+                  h('p', { id: 'pl3d-benchb-readout', className: 'mt-2 text-xs font-bold' }, gs.name + ' @ ' + tK + ' K | v_rms = ' + vRms.toFixed(1) + ' m/s (' + vRmsRatio.toFixed(2) + 'x) | P/P0 = ' + pRatio.toFixed(2) + 'x'),
+                  h('div', { className: 'sr-only' },
+                    h('table', null,
+                      h('caption', null, 'Maxwell-Boltzmann kinetic speed and pressure scaling summary'),
+                      h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Gas'), h('th', { scope: 'col' }, 'Temp (K)'), h('th', { scope: 'col' }, 'v_rms (m/s)'), h('th', { scope: 'col' }, 'P/P0'))),
+                      h('tbody', null, h('tr', null, h('td', null, gs.name), h('td', null, String(tK)), h('td', null, vRms.toFixed(1)), h('td', null, pRatio.toFixed(2))))
+                    )
+                  ),
+                  h('div', { className: 'mt-2 border-t border-slate-200 pt-2' },
+                    h('p', { className: 'text-xs font-bold' }, 'Quick Check: If absolute temperature T quadruples (4x) for the same gas, how does v_rms change?'),
+                    h('div', { className: 'mt-1.5 flex flex-wrap gap-1.5' },
+                      [
+                        { id: '2x', label: 'Doubles (2x)' },
+                        { id: '4x', label: 'Quadruples (4x)' },
+                        { id: 'same', label: 'Stays unchanged (1x)' }
+                      ].map(function (opt) {
+                        var sel = benchBGuess === opt.id;
+                        return h('button', {
+                          key: opt.id,
+                          id: 'pl3d-benchb-opt-' + opt.id,
+                          type: 'button',
+                          'aria-pressed': sel,
+                          style: sel ? activeBtnStyle : baseBtnStyle,
+                          onClick: function () { setBenchBGuess(opt.id); },
+                          className: 'min-h-11 sm:min-h-8 rounded-lg border px-2.5 py-1 text-xs font-bold ' + (sel ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900')
+                        }, opt.label);
+                      }),
+                      h('button', {
+                        id: 'pl3d-benchb-reveal-btn',
+                        type: 'button',
+                        disabled: !benchBGuess,
+                        onClick: revealBenchB,
+                        style: activeBtnStyle,
+                        className: 'min-h-11 sm:min-h-8 rounded-lg bg-amber-800 px-3 py-1 text-xs font-black text-white disabled:opacity-50'
+                      }, 'Check Answer')
+                    ),
+                    benchBRevealed && h('p', { id: 'pl3d-benchb-result', role: 'status', 'aria-live': 'polite', className: 'mt-1.5 text-xs font-semibold' },
+                      benchBGuess === '2x'
+                        ? ('Correct! Because v_rms is proportional to sqrt(T), 4x temperature gives 2x speed.' + (benchBXpLock === 'awarded' ? ' (+15 XP)' : ''))
+                        : 'Not quite — v_rms scales with the square root of T, so 4x T produces 2x v_rms.'
+                    )
                   )
                 )
               );
@@ -10802,7 +11190,8 @@
             }))
           ),
           h('div', { id: 'particle-workbench-cards-shell', className: workbenchDomain === 'pinned' ? 'particle-wb-pinned-grid min-w-0' : 'min-w-0' },
-          showWbGroup('gas_thermo') && h('div', { id: 'particle-workbench-group-gas-thermo', className: 'particle-wb-pass min-w-0' },
+          topicButton('gas_thermo'),
+          showWbGroup('gas_thermo') && h('div', { id: 'particle-workbench-group-gas-thermo', hidden: browsingTopics && !openTopics.gas_thermo, className: 'particle-wb-pass min-w-0' },
           h('div', { className: 'particle-wb-pass mt-4 grid gap-4 lg:grid-cols-3' },
             showWbCard('vdw_state', 'gas_thermo') && h('div', { id: 'particle-vdw-state-card', className: 'min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4' },
               h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
@@ -11670,7 +12059,8 @@
             )
           )
         ),
-        showWbGroup('stat_spectra') && h('div', { id: 'particle-workbench-group-stat-spectra', className: 'particle-wb-pass min-w-0' },
+        topicButton('stat_spectra'),
+        showWbGroup('stat_spectra') && h('div', { id: 'particle-workbench-group-stat-spectra', hidden: browsingTopics && !openTopics.stat_spectra, className: 'particle-wb-pass min-w-0' },
           h('div', { className: 'particle-wb-pass mt-4 grid gap-4 lg:grid-cols-3' },
             showWbCard('stat_mech_entropy', 'stat_spectra') && h('div', { id: 'particle-statmech-card', className: 'min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4' },
               h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
@@ -12417,7 +12807,8 @@
             )
           )
         ),
-        showWbGroup('matter_frontier') && h('div', { id: 'particle-workbench-group-matter-frontier', className: 'particle-wb-pass min-w-0' },
+        topicButton('matter_frontier'),
+        showWbGroup('matter_frontier') && h('div', { id: 'particle-workbench-group-matter-frontier', hidden: browsingTopics && !openTopics.matter_frontier, className: 'particle-wb-pass min-w-0' },
           h('div', { className: 'particle-wb-pass mt-4 grid gap-4 border-t border-slate-200 pt-4 lg:grid-cols-3' },
             showWbCard('debye_lindemann', 'matter_frontier') && h('div', { id: 'particle-lattice-solid-card', className: 'min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4' },
               h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
@@ -13253,7 +13644,8 @@
             )
           )
         ),
-        showWbGroup('earth_ocean_phys') && h('div', { id: 'particle-workbench-group-earth-ocean-phys', className: 'particle-wb-pass min-w-0' },
+        topicButton('earth_ocean_phys'),
+        showWbGroup('earth_ocean_phys') && h('div', { id: 'particle-workbench-group-earth-ocean-phys', hidden: browsingTopics && !openTopics.earth_ocean_phys, className: 'particle-wb-pass min-w-0' },
           h('div', { className: 'particle-wb-pass mt-4 grid gap-4 border-t border-slate-200 pt-4 lg:grid-cols-3' },
             showWbCard('henrys_ocean', 'earth_ocean_phys') && h('div', { id: 'particle-henrys-ocean-card', className: 'min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4' },
               h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
@@ -13550,8 +13942,9 @@
         ),
         h('section', { className: 'overflow-hidden rounded-2xl border border-indigo-200 bg-gradient-to-br from-white via-indigo-50/40 to-cyan-50/60 shadow-sm', 'aria-labelledby': 'particle-notebook-title' },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-3 border-b border-indigo-100 bg-white/70 px-5 py-4' },
-            h('div', null, h('p', { className: 'text-xs font-black uppercase tracking-[0.2em] text-indigo-600' }, 'Scientific notebook'), h('h3', { id: 'particle-notebook-title', className: 'text-lg font-black text-slate-950' }, 'Predict \u2192 Observe \u2192 Explain')),
+            h('div', null, h('p', { className: 'text-xs font-black uppercase tracking-[0.2em] text-indigo-600' }, __alloT('stem.particlelab3d.scientific_notebook', 'Scientific notebook')), h('h3', { id: 'particle-notebook-title', tabIndex: -1, className: 'text-lg font-black text-slate-950' }, 'Predict \u2192 Observe \u2192 Explain')),
             h('div', { className: 'flex flex-wrap items-center gap-2 text-xs font-black uppercase tracking-wide' },
+              returnToChamber(),
               h('span', { className: 'rounded-full px-2 py-1 ' + (prediction.trim() ? 'bg-cyan-100 text-cyan-800' : 'bg-slate-100 text-slate-600') }, prediction.trim() ? '\u2713 Prediction' : '1 Prediction'),
               h('span', { className: 'rounded-full px-2 py-1 ' + (observation.trim() ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-600') }, observation.trim() ? '\u2713 Observation' : '2 Observation'),
               h('span', { className: 'rounded-full px-2 py-1 ' + (conclusion.trim().length >= 20 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600') }, conclusion.trim().length >= 20 ? '\u2713 Conclusion' : '3 Conclusion'),

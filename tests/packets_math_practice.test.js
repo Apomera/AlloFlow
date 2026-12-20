@@ -1036,12 +1036,13 @@ describe('the page, run in jsdom with the scripts it names', () => {
     page.$('next-2').click();
     await page.made();
 
-    // Keep one primary action per route. The print path uses secondary actions.
-    // (.save-near is the phone-layout mirror of #save added in packets-page.js.)
+    // The phone layout repeats the same Save action near the preview.
+    // Count the action once and verify that the shortcut has the same label.
     for (const s of page.d.querySelectorAll('section.sheet')) {
       expect(s.querySelectorAll('.btn-primary:not(.output-together *):not(.save-near)').length, s.id).toBeLessThanOrEqual(1);
     }
     const sheet = page.$('step-3');
+    expect(sheet.querySelector('.save-near').textContent).toBe(page.$('save').textContent);
     expect(sheet.dataset.output).toBe('device');
     expect(sheet.querySelectorAll('.output-actions .btn-primary')).toHaveLength(1);
     sheet.querySelector('input[value="together"]').click();

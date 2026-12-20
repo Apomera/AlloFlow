@@ -5118,13 +5118,13 @@ function _alloNormalizeDirectionsData(data) {
         // (v1/v2 goals matched any resource of that type).
         const objectives = Array.isArray(data.objectives)
             ? data.objectives.filter(o => {
-                if (!o || typeof o !== 'object' || !o.id) return false;
+                if (!o || typeof o !== 'object' || !(typeof o.id === 'string' ? o.id.trim() : Number.isFinite(o.id))) return false;
                 if (typeof o.label !== 'string' || !o.label) return false;
                 if (!['xp', 'game', 'manual', 'visited', 'responded', 'completed', 'time'].includes(o.kind)) return false;
                 if (['visited', 'responded', 'completed', 'time'].includes(o.kind) && !o.resourceRef) return false;
                 if (o.kind === 'game' && !o.gameType) return false;
                 return true;
-            })
+            }).map(goal => typeof goal.id === 'number' ? { ...goal, id: String(goal.id) } : goal)
             : [];
         // softGate (Phase 2): a GENTLE nudge flag — suggests finishing goals before the rest
         // of the pack. Never blocks anything; hard gates are Phase 3, opt-in, with a recorded
@@ -5921,6 +5921,33 @@ function _alloParsePreviewMarkdown(text) {
 }
 // END SHARED DIRECTIONS MARKDOWN
 
+// Only the learner's own manual checks and valid activity choices travel
+// with a student file. Device visits, XP and delivery receipts stay local.
+function _alloDirectionChecklists(rows, progress) {
+    if (!Array.isArray(rows) || !progress || typeof progress !== 'object' || Array.isArray(progress)) return {};
+    const ids = new Set(rows.map(row => row?.id));
+    const entries = [];
+    for (const row of rows) {
+        if (row?.type !== 'directions') continue;
+        const key = getArtifactResponseId(row);
+        if (!key || !Object.prototype.hasOwnProperty.call(progress, key)) continue;
+        const saved = progress[key];
+        if (!saved || typeof saved !== 'object' || Array.isArray(saved)) continue;
+        const data = _alloNormalizeDirectionsData(row.data);
+        const checks = saved.manual;
+        const manual = checks && typeof checks === 'object' && !Array.isArray(checks)
+            ? data.objectives.filter(goal => goal.kind === 'manual' && goal.id.length <= 200
+                && Object.prototype.hasOwnProperty.call(checks, goal.id) && checks[goal.id] === true).map(goal => [goal.id, true])
+            : [];
+        const choice = ids.has(saved.choice) && data.choiceBoard?.choices.some(item => item.resourceRef === saved.choice)
+            ? saved.choice : '';
+        if (manual.length || choice) entries.push([key, {
+            ...(manual.length ? { manual: Object.fromEntries(manual) } : {}),
+            ...(choice ? { choice } : {})
+        }]);
+    }
+    return Object.fromEntries(entries);
+}
 function _alloBuildDirectionsResultAdapter(options) {
     const input = options && typeof options === 'object' ? options : {};
     const clamp = (value, max) => String(value == null ? '' : value).trim().slice(0, max);
@@ -5932,8 +5959,9 @@ function _alloBuildDirectionsResultAdapter(options) {
     const historyItems = Array.isArray(input.history) ? input.history : [];
     const normalized = _alloNormalizeDirectionsData(item.data);
     const progressStore = input.progress && typeof input.progress === 'object' ? input.progress : {};
-    const directionProgress = progressStore[item.id] && typeof progressStore[item.id] === 'object'
-        ? progressStore[item.id]
+    const progressId = input.progressId ?? item.id;
+    const directionProgress = progressStore[progressId] && typeof progressStore[progressId] === 'object'
+        ? progressStore[progressId]
         : {};
     const evaluated = _alloEvaluateObjectives(normalized.objectives, input.signals || {}, directionProgress)
         .filter(Boolean);
@@ -11040,8 +11068,46 @@ const _alloCaptureCanvasSelAuthoringState = () => {
   return { stations, toolData, snapshots };
 };
 
-const _alloApplyCanvasSelAuthoringState = (candidate) => {
+// Recovery stores station authoring data, not a full student file. An open
+// tool may still hold the last file's answers in memory and in this tab.
+// Retire only those records, even when session storage is unavailable.
+const _alloClearCanvasSessionActivity = store => {
+  const slots = [
+    ['StudentArtifacts', 'student-artifacts', ['alloflow_student_artifacts'], []],
+    ['StudentProgressSummary', 'student-progress-summary', ['alloflow_student_progress_summary']],
+    ['SelEngagement', 'sel-engagement', ['alloflow_sel_streak', 'alloflow_sel_tool_usage']],
+    ['SelProgress', 'sel-progress', ['alloflow_sel_station_progress']],
+    ['BirdLab', 'birdlab', ['lifeList', 'badges', 'progress', 'rounds', 'evidence', 'reports', 'session', 'sessions',
+      'habitatStyle', 'fieldNotebook', 'fieldObsTimed', 'woodland3d'].map(key => 'birdLab.' + key + '.v1')],
+    ['PetsLab', 'petslab', ['petsLab.state.v1', 'petsLab.state.v2'], { _replace: true }],
+    ['OpticsLab', 'opticslab', ['opticsLab.state.v1']],
+    ['StatsLab', 'statslab', ['statsLab.state.v1']],
+    ['WeldLab', 'weldlab', ['weldLab.defectCatalog.v1', 'weldLab.badges.v1']],
+    ['RenewablesLab', 'renewableslab', ['renewablesLab.state.v1']],
+    ['FirstResponse', 'firstresponse', ['firstResponse.state.v1']],
+    ['ThrowLab', 'throwlab', ['throwlab.state.v1']],
+    ['PlayLab', 'playlab', ['playlab.state.v1']],
+    ['RoadReady', 'roadready', ['roadReady.permitMastery.v1', 'roadReady.permitStats.v1', 'roadReady.parkingBest.v1']],
+    ['AssessmentLiteracy', 'assessmentliteracy', ['assessmentLiteracy.state.v1']]
+  ];
+  for (const [name, , keys, empty = null] of slots) {
+    window['__alloflow' + name] = empty;
+    for (const key of keys) {
+      try { store?.removeItem(key); } catch (_) {}
+    }
+  }
+  if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+    for (const [, event] of slots) window.dispatchEvent(new CustomEvent('alloflow-' + event + '-restored'));
+  }
+};
+
+const _alloApplyCanvasSelAuthoringState = (candidate, learnerSession = false) => {
   if (typeof window === 'undefined') return;
+  const sessionOnly = learnerSession || window.__alloSharedDevice === true || !!window.__alloQrStudentMode
+      || window.__alloStudentView === true || window.__alloStudentMode === true;
+  let store;
+  try { store = sessionOnly ? window.sessionStorage : window.localStorage; } catch (_) {}
+  if (sessionOnly) _alloClearCanvasSessionActivity(store);
   const source = candidate && typeof candidate === 'object' && !Array.isArray(candidate) ? candidate : {};
   const stations = Array.isArray(source.stations) ? source.stations : [];
   const toolData = source.toolData && typeof source.toolData === 'object' && !Array.isArray(source.toolData) ? source.toolData : {};
@@ -11051,19 +11117,19 @@ const _alloApplyCanvasSelAuthoringState = (candidate) => {
   try {
     Object.keys(priorToolData).forEach(toolId => {
       const key = priorToolData[toolId]?._lsKey;
-      if (isSafeLegacyKey(key)) localStorage.removeItem(key);
+      if (isSafeLegacyKey(key)) store?.removeItem(key);
     });
   } catch (_) {}
   window.__alloflowSelStations = stations;
   window.__alloflowSelToolData = toolData;
   window.__alloflowSelSnapshots = snapshots;
-  try { localStorage.setItem('alloflow_sel_stations', JSON.stringify(stations)); } catch (_) {}
-  try { localStorage.setItem('alloflow_sel_snapshots', JSON.stringify(snapshots)); } catch (_) {}
+  try { store?.setItem('alloflow_sel_stations', JSON.stringify(stations)); } catch (_) {}
+  try { store?.setItem('alloflow_sel_snapshots', JSON.stringify(snapshots)); } catch (_) {}
   Object.keys(toolData).forEach(toolId => {
     try {
       const slot = toolData[toolId];
       const key = slot && slot._lsKey;
-      if (isSafeLegacyKey(key)) localStorage.setItem(key, JSON.stringify(slot._lsValue !== undefined ? slot._lsValue : slot));
+      if (isSafeLegacyKey(key)) store?.setItem(key, JSON.stringify(slot._lsValue !== undefined ? slot._lsValue : slot));
     } catch (_) {}
   });
   if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
@@ -11670,6 +11736,12 @@ class ErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { hasError: false, error: null }; }
   static getDerivedStateFromError(error) { return { hasError: true, error }; }
   componentDidCatch(error, errorInfo) { console.error("ErrorBoundary caught an error:", error, errorInfo); }
+  componentDidUpdate(previous, previousState) {
+    // A kept reading and its original can share this boundary until Back.
+    if (previousState.hasError && this.state.hasError && previous.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, error: null });
+    }
+  }
   render() {
     if (this.state.hasError) {
       return React.createElement('div', { role: 'alert', className: 'p-4 bg-red-50 border border-red-200 rounded text-red-700 text-sm' },
@@ -13625,49 +13697,98 @@ window._upgradeSessionAssets = function () {
     hydrateSessionAssets = m.hydrateSessionAssets;
 };
 if (window.AlloModules && window.AlloModules.ModuleScopeExtras) window._upgradeSessionAssets();
-const useAudioRecorder = () => {
+const useAudioRecorder = (scope, onDiscard) => {
   const [isRecording, setIsRecording] = useState(false);
-  const mediaRecorderRef = useRef(null);
-  const chunksRef = useRef([]);
+  // Keep the recording, permission request and final file read under one owner.
+  // Returning to the same page later must not revive an earlier request.
+  const session = React.useMemo(() => ({ active: false, take: null }), [scope]);
+  const stopTracks = stream => stream?.getTracks().forEach(track => { try { track.stop(); } catch (_) {} });
+  const release = (take, result = null) => {
+    if (!take || session.take !== take) return;
+    session.take = null;
+    const { recorder, reader } = take;
+    if (recorder) {
+      recorder.onstop = recorder.ondataavailable = recorder.onerror = null;
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch (_) {}
+    }
+    stopTracks(take.stream);
+    if (reader) {
+      reader.onloadend = reader.onerror = reader.onabort = null;
+      try { if (reader.readyState === 1) reader.abort(); } catch (_) {}
+    }
+    take.chunks = [];
+    setIsRecording(false);
+    take.resolve?.(result);
+  };
+  const cancelRecording = () => {
+    release(session.take);
+    onDiscard?.();
+  };
+  React.useLayoutEffect(() => {
+    session.active = true;
+    window.addEventListener('pagehide', cancelRecording);
+    return () => {
+      session.active = false;
+      window.removeEventListener('pagehide', cancelRecording);
+      cancelRecording();
+    };
+  }, [session]);
   const startRecording = async () => {
+    if (scope == null || !session.active || session.take) return false;
+    const take = { chunks: [] };
+    session.take = take;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mediaRecorderRef.current = new MediaRecorder(stream);
-      chunksRef.current = [];
-      mediaRecorderRef.current.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          chunksRef.current.push(event.data);
-        }
+      if (session.take !== take) { stopTracks(stream); return false; }
+      take.stream = stream;
+      const recorder = take.recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = event => {
+        if (session.take === take && event.data?.size) take.chunks.push(event.data);
       };
-      mediaRecorderRef.current.start();
+      recorder.onerror = () => { if (session.take === take) cancelRecording(); };
+      recorder.onstop = () => {
+        if (session.take !== take) return;
+        if (!take.resolve) { cancelRecording(); return; }
+        stopTracks(take.stream);
+        take.stream = null;
+        setIsRecording(false);
+        if (!take.chunks.length) { release(take); return; }
+        try {
+          const mimeType = recorder.mimeType || take.chunks[0].type || 'audio/webm';
+          const reader = take.reader = new FileReader();
+          reader.onerror = reader.onabort = () => release(take);
+          reader.onloadend = () => {
+            const base64 = typeof reader.result === 'string' ? reader.result.split(',')[1] : '';
+            release(take, base64 ? { base64, mimeType } : null);
+          };
+          reader.readAsDataURL(new Blob(take.chunks, { type: mimeType }));
+        } catch (_) { release(take); }
+      };
+      recorder.start();
       setIsRecording(true);
+      return true;
     } catch (err) {
+      if (session.take !== take) return false;
+      release(take);
       warnLog("Error accessing microphone:", err);
       if (window.AlloFlowUX) window.AlloFlowUX.toast(t('errors.microphone_access_denied'), 'error');
       else alert(t('errors.microphone_access_denied'));
+      return false;
     }
   };
   const stopRecording = () => {
-    return new Promise((resolve) => {
-      if (!mediaRecorderRef.current) return resolve(null);
-      mediaRecorderRef.current.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        const reader = new FileReader();
-        reader.readAsDataURL(blob);
-        reader.onloadend = () => {
-          const base64data = reader.result.split(',')[1];
-          resolve({
-            base64: base64data,
-            mimeType: 'audio/webm',
-          });
-        };
-        setIsRecording(false);
-        mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
-      };
-      mediaRecorderRef.current.stop();
-    });
+    const take = session.take;
+    if (!take) return Promise.resolve(null);
+    if (!take.recorder) { cancelRecording(); return Promise.resolve(null); }
+    if (!take.result) {
+      take.result = new Promise(resolve => {
+        take.resolve = resolve;
+        try { take.recorder.stop(); } catch (_) { release(take); }
+      });
+    }
+    return take.result;
   };
-  return { isRecording, startRecording, stopRecording };
+  return { isRecording, startRecording, stopRecording, cancelRecording };
 };
 // 4 fluency-assessment functions (calculateLocalFluencyMetrics,
 // calculateRunningRecordMetrics, getBenchmarkComparison, analyzeFluencyWithGemini)
@@ -14316,6 +14437,22 @@ const getWordSoundsMasteryScopeKey = (learnerId, language) => {
   }
   return languageKey + ':' + (hash >>> 0).toString(36);
 };
+// Keep the active map in the original field for older readers. Only the
+// portable project's other languages can accompany it, never device scopes.
+const isWordSoundsLanguageKey = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,34}$/.test(value);
+const getWordSoundsFileLanguages = (fileStore, activeKey, learnerId) => {
+  if (!fileStore) return {};
+  const masteryLanguage = activeKey.split(':')[0];
+  if (activeKey !== getWordSoundsMasteryScopeKey(learnerId, masteryLanguage)) return { phonemeMastery: {} };
+  const otherLanguageMastery = {};
+  for (const [key, map] of Object.entries(fileStore.scopes)) {
+    const language = key.split(':')[0];
+    if (key === activeKey || !isWordSoundsLanguageKey(language) ||
+        key !== getWordSoundsMasteryScopeKey(learnerId, language)) continue;
+    if (map && Object.keys(map).length) otherLanguageMastery[language] = map;
+  }
+  return Object.keys(otherLanguageMastery).length ? { masteryLanguage, otherLanguageMastery } : { masteryLanguage };
+};
 const getWordSoundsPortableAudioCoverage = (resource) => {
   if (!resource || resource.type !== 'word-sounds') return null;
   const words = Array.isArray(resource.wsPreloadedWords) && resource.wsPreloadedWords.length > 0
@@ -14631,24 +14768,170 @@ const ensureArtifactInstanceId = (artifact, usedIds) => {
   used.add(instanceId);
   return normalized;
 };
-const normalizeArtifactInstanceIds = (items) => {
+// A portable id can name several rows. Only the original owns its legacy answers.
+const _alloInstanceResponseId = item => getArtifactPublicId(item) + '::artifact:' + getArtifactInstanceId(item);
+const _alloLegacyResponseId = item => {
+  const id = _alloSafeArtifactField(item, 'id');
+  const key = _alloSafeArtifactField(item, '_learnerResponseId');
+  return key && getArtifactInstanceId(item) && key === _alloInstanceResponseId(item) ? key : id;
+};
+const _alloMathStableHash = text => {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  return (hash >>> 0).toString(36);
+};
+// Math must agree with MathHelpers even before the lazy module loads. Answer,
+// annotation, export and submission keys include the first copy's instance.
+const _alloMathResourceKey = item => {
+  const text = (row, key, limit) => {
+    const value = _alloSafeArtifactField(row, key);
+    return typeof value === 'string' || typeof value === 'number' ? String(value).slice(0, limit) : '';
+  };
+  const data = _alloSafeArtifactField(item, 'data');
+  const seed = text(data, 'title', 2000) || text(data, 'problem', 2000) || text(item, 'timestamp', 2000) || 'math';
+  const id = text(item, 'id', 500).trim();
+  const base = !id ? 'legacy-math-' + _alloMathStableHash(seed)
+    : Object.prototype.hasOwnProperty.call(Object.prototype, id) ? 'math-resource-' + _alloMathStableHash(seed + '|' + id) : id;
+  const instance = getArtifactInstanceId(item);
+  return instance ? base + '::artifact:' + instance : base;
+};
+const getArtifactResponseId = item => {
+  const legacy = _alloLegacyResponseId(item);
+  if (_alloSafeArtifactField(item, 'type') !== 'math') return legacy;
+  const instance = getArtifactInstanceId(item);
+  if (!instance) return legacy;
+  // Report and submission resources may already have been projected.
+  if (typeof legacy === 'string' && legacy === item.id && legacy.endsWith('::artifact:' + instance)) return legacy;
+  return _alloMathResourceKey(item);
+};
+// Older worksheets saved work under the portable id. Problems without an id
+// also used that id in their hash. Re-key both together before exposing work.
+const _alloMathWorkForHistory = (items, answers, keyFor) => {
+  if (!Array.isArray(items) || !answers || typeof answers !== 'object') return answers;
+  const owns = (obj, id) => Object.prototype.hasOwnProperty.call(obj, id);
+  let next = answers;
+  for (const item of items) {
+    if (item?.type !== 'math' || !getArtifactInstanceId(item) || !owns(answers, item.id)
+        || _alloLegacyResponseId(item) !== item.id) continue;
+    const key = keyFor?.(item) || _alloMathResourceKey(item);
+    if (!key || key === String(item.id)) continue;
+    if (next === answers) next = { ...answers };
+    const saved = answers[item.id];
+    delete next[item.id];
+    // An already migrated copy is authoritative, including deliberate clears.
+    if (owns(answers, key) || !saved || typeof saved !== 'object') continue;
+    if (Array.isArray(saved)) {
+      next[key] = saved; // Per-worksheet annotations use the same owner.
+      continue;
+    }
+    const work = { ...saved };
+    const data = item.data;
+    const rows = Array.isArray(data?.problems) ? data.problems.slice(0, 200)
+      : data?.problem != null || data?.question != null ? [{ question: data.problem ?? data.question,
+          answer: data.answer, taskType: data.taskType }] : [];
+    const problems = rows.filter(row => row && typeof row === 'object' && !Array.isArray(row));
+    const keysFor = resource => {
+      const used = new Set();
+      return problems.map((row, index) => {
+        const raw = row.id ?? row.problemId;
+        const id = typeof raw === 'string' || typeof raw === 'number' ? String(raw).slice(0, 12000).trim() : '';
+        let base = id;
+        if (!id || owns(Object.prototype, id)) {
+          const seed = id ? resource + '|' + id
+            : [resource, row.question || row.problem || '', row.answer || row.correct_answer || '', row.taskType || ''].join('|');
+          base = (id ? 'problem-id-' : 'problem-') + _alloMathStableHash(seed) + (id ? '' : '-' + index);
+        }
+        let name = base, collision = 0;
+        while (used.has(name)) name = base + '-duplicate-' + index + '-' + (++collision);
+        used.add(name);
+        return name;
+      });
+    };
+    const oldKeys = keysFor(String(item.id));
+    const claimed = new Set(oldKeys);
+    keysFor(key).forEach((current, index) => {
+      // A numeric problem id can also look like another row's old index.
+      const previous = owns(saved, oldKeys[index]) ? oldKeys[index] : !claimed.has(String(index)) ? String(index) : null;
+      if (previous === null || current === previous || owns(work, current) || !owns(saved, previous)) return;
+      work[current] = saved[previous];
+      delete work[previous];
+    });
+    next[key] = work;
+  }
+  return next;
+};
+const _alloResponseResource = (item, responses) => {
+  let id = getArtifactResponseId(item);
+  if (item?.type === 'math' && responses && !Object.prototype.hasOwnProperty.call(responses, id)
+      && Object.prototype.hasOwnProperty.call(responses, item.id) && _alloLegacyResponseId(item) === item.id) {
+    // A teacher can review an unmodified older file without importing it first.
+    id = item.id;
+  }
+  return item && id !== item.id ? { ...item, id } : item;
+};
+const normalizeArtifactInstanceIds = (items, previous, copyForReport = false) => {
   try { if (!Array.isArray(items)) return items; }
   catch (_) { return []; }
   const length = _alloArtifactListLength(items);
   if (length < 0) return [];
-  const used = new Set();
+  const used = new Set(), legacyOwners = new Set();
+  const retained = previous ? new Set(previous) : null;
   // Always return a plain bounded array. This is the only reliable way to keep
   // proxy-supplied or own spoofed collection methods out of application state
   // without reading (and potentially invoking) those untrusted properties.
   const normalized = new Array(length);
   for (let index = 0; index < length; index += 1) {
-    let item;
-    try { item = items[index]; }
-    catch (_) { normalized[index] = null; continue; }
-    const next = ensureArtifactInstanceId(item, used);
-    normalized[index] = next;
+    try {
+      const row = items[index];
+      // Editing can attach IDs in place. Reading an older project for a report
+      // must leave the original rows and their response keys intact.
+      normalized[index] = copyForReport && row && typeof row === 'object' && !Array.isArray(row) ? { ...row } : row;
+    }
+    catch (_) { normalized[index] = null; }
+  }
+  // Reserve identities already in the workspace before a newly prepended copy.
+  const assign = index => {
+    const source = normalized[index];
+    let item = ensureArtifactInstanceId(source, used);
+    if (getArtifactInstanceId(item)) {
+      const id = getArtifactPublicId(item);
+      const rawId = _alloSafeArtifactField(item, 'id');
+      const pinned = _alloSafeArtifactField(source, '_learnerResponseId');
+      const scoped = (pinned && pinned === _alloInstanceResponseId(source)) || legacyOwners.has(id)
+        || !id || (typeof rawId === 'string' && /::artifact:artifact-[A-Za-z0-9_-]{8,128}$/.test(rawId))
+        || id === 'prototype' || Object.prototype.hasOwnProperty.call(Object.prototype, id);
+      if (!scoped) legacyOwners.add(id);
+      const key = scoped ? _alloInstanceResponseId(item) : undefined;
+      if (key !== pinned) {
+        try {
+          if (key) Object.defineProperty(item, '_learnerResponseId', { value: key, configurable: true, enumerable: true, writable: true });
+          else delete item._learnerResponseId;
+        } catch (_) {
+          try { item = { ...item, _learnerResponseId: key }; } catch (_) { item = null; }
+        }
+      }
+    }
+    normalized[index] = item;
+  };
+  if (retained) {
+    const added = [];
+    for (let i = 0; i < length; i++) {
+      if (retained.has(normalized[i])) assign(i);
+      else added.push(i);
+    }
+    for (const i of added) assign(i);
+  } else {
+    for (let i = 0; i < length; i++) assign(i);
   }
   return normalized;
+};
+// Some older tools numbered the first assignment 0. The answer store already
+// uses "0" for that key, but several views treat a falsy id as a missing row.
+// Keep numeric and string copies separate before exposing them to those views.
+const normalizeImportedHistory = items => {
+  const rows = normalizeArtifactInstanceIds(items);
+  if (!Array.isArray(rows)) return rows;
+  return rows.map(row => row?.id === 0 ? { ...row, id: '0' } : row);
 };
 const sameArtifactInstance = (left, right) => {
   if (!left || !right) return false;
@@ -14707,13 +14990,96 @@ const removeArtifactInstanceFromList = (items, instanceId, fallbackPublicId) => 
   }
   return next;
 };
+// A recovery snapshot owns its overlays, including intentional clears. Only
+// older snapshots without a map use the flat list on the saved page.
+const _alloCanvasAnnotations = (history, overlays, responses, legacyPage = null, flat = null) => {
+  const hasMap = !!overlays && typeof overlays === 'object' && !Array.isArray(overlays);
+  const byId = hasMap ? _alloMathWorkForHistory(history, overlays) : {};
+  const notes = [];
+  for (const row of history) {
+    const key = getArtifactResponseId(row);
+    if (key == null) continue;
+    if (Object.prototype.hasOwnProperty.call(byId, key) && Array.isArray(byId[key])) {
+      notes.push([key, byId[key]]);
+    } else if (!hasMap && row === legacyPage && Array.isArray(flat) && flat.length) {
+      notes.push([key, flat]);
+    } else if (Array.isArray(responses?.[key]?.annotations)) {
+      notes.push([key, responses[key].annotations.filter(note => note?.author === 'student').slice(0, 60)]);
+    }
+  }
+  return Object.fromEntries(notes);
+};
 if (typeof window !== 'undefined') {
   window.AlloArtifactIdentity = {
     INSTANCE_PROPERTY: ALLO_ARTIFACT_INSTANCE_ID_FIELD,
     getArtifactInstanceId,
     getArtifactPublicId,
+    getArtifactResponseId,
+    responseResource: _alloResponseResource,
+    mathWorkForHistory: _alloMathWorkForHistory,
+    mathResourceKey: _alloMathResourceKey,
+    legacyResponseId: _alloLegacyResponseId,
+    projectResponseHistory(items, responses) {
+      return normalizeArtifactInstanceIds(items, null, true).map(item => _alloResponseResource(item, responses));
+    },
+    // Device-wide records must never travel with a different learner's project.
+    learnerAssessmentRecords(source, nickname) {
+      const name = typeof nickname === 'string' ? nickname.trim() : '';
+      const named = !!name && !['__proto__', 'prototype', 'constructor'].includes(name);
+      const rows = list => Array.isArray(list) ? list.filter(r => r && typeof r === 'object' && !Array.isArray(r)) : [];
+      const own = (store, key) => named && store && Object.prototype.hasOwnProperty.call(store, key)
+        ? rows(store[key]) : [];
+      const agrees = r => (r.student == null || r.student === name) && (r.studentName == null || r.studentName === name);
+      const forName = store => {
+        const entries = own(store, name).filter(agrees);
+        return entries.length ? { [name]: entries } : {};
+      };
+      const surveys = source.surveyResponses;
+      const key = 'student_' + name;
+      const list = surveys == null || Array.isArray(surveys);
+      const answers = (list ? rows(surveys) : own(surveys, key)).filter(r => named && agrees(r)
+        && (!r.type || r.type === 'student') && (r.respondent === name || (!list && r.respondent == null)));
+      const records = {
+        probeHistory: forName(source.probeHistory),
+        interventionLogs: forName(source.interventionLogs),
+        externalCBMScores: forName(source.externalCBMScores),
+        surveyResponses: list ? answers : answers.length ? { [key]: answers } : {},
+        fidelityLog: rows(source.fidelityLog).filter(r => named && name !== 'Unknown' && r.student === name && agrees(r)),
+        sessionCounter: undefined
+      };
+      // Older project files can contain other learners' practice rows. A single
+      // legacy UID may be the file owner's only tag, even on a different device.
+      const ws = source.wordSoundsState;
+      if (ws && Array.isArray(ws.history)) {
+        const id = row => String(row?.learnerId ?? '').trim();
+        const tags = new Set(ws.history.map(id).filter(Boolean));
+        const uid = source.conceptMastery?.nickname === name ? source.conceptMastery.uid : null;
+        const matches = tag => named && (tag === name || (uid && tag === uid));
+        const identified = tags.size > 1 || [...tags].some(tag => matches(tag) || uid ||
+          [source.probeHistory, source.externalCBMScores, source.interventionLogs].some(store =>
+            store && Object.prototype.hasOwnProperty.call(store, tag)));
+        if (identified) {
+          const history = ws.history.filter(row => matches(id(row)));
+          if (history.length !== ws.history.length) {
+            records.wordSoundsState = {
+              history, families: ws.families, audioLibrary: ws.audioLibrary,
+              sessionScore: { correct: 0, total: 0, streak: 0 },
+              badges: [], dailyProgress: {}, confusionPatterns: {}, phonemeMastery: {}
+            };
+            const summary = source.studentProgressSummary;
+            if (summary?.academic) {
+              const academic = { ...summary.academic };
+              for (const field of Object.keys(academic)) if (field.startsWith('wordSounds')) delete academic[field];
+              records.studentProgressSummary = { ...summary, academic };
+            }
+          }
+        }
+      }
+      return records;
+    },
     ensureArtifactInstanceId,
     normalizeArtifactInstanceIds,
+    normalizeImportedHistory,
     sameArtifactInstance,
     findArtifactInstanceIndex,
     removeArtifactInstanceFromList,
@@ -14744,6 +15110,22 @@ const AlloFlowContent = () => {
   // closures. Built once per render; the handler set is created lazily per render.
   const __alloHostDeps = {
     nativeLanguageDefaultsVersion: 1,
+    get importedStudentProjectRef() { return importedStudentProjectRef; },
+    get startLearnerWorkspace() { return startLearnerWorkspace; },
+    get restoreProjectDirections() { return restoreProjectDirections; },
+    get normalizeImportedHistory() { return normalizeImportedHistory; },
+    get directionsProgress() { return directionsProgress; },
+    get setDirectionsProgress() { return setDirectionsProgress; },
+    get studentWorkActorRef() { return studentWorkActorRef; },
+    get hydratedAnnoIdsRef() { return hydratedAnnoIdsRef; },
+    get canvasAnnotations() { return _alloCanvasAnnotations; },
+    get setPersistedLessonDNAState() { return setPersistedLessonDNAState; },
+    get setSourceReplacement() { return setSourceReplacement; },
+    get setSourceCheckText() { return setSourceCheckText; },
+    get setSourceViewOpen() { return setSourceViewOpen; },
+    get setSourceProjectRevision() { return setSourceProjectRevision; },
+    get sourceStampSeenRef() { return sourceStampSeenRef; },
+    get ADVENTURE_INITIAL() { return ADVENTURE_INITIAL; },
     get appLanguage() { return currentUiLanguage; },
     get ORF_SCREENING_PASSAGES() { return window.ORF_SCREENING_PASSAGES; },
     get handleLoadProject() { return handleLoadProjectKeepMap; },
@@ -14834,6 +15216,7 @@ const AlloFlowContent = () => {
     get generateBingoCards() { return generateBingoCards; }, get generateFullPackHTML() { return generateFullPackHTML; }, get generateSessionCode() { return generateSessionCode; }, get generateUUID() { return generateUUID; },
     get generateVisualPlan() { return generateVisualPlan; }, get generatedContent() { return generatedContent; }, get generatedTerms() { return generatedTerms; }, get generationSourceChoiceContextRef() { return generationSourceChoiceContextRef; },
     get getAlloHavenSessionRecognitionTokens() { return getAlloHavenSessionRecognitionTokens; }, get getArtifactInstanceId() { return getArtifactInstanceId; }, get getArtifactPublicId() { return getArtifactPublicId; }, get getBilingualPromptInstruction() { return getBilingualPromptInstruction; },
+    get getArtifactResponseId() { return getArtifactResponseId; },
     get getBuilderExportableHistory() { return getBuilderExportableHistory; }, get getBuilderHistory() { return getBuilderHistory; }, get getBuilderSkippedResources() { return getBuilderSkippedResources; }, get getCanvasRecoveryVaultController() { return getCanvasRecoveryVaultController; },
     get getDefaultTitle() { return getDefaultTitle; }, get getDoc() { return getDoc; }, get getEducatorAccessCodeApi() { return getEducatorAccessCodeApi; }, get getEndSessionSummaryApi() { return getEndSessionSummaryApi; },
     get getExportableHistory() { return getExportableHistory; }, get getFilteredHistory() { return getFilteredHistory; }, get getLiveOrganizerReadiness() { return getLiveOrganizerReadiness; }, get getLiveOrganizerResourceRevision() { return getLiveOrganizerResourceRevision; },
@@ -15046,6 +15429,7 @@ const AlloFlowContent = () => {
     get urlSearchQuery() { return urlSearchQuery; }, get urlToFetch() { return urlToFetch; }, get useEmojis() { return useEmojis; }, get useLowQualityVisuals() { return useLowQualityVisuals; },
     get user() { return user; }, get validateDraftQuality() { return validateDraftQuality; }, get videoTranscriptSourceContext() { return videoTranscriptSourceContext; }, get visualCustomStyle() { return visualCustomStyle; },
     get visualStyle() { return visualStyle; }, get visualSupportsPayloadRef() { return visualSupportsPayloadRef; }, get voiceAudioRegistryRef() { return voiceAudioRegistryRef; }, get voiceCapTimeoutRef() { return voiceCapTimeoutRef; },
+    get voiceCaptureRef() { return voiceCaptureRef; },
     get voiceRecording() { return voiceRecording; }, get voiceSpeed() { return voiceSpeed; }, get voiceStartTimeRef() { return voiceStartTimeRef; }, get voiceTickRef() { return voiceTickRef; },
     get voiceVolume() { return voiceVolume; }, get walkthroughActive() { return walkthroughActive; }, get walkthroughAutoDelayRef() { return walkthroughAutoDelayRef; }, get walkthroughAutoPlay() { return walkthroughAutoPlay; },
     get walkthroughAutoPlayRef() { return walkthroughAutoPlayRef; }, get walkthroughAutoReadRef() { return walkthroughAutoReadRef; }, get walkthroughAutoTimerRef() { return walkthroughAutoTimerRef; }, get walkthroughHistoryRef() { return walkthroughHistoryRef; },
@@ -15090,12 +15474,12 @@ const AlloFlowContent = () => {
       document.body.style.cursor = 'progress';
     } catch (_) {}
   };
-  const _alloAwaitModules = (mods, label, diagnosticId) => {
+  const _alloAwaitModules = (mods, label, diagnosticId, { background = false } = {}) => {
     const settled = m => !!(window.AlloModules && window.AlloModules[m[1]]) || (m[2] && window.__alloModuleRegistry?.[m[0]]?.status === 'failed');
     const missing = mods.filter(m => !settled(m));
     if (!missing.length) return Promise.resolve();
     const waits = window.__alloModuleWaitToasts || (window.__alloModuleWaitToasts = {});
-    const done = () => { delete waits[label]; if (typeof _alloSetModuleWaitIndicator === 'function') _alloSetModuleWaitIndicator(label, false); };
+    const done = () => { if (!background) { delete waits[label]; if (typeof _alloSetModuleWaitIndicator === 'function') _alloSetModuleWaitIndicator(label, false); } };
     const fail = error => {
       done();
       const message = 'Could not finish loading ' + label + '. Nothing was changed. Check the connection, then try again.';
@@ -15104,8 +15488,11 @@ const AlloFlowContent = () => {
     };
     const ensure = window.__alloEnsureLazyModule;
     if (typeof ensure !== 'function') return Promise.reject(new Error('Module loader unavailable')).catch(fail);
-    if (typeof _alloSetModuleWaitIndicator === 'function') _alloSetModuleWaitIndicator(label, true);
-    if (!waits[label]) { waits[label] = true; try { addToast(t('toasts.getting_ready', { name: label }) || ('Getting ' + label + ' ready…'), 'info'); } catch (_) {} }
+    if (!background && typeof _alloSetModuleWaitIndicator === 'function') _alloSetModuleWaitIndicator(label, true);
+    if (!background && !waits[label]) {
+      waits[label] = true;
+      try { addToast(t('toasts.getting_ready', { name: label }) || ('Getting ' + label + ' ready…'), 'info'); } catch (_) {}
+    }
     return Promise.all(missing.map(m => ensure(m[0], () => window.__alloPromoteModule && window.__alloPromoteModule(m[0]), m[1], diagnosticId)
       .catch(error => { if (!m[2]) throw error; }))).then(done, fail);
   };
@@ -15302,7 +15689,8 @@ const AlloFlowContent = () => {
                     ], "idbKeyval")
                 ]);
                 if (cancelled) return false;
-                await _alloAwaitModules([['UtilsPure', 'UtilsPure']], 'saved work storage');
+                // Startup runs automatically. Keep failures visible without a routine progress pop-up.
+                await _alloAwaitModules([['UtilsPure', 'UtilsPure']], 'saved work storage', undefined, { background: true });
                 if (cancelled) return false;
                 setLzLoaded(true);
                 setIsStorageDisabled(false);
@@ -16554,6 +16942,10 @@ const AlloFlowContent = () => {
   const studentWorkHydrationGenerationRef = useRef(0);
   const studentWorkSessionRef = useRef(null);
   const studentWorkLatestRef = useRef(studentResponses);
+  // Project imports update state before any async role change completes.
+  // Their progress belongs to the portable file, not the device-wide caches.
+  const importedStudentProjectRef = useRef(false);
+  const resettingLearnerActivityRef = useRef(false);
   const studentWorkActorRef = useRef('');
   const studentWorkEligibleRef = useRef(false);
   const studentWorkResetRequestedRef = useRef(false);
@@ -16785,15 +17177,28 @@ const AlloFlowContent = () => {
   // amended): a student-facing delete is the same opt-out in another coat, and
   // it had already gone stale — it called setWorkStoryIncluded, which no longer
   // exists. Amendment and deletion run through the district under FERPA.
+  const activeResponseId = getArtifactResponseId(generatedContent);
+  const activeStudentResponses = activeResponseId === generatedContent?.id ? studentResponses
+      : { [generatedContent.id]: studentResponses[activeResponseId] };
+  // Older views call a React setter with a map indexed by the portable id.
+  const setActiveStudentResponses = useCallback(update => {
+      const id = generatedContent?.id;
+      if (id === activeResponseId) return setStudentResponses(update);
+      setStudentResponses(prev => {
+          const before = { [id]: prev[activeResponseId] };
+          const after = typeof update === 'function' ? update(before) : update;
+          if (before === after || before[id] === after?.[id]) return prev;
+          return { ...prev, [activeResponseId]: after[id] };
+      });
+  }, [generatedContent?.id, activeResponseId]);
   const handleStudentInput = (resourceId, questionKey, value) => {
-      _alloNoteStudentText(resourceId, questionKey, value);
-      setStudentResponses(prev => ({
-          ...prev,
-          [resourceId]: {
-              ...(prev[resourceId] || {}),
-              [questionKey]: value
-          }
-      }));
+      const key = resourceId === generatedContent?.id ? activeResponseId : resourceId;
+      const mathWork = generatedContent?.type === 'math' && key === mathSelfGradeContextKey;
+      _alloNoteStudentText(key, questionKey, value);
+      setStudentResponses(prev => {
+          const current = mathWork ? _alloMathWorkForHistory([generatedContent], prev, () => key) : prev;
+          return { ...current, [key]: { ...current[key], [questionKey]: value } };
+      });
   };
   const [mathCheckResults, setMathCheckResults] = useState({});
   const handleCheckMathWork = async (resourceId, problemIdx, question, correctAnswer, steps, studentWork) => {
@@ -17899,7 +18304,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     // lazy-loaded from the Educator Hub card.
     window.__alloLazyUdlWalkthrough = () => { loadModule('UdlWalkthrough', 'https://alloflow-cdn.pages.dev/udl_walkthrough_module.js?v=c08ad35d'); };
     window.__alloLazyWalkthroughCopilot = () => { loadModule('WalkthroughCopilot', 'https://alloflow-cdn.pages.dev/walkthrough_copilot_cdn_module.js?v=0dd148ad'); };
-    window.__alloLazyCommunicationsStudio = () => { loadModule('CommunicationsStudio', 'https://alloflow-cdn.pages.dev/communications_studio_module.js?v=20261207_w86'); };
+    window.__alloLazyCommunicationsStudio = () => { loadModule('CommunicationsStudio', 'https://alloflow-cdn.pages.dev/communications_studio_module.js?v=b3f40db0'); };
     // Disproportionality Analyzer (Aug 3 2026) — admin equity metrics,
     // lazy-loaded from the Educator Hub card.
     window.__alloLazyDisproAnalyzer = () => { loadModule('DisproAnalyzer', 'https://alloflow-cdn.pages.dev/dispro_analyzer_module.js?v=54e94f4c'); };
@@ -18203,7 +18608,7 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
       if (window.AlloModules && window.AlloModules.ExportPreviewView) return true;
       var entry = window.__alloModuleRegistry && window.__alloModuleRegistry.ExportPreviewView;
       if (entry && entry.status === 'failed' && typeof window.__alloRetryModule === 'function') return window.__alloRetryModule('ExportPreviewView');
-      loadModule('ExportPreviewView', 'https://alloflow-cdn.pages.dev/view_export_preview_module.js?v=ff32a888');
+      loadModule('ExportPreviewView', 'https://alloflow-cdn.pages.dev/view_export_preview_module.js?v=7cd88f2a');
       return true;
     };
     window.__alloEnsureExportPreviewView = function() {
@@ -18378,7 +18783,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     loadModule('OnboardingCoach', 'https://alloflow-cdn.pages.dev/onboarding_coach_module.js');
     loadModule('AlloCommands', 'https://alloflow-cdn.pages.dev/allo_commands_module.js?v=625dfe06');
     loadModule('AlloCommandContext', 'https://alloflow-cdn.pages.dev/allo_command_context_module.js?v=9777fcfe');
-    loadModule('HostHandlers', 'https://alloflow-cdn.pages.dev/host_handlers_module.js?v=2eb6a5fe');
+    loadModule('HostHandlers', 'https://alloflow-cdn.pages.dev/host_handlers_module.js?v=9b4da495');
     loadModule('OnboardingHelpers', 'https://alloflow-cdn.pages.dev/onboarding_helpers_module.js');
     loadModule('ViewAdventureModule', 'https://alloflow-cdn.pages.dev/view_adventure_module.js?v=132226c916f80a34d10c3d7a060c2895bdc9b17f');
     loadModule('PhaseNHelpersModule', 'https://alloflow-cdn.pages.dev/phase_n_misc_helpers_module.js?v=132226c916f80a34d10c3d7a060c2895bdc9b17f');
@@ -19479,7 +19884,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [selectedStudentId, setSelectedStudentId] = useState(null);
   const [globalPoints, setGlobalPoints] = useState(0);
   useEffect(() => {
-      if (!lzLoaded || _alloShouldSuppressLearnerDeviceStorage(isTeacherMode, showStudentEntry, null)) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       storageDB.set('allo_global_points', globalPoints);
   }, [globalPoints, lzLoaded, isTeacherMode, showStudentEntry]);
   const [completedActivities, setCompletedActivities] = useState(() => {
@@ -19501,10 +19906,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       return new Map();
   });
   useEffect(() => {
+      if (suppressActivityCache()) return;
       try { safeSetItem('allo_completed_activities', JSON.stringify(Array.from(completedActivities.entries()))); } catch(e) { warnLog('localStorage write failed', e); }
   }, [completedActivities]);
   useEffect(() => {
-      if (!lzLoaded || _alloShouldSuppressLearnerDeviceStorage(isTeacherMode, showStudentEntry, null)) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       storageDB.set('allo_point_history', pointHistory);
   }, [pointHistory, lzLoaded, isTeacherMode, showStudentEntry]);
   const [gameCompletions, setGameCompletions] = useState(() => {
@@ -19795,9 +20201,17 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       }
       return { version: 2, scopes: {} };
   });
-  const phonemeMastery = useMemo(() => phonemeMasteryStore.scopes?.[wordSoundsMasteryScopeKey] || {}, [phonemeMasteryStore, wordSoundsMasteryScopeKey]);
+  // An imported learner can have the same nickname or browser ID as a local
+  // profile. Switching language or starting a new drill must stay in the file.
+  const [fileMasteryStore, setFileMasteryStore] = useState(null);
+  const wordSoundsFileLanguages = useMemo(() =>
+    getWordSoundsFileLanguages(fileMasteryStore, wordSoundsMasteryScopeKey, user?.uid || studentNickname),
+    [fileMasteryStore, wordSoundsMasteryScopeKey, user?.uid, studentNickname]);
+  const activeMasteryStore = fileMasteryStore || phonemeMasteryStore;
+  const phonemeMastery = useMemo(() => activeMasteryStore.scopes?.[wordSoundsMasteryScopeKey] || {}, [activeMasteryStore, wordSoundsMasteryScopeKey]);
+  const updateMasteryStore = fileMasteryStore ? setFileMasteryStore : setPhonemeMasteryStore;
   const setPhonemeMastery = useCallback((nextValue) => {
-      setPhonemeMasteryStore(prevStore => {
+      updateMasteryStore(prevStore => {
           const store = prevStore && prevStore.version === 2
               ? prevStore
               : { version: 2, scopes: {} };
@@ -19812,7 +20226,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               },
           };
       });
-  }, [wordSoundsMasteryScopeKey]);
+  }, [wordSoundsMasteryScopeKey, updateMasteryStore]);
   const [wordSoundsDailyProgress, setWordSoundsDailyProgress] = useState(() => {
       if (typeof window !== 'undefined') {
           try {
@@ -19851,38 +20265,40 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   });
   const sessionStartRef = useRef(Date.now());
   const currentResourceRef = useRef({ type: null, startTime: null });
+  const suppressActivityCache = () => importedStudentProjectRef.current || resettingLearnerActivityRef.current ||
+      _alloShouldSuppressLearnerDeviceStorage(isTeacherMode, showStudentEntry, activeSessionCode);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_game_completions', JSON.stringify(gameCompletions)); } catch(e) { warnLog('localStorage write failed', e); }
       try { safeSetItem('allo_label_challenge_results', JSON.stringify(labelChallengeResults)); } catch(e) { warnLog('localStorage write failed', e); }
       try { safeSetItem('allo_resource_completions_v1', JSON.stringify(resourceCompletions)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [gameCompletions, labelChallengeResults, resourceCompletions, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_escape_completions', JSON.stringify(escapeRoomCompletions)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [escapeRoomCompletions, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_fluency_assessments', JSON.stringify(fluencyAssessments)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [fluencyAssessments, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_flashcard_engagement', JSON.stringify(flashcardEngagement)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [flashcardEngagement, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_time_on_task', JSON.stringify(timeOnTask)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [timeOnTask, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_word_sounds_history', JSON.stringify(wordSoundsHistory)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [wordSoundsHistory, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_word_sounds_badges', JSON.stringify(wordSoundsBadges)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [wordSoundsBadges, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_phoneme_mastery_v2', JSON.stringify(phonemeMasteryStore)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [phonemeMasteryStore, lzLoaded]);
   // Concept mastery is DEVICE-LOCAL by design (FERPA posture): the per-concept
@@ -19897,6 +20313,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       } catch(e) { return { attempts: {} }; }
   });
   useEffect(() => {
+      if (suppressActivityCache()) return;
       try { safeSetItem('allo_concept_mastery', JSON.stringify(conceptMasteryLocal)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [conceptMasteryLocal]);
   // Teacher-side bank of mastery blocks imported from student project files
@@ -19909,13 +20326,16 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       try { safeSetItem('allo_imported_mastery', JSON.stringify(importedConceptMastery)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [importedConceptMastery]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_word_sounds_daily', JSON.stringify(wordSoundsDailyProgress)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [wordSoundsDailyProgress, lzLoaded]);
   useEffect(() => {
-      if (!lzLoaded) return;
+      if (!lzLoaded || suppressActivityCache()) return;
       try { safeSetItem('allo_word_sounds_confusion', JSON.stringify(wordSoundsConfusionPatterns)); } catch(e) { warnLog('localStorage write failed', e); }
   }, [wordSoundsConfusionPatterns, lzLoaded]);
+  // Skip the reset's own writes when leaving a file. The next local edit
+  // may save normally once the activity effects above have finished.
+  useEffect(() => { resettingLearnerActivityRef.current = false; });
   const handleScoreUpdate = useCallback((currentScore, activityName = "General Activity", resourceId = null) => {
       if (currentScore <= 0) return 0;
       let pointsToAward = currentScore;
@@ -20481,13 +20901,18 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const stickersMapRef = React.useRef({});
   const prevResourceIdRef = React.useRef(null);
   const hydratedAnnoIdsRef = React.useRef(new Set());
+  // A new project may reuse both the public and per-copy IDs of an old lesson.
+  const learnerWorkspaceScope = JSON.stringify([studentWorkHydrationGenerationRef.current, studentWorkActorRef.current, studentNickname]);
+  const resourceWorkScope = JSON.stringify([
+    learnerWorkspaceScope, generatedContent?.type, getArtifactInstanceId(generatedContent), activeResponseId
+  ]);
 
   // Sync the map with current stickers for the active resource ID
   React.useEffect(() => {
-      const currentId = generatedContent?.id || 'default';
+      const currentId = activeResponseId ?? 'default';
       if (prevResourceIdRef.current === currentId) {
           stickersMapRef.current[currentId] = stickers;
-          if (!isTeacherMode && currentId && currentId !== 'default') {
+          if (!isTeacherMode && currentId !== 'default') {
               hydratedAnnoIdsRef.current.add(currentId);
               const _m = window.AlloModules && window.AlloModules.AnnotationSuite;
               const persisted = _m && typeof _m.serializeForStudentPersistence === 'function'
@@ -20504,22 +20929,24 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               });
           }
       }
-  }, [stickers, generatedContent?.id, isTeacherMode]);
+  }, [stickers, activeResponseId, isTeacherMode]);
 
   // Load stickers from the map when the active resource changes
   React.useEffect(() => {
-      const currentId = generatedContent?.id || 'default';
+      const currentId = activeResponseId ?? 'default';
       if (prevResourceIdRef.current !== currentId) {
           const fromMap = stickersMapRef.current[currentId];
-          const fromResponses = (!isTeacherMode && currentId && currentId !== 'default' && Array.isArray(studentResponses?.[currentId]?.annotations))
+          const fromResponses = (!isTeacherMode && currentId !== 'default' && Array.isArray(studentResponses?.[currentId]?.annotations))
               ? studentResponses[currentId].annotations
               : null;
-          const saved = (Array.isArray(fromMap) && fromMap.length > 0) ? fromMap : (fromResponses || fromMap || []);
+          // A saved empty overlay list is a deliberate clear, even if a
+          // previous response still contains the note.
+          const saved = Array.isArray(fromMap) ? fromMap : (fromResponses || []);
           stickersMapRef.current[currentId] = saved;
-          if (saved.length > 0) hydratedAnnoIdsRef.current.add(currentId);
+          if (saved.length > 0 || Array.isArray(fromMap)) hydratedAnnoIdsRef.current.add(currentId);
           setStickers(saved);
           prevResourceIdRef.current = currentId;
-      } else if (!isTeacherMode && currentId && currentId !== 'default' && !hydratedAnnoIdsRef.current.has(currentId)) {
+      } else if (!isTeacherMode && currentId !== 'default' && !hydratedAnnoIdsRef.current.has(currentId)) {
           const restored = studentResponses?.[currentId]?.annotations;
           if (Array.isArray(restored) && restored.length > 0) {
               hydratedAnnoIdsRef.current.add(currentId);
@@ -20527,7 +20954,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               setStickers(restored);
           }
       }
-  }, [generatedContent?.id, isTeacherMode, studentResponses]);
+  }, [activeResponseId, isTeacherMode, studentResponses]);
   const [isStickerMode, setIsStickerMode] = useState(false);
   const [stickerType, setStickerType] = useState('star');
   // Phase 3a annotation suite extension: a single string-mode supersedes the
@@ -20581,8 +21008,25 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // which would blow memory if every undo snapshot copied it. Keep a
   // session-scoped registry; snapshots store only the envelope; undo
   // re-attaches audio by id.
-  const voiceAudioRegistryRef = useRef({});
-  React.useEffect(() => {
+  const voiceAudioRegistryRef = useRef(Object.create(null));
+  const annotationUndoScopeRef = useRef(resourceWorkScope);
+  // Inspect the map before the passive persistence effect writes this render's
+  // list. Loading a page (including an empty one) is never an undoable edit.
+  React.useLayoutEffect(() => {
+    if (annotationUndoScopeRef.current !== resourceWorkScope) {
+      annotationUndoScopeRef.current = resourceWorkScope;
+      annotationUndoStackRef.current = [];
+      voiceAudioRegistryRef.current = Object.create(null);
+      isUndoingAnnotationRef.current = false;
+      annotationPrevStickersRef.current = stickers;
+      setAnnotationUndoCount(0);
+      return;
+    }
+    const resource = activeResponseId ?? 'default';
+    if (prevResourceIdRef.current !== resource || stickersMapRef.current[resource] === stickers) {
+      annotationPrevStickersRef.current = stickers;
+      return;
+    }
     if (annotationPrevStickersRef.current === stickers) return;
     if (isUndoingAnnotationRef.current) {
       isUndoingAnnotationRef.current = false;
@@ -20616,7 +21060,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       setAnnotationUndoCount(annotationUndoStackRef.current.length);
     }
     annotationPrevStickersRef.current = stickers;
-  }, [stickers]);
+  }, [stickers, resourceWorkScope, activeResponseId]);
   const handleAnnotationUndo = React.useCallback((...__a) => _alloHostHandlers().handleAnnotationUndo(...__a), [voiceRecording]);
   // (2026-07-02) Ctrl/Cmd+Z no longer binds annotation undo directly — the
   // global TEXT undo/redo system (search "_recordTextChange") owns Ctrl+Z /
@@ -20991,9 +21435,33 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     // below documents; localStorage mirrors the merged value inside the updater,
     // matching that effect's idiom.
     setProbeHistory(prev => {
-      const existing = prev[studentName] || [];
+      const existing = Array.isArray(prev[studentName]) ? prev[studentName] : [];
       const updated = { ...prev, [studentName]: [...existing, result] };
-      try { localStorage.setItem('alloflow_probe_history', JSON.stringify(updated)); } catch {}
+      try {
+        let saved = updated;
+        if (typeof isTeacherMode !== 'undefined' && !isTeacherMode) {
+          // A student project contains just one learner. Keep the rest of the
+          // device's assessment history out of memory and intact on disk.
+          const stored = JSON.parse(localStorage.getItem('alloflow_probe_history') || '{}');
+          if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return updated;
+          // An older copy can be missing newer measurements on this device.
+          // Match occurrences so repeated attempts survive repeated saves.
+          const local = Array.isArray(stored[studentName]) ? stored[studentName] : [];
+          const counts = new Map();
+          for (const row of local) {
+            const key = JSON.stringify(row);
+            counts.set(key, (counts.get(key) || 0) + 1);
+          }
+          const additions = updated[studentName].filter(row => {
+            const key = JSON.stringify(row);
+            if (!counts.get(key)) return true;
+            counts.set(key, counts.get(key) - 1);
+            return false;
+          });
+          saved = { ...stored, [studentName]: [...local, ...additions] };
+        }
+        localStorage.setItem('alloflow_probe_history', JSON.stringify(saved));
+      } catch {}
       return updated;
     });
   };
@@ -21063,10 +21531,29 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     try { return JSON.parse(localStorage.getItem('alloflow_external_cbm') || '{}'); } catch { return {}; }
   });
 
-  const { isRecording: isFluencyRecording, startRecording: startFluencyRecording, stopRecording: stopFluencyRecording } = useAudioRecorder();
-  // Voice-note recorder — second instance of the same hook so the fluency
-  // recorder and the annotation voice-note recorder don't share state.
-  const { isRecording: isVoiceRecording, startRecording: startVoiceRecording, stopRecording: stopVoiceRecording } = useAudioRecorder();
+  const recordingScope = JSON.stringify([resourceWorkScope, activeView]);
+  const fluencyOperationRef = useRef(null);
+  const { isRecording: isFluencyRecording, startRecording: startFluencyRecording, stopRecording: stopFluencyRecording } = useAudioRecorder(
+    isFluencyMode ? recordingScope : null, () => {
+      fluencyOperationRef.current = null;
+      setFluencyStatus(status => status === 'listening' || status === 'processing' ? 'idle' : status);
+    });
+  React.useLayoutEffect(() => {
+    setFluencyStatus('idle');
+    setFluencyResult(null);
+    setFluencyTranscript('');
+    setFluencyFeedback('');
+    setShowFluencyConfetti(false);
+  }, [resourceWorkScope]);
+  const voiceCaptureRef = useRef(null);
+  const { isRecording: isVoiceRecording, startRecording: startVoiceRecording, stopRecording: stopVoiceRecording,
+    cancelRecording: cancelVoiceRecording } = useAudioRecorder(recordingScope, () => {
+      voiceCaptureRef.current = null;
+      clearInterval(voiceTickRef.current);
+      clearTimeout(voiceCapTimeoutRef.current);
+      voiceTickRef.current = voiceCapTimeoutRef.current = null;
+      setVoiceRecording(null);
+    });
   const wordSoundsModalRef = useRef(null);
   const speakWord = React.useCallback((text, lang = 'en-US', speed = 1) => {
   return new Promise((resolve) => {
@@ -21310,7 +21797,31 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [complexityLevel, setComplexityLevel] = useState(5);
   const [interactionMode, setInteractionMode] = useState('read');
   const [clozeCompletedSet, setClozeCompletedSet] = useState(new Set());
-  const [clozeInstanceSet, setClozeInstanceSet] = useState(new Set());
+  // Blank IDs identify positions inside one passage. Two copies of the
+  // same text have identical positions. Read only this copy during render.
+  const [blanksByReading, setBlanksByReading] = useState(() => new Map());
+  const clozeText = generatedContent?.type === 'simplified' ? generatedContent.data : null;
+  const currentBlanks = blanksByReading.get(resourceWorkScope);
+  const clozeInstanceSet = React.useMemo(() =>
+    currentBlanks && currentBlanks.text === clozeText ? currentBlanks.solved : new Set(), [currentBlanks, clozeText]);
+  const setClozeInstanceSet = React.useCallback(update => {
+    setBlanksByReading(previous => {
+      const entry = previous.get(resourceWorkScope);
+      const prior = entry && entry.text === clozeText ? entry.solved : new Set();
+      const solved = typeof update === 'function' ? update(prior) : update;
+      if (solved === prior) return previous;
+      const next = new Map(previous);
+      if (solved?.size) next.set(resourceWorkScope, { text: clozeText, solved });
+      else next.delete(resourceWorkScope);
+      return next;
+    });
+  }, [resourceWorkScope, clozeText]);
+  React.useEffect(() => {
+    setBlanksByReading(previous => previous.size ? new Map() : previous);
+  }, [learnerWorkspaceScope]);
+  React.useEffect(() => {
+    setClozeCompletedSet(previous => previous.size ? new Set() : previous);
+  }, [resourceWorkScope]);
   const [revisionData, setRevisionData] = useState(null);
   const [customReviseInstruction, setCustomReviseInstruction] = useState('');
   const [isCustomReviseOpen, setIsCustomReviseOpen] = useState(false);
@@ -21561,8 +22072,16 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       feedback: null,
       draftCount: 1
   });
-  const [studentWorkInput, setStudentWorkInput] = useState('');
-  const [gradingResult, setGradingResult] = useState(null);
+  const [rubricReview, setRubricReview] = useState(null);
+  const reviewOwner = generatedContent?.type === 'sentence-frames'
+    ? JSON.stringify([getArtifactPublicId(generatedContent), getArtifactInstanceId(generatedContent)]) : null;
+  const currentReview = reviewOwner && rubricReview?.owner === reviewOwner ? rubricReview : null;
+  const studentWorkInput = currentReview?.text || '';
+  const setStudentWorkInput = text => setRubricReview({ owner: reviewOwner, text });
+  const gradingResult = currentReview && currentReview.rubric === generatedContent.data?.rubric
+    && currentReview.policy === generatedContent.data?.conventionsPolicy ? currentReview.result : null;
+  const setGradingResult = result => setRubricReview(prev => prev && prev.owner === reviewOwner && prev.text === studentWorkInput
+    ? { ...prev, result, rubric: generatedContent.data?.rubric, policy: generatedContent.data?.conventionsPolicy } : prev);
   const [isGrading, setIsGrading] = useState(false);
   const ADVENTURE_INITIAL = useMemo(() => ({
     history: [],
@@ -22787,6 +23306,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       const storedLessonMapPref = (() => { try { return localStorage.getItem('alloflow_lesson_map_mode'); } catch (_) { return null; } })();
       const shouldStartInLessonMap = (role === 'teacher' && workspace !== 'full' && storedLessonMapPref !== 'off')
         || ((role === 'parent' || role === 'independent') && storedLessonMapPref !== 'off');
+      // The map already identifies the chosen role. Keep the announcement and history
+      // without covering the first action when someone comes straight from the Launch Pad.
+      const roleFeedback = { announceOnly: shouldStartInLessonMap && options?.fromLaunch === true && !options.resume };
       setIsSpecialistMode(role === 'specialist');
       setGuidedMode(role === 'teacher' && workspace === 'guided' && !shouldStartInLessonMap);
       setLessonMapMode(shouldStartInLessonMap);
@@ -22826,7 +23348,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           setIsIndependentMode(false);
           setIsStudentLinkMode(false);
           if (!options?.resume) setExpandedTools(['source-input', 'adventure', 'glossary', 'simplified']);
-          addToast(t('toasts.mode_parent_enabled'), "success");
+          addToast(t('toasts.mode_parent_enabled'), "success", roleFeedback);
           setIsAdventureStoryMode(true);
           setShowWizard(false);
           if (!options?.resume) {
@@ -22844,14 +23366,14 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           // and a value the learner already set is left alone.
           setGradeLevel(prev => (prev === '5th Grade' ? 'College' : prev));
           setSourceLevel(prev => (prev === '5th Grade' ? 'College' : prev));
-          addToast(t('toasts.mode_independent_enabled'), "success");
+          addToast(t('toasts.mode_independent_enabled'), "success", roleFeedback);
           setIsAdventureStoryMode(false);
       } else {
           setIsTeacherMode(true);
           setIsParentMode(false);
           setIsIndependentMode(false);
           setIsStudentLinkMode(false);
-          if (role !== 'specialist') addToast(t('toasts.mode_teacher_enabled'), "success");
+          if (role !== 'specialist') addToast(t('toasts.mode_teacher_enabled'), "success", roleFeedback);
           setIsAdventureStoryMode(false);
       }
       setHasSelectedRole(true);
@@ -23654,6 +24176,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       : aiSetupAction;
     const duration = baseDuration + readingDuration + (action ? 5000 : 0);
     const nextToast = { id, message: normalizedMessage, type, duration, action };
+    if (options?.announceOnly === true && type === 'success' && !action) nextToast.announceOnly = true;
     setToasts(prev => {
       const next = [...prev, nextToast];
       const removed = next.slice(0, Math.max(0, next.length - 3));
@@ -24047,7 +24570,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const handleSetIsSyntaxGameToTrue = React.useCallback(() => setIsSyntaxGame(true), []);
   const handleSetIsCustomReviseOpenToFalse = React.useCallback(() => setIsCustomReviseOpen(false), []);
   const handleSetIsEscapeTimerRunningToTrue = React.useCallback(() => setIsEscapeTimerRunning(true), []);
-  const handleSetGradingResultToNull = React.useCallback(() => setGradingResult(null), []);
+  const handleSetGradingResultToNull = React.useCallback(() => setRubricReview(prev => prev && { ...prev, result: null }), []);
   const handleSetShowLedgerToFalse = React.useCallback(() => setShowLedger(false), []);
   const handleSetShowLedgerToTrue = React.useCallback(() => setShowLedger(true), []);
   const handleSetIsZenModeToTrue = React.useCallback(() => setIsZenMode(true), []);
@@ -24148,8 +24671,12 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const handleHideBot = React.useCallback(() => {
       setIsBotVisible(false);
       try {
-          const back = document.querySelector('[data-help-key="header_bot_toggle"]') || document.querySelector('[data-compact-help-toggle]');
-          if (back && typeof back.focus === 'function') back.focus();
+          const canFocus = (el) => !!el && typeof el.focus === 'function' && !el.disabled
+              && !el.closest?.('[hidden], [inert], [aria-hidden="true"]')
+              && (typeof el.checkVisibility === 'function' ? el.checkVisibility() : typeof el.getClientRects === 'function' ? el.getClientRects().length > 0 : true);
+          const back = ['[data-help-key="header_bot_toggle"]', '[data-more-section="setup"]', '[data-compact-help-toggle]', '[data-help-key="header_settings_toggle"]']
+              .map((sel) => document.querySelector(sel)).find(canFocus);
+          if (back) back.focus();
       } catch (_) {}
   }, []);
   const handleToggleIsHelpMode = React.useCallback(() => { setIsHelpMode(prev => !prev); dismissHelpOnboarding(); }, []);
@@ -24208,31 +24735,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         const instanceKey = helper.getMathResourceInstanceId(artifact, history);
         if (instanceKey) return String(instanceKey);
       }
-      if (typeof helper?.getMathResourceId === 'function') {
-        const sharedKey = helper.getMathResourceId(artifact);
-        if (sharedKey) return String(sharedKey);
-      }
     } catch (_) {}
-    const data = artifact?.data && typeof artifact.data === 'object' && !Array.isArray(artifact.data)
-      ? artifact.data
-      : {};
-    const seed = data.title || data.problem || artifact?.timestamp || 'math';
-    const supplied = typeof artifact?.id === 'string' || typeof artifact?.id === 'number'
-      ? String(artifact.id).trim()
-      : '';
-    const stableHash = value => {
-      const text = String(value == null ? '' : value);
-      let hash = 2166136261;
-      for (let index = 0; index < text.length; index += 1) {
-        hash ^= text.charCodeAt(index);
-        hash = Math.imul(hash, 16777619);
-      }
-      return (hash >>> 0).toString(36);
-    };
-    if (!supplied) return 'legacy-math-' + stableHash(seed);
-    return Object.prototype.hasOwnProperty.call(Object.prototype, supplied)
-      ? 'math-resource-' + stableHash(String(seed) + '|' + supplied)
-      : supplied;
+    return _alloMathResourceKey(artifact);
   };
   const mathActiveResourceKeyRef = useRef(null);
   const handleMathProblemEdit = (...__a) => _alloHostHandlers().handleMathProblemEdit(...__a);
@@ -25020,7 +25524,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       handleToggleIsMapLocked,
       setConceptMapNodes,
       handleConceptSpacePersist,
-      organizerLearnerWork: isTeacherMode ? null : (studentResponses[generatedContent?.id]?.organizerWork || null),
+      organizerLearnerWork: isTeacherMode ? null : (studentResponses[activeResponseId]?.organizerWork || null),
       t,
       sanitizeTruncatedCitations,
       warnLog,
@@ -25069,15 +25573,12 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       setFlashcardFeedback(null);
       setQuizSelectedOption(null);
   }, [isInteractiveFlashcards, isFlashcardQuizMode, flashcardIndex, generatedContent, flashcardMode, flashcardLang]);
-  useEffect(() => {
-      setClozeCompletedSet(new Set());
-      setClozeInstanceSet(new Set());
-  }, [generatedContent?.id]);
   const [isHistoryLoaded, setIsHistoryLoaded] = useState(false);
   const [history, _setHistory] = useState([]);
   const setHistory = useCallback((nextHistory) => {
       _setHistory(previous => {
           const candidate = typeof nextHistory === 'function' ? nextHistory(previous) : nextHistory;
+          if (typeof nextHistory === 'function' && previous.length) return normalizeArtifactInstanceIds(candidate, previous);
           return normalizeArtifactInstanceIds(candidate);
       });
   }, []);
@@ -25851,6 +26352,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       if (!history) return null;
       return history.slice().reverse().find(h => h && h.type === 'lesson-plan');
   }, [history]);
+  const notebookVisibleEntriesRef = React.useRef(null);
   const notebookEntryCount = React.useMemo(() => {
       if (!history) return 0;
       return history.filter(h => h && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(h.type)).length;
@@ -25858,8 +26360,12 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const handleSelectNotebookEntry = React.useCallback((entry) => {
       if (!entry) return;
       if (!['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(entry.type)) return;
-      // The shelf displays learner projections; reopen the canonical template.
-      const canonical = history.find(item => item && String(item.id) === String(entry.id));
+      // Cards retain the instance. Voice commands carry only the displayed
+      // response key. Never fall back to a sibling with the same portable ID.
+      const instance = getArtifactInstanceId(entry);
+      const canonical = history.find(item => item?.type === entry.type && (instance
+          ? getArtifactInstanceId(item) === instance
+          : String(getArtifactResponseId(item)) === String(entry.id)));
       if (!canonical) return;
       setGeneratedContent(canonical);
       setActiveView(canonical.type);
@@ -26721,6 +27227,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     window.addEventListener('allo-firestore-sync-upgraded', onFirestoreSyncUpgraded);
     return () => window.removeEventListener('allo-firestore-sync-upgraded', onFirestoreSyncUpgraded);
   }, []);
+  // Teacher and student previews share the local workspace. Reloading it on
+  // a view toggle can replace unsaved edits with the previous disk snapshot.
+  const recoveryRole = useMemo(() => (
+    isCanvas || activeSessionCode || _alloHasAnyStudentEntry() || _alloMbBridgeActive() ? isTeacherMode : null
+  ), [activeSessionCode, lzLoaded, isStorageDisabled, isCanvas, isTeacherMode]);
   useEffect(() => {
     if (!lzLoaded) return;
     // Student entry is identified synchronously from the URL/window marker; role state starts as teacher.
@@ -26972,7 +27483,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     };
     loadLocalData();
     return cancelHydration;
-  }, [activeSessionCode, lzLoaded, isStorageDisabled, isCanvas, isTeacherMode]);
+  }, [activeSessionCode, lzLoaded, isStorageDisabled, isCanvas, recoveryRole]);
   const offlineHistoryWriteRef = useRef({ sequence: 0, chain: Promise.resolve() });
   const offlineProfileWriteRef = useRef({ sequence: 0, chain: Promise.resolve() });
   const offlineUnitWriteRef = useRef({ sequence: 0, chain: Promise.resolve() });
@@ -27075,7 +27586,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                 // Preserve explicit reading envelopes across local saves, including failed decodes.
                 const preserveReadingEnvelope = item.type === 'simplified' && item.dataEncoding === 'json-text/v1';
                 const serializedItem = {
-                    id: item.id || Date.now().toString(),
+                    id: item.id === 0 ? 0 : item.id || item._artifactInstanceId || Date.now().toString(),
                     unitId: item.unitId || null,
                     type: item.type || 'unknown',
                     title: item.title || '',
@@ -27083,6 +27594,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                     timestamp: item.timestamp || new Date(),
                     data: preserveReadingEnvelope && typeof parsedData === 'string' ? parsedData : JSON.stringify(parsedData) || "{}",
                 };
+                if (item._artifactInstanceId) serializedItem._artifactInstanceId = item._artifactInstanceId;
+                if (item._learnerResponseId) serializedItem._learnerResponseId = item._learnerResponseId;
                 if (preserveReadingEnvelope || (typeof parsedData === 'string' && (item.type === 'simplified' || item.dataEncoding === 'text/v1'))) serializedItem.dataEncoding = 'json-text/v1';
                 if (item.sourceSnapshot) serializedItem.sourceSnapshot = item.sourceSnapshot;
                 if (item.sourceInstructionalText) serializedItem.sourceInstructionalText = item.sourceInstructionalText;
@@ -27442,6 +27955,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       appId,
       apiKey,
       studentResponses,
+      getDirectionChecklists: rows => _alloDirectionChecklists(rows, fileDirections?.progress),
       studentReflections,
       socraticMessages,
       socraticInput,
@@ -27550,6 +28064,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       interventionLogs,
       isIndependentMode, isParentMode, isTeacherMode,
       phonemeMastery,
+      wordSoundsFileLanguages,
       pointHistory,
       probeHistory,
       saveFileName,
@@ -27656,6 +28171,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       personaConventionsPolicy,
       personaRigorLevel,
       personaChoiceCoachingMode,
+      fluencyOperationRef,
       startFluencyRecording,
       stopFluencyRecording,
   });
@@ -27715,6 +28231,9 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [sourceViewOpen, setSourceViewOpen] = useState(false);
   const [sourceCheckText, setSourceCheckText] = useState(null);
   const [sourceViewFocus, setSourceViewFocus] = useState(0);
+  // The sidebar should watch for new drafts only after a project opens.
+  // Its empty-to-draft effect would otherwise hide the restored resource.
+  const [sourceProjectRevision, setSourceProjectRevision] = useState(0);
   const sourceStampSeenRef = useRef(null);
   useEffect(() => { const api = window.AlloModules?.SidebarPanels?.SourceRecord; if (!isProcessing || !api || sourceStampSeenRef.seedRuns > 0) return; const box = document.activeElement; const typing = !!(box && box.matches && box.matches('textarea[data-allo-textundo="input"]')); setSourceRecord(record => api.autoUse(record, inputText, typing)); }, [isProcessing]);
   useEffect(() => { const api = window.AlloModules?.SidebarPanels?.SourceRecord; if (!api) return; if (!sourceStampSeenRef.current) { sourceStampSeenRef.current = new Set((history || []).map(item => item && item.id)); return; } const next = api.stamp(history, sourceRecord, sourceStampSeenRef.current); if (next === history) return; const stamped = new Map(next.filter((item, i) => item !== history[i]).map(item => [item.id, item.sourceVersion])); setHistory(current => (current || []).map(item => item && stamped.has(item.id) && typeof item.sourceVersion !== 'number' ? { ...item, sourceVersion: stamped.get(item.id) } : item)); }, [history]);
@@ -28242,12 +28761,33 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [directionsDeriving, setDirectionsDeriving] = useState(false);
   // Objectives Phase 1: per-directions progress { [dirId]: { startedAt, xpBaseline, manual: {objId:true}, celebrated } }.
   // Device-local (storageDB) — a formative guide, never a grade; Phase 2 syncs evidence at next join.
-  const [directionsProgress, setDirectionsProgress] = useState({});
+  const [deviceDirectionsProgress, setDeviceDirectionsProgress] = useState({});
+  const [fileDirections, setFileDirections] = useState(null);
+  const directionsProgress = fileDirections?.progress || deviceDirectionsProgress;
+  const directionsOwner = fileDirections?.owner;
+  // An imported project never reads or replaces the device's practice. A
+  // delayed update from a previous file cannot write to the newly opened one.
+  const setDirectionsProgress = useCallback(update => {
+      if (directionsOwner == null) return setDeviceDirectionsProgress(update);
+      setFileDirections(current => {
+          if (current?.owner !== directionsOwner) return current;
+          const next = typeof update === 'function' ? update(current.progress) : update;
+          return next === current.progress ? current : { ...current, progress: next };
+      });
+  }, [directionsOwner]);
   const _directionsProgressLoadedRef = useRef(false);
   // Phase 2: teacher-side homework check-ins (uid|directionsId -> evidence snapshot) and the
   // student-side once-per-resource soft-gate nudge tracker.
   const [mbHwEvidence, setMbHwEvidence] = useState({});
   const _softGateNudgedRef = useRef(new Set());
+  const restoreProjectDirections = (rows, checklists) => {
+      setFileDirections(checklists == null ? null : {
+          owner: workspaceReplacementGenerationRef.current,
+          progress: _alloDirectionChecklists(rows, checklists)
+      });
+      setDirectionsChoiceOrigin(null);
+      _softGateNudgedRef.current.clear();
+  };
   const [showQuestMap, setShowQuestMap] = useState(true); // the directions view's knowledge-web toggle
   // ONE signals object for every _alloEvaluateObjectives call site (2026-07-27).
   // Six callers previously hand-built `{ globalPoints, gameCompletions }`; adding
@@ -28287,7 +28827,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       (async () => {
           try {
               const saved = await storageDB.get('allo_directions_progress_v1');
-              if (!cancelled && saved && typeof saved === 'object') setDirectionsProgress(saved);
+              if (!cancelled && saved && typeof saved === 'object') setDeviceDirectionsProgress(saved);
           } catch (_) {}
           if (!cancelled) _directionsProgressLoadedRef.current = true;
       })();
@@ -28295,31 +28835,30 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   }, []);
   useEffect(() => {
       if (!_directionsProgressLoadedRef.current) return; // never clobber storage with the initial {}
-      try { storageDB.set('allo_directions_progress_v1', directionsProgress); } catch (_) {}
-  }, [directionsProgress]);
+      try { storageDB.set('allo_directions_progress_v1', deviceDirectionsProgress); } catch (_) {}
+  }, [deviceDirectionsProgress]);
   const toggleManualObjective = useCallback((dirId, objId) => {
       if (!dirId || !objId) return;
       setDirectionsProgress(prev => {
           const cur = prev[dirId] || {};
-          const manual = { ...(cur.manual || {}) };
-          manual[objId] = !manual[objId];
+          const manual = { ...cur.manual, [objId]: cur.manual?.[objId] !== true };
           return { ...prev, [dirId]: { ...cur, manual } };
       });
-  }, []);
+  }, [setDirectionsProgress]);
   // Baseline capture on FIRST view of a directions checklist: XP objectives measure a
   // delta from here; game objectives only count completions after here.
   useEffect(() => {
       if (activeView !== 'directions' || !generatedContent || generatedContent.type !== 'directions' || !generatedContent.id) return;
-      const dirId = generatedContent.id;
+      const dirId = activeResponseId;
       setDirectionsProgress(prev => {
           if (prev[dirId] && prev[dirId].startedAt) return prev;
           return { ...prev, [dirId]: { ...(prev[dirId] || {}), startedAt: new Date().toISOString(), xpBaseline: (typeof globalPoints === 'number' ? globalPoints : 0) } };
       });
-  }, [activeView, generatedContent, globalPoints]);
+  }, [activeView, generatedContent, globalPoints, activeResponseId, setDirectionsProgress]);
   // Celebrate ONCE when every objective is done (confetti via the existing bot event).
   useEffect(() => {
       if (activeView !== 'directions' || !generatedContent || generatedContent.type !== 'directions' || !generatedContent.id) return;
-      const dirId = generatedContent.id;
+      const dirId = activeResponseId;
       const _dir = _alloNormalizeDirectionsData(generatedContent.data);
       if (!_dir.objectives.length) return;
       const _evald = _alloEvaluateObjectives(_dir.objectives, _alloObjectiveSignals, directionsProgress[dirId]);
@@ -28551,9 +29090,11 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
               ];
               const seen = new Set();
               for (const it of pool) {
-                  if (!it || it.type !== 'directions' || !it.id || seen.has(it.id)) continue;
-                  seen.add(it.id);
-                  const prog = directionsProgress[it.id];
+                  if (!it || it.type !== 'directions' || !it.id) continue;
+                  const dirId = getArtifactResponseId(it);
+                  if (seen.has(dirId)) continue;
+                  seen.add(dirId);
+                  const prog = directionsProgress[dirId];
                   if (!prog || !prog.startedAt) continue; // never started here — nothing honest to report
                   const norm = _alloNormalizeDirectionsData(it.data);
                   const chosen = norm.choiceBoard && prog.choice ? norm.choiceBoard.choices.find(c => c.resourceRef === prog.choice) : null;
@@ -28566,7 +29107,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                       kind: 'hw-evidence',
                       uid: mbStudent.uid,
                       name: (mbNicknameRef.current || 'Student'),
-                      directionsId: it.id,
+                      directionsId: dirId,
                       title: String(it.title || 'Homework').slice(0, 140),
                       doneCount,
                       total: evald.length,
@@ -28586,7 +29127,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
                   if (!delivered) {
                       await _alloMailboxCallWithRetry(mbStudent.url, { a: 'send', uid: mbStudent.uid, pt: mbStudent.participant, c: mbStudent.code, from: mbStudent.uid, box: 'up', v: payload });
                   }
-                  setDirectionsProgress(prev => ({ ...prev, [it.id]: { ...(prev[it.id] || {}), evidenceSent: { code: mbStudent.code, doneCount, choice: chosen ? chosen.resourceRef : '' } } }));
+                  setDirectionsProgress(prev => ({ ...prev, [dirId]: { ...(prev[dirId] || {}), evidenceSent: { code: mbStudent.code, doneCount, choice: chosen ? chosen.resourceRef : '' } } }));
               }
           } catch (e) { warnLog('Homework evidence report failed (will retry on next change)', e); }
       }, 1500);
@@ -29677,8 +30218,18 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     });
     requestPdfAuditModules();
   };
-  const requestExportPreviewModules = () => {
+  const builderCardRulesLoading = () => !window.AlloModules?.MemoryAid?.exportRules
+    && window.__alloModuleRegistry?.MemoryAidModule?.status === 'pending';
+  const requestExportPreviewModules = (items = history, mode = exportPreviewMode) => {
     try { if (typeof window.__alloLazyExportPreviewView === 'function') window.__alloLazyExportPreviewView(); } catch (_) {}
+    // A fast trip from a lesson to Export can outrun the background module queue.
+    try {
+      window.__alloPromoteModule?.('ExportHandlersModule');
+      if (mode !== 'slides' && exportConfig?.includeMemoryAid !== false && Array.isArray(items) && items.some(item => item?.type === 'memory-aid')) {
+        window.__alloPromoteModule?.('MemoryAidModule');
+        if (!showExportPreview && builderCardRulesLoading()) setWaitingForBuilderCards(true);
+      }
+    } catch (_) {}
   };
   const retryExportPreviewView = () => {
     ['DocPipelineModule', 'ExportPreviewView'].forEach((name) => {
@@ -30887,6 +31438,21 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [exportStylePrompt, setExportStylePrompt] = useState('');
   const [isGeneratingStyle, setIsGeneratingStyle] = useState(false);
   const [showExportPreview, setShowExportPreview] = useState(false);
+  // Keep the existing, cancellable loading screen for a short first-load race.
+  // Never regenerate a live draft when optional Memory Aid rules arrive late.
+  const [waitingForBuilderCards, setWaitingForBuilderCards] = useState(false);
+  React.useEffect(() => {
+    if (!waitingForBuilderCards) return;
+    const resume = () => setWaitingForBuilderCards(false);
+    if (!showExportPreview || !builderCardRulesLoading()) { resume(); return; }
+    const changed = () => { if (!builderCardRulesLoading()) resume(); };
+    window.addEventListener('alloflow:module-registry-changed', changed);
+    const timer = window.setTimeout(resume, 1800); // Fall back to the pipeline's unverified verdicts.
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('alloflow:module-registry-changed', changed);
+    };
+  }, [showExportPreview, waitingForBuilderCards]);
   const [builderWorkspaceMode, setBuilderWorkspaceMode] = useState('author');
   const _builderReviewSessionRef = useRef(null);
   // What the Document Builder renders: 'history' (generated content — the
@@ -31096,7 +31662,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // Mutations identify the artifact, never whichever view happens to be open
   // when an asynchronous operation finishes. Updaters must be pure.
   const _resourceMutationStateRef = useRef({});
-  _resourceMutationStateRef.current = { history, generatedContent, inputText, isTeacherMode };
+  _resourceMutationStateRef.current = { history, generatedContent, inputText, isTeacherMode, gradingSession, studentWorkInput };
   const onUpdateResource = useCallback((resourceId, updater, options = {}) => {
     if (resourceId == null || typeof updater !== 'function') return false;
     const id = String(resourceId);
@@ -31144,8 +31710,8 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     onUpdateResource(resourceId, previous => {
       const nextValue = typeof value === 'function' ? value(previous.data ? previous.data[key] : undefined) : value;
       return { ...previous, data: { ...(previous.data || {}), [key]: nextValue } };
-    });
-  }, [generatedContent && generatedContent.id, generatedContent && generatedContent.type, onUpdateResource]);
+    }, { instanceId: generatedContent._artifactInstanceId || '' });
+  }, [generatedContent?.id, generatedContent?.type, generatedContent?._artifactInstanceId, onUpdateResource]);
   const [fillInTheBlank, setFillInTheBlank] = useState(false);
   const [creativeMode, setCreativeMode] = useState(false);
   const [noText, setNoText] = useState(true);
@@ -34840,6 +35406,7 @@ const parseTaggedContent = (text) => {
       _softGateNudgedRef,
       debugLog,
       directionsProgress,
+      getArtifactResponseId,
       history,
       hydrateWordSoundsFromSync,
       isTeacherMode,
@@ -36692,6 +37259,10 @@ const parseTaggedContent = (text) => {
       integrityCoverage: cur.integrityCoverage,
       integrityWarning: cur.integrityWarning,
       fidelityNotes: cur.fidelityNotes || [],
+      // The measured PDF data stays in memory. After reopening, an edit
+      // requires a fresh comparison rather than trusting a different run.
+      sourceRelationScope: cur.sourceRelationScope ? { version: 1 } : null,
+      sourceCountBaseline: cur.sourceCountBaseline || null,
       fidelityLimited: cur.fidelityLimited || false,
       sourceText: cur.sourceText,
       finalText: cur.finalText,
@@ -37685,7 +38256,8 @@ const parseTaggedContent = (text) => {
     setShowExportPreview(v);
   };
   const NON_EXPORTABLE_TYPES = new Set(['adventure', 'persona', 'persona-reflection', 'persona-summary', 'storyforge-config', 'storyforge-submission', 'poettree-config', 'poettree-submission', 'litlab-config', 'litlab-submission', 'lingua-config', 'lingua-submission', 'math-fluency-probe', 'math-fluency-maze', 'explore-challenge', 'stem-assessment', 'video-ref', 'video-transcript', 'readingBook', 'readingSet', 'manipulative-resource', 'aac-board', 'socratic-checkin']);
-  const getExportableHistory = (items = history) => (Array.isArray(items) ? items : []).filter(item => item && !NON_EXPORTABLE_TYPES.has(item.type)).map(item => {
+  const getExportableHistory = (items = history) => (Array.isArray(items) ? items : []).filter(item => item && !NON_EXPORTABLE_TYPES.has(item.type)).map(original => {
+    const item = _alloResponseResource(original, studentResponses);
     const studio = window.AlloModules && window.AlloModules.StudioResponse;
     if (!isTeacherMode && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type)) {
       return studio?.supports(item.type) ? (studio.projectForExport || studio.project)(item, studentResponses[item.id]?.studio) : null;
@@ -37741,12 +38313,14 @@ const parseTaggedContent = (text) => {
     const selectedDraft = draft?.source === 'history' && draft.historySignature === _getBuilderHistorySignature()
       && JSON.stringify(draft.resourceIds) === JSON.stringify(guidedPackageIds) ? draft.html : '';
     const fingerprint = _guidedModeConfig.guidedLinkFingerprint;
-    const readingState = items.map(item => [item.id, studentResponses?.[item.id],
-      item.id === generatedContent?.id ? stickers : stickersMapRef.current?.[item.id]]);
+    const readingState = items.map(item => {
+      const key = getArtifactResponseId(item);
+      return [key, studentResponses?.[key], key === activeResponseId ? stickers : stickersMapRef.current?.[key]];
+    });
     return fingerprint(JSON.stringify([guidedLessonScope, guidedPackageIds, _getBuilderHistorySignature(items), sourceTopic, readingState,
       exportConfig, exportTheme, customExportCSS, selectedFont, fingerprint(selectedDraft || '')]));
   }, [guidedMode, guidedLessonScope, guidedPackageIds, history, sourceTopic, exportConfig, exportTheme, customExportCSS, selectedFont,
-      _guidedModeConfig, showExportPreview, isTeacherMode, studentResponses, generatedContent?.id, stickers]);
+      _guidedModeConfig, showExportPreview, isTeacherMode, studentResponses, activeResponseId, stickers]);
   const _guidedDeliveryAdvanceRef = useRef('');
   useEffect(() => {
     if (!guidedMode || !guidedAutoAdvance || guidedStepError || guidedActiveSteps[guidedStep]?.id !== 'package-deliver') return;
@@ -37998,12 +38572,82 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       };
   }, []);
 
+  // A student file can be followed by an older lesson, a bare history array
+  // or a recovered workspace. Reset at the successful switch, before applying
+  // any sections the incoming file actually supplies.
+  const startLearnerWorkspace = (studentFile, nickname, sounds) => {
+      if (!studentFile && !importedStudentProjectRef.current) return false;
+      importedStudentProjectRef.current = studentFile;
+      resettingLearnerActivityRef.current = true;
+      setStudentProgressLog([]);
+      setStudentNickname('');
+      setStudentProjectSettings(previous => ({ ...previous, nickname: '' }));
+      setGameCompletions({});
+      setResourceCompletions({});
+      setLabelChallengeResults([]);
+      setEscapeRoomCompletions([]);
+      setSocraticMessages([]);
+      setConceptMasteryLocal({ attempts: {} });
+      setFluencyAssessments([]);
+      setFlashcardEngagement({});
+      setTimeOnTask({ totalSessionMinutes: 0, byResourceType: {}, byResource: {} });
+      setGlobalPoints(0);
+      setPointHistory([]);
+      setCompletedActivities(new Map());
+      setPasteEvents([]);
+      setAiSafetyFlags([]);
+      setFocusData({ focusedMs: 0, unfocusedMs: 0, currentStreak: 0, longestStreak: 0, lastVisibleTime: Date.now(), engagedMinutes: 0, idleMinutes: 0 });
+      setAdventureState(ADVENTURE_INITIAL);
+      setHasSavedAdventure(false);
+      setProbeHistory({});
+      setInterventionLogs({});
+      setExternalCBMScores({});
+      setSurveyResponses([]);
+      setFidelityLog([]);
+      setSessionCounter(0);
+      setWordSoundsHistory([]);
+      setWordSoundsBadges([]);
+      setWordSoundsDailyProgress({ date: new Date().toDateString(), completed: 0, goalMet: false });
+      setWordSoundsConfusionPatterns({});
+      pendingWordSoundsSessionConfigRef.current = null;
+      wsDispatch({ type: 'WS_RESET' });
+      const last = Array.isArray(sounds?.history) ? sounds.history[sounds.history.length - 1] : null;
+      const lang = isWordSoundsLanguageKey(sounds?.masteryLanguage) ? sounds.masteryLanguage
+          : typeof last?.language === 'string' && last.language.trim() ? last.language : 'en';
+      const learner = studentFile ? user?.uid || nickname : null;
+      const key = getWordSoundsMasteryScopeKey(learner, lang);
+      const saved = sounds?.phonemeMastery;
+      const mastery = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+      const scopes = { [key]: mastery };
+      const other = sounds?.otherLanguageMastery;
+      if (studentFile && other && typeof other === 'object' && !Array.isArray(other)) {
+          for (const [language, map] of Object.entries(other)) {
+              if (!isWordSoundsLanguageKey(language) || !map || typeof map !== 'object' || Array.isArray(map)) continue;
+              const otherKey = getWordSoundsMasteryScopeKey(learner, language);
+              if (otherKey !== key) scopes[otherKey] = map;
+          }
+      }
+      wsDispatch({ type: 'WS_SET', field: 'wordSoundsLanguage', value: lang });
+      wsDispatch({ type: 'WS_SET', field: 'wordSoundsMasteryScopeKey', value: key });
+      setFileMasteryStore(studentFile ? { version: 2, scopes } : null);
+      if (!studentFile && saved) {
+          setPhonemeMasteryStore(prev => ({ ...prev, scopes: { ...prev.scopes, [key]: mastery } }));
+      }
+      return true;
+  };
+
   const clearCanvasWorkspaceState = (options = {}) => {
       setPendingQrAssignmentResource(null);
       cancelActiveProjectLoad();
       cancelActiveFileIntakeOperations('canvas-workspace-clear');
       invalidateLocalDataHydration({ preserveStudentEntryLoad: options.preserveStudentEntryLoad === true });
       resetAllMathRuntimeState();
+      const leavingLearnerFile = startLearnerWorkspace(false);
+      restoreProjectDirections([], null);
+      if (!options.preserveStudentEntryLoad) setStudentNickname('');
+      stickersMapRef.current = {};
+      prevResourceIdRef.current = null;
+      hydratedAnnoIdsRef.current.clear();
       if (options.archivePlan === false) {
           try { wipeSharedStudentArtifacts(); } catch (_) {}
       }
@@ -38034,7 +38678,10 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       setBlueprintExecutionResult(null);
       setFullPackRun(null); // the pack's status board belongs to this workspace too; null drops its saved envelope
 
-      resetCanvasWorkspaceSettings();
+      // An early reset still needs to retire this learner's session if the
+      // optional settings handler has not loaded yet.
+      if (leavingLearnerFile && !_alloHostHandlersOptional()) _alloApplyCanvasSelAuthoringState(null, true);
+      else resetCanvasWorkspaceSettings({ learnerSession: leavingLearnerFile });
       setStudentResponses({});
       setStudentProgressLog([]);
       setStickers([]);
@@ -38045,13 +38692,14 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       setWordSoundsHistory([]);
       wsDispatch({ type: 'WS_RESET' });
       setWordSoundsBadges([]);
-      setPhonemeMastery({});
+      if (!leavingLearnerFile) setPhonemeMastery({});
       setWordSoundsDailyProgress({ date: new Date().toDateString(), completed: 0, goalMet: false });
       setWordSoundsConfusionPatterns({});
   };
 
   const hasMeaningfulWordSoundsWorkspace = () =>
-      [wordSoundsHistory, wordSoundsFamilies, wordSoundsAudioLibrary, wordSoundsBadges, phonemeMastery, wordSoundsConfusionPatterns]
+      [wordSoundsHistory, wordSoundsFamilies, wordSoundsAudioLibrary, wordSoundsBadges, phonemeMastery,
+          wordSoundsFileLanguages.otherLanguageMastery, wordSoundsConfusionPatterns]
           .some(value => value && typeof value === 'object' && Object.keys(value).length > 0)
       || Number(wordSoundsDailyProgress?.completed) > 0
       || wordSoundsDailyProgress?.goalMet === true
@@ -38060,6 +38708,13 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   const buildCanvasWorkspaceSnapshot = async (workspaceId = canvasRecoveryCurrentIdRef.current) => {
 
       const existing = canvasRecoveryStoreRef.current.snapshots.find(item => item.id === workspaceId);
+      // Capture this page before an async builder export can yield to another
+      // project. A transition can still have the old page's stickers in state.
+      const stickersByResource = _alloCanvasAnnotations(history, stickersMapRef.current, studentResponses);
+      if (activeResponseId != null && prevResourceIdRef.current === activeResponseId && Array.isArray(stickers)) {
+          stickersByResource[activeResponseId] = stickers;
+      }
+      const importedStudent = importedStudentProjectRef.current;
       let builderDraft = null;
       try {
           if (typeof window !== 'undefined' && window.__alloBuilderEditedPack) builderDraft = await _getBuilderDraftForProject();
@@ -38081,7 +38736,8 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               units,
               profiles,
               selectedProfileId,
-              activeResourceId: generatedContent?.id || null,
+              activeResourceId: generatedContent?.id ?? null,
+              activeResourceInstanceId: getArtifactInstanceId(generatedContent) || null,
               activeView,
               selAuthoringState: _alloCaptureCanvasSelAuthoringState(),
               activeUnitId,
@@ -38136,7 +38792,9 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                   studentProjectSettings: _alloNormalizeStudentProjectSettings(studentProjectSettings),
                   responses: studentResponses,
                   progressLog: studentProgressLog,
-                  stickers: Array.isArray(stickers) ? stickers : []
+                  stickersByResource,
+                  stickers: activeResponseId == null ? [] : (stickersByResource[activeResponseId] || []),
+                  ...(importedStudent ? { importedStudent: true, directionChecklists: _alloDirectionChecklists(history, fileDirections?.progress) } : {})
               },
               wordSoundsState: {
                   history: wordSoundsHistory,
@@ -38144,6 +38802,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                   audioLibrary: wordSoundsAudioLibrary,
                   badges: wordSoundsBadges,
                   phonemeMastery,
+                  ...wordSoundsFileLanguages,
                   dailyProgress: wordSoundsDailyProgress,
                   confusionPatterns: wordSoundsConfusionPatterns,
                   sessionScore: wordSoundsScore
@@ -38508,7 +39167,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       };
   }, [
       isCanvas, canvasRecoveryDecisionMade, isHistoryLoaded, isStorageDisabled, activeSessionCode, isTeacherMode,
-      history, units, profiles, selectedProfileId, generatedContent?.id, activeView, activeUnitId, activeSidebarTab,
+      history, units, profiles, selectedProfileId, generatedContent?.id, resourceWorkScope, fileDirections, activeView, activeUnitId, activeSidebarTab,
       inputText, sourceTopic, sourceRecord, persistedLessonDNA, gradeLevel, differentiationRange, textFormat,
       leveledTextLength, studentInterests, leveledTextCustomInstructions, glossaryCustomInstructions,
       adventureCustomInstructions, personaCustomInstructions, personaRigorLevel, personaConventionsPolicy, personaChoiceCoachingMode, useEmojis, keepCitations, includeCharts,
@@ -38517,7 +39176,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       selectedOwnSourceIds, documentsOnly, useOwnSources, includeSourceCitations,
       fullPackTargetGroup, studentProjectSettings, guidedMode, guidedStep, guidedSelectedIds, guidedCompletedIds, guidedSkippedIds, guidedCreatedHistoryIds, guidedDeliveryEvidence, guidedPlanBrief, studentResponses,
       studentProgressLog, stickers, wordSoundsHistory, wordSoundsFamilies, wordSoundsAudioLibrary,
-      wordSoundsBadges, phonemeMastery, wordSoundsDailyProgress, wordSoundsConfusionPatterns,
+      wordSoundsBadges, phonemeMastery, wordSoundsFileLanguages, wordSoundsDailyProgress, wordSoundsConfusionPatterns,
       wordSoundsScore, canvasRecoveryRevision, canvasRecoveryVaultState.enabled, canvasRecoveryVaultState.locked
   ]);  const getSkippedResources = (items = history) => {
     const skipped = items.filter(item => item && NON_EXPORTABLE_TYPES.has(item.type));
@@ -38585,9 +39244,9 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
           ...(_mailboxSubmitTarget ? { mailboxSubmitTarget: _mailboxSubmitTarget } : {}) }
       : { ...exportConfig, ...(stableClassId ? { classId: stableClassId } : {}), assignmentId: offlineAssignmentId };
     // Teacher annotations ride the export: the page renders them and lets students add their own.
-    const activeResourceId = (generatedContent && generatedContent.id) || 'default';
+    const activeResourceId = activeResponseId ?? 'default';
     const annotationsByResource = { ...(stickersMapRef.current || {}) };
-    if (activeResourceId) annotationsByResource[activeResourceId] = Array.isArray(stickers) ? stickers : [];
+    annotationsByResource[activeResourceId] = Array.isArray(stickers) ? stickers : [];
     const cfgWithSubmissionKey = { ...cfgBase, annotations: [], annotationsByResource };
     return generateFullPackHTML(exportableResources, sourceTopic, isWorksheet, studentResponses, cfgWithSubmissionKey);
   };
@@ -38698,6 +39357,11 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     cancelActiveFileIntakeOperations('workspace-clear');
     invalidateLocalDataHydration();
     resetAllMathRuntimeState();
+    restoreProjectDirections([], fileDirections ? {} : null);
+    stickersMapRef.current = {};
+    prevResourceIdRef.current = null;
+    hydratedAnnoIdsRef.current.clear();
+    setStickers([]);
     setHistory([]);
     setGeneratedContent(null);
     setActiveView('input');
@@ -38707,26 +39371,92 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   // Lesson Map unit filter: clear only the listed resources; the caller offers the returned undo.
   const handleClearHistoryItems = (items) => {
     const list = Array.isArray(history) ? history : [];
-    const wanted = new Set((Array.isArray(items) ? items : []).filter(Boolean));
-    let hit = (item) => wanted.has(item);
-    if (!list.some(hit)) {
-      const ids = new Set(Array.from(wanted, w => w.id).filter(id => id != null));
-      hit = (item) => !!item && ids.has(item.id);
+    if (!Array.isArray(items) || !items.length) return { removed: 0 };
+    // A copied selection can refer to a single instance. An old id-only
+    // selection is safe only if exactly one row has that public id.
+    const members = new Set(list), byInstance = new Map(), unique = new Map();
+    for (const item of list) {
+      const instance = getArtifactInstanceId(item), id = getArtifactPublicId(item);
+      if (instance) byInstance.set(instance, item);
+      if (id) unique.set(id, unique.has(id) ? null : item);
     }
-    const removed = list.map((item, index) => ({ item, index })).filter(e => hit(e.item));
+    const resolve = item => {
+      if (members.has(item)) return item;
+      const instance = getArtifactInstanceId(item);
+      return instance ? byInstance.get(instance) : unique.get(getArtifactPublicId(item));
+    };
+    const gone = new Set(items.map(resolve).filter(Boolean));
+    const removed = list.map((item, index) => ({ item, index })).filter(e => gone.has(e.item));
     if (!removed.length) return { removed: 0 };
-    const gone = new Set(removed.map(e => e.item));
-    if (generatedContent && removed.some(e => e.item.id === generatedContent.id)) {
+    const active = resolve(generatedContent);
+    const generation = workspaceReplacementGenerationRef.current, actor = studentWorkActorRef.current;
+    const sameWorkspace = () => generation === workspaceReplacementGenerationRef.current && actor === studentWorkActorRef.current;
+
+    // Do not leave answers or marks for a subsequent import to claim. Keep
+    // only this unit's entries for Undo, migrating older worksheet keys first.
+    const rows = removed.map(e => e.item);
+    const keys = new Set(rows.map(getArtifactResponseId));
+    const save = (values, ids) => new Map([...ids].filter(key => Object.prototype.hasOwnProperty.call(values, key))
+      .map(key => [key, values[key]]));
+    const answers = save(_alloMathWorkForHistory(rows, studentResponses), keys);
+    const marks = save(_alloMathWorkForHistory(rows, stickersMapRef.current), keys);
+    const checklists = save(directionsProgress, rows.filter(row => row.type === 'directions').map(getArtifactResponseId));
+    for (const row of rows) {
+      if (row.type !== 'math') continue;
+      const legacy = _alloLegacyResponseId(row);
+      if (legacy != null) keys.add(legacy);
+      clearMathResourceState(getArtifactResponseId(row), row === active, getMathStoredProblemKeys(row));
+    }
+    const drop = (values, ids = keys) => {
+      const next = { ...values };
+      for (const key of ids) delete next[key];
+      return next;
+    };
+    setStudentResponses(drop);
+    if (checklists.size) setDirectionsProgress(prev => drop(prev, checklists.keys()));
+    stickersMapRef.current = drop(stickersMapRef.current);
+    for (const key of keys) hydratedAnnoIdsRef.current.delete(key);
+    if (rows.some(item => item.type === 'sentence-frames')) {
+      setGradingSession(prev => gone.has(resolve({ id: prev?.resourceId, _artifactInstanceId: prev?.instanceId }))
+        ? { isOpen: false, status: 'writing', draftText: '', previousDraft: '', feedback: null, draftCount: 1 } : prev);
+    }
+    if (gone.has(active)) {
       setGeneratedContent(null);
       setActiveView('input');
     }
     setHistory(prev => Array.isArray(prev) ? prev.filter(item => !gone.has(item)) : prev);
-    return { removed: removed.length, undo: () => setHistory(prev => {
-      if (!Array.isArray(prev)) return prev;
-      const next = [...prev];
-      removed.forEach(e => { if (!next.includes(e.item)) next.splice(Math.min(e.index, next.length), 0, e.item); });
-      return next;
-    }) };
+    return { removed: removed.length, undo: () => {
+      if (!sameWorkspace()) return;
+      const current = _resourceMutationStateRef.current.history;
+      const identity = item => getArtifactInstanceId(item) || item;
+      const present = new Set(current.map(identity));
+      const missing = removed.filter(e => !present.has(identity(e.item)));
+      if (!missing.length) return;
+      let restored = missing.map(e => e.item);
+      if (answers.size || marks.size || checklists.size) {
+        // Existing imports own their keys. Resolve the incoming rows first,
+        // so a restored answer follows its row even if its key has changed.
+        restored = normalizeArtifactInstanceIds([...current, ...restored.map(item => ({ ...item }))], current).slice(current.length);
+        const restore = (values, saved) => {
+          const next = { ...values };
+          restored.forEach((row, index) => {
+            const from = getArtifactResponseId(missing[index].item), to = getArtifactResponseId(row);
+            if (saved.has(from) && !Object.prototype.hasOwnProperty.call(next, to)) next[to] = saved.get(from);
+          });
+          return next;
+        };
+        if (answers.size) setStudentResponses(prev => restore(prev, answers));
+        if (marks.size) stickersMapRef.current = restore(stickersMapRef.current, marks);
+        if (checklists.size) setDirectionsProgress(prev => restore(prev, checklists));
+      }
+      setHistory(prev => {
+        const next = [...prev], seen = new Set(next.map(identity));
+        restored.forEach((item, i) => {
+          if (!seen.has(identity(item))) next.splice(Math.min(missing[i].index, next.length), 0, item);
+        });
+        return next;
+      });
+    } };
   };
   // The History panel's Clear empties the whole workspace with no undo, so it asks first (AlloBot's command confirms itself).
   const handleClearHistoryWithConfirm = () => setConfirmDialog({ message: t('history.clear_confirm') || 'Clear every resource from this workspace? This cannot be undone.', confirmText: t('history.clear') || 'Clear History', tone: 'danger', onConfirm: handleClearHistory });
@@ -38734,7 +39464,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   const calculateStudentStats = (...__a) => _alloHostHandlers().calculateStudentStats(...__a);
   const isScaffoldComplete = React.useMemo(() => {
       if (!generatedContent || generatedContent.type !== 'sentence-frames' || !generatedContent?.data) return false;
-      const responses = studentResponses[generatedContent.id] || {};
+      const responses = studentResponses[activeResponseId] || {};
       const frames = window.AlloModules && window.AlloModules.SentenceFramesView;
       const isNonEffortVal = (v) => {
           const s = String(v == null ? '' : v).trim();
@@ -38765,7 +39495,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
               return val.length > 0 && !isNonEffortVal(val);
           });
       }
-  }, [generatedContent, studentResponses]);
+  }, [generatedContent, activeResponseId, studentResponses]);
   const downloadSubmissionBackup = (...__a) => _alloHostHandlers().downloadSubmissionBackup(...__a);
   const handleSubmitAssignment = async (...__a) => _alloHostHandlers().handleSubmitAssignment(...__a);
   const projectSaveRequestRef = useRef(0);
@@ -39148,6 +39878,12 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   const handleOpenHistoryResource = async (item, options = {}) => {
       const context = historyOpenContextRef.current;
       if (!context) return false;
+      // During startup a saved row may still contain its serialized payload.
+      // Plain readings are ready immediately, including literal JSON prose.
+      const needsDecoder = row => (typeof row?.gameData === 'string' && !!row.gameData.trim()) || (
+          typeof row?.data === 'string' && row.dataEncoding !== 'text/v1'
+          && (row.dataEncoding === 'json-text/v1' || /^\s*[\[{"]/.test(row.data))
+      );
       const request = ++historyOpenRequestRef.current;
       const workspaceVersion = historyOpenWorkspaceVersionRef.current;
       if (options?.preservePendingAssignment !== true) pendingQrAssignmentOpenGenerationRef.current += 1;
@@ -39162,9 +39898,19 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       const finishOpen = (afterDraftConfirmation = false) => {
           if (!isCurrent()) return false;
           const current = historyOpenContextRef.current;
-          if (!afterDraftConfirmation && context !== current) return false;
-          const sameResource = (left, right) => left === right || !!left && !!right && !!left.id && left.id === right.id && left.type === right.type && left._artifactInstanceId === right._artifactInstanceId;
+          const sameResource = (left, right) => left === right || !!left && !!right && left.id != null && left.id === right.id && left.type === right.type && left._artifactInstanceId === right._artifactInstanceId;
           let target = item;
+          if (!afterDraftConfirmation && context !== current) {
+              // Only follow the exact startup replacement. Edits, deletions and
+              // navigation still cancel a pending open, even with duplicate ids.
+              const upgrade = bootHistoryHydrationRef.current;
+              if (!upgrade || context.values[1] !== upgrade.previous || current.values[1] !== upgrade.current
+                  || !context.values.every((value, index) => index === 1 || value === current.values[index])) return false;
+              const index = upgrade.previous.indexOf(item);
+              if (index < 0) return false;
+              target = upgrade.current[index];
+              if (!sameResource(item, target)) return false;
+          }
           if (afterDraftConfirmation) {
               const previousReading = context.values[2], currentReading = current.values[2];
               if (!sameResource(previousReading, currentReading) || previousReading?.data !== currentReading?.data) return false;
@@ -39183,6 +39929,11 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
                       return resume ? resume() : false;
                   });
               }
+              if (needsDecoder(target)) {
+                  const decoded = window.hydrateHistory([target])[0];
+                  if (!decoded) throw new Error('Could not decode saved resource');
+                  target = decoded;
+              }
               return current.restore(target, options);
           } catch (error) {
               return reportFailure(error);
@@ -39190,7 +39941,8 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       };
       setPendingHistoryResource(item);
       try {
-          await _alloAwaitModules(savedResourceOpenModules, 'saved resource');
+          const required = needsDecoder(item) ? [...savedResourceOpenModules, ['FirestoreSync', 'FirestoreSync']] : savedResourceOpenModules;
+          await _alloAwaitModules(required, 'saved resource');
           return finishOpen();
       } catch (error) {
           if (context !== historyOpenContextRef.current) return false;
@@ -39872,31 +40624,32 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   // surface the challenge's own label. Every other case ignores it, so callers
   // that have nothing but a type string stay correct.
   const getDefaultTitle = (type, resource) => {
+      // Blank resources can be created offline before the UI catalog has loaded.
       switch(type) {
-          case 'glossary': return t('glossary.title');
-          case 'simplified': return t('simplified.title');
-          case 'outline': return t('outline.title');
-          case 'image': return t('visuals.title');
+          case 'glossary': return t('glossary.title') || 'Glossary';
+          case 'simplified': return t('simplified.title') || 'Text Adaptation & Engagement';
+          case 'outline': return t('outline.title') || 'Visual Organizer';
+          case 'image': return t('visuals.title') || 'Lesson Images';
           case 'video-transcript': return t('common.video_transcript') || 'Video Transcript';
           case 'video-ref': return t('video_ref.default_title') || 'Video';
-          case 'quiz': return t('quiz.title');
-          case 'analysis': return t('analysis.title');
-          case 'udl-advice': return t('sidebar.ai_guide');
-          case 'faq': return t('faq.title');
+          case 'quiz': return t('quiz.title') || 'Assess';
+          case 'analysis': return t('analysis.title') || 'Analyzed source material';
+          case 'udl-advice': return t('sidebar.ai_guide') || 'AI Guide & Assistant';
+          case 'faq': return t('faq.title') || 'FAQ Generator';
           case 'directions': return t('directions.title') || 'Lesson Directions';
-          case 'brainstorm': return t('brainstorm.title');
-          case 'sentence-frames': return t('scaffolds.title');
-          case 'adventure': return t('adventure.title');
+          case 'brainstorm': return t('brainstorm.title') || 'Activities';
+          case 'sentence-frames': return t('scaffolds.title') || 'Writing Supports';
+          case 'adventure': return t('adventure.title') || 'Adventure Mode';
            case 'stem-assessment': return t('output.title_stem_assessment') || 'STEM Assessment';
           case 'explore-challenge': return `🎯 ${(resource && resource.label) || (t('output.title_explore_challenge') || 'Explore Challenge')}`;
-          case 'alignment-report': return t('alignment.title');
-          case 'timeline': return t('timeline.title');
-          case 'concept-sort': return t('concept_sort.title');
-          case 'math': return t('math.title');
+          case 'alignment-report': return t('alignment.title') || 'Lesson Audit';
+          case 'timeline': return t('timeline.title') || 'Sequence Builder';
+          case 'concept-sort': return t('concept_sort.title') || 'Concept Sort';
+          case 'math': return t('math.title') || 'STEAM Lab';
           case 'math-fluency-maze': return t('output.title_fluency_maze') || '🏰 Fluency Maze';
-          case 'lesson-plan': return t('lesson_plan.title');
-          case 'gemini-bridge': return t('sidebar.tool_bridge');
-          case 'persona': return t('persona.title');
+          case 'lesson-plan': return t('lesson_plan.title') || 'Lesson Plan';
+          case 'gemini-bridge': return t('sidebar.tool_bridge') || 'Gemini Bridge';
+          case 'persona': return t('persona.title') || 'Interview Mode';
           case 'word-sounds': return t('output.word_sounds_studio') || 'Word Sounds';
           case 'dbq': return '📜 ' + (t('common.dbq_title') || 'Document Analysis (DBQ)');
           case 'storyforge-config': return t('output.title_storyforge_config') || '📖 StoryForge Assignment';
@@ -40715,19 +41468,30 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     };
   }, []);
   const _voiceEditableFieldSelectionRef = useRef('');
+  const voiceEditorRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    _voiceEditableFieldSelectionRef.current = '';
+  }, [activeResponseId, activeView, selectedProfileId, isTeacherMode]);
   // Field discovery belongs to AlloCommands; this adapter only publishes live host state and setters.
   const _listMainVoiceEditableFields = () => {
     const commandApi = window.AlloModules && window.AlloModules.AlloCommands;
     if (!commandApi || typeof commandApi.listMainVoiceEditableFields !== 'function') return [];
+    // Math and studio views own problem keys, projected answers, and edit permissions.
+    // Never use the authoring template while the selected learner view is loading.
+    const needsEditor = ['math', 'note-taking', 'applied-challenge'].includes(generatedContent?.type);
+    const editor = needsEditor && activeView === generatedContent.type && voiceEditorRef.current?.resource === generatedContent
+      ? voiceEditorRef.current : null;
     return commandApi.listMainVoiceEditableFields({
       activeSidebarTab,
       activeView,
-      generatedContent,
-      handleNoteUpdate,
+      generatedContent: needsEditor ? (editor?.shown || editor?.resource) : generatedContent,
+      handleNoteUpdate: editor?.handleNoteUpdate,
+      learnerReadOnly: editor?.learnerReadOnly,
+      mathWork: editor?.mathWork,
       handleStudentInput,
       inputText,
       isEditingScaffolds,
-      isTeacherMode,
+      isTeacherMode: editor?.learnerReadOnly ?? isTeacherMode,
       isGeneratingReflectionPrompt,
       isGradingReflection,
       isPersonaChatOpen,
@@ -40742,7 +41506,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       showNotebook,
       showSourceGen,
       showUrlInput,
-      studentResponses,
+      studentResponses: activeStudentResponses,
       t
     });
   };
@@ -41018,6 +41782,13 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       try { if (window.__alloModuleRegistry && window.__alloModuleRegistry.AlloCommandContext && window.__alloModuleRegistry.AlloCommandContext.status === 'failed' && typeof window.__alloRetryModule === 'function') window.__alloRetryModule('AlloCommandContext'); } catch (_) {}
       return _alloCmdCtxRef.current || null;
     }
+    // The command menu reads the active checklist (otherwise the most recent
+    // one) under its portable ID. Only project that ID in the menu's copy.
+    const assignment = generatedContent?.type === 'directions' ? generatedContent
+      : history.slice().reverse().find(row => row?.type === 'directions');
+    const checklistId = getArtifactResponseId(assignment);
+    const commandProgress = !assignment || checklistId === assignment.id ? directionsProgress
+      : { ...directionsProgress, [assignment.id]: directionsProgress[checklistId] };
     return build({
       history, canvasRecoveryCurrentIdRef,
       getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview, GUIDED_TOUR_MAP, LIVE_SIGNAL_OPTIONS, READING_THEME_IDS, ReactDOM, _alloCmdCtx, _alloCmdCtxRef, _alloEducatorAccessCodeRequired, _alloEvaluateObjectives,
@@ -41025,7 +41796,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
       _editMainVoiceEditableField, _helpLookup, _listMainVoiceEditableFields, _selectMainVoiceEditableField, _sendUdlToChat, _voiceConverseWaitersRef, _voiceEditableFieldSelectionRef, activeBlueprint,
       activeSessionAppId, activeSessionCode, activeSidebarTab, activeView, addToast, adventureFluencyEnabled, adventureFreeResponseEnabled, adventureState,
       adventureTypingPaceEnabled, alloBotRef, alloVoiceActive, alloVoiceSessionStatus, appId, callGeminiAudio, closeReadThisPage, colorOverlay,
-      createHomeworkAssignmentLink, currentUiLanguage, customTourSteps, db, directionsProgress, disableAnimations, dokLevel, executeRoleSelect,
+      createHomeworkAssignmentLink, currentUiLanguage, customTourSteps, db, directionsProgress: commandProgress, disableAnimations, dokLevel, executeRoleSelect,
       focusGuidedTarget, focusMode, fullPackRun, generatedContent, getDefaultTitle, getFilteredHistory, gradeLevel, guidedActiveSteps,
       guidedCompletedIds, guidedCreatedHistoryIds, guidedMode, guidedStep, handleApplyLessonTemplate, handleApproveFullPack, handleAutoFillToggle, handleClearHistory,
       handleCloseStudentEntry, handleCloseSubmitModal, handleCloudToggleClick, handleCopyBlueprintActionDiagnostics, handleExecuteBlueprint, handleExitGuidedMode, handleExport, handleGenerate, handleGenerateBrainstormRubric,
@@ -41140,7 +41911,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
     handleToggleFocusMode, setIsLineFocusMode, setColorOverlay, handleSetShowTextSettingsToFalse,
     setPromptDialog, isStudyTimerRunning, studyTimeLeft, studyDuration, studyTaskLabel, setStudyDuration,
     setStudyTimeLeft, setIsStudyTimerRunning, setCustomTimerMinutes, setStudyTaskLabel,
-    handleSetShowStudyTimerModalToFalse, studentResponses, handleSelectNotebookEntry, setShowNotebook,
+    handleSetShowStudyTimerModalToFalse, studentResponses, notebookVisibleEntriesRef, handleSelectNotebookEntry, setShowNotebook,
     sourceTopic, sourceLevel, sourceLength, sourceTone, isGeneratingSource, setSourceTopic,
     chooseSourceLevel, setSourceLength, setSourceTone, handleGenerateSource, setShowSourceGen,
     _saveAndCloseAudit, _discardAndCloseAudit, setShowCloseConfirm, setShowExportMenu, handleExportQTI,
@@ -42473,7 +43244,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         handleRemoveFrayerImage,
         addToast,
         handleConceptSpacePersist,
-        organizerLearnerWork: isTeacherMode ? null : (studentResponses[generatedContent?.id]?.organizerWork || null),
+        organizerLearnerWork: isTeacherMode ? null : (studentResponses[activeResponseId]?.organizerWork || null),
         callImagen: studentAiFeaturesHidden ? null : callImagen,
       });
     if (!_m) { try { window.__alloPromoteModule?.('ViewRenderersModule'); } catch (_) {} return null; }
@@ -42700,7 +43471,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           if (previous.type !== 'concept-sort' || !previous.data) return previous;
           const nextData = mutator(previous.data);
           return nextData === previous.data ? previous : { ...previous, data: nextData };
-      });
+      }, { instanceId: active._artifactInstanceId || '' });
   }, [onUpdateResource]);
   const csDeleteItem = useCallback((itemId) => {
       csInvalidateAsyncRun();
@@ -42873,9 +43644,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   const handleVoiceRecordingStop = async (...__a) => _alloHostHandlers().handleVoiceRecordingStop(...__a);
   // Imported take-home annotations force author='student' to stay distinct.
   const annotationDocumentIdentity = [
-    String(activeSessionCode || 'offline'),
-    generatedContent && generatedContent.type ? String(generatedContent.type) : '',
-    generatedContent && generatedContent.id != null ? String(generatedContent.id) : ''
+    resourceWorkScope, activeView
   ].join('|');
   const annotationLiveDocumentIdentityRef = useRef(annotationDocumentIdentity);
   annotationLiveDocumentIdentityRef.current = annotationDocumentIdentity;
@@ -42920,14 +43689,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   };
   const handleAnnotationImportFile = (...__a) => _alloHostHandlers().handleAnnotationImportFile(...__a);
   const handleVoiceRecordingCancel = async () => {
-      if (!voiceRecording) return;
-      const placeholderId = voiceRecording.id;
-      if (voiceTickRef.current) { clearInterval(voiceTickRef.current); voiceTickRef.current = null; }
-      if (voiceCapTimeoutRef.current) { clearTimeout(voiceCapTimeoutRef.current); voiceCapTimeoutRef.current = null; }
-      setVoiceRecording(null);
-      // Stop the recorder + discard the result.
-      try { await stopVoiceRecording(); } catch (_) {}
-      setStickers(prev => prev.filter(a => a && a.id !== placeholderId));
+      cancelVoiceRecording();
   };
   // Clears native selection after highlight capture so the overlay shows cleanly.
   const handleContentMouseUp = (...__a) => _alloHostHandlers().handleContentMouseUp(...__a);
@@ -42970,18 +43732,38 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   const onUndoAnalysisSourceEdit = (...__a) => { const h = _alloHostHandlers(); return typeof h.onUndoAnalysisSourceEdit === 'function' ? h.onUndoAnalysisSourceEdit(...__a) : { ok: false }; };
   // Global text undo/redo across 'input', 'analysis', and 'simplified' ([data-allo-textundo]);
   // bursts coalesce (0.9s idle / 4s max / >100-char jump); other inputs keep native undo.
+  const textUndoScope = learnerWorkspaceScope;
   const textUndoRef = useRef({ undo: [], redo: [], prevInput: null, applyingInput: false, lastKey: null, burstUntil: 0, burstStart: 0 });
+  // Keep Original commits from a layout effect in the current reader. Changing
+  // its React key mid-commit would show a new passage without saving the row.
+  // Share a key only for that transition, never for a later visit or import.
+  const [keptReading, setKeptReading] = React.useState(null);
+  const readingKeyFor = item => JSON.stringify([textUndoScope, item?.id, getArtifactInstanceId(item)]);
+  const readingKey = activeView === 'simplified' ? readingKeyFor(generatedContent) : null;
+  const readerBoundaryKey = keptReading && keptReading.version === readingKey ? keptReading.boundary : readingKey;
+  React.useEffect(() => {
+    if (keptReading && keptReading.version !== readingKey) setKeptReading(null);
+  }, [keptReading, readingKey]);
   const _textUndoLiveRef = useRef({});
-  React.useEffect(() => { _textUndoLiveRef.current = { inputText, history, generatedContent }; });
-  const _recordTextChange = (domain, id, prev, next) => {
+  React.useLayoutEffect(() => {
+    _textUndoLiveRef.current = { inputText, history, generatedContent };
+    // A loaded passage is the new baseline. Keep undo across resources inside
+    // one project, even when two readings share the same public ID.
+    const h = textUndoRef.current;
+    if (h.scope !== textUndoScope || h.resetForProject) {
+      textUndoRef.current = { scope: textUndoScope, undo: [], redo: [], prevInput: inputText,
+        applyingInput: false, lastKey: null, burstUntil: 0, burstStart: 0 };
+    }
+  });
+  const _recordTextChange = (domain, id, prev, next, instanceId = '') => {
     const h = textUndoRef.current;
     if (prev === next) return;
     const now = Date.now();
-    const key = domain + ':' + (id || '');
+    const key = JSON.stringify([domain, id, instanceId]);
     const bigJump = Math.abs(String(next == null ? '' : next).length - String(prev == null ? '' : prev).length) > 100;
     const sameBurst = key === h.lastKey && now < h.burstUntil && (now - h.burstStart) < 4000 && !bigJump;
     if (!sameBurst) {
-      h.undo.push({ domain, id, value: String(prev == null ? '' : prev) });
+      h.undo.push({ domain, id, instanceId, value: String(prev == null ? '' : prev) });
       h.redo.length = 0;
       h.burstStart = now;
       // Caps: 60 steps / ~8MB retained so giant pasted docs can't bloat memory.
@@ -43097,11 +43879,26 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
   const handleAutoGrade = async (...__a) => _alloHostHandlers().handleAutoGrade(...__a);
   const handleComplexityAdjustment = async (plan) => {
     const _m = window.AlloModules && window.AlloModules.GenerationHelpers;
-    const adaptationPlan = plan && (plan.preview || plan.apply || plan.options) ? plan : null;
+    const adaptationPlan = plan && (plan.preview || plan.apply || plan.options) ? { ...plan } : null;
     if (_m && typeof _m.handleComplexityAdjustment === "function") {
+      const undoHistory = textUndoRef.current;
+      if (readingKey && adaptationPlan?.apply && typeof plan.commit === 'function') {
+        adaptationPlan.commit = transaction => {
+          if (!transaction.keepOriginal) return plan.commit(transaction);
+          if (undoHistory !== textUndoRef.current || (plan.isCurrent && !plan.isCurrent())) return false;
+          const item = ensureArtifactInstanceId(transaction.item);
+          setKeptReading({ version: readingKeyFor(item), boundary: readerBoundaryKey });
+          return plan.commit({ ...transaction, item });
+        };
+      }
       const result = await _m.handleComplexityAdjustment({ ..._alloGenerationHelpersDeps(), adaptationPlan });
       // An applied rewrite is its own undo step; else Ctrl+Z skipped it and the edit before.
-      if (result?.status === 'applied' && result.newId === result.previousId && typeof result.previousData === 'string' && typeof result.data === 'string') { textUndoRef.current.lastKey = null; _recordTextChange('simplified', result.previousId, result.previousData, result.data); }
+      if (undoHistory === textUndoRef.current && generatedContent?.type === 'simplified'
+          && result?.status === 'applied' && result.newId === result.previousId
+          && typeof result.previousData === 'string' && typeof result.data === 'string') {
+        undoHistory.lastKey = null;
+        _recordTextChange('simplified', result.previousId, result.previousData, result.data, generatedContent._artifactInstanceId);
+      }
       return result;
     }
     if (!_m) return _alloAwaitModules([['GenerationHelpersModule', 'GenerationHelpers']], 'this tool').then(() => handleComplexityAdjustment(plan));
@@ -43187,7 +43984,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
     return Math.max(3, newLines, wrappedLines);
   };
   const filteredHistory = getFilteredHistory();
-  const currentResourceIndex = generatedContent ? filteredHistory.findIndex(h => h.id === generatedContent.id) : -1;
+  const currentResourceIndex = generatedContent
+      ? findArtifactInstanceIndex(filteredHistory, getArtifactInstanceId(generatedContent), generatedContent.id) : -1;
   const hasNextResource = currentResourceIndex !== -1 && currentResourceIndex < filteredHistory.length - 1;
   const hasPrevResource = currentResourceIndex > 0;
   const isSyncMode = !isTeacherMode && ((activeSessionCode && sessionData?.mode === 'sync') || liveShareFollowTeacher);
@@ -43493,56 +44291,93 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           </div>
         </div>
       )}
-      {/* Top-centre toasts clear the measured header (mainTopOffset) and avoid Generate buttons, saved-device/homework banners, and lower-right tools. Match the slide-in direction. */}
-      <div
-        data-toast-region
-        className="fixed inset-x-4 z-[170] flex flex-col items-stretch gap-3 pointer-events-none sm:left-1/2 sm:right-auto sm:w-full sm:max-w-md sm:-translate-x-1/2"
-        style={{ top: `calc(${Math.max(0, mainTopOffset)}px + 0.75rem)` }}
-      >
-        {toasts.map(toast => (
-            <div
-                key={toast.id}
-                role={toast.type === 'error' ? 'alert' : 'status'}
-                aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
-                aria-atomic="true"
-                onPointerEnter={() => pauseToastDismiss(toast.id)}
-                onPointerLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) resumeToastDismiss(toast); }}
-                onFocus={() => pauseToastDismiss(toast.id)}
-                onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) resumeToastDismiss(toast); }}
-                className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border bg-white px-4 py-3 shadow-xl shadow-slate-900/10 transition-all animate-in slide-in-from-top-2 fade-in duration-300 motion-reduce:animate-none ${
-                    toast.type === 'success' ? 'border-emerald-200 text-emerald-900' :
-                    toast.type === 'error' ? 'border-red-200 text-red-900' :
-                    toast.type === 'warning' ? 'border-amber-200 text-amber-900' :
-                    'border-indigo-200 text-indigo-900'
-                }`}
-            >
-                {toast.type === 'success' ? <CheckCircle size={18} aria-hidden="true" className="text-green-500 shrink-0" /> :
-                 toast.type === 'error' ? <XCircle size={18} aria-hidden="true" className="text-red-500 shrink-0" /> :
-                 toast.type === 'warning' ? <AlertTriangle size={18} aria-hidden="true" className="text-amber-500 shrink-0" /> :
-                 <Info size={18} aria-hidden="true" className="text-indigo-500 shrink-0" />}
-                <span className="min-w-0 flex-1 text-sm font-semibold leading-relaxed">{toast.message}</span>
-                {toast.action && (
+      <div data-allo-notices>
+        <div
+          data-toast-region
+          className="fixed inset-x-4 z-[170] flex flex-col items-stretch gap-3 pointer-events-none sm:left-1/2 sm:right-auto sm:w-full sm:max-w-md sm:-translate-x-1/2"
+          style={{ top: `calc(${Math.max(0, mainTopOffset)}px + 0.75rem)` }}
+        >
+          {toasts.map(toast => toast.announceOnly ? (
+              <span key={toast.id} role="status" aria-live="polite" aria-atomic="true" className="sr-only">{toast.message}</span>
+          ) : (
+              <div
+                  key={toast.id}
+                  role={toast.type === 'error' ? 'alert' : 'status'}
+                  aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
+                  aria-atomic="true"
+                  onPointerEnter={() => pauseToastDismiss(toast.id)}
+                  onPointerLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) resumeToastDismiss(toast); }}
+                  onFocus={() => pauseToastDismiss(toast.id)}
+                  onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) resumeToastDismiss(toast); }}
+                  className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border bg-white px-4 py-3 shadow-xl shadow-slate-900/10 transition-all animate-in slide-in-from-top-2 fade-in duration-300 motion-reduce:animate-none ${
+                      toast.type === 'success' ? 'border-emerald-200 text-emerald-900' :
+                      toast.type === 'error' ? 'border-red-200 text-red-900' :
+                      toast.type === 'warning' ? 'border-amber-200 text-amber-900' :
+                      'border-indigo-200 text-indigo-900'
+                  }`}
+              >
+                  {toast.type === 'success' ? <CheckCircle size={18} aria-hidden="true" className="text-green-500 shrink-0" /> :
+                   toast.type === 'error' ? <XCircle size={18} aria-hidden="true" className="text-red-500 shrink-0" /> :
+                   toast.type === 'warning' ? <AlertTriangle size={18} aria-hidden="true" className="text-amber-500 shrink-0" /> :
+                   <Info size={18} aria-hidden="true" className="text-indigo-500 shrink-0" />}
+                  <span className="min-w-0 flex-1 text-sm font-semibold leading-relaxed">{toast.message}</span>
+                  {toast.action && (
+                    <button
+                      type="button"
+                      data-help-ignore="true"
+                      data-toast-action
+                      onClick={() => { dismissToast(toast.id); toast.action.onClick(); }}
+                      className="-my-1 min-h-[44px] shrink-0 rounded-lg border border-current px-3 text-sm font-bold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      {toast.action.label}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    data-help-ignore="true"
-                    data-toast-action
-                    onClick={() => { dismissToast(toast.id); toast.action.onClick(); }}
-                    className="-my-1 min-h-[44px] shrink-0 rounded-lg border border-current px-3 text-sm font-bold hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    onClick={() => dismissToast(toast.id)}
+                    className="-me-1 -mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-current transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    aria-label={t('common.dismiss') || 'Dismiss notification'}
+                    title={t('common.dismiss') || 'Dismiss'}
                   >
-                    {toast.action.label}
+                    <X size={16} aria-hidden="true" />
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => dismissToast(toast.id)}
-                  className="-me-1 -mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-current transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
-                  aria-label={t('common.dismiss') || 'Dismiss notification'}
-                  title={t('common.dismiss') || 'Dismiss'}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-            </div>
-        ))}
+              </div>
+          ))}
+        </div>
+        {(!isCanvas || isCloudSyncEnabled) && !((saveChipHidden || pdfAuditResult || pdfAuditLoading || showExportPreview) && !_saveChipIsWarning) && (
+        <div role="status" aria-live="polite" aria-atomic="true" className="fixed bottom-4 left-4 z-[1000] pointer-events-none select-none bg-white max-w-[calc(100vw-2rem)] rounded-xl px-4 py-2 shadow-lg border border-slate-400 flex flex-wrap items-center gap-3 text-[11px] font-black uppercase tracking-widest transition-all duration-500" data-save-chip={_saveChipIsWarning ? 'attention' : 'confirmed'}>
+            {studentWorkStatus === 'conflict' ? (
+                 <span className="text-amber-900">{_saveChipText('status.work_conflict', 'Not saved — review conflicting changes above')}</span>
+            ) : studentWorkStatus === 'error' ? (
+                 <>
+                     <span className="text-red-700">{_saveChipText('status.work_save_failed', 'Save failed. Keep this page open.')}</span>
+                     <button type="button" onClick={retryStudentWorkSave} className="pointer-events-auto min-h-11 rounded-lg border border-red-700 px-3 py-2 text-red-800 focus-visible:ring-2 focus-visible:ring-red-700">{_saveChipText('studio_response.retry_save', 'Try saving again')}</button>
+                 </>
+            ) : isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'error' ? (
+                 <span className="text-red-700">{_saveChipText('status.cloud_save_failed', 'Cloud sync failed. Your work is not confirmed in the cloud.')}</span>
+            ) : (isDraftSaving || pendingSync || studentWorkStatus === 'saving' || (isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'syncing')) ? (
+                 <>
+                     <span className="relative flex h-2.5 w-2.5">
+                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                       <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+                     </span>
+                     <span className="text-red-600 animate-pulse">{t('status.unsaved')}</span>
+                 </>
+            ) : isStorageDisabled && !isCanvas ? (
+                 <>
+                     <span className="w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.6)]"></span>
+                     <span className="text-red-600">{t('status.storage_disabled')}</span>
+                 </>
+            ) : (
+                 <>
+                     <span className={`w-2.5 h-2.5 rounded-full shadow-[0_0_10px_rgba(34,197,94,0.6)] transition-all duration-500 ${isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? 'bg-blue-500 shadow-blue-500/50' : 'bg-green-500'}`}></span>
+                     <span className={isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? 'text-blue-700' : 'text-green-700'}>
+                         {isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? t('status.cloud_saved') : t('status.saved_device')}
+                     </span>
+                 </>
+            )}
+        </div>
+        )}
       </div>
       {showRecentQrShares && <AssignmentCenterModal
         t={t}
@@ -43978,12 +44813,13 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         ? React.createElement(window.AlloModules.NotebookOverlay, {
             isOpen: true,
             onClose: () => setShowNotebook(false),
-            history: history.map(item => {
+            visibleEntriesRef: notebookVisibleEntriesRef,
+            history: history.map(original => {
+                if (!original || !['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(original.type)) return null;
+                const item = _alloResponseResource(original);
+                if (isTeacherMode) return item;
                 const studio = window.AlloModules?.StudioResponse;
-                if (!isTeacherMode && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type)) {
-                    return studio?.supports(item.type) ? studio.project(item, studentResponses[item.id]?.studio) : null;
-                }
-                return item;
+                return studio?.supports(item.type) ? studio.project(item, studentResponses[item.id]?.studio) : null;
             }).filter(Boolean),
             onSelectEntry: handleSelectNotebookEntry,
             t,
@@ -44126,6 +44962,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               currentLevelXP={currentLevelXP}
               globalXPNext={globalXPNext}
               history={history}
+              studentResponses={studentResponses}
               wordSoundsHistory={wordSoundsHistory}
               phonemeMastery={phonemeMastery}
               studentProgressLog={studentProgressLog}
@@ -44142,25 +44979,16 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               setRosterKey={setRosterKey}
               t={t}
               onClose={handleCloseDashboard}
-              onShareWithTeacher={() => {
+              onShareWithTeacher={({ quizzes, wordsPracticed, wordsAttempted, wordsCorrect, phonemesMastered, progressLog = [] }) => {
                   const report = {
                       type: 'parent_progress_share',
                       timestamp: new Date().toISOString(),
                       student: studentNickname || 'Learner',
                       xp: globalPoints,
                       level: globalLevel,
-                      quizzes: history.filter(h => h.type === 'quiz').length,
-                      wordsAttempted: wordSoundsHistory.length,
-                      wordsCorrect: wordSoundsHistory.filter(h => h.correct).length,
-                      phonemesMastered: Object.entries(phonemeMastery).filter(([_, v]) => {
-                          const independentAttempts = Number(v?.independentAttempts) || 0;
-                          const independentAccuracy = Number(v?.independentAccuracy);
-                          return independentAttempts >= 5 &&
-                              Number.isFinite(independentAccuracy) &&
-                              independentAccuracy >= 80;
-                      }).length,
-                      sessionCount: studentProgressLog.length,
-                      progressLog: studentProgressLog,
+                      quizzes, wordsPracticed, wordsAttempted, wordsCorrect, phonemesMastered,
+                      sessionCount: progressLog.length,
+                      progressLog,
                       focusData: {
                           engagedMinutes: focusData.engagedMinutes || 0,
                           idleMinutes: focusData.idleMinutes || 0,
@@ -44283,6 +45111,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           {isTeacherMode && activeSidebarTab === 'create' && (
           <CDNModuleGate moduleKey="SidebarPanels.SourceInputShellView" loaderName="__alloEnsureSidebarPanels" size="inline" displayName="Source input" t={t}>
   {(View) => React.createElement(View, {
+    key: sourceProjectRevision,
     BookOpen, CheckSquare, ChevronDown, ChevronUp, ClipboardList, FileDown, FileText, Globe, Layout,
     Link, RefreshCw, Sparkles, Upload, X, activeView, addToast, aiStandardQuery, aiStandardRegion,
     attachVerificationHtmlProof, callGeminiVision, capturePdfDocumentIntakeEpoch,
@@ -44722,8 +45551,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     try { localStorage.setItem('alloflow_teacher_workspace', 'full'); } catch (_) {}
                 },
             })}
-            {directionsChoiceOrigin && activeView !== 'directions' && generatedContent?.id === directionsChoiceOrigin.resourceId && (() => {
-                const _directionOrigin = (Array.isArray(history) ? history : []).find(item => item && item.id === directionsChoiceOrigin.directionId);
+            {directionsChoiceOrigin && activeView !== 'directions' && activeResponseId === directionsChoiceOrigin.resourceId && (() => {
+                const _directionOrigin = (Array.isArray(history) ? history : []).find(item => item && getArtifactResponseId(item) === directionsChoiceOrigin.directionId);
                 if (!_directionOrigin) return null;
                 return (
                     <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-900">
@@ -44942,6 +45771,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                   FileText, _alloStudentExploring, isTeacherMode, isIndependentMode, isStudentLinkMode,
                   activeSessionCode, t, studentHomeworkLoadFailed, isParentMode, setShowLearningHub, Sparkles,
                   projectFilePickerRef, FolderOpen, guidedMode, setExpandedTools, openSourceView, isWide,
+                  sidebarHasPaste: isWide && !isFullscreen && !isZenMode && !lessonMapMode && activeSidebarTab === 'create'
+                    && expandedTools.includes('source-input') && !showSourceGen && !showUrlInput,
                   setIsReadingLibraryOpen, setActiveSidebarTab, setWorkspacePane, setShowUrlInput, disableAnimations,
                   setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History,
                 })}
@@ -44951,7 +45782,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               // early throw — a view rendering before its deferred module has drained — leaves every resource
               // the user opens next showing Component Error, and even the fallback's own advice to switch
               // views does nothing. A new key remounts the boundary, which clears the stale error.
-              <ErrorBoundary key={(generatedContent && generatedContent.id) + ':' + activeView} fallbackMessage={t('errors.content_viewer') || 'The content viewer encountered an error. Try regenerating the resource or switching views.'}>
+              <ErrorBoundary key={(readerBoundaryKey ?? generatedContent?.id) + ':' + activeView} fallbackMessage={t('errors.content_viewer') || 'The content viewer encountered an error. Try regenerating the resource or switching views.'} resetKey={readingKey}>
               {isTeacherMode && generatedContent && activeView !== 'adventure' && window.AlloModules?.ResourceImagesPanel && React.createElement(window.AlloModules.ResourceImagesPanel, {
                 key: 'images:' + getArtifactInstanceId(generatedContent) + ':' + generatedContent.id,
                 resource: generatedContent, instanceId: getArtifactInstanceId(generatedContent), disabled: isProcessing, t,
@@ -45248,7 +46079,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     conflict: studentWorkConflict, status: studentWorkStatus, onResolve: resolveStudentWorkConflict, resource: generatedContent, t,
                 })}
                 {activeView === 'glossary' && window.AlloModules && window.AlloModules.GlossaryView && React.createElement(window.AlloModules.GlossaryView, {
-                    t, generatedContent, history, selectedLanguages, displayLanguages, setStudentResponses,
+                    t, generatedContent, history, selectedLanguages, displayLanguages, setStudentResponses: setActiveStudentResponses,
                     leveledTextLanguage: getSavedResourceLanguage(generatedContent), outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage, currentUiLanguage, activeView,
                     isTeacherMode, gradeLevel, inputText,
                     // Reuse the simplified-view phonics handler + popup state so
@@ -45334,8 +46165,9 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                         item: generatedContent,
                         history,
                         progress: directionsProgress,
+                        progressId: activeResponseId,
                         signals: _alloObjectiveSignals,
-                        selectedChoiceRef: (directionsProgress[generatedContent.id] && directionsProgress[generatedContent.id].choice) || '',
+                        selectedChoiceRef: directionsProgress[activeResponseId]?.choice || '',
                         showQuestMap,
                         parseMarkdownToHTML: _alloParsePreviewMarkdown,
                         t,
@@ -45357,28 +46189,29 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                             const choice = adapter.choiceById.get(resolveDirectionsId(value));
                             if (!choice) return;
                             const resourceId = String(choice.resource.id);
-                            setDirectionsProgress(previous => ({ ...previous, [generatedContent.id]: { ...(previous[generatedContent.id] || {}), choice: resourceId } }));
+                            setDirectionsProgress(previous => ({ ...previous, [activeResponseId]: { ...(previous[activeResponseId] || {}), choice: resourceId } }));
                             setDirectionsChoiceOrigin({
-                                directionId: generatedContent.id,
-                                resourceId,
+                                directionId: activeResponseId,
+                                resourceId: getArtifactResponseId(choice.resource),
                                 label: choice.label,
                             });
                             handleRestoreView(choice.resource);
                         }}
                         onToggleManual={(value) => {
                             const goalId = resolveDirectionsId(value);
-                            if (goalId && adapter.goalById.has(goalId)) toggleManualObjective(generatedContent.id, goalId);
+                            if (goalId && adapter.goalById.has(goalId)) toggleManualObjective(activeResponseId, goalId);
                         }}
                     />;
                 })()}
                 {activeView === 'simplified' && React.createElement(LazySimplifiedView, {
-                    supportDraftSessionRef, setStudentResponses,
+                    supportDraftSessionRef, setStudentResponses: setActiveStudentResponses,
                     onInstructionalRoleChange: handleReadingRoleChange, onSelectReadingSource: handleSelectReadingSource,
                     onGenerateReadingSupports: handleGenerateReadingSupports, onUpdateReadingSupports: handleUpdateReadingSupports, onReadOriginal: handleReadOriginal, onOpenReadingArtifact: openReadingArtifact, onCreateAdaptedCompanion: handleCreateAdaptedCompanion,
                     t, generatedContent, inputText, gradeLevel, leveledTextLanguage, outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage,
                     studentInterests, standardsInput, sourceTopic,
                     isTeacherMode, studentAiFeaturesHidden, isProcessing, isPlaying,
                     readingLearnerKey: isTeacherMode === false && !selectedProfileId && !studentNickname ? '' : readingProfileScope, readingLearnerSession: JSON.stringify([selectedProfileId || '', studentNickname || '', activeSessionCode || '', !!showStudentEntry]),
+                    readingWorkspaceKey: textUndoScope,
                     interactionMode, isCompareMode, isFluencyMode, isEditingLeveledText,
                     isImmersiveReaderActive, immersiveSettings, immersiveRulerY,
                     isFocusReaderActive, isChunkReaderActive, chunkReaderIdx,
@@ -45439,7 +46272,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     renderInteractiveMap, renderOutlineContent,
                     addToast, handleConceptSpacePersist,
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, selectedVoice, voiceSpeed,
-                    organizerLearnerWork: isTeacherMode ? null : (studentResponses[generatedContent?.id]?.organizerWork || null)
+                    organizerLearnerWork: isTeacherMode ? null : (studentResponses[activeResponseId]?.organizerWork || null)
                 })}
                 {activeView === 'quiz' && window.AlloModules && window.AlloModules.QuizView && React.createElement(window.AlloModules.QuizView, {
                     t, user, isTeacherMode, isParentMode, isIndependentMode, studentProjectSettings,
@@ -45456,16 +46289,17 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     // attempt receipt is namespaced by content hash, so directions
                     // goals cannot find it. This reports by resourceId instead.
                     onResourceComplete: recordResourceCompletion,
-                    learnerResponses: !isTeacherMode && !isParentMode ? (studentResponses[generatedContent?.id] || null) : null,
-                    learnerResponseScope: !isTeacherMode && !isParentMode ? (canvasRecoveryCurrentIdRef.current || '') : '',
-                    onRecordQuizResponses: ((workspaceId) => (resourceId, key, value) => {
+                    learnerResponses: !isTeacherMode && !isParentMode ? (studentResponses[activeResponseId] || null) : null,
+                    learnerResponseScope: !isTeacherMode && !isParentMode ? (activeResponseId !== generatedContent?.id ? JSON.stringify([canvasRecoveryCurrentIdRef.current, activeResponseId]) : canvasRecoveryCurrentIdRef.current || '') : '',
+                    onRecordQuizResponses: ((workspaceId, responseId) => (resourceId, key, value) => {
                         // A retiring quiz may flush a delayed draft on unmount.
                         // It must never write into another imported learner's work.
                         if (canvasRecoveryCurrentIdRef.current !== workspaceId) return;
+                        const id = responseId ?? resourceId;
                         setStudentResponses(prev => canvasRecoveryCurrentIdRef.current !== workspaceId ? prev : ({
-                            ...prev, [resourceId]: { ...(prev[resourceId] || {}), [key]: value }
+                            ...prev, [id]: { ...(prev[id] || {}), [key]: value }
                         }));
-                    })(canvasRecoveryCurrentIdRef.current),
+                    })(canvasRecoveryCurrentIdRef.current, activeResponseId),
                     onClose: handleSetActiveViewToDashboard,
                     isPresentationMode, isReviewGame, isEditingQuiz,
                     escapeRoomState, escapeTimeLeft, isEscapeTimerRunning,
@@ -45554,7 +46388,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     onRetrySave: retryStudentWorkSave,
                     t, generatedContent, studentWorkStatus, isTeacherMode,
                     isScaffoldComplete, isEditingScaffolds, gradingSession,
-                    studentResponses, isIndependentMode, isParentMode,
+                    key: activeResponseId, studentResponses: activeStudentResponses, isIndependentMode, isParentMode,
                     isGeneratingRubric, rubricZoom, gradingResult,
                     studentWorkInput, isGrading, leveledTextLanguage: getSavedResourceLanguage(generatedContent), outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage,
                     setGradingSession, setStudentWorkInput,
@@ -45571,7 +46405,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     isGeneratingGuide, isGeneratingBrainstormRubric, isGeneratingWorksheet, isGeneratingWorksheetCover,
                     handleToggleIsEditingBrainstorm, handleBrainstormChange,
                     handleGenerateGuide, handleGenerateBrainstormRubric, handleGenerateWorksheet, handleGenerateWorksheetCover,
-                    handleOpenActivityInStudio, getRows, renderFormattedText, studentResponses, handleStudentInput, studentWorkStatus, onRetrySave: retryStudentWorkSave,
+                    handleOpenActivityInStudio, getRows, renderFormattedText, key: activeResponseId, studentResponses: activeStudentResponses, handleStudentInput, studentWorkStatus, onRetrySave: retryStudentWorkSave,
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, selectedVoice, voiceSpeed, effectiveLanguage: getSavedResourceLanguage(generatedContent)
                 })}
                 {adventureState.isReviewingCharacters && adventureState.characters.length > 0 && (
@@ -45646,9 +46480,10 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     ClimaxProgressBar, ConfettiExplosion, InventoryGrid
                 })}
                 {activeView === 'note-taking' && generatedContent?.type === 'note-taking' && React.createElement(NoteTakingHostView, {
-                    key: generatedContent.id + ':' + selectedProfileId + ':' + isTeacherMode,
+                    voiceEditorRef,
+                    key: activeResponseId + ':' + selectedProfileId + ':' + isTeacherMode,
                     generatedContent, isTeacherMode, isProcessing,
-                    studentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
+                    studentResponses: activeStudentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
                     onResponseChange: (id, response) => handleStudentInput(id, 'studio', response),
                     onRetrySave: retryStudentWorkSave, allowRuntimeAi: !studentAiFeaturesHidden,
                     handleNoteUpdate, onUpdateResource, handleGenerate,
@@ -45658,10 +46493,10 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, selectedVoice, voiceSpeed, effectiveLanguage: getSavedResourceLanguage(generatedContent),
                 })}
                 {activeView === 'anchor-chart' && generatedContent?.type === 'anchor-chart' && window.AlloModules?.AnchorChartView && window.AlloModules?.StudioResponse && React.createElement(window.AlloModules.StudioResponse.Boundary, {
-                    key: generatedContent.id + ':' + selectedProfileId + ':' + isTeacherMode,
+                    key: activeResponseId + ':' + selectedProfileId + ':' + isTeacherMode,
                     View: window.AlloModules.AnchorChartView, generatedContent, isTeacherMode, isProcessing,
                     startEditing: isTeacherMode && isUnfilledBlankDraft(generatedContent),
-                    studentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
+                    studentResponses: activeStudentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
                     onResponseChange: (id, response) => handleStudentInput(id, 'studio', response),
                     onRetrySave: retryStudentWorkSave, allowRuntimeAi: !studentAiFeaturesHidden,
                     handleNoteUpdate, onUpdateResource,
@@ -45677,8 +46512,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     addXp, addToast, t,
                 })}
                 {activeView === 'memory-aid' && window.AlloModules && window.AlloModules.MemoryAidView && window.AlloModules.StudioResponse && React.createElement(window.AlloModules.StudioResponse.Boundary, {
-                    key: generatedContent.id + ':' + selectedProfileId + ':' + isTeacherMode + ':' + (accessibilityReviewSession?.itemId === generatedContent.id ? 'a11y' : ''),
-                    View: window.AlloModules.MemoryAidView, studentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict,
+                    key: activeResponseId + ':' + selectedProfileId + ':' + isTeacherMode + ':' + (accessibilityReviewSession?.itemId === generatedContent.id ? 'a11y' : ''),
+                    View: window.AlloModules.MemoryAidView, studentResponses: activeStudentResponses, studentWorkStatus, studentWorkConflict, onResolveWorkConflict: resolveStudentWorkConflict,
                     onSafetyFlag: handleAiSafetyFlag,
                     stopPlayback, voiceSpeed, voiceVolume,
                     onRetrySave: retryStudentWorkSave,
@@ -45698,8 +46533,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     onPrint: (item, options) => handlePrintResourceSheet(item, options || { worksheet: true, teacherKey: false }),
                 })}
                 {activeView === 'applied-challenge' && window.AlloModules && window.AlloModules.AppliedChallengeView && window.AlloModules.StudioResponse && React.createElement(window.AlloModules.StudioResponse.Boundary, {
-                    key: generatedContent.id + ':' + selectedProfileId + ':' + isTeacherMode + ':' + (accessibilityReviewSession?.itemId === generatedContent.id ? 'a11y' : ''),
-                    View: window.AlloModules.AppliedChallengeView, studentResponses, studentWorkStatus, studentWorkConflict,
+                    key: activeResponseId + ':' + selectedProfileId + ':' + isTeacherMode + ':' + (accessibilityReviewSession?.itemId === generatedContent.id ? 'a11y' : ''),
+                    View: window.AlloModules.AppliedChallengeView, voiceEditorRef, studentResponses: activeStudentResponses, studentWorkStatus, studentWorkConflict,
                     onSafetyFlag: handleAiSafetyFlag,
                     onResolveWorkConflict: resolveStudentWorkConflict, activeProfileId: selectedProfileId,
                     stopPlayback, voiceSpeed, voiceVolume,
@@ -45723,8 +46558,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     handleAnimatePanel, handleRegeneratePanelFrame, handleDeletePanelFrame,
                     handleDuplicatePanelFrame, handleReorderPanelFrame, handleSetPanelFps,
                     callGemini: studentAiFeaturesHidden ? null : callGemini, addToast, VisualPanelGrid,
-                    learnerAnnotations: isTeacherMode ? null : (studentResponses[generatedContent?.id]?.visualAnnotations || null),
-                    onLearnerAnnotationsChange: (id, annotations) => { if (id != null) setStudentResponses(prev => ({ ...prev, [id]: { ...(prev[id] || {}), visualAnnotations: annotations } })); }
+                    learnerAnnotations: isTeacherMode ? null : (studentResponses[activeResponseId]?.visualAnnotations || null),
+                    onLearnerAnnotationsChange: (id, annotations) => { if (id != null) setActiveStudentResponses(prev => ({ ...prev, [id]: { ...(prev[id] || {}), visualAnnotations: annotations } })); }
                 })}
                 {activeView === 'alignment-report' && isTeacherMode && (
                   (Array.isArray(generatedContent?.data?.reports) && generatedContent.data.reports.length > 0) ||
@@ -45768,6 +46603,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     },
                 })}
                 {activeView === 'timeline' && window.AlloModules && window.AlloModules.TimelineView && React.createElement(window.AlloModules.TimelineView, {
+                    key: activeResponseId, studentResponses: activeStudentResponses, handleStudentInput,
                     t, generatedContent, isTeacherMode, isIndependentMode, leveledTextLanguage: getSavedResourceLanguage(generatedContent), outputLanguagePreference, nativeLanguageDefaultsVersion: 1, appLanguage: currentUiLanguage,
                     TIMELINE_MODE_DEFINITIONS,
                     dismissedVerifications, draggedTimelineIndex,
@@ -45797,7 +46633,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     conceptSortAutoRemoveWords, setConceptSortAutoRemoveWords,
                     closeConceptSort, handleGenerateConceptItem,
                     handleGameScoreUpdate, handleGameCompletion, handleExplainConceptSortItem,
-                    studentResponses, handleStudentInput,
+                    key: activeResponseId, studentResponses: activeStudentResponses, handleStudentInput,
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, selectedVoice, voiceSpeed, effectiveLanguage: getSavedResourceLanguage(generatedContent),
                     playSound, ErrorBoundary, ConceptSortGame
                 })}
@@ -45924,11 +46760,15 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                     t, generatedContent, isTeacherMode, isIndependentMode, isProcessing,
                     handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, voiceSpeed, effectiveLanguage: getSavedResourceLanguage(generatedContent),
                     mathResourceId: mathSelfGradeContextKey,
+                    voiceEditorRef,
                     showMathAnswers: effectiveShowMathAnswers,
                     mathSelfGradeMode: effectiveMathSelfGradeMode,
                     mathStudentAnswers: effectiveMathStudentAnswers,
                     mathEditInput, isMathEditingChat,
-                    mathHintData, mathCheckResults, mathSubject, studentResponses,
+                    mathHintData, mathCheckResults, mathSubject,
+                    studentResponses: { [mathSelfGradeContextKey]: _alloMathWorkForHistory(
+                      [generatedContent], studentResponses, () => mathSelfGradeContextKey
+                    )[mathSelfGradeContextKey] },
                     gridPoints, base10Value, numberLineMarkers, fractionPieces,
                     cubeDims, angleValue, labToolData, cubeBuilderMode, cubePositions,
                     setStemLabTool, setStemLabTab, setShowStemLab,
@@ -45989,9 +46829,10 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 )}
                 {/* ── DBQ Interactive View ── */}
                 {activeView === 'dbq' && generatedContent?.data && window.AlloModules && window.AlloModules.DbqView && React.createElement(window.AlloModules.DbqView, {
-                    generatedContent, studentResponses, handleStudentInput, callGemini: studentAiFeaturesHidden ? null : callGemini, cleanJson,
-                    feedbackScopeKey: JSON.stringify([selectedProfileId || '', isTeacherMode, appId || '', activeSessionCode || '', studentNickname || '']),
-                    addToast, handleScoreUpdate, gradeLevel, standardsInput, t, isTeacherMode, callTTS, selectedVoice, voiceSpeed, handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, effectiveLanguage: getSavedResourceLanguage(generatedContent), onUpdateResource, onSafetyFlag: handleAiSafetyFlag
+                    key: activeResponseId, generatedContent, studentResponses: activeStudentResponses, handleStudentInput,
+                    addToast, handleScoreUpdate, gradeLevel, standardsInput, t, isTeacherMode, callGemini: studentAiFeaturesHidden ? null : callGemini, cleanJson,
+                    feedbackScopeKey: JSON.stringify([selectedProfileId || '', isTeacherMode, appId || '', activeSessionCode || '', studentNickname || '', activeResponseId]),
+                    callTTS, selectedVoice, voiceSpeed, handleSpeak, isPlaying, playingContentId, playbackState, stopPlayback, effectiveLanguage: getSavedResourceLanguage(generatedContent), onUpdateResource, onSafetyFlag: handleAiSafetyFlag
                 })}
                 {activeView === 'persona' && (
                     <PersonaWorkspaceView ErrorBoundary={ErrorBoundary} t={t} isProcessing={isProcessing} isGeneratingPersona={isGeneratingPersona} History={History} personaState={personaState} setPersonaState={setPersonaState} isTeacherMode={isTeacherMode} normalizePersonaResumeDays={normalizePersonaResumeDays} clearPersonaResumeSnapshots={clearPersonaResumeSnapshots} addToast={addToast} generatedContent={generatedContent} extractPersonaGroundingDisclosure={extractPersonaGroundingDisclosure} Sparkles={Sparkles} handleTogglePanelSelection={handleTogglePanelSelection} openPersonaTeacherEditor={openPersonaTeacherEditor} handleSelectPersona={handleSelectPersona} MessageCircleQuestion={MessageCircleQuestion} CheckCircle2={CheckCircle2} Plus={Plus} handleStartPanelChat={handleStartPanelChat} RefreshCw={RefreshCw} Users={Users} personaTeacherEditor={personaTeacherEditor} setPersonaTeacherEditor={setPersonaTeacherEditor} personaTeacherEditorRef={personaTeacherEditorRef} updatePersonaTeacherEditor={updatePersonaTeacherEditor} getPersonaVoiceOptions={getPersonaVoiceOptions} savePersonaTeacherEditor={savePersonaTeacherEditor} onBack={() => setActiveView('input')} />
@@ -46000,7 +46841,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               </ErrorBoundary>
             )}
           </div>
-          {activeView === 'simplified' && interactionMode === 'cloze' && latestGlossary.length > 0 && <ClozeInteractionPanel completedBlankCount={clozeInstanceSet.size} activityScope={JSON.stringify([generatedContent?.id,generatedContent?._artifactInstanceId,generatedContent?.data])} activeView={activeView} handleBankMouseDown={handleBankMouseDown} handleSetInteractionModeToRead={handleSetInteractionModeToRead} interactionMode={interactionMode} latestGlossary={latestGlossary} leveledTextLanguage={leveledTextLanguage} playSound={playSound} setClozeCompletedSet={setClozeCompletedSet} setClozeInstanceSet={setClozeInstanceSet} t={t} wordBankPosition={wordBankPosition} wordBankRef={wordBankRef} />}
+          {activeView === 'simplified' && interactionMode === 'cloze' && latestGlossary.length > 0 && <ClozeInteractionPanel key={learnerWorkspaceScope} completedBlankCount={clozeInstanceSet.size} activityScope={JSON.stringify([generatedContent?.id,generatedContent?._artifactInstanceId,generatedContent?.data])} activeView={activeView} handleBankMouseDown={handleBankMouseDown} handleSetInteractionModeToRead={handleSetInteractionModeToRead} interactionMode={interactionMode} latestGlossary={latestGlossary} leveledTextLanguage={leveledTextLanguage} playSound={playSound} setClozeCompletedSet={setClozeCompletedSet} setClozeInstanceSet={setClozeInstanceSet} t={t} wordBankPosition={wordBankPosition} wordBankRef={wordBankRef} />}
           {generatedContent && (
             <CDNModuleGate moduleKey="ResourceContext.ResourceClarityFooter" loaderName="__alloLazyResourceContext" size="inline" displayName="Resource navigation" t={t}
               pendingControls={isSyncMode ? (
@@ -46306,7 +47147,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             style={{ zIndex: 11045 }} onClick={exitHelpBanner}>{t('help_mode.exit_esc') || 'Exit (Esc)'}</button>
         )
       )}
-      {!runTour && !(pdfAuditResult || pdfAuditLoading) && (isHelpMode || (showWizard && hasSelectedRole && isTeacherMode && !isGateOpen) || isWordSoundsMode || isSyntaxGame || isMemoryGame || isCrosswordGame || isMatchingGame || isTimelineGame || isConceptSortGame || isReviewGame || escapeRoomState.isActive || isProjectSettingsOpen || showExportPreview) && (
+      {!runTour && !(pdfAuditResult || pdfAuditLoading) && !(showExportPreview && window.AlloModules?.ExportPreviewView) && (isHelpMode || (showWizard && hasSelectedRole && isTeacherMode && !isGateOpen) || isWordSoundsMode || isSyntaxGame || isMemoryGame || isCrosswordGame || isMatchingGame || isTimelineGame || isConceptSortGame || isReviewGame || escapeRoomState.isActive || isProjectSettingsOpen || showExportPreview) && (
       <button
         type="button"
         data-help-ignore="true"
@@ -47365,6 +48206,8 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
               globalPoints={globalPoints}
               globalLevel={globalLevel}
               history={history}
+              studentResponses={studentResponses}
+              studentProgressLog={studentProgressLog}
               wordSoundsHistory={wordSoundsHistory}
               phonemeMastery={phonemeMastery}
               wordSoundsBadges={wordSoundsBadges}
@@ -47616,43 +48459,11 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             onBotIntroSeen={handleBotIntroSeen}
           />
       )}
-      {(!isCanvas || isCloudSyncEnabled) && !((saveChipHidden || pdfAuditResult || pdfAuditLoading) && !_saveChipIsWarning) && (
-      <div role="status" aria-live="polite" aria-atomic="true" className="fixed bottom-4 left-4 z-[1000] pointer-events-none select-none bg-white max-w-[calc(100vw-2rem)] rounded-xl px-4 py-2 shadow-lg border border-slate-400 flex flex-wrap items-center gap-3 text-[11px] font-black uppercase tracking-widest transition-all duration-500">
-          {studentWorkStatus === 'conflict' ? (
-               <span className="text-amber-900">{_saveChipText('status.work_conflict', 'Not saved — review conflicting changes above')}</span>
-          ) : studentWorkStatus === 'error' ? (
-               <>
-                   <span className="text-red-700">{_saveChipText('status.work_save_failed', 'Save failed. Keep this page open.')}</span>
-                   <button type="button" onClick={retryStudentWorkSave} className="pointer-events-auto min-h-11 rounded-lg border border-red-700 px-3 py-2 text-red-800 focus-visible:ring-2 focus-visible:ring-red-700">{_saveChipText('studio_response.retry_save', 'Try saving again')}</button>
-               </>
-          ) : isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'error' ? (
-               <span className="text-red-700">{_saveChipText('status.cloud_save_failed', 'Cloud sync failed. Your work is not confirmed in the cloud.')}</span>
-          ) : (isDraftSaving || pendingSync || studentWorkStatus === 'saving' || (isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'syncing')) ? (
-               <>
-                   <span className="relative flex h-2.5 w-2.5">
-                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
-                   </span>
-                   <span className="text-red-600 animate-pulse">{t('status.unsaved')}</span>
-               </>
-          ) : isStorageDisabled && !isCanvas ? (
-               <>
-                   <span className="w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_10px_rgba(248,113,113,0.6)]"></span>
-                   <span className="text-red-600">{t('status.storage_disabled')}</span>
-               </>
-          ) : (
-               <>
-                   <span className={`w-2.5 h-2.5 rounded-full shadow-[0_0_10px_rgba(34,197,94,0.6)] transition-all duration-500 ${isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? 'bg-blue-500 shadow-blue-500/50' : 'bg-green-500'}`}></span>
-                   <span className={isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? 'text-blue-700' : 'text-green-700'}>
-                       {isTeacherMode && isCloudSyncEnabled && cloudSyncStatus === 'saved' ? t('status.cloud_saved') : t('status.saved_device')}
-                   </span>
-</>
-          )}
-      </div>
-      )}
         {/* ── Export Preview & Customization Modal — extracted to view_export_preview_module.js (CDN) ── */}
-        {showExportPreview && window.AlloModules && window.AlloModules.ExportPreviewView && React.createElement(window.AlloModules.ExportPreviewView, {
+        {showExportPreview && !waitingForBuilderCards && window.AlloModules && window.AlloModules.ExportPreviewView && React.createElement(window.AlloModules.ExportPreviewView, {
           BUILT_IN_PRESETS, FONT_OPTIONS, STYLE_SEEDS, _ensureDiffLib, a11yInspectMode,
+          onToggleBuilderHelp: isZenMode || showUDLGuide || runTour || pdfAuditResult || pdfAuditLoading ? null : handleToggleIsHelpMode,
+          builderHelpActive: isHelpMode,
           addToast, agentActivityLog, agentLogFullView, applyExportPreset, auditOutputAccessibility,
           customExportCSS, deleteExportPreset, diffLibReady, executeExportFromPreview, expertCommandInput,
           exportAuditLoading, exportAuditResult, exportConfig, exportPresets, exportPreviewMode,
@@ -47676,7 +48487,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
             honored while view_export_preview_module.js loads, and a failed CDN load
             explains itself with a targeted Retry instead of rendering nothing.
             Re-renders arrive from the alloflow:module-registry-changed listener. */}
-        {showExportPreview && !(window.AlloModules && window.AlloModules.ExportPreviewView) && (() => {
+        {showExportPreview && (waitingForBuilderCards || !(window.AlloModules && window.AlloModules.ExportPreviewView)) && (() => {
           const _exportPreviewEntry = (window.__alloModuleRegistry && (window.__alloModuleRegistry.ExportPreviewView || window.__alloModuleRegistry.DocPipelineModule)) || null;
           const _exportPreviewFailed = !!(_exportPreviewEntry && _exportPreviewEntry.status === 'failed');
           return (

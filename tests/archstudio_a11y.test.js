@@ -64,7 +64,10 @@ describe('ArchStudio accessibility parity', () => {
       expect(source).toContain("announceToSR(__alloAST('stem.archstudio.sr_block_selection_cleared', 'Block selection cleared.')");
       expect(source).toContain('var authoringShortcutSurface =');
       expect(source).not.toContain("(k === 'Delete' || k === 'Backspace')");
-      expect(source).toContain('selectionMesh = new T.Mesh');
+      expect(source).toContain('new T.EdgesGeometry(shapeGeo');
+      expect(source).toContain('selectionMesh = new T.LineSegments(selectionEdges, new T.LineBasicMaterial');
+      expect(source).toContain('selectionMesh.rotation.y = ((selected.rotation || 0) % 360) * DEG');
+      expect(source).toContain('scene.add(selectionMesh)');
       expect(source).toContain('disabled: showReplay || !blocks.length');
     }
   });

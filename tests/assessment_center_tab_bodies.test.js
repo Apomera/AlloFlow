@@ -49,10 +49,10 @@ describe('Assessment Center tabs', () => {
   it('Student Data shows the roster import', async () => {
     await mount();
     await open('Student Data');
-    // The file input itself is hidden; its label is the visible control. (The Administer
-    // tab has a .json import too, inside the main area that is hidden on this tab.)
-    const imports = [...document.querySelectorAll('input[type="file"][multiple]')].filter((i) => i.accept === '.json');
+    // The file input itself is hidden. Its label is the visible control.
+    const imports = [...document.querySelectorAll('input[type="file"][multiple]')].filter((i) => i.accept === '.json,.html,.htm');
     expect(imports.length, 'roster import input').toBeGreaterThan(0);
+    for (const input of imports) expect(input.getAttribute('aria-label')).toContain('.html');
     expect(imports.some((i) => shown(i.closest('label') || i.parentElement)), 'every import sits under a hidden ancestor').toBe(true);
   });
 

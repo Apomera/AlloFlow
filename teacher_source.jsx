@@ -7297,88 +7297,106 @@ const _tdSurveyConstructScore = (row, constructKey) => {
   return null;
 };
 
+const _tdHasMeasure = value => Number.isFinite(value)
+  || (typeof value === 'string' && value.trim() !== '' && Number.isFinite(Number(value)));
+const _tdSessionCount = student => {
+  const value = student?.sessionCounter;
+  return _tdHasMeasure(value) && Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+};
+const _tdSessionStats = students => {
+  const counts = students.map(_tdSessionCount).filter(value => value !== null);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  return { total: counts.length ? total : null, average: counts.length ? (total / counts.length).toFixed(1) : 'N/A' };
+};
+const _tdProbeAccuracy = probe => {
+  if (probe?.invalid || !_tdHasMeasure(probe?.accuracy)) return null;
+  const value = Number(probe.accuracy);
+  if (value < 0 || value > 100) return null;
+  // Current probes store a rounded percentage. Some older rows stored a ratio.
+  if (value > 0 && value < 1) return value * 100;
+  if (value === 1 && Number(probe.total) > 0 && Number(probe.correct) === Number(probe.total)) return 100;
+  return value;
+};
+const _tdProbeDate = probe => {
+  for (const value of [probe?.timestamp, probe?.date]) {
+    if (!Number.isFinite(value) && !(typeof value === 'string' && value.trim())) continue;
+    // Keep a calendar-only date on the same local day, even west of UTC.
+    const day = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const date = new Date(day ? value + 'T00:00:00' : value);
+    if (Number.isFinite(date.getTime())) return date;
+  }
+  return null;
+};
+const _tdQuizCompleted = (quiz, responses) => {
+  const work = responses?.[quiz.id];
+  if (!work) return false;
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  if (grader?.savedQuizAttempt) {
+    const attempt = grader.savedQuizAttempt(quiz.data, work);
+    return attempt.aligned && attempt.hasWork && (!attempt.snapshot || attempt.submitted);
+  }
+  const snapshot = work.assessmentSubmitted;
+  if (!snapshot && work.assessmentDraft) return false;
+  if (Array.isArray(snapshot?.items)) return snapshot.items.some(item => item?.answered || item?.hasResponse);
+  return Array.isArray(quiz.data?.questions) && quiz.data.questions.some((_, i) => work[i] != null && String(work[i]).trim());
+};
 const _tdEvaluateQuizForStudent = (quiz, responses) => {
   const questions = Array.isArray(quiz?.data?.questions) ? quiz.data.questions : [];
-  if (!questions.length) return { total: 0, correct: 0, scorePct: null, missedQuestions: [] };
-  const quizResp = (responses && responses[quiz.id]) || null;
-  const snapshot = quizResp && typeof quizResp === 'object' && !Array.isArray(quizResp)
-    ? (quizResp.assessmentSubmitted || quizResp.assessmentDraft || null)
-    : null;
-  const snapshotItems = snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
-  const grader = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.QuizLiveAggregators;
-  const normText = (v) => String(v == null ? '' : v).trim().toLowerCase();
-  const resolveOptIdx = (opts, cand) => {
-    if (!Array.isArray(opts) || !opts.length || cand === undefined || cand === null) return -1;
-    if (typeof cand === 'number' && Number.isInteger(cand)) return (cand >= 0 && cand < opts.length) ? cand : -1;
-    const s = String(cand).trim();
-    if (!s) return -1;
-    const low = normText(s);
-    const byText = opts.findIndex((o) => normText(o && typeof o === 'object' ? (o.text || o.label || o.value) : o) === low);
-    if (byText >= 0) return byText;
-    if (/^[A-Za-z]$/.test(s)) {
-      const li = s.toUpperCase().charCodeAt(0) - 65;
-      if (li >= 0 && li < opts.length) return li;
+  const work = responses?.[quiz?.id];
+  const empty = { total: 0, correct: 0, scorePct: null, missedQuestions: [] };
+  if (!questions.length || !work || quiz.data.answerKeysWithheld) return empty;
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  if (grader?.evaluateSavedQuiz) {
+    const row = grader.evaluateSavedQuiz(quiz.data, work);
+    if (!row.totalPossible) return empty;
+    return {
+      total: row.totalPossible, correct: row.totalCorrect, scorePct: 100 * row.totalEarned / row.totalPossible,
+      missedQuestions: row.byQuestion.filter(cell => cell?.maxPoints > 0 && cell.status !== 'correct' && cell.questionText)
+        .map(cell => cell.questionText)
+    };
+  }
+  // Standalone legacy dashboards may lack the gradebook. Leave signed
+  // attempts and policy-dependent grading pending until it is available.
+  const snapshot = work.assessmentSubmitted || work.assessmentDraft;
+  if (snapshot && (!Array.isArray(snapshot.items) || snapshot.items.length !== questions.length
+      || snapshot.items.some(entry => entry?.questionSignature) || quiz.data.scoringPolicy)) return empty;
+  const norm = value => String(value ?? '').trim().toLowerCase();
+  const index = (options, value) => {
+    if (typeof value !== 'number') {
+      const match = options.findIndex(opt => norm(opt?.text ?? opt?.label ?? opt?.value ?? opt) === norm(value));
+      if (match >= 0) return match;
     }
-    if (/^\d+$/.test(s)) {
-      const ni = Number(s);
-      if (ni >= 0 && ni < opts.length) return ni;
-    }
-    return -1;
+    const n = /^[a-z]$/.test(norm(value)) ? norm(value).charCodeAt(0) - 97 : /^\d+$/.test(norm(value)) ? Number(value) : -1;
+    return Number.isInteger(n) && n < options.length ? n : -1;
   };
-  let correct = 0;
+  let correct = 0, total = 0;
   const missedQuestions = [];
-  questions.forEach((q, qIdx) => {
-    if (!q) return;
-    let isCorrect = false;
-    const snapRow = snapshotItems ? (snapshotItems.find((it) => it && Number(it.questionIndex) === qIdx) || snapshotItems[qIdx]) : null;
-    if (snapRow && snapRow.answered) {
-      if (grader && typeof grader.evaluateAssessmentItem === 'function') {
-        try {
-          const ev = grader.evaluateAssessmentItem(q, snapRow.answer, quiz.data?.scoringPolicy);
-          if (ev && ev.scorable) {
-            isCorrect = ev.verdict === 'correct' || (typeof ev.score === 'number' && typeof ev.maxScore === 'number' && ev.maxScore > 0 && ev.score >= ev.maxScore);
-          }
-        } catch (_) { /* fall through */ }
-      }
-      if (!isCorrect && snapRow.answer !== undefined && snapRow.answer !== null) {
-        const a = snapRow.answer;
-        const opts = Array.isArray(q.options) ? q.options : [];
-        if (q.type === 'multi-select' || Array.isArray(a.selectedIndices)) {
-          const expectedRaw = Array.isArray(q.correctIndices) ? q.correctIndices : (Array.isArray(q.correctAnswers) ? q.correctAnswers : []);
-          const expected = expectedRaw.map((c) => resolveOptIdx(opts, c)).filter((n) => n >= 0).sort((x, y) => x - y);
-          const chosen = (Array.isArray(a.selectedIndices) ? a.selectedIndices : []).map(Number).filter((n) => Number.isInteger(n) && n >= 0).sort((x, y) => x - y);
-          isCorrect = expected.length > 0 && expected.length === chosen.length && expected.every((v, i) => v === chosen[i]);
-        } else if (a.optionIndex !== undefined || a.optionText !== undefined) {
-          const keyCand = q.correctIndex !== undefined && q.correctIndex !== null ? q.correctIndex : (q.correct !== undefined && q.correct !== null ? q.correct : q.correctAnswer);
-          const expectedIdx = resolveOptIdx(opts, keyCand);
-          const chosenIdx = typeof a.optionIndex === 'number' ? a.optionIndex : resolveOptIdx(opts, a.optionText);
-          if (expectedIdx >= 0 && chosenIdx >= 0) isCorrect = expectedIdx === chosenIdx;
-          else if (a.optionText && q.correctAnswer != null) isCorrect = normText(a.optionText) === normText(q.correctAnswer);
-        } else if (a.text !== undefined || a.value !== undefined) {
-          const studentVal = normText(a.text !== undefined ? a.text : a.value);
-          const accepted = [q.expectedFill, q.correctAnswer, q.answer, q.correctValue]
-            .concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : [])
-            .filter((v) => v !== undefined && v !== null && String(v).trim() !== '')
-            .map(normText);
-          isCorrect = Boolean(studentVal) && accepted.includes(studentVal);
-        }
-      }
-    } else if (quizResp && quizResp[qIdx] !== undefined && quizResp[qIdx] !== null) {
-      const legacyResp = quizResp[qIdx];
-      const opts = Array.isArray(q.options) ? q.options : [];
-      const keyCand = q.correctIndex !== undefined && q.correctIndex !== null ? q.correctIndex : (q.correct !== undefined && q.correct !== null ? q.correct : q.correctAnswer);
-      const expectedIdx = resolveOptIdx(opts, keyCand);
-      const chosenIdx = resolveOptIdx(opts, legacyResp);
-      if (expectedIdx >= 0 && chosenIdx >= 0) {
-        isCorrect = expectedIdx === chosenIdx;
-      } else {
-        isCorrect = normText(legacyResp) === normText(q.correctAnswer != null ? q.correctAnswer : q.answer);
-      }
-    }
-    if (isCorrect) correct += 1;
+  questions.forEach((q, i) => {
+    if (!q || q.requireReasoning || q.answerKeyDisputed) return;
+    const row = snapshot?.items.find(it => it?.questionIndex === i || it?.number === i + 1) || snapshot?.items[i];
+    const a = snapshot ? row?.answer : work[i];
+    if (a == null || a.idk || !norm(a) || row?.answered === false) return;
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const key = q.correctAnswer ?? q.correctIndex ?? q.correct ?? q.answer;
+    let isCorrect;
+    if (q.type === 'multi-select') {
+      const expected = (q.correctIndices || q.correctAnswers || []).map(v => index(opts, v));
+      if (!expected.length || expected.includes(-1) || !Array.isArray(a.selectedIndices)) return;
+      isCorrect = a.selectedIndices.length === expected.length && expected.every(n => a.selectedIndices.includes(n));
+    } else if (q.type === 'fill-blank' || (!q.type && !opts.length)) {
+      const accepted = [q.expectedFill ?? key, ...(q.acceptableAlternatives || [])].map(norm).filter(Boolean);
+      if (!accepted.length) return;
+      isCorrect = accepted.includes(norm(a.text ?? a.value ?? a));
+    } else if (!q.type || q.type === 'mcq') {
+      const expected = index(opts, key);
+      if (key == null || expected < 0) return;
+      isCorrect = index(opts, a.optionIdx ?? a.optionIndex ?? a.optionText ?? a) === expected;
+    } else return;
+    total++;
+    if (isCorrect) correct++;
     else if (q.question) missedQuestions.push(q.question);
   });
-  return { total: questions.length, correct, scorePct: (correct / questions.length) * 100, missedQuestions };
+  return { total, correct, scorePct: total ? correct / total * 100 : null, missedQuestions };
 };
 
 const _tdGetAdventureRubricApi = () => {
@@ -7995,7 +8013,7 @@ const calculateAnalyticsMetrics = (dashboardData) => {
   let studentsWithAtLeastOneQuiz = 0;
   let totalAdventureLevels = 0;
   let studentsWithAdventureData = 0;
-  const missedQuestionsFrequency = {};
+  const missedQuestionsFrequency = Object.create(null);
   dashboardData.forEach(student => {
     const history = student.history || [];
     const responses = student.responses || {};
@@ -8012,7 +8030,7 @@ const calculateAnalyticsMetrics = (dashboardData) => {
     }
     const quizItems = history.filter(h => h.type === 'quiz');
     if (quizItems.length > 0) {
-        studentHasQuiz = true;
+        studentHasQuiz = quizItems.some(quiz => _tdQuizCompleted(quiz, responses));
         quizItems.forEach(quiz => {
             const evaluated = _tdEvaluateQuizForStudent(quiz, responses);
             if (evaluated.total === 0) return;
@@ -8037,6 +8055,7 @@ const calculateAnalyticsMetrics = (dashboardData) => {
     .slice(0, 5);
   return {
     averageScore: Number(averageScore.toFixed(1)),
+    scoredQuizCount: totalQuizzesCount,
     quizCompletionRate: Number(quizCompletionRate.toFixed(1)),
     avgAdventureLevel: Number(avgAdventureLevel.toFixed(1)),
     misconceptions
@@ -8738,15 +8757,20 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
 //   - per-resource feedback notes the teacher wants to remember for IEP team
 //   - tracking observations across multiple review passes
 //   - bundling comments into Research/Notebook PDF exports (future)
-const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAdd, onDelete, t }) => {
-  const [draft, setDraft] = React.useState('');
-  const [expanded, setExpanded] = React.useState(false);
+const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAdd, onDelete, t, drafts, draftId }) => {
+  const [draft, setDraft] = React.useState(() => drafts.current.get(draftId) || '');
+  const [expanded, setExpanded] = React.useState(Boolean(draft));
+  const edit = text => {
+      if (text) drafts.current.set(draftId, text);
+      else drafts.current.delete(draftId);
+      setDraft(text);
+  };
   const list = comments || [];
   const handleSubmit = (e) => {
       if (e) e.preventDefault();
       if (!draft.trim()) return;
       onAdd(studentId, resourceId, draft);
-      setDraft('');
+      edit('');
   };
   if (list.length === 0 && !expanded) {
       return (
@@ -8788,8 +8812,8 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
           <form onSubmit={handleSubmit} className="flex gap-2 items-start">
               <textarea
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') handleSubmit(); }}
+                  onChange={(e) => edit(e.target.value)}
+                  onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') handleSubmit(e); }}
                   placeholder={t('dashboard.comments.placeholder') || 'Note to yourself about this resource (Cmd/Ctrl+Enter to save)'}
                   className="flex-1 text-sm bg-white border border-slate-300 rounded-md p-2 outline-none focus:ring-2 focus:ring-amber-300 resize-y min-h-[60px]"
                   rows={2}
@@ -8804,7 +8828,7 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
                   {list.length === 0 && (
                       <button
                           type="button"
-                          onClick={() => setExpanded(false)}
+                          onClick={() => { edit(''); setExpanded(false); }}
                           className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-700"
                       >{t('common.cancel') || 'Cancel'}</button>
                   )}
@@ -8813,6 +8837,11 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
       </div>
   );
 });
+
+// Review forms expect text (including "0") even when a saved score is numeric.
+function normalizeTeacherOverride(value) {
+  return Number.isFinite(value?.score) ? { ...value, score: String(value.score) } : value;
+}
 
 // Subscribe inside each memoized review card so an open editor keeps its draft
 // when the language changes. Scores and notes never pass through the translator.
@@ -9821,9 +9850,11 @@ const _tdResolveMathResourceRecords = (item, studentResponses, mathCheckResults,
 };
 
 const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHintData, mathAnswers) => {
-  const problems = Array.isArray(item?.data?.problems)
-    ? item.data.problems.filter(Boolean)
-    : (Array.isArray(item?.data) ? item.data.filter(Boolean) : []);
+  const data = item?.data;
+  const raw = Array.isArray(data?.problems) ? data.problems : Array.isArray(data) ? data
+    : data?.problem != null || data?.question != null
+      ? [{ question: data.problem ?? data.question, answer: data.answer, taskType: data.taskType, steps: data.steps }] : [];
+  const problems = raw.filter(p => p && typeof p === 'object' && !Array.isArray(p));
   const { ans, checks, hints } = _tdResolveMathResourceRecords(item, studentResponses, mathCheckResults, mathHintData, mathAnswers);
   try {
     const h = typeof window !== 'undefined' && window.AlloModules?.MathView?.helpers;
@@ -9832,9 +9863,10 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
       if (delegated && Array.isArray(delegated.rows)) {
         let formMismatchCount = 0;
         let nonEffortCount = 0;
+        const delegatedKeys = new Set(delegated.rows.map(r => String(r.key)));
         delegated.rows = delegated.rows.map((r) => {
           const cr = Object.prototype.hasOwnProperty.call(checks, r.key) ? checks[r.key]
-            : (Object.prototype.hasOwnProperty.call(checks, r.index) ? checks[r.index] : null);
+            : (!delegatedKeys.has(String(r.index)) && Object.prototype.hasOwnProperty.call(checks, r.index) ? checks[r.index] : null);
           const capsApplied = Array.isArray(r.capsApplied) ? r.capsApplied : (Array.isArray(cr && cr.capsApplied) ? cr.capsApplied : []);
           const nonEffort = r.nonEffort === true || !!(cr && cr.nonEffort === true) || capsApplied.includes('non_effort_fast_path');
           if (capsApplied.includes('form_mismatch_cap')) formMismatchCount += 1;
@@ -9856,15 +9888,25 @@ const _tdAuditMathFallback = (item, studentResponses, mathCheckResults, mathHint
   let solutionsViewedCount = 0;
   let formMismatchCount = 0;
   let nonEffortCount = 0;
+  const usedKeys = new Set();
+  const keys = problems.map((prob, idx) => {
+    // Match MathView's row keys even if the lazy renderer has not arrived yet.
+    const baseKey = String(prob.__viewKey || _tdMathProblemKeyFallback(prob, idx, item?.id));
+    let key = baseKey, collision = 0;
+    while (usedKeys.has(key)) key = `${baseKey}-duplicate-${idx}-${++collision}`;
+    usedKeys.add(key);
+    return key;
+  });
   const rows = problems.map((prob, idx) => {
-    const key = prob.__viewKey || _tdMathProblemKeyFallback(prob, idx, item?.id);
+    const key = keys[idx];
+    const allowIndex = !usedKeys.has(String(idx));
     const answerVal = Object.prototype.hasOwnProperty.call(ans, key) ? ans[key]
-      : (Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : '');
+      : (allowIndex && Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : '');
     const studentWork = String(answerVal == null ? '' : answerVal).trim();
     const cr = Object.prototype.hasOwnProperty.call(checks, key) ? checks[key]
-      : (Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null);
+      : (allowIndex && Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null);
     const hintEntry = Object.prototype.hasOwnProperty.call(hints, key) ? hints[key]
-      : (Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null);
+      : (allowIndex && Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null);
     const hintsUsed = Math.max(
       Number(cr && cr.hintsUsed) || 0,
       Number(hintEntry && hintEntry.count) || (Array.isArray(hintEntry && hintEntry.hints) ? hintEntry.hints.length : 0)
@@ -10943,7 +10985,9 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
   } catch (_) {}
   const safeData = item?.data && typeof item.data === 'object' ? item.data : {};
   const questions = Array.isArray(safeData.questions) ? safeData.questions.filter(Boolean) : [];
-  const snapshot = resp.assessmentSubmitted || resp.assessmentDraft || null;
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  const grade = grader?.evaluateSavedQuiz?.(safeData, resp);
+  const snapshot = grade ? grade.snapshot : resp.assessmentSubmitted || resp.assessmentDraft || null;
   const snapItems = snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
   const norm = (v) => String(v == null ? '' : v).trim().toLowerCase();
   const resolveOptIdx = (opts, cand) => {
@@ -10970,8 +11014,8 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
   const rows = questions.map((q, idx) => {
     const qType = String(q.type || 'mcq');
     const opts = Array.isArray(q.options) ? q.options : [];
-    const snapRow = snapItems ? (snapItems.find(it => it && Number(it.questionIndex) === idx) || snapItems[idx]) : null;
-    const legacyVal = Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx] : undefined;
+    const snapRow = grade ? grade.items[idx] : snapItems ? (snapItems.find(it => it && Number(it.questionIndex) === idx) || snapItems[idx]) : null;
+    const legacyVal = !snapshot && Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx] : undefined;
     let studentAnswer = '';
     let answered = false;
     let status = 'unanswered';
@@ -10982,7 +11026,7 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
       answerKey = expIdx >= 0 ? String(opts[expIdx]?.text || opts[expIdx] || '') : String(q.correctAnswer || '');
       let chosenIdx = -1;
       if (snapRow && snapRow.answered && snapRow.answer) {
-        chosenIdx = typeof snapRow.answer.optionIndex === 'number' ? snapRow.answer.optionIndex : resolveOptIdx(opts, snapRow.answer.optionText);
+        chosenIdx = snapRow.answer.optionIdx ?? snapRow.answer.optionIndex ?? resolveOptIdx(opts, snapRow.answer.optionText);
         studentAnswer = chosenIdx >= 0 ? String(opts[chosenIdx]?.text || opts[chosenIdx] || '') : String(snapRow.answer.optionText || '');
         answered = Boolean(studentAnswer);
       } else if (legacyVal !== undefined && legacyVal !== null && legacyVal !== '') {
@@ -11052,15 +11096,21 @@ const _tdAuditQuizFallback = (item, studentResponses) => {
       explanation: String(q.explanation || '')
     };
   });
-  return {
+  const prompts = Array.isArray(safeData.reflections) ? safeData.reflections : safeData.reflection ? [safeData.reflection] : [];
+  const reflections = prompts.map((prompt, i) => prompt && ({
+    prompt: String(typeof prompt === 'string' ? prompt : prompt.text || prompt.prompt || prompt.question || ''),
+    response: String(snapshot?.reflections?.[i]?.response || '').trim()
+  })).filter(Boolean);
+  const audit = {
     totalQuestions: rows.length,
     answeredCount,
     autoScoredCount,
     correctCount,
     scorePct: autoScoredCount > 0 ? Math.round((correctCount / autoScoredCount) * 100) : null,
     rows,
-    reflections: []
+    reflections
   };
+  return grade ? grader.applySavedQuizGrade(audit, grade) : audit;
 };
 
 const _tdAuditOutlineFallback = (data) => {
@@ -11473,6 +11523,21 @@ const _tdCollectStudentIntegrityFlags = (student) => {
   return flags;
 };
 
+// Private notes follow a resource across imports. A quiz grade belongs to
+// the attempt that was reviewed, including when that attempt is reimported.
+const _tdGradeResourceId = (item, responses) => {
+  if (item?.type !== 'quiz') return item?.id;
+  const work = responses?.[item.id];
+  if (!work) return item.id;
+  const grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  const snapshot = grader?.savedQuizAttempt
+    ? grader.savedQuizAttempt(item.data, work).snapshot
+    : work.assessmentSubmitted || work.assessmentDraft;
+  const id = snapshot?.attemptId;
+  return typeof id === 'string' && id.trim()
+    ? JSON.stringify(['quiz-attempt', item.id, id]) : item.id;
+};
+
 const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   const s = (student && typeof student === 'object') ? student : {};
   const cfg = (opts && typeof opts === 'object') ? opts : {};
@@ -11611,7 +11676,7 @@ const _tdBuildStudentMasterPortfolioHtml = (student, opts) => {
   };
 
   const itemsHtml = hist.length > 0 ? hist.map((item, idx) => {
-    const ov = getOverride(item.id);
+    const ov = getOverride(_tdGradeResourceId(item, responses));
     const comments = getCommentsFor(item.id) || [];
     const summaryLine = summarizeItem(item);
     return `<article class="item">`
@@ -11695,7 +11760,10 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
 // Structured teacher review for Quiz / Assessment submissions inside Student
 // Detail: per-question responses, accuracy pills, collapsible answer guide,
 // persisted Teacher Grade Override, and CSP-hardened HTML portfolio export.
-const QuizReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
+const QuizReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride: suppliedOverride, getOverride, onSaveOverride, addToast }) => {
+  const gradeId = getOverride ? _tdGradeResourceId(item, studentResponses) : item?.id;
+  const teacherOverride = getOverride ? getOverride(studentId, gradeId) : suppliedOverride;
+  const earlierGrade = gradeId !== item?.id && !teacherOverride ? getOverride(studentId, item.id) : null;
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
   const gradeText = useTeacherGradeText();
@@ -11704,22 +11772,26 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
   React.useEffect(() => {
     setOverrideScore(teacherOverride?.score || '');
     setOverrideNote(teacherOverride?.note || '');
-  }, [teacherOverride?.score, teacherOverride?.note, studentId, item?.id]);
+  }, [teacherOverride?.score, teacherOverride?.note, studentId, gradeId]);
 
   if (!item || item.type !== 'quiz') return null;
   const audit = _tdAuditQuizFallback(item, studentResponses);
   if (audit.totalQuestions === 0) return null;
+  const statusLabel = status => status === 'correct' ? 'Correct'
+    : status === 'partially-correct' ? 'Partial Credit'
+    : status === 'incorrect' ? 'Needs Review'
+    : status === 'recorded' ? 'Response Recorded' : 'Unanswered';
 
   const handleSave = (e) => {
     if (e) e.preventDefault();
     if (!onSaveOverride) return;
-    onSaveOverride(studentId, item.id, { score: overrideScore.trim(), note: overrideNote.trim() });
+    onSaveOverride(studentId, gradeId, { score: overrideScore.trim(), note: overrideNote.trim() });
     setShowOverrideForm(false);
   };
   const handleClearOverride = () => {
     setOverrideScore('');
     setOverrideNote('');
-    if (onSaveOverride) onSaveOverride(studentId, item.id, null);
+    if (onSaveOverride) onSaveOverride(studentId, gradeId, null);
     setShowOverrideForm(false);
   };
   const handleExportPortfolio = () => {
@@ -11738,7 +11810,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       });
     } else {
       const esc = _tdEscapeHtml;
-      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Quiz Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#134e4a;border-bottom:2px solid #0f766e;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.ans{white-space:pre-wrap;background:#f8fafc;padding:8px;border-inline-start:3px solid #0d9488}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalQuestions}${audit.scorePct !== null ? ' &bull; <strong>Auto-Scored:</strong> ' + audit.correctCount + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)' : ''} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.question)}</strong> (${esc(r.status)})</p><div class="ans">${esc(r.studentAnswer || '(No response)')}</div>${r.answerKey ? `<p><em>Answer Guide: ${esc(r.answerKey)}</em></p>` : ''}</div>`).join('')}</body></html>`;
+      html = `<!DOCTYPE html><html ${_tdDocLangAttrs()}><head><meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Quiz Portfolio: ${esc(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;line-height:1.6}h1{font-size:20px;color:#134e4a;border-bottom:2px solid #0f766e;padding-bottom:8px}.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:12px 0}.ans{white-space:pre-wrap;background:#f8fafc;padding:8px;border-inline-start:3px solid #0d9488}</style></head><body><h1>${esc(title)}</h1><p><strong>Student:</strong> ${esc(studentName || 'Student')} &bull; <strong>Answered:</strong> ${audit.answeredCount}/${audit.totalQuestions}${audit.scorePct !== null ? ' &bull; <strong>Auto-Scored:</strong> ' + (audit.earnedPoints ?? audit.correctCount) + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)' : ''} &bull; <strong>UDL Policy:</strong> 0% spelling/mechanics penalty</p>${teacherOverride?.score ? `<p><strong>Teacher Grade:</strong> ${esc(teacherOverride.score)}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p>` : ''}${audit.rows.map(r => `<div class="card"><p><strong>${r.index + 1}. ${esc(r.question)}</strong> (${esc(statusLabel(r.status))})</p><div class="ans">${esc(r.studentAnswer || '(No response)')}</div>${r.answerKey ? `<p><em>Answer Guide: ${esc(r.answerKey)}</em></p>` : ''}</div>`).join('')}${audit.reflections.map(r => `<div class="card"><p><strong>${esc(r.prompt)}</strong></p><div class="ans">${esc(r.response || '(No reflection entered.)')}</div></div>`).join('')}</body></html>`;
     }
     const slug = String(studentName || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'student';
     try {
@@ -11767,7 +11839,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
           </span>
           {audit.scorePct !== null && (
             <span className={`text-xs font-black px-2.5 py-0.5 rounded-full border ${audit.scorePct >= 70 ? 'bg-emerald-50 text-emerald-900 border-emerald-300' : 'bg-amber-50 text-amber-900 border-amber-300'}`}>
-              Auto-Scored: {audit.correctCount}/{audit.autoScoredCount} ({audit.scorePct}%)
+              Auto-Scored: {audit.earnedPoints ?? audit.correctCount}/{audit.autoScoredCount} ({audit.scorePct}%)
             </span>
           )}
         </div>
@@ -11802,6 +11874,14 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
+      )}
+
+      {earlierGrade && (
+        <details className="text-sm text-slate-700" data-testid="teacher-quiz-unlinked-grade">
+          <summary className="cursor-pointer font-bold">{gradeText('unlinked', 'Earlier grade without an attempt ID')}</summary>
+          <p>{earlierGrade.score} {earlierGrade.note}</p>
+          <p>{gradeText('unlinked_hint', 'This grade is saved separately. Review this attempt before entering a final grade.')}</p>
+        </details>
       )}
 
       {showOverrideForm && (
@@ -11845,10 +11925,11 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
               <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
                 row.status === 'correct' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                   : row.status === 'incorrect' ? 'bg-rose-50 text-rose-800 border-rose-200'
+                  : row.status === 'partially-correct' ? 'bg-amber-50 text-amber-800 border-amber-200'
                   : row.status === 'recorded' ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
                   : 'bg-slate-100 text-slate-700 border-slate-200'
               }`}>
-                {row.status === 'correct' ? 'Correct' : row.status === 'incorrect' ? 'Needs Review' : row.status === 'recorded' ? 'Response Recorded' : 'Unanswered'}
+                {statusLabel(row.status)}
               </span>
             </div>
             <div className="whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-teal-500 px-2.5 py-1.5 rounded-r">
@@ -11863,6 +11944,12 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
                 </div>
               </details>
             )}
+          </div>
+        ))}
+        {audit.reflections?.map((reflection, i) => (
+          <div key={'reflection-' + i} className="p-3 rounded-lg bg-white border border-slate-200 text-xs">
+            <p className="font-bold text-slate-800">{reflection.prompt}</p>
+            <p className="mt-1 whitespace-pre-wrap text-slate-800">{reflection.response || '(No reflection entered.)'}</p>
           </div>
         ))}
       </div>
@@ -14988,24 +15075,42 @@ Return ONLY JSON:
 });
 
 // @section LEARNER_PROGRESS — Student learning journey view
+const _tdProgressRecord = row => !!row && typeof row === 'object' && !Array.isArray(row);
+const _tdProgressRows = list => !Array.isArray(list) ? [] : list.every(_tdProgressRecord) ? list : list.filter(_tdProgressRecord);
+const _tdGradedWord = h => h.practiceOnly !== true && h.activity !== 'letter_tracing' &&
+    (typeof h.correct === 'boolean' || typeof h.isCorrect === 'boolean');
+const _tdWordCorrect = row => typeof row.correct === 'boolean' ? row.correct : row.isCorrect;
+
+// The assessment center uses the same order of evidence in _acWsRowFirstTry.
+// A saved outcome alone tells us nothing about the number of tries.
+const _tdWordFirstTry = row => {
+    const pickedWrong = Array.isArray(row.wrong) && row.wrong.length > 0;
+    const first = typeof row.firstTry === 'boolean' ? row.firstTry
+        : Array.isArray(row.wrong) ? !pickedWrong
+        : Number.isFinite(row.attempts) ? row.attempts <= 1 : null;
+    return first === null ? null : _tdWordCorrect(row) && first && !pickedWrong;
+};
+
 const LearnerProgressView = React.memo(({
     globalPoints = 0, globalLevel = 1, globalProgress = 0, currentLevelXP = 0, globalXPNext = 100,
-    history = [], wordSoundsHistory = [], phonemeMastery = {},
+    history = [], studentResponses = {}, wordSoundsHistory = [], phonemeMastery = {},
     studentProgressLog = [], pointHistory = [], wordSoundsBadges = {},
     gameCompletions = [], fluencyAssessments = [], labelChallengeResults = [],
     wordSoundsScore = { streak: 0 },
     isParentMode = false, isIndependentMode = false, isTeacherMode = false, t, onClose,
     rosterKey, setRosterKey, onShareWithTeacher
 }) => { if (typeof t === 'function') _alloW2DTFn = t;
-    // gameCompletions has two shapes in the wild: this view expects the flat
-    // array, but per-student session docs store an OBJECT keyed by game type
-    // (e.g. { conceptSortAttempt: [...] }). A caller passing the object shape
-    // crashed the whole view ("gameCompletions?.filter is not a function"
-    // fatal via ErrorBoundary, field report 2026-08-11). Normalize here:
-    // arrays pass through, object shapes flatten to their entries.
-    gameCompletions = Array.isArray(gameCompletions)
-        ? gameCompletions
-        : Object.values(gameCompletions || {}).flat().filter((g) => g && typeof g === 'object');
+    // A partial project can contain null rows. Ignore them in this report
+    // without modifying the saved project or counting them as practice.
+    history = _tdProgressRows(history);
+    wordSoundsHistory = _tdProgressRows(wordSoundsHistory);
+    pointHistory = _tdProgressRows(pointHistory);
+    studentProgressLog = _tdProgressRows(studentProgressLog);
+    // Per-student session documents may group game attempts by game type.
+    gameCompletions = _tdProgressRows(Array.isArray(gameCompletions)
+        ? gameCompletions : Object.values(gameCompletions || {}).flat());
+    const soundRecords = useMemo(() => Object.entries(phonemeMastery || {})
+        .filter(([, value]) => _tdProgressRecord(value)), [phonemeMastery]);
     const [showDiagnostics, setShowDiagnostics] = useState(() => isIndependentMode);
     const [selectedChild, setSelectedChild] = useState(null);
     const [sessionLimit, setSessionLimit] = useState(10);
@@ -15041,7 +15146,11 @@ const LearnerProgressView = React.memo(({
         return independentAttempts >= 5 && Number.isFinite(independentAccuracy) && independentAccuracy >= 80;
     };
     const stats = useMemo(() => {
-        const quizzes = history.filter(h => h.type === 'quiz');
+        const quizzes = history.filter(h => {
+            if (h?.type !== 'quiz') return false;
+            const id = window.AlloArtifactIdentity?.getArtifactResponseId?.(h) ?? h.id;
+            return _tdQuizCompleted({ ...h, id }, studentResponses);
+        });
         // Word Sounds writes two kinds of row. Graded rows are items the child
         // could get wrong. practiceOnly rows come from coach-until-right
         // activities (Letter Trace) that never mark an answer wrong, so they
@@ -15049,23 +15158,21 @@ const LearnerProgressView = React.memo(({
         // measure of how much tracing the child did. wsTotal stays the full
         // count because "Words Practiced" is a volume, not a score. (The
         // activity test covers rows saved before the flag existed.)
-        const wsGraded = wordSoundsHistory.filter(
-            h => h && h.practiceOnly !== true && h.activity !== 'letter_tracing'
-        );
-        const wsCorrect = wsGraded.filter(h => h.correct).length;
-        const wsGradedTotal = wsGraded.length;
-        const wsTotal = wordSoundsHistory.length;
-        const wsAccuracy = wsGradedTotal > 0 ? Math.round((wsCorrect / wsGradedTotal) * 100) : 0;
-        // Right on the second try is not the same as right first time, and the
-        // difference is the whole signal when deciding whether a skill is
-        // secure. `attempts` is 1 on a first presentation. Rows saved before
-        // that field existed default to 1, i.e. they read as first-try — which
-        // is exactly how they were recorded.
-        const wsFirstTryCorrect = wsGraded.filter(h => h.correct && (h.attempts || 1) === 1).length;
-        const wsFirstTryAccuracy = wsGradedTotal > 0 ? Math.round((wsFirstTryCorrect / wsGradedTotal) * 100) : 0;
-        const wsHasPracticeOnly = wsTotal > wsGradedTotal;
-        const masteredPhonemes = Object.entries(phonemeMastery).filter(([_, v]) => isPhonemeMastered(v));
-        const practicingPhonemes = Object.entries(phonemeMastery).filter(([_, v]) => (v.total || 0) > 0 && !isPhonemeMastered(v));
+        const wsGraded = wordSoundsHistory.filter(_tdGradedWord);
+        const savedScore = !wordSoundsHistory.length && Number.isInteger(wordSoundsScore?.total) &&
+            wordSoundsScore.total > 0 && Number.isInteger(wordSoundsScore.correct) &&
+            wordSoundsScore.correct >= 0 && wordSoundsScore.correct <= wordSoundsScore.total;
+        const wsCorrect = savedScore ? wordSoundsScore.correct : wsGraded.filter(_tdWordCorrect).length;
+        const wsGradedTotal = savedScore ? wordSoundsScore.total : wsGraded.length;
+        const wsTotal = wordSoundsHistory.length || wsGradedTotal;
+        const wsAccuracy = wsGradedTotal > 0 ? Math.round((wsCorrect / wsGradedTotal) * 100) : null;
+        const firstTries = wsGraded.map(_tdWordFirstTry).filter(result => result !== null);
+        const wsFirstTryTotal = firstTries.length;
+        const wsFirstTryCorrect = firstTries.filter(Boolean).length;
+        const wsFirstTryAccuracy = wsFirstTryTotal ? Math.round(wsFirstTryCorrect / wsFirstTryTotal * 100) : null;
+        const wsHasPracticeOnly = wordSoundsHistory.some(row => row.practiceOnly === true || row.activity === 'letter_tracing');
+        const masteredPhonemes = soundRecords.filter(([_, v]) => isPhonemeMastered(v));
+        const practicingPhonemes = soundRecords.filter(([_, v]) => (v.total || 0) > 0 && !isPhonemeMastered(v));
         const STUDIO_BREAKDOWN_DEFS = [
             { types: ['note-taking', 'guided-notes', 'anchor-chart'], label: _alloW2DT("teacher.ui.notebooks", "Notebooks"), icon: '📓', color: 'bg-violet-50 text-violet-800' },
             { types: ['sentence-frames'], label: _alloW2DT("teacher.ui.scaffolds", "Scaffolds"), icon: '✍️', color: 'bg-teal-50 text-teal-800' },
@@ -15092,7 +15199,7 @@ const LearnerProgressView = React.memo(({
         return {
             quizCount: quizzes.length,
             wsAccuracy, wsCorrect, wsTotal, wsGradedTotal,
-            wsFirstTryAccuracy, wsFirstTryCorrect, wsHasPracticeOnly,
+            wsFirstTryAccuracy, wsFirstTryCorrect, wsFirstTryTotal, wsHasPracticeOnly,
             masteredPhonemes, practicingPhonemes,
             studioBreakdown,
             totalActivities,
@@ -15102,7 +15209,7 @@ const LearnerProgressView = React.memo(({
             sessionCount: studentProgressLog.length,
             trend
         };
-    }, [history, wordSoundsHistory, phonemeMastery, gameCompletions, fluencyAssessments, labelChallengeResults, studentProgressLog]);
+    }, [history, studentResponses, wordSoundsHistory, wordSoundsScore, soundRecords, gameCompletions, fluencyAssessments, labelChallengeResults, studentProgressLog]);
     const heading = isParentMode
         ? progressText('parent_mode.dashboard_title', 'Family Dashboard')
         : progressText('learner.my_learning_journey', 'My Learning Journey');
@@ -15175,7 +15282,7 @@ const LearnerProgressView = React.memo(({
                                 <span className="min-w-0 break-words">{child.name}</span>
                                 {child.sessions.length > 0 && (
                                     <span className="text-xs bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded-full font-mono">
-                                        {child.sessions.length} {progressText('learner.sessions', 'Sessions')}
+                                        {progressText('learner.sessions', 'Sessions')} ({child.sessions.length})
                                     </span>
                                 )}
                             </button>
@@ -15306,7 +15413,7 @@ const LearnerProgressView = React.memo(({
                 <div className="bg-white rounded-2xl border border-slate-400 shadow-sm p-5 hover:shadow-md transition-shadow motion-reduce:transition-none" data-help-key="learner_progress_skills_chart">
                     <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                         <Target size={14} /> {_alloW2DT("teacher.ui.skills_progress", "Skills Progress")}</h3>
-                    {stats.wsTotal === 0 && Object.keys(phonemeMastery).length === 0 ? (
+                    {stats.wsTotal === 0 && soundRecords.length === 0 ? (
                         <div className="text-center py-6 text-slate-600 italic text-sm">
                             <BookOpen size={32} className="mx-auto mb-2 opacity-40" />{_alloW2DT("teacher.ui.start_practicing_to_see_your_skills", "Start practicing to see your skills grow!")}</div>
                     ) : (
@@ -15328,12 +15435,12 @@ const LearnerProgressView = React.memo(({
                                     {/* First-try accuracy sits under the overall bar rather than
                                         replacing it: the gap between the two is the signal about
                                         whether a skill is secure or still propped up by retries. */}
-                                    <div className="flex justify-between items-center mt-1.5">
+                                    {stats.wsFirstTryTotal > 0 && <div className="flex justify-between items-center mt-1.5">
                                         <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{progressText('learner.ws_first_try_accuracy', 'Right First Try')}</span>
                                         <span className="text-xs font-black text-slate-700">
-                                            {stats.wsFirstTryAccuracy}% <span className="font-bold text-slate-600">({stats.wsFirstTryCorrect}/{stats.wsGradedTotal})</span>
+                                            {stats.wsFirstTryAccuracy}% <span className="font-bold text-slate-600">({stats.wsFirstTryCorrect}/{stats.wsFirstTryTotal})</span>
                                         </span>
-                                    </div>
+                                    </div>}
                                     {stats.wsHasPracticeOnly && (
                                         <div className="text-xs text-slate-600 mt-1 leading-snug">
                                             {progressText('learner.ws_practice_only_note', 'Letter tracing practice rows are counted in volume, not graded accuracy.')}
@@ -15431,7 +15538,7 @@ const LearnerProgressView = React.memo(({
                 const today = new Date().toDateString();
                 const todayXP = pointHistory.filter(e => e.timestamp && new Date(e.timestamp).toDateString() === today);
                 const todayWords = wordSoundsHistory.filter(h => h && h.timestamp && new Date(h.timestamp).toDateString() === today);
-                const todayGradedWords = todayWords.filter(h => h.practiceOnly !== true && h.activity !== 'letter_tracing');
+                const todayGradedWords = todayWords.filter(_tdGradedWord);
                 if (todayXP.length === 0 && todayWords.length === 0) return null;
                 return (
                     <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-100 p-5">
@@ -15449,8 +15556,9 @@ const LearnerProgressView = React.memo(({
                             <div className="bg-white rounded-xl p-3 text-center border border-blue-100" data-testid="learner-progress-today-words">
                                 <div className="text-lg font-black text-blue-700">
                                     {todayGradedWords.length > 0
-                                        ? `${todayGradedWords.filter(w => w.correct).length}/${todayGradedWords.length}`
-                                        : (todayWords.length > 0 ? `${todayWords.length} traced` : '0/0')}
+                                        ? `${todayGradedWords.filter(_tdWordCorrect).length}/${todayGradedWords.length}`
+                                        : todayWords.length && todayWords.every(row => row.activity === 'letter_tracing')
+                                          ? `${todayWords.length} traced` : todayWords.length}
                                 </div>
                                 <div className="text-xs font-bold text-blue-700 uppercase">{progressText('learner.words_today', 'Words Today')}</div>
                             </div>
@@ -15474,7 +15582,7 @@ const LearnerProgressView = React.memo(({
                 weekAgo.setDate(now.getDate() - 7);
                 const weekXP = pointHistory.filter(e => e.timestamp && new Date(e.timestamp) >= weekAgo);
                 const weekWords = wordSoundsHistory.filter(h => h && h.timestamp && new Date(h.timestamp) >= weekAgo && new Date(h.timestamp) <= now);
-                const weekGradedWords = weekWords.filter(h => h.practiceOnly !== true && h.activity !== 'letter_tracing');
+                const weekGradedWords = weekWords.filter(_tdGradedWord);
                 const weekGames = gameCompletions?.filter(g => g.timestamp && new Date(g.timestamp) >= weekAgo) || [];
                 const prevWeekStart = new Date(weekAgo);
                 prevWeekStart.setDate(prevWeekStart.getDate() - 7);
@@ -15482,7 +15590,7 @@ const LearnerProgressView = React.memo(({
                 const weekTotalXP = weekXP.reduce((s, e) => s + (e.points || 0), 0);
                 const prevTotalXP = prevWeekXP.reduce((s, e) => s + (e.points || 0), 0);
                 const xpDelta = weekTotalXP - prevTotalXP;
-                const weekAccuracy = weekGradedWords.length > 0 ? Math.round(weekGradedWords.filter(w => w.correct).length / weekGradedWords.length * 100) : null;
+                const weekAccuracy = weekGradedWords.length > 0 ? Math.round(weekGradedWords.filter(_tdWordCorrect).length / weekGradedWords.length * 100) : null;
                 if (weekXP.length === 0 && weekWords.length === 0) return null;
                 return (
                     <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100 p-5">
@@ -15532,11 +15640,11 @@ const LearnerProgressView = React.memo(({
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
                             {/* Denominator is the graded count, not the practice volume —
                                 wsCorrect can only come from rows that could have been wrong. */}
-                            <div className="text-lg font-black text-slate-700">{stats.wsCorrect}/{stats.wsGradedTotal}</div>
+                            <div className="text-lg font-black text-slate-700">{stats.wsGradedTotal ? `${stats.wsCorrect}/${stats.wsGradedTotal}` : '—'}</div>
                             <div className="text-xs font-bold text-slate-600 uppercase">{progressText('learner.words_correct', 'Words Correct')}</div>
                         </div>
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
-                            <div className="text-lg font-black text-slate-700">{Object.keys(phonemeMastery).length}</div>
+                            <div className="text-lg font-black text-slate-700">{soundRecords.length}</div>
                             <div className="text-xs font-bold text-slate-600 uppercase">{progressText('learner.phonemes_touched', 'Phonemes Practiced')}</div>
                         </div>
                         <div className="bg-white rounded-xl p-3 border border-slate-400 text-center">
@@ -15573,7 +15681,7 @@ const LearnerProgressView = React.memo(({
                             const barColor = pct >= 80 ? '#16a34a' : pct >= 50 ? '#d97706' : '#e11d48';
                             return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span style="font-size:13px;font-weight:600;color:#334155">${escapePrintText(icon)} ${escapePrintText(label)}</span><span style="font-size:14px;font-weight:800;color:${barColor}">${escapePrintText(value)}${escapePrintText(unit)}</span></div><div style="background:#f1f5f9;border-radius:6px;height:10px;overflow:hidden"><div style="background:${barColor};height:100%;border-radius:6px;width:${pct}%"></div></div></div>`;
                         };
-                        const masteredCount = Object.entries(phonemeMastery).filter(([_,v]) => isPhonemeMastered(v)).length;
+                        const masteredCount = stats.masteredPhonemes.length;
                         return `<!DOCTYPE html><html lang="${String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '')}"${document.documentElement.dir === 'rtl' ? ' dir="rtl"' : ''}><head><meta charset="UTF-8">` +
                           `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer">` +
                           `<title>${escapePrintText(progressText('learner.progress_report', 'Learning Progress Report'))}</title>` +
@@ -15605,16 +15713,16 @@ const LearnerProgressView = React.memo(({
                           `</div></div>` +
                           `<div class="section-title">📊 Performance Summary</div>` +
                           `${stats.wsGradedTotal > 0 ? metricBar('Word Sounds Accuracy', stats.wsAccuracy, 100, '%', '🔊') : ''}` +
-                          `${stats.wsGradedTotal > 0 ? metricBar('Right First Try', stats.wsFirstTryAccuracy, 100, '%', '🎯') : ''}` +
+                          `${stats.wsFirstTryTotal > 0 ? metricBar('Right First Try', stats.wsFirstTryAccuracy, 100, '%', '🎯') : ''}` +
                           `${stats.quizCount > 0 || stats.studioBreakdown.length === 0 ? metricBar('Quizzes Completed', stats.quizCount, 10, '', '📝') : ''}` +
                           `${stats.wsTotal > 0 ? metricBar('Words Practiced', stats.wsTotal, 50, '', '🔤') : ''}` +
                           `${stats.gamesPlayed > 0 ? metricBar('Games Played', stats.gamesPlayed, 10, '', '🎮') : ''}` +
                           `${stats.fluencyTests > 0 ? metricBar('Fluency Tests', stats.fluencyTests, 5, '', '⏱️') : ''}` +
                           `${stats.studioBreakdown.map(sb => metricBar(sb.label, sb.value, 10, '', sb.icon)).join('')}` +
                           `${metricBar('Total Activities', stats.totalActivities, 20, '', '📊')}` +
-                          `${(stats.wsTotal > 0 || Object.keys(phonemeMastery).length > 0) ? (`<div class="section-title">🎯 Skills Mastered</div>` +
+                          `${(stats.wsTotal > 0 || soundRecords.length > 0) ? (`<div class="section-title">🎯 Skills Mastered</div>` +
                           `<div style="font-size:13px;color:#475569;margin-bottom:8px"><strong>${masteredCount}</strong> phoneme sounds mastered${masteredCount > 0 ? ':' : ''}</div>` +
-                          `${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + Object.entries(phonemeMastery).filter(([_,v]) => isPhonemeMastered(v)).map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + '/</span>').join('') + '</div>' : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}`) : ''}` +
+                          `${masteredCount > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">' + stats.masteredPhonemes.map(([p]) => '<span style="padding:4px 12px;background:#dcfce7;color:#16a34a;border:1px solid #86efac;border-radius:20px;font-size:12px;font-weight:700">/' + escapePrintText(p) + '/</span>').join('') + '</div>' : '<p style="font-size:13px;color:#94a3b8;font-style:italic">Keep practicing to master sounds!</p>'}`) : ''}` +
                           `<div class="section-title">🏅 Achievements Earned</div>` +
                           `<div class="badge-row">` +
                           `${globalPoints >= 10 ? '<div class="badge">👣 First Steps</div>' : ''}` +
@@ -15667,7 +15775,11 @@ const LearnerProgressView = React.memo(({
                 })()}
                 {isParentMode && onShareWithTeacher && (
                     <button type="button"
-                        onClick={onShareWithTeacher}
+                        onClick={() => onShareWithTeacher({
+                            quizzes: stats.quizCount, wordsPracticed: stats.wsTotal,
+                            wordsAttempted: stats.wsGradedTotal, wordsCorrect: stats.wsCorrect,
+                            phonemesMastered: stats.masteredPhonemes.length, progressLog: studentProgressLog
+                        })}
                         className="px-5 py-2.5 bg-gradient-to-r from-indigo-700 to-purple-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all motion-reduce:transition-none hover:scale-[1.02] flex items-center gap-2 text-sm"
                         data-help-key="learner_progress_share_teacher_btn"
                     >
@@ -15678,6 +15790,56 @@ const LearnerProgressView = React.memo(({
         </div>
     );
 });
+// Never rewrite storage on open. An incomplete or unreadable store can still
+// contain recoverable work, so keep new edits in this window until a retry.
+function readTeacherReviews(storageKey) {
+  const records = new Map();
+  let problem = null;
+  try {
+    const raw = localStorage.getItem(storageKey);
+    const rows = raw == null ? [] : JSON.parse(raw, _teacherSafeJsonReviver);
+    if (!Array.isArray(rows)) return { records, problem: 'read' };
+    for (const row of rows) {
+      const [key, value] = Array.isArray(row) ? row : [];
+      const valid = storageKey === 'allo_teacher_comments'
+        ? Array.isArray(value) && value.every(c => typeof c?.text === 'string'
+          && (c.id == null || typeof c.id === 'string' || Number.isFinite(c.id)))
+        : value && typeof value === 'object' && !Array.isArray(value)
+          && (value.score == null || typeof value.score === 'string' || Number.isFinite(value.score))
+          && (value.note == null || typeof value.note === 'string');
+      if (typeof key !== 'string' || !valid || records.has(key)) problem = 'read';
+      else records.set(key, value);
+    }
+  } catch (_) { problem = 'read'; }
+  return { records, problem };
+}
+
+function useTeacherReviews(storageKey) {
+  const [state, setState] = useState(() => readTeacherReviews(storageKey));
+  const pending = useRef([]);
+  const update = React.useCallback(edit => {
+    if (edit) pending.current.push(edit);
+    // Apply just our edits against the latest notes and grades from other tabs.
+    const latest = readTeacherReviews(storageKey);
+    if (latest.problem) {
+      if (edit) setState(prev => {
+        const records = new Map(prev.records);
+        edit(records);
+        return { records, problem: 'pending' };
+      });
+      return false;
+    }
+    for (const apply of pending.current) apply(latest.records);
+    try {
+      if (pending.current.length) localStorage.setItem(storageKey, JSON.stringify([...latest.records]));
+      pending.current = [];
+    } catch (_) { latest.problem = 'pending'; }
+    setState(latest);
+    return !latest.problem;
+  }, [storageKey]);
+  return [state.records, update, state.problem];
+}
+
 // @section TEACHER_DASHBOARD — Main teacher dashboard
 const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboardData, addToast, setSelectedStudentId: setSelectedStudentIdProp, setDashboardView: setDashboardViewProp, dashboardView: dashboardViewProp, selectedStudentId: selectedStudentIdProp, generateResourceHTML, onOpenBehaviorLens, callGemini, onSafetyFlag }) => {
   const [internalSelectedStudentId, setInternalSelectedStudentId] = useState(null);
@@ -15698,22 +15860,13 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const modalRef = useRef(null);
   useFocusTrap(modalRef, true, onClose);
   const [gradedIds, setGradedIds] = useState(new Set());
+  // Unsaved notes follow the individual upload only while this dashboard is open.
+  const commentDrafts = useRef(new Map());
   // Teacher comment threads per (student, resource). Persisted to localStorage
   // since the dashboard is a one-way student→teacher upload and the comments
   // are the teacher's PRIVATE annotations, not shared with the student.
   // Shape: Map<string "{studentId}:{resourceId}", Array<{ id, text, timestamp }>>
-  const [teacherComments, setTeacherComments] = useState(() => {
-      try {
-          const stored = localStorage.getItem('allo_teacher_comments');
-          if (stored) return new Map(JSON.parse(stored, _teacherSafeJsonReviver));
-      } catch (_) {}
-      return new Map();
-  });
-  React.useEffect(() => {
-      try {
-          localStorage.setItem('allo_teacher_comments', JSON.stringify(Array.from(teacherComments.entries())));
-      } catch (_) {}
-  }, [teacherComments]);
+  const [teacherComments, updateComments, commentProblem] = useTeacherReviews('allo_teacher_comments');
   const _commentKey = (studentId, resourceId) => `${studentId || 'unknown'}:${resourceId || 'unknown'}`;
   // Notes follow the student's file ID, which is the same on every import; older files keep the per-import ID.
   const _notesStudentId = (s) => (s && typeof s.studentFileId === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(s.studentFileId)) ? 'sf:' + s.studentFileId : (s && s.id);
@@ -15723,61 +15876,44 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const addComment = (studentId, resourceId, text) => {
       const trimmed = (text || '').trim();
       if (!trimmed) return;
-      setTeacherComments(prev => {
-          const next = new Map(prev);
-          const key = _commentKey(studentId, resourceId);
+      const key = _commentKey(studentId, resourceId);
+      const comment = { id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), text: trimmed, timestamp: new Date().toISOString() };
+      const saved = updateComments(next => {
           const list = next.get(key) || [];
-          next.set(key, [...list, { id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), text: trimmed, timestamp: new Date().toISOString() }]);
-          return next;
+          next.set(key, [...list, comment]);
       });
-      if (addToast) addToast(tr('dashboard.comments.saved', 'Comment saved.', undefined, t), 'success');
+      if (saved && addToast) addToast(tr('dashboard.comments.saved', 'Comment saved.', undefined, t), 'success');
   };
   const deleteComment = (studentId, resourceId, commentId) => {
-      setTeacherComments(prev => {
-          const next = new Map(prev);
-          const key = _commentKey(studentId, resourceId);
+      const key = _commentKey(studentId, resourceId);
+      updateComments(next => {
           const list = next.get(key) || [];
           const updated = list.filter(c => c.id !== commentId);
           if (updated.length === 0) next.delete(key);
           else next.set(key, updated);
-          return next;
       });
   };
-  const [adventureOverrides, setAdventureOverrides] = useState(() => {
-      try {
-          const stored = localStorage.getItem('allo_teacher_adv_overrides_v1');
-          if (stored) return new Map(JSON.parse(stored, _teacherSafeJsonReviver));
-      } catch (_) {}
-      return new Map();
-  });
-  React.useEffect(() => {
-      try {
-          localStorage.setItem('allo_teacher_adv_overrides_v1', JSON.stringify(Array.from(adventureOverrides.entries())));
-      } catch (_) {}
-  }, [adventureOverrides]);
+  const [adventureOverrides, updateOverrides, gradeProblem] = useTeacherReviews('allo_teacher_adv_overrides_v1');
   const getAdventureOverride = React.useCallback((studentId, resourceId) => {
-      return adventureOverrides.get(_commentKey(studentId, resourceId)) || null;
+      return normalizeTeacherOverride(adventureOverrides.get(_commentKey(studentId, resourceId))) || null;
   }, [adventureOverrides]);
   const gradeText = useTeacherGradeText();
-  const saveAdventureOverride = React.useCallback((studentId, resourceId, overrideData) => {
-      setAdventureOverrides(prev => {
-          const next = new Map(prev);
-          const key = _commentKey(studentId, resourceId);
-          if (!overrideData || (!overrideData.score && !overrideData.note)) {
-              next.delete(key);
-          } else {
-              next.set(key, {
-                  score: String(overrideData.score || '').slice(0, 60),
-                  note: String(overrideData.note || '').slice(0, 400),
-                  updatedAt: new Date().toISOString()
-              });
-          }
-          return next;
+  const saveAdventureOverride = React.useCallback((studentId, resourceId, value) => {
+      const overrideData = normalizeTeacherOverride(value);
+      const key = _commentKey(studentId, resourceId);
+      const entry = overrideData && (overrideData.score || overrideData.note) ? {
+          score: String(overrideData.score || '').slice(0, 60),
+          note: String(overrideData.note || '').slice(0, 400),
+          updatedAt: new Date().toISOString()
+      } : null;
+      const saved = updateOverrides(next => {
+          if (entry) next.set(key, entry);
+          else next.delete(key);
       });
-      if (addToast) addToast(overrideData && (overrideData.score || overrideData.note)
+      if (saved && addToast) addToast(entry
         ? tr('teacher.grade_review.saved', 'Teacher grade override saved.', undefined, t)
         : tr('teacher.grade_review.cleared', 'Teacher grade override cleared.', undefined, t), 'success');
-  }, [addToast, gradeText]);
+  }, [addToast, t, updateOverrides]);
   const [studentFilter, setStudentFilter] = useState('all');
   const [studentSearch, setStudentSearch] = useState('');
   const [studentSort, setStudentSort] = useState('default');
@@ -16434,11 +16570,11 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       }
       document.body.removeChild(container);
   };
-  const calculateScore = (history) => {
+  const calculateScore = (history, responses) => {
       if (!history || !Array.isArray(history)) return t('dashboard.status.zero_activities');
       let quizCount = 0;
       history.forEach(item => {
-          if (item.type === 'quiz') {
+          if (item.type === 'quiz' && _tdQuizCompleted(item, responses)) {
               quizCount++;
           }
       });
@@ -16476,12 +16612,13 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       value: m.count
   })), [analytics.misconceptions]);
   const selectedStudent = useMemo(() => dashboardData.find(s => s.id === selectedStudentId), [dashboardData, selectedStudentId]);
+  const selectedInterventionCount = Object.values(selectedStudent?.interventionLogs || {}).flat().filter(row => row && typeof row === 'object').length;
   const getStudentAvgScore = (student) => {
-      if (!student) return 0;
+      if (!student) return null;
       const history = student.history || [];
       const responses = student.responses || {};
       const quizzes = history.filter(h => h.type === 'quiz');
-      if (quizzes.length === 0) return 0;
+      if (quizzes.length === 0) return null;
       let totalPct = 0;
       let scoredQuizzes = 0;
       quizzes.forEach(quiz => {
@@ -16490,14 +16627,16 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           totalPct += evaluated.scorePct;
           scoredQuizzes += 1;
       });
-      return scoredQuizzes > 0 ? Math.round(totalPct / scoredQuizzes) : 0;
+      return scoredQuizzes > 0 ? Math.round(totalPct / scoredQuizzes) : null;
   };
-  const studentAvg = selectedStudent ? getStudentAvgScore(selectedStudent) : 0;
+  const studentAvg = selectedStudent ? getStudentAvgScore(selectedStudent) : null;
+  const classAvg = analytics.scoredQuizCount ? analytics.averageScore : null;
   const handleClearAll = (event) => {
       clearConfirmTriggerRef.current = event?.currentTarget || document.activeElement;
       setShowClearConfirm(true);
   };
   const confirmClearAll = () => {
+      commentDrafts.current.clear();
       setDashboardData([]);
       setGradedIds(new Set());
       closeClearConfirm();
@@ -16534,14 +16673,14 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     const intStats = calcStats(tamConstructs.intention);
     // Compute probe data
     const allProbes = dashboardData.flatMap(s => s.probeHistory ? Object.values(s.probeHistory).flat() : []);
-    const wcpmProbes = allProbes.filter(p => p.wcpm !== undefined);
-    const dcpmProbes = allProbes.filter(p => p.dcpm !== undefined);
-    const accProbes = allProbes.filter(p => p.accuracy !== undefined);
-    const wcpmStats = calcStats(wcpmProbes.map(p => p.wcpm));
-    const dcpmStats = calcStats(dcpmProbes.map(p => p.dcpm));
-    const accStats = calcStats(accProbes.map(p => p.accuracy));
+    const wcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
+    const dcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.dcpm) && Number(p.dcpm) >= 0);
+    const accuracyValues = allProbes.map(_tdProbeAccuracy).filter(value => value !== null);
+    const wcpmStats = calcStats(wcpmProbes.map(p => Number(p.wcpm)));
+    const dcpmStats = calcStats(dcpmProbes.map(p => Number(p.dcpm)));
+    const accStats = calcStats(accuracyValues);
     // Session data
-    const totalSessions = dashboardData.reduce((s, st) => s + (Number(st && st.sessionCounter) || 0), 0);
+    const sessions = _tdSessionStats(dashboardData);
     const totalFidelity = dashboardData.reduce((s, st) => s + (Array.isArray(st && st.fidelityLog) ? st.fidelityLog.length : 0), 0);
     const reportHtml = `
         <div style="font-family: 'Times New Roman', serif; padding: 40px; color: #333; max-width: 800px; margin: 0 auto;">
@@ -16624,8 +16763,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 </thead>
                 <tbody>
                     <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('class_analytics.total_students')}</td><td style="text-align: center; padding: 6px 8px;">${dashboardData.length}</td></tr>
-                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('class_analytics.total_sessions')}</td><td style="text-align: center; padding: 6px 8px;">${totalSessions}</td></tr>
-                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('research.avg_sessions')}</td><td style="text-align: center; padding: 6px 8px;">${dashboardData.length > 0 ? (totalSessions / dashboardData.length).toFixed(1) : 0}</td></tr>
+                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('class_analytics.total_sessions')}</td><td style="text-align: center; padding: 6px 8px;">${sessions.total ?? 'N/A'}</td></tr>
+                    <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('research.avg_sessions')}</td><td style="text-align: center; padding: 6px 8px;">${sessions.average}</td></tr>
                     <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 6px 8px;">${t('research.fidelity_records')}</td><td style="text-align: center; padding: 6px 8px;">${totalFidelity}</td></tr>
                     <tr style="border-bottom: 2px solid #333;"><td style="padding: 6px 8px;">${t('research.total_probes')}</td><td style="text-align: center; padding: 6px 8px;">${allProbes.length}</td></tr>
                 </tbody>
@@ -16644,10 +16783,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                       }).map((student, idx) => {
                 const sProbes = student.probeHistory ? Object.values(student.probeHistory).flat() : [];
                 const sSurveys = _tdNormalizeSurveyList(student.surveyResponses);
-                const sQuizzes = (student.history || []).filter(h => h.type === "quiz");
+                const sQuizzes = (student.history || []).filter(h => h?.type === 'quiz' && _tdQuizCompleted(h, student.responses));
                 const sExplore = (student.history || []).filter(h => h.type === "explore-challenge");
-                const sSessions = Number(student && student.sessionCounter) || 0;
-                const sProbeWcpm = sProbes.filter(p => p && p.wcpm !== undefined && Number.isFinite(Number(p.wcpm)));
+                const sSessions = _tdSessionCount(student) ?? 'N/A';
+                const sProbeWcpm = sProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
                 const avgWcpm = sProbeWcpm.length > 0 ? (sProbeWcpm.reduce((s,p) => s + Number(p.wcpm), 0) / sProbeWcpm.length).toFixed(1) : "N/A";
                 // Notebook activity (note-taking templates + anchor charts)
                 const sNotes = (student.history || []).filter(h => h.type === "note-taking");
@@ -16701,7 +16840,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px;">
                         ${sQuizzes.map(q => {
                             const ev = _tdEvaluateQuizForStudent(q, student.responses || {});
-                            const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + '%' : (q.score !== undefined ? String(q.score) : '—');
+                            const scoreTxt = ev.scorePct !== null ? Math.round(ev.scorePct) + '%' : '—';
                             const labelTxt = q.title || q.label || '';
                             return `<span style="font-size: 9px; padding: 2px 6px; border-radius: 3px; background: #ede9fe; color: #5b21b6; font-weight: bold;">${_tdEscapeHtml(scoreTxt)}${labelTxt ? " " + _tdEscapeHtml(labelTxt) : ""}</span>`;
                         }).join("")}
@@ -16767,7 +16906,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             <div style="display: flex; gap: 20px; margin-bottom: 40px;">
                 <div style="flex: 1; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b;">${t('dashboard.report.avg_score')}</div>
-                    <div style="font-size: 32px; font-weight: bold; color: #4f46e5;">${analytics.averageScore}%</div>
+                    <div style="font-size: 32px; font-weight: bold; color: #4f46e5;">${classAvg == null ? '—' : classAvg + '%'}</div>
                 </div>
                 <div style="flex: 1; padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #64748b;">${t('dashboard.report.participation')}</div>
@@ -16803,7 +16942,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 </div>
                 <div style="flex: 1; padding: 20px; background: #ecfdf5; border: 1px solid #bbf7d0; border-radius: 8px; text-align: center;">
                     <div style="font-size: 12px; font-weight: bold; text-transform: uppercase; color: #065f46;">${t('class_analytics.total_sessions')}</div>
-                    <div style="font-size: 32px; font-weight: bold; color: #059669;">${dashboardData.reduce((sum, s) => sum + (Number(s && s.sessionCounter) || 0), 0)}</div>
+                    <div style="font-size: 32px; font-weight: bold; color: #059669;">${_tdSessionStats(dashboardData).total ?? 'N/A'}</div>
                 </div>
             </div>
             <div style="margin-top: 50px; font-size: 10px; color: #999; text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
@@ -16836,13 +16975,28 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           if (document.body.contains(container)) document.body.removeChild(container);
       }
   };
+  const studentFileLabel = tr('class_analytics.import_files', 'Import Student Files', undefined, t) + ' (.json, .html, .htm)';
   const handleBatchUpload = async (e) => {
     const MAX_BATCH_FILES = 250;
     const MAX_BATCH_FILE_BYTES = 10 * 1024 * 1024;
     const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    const selectedCount = e.target.files?.length || 0;
     const files = Array.from(e.target.files || []).slice(0, MAX_BATCH_FILES);
     if (files.length === 0) return;
-    const promises = files.map(file => new Promise((resolve) => {
+    e.target.value = '';
+    const isHtmlProject = file => /\.html?$/i.test(file?.name || '');
+    // Save to device wraps student JSON in an AlloFlow project. Use the
+    // same reader as Load Project, once per batch even during startup.
+    if (files.some(file => isHtmlProject(file) && file.size <= MAX_BATCH_FILE_BYTES)
+        && !window.AlloModules?.LessonFileEnvelope?.read) {
+        try {
+            await window.__alloEnsureLazyModule?.('LessonFileEnvelope', () => window.__alloPromoteModule?.('LessonFileEnvelope'), 'LessonFileEnvelope');
+        } catch (_) {
+            warnLog('Student project reader unavailable. Continuing with JSON files.');
+        }
+    }
+    const envelope = window.AlloModules?.LessonFileEnvelope;
+    const readSubmission = file => new Promise((resolve) => {
         if (file && typeof file.size === 'number' && file.size > MAX_BATCH_FILE_BYTES) {
             warnLog("Skipping oversized submission file (bytes):", file.size);
             resolve(null);
@@ -16853,17 +17007,47 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             try {
                 const rawText = String(ev.target.result || '');
                 if (rawText.length > MAX_BATCH_FILE_BYTES) { resolve(null); return; }
-                const parsed = JSON.parse(rawText, safeJsonReviver);
-                if (parsed && parsed.mode === 'student' && Array.isArray(parsed.history)) {
-                    const safeNick = (typeof parsed.studentNickname === 'string' && parsed.studentNickname.trim())
-                        ? parsed.studentNickname.trim()
-                        : ((parsed.settings && typeof parsed.settings.nickname === 'string' && parsed.settings.nickname.trim())
-                            ? parsed.settings.nickname.trim()
-                            : "Anonymous");
-                    const crisisScan = _tdScanStudentSubmissionForCrisis(parsed);
+                let text = rawText;
+                if (isHtmlProject(file) || envelope?.isHtmlText?.(rawText)) {
+                    const result = envelope?.read?.(rawText);
+                    if (!result?.ok || result.meta?.kind !== 'student') { resolve(null); return; }
+                    text = result.text;
+                }
+                const parsed = JSON.parse(text.replace(/^\uFEFF/, ''), safeJsonReviver);
+                const project = parsed?.mode === 'student' && Array.isArray(parsed.history);
+                const submitted = parsed?.kind === 'alloflow-student-submission' && Array.isArray(parsed.content);
+                if ((project || submitted) && parsed.mode !== 'teacher' && !parsed.ciphertext) {
+                    const safeNick = [parsed.studentNickname, parsed.settings?.nickname, parsed.nickname, parsed.studentName]
+                        .find(name => typeof name === 'string' && name.trim())?.trim() || "Anonymous";
+                    const responses = parsed.responses ?? parsed.answers ?? {};
+                    if (typeof responses !== 'object' || Array.isArray(responses)) { resolve(null); return; }
+                    // Submit Work already pairs content ids with answer keys. A saved
+                    // project keeps the original resource ids, including repeated ones.
+                    const history = project
+                        ? (window.AlloArtifactIdentity?.projectResponseHistory?.(parsed.history, responses) ?? parsed.history)
+                        : parsed.content;
+                    if ((project && history.length !== parsed.history.length) || history.some(item => !item || typeof item !== 'object' || Array.isArray(item))) {
+                        resolve(null);
+                        return;
+                    }
+                    if (project) {
+                        // Earlier student files could contain an entire device's assessment stores.
+                        const records = window.AlloArtifactIdentity?.learnerAssessmentRecords?.(parsed, parsed.studentNickname || parsed.settings?.nickname);
+                        if (records?.wordSoundsState) parsed.wordSoundsState = records.wordSoundsState;
+                        if (records?.studentProgressSummary) parsed.studentProgressSummary = records.studentProgressSummary;
+                        parsed.probeHistory = records?.probeHistory || {};
+                        parsed.interventionLogs = records?.interventionLogs || {};
+                        parsed.externalCBMScores = records?.externalCBMScores || {};
+                        parsed.surveyResponses = _tdNormalizeSurveyList(records?.surveyResponses);
+                        parsed.fidelityLog = records?.fidelityLog || [];
+                        delete parsed.sessionCounter;
+                    }
+                    const crisisScan = _tdScanStudentSubmissionForCrisis({ ...parsed, history, responses });
                     const validSubmission = {
-                        id: generateUUID(),
                         ...parsed,
+                        id: alloTeacherStableId('submission'),
+                        history,
+                        responses,
                         studentNickname: safeNick,
                         timestamp: typeof parsed.timestamp === 'string' && parsed.timestamp ? parsed.timestamp : new Date().toISOString(),
                         sourceFilename: file.name,
@@ -16879,13 +17063,20 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 resolve(null);
             }
         };
-        reader.onerror = () => {
+        reader.onabort = reader.onerror = () => {
             warnLog("Error reading a file of", file.size, "bytes");
             resolve(null);
         };
         reader.readAsText(file);
-    }));
-    const results = await Promise.all(promises);
+    });
+    // Limit simultaneous reads of large projects and preserve picker order.
+    // A failed or aborted read must not discard the rest of the class.
+    const results = [];
+    const chunkSize = 8;
+    for (let i = 0; i < files.length; i += chunkSize) {
+        const chunk = files.slice(i, i + chunkSize);
+        results.push(...await Promise.all(chunk.map(file => readSubmission(file).catch(() => null))));
+    }
     const validSubmissions = results.filter(item => item !== null);
     if (validSubmissions.length > 0 && setDashboardData) {
         const flaggedUploads = validSubmissions.filter(sub => sub && sub._safetyAlert && Array.isArray(sub._safetyAlert.categories) && sub._safetyAlert.categories.length > 0);
@@ -16910,11 +17101,14 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             });
         }
         setDashboardData(prev => [...prev, ...validSubmissions]);
-        if (addToast) addToast(t('dashboard.toasts.submissions_loaded', { count: validSubmissions.length }), "success");
+        if (addToast && validSubmissions.length < selectedCount) {
+            addToast(tr('class_analytics.student_files_skipped',
+                'Imported {count} of {total} files. Choose up to 250 student JSON or HTML files, each 10 MB or smaller.',
+                { count: validSubmissions.length, total: selectedCount }, t), 'warning');
+        } else if (addToast) addToast(t('dashboard.toasts.submissions_loaded', { count: validSubmissions.length }), "success");
     } else if (files.length > 0) {
         if (addToast) addToast(t('dashboard.toasts.no_files'), "error");
     }
-    e.target.value = "";
   };
   const handleExportCSV = () => {
     if (!dashboardData || dashboardData.length === 0) return;
@@ -16970,7 +17164,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         const dbqGradeEntry = dbqItemsForGrade.slice().reverse().map(h => getAdventureOverride(sid, h.id)).find(ov => ov && ov.score);
         const dbqTeacherGrade = dbqGradeEntry?.score || 'N/A';
         const otherOverrideList = (student.history || []).filter(h => h && h.id && !['adventure', 'persona-reflection', 'dbq'].includes(h.type)).map(h => {
-            const ov = getAdventureOverride(sid, h.id);
+            const ov = getAdventureOverride(sid, _tdGradeResourceId(h, student.responses));
             if (!ov || !ov.score) return null;
             return `${h.title || h.type} (${h.type}): ${ov.score}`;
         }).filter(Boolean);
@@ -16993,12 +17187,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             quizCount++;
         });
         const quizAvg = quizCount > 0 ? Math.round(totalQuizScore / quizCount) + "%" : "N/A";
-        const xp = student.stats?.totalXP || "N/A";
+        const xp = [student.globalPoints, student.stats?.totalXP, student.studentProgressSummary?.overview?.globalPoints].find(_tdHasMeasure) ?? "N/A";
         const probeCount = student.probeHistory ? Object.values(student.probeHistory).flat().length : 0;
-        const wcpmProbes = student.probeHistory ? Object.values(student.probeHistory).flat().filter(x => x && Number.isFinite(Number(x.wcpm))) : [];
+        const wcpmProbes = student.probeHistory ? Object.values(student.probeHistory).flat().filter(x => !x?.invalid && _tdHasMeasure(x?.wcpm) && Number(x.wcpm) >= 0) : [];
         const avgWcpm = wcpmProbes.length > 0 ? (wcpmProbes.reduce((sum,x) => sum + Number(x.wcpm), 0) / wcpmProbes.length).toFixed(0) : 'N/A';
         const surveyCount = _tdNormalizeSurveyList(student.surveyResponses).length;
-        const sessionCount = student.sessionCounter || 0;
+        const sessionCount = _tdSessionCount(student) ?? 'N/A';
         // Notebook activity columns
         const hist = student.history || [];
         const noteEntries = hist.filter(h => h && h.type === 'note-taking');
@@ -17025,7 +17219,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
     document.body.removeChild(link);
     setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
   };
-  const quizHistory = useMemo(() => selectedStudent?.history?.filter(h => h.type === 'quiz') || [], [selectedStudent?.history]);
+  const quizHistory = useMemo(() => selectedStudent?.history?.filter(h => h.type === 'quiz' && _tdQuizCompleted(h, selectedStudent.responses)) || [], [selectedStudent?.history, selectedStudent?.responses]);
   const dashboardCrisisAlerts = useMemo(() => {
       const merged = runtimeCrisisAlerts.slice();
       (dashboardData || []).forEach(sub => {
@@ -17050,6 +17244,19 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         aria-labelledby="teacher-grading-dashboard-title"
     >
       <div className="bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm shrink-0 z-10 flex flex-col">
+          {(commentProblem || gradeProblem) && (
+            <div role="alert" data-testid="teacher-review-storage-alert" className="flex flex-wrap items-center gap-2 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-950">
+              <span className="flex-1 min-w-0">
+                {commentProblem === 'pending' || gradeProblem === 'pending'
+                  ? gradeText('pending_changes', 'Some notes or grades are saved only in this window. Retry saving before closing the dashboard.')
+                  : gradeText('read_failed', 'Some saved notes or grades could not be read. The original data is unchanged.')}
+              </span>
+              <button type="button" className="min-h-11 rounded-lg bg-amber-800 px-4 font-bold text-white" onClick={() => {
+                if (commentProblem) updateComments();
+                if (gradeProblem) updateOverrides();
+              }}>{gradeText('common.retry', 'Retry')}</button>
+            </div>
+          )}
           <div className="p-3 sm:p-4 flex flex-wrap justify-between items-center gap-2">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 <div className="bg-indigo-100 p-2 rounded-lg text-indigo-600 shrink-0">
@@ -17257,18 +17464,18 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                 <SimpleBarChart
                                     data={[
                                         { label: t('dashboard.charts.student_avg'), value: studentAvg },
-                                        { label: t('dashboard.charts.class_avg'), value: analytics.averageScore }
-                                    ]}
-                                    color={studentAvg >= analytics.averageScore ? "green" : "orange"}
+                                        { label: t('dashboard.charts.class_avg'), value: classAvg }
+                                    ].filter(point => point.value != null)}
+                                    color={studentAvg == null ? "indigo" : studentAvg >= classAvg ? "green" : "orange"}
                                 />
                             </div>
                             <div className="w-1/2 flex flex-col justify-center gap-2">
                                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-center">
-                                    <div className="text-2xl font-black text-indigo-900">{studentAvg}%</div>
+                                    <div className="text-2xl font-black text-indigo-900">{studentAvg == null ? '—' : studentAvg + '%'}</div>
                                     <div className="text-xs font-bold text-slate-600 uppercase">{t('dashboard.charts.student_avg')}</div>
                                 </div>
                                 <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-center">
-                                    <div className="text-xl font-bold text-slate-600">{analytics.averageScore}%</div>
+                                    <div className="text-xl font-bold text-slate-600">{classAvg == null ? '—' : classAvg + '%'}</div>
                                     <div className="text-xs font-bold text-slate-600 uppercase">{t('dashboard.charts.class_avg')}</div>
                                 </div>
                             </div>
@@ -17301,9 +17508,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      </div>
                                  </div>
                              )}
-                             {selectedStudent.interventionLogs && selectedStudent.interventionLogs.length > 0 && (
+                             {selectedInterventionCount > 0 && (
                                  <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-                                     <div className="text-2xl font-black text-blue-700">{selectedStudent.interventionLogs.length}</div>
+                                     <div className="text-2xl font-black text-blue-700">{selectedInterventionCount}</div>
                                      <div className="text-xs font-bold text-blue-600 uppercase mt-1">{t('research.intervention_logs')}</div>
                                  </div>
                              )}
@@ -17318,9 +17525,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      </div>
                                  </div>
                              )}
-                             {selectedStudent.sessionCounter !== undefined && (
+                             {_tdSessionCount(selectedStudent) !== null && (
                                  <div className="bg-emerald-50 rounded-xl p-4 border border-emerald-200">
-                                     <div className="text-2xl font-black text-emerald-700">{selectedStudent.sessionCounter}</div>
+                                     <div className="text-2xl font-black text-emerald-700">{_tdSessionCount(selectedStudent)}</div>
                                      <div className="text-xs font-bold text-emerald-600 uppercase mt-1">{t('research.sessions_completed')}</div>
                                      {selectedStudent.fidelityLog && selectedStudent.fidelityLog.length > 0 && (
                                          <div className="text-xs text-slate-600 mt-2">{selectedStudent.fidelityLog.length} {_alloW2DT("teacher.ui.fidelity_records", "fidelity records")}</div>
@@ -17368,16 +17575,16 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                  <h5 className="text-xs font-bold text-slate-600 uppercase">{t('research.recent_probe_results')}</h5>
                                  <div className="space-y-1.5">
                                      {Object.entries(selectedStudent.probeHistory).flatMap(([name, probes]) =>
-                                         probes.slice(-3).map((p, i) => (
+                                         (Array.isArray(probes) ? probes : []).filter(p => p && !p.invalid).slice(-3).map((p, i) => (
                                              <div key={name + '-' + i} className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 text-xs">
                                                  <span className="font-bold text-slate-700">{name}</span>
                                                  <div className="flex items-center gap-3">
                                                      <span className="text-slate-600">{p.probeType || p.type || _alloW2DT("teacher.ui.probe", "Probe")}</span>
-                                                     {p.wcpm !== undefined && <span className="font-mono font-bold text-amber-700">{p.wcpm} WCPM</span>}
-                                                     {p.dcpm !== undefined && <span className="font-mono font-bold text-amber-700">{p.dcpm} DCPM</span>}
-                                                     {p.accuracy !== undefined && <span className="font-mono font-bold text-emerald-700">{Math.round(p.accuracy * 100)}%</span>}
+                                                     {_tdHasMeasure(p?.wcpm) && <span className="font-mono font-bold text-amber-700">{p.wcpm} WCPM</span>}
+                                                     {_tdHasMeasure(p?.dcpm) && <span className="font-mono font-bold text-amber-700">{p.dcpm} DCPM</span>}
+                                                     {_tdProbeAccuracy(p) !== null && <span className="font-mono font-bold text-emerald-700">{Math.round(_tdProbeAccuracy(p))}%</span>}
                                                      {p.score !== undefined && <span className="font-mono font-bold text-indigo-700">{p.score}</span>}
-                                                     <span className="text-slate-600">{new Date(p.timestamp || p.date || Date.now()).toLocaleDateString()}</span>
+                                                     <span className="text-slate-600">{_tdProbeDate(p)?.toLocaleDateString() || 'N/A'}</span>
                                                  </div>
                                              </div>
                                          ))
@@ -17402,9 +17609,9 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                          )}
                      </div>
                  )}
-                 <div className="flex-grow overflow-y-auto custom-scrollbar space-y-6 pb-10">
+                 <div key={selectedStudent.id} className="flex-grow overflow-y-auto custom-scrollbar space-y-6 pb-10">
                      {(selectedStudent.history || []).map((item, idx) => (
-                        <div key={item.id || idx} className="bg-white p-6 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-300 transition-colors motion-reduce:transition-none">
+                        <div key={item.id ?? idx} className="bg-white p-6 rounded-xl border border-slate-400 shadow-sm hover:border-indigo-300 transition-colors motion-reduce:transition-none">
                             <div className="flex justify-between items-start mb-3">
                                 <div>
                                     <h3 className="font-bold text-lg text-slate-800">{item.title || _alloW2DT("teacher.ui.untitled_resource_2", "Untitled Resource")}</h3>
@@ -17581,7 +17788,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         studentName={selectedStudent.studentNickname}
                                         studentId={_notesStudentId(selectedStudent)}
                                         studentResponses={selectedStudent.responses || {}}
-                                        teacherOverride={getAdventureOverride(_notesStudentId(selectedStudent), item.id)}
+                                        getOverride={getAdventureOverride}
                                         onSaveOverride={saveAdventureOverride}
                                         addToast={addToast}
                                     />
@@ -17671,6 +17878,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                 )}
                     </div>
                     <TeacherCommentThread
+                        drafts={commentDrafts}
+                        draftId={JSON.stringify([selectedStudent.id, item.id ?? idx])}
                         studentId={_notesStudentId(selectedStudent)}
                         resourceId={item.id}
                         comments={getCommentsFor(_notesStudentId(selectedStudent), item.id)}
@@ -17694,12 +17903,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                          <div className="bg-slate-50 p-6 rounded-full shadow-sm mb-2 group-hover:scale-110 transition-transform motion-reduce:transition-none">
                               <Upload size={48} className="text-slate-600 group-hover:text-indigo-700" />
                          </div>
-                         <h3 className="text-2xl font-black text-slate-600 group-hover:text-indigo-700">{t('dashboard.drop_files')}</h3>
+                         <h3 className="text-2xl font-black text-slate-600 group-hover:text-indigo-700">{studentFileLabel}</h3>
                          <p className="text-sm font-bold text-slate-700 bg-slate-200 px-3 py-1 rounded-full group-hover:bg-indigo-100 group-hover:text-indigo-600 transition-colors motion-reduce:transition-none">{t('dashboard.batch_supported')}</p>
-                         <input aria-label={t('common.upload_json_file')}
+                         <input aria-label={studentFileLabel}
                             type="file"
                             multiple
-                            accept=".json"
+                            accept=".json,.html,.htm"
                             onChange={handleBatchUpload} data-help-key="dashboard_drop_zone_input"
                             className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                          />
@@ -17722,10 +17931,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      <div className="text-sm font-bold text-green-700">{t('dashboard.stats.add_files')}</div>
                                      <div className="text-xs text-slate-600">{t('dashboard.stats.click_upload')}</div>
                                  </div>
-                                 <input aria-label={t('common.upload_json_file')}
+                                 <input aria-label={studentFileLabel}
                                     type="file"
                                     multiple
-                                    accept=".json"
+                                    accept=".json,.html,.htm"
                                     onChange={handleBatchUpload} data-help-key="dashboard_add_file_btn_input" className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                                  />
                              </div>
@@ -17956,7 +18165,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                  </td>
                                                  <td className="p-4">
                                                      <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-bold border border-green-200">
-                                                         {calculateScore(student.history)}
+                                                         {calculateScore(student.history, student.responses)}
                                                      </span>
                                                  </td>
                                                  <td className="p-4">
@@ -18066,8 +18275,8 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                     <h3 className="text-sm font-bold text-slate-600 uppercase tracking-wider mb-4">{t('dashboard.insights.avg_score')}</h3>
                                     <SimpleDonutChart
                                         percentage={analytics.averageScore}
-                                        label={`${analytics.averageScore}%`}
-                                        color={analytics.averageScore >= 80 ? "green" : analytics.averageScore >= 60 ? "yellow" : "red"}
+                                        label={classAvg == null ? '—' : classAvg + '%'}
+                                        color={classAvg == null ? "indigo" : analytics.averageScore >= 80 ? "green" : analytics.averageScore >= 60 ? "yellow" : "red"}
                                     />
                                 </div>
                                 <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-400 flex flex-col items-center">
@@ -18257,11 +18466,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                     s.probeHistory ? Object.values(s.probeHistory).flat() : []
                                 );
                                 const allSurveys = dashboardData.flatMap(s => _tdNormalizeSurveyList(s.surveyResponses));
-                                const totalSessions = dashboardData.reduce((sum, s) => sum + (s.sessionCounter || 0), 0);
+                                const sessions = _tdSessionStats(dashboardData);
+                                const hasFidelity = dashboardData.some(student => Array.isArray(student.fidelityLog) && student.fidelityLog.length);
                                 const studentsWithProbes = dashboardData.filter(s => s.probeHistory && Object.keys(s.probeHistory).length > 0).length;
                                 const studentsWithSurveys = dashboardData.filter(s => _tdNormalizeSurveyList(s.surveyResponses).length > 0).length;
                                 
-                                if (allProbes.length === 0 && allSurveys.length === 0 && totalSessions === 0) return null;
+                                if (allProbes.length === 0 && allSurveys.length === 0 && sessions.total === null && !hasFidelity) return null;
                                 
                                 return React.createElement('div', { className: 'space-y-6' },
                                     React.createElement('h3', { className: 'text-lg font-bold text-slate-800 flex items-center gap-2 mt-4' },
@@ -18278,25 +18488,25 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                 React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, studentsWithProbes),
                                                 React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.students_assessed'))),
                                             (() => {
-                                                const wcpmProbes = allProbes.filter(p => p.wcpm !== undefined);
+                                                const wcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
                                                 if (wcpmProbes.length === 0) return null;
-                                                const avgWcpm = Math.round(wcpmProbes.reduce((s,p) => s + p.wcpm, 0) / wcpmProbes.length);
+                                                const avgWcpm = Math.round(wcpmProbes.reduce((s,p) => s + Number(p.wcpm), 0) / wcpmProbes.length);
                                                 return React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
                                                     React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, avgWcpm),
                                                     React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.avg_wcpm')));
                                             })(),
                                             (() => {
-                                                const dcpmProbes = allProbes.filter(p => p.dcpm !== undefined);
+                                                const dcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.dcpm) && Number(p.dcpm) >= 0);
                                                 if (dcpmProbes.length === 0) return null;
-                                                const avgDcpm = Math.round(dcpmProbes.reduce((s,p) => s + p.dcpm, 0) / dcpmProbes.length);
+                                                const avgDcpm = Math.round(dcpmProbes.reduce((s,p) => s + Number(p.dcpm), 0) / dcpmProbes.length);
                                                 return React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
                                                     React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, avgDcpm),
                                                     React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.avg_dcpm')));
                                             })(),
                                             (() => {
-                                                const accProbes = allProbes.filter(p => p.accuracy !== undefined);
-                                                if (accProbes.length === 0) return null;
-                                                const avgAcc = Math.round(accProbes.reduce((s,p) => s + p.accuracy, 0) / accProbes.length * 100);
+                                                const accuracyValues = allProbes.map(_tdProbeAccuracy).filter(value => value !== null);
+                                                if (!accuracyValues.length) return null;
+                                                const avgAcc = Math.round(accuracyValues.reduce((sum, value) => sum + value, 0) / accuracyValues.length);
                                                 return React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
                                                     React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, avgAcc + '%'),
                                                     React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.avg_accuracy')));
@@ -18343,16 +18553,16 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         })()
                                     ),
                                     
-                                    totalSessions > 0 && React.createElement('div', { className: 'bg-white p-6 rounded-2xl shadow-sm border border-slate-400' },
+                                    (sessions.total !== null || hasFidelity) && React.createElement('div', { className: 'bg-white p-6 rounded-2xl shadow-sm border border-slate-400' },
                                         React.createElement('h4', { className: 'text-sm font-bold text-emerald-700 uppercase tracking-wider mb-4 flex items-center gap-2' },
                                             t('dashboard.insights.session_fidelity')),
                                         React.createElement('div', { className: 'grid grid-cols-2 md:grid-cols-3 gap-4' },
                                             React.createElement('div', { className: 'bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100' },
-                                                React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, totalSessions),
+                                                React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, sessions.total ?? 'N/A'),
                                                 React.createElement('div', { className: 'text-xs font-bold text-emerald-500 uppercase mt-1' }, t('dashboard.insights.total_sessions'))),
                                             React.createElement('div', { className: 'bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, 
-                                                    dashboardData.length > 0 ? (totalSessions / dashboardData.length).toFixed(1) : '0'),
+                                                    sessions.average),
                                                 React.createElement('div', { className: 'text-xs font-bold text-emerald-500 uppercase mt-1' }, t('dashboard.insights.avg_per_student'))),
                                             (() => {
                                                 const totalFidelity = dashboardData.reduce((sum, s) => sum + (s.fidelityLog ? s.fidelityLog.length : 0), 0);
@@ -18364,13 +18574,15 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         )
                                     ),
                                     
-                                    allProbes.length > 2 && React.createElement('div', { className: 'bg-white p-6 rounded-2xl shadow-sm border border-slate-400' },
+                                    allProbes.length >= 2 && React.createElement('div', { className: 'bg-white p-6 rounded-2xl shadow-sm border border-slate-400' },
                                         React.createElement('h4', { className: 'text-sm font-bold text-cyan-700 uppercase tracking-wider mb-4 flex items-center gap-2' },
                                             '📈 Probe Trends Over Time'),
                                         (() => {
-                                            const sorted = allProbes.filter(p => p.date && p.wcpm !== undefined).sort((a,b) => new Date(a.date) - new Date(b.date));
+                                            const sorted = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.wcpm))
+                                                .map(p => ({ date: _tdProbeDate(p), wcpm: Number(p.wcpm) }))
+                                                .filter(p => p.date && p.wcpm >= 0).sort((a, b) => a.date - b.date);
                                             if (sorted.length < 2) return React.createElement('p', { className: 'text-sm text-slate-600 italic' }, 'Need at least 2 probes with dates to show trends.');
-                                            const maxWcpm = Math.max(...sorted.map(p => p.wcpm), 10);
+                                            const maxWcpm = sorted.reduce((max, p) => Math.max(max, p.wcpm), 10);
                                             const chartH = 160;
                                             const barW = Math.max(20, Math.min(50, 600 / sorted.length));
                                             return React.createElement('div', { className: 'space-y-3' },
@@ -18382,7 +18594,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                             React.createElement('div', { className: 'text-xs font-bold mb-1', style: { color } }, p.wcpm),
                                                             React.createElement('div', { style: { width: (barW - 4) + 'px', height: h + 'px', background: color, borderRadius: '4px 4px 0 0', transition: 'height 0.3s ease' } }),
                                                             React.createElement('div', { className: 'text-xs text-slate-600 mt-1 text-center', style: { width: barW + 'px' } }, 
-                                                                p.date ? new Date(p.date).toLocaleDateString('en', { month: 'short', day: 'numeric' }) : '')
+                                                                p.date.toLocaleDateString('en', { month: 'short', day: 'numeric' }))
                                                         );
                                                     })
                                                 ),

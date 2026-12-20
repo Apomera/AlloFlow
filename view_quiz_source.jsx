@@ -10426,8 +10426,10 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
     var questions = Array.isArray(safeData.questions) ? safeData.questions.filter(Boolean) : [];
     var resp = responses && typeof responses === 'object' ? responses : {};
     var mcqAnswers = cfg.mcqAnswers && typeof cfg.mcqAnswers === 'object' ? cfg.mcqAnswers : {};
-    var snapshot = resp.assessmentSubmitted || resp.assessmentDraft || null;
-    var snapItems = snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
+    var grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+    var grade = grader?.evaluateSavedQuiz?.(safeData, resp);
+    var snapshot = grade ? grade.snapshot : resp.assessmentSubmitted || resp.assessmentDraft || null;
+    var snapItems = grade && snapshot ? grade.items : snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
     var norm = function (v) { return String(v == null ? '' : v).trim().toLowerCase(); };
     var resolveOptIdx = function (opts, cand) {
       if (!Array.isArray(opts) || !opts.length || cand === undefined || cand === null) return -1;
@@ -10453,9 +10455,9 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
     var rows = questions.map(function (q, idx) {
       var qType = String(q.type || 'mcq');
       var opts = Array.isArray(q.options) ? q.options : [];
-      var snapRow = snapItems ? (snapItems.find(function (it) { return it && (Number(it.questionIndex) === idx || Number(it.number) === idx + 1); }) || snapItems[idx]) : null;
+      var snapRow = grade ? grade.items[idx] : snapItems ? (snapItems.find(function (it) { return it && (Number(it.questionIndex) === idx || Number(it.number) === idx + 1); }) || snapItems[idx]) : null;
       var snapHasResp = !!(snapRow && (snapRow.answered || snapRow.hasResponse));
-      var legacyVal = Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx]
+      var legacyVal = snapshot ? undefined : Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx]
         : (Object.prototype.hasOwnProperty.call(mcqAnswers, idx) ? mcqAnswers[idx] : undefined);
       var studentDisplay = '';
       var answered = false;
@@ -10703,14 +10705,15 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
     var refList = Array.isArray(safeData.reflections) ? safeData.reflections : (safeData.reflection ? [safeData.reflection] : []);
     var refAns = cfg.reflectionAnswers && typeof cfg.reflectionAnswers === 'object' ? cfg.reflectionAnswers : {};
     var snapReflections = snapshot && Array.isArray(snapshot.reflections) ? snapshot.reflections : [];
-    var reflections = refList.filter(Boolean).map(function (r, idx) {
+    var reflections = refList.map(function (r, idx) {
+      if (!r) return null;
       var promptText = typeof r === 'string' ? r : String(r.text || r.prompt || r.question || '');
       var entry = refAns[idx] || {};
       var snapRef = snapReflections[idx] && typeof snapReflections[idx] === 'object' ? snapReflections[idx] : null;
       var responseText = String(entry.submittedText || entry.draft || (snapRef && snapRef.response) || '').trim();
       return { prompt: _quizPlain(promptText), response: responseText };
-    });
-    return {
+    }).filter(Boolean);
+    var audit = {
       totalQuestions: rows.length,
       answeredCount: answeredCount,
       autoScoredCount: autoScoredCount,
@@ -10719,6 +10722,8 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
       rows: rows,
       reflections: reflections
     };
+    if (grade && (snapshot || grade.hasWork || grade.withheld || !grade.aligned)) return grader.applySavedQuizGrade(audit, grade);
+    return audit;
   }
 
   function _quizBuildPortfolioHtml(opts) {
@@ -10728,8 +10733,8 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
       : _quizAuditResponses(cfg.data, cfg.responses, { mcqAnswers: cfg.mcqAnswers, reflectionAnswers: cfg.reflectionAnswers });
     var title = String(cfg.title || 'Quiz Study Portfolio');
     var studentName = String(cfg.studentName || '').trim();
-    var includeAnswerKey = cfg.includeAnswerKey === true;
-    var allowStudentFeedback = cfg.allowStudentFeedback === true;
+    var includeAnswerKey = cfg.includeAnswerKey === true && !cfg.data?.answerKeysWithheld;
+    var allowStudentFeedback = cfg.allowStudentFeedback === true && !cfg.data?.answerKeysWithheld;
     var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
     var esc = _quizEscapeHtml;
     var exportedDate = '';
@@ -10743,7 +10748,7 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
       var revealKey = includeAnswerKey || (allowStudentFeedback && row.answered);
       var badgeCls = revealKey ? row.status : (row.answered ? 'recorded' : 'unanswered');
       var badgeTxt = revealKey
-        ? (row.status === 'correct' ? 'Correct' : row.status === 'incorrect' ? 'Needs Review' : row.status === 'recorded' ? 'Response Recorded' : 'Unanswered')
+        ? (row.status === 'correct' ? 'Correct' : row.status === 'partially-correct' ? 'Partial Credit' : row.status === 'incorrect' ? 'Needs Review' : row.status === 'recorded' ? 'Response Recorded' : 'Unanswered')
         : (row.answered ? 'Answered' : 'Unanswered');
       var keyHtml = revealKey && (row.answerKey || row.explanation)
         ? '<div class="key">' + (row.answerKey ? '<p><strong>Answer Guide:</strong> ' + esc(row.answerKey) + '</p>' : '') + (row.explanation ? '<p><strong>Explanation:</strong> ' + esc(row.explanation) + '</p>' : '') + '</div>'
@@ -10788,7 +10793,7 @@ var handleRemoveQuizReflection = props.handleRemoveQuizReflection;
       + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '')
       + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>'
       + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalQuestions + '</span>'
-      + (showScoreSummary ? '<span><strong>Auto-Scored:</strong> ' + audit.correctCount + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)</span>' : '')
+      + (showScoreSummary ? '<span><strong>Auto-Scored:</strong> ' + (audit.earnedPoints ?? audit.correctCount) + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)</span>' : '')
       + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty on constructed responses</span>'
       + '</div></header><main>'
       + overrideHtml + (itemsHtml || '<p>No questions included.</p>') + reflectionsHtml

@@ -3842,6 +3842,28 @@
               catchingUp = true;
               try { notify(status); } catch (e) {} finally { catchingUp = false; }
             },
+            // Optional picking for manipulatives. Return only an authored
+            // value on the first visible surface. Never expose a scene object.
+            pick: function (clientX, clientY) {
+              if (!S || !S.renderer || S.failed || S.contextLost || !S.THREE.Raycaster) return null;
+              var bounds = S.renderer.domElement.getBoundingClientRect();
+              if (!bounds.width || !bounds.height) return null;
+              var x = 2 * (clientX - bounds.left) / bounds.width - 1;
+              var y = 1 - 2 * (clientY - bounds.top) / bounds.height;
+              if (Math.abs(x) > 1 || Math.abs(y) > 1) return null;
+              var ray = new S.THREE.Raycaster();
+              ray.setFromCamera({ x: x, y: y }, S.camera);
+              var hits = ray.intersectObject(S.model, true);
+              for (var i = 0; i < hits.length; i++) {
+                var obj = hits[i].object, value = null, hidden = false;
+                for (; obj && obj !== S.model; obj = obj.parent) {
+                  if (!obj.visible || (obj.material && obj.material.depthWrite === false)) { hidden = true; break; }
+                  if (obj.userData && obj.userData.studyPick != null) value = obj.userData.studyPick;
+                }
+                if (!hidden) return typeof value === 'number' || typeof value === 'string' ? value : null;
+              }
+              return null;
+            },
             status: function () { return status; },
             debug: debug,
             dispose: function () {
@@ -3851,6 +3873,361 @@
           };
           _registerOrbitViewer(api);
           return api;
+        },
+
+        // Batch small, solid-color architectural and instrument parts into a
+        // single disposable mesh. Coordinates are Y-up. box and column take
+        // the base height. rod can span any two points in the same space.
+        makeStudySolids: function (T) {
+          var positions = [], colors = [], paints = Object.create(null);
+          function triangle(a, b, c, color) {
+            var p = paints[color] || (paints[color] = new T.Color(color));
+            positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+            colors.push(p.r, p.g, p.b, p.r, p.g, p.b, p.r, p.g, p.b);
+          }
+          function quad(a, b, c, d, color) {
+            triangle(a, b, c, color); triangle(c, d, a, color);
+          }
+          function box(x, y, z, w, height, depth, color, yaw) {
+            var cs = Math.cos(yaw || 0), sn = Math.sin(yaw || 0);
+            function pt(i, j, k) {
+              return [x + (i * w * cs - k * depth * sn) / 2, y + j * height, z + (k * depth * cs + i * w * sn) / 2];
+            }
+            var a = pt(-1, 0, -1), b = pt(1, 0, -1), c = pt(1, 0, 1), d = pt(-1, 0, 1);
+            var e = pt(-1, 1, -1), f = pt(1, 1, -1), g = pt(1, 1, 1), k = pt(-1, 1, 1);
+            quad(a,b,c,d,color); quad(k,g,f,e,color);
+            quad(a,e,f,b,color); quad(b,f,g,c,color); quad(c,g,k,d,color); quad(d,k,e,a,color);
+          }
+          function rod(a, b, r, endRadius, color, sides, offset) {
+            sides = sides || 8;
+            var axis = new T.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+            if (axis.lengthSq() < 1e-12) return;
+            axis.normalize();
+            var u = new T.Vector3(Math.abs(axis.y) < 0.95 ? 0 : 1, Math.abs(axis.y) < 0.95 ? 1 : 0, 0);
+            var v = new T.Vector3().crossVectors(axis, u).normalize();
+            u.crossVectors(v, axis);
+            var prevA, prevB;
+            for (var i = 0; i <= sides; i++) {
+              var t = (offset || 0) + i * Math.PI * 2 / sides, cs = Math.cos(t), sn = Math.sin(t);
+              var dx = cs*u.x + sn*v.x, dy = cs*u.y + sn*v.y, dz = cs*u.z + sn*v.z;
+              var pa = [a[0]+r*dx, a[1]+r*dy, a[2]+r*dz];
+              var pb = [b[0]+endRadius*dx, b[1]+endRadius*dy, b[2]+endRadius*dz];
+              if (i > 0) {
+                if (r) { triangle(prevA, pa, prevB, color); triangle(a, pa, prevA, color); }
+                if (endRadius) { triangle(pa, pb, prevB, color); triangle(b, prevB, pb, color); }
+              }
+              prevA = pa; prevB = pb;
+            }
+          }
+          function column(x, y, z, r, r2, h, color, sides, offset) {
+            rod([x,y,z], [x,y+h,z], r, r2, color, sides, offset);
+          }
+          function mesh(parent, name, material) {
+            var g = new T.BufferGeometry();
+            g.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+            g.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+            g.computeVertexNormals();
+            var m = new T.Mesh(g, material || new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 8, specular: 0x16191e, side: T.DoubleSide }));
+            m.name = name;
+            parent.add(m);
+            return m;
+          }
+          return { triangle: triangle, quad: quad, box: box, column: column, rod: rod, mesh: mesh };
+        },
+
+        // A lightweight studio for the optional, data-driven models. Both
+        // planes belong to the disposable model, so changing activities frees
+        // their GPU resources along with the shapes. No external textures.
+        studyLights: function (T, scene, strength) {
+          var gain = strength == null ? .59 : strength;
+          scene.add(new T.HemisphereLight(0xe4f4ff, 0x927268, 0.62 * gain));
+          function lamp(x,y,z,colour,strength) {
+            var light = new T.DirectionalLight(colour, strength * gain);
+            light.position.set(x,y,z);
+            scene.add(light);
+          }
+          lamp(-4, 8, 5, 0xfff0d8, 0.84);
+          lamp(6, 3, 2, 0xb0ddff, 0.32);
+          lamp(0, 5, -7, 0xb7e6ff, 0.76);
+        },
+        studyBackdrop: function (T, S, top, floor) {
+          var geometry = new T.PlaneGeometry(2, 2);
+          var background = new T.Mesh(geometry, new T.ShaderMaterial({
+            depthTest: false, depthWrite: false,
+            uniforms: {
+              topInk: { value: new T.Color(top == null ? 0x12283e : top) },
+              floorInk: { value: new T.Color(floor == null ? 0x31516a : floor) }
+            },
+            vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.9999,1.0);}',
+            fragmentShader: 'varying vec2 v; uniform vec3 topInk; uniform vec3 floorInk; void main(){vec2 r=v-vec2(.48,.45); vec3 ink=mix(floorInk,topInk,smoothstep(.2,1.,v.y));gl_FragColor=vec4(ink*(1.04-.94*dot(r,r)),1.);}'
+          }));
+          background.renderOrder = -1000;
+          background.frustumCulled = false;
+          S.model.add(background);
+          // Soft contact at the base of a grounded object. The extents are radii.
+          return function shadow(x, y, z, rx, rz, opacity) {
+            var pad = new T.Mesh(geometry, new T.ShaderMaterial({
+              transparent: true, depthWrite: false, side: T.DoubleSide,
+              uniforms: { alpha: { value: opacity == null ? .56 : opacity } },
+              vertexShader: 'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+              fragmentShader: 'varying vec2 v;uniform float alpha;void main(){float r=length(v-.5)*2.;gl_FragColor=vec4(.007,.016,.028,alpha*(1.-smoothstep(.18,1.,r)));}'
+            }));
+            pad.rotation.x = -Math.PI / 2;
+            pad.position.set(x,y,z);
+            pad.scale.set(rx,rz,1);
+            pad.renderOrder = -1;
+            S.model.add(pad);
+            return pad;
+          };
+        },
+
+        // Keep the editor mounted across view changes. Only a working 3D
+        // surface can take its place. If graphics fail the original editor
+        // comes straight back, with the learner's work and event handlers.
+        StudyStage: function StudyStage(p) {
+          var React = p.React, h = React.createElement;
+          var local = React.useState(p.initial || 0), ready = React.useState(false);
+          var index = p.selected == null ? local[0] : p.selected;
+          if (index < 0 || index > p.views.length) index = 0;
+          var view = p.views[index - 1], show = !!view && ready[0];
+          React.useEffect(function () { if (!view) ready[1](false); }, [!!view]);
+          var labels = [p.editorLabel].concat(p.views.map(function (v) { return v.label; }));
+          function select(i) {
+            if (i === index) return;
+            if (!i || !view) ready[1](false);
+            local[1](i);
+            if (p.onSelect) p.onSelect(i);
+          }
+          var bar = h('div', { role: 'group', 'aria-label': p.title, style: {
+            display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: 4,
+            background: p.contrast ? '#000' : '#102538', padding: 4, borderRadius: 12, gridColumn: '1/-1'
+          } }, labels.map(function (label,i) {
+            var checked = i === (view ? index : 0);
+            var ink = p.contrast ? '#ffff00' : '#b7eff2';
+            return h('button', {
+              type: 'button', key: i, onClick: function () { select(i); },
+              'aria-pressed': checked, 'data-study-view': i,
+              style: { flex: '1 1 76px', minHeight: 44, minWidth: 0, display: 'inline-flex', alignItems: 'center',
+                gap: 6, justifyContent: 'center', textAlign: 'center', padding: '5px 7px', fontSize: 13,
+                fontWeight: 750, lineHeight: 1.25, cursor: 'pointer', outlineOffset: 1, outlineColor: '#fbbf24',
+                color: checked ? '#071b2b' : '#f1f7fc', background: checked ? ink : '#162f44',
+                border: '1px solid ' + (checked ? ink : '#607e93'), borderRadius: 8, overflowWrap: 'anywhere' }
+            }, h('svg', { 'aria-hidden': true, width: 16, height: 16, style: { flexShrink: 0 },
+              viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', strokeWidth: checked ? 2.35 : 1.5,
+              strokeLinecap: 'round', strokeLinejoin: 'round' },
+              h('path', { d: checked ? 'M3 10l5 5L17 5' : i ? 'M10 1l8 4.5v9L10 19l-8-4.5v-9L10 1zm0 9v9m-8-13.5L10 10l8-4.5' : 'M2 3h16v14H2zM5 7h10M5 11h6' })
+            ), h('span', { style: { minWidth: 0 } }, label));
+          }));
+          var replace = show && !(p.paired || view.paired), reserve = replace && p.keepWidth;
+          var dual = show && !replace && p.compareColumns;
+          return h('div', { 'data-study-stage': p.name, style: dual ? {
+            minWidth: 0, display: 'grid', columnGap: 8,
+            gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,' + p.compareColumns + 'px),1fr))'
+          } : { minWidth: 0 } },
+            bar,
+            view && h('div', { style: { marginTop: 6 } },
+              h(window.StemLab.OrbitStudy, {
+                React: React, t: p.t, cfg: p.cfg, model: view.model, onReady: ready[1], onPick: view.onPick,
+                label: view.description || view.label, height: p.height, loadingHeight: 0
+              }),
+              show && view.caption && h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center',
+                justifyContent: 'center', gap: 8, fontSize: 13, lineHeight: 1.45, color: '#e3f7ff',
+                background: '#152e45', borderRadius: 9, marginTop: 5, padding: '7px 10px', overflowWrap: 'anywhere' }
+              }, view.caption)
+            ),
+            h('div', { 'data-study-editor': true, hidden: replace && !reserve,
+              style: reserve ? { visibility: 'hidden', height: 0, overflow: 'hidden', pointerEvents: 'none' } : {
+                display: replace ? 'none' : 'block', minWidth: 0, marginTop: 6
+              } }, p.children)
+          );
+        },
+
+        // An optional React surface for small, data-driven models. The activity
+        // owns its numbers and text. Only the camera and view choice live here.
+        // Keep cfg at module scope. model.sig describes geometry, model.frame
+        // can advance a live reading without reallocating any geometry.
+        OrbitStudy: function OrbitStudy(props) {
+          var React = props.React, h = React.createElement, cfg = props.cfg, model = props.model;
+          var base = cfg.rot || { x: 26, y: 28 };
+          var home = { x: model.pitch == null ? base.x : model.pitch, y: base.y, zoom: 1 };
+          var poseState = React.useState(home), pose = poseState[0], setPose = poseState[1];
+          var statusState = React.useState('loading'), status = statusState[0], setStatus = statusState[1];
+          var altState = React.useState(!!props.startFlat), alt = altState[0], setAlt = altState[1];
+          var attempt = React.useState(0);
+          var cameraStop = React.useState(0);
+          var host = React.useRef(null), viewer = React.useRef(null), drag = React.useRef(null);
+          var last = React.useRef(null), sample = React.useRef(null);
+          var shown = !alt && status === 'ready', failed = status === 'failed';
+          // An instrument may already have its own tilt control. Follow
+          // changes to that value, leaving orbit gestures free in between.
+          React.useEffect(function () {
+            if (model.pitch == null) return;
+            setPose(function (p) { return p.x === model.pitch ? p : { x: model.pitch, y: p.y, zoom: p.zoom }; });
+          }, [model.pitch]);
+          React.useEffect(function () {
+            if (props.onReady) props.onReady(shown);
+          }, [shown, props.onReady]);
+          var translate = function (key, fallback) {
+            var v = typeof props.t === 'function' && props.t('stem.common.' + key, fallback);
+            return typeof v === 'string' && v && v !== 'stem.common.' + key ? v : fallback;
+          };
+          React.useEffect(function () {
+            if (alt || !host.current) return;
+            var engine = window.StemLab, active = true;
+            var instance = engine.makeOrbitViewer(cfg);
+            viewer.current = instance;
+            instance.onStatusChange(function (v) { if (active) setStatus(v); });
+            instance.attach(host.current);
+            // A running experiment can notify the viewer from its own draw
+            // cycle. A paused experiment needs no timer or React updates.
+            var unsubscribe = cfg.subscribe && cfg.subscribe(host.current, function (reading) {
+              if (!active) return;
+              sample.current = reading;
+              if (last.current) instance.push(Object.assign({}, last.current, { sample: reading }));
+            });
+            return function () {
+              active = false;
+              if (unsubscribe) unsubscribe();
+              sample.current = last.current = null;
+              drag.current = null;
+              viewer.current = null;
+              instance.dispose();
+              // The orbit registry is for live diagnostic handles. This
+              // surface is per mount, unlike the singleton lab viewers.
+              var all = engine._orbitViewers, i = all ? all.indexOf(instance) : -1;
+              if (i !== -1) all.splice(i, 1);
+            };
+          }, [cfg, alt, attempt[0]]);
+          React.useEffect(function () {
+            if (!viewer.current) return;
+            last.current = Object.assign({ static: true }, model, {
+              rotX: pose.x, rotY: pose.y, zoom: pose.zoom
+            });
+            viewer.current.push(Object.assign({}, last.current, { sample: sample.current }));
+          }, [cfg, alt, attempt[0], status, pose, model.sig, model.frame, model.static]);
+          function move(y, x, zoom) {
+            setPose(function (p) {
+              return {
+                x: Math.max(cfg.minPitch == null ? 5 : cfg.minPitch, Math.min(89, p.x + x)),
+                y: (p.y + y + 360) % 360,
+                zoom: Math.max(0.65, Math.min(2.4, p.zoom * (zoom || 1)))
+              };
+            });
+          }
+          function key(e) {
+            if (e.altKey || e.metaKey || e.ctrlKey) return;
+            switch (e.key) {
+              case 'ArrowLeft': move(-15, 0); break;
+              case 'ArrowRight': move(15, 0); break;
+              case 'ArrowUp': move(0, 10); break;
+              case 'ArrowDown': move(0, -10); break;
+              case '+': case '=': move(0, 0, 1.15); break;
+              case '-': move(0, 0, 1 / 1.15); break;
+              case 'Home': setPose(home); break;
+              default: return;
+            }
+            e.stopPropagation();
+            e.preventDefault();
+          }
+          function start(e) {
+            if (e.button !== 0 || e.isPrimary === false) return;
+            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, tap: !!props.onPick };
+            if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
+          }
+          function turn(e) {
+            var d = drag.current;
+            if (!d || e.pointerId !== d.id) return;
+            if (d.tap && Math.hypot(d.x-e.clientX,d.y-e.clientY) < 6) return;
+            d.tap = false;
+            move((d.x - e.clientX) * 0.45, (e.clientY - d.y) * 0.35);
+            d.x = e.clientX; d.y = e.clientY;
+          }
+          function stop(e) {
+            var d = drag.current;
+            drag.current = null;
+            if (!d || !d.tap || !props.onPick || !viewer.current || e.type !== 'pointerup' ||
+                d.id !== e.pointerId || Math.hypot(d.x-e.clientX,d.y-e.clientY) >= 6) return;
+            var value = viewer.current.pick(e.clientX,e.clientY);
+            if (value != null) props.onPick(value);
+          }
+          function retry() {
+            setStatus('loading');
+            setAlt(false);
+            attempt[1](function (v) { return v + 1; });
+          }
+          // Keep the six camera adjustments together, even on phones. One
+          // tab stop for the toolbar, then direct access to reset and 2D.
+          function navigateCamera(e) {
+            if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            var row = e.currentTarget, buttons = row.querySelectorAll('button');
+            var i = Array.prototype.indexOf.call(buttons, e.target);
+            if (i === -1) return;
+            if (e.key === 'Home') i = 0;
+            else if (e.key === 'End') i = buttons.length - 1;
+            else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              var rtl = window.getComputedStyle(row).direction === 'rtl';
+              i += (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+            } else return;
+            e.preventDefault();
+            e.stopPropagation();
+            buttons[(i + buttons.length) % buttons.length].focus();
+          }
+          function button(text, label, fn, primary, stopIndex) {
+            var icon = typeof stopIndex === 'number';
+            return h('button', {
+              type: 'button', onClick: fn, title: label, 'aria-label': label,
+              tabIndex: icon && cameraStop[0] !== stopIndex ? -1 : 0,
+              onFocus: icon ? function () { cameraStop[1](stopIndex); } : undefined,
+              style: { border: '1px solid #567087', borderRadius: 8, fontSize: 12, flex: '1 1 auto',
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center', outlineOffset: 1, outlineColor: '#fde68a',
+                fontWeight: 700, padding: icon ? '4px 2px' : '5px 10px', minWidth: 0, minHeight: 44,
+                lineHeight: 1.25, overflowWrap: 'anywhere', touchAction: 'manipulation',
+                color: primary ? '#04293c' : '#f0f9ff', background: primary ? '#98ebf6' : '#152e45', cursor: 'pointer' }
+            }, text);
+          }
+          function cameraButton(index, path, label, action) {
+            return button(h('svg', {
+              'aria-hidden': true, focusable: 'false', width: 20, height: 20, viewBox: '0 0 24 24',
+              stroke: 'currentColor', fill: 'none', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round'
+            }, h('path', { d: path })), label, action, false, index);
+          }
+          var reset = translate('study_reset', 'Reset view');
+          var retryLabel = translate('study_retry', 'Retry 3D');
+          var instructions = translate('study_keys', 'Drag or use arrow keys to rotate. Plus and minus zoom. Home resets the view.');
+          var startLabel = props.viewName || translate('study_3d', '3D view');
+          return h('div', { className: 'allo-orbit-study', 'data-orbit-status': alt ? 'flat' : status,
+              style: { minWidth: 0, display: 'flex', flexDirection: 'column', border: '1px solid #35536c', background: '#0b1b30', borderRadius: 13, overflow: 'hidden' } },
+            h('div', { style: { position: 'relative', display: 'grid', placeItems: 'center', flex: '1 1 auto',
+                minHeight: !shown && props.loadingHeight != null ? props.loadingHeight : (props.height || 'clamp(244px,31vw,360px)'), minWidth: 0 } },
+              !alt && h('div', { ref: host, role: 'group', 'aria-label': props.label + '. ' + instructions,
+                'aria-hidden': !shown || undefined, tabIndex: shown ? 0 : -1,
+                style: { position: 'absolute', inset: 0, visibility: shown ? 'visible' : 'hidden', cursor: 'grab',
+                  touchAction: 'pan-y', outlineOffset: -4, outlineColor: '#fef08a' },
+                onPointerDown: start, onPointerMove: turn, onLostPointerCapture: stop, onPointerUp: stop, onPointerCancel: stop, onKeyDown: key }),
+              !shown && props.fallback,
+              shown && props.badge && h('div', { style: { position: 'absolute', top: 9, left: 9, maxWidth: 'calc(100% - 18px)', color: '#dff9ff',
+                background: 'rgba(4,18,34,.88)', padding: '4px 9px', borderRadius: 7, fontSize: 12, fontWeight: 700, pointerEvents: 'none' } }, props.badge)
+            ),
+            h('div', {
+              style: { display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', padding: 6, gap: 5, borderTop: '1px solid #35536c' } },
+              shown && h('div', { role: 'toolbar', 'aria-label': translate('study_controls', 'View controls'), onKeyDown: navigateCamera,
+                style: { display: 'grid', gridTemplateColumns: 'repeat(6,minmax(0,1fr))', gap: 5, flex: '1 1 258px', minWidth: 0, maxWidth: 289 } },
+                cameraButton(0, 'M7 8H2V3 M2 8C6 2 22 5 22 12C22 18 9 20 4 15', translate('study_left', 'Turn left'), function () { move(-20, 0); }),
+                cameraButton(1, 'M17 8H22V3 M22 8C18 2 2 5 2 12C2 18 15 20 20 15', translate('study_right', 'Turn right'), function () { move(20, 0); }),
+                cameraButton(2, 'M5 13L12 6L19 13 M5 18H19', translate('study_up', 'Tilt up'), function () { move(0, 15); }),
+                cameraButton(3, 'M5 11L12 18L19 11 M5 6H19', translate('study_down', 'Tilt down'), function () { move(0, -15); }),
+                cameraButton(4, 'M5 12H19', translate('study_minus', 'Zoom out'), function () { move(0, 0, 1 / 1.2); }),
+                cameraButton(5, 'M5 12H19 M12 5V19', translate('study_plus', 'Zoom in'), function () { move(0, 0, 1.2); })
+              ),
+              h('div', { style: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 5, minWidth: 0, maxWidth: '100%' } },
+                shown && button(reset, reset, function () { setPose(home); }),
+                !alt && failed && button(retryLabel, retryLabel, retry, true),
+                !alt && !shown && !failed && h('span', { role: 'status', style: { color: '#e1f4fd', fontSize: 12 } }, translate('study_loading', 'Loading 3D…')),
+                props.altName && (alt || !failed) && button(alt ? startLabel : props.altName, alt ? startLabel : props.altName,
+                  alt ? retry : function () { setAlt(true); }, true)
+              )
+            )
+          );
         },
 
         // Usage:

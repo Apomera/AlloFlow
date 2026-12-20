@@ -2040,8 +2040,8 @@ const AlloBot = React.memo(React.forwardRef(({
       };
   }, [showStemLab, mood]);
   // Default rest clearance: a render-time offset like the lifts above, never written to position.
-  // On phones (<768px) AlloBot rests inside #allo-resource; on desktop (>=768px) it clears
-  // header.allo-premium-header so it does not cover "Settings & more". User-picked spots stay untouched.
+  // The tabbed workspace reserves a spot beside the tabs, including when the reading pane is hidden.
+  // Without tabs, keep the original reading-area and desktop header offsets.
   const isDefaultRest = position.x === ALLOBOT_DEFAULT_REST.x && position.y === ALLOBOT_DEFAULT_REST.y;
   const phoneRestWanted = isDefaultRest && viewportWidth < ALLOBOT_PHONE_MAX_WIDTH;
   const desktopHeaderClearWanted = isDefaultRest && viewportWidth >= ALLOBOT_PHONE_MAX_WIDTH;
@@ -2062,8 +2062,12 @@ const AlloBot = React.memo(React.forwardRef(({
           try {
               const area = document.getElementById('allo-resource');
               const header = document.querySelector('header.allo-premium-header');
-              targets = [area, header].filter(Boolean);
-              if (phoneRestWanted) {
+              const tabs = document.getElementById('workspace-tab-create')?.parentElement;
+              const tabRect = tabs?.getBoundingClientRect();
+              targets = [area, header, tabs, document.getElementById('workspace-sidebar-pane')].filter(Boolean);
+              if (tabRect && tabRect.width > 0 && tabRect.height > 0 && tabRect.top > 0) {
+                  next = Math.round(tabRect.top + Math.max(0, tabRect.height - ALLOBOT_AVATAR_WIDTH) / 2);
+              } else if (phoneRestWanted) {
                   const rect = area ? area.getBoundingClientRect() : null;
                   if (rect && rect.width > 0 && rect.height > 0 && rect.top > 0) {
                       const top = Math.ceil(rect.top) + ALLOBOT_VIEWPORT_GUTTER;
@@ -2089,7 +2093,7 @@ const AlloBot = React.memo(React.forwardRef(({
           if (frame) return;
           frame = useRaf ? window.requestAnimationFrame(measure) : window.setTimeout(measure, 16);
       };
-      // Watching the reading area and header catches compact/expanded header and toolbar height changes.
+      // The sidebar also changes height when the tab bar finishes loading.
       const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
       measure();
       window.addEventListener('resize', schedule);
@@ -4899,6 +4903,19 @@ const AlloBot = React.memo(React.forwardRef(({
            external Allobot module remains polished in desktop/embedded hosts
            that do not provide the app's Tailwind bundle. Tailwind utilities
            remain on the elements as progressive enhancement. */
+        body:has([data-allobot-default-rest]) [role="tablist"]:has(> #workspace-tab-create) {
+            display: flex;
+            flex-wrap: wrap;
+            padding-right: 92px;
+            min-height: 64px;
+        }
+        body:has([data-allobot-default-rest]) [role="tablist"]:has(> #workspace-tab-create) > [role="tab"] {
+            flex: 1 0 min-content;
+            padding-inline: .25rem;
+            min-width: 44px;
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
         [data-allobot-control-surface="true"] {
             --allobot-control-orbit: rgba(79, 70, 229, 0.56);
             --allobot-control-live-glow: rgba(239, 68, 68, 0.14);
@@ -5489,6 +5506,7 @@ const AlloBot = React.memo(React.forwardRef(({
       ref={containerRef}
       role="group"
       data-allobot-control-surface="true"
+      data-allobot-default-rest={isDefaultRest && !isDragging ? 'true' : undefined}
       data-allobot-control-theme={theme}
       data-allobot-control-visibility={controlVisibilityMode}
       data-allobot-touch-controls={coarsePointer ? (touchControlsVisible ? 'open' : 'hidden') : 'none'}

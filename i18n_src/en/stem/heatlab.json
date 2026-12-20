@@ -1519,10 +1519,13 @@
     "setup_cu_wood": "Copper vs Wood (200 °C)",
     "setup_al_steel": "Aluminium vs Steel (250 °C)",
     "setup_glass_aerogel": "Glass vs Aerogel (300 °C)",
-    "setup_ir_copper": "IR Thermal Camera · Copper"
-  },
-  "heatLab": {
-    "exit_fullscreen": "Exit fullscreen heat visualisation",
-    "enter_fullscreen": "View the heat visualisation fullscreen"
+    "setup_ir_copper": "IR Thermal Camera · Copper",
+    "topic_guide": "Topic guide",
+    "cutaway_title": "Heat conduction in 3D",
+    "cutaway_middle": "At the midpoint",
+    "cutaway_fallback": "Use the bar below to measure the temperatures.",
+    "cutaway_caption": "The front strip shows temperature. Move probes on the diagram below.",
+    "open_cutaway": "3D cutaway",
+    "view_tank": "View 3D tank"
   }
 }

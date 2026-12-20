@@ -18,9 +18,10 @@ const panelSource = read('communications_studio_source.jsx');
 const hubModal = read('view_educator_hub_modal_source.jsx');
 const anti = read('AlloFlowANTI.txt');
 
-function loadStudio() {
+function loadStudio(withGrades = false) {
     const stubReact = { createElement: () => null, Fragment: 'Fragment', useState: (v) => [typeof v === 'function' ? v() : v, () => {}], useMemo: (f) => f(), useEffect: () => {} };
     const w = { AlloModules: {}, React: stubReact };
+    if (withGrades) vm.runInNewContext(read('quiz_live_aggregators.js'), { window: w, console: { log() {} } });
     const doc = { getElementById: () => null, createElement: () => ({ setAttribute() {}, style: {} }), body: { appendChild() {} } };
     vm.runInNewContext(moduleSource, { window: w, document: doc, console: { log() {}, warn() {}, error() {} }, localStorage: { getItem: () => null, setItem() {} } }, { filename: 'communications_studio_module.js' });
     return w.AlloModules.CommunicationsStudio;
@@ -359,6 +360,48 @@ describe('routing from the roster and the Teacher Dashboard (codenames only)', (
         expect(T.csSummarizeDashboardStudent(null).quizCount).toBe(0);
         expect(comments.u9).toEqual(['ignored']);
         expect(T.csReadTeacherComments('not json')).toEqual({});
+    });
+
+    it('uses saved-project XP, skips blank totals and reads surveys grouped by respondent', () => {
+        const summarize = T.csSummarizeDashboardStudent;
+        const surveyResponses = { student_Fox: [{ ease: 1 }, null, { ease: 4 }], student_Otter: { ease: 4 } };
+        expect.soft(summarize({ globalPoints: 275, surveyResponses })).toMatchObject({ xp: 275, surveyCount: 3 });
+        const studentProgressSummary = { overview: { globalPoints: 45 } };
+        expect.soft(summarize({ studentProgressSummary }).xp).toBe(45);
+        expect.soft(summarize({ stats: { totalXP: null }, globalPoints: 0, studentProgressSummary }).xp).toBe(0);
+        expect.soft(summarize({ stats: { totalXP: ' ' } }).xp).toBeNull();
+    });
+
+    it('summarizes graded work and numeric options while skipping untouched quizzes and missing measurements', () => {
+        const M = loadStudio(true)._testing;
+        const history = ['a', 'b', 'c', 'd'].map(id => ({ type: 'quiz', id,
+            data: { questions: [{ question: 'Two?', type: 'mcq', options: ['1', '2', '3'], correctAnswer: '2' }] } }));
+        const responses = { a: { 0: '2' }, b: { assessmentSubmitted: { items: [{ answered: true, answer: { optionIdx: 1 } }] } },
+            c: { assessmentSubmitted: { items: [{ answered: true, answer: { idk: true } }] } } };
+        const probeHistory = { orf: ['100', null, '', ' ', false, 0].map(wcpm => ({ wcpm })) };
+        expect(M.csSummarizeDashboardStudent({ history, responses, probeHistory })).toMatchObject({ quizAvg: 100, quizCount: 2, avgWcpm: 50 });
+        expect(T.csSummarizeDashboardStudent({ history, responses })).toMatchObject({ quizAvg: 100, quizCount: 1 });
+        expect(M.csSummarizeDashboardStudent({ history })).toMatchObject({ quizAvg: null, quizCount: 0 });
+    });
+
+    it('groups private comments by the full file id and never guesses among duplicate codenames', () => {
+        const notes = T.csReadTeacherComments(JSON.stringify([
+            ['sf:file-one-2026:q1::artifact:artifact-firstrow', [{ text: 'Otter note' }]],
+            ['sf:file-two-2026:q1', [{ text: 'Heron note' }]],
+            ['sf:short:q1', [{ text: 'invalid' }]],
+        ]));
+        expect(Object.keys(notes)).toEqual(['sf:file-one-2026', 'sf:file-two-2026']);
+        const a = { id: 'temporaryA', studentFileId: 'file-one-2026', studentNickname: 'Brave Otter' };
+        const b = { id: 'temporaryB', studentFileId: 'file-two-2026', studentNickname: 'Quiet Heron' };
+        const rows = T.csBuildEvidence(roster, [a, b], notes).rows;
+        expect(rows[0].line).toContain('Otter note');
+        expect(rows[0].line).not.toContain('Heron note');
+        expect(rows[1].line).toContain('Heron note');
+        expect(rows[1].line).not.toContain('Otter note');
+        const ambiguous = T.csBuildEvidence(roster, [a, { ...b, studentNickname: 'brave  otter' }], notes);
+        expect(ambiguous.rows[0].hasDashboard).toBe(false);
+        expect(ambiguous.rows[0].line).not.toContain('note');
+        expect(ambiguous.unmatched).toEqual(['brave  otter']);
     });
 
     it('inserts only roster codenames; a dashboard label that matches nothing is reported, never inserted', () => {

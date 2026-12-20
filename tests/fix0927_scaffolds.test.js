@@ -19,7 +19,7 @@ const createHostHandlers = new Function(HOST_SOURCE + '\nreturn createHostHandle
 beforeAll(() => {
   React = require(path.resolve(modulesDir, 'react'));
   ({ createRoot } = require(path.resolve(modulesDir, 'react-dom/client')));
-  ({ act } = require(path.resolve(modulesDir, 'react-dom/test-utils')));
+  act = React.act || require(path.resolve(modulesDir, 'react-dom/test-utils')).act;
   global.React = React;
   global.IS_REACT_ACT_ENVIRONMENT = true;
   window.React = React;
@@ -71,6 +71,139 @@ function viewProps(overrides = {}) {
 }
 const buttonTexts = el => [...el.querySelectorAll('button')].map(button => button.textContent.trim());
 
+describe('Writing Supports editor and responses', () => {
+  it.each([
+    ['paragraph', { mode: 'list', items: [{ text: 'Plants need ___' }] }, { text: '' }],
+    ['list', { mode: 'paragraph', text: 'Plants need [a gas].' }, { items: [] }],
+  ])('switches to %s in both the open resource and history', (mode, data, initial) => {
+    const resource = { id: 'A', type: 'sentence-frames', data };
+    const other = paragraph('B');
+    let active = resource, history = [other, resource];
+    const scope = {
+      generatedContent: resource,
+      _resourceMutationStateRef: { current: { history, generatedContent: resource } },
+      setGeneratedContent: update => { active = typeof update === 'function' ? update(active) : update; },
+      setHistory: update => { history = update(history); },
+    };
+    const handlers = createHostHandlers(scope);
+    scope.onUpdateResource = handlers.onUpdateResource;
+    const el = render(SentenceFramesView, viewProps({
+      generatedContent: resource, isTeacherMode: true, isEditingScaffolds: true,
+      handleScaffoldTextChange: handlers.handleScaffoldTextChange,
+    }));
+    act(() => el.querySelector('[data-scaffolds-mode="' + mode + '"]').click());
+    expect(active.data).toEqual({ ...data, mode, ...initial });
+    expect(history[1]).toEqual(active);
+    expect(history[0]).toBe(other);
+  });
+
+  const tiered = {
+    id: 'A', type: 'sentence-frames',
+    data: { mode: 'list', wordBank: ['water', 'heat'], items: [
+      { text: 'First, ___', tier: 'emerging' },
+      { text: 'Hidden prompt', selected: false },
+      { text: 'Therefore, ___', tier: 'bridging' },
+    ] },
+  };
+  it('edits one imported copy without replacing a sibling with the same public id', () => {
+    const sibling = { ...tiered, _artifactInstanceId: 'artifact-original' };
+    const active = { ...tiered, _artifactInstanceId: 'artifact-repeated' };
+    const state = { history: [sibling, active], generatedContent: active };
+    const scope = {
+      generatedContent: active, _resourceMutationStateRef: { current: state },
+      _alloArtifactMatchesInstanceId: (item, id) => item._artifactInstanceId === id,
+      setHistory: update => { state.history = update(state.history); },
+      setGeneratedContent: update => { state.generatedContent = typeof update === 'function' ? update(state.generatedContent) : update; },
+    };
+    const handlers = createHostHandlers(scope);
+    scope.onUpdateResource = handlers.onUpdateResource;
+    handlers.handleScaffoldChange(0, 'text', 'Revised starter');
+    handlers.handleScaffoldTextChange('rubric', 'Revised rubric');
+    expect(state.history[0]).toBe(sibling);
+    expect(state.history[1]).toEqual(state.generatedContent);
+    expect(state.generatedContent.data.items[0].text).toBe('Revised starter');
+    expect(state.generatedContent.data.rubric).toBe('Revised rubric');
+  });
+
+  it.each([
+    [0, { 1: 'third response' }],
+    [1, { 0: 'first response', 1: 'third response' }],
+    [2, { 0: 'first response' }],
+  ])('keeps each answer with its prompt after removing row %i', (index, expected) => {
+    const prompts = ['First', 'Second', 'Third'].map(text => ({ text }));
+    const resource = { id: 'A', type: 'sentence-frames', data: { mode: 'list', items: prompts } };
+    const other = { 0: 'another assignment' };
+    const metadata = { 'paragraph-1': 'another mode', __masteryDraft: { draftCount: 2 } };
+    const state = { history: [resource], generatedContent: resource };
+    let responses = { A: { ...metadata, 0: 'first response', 2: 'third response' }, B: other };
+    const scope = {
+      generatedContent: resource, _resourceMutationStateRef: { current: state },
+      setHistory: update => { state.history = update(state.history); },
+      setGeneratedContent: update => { state.generatedContent = update(state.generatedContent); },
+      setStudentResponses: update => { responses = update(responses); },
+    };
+    const handlers = createHostHandlers(scope);
+    scope.onUpdateResource = handlers.onUpdateResource;
+    const el = render(SentenceFramesView, viewProps({
+      generatedContent: resource, isTeacherMode: true, isEditingScaffolds: true, studentResponses: responses,
+      handleScaffoldTextChange: handlers.handleScaffoldTextChange, handleScaffoldChange: handlers.handleScaffoldChange,
+    }));
+    act(() => el.querySelector('[data-scaffolds-remove="' + index + '"]').click());
+    expect(state.generatedContent.data.items).toEqual(prompts.filter((_, i) => i !== index));
+    expect(state.history[0]).toEqual(state.generatedContent);
+    expect(responses.A).toEqual({ ...metadata, ...expected });
+    expect(responses.B).toBe(other);
+  });
+
+  it('does not shift answers when the corresponding prompt edit was rejected', () => {
+    const scope = { generatedContent: tiered, onUpdateResource: vi.fn(() => false), setStudentResponses: vi.fn() };
+    createHostHandlers(scope).handleScaffoldTextChange('items', tiered.data.items.slice(1), { removedIndex: 0 });
+    expect(scope.onUpdateResource).toHaveBeenCalledOnce();
+    expect(scope.setStudentResponses).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])('inserts into the visible tier even after focusing a different prompt (%s)', focusFirst => {
+    const handleStudentInput = vi.fn();
+    const el = render(SentenceFramesView, viewProps({
+      generatedContent: tiered, handleStudentInput, studentResponses: { A: { 0: 'ice', 2: 'liquid' } },
+    }));
+    if (focusFirst) act(() => el.querySelector('textarea').focus());
+    act(() => el.querySelector('[data-tier-filter="bridging"]').click());
+    act(() => el.querySelector('[data-scaffold-word-bank] button').click());
+    expect(handleStudentInput).toHaveBeenCalledExactlyOnceWith('A', 2, 'liquid water');
+  });
+
+  it('counts the same words as the portfolio, excluding unselected prompts and other modes', () => {
+    const responses = { 0: 'ice', 1: 'water', 'paragraph-1': 'heat' };
+    const el = render(SentenceFramesView, viewProps({ generatedContent: tiered, studentResponses: { A: responses } }));
+    expect(SentenceFramesView.helpers.scaffoldAuditDraft(tiered.data, responses).usedWordBank).toEqual([]);
+    expect(el.querySelector('[data-scaffold-word-bank-count]').textContent).toContain('0/2');
+  });
+
+  it('inserts a word into the open revision without editing a hidden response', () => {
+    const handleStudentInput = vi.fn();
+    const session = { isOpen: true, status: 'revision', resourceId: 'A', sessionId: 's1', draftText: 'Use ice now' };
+    const setGradingSession = vi.fn();
+    const el = render(SentenceFramesView, viewProps({
+      generatedContent: tiered, handleStudentInput, gradingSession: session, setGradingSession, DraftFeedbackInterface,
+    }));
+    const draft = el.querySelector('[data-help-key="mastery_draft_input"]');
+    draft.setSelectionRange(4, 7);
+    act(() => el.querySelector('[data-scaffold-word-bank] button').click());
+    expect(handleStudentInput).not.toHaveBeenCalled();
+    const update = setGradingSession.mock.calls[0][0];
+    expect(update(session).draftText).toBe('Use water now');
+    const newer = { ...session, sessionId: 's2' };
+    expect(update(newer)).toBe(newer);
+  });
+
+  it.each([{ score: 0, grade: 'B' }, { grade: 0 }])('exports a numeric zero teacher override (%j)', teacherOverride => {
+    const html = SentenceFramesView.helpers.scaffoldBuildPortfolioHtml({ data: tiered.data, teacherOverride });
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    expect(page.querySelector('.override-card')?.textContent).toContain('Final Grade: 0');
+  });
+});
+
 describe('Mastery Check draft stays with its own scaffold', () => {
   it('hides a draft started on scaffold A while scaffold B is shown', () => {
     const session = { isOpen: true, status: 'writing', draftText: 'Draft for A', resourceId: 'A', sessionId: 's1' };
@@ -93,10 +226,12 @@ describe('Mastery Check draft stays with its own scaffold', () => {
 });
 
 function gradingHost({ session, active, history, result, awarded }) {
-  const state = { session };
+  const state = { session, responses: { A: { 'paragraph-1': 'oxygen' }, B: { 'paragraph-1': 'carbon dioxide' } } };
   const scope = {
     gradingSession: session, generatedContent: active, sourceTopic: 'Plants',
-    _resourceMutationStateRef: { current: { history, generatedContent: active } },
+    _resourceMutationStateRef: { current: { history, generatedContent: active, get gradingSession() { return state.session; } } },
+    setStudentResponses: update => { state.responses = update(state.responses); },
+    setConfirmDialog: dialog => { state.confirm = dialog.onConfirm; },
     setGradingSession: value => { state.session = typeof value === 'function' ? value(state.session) : value; },
     handleMasteryGrading: vi.fn(async (text, rubric, topic, draftCount) => ({ ...result, draftCount })),
     handleScoreUpdate: vi.fn(() => awarded),
@@ -108,6 +243,31 @@ function gradingHost({ session, active, history, result, awarded }) {
 describe('Mastery Check grading uses the session scaffold, counts drafts and reports the real award', () => {
   const A = paragraph('A', { rubric: 'RUBRIC-A' });
   const B = paragraph('B', { rubric: 'RUBRIC-B' });
+
+  it('keeps a draft and rubric on the selected copy when two imports reuse an id', async () => {
+    const source = fs.readFileSync('AlloFlowANTI.txt', 'utf8');
+    const api = new Function('window', source.slice(source.indexOf('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY'),
+      source.indexOf('// END ALLO_ARTIFACT_INSTANCE_IDENTITY')) + '\nreturn window.AlloArtifactIdentity;')({ crypto });
+    const [first, second] = api.normalizeArtifactInstanceIds([{ ...A }, { ...B, id: A.id }]);
+    const key = api.getArtifactResponseId(second);
+    const h = gradingHost({ session: { isOpen: false }, active: second, history: [first, second], result: { status: 'mastery', rawScore: 93 } });
+    h.scope.getArtifactResponseId = api.getArtifactResponseId;
+    h.state.responses = { A: h.state.responses.A, [key]: h.state.responses.B };
+    h.scope.studentResponses = h.state.responses;
+    createHostHandlers(h.scope).launchGradingSession();
+    h.scope.gradingSession = h.state.session;
+    expect(h.state.session.draftText).toBe('Plants need carbon dioxide to grow.');
+    const el = render(SentenceFramesView, viewProps({ generatedContent: first, gradingSession: h.state.session }));
+    expect(el.querySelector('[data-draft]')).toBeNull();
+    await h.submit();
+    expect(h.scope.handleMasteryGrading.mock.calls[0][1]).toBe('RUBRIC-B');
+    expect(h.scope.handleScoreUpdate).toHaveBeenCalledWith(100, 'Supported Draft', key);
+    expect(h.state.responses[key].__masteryDraft.draftText).toBe('Plants need carbon dioxide to grow.');
+    expect(h.state.responses.A).toEqual({ 'paragraph-1': 'oxygen' });
+    createHostHandlers(h.scope).handleResetScaffolds();
+    h.state.confirm();
+    expect(h.state.responses).toEqual({ A: { 'paragraph-1': 'oxygen' } });
+  });
 
   it('grades a revision against its own rubric, as attempt 2, and awards XP to that scaffold', async () => {
     const session = { isOpen: true, status: 'revision', draftText: 'Plants need carbon dioxide.', draftCount: 1, resourceId: 'A', sessionId: 's1' };
@@ -132,12 +292,76 @@ describe('Mastery Check grading uses the session scaffold, counts drafts and rep
 
   it('drops a late grade for a session that was replaced meanwhile', async () => {
     const session = { isOpen: true, status: 'writing', draftText: 'Old draft.', draftCount: 1, resourceId: 'A', sessionId: 's1' };
-    const h = gradingHost({ session, active: A, history: [A], result: { status: 'revision', rawScore: 50, gradingDetails: { rawScore: 50 } } });
+    const h = gradingHost({ session, active: A, history: [A], result: { status: 'mastery', rawScore: 95, gradingDetails: { rawScore: 95 } } });
     const pending = h.submit();
     const replacement = { isOpen: true, status: 'writing', draftText: 'New scaffold draft', draftCount: 1, resourceId: 'B', sessionId: 's2' };
     h.state.session = replacement;
     await pending;
     expect(h.state.session).toBe(replacement);
+    expect(h.state.responses.A.__masteryDraft).toBeUndefined();
+    expect(h.scope.handleScoreUpdate).not.toHaveBeenCalled();
+    expect(h.scope.addToast).not.toHaveBeenCalled();
+  });
+
+  it.each(['cleared', 'closed', 'edited', 'failed'])('ignores a late reply after the draft was %s', async change => {
+    const session = { isOpen: true, status: 'writing', draftText: 'Plants need oxygen.', resourceId: 'A', sessionId: 's1' };
+    const h = gradingHost({ session, active: A, history: [A], result: { status: 'mastery', rawScore: 97 } });
+    if (change === 'failed') h.scope.handleMasteryGrading.mockRejectedValueOnce(new Error('Service unavailable'));
+    const pending = h.submit();
+    expect(h.scope.handleMasteryGrading).toHaveBeenCalledOnce();
+    h.state.session = change === 'cleared' ? null : change === 'edited'
+      ? { ...session, draftText: 'A different response.' } : { ...session, isOpen: false };
+    const current = h.state.session;
+    await pending;
+    expect(h.state.session).toBe(current);
+    expect(h.state.responses.A).toEqual({ 'paragraph-1': 'oxygen' });
+    expect(h.scope.handleScoreUpdate).not.toHaveBeenCalled();
+    expect(h.scope.addToast).not.toHaveBeenCalled();
+    expect(h.scope.playSound).not.toHaveBeenCalled();
+  });
+
+  it.each(['removed', 'reopened'])('ignores a late grade and reset when a same-id assignment was %s', async reason => {
+    const active = { ...A, _artifactInstanceId: 'artifact-original' };
+    const session = { isOpen: true, status: 'writing', draftText: 'Plants need oxygen.', resourceId: 'A', instanceId: active._artifactInstanceId, sessionId: 's1' };
+    const h = gradingHost({ session, active, history: [active], result: { status: 'mastery', rawScore: 97 } });
+    h.scope.workspaceReplacementGenerationRef = { current: 1 };
+    const pending = h.submit();
+    createHostHandlers(h.scope).handleResetScaffolds();
+    const live = h.scope._resourceMutationStateRef.current;
+    if (reason === 'reopened') h.scope.workspaceReplacementGenerationRef.current++;
+    else {
+      live.generatedContent = { ...active, _artifactInstanceId: 'artifact-replaced' };
+      live.history = [live.generatedContent];
+    }
+    h.state.responses = { A: { 'paragraph-1': 'new work' } };
+    h.state.confirm();
+    await pending;
+    expect(h.state.responses).toEqual({ A: { 'paragraph-1': 'new work' } });
+    expect(h.scope.handleScoreUpdate).not.toHaveBeenCalled();
+    expect(h.scope.addToast).not.toHaveBeenCalled();
+  });
+
+  it('a confirmed reset clears only this draft and a delayed grade cannot restore it', async () => {
+    const session = { isOpen: true, status: 'writing', draftText: 'Plants need oxygen.', resourceId: 'A', sessionId: 's1' };
+    const h = gradingHost({ session, active: A, history: [A, B], result: { status: 'mastery', rawScore: 97 } });
+    const pending = h.submit();
+    createHostHandlers(h.scope).handleResetScaffolds();
+    expect(h.state.responses.A).toBeDefined();
+    h.state.confirm();
+    await pending;
+    expect(h.state.responses).toEqual({ B: { 'paragraph-1': 'carbon dioxide' } });
+    expect(h.state.session).toMatchObject({ isOpen: false, draftText: '', feedback: null });
+    expect(h.scope.handleScoreUpdate).not.toHaveBeenCalled();
+    expect(h.scope.addToast).toHaveBeenCalledTimes(1);
+  });
+
+  it('resetting B leaves the open draft for A alone', () => {
+    const session = { isOpen: true, status: 'revision', draftText: 'In progress.', resourceId: 'A', sessionId: 's1' };
+    const h = gradingHost({ session, active: B, history: [A, B] });
+    createHostHandlers(h.scope).handleResetScaffolds();
+    h.state.confirm();
+    expect(h.state.session).toBe(session);
+    expect(h.state.responses.B).toBeUndefined();
   });
 });
 
@@ -175,6 +399,7 @@ describe('rubric generation is teacher-only and bound to its scaffold', () => {
     let release;
     const scope = {
       _resourceMutationStateRef: ref, isTeacherMode: true, generatedContent: A, gradeLevel: '5th Grade',
+      _alloArtifactMatchesInstanceId: (item, id) => item._artifactInstanceId === id,
       setHistory: fn => { state.history = fn(state.history); },
       setGeneratedContent: value => { state.generatedContent = typeof value === 'function' ? value(state.generatedContent) : value; },
       setIsGeneratingRubric: vi.fn(), addToast: vi.fn(), t: k => k, warnLog: vi.fn(), setError: vi.fn(),
@@ -194,6 +419,19 @@ describe('rubric generation is teacher-only and bound to its scaffold', () => {
     expect(h.state.generatedContent.id).toBe('B');
     expect(h.state.history[0].data.rubric).toBe('| Criteria | 1 |');
     expect(h.state.history[1].data.rubric).toBeUndefined();
+  });
+
+  it('applies a generated rubric to only the requested copy of identical imported prompts', async () => {
+    const first = { ...paragraph('A'), _artifactInstanceId: 'artifact-original' };
+    const second = { ...paragraph('A'), _artifactInstanceId: 'artifact-repeated' };
+    const h = rubricHost(first, second);
+    const pending = h.run();
+    h.state.generatedContent = second;
+    h.release('New rubric');
+    await pending;
+    expect(h.state.history[0].data.rubric).toBe('New rubric');
+    expect(h.state.history[1]).toBe(second);
+    expect(h.state.generatedContent).toBe(second);
   });
 
   it('a late rubric is discarded when the teacher edited that scaffold meanwhile', async () => {

@@ -2953,6 +2953,26 @@ function _pdfSafeT(tFn, key, english, params) {
   }
   return out;
 }
+function _PdfSourceCheckLocations({ note, t }) {
+  const isLink = note?.kind === "linkDestination";
+  if (!isLink && note?.kind !== "tableAssociation" || !Array.isArray(note.evidence)) return null;
+  const say = (id, text, params) => _pdfSafeT(t, "pdf_audit.source_check." + id, text, params);
+  const positive = (n) => Number.isSafeInteger(n) && n > 0;
+  const locations = note.evidence.slice(0, 8).filter((e) => e && (isLink ? positive(e.link) : positive(e.table) && positive(e.row) && positive(e.column)));
+  if (!locations.length) return null;
+  const messages = {
+    "wrong-target": say("wrong_target", "The name leads to another destination."),
+    "missing-target": say("missing_target", "Check for a missing or unnamed link."),
+    "missing-table": say("missing_table", "The table is missing from the reading copy."),
+    "missing-column": say("missing_column", "Check the column heading."),
+    "missing-row": say("missing_row", "Check for a missing row."),
+    "duplicate-row": say("duplicate_row", "More than one row has this label."),
+    "wrong-header": say("wrong_header", "Check which headings a screen reader announces."),
+    "changed-cell": say("changed_cell", "The entry differs or is missing.")
+  };
+  const total = positive(note.count) ? Math.max(note.count, locations.length) : locations.length;
+  return /* @__PURE__ */ React.createElement("details", { className: "mt-1 rounded border border-sky-200 bg-white px-2 py-1 font-normal text-slate-900", "data-source-locations": note.kind }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-indigo-900" }, say("locations", "Source locations ({shown} of {total})", { shown: locations.length, total })), /* @__PURE__ */ React.createElement("ul", { className: "my-1 space-y-1 list-none" }, locations.map((e, i) => /* @__PURE__ */ React.createElement("li", { key: i }, /* @__PURE__ */ React.createElement("strong", null, positive(e.page) ? say("page", "Page {page}", { page: e.page }) + " \xB7 " : "", isLink ? say("link", "Link {link}", { link: e.link }) : say("cell", "Table {table}, row {row}, column {column}", { table: e.table, row: e.row, column: e.column })), " \u2014 ", typeof e.reason === "string" && Object.prototype.hasOwnProperty.call(messages, e.reason) ? messages[e.reason] : say("compare", "Compare with the original.")))), /* @__PURE__ */ React.createElement("p", null, isLink ? say("links_help", "Compare the name and address of each link with the original. Check the destination before opening it.") : say("tables_help", "Count the heading row as row 1. Read each flagged entry together with its row and column headings.")));
+}
 function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons, t }) {
   const __t = (key, english, params) => _pdfSafeT(t, key, english, params);
   const value = coverage || {};
@@ -11799,13 +11819,14 @@ function PdfAuditView(props) {
         const _notes = Array.isArray(_exportResult.fidelityNotes) ? _exportResult.fidelityNotes : [];
         const _refusalSev = _notes.some((n) => n && n.kind === "refusal");
         const _valueSev = _notes.some((n) => n && n.kind === "numeric");
-        if (_covSev || _refusalSev || _valueSev) {
-          const _why = _valueSev ? "A number, sign or measurement may have changed. Compare the values with the original" : _refusalSev ? "AI refusal/meta text was detected in the output" : "only " + _exportResult.integrityCoverage + "% of the source text was preserved";
+        const _relationSev = _notes.find((n) => n && ["linkDestination", "tableAssociation", "sourceCheckIncomplete"].includes(n.kind));
+        if (_covSev || _refusalSev || _valueSev || _relationSev) {
+          const _why = _relationSev ? _relationSev.kind === "linkDestination" ? "Compare the link names and destinations with the original" : _relationSev.kind === "tableAssociation" ? "Compare the flagged table entries with their original row and column headings" : "Reopen the original to verify the links and table entries" : _valueSev ? "A number, sign or measurement may have changed. Compare the values with the original" : _refusalSev ? "AI refusal/meta text was detected in the output" : "only " + _exportResult.integrityCoverage + "% of the source text was preserved";
           _fidelityGateBytesRef.current = { bytes: taggedBytes, fileName: (pendingPdfFile?.name || "document").replace(/\.pdf$/i, "") + "-tagged-REVIEW-CONTENT.pdf" };
           _setLastTaggedDelivery({ withheld: true, reason: "content-fidelity gate (" + _why + ")" });
           _exportDiag("Tagged PDF export withheld: content-fidelity gate \u2014 " + _why);
           setFidelityGateIssue(_why);
-          addToast(t("toasts.fidelity_gate_pinned") || "\u26A0 This document may be missing source content \u2014 your options are pinned above the download buttons.", "warning");
+          addToast(_relationSev ? _why : t("toasts.fidelity_gate_pinned") || "\u26A0 This document may be missing source content \u2014 your options are pinned above the download buttons.", "warning");
           return;
         }
       }
@@ -15479,6 +15500,8 @@ function PdfAuditView(props) {
           integrityCoverage: project.integrityCoverage != null ? project.integrityCoverage : null,
           integrityWarning: project.integrityWarning || null,
           fidelityNotes: Array.isArray(project.fidelityNotes) ? project.fidelityNotes : [],
+          sourceRelationScope: project.sourceRelationScope || null,
+          sourceCountBaseline: project.sourceCountBaseline || null,
           fidelityLimited: project.fidelityLimited || false,
           sourceText: project.sourceText || "",
           finalText: project.finalText || "",
@@ -17806,11 +17829,16 @@ Return ONLY JSON:
           const _srcRaw = _fixRemainingSource.sourceText || "";
           const _outText = _docPipeline && typeof _docPipeline.htmlToPlainText === "function" ? _docPipeline.htmlToPlainText(bestHtml) : "";
           const _notes = [];
-          if (_srcRaw && _docPipeline && typeof _docPipeline.computeStructuralFidelityNotes === "function") {
+          const _canCheckStructure = !!((_srcRaw || _fixRemainingSource.sourceRelationScope) && _docPipeline && typeof _docPipeline.computeStructuralFidelityNotes === "function");
+          if (_canCheckStructure) {
             const _sliceRun = !!(pdfPageRange && (pdfPageRange.start || pdfPageRange.end));
             const _srcLinks = !_sliceRun && typeof _docPipeline.sourceLinkCount === "function" ? _docPipeline.sourceLinkCount() : null;
             const _srcTables = !_sliceRun && typeof _docPipeline.sourceTableBaseline === "function" ? _docPipeline.sourceTableBaseline() : null;
-            const _sf = _docPipeline.computeStructuralFidelityNotes(_srcRaw, bestHtml, _srcLinks || _srcTables ? Object.assign({}, _srcLinks ? { links: _srcLinks } : {}, _srcTables ? { tables: _srcTables } : {}) : null);
+            const _baseline = Object.assign({
+              sourceRelationScope: _fixRemainingSource.sourceRelationScope,
+              documentDigest: _fixRemainingSource.documentDigest
+            }, _fixRemainingSource.sourceCountBaseline || Object.assign({}, _srcLinks ? { links: _srcLinks } : {}, _srcTables ? { tables: _srcTables } : {}));
+            const _sf = _docPipeline.computeStructuralFidelityNotes(_srcRaw, bestHtml, _baseline);
             if (Array.isArray(_sf)) _sf.forEach((n) => _notes.push(n));
           }
           if (_srcRaw && _outText && _docPipeline && typeof _docPipeline.numericFidelityLosses === "function") {
@@ -17825,7 +17853,11 @@ Return ONLY JSON:
             const _ro = _docPipeline.checkReadingOrderPreserved(prevSnapshot.html, bestHtml);
             if (_ro && _ro.ok === false) _notes.push({ kind: "reading-order", msg: 'Reading order: content may have moved or been dropped vs the previous version (token "' + (_ro.droppedToken || "") + '"; ' + _ro.beforeCount + "\u2192" + _ro.afterCount + " tokens). Magnitude checks passed but order was not preserved \u2014 review the Diff before distributing." });
           }
-          const _laneKinds = _docPipeline && _docPipeline.refixLaneRecomputedFidelityKinds || { links: 1, tables: 1, refusal: 1, numeric: 1, "reading-order": 1 };
+          const _laneKinds = { ..._docPipeline && _docPipeline.refixLaneRecomputedFidelityKinds || { links: 1, tables: 1, refusal: 1, numeric: 1, "reading-order": 1 } };
+          if (!_canCheckStructure) {
+            for (const kind of ["links", "tables", "tablesFlattened", "refusal", "linkDestination", "tableAssociation", "sourceCheckIncomplete"]) delete _laneKinds[kind];
+          }
+          if (!_srcRaw || !_outText || typeof _docPipeline?.numericFidelityLosses !== "function") delete _laneKinds.numeric;
           _refixNotes = _docPipeline && typeof _docPipeline.mergeFidelityNotes === "function" ? _docPipeline.mergeFidelityNotes(_fixRemainingSource.fidelityNotes, _notes, _laneKinds) : (Array.isArray(_fixRemainingSource.fidelityNotes) ? _fixRemainingSource.fidelityNotes : []).filter((n) => !(n && _laneKinds[n.kind])).concat(_notes);
           const _logSafe = (m) => _docPipeline && typeof _docPipeline.logSafeFidelityMsg === "function" ? _docPipeline.logSafeFidelityMsg(m) : String(m || "").replace(/\(([^()]*\d[^()]*)\)/g, "(sample withheld from the log \u2014 FERPA)");
           _notes.forEach((n) => warnLog("[Fix Remaining] fidelity: " + _logSafe(n.msg)));
@@ -19774,10 +19806,12 @@ Return ONLY JSON:
       const cov = pdfFixResult.integrityCoverage;
       return /* @__PURE__ */ React.createElement("div", { className: `border-2 rounded-xl p-4 space-y-3 ${showA11y ? "bg-gradient-to-r from-amber-50 to-orange-50 border-amber-300" : "bg-gradient-to-r from-sky-50 to-blue-50 border-sky-300"}` }, showA11y && /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-2xl shrink-0" }, "\u{1F50D}"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { className: "text-sm font-bold text-amber-900" }, t("pdf_audit.expert_referral.heading") || "This Document Needs Expert Accessibility Remediation"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-800 leading-relaxed mt-1" }, __t("pdf_audit.ui.alloflows_automated_pipeline_improved_this_d", "AlloFlow's automated pipeline improved this document but could not resolve all accessibility barriers. Complex elements (forms, multi-column layouts, interactive content, or deeply nested structures) require manual evaluation by certified accessibility professionals using screen readers and assistive technology.")), /* @__PURE__ */ React.createElement("div", { className: "mt-3 bg-white/70 rounded-lg border border-amber-200 p-3" }, /* @__PURE__ */ React.createElement(AlloHelpDirectory, { t, idBase: "allo-help-dir-expert", intro: false })))), showFidelity && /* @__PURE__ */ React.createElement("div", { id: "pdf-content-fidelity-review", role: "region", "aria-labelledby": "pdf-content-fidelity-heading", className: "flex items-start gap-3" }, /* @__PURE__ */ React.createElement("span", { className: "text-2xl shrink-0" }, "\u{1F4C4}"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h4", { id: "pdf-content-fidelity-heading", className: "text-sm font-bold text-sky-900" }, t("pdf_audit.fidelity_review.heading") || "Verify Content Fidelity Before Use"), (() => {
         const _notes = Array.isArray(pdfFixResult.fidelityNotes) ? pdfFixResult.fidelityNotes : [];
+        const _relationships = _notes.some((n) => ["linkDestination", "tableAssociation", "sourceCheckIncomplete"].includes(n?.kind));
+        if (_relationships && !pdfFixResult.integrityWarning && (cov == null || cov >= 97)) return /* @__PURE__ */ React.createElement("p", { className: "text-xs text-sky-800 leading-relaxed mt-1" }, __t("pdf_audit.source_check.lead", "Text coverage alone cannot tell whether a link opens the right form or a table entry belongs to the right row. Compare the flagged items with the original before sharing."));
         const _qualityKinds = { altQuality: 1, activeContent: 1, lowOcrAccuracy: 1, lowOcrConfidence: 1, ocrDupeCollapse: 1, pageEdge: 1, ocrColumnOrder: 1, addedLinkText: 1, addedCaptionText: 1 };
         const _textLossConcern = cov == null || cov < 97 || pdfFixResult.integrityWarning || _notes.some((n) => n && !_qualityKinds[n.kind]);
         return _textLossConcern ? /* @__PURE__ */ React.createElement("p", { className: "text-xs text-sky-800 leading-relaxed mt-1" }, (t("pdf_audit.fidelity_review.body") || "After accounting for de-hyphenation and whitespace cleanup, the remediated output still preserves {cov} of the source text. This is a content-fidelity check, not an accessibility barrier \u2014 some source text may not have carried over. Open the Diff view to compare the remediated text against the original, and keep the source PDF on hand to confirm nothing important was dropped.").replace("{cov}", cov != null ? cov + "%" : "less than the full source")) : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-sky-800 leading-relaxed mt-1" }, (t("pdf_audit.fidelity_review.body_quality") || "The text carried over fully ({cov} of source characters preserved) \u2014 the notes below are QUALITY flags (image descriptions, OCR confidence, removed running heads), not missing text. Review each note; the Diff view is available if you want to double-check.").replace("{cov}", cov != null ? cov + "%" : "~100%"));
-      })(), Array.isArray(pdfFixResult.fidelityNotes) && pdfFixResult.fidelityNotes.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-2 space-y-1" }, pdfFixResult.fidelityNotes.filter(Boolean).map((n, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "text-xs leading-snug flex items-start gap-1.5 " + (n.kind === "refusal" ? "text-red-700 font-semibold" : n.kind === "numeric" || n.kind === "placement" ? "text-amber-800 font-semibold" : "text-sky-800") }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, n.kind === "refusal" ? "\u{1F6AB}" : n.kind === "numeric" ? "\u{1F522}" : n.kind === "placement" ? "\u{1F4D1}" : n.kind === "tables" ? "\u25A6" : "\u{1F517}"), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("span", null, typeof n === "string" ? n : n.msg), (() => {
+      })(), Array.isArray(pdfFixResult.fidelityNotes) && pdfFixResult.fidelityNotes.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-2 space-y-1" }, pdfFixResult.fidelityNotes.filter(Boolean).map((n, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "text-xs leading-snug flex items-start gap-1.5 " + (n.kind === "refusal" ? "text-red-700 font-semibold" : n.kind === "numeric" || n.kind === "placement" ? "text-amber-800 font-semibold" : "text-sky-800") }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, n.kind === "refusal" ? "\u{1F6AB}" : n.kind === "numeric" ? "\u{1F522}" : n.kind === "placement" ? "\u{1F4D1}" : n.kind === "tables" || n.kind === "tableAssociation" ? "\u25A6" : "\u{1F517}"), /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("span", null, typeof n === "string" ? n : n.msg), /* @__PURE__ */ React.createElement(_PdfSourceCheckLocations, { note: n, t }), (() => {
         const G = typeof window !== "undefined" && window.AlloModules && window.AlloModules.RemediationDecisionGuides || null;
         const g = G && n && n.kind ? G.guideFor("fidelity", n.kind) : null;
         if (!g) return null;

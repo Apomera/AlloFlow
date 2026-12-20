@@ -20,9 +20,25 @@ const run = (code, ctx, result) => new Function(...Object.keys(ctx), `${code}\nr
 
 describe('unit-filtered "Clear all built" removes only the listed resources', () => {
   const code = slice(host, '  const handleClearHistoryItems = (items) => {', "  // The History panel's Clear empties");
-  function setup(history, generatedContent = null) {
-    const state = { history: history.slice() };
+  const identity = run(slice(host, '// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY'), { window: {} }, 'window.AlloArtifactIdentity');
+  function setup(history, generatedContent = null, answers = {}, marks = {}, checklists = {}) {
+    const state = { history: history.slice(), answers, checklists };
     const ctx = {
+      ...identity,
+      _alloLegacyResponseId: identity.legacyResponseId,
+      _alloMathWorkForHistory: identity.mathWorkForHistory,
+      _resourceMutationStateRef: { current: state },
+      workspaceReplacementGenerationRef: { current: 1 },
+      studentWorkHydrationGenerationRef: { current: 1 },
+      studentWorkActorRef: { current: 'teacher' },
+      studentResponses: answers,
+      setStudentResponses: update => { state.answers = update(state.answers); },
+      directionsProgress: checklists,
+      setDirectionsProgress: update => { state.checklists = update(state.checklists); },
+      stickersMapRef: { current: marks },
+      hydratedAnnoIdsRef: { current: new Set() },
+      clearMathResourceState: vi.fn(), getMathStoredProblemKeys: () => [],
+      setGradingSession: vi.fn(),
       history: state.history,
       generatedContent,
       setGeneratedContent: vi.fn(),
@@ -64,6 +80,74 @@ describe('unit-filtered "Clear all built" removes only the listed resources', ()
     expect(none.clear([]).removed).toBe(0);
     expect(none.clear([{ id: 'zzz' }]).removed).toBe(0);
     expect(none.ctx.setHistory).not.toHaveBeenCalled();
+  });
+  it('keeps the other unit open for duplicate IDs and ignores ambiguous or stale selections', () => {
+    const [first, second] = identity.normalizeArtifactInstanceIds([a, { ...b, id: a.id }].map(row => ({ ...row })));
+    const { state, ctx, clear } = setup([first, second], { ...second });
+    expect(clear([{ id: a.id }]).removed).toBe(0);
+    expect(clear([{ ...first, _artifactInstanceId: 'artifact-stale-resource' }]).removed).toBe(0);
+    expect(clear([{ ...first }]).removed).toBe(1);
+    expect(state.history).toEqual([second]);
+    expect(ctx.setGeneratedContent).not.toHaveBeenCalled();
+    expect(ctx.setActiveView).not.toHaveBeenCalled();
+    const same = setup([first, second], { ...first });
+    expect(same.clear([first]).removed).toBe(1);
+    expect(same.ctx.setGeneratedContent).toHaveBeenCalledWith(null);
+  });
+  it('moves the answers and annotations with their unit if a new copy is added before Undo', () => {
+    const rows = identity.normalizeArtifactInstanceIds(['u1', 'u2'].map(unitId => ({ id: 'repeat', type: 'quiz', unitId })));
+    const other = identity.getArtifactResponseId(rows[1]);
+    const { state, ctx, clear } = setup(rows, rows[1], { repeat: { 0: 'first' }, [other]: { 0: 'second' } },
+      { repeat: ['first mark'], [other]: ['second mark'] });
+    const action = clear([rows[0]]);
+    expect(state.answers).toEqual({ [other]: { 0: 'second' } });
+    expect(ctx.stickersMapRef.current).toEqual({ [other]: ['second mark'] });
+    state.history = identity.normalizeArtifactInstanceIds([...state.history, { id: 'repeat', type: 'quiz', unitId: 'u3' }], state.history);
+    state.answers.repeat = { 0: 'new' };
+    ctx.stickersMapRef.current.repeat = ['new mark'];
+    action.undo();
+    action.undo();
+    expect(state.history.map(row => state.answers[identity.getArtifactResponseId(row)]?.[0])).toEqual(['first', 'second', 'new']);
+    expect(state.history.map(row => ctx.stickersMapRef.current[identity.getArtifactResponseId(row)])).toEqual([['first mark'], ['second mark'], ['new mark']]);
+  });
+  it('keeps checklists with their unit when another copy arrives before Undo', () => {
+    const rows = identity.normalizeArtifactInstanceIds(['u1', 'u2'].map(unitId => ({ id: 'same', type: 'directions', unitId })));
+    const other = identity.getArtifactResponseId(rows[1]);
+    const saved = { same: { choice: 'a' }, [other]: { choice: 'b' }, _visited: { a: true } };
+    const { state, clear } = setup(rows, rows[1], {}, {}, saved);
+    const result = clear([rows[0]]);
+    expect(state.checklists).toEqual({ [other]: { choice: 'b' }, _visited: { a: true } });
+    state.history = identity.normalizeArtifactInstanceIds([...state.history, { id: 'same', type: 'directions', unitId: 'u3' }], state.history);
+    state.checklists.same = { choice: 'c' };
+    result.undo();
+    expect(state.history.map(row => state.checklists[identity.getArtifactResponseId(row)]?.choice)).toEqual(['a', 'b', 'c']);
+  });
+  it('clears an older worksheet’s legacy answers and restores them only to its copy', () => {
+    const rows = identity.normalizeArtifactInstanceIds(['u1', 'u2'].map(unitId => ({ id: 'math', type: 'math', unitId, data: { problems: [{ id: 'p' }] } })));
+    const [first, second] = rows.map(identity.getArtifactResponseId);
+    const { state, ctx, clear } = setup(rows, rows[1], { math: { p: 'zero' }, [second]: { p: 'one' } }, { math: ['old'] });
+    const action = clear([rows[0]]);
+    expect(state.answers).toEqual({ [second]: { p: 'one' } });
+    expect(ctx.stickersMapRef.current).toEqual({});
+    action.undo();
+    expect(state.answers).toEqual({ [first]: { p: 'zero' }, [second]: { p: 'one' } });
+    expect(ctx.stickersMapRef.current).toEqual({ [first]: ['old'] });
+  });
+  it('cannot undo a unit clear in a replacement project or duplicate an already restored row', () => {
+    const rows = identity.normalizeArtifactInstanceIds([{ ...a }, { ...b }]);
+    const { state, ctx, clear } = setup(rows, null, { a: 'old answer' }, { a: ['old note'] });
+    const action = clear([rows[0]]);
+    ctx.workspaceReplacementGenerationRef.current++;
+    state.history = [{ ...c }];
+    action.undo();
+    expect(state.history).toEqual([c]);
+    expect(state.answers).toEqual({});
+    expect(ctx.stickersMapRef.current).toEqual({});
+    const restored = setup(rows);
+    const otherAction = restored.clear([rows[0]]);
+    restored.state.history = [{ ...rows[0], title: 'edited' }, rows[1]];
+    otherAction.undo();
+    expect(restored.state.history).toEqual([{ ...rows[0], title: 'edited' }, rows[1]]);
   });
   it('the Lesson Map passes its filtered list through; no list still clears the workspace', () => {
     expect(host).toContain('onClearBuiltResources: (items) => Array.isArray(items) ? handleClearHistoryItems(items) : handleClearHistory(),');
@@ -252,7 +336,8 @@ describe('Lesson Map workspace actions', () => {
     fetch.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true, json: async () => pack });
     expect(await actions.onLoadFinishedExample()).toEqual({ ok: true });
     expect(fetch).toHaveBeenLastCalledWith('../allopacks/current/photosynthesis_grade7.allopack.json', { credentials: 'omit', referrerPolicy: 'no-referrer' });
-    expect(env.loadProjectFromJson).toHaveBeenCalledWith({ ...pack, history: [pack.sampleSourceCheck, ...pack.history] });
+    expect(env.loadProjectFromJson).toHaveBeenCalledWith({ ...pack, history: [pack.sampleSourceCheck, ...pack.history] }, 'Photosynthesis is ready. Choose an activity to preview it.');
+    expect(env.addToast).not.toHaveBeenCalled();
     expect(env.setInputText).toHaveBeenCalledWith('sample passage');
     expect(env.setLessonMapSurface).toHaveBeenCalledWith('map');
   });

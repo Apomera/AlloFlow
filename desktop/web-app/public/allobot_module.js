@@ -2124,8 +2124,12 @@ const AlloBot = React.memo(React.forwardRef(({
       try {
         const area = document.getElementById("allo-resource");
         const header = document.querySelector("header.allo-premium-header");
-        targets = [area, header].filter(Boolean);
-        if (phoneRestWanted) {
+        const tabs = document.getElementById("workspace-tab-create")?.parentElement;
+        const tabRect = tabs?.getBoundingClientRect();
+        targets = [area, header, tabs, document.getElementById("workspace-sidebar-pane")].filter(Boolean);
+        if (tabRect && tabRect.width > 0 && tabRect.height > 0 && tabRect.top > 0) {
+          next = Math.round(tabRect.top + Math.max(0, tabRect.height - ALLOBOT_AVATAR_WIDTH) / 2);
+        } else if (phoneRestWanted) {
           const rect = area ? area.getBoundingClientRect() : null;
           if (rect && rect.width > 0 && rect.height > 0 && rect.top > 0) {
             const top = Math.ceil(rect.top) + ALLOBOT_VIEWPORT_GUTTER;
@@ -4566,6 +4570,19 @@ const AlloBot = React.memo(React.forwardRef(({
            external Allobot module remains polished in desktop/embedded hosts
            that do not provide the app's Tailwind bundle. Tailwind utilities
            remain on the elements as progressive enhancement. */
+        body:has([data-allobot-default-rest]) [role="tablist"]:has(> #workspace-tab-create) {
+            display: flex;
+            flex-wrap: wrap;
+            padding-right: 92px;
+            min-height: 64px;
+        }
+        body:has([data-allobot-default-rest]) [role="tablist"]:has(> #workspace-tab-create) > [role="tab"] {
+            flex: 1 0 min-content;
+            padding-inline: .25rem;
+            min-width: 44px;
+            max-width: 100%;
+            overflow-wrap: break-word;
+        }
         [data-allobot-control-surface="true"] {
             --allobot-control-orbit: rgba(79, 70, 229, 0.56);
             --allobot-control-live-glow: rgba(239, 68, 68, 0.14);
@@ -5157,6 +5174,7 @@ const AlloBot = React.memo(React.forwardRef(({
       ref: containerRef,
       role: "group",
       "data-allobot-control-surface": "true",
+      "data-allobot-default-rest": isDefaultRest && !isDragging ? "true" : void 0,
       "data-allobot-control-theme": theme,
       "data-allobot-control-visibility": controlVisibilityMode,
       "data-allobot-touch-controls": coarsePointer ? touchControlsVisible ? "open" : "hidden" : "none",

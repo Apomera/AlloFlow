@@ -115,6 +115,12 @@ describe('1. non-live quiz answers ride Submit Work', () => {
     const payload = downloadSubmissionBackup.mock.calls[0][0];
     expect(payload.answers['quiz-round-trip'].assessmentDraft.items[0].response).toBe('Earth');
     expect(payload.responses['quiz-round-trip'].assessmentDraft.answered).toBe(1);
+    const other = { ...quiz, _learnerResponseId: 'quiz-round-trip::artifact:artifact-another-row' };
+    deps.history = [quiz, other];
+    deps.getArtifactResponseId = item => item._learnerResponseId || item.id;
+    expect(createHandlers(deps).calculateStudentStats().quizzesTaken).toBe(1);
+    deps.studentResponses[other._learnerResponseId] = { 0: 0 };
+    expect(createHandlers(deps).calculateStudentStats().quizzesTaken).toBe(2);
   });
 
   it('the host mount wires onRecordQuizResponses into studentResponses', () => {
@@ -129,10 +135,16 @@ describe('1. non-live quiz answers ride Submit Work', () => {
     let state = { other: { keep: 1 }, 'quiz-1': { earlier: true } };
     let pending;
     const setStudentResponses = vi.fn(updater => { pending = updater; });
-    const record = new Function('setStudentResponses', 'canvasRecoveryCurrentIdRef', 'return ' + anti.slice(expression.start, expression.end))(setStudentResponses, canvasRecoveryCurrentIdRef);
+    const forResource = new Function('setStudentResponses', 'canvasRecoveryCurrentIdRef', 'activeResponseId', 'return ' + anti.slice(expression.start, expression.end));
+    const record = forResource(setStudentResponses, canvasRecoveryCurrentIdRef, 'quiz-1');
     record('quiz-1', 'assessmentDraft', { answered: 2 });
     state = pending(state);
     expect(state).toEqual({ other: { keep: 1 }, 'quiz-1': { earlier: true, assessmentDraft: { answered: 2 } } });
+    const copy = forResource(setStudentResponses, canvasRecoveryCurrentIdRef, 'quiz-1::artifact:artifact-another-copy');
+    copy('quiz-1', 'assessmentDraft', { answered: 5 });
+    state = pending(state);
+    expect(state['quiz-1::artifact:artifact-another-copy'].assessmentDraft.answered).toBe(5);
+    expect(state['quiz-1'].assessmentDraft.answered).toBe(2);
 
     // A draft queued before a switch must be rejected when React applies it.
     record('quiz-1', 'assessmentDraft', { answered: 3 });

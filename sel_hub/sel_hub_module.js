@@ -2773,7 +2773,7 @@
       // sessionStorage so shared classroom devices never leak prior learners' data.
       var _selUseSessionStorage = !selTeacherView;
       function _selTargetStorage(key) {
-        if (_selUseSessionStorage && (key === 'alloflow_sel_snapshots' || key === 'alloflow_student_artifacts' || key === 'alloflow_sel_station_progress' || key === 'alloflow_sel_tool_usage' || key === 'alloflow_sel_streak' || key === 'alloflow_sel_active_station')) {
+        if (_selUseSessionStorage && (key === 'alloflow_sel_snapshots' || key === 'alloflow_student_artifacts' || key === 'alloflow_sel_station_progress' || key === 'alloflow_sel_tool_usage' || key === 'alloflow_sel_streak' || key === 'alloflow_sel_active_station' || key === 'alloflow_sel_stations')) {
           try { if (typeof sessionStorage !== 'undefined' && sessionStorage) return sessionStorage; } catch (e) {}
           return null;
         }
@@ -3113,7 +3113,7 @@
 
       // ── SEL Stations (custom teacher-authored bundles, parallel to STEM Lab Stations) ──
       // Pulls from props.activeStation when parent passes one (e.g. clicked from sidebar).
-      // Otherwise reads/writes localStorage 'alloflow_sel_stations'.
+      // Otherwise use the station library for the current teacher or learner session.
       var SEL_QUEST_TYPES = [
         { id: 'xpThreshold',    label: 'Earn SEL XP',     icon: '⭐', paramLabel: 'XP Target', defaultVal: 30, unit: 'XP' },
         { id: 'timeSpent',      label: 'Spend Time',      icon: '⏱', paramLabel: 'Minutes',   defaultVal: 5,  unit: 'min' },
@@ -3122,15 +3122,17 @@
       ];
 
       var _savedStations = React.useState(function () {
-        // localStorage first (it survives a reload); the host's window slot when
-        // storage is blocked or empty. misc_handlers writes both on project load,
-        // and a hub that mounts afterwards must not start from [] and then mirror
-        // that [] back over the stations the project just loaded (the persist
-        // effect below writes savedStations to the slot on mount).
-        var fromStorage = null;
-        try { fromStorage = JSON.parse(localStorage.getItem('alloflow_sel_stations') || 'null', _selJsonReviver); } catch (e) { fromStorage = null; }
-        if (Array.isArray(fromStorage) && fromStorage.length) return fromStorage;
+        // Read the same storage the project importer writes. A learner's session
+        // must not read or replace the teacher's device library. The window slot
+        // also covers a newly opened file when storage is blocked or full.
         var slot = window.__alloflowSelStations;
+        if (_selUseSessionStorage && Array.isArray(slot)) return slot;
+        var fromStorage = null;
+        try {
+          var stationStore = _selTargetStorage('alloflow_sel_stations');
+          fromStorage = JSON.parse((stationStore && stationStore.getItem('alloflow_sel_stations')) || 'null', _selJsonReviver);
+        } catch (e) { fromStorage = null; }
+        if (Array.isArray(fromStorage) && fromStorage.length) return fromStorage;
         if (Array.isArray(slot) && slot.length) return slot;
         return Array.isArray(fromStorage) ? fromStorage : [];
       });
@@ -3220,8 +3222,8 @@
         function onRestore() {
           try {
             var w = window.__alloflowSelEngagement || {};
-            if (w.streak) setSelStreak(w.streak);
-            if (w.toolUsage) setSelToolUsage(w.toolUsage);
+            setSelStreak(w.streak || { count: 0, longest: 0, lastDate: null });
+            setSelToolUsage(w.toolUsage || {});
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-engagement-restored', onRestore);
@@ -3233,7 +3235,7 @@
         function onSnapshotRestore() {
           try {
             var w = window.__alloflowSelSnapshots;
-            if (Array.isArray(w)) setSelSnapshots(w);
+            setSelSnapshots(Array.isArray(w) ? w : []);
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-snapshots-restored', onSnapshotRestore);
@@ -3461,7 +3463,7 @@
         announceToSR('Activity moved ' + (direction < 0 ? 'earlier.' : 'later.'));
       }
 
-      // Persist saved stations to localStorage AND to the window slot the
+      // Persist saved stations to the scoped store and to the window slot the
       // host save pipeline reads. Without the window mirror, executeSaveFile
       // can't include stations in the project JSON, so they vanish whenever
       // Canvas wipes localStorage between sessions.
@@ -3483,7 +3485,7 @@
         function onStationsRestore() {
           try {
             var w = window.__alloflowSelStations;
-            if (Array.isArray(w)) setSavedStations(w);
+            setSavedStations(Array.isArray(w) ? w : []);
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-stations-restored', onStationsRestore);
@@ -3495,7 +3497,7 @@
         function onProgressRestore() {
           try {
             var w = window.__alloflowSelProgress;
-            if (w && typeof w === 'object' && !Array.isArray(w)) setQuestProgress(w);
+            setQuestProgress(w && typeof w === 'object' && !Array.isArray(w) ? w : {});
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-progress-restored', onProgressRestore);
@@ -3511,7 +3513,7 @@
         function onToolDataRestore() {
           try {
             var w = window.__alloflowSelToolData;
-            if (w && typeof w === 'object' && !Array.isArray(w)) setSelToolData(w);
+            setSelToolData(w && typeof w === 'object' && !Array.isArray(w) ? w : {});
           } catch (e) {}
         }
         window.addEventListener('alloflow-sel-tooldata-restored', onToolDataRestore);

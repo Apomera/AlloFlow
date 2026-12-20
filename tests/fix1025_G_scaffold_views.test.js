@@ -14,6 +14,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
@@ -298,6 +299,36 @@ const autoGradeDeps = reply => ({
 });
 describe('5b. Auto-Grade stores only a complete grading reply', () => {
   const VALID = { scores: [{ criteria: 'Accuracy', score: '4/5', comment: 'Good' }], totalScore: '4/5', feedback: { glow: 'Clear', grow: 'Add detail' } };
+  it('keeps pasted text and feedback scoped to the active assignment and criteria in the React host', () => {
+    const path = file('ALLO_ANTI_CANDIDATE', 'AlloFlowANTI.txt');
+    const source = readFileSync(path, 'utf8');
+    const review = sliceBetween(source, '  const [rubricReview, setRubricReview]', '  const [isGrading, setIsGrading]', { file: path });
+    const useReview = new Function('useState', 'generatedContent', 'getArtifactPublicId', 'getArtifactInstanceId',
+      review + '\nreturn { studentWorkInput, setStudentWorkInput, gradingResult, setGradingResult };');
+    let state;
+    function Host({ item }) {
+      state = useReview(React.useState, item, a => String(a.id), a => a._artifactInstanceId);
+      return null;
+    }
+    const item = { type: 'sentence-frames', id: 'A', _artifactInstanceId: 'artifact-original', data: { rubric: 'Explain water flow' } };
+    mount(Host, { item });
+    act(() => state.setStudentWorkInput('A response for the first assignment.'));
+    act(() => state.setGradingResult(VALID));
+    expect(state.gradingResult).toBe(VALID);
+    rerender(Host, { item: { ...item, data: { rubric: 'Changed criteria' } } });
+    expect(state.studentWorkInput).toContain('first assignment');
+    expect(state.gradingResult).toBeNull();
+    for (const other of [{ ...item, id: 'B' }, { ...item, _artifactInstanceId: 'artifact-duplicate' }, null]) {
+      rerender(Host, { item: other });
+      expect(state.studentWorkInput).toBe('');
+      expect(state.gradingResult).toBeNull();
+    }
+    rerender(Host, { item });
+    const oldGrade = state.setGradingResult;
+    act(() => state.setStudentWorkInput('A second response.'));
+    act(() => oldGrade(VALID));
+    expect(state.gradingResult).toBeNull();
+  });
   it.each([
     ['no scores', { totalScore: '3/5', feedback: { glow: 'a', grow: 'b' } }],
     ['empty scores', { ...VALID, scores: [] }],
@@ -315,9 +346,31 @@ describe('5b. Auto-Grade stores only a complete grading reply', () => {
   });
   it('a complete reply is stored and announced', async () => {
     const d = autoGradeDeps(VALID);
+    d._resourceMutationStateRef = { current: { isTeacherMode: true, generatedContent: d.generatedContent, studentWorkInput: d.studentWorkInput } };
     await createHostHandlers(d).handleAutoGrade();
     expect(d.setGradingResult).toHaveBeenLastCalledWith(VALID);
     expect(d.addToast).toHaveBeenCalledWith('scaffolds.grading_complete', 'success');
+  });
+  it.each(['resource', 'copy', 'rubric', 'policy', 'response', 'role'])('discards a late teacher check after the %s changes', async change => {
+    const d = autoGradeDeps(VALID);
+    d.generatedContent = { ...d.generatedContent, type: 'sentence-frames', id: 'A' };
+    const live = { generatedContent: d.generatedContent, studentWorkInput: d.studentWorkInput, isTeacherMode: true };
+    d._resourceMutationStateRef = { current: live };
+    d.isBotVisible = true;
+    d.alloBotRef.current = { speak: vi.fn() };
+    const pending = createHostHandlers(d).handleAutoGrade();
+    expect(d.callGemini).toHaveBeenCalledOnce();
+    if (change === 'resource') live.generatedContent = { ...d.generatedContent, id: 'B' };
+    if (change === 'copy') live.generatedContent = { ...d.generatedContent, _artifactInstanceId: 'artifact-anothercopy' };
+    if (change === 'rubric') live.generatedContent = { ...d.generatedContent, data: { rubric: 'A new rubric' } };
+    if (change === 'policy') live.generatedContent = { ...d.generatedContent, data: { ...d.generatedContent.data, conventionsPolicy: 'strict' } };
+    if (change === 'response') live.studentWorkInput = 'The water in the clouds freezes.';
+    if (change === 'role') live.isTeacherMode = false;
+    await pending;
+    expect(d.setGradingResult.mock.calls).toEqual([[null]]);
+    expect(d.addToast).not.toHaveBeenCalled();
+    expect(d.alloBotRef.current.speak).not.toHaveBeenCalled();
+    expect(d.setIsGrading).toHaveBeenLastCalledWith(false);
   });
 });
 

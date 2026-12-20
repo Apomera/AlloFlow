@@ -34,6 +34,54 @@ describe('3D Volume Explorer freeform layer builder', () => {
     });
   });
 
+  it('prints a scaled drawing of the selected solid with legible, correctly powered units', () => {
+    const draw = (solid, patch = {}) => {
+      const svg = window.__alloVolumePure.volumeSheetSVG({
+        title: 'Explore & compare', solid, dims: { l: 3, w: 2, h: 2 },
+        volumeLabel: 'Volume', surfaceLabel: 'Surface area', unit: 'cm',
+        volume: 12, surfaceArea: 32, date: '2026-12-01', ...patch,
+      });
+      const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      expect(doc.querySelector('parsererror')).toBeNull();
+      expect(doc.documentElement.getAttribute('width')).toBe('1920');
+      expect(doc.documentElement.textContent).toContain('Explore & compare');
+      const faces = [...doc.querySelectorAll('polygon')].map(p => p.getAttribute('points'));
+      expect(faces.join(' ')).not.toMatch(/NaN|Infinity/);
+      return { faces, labels: [...doc.querySelectorAll('text')].map(t => t.textContent) };
+    };
+    const box = draw('prism');
+    expect(box.labels).toEqual(expect.arrayContaining(['3 × 2 × 2', '12 cm³', '32 cm²']));
+    expect(box.faces).toHaveLength(3 * 2 + 3 * 2 + 2 * 2);
+    const half = draw('prism', { dims: { l: 2.5, w: 2, h: 2 }, volume: 10, surfaceArea: 28 });
+    expect(half.faces).toHaveLength(box.faces.length);
+    expect(half.faces).not.toEqual(box.faces);
+    expect(half.labels).toContain('2.5 × 2 × 2');
+    const pyramid = draw('pyramid');
+    expect(pyramid.faces).toHaveLength(2);
+    expect(pyramid.faces.every(points => points.split(' ').length === 3)).toBe(true);
+    const cone = draw('cone');
+    expect(cone.faces.length).toBeGreaterThan(20);
+    expect(cone.faces.every(points => points.split(' ').length === 3)).toBe(true);
+    expect(draw('cylinder').faces.some(points => points.split(' ').length > 20)).toBe(true);
+  });
+
+  it('retains freeform colors and omits all numeric answers during predictions', () => {
+    const pure = window.__alloVolumePure;
+    const draw = masked => pure.volumeSheetSVG({
+      title: 'Freeform', isFreeform: true, positions: ['0-0-0', '0-0-1', '1-0-0'],
+      dims: { l: 3, w: 2, h: 2 }, layerColors: { 1: '#00aa55' }, unit: 'ft', masked,
+      volumeLabel: 'Volume', surfaceLabel: 'Surface area', volume: 3, surfaceArea: 14, date: '',
+    });
+    const full = draw(false);
+    expect(full).toContain(pure.volumeExportFaceColors('#00aa55', 1).top);
+    expect(full).toContain('3 unit cubes');
+    expect(full).toContain('14 ft²');
+    const hidden = draw(true);
+    expect(hidden).toContain('? ft³');
+    expect(hidden).toContain('? ft²');
+    expect(hidden).not.toMatch(/3 unit cubes|3 ft³|14 ft²/);
+  });
+
   it('places, recolors, layers, and undoes blocks through the visible grid', async () => {
     const cfg = window.StemLab._registry.volume;
     const container = document.createElement('div');

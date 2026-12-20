@@ -1175,7 +1175,7 @@ function __alloAST(k, fb) {
     var state = 'idle';
     var canvasEl = null, renderer = null, scene = null, camera = null;
     var batch = null, groundMesh = null, groundGrid = null, previewMesh = null, selectionMesh = null, designRegionMesh = null;
-    var studioSky = null, plinthTexture = null, structuralCueGroup = null;
+    var studioSky = null, draftingBase = null, plinthTexture = null, structuralCueGroup = null;
     var customMeshes = [];
     var raycaster = null, pointer = null, latestBlocks = [], latestAllBlocks = [];
     var rafId = 0, capacity = 0, resizeObs = null;
@@ -1212,9 +1212,9 @@ function __alloAST(k, fb) {
         if (by > maxY) maxY = by;
       });
       if (minX === Infinity) { minX = maxX = minZ = maxZ = 0; }
-      var h = maxY + 1;
+      var h = maxY + 1, minimum = !list || !list.length ? 9 : list.length > 3 ? 5 : 7;
       return { fx: (minX + maxX) / 2, fz: (minZ + maxZ) / 2, fy: h / 2,
-        fw: Math.max(7, maxX - minX + 1), fd: Math.max(7, maxZ - minZ + 1), fh: h };
+        fw: Math.max(minimum, maxX - minX + 1), fd: Math.max(minimum, maxZ - minZ + 1), fh: h };
     }
     function refit(list) {
       var f = framedFor(list);
@@ -1425,13 +1425,12 @@ function __alloAST(k, fb) {
       var c = document.createElement('canvas'); if (c.setAttribute) c.setAttribute('aria-hidden', 'true'); c.width = 256; c.height = 256;
       var g = null; try { g = c.getContext('2d'); } catch (e) { return null; }
       if (!g) return null;
-      var grad = g.createRadialGradient(128, 128, 12, 128, 128, 124);
-      grad.addColorStop(0, 'rgba(148,163,184,0.34)');
-      grad.addColorStop(0.55, 'rgba(71,85,105,0.22)');
-      grad.addColorStop(1, 'rgba(15,23,42,0)');
+      var grad = g.createRadialGradient(104, 98, 0, 118, 120, 182);
+      grad.addColorStop(0, '#39677b'); grad.addColorStop(0.75, '#244a60'); grad.addColorStop(1, '#193649');
       g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = '#77bdc2'; g.lineWidth = 2; g.strokeRect(0, 0, 256, 256);
       var tex = new T.CanvasTexture(c);
-      if (T.sRGBEncoding) tex.encoding = T.sRGBEncoding;
+      tex.encoding = T.sRGBEncoding;
       return tex;
     }
 
@@ -1441,8 +1440,8 @@ function __alloAST(k, fb) {
       raycaster = new T.Raycaster();
       pointer = new T.Vector2();
       // Warm architectural studio daylight key + cool zenith/horizon bounce + rim fill.
-      scene.add(new T.HemisphereLight(0xfef7e6, 0x243448, 0.96));
-      sun = new T.DirectionalLight(0xfff3db, 0.86);
+      scene.add(new T.HemisphereLight(0xd7eaff, 0x7b8bad, 0.5));
+      sun = new T.DirectionalLight(0xffedce, 0.55);
       sun.position.set(24, 40, 30);
       // Soft contact shadows show structural bearing and floor-to-floor elevation.
       sun.castShadow = true;
@@ -1452,8 +1451,8 @@ function __alloAST(k, fb) {
       if (typeof sun.shadow.radius === 'number') sun.shadow.radius = 2.8;
       scene.add(sun);
       scene.add(sun.target);
-      var rimLight = new T.DirectionalLight(0x9bd0ff, 0.34);
-      rimLight.position.set(-22, 18, -28);
+      var rimLight = new T.DirectionalLight(0xfbdba6, 0.17);
+      rimLight.position.set(19, 11, -26);
       scene.add(rimLight);
       // Warm architectural studio sky dome with soft horizon glow.
       try {
@@ -1462,13 +1461,13 @@ function __alloAST(k, fb) {
           new T.ShaderMaterial({
             uniforms: {
               zenith: { value: new T.Color(0x0d1b2d) },
-              mid: { value: new T.Color(0x1b334e) },
-              horizon: { value: new T.Color(0x475c74) },
+              mid: { value: new T.Color(0x23455f) },
+              horizon: { value: new T.Color(0x47677c) },
               warmGlow: { value: new T.Color(0xf6d8ad) },
-              ground: { value: new T.Color(0x0b1522) }
+              ground: { value: new T.Color(0x0e1c2e) }
             },
             vertexShader: 'varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-            fragmentShader: 'uniform vec3 zenith; uniform vec3 mid; uniform vec3 horizon; uniform vec3 warmGlow; uniform vec3 ground; varying vec3 vPos; void main(){ vec3 d = normalize(vPos); float h = d.y; vec3 sky = mix(horizon, mid, smoothstep(0.0, 0.32, h)); sky = mix(sky, zenith, smoothstep(0.28, 0.9, h)); float sunHalo = pow(max(dot(d, normalize(vec3(-0.48, 0.55, 0.32))), 0.0), 6.0); sky += warmGlow * sunHalo * 0.22 * smoothstep(-0.05, 0.25, h); vec3 col = mix(ground, sky, smoothstep(-0.12, 0.04, h)); gl_FragColor = vec4(col, 0.58); }',
+            fragmentShader: 'uniform vec3 zenith; uniform vec3 mid; uniform vec3 horizon; uniform vec3 warmGlow; uniform vec3 ground; varying vec3 vPos; void main(){ vec3 d = normalize(vPos); float h = d.y; vec3 sky = mix(horizon, mid, smoothstep(0.0, 0.32, h)); sky = mix(sky, zenith, smoothstep(0.28, 0.9, h)); float sunHalo = pow(max(dot(d, normalize(vec3(-0.48, 0.55, 0.32))), 0.0), 6.0); sky += warmGlow * sunHalo * 0.22 * smoothstep(-0.05, 0.25, h); vec3 col = mix(ground, sky, smoothstep(-0.72, 0.16, h)); gl_FragColor = vec4(col, 1.0); }',
             side: T.BackSide, transparent: true, depthWrite: false
           })
         );
@@ -1478,12 +1477,16 @@ function __alloAST(k, fb) {
       plinthTexture = makeArchPlinthTexture();
       groundMesh = new T.Mesh(
         new T.PlaneGeometry(400, 400),
-        new T.MeshBasicMaterial(Object.assign({ color: 0x64748b, transparent: true, opacity: plinthTexture ? 0.82 : 0.16, depthWrite: false }, plinthTexture ? { map: plinthTexture } : {}))
+        new T.MeshBasicMaterial(plinthTexture ? { map: plinthTexture } : { color: 0x285064 })
       );
       groundMesh.rotation.x = -Math.PI / 2;
       groundMesh.position.y = -0.02;
       scene.add(groundMesh);
-      shadowCatcher = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ opacity: 0.46, depthWrite: false }));
+      draftingBase = new T.Mesh(new T.BoxGeometry(1, 0.18, 1), new T.MeshPhongMaterial({
+        color: 0x0e283b, specular: 0x334150, shininess: 38
+      }));
+      scene.add(draftingBase);
+      shadowCatcher = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShadowMaterial({ opacity: 0.52, depthWrite: false }));
       shadowCatcher.rotation.x = -Math.PI / 2;
       shadowCatcher.position.y = 0.002;
       shadowCatcher.receiveShadow = true;
@@ -1591,19 +1594,50 @@ function __alloAST(k, fb) {
       textureCache[look] = tex;
       return tex;
     }
+    var archTiles = ['plain', 'stone', 'brick', 'wood', 'glass', 'metal', 'marble'];
+    function cubeFinish(geo, count) {
+      var mat = new T.MeshPhongMaterial({ color: 0xffffff, shininess: 22, specular: 0x263141 });
+      // Four matrix columns + position, normal, colour, UV and texture tile.
+      // Low-attribute devices can still edit, pick and colour every cell.
+      if (!T.InstancedBufferAttribute || renderer.capabilities.maxAttributes < 9 ||
+          !T.ShaderChunk || !T.ShaderChunk.uv_vertex || typeof document === 'undefined') return mat;
+      if (!textureCache.cubeAtlas) {
+        var c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+        var g = c.getContext('2d');
+        if (!g || !g.drawImage) return mat;
+        g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 128);
+        for (var t = 1; t < archTiles.length; t++) {
+          var tile = cachedTexture(archTiles[t]), x = t * 128;
+          if (tile) g.drawImage(tile.image, x, 0);
+          // A narrow illuminated arris and a shadow along the lower edge.
+          g.fillStyle = 'rgba(255,255,255,0.48)'; g.fillRect(x, 0, 128, 5); g.fillRect(x, 0, 4, 128);
+          g.fillStyle = 'rgba(15,31,50,0.17)'; g.fillRect(x, 123, 128, 5); g.fillRect(x + 124, 0, 4, 128);
+        }
+        textureCache.cubeAtlas = new T.CanvasTexture(c);
+        if (T.sRGBEncoding) textureCache.cubeAtlas.encoding = T.sRGBEncoding;
+      }
+      mat.map = textureCache.cubeAtlas;
+      geo.setAttribute('archTile', new T.InstancedBufferAttribute(new Float32Array(count), 1));
+      // Keep one picking index and one draw for a mixed-material build. The
+      // inset keeps mip samples on each tile. Slot zero is pure heatmap/paint.
+      mat.onBeforeCompile = function (shader) {
+        shader.vertexShader = 'attribute float archTile;\n' + shader.vertexShader.replace(
+          '#include <uv_vertex>', '#include <uv_vertex>\n vUv.x = (archTile + 0.022 + 0.956 * vUv.x) * 0.125;');
+      };
+      return mat;
+    }
     function cachedGeometry(shape) {
       return geometryCache[shape] || (geometryCache[shape] = makeArchGeometry(shape));
     }
     function cachedMaterial(look) {
       if (materialCache[look]) return materialCache[look];
-      var tex = cachedTexture(look);
+      var tex = look === 'plain' ? null : cachedTexture(look);
       var opts = {
         color: 0xffffff,
         transparent: look === 'glass',
         opacity: look === 'glass' ? 0.56 : 1,
         shininess: look === 'glass' ? 180 : look === 'metal' ? 140 : look === 'marble' ? 105 : look === 'wood' ? 32 : 28,
-        specular: look === 'glass' ? 0xe0f2fe : look === 'metal' ? 0xe2e8f0 : look === 'marble' ? 0xf8fafc : 0x334155,
-        flatShading: look === 'stone' || look === 'brick'
+        specular: look === 'glass' ? 0x93acc9 : look === 'metal' ? 0xa3b3d1 : look === 'marble' ? 0x6b7280 : 0x2c3441
       };
       if (tex) opts.map = tex;
       return (materialCache[look] = new T.MeshPhongMaterial(opts));
@@ -1690,13 +1724,15 @@ function __alloAST(k, fb) {
       }
       var geometry = new T.BufferGeometry();
       geometry.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
-      groundGrid = new T.LineSegments(geometry, new T.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.58 }));
+      groundGrid = new T.LineSegments(geometry, new T.LineBasicMaterial({ color: 0x57b7c2, transparent: true, opacity: 0.27 }));
       groundGrid.renderOrder = 2;
       scene.add(groundGrid);
       gridLineCount = vertices.length / 6;
       groundMesh.scale.set(Math.max(1, xEnd - xStart) / 400, Math.max(1, zEnd - zStart) / 400, 1);
       groundMesh.position.x = (xStart + xEnd) / 2;
       groundMesh.position.z = (zStart + zEnd) / 2;
+      draftingBase.scale.set(xEnd - xStart, 1, zEnd - zStart);
+      draftingBase.position.set(groundMesh.position.x, -0.12, groundMesh.position.z);
       shadowCatcher.scale.set(Math.max(1, xEnd - xStart), Math.max(1, zEnd - zStart), 1);
       shadowCatcher.position.x = groundMesh.position.x;
       shadowCatcher.position.z = groundMesh.position.z;
@@ -1705,32 +1741,100 @@ function __alloAST(k, fb) {
     // The host's voxel batch is ideal for ordinary blocks. Architecture Studio
     // also promises eleven non-cube objects, so those use their real geometry
     // instead of silently rendering every selection as the same cube.
-    function makeArchGeometry(shape) {
-      var s, g;
+    // All parts stay in their original grid cell. Merge relief into the shared
+    // geometry so a hundred doors are still one instanced draw per finish.
+    function archParts(parts) {
+      var out = new T.BufferGeometry();
+      ['position', 'normal', 'uv'].forEach(function (key) {
+        var size = key === 'uv' ? 2 : 3, values = [];
+        parts.forEach(function (p) {
+          var attr = p.getAttribute(key), index = p.index;
+          for (var i = 0, n = index ? index.count : attr.count; i < n; i++) {
+            var k = index ? index.getX(i) : i;
+            values.push(attr.getX(k), attr.getY(k));
+            if (size === 3) values.push(attr.getZ(k));
+          }
+        });
+        out.setAttribute(key, new T.Float32BufferAttribute(values, size));
+      });
+      parts.forEach(function (p) { p.dispose(); });
+      return out;
+    }
+    function archPrism(profile, depth) {
+      var geo = new T.ExtrudeGeometry(profile, { depth: depth, bevelEnabled: false, curveSegments: 12 });
+      geo.translate(0, 0, -depth / 2);
+      // ExtrudeGeometry supplies world coordinates. Keep both the front and
+      // the returns inside the material swatch instead of smearing edge pixels.
+      var uv = geo.getAttribute('uv'), pos = geo.getAttribute('position'), normal = geo.getAttribute('normal');
+      for (var i = 0; i < pos.count; i++) {
+        var side = Math.abs(normal.getX(i)) > 0.5, top = Math.abs(normal.getY(i)) > 0.5;
+        uv.setXY(i, (side ? pos.getZ(i) : pos.getX(i)) + 0.5, (top && !side ? pos.getZ(i) : pos.getY(i)) + 0.5);
+      }
+      return geo;
+    }
+    function makeArchGeometry(shape) { return archProfileGeometry(shape, false); }
+    // STL keeps a single solid for glazed openings, shafts and trim. Small
+    // overlapping decorative surfaces are only needed in the rendered model.
+    function archProfileGeometry(shape, solid) {
+      var s, parts;
+      function box(w, h, d, x, y, z) { return new T.BoxGeometry(w, h, d).translate(x || 0, y || 0, z || 0); }
       switch (shape) {
-        case 'slab': return new T.BoxGeometry(0.94, 0.46, 0.94);
+        case 'slab': return box(0.94, 0.46, 0.94);
         case 'ramp':
           s = new T.Shape();
           s.moveTo(-0.47, -0.47); s.lineTo(0.47, -0.47); s.lineTo(0.47, 0.47); s.closePath();
-          g = new T.ExtrudeGeometry(s, { depth: 0.94, bevelEnabled: false }); g.center(); return g;
-        case 'column': return new T.CylinderGeometry(0.33, 0.33, 0.94, 16);
+          return archPrism(s, 0.94);
+        case 'column':
+          if (solid) return new T.CylinderGeometry(0.33, 0.33, 0.94, 24);
+          // A turned shaft with stepped base, necking and a square abacus.
+          return archParts([
+            box(0.7, 0.085, 0.7, 0, -0.4275), box(0.7, 0.085, 0.7, 0, 0.4275),
+            new T.LatheGeometry([[0.32, -0.385], [0.32, -0.34], [0.26, -0.295], [0.25, -0.25],
+              [0.23, 0.224], [0.26, 0.244], [0.26, 0.281], [0.32, 0.34], [0.32, 0.385]]
+              .map(function (p) { return new T.Vector2(p[0], p[1]); }), 20)
+          ]);
         case 'cylinder': return new T.CylinderGeometry(0.47, 0.47, 0.94, 32);
         case 'lbeam':
           s = new T.Shape();
           s.moveTo(-0.47, -0.47); s.lineTo(0.47, -0.47); s.lineTo(0.47, 0.47);
           s.lineTo(0, 0.47); s.lineTo(0, 0); s.lineTo(-0.47, 0); s.closePath();
-          g = new T.ExtrudeGeometry(s, { depth: 0.94, bevelEnabled: false }); g.center(); return g;
-        case 'window': return new T.BoxGeometry(0.94, 0.94, 0.28);
-        case 'door': return new T.BoxGeometry(0.94, 0.94, 0.38);
+          return archPrism(s, 0.94);
+        case 'window': case 'door':
+          var isDoor = shape === 'door', depth = isDoor ? 0.38 : 0.28;
+          if (solid) return box(0.94, 0.94, depth);
+          parts = [box(0.94, 0.1, depth, 0, 0.42), box(0.94, 0.1, depth, 0, -0.42),
+            box(0.09, 0.74, depth, -0.425), box(0.09, 0.74, depth, 0.425),
+            box(0.76, 0.74, isDoor ? 0.21 : 0.055)];
+          if (isDoor) {
+            [-1, 1].forEach(function (face) {
+              parts.push(box(0.57, 0.31, 0.035, 0, 0.16, 0.1225 * face),
+                box(0.57, 0.23, 0.035, 0, -0.2, 0.1225 * face),
+                box(0.056, 0.067, 0.065, 0.328, -0.035, 0.1375 * face));
+            });
+          } else {
+            parts.push(box(0.05, 0.74, 0.17), box(0.76, 0.05, 0.166));
+          }
+          return archParts(parts);
         case 'arch':
-          g = new T.TorusGeometry(0.42, 0.12, 8, 18, Math.PI); g.rotateX(Math.PI / 2); return g;
+          s = new T.Shape();
+          s.moveTo(-0.47, -0.47); s.lineTo(-0.47, 0);
+          s.absarc(0, 0, 0.47, Math.PI, 0, true);
+          s.lineTo(0.47, -0.47); s.lineTo(0.31, -0.47); s.lineTo(0.31, 0);
+          s.absarc(0, 0, 0.31, 0, Math.PI, false);
+          s.lineTo(-0.31, -0.47); s.closePath();
+          if (solid) return archPrism(s, 0.48);
+          return archParts([archPrism(s, 0.48), box(0.154, 0.16, 0.58, 0, 0.386),
+            box(0.186, 0.07, 0.58, -0.377, -0.04), box(0.186, 0.07, 0.58, 0.377, -0.04)]);
         case 'roof':
           s = new T.Shape();
-          s.moveTo(-0.47, -0.33); s.lineTo(0.47, -0.33); s.lineTo(0, 0.33); s.closePath();
-          g = new T.ExtrudeGeometry(s, { depth: 0.94, bevelEnabled: false }); g.center(); return g;
+          s.moveTo(-0.47, -0.47); s.lineTo(0.47, -0.47); s.lineTo(0.47, -0.386);
+          s.lineTo(0, 0.24); s.lineTo(-0.47, -0.386); s.closePath();
+          if (solid) return archPrism(s, 0.94);
+          return archParts([archPrism(s, 0.89), box(0.085, 0.09, 0.94, 0, 0.21),
+            box(0.952, 0.053, 0.94, 0, -0.441)]);
         case 'pyramid': return new T.ConeGeometry(0.47, 0.94, 4);
-        case 'dome': return new T.SphereGeometry(0.47, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2);
-        default: return new T.BoxGeometry(0.94, 0.94, 0.94);
+        case 'dome': return new T.SphereGeometry(0.47, 32, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+        default: return box(0.94, 0.94, 0.94);
       }
     }
 
@@ -1749,9 +1853,9 @@ function __alloAST(k, fb) {
       clearPreview();
       var geometry = mode === 'place' ? makeArchGeometry(shape) : new T.BoxGeometry(1.02, 1.02, 1.02);
       var color = mode === 'erase' ? 0xef4444 : mode === 'paint' ? 0xc084fc : mode === 'pick' ? 0x22d3ee : (options.hex == null ? 0x60a5fa : options.hex);
-      previewMesh = new T.Mesh(geometry, new T.MeshBasicMaterial({
-        color: color, transparent: true, opacity: mode === 'place' ? 0.42 : 0.55,
-        wireframe: true, depthWrite: false
+      var outline = new T.EdgesGeometry(geometry, 12); geometry.dispose();
+      previewMesh = new T.LineSegments(outline, new T.LineBasicMaterial({
+        color: color, transparent: true, opacity: 0.96, depthWrite: false
       }));
       var yOffset = shape === 'slab' ? 0.23 : shape === 'dome' ? 0 : 0.5;
       previewMesh.position.set(cell.x, cell.y + yOffset, cell.z);
@@ -1772,8 +1876,10 @@ function __alloAST(k, fb) {
       if (cubeCount && (!batch || capacity < cubeCount)) {
         if (batch) batch.dispose(scene);
         capacity = Math.min(ARCH_MAX_BLOCKS, Math.max(64, cubeCount, capacity ? capacity * 2 : 64));
+        var cube = makeArchGeometry('block');
         batch = window.StemLab.makeVoxelBatch(T, {
-          capacity: capacity, size: 0.94, edges: true, edgeOpacity: 0.26, castShadow: true, receiveShadow: true
+          capacity: capacity, size: 0.94, geometry: cube, material: cubeFinish(cube, capacity),
+          edges: true, edgeColor: 0x010307, edgeOpacity: 0.18, castShadow: true, receiveShadow: true
         });
         batch.addTo(scene);
       }
@@ -1804,12 +1910,17 @@ function __alloAST(k, fb) {
       }
       frameKeys = keys;
 
+      // The palette supplies CSS/sRGB colours. Light every instance in linear space.
+      var tint = new T.Color(), tiles = batch && batch.mesh.geometry.getAttribute('archTile');
       for (var i = 0; i < cubeCount; i++) {
         var b = cubeBlocks[i];
         // A block's own colour wins when the student has painted it; otherwise
         // the material decides. Both arrive as hex from the caller.
-        batch.set(i, b.x, b.y + 0.5, b.z, 1, b.hex);
+        batch.set(i, b.x, b.y + 0.5, b.z, 1, null);
+        batch.mesh.setColorAt(i, tint.setHex(b.hex).convertSRGBToLinear());
+        if (tiles) tiles.setX(i, m.heatmap ? 0 : archTiles.indexOf(archLook(b.material)));
       }
+      if (tiles) tiles.needsUpdate = true;
       if (batch) batch.commit(cubeCount);
 
       // Non-cube objects are drawn as one instanced mesh per shape and
@@ -1819,10 +1930,10 @@ function __alloAST(k, fb) {
       bs.forEach(function (b) {
         var shape = b.shape || 'block';
         if (shape === 'block') return;
-        var key = shape + '|' + archLook(b.material);
-        (groups[key] = groups[key] || { shape: shape, look: archLook(b.material), list: [] }).list.push(b);
+        var look = m.heatmap ? 'plain' : archLook(b.material), key = shape + '|' + look;
+        (groups[key] = groups[key] || { shape: shape, look: look, list: [] }).list.push(b);
       });
-      var dummy = new T.Object3D(), tint = new T.Color();
+      var dummy = new T.Object3D();
       Object.keys(groups).forEach(function (key) {
         var g = groups[key];
         var mesh = new T.InstancedMesh(cachedGeometry(g.shape), cachedMaterial(g.look), g.list.length);
@@ -1833,7 +1944,7 @@ function __alloAST(k, fb) {
           dummy.rotation.set(0, ((b.rotation || 0) % 360) * DEG, 0);
           dummy.updateMatrix();
           mesh.setMatrixAt(n, dummy.matrix);
-          mesh.setColorAt(n, tint.setHex(b.hex));
+          mesh.setColorAt(n, tint.setHex(b.hex).convertSRGBToLinear());
         });
         mesh.instanceMatrix.needsUpdate = true;
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -1848,8 +1959,10 @@ function __alloAST(k, fb) {
       var selected = bs.find(function (b) { return b.selected; });
       if (selected) {
         var selectedShape = selected.shape || 'block';
-        selectionMesh = new T.Mesh(makeArchGeometry(selectedShape), new T.MeshBasicMaterial({
-          color: 0xfbbf24, wireframe: true, transparent: true, opacity: 0.96,
+        var shapeGeo = makeArchGeometry(selectedShape);
+        var selectionEdges = new T.EdgesGeometry(shapeGeo, 12); shapeGeo.dispose();
+        selectionMesh = new T.LineSegments(selectionEdges, new T.LineBasicMaterial({
+          color: 0xfbbf24, transparent: true, opacity: 0.96,
           depthTest: false, depthWrite: false
         }));
         var selectedYOffset = selectedShape === 'slab' ? 0.23 : selectedShape === 'dome' ? 0 : 0.5;
@@ -1869,7 +1982,7 @@ function __alloAST(k, fb) {
         designRegionMesh.renderOrder = 6; scene.add(designRegionMesh);
       }
       // Structural load visual cues: crisp glowing alert frames on unsupported / peak-load blocks in heatmap mode.
-      if (typeof m.sig === 'string' && m.sig.indexOf('|heat:on') !== -1) {
+      if (m.heatmap) {
         var stressed = bs.filter(function (b) { return b.hex === 0xef4444; }).slice(0, 64);
         if (stressed.length) {
           structuralCueGroup = new T.Group();
@@ -2175,7 +2288,7 @@ function __alloAST(k, fb) {
         if (!T) return [];
         return (blocks || []).map(function (b) {
           var shape = b.shape || 'block';
-          var geometry = makeArchGeometry(shape);
+          var geometry = archProfileGeometry(shape, true);
           var yOffset = shape === 'slab' ? 0.23 : shape === 'dome' ? 0 : 0.5;
           var matrix = new T.Matrix4();
           var position = new T.Vector3(b.x || 0, (b.y || 0) + yOffset, b.z || 0);
@@ -2201,6 +2314,7 @@ function __alloAST(k, fb) {
           } catch (e) { fail('no-webgl'); return; }
           attachContextHandlers(el);
           renderer.setClearColor(0x000000, 0);
+          renderer.outputEncoding = T.sRGBEncoding;
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = T.PCFSoftShadowMap;
           build();
@@ -2235,6 +2349,7 @@ function __alloAST(k, fb) {
           clearCustomMeshes();
           if (studioSky) { scene.remove(studioSky); studioSky.geometry.dispose(); studioSky.material.dispose(); studioSky = null; }
           if (groundMesh) { scene.remove(groundMesh); groundMesh.geometry.dispose(); groundMesh.material.dispose(); }
+        if (draftingBase) { scene.remove(draftingBase); draftingBase.geometry.dispose(); draftingBase.material.dispose(); draftingBase = null; }
           if (plinthTexture) { plinthTexture.dispose(); plinthTexture = null; }
           if (pivotMesh) { scene.remove(pivotMesh); pivotMesh.geometry.dispose(); pivotMesh.material.dispose(); pivotMesh = null; }
           releaseCaches();
@@ -4224,7 +4339,7 @@ function __alloAST(k, fb) {
     }) : [];
     if (mainUse3d) {
       ArchGL.submit({
-        blocks: archRenderBlocks,
+        blocks: archRenderBlocks, heatmap: showHeatmap,
         regionBounds: designSelectionBounds,
         rotX: archRot.rotX, rotY: archRot.rotY, scale: archRot.scale || 1,
         panX: archRot.panX || 0, panY: archRot.panY || 0, panZ: archRot.panZ || 0,
@@ -6169,15 +6284,15 @@ function __alloAST(k, fb) {
         block: 'M8 12 24 5 40 12 40 30 24 38 8 30Z M8 12 24 20 40 12 M24 20V38',
         slab: 'M7 23 24 15 41 23 41 29 24 37 7 29Z M7 23 24 31 41 23 M24 31V37',
         ramp: 'M8 30 28 8 40 14 40 31 20 38Z M8 30 20 38 40 14',
-        column: 'M17 10C17 5 31 5 31 10V33C31 38 17 38 17 33Z M17 10C17 15 31 15 31 10',
-        arch: 'M7 32C7 5 41 5 41 32L33 32C33 16 15 16 15 32Z',
+        column: 'M14 7H34V12H14Z M18 12V32H30V12 M14 32H34V37H14Z M21 16V28 M27 16V28',
+        arch: 'M7 35V24A17 17 0 0 1 41 24V35H33V24A9 9 0 0 0 15 24V35Z M20 7 22 15 M28 7 26 15 M7 24H15 M33 24H41',
         roof: 'M6 31 19 12 31 5 43 24 30 32Z M19 12 30 32 M6 31 30 32',
         pyramid: 'M7 30 24 6 41 30 24 38Z M24 6V38 M7 30 24 38 41 30',
         dome: 'M7 29C7 3 41 3 41 29C38 37 10 37 7 29Z M7 29C12 23 36 23 41 29',
         cylinder: 'M10 12C10 3 38 3 38 12V31C38 40 10 40 10 31Z M10 12C10 21 38 21 38 12',
         lbeam: 'M8 22 20 22 20 8 33 8 40 13 40 34 15 37 8 32Z M8 22 15 27 27 27 27 13 40 13 M15 27V37 M27 13 20 8',
-        window: 'M11 10 32 6 37 10 37 34 16 38 11 34Z M11 10 16 14 37 10 M16 14V38',
-        door: 'M10 10 31 6 38 12 38 34 17 38 10 32Z M10 10 17 16 38 12 M17 16V38'
+        window: 'M11 10 32 6 37 10 37 34 16 38 11 34Z M11 10 16 14 37 10 M16 14V38 M16 26L37 22 M26 12V36',
+        door: 'M10 10 31 6 38 12 38 34 17 38 10 32Z M10 10 17 16 38 12 M17 16V38 M21 19 34 16 34 23 21 26Z M31 29H34'
       };
       return el('svg', { className: 'arch-shape-icon', viewBox: '0 0 48 44', 'aria-hidden': 'true', focusable: 'false' },
         el('path', { d: paths[shape] || paths.block, fill: 'currentColor', fillOpacity: .12, stroke: 'currentColor', strokeWidth: 1.8, strokeLinejoin: 'round', strokeLinecap: 'round' }));
@@ -6641,6 +6756,29 @@ function __alloAST(k, fb) {
         if (target) { target.focus(); target.scrollIntoView({ block: 'nearest' }); }
       }, 0);
     }
+    // A shortcut in the current-tool strip should also work with the palette
+    // collapsed. Move focus to the active choice without changing that choice.
+    function archPaletteLink(group, action, label, icon, className, style) {
+      return el('button', {
+        type: 'button', className: 'arch-palette-link ' + className, style: style,
+        'aria-label': action + ', ' + label, 'aria-controls': 'arch-studio-tools', title: action,
+        onClick: function () {
+          if (sidebarCollapsed) upd('sidebarCollapsed', false);
+          setTimeout(function () {
+            var sidebar = document.getElementById('arch-studio-tools');
+            if (!sidebar || sidebar.hidden) return;
+            var choices = sidebar.querySelector('[aria-labelledby="arch-' + group + '-heading"]');
+            var item = choices && choices.querySelector('button[aria-pressed="true"]');
+            if (!item && group === 'colors') item = sidebar.querySelector('#arch-color-toggle');
+            if (!item && choices) item = choices.querySelector('button');
+            if (item) {
+              item.focus({ preventScroll: true });
+              item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+          }, 0);
+        }
+      }, icon, label);
+    }
     function renderWorkspaceBar() {
       var shape = shapes.find(function (item) { return item.id === activeShape; }) || shapes[0];
       var material = materials.find(function (item) { return item.id === activeMaterial; }) || materials[0];
@@ -6656,18 +6794,20 @@ function __alloAST(k, fb) {
             'aria-expanded': !sidebarCollapsed, 'aria-controls': 'arch-studio-tools', onClick: toggleWorkspaceTools },
             el('span', { 'aria-hidden': true }, sidebarCollapsed ? '\u229E' : '\u229F'), workspaceText(sidebarCollapsed ? 'show' : 'hide'))),
         el('div', { className: 'arch-workspace-brush', role: 'group', 'aria-label': workspaceText('summary') },
-          el('span', { className: 'arch-workspace-mode', style: showReplay ? { color: '#fef3c7', background: '#713f12', borderColor: '#fbbf24' } : {
-            color: activeModeVisual.color, background: activeModeVisual.bg, borderColor: activeModeVisual.border } },
-            showReplay ? workspaceText('replay') : activeModeVisual.label + ' Mode'),
+          showReplay ? el('span', { className: 'arch-workspace-mode', style: { color: '#fef3c7', background: '#713f12', borderColor: '#fbbf24' } }, workspaceText('replay')) :
+            archPaletteLink('mode', t('stem.archstudio.choose_mode', 'Choose mode'), activeModeVisual.label + ' Mode', null, 'arch-workspace-mode',
+              { color: activeModeVisual.color, background: activeModeVisual.bg, borderColor: activeModeVisual.border }),
           showReplay ? el('span', { className: 'arch-workspace-readonly' }, workspaceText('read_only')) :
             (mode === 'erase' || mode === 'pick') ? el('span', { className: 'arch-workspace-detail' }, workspaceText(mode + '_help')) :
             el(React.Fragment, null,
-              el('span', { className: 'arch-workspace-palette' },
-                mode === 'place' && el('span', { 'aria-hidden': true }, shape.icon), mode === 'place' && shape.label,
-                mode === 'place' && el('span', { 'aria-hidden': true, className: 'arch-workspace-dot' }, '\u00B7'),
-                el('span', { className: 'arch-workspace-swatch', 'aria-hidden': true, style: { background: color } }), material.label),
-              mode === 'place' && el('span', { className: 'arch-workspace-detail' }, workspaceText('rotation', { angle: normalizeArchRotation(activeRotation) })),
-              el('span', { className: 'arch-workspace-detail arch-workspace-color' }, workspaceText('color', { color: color.toUpperCase() })),
+              mode === 'place' && archPaletteLink('shapes', t('stem.archstudio.choose_shape', 'Choose shape'), shape.label,
+                paletteShapeIcon(shape.id), 'arch-workspace-palette'),
+              archPaletteLink('materials', t('stem.archstudio.choose_material', 'Choose material'), material.label,
+                el('span', { className: 'arch-workspace-swatch', 'aria-hidden': true, style: { background: color } }), 'arch-workspace-palette'),
+              mode === 'place' && archPaletteLink('rotation', t('stem.archstudio.choose_rotation', 'Choose rotation'),
+                workspaceText('rotation', { angle: normalizeArchRotation(activeRotation) }), null, 'arch-workspace-detail'),
+              archPaletteLink('colors', t('stem.archstudio.choose_color', 'Choose color'),
+                workspaceText('color', { color: color.toUpperCase() }), null, 'arch-workspace-detail arch-workspace-color'),
               mode === 'paint' && el('span', { className: 'arch-workspace-detail' }, workspaceText('paint_help')))));
     }
 
@@ -7748,7 +7888,7 @@ function __alloAST(k, fb) {
         + '#arch-studio-region .arch-studio-camera-controls .arch-camera-separator{height:24px;border-left:1px solid #64748b;margin:0 3px;}'
         + '#arch-studio-region .arch-view-nav button:focus-visible{outline:2px solid #38bdf8;outline-offset:1px;}'
         + '.theme-contrast #arch-studio-region .arch-view-nav{background:#000!important;border-color:#ffff00!important;}'
-        + '@media(max-width:680px){#arch-studio-region .arch-view-nav{right:8px;flex-wrap:wrap;}#arch-studio-region .arch-view-nav button{min-width:44px!important;min-height:44px!important;}#arch-studio-region [data-arch-empty-state]{top:112px!important;}}'
+        + '@media(max-width:680px){#arch-studio-region .arch-view-nav{right:8px;flex-wrap:wrap;}#arch-studio-region .arch-view-nav button{min-width:44px!important;min-height:44px!important;}#arch-studio-region [data-arch-empty-state]{top:auto!important;}}'
         + '#arch-studio-region .arch-grid-editor{padding-top:14px!important;}'
         + '#arch-studio-region .arch-studio-stage .arch-studio-selection-chip{bottom:8px!important;}'
         + '.theme-contrast #arch-studio-region .arch-workspace-bar,.theme-contrast #arch-studio-region .arch-studio-camera-controls{background:#000!important;border-color:#ffff00!important;}'
@@ -7786,7 +7926,7 @@ function __alloAST(k, fb) {
         + '#arch-studio-region .arch-color-current{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:9px;}'
         + '#arch-studio-region .arch-color-current strong{font:700 12px ui-monospace,monospace;color:#f8fafc;}'
         + '#arch-studio-region .arch-color-current-swatch{width:24px;height:24px;border:1px solid #cbd5e1;border-radius:6px;flex:none;}'
-        + '#arch-studio-region .arch-color-card button{min-height:44px;box-sizing:border-box;}'
+        + '#arch-studio-region .arch-color-card button{min-height:46px;box-sizing:border-box;}'
         + '#arch-studio-region #arch-color-toggle{flex:1;min-width:100%;background:#20344b;color:#e2e8f0;border:1px solid #7189a1;border-radius:7px;padding:7px;font-size:12px;font-weight:700;}'
         + '#arch-studio-region .arch-color-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px;}'
         + '#arch-studio-region .arch-color-choice{display:grid;place-items:center;border:2px solid #8295a8;border-radius:8px;padding:5px;min-width:44px;}'
@@ -7795,7 +7935,7 @@ function __alloAST(k, fb) {
         + '#arch-studio-region .arch-color-options[hidden]{display:none!important;}'
         + '#arch-studio-region .arch-color-options p{font-size:12px;line-height:1.5;color:#cbd5e1;margin:0;}'
         + '#arch-studio-region .arch-color-native{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e2e8f0;font-size:12px;}'
-        + '#arch-studio-region .arch-color-native input{width:52px;height:44px;flex:none;box-sizing:border-box;background:#142338;border:1px solid #8295a8;border-radius:6px;padding:3px;cursor:pointer;}'
+        + '#arch-studio-region .arch-color-native input{width:52px;height:46px;flex:none;box-sizing:border-box;background:#142338;border:1px solid #8295a8;border-radius:6px;padding:3px;cursor:pointer;}'
         + '#arch-studio-region .arch-color-options button{padding:8px;border:1px solid #8295a8;background:#20344b;color:#f1f5f9;border-radius:7px;font-size:12px;font-weight:700;}'
         + '#arch-studio-region .arch-color-options .arch-color-paint{background:#075985;border-color:#7dd3fc;}'
         + '#arch-studio-region .arch-color-options:focus{outline:2px solid #7dd3fc;outline-offset:2px;}'
@@ -7821,7 +7961,7 @@ function __alloAST(k, fb) {
         + "#arch-studio-region .arch-composition-panel .arch-composition-span{font-weight:700;color:#dbeafe;border-top:1px solid #58718c;padding-top:12px;}#arch-studio-region .arch-composition-panel .arch-composition-footnote{font-size:11px;margin-bottom:0;}#arch-studio-region .arch-composition-empty button{width:100%;}"
         + ".theme-contrast #arch-studio-region .arch-composition-panel,.theme-contrast #arch-studio-region .arch-composition-metrics>div,.theme-contrast #arch-studio-region .arch-composition-panel .arch-composition-scope{background:#000;border-color:#ffff00;}.theme-contrast #arch-studio-region .arch-composition-panel button,.theme-contrast #arch-studio-region .arch-composition-panel select{background:#000;color:#ffff00;border-color:#ffff00;}.theme-contrast #arch-studio-region .arch-composition-groups button[aria-pressed=true]{background:#142314;border-color:#00ff00;box-shadow:inset 0 -3px #00ff00;}"
         + "@media(forced-colors:active){#arch-studio-region .arch-composition-bar{border:1px solid CanvasText;forced-color-adjust:none;background:Canvas;}#arch-studio-region .arch-composition-bar>span{background:Highlight!important;}}"
-        + "@media(max-width:680px){#arch-studio-region aside.arch-studio-sidebar.arch-studio-composition{width:auto!important;max-height:min(42vh,360px);}#arch-studio-region .arch-composition-panel{padding:10px;}#arch-studio-region .arch-composition-sort select{font-size:16px;}}"
+        + "@media(max-width:680px){#arch-studio-region aside.arch-studio-sidebar.arch-studio-composition{width:auto!important;max-height:clamp(180px,21svh,200px);box-sizing:border-box;}#arch-studio-region .arch-composition-panel{padding:10px;}#arch-studio-region .arch-composition-sort select{font-size:16px;}}"
         + '#arch-studio-region .arch-studio-sidebar.arch-studio-floors{width:clamp(310px,30vw,370px)!important;}'
         + '#arch-studio-region .arch-floor-panel{flex:none;min-width:0;border:1px solid #8b82ae;border-radius:12px;padding:12px;background:linear-gradient(150deg,#302c4c,#17283a);color:#e2e8f0;}'
         + '#arch-studio-region .arch-floor-header{display:flex;align-items:center;justify-content:space-between;gap:8px;}#arch-studio-region .arch-floor-header h3{font-size:16px;line-height:1.35;margin:0;color:#ede9fe;}'
@@ -8062,6 +8202,105 @@ function __alloAST(k, fb) {
         + '.theme-contrast #arch-studio-region .arch-workspace-button[aria-expanded=true]{outline:2px solid #ffff00;outline-offset:-5px;}'
         + '.theme-contrast #arch-studio-region :is(button,input,select,textarea,[tabindex]):focus-visible{outline-color:#00ff00;}'
         + '@media(max-width:680px){#arch-studio-region .arch-studio-quick-actions{width:100%;}#arch-studio-region .arch-studio-quick-actions button,#arch-studio-region .arch-drawing-zoom-controls button{min-height:44px;}}'
+        + `
+          /* Bound the drafting surface independently of the scrollable palette.
+             In a fixed-height host the same layout flexes to fill the panel. */
+          #arch-studio-region{min-width:0}
+          #arch-studio-region .arch-studio-header{flex:none;gap:3px!important}
+          #arch-studio-region .arch-studio-brand{gap:6px}
+          #arch-studio-region .arch-studio-brand>button{min-height:40px;padding-inline:8px!important}
+          #arch-studio-region .arch-studio-title-row .arch-studio-quick-actions button{padding-inline:8px!important}
+          #arch-studio-region .arch-studio-quick-actions button:disabled{color:#9caec2!important;opacity:1!important;cursor:default}
+          #arch-studio-region .arch-workspace-button[aria-expanded=false]{background:#142438!important;border-color:#58768c!important;color:#e2edf7!important}
+          #arch-studio-region .arch-workspace-button[aria-expanded=false]:hover{background:#244662!important}
+          #arch-studio-region .arch-studio-feature-strip button{box-shadow:none!important}
+          #arch-studio-region .arch-feature-row{padding-block:0}
+          #arch-studio-region .arch-studio-sidebar{scrollbar-color:#7394b2 #152336;gap:8px!important}
+          #arch-studio-region .arch-studio-sidebar>*{flex-shrink:0}
+          #arch-studio-region .arch-studio-sidebar>div{padding:8px}
+          #arch-studio-region .arch-shape-choice{gap:2px;min-height:64px!important;padding:5px 1px!important}
+          #arch-studio-region .arch-shape-choice .arch-shape-icon{height:30px;width:34px}
+          #arch-studio-region .arch-material-choice{min-height:48px!important;padding-block:6px!important}
+          #arch-studio-region .arch-workspace-brush{gap:4px}
+          #arch-studio-region .arch-palette-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:44px;padding:5px 9px;border:1px solid #51708a;border-radius:7px;background:#142639;color:#e1eef8;white-space:normal}
+          #arch-studio-region .arch-palette-link .arch-shape-icon{width:23px;height:22px}
+          #arch-studio-region .arch-palette-link:hover,#arch-studio-region .arch-shape-choice:hover,#arch-studio-region .arch-material-choice:hover{border-color:#7dd3fc!important;background:#1e435e!important;color:white!important}
+          #arch-studio-region .arch-studio-sidebar button:focus-visible,#arch-studio-region .arch-workspace-bar button:focus-visible{outline:3px solid #fde047;outline-offset:-4px}
+          #arch-studio-region [data-arch-empty-state]{box-sizing:border-box}
+          #arch-studio-region [data-arch-empty-state] button{min-height:40px}
+          #arch-studio-region [data-arch-empty-state]>div:nth-child(2){font-size:12px!important;color:#cbd5e1!important}
+          #arch-studio-region .arch-workspace-content{overflow:auto;scrollbar-width:thin;scrollbar-color:#7394b2 #152336}
+          #arch-studio-region .arch-studio-stage{isolation:isolate}
+          #arch-studio-region .arch-studio-stage:fullscreen{width:100%;height:100%}
+          #arch-studio-region .arch-studio-stage canvas[data-arch-gl]{height:0;min-width:0}
+          @media(min-width:681px){
+            #arch-studio-region .arch-studio-main{flex:1 1 auto!important;height:clamp(600px,calc(100vh - 137px),1080px)}
+            #arch-studio-region .arch-studio-viewport{min-height:0!important;flex:1!important}
+            #arch-studio-region .arch-studio-stage{min-height:clamp(190px,calc(100% - 235px),375px)!important}
+            #arch-studio-region .arch-workspace-bar{gap:8px;padding:6px 9px}
+            #arch-studio-region .arch-workspace-bar .arch-studio-view-switch button{padding:7px 9px!important}
+          }
+          @media(min-width:1101px){
+            #arch-studio-region .arch-studio-brand{flex:1 1 300px!important}
+            #arch-studio-region .arch-workspace-button{padding-inline:9px!important}
+          }
+          @media(max-width:1100px){
+            #arch-studio-region .arch-workspace-brush{margin-top:4px}
+            #arch-studio-region .arch-sidebar-toggle{padding:6px!important}
+          }
+          @media(max-width:680px){
+            #arch-studio-region .arch-studio-title-row{gap:5px}
+            #arch-studio-region .arch-studio-title-row .arch-studio-quick-actions button{padding-inline:2px!important}
+            #arch-studio-region .arch-workspace-button{padding:4px!important;overflow-wrap:anywhere;font-size:12px!important}
+            #arch-studio-region .arch-studio-brand>div{display:flex;align-items:flex-start;flex-direction:column}
+            #arch-studio-region .arch-studio-brand>span[aria-hidden=true]{width:27px!important;height:30px!important}
+            #arch-studio-region .arch-subject-pill{font-size:9px!important;padding:1px 4px!important}
+            #arch-studio-region .arch-elevation-telemetry{padding:0!important}
+            #arch-studio-region .arch-elevation-telemetry svg{width:68px}
+            /* The initial scroll position shows the whole mode row. The
+               palette shortcuts bring other tools into the same space. */
+            #arch-studio-region #arch-studio-tools[class="arch-studio-sidebar"]:has(>.arch-studio-mode-card:first-child):not(:has(.arch-studio-inspector)){height:100px;box-sizing:border-box;scroll-padding-block:5px}
+            #arch-studio-region .arch-studio-sidebar>.arch-studio-mode-card:first-child{min-height:86px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
+            #arch-studio-region .arch-workspace-brush:has(.arch-workspace-color):has(.arch-workspace-palette svg){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.93fr) minmax(0,.96fr) minmax(57px,1.15fr) minmax(59px,1.24fr)}
+            #arch-studio-region .arch-palette-link{flex-direction:column;padding:4px 2px;line-height:1.18;overflow-wrap:anywhere;gap:1px}
+            #arch-studio-region .arch-palette-link .arch-shape-icon{height:16px}
+            #arch-studio-region .arch-workspace-palette{flex-wrap:nowrap}
+            #arch-studio-region .arch-studio-header{padding-block:4px!important}
+            #arch-studio-region .arch-studio-brand{gap:5px}
+            #arch-studio-region .arch-studio-brand>div>div:first-child{gap:1px!important}
+            #arch-studio-region .arch-studio-main .arch-studio-sidebar{padding:6px!important}
+            #arch-studio-region .arch-studio-stage{height:clamp(372px,48svh,500px);container:archcam / inline-size}
+            #arch-studio-region .arch-composition-panel .arch-composition-frame{margin:5px 0}
+            #arch-studio-region .arch-composition-metrics{gap:5px;margin:6px 0}
+            #arch-studio-region .arch-composition-metrics>div{padding:6px;display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+            #arch-studio-region .arch-composition-metrics dd{font-size:17px;margin:0}
+            #arch-studio-region .arch-studio-main:has(.arch-studio-composition:not([hidden])) .arch-studio-stage{height:clamp(372px,39svh,432px)}
+            /* Reserve space for presets above the canvas. Camera buttons must
+               not cover the subject or intercept touches meant for a block. */
+            #arch-studio-region .arch-studio-stage .arch-view-nav{position:static!important;order:-1;flex:none;justify-content:center;gap:3px!important;border-radius:0!important;background:#0f1f33!important}
+            #arch-studio-region .arch-view-nav button{padding-inline:3px!important;line-height:1.18;overflow-wrap:anywhere}
+            #arch-studio-region .arch-view-nav [data-arch-compass]{width:34px;height:34px}
+            #arch-studio-region .arch-view-nav [data-arch-zoom-readout]{min-width:33px!important;color:#cbd5e1!important}
+            #arch-studio-region [aria-labelledby=arch-mode-heading]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+            #arch-studio-region [aria-labelledby=arch-mode-heading] button{padding-inline:2px!important}
+            #arch-studio-region .arch-workspace-bar{padding:5px 8px}
+            #arch-studio-region .arch-palette-link{flex:1 1 auto;font-size:11px}
+            #arch-studio-region .arch-workspace-content{overflow:visible}
+            #arch-studio-region [data-arch-empty-state]{padding:7px 8px!important}
+          }
+          @container archcam (max-width:365px){
+            #arch-studio-region .arch-studio-stage .arch-view-nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+            #arch-studio-region .arch-view-nav [data-arch-compass]{justify-self:center}
+          }
+          @media(max-width:364px){
+            #arch-studio-region .arch-studio-brand>span[aria-hidden=true]{display:none!important}
+            #arch-studio-region .arch-studio-brand>div>div:first-child>div{font-size:14px!important}
+            #arch-studio-region .arch-studio-brand>button{padding-inline:5px!important}
+          }
+          .theme-contrast #arch-studio-region :is(.arch-palette-link,.arch-workspace-button[aria-expanded=false]){
+            background:#000!important;color:#ff0!important;border-color:#ff0!important;
+          }
+        `
 
         ),
 
@@ -8896,13 +9135,16 @@ function __alloAST(k, fb) {
             )
           ),
           !mainUse3d && renderBuildGrid(),
-          mainUse3d && archGlLive && archDisplayBlocks.length === 0 && el('div', { className: 'arch-studio-empty-state', 'data-arch-empty-state': 'true', role: 'status', style: { position: 'absolute', left: '50%', top: 56, transform: 'translateX(-50%)', pointerEvents: 'none', width: 'min(360px,calc(100% - 24px))', padding: '9px 14px', borderRadius: 16, background: 'rgba(15,23,42,.9)', border: '1px solid rgba(100,116,139,.7)', color: '#e2e8f0', textAlign: 'center', backdropFilter: 'blur(12px)', zIndex: 5 } },
+          mainUse3d && archGlLive && archDisplayBlocks.length === 0 && el('div', { className: 'arch-studio-empty-state', 'data-arch-empty-state': 'true', role: 'status', style: { position: 'absolute', left: '50%', bottom: 9, transform: 'translateX(-50%)', pointerEvents: 'none', width: 'min(424px,calc(100% - 18px))', padding: '9px 14px', borderRadius: 16, background: 'rgba(15,23,42,.9)', border: '1px solid rgba(100,116,139,.7)', color: '#e2e8f0', textAlign: 'center', backdropFilter: 'blur(12px)', zIndex: 5 } },
             el('div', { style: { fontSize: 13, fontWeight: 850, color: '#f8fafc' } }, el('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, blocks.length === 0 ? (mode === 'pick' ? '\uD83C\uDFAF' : '\uD83C\uDFD7\uFE0F') : (showReplay ? '\u23EA' : '\uD83D\uDC41\uFE0F')), blocks.length === 0 ? (mode === 'pick' ? t('stem.archstudio.view3d_empty_pick', 'Nothing to pick yet') : t('stem.archstudio.view3d_empty_start', 'Start your first structure')) : (showReplay ? t('stem.archstudio.view3d_empty_replay', 'No blocks at this replay step') : t('stem.archstudio.view3d_empty_hidden', 'Nothing matches this view'))),
             el('div', { style: { marginTop: 2, fontSize: 10, lineHeight: 1.4, color: '#94a3b8' } }, blocks.length === 0 ? (mode === 'pick' ? t('stem.archstudio.view3d_empty_pick_help', 'Switch to Place, then click the ground or use the floor grid.') : t('stem.archstudio.view3d_empty_start_help', 'Click the ground to place a {shape}, or begin precisely in the floor grid.').replace('{shape}', activeShape)) : (showReplay ? t('stem.archstudio.view3d_empty_replay_help', 'Move to another step or return to the live build.') : t('stem.archstudio.view3d_empty_hidden_help', 'A layer, slice, or filter is hiding the live structure.'))),
             el('div', { style: { display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 6, marginTop: 7, pointerEvents: 'auto' } },
               blocks.length === 0 && el('button', { type: 'button', onClick: function () { upd({ showDesign: true, designTab: 'build', showProject: false }); },
                 style: { padding: '7px 11px', borderRadius: 8, border: '1px solid #38bdf8', background: '#075985', color: '#e0f2fe', cursor: 'pointer', fontSize: 11, fontWeight: 800 }
               }, t('stem.archstudio.design_start', 'Design a room')),
+              blocks.length === 0 && !showTemplates && el('button', { type: 'button', onClick: toggleTemplates,
+                style: { padding: '7px 11px', borderRadius: 8, border: '1px solid #a5b4fc', background: '#312e81', color: '#eef2ff', cursor: 'pointer', fontSize: 11, fontWeight: 800 }
+              }, t('stem.archstudio.start_template', 'Browse templates')),
               blocks.length === 0 && mode === 'pick' && el('button', { type: 'button', onClick: function () { upd('mode', 'place'); }, style: { padding: '6px 10px', borderRadius: 8, border: '1px solid #22c55e', background: 'rgba(34,197,94,.16)', color: '#86efac', cursor: 'pointer', fontSize: 10, fontWeight: 800 } }, t('stem.archstudio.view3d_switch_place', 'Switch to Place')),
               blocks.length === 0 && el('button', { type: 'button', onClick: openArchGridForKeyboard, style: { padding: '6px 10px', borderRadius: 8, border: '1px solid #2dd4bf', background: 'rgba(45,212,191,.16)', color: '#99f6e4', cursor: 'pointer', fontSize: 10, fontWeight: 800 } }, t('stem.archstudio.view3d_open_grid', 'Open Floor Grid')),
               blocks.length > 0 && showReplay && replayStep < replayFrames && el('button', { type: 'button', onClick: function () { stepReplay(1); }, style: { padding: '6px 10px', borderRadius: 8, border: '1px solid #fbbf24', background: 'rgba(251,191,36,.14)', color: '#fde68a', cursor: 'pointer', fontSize: 10, fontWeight: 800 } }, t('stem.archstudio.view3d_next_step', 'Next Step')),

@@ -28,6 +28,12 @@ beforeAll(() => {
 });
 
 describe('header nav labels are localized', () => {
+  it.each(['home', 'more'])('registers the compact %s label in the English strings', (key) => {
+    expect(source).toContain(`homeToolsText('common.${key}',`);
+    expect(module_).toContain(`homeToolsText("common.${key}",`);
+    expect(ui.common?.[key]).toMatch(/\S/);
+  });
+
   it('no header label renders bare text in a hidden lg:inline span', () => {
     const bare = [...source.matchAll(/hidden lg:inline">([A-Za-z][^<{]*)<\/span>/g)].map((m) => m[1]);
     expect(bare, `bare header labels found: ${bare.join(', ')}`).toEqual([]);
@@ -98,5 +104,67 @@ describe('dashboard navigation names the role-specific destination', () => {
 
   it('ships the localized learner label in the built module', () => {
     expect(module_).toContain('t("common.progress") || "My Learning Progress"');
+  });
+});
+
+describe('responsive More section labels are registered and localized', () => {
+  const MORE_KEYS = ['more_reading_audio', 'more_setup_help', 'more_cloud_sync', 'more_dashboard'];
+  const SHARED_MORE_KEYS = ['header.more_settings', 'header.nav_tools', 'status.language'];
+  const LANG_PACKS = ['german', 'arabic', 'french', 'spanish_latin_america', 'spanish_castilian'];
+
+  it('registers all four new header.more_* keys in source, built module, English bundles, and language packs', () => {
+    const boot = JSON.parse(readFileSync(resolve(process.cwd(), 'ui_strings_boot.js'), 'utf8'));
+    const core = JSON.parse(readFileSync(resolve(process.cwd(), 'ui_strings_core.js'), 'utf8'));
+    const packs = Object.fromEntries(LANG_PACKS.map((slug) => [
+      slug,
+      JSON.parse(readFileSync(resolve(process.cwd(), `lang/${slug}.js`), 'utf8')),
+    ]));
+    for (const key of MORE_KEYS) {
+      expect(source, `source missing header.${key}`).toContain(`homeToolsText('header.${key}',`);
+      expect(module_, `module missing header.${key}`).toContain(`homeToolsText("header.${key}",`);
+      expect(ui.header?.[key], `ui_strings missing header.${key}`).toMatch(/\S/);
+      expect(boot.header?.[key], `ui_strings_boot missing header.${key}`).toBe(ui.header[key]);
+      expect(core.header?.[key], `ui_strings_core missing header.${key}`).toBe(ui.header[key]);
+      for (const slug of LANG_PACKS) {
+        expect(packs[slug].header?.[key], `${slug} missing header.${key}`).toMatch(/\S/);
+      }
+    }
+    for (const fullKey of SHARED_MORE_KEYS) {
+      const [scope, id] = fullKey.split('.');
+      expect(ui[scope]?.[id], `ui_strings missing ${fullKey}`).toMatch(/\S/);
+      for (const slug of LANG_PACKS) {
+        expect(packs[slug][scope]?.[id], `${slug} missing ${fullKey}`).toMatch(/\S/);
+      }
+    }
+  });
+
+  it('registers Voice & Audio engine descriptions and Piper labels across English bundles and language packs', () => {
+    const VOICE_KEYS = [
+      'voice_engine_auto_local_desc',
+      'voice_engine_auto_desc',
+      'voice_engine_whisper_desc',
+      'voice_engine_webspeech_desc',
+      'voice_engine_gemini_desc',
+      'voice_engine_off_desc',
+      'voice_manage_piper',
+      'voice_piper_ready_group',
+      'voice_piper_fast_hint',
+    ];
+    const boot = JSON.parse(readFileSync(resolve(process.cwd(), 'ui_strings_boot.js'), 'utf8'));
+    const core = JSON.parse(readFileSync(resolve(process.cwd(), 'ui_strings_core.js'), 'utf8'));
+    const packs = Object.fromEntries(LANG_PACKS.map((slug) => [
+      slug,
+      JSON.parse(readFileSync(resolve(process.cwd(), `lang/${slug}.js`), 'utf8')),
+    ]));
+    for (const key of VOICE_KEYS) {
+      expect(source, `source missing header.${key}`).toContain(`'${key}'`);
+      expect(module_, `module missing header.${key}`).toContain(`"${key}"`);
+      expect(ui.header?.[key], `ui_strings missing header.${key}`).toMatch(/\S/);
+      expect(boot.header?.[key], `ui_strings_boot missing header.${key}`).toBe(ui.header[key]);
+      expect(core.header?.[key], `ui_strings_core missing header.${key}`).toBe(ui.header[key]);
+      for (const slug of LANG_PACKS) {
+        expect(packs[slug].header?.[key], `${slug} missing header.${key}`).toMatch(/\S/);
+      }
+    }
   });
 });

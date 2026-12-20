@@ -5521,7 +5521,10 @@
     if (k === 'diag_clock_drift') return 'Misconception cue: hour-hand drift';
     if (k === 'diag_clock_hand_swap') return 'Misconception cue: hour vs. minute hand';
     if (k === 'diag_tens_zero') return 'Misconception cue: tens-place zero in partial products';
-    if (k === 'diag_add_not_mul') return 'Misconception cue: multiplying vs. adding area sides';
+    if (k === 'diag_add_not_mul') return 'Added the factors instead of multiplying';
+    if (k === 'diag_wrong_operation') return 'Used a different operation';
+    if (k === 'diag_group_count') return 'Check the number and size of equal groups';
+    if (k === 'diag_zero_rule') return 'Check what zero does in this operation';
     if (k === 'diag_area_perimeter_swap') return 'Misconception cue: area vs. perimeter';
     if (k === 'diag_change_countup') return 'Count-up making-change guide';
     if (k === 'diag_circuit_loop') return 'Circuit loop / Ohm\u2019s Law cue';
@@ -5546,6 +5549,14 @@
     if (k === 'steps_shown') return 'Showed step-by-step work (Math Studio)';
     if (k === 'tools') return 'Concrete visual model tool (Math Studio)';
     if (k === 'teacher_modeled') return 'Modeled live in Math Teach Studio';
+    if (k === 'math_hint') return 'Used a math hint';
+    if (k === 'math_retrieval') return 'Started with the answer covered';
+    if (k === 'math_independent') return 'Independent on the first try';
+    if (k === 'math_prompted') return 'Correct with a prompt';
+    if (k === 'math_corrected') return 'Corrected on return';
+    if (k === 'math_retained') return 'Retained on review';
+    if (k === 'math_transferred') return 'Transferred to a new problem';
+    if (k === 'math_pending') return 'Not yet correct';
     if (k === 'firm_up') return '1-minute firm-up review fact';
     if (k === 'fraction_bars') return 'Fraction Bars Studio (visual equivalence)';
     if (k === 'bar_model') return 'Word-Problem Schema Studio (bar model)';
@@ -7020,6 +7031,40 @@
       mtSec.setAttribute('data-math-teaching-card', '1');
       add(mtSec, el('h4', 'learner-sub', 'Response to math teaching'));
       if (mathTeach.summaryLine) add(mtSec, el('p', 'hint', mathTeach.summaryLine));
+      if (mathTeach.evidence && mathTeach.evidence.length) {
+        var responses = plainTable('Math responses for ' + learner.label,
+          ['Response', 'Problems', 'Examples', 'Next teaching step'], mathTeach.evidence.map(function (row) {
+            return [row.label, String(row.count) + (row.helped ? ' (' + row.helped + ' with help)' : ''), row.examples.join(' · '), row.next];
+          }), 'narrow');
+        responses.setAttribute('data-math-responses', '1');
+        add(mtSec, responses, el('p', 'hint', 'Each problem counts once per session. Corrected means a successful retry. Retained means an unaided first answer on a later day. Transferred means an unaided first answer to a new example.'));
+        var reviews = mathTeach.reviewLessons || [];
+        function lessonLink(lesson, problem) {
+          var link = el('a', 'btn btn-small no-print', lesson ? 'Revisit “' + lesson.title + '” · ' + problem.number : 'Teach a short visual math lesson');
+          link.href = 'packets-math-routines.html' + (lesson ? '#routine=' + encodeURIComponent(lesson.id) + '&problem=' + problem.slot +
+            (lesson.mixId ? '&mix=' + encodeURIComponent(lesson.mixId) : '') : '');
+          link.target = '_blank';
+          link.rel = 'noopener';
+          return link;
+        }
+        if (reviews.length) add(mtSec, el('h5', 'learner-sub', 'Steps to revisit from the latest practice'));
+        else add(mtSec, lessonLink());
+        reviews.forEach(function (lesson, i) {
+          lesson.problems.forEach(function (problem, j) {
+            var details = el('details', 'math-review');
+            details.open = i === 0 && j === 0;
+            add(details, el('summary', '', problem.outcome + ' · ' + problem.prompt));
+            if (problem.response) add(details, el('p', 'hint', problem.response));
+            if (problem.modelNote) add(details, el('p', 'hint', problem.modelNote));
+            if (problem.stepHelp && problem.stepHelp.length) {
+              var shown = problem.stepHelp.map(function (step) { return step.note; }).join(' ');
+              add(details, el('p', 'hint', shown + ' Revisit the problem and choose Work in steps. Ask for each number before showing a cue.'));
+            }
+            add(details, lessonLink(lesson, problem));
+            add(mtSec, details);
+          });
+        });
+      }
       if (mathTeach.persistentSummary) {
         var lPers = el('p', 'note', mathTeach.persistentSummary);
         lPers.setAttribute('data-math-persistent-cue', '1');

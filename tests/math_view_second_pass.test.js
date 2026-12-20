@@ -114,6 +114,70 @@ const findNode = (tree, predicate) => walk(tree).find(predicate);
 const findNodes = (tree, predicate) => walk(tree).filter(predicate);
 
 describe('MathView second-pass state hardening', () => {
+  it('edits the second repeated problem in the actual host, even with a hidden row, and preserves the first grade', () => {
+    const { MathView, window } = loadMathView();
+    const create = new Function('window', fs.readFileSync('host_handlers_source.jsx', 'utf8') + '\nreturn createHostHandlers;')(window);
+    const id = 'practice::artifact:artifact-worksheet1', second = 'p-duplicate-1-1';
+    const original = artifact({ problems: [null, { id: 'p', question: 'A' }, { id: 'p', question: 'B' }] });
+    let current = original, history = [original];
+    let answers = { [id]: { p: 'first', [second]: 'second' } };
+    let checks = { [id]: { p: { checked: true }, [second]: { checked: true } } };
+    const handlers = create({
+      get generatedContent() { return current; }, getMathResourceStateKey: () => id, mathActiveResourceKeyRef: { current: id },
+      setStudentResponses: fn => { answers = fn(answers); }, setMathCheckResults: fn => { checks = fn(checks); },
+      setMathHintData: vi.fn(), setMathStudentAnswers: vi.fn(), setGeneratedContent: fn => { current = fn(current); },
+      setHistory: fn => { history = fn(history); },
+    });
+    const tree = MathView({ generatedContent: current, mathResourceId: id, isTeacherMode: true, isMathEditing: () => true,
+      handleMathProblemEdit: handlers.handleMathProblemEdit, toggleMathEdit: vi.fn(), t: () => '' });
+    const question = findNode(tree, node => node.type === 'textarea' && node.props.value === 'B');
+    expect(question).toBeDefined();
+    question.props.onChange({ target: { value: 'Edited B' } });
+    expect(current.data.problems.map(p => p?.question)).toEqual([undefined, 'A', 'Edited B']);
+    expect(history[0]).toEqual(current);
+    expect(original.data.problems[2].question).toBe('B');
+    expect(answers).toEqual({ [id]: { p: 'first' } });
+    expect(checks).toEqual({ [id]: { p: { checked: true } } });
+    handlers.handleMathProblemEdit(1, 'question', 'stale', null, 'p', id);
+    expect(current.data.problems[1].question).toBe('A');
+    expect(current.data.problems[2].question).toBe('Edited B');
+    expect(answers[id].p).toBe('first');
+  });
+
+  it.each([true, false])('shares the visible unlocked problem keys with voice and the portfolio (from source %s)', fromSource => {
+    const { MathView, window } = loadMathView({ fromSource });
+    const id = 'r::artifact:artifact-worksheet1', voiceEditorRef = { current: null }, handleStudentInput = vi.fn();
+    const problems = [{ id: 'p', question: 'First?' }, { id: 'p', question: 'Second?' }, { question: 'Third?' }];
+    const generatedContent = artifact({ problems });
+    const props = { generatedContent, mathResourceId: id, voiceEditorRef, handleStudentInput, t: () => '',
+      studentResponses: { [id]: { p: 'one', 'p-duplicate-1-1': 'two' } }, mathCheckResults: { [id]: { p: { checked: true } } } };
+    MathView(props);
+    const { resource, mathWork } = voiceEditorRef.current;
+    expect(resource).toBe(generatedContent);
+    expect(mathWork.map(row => row.index)).toEqual([1, 2]);
+    expect(mathWork[0].value).toBe('two');
+    mathWork[0].setValue('next');
+    expect(handleStudentInput).toHaveBeenCalledWith(id, 'p-duplicate-1-1', 'next');
+    mathWork[1].setValue('third');
+    expect(handleStudentInput.mock.lastCall[1]).toMatch(/^problem-[a-z0-9]+-2$/);
+    if (!fromSource) {
+      const audit = window.AlloModules.MathView.helpers.mathAuditWork(problems, props.studentResponses[id], {}, {}, id);
+      expect(audit.rows.map(row => row.studentWork)).toEqual(['one', 'two', '']);
+    }
+    MathView({ ...props, mathSelfGradeMode: true });
+    expect(voiceEditorRef.current.mathWork).toEqual([]);
+    mathWork[0].setValue('late edit');
+    expect(handleStudentInput).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not count the same numeric id as the following problem’s legacy index', () => {
+    const { window } = loadMathView();
+    const result = window.AlloModules.MathView.helpers.mathAuditWork([{ id: 1 }, { id: 2 }, { id: 'third' }],
+      { 1: 'first only' }, { 1: { checked: true, verdict: 'correct', score: 100 } }, { 1: { hintsUsed: 1 } }, 'worksheet');
+    expect(result.rows.map(row => [row.studentWork, row.verdict])).toEqual([['first only', 'correct'], ['', null], ['', null]]);
+    expect(result.checkedCount).toBe(1);
+  });
+
   it('restores hostile records without throwing and disambiguates duplicate keys', () => {
     const { MathView } = loadMathView({ fromSource: true });
     const content = {

@@ -89,6 +89,30 @@ describe('Molecule Lab tutorial dialog accessibility', () => {
     expect(host.querySelector('[data-molecule-tool="true"] > [inert]')).toBeNull();
   });
 
+  it('allows a direct start and restores focus to the replay button after a full tour', async () => {
+    await renderHarness();
+    await settle();
+    const dialog = () => host.querySelector('[data-molecule-tutorial]');
+    const button = label => [...dialog().querySelectorAll('button')].find(el => el.textContent.includes(label));
+    await act(async () => button('Start Exploring').click());
+    await settle();
+    expect(dialog()).toBeNull();
+    await act(async () => host.querySelector('[data-molecule-mode-guide-toggle]').click());
+    const replay = host.querySelector('.mol-tour-replay');
+    replay.focus();
+    await act(async () => replay.click());
+    await settle();
+    for (let step = 1; step <= 5; step++) {
+      expect(dialog().querySelector('h2').textContent).toContain('Step ' + step + ' of 5');
+      if (step < 5) await act(async () => button('Next').click());
+    }
+    await act(async () => button('Start Exploring').click());
+    await settle();
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(replay);
+    expect(host.querySelector('[data-molecule-tool] > [inert]')).toBeNull();
+  });
+
   it('announces a named step while remaining open', async () => {
     await renderHarness();
     await settle();

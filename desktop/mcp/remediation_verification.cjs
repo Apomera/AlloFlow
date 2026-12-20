@@ -305,7 +305,9 @@ function explainDelivery(summary){
   const wordList=missingWords.length?(allMissing>missingWords.length?allMissing+' different words not found in the accessible version; the first '+missingWords.length+': ':'Words not found in the accessible version: ')+missingWords.map(w=>'"'+(w.word.length>60?w.word.slice(0,60)+'…':w.word)+'"'+(w.count>1?' (x'+w.count+')':'')).join(', '):'';
   const missingNums=(s.contentCoverage&&Array.isArray(s.contentCoverage.missingNumbers))?s.contentCoverage.missingNumbers.map(n=>String(n||'').trim()).filter(Boolean).slice(0,20):[];
   const numList=missingNums.length?'Numeric values not matched in the accessible version: '+missingNums.map(n=>'"'+n.slice(0,40)+'"').join(', '):'';
-  const coverageDetail=[wordList,numList].filter(Boolean).join(' | ');
+  const relationNotes=(Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).filter(n=>['linkDestination','tableAssociation','sourceCheckIncomplete'].includes(n?.kind));
+  const relationDetail=relationNotes.map(n=>String(n.msg||'').slice(0,400)).join(' ');
+  const coverageDetail=[relationDetail,wordList,numList].filter(Boolean).join(' | ');
   const corrNote=(Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).find(n=>n&&n.kind==='ocrVisionAlignment'&&n.caution!==true);
   const corrItems=corrNote&&Array.isArray(corrNote.corrections)?corrNote.corrections.slice().sort((a,b)=>(b.number===true)-(a.number===true)):[];
   const corrList=corrItems.length?'Corrections made, numbers first: '+corrItems.slice(0,25).map(c=>'"'+c.from+'" to "'+c.to+'" (page '+c.page+(c.number?', number':'')+')').join('; ')+(corrItems.length>25?'; and '+(corrItems.length-25)+' more in coverageRelease.correctionsToConfirm':''):'';
@@ -313,7 +315,11 @@ function explainDelivery(summary){
   if(s.taggedPdfError){add(s.taggedPdfError,s.taggedPdfError==='content_coverage_requires_review'&&coverageDetail?coverageDetail:s.taggedPdfError==='scan_corrections_require_review'&&corrList?corrList:s.taggedPdfError==='wording_requires_review'&&wordingText?wordingText:undefined);
     // (2026-11-05) The confirmation has somewhere to go: release the waiting file, or say plainly why it cannot be released.
     const cr=isPersonReleasableHold(s.taggedPdfError)&&s.coverageRelease&&typeof s.coverageRelease==='object'?s.coverageRelease:null,last=items[items.length-1];
-    if(cr&&last){const heldName=String((s.files&&s.files.heldTaggedPdf)||'').split(/[\\/]/).pop();
+    if(last&&s.taggedPdfError==='content_coverage_requires_review'&&(s.contentCoverage?.relationshipReviewRequired||relationNotes.length)){
+      last.meaning='A link destination or table entry needs comparison with the original before the tagged PDF can be shared.';
+      last.nextStep='Compare the flagged items with the original, correct the reading copy and verify it again.'+
+        (wordList||numList?' Check the listed words and numbers as well.':'');
+    } else if(cr&&last){const heldName=String((s.files&&s.files.heldTaggedPdf)||'').split(/[\\/]/).pop();
       last.nextStep=cr.eligible
         ?last.nextStep.replace(/share once a person confirms (nothing is lost|every passage is right)\./,(m,what)=>'the tagged PDF is already made and waiting as '+heldName+'. Once a person confirms '+what+(what==='nothing is lost'&&wordingText?' and every reworded passage above is right':'')+', release that file with pdf_release_held_tagged_pdf (code '+cr.fingerprint+'). The report then records who confirmed it.')
         :last.nextStep+' '+String(cr.message||'');
@@ -398,6 +404,7 @@ function explainDelivery(summary){
   // changed..." and "Source content coverage requires review" for the same missing chart axis labels.
   const covRe=[/^content fidelity needs a human check/i,/^numbers may have changed between source and output/i,/^Source content coverage requires review$/i];
   const isCov=x=>covRe.some(r=>r.test(x));
+  if(relationNotes.length&&!wordList&&!numList)needs=needs.filter(x=>!isCov(x));
   if(needs.filter(isCov).length>=2){const at=needs.findIndex(isCov);needs=needs.filter(x=>!isCov(x));
     // (2026-10-28, SP 800-63 slice) "listed below" only when the coverage item below carries the list; another
     // withhold reason (a page range) has none, so the words go here.
@@ -499,6 +506,8 @@ function coverageReleaseStatus(s){
   const no=(code,message)=>({eligible:false,code,message});
   const c=s&&s.contentCoverage;
   if(!s||!isPersonReleasableHold(s.taggedPdfError)||!c)return no('not-held','This run has no tagged PDF held for a person to check.');
+  if(c.relationshipReviewRequired===true||(Array.isArray(s.fidelityNotes)&&s.fidelityNotes.some(n=>['linkDestination','tableAssociation','sourceCheckIncomplete'].includes(n?.kind))))
+    return no('source-relationships-require-fix','Check the link destinations and table entries against the original, correct the reading copy and verify it again. Confirming a list of words cannot verify these associations.');
   const coverageOpen=s.taggedPdfError==='content_coverage_requires_review',corr=correctionNote(s),wording=wordingOf(s);
   const wordingOpen=s.taggedPdfError==='wording_requires_review';
   if(wordingOpen?!wording.count:!coverageOpen&&!corr)return no('not-held','This run has no tagged PDF held for a person to check.');

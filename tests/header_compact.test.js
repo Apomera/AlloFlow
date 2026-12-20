@@ -90,7 +90,7 @@ describe('collapsing is explicit and remembered', () => {
 describe('what collapsing may and may not hide', () => {
   it('keeps the one-time brand copy in the expanded surface', () => {
     expect(SRC).toMatch(/\{!headerCollapsed && \([\s\S]{0,600}header\.tagline/);
-    const expandedMetadata = SRC.slice(indexOfOrThrow(SRC, ") : <div className=\"flex flex-wrap items-center gap-2 mt-2\">", { file: 'view_header_source.jsx', label: 'expanded metadata row' }));
+    const expandedMetadata = SRC.slice(indexOfOrThrow(SRC, ") : <div className=\"allo-expanded-legal flex flex-wrap items-center gap-2 mt-2\">", { file: 'view_header_source.jsx', label: 'expanded metadata row' }));
     expect(expandedMetadata).toContain("t('header.rights')");
     expect(SRC).toContain('{compactRoleLabel}');
     expect(SRC).toContain('{compactContextLabel}');

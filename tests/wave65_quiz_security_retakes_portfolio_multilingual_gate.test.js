@@ -176,6 +176,38 @@ describe('Wave 65 — Retake and timer lock guards', () => {
 });
 
 describe('Wave 65 — Portfolio export non-MCQ preservation and _quizAuditResponses schema alignment', () => {
+  it('preserves an incomplete diagnostic response without converting it into credit', () => {
+    const data = { questions: [{ type: 'sequence-sense', question: 'Order the steps.', items: ['A', 'B', 'C'],
+      presentedOrder: [1, 0, 2], intentionallyWrongIndex: 0, orderingPrinciple: 'process', principleOptions: ['process', 'size'] }] };
+    const snapshot = QuizView.keyQuality.responseSnapshot(data, { 'q-0': { orderAnswer: [0, 1, 2], principleAnswer: 'process' } }, { status: 'submitted' });
+    expect(snapshot.items[0]).toMatchObject({ answered: false, hasResponse: true });
+    const audit = QuizView.helpers.quizAuditResponses(data, { assessmentSubmitted: snapshot });
+    expect(audit).toMatchObject({ answeredCount: 0, autoScoredCount: 0, scorePct: null });
+    expect(audit.rows[0].studentAnswer).toContain('process');
+    expect(audit.rows[0].status).toBe('recorded');
+  });
+
+  it('keeps partial points in teacher portfolios and hides unreleased feedback', () => {
+    const data = { scoringPolicy: { partialCredit: true }, questions: [
+      { type: 'multi-select', question: 'Even?', options: ['2', '4', '5'], correctIndices: [0, 1], correctAnswers: ['2', '4'] },
+      { type: 'mcq', question: 'Pick.', options: ['Red', 'Blue'], correctAnswer: 'Blue' },
+    ] };
+    const responses = { assessmentSubmitted: { items: [
+      { number: 1, answered: true, answer: { selectedIndices: [0] } },
+      { number: 2, answered: true, answer: { idk: true } },
+    ] } };
+    const audit = QuizView.helpers.quizAuditResponses(data, responses);
+    expect(audit).toMatchObject({ correctCount: 0, earnedPoints: 0.5, autoScoredCount: 1, scorePct: 50 });
+    expect(audit.rows.map(row => row.status)).toEqual(['partially-correct', 'recorded']);
+    const html = QuizView.helpers.quizBuildPortfolioHtml({ data, responses, includeAnswerKey: true });
+    expect(html).toContain('0.5/1 (50%)');
+    expect(html).toContain('Partial Credit');
+    const held = QuizView.helpers.quizBuildPortfolioHtml({ data: { ...data, answerKeysWithheld: true }, responses, includeAnswerKey: true, allowStudentFeedback: true });
+    expect(held).not.toContain('Auto-Scored:');
+    expect(held).not.toContain('Answer Guide:');
+    expect(held).not.toContain('Blue');
+  });
+
   it('preserves and scores canonical _quizResponseSnapshot rows across MCQ, fill-blank, numeric, answer-evidence, sequence-sense, relation-mismatch, and reflections', () => {
     const quizData = {
       title: 'Comprehensive Science Check',
@@ -193,6 +225,7 @@ describe('Wave 65 — Portfolio export non-MCQ preservation and _quizAuditRespon
         },
         {
           type: 'sequence-sense',
+          sequenceMode: 'arrange-explain',
           question: 'Order the water cycle steps.',
           items: ['Evaporation', 'Condensation', 'Precipitation'],
           presentedOrder: [1, 0, 2],

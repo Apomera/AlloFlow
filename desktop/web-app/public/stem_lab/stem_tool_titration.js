@@ -2530,8 +2530,8 @@ function buildTitrationExperimentScene(THREE, S, m) {
   var expPhysical = !m.contrast && typeof THREE.MeshPhysicalMaterial === 'function';
   var expStandard = !m.contrast && typeof THREE.MeshStandardMaterial === 'function';
   function material(color, extra) { return new THREE.MeshPhongMaterial(Object.assign({ color: color, shininess: 65 }, extra || {})); }
-  var steel = expStandard ? new THREE.MeshStandardMaterial({ color: 0x8299b0, metalness: 0.74, roughness: 0.24 }) : material(0x71869b);
-  var dark = expStandard ? new THREE.MeshStandardMaterial({ color: 0x17293e, metalness: 0.20, roughness: 0.56 }) : material(0x17293e);
+  var steel = expStandard ? new THREE.MeshStandardMaterial({ color: 0xb2c9d8, metalness: 0.32, roughness: 0.31 }) : material(0xc6deed);
+  var dark = expStandard ? new THREE.MeshStandardMaterial({ color: 0x1d384d, metalness: 0.16, roughness: 0.50 }) : material(0x17293e);
   var white = material(0xeef4f9, { shininess: 90 });
   var glass = titrationApplyBorosilicateShader(THREE, expPhysical ? new THREE.MeshPhysicalMaterial({
     color: 0xb8e6ff, transparent: true, opacity: 0.18,
@@ -2558,7 +2558,7 @@ function buildTitrationExperimentScene(THREE, S, m) {
   }
   var cyc = new THREE.CylinderGeometry(30, 30, 46, 40, 12, true);
   var cycPos = cyc.attributes.position, tint = new Float32Array(cycPos.count * 3);
-  var lowC = new THREE.Color(0x16344d), highC = new THREE.Color(0x04101c), mixC = new THREE.Color();
+  var lowC = new THREE.Color(0x234761), highC = new THREE.Color(0x081928), mixC = new THREE.Color();
   for (var vi = 0; vi < cycPos.count; vi++) {
     // Cylinder positions are local and the mesh sits at the origin, so this is world
     // height: the pool of light starts at bench level and is gone by the top of the stand.
@@ -2571,34 +2571,81 @@ function buildTitrationExperimentScene(THREE, S, m) {
     new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false }),
     0, 0, 0);
   stage('stage-floor', new THREE.CircleGeometry(30, 40),
-    new THREE.MeshBasicMaterial({ color: 0x0e2537, depthWrite: false }), 0, -0.95, 0)
+    new THREE.MeshBasicMaterial({ color: 0x19374a, depthWrite: false }), 0, -.386, 0)
     .rotation.x = -Math.PI / 2;
-  box('workbench',5.2,0.16,2.9,dark,0,-0.09,0);
-  // Contact shadows. Nothing here casts one, so the flask floated over the tile and
-  // the tile over the bench - the strongest 'it is not really there' cue in the whole
-  // render, and cheaper to answer with three unlit discs than with a shadow map.
+  // The tabletop and stand are one portable optical bench. A rounded
+  // perimeter gives the key light a visible edge at shallow camera angles.
+  function plinth(name,w,h,d,r,mat,x,y,z) {
+    var shape=new THREE.Shape(),a=w/2-.014,b=d/2-.014;
+    shape.moveTo(-a+r,-b);shape.lineTo(a-r,-b);shape.quadraticCurveTo(a,-b,a,-b+r);
+    shape.lineTo(a,b-r);shape.quadraticCurveTo(a,b,a-r,b);
+    shape.lineTo(-a+r,b);shape.quadraticCurveTo(-a,b,-a,b-r);
+    shape.lineTo(-a,-b+r);shape.quadraticCurveTo(-a,-b,-a+r,-b);
+    var slab=mesh(name,new THREE.ExtrudeGeometry(shape,{depth:h-.028,bevelThickness:.014,
+      bevelSize:.014,bevelSegments:2,curveSegments:4}),mat,x,y-h/2+.014,z);
+    slab.rotation.x=-Math.PI/2;return slab;
+  }
+  var enamel=material(m.contrast ? 0x334155 : 0x155675,{shininess:52,specular:0x638499});
+  var alloy=material(m.contrast ? 0xe2e8f0 : 0x91aebf,{shininess:70,specular:0xf0faff});
+  var knob=material(m.contrast ? 0xffd34e : 0xe78b32,{shininess:45,specular:0xd9975c});
+  plinth('workbench',5.2,.22,2.9,.16,dark,0,-.12,0);
+  plinth('bench-lower-rail',5.08,.064,2.78,.13,enamel,0,-.247,0);
+  [-2.17,2.17].forEach(function(x){[-1.08,1.08].forEach(function(z){
+    tube('bench-foot',.152,.135,.115,dark,x,-.325,z);
+    tube('bench-foot-ring',.156,.156,.04,alloy,x,-.295,z);
+  });});
   function contact(name, radius, y, opacity, x, z) {
     var disc = stage(name, new THREE.CircleGeometry(radius, 32),
       new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: opacity, depthWrite: false }),
       x, y, z);
-    disc.rotation.x = -Math.PI / 2; disc.scale.z = 0.96; return disc;
+    disc.rotation.x = -Math.PI / 2; disc.scale.y = 0.96; return disc;
   }
-  box('bench-front-edge',5.2,0.035,0.035,steel,0,0,1.43);
-  box('stand-base',1.35,0.14,1.25,dark,-1.23,0.06,-0.18);
-  contact('stage-shadow-stand',0.86,-0.004,0.34,-1.23,-0.18);
-  tube('support-rod',0.055,0.055,6.45,steel,-1.4,3.35,-0.3);
-  [4.3,5.8].forEach(function(y) {
-    box('burette-clamp',1.82,0.085,0.12,steel,-0.49,y,-0.12);
-    tube('clamp-collar',0.11,0.11,0.23,dark,-1.4,y,-0.3);
-    ring('burette-collar',0.20,steel,fx,y,0);
-    ring('burette-grip',0.171,material(0x23465c,{shininess:10}),fx,y,0);
-    var screw=tube('clamp-screw',0.09,0.09,0.11,dark,-1.4,y,-0.10);screw.rotation.x=Math.PI/2;
-    box('clamp-screw-slot',0.095,0.018,0.014,steel,-1.4,y,-0.035);
+  // Fade the shadow through vertex colour on a single annulus. No canvas
+  // texture or extra shadow render pass is needed for the fixed stand.
+  var shade=new THREE.RingGeometry(.01,3.75,48,14);
+  var sp=shade.attributes.position,sc=new Float32Array(sp.count*3);
+  var floorTint=new THREE.Color(0x19374a);
+  for(var si=0;si<sp.count;si++){
+    var f=Math.min(1,Math.max(0,(Math.hypot(sp.getX(si),sp.getY(si))-2.04)/1.71));
+    var k=.26+.74*f*f*(3-2*f);
+    sc[si*3]=floorTint.r*k;sc[si*3+1]=floorTint.g*k;sc[si*3+2]=floorTint.b*k;
+  }
+  shade.setAttribute('color',new THREE.BufferAttribute(sc,3));
+  var footShade=stage('stage-shadow-bench',shade,new THREE.MeshBasicMaterial({vertexColors:true,depthWrite:false}),0,-.384,0);
+  footShade.rotation.x=-Math.PI/2;footShade.scale.y=.61;footShade.renderOrder=0;
+  box('bench-front-edge',4.82,.028,.018,alloy,0,-.061,1.452);
+  box('bench-accent',4.82,.022,.017,enamel,0,-.108,1.452);
+  plinth('stand-base',1.30,.14,1.25,.125,enamel,-1.3,.060,-.18);
+  contact('stage-shadow-stand',.86,-.004,.34,-1.29,-.18);
+  tube('support-socket',.205,.24,.155,enamel,-1.4,.206,-.30);
+  tube('support-nut',.135,.173,.085,alloy,-1.4,.324,-.30);
+  tube('support-rod',.057,.057,6.24,steel,-1.4,3.465,-.3);
+  tube('support-cap',.056,.08,.076,alloy,-1.4,6.601,-.30);
+  // Boss heads, clamp arms and jaws. Grips are split around the front of
+  // the burette to leave the graduations readable all the way down the tube.
+  [4.116,5.898].forEach(function(y){
+    var arm=box('burette-clamp',1.72,.092,.105,alloy,-.55,y,-.224);
+    arm.rotation.y=-.09;
+    box('clamp-yoke',.25,.123,.165,enamel,-1.395,y,-.217);
+    tube('clamp-collar',.134,.134,.255,enamel,-1.4,y,-.3);
+    [-1,1].forEach(function(side){
+      tube('clamp-band',.129,.129,.032,alloy,-1.4,y+side*.132,-.3);
+    });
+    function jaw(name,r,thickness,mat){
+      var obj=mesh(name,new THREE.TorusGeometry(r,thickness,8,36,Math.PI*1.45),mat,fx,y,0);
+      obj.rotation.x=Math.PI/2;obj.rotation.z=Math.PI*.775;return obj;
+    }
+    jaw('burette-collar',.218,.033,alloy);
+    jaw('burette-grip',.178,.029,enamel);
+    box('burette-clamp-joint',.22,.113,.11,enamel,fx-.228,y,-.128);
+    var screw=tube('clamp-screw',.065,.065,.19,steel,-1.4,y,-.054);screw.rotation.x=Math.PI/2;
+    var dial=tube('clamp-knob',.103,.115,.086,knob,-1.4,y,.059);dial.rotation.x=Math.PI/2;
+    box('clamp-screw-slot',.132,.027,.023,dark,-1.4,y,.103).rotation.z=.48;
   });
   // Thicker and reseated: it spanned 0.038-0.103 between a bench top at -0.010 and a
   // flask whose glass starts at 0.165, so it floated at both ends. Now its underside
   // meets the bench and its face meets the foot of the flask.
-  box('white-endpoint-tile',2.22,0.175,2.12,white,fx,0.0775,0.08);
+  plinth('white-endpoint-tile',2.22,0.175,2.12,.115,white,fx,0.0775,0.08);
   if (!m.contrast) {
     var tileBacklight = stage('stage-tile-backlight', new THREE.RingGeometry(1.12, 1.48, 48),
       new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
@@ -2607,10 +2654,34 @@ function buildTitrationExperimentScene(THREE, S, m) {
   }
   contact('stage-shadow-tile',1.42,-0.004,0.30,fx,0.08);
   contact('stage-shadow-flask',1.02,0.168,0.40,fx,0);
-  tube('flask-body',0.27,0.94,1.7,glass,fx,1.015,0,true);
-  tube('flask-neck',0.27,0.27,0.47,glass,fx,2.1,0,true);
-  ring('flask-rim',0.27,white,fx,2.335,0);
-  ring('flask-inner-lip',0.244,material(0xbce7ff,{transparent:true,opacity:0.5,depthWrite:false}),fx,2.32,0);
+  // Revolve the rim, shoulder and foot. The outside profile clears the
+  // volume-calibrated inner frustum at every fill level (including full).
+  var shoulder=[[.902,.165],[.927,.172],[.94,.196],[.939,.226],[.923,.274],
+    [.365,1.675],[.316,1.795],[.298,1.836],[.286,1.865]];
+  var neck=[[.286,1.865],[.274,1.908],[.269,1.965],[.269,2.248],
+    [.272,2.275],[.288,2.294],[.302,2.312],[.302,2.329],[.29,2.342],[.257,2.342],[.243,2.324],[.244,2.292]];
+  function vesselWall(name,points,mat,offset) {
+    var profilePoints=points.map(function(p){return new THREE.Vector2(p[0]+offset,p[1]);});
+    return mesh(name,new THREE.LatheGeometry(profilePoints,64),mat,fx,0,0);
+  }
+  vesselWall('flask-body',shoulder,glass,0);
+  vesselWall('flask-neck',neck,glass,0);
+  var lip=material(0xe5fbff,{transparent:true,opacity:m.contrast ? .94 : .65,shininess:110,depthWrite:false});
+  ring('flask-rim',.285,lip,fx,2.329,0);
+  ring('flask-inner-lip',.248,material(0x8cccef,{transparent:true,opacity:.58,depthWrite:false}),fx,2.32,0);
+  // Curved softbox highlights follow the surface rather than crossing the
+  // liquid like a calibration mark. The close-up stays legible when orbiting.
+  function softbox(angle,width,points,opacity) {
+    var path=points.map(function(p){return new THREE.Vector2(p[0]+.007,p[1]);});
+    var highlight=mesh('flask-reflection',new THREE.LatheGeometry(path,4,angle,width),
+      new THREE.MeshBasicMaterial({color:0xe1f8ff,transparent:true,opacity:opacity,depthWrite:false}),fx,0,0);
+    highlight.renderOrder=3;
+  }
+  if(!m.contrast){
+    softbox(-.61,.079,shoulder.slice(3).concat(neck.slice(1,4)),.22);
+    softbox(-.47,.027,shoulder.slice(4),.31);
+    softbox(1.29,.14,shoulder.slice(4).concat(neck.slice(1,4)),.12);
+  }
   // Was steel: a bright ring at the foot of the flask read as a second liquid
   // surface, so the flask appeared to stand in a pool of spilled indicator.
   ring('flask-base',0.94,dark,fx,0.165,0);
@@ -2673,8 +2744,8 @@ function buildTitrationExperimentScene(THREE, S, m) {
   });
   // Borosilicate Fresnel rim shell on the Erlenmeyer wall & neck in front of the liquid.
   var sheen = titrationMakeFresnelRimMat(THREE, { contrast: m.contrast, color: 0xbfe9ff, edge: 0x5eead4, opacity: 0.56 });
-  mesh('flask-glow',new THREE.CylinderGeometry(0.278,0.968,1.751,40,1,true),sheen,fx,1.015,0);
-  mesh('flask-glow-neck',new THREE.CylinderGeometry(0.278,0.278,0.484,32,1,true),sheen,fx,2.1,0);
+  vesselWall('flask-glow',shoulder,sheen,.005);
+  vesselWall('flask-glow-neck',neck,sheen,.005);
   // Seated on the flask floor and no longer pure white: at full brightness inside a
   // pale solution it read as a scratch on the glass rather than a stir bar.
   var stir=box('stir-bar',0.49,0.075,0.105,material(0xb7c6d6,{shininess:18}),fx,0.212,0);
@@ -2698,19 +2769,24 @@ function buildTitrationExperimentScene(THREE, S, m) {
     var burMeniscusGlow = ring('burette-meniscus-glow', 0.125, burMenMat, fx, bottom + liquidHeight, 0);
     burMeniscusGlow.visible = liquidHeight > 0;
   }
-  for(var mark=0;mark<=50;mark++) box('graduation-'+mark,mark%10===0?0.20:0.10,0.012,0.014,white,fx-0.04,top-mark/50*length,0.158);
+  for(var mark=0;mark<=50;mark++){
+    box('graduation-'+mark,mark%10===0 ? .214:mark%5===0 ? .163:.092,mark%5===0 ? .015:.010,.012,white,fx-.039,top-mark/50*length,.158);
+  }
   var scaleInk=new THREE.LineBasicMaterial({color:0xe2f4ff});
   for(var number=0;number<=50;number+=10){
-    var label=new THREE.LineSegments(titrationScaleNumber(THREE,number,0.14),scaleInk);label.name='burette-number-'+number;label.position.set(fx+0.22,top-number/50*length,0.18);S.model.add(label);
+    var label=new THREE.LineSegments(titrationScaleNumber(THREE,number,.168),scaleInk);label.name='burette-number-'+number;label.position.set(fx+.233,top-number/50*length,.128);S.model.add(label);
   }
   var guideGeometry=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(fx-0.43,bottom+liquidHeight,0.20),new THREE.Vector3(fx+0.47,bottom+liquidHeight,0.20)]);
   var guide=new THREE.Line(guideGeometry,new THREE.LineDashedMaterial({color:0xfbbf24,dashSize:0.05,gapSize:0.035}));guide.name='burette-reading-guide';guide.computeLineDistances();guide.visible=m.focus==='burette';S.model.add(guide);
-  var valve=tube('stopcock-body',0.16,0.16,0.16,white,fx,3.00,0);valve.rotation.x=Math.PI/2;
-  var handle=box('stopcock-handle',0.62,0.075,0.09,material(0x22c8dc),fx,3.00,0.14);handle.rotation.z=m.animating?0:Math.PI/2;
+  var valve=tube('stopcock-body',0.143,0.143,0.256,white,fx,3.00,0);valve.rotation.x=Math.PI/2;
+  var hub=tube('stopcock-hub',.105,.105,.044,alloy,fx,3,.142);hub.rotation.x=Math.PI/2;
+  var handle=box('stopcock-handle',0.55,0.09,0.079,material(0x13acca),fx,3.00,.192);handle.rotation.z=m.animating?0:Math.PI/2;
+  var spindle=tube('stopcock-spindle',.047,.047,.027,dark,fx,3,.234);spindle.rotation.x=Math.PI/2;
   // Ended 0.26 short of the flask mouth, so every drop fell through open air past
   // the OUTSIDE of the neck. Delivering with the tip inside the neck is the
   // technique this lab teaches; the burette close-up frame below widened to match.
   tube('burette-tip',0.075,0.026,0.72,glass,fx,2.61,0);
+  tube('burette-tip-bore',.037,.013,.695,material(0xb5e5fc,{transparent:true,opacity:.48,depthWrite:false}),fx,2.611,0);
   var drop=mesh('titrant-drop',new THREE.SphereGeometry(0.052,16,12),titrant,fx,2.20,0);drop.scale.y=1.35;drop.visible=!!m.animating;
   // The transient bloom of colour where a drop lands, dying away as the swirl mixes
   // it back in, is the moment this whole lab is about, and nothing modelled it: the
@@ -2769,7 +2845,16 @@ function buildTitrationExperimentScene(THREE, S, m) {
       }
     }
   };
-  S.target=new THREE.Vector3(0,3.15,0);S.half=new THREE.Vector3(2.8,3.55,1.55);
+  S.target=new THREE.Vector3(0,2.79,0);S.half=new THREE.Vector3(2.8,3.94,1.55);
+  // Bespoke outline keeps the top of the stand and the front feet in frame
+  // without reserving the whole width of the worktop at the burette rim.
+  if(m.focus!=='flask'&&m.focus!=='burette'){
+    S.fitPts=[new THREE.Vector3(-1.4,6.72,-.3),new THREE.Vector3(fx+.52,6.4,.18)];
+    [-1,1].forEach(function(x){[-1,1].forEach(function(z){
+      S.fitPts.push(new THREE.Vector3(x*2.62,-.29,z*1.48),new THREE.Vector3(x*2.62,.05,z*1.48),
+        new THREE.Vector3(x*2.34,-.42,z*1.23),new THREE.Vector3(x*1.58,6.1,z*.37));
+    });});
+  }
   // Close-ups frame the selected apparatus, not an arbitrary zoom of the whole bench.
   // Hidden meshes remain owned by the shared viewer and are disposed with the scene.
   var focus=m.focus==='flask'||m.focus==='burette'?m.focus:'apparatus';
@@ -3178,6 +3263,10 @@ function TitrationInvestigation(props) {
           !room&&step<3&&h('p',{className:'titr-invest-warning'},t('stem.titration.invest_full','The notebook is full. Remove unneeded readings to make room. Removing investigation evidence updates your progress; Undo removal restores it.'))),
         renderEvidence()));
   }
+  if(!study)return h('details',{ref:root,className:'titr-investigation titr-invest-launch','data-titration-investigation':true,'data-investigation-step':'closed'},
+    h('summary',null,h('span',{className:'titr-invest-kicker'},t('stem.titration.invest_kicker','GUIDED INVESTIGATION')),
+      h('strong',{id:id+'-title'},t('stem.titration.invest_title','Find and explain the endpoint'))),
+    h('style',null,css),content());
   return h('section',{ref:root,className:'titr-investigation','data-titration-investigation':true,'data-investigation-step':active?step:'closed','aria-labelledby':id+'-title'},h('style',null,css),
     h('div',{className:'titr-invest-header'},h('div',null,h('span',{className:'titr-invest-kicker'},t('stem.titration.invest_kicker','GUIDED INVESTIGATION')),h('h4',{id:id+'-title'},t('stem.titration.invest_title','Find and explain the endpoint'))),
       active&&button(t('stem.titration.invest_exit','Return to free exploration'),function(){setReportOpen(false);change({active:false},true);})),content(),
@@ -3792,7 +3881,26 @@ function TitrationBenchViews(props) {
     )
   );}
   var cards=[['apparatus',t('stem.titration.bench_full_apparatus','Full apparatus'),t('stem.titration.nav_apparatus_hint','Follow additions and the live curve.')],['flask',t('stem.titration.bench_flask_closeup','Flask close-up'),t('stem.titration.nav_flask_hint','Inspect the solution and compare colors.')],['burette',t('stem.titration.bench_burette_closeup','Burette close-up'),t('stem.titration.nav_burette_hint','Read the scale and track delivered volume.')]];
-  return h('div',{className:'titr-bench-views',role:'group','aria-label':t('stem.titration.bench_inspect','Inspect the apparatus')},cards.map(function(card){var active=props.focus===card[0],hint=props.id+'-'+card[0];return h('button',{key:card[0],type:'button',className:'titr-bench-view','data-bench-view':card[0],'aria-label':card[1],'aria-describedby':hint,'aria-pressed':active,onClick:function(){props.onInspect(card[0]);}},picture(card[0]),h('span',{className:'titr-bench-view-copy'},h('strong',null,card[1]),h('span',{id:hint},card[2])),h('span',{className:'titr-bench-view-check','aria-hidden':true},active?'✓':''));}));
+  // Narrow benches have room for one hint below the three views. Keep all
+  // descriptions attached to their buttons and preview one without rotating.
+  var preview=props.React.useState(null);
+  function clearPreview(){preview[1](null);}
+  return h('div',{className:'titr-bench-views',role:'group','aria-label':t('stem.titration.bench_inspect','Inspect the apparatus')},
+    cards.map(function(card){
+      var active=props.focus===card[0],hint=props.id+'-'+card[0];
+      function showHint(){preview[1](card[0]);}
+      return h('button',{key:card[0],type:'button',className:'titr-bench-view','data-bench-view':card[0],
+        'aria-label':card[1],'aria-describedby':hint,'aria-pressed':active,
+        onFocus:showHint,onBlur:clearPreview,onMouseEnter:showHint,onMouseLeave:clearPreview,
+        onClick:function(){clearPreview();props.onInspect(card[0]);}},
+        picture(card[0]),
+        h('span',{className:'titr-bench-view-copy'},h('strong',null,card[1]),h('span',{id:hint},card[2])),
+        h('span',{className:'titr-bench-view-check','aria-hidden':true},active?'✓':''));
+    }),
+    h('div',{className:'titr-view-hints','aria-hidden':true},cards.map(function(card){
+      return h('span',{key:card[0],style:{visibility:(preview[0]||props.focus)===card[0]?'visible':'hidden'}},card[2]);
+    }))
+  );
 }
 
 // Equipment technique illustrations are independent of the live experiment state.
@@ -4927,16 +5035,17 @@ function TitrationExperimentBench(props) {
   var monitorState=React.useState(function(){return !(window.matchMedia && window.matchMedia('(max-width:760px)').matches);}), monitorOpen=monitorState[0], setMonitorOpen=monitorState[1];
   var focusState=React.useState('apparatus'), focus=focusState[0], setFocus=focusState[1];
   var orbitState=React.useState({rotY:24,rotX:8,zoom:1}), orbit=orbitState[0], setOrbit=orbitState[1];
+  var benchAttempt=React.useState(0);
   React.useEffect(function(){
     if(props.view==='diagram')return;
     if(!window.StemLab || !window.StemLab.makeOrbitViewer){setStatus('failed');return;}
     var api=window.StemLab.makeOrbitViewer({
-      attr:'data-titration-experiment-gl',clearColor:0x071422,fov:38,fitSlack:1.04,
+      attr:'data-titration-experiment-gl',clearColor:0x071422,fov:32,fitSlack:1.065,
       build:buildTitrationExperimentScene,
       lights:function(THREE,scene){
-        scene.add(new THREE.HemisphereLight(0xe9f6ff,0x1d2d44,0.80));
-        var key=new THREE.DirectionalLight(0xfffbeb,0.92);key.position.set(4,8,6);scene.add(key);
-        var rim=new THREE.DirectionalLight(0x67e8f9,0.78);rim.position.set(-4,4,-3);scene.add(rim);
+        scene.add(new THREE.HemisphereLight(0xe9f6ff,0x37526b,0.91));
+        var key=new THREE.DirectionalLight(0xfff2dc,1.05);key.position.set(4,8,6);scene.add(key);
+        var rim=new THREE.DirectionalLight(0x96e3ff,0.88);rim.position.set(-4,4,-3);scene.add(rim);
         if(typeof THREE.PointLight==='function'){
           var benchBacklight=new THREE.PointLight(0xbae6fd,0.55,10,2);
           benchBacklight.position.set(0.42,1.6,-2.2);
@@ -4948,14 +5057,15 @@ function TitrationExperimentBench(props) {
     viewer.current=api;api.onStatusChange(setStatus);api.attach(host.current);
     host.current.__titrationViewer=api;
     return function(){api.onStatusChange(null);api.dispose();viewer.current=null;};
-  },[props.view]);
+  },[props.view,benchAttempt[0]]);
   var diagram=props.view==='diagram'||status==='failed';
+  var retryBench=props.view!=='diagram'&&status==='failed';
   React.useEffect(function(){props.onReady(diagram||status==='ready');},[diagram,status,props.onReady]);
   React.useEffect(function(){
     if(!viewer.current)return;
     var model=Object.assign({},props.model,{focus:focus,animating:previewMs===null && props.model.animating && !systemReduced,previewMs:previewMs});
     viewer.current.push(Object.assign({},model,orbit,{static:!model.animating,sig:JSON.stringify(model)}));
-  },[props.model,orbit,status,props.view,systemReduced,focus,previewMs]);
+  },[props.model,orbit,status,props.view,systemReduced,focus,previewMs,benchAttempt[0]]);
   function rotate(y,x){setOrbit(function(o){return {rotY:o.rotY+y,rotX:Math.max(-20,Math.min(65,o.rotX+x)),zoom:o.zoom};});}
   function zoom(delta){setOrbit(function(o){return Object.assign({},o,{zoom:Math.max(0.6,Math.min(1.8,o.zoom+delta))});});}
   function reset(){setOrbit({rotY:24,rotX:8,zoom:1});}
@@ -4966,50 +5076,75 @@ function TitrationExperimentBench(props) {
   css+='.titr-color-samples button{min-height:44px;width:100%;padding:5px 2px;border:1px solid #8193a7;border-radius:9px;background:#132d42;color:#e2edf8;cursor:pointer}.titr-color-samples button[aria-pressed=true]{border-color:#fbbf24;box-shadow:inset 0 0 0 1px #fbbf24}.titr-color-samples button p{margin:0}.titr-color-samples button:focus-visible{outline:3px solid #facc15;outline-offset:2px}.titr-color-explorer{padding:16px;border-top:1px solid #8193a7;border-bottom:1px solid #8193a7;background:#102a3d}.titr-explorer-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.titr-color-explorer h4{font-size:16px;font-weight:800;color:#fde68a;margin:0 0 5px}.titr-explorer-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}.titr-color-explorer label{display:block;font-size:13px;font-weight:700;color:#e2edf8;margin:16px 0 6px}.titr-color-explorer input[type=range]{display:block;appearance:none;width:100%;min-height:44px;background:transparent;cursor:pointer}.titr-color-explorer input[type=range]::-webkit-slider-runnable-track{height:14px;background:var(--titr-reference-gradient),#fff;border:1px solid #b6cddd;border-radius:20px}.titr-color-explorer input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-6px;background:#fbbf24;border:3px solid #071422;border-radius:50%;box-shadow:0 0 0 1px #fbbf24}.titr-color-explorer input[type=range]::-moz-range-track{height:14px;background:var(--titr-reference-gradient),#fff;border:1px solid #b6cddd;border-radius:20px}.titr-color-explorer input[type=range]::-moz-range-thumb{width:20px;height:20px;background:#fbbf24;border:3px solid #071422;border-radius:50%}.titr-color-explorer input:focus-visible{outline:3px solid #facc15;outline-offset:2px}.titr-reference-scale{display:flex;justify-content:space-between;gap:8px;color:#cbd5e1;font-size:12px;margin-bottom:12px}.titr-reference-caption{margin-top:12px!important}.titr-reference-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.titr-reference-well{margin:0;padding:12px 8px 0;text-align:center;border:1px solid #668397;border-radius:14px;background:#0b1d2d;min-width:0}.titr-reference-well.is-reference{border-color:#fbbf24}.titr-reference-well strong{display:block;font-size:13px;color:#a5f3fc}.titr-reference-well.is-reference strong{color:#fde68a}.titr-reference-well figcaption span{display:block;font-size:18px;font-weight:800;color:#ecfeff;margin-top:6px}.titr-reference-well svg{display:block;width:100%;max-width:170px;margin:0 auto}.titr-color-guide{gap:8px}@media(max-width:760px){.titr-explorer-layout{grid-template-columns:minmax(0,1fr);gap:16px}.titr-color-explorer{padding:14px}.titr-reference-pair{gap:8px}.titr-reference-well figcaption span{font-size:16px}}';
   css+=".titr-volume-measure{padding:16px;border-top:1px solid #8193a7;border-bottom:1px solid #8193a7;background:#102a3d}.titr-measure-header{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap;margin-bottom:16px}.titr-measure-header h4{font-size:16px;font-weight:800;color:#fde68a;margin:0 0 6px}.titr-measure-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}.titr-measure-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.titr-measure-scale{margin:0;padding:12px 4px 0;border:1px solid #668397;border-radius:14px;background:#0b1d2d;min-width:0}.titr-measure-scale.is-current{border-color:#fbbf24}.titr-measure-scale figcaption{padding:0 8px;text-align:center}.titr-measure-scale strong{display:block;font-size:13px;color:#a5f3fc}.titr-measure-scale.is-current strong{color:#fde68a}.titr-measure-scale figcaption span{display:block;font-size:20px;font-weight:800;color:#ecfeff;margin-top:6px}.titr-measure-scale svg{display:block;width:100%;max-width:200px;margin:0 auto}.titr-measure-caption{margin-top:12px!important}.titr-measure-detail{min-width:0;display:flex;flex-direction:column;gap:16px}.titr-measure-result{padding:14px;border-left:3px solid #fbbf24;border-radius:9px;background:#071422}.titr-measure-result strong{font-size:13px;color:#fde68a}.titr-measure-result p[data-measure-total]{font-size:30px;font-weight:800;color:#ecfeff;margin-top:4px;line-height:1.3}.titr-measure-calculation{padding:12px;border:1px solid #668397;border-radius:10px;background:#0b1d2d}.titr-measure-calculation strong,.titr-measure-add>strong{font-size:13px;color:#a5f3fc}.titr-measure-calculation ol{padding-left:20px;margin:8px 0;color:#e2edf8;font-size:13px;line-height:1.8}.titr-measure-calculation p{margin-top:8px}.titr-measure-add .titr-immersive-switches{margin-top:8px}@media(max-width:760px){.titr-measure-layout{grid-template-columns:minmax(0,1fr);gap:16px}.titr-volume-measure{padding:14px}.titr-measure-pair{gap:8px}.titr-measure-scale figcaption span{font-size:18px}}";
   css+=".titr-bench-navigation{padding:14px;border-top:1px solid #52657a;background:#102538}.titr-bench-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.titr-bench-view{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:12px 24px 12px 8px;border:1px solid #8193a7;border-radius:13px;background:#0b1d2d;color:#e2edf8;text-align:left;cursor:pointer}.titr-bench-view svg{display:block;width:82px;flex:0 0 82px}.titr-bench-view-copy{min-width:0}.titr-bench-view-copy strong{display:block;font-size:14px;line-height:1.35;color:#ecfeff}.titr-bench-view-copy>span{display:block;font-size:12px;line-height:1.5;color:#cbd5e1;margin-top:5px}.titr-bench-view[aria-pressed=true]{background:#12384b;border-color:#67e8f9;box-shadow:inset 0 0 0 1px #67e8f9}.titr-bench-view-check{position:absolute;top:8px;right:8px;font-size:15px;font-weight:800;color:#a5f3fc}.titr-bench-view:focus-visible{outline:3px solid #facc15;outline-offset:2px}.titr-bench-view:hover{border-color:#c5e8fa}.titr-bench-aids{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid #52657a}.titr-bench-aids strong{font-size:13px;color:#fde68a}.titr-bench-aids p{margin-top:4px}.titr-bench-monitor{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.titr-bench-aids button[aria-expanded=true]{background:#fbbf24;color:#172638;border-color:#fbbf24}@media(max-width:1050px) and (min-width:601px){.titr-bench-view{flex-direction:column;align-items:start}.titr-bench-view svg{width:74px;flex-basis:auto}}@media(max-width:600px){.titr-bench-views{grid-template-columns:minmax(0,1fr);gap:8px}.titr-bench-view{padding:8px 25px 8px 8px;gap:12px}.titr-bench-view svg{width:65px;flex-basis:65px}.titr-bench-aids>.titr-immersive-switches{width:100%}.titr-bench-aids button{flex:1 1 120px}.titr-bench-view-copy>span{margin-top:3px}}@media(forced-colors:active){.titr-bench-view[aria-pressed=true],.titr-bench-aids button[aria-expanded=true]{outline:2px solid Highlight}.titr-bench-view svg{forced-color-adjust:none}}";
+  // Keep one keyed control panel and one stable canvas. Guided runs put the
+  // active task first. During free exploration the instrument leads, followed
+  // by the setup and volume controls in the same reading order at any width.
+  var guiding = props.investigation && props.investigation.active === true;
+  var controls = h('div',{key:'controls',className:'titr-bench-side'},
+      props.controls,
+      h(TitrationInvestigation,{React:React,t:t,study:props.investigation,records:props.notebook,current:props.currentReading,preset:props.currentReading.preset,indicator:props.indicatorId,equivalence:props.curve.equivalence,onStudy:props.onInvestigation,onStart:props.onInvestigationStart,onRestore:props.onInvestigationRestore,onRevisit:props.onRevisit,onRecords:props.onNotebook,onAdd:props.onAdd,canAdd:props.canAdd,onInspect:inspectForGuide,onNotebook:function(readingId){if(Number.isSafeInteger(readingId)&&readingId>0)setNotebookRequest({id:readingId});else visitBench('.titr-notebook button:not(:disabled)');}})
+    );
+  function changeSetup(){
+    var details=benchRoot.current && benchRoot.current.querySelector('[data-titration-setup]');
+    if(details){details.open=true;visitBench('[data-titration-setup] summary');}
+  }
   return h('section',{ref:benchRoot,className:'titr-immersive','data-titration-immersive':true,'aria-label':t('stem.titration.immersive_title','Interactive titration bench')},
     h('style',null,css),
     h('div',{className:'titr-immersive-header'},h('div',null,
       h('h3',null,t('stem.titration.immersive_title','Interactive titration bench')),
-      h('p',null,props.setup)
+      h('button',{type:'button',className:'titr-setup-jump',onClick:changeSetup},
+        h('strong',null,t('stem.titration.change_setup','Change setup')),
+        h('span',{className:'titr-setup-name'},' \u00b7 ',props.setup))
     ),h('div',{className:'titr-immersive-switches',role:'group','aria-label':t('stem.titration.apparatus_view','Apparatus view')},
-      btn(t('stem.titration.bench_3d','3D bench'),function(){props.onView('3d');},props.view!=='diagram'),
-      btn(t('stem.titration.bench_diagram','2D diagram'),function(){props.onView('diagram');},props.view==='diagram')
+      btn(retryBench?t('stem.common.study_retry','Retry 3D'):t('stem.titration.bench_3d','3D bench'),function(){
+        if(retryBench)benchAttempt[1](function(n){return n+1;});
+        else props.onView('3d');
+      },!diagram),
+      btn(t('stem.titration.bench_diagram','2D diagram'),function(){props.onView('diagram');},diagram),
+      (diagram||status==='ready')&&btn(t('stem.titration.jump_bench','View apparatus'),function(){visitBench('.titr-immersive-stage:not([style*="display: none"]),[data-titration-apparatus-diagram]');})
     )),
-    h(TitrationInvestigation,{React:React,t:t,study:props.investigation,records:props.notebook,current:props.currentReading,preset:props.currentReading.preset,indicator:props.indicatorId,equivalence:props.curve.equivalence,onStudy:props.onInvestigation,onStart:props.onInvestigationStart,onRestore:props.onInvestigationRestore,onRevisit:props.onRevisit,onRecords:props.onNotebook,onAdd:props.onAdd,canAdd:props.canAdd,onInspect:inspectForGuide,onNotebook:function(readingId){if(Number.isSafeInteger(readingId)&&readingId>0)setNotebookRequest({id:readingId});else visitBench('.titr-notebook button:not(:disabled)');}}),
-    (diagram||status==='ready') && h('div',{className:'titr-bench-navigation','data-titration-bench-navigation':true},
-      h(TitrationBenchViews,{React:React,t:t,id:inspectorId+'-views',focus:focus,onInspect:inspect}),
-      h('div',{className:'titr-bench-aids',role:'group','aria-label':t('stem.titration.nav_aids','Bench aids')},
-        h('div',null,h('strong',null,t('stem.titration.nav_aids','Bench aids')),h('p',null,t('stem.titration.nav_aids_hint','Each aid opens its matching close-up.'))),
-        h('div',{className:'titr-immersive-switches'},
-          h('button',{ref:colorToggle,type:'button',className:'titr-immersive-button','aria-expanded':colorPreview!==null,'aria-controls':colorPreview!==null?colorExplorerId:undefined,onClick:function(){if(colorPreview!==null)closeColors();else openColors(props.colorReference.redox?Math.min(props.colorReference.max,props.colorReference.equivalence+0.1):(props.colorReference.low+props.colorReference.high)/2);}},t('stem.titration.color_explore','Explore colors')),
-          h('button',{ref:measureToggle,type:'button',className:'titr-immersive-button','aria-expanded':measureOpen,'aria-controls':measureOpen?measureId:undefined,onClick:function(){if(measureOpen)closeMeasure();else {inspect('burette');setMonitorOpen(true);setMeasureOpen(true);}}},t('stem.titration.measure_toggle','Measure volume')),
-          !diagram&&h('button',{ref:additionToggle,type:'button',className:'titr-immersive-button','aria-expanded':previewMs!==null,'aria-controls':previewMs!==null?inspectorId+'-addition':undefined,onClick:function(){if(previewMs!==null)closeAddition();else {inspect('flask');setMonitorOpen(true);additionFocusPending.current=true;setPreviewMs(650);}}},t('stem.titration.inspector_toggle','Inspect addition'))
+    h('div',{className:'titr-bench-console'+(guiding?' is-investigating':'')},
+      guiding && controls,
+      h('div',{key:'apparatus',className:'titr-bench-viewport'},
+        (diagram||status==='ready') && h('div',{className:'titr-bench-navigation','data-titration-bench-navigation':true},
+          h(TitrationBenchViews,{React:React,t:t,id:inspectorId+'-views',focus:focus,onInspect:inspect})
+        ),
+        props.view!=='diagram' && status==='ready' && previewMs!==null && h('section',{id:inspectorId+'-addition',className:'titr-addition-inspector','data-titration-addition-inspector':true,'aria-labelledby':inspectorId+'-title',onKeyDown:function(e){if(_titrIgnoreKey(e))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeAddition();}}},
+          h('h4',{id:inspectorId+'-title'},t('stem.titration.inspector_title','Static addition inspector')),
+          h('p',{id:inspectorId+'-help'},t('stem.titration.inspector_help','Step through an illustrative mixing cue for the current setup. No titrant is added and recorded readings stay unchanged. The timeline is illustrative, not a measurement of reaction speed.')),
+          h('label',{htmlFor:inspectorId+'-time'},t('stem.titration.inspector_timeline','Visual timeline')+' · '+previewPhase),
+          h('input',{ref:additionSlider,id:inspectorId+'-time',type:'range',min:0,max:1800,step:50,value:previewMs,'aria-label':t('stem.titration.inspector_timeline','Visual timeline'),'aria-valuetext':previewPhase,'aria-describedby':inspectorId+'-help',onChange:function(e){setPreviewMs(Number(e.target.value));}}),
+          h('div',{className:'titr-immersive-switches'},[[0,t('stem.titration.inspector_release','Drop release')],[650,t('stem.titration.inspector_impact','Impact')],[1100,t('stem.titration.inspector_mix','Mixing')],[1800,t('stem.titration.inspector_settled','Settled')]].map(function(step){return btn(step[1],function(){setPreviewMs(step[0]);},previewMs===step[0],step[0]);}),btn(t('stem.titration.inspector_exit','Return to live view'),closeAddition))
+        ),
+        (diagram||status==='ready')&&focus==='burette'&&measureOpen&&h(TitrationVolumeMeasure,{React:React,t:t,id:measureId,model:props.model,start:measureStart,onMark:function(){setMeasureStart(props.model.delivered);},onClear:function(){setMeasureStart(null);},onClose:closeMeasure,onAdd:props.onAdd,canAdd:props.canAdd}),
+        (diagram||status==='ready')&&focus==='flask'&&colorPreview!==null&&h(TitrationColorExplorer,{React:React,t:t,id:colorExplorerId,reference:props.colorReference,value:colorPreview,onChange:setColorPreview,onClose:closeColors,sliderRef:colorSlider}),
+        props.view!=='diagram' && h('div',{className:'titr-immersive-workspace'+(monitorOpen && status==='ready'?' with-trace':''),style:status==='failed'?{display:'none'}:undefined},
+        h('div',{ref:host,className:'titr-immersive-stage',role:'img',tabIndex:0,'aria-label':(previewMs!==null?t('stem.titration.inspector_static','Static illustration')+'. '+previewPhase+'. ':'')+(focus==='flask'?t('stem.titration.bench_flask_closeup','Flask close-up'):focus==='burette'?t('stem.titration.bench_burette_closeup','Burette close-up'):t('stem.titration.bench_full_apparatus','Full apparatus'))+'. '+props.description,
+          'aria-keyshortcuts':'ArrowLeft ArrowRight ArrowUp ArrowDown + - 0',
+          style:status==='failed'?{display:'none'}:undefined,
+          onKeyDown:function(e){if(_titrIgnoreKey(e))return;var handled=true;if(e.key==='ArrowLeft')rotate(-10,0);else if(e.key==='ArrowRight')rotate(10,0);else if(e.key==='ArrowUp')rotate(0,8);else if(e.key==='ArrowDown')rotate(0,-8);else if(e.key==='+')zoom(0.1);else if(e.key==='-')zoom(-0.1);else if(e.key==='0')reset();else handled=false;if(handled)e.preventDefault();},
+          onPointerDown:function(e){if(e.pointerType==='touch'||e.button!==0)return;drag.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);},
+          onPointerMove:function(e){if(!drag.current)return;rotate((e.clientX-drag.current.x)*0.4,(e.clientY-drag.current.y)*0.25);drag.current={x:e.clientX,y:e.clientY};},
+          onPointerUp:function(){drag.current=null;},onPointerCancel:function(){drag.current=null;},onLostPointerCapture:function(){drag.current=null;}
+        },previewMs!==null && h('span',{className:'titr-preview-badge','aria-hidden':true},t('stem.titration.inspector_static','Static illustration')+' · '+previewPhase)),
+          monitorOpen && status==='ready' && (focus==='burette'?h(TitrationReadingLens,{React:React,t:t,model:props.model}):focus==='flask'?h(TitrationColorGuide,{React:React,t:t,reference:props.colorReference,preview:colorPreview,onPreview:openColors}):h(TitrationBenchTrace,{React:React,t:t,curve:props.curve}))
+        ),
+        diagram && h('div',{className:'titr-immersive-workspace'+(monitorOpen?' with-trace':'')},h(TitrationApparatusDiagram,{React:React,t:t,model:Object.assign({},props.model,{animating:props.model.animating&&!systemReduced}),focus:focus}),monitorOpen&&(focus==='burette'?h(TitrationReadingLens,{React:React,t:t,model:props.model}):focus==='flask'?h(TitrationColorGuide,{React:React,t:t,reference:props.colorReference,preview:colorPreview,onPreview:openColors}):h(TitrationBenchTrace,{React:React,t:t,curve:props.curve}))),
+        props.view!=='diagram' && status!=='ready' && h('p',{role:'status',className:'titr-immersive-caption'},status==='failed'?t('stem.titration.bench_fallback','3D is unavailable. The diagram and experiment controls below still work.'):t('stem.titration.bench_loading','Loading the 3D bench. The diagram remains available below.')),
+        (diagram||status==='ready') && h('div',{className:'titr-bench-navigation','data-titration-bench-accessories':true},
+          h('div',{className:'titr-bench-aids',role:'group','aria-label':t('stem.titration.nav_aids','Bench aids')},
+            h('div',null,h('strong',null,t('stem.titration.nav_aids','Bench aids')),h('p',null,t('stem.titration.nav_aids_hint','Each aid opens its matching close-up.'))),
+            h('div',{className:'titr-immersive-switches'},
+              h('button',{ref:colorToggle,type:'button',className:'titr-immersive-button','aria-expanded':colorPreview!==null,'aria-controls':colorPreview!==null?colorExplorerId:undefined,onClick:function(){if(colorPreview!==null)closeColors();else openColors(props.colorReference.redox?Math.min(props.colorReference.max,props.colorReference.equivalence+0.1):(props.colorReference.low+props.colorReference.high)/2);}},t('stem.titration.color_explore','Explore colors')),
+              h('button',{ref:measureToggle,type:'button',className:'titr-immersive-button','aria-expanded':measureOpen,'aria-controls':measureOpen?measureId:undefined,onClick:function(){if(measureOpen)closeMeasure();else {inspect('burette');setMonitorOpen(true);setMeasureOpen(true);}}},t('stem.titration.measure_toggle','Measure volume')),
+              !diagram&&h('button',{ref:additionToggle,type:'button',className:'titr-immersive-button','aria-expanded':previewMs!==null,'aria-controls':previewMs!==null?inspectorId+'-addition':undefined,onClick:function(){if(previewMs!==null)closeAddition();else {inspect('flask');setMonitorOpen(true);additionFocusPending.current=true;setPreviewMs(650);}}},t('stem.titration.inspector_toggle','Inspect addition'))
+            )
+          ),
+          h('div',{className:'titr-bench-monitor'},btn(focus==='burette'?t('stem.titration.reading_lens','Reading lens'):focus==='flask'?t('stem.titration.color_guide','Color guide'):t('stem.titration.bench_live_curve','Live curve'),function(){setMonitorOpen(!monitorOpen);},monitorOpen),h('p',null,monitorOpen?t('stem.titration.nav_panel_shown','Companion panel shown'):t('stem.titration.nav_panel_hidden','Companion panel hidden')))
         )
       ),
-      h('div',{className:'titr-bench-monitor'},btn(focus==='burette'?t('stem.titration.reading_lens','Reading lens'):focus==='flask'?t('stem.titration.color_guide','Color guide'):t('stem.titration.bench_live_curve','Live curve'),function(){setMonitorOpen(!monitorOpen);},monitorOpen),h('p',null,monitorOpen?t('stem.titration.nav_panel_shown','Companion panel shown'):t('stem.titration.nav_panel_hidden','Companion panel hidden')))
+      !guiding && controls
     ),
-    props.view!=='diagram' && status==='ready' && previewMs!==null && h('section',{id:inspectorId+'-addition',className:'titr-addition-inspector','data-titration-addition-inspector':true,'aria-labelledby':inspectorId+'-title',onKeyDown:function(e){if(_titrIgnoreKey(e))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeAddition();}}},
-      h('h4',{id:inspectorId+'-title'},t('stem.titration.inspector_title','Static addition inspector')),
-      h('p',{id:inspectorId+'-help'},t('stem.titration.inspector_help','Step through an illustrative mixing cue for the current setup. No titrant is added and recorded readings stay unchanged. The timeline is illustrative, not a measurement of reaction speed.')),
-      h('label',{htmlFor:inspectorId+'-time'},t('stem.titration.inspector_timeline','Visual timeline')+' · '+previewPhase),
-      h('input',{ref:additionSlider,id:inspectorId+'-time',type:'range',min:0,max:1800,step:50,value:previewMs,'aria-label':t('stem.titration.inspector_timeline','Visual timeline'),'aria-valuetext':previewPhase,'aria-describedby':inspectorId+'-help',onChange:function(e){setPreviewMs(Number(e.target.value));}}),
-      h('div',{className:'titr-immersive-switches'},[[0,t('stem.titration.inspector_release','Drop release')],[650,t('stem.titration.inspector_impact','Impact')],[1100,t('stem.titration.inspector_mix','Mixing')],[1800,t('stem.titration.inspector_settled','Settled')]].map(function(step){return btn(step[1],function(){setPreviewMs(step[0]);},previewMs===step[0],step[0]);}),btn(t('stem.titration.inspector_exit','Return to live view'),closeAddition))
-    ),
-    (diagram||status==='ready')&&focus==='burette'&&measureOpen&&h(TitrationVolumeMeasure,{React:React,t:t,id:measureId,model:props.model,start:measureStart,onMark:function(){setMeasureStart(props.model.delivered);},onClear:function(){setMeasureStart(null);},onClose:closeMeasure,onAdd:props.onAdd,canAdd:props.canAdd}),
-    (diagram||status==='ready')&&focus==='flask'&&colorPreview!==null&&h(TitrationColorExplorer,{React:React,t:t,id:colorExplorerId,reference:props.colorReference,value:colorPreview,onChange:setColorPreview,onClose:closeColors,sliderRef:colorSlider}),
-    props.view!=='diagram' && h('div',{className:'titr-immersive-workspace'+(monitorOpen && status==='ready'?' with-trace':''),style:status==='failed'?{display:'none'}:undefined},
-    h('div',{ref:host,className:'titr-immersive-stage',role:'img',tabIndex:0,'aria-label':(previewMs!==null?t('stem.titration.inspector_static','Static illustration')+'. '+previewPhase+'. ':'')+(focus==='flask'?t('stem.titration.bench_flask_closeup','Flask close-up'):focus==='burette'?t('stem.titration.bench_burette_closeup','Burette close-up'):t('stem.titration.bench_full_apparatus','Full apparatus'))+'. '+props.description,
-      'aria-keyshortcuts':'ArrowLeft ArrowRight ArrowUp ArrowDown + - 0',
-      style:status==='failed'?{display:'none'}:undefined,
-      onKeyDown:function(e){if(_titrIgnoreKey(e))return;var handled=true;if(e.key==='ArrowLeft')rotate(-10,0);else if(e.key==='ArrowRight')rotate(10,0);else if(e.key==='ArrowUp')rotate(0,8);else if(e.key==='ArrowDown')rotate(0,-8);else if(e.key==='+')zoom(0.1);else if(e.key==='-')zoom(-0.1);else if(e.key==='0')reset();else handled=false;if(handled)e.preventDefault();},
-      onPointerDown:function(e){if(e.pointerType==='touch'||e.button!==0)return;drag.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);},
-      onPointerMove:function(e){if(!drag.current)return;rotate((e.clientX-drag.current.x)*0.4,(e.clientY-drag.current.y)*0.25);drag.current={x:e.clientX,y:e.clientY};},
-      onPointerUp:function(){drag.current=null;},onPointerCancel:function(){drag.current=null;},onLostPointerCapture:function(){drag.current=null;}
-    },previewMs!==null && h('span',{className:'titr-preview-badge','aria-hidden':true},t('stem.titration.inspector_static','Static illustration')+' · '+previewPhase)),
-      monitorOpen && status==='ready' && (focus==='burette'?h(TitrationReadingLens,{React:React,t:t,model:props.model}):focus==='flask'?h(TitrationColorGuide,{React:React,t:t,reference:props.colorReference,preview:colorPreview,onPreview:openColors}):h(TitrationBenchTrace,{React:React,t:t,curve:props.curve}))
-    ),
-    diagram && h('div',{className:'titr-immersive-workspace'+(monitorOpen?' with-trace':'')},h(TitrationApparatusDiagram,{React:React,t:t,model:Object.assign({},props.model,{animating:props.model.animating&&!systemReduced}),focus:focus}),monitorOpen&&(focus==='burette'?h(TitrationReadingLens,{React:React,t:t,model:props.model}):focus==='flask'?h(TitrationColorGuide,{React:React,t:t,reference:props.colorReference,preview:colorPreview,onPreview:openColors}):h(TitrationBenchTrace,{React:React,t:t,curve:props.curve}))),
-    props.view!=='diagram' && status!=='ready' && h('p',{role:'status',className:'titr-immersive-caption'},status==='failed'?t('stem.titration.bench_fallback','3D is unavailable. The diagram and experiment controls below still work.'):t('stem.titration.bench_loading','Loading the 3D bench. The diagram remains available below.')),
     (diagram||status==='ready') && h(React.Fragment,null,
       props.investigation&&props.investigation.active===true&&h('div',{className:'titr-immersive-controls'},btn(t('stem.titration.invest_return','Return to investigation'),function(){visitBench('[data-titration-investigation] [data-investigation-focus]');})),
       h('div',{className:'titr-immersive-controls',role:'group','aria-label':t('stem.titration.bench_add','Add titrant at the bench')},
@@ -5509,6 +5644,423 @@ var __TitrationPure = (function () {
   return engine;
 })();
 
+// Inline equipment drawings are decorative. Accessible names, risk text and
+// checked state stay on the actual buttons. No fonts or external images needed.
+function titrGearDrawing(React, id) {
+  var h=React.createElement, ink='#192d43', navy='#294362', pale='#d9e9fc', white='#f6fbff';
+  function path(d,fill,stroke,width) {
+    return h('path',{d:d,fill:fill||'none',stroke:stroke||'none',strokeWidth:width||1.8,strokeLinecap:'round',strokeLinejoin:'round'});
+  }
+  function dot(x,y,r,c) {return h('circle',{cx:x,cy:y,r:r,fill:c});}
+  var drawing;
+  if (id==='goggles') {
+    drawing=h('g',{transform:'rotate(-9 48 48)'},
+      path('M7 45Q5 25 21 22L71 21Q90 22 89 44L80 48L75 34Q72 30 67 30L26 31Q18 31 17 41L17 48Z',navy,'#94abc6'),
+      path('M30 21V32H39V21ZM59 21V32H67V21Z','#7086a4'),
+      path('M3 42Q19 30 45 36Q73 31 93 43L90 63Q85 75 61 72L49 61Q47 59 45 62L36 72Q11 77 6 64Z','#54a7bd',pale),
+      path('M7 45L13 40Q28 37 41 41L46 45L53 41Q73 37 86 43L89 46L86 61Q83 69 65 68L54 58Q48 53 41 58L33 68Q15 70 11 62Z','#1c515f',ink),
+      path('M10 46Q22 39 40 44L43 49L40 54L30 64Q18 66 14 60ZM54 45Q74 40 86 47L82 59Q78 65 67 64L54 54Z','#5bd2e4'),
+      path('M14 52L24 43H32L15 59ZM58 54L70 43H78L63 58Z','#b5f9ff'),
+      path('M10 46Q23 39 40 44M54 45Q74 40 85 46',null,white,2.5),
+      path('M6 46V54M90 47V54',null,ink,2),
+      path('M37 71L45 63Q48 60 51 63L59 71',null,'#bbf8ff',2)
+    );
+  } else if (id==='gloves') {
+    drawing=h('g',null,
+      h('g',{transform:'translate(7 7) rotate(-31 40 50) scale(.86)'},
+        path('M26 83L26 65Q19 54 17 44L9 26Q8 18 15 20L24 35L19 12Q20 6 25 8L33 30L32 7Q34 0 40 6L43 29L47 11Q52 6 55 13L55 37L64 29Q72 26 71 34L62 51L52 65L53 83Z','#7860c8','#c5bafa'),
+        path('M26 78H53V86H26Z','#534397','#c5bafa')),
+      h('g',{transform:'rotate(15 60 52)'},
+        path('M47 84L46 70Q40 61 36 55L28 40Q27 34 34 35L44 45L38 19Q38 12 45 15L52 36L50 10Q52 4 58 8L62 35L64 8Q67 2 72 9L71 36L77 17Q81 11 85 18L81 47Q81 61 74 70L75 84Z','#a08bed','#e2dcff'),
+        path('M49 68Q68 60 74 46L81 31Q83 57 74 70L75 81L48 81Z','#765bc9'),
+        path('M44 46Q54 48 57 59M50 68L61 70M55 74L69 72M53 36L57 40M69 40L74 38',null,'#654ba8',2.1),
+        path('M41 18L47 39M53 11L56 29M67 10L66 26M81 18L78 32M32 38L40 51',null,'#d3c8ff',2.5),
+        path('M45 81H77L76 89H45Z','#5742a6','#dacfff'))
+    );
+  } else if (id==='coat') {
+    drawing=h('g',null,
+      path('M36 10L23 16Q16 18 14 28L7 64L18 69L27 40L23 86H72L69 40L78 69L89 64L82 28Q80 18 73 16L60 10Z',pale,white),
+      path('M37 9L23 18L26 58L25 84H49V39Z',white),
+      path('M48 41L59 11L71 17L69 38L72 83H48Z','#bfd2e9'),
+      path('M24 19L27 40L18 69L12 67ZM72 19L69 40L78 68L86 65Z','#96b1d1'),
+      path('M36 9L47 41L59 9Z','#207f96',navy),
+      path('M36 10L31 20L38 22L34 26L48 42ZM60 10L65 20L58 22L63 26L48 42Z',white,'#7999ba'),
+      path('M29 55H43V71Q36 75 29 71ZM54 55H67V71Q61 75 54 71Z',pale,'#789abc',1.5),
+      path('M56 37H66V46H56Z',white,'#80a1c2',1.4),
+      path('M59 34V39M63 32V38',null,'#13889c',2.6),
+      path('M48 43V84M10 58L19 62M77 62L86 58',null,'#829fbc',1.6),
+      dot(50,48,1.55,navy),dot(50,59,1.55,navy),dot(50,70,1.55,navy));
+  } else {
+    drawing=h('g',{transform:'rotate(-9 48 50)'},
+      path('M8 32Q17 27 24 34L31 36L37 26Q40 24 44 28L64 47Q70 51 80 53Q91 55 91 67L76 75H8Z','#50749c','#c6dbf0'),
+      path('M9 34Q14 32 22 36L34 40L41 31L46 35L34 47L16 41V60H8Z','#ffb356'),
+      path('M8 45L20 47L25 61L45 58L54 44L64 48L51 65L8 67Z',navy),
+      path('M58 59L66 49Q93 54 90 66L70 70Z','#7796b8'),
+      path('M6 63L31 64L45 62Q63 69 91 63L89 73Q79 79 55 78L34 75H7Z',pale,white),
+      path('M7 73L36 73L53 76Q74 77 89 71L87 77Q75 81 53 81L34 78H7Z',ink),
+      path('M33 43L46 38M40 48L52 43M47 53L58 48',null,'#edf8ff',3.8),
+      path('M14 64H28M68 71L83 69',null,'#4aa3cc',2.4));
+  }
+  return h('svg', {'aria-hidden':'true',focusable:'false',viewBox:'0 0 96 96',width:88,height:88,className:'titr-ppe-art'},
+    h('ellipse',{cx:48,cy:86,rx:34,ry:5,fill:'#020b19',opacity:.42}),drawing);
+}
+
+// The host can be a split pane in a wide window. Use the lab's width for
+// display choices so the same controls also fit narrow embeds.
+var TITR_BENCH_LAYOUT = `
+[data-titration-instance="lab"]{width:100%;max-width:1180px;min-width:0;container:titration / inline-size}
+[data-titration-instance="lab"].space-y-4> :not([hidden])~:not([hidden]){margin-top:8px}
+[data-titration-instance="lab"] .titr-safety-strip{padding:4px 10px;gap:6px}
+[data-titration-instance="lab"] .titr-heading{padding:9px 12px;overflow-wrap:anywhere}
+[data-titration-instance="lab"] .titr-heading button{flex:none}
+[data-titration-instance="lab"] [role=tablist]{padding:0;border:0;gap:6px}
+[data-titration-instance="lab"] [role=tab]{border-radius:10px;padding:6px;border-color:#53687b}
+.titr-experiment-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.titr-experiment-tools details{min-width:0;background:#10283e;border:1px solid #4d7086;border-radius:10px;color:#ecf6ff;overflow-wrap:anywhere}
+.titr-experiment-tools summary{cursor:pointer;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.45;min-height:48px;border-radius:10px;align-content:center}
+.titr-experiment-tools summary::marker{color:#67e8f9}
+.titr-experiment-tools summary:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+.titr-experiment-tools summary:hover,.titr-experiment-tools details[open] summary{background:#174158}
+.titr-experiment-tools details[open]{grid-column:1/-1;padding-bottom:10px}
+.titr-experiment-tools details[open]>*+*{margin:10px 10px 0}
+.titr-experiment-tools summary strong{color:#a5f3fc;font-size:12px;margin-right:6px}
+.titr-experiment-tools summary .titr-guide-progress{color:#a7f3d0;margin-left:8px}
+.titr-experiment-tools h2{display:inline;font:inherit}
+.titr-experiment-tools [role=progressbar]{height:8px;background:#1e293b;overflow:hidden;border-radius:5px}
+.titr-experiment-tools [role=progressbar]>div{height:100%;background-color:#22d3ee}
+.titr-experiment-tools .titr-preset-grid button{padding:7px 10px;border-radius:9px;overflow-wrap:anywhere}
+.titr-experiment-tools .titr-preset-grid{gap:7px;justify-content:start}
+[data-titration-instance="lab"] .titr-analysis{max-width:none;padding:7px 12px;margin-bottom:8px}
+[data-titration-instance="lab"] .titr-volume{padding:6px 10px;margin-bottom:8px}
+[data-titration-instance="lab"] .titr-volume>div{gap:8px}
+[data-titration-instance="lab"] .titr-immersive-header{padding:6px 12px;gap:6px}
+[data-titration-instance="lab"] .titr-immersive-header>div:first-child{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline}
+[data-titration-instance="lab"] .titr-investigation[data-investigation-step="closed"]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px;margin:0;padding:9px 12px;border-radius:10px}
+[data-titration-instance="lab"] .titr-investigation[data-investigation-step="closed"] .titr-invest-header>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px}
+[data-titration-instance="lab"] .titr-investigation[data-investigation-step="closed"] :is(h4,.titr-invest-header,.titr-immersive-switches){margin:0}
+[data-titration-instance="lab"] .titr-investigation[data-investigation-step="closed"] h4{font-size:14px}
+[data-titration-instance="lab"] .titr-investigation[data-investigation-step="closed"] p{grid-column:1;margin:0;font-size:12px;line-height:1.4}
+[data-titration-instance="lab"] .titr-investigation[data-investigation-step="closed"] >.titr-immersive-switches{grid-column:2;grid-row:1/4;max-width:200px}
+[data-titration-instance="lab"] .titr-investigation[data-investigation-step="closed"] >.titr-immersive-switches button{flex-grow:1}
+[data-titration-instance="lab"] .titr-bench-navigation{display:grid;grid-template-columns:1fr auto;padding:8px 10px;align-items:center;gap:7px 12px}
+[data-titration-instance="lab"] .titr-bench-views{grid-column:1/-1;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-titration-instance="lab"] .titr-bench-view{padding:6px 22px 6px 6px;gap:6px;flex-direction:row;align-items:center;border-radius:9px;overflow-wrap:anywhere}
+[data-titration-instance="lab"] .titr-bench-view svg{width:52px;flex:0 0 52px}
+[data-titration-instance="lab"] .titr-bench-view-copy>span{margin:2px 0 0;line-height:1.3}
+[data-titration-instance="lab"] :is(.titr-bench-aids,.titr-bench-monitor){margin:0;padding:0;border:0;gap:6px;min-width:0}
+[data-titration-instance="lab"] .titr-bench-aids p{margin:0}
+[data-titration-instance="lab"] .titr-bench-monitor{border-left:1px solid #618199;padding-left:12px}
+[data-titration-instance="lab"] .titr-immersive-switches{margin:0;gap:6px}
+[data-titration-instance="lab"] .titr-bench-navigation .titr-immersive-button{padding:5px 10px}
+.theme-contrast [data-titration-instance="lab"] .titr-experiment-tools :is(details,summary){background:#000;color:#fff;border-color:#fff}
+.titr-bench-console{border-top:1px solid #52657a}
+[data-titration-instance="lab"] .titr-bench-side details.titr-invest-launch[data-investigation-step="closed"]{display:block;margin:0;padding:6px 10px}
+[data-titration-instance="lab"] :is(.titr-invest-launch,.titr-indicator-details) summary{cursor:pointer;min-height:44px;align-content:center;font-size:13px}
+.titr-bench-side .titr-invest-launch summary .titr-invest-kicker{display:inline}
+.titr-invest-launch summary strong{display:block;font-size:14px;line-height:1.4}
+.titr-invest-launch summary::marker{color:#fde68a}
+.titr-invest-launch summary:focus-visible,.titr-indicator-details summary:focus-visible{outline:3px solid #fde68a;outline-offset:2px;border-radius:4px}
+.titr-invest-launch[open] .titr-immersive-switches{margin-top:8px}
+[data-titration-instance="lab"] .titr-immersive-header button{padding-inline:5px;overflow-wrap:anywhere}
+    [data-titration-instance="lab"] .titr-immersive-header .titr-setup-jump{display:block;min-height:44px;max-width:100%;border:0;background:transparent;color:#d3e8f5;line-height:1.35;font-size:13px;padding:3px 0;text-align:left;cursor:pointer}
+    .titr-setup-jump strong{color:#8eeafa;text-decoration:underline;text-underline-offset:3px}
+    .titr-setup-jump:focus-visible{outline:3px solid #fde68a;outline-offset:1px;border-radius:4px}
+    .theme-contrast .titr-setup-jump strong{color:#ff0}
+@container(max-width:380px){[data-titration-instance="lab"] .titr-drip{display:none}}
+.titr-bench-side{padding:10px;background:#081929;min-width:0;container-type:inline-size}
+.titr-bench-viewport{min-width:0;container-type:inline-size}
+.titr-bench-viewport .titr-bench-navigation{border-top:0}
+.titr-bench-viewport .titr-view-hints{display:none}
+.titr-bench-side .titr-investigation{margin:0}
+.titr-bench-side:has([data-titration-command][open]) .titr-experiment-tools .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.titr-bench-side [data-titration-command]>.grid{display:block!important}
+@container titration (min-width:945px){
+  .titr-bench-console:not(.is-investigating){display:grid;grid-template-columns:minmax(0,1fr) clamp(314px,29%,350px)}
+  .titr-bench-console:not(.is-investigating) .titr-bench-side{border-left:1px solid #52657a}
+  [data-titration-instance="lab"] .titr-bench-viewport .titr-immersive-workspace.with-trace{grid-template-columns:minmax(0,1fr) 226px}
+  [data-titration-instance="lab"] .titr-bench-viewport .titr-immersive-stage{height:clamp(430px,54vh,580px)}
+  .titr-bench-viewport .titr-immersive-trace{gap:6px;padding:8px}
+  .titr-bench-viewport .titr-immersive-trace svg{max-height:200px}
+}
+@container(max-width:890px){
+  [data-titration-instance="lab"] [role=tablist]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  [data-titration-instance="lab"] .titr-experiment-tools{grid-template-columns:minmax(0,1fr);gap:6px}
+  [data-titration-instance="lab"] .titr-bench-monitor{flex-direction:column;text-align:center}
+  [data-titration-instance="lab"] .titr-bench-view{padding:5px 7px;gap:4px;text-align:left;align-items:center}
+  [data-titration-instance="lab"] .titr-bench-view-copy strong{padding-right:14px;font-size:13px}
+  [data-titration-instance="lab"] .titr-bench-view svg{width:34px;flex:0 0 34px}
+
+  [data-titration-instance="lab"] .titr-bench-aids>div:first-child{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  [data-titration-instance="lab"] .titr-safety-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  [data-titration-instance="lab"] .titr-safety-strip>div{grid-column:1;grid-row:1}
+  [data-titration-instance="lab"] .titr-safety-strip>span{grid-column:1/-1;grid-row:1;padding-left:64px}
+}
+@container(max-width:595px){
+  .titr-bench-viewport .titr-immersive-workspace.with-trace{grid-template-columns:minmax(0,1fr)!important}
+}
+@container(max-width:620px){
+  [data-titration-instance="lab"] .titr-volume>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  [data-titration-instance="lab"] .titr-volume>div>span:first-child{grid-column:1/3}
+  [data-titration-instance="lab"] .titr-volume>div>span:nth-child(3){grid-column:3/-1;grid-row:1}
+  [data-titration-instance="lab"] .titr-volume input{grid-column:1/-1;width:100%;min-width:0}
+  [data-titration-instance="lab"] .titr-volume button:last-child{grid-column:1/-1}
+  [data-titration-instance="lab"] .titr-volume button{padding:3px;overflow-wrap:anywhere}
+  [data-titration-instance="lab"] .titr-bench-view{flex-direction:column;justify-content:center;gap:2px;text-align:center;padding:5px 3px}
+  [data-titration-instance="lab"] .titr-bench-view-copy strong{padding-right:0}
+  [data-titration-instance="lab"] .titr-bench-view-copy>span{display:none}
+  [data-titration-instance="lab"] .titr-bench-viewport .titr-bench-view svg{width:31px;flex-basis:auto}
+  .titr-bench-viewport .titr-view-hints{display:grid;grid-column:1/-1;color:#d7e6f6;font-size:12px;line-height:1.4;text-align:center}
+  .titr-view-hints>span{grid-area:1/1;overflow-wrap:anywhere}
+}
+@container(max-width:680px){
+  [data-titration-instance="lab"] .titr-investigation[data-investigation-step="closed"]{display:block;padding:9px;margin:0}
+  [data-titration-instance="lab"] .titr-investigation[data-investigation-step="closed"] :is(p,.titr-immersive-switches){max-width:none;margin-top:6px}
+  [data-titration-instance="lab"] .titr-heading>div>div:first-child{flex-basis:100%;gap:8px}
+  [data-titration-instance="lab"] .titr-heading>div{gap:6px}
+  [data-titration-instance="lab"] :is(.titr-immersive-header,.titr-bench-navigation) .titr-immersive-switches{display:flex;flex-wrap:wrap;width:100%}
+  [data-titration-instance="lab"] .titr-immersive-switches button{flex:1 1 66px;overflow-wrap:anywhere}
+  [data-titration-instance="lab"] .titr-bench-navigation{grid-template-columns:minmax(0,1fr);padding:8px}
+  [data-titration-instance="lab"] .titr-bench-monitor{border:0;padding:0;flex-direction:row}
+  [data-titration-instance="lab"] .titr-bench-view svg{width:42px}
+  [data-titration-instance="lab"] .titr-bench-view-copy strong{font-size:12px}
+  [data-titration-instance="lab"] .titr-bench-view-check{top:1px;right:3px}
+  [data-titration-instance="lab"] .titr-safety-strip button{padding:3px;overflow-wrap:anywhere}
+  [data-titration-instance="lab"] .titr-safety-tip{padding:7px 10px;gap:7px}
+  [data-titration-instance="lab"] .titr-immersive-header>div:first-child{width:100%;align-items:center;gap:2px 6px;justify-content:space-between}
+  [data-titration-instance="lab"] .titr-immersive-header h3{font-size:15px;flex:1 1 110px;line-height:1.2}
+  [data-titration-instance="lab"] .titr-setup-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@container(max-width:400px){
+  [data-titration-instance="lab"] .titr-heading>div>div:first-child{display:grid;grid-template-columns:auto auto minmax(0,1fr)}
+  [data-titration-instance="lab"] .titr-heading>div>div:first-child>div:last-child{display:contents}
+  [data-titration-instance="lab"] .titr-heading :is(.titr-telemetry,.titr-reactants){grid-column:1/-1}
+  [data-titration-instance="lab"] .titr-heading h3{font-size:15px;line-height:1.2}
+  [data-titration-instance="lab"] .titr-heading .titr-subject-badge{white-space:normal;line-height:1.3}
+  [data-titration-instance="lab"] .titr-heading{padding:7px 9px}
+  [data-titration-instance="lab"] .titr-heading>div>div:first-child>div:last-child>div:first-child{gap:3px 5px}
+  [data-titration-instance="lab"] .titr-heading .titr-subject-badge{font-size:10px;letter-spacing:0;padding:2px 4px;order:1}
+  [data-titration-instance="lab"] .titr-heading>div>svg{margin-inline:auto}
+  [data-titration-instance="lab"] .titr-immersive-header{gap:4px;padding:4px 8px}
+  [data-titration-instance="lab"] [role=tab]{overflow-wrap:anywhere;padding:5px 2px}
+  [data-titration-instance="lab"] .titr-experiment-tools summary{padding:7px}
+}
+`;
+
+// Keep the drawing and focusable targets in the same coordinate system.
+// The paths follow the open aisles, with a second, textual inventory below.
+function titrSafetyMap(React, __alloT, found, scanId, complete, locate) {
+  var h = React.createElement;
+  var sites = [
+    { id:'eyewash', x:57, y:231, tone:'#67e8f9', route:'M194 207 H57 V231',
+      action:__alloT('stem.titration.locate_eyewash_station', 'Locate eyewash station'),
+      name:__alloT('stem.titration.eyewash', 'Eyewash'), time:'~3 sec away',
+      glyph:'M-11 0 Q0 14 11 0 Z M0 7 V11 M-6 11 H6 M-9 -4 Q-7 -12 -2 -7 M9 -4 Q7 -12 2 -7' },
+    { id:'extinguisher', x:359, y:154, tone:'#fdba74', route:'M194 207 H359 V154',
+      action:__alloT('stem.titration.locate_fire_extinguisher', 'Locate fire extinguisher'),
+      name:__alloT('stem.titration.fire_ext_2', 'Fire Ext.'), time:'~5 sec away',
+      glyph:'M-5 11 V-2 Q-5 -6 0 -6 Q5 -6 5 -2 V11 Z M0 -6 V-10 L6 -12 M0 -10 L6 -8 M0 -8 Q-11 -8 -10 2 V7 M-5 1 H5 M-5 6 H5' },
+    { id:'sds', x:242, y:34, tone:'#c4b5fd', route:'M194 207 V34 H242',
+      action:__alloT('stem.titration.locate_sds_binder', 'Locate SDS binder'),
+      name:__alloT('stem.titration.sds_binder_2', 'SDS Binder'), time:'~4 sec away',
+      glyph:'M-8 -11 H8 V11 H-8 Z M-4 -11 V11 M-1 -5 H5 M-1 0 H4 M-1 5 H3' }
+  ];
+  function box(x,y,w,d,fill,r) {
+    return h('rect',{x:x,y:y,width:w,height:d,fill:fill,rx:r || 0});
+  }
+  function caption(x,y,text,size,fill) {
+    return h('text',{x:x,y:y,fontSize:size,fontWeight:750,textAnchor:'middle',fill:fill || '#f1fbff',
+      stroke:'#10293c',strokeWidth:3,strokeLinejoin:'round',paintOrder:'stroke'},text);
+  }
+  function kit(site) {
+    return h('path',{d:site.glyph,stroke:'currentColor',strokeWidth:2.1,fill:'none',strokeLinecap:'round',strokeLinejoin:'round'});
+  }
+  function bench(x,y,name,fluid) {
+    var w = name ? 142 : 94;
+    return h('g',{transform:'translate('+x+' '+y+')'},
+      box(2,6,w,38,'#071523',6), box(0,0,w,40,'#2c5169',5),
+      box(0,0,w,32,'#497389',4), box(1,2,w-2,30,'#23445b',4),
+      box(6,33,w-12,2,'#62879c',1), box(4,6,25,21,'#102c41',3),
+      h('path',{d:'M13 6 H20 M14 7 V13 L9 22 Q8 24 11 24 H22 Q25 24 24 22 L19 13 V7',stroke:'#d6f5ff',strokeWidth:1.6,fill:'none',strokeLinejoin:'round'}),
+      h('path',{d:'M14 17 L20 16 L23 22 H11 Z',fill:fluid}),
+      box(w-23,9,16,16,'#133246',2),box(w-21,8,5,12,fluid,2),box(w-14,8,5,12,'#8fd3ef',2),
+      box(w-24,13,18,3,'#bedcea',1),
+      name ? caption(w/2+2,22,name,15) : h('g',null, box(35,9,28,18,'#97baca',4),box(38,11,22,9,'#102b3a',1),box(41,23,15,2,'#1c4961'))
+    );
+  }
+  return h('div',{className:'titr-scan'},
+    h('div',{className:'titr-floorplan'},
+      h('svg',{viewBox:'0 0 400 280',role:'img',style:{display:'block',width:'100%',height:'auto'},
+        'aria-label':__alloT('stem.titration.safety_equipment_map','Safety equipment map. Locate the eyewash, fire extinguisher, and SDS station.')},
+        h('defs',null,
+          h('linearGradient',{id:scanId,x1:0,y1:0,x2:0,y2:1},
+            h('stop',{offset:'0%',stopColor:'#38bdf8',stopOpacity:0}),
+            h('stop',{offset:'90%',stopColor:'#38bdf8',stopOpacity:.09}),
+            h('stop',{offset:'100%',stopColor:'#38bdf8',stopOpacity:0}))),
+        box(0,0,400,280,'#0a1929',9),box(6,6,388,268,'#11293d',7),
+        h('path',{d:'M100 6 V274 M200 6 V274 M300 6 V274 M6 65 H394 M6 130 H394 M6 195 H394',stroke:'#1a384e',fill:'none'}),
+        box(20,14,144,39,'#295069',6),box(22,16,140,32,'#173950',4),
+        h('path',{d:'M29 23 H49 M29 29 H49 M29 35 H49 M29 41 H49',stroke:'#8cdaed',strokeWidth:2}),
+        caption(105,38,__alloT('stem.titration.fume_hood','FUME HOOD'),14),
+        box(289,14,92,39,'#396580',6),box(291,16,88,32,'#173950',4),
+        box(297,25,23,17,'#a0c9de',4),box(300,28,17,11,'#225577',3),
+        h('path',{d:'M307 21 V29 H312 V32',stroke:'#e1f3f9',strokeWidth:3,fill:'none'}),
+        caption(347,38,__alloT('stem.titration.sink','Sink'),15),
+        bench(20,77,__alloT('stem.titration.bench_1','Bench 1'),'#5eead4'),
+        bench(226,77,__alloT('stem.titration.bench_2','Bench 2'),'#f9a8d4'),
+        bench(20,142,__alloT('stem.titration.bench_3','Bench 3'),'#fcd34d'),
+        bench(226,142,null,'#c4b5fd'),
+        box(306,235,77,30,'#294760',5),
+        caption(333,255,__alloT('guided.exit','Exit'),15),
+        h('path',{d:'M354 250 H374 M367 243 L374 250 L367 257',stroke:'#d6f5ff',strokeWidth:2.5,fill:'none'}),
+        sites.map(function(site) {return found[site.id] && h('path',{key:site.id,d:site.route,stroke:'#5eead4',strokeWidth:2.25,strokeDasharray:'5 4',fill:'none'});}),
+        h('circle',{cx:194,cy:207,r:13,fill:'#103e40',stroke:'#99f6e4',strokeWidth:2}),
+        h('circle',{cx:194,cy:207,r:6,fill:'#5eead4'}),
+        h('circle',{cx:194,cy:207,r:17,fill:'none',stroke:'#5eead4',style:{animation:'safetyRipple 2s ease infinite'}}),
+        caption(194,250,__alloT('stem.titration.you_are_here','YOU ARE HERE'),15,'#99f6e4'),
+        !complete && h('rect',{width:400,height:40,fill:'url(#'+scanId+')',style:{animation:'safetyScanline 3s linear infinite'}}),
+        sites.map(function(site) {
+          var done = !!found[site.id], ink = done ? '#99f6e4' : site.tone;
+          return h('g',{key:site.id,transform:'translate('+site.x+' '+site.y+')',color:ink},
+            h('circle',{r:21,fill:done?'#0a4845':'#061624',stroke:ink,strokeWidth:2.5}),
+            done ? kit(site) : caption(0,8,'?',24,ink),
+            done && caption(0,37,site.name,13,ink));
+        })
+      ),
+      sites.map(function(site) {
+        return h('button',{key:site.id,type:'button','aria-label':site.action,'aria-pressed':!!found[site.id],
+          className:'titr-scan-target', 'data-scan-target':site.id, onClick:function(){locate(site.id);},
+          style:{left:site.x/4+'%',top:site.y/2.8+'%',color:site.tone}});
+      })
+    ),
+    h('div',{className:'titr-scan-items'},sites.map(function(site) {
+      var done = !!found[site.id];
+      return h('div',{key:site.id,'data-found':done},
+        h('svg',{width:27,height:27,viewBox:'-14 -14 28 28','aria-hidden':true,style:{color:site.tone}},kit(site)),
+        h('strong',null,done ? '\u2714 '+site.name : '? ? ?'),done && h('span',null,site.time));
+    }))
+  );
+}
+
+var TITR_SAFETY_LAYOUT = `
+  [data-titration-instance="safety"]{width:100%;min-width:0;max-width:940px;padding:clamp(8px,1.5vw,16px);container-type:inline-size}
+  [data-titration-instance="safety"] .titr-safety-shell{margin:0;border-color:#3c516b}
+  .titr-safety-intro{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;
+    padding:14px 18px;background:#0a1527;border-bottom:1px solid #364761;text-align:left}
+  .titr-safety-intro .titr-back{min-width:44px;min-height:44px;grid-row:1/4;padding:7px;text-align:center;border:1px solid #445971;border-radius:9px}
+  .titr-safety-intro .titr-back:focus-visible,.titr-steps button:focus-visible,.titr-suit button:focus-visible{outline:3px solid #9eeaf9;outline-offset:2px}
+  .titr-safety-intro .titr-emblem{grid-column:2;grid-row:1/4}
+  .titr-safety-intro .titr-telemetry-pill{grid-column:4;grid-row:1/4;align-self:center}
+  .titr-safety-intro :is(h2,p,.titr-subject-badge){margin:0;grid-column:3;justify-self:start}
+  .titr-safety-intro h2{line-height:1.2;font-size:23px;color:#f4fafe!important}
+  .titr-safety-intro p{font-size:13px;line-height:1.45}
+  .titr-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 14px;background:#111f35}
+  .titr-steps>div{min-width:0;display:flex}
+  .titr-steps button{display:grid;width:100%;max-width:100%;min-width:0;min-height:56px;grid-template-columns:auto minmax(0,1fr);text-align:left;
+    align-items:center;gap:0 10px;line-height:1.3;padding:7px 10px;border:1px solid #374c68;border-radius:10px}
+  .titr-steps button[aria-current=step]{border-color:var(--station);background:var(--station-bg)}
+  .titr-steps button:disabled{opacity:1}
+  .titr-steps button>div{grid-column:1;grid-row:1/3}
+  .titr-steps button>span{grid-column:2;white-space:normal;overflow-wrap:anywhere}
+  .titr-suit{padding:15px 18px 18px}
+  .titr-suit .titr-suit-guide{display:flex;gap:4px;flex-direction:column}
+  .titr-suit .titr-suit-guide p{color:#d5e3f4;font-size:13px;line-height:1.45}
+  .titr-suit .titr-suit-guide h3{font-size:16px;font-weight:800;color:#fff}
+  .titr-suit .titr-suit-line{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .titr-suit .titr-suit-line span{font-size:12px;font-weight:800;color:#ffd46d}
+  .titr-suit .titr-ppe-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,335px),1fr));gap:10px}
+  .titr-suit .titr-ppe{display:grid;grid-template-columns:82px minmax(0,1fr);align-content:start;align-items:center;
+    column-gap:12px;row-gap:6px;min-width:0;padding:13px;text-align:left;line-height:1.42;position:relative}
+  .titr-suit .titr-ppe-art{display:block;grid-column:1;grid-row:1/3;width:100%;height:auto;align-self:center}
+  .titr-suit .titr-ppe>div{grid-column:2}
+.titr-suit .titr-ppe-name{display:flex;gap:8px;justify-content:space-between;align-items:center;overflow-wrap:anywhere}
+.titr-suit .titr-ppe-mark{display:grid;place-items:center;flex:none;width:24px;height:24px;box-sizing:border-box;border-radius:6px;
+  border:2px solid #accee9;background:#0b1c32;color:#032724;font-size:16px;line-height:1;font-weight:900}
+.titr-suit .titr-ppe[aria-pressed=true] .titr-ppe-mark{background:#6aebc4;border-color:#b9ffe9;box-shadow:0 0 8px rgba(16,185,129,0.4)}
+.titr-suit .titr-ppe:focus-visible{outline:3px solid #ffe28b!important;outline-offset:2px}
+.theme-contrast .titr-suit .titr-ppe .titr-ppe-mark{background:#000!important;border-color:#fff!important;color:#ff0!important}
+@media (prefers-reduced-motion:no-preference){.titr-suit .titr-ppe[aria-pressed=true] .titr-ppe-mark{animation:safetyCheckPop .3s ease}}
+@media (forced-colors:active){.titr-suit .titr-ppe .titr-ppe-mark{border:2px solid ButtonText}.titr-suit .titr-ppe:focus-visible{outline-color:Highlight!important}}
+  .titr-suit .titr-ppe .titr-ppe-risk,.titr-suit .titr-ppe .titr-ppe-status{grid-column:1/-1;align-self:end}
+  .titr-suit .titr-ppe:hover{transform:none!important;border-color:#81e0fd!important}
+  .titr-suit .titr-ppe[aria-pressed=true]{border-color:#53e8ba}
+  @container (max-width:690px){
+    .titr-safety-intro{grid-template-columns:auto minmax(0,1fr) auto;padding:10px;gap:5px 8px}
+    .titr-safety-intro :is(h2,p,.titr-subject-badge){grid-column:2/-1}
+    .titr-safety-intro .titr-emblem{display:none}
+    .titr-safety-intro .titr-telemetry-pill{grid-column:1;grid-row:3;white-space:normal;text-align:center;max-width:74px;font-size:11px}
+    .titr-safety-intro .titr-back{grid-row:1/3}
+    .titr-safety-intro h2{font-size:20px}
+    .titr-steps{gap:5px;padding:8px}
+    .titr-steps button{display:flex;flex-direction:column;gap:3px;justify-content:center;padding:6px 3px;text-align:center}
+    .titr-suit{padding:10px}
+  }
+  @container (max-width:410px){
+    .titr-steps{grid-template-columns:1fr 1fr}
+    .titr-steps button{display:grid;gap:0 6px;padding:5px;min-height:50px;text-align:left}
+    .titr-suit .titr-ppe{grid-template-columns:60px minmax(0,1fr);padding:10px;gap:6px 9px}
+    .titr-suit .titr-ppe > [id^="titration-ppe-desc"]{grid-column:1/-1}
+    .titr-suit .titr-ppe-art{grid-row:1;max-height:52px}
+  }
+  .theme-contrast [data-titration-instance="safety"] :is(.titr-safety-shell,.titr-safety-intro,.titr-steps,.titr-ppe){background:#000!important;color:white!important}
+  .theme-contrast .titr-suit button,.theme-contrast .titr-steps button{border:2px solid #fff!important}
+  .theme-contrast .titr-suit button[aria-pressed=true],.theme-contrast .titr-steps button[aria-current=step]{border:3px solid #ff0!important}
+  .titr-scan{display:grid;gap:10px;align-items:center;min-width:0}
+  .titr-floorplan{position:relative;min-width:0;border:1px solid #47708b;border-radius:12px;background:#0a1929;container-type:inline-size}
+  .titr-floorplan .titr-scan-target{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;
+    width:12%;aspect-ratio:1;display:block;margin:0;padding:0;border:0;border-radius:50%;cursor:pointer;
+    background:transparent;box-shadow:none;touch-action:manipulation}
+  .titr-scan-target:focus-visible,.titr-scan-target:hover{outline:3px solid currentColor;outline-offset:1px}
+  /* Each button sits above its SVG pin. The host's opaque button fills
+     would cover both the question mark and the revealed equipment. */
+  @layer titrationMap{
+    .theme-contrast #titration-safety-station-2 button.titr-scan-target{
+      color:#ff0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+  }
+  @media(forced-colors:active){
+    .titr-floorplan svg,.titr-floorplan .titr-scan-target{forced-color-adjust:none}
+  }
+  @supports(width:1cqi){
+    /* Outline the visible pin even where the touch area is larger. */
+    .titr-floorplan .titr-scan-target:is(:focus-visible,:hover){outline:none}
+    .titr-floorplan .titr-scan-target:is(:focus-visible,:hover)::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+      width:12.5cqi;height:12.5cqi;border:2px solid currentColor;box-sizing:border-box;border-radius:50%;pointer-events:none}
+  }
+  .titr-scan-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .titr-scan-items>div{display:grid;justify-items:center;align-content:center;text-align:center;gap:3px;padding:8px 4px;
+    min-width:0;font-size:12px;line-height:1.35;color:#dae7f3;overflow-wrap:anywhere;background:#0a1929;border:1px solid #3d5b71;border-radius:9px}
+  .titr-scan-items>[data-found=true]{background:#0b3338;color:#95f6d9;border-color:#319d91}
+  .titr-scan-items span{color:#cbf9ed}
+  #titration-safety-station-2 [role=status] div{font-size:13px!important;line-height:1.5}
+  #titration-safety-station-2 [role=status] div+div{color:#e3effa!important}
+  #titration-safety-station-3 section :is(h4,p){overflow-wrap:anywhere}
+  #titration-safety-station-3 section h4{font-size:16px;line-height:1.35}
+  #titration-safety-station-3 section p{font-size:13px}
+  #titration-drill-feedback p,#titration-drill-feedback div>div{font-size:13px!important;line-height:1.5}
+  #titration-drill-feedback div>div:not(:first-child){color:#e8f5f5!important}
+  #titration-safety-station-4 .titr-drill-actions{display:flex;flex-wrap:wrap;gap:8px}
+  #titration-safety-station-4 .titr-drill-actions button{min-height:44px;font-size:13px}
+  #titration-safety-station-4 .titr-enter-lab{border:1px solid #5eead4;background:linear-gradient(105deg,#06634d,#095967);
+    border-radius:12px;padding:14px;color:white;font-size:16px;font-weight:800;width:100%;min-height:48px}
+  #titration-safety-station-4 .titr-enter-lab:focus-visible{outline:3px solid white;outline-offset:3px}
+  #titration-safety-station-4 .titr-enter-lab:hover{background:#095956}
+  .theme-contrast .titr-scan-items>div,.theme-contrast #titration-safety-station-4 .titr-enter-lab{background:#000;color:#fff;border-color:white}
+  @container (min-width:695px){
+    .titr-scan{grid-template-columns:minmax(0,1fr) minmax(156px,24%)}
+    .titr-scan-items{grid-template-columns:1fr;align-self:stretch;grid-template-rows:repeat(3,minmax(0,1fr))}
+    .titr-scan-items>div{font-size:14px}
+  }
+  @container (max-width:450px){
+    #titration-safety-station-2,#titration-safety-station-3,#titration-safety-station-4{padding:12px}
+    #titration-safety-station-3 section>div:first-child{flex-wrap:wrap;gap:8px;padding:10px}
+    #titration-safety-station-3 section>div:first-child>span{width:100%}
+    #titration-safety-station-3 section>div:last-child{padding:10px}
+    #titration-safety-station-4 .titr-drill-actions button{flex:1 1 auto;padding:8px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    [data-titration-instance="safety"] *,[data-titration-instance="safety"] *:before{animation:none!important;transition:none!important}
+  }
+`;
+
 window.StemLab.registerTool('titrationLab', {
   label: 'Titration Lab',
   icon: '\uD83E\uDDEA',
@@ -5528,6 +6080,7 @@ window.StemLab.registerTool('titrationLab', {
     var experimentReadyState = React.useState(false), experimentReady = experimentReadyState[0], setExperimentReady = experimentReadyState[1];
     var aiRequestRef = React.useRef(0);
     var _mountedRef = React.useRef(true);
+    var _mapTipTimer = React.useRef(null);
     var _ctxRef = React.useRef(ctx);
     _ctxRef.current = ctx;
     var _stopTTSRef = React.useRef(typeof ctx.stopTTS === 'function' ? ctx.stopTTS : null);
@@ -5544,6 +6097,7 @@ window.StemLab.registerTool('titrationLab', {
       _mountedRef.current = true;
       return function () {
         _mountedRef.current = false;
+        clearTimeout(_mapTipTimer.current);
         aiRequestRef.current += 1;
         try { if (typeof _stopTTSRef.current === 'function') _stopTTSRef.current(); } catch (_) {}
         try {
@@ -6753,6 +7307,8 @@ if (!safetyChecked) {
   };
 
   var allStationsComplete = ppeComplete && mapComplete && chemsComplete && drillComplete;
+  var drillPassed = drillResult === 'correct';
+  var labDestination = __alloT('stem.titration.titration_lab', 'Titration Lab');
   var ppeCount = ppeItems.filter(function(it) { return !!_safeOwnGet(safetyChecks, it.id, false); }).length;
   var mapCount = mapEquip.filter(function(it) { return !!_safeOwnGet(labMapFound, it.id, false); }).length;
   var chemsCount = presChems.filter(function(c) { return !!_safeOwnGet(chemsReviewed, c, false); }).length;
@@ -6760,10 +7316,8 @@ if (!safetyChecked) {
   var stationDefs = [
     { id: 1, label: __alloT('stem.titration.suit_up', 'Suit Up'), icon: '\uD83E\uDDFA', color: '#f59e0b', complete: ppeComplete, progress: ppeCount + '/' + ppeItems.length },
     { id: 2, label: __alloT('stem.titration.lab_scan', 'Lab Scan'), icon: '\uD83D\uDD2C', color: '#38bdf8', complete: mapComplete, progress: mapCount + '/' + mapEquip.length },
-    // red-500 is the one station accent too dark for 11-14 px on this ground: the
-    // stepper label measured 4.4:1 and the SDS badge 3.8:1, while amber, sky and
-    // orange all clear it comfortably. red-400 brings it into line with its siblings.
-    { id: 3, label: __alloT('stem.titration.chemicals', 'Chemicals'), icon: 'SDS', color: '#f87171', complete: chemsComplete, progress: chemsCount + '/' + presChems.length },
+    // The active SDS badge has two layers of tint over the stepper.
+    { id: 3, label: __alloT('stem.titration.chemicals', 'Chemicals'), icon: 'SDS', color: '#fda4af', complete: chemsComplete, progress: chemsCount + '/' + presChems.length },
     { id: 4, label: __alloT('stem.titration.safety_drill', 'Safety Drill'), icon: '\uD83D\uDEA8', color: '#f97316', complete: drillComplete, progress: drillComplete ? '1/1' : '0/1' }
   ];
 
@@ -6842,7 +7396,7 @@ if (!safetyChecked) {
         React.createElement("div", { style: { fontSize:'28px', fontWeight:900, color:'#34d399', letterSpacing:'3px', textTransform:'uppercase',
           textShadow:'0 0 30px rgba(52,211,153,0.3)' } }, __alloT('stem.titration.lab_access_granted', "Lab Access Granted")),
         React.createElement("div", { style: { fontSize:'12px', color:'#6ee7b7', marginTop:'12px', opacity:0.8, letterSpacing:'1px' } },
-          __alloT('stem.titration.all_safety_protocols_confirmed', "All safety protocols confirmed")),
+          drillPassed ? __alloT('stem.titration.all_safety_protocols_confirmed', "All safety protocols confirmed") : labDestination),
         // PPE status badges
         React.createElement("div", { style: { display:'flex', gap:'8px', justifyContent:'center', marginTop:'16px', animation:'safetyFadeUp 0.5s ease 1s both' } },
           ['\uD83E\uDD7D Goggles', '\uD83E\uDDE4 Gloves', '\uD83E\uDD7C Coat', '\uD83D\uDC5F Shoes'].map(function(label, i) {
@@ -6859,7 +7413,7 @@ if (!safetyChecked) {
 
   return React.createElement("div", {
     "data-titration-instance": "safety",
-    className: "space-y-4 max-w-2xl mx-auto",
+    className: "space-y-2 w-full mx-auto",
     // The drill countdown is a window-level setInterval started and stopped DURING
     // render. That is fine while the gate keeps rendering, and a leak the moment it
     // stops: start a drill, navigate to another tool, and nothing ever runs the stop
@@ -6875,34 +7429,25 @@ if (!safetyChecked) {
   },
     (_activeCrisisDetail || _activeNudgeDetail)
       ? React.createElement(React.Fragment, null,
-          React.createElement("style", null, safetyCSSText + ' ' + TITRATION_SUBSTRATE_CSS),
+          React.createElement("style", null, safetyCSSText + ' ' + TITRATION_SUBSTRATE_CSS + TITR_SAFETY_LAYOUT),
           _renderCrisisBanner()
         )
-      : React.createElement("style", null, safetyCSSText + ' ' + TITRATION_SUBSTRATE_CSS),
-
-    // Back button
-    React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back', "Back"),
-      onClick: function() { setStemLabTool(null); },
-      className: "text-xs font-bold transition-colors motion-reduce:transition-none titr-back",
-      // Fallback ink for a host without TITRATION_SUBSTRATE_CSS (white ground);
-      // the substrate CSS paints the dark ground in every theme and swaps in #22d3ee.
-      style: { color: ctx.isContrast ? '#ffffff' : '#0e7490' }
-    }, __alloT('stem.titration.back_2', "\u2190 Back")),
+      : React.createElement("style", null, safetyCSSText + ' ' + TITRATION_SUBSTRATE_CSS + TITR_SAFETY_LAYOUT),
 
     // ── Header ──
     React.createElement("div", {
-      className: "rounded-2xl border overflow-hidden",
-      style: { background: _safeOwnGet(stationBGs, String(safetyStation), stationBGs[1]), borderColor: _safeOwnGet(stationBorders, String(safetyStation), stationBorders[1]), transition:'background 0.5s ease, border-color 0.5s ease' }
+      className: "titr-safety-shell rounded-2xl border overflow-hidden",
+      style: { background: safetyStation === 1 ? '#101f33' : _safeOwnGet(stationBGs, String(safetyStation), stationBGs[1]), borderColor: _safeOwnGet(stationBorders, String(safetyStation), stationBorders[1]), transition:'background 0.5s ease, border-color 0.5s ease' }
     },
-      React.createElement("div", {
-        className: "px-6 py-4 text-center",
-        style: { background:'rgba(0,0,0,0.42)', borderBottom:'1px solid ' + _safeOwnGet(stationBorders, String(safetyStation), stationBorders[1]) }
-      },
-        React.createElement("div", { className: "flex items-center justify-center gap-2 mb-2 flex-wrap" },
-          React.createElement("span", { className: "titr-subject-badge" }, "Chemistry · Analytical Safety"),
-          React.createElement("span", { className: "titr-telemetry-pill" }, "Station: ", React.createElement("strong", null, safetyStation + "/4"))
-        ),
-        React.createElement("div", { className: "inline-flex items-center justify-center mb-1.5", "aria-hidden": "true" },
+      React.createElement("div", { className: "titr-safety-intro" },
+        React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back', "Back"),
+          onClick: function() { setStemLabTool(null); },
+          className: "text-xs font-bold transition-colors motion-reduce:transition-none titr-back",
+          // Fallback ink for a host without TITRATION_SUBSTRATE_CSS (white ground);
+          // the substrate CSS paints the dark ground in every theme and swaps in #22d3ee.
+          style: { color: ctx.isContrast ? '#ffffff' : '#0e7490' }
+        }, __alloT('stem.titration.back_2', "\u2190 Back")),
+        React.createElement("div", { className: "titr-emblem", "aria-hidden": "true" },
           React.createElement("svg", { viewBox: "0 0 48 48", width: 42, height: 42, "aria-hidden": "true", focusable: "false" },
             React.createElement("path", { d: "M24 4L40 10V23C40 33.5 33 41 24 44C15 41 8 33.5 8 23V10L24 4Z", fill: "rgba(15,23,42,0.85)", stroke: stationDefs[safetyStation-1].color, strokeWidth: 2 }),
             React.createElement("path", { d: "M15 21C15 18 17.5 16 20.5 16H27.5C30.5 16 33 18 33 21V24C33 26.5 31 28.5 28.5 28.5H26.5L24 25.5L21.5 28.5H19.5C17 28.5 15 26.5 15 24V21Z", fill: "rgba(34,211,238,0.22)", stroke: "#67e8f9", strokeWidth: 1.8 }),
@@ -6911,6 +7456,8 @@ if (!safetyChecked) {
             React.createElement("path", { d: "M21 34L23.5 36.5L28 31.5", fill: "none", stroke: "#34d399", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" })
           )
         ),
+        React.createElement("span", { className: "titr-subject-badge" }, "Chemistry · Analytical Safety"),
+        React.createElement("span", { className: "titr-telemetry-pill" }, "Station: ", React.createElement("strong", null, safetyStation + "/4")),
         React.createElement("h2", { className: "text-xl font-black tracking-tight", style: { color: stationDefs[safetyStation-1].color } }, __alloT('stem.titration.lab_safety_briefing', "Lab Safety Briefing")),
         React.createElement("p", { className: "text-[0.6875rem] mt-1", style: { color: 'rgba(226,232,240,0.82)' } },
           "Complete all 4 safety stations before entering the Virtual " + preset.acidName.split(' ')[0] + " Lab")
@@ -6918,41 +7465,39 @@ if (!safetyChecked) {
 
       // ── Progress Stepper ──
       React.createElement("div", {
-        className: "flex items-center justify-start sm:justify-center gap-1 px-4 py-3 overflow-x-auto", role: "navigation", "aria-label": __alloT('stem.titration.safety_briefing_progress','Safety briefing progress'),
-        style: { background:'rgba(0,0,0,0.25)' }
+        className: "titr-steps", role: "navigation", "aria-label": __alloT('stem.titration.safety_briefing_progress','Safety briefing progress')
       },
         stationDefs.map(function(st, i) {
           var isCurrent = safetyStation === st.id;
           var canAccess = canGoStation(st.id);
-          return React.createElement("div", { key: st.id, className: "flex items-center" },
+          // An attempt completes the walkthrough. A check means the response was correct.
+          var reviewAttempt = st.id === 4 && st.complete && !drillPassed;
+          var doneInk = reviewAttempt ? '#fde68a' : '#6ee7b7';
+          return React.createElement("div", { key: st.id },
             React.createElement("button", {
               type: "button", "aria-label": "Go to " + st.label + " station, " + st.progress + (st.complete ? ", complete" : ""),
               "aria-current": isCurrent ? "step" : undefined,
               disabled: !canAccess,
               onClick: function() { if (canAccess) goSafetyStation(st.id); },
-              className: "min-h-[44px] min-w-[76px] flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
-                (isCurrent ? "scale-110" : canAccess ? "cursor-pointer" : "cursor-not-allowed"),
-              style: isCurrent ? { background: st.color + '25', boxShadow: '0 0 20px ' + st.color + '30' } : {}
+              className:"rounded-xl transition-colors motion-reduce:transition-none",
+              style: { "--station": st.color, "--station-bg": st.color + "22", cursor:canAccess?"pointer":"not-allowed" }
             },
               React.createElement("div", {
                 style: {
                   width:'32px', height:'32px', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center',
-                  fontSize:'14px', fontWeight:900, border: '2px solid ' + (st.complete ? '#10b981' : isCurrent ? st.color : canAccess ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.3)'),
-                  background: st.complete ? 'rgba(16,185,129,0.2)' : isCurrent ? st.color + '20' : 'rgba(0,0,0,0.3)',
-                  animation: st.complete ? 'safetyCheckPop 0.4s ease' : isCurrent ? 'safetyPulseGlow 2s ease infinite' : 'none',
-                  color: st.complete ? '#10b981' : st.color
+                  fontSize:reviewAttempt?'20px':'14px', fontWeight:900, border: '2px solid ' + (st.complete ? doneInk : isCurrent ? st.color : canAccess ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.3)'),
+                  background: reviewAttempt ? '#503109' : st.complete ? 'rgba(16,185,129,0.2)' : isCurrent ? st.color + '20' : 'rgba(0,0,0,0.3)',
+                  animation: st.complete && !reviewAttempt ? 'safetyCheckPop 0.4s ease' : 'none',
+                  color: st.complete ? doneInk : st.color
                 }
-              }, st.complete ? "\u2714" : st.icon),
+              }, reviewAttempt ? "\u21BB" : st.complete ? "\u2714" : st.icon),
               React.createElement("span", {
-                style: { fontSize:'11px', fontWeight:700, color: isCurrent ? st.color : canAccess ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.62)', whiteSpace:'nowrap' }
+                style: { fontSize:'13px', fontWeight:700, color: isCurrent ? st.color : canAccess ? 'rgba(255,255,255,0.82)' : '#b9c7da' }
               }, st.label),
               React.createElement("span", {
-                style: { fontSize:'10px', color: st.complete ? '#10b981' : canAccess ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.58)' }
+                style: { fontSize:'12px', color: st.complete ? doneInk : canAccess ? 'rgba(255,255,255,0.72)' : '#b3c5d9' }
               }, st.progress)
-            ),
-            i < 3 ? React.createElement("div", {
-              style: { width:'24px', height:'2px', background: stationDefs[i].complete ? '#10b981' : 'rgba(255,255,255,0.28)', borderRadius:'1px', transition:'background 0.3s' }
-            }) : null
+            )
           );
         })
       ),
@@ -6962,30 +7507,29 @@ if (!safetyChecked) {
       // ══════════════════════════════════════
       safetyStation === 1 && React.createElement("div", {
         id: "titration-safety-station-1", role: "region", tabIndex: -1, "aria-label": __alloT('stem.titration.safety_station_1_of_4','Safety station 1 of 4'),
-        className: "p-5 space-y-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
+        className: "titr-suit space-y-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
         style: { animation: 'safetyStationEnter 0.4s ease' }
       },
-        React.createElement("div", { className: "text-center mb-2" },
-          React.createElement("div", { style: { fontSize:'14px', fontWeight:900, color:'#fbbf24', letterSpacing:'2px', textTransform:'uppercase' } }, __alloT('stem.titration.personal_protective_equipment', "\uD83D\uDEE1\uFE0F Personal Protective Equipment")),
-          React.createElement("p", { style: { fontSize:'11px', color:'rgba(226,232,240,0.88)', marginTop:'4px' } }, __alloT('stem.titration.equip_each_piece_of_ppe_before_proceed', "Complete this simulated PPE check. In a real lab, the reviewed procedure, risk assessment, and exact SDS determine the required protection."))
+        React.createElement("div", { className: "titr-suit-guide" },
+          React.createElement("div", { className:"titr-suit-line" },
+            React.createElement("h3", null, __alloT('stem.titration.personal_protective_equipment', "\uD83D\uDEE1\uFE0F Personal Protective Equipment")),
+            React.createElement("span", { "aria-hidden":true, style: ppeComplete?{color:"#70e5be"}:undefined }, ppeComplete ? "\u2714 PROTECTED" : ppeCount + '/' + ppeItems.length + ' EQUIPPED')
+          ),
+          React.createElement("p", null, __alloT('stem.titration.equip_each_piece_of_ppe_before_proceed', "Complete this simulated PPE check. In a real lab, the reviewed procedure, risk assessment, and exact SDS determine the required protection."))
         ),
 
         // PPE readiness gauge
-        React.createElement("div", { role: "progressbar", "aria-label": __alloT('stem.titration.ppe_readiness','PPE readiness'), "aria-valuemin": 0, "aria-valuemax": ppeItems.length, "aria-valuenow": ppeCount, "aria-valuetext": ppeCount + " of " + ppeItems.length + " items equipped", style: { position:'relative', height:'12px', borderRadius:'6px', background:'rgba(0,0,0,0.4)', border:'1px solid rgba(251,191,36,0.35)', overflow:'hidden' } },
+        React.createElement("div", { role: "progressbar", "aria-label": __alloT('stem.titration.ppe_readiness','PPE readiness'), "aria-valuemin": 0, "aria-valuemax": ppeItems.length, "aria-valuenow": ppeCount, "aria-valuetext": ppeCount + " of " + ppeItems.length + " items equipped", style: { position:'relative', height:'7px', borderRadius:'6px', background:'rgba(0,0,0,0.4)', border:'1px solid rgba(251,191,36,0.35)', overflow:'hidden' } },
           React.createElement("div", {
             style: { height:'100%', borderRadius:'4px', transition:'width 0.5s ease',
               width: (ppeCount / ppeItems.length * 100) + '%',
               background: ppeComplete ? 'linear-gradient(90deg, #10b981, #34d399)' : 'linear-gradient(90deg, #f59e0b, #fbbf24)',
               boxShadow: ppeComplete ? '0 0 12px rgba(16,185,129,0.5)' : '0 0 12px rgba(245,158,11,0.3)' }
-          }),
-          React.createElement("div", {
-            style: { position:'absolute', right:'8px', top:'50%', transform:'translateY(-50%)', fontSize:'7px', fontWeight:900,
-              color: ppeComplete ? '#10b981' : '#fbbf24' }
-          }, ppeComplete ? "\u2714 PROTECTED" : ppeCount + '/' + ppeItems.length + ' EQUIPPED')
+          })
         ),
 
-        // PPE Grid (2x2) with consequence warnings
-        React.createElement("div", { className: "grid grid-cols-2 gap-3" },
+        // PPE checklist with consequence warnings
+        React.createElement("div", { className: "titr-ppe-list" },
           ppeItems.map(function(item, idx) {
             var checked = !!_safeOwnGet(safetyChecks, item.id, false);
             var consequence = _safeOwnGet(ppeConsequences, item.id, null);
@@ -6999,45 +7543,33 @@ if (!safetyChecked) {
                 if (_isSafeKey(item.id)) next[item.id] = !checked;
                 upd('safetyChecks', next);
               },
-              className: "relative min-h-[44px] text-left p-4 rounded-xl border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 " + (checked ? '' : 'ppe-card-unequipped'),
+              className: "titr-ppe relative min-h-[44px] text-left rounded-xl border-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 " + (checked ? '' : 'ppe-card-unequipped'),
               style: {
-                background: checked ? 'rgba(16,185,129,0.12)' : 'rgba(0,0,0,0.3)',
-                borderColor: checked ? 'rgba(16,185,129,0.5)' : 'rgba(251,191,36,0.2)',
+                background: checked ? 'rgba(16,185,129,0.12)' : '#14263d',
+                borderColor: checked ? 'rgba(16,185,129,0.5)' : '#415975',
                 boxShadow: checked ? '0 0 20px rgba(16,185,129,0.15), inset 0 0 20px rgba(16,185,129,0.05)' : 'none',
-                animation: checked ? 'safetyEquipGlow 0.5s ease' : 'safetyBreathe 3s ease ' + (idx * 0.5) + 's infinite',
+                animation: checked ? 'safetyEquipGlow 0.3s ease' : 'none',
                 cursor: 'pointer'
               }
             },
-              // Icon
-              React.createElement("div", { "aria-hidden": true, style: { fontSize:'40px', textAlign:'center', marginBottom:'6px',
-                filter: checked ? 'drop-shadow(0 0 10px rgba(16,185,129,0.7))' : 'grayscale(0.4) opacity(0.7)',
-                transition: 'filter 0.4s ease, transform 0.4s ease', transform: checked ? 'scale(1.05)' : 'scale(0.85)' }
-              }, item.icon),
-              // Label
-              React.createElement("div", { style: { fontSize:'13px', fontWeight:800, color: checked ? '#34d399' : '#fbbf24', textAlign:'center', transition:'color 0.3s' } }, item.label),
-              // Description
-              React.createElement("div", { id: "titration-ppe-desc-" + item.id, style: { fontSize:'12px', color: checked ? 'rgba(52,211,153,0.85)' : 'rgba(251,191,36,0.70)', textAlign:'center', marginTop:'3px', lineHeight:'1.3' } }, item.desc),
+              titrGearDrawing(React, item.id),
+              React.createElement('div', {className:'titr-ppe-name',style:{fontWeight:800,fontSize:15,color:checked?'#6aebc4':'#f1f6ff'}},
+                item.label, React.createElement('span', {className:'titr-ppe-mark','aria-hidden':true}, checked ? '\u2714' : '')),
+              React.createElement("div", { id:"titration-ppe-desc-"+item.id, style:{fontSize:13,color:"#d4e3f5",lineHeight:1.45}},item.desc),
               // Consequence warning (only when NOT equipped)
               !checked && consequence && React.createElement("div", {
-                id: "titration-ppe-risk-" + item.id,
-                style: { marginTop:'8px', padding:'5px 8px', borderRadius:'6px', textAlign:'center',
+                className:"titr-ppe-risk", id: "titration-ppe-risk-" + item.id,
+                style: { marginTop:'2px', padding:'5px 8px', borderRadius:'6px', textAlign:'center',
                   background: consequence.severity === 'critical' ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.1)',
                   border: '1px solid ' + (consequence.severity === 'critical' ? 'rgba(239,68,68,0.25)' : 'rgba(245,158,11,0.2)') }
               },
-                React.createElement("div", { style: { fontSize:'11px', fontWeight:800, textTransform:'uppercase', letterSpacing:'0.5px',
+                React.createElement("div", { style: { fontSize:'12px', fontWeight:700,
                   color: consequence.severity === 'critical' ? '#fca5a5' : '#fcd34d' } },
                   (consequence.severity === 'critical' ? '\u26A0\uFE0F ' : '') + 'Without this: ' + consequence.risk)
               ),
-              // Equipped checkmark badge
-              checked && React.createElement("div", {
-                style: { position:'absolute', top:'6px', right:'6px', width:'22px', height:'22px', borderRadius:'50%',
-                  background:'linear-gradient(135deg, #10b981, #059669)', display:'flex', alignItems:'center', justifyContent:'center',
-                  fontSize:'12px', color:'white', fontWeight:900, animation:'safetyCheckPop 0.3s ease',
-                  boxShadow:'0 0 8px rgba(16,185,129,0.4)' }
-              }, "\u2714"),
               // Equipped status line
               checked && React.createElement("div", {
-                style: { marginTop:'8px', padding:'4px', borderRadius:'6px', textAlign:'center',
+                className:'titr-ppe-status', style: { marginTop:'2px', padding:'4px', borderRadius:'6px', textAlign:'center',
                   background:'rgba(16,185,129,0.1)', border:'1px solid rgba(16,185,129,0.2)' }
               },
                 React.createElement("span", { style: { fontSize:'11px', fontWeight:700, color:'#34d399' } }, __alloT('stem.titration.equipped_protected', "\u2714 EQUIPPED \u2014 Protected"))
@@ -7066,165 +7598,18 @@ if (!safetyChecked) {
       },
         React.createElement("div", { className: "text-center mb-2" },
           React.createElement("div", { style: { fontSize:'14px', fontWeight:900, color:'#38bdf8', letterSpacing:'2px', textTransform:'uppercase' } }, __alloT('stem.titration.locate_emergency_equipment', "\uD83D\uDD0D Locate Emergency Equipment")),
-          React.createElement("p", { style: { fontSize:'11px', color:'rgba(226,232,240,0.88)', marginTop:'4px' } }, __alloT('stem.titration.find_each_piece_of_safety_equipment_on', "Find each piece of safety equipment on the lab map. In a real emergency, seconds matter \u2014 you must know where everything is BEFORE you start."))
+          React.createElement("p", { style: { fontSize:'13px', color:'rgba(226,232,240,0.88)', marginTop:'4px' } }, __alloT('stem.titration.find_each_piece_of_safety_equipment_on', "Find each piece of safety equipment on the lab map. In a real emergency, seconds matter \u2014 you must know where everything is BEFORE you start."))
         ),
 
-        // Lab Map SVG
-        React.createElement("div", {
-          style: { position:'relative', borderRadius:'12px', border:'2px solid rgba(56,189,248,0.25)', overflow:'hidden', background:'rgba(0,0,0,0.4)' }
-        },
-          React.createElement("svg", {
-            viewBox: "0 0 400 280", className: "w-full", role: "img",
-            "aria-label": __alloT('stem.titration.safety_equipment_map', "Safety equipment map. Locate the eyewash, fire extinguisher, and SDS station."),
-            style: { display:'block' }
-          },
-            // Floor
-            React.createElement("rect", { x:0, y:0, width:400, height:280, fill:'#0a1929', rx:8 }),
-
-            // Grid pattern
-            [40,80,120,160,200,240,280,320,360].map(function(x) {
-              return React.createElement("line", { key:'gx'+x, x1:x, y1:0, x2:x, y2:280, stroke:'rgba(56,189,248,0.05)', strokeWidth:0.5 });
-            }),
-            [40,80,120,160,200,240].map(function(y) {
-              return React.createElement("line", { key:'gy'+y, x1:0, y1:y, x2:400, y2:y, stroke:'rgba(56,189,248,0.05)', strokeWidth:0.5 });
-            }),
-
-            // Fume hood (top)
-            React.createElement("rect", { x:20, y:10, width:120, height:35, fill:'rgba(56,189,248,0.08)', stroke:'rgba(56,189,248,0.2)', strokeWidth:1, rx:3 }),
-            React.createElement("text", { x:80, y:32, fill:'rgba(125,211,252,0.92)', fontSize:8, textAnchor:'middle', fontWeight:'bold' }, __alloT('stem.titration.fume_hood', "FUME HOOD")),
-
-            // Lab benches with equipment
-            React.createElement("rect", { x:40, y:80, width:140, height:30, fill:'rgba(148,163,184,0.1)', stroke:'rgba(148,163,184,0.2)', strokeWidth:1, rx:2 }),
-            React.createElement("rect", { x:220, y:80, width:140, height:30, fill:'rgba(148,163,184,0.1)', stroke:'rgba(148,163,184,0.2)', strokeWidth:1, rx:2 }),
-            React.createElement("rect", { x:40, y:150, width:140, height:30, fill:'rgba(148,163,184,0.1)', stroke:'rgba(148,163,184,0.2)', strokeWidth:1, rx:2 }),
-            React.createElement("rect", { x:220, y:150, width:140, height:30, fill:'rgba(148,163,184,0.1)', stroke:'rgba(148,163,184,0.2)', strokeWidth:1, rx:2 }),
-            React.createElement("text", { x:110, y:98, fill:'rgba(203,213,225,0.82)', fontSize:7, textAnchor:'middle' }, __alloT('stem.titration.bench_1', "Bench 1")),
-            React.createElement("text", { x:290, y:98, fill:'rgba(203,213,225,0.82)', fontSize:7, textAnchor:'middle' }, __alloT('stem.titration.bench_2', "Bench 2")),
-            React.createElement("text", { x:110, y:168, fill:'rgba(203,213,225,0.82)', fontSize:7, textAnchor:'middle' }, __alloT('stem.titration.bench_3', "Bench 3")),
-
-            // Tiny equipment on benches (beakers, flasks)
-            React.createElement("text", { x:65, y:93, fill:'rgba(56,189,248,0.25)', fontSize:10 }, "\u2697\uFE0F"),
-            React.createElement("text", { x:95, y:93, fill:'rgba(56,189,248,0.25)', fontSize:10 }, "\uD83E\uDDEA"),
-            React.createElement("text", { x:130, y:93, fill:'rgba(56,189,248,0.25)', fontSize:10 }, "\uD83D\uDD2C"),
-            React.createElement("text", { x:245, y:93, fill:'rgba(56,189,248,0.25)', fontSize:10 }, "\uD83E\uDDEA"),
-            React.createElement("text", { x:310, y:93, fill:'rgba(56,189,248,0.25)', fontSize:10 }, "\u2697\uFE0F"),
-            React.createElement("text", { x:65, y:163, fill:'rgba(56,189,248,0.25)', fontSize:10 }, "\uD83D\uDCA7"),
-            React.createElement("text", { x:130, y:163, fill:'rgba(56,189,248,0.25)', fontSize:10 }, "\uD83E\uDDEA"),
-
-            // Student position marker ("You are here")
-            React.createElement("circle", { cx:200, cy:210, r:10, fill:'rgba(16,185,129,0.2)', stroke:'#10b981', strokeWidth:1.5 }),
-            React.createElement("circle", { cx:200, cy:210, r:5, fill:'#10b981' }),
-            React.createElement("circle", { cx:200, cy:210, r:16, fill:'transparent', stroke:'rgba(16,185,129,0.3)', strokeWidth:1,
-              style: { animation:'safetyRipple 2s ease infinite' } }),
-            React.createElement("text", { x:200, y:230, fill:'#10b981', fontSize:7, textAnchor:'middle', fontWeight:'bold' }, __alloT('stem.titration.you_are_here', "YOU ARE HERE")),
-
-            // Safety path lines (connect found equipment to student)
-            labMapFound['eyewash'] && React.createElement("line", { x1:200, y1:210, x2:60, y2:240, stroke:'#10b981', strokeWidth:1, strokeDasharray:'4,3', opacity:0.4 }),
-            labMapFound['extinguisher'] && React.createElement("line", { x1:200, y1:210, x2:370, y2:160, stroke:'#10b981', strokeWidth:1, strokeDasharray:'4,3', opacity:0.4 }),
-            labMapFound['sds'] && React.createElement("line", { x1:200, y1:210, x2:250, y2:30, stroke:'#10b981', strokeWidth:1, strokeDasharray:'4,3', opacity:0.4 }),
-
-            // Door
-            React.createElement("rect", { x:370, y:240, width:25, height:35, fill:'rgba(148,163,184,0.08)', stroke:'rgba(148,163,184,0.25)', strokeWidth:1, rx:2 }),
-            React.createElement("text", { x:382, y:262, fill:'rgba(203,213,225,0.92)', fontSize:7, textAnchor:'middle' }, "EXIT"),
-
-            // Sink
-            React.createElement("rect", { x:330, y:10, width:50, height:25, fill:'rgba(56,189,248,0.05)', stroke:'rgba(56,189,248,0.15)', strokeWidth:1, rx:2 }),
-            React.createElement("text", { x:355, y:26, fill:'rgba(125,211,252,0.92)', fontSize:7, textAnchor:'middle' }, __alloT('stem.titration.sink', "Sink")),
-
-            // Scanline animation overlay
-            !mapComplete && React.createElement("rect", {
-              x:0, y:0, width:400, height:40, fill:'url(#' + scanGradientId + ')',
-              style: { animation: 'safetyScanline 3s linear infinite' }
-            }),
-            React.createElement("defs", null,
-              React.createElement("linearGradient", { id: scanGradientId, x1:0, y1:0, x2:0, y2:1 },
-                React.createElement("stop", { offset:'0%', stopColor:'rgba(56,189,248,0)', stopOpacity:0 }),
-                React.createElement("stop", { offset:'50%', stopColor:'rgba(56,189,248,0.08)', stopOpacity:1 }),
-                React.createElement("stop", { offset:'100%', stopColor:'rgba(56,189,248,0)', stopOpacity:0 })
-              )
-            ),
-
-            // Equipment hotspots
-            // Eyewash (bottom-left area, near sink)
-            !labMapFound['eyewash'] && React.createElement("g", null,
-              React.createElement("circle", { cx:60, cy:240, r:16, fill:'transparent', stroke:'#38bdf8', strokeWidth:2, style: { animation:'safetyPulseRing 1.5s ease infinite' } }),
-              React.createElement("circle", { cx:60, cy:240, r:8, fill:'rgba(56,189,248,0.15)', stroke:'rgba(56,189,248,0.4)', strokeWidth:1 }),
-              React.createElement("text", { x:60, y:244, fill:'#38bdf8', fontSize:10, textAnchor:'middle', fontWeight:'bold' }, "?")
-            ),
-            labMapFound['eyewash'] && React.createElement("g", null,
-              React.createElement("circle", { cx:60, cy:240, r:14, fill:'rgba(16,185,129,0.2)', stroke:'#10b981', strokeWidth:2 }),
-              React.createElement("text", { x:60, y:237, fill:'white', fontSize:14, textAnchor:'middle' }, "\uD83D\uDEBF"),
-              React.createElement("text", { x:60, y:254, fill:'#10b981', fontSize:6, textAnchor:'middle', fontWeight:'bold' }, "EYEWASH")
-            ),
-
-            // Fire extinguisher (right side, near door)
-            !labMapFound['extinguisher'] && React.createElement("g", null,
-              React.createElement("circle", { cx:370, cy:160, r:16, fill:'transparent', stroke:'#f97316', strokeWidth:2, style: { animation:'safetyPulseRing 1.5s ease 0.5s infinite' } }),
-              React.createElement("circle", { cx:370, cy:160, r:8, fill:'rgba(249,115,22,0.15)', stroke:'rgba(249,115,22,0.4)', strokeWidth:1 }),
-              React.createElement("text", { x:370, y:164, fill:'#f97316', fontSize:10, textAnchor:'middle', fontWeight:'bold' }, "?")
-            ),
-            labMapFound['extinguisher'] && React.createElement("g", null,
-              React.createElement("circle", { cx:370, cy:160, r:14, fill:'rgba(16,185,129,0.2)', stroke:'#10b981', strokeWidth:2 }),
-              React.createElement("text", { x:370, y:157, fill:'white', fontSize:14, textAnchor:'middle' }, "\uD83E\uDDEF"),
-              React.createElement("text", { x:370, y:174, fill:'#10b981', fontSize:6, textAnchor:'middle', fontWeight:'bold' }, __alloT('stem.titration.fire_ext', "FIRE EXT."))
-            ),
-
-            // SDS binder (teacher's area, top-right)
-            !labMapFound['sds'] && React.createElement("g", null,
-              React.createElement("circle", { cx:250, cy:30, r:16, fill:'transparent', stroke:'#a78bfa', strokeWidth:2, style: { animation:'safetyPulseRing 1.5s ease 1s infinite' } }),
-              React.createElement("circle", { cx:250, cy:30, r:8, fill:'rgba(167,139,250,0.15)', stroke:'rgba(167,139,250,0.4)', strokeWidth:1 }),
-              React.createElement("text", { x:250, y:34, fill:'#a78bfa', fontSize:10, textAnchor:'middle', fontWeight:'bold' }, "?")
-            ),
-            labMapFound['sds'] && React.createElement("g", null,
-              React.createElement("circle", { cx:250, cy:30, r:14, fill:'rgba(16,185,129,0.2)', stroke:'#10b981', strokeWidth:2 }),
-              React.createElement("text", { x:250, y:27, fill:'white', fontSize:14, textAnchor:'middle' }, "\uD83D\uDCCB"),
-              React.createElement("text", { x:250, y:44, fill:'#10b981', fontSize:6, textAnchor:'middle', fontWeight:'bold' }, __alloT('stem.titration.sds_binder', "SDS BINDER"))
-            )
-          ),
-
-          // Clickable overlay zones (positioned absolutely over SVG)
-          React.createElement("div", { style: { position:'absolute', inset:0 } },
-            // Eyewash click zone
-            React.createElement("button", {
-              type: "button", "aria-pressed": !!labMapFound['eyewash'], "aria-label": __alloT('stem.titration.locate_eyewash_station', "Locate eyewash station"),
-              className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300",
-              style: { minWidth:'44px', minHeight:'44px', position:'absolute', left:'10%', top:'80%', width:'12%', height:'14%', background:'transparent', border:'none', cursor:'pointer', borderRadius:'50%' },
-              onClick: function() {
-                var next = _safePlainCopy(labMapFound);
-                next['eyewash'] = true;
-                upd('labMapFound', next);
-                upd('mapTooltip', 'eyewash');
-                setTimeout(function() { if (_mountedRef.current) _updMultiRef.current({ mapTooltip: null }); }, 4000);
-              }
-            }),
-            // Fire ext click zone
-            React.createElement("button", {
-              type: "button", "aria-pressed": !!labMapFound['extinguisher'], "aria-label": __alloT('stem.titration.locate_fire_extinguisher', "Locate fire extinguisher"),
-              className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300",
-              style: { minWidth:'44px', minHeight:'44px', position:'absolute', left:'86%', top:'50%', width:'12%', height:'14%', background:'transparent', border:'none', cursor:'pointer', borderRadius:'50%' },
-              onClick: function() {
-                var next = _safePlainCopy(labMapFound);
-                next['extinguisher'] = true;
-                upd('labMapFound', next);
-                upd('mapTooltip', 'extinguisher');
-                setTimeout(function() { if (_mountedRef.current) _updMultiRef.current({ mapTooltip: null }); }, 4000);
-              }
-            }),
-            // SDS click zone
-            React.createElement("button", {
-              type: "button", "aria-pressed": !!labMapFound['sds'], "aria-label": __alloT('stem.titration.locate_sds_binder', "Locate SDS binder"),
-              className: "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300",
-              style: { minWidth:'44px', minHeight:'44px', position:'absolute', left:'57%', top:'4%', width:'12%', height:'14%', background:'transparent', border:'none', cursor:'pointer', borderRadius:'50%' },
-              onClick: function() {
-                var next = _safePlainCopy(labMapFound);
-                next['sds'] = true;
-                upd('labMapFound', next);
-                upd('mapTooltip', 'sds');
-                setTimeout(function() { if (_mountedRef.current) _updMultiRef.current({ mapTooltip: null }); }, 4000);
-              }
-            })
-          )
-        ),
+        titrSafetyMap(React, __alloT, labMapFound, scanGradientId, mapComplete, function(id) {
+          var next = _safePlainCopy(labMapFound);
+          next[id] = true;
+          updMulti({ labMapFound: next, mapTooltip: id });
+          clearTimeout(_mapTipTimer.current);
+          _mapTipTimer.current = setTimeout(function() {
+            if (_mountedRef.current) _updMultiRef.current({ mapTooltip: null });
+          }, 4000);
+        }),
 
         // Map tooltips
         mapTooltip === 'eyewash' && React.createElement("div", {
@@ -7252,29 +7637,6 @@ if (!safetyChecked) {
           React.createElement("div", { style: { fontSize:'10px', color:'rgba(255,255,255,0.6)', marginTop:'4px' } }, __alloT('stem.titration.sds_documents_list_all_hazards_require', "SDS documents list ALL hazards, required PPE, first aid procedures, and emergency contacts for every chemical in the lab. Review them BEFORE handling any substance."))
         ),
 
-        // Equipment status grid
-        React.createElement("div", { className: "grid grid-cols-3 gap-2" },
-          [
-            { id:'eyewash', icon:'\uD83D\uDEBF', label:__alloT('stem.titration.eyewash', 'Eyewash'), color:'#38bdf8', time:'~3 sec away' },
-            { id:'extinguisher', icon:'\uD83E\uDDEF', label:__alloT('stem.titration.fire_ext_2', 'Fire Ext.'), color:'#f97316', time:'~5 sec away' },
-            { id:'sds', icon:'\uD83D\uDCCB', label:__alloT('stem.titration.sds_binder_2', 'SDS Binder'), color:'#a78bfa', time:'~4 sec away' }
-          ].map(function(eq) {
-            var found = labMapFound[eq.id];
-            return React.createElement("div", {
-              key: eq.id,
-              style: { padding:'8px', borderRadius:'8px', textAlign:'center', transition:'all 0.3s ease',
-                background: found ? 'rgba(16,185,129,0.1)' : 'rgba(0,0,0,0.3)',
-                border: '1px solid ' + (found ? 'rgba(16,185,129,0.3)' : 'rgba(255,255,255,0.1)') }
-            },
-              React.createElement("div", { style: { fontSize:'18px', marginBottom:'2px',
-                filter: found ? 'none' : 'grayscale(1) opacity(0.3)', transition:'filter 0.3s' } }, eq.icon),
-              React.createElement("div", { style: { fontSize:'9px', fontWeight:700, color: found ? '#34d399' : 'rgba(255,255,255,0.3)' } },
-                found ? '\u2714 ' + eq.label : '? ? ?'),
-              found && React.createElement("div", { style: { fontSize:'7px', color:'rgba(16,185,129,0.6)', marginTop:'2px' } }, eq.time)
-            );
-          })
-        ),
-
         // Map complete celebration
         mapComplete && React.createElement("div", {
           style: { textAlign:'center', padding:'12px', borderRadius:'12px',
@@ -7282,7 +7644,7 @@ if (!safetyChecked) {
             animation:'safetyFadeUp 0.4s ease' }
         },
           React.createElement("div", { style: { fontSize:'13px', fontWeight:900, color:'#34d399' } }, __alloT('stem.titration.lab_safety_map_complete', "\uD83D\uDDFA\uFE0F Lab Safety Map Complete!")),
-          React.createElement("div", { style: { fontSize:'10px', color:'rgba(16,185,129,0.6)', marginTop:'4px' } },
+          React.createElement("div", { style: { fontSize:'13px', color:'#b9f7df', marginTop:'4px' } },
             __alloT('stem.titration.you_can_now_locate_all_emergency_equip', "You can now locate all emergency equipment from your bench. In an emergency, every second counts \u2014 this knowledge could save a life."))
         ),
 
@@ -7331,9 +7693,9 @@ if (!safetyChecked) {
                 animation: 'safetyFlipIn 0.4s ease ' + (ci * 0.1) + 's both' }
             },
               React.createElement("div", { className: "flex items-center gap-3 px-4 py-3", style: { borderBottom: '1px solid ' + h.color + '30' } },
-                React.createElement("div", { "aria-hidden": true, className: "min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-xs font-black border", style: { color: h.color, borderColor: h.color + '66', background: h.color + '18' } }, 'SDS'),
+                React.createElement("div", { "aria-hidden": true, className: "min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-xs font-black border", style: { color: '#fff5f5', borderColor: h.color + '66', background: h.color + '18' } }, 'SDS'),
                 React.createElement("div", { className: "flex-1 min-w-0" },
-                  React.createElement("h4", { id: titleId, className: "text-sm font-black", style: { color: reviewed ? '#34d399' : h.color } }, h.name),
+                  React.createElement("h4", { id: titleId, className: "text-sm font-black", style: { color: reviewed ? '#6ee7b7' : '#fff5f5' } }, h.name),
                   React.createElement("p", { className: "text-xs text-slate-200 mt-1 leading-relaxed" }, h.working)
                 ),
                 reviewed && React.createElement("span", { className: "text-xs font-black text-emerald-300" }, 'Reviewed')
@@ -7538,13 +7900,13 @@ if (!safetyChecked) {
         ),
 
         // Navigation / Enter Lab
-        React.createElement("div", { className: "flex gap-2" },
+        React.createElement("div", { className: "titr-drill-actions" },
           React.createElement("button", {
             type: "button", "aria-label": __alloT('stem.titration.back_to_chemical_briefing', "Back to Chemical Briefing"),
             onClick: function() { goSafetyStation(3); },
             className: "min-h-[44px] px-4 py-2 rounded-xl text-[0.6875rem] font-bold text-slate-200 hover:text-white bg-black/30 border border-slate-700 hover:border-slate-500 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
           }, __alloT('stem.titration.chemicals_2', "\u2190 Chemicals")),
-          drillResult && !allStationsComplete && React.createElement("button", {
+          drillResult && (!drillPassed || !allStationsComplete) && React.createElement("button", {
             type: "button", "aria-label": __alloT('stem.titration.retry_drill', "Retry drill"),
             onClick: function() {
               updMulti({ drillActive: false, drillStartTime: 0, drillAnswer: null, drillResult: null, drillPaused: false, drillPausedTimeLeft: null, drillExtraSeconds: 0 });
@@ -7556,7 +7918,7 @@ if (!safetyChecked) {
 
         // ── ENTER THE LAB ──
         allStationsComplete && React.createElement("button", {
-          type: "button", "aria-label": __alloT('stem.titration.enter_lab_safety_confirmed', "Enter lab \u2014 safety confirmed"),
+          type: "button", "aria-label": drillPassed ? __alloT('stem.titration.enter_lab_safety_confirmed', "Enter lab \u2014 safety confirmed") : undefined,
           onClick: function() {
             upd('enterAnim', true);
             var allChecks = {};
@@ -7568,15 +7930,11 @@ if (!safetyChecked) {
               focusTitrationRegion('titration-lab-root');
             }, reduceEntryMotion ? 0 : 2000);
           },
-          className: "w-full py-4 rounded-xl text-base font-black text-white transition-all motion-reduce:transition-none hover:scale-[1.02]",
-          style: {
-            background: 'linear-gradient(90deg, #10b981, #059669, #0d9488)',
-            boxShadow: '0 0 30px rgba(16,185,129,0.4), 0 0 60px rgba(16,185,129,0.15)',
-            animation: 'safetyFadeUp 0.5s ease, safetyPulseGlow 2s ease infinite',
-            color: '#10b981'
-          }
+          className: "titr-enter-lab"
         },
-          React.createElement("span", { style: { color:'white' } }, __alloT('stem.titration.lab_safety_confirmed_enter_virtual_lab', "\uD83E\uDDEA Lab Safety Confirmed \u2014 Enter Virtual Lab"))
+          drillPassed ? __alloT('stem.titration.lab_safety_confirmed_enter_virtual_lab', "\uD83E\uDDEA Lab Safety Confirmed \u2014 Enter Virtual Lab")
+            : React.createElement("span", null, __alloT('common.continue','Continue'),
+              React.createElement("span", { "aria-hidden":true }, " \u2192 "), labDestination)
         )
       )
     )
@@ -7618,6 +7976,38 @@ function onTitrTabKey(e, index) {
 }
 
 // ── Main Lab Render (after safety check passed) ──
+function renderTitrationTopic() {
+    var TAB_META = {
+      titrate:    { accent: '#38bdf8', soft: 'rgba(56,189,248,0.10)', icon: '\uD83E\uDDEA', title: __alloT('stem.titration.titrate_find_the_equivalence_point', 'Titrate \u2014 find the equivalence point'),  hint: __alloT('stem.titration.add_titrant_drop_by_drop_until_indicat', 'Add titrant carefully while following the selected endpoint signal. Equivalence is stoichiometric balance; an endpoint is the visual or instrumental signal used to estimate it.') },
+      challenge:  { accent: '#f59e0b', soft: 'rgba(245,158,11,0.10)', icon: '\uD83C\uDFC6', title: __alloT('stem.titration.challenge_graded_titrations', 'Challenge \u2014 graded titrations'),           hint: __alloT('stem.titration.match_real_world_unknowns_by_titrating', 'Determine a hidden concentration from authentic initial and final burette readings. Calculate titre = final \u2212 initial, select concordant trials, and separate stopping error from indicator-method bias. A question bank on safety and theory sits alongside it.') },
+      incidents:  { accent: '#f87171', soft: 'rgba(220,38,38,0.10)',  icon: '\uD83D\uDEA8', title: __alloT('stem.titration.safety_drills_what_could_go_wrong', 'Safety drills \u2014 what could go wrong'),     hint: __alloT('stem.titration.burette_explodes_acid_burns_spill_indi', 'Practice protocol-first responses to splashes, spills, fumes, incompatible chemicals, and other realistic lab incidents.') },
+      equipment:  { accent: '#22c55e', soft: 'rgba(34,197,94,0.10)',  icon: '\uD83D\uDD2C', title: __alloT('stem.titration.equipment_burette_flask_pipette', 'Equipment \u2014 burette, flask, pipette'),     hint: __alloT('stem.titration.burette_tolerance_0_05_ml_volumetric_f', 'Distinguish 0.01 mL displayed readings, a typical 50 mL Class AS manufacturer error limit of ±0.05 mL, this activity’s scoring target, and the course-defined concordance range. They are not interchangeable.') },
+      molarity:   { accent: '#a78bfa', soft: 'rgba(167,139,250,0.10)', icon: '\uD83E\uDDEE', title: __alloT('stem.titration.dilution_calculator_m_v_m_v', 'Dilution calculator \u2014 M\u2081V\u2081 = M\u2082V\u2082'),     hint: __alloT('stem.titration.stock_diluent_desired_concentration_th', 'Stock + diluent \u2192 desired concentration. The 4 most-tested AP Chem problems all reduce to this single equation. Track significant figures: weakest measurement sets the answer.') },
+      // cyan-600 as a 15 px bold title measured 4.33:1 against the strip's gradient; it
+      // hid behind that gradient until the audit learned to read the stops. cyan-400
+      // brings it in line with the other tab accents.
+      buffers:    { accent: '#22d3ee', soft: 'rgba(8,145,178,0.10)',  icon: '\uD83D\uDEE1\uFE0F', title: __alloT('stem.titration.buffer_discovery_when_does_a_buffer_ho', 'Buffer discovery \u2014 when does a buffer hold?'), hint: __alloT('stem.titration.adjust_acid_strength_a_ha_ratio_starti', 'Adjust acid strength, [A\u207B]/[HA] ratio, starting pH. Discrete outcome: good buffer or poor buffer (after 20% more acid added). No score, no reveal \u2014 just sweep and observe.') }
+    };
+    var meta = _safeOwnGet(TAB_META, labTab, TAB_META.titrate);
+    return React.createElement('div', {
+      style: {
+        margin: '12px 0',
+        padding: '12px 14px',
+        borderRadius: 12,
+        background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(15,23,42,0) 100%)',
+        border: '1px solid ' + meta.accent + '55',
+        borderLeft: '4px solid ' + meta.accent,
+        display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
+      }
+    },
+      React.createElement('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+      React.createElement('div', { style: { flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' } },
+        React.createElement('h3', { style: { color: meta.accent, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+        React.createElement('p', { style: { margin: '3px 0 0', color: '#cbd5e1', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+      )
+    );
+}
+
 return React.createElement("div", {
   id: "titration-lab-root", "data-titration-instance": "lab",
   className: "space-y-4 max-w-5xl mx-auto",
@@ -7635,7 +8025,7 @@ return React.createElement("div", {
           '@keyframes safetyFadeUp { 0% { opacity:0; transform:translateY(16px); } 100% { opacity:1; transform:translateY(0); } } ' +
           '@keyframes safetyPulseGlow { 0%,100% { filter:drop-shadow(0 0 4px currentColor); } 50% { filter:drop-shadow(0 0 18px currentColor); } } ' +
           '@keyframes labGlow { 0%,100% { opacity:0.3; } 50% { opacity:0.6; } } ' +
-          TITRATION_SUBSTRATE_CSS
+          TITRATION_SUBSTRATE_CSS + TITR_BENCH_LAYOUT
         ),
         _renderCrisisBanner()
       )
@@ -7643,7 +8033,7 @@ return React.createElement("div", {
         '@keyframes safetyFadeUp { 0% { opacity:0; transform:translateY(16px); } 100% { opacity:1; transform:translateY(0); } } ' +
         '@keyframes safetyPulseGlow { 0%,100% { filter:drop-shadow(0 0 4px currentColor); } 50% { filter:drop-shadow(0 0 18px currentColor); } } ' +
         '@keyframes labGlow { 0%,100% { opacity:0.3; } 50% { opacity:0.6; } } ' +
-        TITRATION_SUBSTRATE_CSS
+        TITRATION_SUBSTRATE_CSS + TITR_BENCH_LAYOUT
       ),
 
 
@@ -7651,7 +8041,7 @@ return React.createElement("div", {
 
   // ── Persistent Safety Banner ──
   React.createElement("div", {
-    className: "flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl border",
+    className: "titr-safety-strip flex flex-wrap items-center gap-3 px-4 py-3 rounded-xl border",
     style: { background: 'linear-gradient(90deg, rgba(16,185,129,0.12) 0%, rgba(6,182,212,0.08) 100%)', borderColor: 'rgba(16,185,129,0.3)' }
   },
     React.createElement("div", { className: "flex items-center gap-1 text-base" }, "\uD83E\uDD7D\uD83E\uDDE4\uD83E\uDD7C"),
@@ -7731,7 +8121,7 @@ return React.createElement("div", {
 
   // ── Contextual Safety Tip ──
   activeTip && React.createElement("div", {
-    className: "flex items-start gap-3 px-4 py-3 rounded-xl border animate-in fade-in duration-300",
+    className: "titr-safety-tip flex items-start gap-3 px-4 py-3 rounded-xl border animate-in fade-in duration-300",
     style: { background: 'rgba(5,30,45,0.75)', borderColor: activeTip.color + '40' }
   },
     React.createElement("span", { className: "text-lg shrink-0" }, activeTip.icon),
@@ -7746,7 +8136,7 @@ return React.createElement("div", {
 
   React.createElement("div", {
 
-    className: "rounded-2xl p-5 border shadow-lg",
+    className: "titr-heading rounded-2xl p-5 border shadow-lg",
 
     style: Object.assign({}, glass, { background: 'linear-gradient(135deg, #021a2b 0%, #0a2540 50%, #0c1e35 100%)', borderColor: 'rgba(6,182,212,0.32)' })
 
@@ -7778,10 +8168,10 @@ return React.createElement("div", {
             React.createElement("span", { className: "titr-subject-badge" }, "Chemistry · Volumetric Analysis"),
             React.createElement("span", { className: "text-[0.6875rem] text-slate-400" }, "v2.0")
           ),
-          React.createElement("p", { className: "text-xs text-slate-200 mt-0.5" },
+          React.createElement("p", { className: "titr-reactants text-xs text-slate-200 mt-0.5" },
             "Flask: ", preset.acidName, " (", preset.volAcid, __alloT('stem.titration.ml_burette', " mL)  \u2022  Burette: "), preset.baseName
           ),
-          React.createElement("div", { className: "flex flex-wrap gap-1.5 mt-2" },
+          labTab !== 'titrate' && React.createElement("div", { className: "titr-telemetry flex flex-wrap gap-1.5 mt-2" },
             React.createElement("span", { className: "titr-telemetry-pill" }, "Reaction: ", React.createElement("strong", null, preset.label)),
             labTab !== 'challenge'
               ? React.createElement("span", { className: "titr-telemetry-pill" }, "Indicator: ", React.createElement("strong", null, isPotentiometric ? "Self-indicating" : indicator.label))
@@ -7840,46 +8230,6 @@ return React.createElement("div", {
 
   ),
 
-  // ── Experiment command (Titrate only) ──
-  // Everything in here is the Titrate experiment's live state. See the note in pass 11:
-  // on Challenge it contradicted the graded mode's "no pH readout" rule, and on the
-  // other tabs it was stale. The per-tab hero band below carries the correct heading.
-  labTab === 'titrate' && React.createElement("section", { "data-titration-command": true, className: "relative overflow-hidden rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/70 via-slate-900 to-indigo-950/60 p-4 sm:p-5", "aria-labelledby": "titration-command-title" },
-    React.createElement("div", { className: "absolute -right-5 -top-8 text-8xl opacity-[0.06]", "aria-hidden": true }, "🧪"),
-    React.createElement("div", { className: "relative grid gap-4 lg:grid-cols-[1.1fr_.9fr]" },
-      React.createElement("div", null,
-        React.createElement("div", { className: "text-[0.625rem] font-black uppercase tracking-[0.15em] text-cyan-300" }, "Experiment command"),
-        React.createElement("h2", { id: "titration-command-title", className: "mt-2 text-xl sm:text-2xl font-black text-white" }, volumeAdded === 0 ? "Prepare a controlled first addition" : pastEquivalence ? "Equivalence passed — evaluate endpoint bias" : atEquivalence ? "At equivalence — compare the indicator signal" : Math.abs(volumeAdded - Veq) <= 2 ? "Approach equivalence drop by drop" : "Build the titration curve"),
-        React.createElement("p", { className: "mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed" }, volumeAdded === 0 ? (isPotentiometric ? "Confirm the preset, then add titrant while watching both the colour and the electrode potential." : "Confirm the preset and indicator, then add titrant while watching both color and pH.") : pastEquivalence ? "Compare the observed endpoint with the stoichiometric equivalence volume before resetting." : atEquivalence ? "This is the stoichiometric point; check whether the selected indicator has already changed, is changing, or has not changed yet." : Math.abs(volumeAdded - Veq) <= 2 ? "The curve is steep here. Use the smallest additions and swirl after every drop." : "Add measured volumes, observe the response, and predict where the sharp change will occur."),
-        React.createElement("div", { className: "mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4", "aria-label": __alloT('stem.titration.live_titration_metrics','Live titration metrics') },
-          [[volumeAdded.toFixed(1) + ' mL', 'Titrant'], [yAxis.readout(currentY) + yAxis.unit, isPotentiometric ? 'Cell potential' : 'Current pH'], [Veq.toFixed(1) + ' mL', 'Equivalence'], [indicatorStatus, isPotentiometric ? 'MnO₄⁻ colour' : 'Indicator', true]].map(function(metric) {
-            // metric[2] marks a value that is a PHRASE rather than a number. Numbers are
-            // short and truncating them is safe; "Before endpoint" is not, and it clipped
-            // to "Before e..." in the tool's opening state.
-            var wordy = !!metric[2];
-            return React.createElement("div", { key: metric[1], className: "rounded-xl border border-white/10 bg-white/5 p-3" },
-              React.createElement("div", {
-                className: "font-black text-white leading-tight " +
-                  (wordy ? "text-sm break-words" : "text-base truncate")
-              }, metric[0]),
-              React.createElement("div", { className: "mt-1 text-[0.625rem] font-bold text-slate-400" }, metric[1]));
-          })
-        )
-      ),
-      // role=group, not <aside>. A complementary landmark nested inside the section's
-      // own region is a WCAG landmark-structure violation, and this panel is not
-      // complementary content anyway — it is the progress readout for the activity
-      // right beside it. A bare labelled <div> would have its aria-label dropped, so
-      // the role has to stay.
-      React.createElement("div", { role: "group", className: "rounded-xl border border-cyan-500/20 bg-black/20 p-4", "aria-label": __alloT('stem.titration.equivalence_progress','Equivalence progress') },
-        React.createElement("div", { className: "flex items-center justify-between gap-3" }, React.createElement("span", { className: "text-[0.625rem] font-black uppercase tracking-wide text-cyan-300" }, "Equivalence progress"), React.createElement("span", { className: "text-lg font-black text-white" }, Math.min(100, Math.round(volumeAdded / Math.max(0.1, Veq) * 100)) + "%")),
-        React.createElement("div", { className: "mt-3 h-2 overflow-hidden rounded-full bg-slate-800", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.min(100, Math.round(volumeAdded / Math.max(0.1, Veq) * 100)), "aria-label": __alloT('stem.titration.progress_toward_equivalence_volume','Progress toward equivalence volume') }, React.createElement("div", { className: "h-full rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all motion-reduce:transition-none", style: { width: Math.min(100, volumeAdded / Math.max(0.1, Veq) * 100) + '%' } })),
-        React.createElement("ol", { className: "mt-4 space-y-2 text-[0.6875rem] text-slate-300" }, ["Measure volume precisely", isPotentiometric ? "Track colour and potential together" : "Track color and pH together", "Distinguish endpoint from equivalence"].map(function(step, i) {
-          return React.createElement("li", { key: step, className: "flex gap-2" }, React.createElement("span", { className: "font-black text-cyan-400" }, (i + 1) + "."), React.createElement("span", null, step));
-        }))
-      )
-    )
-  ),
 
   React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 border-b border-slate-700 pb-2", role: "tablist", "aria-label": __alloT('stem.titration.titration_lab_sections','Titration Lab sections') },
     [
@@ -7914,231 +8264,233 @@ return React.createElement("div", {
     tabIndex: 0
   },
 
-  // ── Topic-accent hero band (per tab) ──
-  (function() {
-    var TAB_META = {
-      titrate:    { accent: '#38bdf8', soft: 'rgba(56,189,248,0.10)', icon: '\uD83E\uDDEA', title: __alloT('stem.titration.titrate_find_the_equivalence_point', 'Titrate \u2014 find the equivalence point'),  hint: __alloT('stem.titration.add_titrant_drop_by_drop_until_indicat', 'Add titrant carefully while following the selected endpoint signal. Equivalence is stoichiometric balance; an endpoint is the visual or instrumental signal used to estimate it.') },
-      challenge:  { accent: '#f59e0b', soft: 'rgba(245,158,11,0.10)', icon: '\uD83C\uDFC6', title: __alloT('stem.titration.challenge_graded_titrations', 'Challenge \u2014 graded titrations'),           hint: __alloT('stem.titration.match_real_world_unknowns_by_titrating', 'Determine a hidden concentration from authentic initial and final burette readings. Calculate titre = final \u2212 initial, select concordant trials, and separate stopping error from indicator-method bias. A question bank on safety and theory sits alongside it.') },
-      incidents:  { accent: '#f87171', soft: 'rgba(220,38,38,0.10)',  icon: '\uD83D\uDEA8', title: __alloT('stem.titration.safety_drills_what_could_go_wrong', 'Safety drills \u2014 what could go wrong'),     hint: __alloT('stem.titration.burette_explodes_acid_burns_spill_indi', 'Practice protocol-first responses to splashes, spills, fumes, incompatible chemicals, and other realistic lab incidents.') },
-      equipment:  { accent: '#22c55e', soft: 'rgba(34,197,94,0.10)',  icon: '\uD83D\uDD2C', title: __alloT('stem.titration.equipment_burette_flask_pipette', 'Equipment \u2014 burette, flask, pipette'),     hint: __alloT('stem.titration.burette_tolerance_0_05_ml_volumetric_f', 'Distinguish 0.01 mL displayed readings, a typical 50 mL Class AS manufacturer error limit of ±0.05 mL, this activity’s scoring target, and the course-defined concordance range. They are not interchangeable.') },
-      molarity:   { accent: '#a78bfa', soft: 'rgba(167,139,250,0.10)', icon: '\uD83E\uDDEE', title: __alloT('stem.titration.dilution_calculator_m_v_m_v', 'Dilution calculator \u2014 M\u2081V\u2081 = M\u2082V\u2082'),     hint: __alloT('stem.titration.stock_diluent_desired_concentration_th', 'Stock + diluent \u2192 desired concentration. The 4 most-tested AP Chem problems all reduce to this single equation. Track significant figures: weakest measurement sets the answer.') },
-      // cyan-600 as a 15 px bold title measured 4.33:1 against the strip's gradient; it
-      // hid behind that gradient until the audit learned to read the stops. cyan-400
-      // brings it in line with the other tab accents.
-      buffers:    { accent: '#22d3ee', soft: 'rgba(8,145,178,0.10)',  icon: '\uD83D\uDEE1\uFE0F', title: __alloT('stem.titration.buffer_discovery_when_does_a_buffer_ho', 'Buffer discovery \u2014 when does a buffer hold?'), hint: __alloT('stem.titration.adjust_acid_strength_a_ha_ratio_starti', 'Adjust acid strength, [A\u207B]/[HA] ratio, starting pH. Discrete outcome: good buffer or poor buffer (after 20% more acid added). No score, no reveal \u2014 just sweep and observe.') }
-    };
-    var meta = _safeOwnGet(TAB_META, labTab, TAB_META.titrate);
-    return React.createElement('div', {
-      style: {
-        margin: '12px 0',
-        padding: '12px 14px',
-        borderRadius: 12,
-        background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(15,23,42,0) 100%)',
-        border: '1px solid ' + meta.accent + '55',
-        borderLeft: '4px solid ' + meta.accent,
-        display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
-      }
-    },
-      React.createElement('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-      React.createElement('div', { style: { flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' } },
-        React.createElement('h3', { style: { color: meta.accent, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-        React.createElement('p', { style: { margin: '3px 0 0', color: '#cbd5e1', fontSize: 11, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
-      )
-    );
-  })(),
-
-
-
-  // ── Preset Buttons (visible on titrate tab) ──
-
-  labTab === 'titrate' && React.createElement("details", { 'data-titration-presets': 'true', className: "rounded-xl border overflow-hidden", style: Object.assign({}, glass, { background: 'rgba(5,30,45,0.75)', borderColor: 'rgba(100,116,139,0.25)' }) },
-
-    React.createElement("summary", { className: "px-4 py-2.5 cursor-pointer select-none text-xs font-bold text-slate-200 hover:text-white transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" }, preset.icon + ' ' + preset.label + ' (' + presets.length + ')'),
-
-    React.createElement("div", { className: "px-3 pb-3 flex flex-wrap gap-2 justify-center" },
-
-      presets.map(function (p) {
-
-        var active = p.id === presetId;
-
-        return React.createElement("button", { type: "button", "aria-label": "Select titration preset: " + p.label, "aria-pressed": active,
-
-          key: p.id,
-
-          onClick: function () {
-
-            // "Try 2 titration setups" counts presetsUsed, which nothing wrote. The setup
-            // being left counts too, so starting on the default and switching makes two.
-            var used = _safePlainCopy(d.presetsUsed); if (_isSafeKey(presetId)) used[presetId] = true; if (_isSafeKey(p.id)) used[p.id] = true;
-            awardTitrationXPOnce('preset-loaded-' + p.id, 'titrationLab', 3, 'Preset loaded', { presetId: p.id, presetsUsed: used, volumeAdded: 0, _reachedEquiv: false, _prevVolume: 0, additionAnimating: false });
-
-          },
-
-          className: "min-h-[44px] px-3 py-2 rounded-full text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
-
-            (active ? "shadow-lg" : "transition-colors motion-reduce:transition-none text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600 active:scale-[0.97]"),
-
-          style: active ? { background: p.color, color: titrOnColor(p.color), boxShadow: '0 0 12px ' + p.color + '60' } : {}
-
-        }, p.icon + " " + p.label);
-
-      })
-
-    )
-
-  ),
-
-
-
-  // ── Indicator Selector ──
-
-  labTab === 'titrate' && (isPotentiometric
-    ? React.createElement("div", { className: "max-w-2xl mx-auto rounded-xl border border-fuchsia-500/40 bg-fuchsia-950/20 px-4 py-3 text-xs text-fuchsia-100", role: "note" },
-        React.createElement("span", { className: "font-black" }, "ENDPOINT METHOD: "),
-        "Permanganate is self-indicating; the platinum electrode potential supplies the instrumental trace. No acid–base indicator is added.")
-    : React.createElement("details", { 'data-titration-indicators': 'true', className: "rounded-xl border overflow-hidden", style: Object.assign({}, glass, { background: 'rgba(5,30,45,0.75)', borderColor: 'rgba(100,116,139,0.25)' }) },
-
-    React.createElement("summary", { className: "px-4 py-2.5 cursor-pointer select-none text-xs font-bold text-slate-200 hover:text-white transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300" }, '\uD83C\uDFA8 ' + __alloT('stem.titration.indicator_label', 'Indicator') + ': ' + indicator.label + ' (' + indicators.length + ')'),
-
-    React.createElement("div", { className: "px-3 pb-3 flex flex-wrap gap-2 justify-center" },
-
-      indicators.map(function (ind) {
-
-        var active = ind.id === indicatorId;
-
-        return React.createElement("button", { type: "button", "aria-label": "Select indicator: " + ind.label, "aria-pressed": active,
-
-          key: ind.id,
-
-          onClick: function () { upd('indicator', ind.id); },
-
-          className: "min-h-[44px] px-3 py-2 rounded-full text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
-
-            (active ? "text-white bg-slate-700 ring-2 ring-cyan-400" : "transition-colors motion-reduce:transition-none text-slate-200 bg-slate-800/50 hover:bg-slate-700/60 border border-slate-700 active:scale-[0.97]")
-
-        }, ind.label);
-
-      })
-
-    )
-
-  )),
-
-
-
-  // ── Endpoint vs. equivalence coaching ──
-  labTab === 'titrate' && indicatorAnalysisOn && React.createElement("div", {
-    className: "rounded-xl p-3 border text-xs leading-relaxed max-w-2xl mx-auto",
-    role: "status",
-    style: indicatorMismatch
-      ? { background: 'rgba(127,29,29,0.35)', borderColor: 'rgba(248,113,113,0.5)', color: '#fecaca' }
-      : { background: 'rgba(6,78,59,0.32)', borderColor: 'rgba(52,211,153,0.45)', color: '#bbf7d0' }
-  },
-    indicatorMismatch
-      ? [
-          React.createElement("span", { key: 'h', className: "font-black" }, __alloT('stem.titration.endpoint_equivalence', '⚠ Endpoint and equivalence do not align closely. ')),
-          visualIndicatorUnsuitable
-            ? 'A weak-acid/weak-base curve has no sharp visual jump, so use potentiometric detection rather than relying on a color indicator. '
-            : endpointVol != null
-              ? indicator.label + ' reaches the midpoint of its pH ' + indicator.low + '–' + indicator.high + ' transition near ' + endpointVol.toFixed(2) + ' mL, about ' + titrationErrorMl.toFixed(2) + ' mL ' + (endpointVol < Veq ? 'before' : 'after') + ' equivalence. '
-              : indicator.label + ' does not reach its transition midpoint within this run. ',
-          React.createElement("span", { key: 'f', className: "font-bold" }, 'Choose a transition within the steep part of the curve or use an instrumental endpoint.')
-        ]
-      : [
-          React.createElement("span", { key: 'h', className: "font-black" }, __alloT('stem.titration.good_indicator_choice', '✔ Suitable visual indicator. ')),
-          indicator.label + ' reaches its transition midpoint near ' + endpointVol.toFixed(2) + ' mL, only ' + titrationErrorMl.toFixed(2) + ' mL from the stoichiometric equivalence volume. Suitability comes from the steep curve region, not from requiring the equivalence pH to fall inside the indicator range.'
-        ]
-  ),
-
-  // ── Redox: what the axis is, and where the numbers come from ──
-  // A redox titration is followed with a Pt electrode and a potentiometer, not a pH meter,
-  // so the curve here is volts from the Nernst equation. Both half-reactions and both E°
-  // values are on screen: the plotted curve should be checkable by hand against them.
-  labTab === 'titrate' && isPotentiometric && React.createElement("div", {
-    className: "rounded-xl p-3 border text-[0.75rem] leading-snug max-w-2xl mx-auto space-y-2",
-    role: "status",
-    style: { background: 'rgba(112,26,117,0.30)', borderColor: 'rgba(217,70,239,0.5)', color: '#f5d0fe' }
-  },
-    React.createElement("div", null,
-      React.createElement("span", { className: "font-black" }, __alloT('stem.titration.redox_potentiometric_curve', '⚗ Redox titration — the y-axis is volts, not pH. ')),
-      __alloT('stem.titration.redox_potentiometric_explainer', 'You follow a redox titration with a platinum electrode on a potentiometer. Before equivalence the Fe³⁺/Fe²⁺ couple sets the potential; after it, the leftover MnO₄⁻/Mn²⁺ couple takes over. The near-vertical jump between them is the endpoint.')
-    ),
-    React.createElement("div", { className: "font-mono text-[0.6875rem] leading-relaxed", style: { color: '#f0abfc' } },
-      React.createElement("div", null, 'Fe³⁺ + e⁻ → Fe²⁺    E° = +0.771 V'),
-      React.createElement("div", null, 'MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O    E° = +1.507 V'),
-      React.createElement("div", null, 'E = E° + (0.05916/n)·log₁₀([ox]/[red])'),
-      React.createElement("div", null, 'Eₑ = (1·0.771 + 5·1.507)/6 = ' + redoxEquivE().toFixed(3) + ' V')
-    ),
-    React.createElement("div", null,
-      __alloT('stem.titration.redox_colour_and_formal_potential', 'You can also read the endpoint by eye — permanganate is self-indicating: it goes purple → colourless as it reacts, so the first faint lasting pink means a trace is left over. Two honest caveats: real 1 M H₂SO₄ shifts the iron couple down to a formal potential near 0.68 V because sulfate complexes Fe³⁺, and at exactly 0 mL the potential is undefined (no Fe³⁺ yet) — the curve starts from the trace of Fe³⁺ that air oxidation always leaves.')
-    )
-  ),
-
-
-
-  // ── Volume Controls ──
-
-  labTab === 'titrate' && React.createElement("div", {
-
-    className: "rounded-xl p-3 border",
-
-    style: Object.assign({}, glass, { background: 'rgba(5,30,45,0.75)', borderColor: 'rgba(100,116,139,0.3)' })
-
-  },
-
-    React.createElement("div", { className: "flex items-center gap-3 flex-wrap" },
-
-      React.createElement("span", { className: "text-[0.6875rem] text-slate-200 font-bold" }, __alloT('stem.titration.titrant_volume', "TITRANT VOLUME:")),
-
-      React.createElement("input", {
-
-        type: "range", min: 0, max: curveMaxVol, step: 0.1, value: volumeAdded,
-
-        onChange: function (e) { updMulti({ volumeAdded: parseFloat(e.target.value), _prevVolume: volumeAdded }); },
-
-        'aria-label': __alloT('stem.titration.titrant_volume_2', 'Titrant volume'),
-
-        'aria-valuetext': volumeAdded.toFixed(1) + ' milliliters, ' + yAxis.speech(currentY) + ', ' + indicatorStatus,
-
-        className: "flex-1 min-w-[160px] min-h-[44px] accent-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded",
-
-        style: { height: '6px' }
-
-      }),
-
-      React.createElement("span", {
-
-        className: "text-sm font-black tabular-nums min-w-[70px] text-right",
-
-        style: { color: pastEquivalence ? '#f87171' : '#38bdf8' }
-
-      }, volumeAdded.toFixed(1) + " mL"),
-
-      // Drip buttons
-
-      [0.1, 0.5, 1, 5].map(function (amt) {
-        var dropIcon = amt <= 0.1 ? '💧' : amt <= 1 ? '💧💧' : '🌊';
-        return React.createElement("button", { type: "button", "aria-label": "Add " + amt + " milliliters of titrant",
-          key: amt,
-          onClick: function () { addTitrantAmount(amt); },
-          className: "min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg text-xs font-bold text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 bg-cyan-900/30 hover:bg-cyan-800/50 border border-cyan-800/40 transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]",
-          title: amt <= 0.5 ? 'Drop-by-drop (precise)' : 'Stream (fast)'
-        }, dropIcon + " +" + amt);
-      }),
-
-      React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.reset_titration_volume_to_zero', "Reset titration volume to zero"),
-        onClick: function () { updMulti({ volumeAdded: 0, _reachedEquiv: false, _prevVolume: 0, additionAnimating: false }); if (addToast) addToast('♻️ ' + safetyTips.reset.text, 'info'); },
-        className: "min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg text-xs font-bold text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 bg-amber-900/30 hover:bg-amber-800/50 border border-amber-800/40 transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]"
-      }, __alloT('stem.titration.reset', "↺ Reset"))
-
-    )
-
-  ),
-
-
+  labTab !== 'titrate' && renderTitrationTopic(),
 
   labTab === 'titrate' && React.createElement(TitrationExperimentBench, {
     React: React, t: __alloT, view: d.experimentView === 'diagram' ? 'diagram' : '3d',
+    controls: React.createElement(React.Fragment, null,
+      // Native disclosures retain the chosen setup and instructional context across additions.
+      React.createElement("div", { className: "titr-experiment-tools" },
+        React.createElement("details", { "data-titration-setup": true },
+          React.createElement("summary", null,
+            React.createElement("strong", null, __alloT("stem.titration.change_setup", "Change setup")),
+            preset.label, " \u00b7 ", isPotentiometric ? "Self-indicating" : indicator.label
+          ),
+          // ── Preset Buttons (visible on titrate tab) ──
+
+          React.createElement("div", { className: "titr-preset-grid flex flex-wrap gap-2 justify-center" },
+
+            presets.map(function (p) {
+
+              var active = p.id === presetId;
+
+              return React.createElement("button", { type: "button", "aria-label": "Select titration preset: " + p.label, "aria-pressed": active,
+
+                key: p.id,
+
+                onClick: function () {
+
+                  // "Try 2 titration setups" counts presetsUsed, which nothing wrote. The setup
+                  // being left counts too, so starting on the default and switching makes two.
+                  var used = _safePlainCopy(d.presetsUsed); if (_isSafeKey(presetId)) used[presetId] = true; if (_isSafeKey(p.id)) used[p.id] = true;
+                  awardTitrationXPOnce('preset-loaded-' + p.id, 'titrationLab', 3, 'Preset loaded', { presetId: p.id, presetsUsed: used, volumeAdded: 0, _reachedEquiv: false, _prevVolume: 0, additionAnimating: false });
+
+                },
+
+                className: "min-h-[44px] px-3 py-2 rounded-full text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
+
+                  (active ? "shadow-lg" : "transition-colors motion-reduce:transition-none text-slate-300 hover:text-white bg-slate-800/60 hover:bg-slate-700/80 border border-slate-600 active:scale-[0.97]"),
+
+                style: active ? { background: p.color, color: titrOnColor(p.color), boxShadow: '0 0 12px ' + p.color + '60' } : {}
+
+              }, p.icon + " " + p.label);
+
+            })
+
+          ),
+
+
+
+          // ── Indicator Selector ──
+
+          (isPotentiometric
+            ? React.createElement("div", { className: "max-w-2xl mx-auto rounded-xl border border-fuchsia-500/40 bg-fuchsia-950/20 px-4 py-3 text-xs text-fuchsia-100", role: "note" },
+                React.createElement("span", { className: "font-black" }, "ENDPOINT METHOD: "),
+                "Permanganate is self-indicating; the platinum electrode potential supplies the instrumental trace. No acid–base indicator is added.")
+            : React.createElement("div", { className: "titr-preset-grid flex flex-wrap gap-2 justify-center" },
+
+            React.createElement("span", { className: "text-xs text-slate-200 font-bold self-center mr-1" }, "INDICATOR:"),
+
+            indicators.map(function (ind) {
+
+              var active = ind.id === indicatorId;
+
+              return React.createElement("button", { type: "button", "aria-label": "Select indicator: " + ind.label, "aria-pressed": active,
+
+                key: ind.id,
+
+                onClick: function () { upd('indicator', ind.id); },
+
+                className: "min-h-[44px] px-3 py-2 rounded-full text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 " +
+
+                  (active ? "text-white bg-slate-700 ring-2 ring-cyan-400" : "transition-colors motion-reduce:transition-none text-slate-200 bg-slate-800/50 hover:bg-slate-700/60 border border-slate-700 active:scale-[0.97]")
+
+              }, ind.label);
+
+            })
+
+          ))
+        ),
+        React.createElement("details", { "data-titration-command": true },
+          React.createElement("summary", null,
+            React.createElement("strong", null, __alloT("stem.titration.guide", "Guide")),
+            React.createElement("h2", { id: "titration-command-title", className: "text-white" }, volumeAdded === 0 ? "Prepare a controlled first addition" : pastEquivalence ? "Equivalence passed — evaluate endpoint bias" : atEquivalence ? "At equivalence — compare the indicator signal" : Math.abs(volumeAdded - Veq) <= 2 ? "Approach equivalence drop by drop" : "Build the titration curve"),
+            React.createElement("span", { className: "titr-guide-progress", title: __alloT("stem.titration.equivalence_progress","Equivalence progress") }, Math.min(100, Math.round(volumeAdded / Math.max(0.1, Veq) * 100)) + "%")
+          ),
+          renderTitrationTopic(),
+          React.createElement("div", { className: "relative grid gap-4 lg:grid-cols-[1.1fr_.9fr]" },
+            React.createElement("div", null,
+              React.createElement("div", { className: "text-[0.625rem] font-black uppercase tracking-[0.15em] text-cyan-300" }, "Experiment command"),
+              React.createElement("p", { className: "mt-1 text-xs sm:text-sm text-slate-300 leading-relaxed" }, volumeAdded === 0 ? (isPotentiometric ? "Confirm the preset, then add titrant while watching both the colour and the electrode potential." : "Confirm the preset and indicator, then add titrant while watching both color and pH.") : pastEquivalence ? "Compare the observed endpoint with the stoichiometric equivalence volume before resetting." : atEquivalence ? "This is the stoichiometric point; check whether the selected indicator has already changed, is changing, or has not changed yet." : Math.abs(volumeAdded - Veq) <= 2 ? "The curve is steep here. Use the smallest additions and swirl after every drop." : "Add measured volumes, observe the response, and predict where the sharp change will occur."),
+              React.createElement("div", { className: "mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4", "aria-label": __alloT('stem.titration.live_titration_metrics','Live titration metrics') },
+                [[volumeAdded.toFixed(1) + ' mL', 'Titrant'], [yAxis.readout(currentY) + yAxis.unit, isPotentiometric ? 'Cell potential' : 'Current pH'], [Veq.toFixed(1) + ' mL', 'Equivalence'], [indicatorStatus, isPotentiometric ? 'MnO₄⁻ colour' : 'Indicator', true]].map(function(metric) {
+                  // metric[2] marks a value that is a PHRASE rather than a number. Numbers are
+                  // short and truncating them is safe; "Before endpoint" is not, and it clipped
+                  // to "Before e..." in the tool's opening state.
+                  var wordy = !!metric[2];
+                  return React.createElement("div", { key: metric[1], className: "rounded-xl border border-white/10 bg-white/5 p-3" },
+                    React.createElement("div", {
+                      className: "font-black text-white leading-tight " +
+                        (wordy ? "text-sm break-words" : "text-base truncate")
+                    }, metric[0]),
+                    React.createElement("div", { className: "mt-1 text-[0.625rem] font-bold text-slate-400" }, metric[1]));
+                })
+              )
+            ),
+            // role=group, not <aside>. A complementary landmark nested inside the section's
+            // own region is a WCAG landmark-structure violation, and this panel is not
+            // complementary content anyway — it is the progress readout for the activity
+            // right beside it. A bare labelled <div> would have its aria-label dropped, so
+            // the role has to stay.
+            React.createElement("div", { role: "group", className: "rounded-xl border border-cyan-500/20 bg-black/20 p-4", "aria-label": __alloT('stem.titration.equivalence_progress','Equivalence progress') },
+              React.createElement("div", { className: "flex items-center justify-between gap-3" }, React.createElement("span", { className: "text-[0.625rem] font-black uppercase tracking-wide text-cyan-300" }, "Equivalence progress"), React.createElement("span", { className: "text-lg font-black text-white" }, Math.min(100, Math.round(volumeAdded / Math.max(0.1, Veq) * 100)) + "%")),
+              React.createElement("div", { className: "mt-3 h-2 overflow-hidden rounded-full bg-slate-800", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.min(100, Math.round(volumeAdded / Math.max(0.1, Veq) * 100)), "aria-label": __alloT('stem.titration.progress_toward_equivalence_volume','Progress toward equivalence volume') }, React.createElement("div", { className: "h-full rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all motion-reduce:transition-none", style: { width: Math.min(100, volumeAdded / Math.max(0.1, Veq) * 100) + '%' } })),
+              React.createElement("ol", { className: "mt-4 space-y-2 text-[0.6875rem] text-slate-300" }, ["Measure volume precisely", isPotentiometric ? "Track colour and potential together" : "Track color and pH together", "Distinguish endpoint from equivalence"].map(function(step, i) {
+                return React.createElement("li", { key: step, className: "flex gap-2" }, React.createElement("span", { className: "font-black text-cyan-400" }, (i + 1) + "."), React.createElement("span", null, step));
+              }))
+            )
+          )
+        )
+      ),
+
+
+
+      // ── Endpoint vs. equivalence coaching ──
+      indicatorAnalysisOn && React.createElement("div", {
+        className: "titr-analysis rounded-xl p-3 border text-xs leading-relaxed max-w-2xl mx-auto",
+        role: "status",
+        style: indicatorMismatch
+          ? { background: 'rgba(127,29,29,0.35)', borderColor: 'rgba(248,113,113,0.5)', color: '#fecaca' }
+          : { background: 'rgba(6,78,59,0.32)', borderColor: 'rgba(52,211,153,0.45)', color: '#bbf7d0' }
+      },
+        indicatorMismatch
+          ? [
+              React.createElement("span", { key: 'h', className: "font-black" }, __alloT('stem.titration.endpoint_equivalence', '⚠ Endpoint and equivalence do not align closely. ')),
+              visualIndicatorUnsuitable
+                ? 'A weak-acid/weak-base curve has no sharp visual jump, so use potentiometric detection rather than relying on a color indicator. '
+                : endpointVol != null
+                  ? indicator.label + ' reaches the midpoint of its pH ' + indicator.low + '–' + indicator.high + ' transition near ' + endpointVol.toFixed(2) + ' mL, about ' + titrationErrorMl.toFixed(2) + ' mL ' + (endpointVol < Veq ? 'before' : 'after') + ' equivalence. '
+                  : indicator.label + ' does not reach its transition midpoint within this run. ',
+              React.createElement("span", { key: 'f', className: "font-bold" }, 'Choose a transition within the steep part of the curve or use an instrumental endpoint.')
+            ]
+          : React.createElement("details", { className: "titr-indicator-details" },
+              React.createElement("summary", { className: "font-black" }, __alloT('stem.titration.good_indicator_choice', '✔ Suitable visual indicator. ')),
+              indicator.label + ' reaches its transition midpoint near ' + endpointVol.toFixed(2) + ' mL, only ' + titrationErrorMl.toFixed(2) + ' mL from the stoichiometric equivalence volume. Suitability comes from the steep curve region, not from requiring the equivalence pH to fall inside the indicator range.'
+            )
+      ),
+
+      // ── Redox: what the axis is, and where the numbers come from ──
+      // A redox titration is followed with a Pt electrode and a potentiometer, not a pH meter,
+      // so the curve here is volts from the Nernst equation. Both half-reactions and both E°
+      // values are on screen: the plotted curve should be checkable by hand against them.
+      isPotentiometric && React.createElement("div", {
+        className: "titr-analysis rounded-xl p-3 border text-[0.75rem] leading-snug max-w-2xl mx-auto space-y-2",
+        role: "status",
+        style: { background: 'rgba(112,26,117,0.30)', borderColor: 'rgba(217,70,239,0.5)', color: '#f5d0fe' }
+      },
+        React.createElement("div", null,
+          React.createElement("span", { className: "font-black" }, __alloT('stem.titration.redox_potentiometric_curve', '⚗ Redox titration — the y-axis is volts, not pH. ')),
+          __alloT('stem.titration.redox_potentiometric_explainer', 'You follow a redox titration with a platinum electrode on a potentiometer. Before equivalence the Fe³⁺/Fe²⁺ couple sets the potential; after it, the leftover MnO₄⁻/Mn²⁺ couple takes over. The near-vertical jump between them is the endpoint.')
+        ),
+        React.createElement("div", { className: "font-mono text-[0.6875rem] leading-relaxed", style: { color: '#f0abfc' } },
+          React.createElement("div", null, 'Fe³⁺ + e⁻ → Fe²⁺    E° = +0.771 V'),
+          React.createElement("div", null, 'MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O    E° = +1.507 V'),
+          React.createElement("div", null, 'E = E° + (0.05916/n)·log₁₀([ox]/[red])'),
+          React.createElement("div", null, 'Eₑ = (1·0.771 + 5·1.507)/6 = ' + redoxEquivE().toFixed(3) + ' V')
+        ),
+        React.createElement("div", null,
+          __alloT('stem.titration.redox_colour_and_formal_potential', 'You can also read the endpoint by eye — permanganate is self-indicating: it goes purple → colourless as it reacts, so the first faint lasting pink means a trace is left over. Two honest caveats: real 1 M H₂SO₄ shifts the iron couple down to a formal potential near 0.68 V because sulfate complexes Fe³⁺, and at exactly 0 mL the potential is undefined (no Fe³⁺ yet) — the curve starts from the trace of Fe³⁺ that air oxidation always leaves.')
+        )
+      ),
+      // ── Volume Controls ──
+
+      React.createElement("div", {
+
+        className: "titr-volume rounded-xl p-3 border",
+
+        style: Object.assign({}, glass, { background: 'rgba(5,30,45,0.75)', borderColor: 'rgba(100,116,139,0.3)' })
+
+      },
+
+        React.createElement("div", { className: "flex items-center gap-3 flex-wrap" },
+
+          React.createElement("span", { className: "text-[0.6875rem] text-slate-200 font-bold" }, __alloT('stem.titration.titrant_volume', "TITRANT VOLUME:")),
+
+          React.createElement("input", {
+
+            type: "range", min: 0, max: curveMaxVol, step: 0.1, value: volumeAdded,
+
+            onChange: function (e) { updMulti({ volumeAdded: parseFloat(e.target.value), _prevVolume: volumeAdded }); },
+
+            'aria-label': __alloT('stem.titration.titrant_volume_2', 'Titrant volume'),
+
+            'aria-valuetext': volumeAdded.toFixed(1) + ' milliliters, ' + yAxis.speech(currentY) + ', ' + indicatorStatus,
+
+            className: "flex-1 min-w-[160px] min-h-[44px] accent-cyan-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded",
+
+            style: { height: '6px' }
+
+          }),
+
+          React.createElement("span", {
+
+            className: "text-sm font-black tabular-nums min-w-[70px] text-right",
+
+            style: { color: pastEquivalence ? '#f87171' : '#38bdf8' }
+
+          }, volumeAdded.toFixed(1) + " mL"),
+
+          // Drip buttons
+
+          [0.1, 0.5, 1, 5].map(function (amt) {
+            var dropIcon = amt <= 0.1 ? '💧' : amt <= 1 ? '💧💧' : '🌊';
+            return React.createElement("button", { type: "button", "aria-label": "Add " + amt + " milliliters of titrant",
+              key: amt,
+              onClick: function () { addTitrantAmount(amt); },
+              className: "min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg text-xs font-bold text-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 bg-cyan-900/30 hover:bg-cyan-800/50 border border-cyan-800/40 transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]",
+              title: amt <= 0.5 ? 'Drop-by-drop (precise)' : 'Stream (fast)'
+            }, React.createElement("span", { "aria-hidden": true, className: "titr-drip" }, dropIcon + " "), "+" + amt);
+          }),
+
+          React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.reset_titration_volume_to_zero', "Reset titration volume to zero"),
+            onClick: function () { updMulti({ volumeAdded: 0, _reachedEquiv: false, _prevVolume: 0, additionAnimating: false }); if (addToast) addToast('♻️ ' + safetyTips.reset.text, 'info'); },
+            className: "min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg text-xs font-bold text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 bg-amber-900/30 hover:bg-amber-800/50 border border-amber-800/40 transition-all motion-reduce:transition-none hover:scale-105 active:scale-[0.97]"
+          }, __alloT('stem.titration.reset', "↺ Reset"))
+
+        )
+
+      )
+    ),
     onView: function(view) { setExperimentReady(false); upd('experimentView', view); }, onReady: setExperimentReady,
     setup: preset.acidName + ' + ' + preset.baseName,
     onAdd: addTitrantAmount, canAdd: volumeAdded < curveMaxVol,

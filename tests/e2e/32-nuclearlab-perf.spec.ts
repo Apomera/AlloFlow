@@ -7,8 +7,8 @@ import { GlHarness } from './helpers/stem_gl_harness';
  * This tool grew from 14 sections to 18 across several passes and renders every
  * one at once: there are no tabs, so a state change anywhere re-runs the whole
  * component. That is deliberate — the topic index is navigation, not lazy
- * loading — but it means a slider drag costs a full document reconcile, and
- * nobody had put a number on it.
+ * loading. The shielding slider now previews each input locally before
+ * committing to the document. Verify both the timing and the saved result.
  *
  * The machine that matters is not this one, so everything below runs under a 6x
  * CPU throttle, which is roughly a school Chromebook against a dev laptop.
@@ -141,6 +141,38 @@ test.describe('Nuclear Lab — render cost', () => {
     // At 6x this is roughly a Chromebook. Past ~150 ms a drag stops tracking
     // the thumb and starts feeling broken.
     expect(stats!.median, 'slider drag janks on slow hardware').toBeLessThan(150);
+    await expect(page.locator('#nk-thick')).toHaveAttribute('aria-valuetext', '13 cm');
+    await expect(page.locator('#nksec-shielding')).toContainText('gets through 13 cm');
+    await expect.poll(() => page.evaluate(() => (window as any).__toolData._nuclearLab.thick)).toBe(13);
+  });
+
+  test('a live range preview saves on release, stays in sync with keys and announces the final result', async ({ page }) => {
+    await mount2d(page, { _nuclearLab: { thick: 3, radId: 'gamma' } });
+    const input = page.locator('#nk-thick');
+    const value = () => page.evaluate(() => (window as any).__toolData._nuclearLab.thick);
+    const live = page.locator('#nksec-shielding p.sr-only[role=status]');
+    const preview = await input.evaluate(async (el: HTMLInputElement) => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      for (const next of ['4.2', '4.4']) {
+        setter.call(el, next);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      await Promise.resolve();
+      const snapshot = {
+        label: el.getAttribute('aria-valuetext'),
+        summary: document.getElementById('nksec-shielding')!.textContent!.includes('gets through 4.4 cm'),
+        saved: (window as any).__toolData._nuclearLab.thick,
+      };
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      return snapshot;
+    });
+    expect(preview).toEqual({ label: '4.4 cm', summary: true, saved: 3 });
+    await expect.poll(value).toBe(4.4);
+    await input.press('ArrowRight');
+    await expect.poll(value).toBe(4.5);
+    await expect(live).toContainText('gets through 4.5 cm');
+    await expect(input).toBeFocused();
+    expect(await value()).toBe(4.5);
   });
 
   test('an untouched reactor panel does not repaint at all', async ({ page }) => {
@@ -209,7 +241,7 @@ test.describe('Nuclear Lab — render cost', () => {
     await expect(page.locator('#rx-objective-progress')).toHaveAttribute('data-stage', 'blackout-scram');
     await expect(page.locator('#rx-objective-detail')).toContainText('Cooling is offline');
 
-    await page.getByLabel('Reset the reactor to its starting condition').click();
+    await page.getByRole('button', { name: 'Reset. Return the reactor to its starting condition', exact: true }).click();
     await expect(page.getByLabel('Restore the coolant pumps')).toHaveAttribute('aria-pressed', 'false');
 
     await page.getByRole('button', { name: /Run the scenario: Hold at full power/ }).click();

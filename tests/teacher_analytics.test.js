@@ -23,6 +23,7 @@ let M;
 beforeAll(() => {
   const React = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react'));
   globalThis.React = window.React = React;
+  loadAlloModule('quiz_live_aggregators.js');
   loadAlloModule('teacher_module.js');
   M = window.AlloModules.TeacherAnalyticsInternals;
   if (!M || !M.calculateAnalyticsMetrics) throw new Error('TeacherAnalyticsInternals seam not present');
@@ -84,19 +85,35 @@ describe('calculateAnalyticsMetrics — score / completion / adventure math', ()
     const d = [{ history: [quiz('qz', [{ question: 'Qa', correctAnswer: 'A', options: ['A', 'B'] }])], responses: { qz: { 0: 0 } } }];
     expect(M.calculateAnalyticsMetrics(d).averageScore).toBe(100);
   });
-  it('an unanswered question counts as missed', () => {
+  it('just receiving a quiz does not count as participating or missing a question', () => {
     const d = [{ history: [quiz('qz', [{ question: 'Solo', correctAnswer: 'A', options: ['A', 'B'] }])], responses: {} }];
     const r = M.calculateAnalyticsMetrics(d);
     expect(r.averageScore).toBe(0);
-    expect(r.misconceptions).toEqual([{ question: 'Solo', count: 1 }]);
+    expect(r.quizCompletionRate).toBe(0);
+    expect(r.misconceptions).toEqual([]);
+    const attempted = M.calculateAnalyticsMetrics([...d, { ...d[0], responses: { qz: { 0: 'B' } } }]);
+    expect(attempted.quizCompletionRate).toBe(50);
+    expect(attempted.misconceptions).toEqual([{ question: 'Solo', count: 1 }]);
   });
+  it('keeps completions, partial drafts, ungraded responses, and missed questions distinct', () => {
+    const q = { type: 'mcq', question: 'constructor', options: ['A', 'B'], correctAnswer: 'A' };
+    const poll = { ...q, question: 'Favorite?', type: 'opinion-mcq' };
+    const history = [quiz('z', [q, poll])];
+    const submit = (key, optionIdx) => ({ history, responses: { z: { [key]: { items: [
+      { answered: true, answer: { optionIdx } }, { answered: true, answer: { optionIdx: 0 } },
+    ] } } } });
+    const stats = M.calculateAnalyticsMetrics([submit('assessmentDraft', 0), submit('assessmentSubmitted', 1), { history }]);
+    expect(stats).toMatchObject({ scoredQuizCount: 2, averageScore: 50, quizCompletionRate: 33.3,
+      misconceptions: [{ question: 'constructor', count: 1 }] });
+  });
+
   it('misconceptions are sorted by frequency and capped at top 5', () => {
     // 6 distinct missed questions across 2 students; the most-missed first, only 5 returned
     const mk = (n) => quiz('qq' + n, [{ question: 'M' + n, correctAnswer: 'A', options: ['A', 'B'] }]);
     const students = [];
     // M1 missed by 2 students, M2..M6 missed by 1 each
-    for (let s = 0; s < 2; s++) students.push({ history: [mk(1)], responses: {} });
-    for (let n = 2; n <= 6; n++) students.push({ history: [mk(n)], responses: {} });
+    for (let s = 0; s < 2; s++) students.push({ history: [mk(1)], responses: { qq1: { 0: 'B' } } });
+    for (let n = 2; n <= 6; n++) students.push({ history: [mk(n)], responses: { ['qq' + n]: { 0: 'B' } } });
     const r = M.calculateAnalyticsMetrics(students);
     expect(r.misconceptions).toHaveLength(5);
     expect(r.misconceptions[0]).toEqual({ question: 'M1', count: 2 });

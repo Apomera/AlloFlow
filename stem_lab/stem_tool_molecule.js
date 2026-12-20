@@ -61,6 +61,82 @@ window.StemLab = window.StemLab || {
       '.mol-starter-chip:hover:not(:disabled) { background: rgba(56,189,248,0.26); border-color: #67e8f9; color: #ffffff; }',
       '.mol-starter-chip[data-active="true"] { background: #0369a1; border-color: #7dd3fc; color: #ffffff; }',
       '.mol-hero-deck button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }',
+      '[data-molecule-tool]{container:mol / inline-size;width:100%;min-width:0}',
+      '[data-molecule-tool] .mol-hero-deck{padding:10px 14px;margin-bottom:6px;background:linear-gradient(115deg,#0a1c39,#142b4b 50%,#0a4359);box-shadow:none;border-radius:14px}',
+      '[data-molecule-tool] .mol-hero-top>div:last-child:empty{display:none}',
+      '[data-molecule-tool] .mol-subject-badge{background:none;border:0;padding:0;color:#a5f3fc}',
+      '[data-molecule-tool] .mol-telemetry-pill{white-space:normal}',
+      '[data-molecule-tool] [data-molecule-tutorial]{background:var(--allo-stem-canvas,#fff);overflow-wrap:anywhere;max-height:calc(100dvh - 2rem);border:1px solid var(--allo-stem-border,#cbd5e1);padding:18px}',
+      '[data-molecule-tool] [data-molecule-tutorial] :is(h2,p){color:var(--allo-stem-text,#0f172a);padding:0}',
+      '[data-molecule-tool] .mol-tour-picture{display:flex;justify-content:center;align-items:center;gap:16px 26px;min-height:94px;padding:10px 40px 10px 10px;background:linear-gradient(125deg,#09253b,#0d4449);color:#fff;border-radius:12px;margin-bottom:16px;flex-wrap:wrap}',
+      '[data-molecule-tool] .mol-tour-picture>span{display:inline-flex;gap:6px;align-items:center;font-size:20px;font-weight:800;line-height:1.1}',
+      '[data-molecule-tool] .mol-tour-picture svg{width:50px;height:44px}',
+      '[data-molecule-tool] .mol-tour-tile{border:1px solid #5eead4;border-radius:7px;color:#ccfbf1;padding:7px 10px;flex-direction:column;min-width:44px}',
+      '[data-molecule-tool] .mol-tour-tile small{font-size:11px;align-self:flex-start}',
+      '[data-molecule-tool] .mol-tour-actions{display:flex;gap:10px;flex-direction:column}',
+      '[data-molecule-tool] .mol-tour-progress{display:flex;gap:6px;justify-content:center}',
+      '[data-molecule-tool] .mol-tour-progress>span{height:5px;width:20px}',
+      '[data-molecule-tool] .mol-tour-actions button{flex:1 1 0;min-height:44px;padding:7px;font-size:13px;border-radius:9px}',
+      '[data-molecule-tool] .mol-tour-actions .mol-tour-start{background:#0f766e;color:white;font-weight:bold;flex-grow:1.45}',
+      '[data-molecule-tool] .mol-tour-actions .mol-tour-start:hover{background:#115e59}',
+      '[data-molecule-tool] .mol-tour-replay{font-size:12px;font-weight:800;padding:6px 12px;color:#115e59;background:#f0fdfa;min-height:40px;border:1px solid #0d9488;border-radius:8px}',
+      '@media(max-width:440px){[data-molecule-tool] .mol-tour-picture{gap:12px;padding-right:38px}[data-molecule-tool] .mol-tour-picture>span{flex-direction:column;font-size:16px}}',
+      '@media(max-height:440px){[data-molecule-tool] .mol-tour-picture{min-height:48px;margin-bottom:8px;padding-block:3px}[data-molecule-tool] .mol-tour-picture svg{height:32px}}',
+      '[data-molecule-tool].dark-mode [data-molecule-primary-tabs]{background:#1e293b}',
+      '[data-molecule-tool].dark-mode [data-molecule-primary-tab]:not([aria-pressed=true]){color:#e2e8f0;background:#1e293b}',
+      '[data-molecule-tool].dark-mode [data-molecule-primary-tab]:not([aria-pressed=true]):hover{background:#334155}',
+      '[data-molecule-tool] [data-molecule-command-state=compact]{background:var(--allo-stem-panel,#f8fafc);padding:6px 8px;box-shadow:none;border-radius:12px}',
+      '[data-molecule-tool] [data-molecule-command-summary]{flex-wrap:wrap;align-items:center;flex-direction:row;justify-content:space-between}',
+      '[data-molecule-tool] [data-molecule-command-state=compact] .mol-selected-route{display:none}',
+      '[data-molecule-tool] .mol-live-row{font-variant-numeric:tabular-nums;min-width:0;max-width:100%}',
+      '[data-molecule-tool] .mol-live-row>span{min-width:0;overflow-wrap:anywhere}',
+      '[data-molecule-tool] [data-molecule-primary-tabs]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:8px}',
+      '[data-molecule-tool] [data-molecule-primary-tab]{min-height:44px;min-width:0;overflow-wrap:anywhere;font-size:12px}',
+      '[data-molecule-tool] [data-molecule-primary-tab][aria-pressed=true]{background:#0f766e;color:#fff}',
+      '[data-molecule-tool] [data-molecule-topic-banner=viewer]{margin-bottom:10px!important}',
+      '[data-molecule-tool] [data-molecule-topic-banner=viewer] p{font-size:12px!important}',
+      '[data-molecule-tool] .mol-bench{display:grid;grid-template-columns:minmax(210px,24%) minmax(0,1fr);gap:12px;margin-bottom:12px;min-width:0}',
+      '[data-molecule-tool] .mol-bench .mol-library{display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:10px}',
+      '[data-molecule-tool] .mol-bench .mol-library[open]::details-content{display:contents}',
+      '[data-molecule-tool] .mol-bench:has(.mol-library:not([open])){grid-template-columns:minmax(0,1fr)}',
+      '[data-molecule-tool] .mol-bench .mol-library:not([open]){display:block;padding-block:3px}',
+      '[data-molecule-tool] .mol-bench .mol-section-heading{display:flex;align-items:center;min-height:36px;margin:0;gap:6px;cursor:pointer;list-style:none;font-size:12px;font-variant-numeric:tabular-nums}',
+      '[data-molecule-tool] .mol-library summary::-webkit-details-marker{display:none}',
+      '[data-molecule-tool] .mol-library summary::before{content:"";width:8px;height:8px;flex-shrink:0;margin:0 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}',
+      '[data-molecule-tool] .mol-library[open] summary::before{transform:rotate(45deg)}',
+      '[data-molecule-tool] .mol-library .mol-section-heading h4{flex:1 1 auto}',
+      '[data-molecule-tool] .mol-bench .mol-preset-grid{grid-template-columns:minmax(0,1fr);min-height:210px;height:0;max-height:none;flex:1 1 auto;gap:5px;align-content:start;scrollbar-width:thin;padding:5px}',
+      '[data-molecule-tool] .mol-bench .mol-preset{display:grid;grid-template-columns:42px minmax(0,1fr);gap:9px;align-items:center;min-height:57px;padding:6px 17px 6px 7px;border-radius:10px;line-height:1.2}',
+      '[data-molecule-tool] .mol-bench .mol-preset strong{display:block;font-size:16px;color:var(--mol-ink)}',
+      '[data-molecule-tool] .mol-bench .mol-preset span{display:block;font-size:12px}',
+      '[data-molecule-tool] .mol-bench .mol-preset:hover{border-color:var(--mol-accent)}',
+      '[data-molecule-tool] .mol-bench .mol-preset[aria-pressed=true]{padding:5px 16px 5px 6px;background:color-mix(in srgb,var(--mol-accent) 9%,var(--mol-canvas))}',
+      '[data-molecule-tool] .mol-bench .mol-preset[aria-pressed=true]::after{right:5px;top:5px;font-size:13px}',
+      '[data-molecule-tool] .mol-preset-search{position:relative;min-width:0}',
+      '[data-molecule-tool] .mol-preset-search input{color:var(--mol-ink);background:var(--mol-canvas);width:100%;min-width:0;min-height:42px;padding:7px 34px 7px 10px;border-radius:9px;border:1px solid var(--mol-line);font-size:13px}',
+      '[data-molecule-tool] .mol-preset-search input::placeholder{color:var(--mol-muted);opacity:1}',
+      '[data-molecule-tool] .mol-preset-search input::-webkit-search-cancel-button{display:none}',
+      '[data-molecule-tool] .mol-preset-search button{position:absolute;right:1px;top:1px;height:calc(100% - 2px);min-width:36px;font-size:19px;color:var(--mol-ink)}',
+      '[data-molecule-tool] .mol-scroll-hint{font-size:12px;color:var(--mol-muted);margin:0;line-height:1.35}',
+      '[data-molecule-tool] .mol-model-column{display:flex;flex-direction:column;gap:8px;min-width:0}',
+      '[data-molecule-tool] .mol-bench .mol-skip{color:var(--mol-accent);min-height:44px;text-decoration:underline}',
+      '[data-molecule-tool] .mol-bench .mol-skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;overflow:hidden}',
+      '[data-molecule-tool] .mol-bench .mol-library :focus-visible,[data-molecule-tool] .mol-model-column :focus-visible{outline:3px solid var(--mol-accent);outline-offset:1px}',
+      '[data-molecule-tool] .mol-bench .mol-toolbar{flex-wrap:wrap;padding:5px;gap:5px;margin:0;align-items:center}',
+      '[data-molecule-tool] .mol-bench .mol-toolbar button{min-width:44px;padding:6px 10px;font-size:12px;overflow-wrap:anywhere}',
+      '[data-molecule-tool] .mol-bench .mol-toolbar [data-molecule-angle][aria-pressed=true]{background:#fef3c7;border-color:#b45309;color:#78350f}',
+      '[data-molecule-tool] .mol-bench .mol-toolbar [data-molecule-lone-pairs][aria-pressed=true]{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e}',
+      '[data-molecule-tool] [data-molecule-lone-pairs] i{display:inline-block;width:10px;height:14px;vertical-align:middle;margin-inline-end:6px;border:1px solid #0369a1;border-radius:60%;transform:rotate(24deg);background:linear-gradient(#7dd3fc,#818cf8)}',
+      '[data-molecule-tool] [data-molecule-lone-pairs][aria-pressed=false] i{background:none;border-color:currentColor}',
+      '[data-molecule-tool] summary.transition-colors{min-height:40px;padding-block:10px}',
+      '[data-molecule-tool] .mol-bench .mol-model-note{font-size:12px;line-height:1.45;margin:0;order:1;padding:6px 9px;border-radius:8px;background:var(--mol-panel);color:var(--mol-ink)}',
+      '[data-molecule-tool] .mol-bench [data-molecule-viewport]{box-shadow:none!important}',
+      '[data-molecule-tool] .mol-model-column circle[role=button]:focus-visible{outline:none;stroke:#082f49;stroke-width:4}',
+      '.theme-contrast [data-molecule-tool] .mol-model-column circle[role=button]:focus-visible{stroke:#ff0}',
+      '@container mol (max-width:560px){[data-molecule-tool] .mol-bench .mol-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}[data-molecule-tool] .mol-bench .mol-camera-options{grid-template-columns:repeat(4,minmax(0,1fr))}[data-molecule-tool] .mol-bench .mol-camera-options>span{align-self:center;overflow-wrap:anywhere}[data-molecule-tool] .mol-display-options>span,[data-molecule-tool] .mol-display-options>button:nth-child(even):last-child{grid-column:1/-1}}',
+      '@container mol (max-width:780px){[data-molecule-tool] .mol-bench{grid-template-columns:minmax(0,1fr);gap:8px}[data-molecule-tool] .mol-bench .mol-library{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:4px 8px;padding:7px;align-items:center}[data-molecule-tool] .mol-bench .mol-preset-grid{display:flex;grid-column:1/-1;min-height:0;overflow:auto;height:auto;max-height:none;scrollbar-gutter:auto;scroll-snap-type:x proximity}[data-molecule-tool] .mol-bench .mol-preset{flex:0 0 161px;scroll-snap-align:start}[data-molecule-tool] .mol-scroll-hint{grid-column:1/-1;text-align:center}[data-molecule-tool] [data-molecule-command-summary]{justify-content:center}[data-molecule-tool] .mol-bench .mol-toolbar{justify-content:center}}',
+      '@container mol (max-width:560px){[data-molecule-tool] .mol-hero-deck{padding:9px}[data-molecule-tool] .mol-hero-left{gap:7px}[data-molecule-tool] .mol-subject-badge{line-height:1.2}[data-molecule-tool] .mol-live-row{justify-content:center}[data-molecule-tool] .mol-live-row>span{border:0;padding:2px 4px;gap:4px;min-height:24px;font-size:11px}[data-molecule-tool] [data-molecule-primary-tab]{padding:5px 2px;font-size:11px}[data-molecule-tool] [data-molecule-primary-tab] span:first-child{display:block}[data-molecule-tool] [data-molecule-primary-tab] span:last-child{display:none}[data-molecule-tool] .mol-bench .mol-preset{flex-basis:149px;gap:5px}[data-molecule-tool] .mol-bench .mol-toolbar button{padding-inline:7px}[data-molecule-tool] .mol-bench .mol-toolbar>span{flex-basis:100%;text-align:center}[data-molecule-tool] .mol-bench .mol-preset-search input{font-size:12px}}',
+      '@container mol (max-width:335px){[data-molecule-tool] .mol-bench .mol-library{grid-template-columns:minmax(0,1fr)}[data-molecule-tool] .mol-hero-left{gap:5px}[data-molecule-tool] .mol-hero-left .mol-emblem-box{width:35px;height:35px}[data-molecule-tool] .mol-subject-badge{font-size:9px;overflow-wrap:anywhere}[data-molecule-tool] .mol-live-row>span{padding-inline:2px}}',
       '.theme-contrast [data-stem-tool-shell="molecule"] .mol-hero-deck { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
       '.theme-contrast [data-stem-tool-shell="molecule"] .mol-emblem-box, .theme-contrast [data-stem-tool-shell="molecule"] .mol-subject-badge, .theme-contrast [data-stem-tool-shell="molecule"] .mol-telemetry-pill, .theme-contrast [data-stem-tool-shell="molecule"] .mol-pathway-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="molecule"] .mol-starter-label { color: #ffff00 !important; }',
@@ -2391,6 +2467,7 @@ window.StemLab = window.StemLab || {
         ref: dialogRef,
         role: 'dialog',
         'aria-modal': 'true',
+        'data-molecule-tutorial': 'true',
         'aria-labelledby': 'molecule-tutorial-title',
         'aria-describedby': 'molecule-tutorial-description',
         tabIndex: -1,
@@ -2403,7 +2480,7 @@ window.StemLab = window.StemLab || {
           onClick: function() { dismissHandlerRef.current(); },
           className: 'absolute right-3 top-3 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-slate-600 transition-colors hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 active:scale-[0.97]'
         }, '✕'),
-        h('p', { className: 'mb-1 text-2xl', 'aria-hidden': 'true' }, props.icons[props.step]),
+        props.illustration,
         h('h2', {
           id: 'molecule-tutorial-title',
           'aria-live': 'polite',
@@ -2413,8 +2490,8 @@ window.StemLab = window.StemLab || {
           id: 'molecule-tutorial-description',
           className: 'mb-4 text-sm leading-relaxed text-slate-700'
         }, props.descriptions[props.step]),
-        h('div', { className: 'flex items-center justify-between gap-4' },
-          h('div', { className: 'flex gap-1', 'aria-hidden': 'true' },
+        h('div', { className: 'mol-tour-actions' },
+          h('div', { className: 'mol-tour-progress', 'aria-hidden': 'true' },
             [0, 1, 2, 3, 4].map(function(index) {
               return h('span', {
                 key: index,
@@ -2423,6 +2500,10 @@ window.StemLab = window.StemLab || {
             })
           ),
           h('div', { className: 'flex gap-2' },
+            props.step === 0 && h('button', {
+              type: 'button', className: 'mol-tour-start',
+              onClick: function() { dismissHandlerRef.current(); }
+            }, props.startLabel),
             props.step > 0 && h('button', {
               type: 'button',
               'aria-label': props.backLabel,
@@ -2661,6 +2742,13 @@ window.StemLab = window.StemLab || {
           const W = 400, H = 300;
 
           const mode = d.moleculeMode || 'viewer';
+          const [presetQuery, setPresetQuery] = useState('');
+          const [showBondAngle, setShowBondAngle] = useState(true);
+          const [showLonePairs, setShowLonePairs] = useState(true);
+          const molLockedOrQuiz = !!(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked || (ctx.teacherMode && ctx.teacherMode.locked))) || !!(d.elQuiz && !d.elQuiz.answered);
+          // An untouched viewer can show a worked example without changing a save.
+          const previewWater = mode === 'viewer' && !molLockedOrQuiz && !d.challenge && !d.formula &&
+            (!d.atoms || (Array.isArray(d.atoms) && !d.atoms.length)) && (!d.bonds || (Array.isArray(d.bonds) && !d.bonds.length));
 
           // ── Canvas narration: init ──
           if (typeof canvasNarrate === 'function') {
@@ -2675,7 +2763,7 @@ window.StemLab = window.StemLab || {
           const researchPoints = d.researchPoints || 0;
           const totalRP = (typeof d.totalRP === 'number' && isFinite(d.totalRP)) ? d.totalRP : 0;
           const completedChallenges = Array.isArray(d.completedChallenges) ? d.completedChallenges : [];
-          const tutorialStep = d.tutorialStep || 0;
+          const tutorialStep = Number.isInteger(d.tutorialStep) && d.tutorialStep >= 0 && d.tutorialStep <= 4 ? d.tutorialStep : 0;
           const tutorialDismissed = d.tutorialDismissed || false;
           const modeDeckOpen = typeof d.modeDeckOpen === 'boolean' ? d.modeDeckOpen : !tutorialDismissed;
           const reactionsBalanced = d.reactionsBalanced || 0;
@@ -2755,7 +2843,7 @@ window.StemLab = window.StemLab || {
             } else {
               disposeThree();
             }
-          }, [mode, threeLoaded, d.atoms, d.bonds, d.formula, moleculeDisplayStyle, showAtomLabels, webglGen]);
+          }, [mode, threeLoaded, d.atoms, d.bonds, d.formula, previewWater, moleculeDisplayStyle, showAtomLabels, showBondAngle, showLonePairs, webglGen]);
 
           useEffect(function() {
             if (webglFail && webglRestartRef.current) webglRestartRef.current.focus();
@@ -2814,9 +2902,24 @@ window.StemLab = window.StemLab || {
             var radius = Math.max(0.5, sphere.radius);
             var verticalFov = camera.fov * Math.PI / 180;
             var horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
-            var distance = radius / Math.sin(Math.min(verticalFov, horizontalFov) / 2) * 1.15;
             var direction = camera.position.clone().sub(controls.target).normalize();
             if (!direction.lengthSq()) direction.set(0, 0, 1);
+            // Fit all eight corners in camera space. A bounding sphere makes
+            // flat or linear structures unnecessarily small on a wide screen.
+            var right = direction.clone().cross(camera.up);
+            if (right.lengthSq() < 1e-8) right.crossVectors(direction, new THREE.Vector3(0, 0, 1));
+            if (right.lengthSq() < 1e-8) right.set(1, 0, 0);
+            right.normalize();
+            var up = right.clone().cross(direction).normalize();
+            var half = bounds.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+            var distance = 0;
+            for (var i = 0; i < 8; i++) {
+              var corner = new THREE.Vector3(i & 1 ? half.x : -half.x, i & 2 ? half.y : -half.y, i & 4 ? half.z : -half.z);
+              distance = Math.max(distance, corner.dot(direction) + Math.max(
+                Math.abs(corner.dot(right)) * 1.16 / Math.tan(horizontalFov / 2),
+                Math.abs(corner.dot(up)) * 1.34 / Math.tan(verticalFov / 2)));
+            }
+            distance = Math.max(distance, radius * 1.65);
             controls.target.copy(sphere.center);
             controls.maxDistance = Math.max(50, distance * 3);
             controls.minDistance = Math.max(0.5, radius * 0.35);
@@ -2859,7 +2962,7 @@ window.StemLab = window.StemLab || {
               if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
               if (THREE.ACESFilmicToneMapping) {
                 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-                renderer.toneMappingExposure = 1.12;
+                renderer.toneMappingExposure = 0.9;
               }
               if (renderer.setClearColor) renderer.setClearColor(0x020617, 0);
               threeRendererRef.current = renderer;
@@ -2905,7 +3008,7 @@ window.StemLab = window.StemLab || {
                   } catch(e){ try{ renderer._alloComposer=null; }catch(_){} }
                 });
               })();
-              camera.position.set(8, 6, 12);
+              camera.position.set(5, 1.2, 14);
               threeCameraRef.current = camera;
 
               if (typeof ResizeObserver === 'function') {
@@ -2916,26 +3019,26 @@ window.StemLab = window.StemLab || {
                 } catch (e) {}
               }
 
-              var ambientLight = new THREE.AmbientLight(0xf8fafc, 0.42); // deeper sphere shading (CPK hues untouched — intensity only)
+              var ambientLight = new THREE.AmbientLight(0xf8fafc, 0.16);
               scene.add(ambientLight);
 
-              var hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x0b1324, 0.54);
+              var hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x172338, 0.39);
               scene.add(hemiLight);
 
-              var dirLight = new THREE.DirectionalLight(0xfff9f0, 1.18);
-              dirLight.position.set(6, 11, 8);
+              var dirLight = new THREE.DirectionalLight(0xfff9f0, 1.26);
+              dirLight.position.set(-7, 9, 7);
               scene.add(dirLight);
               
-              var fillLight = new THREE.DirectionalLight(0xdbeafe, 0.48);
-              fillLight.position.set(-7, -4, -3);
+              var fillLight = new THREE.DirectionalLight(0xc7deff, 0.24);
+              fillLight.position.set(8, -4, 3);
               scene.add(fillLight);
 
-              var rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.78);
-              rimLight.position.set(-5, 4, -9);
+              var rimLight = new THREE.DirectionalLight(0xa6deff, 1.2);
+              rimLight.position.set(4, 5, -8);
               scene.add(rimLight);
 
-              var catchLight = new THREE.DirectionalLight(0xfef3c7, 0.34);
-              catchLight.position.set(4, -5, 9);
+              var catchLight = new THREE.DirectionalLight(0xffe5bb, 0.21);
+              catchLight.position.set(-6, -4, -2);
               scene.add(catchLight);
 
               var controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -3120,8 +3223,8 @@ window.StemLab = window.StemLab || {
             
             atomGroup.rotation.set(0, 0, 0);
 
-            var atoms = Array.isArray(d.atoms) ? d.atoms : [];
-            var bonds = Array.isArray(d.bonds) ? d.bonds : [];
+            var atoms = Array.isArray(viewModel.atoms) ? viewModel.atoms : [];
+            var bonds = Array.isArray(viewModel.bonds) ? viewModel.bonds : [];
             if (atoms.length === 0) return;
 
             var sumX = 0, sumY = 0;
@@ -3163,7 +3266,7 @@ window.StemLab = window.StemLab || {
               return new THREE.Color(value).convertSRGBToLinear();
             };
 
-            var teachingModel = getMoleculeTeachingModel(d.formula);
+            var teachingModel = getMoleculeTeachingModel(viewModel.formula);
             var modelCoordinates = teachingModel && teachingModel.coordinates;
             var positions = atoms.map(function(a, idx) {
               if (modelCoordinates && modelCoordinates.length === atoms.length && modelCoordinates[idx]) {
@@ -3178,10 +3281,10 @@ window.StemLab = window.StemLab || {
               var canvas = document.createElement('canvas');
               // Internal WebGL text texture; the visible viewport owns the alternative.
               canvas.setAttribute('aria-hidden', 'true');
-              canvas.width = 96;
-              canvas.height = 96;
+              canvas.width = 192;
+              canvas.height = 192;
               var ctx = canvas.getContext('2d');
-              ctx.clearRect(0, 0, 96, 96);
+              ctx.scale(2, 2);
               ctx.fillStyle = '#ffffff';
               ctx.font = 'bold 40px system-ui, sans-serif';
               ctx.textAlign = 'center';
@@ -3190,8 +3293,9 @@ window.StemLab = window.StemLab || {
               ctx.lineJoin = 'round';
               ctx.strokeStyle = 'rgba(2,6,23,0.86)';
               ctx.shadowColor = 'rgba(15,23,42,0.55)';
-              ctx.shadowBlur = 8;
+              ctx.shadowBlur = 4;
               ctx.strokeText(text, 48, 50);
+              ctx.shadowBlur = 0;
               ctx.fillText(text, 48, 50);
               
               var texture = new THREE.CanvasTexture(canvas);
@@ -3237,7 +3341,10 @@ window.StemLab = window.StemLab || {
                     '  float sssWrap = pow(clamp(1.0 - ndv * 0.65, 0.0, 1.0), 1.8) * 0.16;\n' +
                     '  float qShimmer = 0.88 + 0.12 * sin(vMolLocalPos.y * 5.2 + vMolLocalPos.x * 3.8 - uMolTime * 1.4);\n' +
                     '  vec3 espTint = mix(vec3(1.0, 0.82, 0.56), vec3(0.45, 0.90, 1.0), uMolEN);\n' +
-                    '  gl_FragColor.rgb += (diffuseColor.rgb * sssWrap + espTint * fres * 0.34) * qShimmer;\n' +
+                    '  gl_FragColor.rgb += (diffuseColor.rgb * sssWrap * 0.5 + espTint * fres * 0.16) * qShimmer;\n' +
+                    '  vec3 reflected = reflect(-mV, mN);\n' +
+                    '  float softbox = smoothstep(0.938, 0.996, dot(reflected, normalize(vec3(-0.6, 0.64, 0.44))));\n' +
+                    '  gl_FragColor.rgb += vec3(0.91,0.96,1.0) * softbox * 0.38;\n' +
                     '}\n' +
                     '#include <tonemapping_fragment>'
                   );
@@ -3279,7 +3386,7 @@ window.StemLab = window.StemLab || {
               '  vec3 finalCol = mix(uRimColor, espCol, 0.52);',
               '  float breath = 0.86 + 0.14 * sin(uTime * 1.45 + uSeed * 2.3);',
               '  float alpha = (fresnel * (0.34 + 0.24 * densityBand) + pow(1.0 - ndv, 4.2) * 0.22) * breath;',
-              '  gl_FragColor = vec4(finalCol, clamp(alpha, 0.0, 0.52));',
+              '  gl_FragColor = vec4(finalCol, clamp(alpha * 0.58, 0.0, 0.32));',
               '}'
             ].join('\n');
 
@@ -3303,7 +3410,7 @@ window.StemLab = window.StemLab || {
 
             atoms.forEach(function(a, i) {
               var pos = positions[i];
-              var r = getRadius(a.el) * (moleculeDisplayStyle === 'spheres' ? 1.65 : 0.72);
+              var r = getRadius(a.el) * (moleculeDisplayStyle === 'spheres' ? 1.65 : 0.86);
               var color = getColor(a);
               var atomEN = enMapAll[a.el] || 2.3;
 
@@ -3312,13 +3419,13 @@ window.StemLab = window.StemLab || {
               var atomOpts = {
                 color: atomColor,
                 emissive: atomColor,
-                emissiveIntensity: 0.05,
-                roughness: 0.22,
+                emissiveIntensity: 0.025,
+                roughness: 0.32,
                 metalness: 0.08
               };
               if (THREE.MeshPhysicalMaterial) {
-                atomOpts.clearcoat = 0.78;
-                atomOpts.clearcoatRoughness = 0.14;
+                atomOpts.clearcoat = 0.52;
+                atomOpts.clearcoatRoughness = 0.23;
               }
               var atomMat = new AtomMatCtor(atomOpts);
               applyAtomSubsurfaceRim(atomMat, atomEN);
@@ -3328,7 +3435,7 @@ window.StemLab = window.StemLab || {
 
               var rimMat = makeAtomRimMaterial(atomColor, atomEN, i * 1.17);
               if (rimMat) {
-                var auraScale = moleculeDisplayStyle === 'spheres' ? 1.045 : 1.13;
+                var auraScale = moleculeDisplayStyle === 'spheres' ? 1.032 : 1.075;
                 var rimShell = new THREE.Mesh(new THREE.SphereGeometry(r * auraScale, 32, 32), rimMat);
                 rimShell.renderOrder = 2;
                 rimShell.visible = !molHC;
@@ -3383,7 +3490,7 @@ window.StemLab = window.StemLab || {
               '  vec3 col = mix(baseMix, resTint, 0.62);',
               '  float pulse = (pktA * 0.72 + pktB * 0.58 + piWave * 0.68) * hDash;',
               '  float alpha = endFade * (0.12 + 0.52 * fres) * (0.18 + 0.82 * pulse) * (0.52 + 0.22 * uBondOrder);',
-              '  gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.62));',
+              '  gl_FragColor = vec4(col, clamp(alpha * 0.45, 0.0, 0.28));',
               '}'
             ].join('\n');
 
@@ -3412,7 +3519,7 @@ window.StemLab = window.StemLab || {
                       .replace('#include <tonemapping_fragment>',
                         'if (uMolHC < 0.5) {\n' +
                         '  float bWave = pow(0.5 + 0.5 * sin(vMolBondUv.y * 9.4247 - uMolTime * 2.2), 3.0);\n' +
-                        '  gl_FragColor.rgb += vec3(0.36, 0.84, 1.0) * bWave * 0.09;\n' +
+                        '  gl_FragColor.rgb += vec3(0.36, 0.84, 1.0) * bWave * 0.022;\n' +
                         '}\n' +
                         '#include <tonemapping_fragment>'
                       );
@@ -3480,7 +3587,7 @@ window.StemLab = window.StemLab || {
                              (atomB.el === 'H' && (atomA.el === 'O' || atomA.el === 'N' || atomA.el === 'F'));
               bondMeta = { order: bondType, isPolarH: isPolarH };
               if (bondType === 1) {
-                renderBond(midpoint, dist, quaternion, 0.12, bIdx * 0.31);
+                renderBond(midpoint, dist, quaternion, 0.135, bIdx * 0.31);
               } else {
                 // Find a perpendicular direction for parallel offset cylinders
                 var offsetDir = new THREE.Vector3(0, 0, 1);
@@ -3496,7 +3603,8 @@ window.StemLab = window.StemLab || {
                   renderBond(mid1, dist, quaternion, 0.08, bIdx * 0.31);
                   renderBond(mid2, dist, quaternion, 0.08, bIdx * 0.31 + 0.5);
                 } else if (bondType === 3) {
-                  var perp2 = new THREE.Vector3().crossVectors(direction, perp1).normalize();
+                // Keep the three rods separated in the front view, too.
+                var perp2 = perp1;
                   var off = 0.22;
                   var mid1 = new THREE.Vector3().copy(midpoint);
                   var mid2 = new THREE.Vector3().copy(midpoint).addScaledVector(perp2, off);
@@ -3507,34 +3615,38 @@ window.StemLab = window.StemLab || {
                 }
               }
             });
-            // Translucent GLSL lone-pair quantum probability orbital & electrostatic δ- aura for polar teaching models
+            // Schematic electron regions on the central atom and a separate
+            // electrostatic halo on strongly electronegative atoms.
             if (moleculeDisplayStyle === 'ball-stick' && teachingModel && teachingModel.polarity === 'Polar' && atoms.length >= 2) {
               var enMap = { F: 4.0, O: 3.44, Cl: 3.16, N: 3.04, Br: 2.96, I: 2.66, S: 2.58, C: 2.55, P: 2.19, H: 2.2 };
-              var adjMap = {};
-              bonds.forEach(function(b) {
-                if (!adjMap[b[0]]) adjMap[b[0]] = [];
-                if (!adjMap[b[1]]) adjMap[b[1]] = [];
-                adjMap[b[0]].push(b[1]);
-                adjMap[b[1]].push(b[0]);
-              });
               atoms.forEach(function(a, idx) {
-                var neighbors = adjMap[idx] || [];
-                var isLoneCarrier = (a.el === 'O' && neighbors.length === 2) || (a.el === 'N' && neighbors.length === 3) || (a.el === 'S' && neighbors.length === 2);
-                if (isLoneCarrier && positions[idx]) {
+                if (showLonePairs && angleGuide && angleGuide.at === idx && angleGuide.pairs && positions[idx]) {
+                  var neighbors = angleGuide.neighbors;
                   var sumDir = new THREE.Vector3();
                   neighbors.forEach(function(ni) {
                     if (positions[ni]) sumDir.add(new THREE.Vector3().subVectors(positions[ni], positions[idx]).normalize());
                   });
                   if (sumDir.lengthSq() > 0.001) {
                     var antiDir = sumDir.normalize().negate();
-                    var lobeRadius = getRadius(a.el) * 0.44;
+                    var directions = [antiDir];
+                    // Water has two regions on opposite sides of the bond plane.
+                    // Use the same tetrahedral directions as the VSEPR sketch.
+                    if (angleGuide.pairs === 2) {
+                      var normal = positions[neighbors[0]].clone().sub(positions[idx])
+                        .cross(positions[neighbors[1]].clone().sub(positions[idx])).normalize();
+                      directions = molVseprSketch('bent2', angleGuide.label).lones.map(function(v) {
+                        return antiDir.clone().multiplyScalar(v[1]).addScaledVector(normal, v[2]).normalize();
+                      });
+                    }
+                    var lobeRadius = getRadius(a.el) * 0.39;
                     var lobeGeo = new THREE.SphereGeometry(lobeRadius, 24, 24);
-                    lobeGeo.scale(0.86, 1.38, 0.86);
+                    lobeGeo.scale(0.86, 1.76, 0.86);
                     var lobeMat;
                     if (hasMolShader) {
                       lobeMat = new THREE.ShaderMaterial({
                         uniforms: {
                           uTime: molShared.uTime,
+                          uHC: molShared.uHC,
                           uSeed: { value: idx * 1.7 + 0.4 }
                         },
                         vertexShader: molCloudVert,
@@ -3542,6 +3654,7 @@ window.StemLab = window.StemLab || {
                           'precision mediump float;',
                           'uniform float uTime;',
                           'uniform float uSeed;',
+                          'uniform float uHC;',
                           'varying vec3 vNorm;',
                           'varying vec3 vView;',
                           'varying vec3 vLocalDir;',
@@ -3551,6 +3664,7 @@ window.StemLab = window.StemLab || {
                           '  float ripple = 0.5 + 0.5 * sin(vLocalDir.y * 8.0 - uTime * 2.1 + uSeed);',
                           '  vec3 col = mix(vec3(0.58, 0.44, 1.0), vec3(0.28, 0.88, 1.0), 0.38 + 0.42 * ripple);',
                           '  float alpha = clamp((0.18 + 0.38 * fres) * (0.72 + 0.28 * ripple), 0.0, 0.54);',
+                          '  if (uHC > 0.5) { col = vec3(0.3, 1.0, 1.0); alpha = ndv < 0.52 ? 1.0 : 0.35; }',
                           '  gl_FragColor = vec4(col, alpha);',
                           '}'
                         ].join('\n'),
@@ -3564,13 +3678,14 @@ window.StemLab = window.StemLab || {
                       if (THREE.MeshPhysicalMaterial) { lobeOpts.clearcoat = 0.6; lobeOpts.clearcoatRoughness = 0.15; }
                       lobeMat = new AtomMatCtor(lobeOpts);
                     }
-                    var lobeMesh = new THREE.Mesh(lobeGeo, lobeMat);
-                    lobeMesh.position.copy(positions[idx]).addScaledVector(antiDir, getRadius(a.el) * 0.82);
-                    lobeMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), antiDir);
-                    lobeMesh.renderOrder = 3;
-                    lobeMesh.visible = !molHC;
-                    atomGroup.add(lobeMesh);
-                    resources.decorativeNodes.push(lobeMesh);
+                    directions.forEach(function(axis, index) {
+                      var lobeMesh = new THREE.Mesh(lobeGeo, lobeMat);
+                      lobeMesh.name = 'Lone pair ' + (index + 1);
+                      lobeMesh.position.copy(positions[idx]).addScaledVector(axis, getRadius(a.el) * (directions.length === 2 ? 1.68 : 1.2));
+                      lobeMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis);
+                      lobeMesh.renderOrder = 3;
+                      atomGroup.add(lobeMesh);
+                    });
                   }
                 }
                 // Subtle electrostatic δ- dipole sheen halo around strongly electronegative atoms
@@ -3606,7 +3721,44 @@ window.StemLab = window.StemLab || {
               });
             }
 
-            var signature = JSON.stringify([d.formula, atoms, bonds, moleculeDisplayStyle]);
+            if (angleGuide && showBondAngle) {
+              // For equivalent outer atoms, use the pair whose angle faces the
+              // viewer most directly. An edge-on arc can hide the central label.
+              var center = positions[angleGuide.at];
+              var towardEye = threeCameraRef.current.position.clone().sub(threeControlsRef.current.target).normalize();
+              var arms = angleGuide.neighbors.map(function(i) { return positions[i].clone().sub(center); });
+              var aDir = arms[0], bDir = arms[1], bestFacing = -1;
+              for (var ai = 0; ai < arms.length; ai++) {
+                for (var bi = ai + 1; bi < arms.length; bi++) {
+                  var normal = arms[ai].clone().cross(arms[bi]).normalize();
+                  // A face on the far side of a pyramid can still project right
+                  // behind its central atom. Favor a visible arc midpoint too.
+                  var midpoint = arms[ai].clone().normalize().add(arms[bi].clone().normalize()).normalize();
+                  var depth = midpoint.dot(towardEye);
+                  var facing = Math.abs(normal.dot(towardEye)) - 0.4 * Math.abs(depth) + 0.15 * depth;
+                  if (facing > bestFacing) { aDir = arms[ai]; bDir = arms[bi]; bestFacing = facing; }
+                }
+              }
+              var arcRadius = Math.min(aDir.length(), bDir.length()) * (arms.length > 2 ? 0.57 : 0.48);
+              aDir.normalize(); bDir.normalize();
+              var sweep = aDir.angleTo(bDir);
+              var tangent = bDir.clone().addScaledVector(aDir, -aDir.dot(bDir));
+              // A linear model has no unique angle plane. Face its semicircle
+              // toward the camera even if the previous model was rotated.
+              if (tangent.lengthSq() < 1e-8) tangent.crossVectors(towardEye, aDir);
+              if (tangent.lengthSq() < 1e-8) tangent.set(0, -1, 0);
+              tangent.normalize();
+              var arcPoints = [];
+              for (var step = 0; step <= 36; step++) {
+                var rad = sweep * step / 36;
+                arcPoints.push(center.clone().addScaledVector(aDir, arcRadius * Math.cos(rad)).addScaledVector(tangent, arcRadius * Math.sin(rad)));
+              }
+              var arc = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arcPoints), 36, 0.022, 6, false),
+                new THREE.MeshBasicMaterial({ color: 0xffdc77, toneMapped: false }));
+              arc.name = 'Bond angle';
+              atomGroup.add(arc);
+            }
+            var signature = JSON.stringify([viewModel.formula, atoms, bonds, moleculeDisplayStyle]);
             if (resources.modelSignature !== signature) {
               fitMoleculeCamera();
               if (threeControlsRef.current && threeControlsRef.current.saveState) threeControlsRef.current.saveState();
@@ -4903,6 +5055,7 @@ window.StemLab = window.StemLab || {
           ];
           const moleculeTeachingModels = {
             H2O: {
+              centralLonePairs: 2,
               shape: 'Bent', angle: '104.5°', domains: '4 electron domains; 2 lone pairs on O',
               polarity: 'Polar', dipoles: 'O-H bond dipoles reinforce instead of cancelling.',
               modelNote: 'Gas-phase molecular geometry',
@@ -4921,6 +5074,7 @@ window.StemLab = window.StemLab || {
               coordinates: [[0, 0, 0], [1.8, 1.8, 1.8], [-1.8, -1.8, 1.8], [-1.8, 1.8, -1.8], [1.8, -1.8, -1.8]]
             },
             NH3: {
+              centralLonePairs: 1,
               shape: 'Trigonal pyramidal', angle: 'about 107°', domains: '4 electron domains; 1 lone pair on N',
               polarity: 'Polar', dipoles: 'The N-H bond dipoles do not cancel; their net direction is toward N.',
               modelNote: 'Gas-phase molecular geometry',
@@ -4946,6 +5100,7 @@ window.StemLab = window.StemLab || {
               coordinates: [[-1.8, 0, 0], [1.8, 0, 0]]
             },
             O3: {
+              centralLonePairs: 1,
               shape: 'Bent', angle: 'about 117°', domains: '3 electron domains; 1 lone pair on central O',
               polarity: 'Polar', dipoles: 'Its bent shape prevents the O-O bond contributions from cancelling.',
               modelNote: 'Resonance makes the two O-O bonds equivalent overall',
@@ -4959,6 +5114,7 @@ window.StemLab = window.StemLab || {
               coordinates: [[0, 0.8, 0], [-2.73, -0.36, 0], [2.73, -0.36, 0]]
             },
             SO2: {
+              centralLonePairs: 1,
               shape: 'Bent', angle: 'about 119°', domains: '3 electron domains; 1 lone pair on S',
               polarity: 'Polar', dipoles: 'Its bent geometry prevents the S-O bond dipoles from cancelling.',
               modelNote: 'Gas-phase molecular geometry',
@@ -4993,6 +5149,70 @@ window.StemLab = window.StemLab || {
           const getMoleculeTeachingModel = function(formula) {
             return _safeOwnGet(moleculeTeachingModels, normalizeMoleculeFormula(formula), null);
           };
+          const viewModel = previewWater ? viewerPresets[0] : d;
+          const changeViewerAtoms = atoms => previewWater
+            ? updMulti({ atoms, bonds: viewModel.bonds.map(b => b.slice()), formula: viewModel.formula })
+            : upd('atoms', atoms);
+          // Pointer coordinates and repeated key presses share the same limits.
+          // Leave the atom and its focus stroke fully inside the SVG viewBox.
+          const moveViewerAtom = (index, x, y) => changeViewerAtoms(viewModel.atoms.map((atom, i) => i === index ? {
+            ...atom, x: Math.max(26, Math.min(W - 26, Math.round(x))),
+            y: Math.max(26, Math.min(H - 26, Math.round(y)))
+          } : atom));
+          const angleGuide = (() => {
+            if (mode !== 'viewer' || moleculeDisplayStyle !== 'ball-stick') return null;
+            const teaching = getMoleculeTeachingModel(viewModel.formula);
+            if (!teaching || !/°/.test(teaching.angle) || !Array.isArray(viewModel.atoms) ||
+                !Array.isArray(viewModel.bonds) || teaching.coordinates.length !== viewModel.atoms.length) return null;
+            const preset = viewerPresets.find(p => normalizeMoleculeFormula(p.formula) === normalizeMoleculeFormula(viewModel.formula));
+            if (!preset || !preset.atoms.every((atom, i) => viewModel.atoms[i] && viewModel.atoms[i].el === atom.el)) return null;
+            const links = preset.atoms.map(() => []);
+            for (const b of viewModel.bonds) {
+              if (!Array.isArray(b) || !Number.isInteger(b[0]) || !Number.isInteger(b[1]) || !links[b[0]] || !links[b[1]]) return null;
+              links[b[0]].push(b[1]); links[b[1]].push(b[0]);
+            }
+            const at = links.findIndex(group => group.length >= 2);
+            if (at < 0 || viewModel.bonds.length !== preset.bonds.length ||
+                !preset.bonds.every(([i,j]) => links[i].includes(j))) return null;
+            return { at, neighbors: links[at], label: teaching.angle, pairs: teaching.centralLonePairs || 0, domains: teaching.domains };
+          })();
+          const presetSearch = normalizeMoleculeFormula(presetQuery).trim().toLowerCase();
+          const matchingPresets = presetSearch ? viewerPresets.filter(p =>
+            normalizeMoleculeFormula(p.formula + ' ' + p.name).toLowerCase().includes(presetSearch)) : viewerPresets;
+          const presetDiagram = p => {
+            const xs = p.atoms.map(a => a.x), ys = p.atoms.map(a => a.y);
+            const minX = Math.min(...xs), minY = Math.min(...ys);
+            const size = Math.max(100, Math.max(...xs) - minX, Math.max(...ys) - minY);
+            const r = Math.min(20, size * 0.14);
+            return h('svg', { 'aria-hidden': 'true', focusable: false, width: 42, height: 40,
+              viewBox: [minX - r - 3, minY - r - 3, Math.max(...xs) - minX + 2 * r + 6, Math.max(...ys) - minY + 2 * r + 6].join(' ') },
+              p.bonds.map(([i,j,order], idx) => {
+                const a = p.atoms[i], b = p.atoms[j];
+                if (!a || !b) return null;
+                const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+                return (order === 3 ? [-1,0,1] : order === 2 ? [-0.55,0.55] : [0]).map((offset, k) => {
+                  const dx = (a.y - b.y) * offset * 0.6 * r / len, dy = (b.x - a.x) * offset * 0.6 * r / len;
+                  return h('line', { key: idx + '-' + k, x1: a.x + dx, x2: b.x + dx, y1: a.y + dy, y2: b.y + dy, stroke: '#7990ab', strokeWidth: r * 0.36 });
+                });
+              }),
+              p.atoms.map((atom, i) => h('circle', { key: i, cx: atom.x, cy: atom.y, r: atom.el === 'H' ? r * 0.8 : r, fill: atom.color, stroke: '#ffffff', strokeWidth: 1.8 }))
+            );
+          };
+          // Reuse the library diagrams and bond orders in the tour. The
+          // illustration is decorative and does not create another GL context.
+          function tutorialIllustration(step) {
+            const example = (id, key) => {
+              const model = viewerPresets.find(p => normalizeMoleculeFormula(p.formula) === id);
+              return model && h('span', { key }, presetDiagram(model), model.formula);
+            };
+            return h('div', { className: 'mol-tour-picture', 'aria-hidden': 'true' },
+              step === 0 ? [example('H2O', 'water'), example('CO2', 'carbon')] :
+              step === 1 ? example('NaCl', 'salt') :
+              step === 2 ? [example('O2', 'oxygen'), example('N2', 'nitrogen')] :
+              step === 3 ? ['C', 'N', 'O'].map((el, i) => h('span', { className: 'mol-tour-tile', key: el }, h('small', null, i + 6), el)) :
+              h('span', null, '2H\u2082 + O\u2082 \u2192 2H\u2082O')
+            );
+          }
 
           // Electron pairs for a Viewer preset: its atoms and bond orders, the teaching
           // model's coordinates, valence electrons from the shell model, and the
@@ -5051,12 +5271,40 @@ window.StemLab = window.StemLab || {
 
             
 
-return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fade-in duration-200" + (isDark ? " dark-mode" : ""), 'data-molecule-tool': 'true' },
+          const renderModeTopic = function() {
+              var MODE_META = {
+                viewer:    { accent: '#0f766e', soft: 'rgba(15,118,110,0.10)', icon: '\uD83D\uDD2C', title: __alloT('stem.molecule.viewer_3d_models', 'Viewer - 3D molecular models'),         hint: __alloT('stem.molecule.viewer_model_scale', 'Element colors and labels identify atoms. Sizes and bond lengths are illustrative, not measured to scale. Use the Shape & Polarity Lens to interpret supported molecular geometries.') },
+                creator:   { accent: '#9333ea', soft: 'rgba(147,51,234,0.10)', icon: '\u2697',         title: __alloT('stem.molecule.compound_creator_valence_bonding_rules', 'Compound Creator - valence + bonding rules'),     hint: __alloT('stem.molecule.octet_rule_most_atoms_want_8_valence_e', 'Octet rule: most atoms want 8 valence electrons. C bonds 4 ways, N 3, O 2, H 1. Lewis dot structures (1916) still drive 90% of intro chemistry intuition.') },
+                build:     { accent: '#d97706', soft: 'rgba(217,119,6,0.10)',  icon: '\uD83E\uDDF1', title: __alloT('stem.molecule.build_drag_atoms_draw_bonds', 'Build - drag atoms, draw bonds'),                  hint: __alloT('stem.molecule.single_double_triple_bonds_1_2_3_share', 'Single, double, triple bonds = 1, 2, 3 shared electron pairs. Triple bonds are shorter and stronger (N\u2261N at 110pm vs N-N at 145pm). Geometry follows VSEPR: pairs repel.') },
+                table:     { accent: '#2563eb', soft: 'rgba(37,99,235,0.10)',  icon: '\uD83D\uDDC2', title: __alloT('stem.molecule.periodic_table_mendeleev_s_1869_grid', 'Periodic Table - Mendeleev\u2019s 1869 grid'),     hint: __alloT('stem.molecule.periods_rows_electron_shells_groups_co', 'Periods (rows) = electron shells; groups (columns) = valence electrons. Mendeleev predicted gallium and germanium\u2019s properties before discovery - the table predicted reality.') },
+                reactions: { accent: '#dc2626', soft: 'rgba(220,38,38,0.10)',  icon: '\u2697',         title: __alloT('stem.molecule.reactions_reactants_products_h', 'Reactions - reactants \u2192 products + ΔH'),      hint: __alloT('stem.molecule.conservation_of_mass_lavoisier_1789_at', 'Conservation of mass (Lavoisier 1789): atoms in = atoms out. Balance the equation, predict the product, classify (synthesis / decomposition / single-replace / double-replace / combustion).') }
+              };
+              var meta = _safeOwnGet(MODE_META, mode, MODE_META.viewer);
+              return React.createElement('div', {
+                'data-molecule-topic-banner': mode,
+                style: {
+                  margin: '0 0 10px',
+                  padding: '9px 11px',
+                  borderRadius: 10,
+                  background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
+                  border: '1px solid ' + meta.accent + '55',
+                  borderLeft: '4px solid ' + meta.accent,
+                  display: 'flex', alignItems: 'flex-start', gap: 9
+                }
+              },
+                React.createElement('div', { style: { fontSize: 21, lineHeight: 1, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
+                React.createElement('div', { style: { flex: 1, minWidth: 0 } },
+                  React.createElement('h3', { style: { color: meta.accent, fontSize: 13.5, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+                  React.createElement('p', { style: { margin: '2px 0 0', color: 'var(--allo-stem-text-soft, #475569)', fontSize: 10.5, lineHeight: 1.4 } }, meta.hint)
+                )
+              );
+            };
+
+          return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fade-in duration-200" + (isDark ? " dark-mode" : ""), 'data-molecule-tool': 'true' },
             React.createElement("div", { "aria-live": "polite", "aria-atomic": "true", style: { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)", whiteSpace: "nowrap" } }, typeof d._srMsg === "string" ? d._srMsg : ""),
 
             // Bespoke 3D Molecule & Bonding Studio Hero Deck
             (function() {
-              var molLockedOrQuiz = !!(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked || (ctx.teacherMode && ctx.teacherMode.locked))) || !!(d.elQuiz && !d.elQuiz.answered);
               var molStage = mode === 'table' ? 'atoms' : mode === 'reactions' ? 'reactions' : 'bonds';
               var molModeLabel = mode === 'table' ? __alloT('stem.molecule.mode_table_label', 'Periodic Table')
                 : mode === 'creator' ? __alloT('stem.molecule.mode_creator_label', 'Compound Creator')
@@ -5092,49 +5340,51 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                     totalRP > 0 && React.createElement("span", { className: "mol-telemetry-pill" }, "⭐ " + totalRP + " RP")
                   )
                 ),
-                // Live non-spoiler telemetry strip
-                React.createElement("div", { className: "mol-telemetry-strip" },
-                  React.createElement("span", { className: "mol-telemetry-pill" }, "\uD83E\uDDED " + __alloT('stem.molecule.telemetry_mode', 'Mode: ') + molModeLabel),
-                  React.createElement("span", { className: "mol-telemetry-pill" }, "\u269B\uFE0F " + __alloT('stem.molecule.telemetry_elements', '118 Elements · Periodic Reference')),
-                  React.createElement("span", { className: "mol-telemetry-pill" }, "\uD83D\uDD35 " + (moleculeDisplayStyle === 'spheres' ? __alloT('stem.molecule.telemetry_style_spheres', 'Space-Filling') : __alloT('stem.molecule.telemetry_style_ballstick', 'Ball & Stick'))),
-                  React.createElement("span", { className: "mol-telemetry-pill" }, "\uD83E\uDDEA " + discovered.length + "/" + COMPOUNDS.length + " " + __alloT('stem.molecule.telemetry_compounds', 'Compounds'))
-                ),
-                // Chemistry Workbench Pathway Schematic (inline SVG, >=10.5px labels, non-spoiler)
-                React.createElement("div", { className: "mol-pathway-strip" },
-                  React.createElement("svg", {
-                    viewBox: "0 0 580 60", role: "img",
-                    "aria-label": __alloT('stem.molecule.a11y_chemistry_pathway_diagram', 'Chemistry workbench progression: explore atoms and periodic trends, construct covalent and ionic 3D bonds, then balance chemical reactions and equilibria'),
-                    style: { width: '100%', height: 56, display: 'block' }
-                  },
-                    React.createElement("line", { x1: 174, y1: 30, x2: 208, y2: 30, stroke: "#38bdf8", strokeWidth: 2 }),
-                    React.createElement("line", { x1: 372, y1: 30, x2: 406, y2: 30, stroke: "#a78bfa", strokeWidth: 2 }),
-                    React.createElement("rect", { x: 8, y: 8, width: 166, height: 44, rx: 10, fill: molStage === 'atoms' ? 'rgba(56,189,248,0.32)' : 'rgba(30,41,59,0.68)', stroke: molStage === 'atoms' ? '#38bdf8' : '#475569', strokeWidth: molStage === 'atoms' ? 2 : 1.3 }),
-                    React.createElement("text", { x: 91, y: 26, textAnchor: "middle", fill: "#f8fafc", fontSize: 11.5, fontWeight: 800 }, "1. Atoms & Trends"),
-                    React.createElement("text", { x: 91, y: 42, textAnchor: "middle", fill: "#bae6fd", fontSize: 10.5 }, "118 Elements · Orbitals"),
-                    React.createElement("rect", { x: 208, y: 8, width: 164, height: 44, rx: 10, fill: molStage === 'bonds' ? 'rgba(139,92,246,0.32)' : 'rgba(30,41,59,0.68)', stroke: molStage === 'bonds' ? '#a78bfa' : '#475569', strokeWidth: molStage === 'bonds' ? 2 : 1.3 }),
-                    React.createElement("text", { x: 290, y: 26, textAnchor: "middle", fill: "#f8fafc", fontSize: 11.5, fontWeight: 800 }, "2. Bonds & 3D Geometry"),
-                    React.createElement("text", { x: 290, y: 42, textAnchor: "middle", fill: "#ddd6fe", fontSize: 10.5 }, "VSEPR · Polarity · Build"),
-                    React.createElement("rect", { x: 406, y: 8, width: 166, height: 44, rx: 10, fill: molStage === 'reactions' ? 'rgba(251,191,36,0.26)' : 'rgba(30,41,59,0.68)', stroke: molStage === 'reactions' ? '#fbbf24' : '#475569', strokeWidth: molStage === 'reactions' ? 2 : 1.3 }),
-                    React.createElement("text", { x: 489, y: 26, textAnchor: "middle", fill: "#f8fafc", fontSize: 11.5, fontWeight: 800 }, "3. Reactions & States"),
-                    React.createElement("text", { x: 489, y: 42, textAnchor: "middle", fill: "#fde68a", fontSize: 10.5 }, "Balance · Phases · Labs")
+                React.createElement("div", { id: "molecule-pathways", hidden: !modeDeckOpen },
+                  // Live non-spoiler telemetry strip
+                  React.createElement("div", { className: "mol-telemetry-strip" },
+                    React.createElement("span", { className: "mol-telemetry-pill" }, "\uD83E\uDDED " + __alloT('stem.molecule.telemetry_mode', 'Mode: ') + molModeLabel),
+                    React.createElement("span", { className: "mol-telemetry-pill" }, "\u269B\uFE0F " + __alloT('stem.molecule.telemetry_elements', '118 Elements · Periodic Reference')),
+                    React.createElement("span", { className: "mol-telemetry-pill" }, "\uD83D\uDD35 " + (moleculeDisplayStyle === 'spheres' ? __alloT('stem.molecule.telemetry_style_spheres', 'Space-Filling') : __alloT('stem.molecule.telemetry_style_ballstick', 'Ball & Stick'))),
+                    React.createElement("span", { className: "mol-telemetry-pill" }, "\uD83E\uDDEA " + discovered.length + "/" + COMPOUNDS.length + " " + __alloT('stem.molecule.telemetry_compounds', 'Compounds'))
+                  ),
+                  // Chemistry Workbench Pathway Schematic (inline SVG, >=10.5px labels, non-spoiler)
+                  React.createElement("div", { className: "mol-pathway-strip" },
+                    React.createElement("svg", {
+                      viewBox: "0 0 580 60", role: "img",
+                      "aria-label": __alloT('stem.molecule.a11y_chemistry_pathway_diagram', 'Chemistry workbench progression: explore atoms and periodic trends, construct covalent and ionic 3D bonds, then balance chemical reactions and equilibria'),
+                      style: { width: '100%', height: 56, display: 'block' }
+                    },
+                      React.createElement("line", { x1: 174, y1: 30, x2: 208, y2: 30, stroke: "#38bdf8", strokeWidth: 2 }),
+                      React.createElement("line", { x1: 372, y1: 30, x2: 406, y2: 30, stroke: "#a78bfa", strokeWidth: 2 }),
+                      React.createElement("rect", { x: 8, y: 8, width: 166, height: 44, rx: 10, fill: molStage === 'atoms' ? 'rgba(56,189,248,0.32)' : 'rgba(30,41,59,0.68)', stroke: molStage === 'atoms' ? '#38bdf8' : '#475569', strokeWidth: molStage === 'atoms' ? 2 : 1.3 }),
+                      React.createElement("text", { x: 91, y: 26, textAnchor: "middle", fill: "#f8fafc", fontSize: 11.5, fontWeight: 800 }, "1. Atoms & Trends"),
+                      React.createElement("text", { x: 91, y: 42, textAnchor: "middle", fill: "#bae6fd", fontSize: 10.5 }, "118 Elements · Orbitals"),
+                      React.createElement("rect", { x: 208, y: 8, width: 164, height: 44, rx: 10, fill: molStage === 'bonds' ? 'rgba(139,92,246,0.32)' : 'rgba(30,41,59,0.68)', stroke: molStage === 'bonds' ? '#a78bfa' : '#475569', strokeWidth: molStage === 'bonds' ? 2 : 1.3 }),
+                      React.createElement("text", { x: 290, y: 26, textAnchor: "middle", fill: "#f8fafc", fontSize: 11.5, fontWeight: 800 }, "2. Bonds & 3D Geometry"),
+                      React.createElement("text", { x: 290, y: 42, textAnchor: "middle", fill: "#ddd6fe", fontSize: 10.5 }, "VSEPR · Polarity · Build"),
+                      React.createElement("rect", { x: 406, y: 8, width: 166, height: 44, rx: 10, fill: molStage === 'reactions' ? 'rgba(251,191,36,0.26)' : 'rgba(30,41,59,0.68)', stroke: molStage === 'reactions' ? '#fbbf24' : '#475569', strokeWidth: molStage === 'reactions' ? 2 : 1.3 }),
+                      React.createElement("text", { x: 489, y: 26, textAnchor: "middle", fill: "#f8fafc", fontSize: 11.5, fontWeight: 800 }, "3. Reactions & States"),
+                      React.createElement("text", { x: 489, y: 42, textAnchor: "middle", fill: "#fde68a", fontSize: 10.5 }, "Balance · Phases · Labs")
+                    )
+                  ),
+                  // One-click Chemistry Workflow Starters (44px touch targets, hidden during active quiz/lock)
+                  !molLockedOrQuiz && React.createElement("div", { className: "mol-starter-bar", role: "group", "aria-label": __alloT('stem.molecule.quick_starters_label', 'Quick chemistry lab starters') },
+                    React.createElement("span", { className: "mol-starter-label" }, __alloT('stem.molecule.quick_launch', 'Quick launch:')),
+                    [
+                      { id: 'viewer', icon: '\uD83D\uDD2C', label: __alloT('stem.molecule.starter_viewer', '3D Viewer') },
+                      { id: 'creator', icon: '\u2697\uFE0F', label: __alloT('stem.molecule.starter_creator', 'Create Compounds') },
+                      { id: 'build', icon: '\uD83E\uDDF1', label: __alloT('stem.molecule.starter_build', 'Bond Builder') },
+                      { id: 'table', icon: '\uD83D\uDDC2\uFE0F', label: __alloT('stem.molecule.starter_table', 'Periodic Table') },
+                      { id: 'reactions', icon: '\u2696\uFE0F', label: __alloT('stem.molecule.starter_reactions', 'Reactions') }
+                    ].map(function(st) {
+                      return React.createElement("button", {
+                        key: 'mol-st-' + st.id, type: "button", className: "mol-starter-chip",
+                        "data-active": mode === st.id ? "true" : "false",
+                        onClick: function() { upd('moleculeMode', st.id); }
+                      }, React.createElement("span", { "aria-hidden": "true" }, st.icon), React.createElement("span", null, st.label));
+                    })
                   )
-                ),
-                // One-click Chemistry Workflow Starters (44px touch targets, hidden during active quiz/lock)
-                !molLockedOrQuiz && React.createElement("div", { className: "mol-starter-bar", role: "group", "aria-label": __alloT('stem.molecule.quick_starters_label', 'Quick chemistry lab starters') },
-                  React.createElement("span", { className: "mol-starter-label" }, __alloT('stem.molecule.quick_launch', 'Quick launch:')),
-                  [
-                    { id: 'viewer', icon: '\uD83D\uDD2C', label: __alloT('stem.molecule.starter_viewer', '3D Viewer') },
-                    { id: 'creator', icon: '\u2697\uFE0F', label: __alloT('stem.molecule.starter_creator', 'Create Compounds') },
-                    { id: 'build', icon: '\uD83E\uDDF1', label: __alloT('stem.molecule.starter_build', 'Bond Builder') },
-                    { id: 'table', icon: '\uD83D\uDDC2\uFE0F', label: __alloT('stem.molecule.starter_table', 'Periodic Table') },
-                    { id: 'reactions', icon: '\u2696\uFE0F', label: __alloT('stem.molecule.starter_reactions', 'Reactions') }
-                  ].map(function(st) {
-                    return React.createElement("button", {
-                      key: 'mol-st-' + st.id, type: "button", className: "mol-starter-chip",
-                      "data-active": mode === st.id ? "true" : "false",
-                      onClick: function() { upd('moleculeMode', st.id); }
-                    }, React.createElement("span", { "aria-hidden": "true" }, st.icon), React.createElement("span", null, st.label));
-                  })
                 )
               );
             })(),
@@ -5226,7 +5476,7 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
               var summaryStats = [
                 ['Compounds', discovered.length + '/' + COMPOUNDS.length, '#047857', '#6ee7b7'],
                 ['Research points', totalRP, '#92400e', '#fcd34d'],
-                ['Formula', (typeof d.formula === 'string' && d.formula) ? d.formula : '-', '#2563eb', '#93c5fd']
+                ['Formula', (typeof viewModel.formula === 'string' && viewModel.formula) ? viewModel.formula : '-', '#2563eb', '#93c5fd']
               ];
 
               return React.createElement("section", {
@@ -5236,7 +5486,7 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                 className: "mb-2 rounded-2xl border border-slate-200 bg-gradient-to-br from-white via-cyan-50 to-indigo-50 p-2.5 shadow-sm"
               },
                 React.createElement("div", { className: "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between", "data-molecule-command-summary": "true" },
-                  React.createElement("div", { className: "flex min-w-0 items-start gap-2.5" },
+                  React.createElement("div", { className: "mol-selected-route flex min-w-0 items-start gap-2.5" },
                     React.createElement("span", {
                       className: "flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl border text-lg shadow-sm",
                       style: { color: selectedTone, borderColor: selectedTone + '55', backgroundColor: selectedTone + '12' },
@@ -5247,6 +5497,14 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                       React.createElement("h4", { className: "mt-0.5 text-sm font-black leading-tight text-slate-900", style: { color: selectedTone } }, selectedRoute.title),
                       React.createElement("p", { className: "mt-0.5 text-[0.6875rem] leading-snug text-slate-600" }, selectedRoute.body)
                     )
+                  ),
+                  React.createElement("div", { className: "mol-live-row flex flex-wrap gap-1.5", "aria-label": __alloT('stem.molecule.a11y_molecule_lab_progress_summary', 'Molecule Lab progress summary') },
+                    summaryStats.map(function(stat) {
+                      return React.createElement("span", { key: stat[0], className: "inline-flex min-h-7 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[0.625rem] text-slate-600 shadow-sm", style: { backgroundColor: isContrast ? '#000000' : isDark ? '#162032' : '#ffffff', color: isContrast ? '#ffff00' : isDark ? '#cbd5e1' : '#475569' } },
+                        React.createElement("span", { className: "font-bold" }, stat[0]),
+                        React.createElement("strong", { style: { color: isContrast ? '#ffff00' : isDark ? stat[3] : stat[2], wordBreak: 'break-word' } }, stat[1])
+                      );
+                    })
                   ),
                   React.createElement("div", { className: "flex flex-wrap items-center gap-1.5 sm:justify-end" },
                     React.createElement("button", {
@@ -5260,18 +5518,10 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                       onClick: function() { upd('modeDeckOpen', !modeDeckOpen); },
                       className: "min-h-9 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-[0.6875rem] font-black text-white shadow-sm transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2",
                       "aria-expanded": modeDeckOpen ? "true" : "false",
-                      "aria-controls": "molecule-mode-discovery",
+                      "aria-controls": "molecule-pathways molecule-mode-discovery",
                       "data-molecule-mode-guide-toggle": "true"
                     }, (modeDeckOpen ? "\u2212 " : "+ ") + (modeDeckOpen ? __alloT('stem.molecule.hide_mode_guide', 'Hide mode guide') : __alloT('stem.molecule.explore_all_modes', 'Explore all modes')))
                   )
-                ),
-                React.createElement("div", { className: "mt-2 flex flex-wrap gap-1.5 border-t border-slate-200 pt-2", "aria-label": __alloT('stem.molecule.a11y_molecule_lab_progress_summary', 'Molecule Lab progress summary') },
-                  summaryStats.map(function(stat) {
-                    return React.createElement("span", { key: stat[0], className: "inline-flex min-h-7 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[0.625rem] text-slate-600 shadow-sm", style: { backgroundColor: isContrast ? '#000000' : isDark ? '#162032' : '#ffffff', color: isContrast ? '#ffff00' : isDark ? '#cbd5e1' : '#475569' } },
-                      React.createElement("span", { className: "font-bold" }, stat[0]),
-                      React.createElement("strong", { style: { color: isContrast ? '#ffff00' : isDark ? stat[3] : stat[2], wordBreak: 'break-word' } }, stat[1])
-                    );
-                  })
                 ),
                 React.createElement("div", {
                   id: "molecule-mode-discovery",
@@ -5284,7 +5534,12 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                         React.createElement("p", { className: "text-[0.625rem] font-black uppercase tracking-wider text-cyan-700" }, __alloT('stem.molecule.choose_a_chemistry_task', 'Choose a chemistry task')),
                         React.createElement("p", { className: "mt-0.5 text-[0.6875rem] text-slate-600" }, __alloT('stem.molecule.mode_guide_hint', 'Inspect, combine, build, research, or balance without losing your current work.'))
                       ),
-                      React.createElement("span", { className: "rounded-full border border-cyan-200 bg-cyan-50 px-2 py-1 text-[0.625rem] font-bold text-cyan-800" }, routes.length + " pathways")
+                      React.createElement('div', { className: 'flex items-center gap-2' },
+                        React.createElement("span", { className: "rounded-full border border-cyan-200 bg-cyan-50 px-2 py-1 text-[0.625rem] font-bold text-cyan-800" }, routes.length + " pathways"),
+                        React.createElement('button', { type: 'button', className: 'mol-tour-replay',
+                          'aria-haspopup': 'dialog', onClick: () => updMulti({ tutorialDismissed: false, tutorialStep: 0 })
+                        }, __alloT('stem.molecule.tutorial', 'Tutorial'))
+                      )
                     ),
                     React.createElement("div", { className: "grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-6", "data-molecule-mode-grid": "true" },
                       routes.map(function(route) {
@@ -5352,61 +5607,69 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
             ),
 
             // ── Topic-accent hero band per mode ──
-            (function() {
-              var MODE_META = {
-                viewer:    { accent: '#0f766e', soft: 'rgba(15,118,110,0.10)', icon: '\uD83D\uDD2C', title: __alloT('stem.molecule.viewer_3d_models', 'Viewer - 3D molecular models'),         hint: __alloT('stem.molecule.viewer_model_scale', 'Element colors and labels identify atoms. Sizes and bond lengths are illustrative, not measured to scale. Use the Shape & Polarity Lens to interpret supported molecular geometries.') },
-                creator:   { accent: '#9333ea', soft: 'rgba(147,51,234,0.10)', icon: '\u2697',         title: __alloT('stem.molecule.compound_creator_valence_bonding_rules', 'Compound Creator - valence + bonding rules'),     hint: __alloT('stem.molecule.octet_rule_most_atoms_want_8_valence_e', 'Octet rule: most atoms want 8 valence electrons. C bonds 4 ways, N 3, O 2, H 1. Lewis dot structures (1916) still drive 90% of intro chemistry intuition.') },
-                build:     { accent: '#d97706', soft: 'rgba(217,119,6,0.10)',  icon: '\uD83E\uDDF1', title: __alloT('stem.molecule.build_drag_atoms_draw_bonds', 'Build - drag atoms, draw bonds'),                  hint: __alloT('stem.molecule.single_double_triple_bonds_1_2_3_share', 'Single, double, triple bonds = 1, 2, 3 shared electron pairs. Triple bonds are shorter and stronger (N\u2261N at 110pm vs N-N at 145pm). Geometry follows VSEPR: pairs repel.') },
-                table:     { accent: '#2563eb', soft: 'rgba(37,99,235,0.10)',  icon: '\uD83D\uDDC2', title: __alloT('stem.molecule.periodic_table_mendeleev_s_1869_grid', 'Periodic Table - Mendeleev\u2019s 1869 grid'),     hint: __alloT('stem.molecule.periods_rows_electron_shells_groups_co', 'Periods (rows) = electron shells; groups (columns) = valence electrons. Mendeleev predicted gallium and germanium\u2019s properties before discovery - the table predicted reality.') },
-                reactions: { accent: '#dc2626', soft: 'rgba(220,38,38,0.10)',  icon: '\u2697',         title: __alloT('stem.molecule.reactions_reactants_products_h', 'Reactions - reactants \u2192 products + ΔH'),      hint: __alloT('stem.molecule.conservation_of_mass_lavoisier_1789_at', 'Conservation of mass (Lavoisier 1789): atoms in = atoms out. Balance the equation, predict the product, classify (synthesis / decomposition / single-replace / double-replace / combustion).') }
-              };
-              var meta = _safeOwnGet(MODE_META, mode, MODE_META.viewer);
-              return React.createElement('div', {
-                'data-molecule-topic-banner': mode,
-                style: {
-                  margin: '0 0 10px',
-                  padding: '9px 11px',
-                  borderRadius: 10,
-                  background: 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
-                  border: '1px solid ' + meta.accent + '55',
-                  borderLeft: '4px solid ' + meta.accent,
-                  display: 'flex', alignItems: 'flex-start', gap: 9
-                }
-              },
-                React.createElement('div', { style: { fontSize: 21, lineHeight: 1, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-                React.createElement('div', { style: { flex: 1, minWidth: 0 } },
-                  React.createElement('h3', { style: { color: meta.accent, fontSize: 13.5, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-                  React.createElement('p', { style: { margin: '2px 0 0', color: 'var(--allo-stem-text-soft, #475569)', fontSize: 10.5, lineHeight: 1.4 } }, meta.hint)
-                )
-              );
-            })(),
+            mode !== 'viewer' && renderModeTopic(),
 
             // ── Viewer Mode ──
 
             mode === 'viewer' && React.createElement("div", { className: "mol-studio", 'data-molecule-studio': true, style: { '--mol-accent': isContrast ? '#ffff00' : isDark ? '#5eead4' : '#0f766e', '--mol-accent-ink': isDark ? '#042f2e' : '#ffffff' } },
               React.createElement('style', null, "\n.mol-studio{--mol-ink:var(--allo-stem-text,#0f172a);--mol-muted:var(--allo-stem-text-soft,#475569);--mol-panel:var(--allo-stem-panel,#f8fafc);--mol-canvas:var(--allo-stem-canvas,#fff);--mol-line:var(--allo-stem-border,#cbd5e1);color:var(--mol-ink)}\n.mol-studio :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}\n.mol-studio .mol-library{border:1px solid var(--mol-line);border-radius:16px;padding:12px;margin-bottom:14px;background:var(--mol-panel)}\n.mol-studio .mol-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}\n.mol-studio .mol-section-heading h4{font-size:14px;font-weight:800;margin:0;color:var(--mol-ink)}\n.mol-studio .mol-section-heading p{font-size:12px;margin:0;color:var(--mol-muted)}\n.mol-studio .mol-preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;max-height:218px;overflow-y:auto;padding:3px;scrollbar-gutter:stable;overscroll-behavior:contain}\n.mol-studio .mol-preset{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;min-height:68px;padding:10px 28px 10px 12px;border:1px solid var(--mol-line);border-radius:11px;background:var(--mol-canvas);color:var(--mol-ink);text-align:start;white-space:normal;overflow-wrap:anywhere}\n.mol-studio .mol-preset strong{font-size:19px;line-height:1.15;letter-spacing:-.02em}\n.mol-studio .mol-preset span{font-size:11px;line-height:1.35;color:var(--mol-muted)}\n.mol-studio .mol-preset[aria-pressed=true]{border:2px solid var(--mol-accent,#0f766e);padding:9px 27px 9px 11px;box-shadow:inset 4px 0 0 var(--mol-accent,#0f766e)}\n.mol-studio .mol-preset[aria-pressed=true]::after{content:'✓';position:absolute;right:9px;top:10px;color:var(--mol-accent,#0f766e);font-weight:900}\n.mol-studio button:focus-visible{outline:3px solid var(--mol-accent,#0f766e);outline-offset:2px}\n.theme-contrast .mol-studio :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}\n.mol-studio .mol-toolbar{background:var(--mol-panel);border:1px solid var(--mol-line);border-radius:14px;padding:10px;gap:8px}\n.mol-studio .mol-toolbar span{color:var(--mol-ink)}\n.mol-studio .mol-toolbar button{background:var(--mol-canvas);color:var(--mol-ink);border-color:var(--mol-line);min-height:44px}\n.mol-studio .mol-toolbar button[aria-pressed=true],.mol-studio [data-molecule-camera-control=fit]{background:var(--mol-accent,#0f766e);color:var(--mol-accent-ink,#fff);border-color:var(--mol-accent,#0f766e)}\n.mol-studio .mol-model-note{color:var(--mol-muted);font-size:12px;line-height:1.6;padding:0 4px}\n.mol-studio .mol-composition{margin-top:14px;border:1px solid var(--mol-line);border-radius:14px;background:var(--mol-panel);padding:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}\n.mol-studio .mol-formula{font-size:24px;font-weight:850;line-height:1.2;color:var(--mol-ink)}\n.mol-studio .mol-caption{font-size:12px;color:var(--mol-muted);margin:0 0 4px}\n.mol-studio .mol-atom-key{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}\n.mol-studio .mol-atom-key li{display:flex;align-items:center;gap:7px;background:var(--mol-canvas);border:1px solid var(--mol-line);border-radius:999px;padding:7px 10px;font-size:12px;color:var(--mol-ink)}\n.mol-studio .mol-atom-dot{width:14px;height:14px;flex-shrink:0;border-radius:50%;border:1px solid var(--mol-muted);box-shadow:inset 0 2px 3px #ffffff50}\n.mol-studio .mol-lens{border:1px solid var(--mol-line);border-top:3px solid var(--mol-accent,#0f766e);border-radius:16px!important;background:var(--mol-panel);padding:16px;margin-top:16px}\n.mol-studio .mol-lens h4,.mol-studio .mol-lens dd{color:var(--mol-ink)}\n.mol-studio .mol-lens p,.mol-studio .mol-lens dt{color:var(--mol-muted)}\n.mol-studio .mol-lens dl>div,.mol-studio .mol-lens h4+span{border-color:var(--mol-line);background:var(--mol-canvas);border-radius:10px!important;padding:10px;color:var(--mol-ink)}\n@media(max-width:400px){.mol-studio .mol-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mol-studio .mol-library{padding:8px}.mol-studio .mol-preset{min-height:72px}.mol-studio .mol-lens{padding:12px}}\n@media(prefers-reduced-motion:reduce){.mol-studio *{animation:none!important;transition:none!important}}\n@media(forced-colors:active){.mol-studio{--mol-accent:Highlight;--mol-accent-ink:HighlightText}.mol-studio .mol-preset[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}.mol-studio :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}.mol-studio :is(button,input,select,textarea,[role=\"progressbar\"]){border-color:ButtonText!important}.mol-studio .mol-atom-dot{forced-color-adjust:none}}\n"),
 
-              React.createElement('details', { 'data-molecule-library': 'true', className: 'mol-library', 'aria-labelledby': 'molecule-library-title' },
-                React.createElement('summary', { className: 'mol-section-heading cursor-pointer select-none list-none', style: { margin: 0 } },
-                  React.createElement('h4', { id: 'molecule-library-title' }, __alloT('stem.molecule.choose_model', 'Choose a model') + (d.formula ? ' (' + d.formula + ')' : '')),
-                  React.createElement('p', null, __alloT('stem.molecule.library_scroll', 'Scroll for more models') + ' ▾')
-                ),
-                React.createElement('div', { className: 'mol-preset-grid', role: 'group', 'aria-label': 'Molecule presets', style: { marginTop: 10 } }, viewerPresets.map(p => React.createElement('button', {
-                  type: 'button', 'aria-label': 'View molecule: ' + p.name, key: p.name,
-                  onClick: () => updMulti({ atoms: p.atoms.map(a => ({ ...a })), bonds: [...p.bonds], formula: p.formula }),
-                  'aria-pressed': d.formula === p.formula, className: 'mol-preset'
-                }, React.createElement('strong', null, p.formula), React.createElement('span', null, p.name.startsWith(p.formula) ? p.name.slice(p.formula.length).trim().replace(/^[(（]|[)）]$/g, '') : p.name))))
-              ),
-
-              threeLoaded
-                ? React.createElement(React.Fragment, null,
-                  React.createElement('div', { role: 'group', 'aria-label': 'Molecule display options', className: 'mol-toolbar flex flex-wrap items-center gap-2 mb-3' },
-                    React.createElement('span', { className: 'text-xs font-bold text-slate-800 mr-1' }, __alloT('stem.molecule.model_style', 'Model style')),
-                    [ { id: 'ball-stick', label: __alloT('stem.molecule.ball_stick', 'Ball & stick') }, { id: 'spheres', label: __alloT('stem.molecule.sphere_model', 'Sphere model') } ].map(function(option) {
-                      return React.createElement('button', { key: option.id, type: 'button', 'aria-pressed': moleculeDisplayStyle === option.id, onClick: function() { upd('moleculeDisplayStyle', option.id); }, className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-bold' }, option.label);
-                    }),
-                    React.createElement('button', { type: 'button', 'aria-pressed': showAtomLabels, onClick: function() { upd('showAtomLabels', !showAtomLabels); }, className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-bold' }, __alloT('stem.molecule.atom_labels', 'Atom labels'))
+              React.createElement('div', { className: 'mol-bench' },
+                React.createElement('details', { 'data-molecule-library': 'true', open: true, className: 'mol-library', 'aria-labelledby': 'molecule-library-title' },
+                  React.createElement('summary', { className: 'mol-section-heading' },
+                    React.createElement('h4', { id: 'molecule-library-title' }, __alloT('stem.molecule.choose_model', 'Choose a model')),
+                    h('span', { role: 'status', 'aria-atomic': true }, matchingPresets.length + ' / ' + viewerPresets.length)
                   ),
+                  h('div', { className: 'mol-preset-search' },
+                    h('input', {
+                      type: 'search', value: presetQuery, maxLength: 50, autoComplete: 'off', spellCheck: false,
+                      'aria-label': __alloT('stem.molecule.search_molecule_library', 'Search molecule library'),
+                      placeholder: __alloT('stem.molecule.search_molecule_library', 'Search molecule library'),
+                      onChange: e => setPresetQuery(e.target.value)
+                    }),
+                    presetQuery && h('button', { type: 'button',
+                      'aria-label': __alloT('stem.molecule.clear_reference_search', 'Clear search'),
+                      onClick: e => { e.currentTarget.previousElementSibling.focus(); setPresetQuery(''); }
+                    }, '×')
+                  ),
+                  h('button', { type: 'button', className: 'mol-skip', onClick: e => {
+                    const model = e.currentTarget.closest('.mol-bench').querySelector('.mol-model-column');
+                    model.focus();
+                    model.scrollIntoView({ block: 'nearest' });
+                  } }, __alloT('stem.molecule.displayed_model', 'Displayed model') + ' ↓'),
+                  React.createElement('div', { className: 'mol-preset-grid', role: 'group', 'aria-label': 'Molecule presets' },
+                    matchingPresets.map(p => React.createElement('button', {
+                      type: 'button', 'aria-label': 'View molecule: ' + p.name, key: p.name,
+                      onClick: () => updMulti({ atoms: p.atoms.map(a => ({ ...a })), bonds: [...p.bonds], formula: p.formula }),
+                      'aria-pressed': viewModel.formula === p.formula, className: 'mol-preset'
+                    }, presetDiagram(p), h('span', null, h('strong', null, p.formula),
+                      h('span', null, p.name.startsWith(p.formula) ? p.name.slice(p.formula.length).trim().replace(/^[(（]|[)）]$/g, '') : p.name)))),
+                    !matchingPresets.length && h('p', { className: 'mol-scroll-hint', role: 'status' },
+                      __alloT('stem.molecule.no_reference_topics_hint', 'Try a broader chemistry term or clear the search.'))
+                  ),
+                  matchingPresets.length > 1 && h('p', { className: 'mol-scroll-hint' }, __alloT('stem.molecule.library_scroll', 'Scroll for more models'))
+                ),
+                React.createElement('div', { className: 'mol-model-column', tabIndex: -1, role: 'group',
+                  'aria-label': __alloT('stem.molecule.displayed_model', 'Displayed model') },
+                webglFail && React.createElement("div", {
+                  role: "alert",
+                  'data-molecule-webgl-lost': webglFail,
+                  style: { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: 16, textAlign: "center", background: "#0f172a", color: "#e2e8f0", border: "1px solid var(--mol-accent, #5eead4)", borderRadius: 12 }
+                },
+                  React.createElement("h5", { style: { margin: 0, fontSize: 15, fontWeight: 800, color: "#f8fafc" } }, webglFail === 'lost'
+                    ? __alloT('stem.molecule.webgl_lost_title', '3D view paused')
+                    : __alloT('stem.molecule.webgl_failed_title', '3D view could not start')),
+                  React.createElement("p", { style: { margin: 0, fontSize: 13, lineHeight: 1.5, maxWidth: 420 } }, webglFail === 'lost'
+                    ? __alloT('stem.molecule.webgl_lost_detail', 'This device ran low on graphics memory, so the 3D view stopped. Your work is saved.')
+                    : __alloT('stem.molecule.webgl_failed_detail', 'This device could not start the 3D view. Your work is saved.')),
+                  React.createElement("button", {
+                    type: "button", ref: webglRestartRef, 'data-molecule-webgl-restart': 'true', onClick: restartMoleculeWebgl,
+                    className: "min-h-11 rounded-lg px-4 py-2 font-bold",
+                    style: { fontSize: 13, background: "var(--mol-accent, #5eead4)", color: "var(--mol-accent-ink, #042f2e)", border: "2px solid #f8fafc", cursor: "pointer" }
+                  }, __alloT('stem.molecule.webgl_restart', 'Restart 3D view'))
+                ),
+                threeLoaded && !webglFail
+                ? React.createElement(React.Fragment, null,
                   React.createElement("div", { 'data-molecule-viewport': true, 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, className: "relative w-full rounded-xl overflow-hidden border", style: { height: "clamp(340px, 48vw, 440px)", background: "radial-gradient(ellipse at 50% 42%, #162b46 0%, #0d1b2e 48%, #040b18 100%)", borderColor: "rgba(30,41,59,0.95)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 -42px 80px rgba(2,6,23,0.72), 0 18px 38px rgba(15,23,42,0.22)" } },
                     React.createElement('button', {
                       type: 'button',
@@ -5417,39 +5680,23 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                       'data-fs-in': __alloT('stem.molecule.exit_fullscreen', 'Exit fullscreen 3D molecular model (Escape)'),
                       style: { position: 'absolute', top: 8, right: 8, zIndex: 20, width: 44, height: 44, minWidth: 44, minHeight: 44, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid rgba(148,163,184,0.5)', color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
                     }, React.createElement('span', { 'aria-hidden': 'true' }, '⛶')),
-                    webglFail ? React.createElement("div", {
-                      role: "alert",
-                      'data-molecule-webgl-lost': webglFail,
-                      style: { position: "absolute", inset: 0, zIndex: 25, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: 16, textAlign: "center", background: "#0f172a", color: "#e2e8f0", border: "1px solid var(--mol-accent, #5eead4)", borderRadius: 12 }
-                    },
-                      React.createElement("h5", { style: { margin: 0, fontSize: 15, fontWeight: 800, color: "#f8fafc" } }, webglFail === 'lost'
-                        ? __alloT('stem.molecule.webgl_lost_title', '3D view paused')
-                        : __alloT('stem.molecule.webgl_failed_title', '3D view could not start')),
-                      React.createElement("p", { style: { margin: 0, fontSize: 13, lineHeight: 1.5, maxWidth: 420 } }, webglFail === 'lost'
-                        ? __alloT('stem.molecule.webgl_lost_detail', 'This device ran low on graphics memory, so the 3D view stopped. Your work is saved.')
-                        : __alloT('stem.molecule.webgl_failed_detail', 'This device could not start the 3D view. Your work is saved.')),
-                      React.createElement("button", {
-                        type: "button", ref: webglRestartRef, 'data-molecule-webgl-restart': 'true', onClick: restartMoleculeWebgl,
-                        className: "min-h-11 rounded-lg px-4 py-2 font-bold",
-                        style: { fontSize: 13, background: "var(--mol-accent, #5eead4)", color: "var(--mol-accent-ink, #042f2e)", border: "2px solid #f8fafc", cursor: "pointer" }
-                      }, __alloT('stem.molecule.webgl_restart', 'Restart 3D view'))
-                    ) : React.createElement("canvas", {
+                    React.createElement("canvas", {
                       key: 'mol-gl-' + webglGen,
                       ref: webglCanvasRef,
                       role: "img",
-                      "aria-label": "3D molecular model of " + ((typeof d.formula === 'string' && d.formula) ? d.formula : "the selected molecule") + ". Camera controls follow with front, side, top, zoom, and reset options. " + (moleculeDisplayStyle === "spheres" ? "Sphere model. " : "Ball-and-stick model. ") + (showAtomLabels ? "Atom labels shown." : "Atom labels hidden."),
+                      "aria-label": "3D molecular model of " + ((typeof viewModel.formula === 'string' && viewModel.formula) ? viewModel.formula : "the selected molecule") + ". Camera controls follow with front, side, top, zoom, and reset options. " + (moleculeDisplayStyle === "spheres" ? "Sphere model. " : "Ball-and-stick model. ") + (showAtomLabels ? "Atom labels shown." : "Atom labels hidden."),
                       className: "w-full h-full",
                       style: { display: 'block', background: 'transparent' }
                     }),
                     React.createElement("div", {
                       "aria-hidden": "true",
-                      style: { position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(ellipse 68% 58% at 50% 44%, rgba(56,189,248,0.14) 0%, rgba(99,102,241,0.06) 44%, rgba(2,6,23,0.56) 100%), linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px)", backgroundSize: "100% 100%, 28px 28px, 28px 28px", mixBlendMode: "screen", opacity: 0.78 }
+                      style: { position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(ellipse 68% 58% at 50% 44%, rgba(56,189,248,0.14) 0%, rgba(99,102,241,0.06) 44%, rgba(2,6,23,0.56) 100%), linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px)", backgroundSize: "100% 100%, 28px 28px, 28px 28px", mixBlendMode: "screen", opacity: 0.34 }
                     }),
                     React.createElement("div", {
                       style: { position: "absolute", top: 12, left: 12, right: 12, pointerEvents: "none", width: "fit-content", maxWidth: "calc(100% - 24px)", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", padding: "6px 9px", borderRadius: 10, background: "rgba(2,6,23,0.68)", color: "#dbeafe", border: "1px solid rgba(147,197,253,0.22)", boxShadow: "0 10px 24px rgba(2,6,23,0.35)", backdropFilter: "blur(10px)", fontSize: 11, fontWeight: 800, letterSpacing: 0 }
                     },
                       React.createElement("span", { style: { color: "#67e8f9" } }, "3D molecular model"),
-                      React.createElement("span", { style: { color: "#94a3b8", fontWeight: 700 } }, (typeof d.formula === 'string' && d.formula) ? d.formula : "No formula")
+                      React.createElement("span", { style: { color: "#94a3b8", fontWeight: 700 } }, (typeof viewModel.formula === 'string' && viewModel.formula) ? viewModel.formula : "No formula")
                     ),
                     xrSupported && React.createElement("button", {
                       type: "button",
@@ -5460,11 +5707,29 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                       title: __alloT('vr.enter_title', 'Enter VR (needs a headset)')
                     }, '🥽 ' + __alloT('vr.enter', 'VR'))
                   ),
+                  React.createElement('div', { role: 'group', 'aria-label': 'Molecule display options', className: 'mol-toolbar mol-display-options flex flex-wrap items-center gap-2 mb-3' },
+                    React.createElement('span', { className: 'text-xs font-bold text-slate-800 mr-1' }, __alloT('stem.molecule.model_style', 'Model style')),
+                    [ { id: 'ball-stick', label: __alloT('stem.molecule.ball_stick', 'Ball & stick') }, { id: 'spheres', label: __alloT('stem.molecule.sphere_model', 'Sphere model') } ].map(function(option) {
+                      return React.createElement('button', { key: option.id, type: 'button', 'aria-pressed': moleculeDisplayStyle === option.id, onClick: function() { upd('moleculeDisplayStyle', option.id); }, className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-bold' }, option.label);
+                    }),
+                    React.createElement('button', { type: 'button', 'aria-pressed': showAtomLabels, onClick: function() { upd('showAtomLabels', !showAtomLabels); }, className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-bold' }, __alloT('stem.molecule.atom_labels', 'Atom labels')),
+                    angleGuide && React.createElement('button', {
+                      type: 'button', 'aria-pressed': showBondAngle, 'data-molecule-angle': angleGuide.label,
+                      onClick: () => setShowBondAngle(value => !value),
+                      className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-bold'
+                    }, __alloT('stem.molecule.epf_aria_angle', 'Bond angle') + ' ' + angleGuide.label),
+                    angleGuide && angleGuide.pairs > 0 && React.createElement('button', {
+                      type: 'button', 'aria-pressed': showLonePairs, 'data-molecule-lone-pairs': angleGuide.pairs,
+                      title: angleGuide.domains, onClick: () => setShowLonePairs(value => !value),
+                      className: 'min-h-11 rounded-lg border px-3 py-2 text-xs font-bold'
+                    }, React.createElement('i', { 'aria-hidden': true }), viewModel.atoms[angleGuide.at].el + ' \u00b7 ' + angleGuide.pairs + ' ' +
+                      (angleGuide.pairs === 1 ? __alloT('stem.molecule.epf_lone_pair', 'lone pair') : __alloT('stem.molecule.epf_lone_pairs', 'lone pairs')))
+                  ),
                   React.createElement('p', { className: 'mol-model-note mt-2', role: 'status' }, moleculeDisplayStyle === 'spheres' ? __alloT('stem.molecule.sphere_model_note', 'Sphere model enlarges atoms and hides bond rods to compare the outline. This is an illustration, not a measured van der Waals surface.') : __alloT('stem.molecule.ball_stick_note', 'Ball & stick shows connectivity. Each bond is colored by its attached atoms; parallel rods indicate double or triple bonds.')),
                   React.createElement('div', {
                     role: 'group',
                     'aria-label': __alloT('stem.molecule.camera_controls', '3D molecule camera controls. Single-click alternatives to dragging the model.'),
-                    className: 'mol-toolbar mt-2 mb-3 flex flex-wrap items-center gap-2'
+                    className: 'mol-toolbar mol-camera-options mt-2 mb-3 flex flex-wrap items-center gap-2'
                   },
                     React.createElement('span', { className: 'px-1 text-xs font-black text-slate-800' },
                       __alloT('stem.molecule.camera', 'Camera')),
@@ -5487,7 +5752,12 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                     }, control.text))
                   )
                 )
-                : React.createElement("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "2D molecule structure with " + (Array.isArray(d.atoms) ? d.atoms : []).length + " atom" + ((Array.isArray(d.atoms) ? d.atoms : []).length === 1 ? "" : "s") + ". Drag an atom to reposition it; use the controls to add atoms and bonds.", className: "w-full bg-gradient-to-b from-slate-50 to-white rounded-xl border border-stone-200", style: { height: "320px", maxHeight: "320px", display: "block" }, onMouseMove: e => { if (d.dragging !== null && d.dragging !== undefined) { const svg = e.currentTarget; const rect = svg.getBoundingClientRect(); const nx = (e.clientX - rect.left) / rect.width * W; const ny = (e.clientY - rect.top) / rect.height * H; const na = d.atoms.map((a, i) => i === d.dragging ? { ...a, x: Math.round(nx), y: Math.round(ny) } : a); upd("atoms", na); } }, onMouseUp: () => upd("dragging", null), onMouseLeave: () => upd("dragging", null) },
+                : React.createElement("svg", {
+                    viewBox: "0 0 " + W + " " + H, role: "group",
+                    "aria-label": "2D molecule structure with " + (Array.isArray(viewModel.atoms) ? viewModel.atoms : []).length + " atoms. Drag an atom or use the arrow keys to reposition it.",
+                    className: "w-full bg-gradient-to-b from-slate-50 to-white rounded-xl border border-stone-200",
+                    style: { height: "clamp(300px, 44vh, 440px)", display: "block" }
+                  },
                     React.createElement("defs", null,
                       React.createElement("radialGradient", { id: "mol2dStudioBg", cx: "50%", cy: "45%", r: "65%" },
                         React.createElement("stop", { offset: "0%", stopColor: "#f0f9ff", stopOpacity: 0.72 }),
@@ -5502,8 +5772,8 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                       )
                     ),
                     React.createElement("rect", { x: 0, y: 0, width: W, height: H, fill: "url(#mol2dStudioBg)", style: { pointerEvents: "none" } }),
-                    (Array.isArray(d.bonds) ? d.bonds : []).map((b, i) => {
-                      const a = d.atoms[b[0]], z = d.atoms[b[1]];
+                    (Array.isArray(viewModel.bonds) ? viewModel.bonds : []).map((b, i) => {
+                      const a = viewModel.atoms[b[0]], z = viewModel.atoms[b[1]];
                       if (!a || !z) return null;
                       const order = b[2] === 2 || b[2] === 3 ? b[2] : 1;
                       const length = Math.hypot(z.x - a.x, z.y - a.y) || 1;
@@ -5513,7 +5783,7 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                         return React.createElement('line', { key: lineIndex, x1: a.x + dx, y1: a.y + dy, x2: z.x + dx, y2: z.y + dy, stroke: '#64748b', strokeWidth: order === 1 ? 5 : 3, strokeLinecap: 'round' });
                       }));
                     }),
-                    (Array.isArray(d.atoms) ? d.atoms : []).map((a, i) => React.createElement("g", { key: i },
+                    (Array.isArray(viewModel.atoms) ? viewModel.atoms : []).map((a, i) => React.createElement("g", { key: i },
                       // A11y: role + tabIndex + aria-label + onKeyDown so keyboard /
                       // switch users (and Chromebook GPU-blacklist users on the
                       // WebGL-off 2D fallback) can move atoms with arrow keys.
@@ -5521,11 +5791,28 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                       React.createElement("circle", {
                         cx: a.x, cy: a.y, r: 24,
                         fill: a.color || '#94a3b8', stroke: '#fff', strokeWidth: 3,
-                        style: { filter: 'drop-shadow(0 3px 6px rgba(15,23,42,0.26))', cursor: 'grab' },
+                        style: { filter: 'drop-shadow(0 3px 6px rgba(15,23,42,0.26))', cursor: 'grab', touchAction: 'none' },
                         role: 'button',
                         tabIndex: 0,
                         'aria-label': (a.el || 'atom') + ' at x ' + Math.round(a.x) + ', y ' + Math.round(a.y) + '. Arrow keys to move.',
-                        onMouseDown: e => { e.preventDefault(); upd('dragging', i); },
+                        onPointerDown: e => {
+                          if (e.button !== 0) return;
+                          e.currentTarget.focus();
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                        },
+                        onPointerMove: e => {
+                          const circle = e.currentTarget;
+                          if (!circle.hasPointerCapture(e.pointerId) || !(e.buttons & 1)) return;
+                          const svg = circle.ownerSVGElement;
+                          const map = svg.getScreenCTM();
+                          if (!map) return;
+                          // Account for the viewBox letterboxing on wide and narrow screens.
+                          const point = svg.createSVGPoint();
+                          point.x = e.clientX;
+                          point.y = e.clientY;
+                          const pos = point.matrixTransform(map.inverse());
+                          moveViewerAtom(i, pos.x, pos.y);
+                        },
                         'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown',
                         onKeyDown: e => {
                           if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || (e.nativeEvent && e.nativeEvent.keyCode === 229) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -5536,22 +5823,23 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                           else if (e.key === 'ArrowDown') dy = 10;
                           else return;
                           e.preventDefault();
-                          var na = d.atoms.map((at, ai) => ai === i ? { ...at, x: Math.round(at.x + dx), y: Math.round(at.y + dy) } : at);
-                          upd('atoms', na);
+                          moveViewerAtom(i, Number(a.x) + dx, Number(a.y) + dy);
                         }
                       }),
                       React.createElement("circle", { cx: a.x, cy: a.y, r: 23, fill: "url(#mol2dAtomSpec)", style: { pointerEvents: 'none' } }),
                       React.createElement("text", { x: a.x, y: a.y + 5, textAnchor: "middle", fill: "white", style: { fontSize: '14px', fontWeight: 'bold', pointerEvents: 'none', textShadow: '0 1px 2px rgba(15,23,42,0.5)' } }, a.el)
                     ))
-                  ),
+                  )
+                )
+              ),
 
               (() => {
                 const counts = {};
-                (Array.isArray(d.atoms) ? d.atoms : []).forEach(atom => { if (!counts[atom.el]) counts[atom.el] = { count: 0, color: atom.color }; counts[atom.el].count++; });
+                (Array.isArray(viewModel.atoms) ? viewModel.atoms : []).forEach(atom => { if (!counts[atom.el]) counts[atom.el] = { count: 0, color: atom.color }; counts[atom.el].count++; });
                 return React.createElement('section', { className: 'mol-composition', 'aria-label': __alloT('stem.molecule.displayed_model', 'Displayed model') },
                   React.createElement('div', null,
                     React.createElement('p', { className: 'mol-caption' }, __alloT('stem.molecule.formula', 'Formula')),
-                    React.createElement('div', { className: 'mol-formula' }, (typeof d.formula === 'string' && d.formula) ? d.formula : '—')
+                    React.createElement('div', { className: 'mol-formula' }, (typeof viewModel.formula === 'string' && viewModel.formula) ? viewModel.formula : '—')
                   ),
                   React.createElement('div', null,
                     React.createElement('p', { className: 'mol-caption' }, __alloT('stem.molecule.atoms_shown', 'Atoms shown · color key')),
@@ -5563,15 +5851,17 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                       );
                     }))
                   ),
-                  d.formula && (Array.isArray(d.atoms) ? d.atoms : []).length > 0 && React.createElement('p', { className: 'mol-caption' },
+                  viewModel.formula && (Array.isArray(viewModel.atoms) ? viewModel.atoms : []).length > 0 && React.createElement('p', { className: 'mol-caption' },
                     __alloT('stem.molecule.displayed_atom_mass', 'Mass from displayed atoms:') + ' ' + calcMolarMass(Object.fromEntries(Object.entries(counts).map(([symbol, entry]) => [symbol, entry.count]))) + ' g/mol'
                   )
                 );
               })(),
 
+              renderModeTopic(),
+
               (() => {
-                const teaching = getMoleculeTeachingModel(d.formula);
-                const epm = teaching ? buildElectronPairs(d.formula) : null;
+                const teaching = getMoleculeTeachingModel(viewModel.formula);
+                const epm = teaching ? buildElectronPairs(viewModel.formula) : null;
                 const epPal = electronPairPalette;
                 const epCaption = describeElectronPairs(epm);
                 const epEnLine = (function() {
@@ -5584,7 +5874,7 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
                   if (/^Polar/.test(teaching.polarity) && !epm.polar) line += ' ' + __alloT('stem.molecule.epf_misses', 'Here the arrows add to zero, yet the molecule is polar: this simple arrow model misses it.');
                   return line;
                 })();
-                const epAria = epm ? ((typeof d.formula === 'string' ? d.formula : '') + ' ' + __alloT('stem.molecule.epf_aria', 'electron-pair picture.') + ' ' + (epCaption || '') + ' ' + (epm.ionic ? '' : (epm.polar ? __alloT('stem.molecule.epf_aria_net', 'The bond arrows add up to a net pull, so the molecule is polar.') : (epm.anyPolarBond ? __alloT('stem.molecule.epf_aria_cancel', 'The bond arrows cancel, so there is no net pull.') : __alloT('stem.molecule.epf_aria_even', 'The atoms share evenly, so there are no bond arrows.')))) + (molAngleNumber(teaching.angle) != null ? ' ' + __alloT('stem.molecule.epf_aria_angle', 'Bond angle') + ' ' + teaching.angle + '.' : '')) : '';
+                const epAria = epm ? ((typeof viewModel.formula === 'string' ? viewModel.formula : '') + ' ' + __alloT('stem.molecule.epf_aria', 'electron-pair picture.') + ' ' + (epCaption || '') + ' ' + (epm.ionic ? '' : (epm.polar ? __alloT('stem.molecule.epf_aria_net', 'The bond arrows add up to a net pull, so the molecule is polar.') : (epm.anyPolarBond ? __alloT('stem.molecule.epf_aria_cancel', 'The bond arrows cancel, so there is no net pull.') : __alloT('stem.molecule.epf_aria_even', 'The atoms share evenly, so there are no bond arrows.')))) + (molAngleNumber(teaching.angle) != null ? ' ' + __alloT('stem.molecule.epf_aria_angle', 'Bond angle') + ' ' + teaching.angle + '.' : '')) : '';
                 return teaching && React.createElement("section", {
                   className: "mol-lens mt-3 text-left",
                   style: { borderRadius: 8 },
@@ -8597,14 +8887,20 @@ return React.createElement("div", { className: "max-w-5xl mx-auto animate-in fad
             !tutorialDismissed && React.createElement(MoleculeTutorialDialog, {
               React: React,
               step: tutorialStep,
-              icons: ['🔬', '⚗️', '🧱', '🗂️', '🔥'],
-              titles: ['Welcome to Molecule Lab!', 'Compound Creator', 'Build Mode', 'Periodic Table', 'Reaction Simulator'],
+              illustration: tutorialIllustration(tutorialStep),
+              titles: [
+                __alloT('stem.molecule.welcome_lab', 'Welcome to Molecule Lab!'),
+                __alloT('stem.molecule.mode_creator_label', 'Compound Creator'),
+                __alloT('stem.molecule.mode_build_label', 'Bond Builder'),
+                __alloT('stem.molecule.mode_table_label', 'Periodic Table'),
+                __alloT('stem.molecule.mode_reactions_label', 'Reaction Lab')
+              ],
               descriptions: [
-                'Explore chemistry through 5 interactive modes. View molecules, create compounds, build structures, study elements, and balance reactions!',
-                'Select elements from the grid to craft real compounds. Discover all 32 recipes to earn the Master Chemist challenge!',
-                'Place atoms on the canvas and draw bonds between them. Select a bond to cycle single, double, and triple bonds. Try the Random Challenge!',
-                'Browse all 118 elements with animated Bohr models, electron configurations, and electronegativity values. Test yourself with the Element Quiz!',
-                'Adjust coefficients to balance chemical equations. Match atom counts on both sides. Ten reactions range from easy to hard, with research points for each!'
+                __alloT('stem.molecule.tutorial_view', 'Choose a model by name or formula. Compare water and carbon dioxide, then try the other four modes.'),
+                __alloT('stem.molecule.tutorial_creator', 'Select elements to make compounds. Discover all {count} recipes to earn the Master Chemist challenge.').replace('{count}', COMPOUNDS.length),
+                __alloT('stem.molecule.tutorial_build', 'Place atoms and connect them. Select a bond to switch between single, double, and triple bonds, or try a random challenge.'),
+                __alloT('stem.molecule.tutorial_table', 'Choose any of the 118 elements to see its electrons, configuration, and electronegativity. Try the Element Quiz.'),
+                __alloT('stem.molecule.tutorial_reactions', 'Balance each equation by changing the coefficients until both sides have the same atom counts. Earn research points for each of the {count} reactions.').replace('{count}', REACTIONS.length)
               ],
               stepLabel: __alloT('stem.molecule.step', 'Step'),
               ofLabel: __alloT('stem.molecule.of', 'of'),

@@ -146,6 +146,7 @@ function _alloPassageTranslationGlossaries(passage, history, targetLanguage, com
 }
 
 const _alloLessonRevisionSessions = new WeakMap();
+const _alloAnalysisUndoSessions = new WeakMap();
 
 function _alloRemapTranslatedResourceLinks(item, copyIds, cleanNewDirections = false) {
   const remap = value => {
@@ -184,6 +185,31 @@ const restoreOutputLanguageSettings = settings => {
         : source.outputLanguagePreference || (legacy === 'All Selected Languages' ? { mode: 'all-selected' } : { mode: 'language', language: legacy }));
     } else if (typeof __d.setLeveledTextLanguage === 'function') __d.setLeveledTextLanguage(legacy);
   };
+// Editors can receive a clone of a History row. A portable id alone is
+// ambiguous for repeated imports and must never be a fallback after deletion.
+const _writeHistoryCopy = (source, update) => {
+  if (!source) return;
+  const instance = source._artifactInstanceId;
+  __d.setHistory(rows => {
+    if (!Array.isArray(rows)) return rows;
+    let index = rows.indexOf(source);
+    if (index < 0) {
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.id !== source.id || row.type !== source.type) continue;
+        if (instance && row._artifactInstanceId !== instance) continue;
+        if (index >= 0) return rows;
+        index = i;
+      }
+    }
+    if (index < 0) return rows;
+    const next = typeof update === 'function' ? update(rows[index]) : update;
+    if (!next || next === rows[index]) return rows;
+    const result = rows.slice();
+    result[index] = next;
+    return result;
+  });
+};
 const _revisionLive = () => __d._resourceMutationStateRef && __d._resourceMutationStateRef.current;
 const _revisionResources = live => {
   const resources = Array.isArray(live && live.history) ? live.history.slice() : [];
@@ -808,8 +834,8 @@ const rehydrateHistoryWithImages = async (historyItems, localCache = []) => {
       return hydrated;
   };
 const handleLaunchORF = (grade, form) => {
-    const passages = typeof __d.ORF_SCREENING_PASSAGES !== 'undefined' && __d.ORF_SCREENING_PASSAGES[grade];
-    const passageRaw = passages ? passages[form] || passages['A'] : null;
+    const passages = __d.ORF_SCREENING_PASSAGES?.[grade];
+    const passageRaw = passages?.[form || 'A'];
     // psychometric_probes.json stores each form as an ARRAY holding one passage
     // OBJECT ({title, wordCount, text, ...}); the older inline format was a
     // bare string. Normalize both: assigning the raw value straight into
@@ -819,25 +845,27 @@ const handleLaunchORF = (grade, form) => {
     // the battery path and had missed it.
     const passageEntry = Array.isArray(passageRaw) ? passageRaw[0] : passageRaw;
     const passage = typeof passageEntry === 'string' ? passageEntry : (passageEntry && typeof passageEntry.text === 'string' ? passageEntry.text : null);
-    if (!passage) {
+    if (!passage?.trim()) {
       __d.addToast(__d.t('toasts.orf_passage_available_grade') + grade, 'warning');
       return;
     }
     __d.setProbeGradeLevel(grade);
     __d.setProbeActivity('orf');
-    __d.setMathProbeForm(form);
-    __d.setGeneratedContent(prev => ({
-      ...(prev || {}),
+    __d.setMathProbeForm(form || 'A');
+    __d.setGeneratedContent({
+      type: 'simplified',
+      data: passage,
+      config: {},
       id: 'orf-screening-' + Date.now(),
       text: passage,
-      title: 'ORF Screening Passage — Grade ' + grade + ' Form ' + form,
+      title: 'ORF Screening Passage — Grade ' + grade + ' Form ' + (form || 'A'),
       sourceText: passage,
       isScreeningORF: true
-    }));
+    });
     __d.setIsFluencyMode(true);
-    __d.setFluencyStatus('ready');
+    __d.setFluencyStatus('idle');
     __d.setFluencyResult(null);
-    __d.setActiveView('simplified_read_mode');
+    __d.setActiveView('simplified');
     __d.addToast(__d.t('toasts.orf_passage_loaded_press_record'), 'info');
   };
 const openPersonaTeacherEditor = (persona, index) => {
@@ -935,7 +963,7 @@ const savePersonaTeacherEditor = () => {
           data: __d.generatedContent.data.map((candidate, index) => index === candidateIndex ? nextPersona : candidate)
       };
       __d.setGeneratedContent(nextResource);
-      __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? nextResource : item));
+      _writeHistoryCopy(__d.generatedContent, nextResource);
       // Candidate resources and the active interview hold separate object
       // snapshots. Keep active character data synchronized immediately.
       __d.setPersonaState(prev => ({
@@ -1141,9 +1169,20 @@ const handleImportAlignmentGraph = (payload) => {
       return true;
   };
 const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKey = null, viewResourceId = null) => {
+    const resourceId = viewResourceId != null
+      ? String(viewResourceId)
+      : __d.getMathResourceStateKey(__d.generatedContent);
+    // A delayed modal/keyboard callback must not edit (or clear state for) a
+    // resource that is no longer the committed math view.
+    if (__d.mathActiveResourceKeyRef.current !== resourceId) return;
+    const sourceIndex = window.AlloModules?.MathView?.helpers?.mathSourceIndex;
+    const useViewKeys = viewProblemKey != null && typeof sourceIndex === 'function';
+    const locate = artifact => useViewKeys ? sourceIndex(artifact, resourceId, pIdx, viewProblemKey) : pIdx;
+    const originalIndex = locate(__d.generatedContent);
+    if (originalIndex < 0) return;
     const existingData = __d.generatedContent?.data;
     const existingProblem = Array.isArray(existingData?.problems)
-      ? existingData.problems[pIdx]
+      ? existingData.problems[originalIndex]
       : pIdx === 0 && existingData && (existingData.problem != null || existingData.question != null)
         ? {
             question: existingData.problem ?? existingData.question,
@@ -1157,13 +1196,8 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
             _verification: existingData._verification
           }
         : null;
-    const resourceId = viewResourceId != null
-      ? String(viewResourceId)
-      : __d.getMathResourceStateKey(__d.generatedContent);
-    // A delayed modal/keyboard callback must not edit (or clear state for) a
-    // resource that is no longer the committed math view.
-    if (__d.mathActiveResourceKeyRef.current !== resourceId) return;
-    const matchesRequestedProblem = problem => viewProblemKey == null || (problem?.id == null && problem?.problemId == null) || String(problem.id ?? problem.problemId) === String(viewProblemKey);
+    const matchesRequestedProblem = problem => useViewKeys || viewProblemKey == null
+      || (problem?.id == null && problem?.problemId == null) || String(problem.id ?? problem.problemId) === String(viewProblemKey);
     if (!matchesRequestedProblem(existingProblem)) return;
     const reviewAcknowledgement = field === 'teacher_reviewed';
     const canAcknowledgeReview = problem => !!(__d.isTeacherMode && value === true
@@ -1187,7 +1221,10 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
         else delete next[resourceId];
         return next;
       };
-      __d.setStudentResponses(removeNestedProblem);
+      const edited = __d.generatedContent;
+      __d.setStudentResponses(previous => removeNestedProblem(
+        window.AlloArtifactIdentity?.mathWorkForHistory?.([edited], previous, () => resourceId) ?? previous
+      ));
       __d.setMathCheckResults(removeNestedProblem);
       __d.setMathHintData(previous => {
         const next = { ...(previous || {}) };
@@ -1233,8 +1270,10 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
       // Contract-equivalent legacy path: pIdx === 0 && existingProblem ? [existingProblem] : null.
       // Deriving from each artifact keeps the active and history patches pure.
       if (!sourceProblems) return artifact;
+      const index = locate(artifact);
+      if (index < 0) return artifact;
       const updatedProblems = [...sourceProblems];
-      const currentProblem = updatedProblems[pIdx];
+      const currentProblem = updatedProblems[index];
       if (!currentProblem || typeof currentProblem !== 'object' || Array.isArray(currentProblem) || !matchesRequestedProblem(currentProblem)) return artifact;
       if (reviewAcknowledgement && JSON.stringify([currentProblem.question, currentProblem.answer, currentProblem.steps]) !== JSON.stringify([existingProblem.question, existingProblem.answer, existingProblem.steps])) return artifact;
       const problem = {
@@ -1268,7 +1307,7 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
           ? { ...checked._verification, edited: true }
           : { ...problem._verification, verified: false, edited: true, reviewRequired: true, reason: 'unsupported_verification', status: 'needs_review' };
       }
-      updatedProblems[pIdx] = problem;
+      updatedProblems[index] = problem;
       return {
         ...artifact,
         _mathResourceStateKey: resourceId,
@@ -1681,7 +1720,7 @@ const handleCreateChallenge = () => {
           edges: __d.conceptMapEdges
       };
       const updatedOriginal = { ...__d.generatedContent, data: currentLayoutData };
-      __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedOriginal : item));
+      _writeHistoryCopy(__d.generatedContent, updatedOriginal);
       __d.setGeneratedContent(updatedOriginal);
       const w = __d.mapContainerRef.current ? __d.mapContainerRef.current.offsetWidth : 800;
       const h = __d.mapContainerRef.current ? __d.mapContainerRef.current.offsetHeight : 600;
@@ -3985,26 +4024,42 @@ const _restoreBuilderDraftFromProject = async (candidate, loadedHistory, ownersh
       }
       return true;
     };
+    // An import can be superseded while a draft is being unpacked or
+    // just before its caller resumes. Publish only with the winning load.
+    const applyDraft = (draft, notify) => {
+      const commit = () => {
+        if (!restoreIsCurrent()) return;
+        window.__alloBuilderEditedPack = draft;
+        if (notify) notify();
+      };
+      if (typeof ownership?.deferCommit === 'function') ownership.deferCommit(commit);
+      else commit();
+    };
     try {
       if (!restoreIsCurrent()) return false;
-      window.__alloBuilderEditedPack = null;
-      if (candidate == null) return true;
+      if (candidate == null) {
+        applyDraft(null);
+        return true;
+      }
       const restoredSelection = __d.selectBuilderResources(loadedHistory, candidate.resourceIds ?? null);
-      if (!restoredSelection.ready) return false;
+      if (!restoredSelection.ready) {
+        applyDraft(null);
+        return false;
+      }
       const signature = __d._getBuilderHistorySignature(loadedHistory);
       const unpackedHtml = await __d._unpackBuilderProjectDraft(candidate, signature);
       if (!restoreIsCurrent()) return false;
       const cleanDraft = unpackedHtml ? __d._sanitizeBuilderProjectDraft(unpackedHtml, signature) : null;
       if (!cleanDraft) {
-        __d.addToast(__d.t('toasts.builder_draft_skipped') || 'A saved Document Builder draft was not restored because it was stale or unsafe.', 'info');
+        applyDraft(null, () => __d.addToast(__d.t('toasts.builder_draft_skipped') || 'A saved Document Builder draft was not restored because it was stale or unsafe.', 'info'));
         return false;
       }
-      window.__alloBuilderEditedPack = { ...cleanDraft, at: Date.now(), resourceIds: restoredSelection.ids, restoredFromProject: true, storedVersion: candidate.version };
-      __d.addToast(__d.t('toasts.builder_draft_restored') || 'Document Builder edits were restored with this project.', 'success');
+      applyDraft({ ...cleanDraft, at: Date.now(), resourceIds: restoredSelection.ids, restoredFromProject: true, storedVersion: candidate.version },
+        () => __d.addToast(__d.t('toasts.builder_draft_restored') || 'Document Builder edits were restored with this project.', 'success'));
       return true;
     } catch (_) {
       if (!restoreIsCurrent()) return false;
-      try { window.__alloBuilderEditedPack = null; } catch (_) {}
+      try { applyDraft(null); } catch (_) {}
       return false;
     }
   };
@@ -4030,7 +4085,7 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   };
 };
 
-const resetCanvasWorkspaceSettings = () => {
+const resetCanvasWorkspaceSettings = ({ restoring = false, learnerSession = false } = {}) => {
       __d.setGradeLevel('5th Grade');
       __d.setDifferentiationRange('None');
       __d.setTextFormat('Standard Text');
@@ -4095,7 +4150,8 @@ const resetCanvasWorkspaceSettings = () => {
       __d.setSourceCustomInstructions('');
       __d.setResourceCount('Auto');
       __d.setFullPackTargetGroup('none');
-      __d._alloApplyCanvasSelAuthoringState(null);
+      // Restore writes once, after the incoming workspace identifies its owner.
+      if (!restoring) __d._alloApplyCanvasSelAuthoringState(null, learnerSession);
       __d.setSelectedProfileId('');
   };
 const restoreCanvasWorkspaceSnapshot = async (candidate) => {
@@ -4131,8 +4187,9 @@ const restoreCanvasWorkspaceSnapshot = async (candidate) => {
       try {
           const workspace = snapshot.workspace;
           __d.resetAllMathRuntimeState();
-          resetCanvasWorkspaceSettings();
-          const restoredHistory = __d.hydrateHistory(workspace.history);
+          resetCanvasWorkspaceSettings({ restoring: true });
+          const hydrated = __d.hydrateHistory(workspace.history);
+          const restoredHistory = (__d.normalizeImportedHistory || __d.normalizeArtifactInstanceIds)?.(hydrated) ?? hydrated;
           __d.setHistory(restoredHistory);
           __d.setUnits(Array.isArray(workspace.units) ? workspace.units : []);
           const restoredProfiles = Array.isArray(workspace.profiles) ? workspace.profiles : [];
@@ -4195,29 +4252,44 @@ const restoreCanvasWorkspaceSnapshot = async (candidate) => {
           __d.setGuidedDeliveryEvidence(normalizedGuided.deliveryEvidence);
           __d.setGuidedPlanBrief(normalizedGuided.planBrief);
           const projectState = workspace.projectState || {};
-          __d.setStudentResponses(projectState.responses && typeof projectState.responses === 'object' ? projectState.responses : {});
-          __d.setStudentProjectSettings(__d._alloNormalizeStudentProjectSettings(projectState.studentProjectSettings));
-          __d._alloApplyCanvasSelAuthoringState(workspace.selAuthoringState);
+          const work = projectState.responses && typeof projectState.responses === 'object' ? projectState.responses : {};
+          const responses = window.AlloArtifactIdentity?.mathWorkForHistory?.(restoredHistory, work, __d.getMathResourceStateKey) ?? work;
+          const savedPage = restoredHistory[__d.findArtifactInstanceIndex(restoredHistory, workspace.activeResourceInstanceId, workspace.activeResourceId)];
+          const activeItem = savedPage || (!workspace.activeResourceInstanceId && restoredHistory[restoredHistory.length - 1]) || null;
+          // Older workspaces have no importedStudent flag. Use the same
+          // student-view fallback as opening a lesson file in this session.
+          const importedStudent = projectState.importedStudent === true || (__d.isTeacherMode === false &&
+              (__d.isStudentLinkMode === true || __d.importedStudentProjectRef?.current === true));
+          const projectSettings = __d._alloNormalizeStudentProjectSettings(projectState.studentProjectSettings);
+          const resetActivity = __d.startLearnerWorkspace?.(importedStudent, projectSettings.nickname, workspace.wordSoundsState);
+          __d.importedStudentProjectRef.current = importedStudent;
+          __d.restoreProjectDirections(restoredHistory, importedStudent ? projectState.directionChecklists || {} : null);
+          __d.stickersMapRef.current = __d.canvasAnnotations(restoredHistory, projectState.stickersByResource, responses, savedPage, projectState.stickers);
+          __d.hydratedAnnoIdsRef.current.clear();
+          __d.prevResourceIdRef.current = null;
+          __d.setStudentResponses(responses);
+          __d.setStudentProjectSettings(projectSettings);
+          __d.setStudentNickname(projectSettings.nickname);
+          __d._alloApplyCanvasSelAuthoringState(workspace.selAuthoringState, resetActivity);
           __d.setStudentProgressLog(Array.isArray(projectState.progressLog) ? projectState.progressLog : []);
-          __d.setStickers(Array.isArray(projectState.stickers) ? projectState.stickers : []);
+          __d.setStickers([]);
+          __d.setGeneratedContent(null);
+          __d.setActiveView('input');
           const wordSounds = workspace.wordSoundsState || {};
           __d.setWordSoundsHistory(Array.isArray(wordSounds.history) ? wordSounds.history : []);
           __d.setWordSoundsFamilies(wordSounds.families && typeof wordSounds.families === 'object' ? wordSounds.families : {});
           __d.setWordSoundsAudioLibrary(wordSounds.audioLibrary && typeof wordSounds.audioLibrary === 'object' ? wordSounds.audioLibrary : {});
           __d.setWordSoundsBadges(Array.isArray(wordSounds.badges) ? wordSounds.badges : []);
-          __d.setPhonemeMastery(wordSounds.phonemeMastery && typeof wordSounds.phonemeMastery === 'object' ? wordSounds.phonemeMastery : {});
+          if (!resetActivity) __d.setPhonemeMastery(wordSounds.phonemeMastery && typeof wordSounds.phonemeMastery === 'object' ? wordSounds.phonemeMastery : {});
           __d.setWordSoundsDailyProgress(wordSounds.dailyProgress && typeof wordSounds.dailyProgress === 'object' ? wordSounds.dailyProgress : { date: new Date().toDateString(), completed: 0, goalMet: false });
           __d.setWordSoundsConfusionPatterns(wordSounds.confusionPatterns && typeof wordSounds.confusionPatterns === 'object' ? wordSounds.confusionPatterns : {});
           __d.setWordSoundsScore(wordSounds.sessionScore && typeof wordSounds.sessionScore === 'object' ? wordSounds.sessionScore : { correct: 0, total: 0, streak: 0 });
           await _restoreBuilderDraftFromProject(workspace.builderDraft || null, restoredHistory, { isCurrent: isCurrentRestore });
           if (!isCurrentRestore()) return false;
-          __d.setActiveUnitId(workspace.activeUnitId !== undefined ? workspace.activeUnitId : 'all');
+          const unit = workspace.activeUnitId;
+          __d.setActiveUnitId(unit === 'uncategorized' || (unit != null && Array.isArray(workspace.units)
+              && workspace.units.some(entry => entry?.id === unit)) ? unit : 'all');
           __d.setActiveSidebarTab(typeof workspace.activeSidebarTab === 'string' ? workspace.activeSidebarTab : 'create');
-          const activeItem = restoredHistory.find(item => item.id === workspace.activeResourceId)
-              || restoredHistory[restoredHistory.length - 1]
-              || null;
-          __d.setGeneratedContent(null);
-          __d.setActiveView('input');
           if (activeItem && workspace.activeView !== 'input') {
               const savedView = typeof workspace.activeView === 'string' ? workspace.activeView : activeItem.type;
               setTimeout(() => {
@@ -5165,7 +5237,16 @@ const handleExport = async (mode = 'html', options = {}) => {
     __d.addToast && __d.addToast(__d.t('toasts.export_tools_still_loading_try'), 'error');
   };
 const calculateStudentStats = () => {
-      const quizzesTaken = __d.history.filter(h => h.type === 'quiz').length;
+      const quizzesTaken = __d.history.filter(item => {
+          if (item?.type !== 'quiz') return false;
+          const work = __d.studentResponses?.[__d.getArtifactResponseId?.(item) ?? item.id];
+          if (!work) return false;
+          const attempt = window.AlloModules?.QuizLiveAggregators?.savedQuizAttempt?.(item.data, work);
+          if (attempt) return attempt.hasWork;
+          const snapshot = work.assessmentSubmitted || work.assessmentDraft;
+          if (Array.isArray(snapshot?.items)) return snapshot.items.some(row => row?.answered || row?.hasResponse);
+          return Array.isArray(item.data?.questions) && item.data.questions.some((_, i) => work[i] != null && String(work[i]).trim());
+      }).length;
       // Notebook activity rollup (added when note-taking + anchor-chart
       // shipped May 2026 — counts surface on teacher dashboard).
       const noteTakingEntries = __d.history.filter(h => h.type === 'note-taking');
@@ -5214,7 +5295,12 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
           // Activities ride only as the student projection (no answer keys or facilitation notes).
           'brainstorm',
       ];
-      const filteredContent = __d.history.filter(item => item && relevantTypes.includes(item.type));
+      // Submission readers join content to responses by id. Project history
+      // keeps the portable ids, including duplicates.
+      const filteredContent = __d.history.filter(item => item && relevantTypes.includes(item.type)).map(item => {
+          const key = item.type === 'math' ? __d.getMathResourceStateKey?.(item) : __d.getArtifactResponseId?.(item);
+          return key != null && key !== item.id ? { ...item, id: key } : item;
+      });
       // Ensure the latest active or resumed adventure state always rides in the submission.
       if (__d.adventureState && Number(__d.adventureState.turnCount) > 0) {
           const latestAdvIdx = (() => {
@@ -5262,23 +5348,29 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
       ).filter(Boolean));
       // Both response aliases use the same bounded adapter; raw images and private
       // practice must not bypass the content boundary through the autosave lane.
-      const submissionResponses = Object.fromEntries(Object.entries(__d.studentResponses).map(([id, answers]) => {
-          if (!answers || typeof answers !== 'object' || !('studio' in answers)) return [id, answers];
-          const { studio, ...rest } = answers;
-          return [id, rest];
-      }));
+      const submittedIds = new Set(cleanContent.filter(item => item?.id != null).map(item => String(item.id)));
+      const work = window.AlloArtifactIdentity?.mathWorkForHistory?.(__d.history, __d.studentResponses, __d.getMathResourceStateKey) ?? __d.studentResponses;
       const annoApi = window.AlloModules && window.AlloModules.AnnotationSuite;
       const serializeAnnos = list => (annoApi && typeof annoApi.serializeForStudentPersistence === 'function')
           ? annoApi.serializeForStudentPersistence(list)
           : (Array.isArray(list) ? list.filter(a => a && a.author === 'student').slice(0, 60) : []);
-      const annoSources = { ...(__d.stickersMapRef?.current || {}) };
-      if (__d.generatedContent?.id && Array.isArray(__d.stickers)) annoSources[__d.generatedContent.id] = __d.stickers;
+      const submissionResponses = Object.fromEntries(Object.entries(work || {}).filter(([id]) => submittedIds.has(id)).map(([id, answers]) => {
+          if (!answers || typeof answers !== 'object') return [id, answers];
+          const { studio, annotations, ...rest } = answers;
+          const notes = serializeAnnos(annotations);
+          if (notes.length) rest.annotations = notes;
+          return [id, rest];
+      }));
+      const stickerMap = __d.stickersMapRef?.current || {};
+      const annoSources = { ...(window.AlloArtifactIdentity?.mathWorkForHistory?.(__d.history, stickerMap) ?? stickerMap) };
+      const activeKey = __d.getArtifactResponseId?.(__d.generatedContent) ?? __d.generatedContent?.id;
+      if (activeKey != null && Array.isArray(__d.stickers)) annoSources[activeKey] = __d.stickers;
       Object.entries(annoSources).forEach(([resId, list]) => {
-          if (!resId || resId === 'default' || !Array.isArray(list) || list.length === 0) return;
+          if (!submittedIds.has(resId) || !Array.isArray(list)) return;
           const persisted = serializeAnnos(list);
-          if (!persisted.length) return;
           const prevEntry = (submissionResponses[resId] && typeof submissionResponses[resId] === 'object') ? submissionResponses[resId] : {};
-          if (!Array.isArray(prevEntry.annotations) || prevEntry.annotations.length < persisted.length) {
+          // An edited or cleared list supersedes the autosaved overlay, even when shorter.
+          if (persisted.length || Array.isArray(prevEntry.annotations)) {
               submissionResponses[resId] = { ...prevEntry, annotations: persisted };
           }
       });
@@ -5461,7 +5553,7 @@ const handleDuplicateResource = () => {
       return;
     }
     const newId = Date.now().toString() + Math.random().toString(36).substr(2, 9);
-    const { [__d.ALLO_ARTIFACT_INSTANCE_ID_FIELD]: _discardedInstanceId, ...detachedCopy } = contentCopy;
+    const { [__d.ALLO_ARTIFACT_INSTANCE_ID_FIELD]: _discardedInstanceId, _learnerResponseId: _discardedResponseId, ...detachedCopy } = contentCopy;
     const usedInstanceIds = new Set((Array.isArray(__d.history) ? __d.history : []).map(__d.getArtifactInstanceId).filter(Boolean));
     const contentType = __d._alloSafeArtifactPublicIdValue(__d._alloSafeArtifactField(contentCopy, 'type'));
     const rawContentTitle = __d._alloSafeArtifactField(contentCopy, 'title');
@@ -5481,18 +5573,26 @@ const handleDuplicateResource = () => {
     __d.setGeneratedContent(newItem); __d.setWordSoundsCustomTerms(__d.generatedTerms); __d.setWsPreloadedWords(__d.generatedTerms);
     __d.addToast(__d.t('toasts.resource_duplicated'), "success");
   };
+const _sameWorkspace = () => {
+    const workspace = __d.canvasRecoveryCurrentIdRef?.current;
+    const generation = __d.workspaceReplacementGenerationRef?.current;
+    return () => __d.canvasRecoveryCurrentIdRef?.current === workspace && __d.workspaceReplacementGenerationRef?.current === generation;
+};
 const handleDeleteHistoryItem = (e, id, itemRef = null) => {
     try { if (e && typeof e.stopPropagation === 'function') e.stopPropagation(); } catch (_) {}
     const safePublicId = __d._alloSafeArtifactPublicIdValue(id);
     const requestedInstanceId = __d.getArtifactInstanceId(itemRef);
+    const liveRows = __d._resourceMutationStateRef?.current?.history;
+    if (requestedInstanceId && liveRows && liveRows !== __d.history && __d.findArtifactInstanceIndex(liveRows, requestedInstanceId, safePublicId) < 0) return;
     const referencedIndex = __d.findArtifactInstanceIndex(__d.history, requestedInstanceId, safePublicId);
     let deletedArtifact = null;
     try { if (referencedIndex >= 0) deletedArtifact = __d.history[referencedIndex] || null; } catch (_) {}
     const deletedArtifactType = __d._alloSafeArtifactPublicIdValue(__d._alloSafeArtifactField(deletedArtifact, 'type'));
     const generatedArtifactType = __d._alloSafeArtifactPublicIdValue(__d._alloSafeArtifactField(__d.generatedContent, 'type'));
-    const mathStateResourceId = deletedArtifact
+    if (!deletedArtifact) return;
+    const mathStateResourceId = deletedArtifactType === 'math'
       ? __d.getMathResourceStateKey(deletedArtifact)
-      : safePublicId;
+      : (__d.getArtifactResponseId?.(deletedArtifact) ?? safePublicId);
     const deletingActiveResource = !!__d.generatedContent && !!deletedArtifact && (
       __d.sameArtifactInstance(__d.generatedContent, deletedArtifact)
       || (generatedArtifactType === 'math'
@@ -5500,7 +5600,43 @@ const handleDeleteHistoryItem = (e, id, itemRef = null) => {
         && __d.getMathResourceStateKey(__d.generatedContent) === mathStateResourceId)
       || (!requestedInstanceId && !itemRef && __d.getArtifactPublicId(__d.generatedContent) === safePublicId)
     );
+    // Migrate old worksheet keys before taking the Undo copy. Only saved
+    // responses belong to the worksheet. Temporary self-grading stays cleared.
+    const responses = __d.studentWorkLatestRef?.current ?? __d.studentResponses;
+    const owned = deletedArtifactType === 'math'
+      ? window.AlloArtifactIdentity?.mathWorkForHistory?.([deletedArtifact], responses, __d.getMathResourceStateKey) ?? responses
+      : responses;
+    const work = owned?.[mathStateResourceId];
+    const stillHere = _sameWorkspace();
+    const actor = __d.studentWorkActorRef?.current;
+    // Older device snapshots can still have an answer under the owner's public id.
+    const responseId = deletedArtifactType === 'math' ? window.AlloArtifactIdentity?.legacyResponseId?.(deletedArtifact) : null;
+    const marks = __d.stickersMapRef?.current;
+    const annotations = marks && Object.prototype.hasOwnProperty.call(marks, mathStateResourceId)
+      ? marks[mathStateResourceId] : responseId != null ? marks?.[responseId] : null;
+    const checklist = deletedArtifactType === 'directions' && __d.directionsProgress?.[mathStateResourceId];
+    if (checklist) __d.setDirectionsProgress(prev => {
+      const next = { ...prev };
+      delete next[mathStateResourceId];
+      return next;
+    });
+    __d.hydratedAnnoIdsRef?.current.delete(mathStateResourceId);
+    if (deletedArtifactType === 'math' && responseId != null && responseId !== mathStateResourceId) {
+      __d.hydratedAnnoIdsRef?.current.delete(responseId);
+      if (__d.stickersMapRef?.current) delete __d.stickersMapRef.current[responseId];
+      __d.setStudentResponses(previous => {
+        if (!Object.prototype.hasOwnProperty.call(previous, responseId)) return previous;
+        const next = { ...previous };
+        delete next[responseId];
+        return next;
+      });
+    }
     __d.clearMathResourceState(mathStateResourceId, deletingActiveResource, __d.getMathStoredProblemKeys(deletedArtifact));
+    if (deletedArtifactType === 'sentence-frames') {
+      __d.setGradingSession?.(prev => _scaffoldSessionMatches(prev, deletedArtifact)
+        ? { isOpen: false, status: 'writing', draftText: '', previousDraft: '', feedback: null, draftCount: 1 } : prev);
+    }
+    if (__d.stickersMapRef?.current) delete __d.stickersMapRef.current[mathStateResourceId];
     __d.setHistory(prev => {
       if (!Array.isArray(prev)) return prev;
       if (requestedInstanceId) {
@@ -5538,14 +5674,32 @@ const handleDeleteHistoryItem = (e, id, itemRef = null) => {
         __d.addToast(__d.t('directions.delete_ref_notice', { titles }), 'warning');
       }
     } catch (_) {}
-    // Undo (2026-11-18): the resource goes back where it was. Math answers in progress on it stay cleared.
+    // Undo puts the resource and its saved work back where they were.
     if (deletedArtifact && typeof __d.addToast === 'function') {
       const deletedTitle = String(__d._alloSafeArtifactField(deletedArtifact, 'title') || deletedArtifactType || 'resource').slice(0, 60);
       __d.addToast((__d.t('toasts.deleted') || 'Deleted "') + deletedTitle + '"', 'info', { action: { label: __d.t('common.undo') || 'Undo', onClick: () => {
+        if (!stillHere() || actor !== __d.studentWorkActorRef?.current) return;
+        const rows = __d._resourceMutationStateRef?.current?.history;
+        if (rows?.some(item => __d.sameArtifactInstance(item, deletedArtifact))) return;
+        let restored = deletedArtifact;
+        // A new import can claim the old public id between Delete and Undo.
+        // Resolve ownership before restoring answers so they follow the row.
+        if (rows && __d.normalizeArtifactInstanceIds) {
+          restored = __d.normalizeArtifactInstanceIds([...rows, { ...deletedArtifact }], rows)[rows.length];
+          if (!restored) return;
+        }
+        const key = __d.getArtifactResponseId?.(restored) ?? mathStateResourceId;
+        const restore = value => prev => Object.prototype.hasOwnProperty.call(prev, key)
+          ? prev : { ...prev, [key]: value };
+        if (work) __d.setStudentResponses(restore(work));
+        if (checklist) __d.setDirectionsProgress(restore(checklist));
+        if (Array.isArray(annotations) && annotations.length && __d.stickersMapRef?.current) {
+          __d.stickersMapRef.current = restore(annotations)(__d.stickersMapRef.current);
+        }
         __d.setHistory(prev => {
           if (!Array.isArray(prev) || prev.some(it => it && __d.sameArtifactInstance(it, deletedArtifact))) return prev;
           const next = [...prev];
-          next.splice(Math.min(Math.max(referencedIndex, 0), next.length), 0, deletedArtifact);
+          next.splice(Math.min(Math.max(referencedIndex, 0), next.length), 0, restored);
           return next;
         });
       } } });
@@ -6106,11 +6260,11 @@ const handleRestoreImage = async (options) => {
     // Commit to the resource that asked, and only if nothing replaced its picture meanwhile.
     const commit = (makeData) => {
         const updater = item => (!item?.data || item.data.prompt !== startData.prompt || item.data.visualPlan !== startData.visualPlan || item.data.imageUrl !== startData.imageUrl) ? item : { ...item, data: makeData(item.data) };
-        if (typeof __d.onUpdateResource === 'function') return __d.onUpdateResource(resourceId, updater);
+        if (typeof __d.onUpdateResource === 'function') return __d.onUpdateResource(resourceId, updater, { instanceId: resource._artifactInstanceId || '' });
         const next = updater(resource);
         if (next === resource) return false;
         __d.setGeneratedContent(next);
-        __d.setHistory(prev => prev.map(item => item.id === resourceId ? next : item));
+        _writeHistoryCopy(resource, next);
         return true;
     };
     __d.setIsProcessing(true);
@@ -6178,7 +6332,7 @@ const handleGenerateFrayerImage = async (refinementInstruction = '') => {
       if (newImage) {
         const updatedContent = { ...__d.generatedContent, data: { ...data, frayerExampleImage: newImage } };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
         __d.addToast(existingImage ? (__d.t('visuals.actions.icon_refined') || 'Image refined') : _alloW2T("host_handlers.ui.frayer_image_generated", "Frayer image generated"), 'success');
       } else {
         __d.addToast(__d.t('visuals.actions.refinement_failed') || 'Image generation failed', 'error');
@@ -6414,7 +6568,7 @@ const handleQuizChange = (qIndex, field, value, optIndex = null, isEn = false) =
     newData.questions = newQuestions;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? { ...item, data: newData } : item));
+    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
   };
 const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = null) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'quiz' || !__d.generatedContent.data) return;
@@ -6550,7 +6704,7 @@ const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = 
     }
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? { ...item, data: newData } : item));
+    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
   };
 const _selectQuizFactCheckSource = (rawSource, qItem, maxChars = 60000) => {
       const clean = typeof rawSource === 'string' ? rawSource.trim() : '';
@@ -7180,7 +7334,7 @@ const handleRemoveFromMapList = (index) => {
     }
     const updatedContent = { ...__d.generatedContent, data: synchronizedData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.addToast(__d.t('toasts.concept_removed'), "info");
   };
 const handleOutlineChange = (branchIndex, field, value, itemIndex = null, isEn = false) => {
@@ -7258,7 +7412,7 @@ const handleOutlineChange = (branchIndex, field, value, itemIndex = null, isEn =
     }
     const updatedContent = { ...__d.generatedContent, data: synchronizedData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 // A newly made image gets a drafted description with it, as at first generation: read from the
 // image when vision AI is usable, otherwise written from the term. Best effort; {} leaves it blank.
@@ -7438,30 +7592,29 @@ const handleContentClick = (e) => {
               templateContent: __d.noteTemplate || undefined,
           });
       } else if (__d.annotationMode === 'voice' && _m.createVoicePlaceholder) {
-          // Voice flow: drop a pending placeholder, then start recording.
-          // The RecordingOverlay renders in its place until audio attaches.
-          if (__d.isVoiceRecording || __d.voiceRecording) return; // already recording
+          // The recorder can still be waiting for permission or finishing a file read.
+          if (__d.isVoiceRecording || __d.voiceRecording || __d.voiceCaptureRef.current) return;
           next = _m.createVoicePlaceholder(__d.contentAreaRef.current, e, {
               isTeacher: __d.isTeacherMode,
               authorName: authorName,
           });
           if (!next) return;
-          __d.setStickers(prev => [...prev, next]);
-          // Fire async — startVoiceRecording returns a promise but we
-          // don't await; the recorder's permission prompt is non-blocking
-          // from our perspective.
+          // A placeholder belongs to the capture, never to saved work or Undo.
+          const capture = { note: next };
+          __d.voiceCaptureRef.current = capture;
           (async function () {
-              await __d.startVoiceRecording();
+              const started = await __d.startVoiceRecording();
+              if (__d.voiceCaptureRef.current !== capture) return;
+              if (!started) { __d.voiceCaptureRef.current = null; return; }
               __d.voiceStartTimeRef.current = Date.now();
               __d.setVoiceRecording({ id: next.id, x: next.x, y: next.y, elapsedSec: 0 });
-              // Tick every 250ms to update elapsed display.
               __d.voiceTickRef.current = setInterval(function () {
+                  if (__d.voiceCaptureRef.current !== capture) return;
                   const sec = (Date.now() - __d.voiceStartTimeRef.current) / 1000;
-                  __d.setVoiceRecording(prev => prev ? Object.assign({}, prev, { elapsedSec: sec }) : null);
+                  __d.setVoiceRecording(prev => prev?.id === next.id ? { ...prev, elapsedSec: sec } : prev);
               }, 250);
-              // Auto-stop at the max cap.
               __d.voiceCapTimeoutRef.current = setTimeout(function () {
-                  handleVoiceRecordingStop();
+                  if (__d.voiceCaptureRef.current === capture) handleVoiceRecordingStop();
               }, ((_m.VOICE_MAX_SECONDS || 60) * 1000) + 100);
           })();
           __d.playSound('click');
@@ -7472,35 +7625,34 @@ const handleContentClick = (e) => {
       __d.playSound('click');
   };
 const handleVoiceRecordingStop = async () => {
-      if (!__d.voiceRecording) return;
-      const placeholderId = __d.voiceRecording.id;
-      const elapsedSec = __d.voiceRecording.elapsedSec || 0;
-      if (__d.voiceTickRef.current) { clearInterval(__d.voiceTickRef.current); __d.voiceTickRef.current = null; }
-      if (__d.voiceCapTimeoutRef.current) { clearTimeout(__d.voiceCapTimeoutRef.current); __d.voiceCapTimeoutRef.current = null; }
+      const capture = __d.voiceCaptureRef.current;
+      if (!capture || capture.stopping) return;
+      capture.stopping = true;
+      const elapsedSec = Math.max(0, (Date.now() - __d.voiceStartTimeRef.current) / 1000);
+      clearInterval(__d.voiceTickRef.current);
+      clearTimeout(__d.voiceCapTimeoutRef.current);
+      __d.voiceTickRef.current = __d.voiceCapTimeoutRef.current = null;
       __d.setVoiceRecording(null);
       try {
           const result = await __d.stopVoiceRecording();
-          const _m = window.AlloModules && window.AlloModules.AnnotationSuite;
-          if (!_m || !_m.attachAudioToVoiceNote) return;
-          const payload = result
-              ? { audioBase64: result.base64, mimeType: result.mimeType || 'audio/webm', durationSec: elapsedSec }
-              : null;
-          if (!payload || !payload.audioBase64) {
-              // Recording failed — remove the placeholder.
-              __d.setStickers(prev => prev.filter(a => a && a.id !== placeholderId));
-              __d.addToast && __d.addToast(__d.t('toasts.voice_recording_failed_audio_captured'), 'error');
+          if (__d.voiceCaptureRef.current !== capture) return;
+          const suite = window.AlloModules?.AnnotationSuite;
+          if (!result?.base64 || !suite?.attachAudioToVoiceNote) {
+              __d.addToast?.(__d.t('toasts.voice_recording_failed_audio_captured'), 'error');
               return;
           }
-          const next = _m.attachAudioToVoiceNote(__d.stickers, placeholderId, payload);
-          if (next && next.error === 'too-large') {
-              __d.setStickers(next.list);
-              __d.addToast && __d.addToast(__d.t('toasts.voice_note_too_long_save'), 'warning');
+          const attached = suite.attachAudioToVoiceNote([capture.note], capture.note.id, {
+              audioBase64: result.base64, mimeType: result.mimeType || 'audio/webm', durationSec: elapsedSec
+          });
+          if (attached?.error === 'too-large') {
+              __d.addToast?.(__d.t('toasts.voice_note_too_long_save'), 'warning');
               return;
           }
-          __d.setStickers(next);
+          if (attached?.[0]) __d.setStickers(prev => [...prev, attached[0]]);
       } catch (err) {
-          __d.warnLog && __d.warnLog('[Voice] stop failed:', err);
-          __d.setStickers(prev => prev.filter(a => a && a.id !== placeholderId));
+          __d.warnLog?.('[Voice] stop failed:', err);
+      } finally {
+          if (__d.voiceCaptureRef.current === capture) __d.voiceCaptureRef.current = null;
       }
   };
 const handleAnnotationImportFile = (e) => {
@@ -7599,10 +7751,30 @@ const analysisForSourceText = (item, text) => {
     const { levelCheck, alignmentCheck, ...rest } = item;
     return { ...rest, data, updatedAt: new Date().toISOString(), targetGradeLevel: evidence.targetGrade, instructionalText: evidence.instructionalText };
 };
+// The host creates new handlers on every render. Keep correction history on
+// the owning workspace for its lifetime, with a separate stack for each report.
+const _analysisUndoTarget = resourceId => {
+    const owner = __d._resourceMutationStateRef;
+    const state = owner?.current;
+    if (!state) return {};
+    const matches = item => item?.type === 'analysis' && String(item.id) === String(resourceId);
+    const active = matches(__d.generatedContent) ? __d.generatedContent : state.generatedContent;
+    const instance = matches(active) ? active._artifactInstanceId : '';
+    const rows = (state.history || []).filter(item => matches(item) && (!instance || item._artifactInstanceId === instance));
+    const resource = rows.length ? (rows.length === 1 ? rows[0] : null)
+      : (matches(state.generatedContent) && (!instance || state.generatedContent._artifactInstanceId === instance) ? state.generatedContent : null);
+    if (!resource) return {};
+    const generation = __d.workspaceReplacementGenerationRef?.current;
+    const workspace = __d.canvasRecoveryCurrentIdRef?.current;
+    let session = _alloAnalysisUndoSessions.get(owner);
+    if (!session || session.generation !== generation || session.workspace !== workspace) {
+      session = { generation, workspace, stacks: new Map() };
+      _alloAnalysisUndoSessions.set(owner, session);
+    }
+    return { resource, stacks: session.stacks, key: JSON.stringify([String(resourceId), resource._artifactInstanceId || '']) };
+};
 const onCorrectAnalysisText = (resourceId, expectedOriginalText, correctedText, fixedNotes) => {
-    const state = __d._resourceMutationStateRef.current;
-    const resource = state.history.find(item => item && String(item.id) === String(resourceId))
-      || (String(state.generatedContent?.id) === String(resourceId) ? state.generatedContent : null);
+    const { resource, stacks, key } = _analysisUndoTarget(resourceId);
     if (!resource || resource.type !== 'analysis' || resource.data?.originalText !== expectedOriginalText) return false;
     const selectedNotes = new Set(Array.isArray(fixedNotes) ? fixedNotes : []);
     const accepted = __d.onUpdateResource(resourceId, previous => {
@@ -7618,49 +7790,45 @@ const onCorrectAnalysisText = (resourceId, expectedOriginalText, correctedText, 
       delete next.levelCheck;
       delete next.alignmentCheck;
       return next;
-    });
+    }, { instanceId: resource._artifactInstanceId || '' });
     if (accepted) {
-      __d._recordTextChange('analysis', resourceId, expectedOriginalText, correctedText);
+      __d._recordTextChange('analysis', resourceId, expectedOriginalText, correctedText, resource._artifactInstanceId || '');
       __d.setInputText(previous => previous === expectedOriginalText ? correctedText : previous);
       // Keep the report as it was, so the analysis view can offer one Undo for this change.
       // Session memory only: nothing is added to the saved or shared resource.
-      const key = String(resourceId);
-      const stack = (_analysisSourceUndo.get(key) || []).concat([{ previousText: expectedOriginalText, correctedText, before: resource }]);
-      _analysisSourceUndo.set(key, stack.slice(-10));
-      if (_analysisSourceUndo.size > 20) {
-        const oldestKey = _analysisSourceUndo.keys().next().value;
-        if (oldestKey !== undefined) _analysisSourceUndo.delete(oldestKey);
+      const stack = (stacks.get(key) || []).concat([{ previousText: expectedOriginalText, correctedText, before: resource }]);
+      stacks.set(key, stack.slice(-10));
+      if (stacks.size > 20) {
+        const oldestKey = stacks.keys().next().value;
+        if (oldestKey !== undefined) stacks.delete(oldestKey);
       }
     }
     return accepted;
   };
-const _analysisSourceUndo = new Map();
 // The change the analysis view can undo: only while the report still shows that corrected wording.
 const getAnalysisSourceUndo = (resourceId, currentText) => {
-    const stack = _analysisSourceUndo.get(String(resourceId));
+    const { stacks, key } = _analysisUndoTarget(resourceId);
+    const stack = stacks?.get(key);
     const top = stack && stack[stack.length - 1];
     return top && top.correctedText === currentText ? { previousText: top.previousText } : null;
   };
 const onUndoAnalysisSourceEdit = (resourceId) => {
-    const key = String(resourceId);
-    const stack = _analysisSourceUndo.get(key);
+    const { resource, stacks, key } = _analysisUndoTarget(resourceId);
+    const stack = stacks?.get(key);
     const top = stack && stack[stack.length - 1];
     if (!top) return { ok: false };
-    const state = __d._resourceMutationStateRef.current;
-    const resource = state.history.find(item => item && String(item.id) === key)
-      || (String(state.generatedContent?.id) === key ? state.generatedContent : null);
-    if (!resource || resource.data?.originalText !== top.correctedText) { _analysisSourceUndo.delete(key); return { ok: false }; }
+    if (!resource || resource.data?.originalText !== top.correctedText) { stacks.delete(key); return { ok: false }; }
     const before = top.before;
     const accepted = __d.onUpdateResource(resourceId, previous => {
       if (previous.data?.originalText !== top.correctedText) return previous;
       const next = { ...previous, data: before.data };
       for (const field of ['targetGradeLevel', 'instructionalText', 'levelCheck', 'alignmentCheck']) { if (field in before) next[field] = before[field]; else delete next[field]; }
       return next;
-    });
+    }, { instanceId: resource._artifactInstanceId || '' });
     if (!accepted) return { ok: false };
     stack.pop();
-    if (!stack.length) _analysisSourceUndo.delete(key);
-    __d._recordTextChange('analysis', resourceId, top.correctedText, top.previousText);
+    if (!stack.length) stacks.delete(key);
+    __d._recordTextChange('analysis', resourceId, top.correctedText, top.previousText, resource._artifactInstanceId || '');
     // The source box goes back too, unless the teacher has changed it since.
     const sourceRestored = __d.inputText === top.correctedText;
     __d.setInputText(previous => previous === top.correctedText ? top.previousText : previous);
@@ -7745,8 +7913,8 @@ const handleSaveGeneratedArtifact = (payload) => {
       : (nextActivity.derivatives && nextActivity.derivatives.worksheet) || {};
     const nextRevision = nextMeta.contentHash || nextMeta.sourceRevision || String(nextMeta.version || 0);
     const updatedContent = { ...source, data: source.data.map((item, itemIndex) => itemIndex === index ? nextActivity : item) };
-    __d.setHistory(prev => prev.map(item => item && item.id === parentId ? updatedContent : item));
-    __d.setGeneratedContent(prev => prev && prev.id === parentId ? updatedContent : prev);
+    _writeHistoryCopy(source, updatedContent);
+    __d.setGeneratedContent(prev => prev && prev.id === parentId && prev._artifactInstanceId === source._artifactInstanceId ? updatedContent : prev);
     __d.addToast((tr => tr('host.toast.worksheet_saved_back_to_activities', 'Worksheet saved back to Activities.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'success');
     return { ok: true, sourceRevision: String(nextRevision), version: nextMeta.version || 0 };
   };
@@ -7754,6 +7922,7 @@ const handleGenerateRubric = async () => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'sentence-frames') return;
     if (!__d.isTeacherMode) return;
     const rubricResourceId = __d.generatedContent.id;
+    const instanceId = __d.generatedContent._artifactInstanceId || '';
     const scaffoldKey = data => JSON.stringify(data ? [data.mode, data.text, data.items, data.rubric] : null);
     const requestedKey = scaffoldKey(__d.generatedContent.data);
     __d.setIsGeneratingRubric(true);
@@ -7785,7 +7954,7 @@ const handleGenerateRubric = async () => {
         if (!rubricText) throw new Error('Empty rubric');
         // Bound to the requesting scaffold; discarded if that scaffold changed meanwhile.
         const applied = __d.onUpdateResource(rubricResourceId, previous => previous && previous.type === 'sentence-frames' && scaffoldKey(previous.data) === requestedKey
-            ? { ...previous, data: { ...previous.data, rubric: rubricText } } : previous);
+            ? { ...previous, data: { ...previous.data, rubric: rubricText } } : previous, { instanceId });
         if (!applied) {
             __d.addToast(__d.t('scaffolds.rubric_stale'), "warning");
             return;
@@ -7866,12 +8035,23 @@ const reconcileAutoGradeScores = (data, opts = {}) => {
       return res;
 };
 const handleAutoGrade = async () => {
-      if (!__d.studentWorkInput.trim() || !__d.generatedContent?.data?.rubric) return;
-      if (_hhAutoGradeIsNonEffort(__d.studentWorkInput)) {
+      const requested = __d.generatedContent;
+      const work = __d.studentWorkInput;
+      if (__d.isTeacherMode === false || !work?.trim() || !requested?.data?.rubric) return;
+      const stillCurrent = () => {
+          const live = __d._resourceMutationStateRef?.current;
+          if (!live) return true;
+          const current = live.generatedContent;
+          return live.isTeacherMode !== false && current && current.type === requested.type && current.id === requested.id
+              && current._artifactInstanceId === requested._artifactInstanceId
+              && current.data?.rubric === requested.data.rubric && current.data?.conventionsPolicy === requested.data.conventionsPolicy
+              && (!('studentWorkInput' in live) || live.studentWorkInput === work);
+      };
+      if (_hhAutoGradeIsNonEffort(work)) {
           if (typeof __d.addToast === 'function') __d.addToast('Please paste a real student response first.', "error");
           return;
       }
-      const validation = typeof __d.validateDraftQuality === 'function' ? __d.validateDraftQuality(__d.studentWorkInput) : { isValid: true };
+      const validation = typeof __d.validateDraftQuality === 'function' ? __d.validateDraftQuality(work) : { isValid: true };
       if (!validation.isValid) {
           __d.addToast(validation.error, "error");
           return;
@@ -7920,7 +8100,7 @@ const handleAutoGrade = async () => {
             The Rubric:
             ${_hhFenceUntrusted('UNTRUSTED_RUBRIC', __d.generatedContent?.data.rubric || '', 12000)}
             Student Work:
-            ${_hhFenceUntrusted('UNTRUSTED_STUDENT_WORK', __d.studentWorkInput || '', 20000)}
+            ${_hhFenceUntrusted('UNTRUSTED_STUDENT_WORK', work, 20000)}
             Task:
             1. Evaluate the work against each criterion in the rubric.
             2. Assign a numeric X/Y score for each criterion.
@@ -7939,6 +8119,7 @@ const handleAutoGrade = async () => {
             }
           `;
           const result = await __d.callGemini(prompt, true);
+          if (!stillCurrent()) return;
           let data = null;
           try { data = JSON.parse(__d.cleanJson(result), _HH_SAFE_JSON_REVIVER); } catch (_) {}
           const isText = v => (typeof v === 'string' && v.trim() !== '') || (typeof v === 'number' && isFinite(v));
@@ -7951,7 +8132,7 @@ const handleAutoGrade = async () => {
               __d.addToast(__d.t('scaffolds.grading_failed'), "error");
               return;
           }
-          const reconciled = reconcileAutoGradeScores(data, { studentWork: __d.studentWorkInput, sourceText: lessonSourceText });
+          const reconciled = reconcileAutoGradeScores(data, { studentWork: work, sourceText: lessonSourceText });
           __d.setGradingResult(reconciled);
           __d.addToast(__d.t('scaffolds.grading_complete'), "success");
           if (__d.isBotVisible && __d.alloBotRef.current) {
@@ -7959,6 +8140,7 @@ const handleAutoGrade = async () => {
               __d.alloBotRef.current.speak(speakText);
           }
       } catch (e) {
+          if (!stillCurrent()) return;
           __d.warnLog("Unhandled error:", e);
           __d.setError(__d.t('scaffolds.grading_error'));
           __d.addToast(__d.t('scaffolds.grading_failed'), "error");
@@ -8113,7 +8295,7 @@ const _alloRunActivityGeneration = async ({ prompt, jsonMode = false, parse }) =
 // with one object; flatten it to the learner's written fields.
 const _alloStudioResponseTexts = (resourceId, value) => {
       const studioApi = window.AlloModules && window.AlloModules.StudioResponse;
-      const resource = (Array.isArray(__d.history) ? __d.history : []).find(item => item && item.id === resourceId);
+      const resource = (Array.isArray(__d.history) ? __d.history : []).find(item => item && String(__d.getArtifactResponseId?.(item) ?? item.id) === String(resourceId));
       try {
           if (!studioApi || !resource || !studioApi.supports(resource.type)) return null;
           return studioApi.toResponseEntries(resource, value) || null;
@@ -9277,7 +9459,7 @@ const handleExitChallenge = () => {
               newData.edges = edgesToRestore;
               const updatedContent = { ...__d.generatedContent, data: newData };
               __d.setGeneratedContent(updatedContent);
-              __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+              _writeHistoryCopy(__d.generatedContent, updatedContent);
           }
           __d.addToast(__d.t('concept_map.notifications.challenge_ended'), "success");
       } });
@@ -10613,7 +10795,7 @@ const handleUpdateVisualLabel = (panelIdx, labelIdx, newText) => {
           data: { ...__d.generatedContent?.data, visualPlan: updatedPlan }
       };
       __d.setGeneratedContent(updatedContent);
-      __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+      _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const ensureSymbolBank = async () => {
       if (typeof window === 'undefined') return null;
@@ -10728,7 +10910,7 @@ const handlePreGenerateWordPictures = async ({ words, passageText, language, onP
           const updated = { ...__d.generatedContent, preparedWordImages: nextPrepared };
           __d.setGeneratedContent(updated);
           if (typeof __d.setHistory === 'function') {
-              __d.setHistory(prev => Array.isArray(prev) ? prev.map(item => item && item.id === resourceId ? updated : item) : prev);
+              _writeHistoryCopy(__d.generatedContent, updated);
           }
       }
       return { ok: !signal?.aborted, reason: signal?.aborted ? 'cancelled' : '', added, offlineCovered, alreadyPrepared, remaining: Math.max(0, needAi.length - added), total: candidates.length };
@@ -11085,7 +11267,7 @@ const openExportPreview = (mode = 'print', resourceIds = null) => {
     if (!selection.ready || (resourceIds !== null && !__d.getExportableHistory(selection.items).length)) return __d.reportBuilderResourceProblem();
     __d.setBuilderResourceIds(selection.ids);
     if (restoredDraft?.restoredFromProject) restoredDraft.restoredFromProject = false;
-    __d.requestExportPreviewModules();
+    __d.requestExportPreviewModules(selection.items, mode);
     __d.ensureExportLibraries();
     try { __d._builderOpenerElRef.current = document.activeElement; } catch (_) {}
     __d._builderDraftRestoreRef.current = false;
@@ -11620,7 +11802,7 @@ const handleQuizBulkOptionChange = (updates) => {
     newData.questions = newQuestions;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? { ...item, data: newData } : item));
+    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
   };
 const handleQuizImageRefine = (qIndex, target, optIndex, newDataUrl) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'quiz') return;
@@ -11663,7 +11845,7 @@ const handleQuizImageRefine = (qIndex, target, optIndex, newDataUrl) => {
     newData.questions = newQuestions;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? { ...item, data: newData } : item));
+    _writeHistoryCopy(__d.generatedContent, item => ({ ...item, data: newData }));
   };
 const handleUpdateQuestionRoutingRules = (rulesByQ) => {
     if (!rulesByQ || typeof rulesByQ !== 'object') return;
@@ -11690,7 +11872,7 @@ const handleUpdateQuestionRoutingRules = (rulesByQ) => {
       if (!changed) return prev;
       const nextData = Object.assign({}, prev.data, { questions: nextQuestions });
       // Mirror to history so the saveHistory debounce picks it up.
-      __d.setHistory(h => h.map(item => item.id === prev.id ? Object.assign({}, item, { data: nextData }) : item));
+      _writeHistoryCopy(prev, item => ({ ...item, data: nextData }));
       return Object.assign({}, prev, { data: nextData });
     });
   };
@@ -11944,7 +12126,7 @@ const handleAddToMapList = (text) => {
     }
     const updatedContent = { ...__d.generatedContent, data: synchronizedData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.setMapAddInput('');
     __d.addToast(__d.t('toasts.concept_added', { text }) || `Added concept: ${text}`, "success");
   };
@@ -11966,7 +12148,7 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
             : { ...data, progressionLabel: String(value || '') };
         const updatedContent = { ...__d.generatedContent, data: newData };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
         return;
     }
     if (index === null && field === 'deliverySettings') {
@@ -11975,7 +12157,7 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
         const newData = isArrayShape ? { items: data, deliverySettings: nextSettings } : { ...data, deliverySettings: nextSettings };
         const updatedContent = { ...__d.generatedContent, data: newData };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
         return;
     }
     if (index === null && field === 'orderRule') {
@@ -11987,7 +12169,7 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
         if (!ruledData || ruledData === data) return;
         const updatedContent = { ...__d.generatedContent, data: ruledData };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
         return;
     }
     const currentItems = isArrayShape ? data : (data?.items || []);
@@ -12011,7 +12193,7 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
     const newData = _timelineManualReconcile(isArrayShape ? newItems : { ...data, items: newItems }, { changed: textChanged ? [index] : [] });
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleTimelineDragOver = (e, index) => {
     e.preventDefault();
@@ -12048,7 +12230,7 @@ const handleTimelineMove = (fromIndex, toIndex) => {
     const newData = _timelineManualReconcile(isArrayShape ? renumberedItems : { ...data, items: renumberedItems }, { moved: _timelineMovedRange(fromIndex, toIndex) });
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.setDraggedTimelineIndex(null);
     __d.addToast(__d.t('timeline.moved_position', { position: toIndex + 1 }) || `Moved timeline item to position ${toIndex + 1}.`, 'info');
   };
@@ -12068,7 +12250,7 @@ const handleAddTimelineStep = () => {
     const newData = _timelineManualReconcile(isArrayShape ? newItems : { ...data, items: newItems }, {});
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     setTimeout(() => {
         try {
             const rows = document.querySelectorAll('[data-timeline-row]');
@@ -12098,7 +12280,7 @@ const handleLessonPlanChange = (field, value, index = null) => {
               return { ...previous, data: { ...data, [field]: items } };
           }
           return { ...previous, data: { ...data, [field]: typeof value === 'function' ? value(data[field]) : value } };
-      });
+      }, { instanceId: __d.generatedContent._artifactInstanceId || '' });
   };
 const handleQuizOptionClick = (e, option, onAdvance) => {
       e.stopPropagation();
@@ -12487,7 +12669,10 @@ const handleExplainConceptSortItem = async (item, correctCategory, chosenCategor
 const handleNavigateResource = (direction) => {
       const filtered = __d.getFilteredHistory();
       if (!__d.generatedContent || filtered.length === 0) return;
-      const currentIndex = filtered.findIndex(item => item.id === __d.generatedContent.id);
+      const current = __d.generatedContent;
+      const instanceId = __d.getArtifactInstanceId?.(current) ?? current._artifactInstanceId;
+      const currentIndex = __d.findArtifactInstanceIndex?.(filtered, instanceId, current.id)
+          ?? filtered.findIndex(item => instanceId ? item._artifactInstanceId === instanceId : item.id === current.id);
       if (currentIndex === -1) return;
       const newIndex = direction === 'next' ? currentIndex + 1 : currentIndex - 1;
       if (newIndex >= 0 && newIndex < filtered.length) {
@@ -12587,7 +12772,7 @@ const handleAnalysisTextChange = (value) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'analysis') return;
     const previousAnalysisText = (__d.generatedContent.data && __d.generatedContent.data.originalText) || '';
     if (value === previousAnalysisText) return;
-    __d._recordTextChange('analysis', __d.generatedContent.id, previousAnalysisText, value);
+    __d._recordTextChange('analysis', __d.generatedContent.id, previousAnalysisText, value, __d.generatedContent._artifactInstanceId);
     _followAnalysisInSourceBox(previousAnalysisText, value);
     const evidence = __d._getFreshTextComplexityEvidence(__d.generatedContent, value);
     const newData = {
@@ -12605,7 +12790,7 @@ const handleAnalysisTextChange = (value) => {
     if (updatedContent.levelCheck) delete updatedContent.levelCheck;
     if (updatedContent.alignmentCheck) delete updatedContent.alignmentCheck;
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const _applyTextDomain = (entry) => {
     if (entry.domain === 'input') {
@@ -12636,8 +12821,8 @@ const _applyTextDomain = (entry) => {
       if (updated.alignmentCheck) delete updated.alignmentCheck;
       return updated;
     };
-    __d.setHistory(prev => prev.map(item => (item && item.id === entry.id && item.type === entry.domain) ? patch(item) : item));
-    __d.setGeneratedContent(prev => (prev && prev.id === entry.id && prev.type === entry.domain) ? patch(prev) : prev);
+    _writeHistoryCopy({ id: entry.id, type: entry.domain, _artifactInstanceId: entry.instanceId }, patch);
+    __d.setGeneratedContent(prev => _textEntryMatches(entry, prev) ? patch(prev) : prev);
   };
 const _shiftTextStack = (from, to, verb) => {
     const h = __d.textUndoRef.current;
@@ -12646,7 +12831,7 @@ const _shiftTextStack = (from, to, verb) => {
       const cur = __d._readTextDomain(entry);
       if (!cur.ok) continue;                       // artifact was deleted — skip to the next step
       if (cur.value === entry.value) continue;     // no-op step — keep walking
-      to.push({ domain: entry.domain, id: entry.id, value: cur.value });
+      to.push({ ...entry, value: cur.value });
       h.lastKey = null; h.burstUntil = 0;          // an undo/redo always ends the typing burst
       _applyTextDomain(entry);
       const label = __d._textDomainLabel(entry.domain);
@@ -12666,7 +12851,7 @@ const handleBrainstormChange = (index, field, value) => {
       newData.push(value && typeof value === 'object' ? value : { kind: 'idea', title: 'New Activity', description: '', connection: '' });
       const updatedContent = { ...__d.generatedContent, data: newData };
       __d.setGeneratedContent(updatedContent);
-      __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+      _writeHistoryCopy(__d.generatedContent, updatedContent);
       return;
     }
     if (field === 'remove-card') {
@@ -12674,7 +12859,7 @@ const handleBrainstormChange = (index, field, value) => {
         newData.splice(index, 1);
         const updatedContent = { ...__d.generatedContent, data: newData };
         __d.setGeneratedContent(updatedContent);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        _writeHistoryCopy(__d.generatedContent, updatedContent);
       }
       return;
     }
@@ -12687,7 +12872,7 @@ const handleBrainstormChange = (index, field, value) => {
       : next;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleOpenActivityInStudio = (index) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'brainstorm' || !__d.generatedContent.data || !__d.generatedContent.data[index]) return;
@@ -12744,7 +12929,7 @@ const handleAnalyzePOS = () => {
     const parsedData = __d.parseTaggedContent(textToAnalyze);
     const updatedContent = { ...__d.generatedContent, immersiveData: parsedData, immersiveSource: String(__d.generatedContent.data || ''), posEnriched: false };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.setIsImmersiveReaderActive(true);
   };
 const _canUseScaffoldAi = () => {
@@ -12804,13 +12989,21 @@ const _isScaffoldContributionNonEffort = (deltaText) => {
      const meaningful = tokens.filter(w => w.length >= 2 && !filler.has(w));
      return meaningful.length === 0;
   };
+const _scaffoldSessionMatches = (session, item) => !!session && !!item && session.resourceId != null
+    && String(session.resourceId) === String(item.id) && (!session.instanceId || session.instanceId === item._artifactInstanceId);
+const _scaffoldStillPresent = resource => {
+    const state = __d._resourceMutationStateRef?.current;
+    if (!state || !resource?._artifactInstanceId) return true;
+    const matches = item => item?.type === 'sentence-frames' && item._artifactInstanceId === resource._artifactInstanceId;
+    return matches(state.generatedContent) || state.history?.some(matches);
+};
 const launchGradingSession = () => {
      if (!_canUseScaffoldAi()) {
          if (typeof __d.addToast === 'function') __d.addToast(_scaffoldTr('scaffolds.feedback_ai_unavailable', 'AI draft feedback is currently unavailable.'), 'info');
          return;
      }
      let initialText = '';
-     const responses = __d.studentResponses[__d.generatedContent?.id] || {};
+     const responses = __d.studentResponses[__d.getArtifactResponseId?.(__d.generatedContent) ?? __d.generatedContent?.id] || {};
      if (__d.generatedContent?.type === 'sentence-frames' && __d.generatedContent?.data) {
          if (__d.generatedContent?.data.mode === 'list') {
              initialText = (__d.generatedContent?.data.items || [])
@@ -12835,7 +13028,7 @@ const launchGradingSession = () => {
      const resourceId = __d.generatedContent?.id ?? null;
      const current = __d.gradingSession;
      // Re-launching an open check on the same scaffold must not wipe the draft in progress.
-     if (current && current.isOpen && resourceId != null && String(current.resourceId) === String(resourceId) && current.status !== 'mastery') return;
+     if (current?.isOpen && _scaffoldSessionMatches(current, __d.generatedContent) && current.status !== 'mastery') return;
      __d.setGradingSession({
         isOpen: true,
         status: 'writing',
@@ -12844,23 +13037,36 @@ const launchGradingSession = () => {
         feedback: null,
         draftCount: 1,
         resourceId,
+        instanceId: __d.generatedContent?._artifactInstanceId || '',
         sessionId: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
      });
   };
 const submitGradingSession = async () => {
     const session = __d.gradingSession;
-    if (!session || !session.draftText) return;
+    if (!session || !session.draftText || session.status === 'grading') return;
     if (!_canUseScaffoldAi()) {
         if (typeof __d.addToast === 'function') __d.addToast(_scaffoldTr('scaffolds.feedback_ai_unavailable', 'AI draft feedback is currently unavailable.'), 'info');
         return;
     }
     const resourceId = session.resourceId != null ? session.resourceId : (__d.generatedContent?.id ?? null);
-    const isSameSession = prev => !!prev && prev.sessionId === session.sessionId && String(prev.resourceId) === String(session.resourceId);
+    const isSameSession = prev => !!prev && prev.sessionId === session.sessionId
+        && String(prev.resourceId) === String(session.resourceId) && prev.instanceId === session.instanceId;
     const state = (__d._resourceMutationStateRef && __d._resourceMutationStateRef.current) || {};
-    const resource = (Array.isArray(state.history) ? state.history : []).find(item => item && String(item.id) === String(resourceId))
-        || [state.generatedContent, __d.generatedContent].find(item => item && String(item.id) === String(resourceId));
+    const target = { resourceId, instanceId: session.instanceId };
+    const matches = item => item?.type === 'sentence-frames' && _scaffoldSessionMatches(target, item);
+    const resource = (Array.isArray(state.history) ? state.history : []).find(matches)
+        || [state.generatedContent, __d.generatedContent].find(matches);
+    if (session.instanceId && !resource) return;
+    const stillHere = _sameWorkspace();
+    const responseId = __d.getArtifactResponseId?.(resource) ?? resourceId;
     const submittedDraft = session.status === 'revision' ? (Number(session.draftCount) || 1) + 1 : (Number(session.draftCount) || 1);
     const draftText = session.draftText;
+    const stillCurrent = () => {
+        const current = __d._resourceMutationStateRef?.current;
+        const live = current && 'gradingSession' in current ? current.gradingSession : __d.gradingSession;
+        return stillHere() && _scaffoldStillPresent(resource) && isSameSession(live) && live.isOpen !== false && live.draftText === draftText;
+    };
+    if (!stillCurrent()) return;
     const resumeStatus = session.status === 'revision' ? 'revision' : 'writing';
     // Pass-0 bare-frame-echo & non-effort gate: strip teacher-authored scaffold text
     // so untouched frames or "idk"/"asdf" blanks never consume AI calls or earn Mastery XP.
@@ -12891,10 +13097,11 @@ const submitGradingSession = async () => {
         // A revision is graded beside the draft it revises, so "improved" can be checked.
         const previousDraft = session.status === 'revision' ? String(session.previousDraft || '') : '';
         const result = await __d.handleMasteryGrading(draftText, rubric, topic, { draftCount: submittedDraft, previousDraft });
+        if (!stillCurrent()) return;
         const mastered = result.status === 'mastery' || result.status === 'supported_criteria_met';
         let xpAwarded = null;
         if (mastered && resourceId != null) {
-            const awarded = __d.handleScoreUpdate(100, "Supported Draft", resourceId);
+            const awarded = __d.handleScoreUpdate(100, "Supported Draft", responseId);
             xpAwarded = typeof awarded === 'number' ? awarded : null;
         }
         if (resourceId != null && typeof __d.setStudentResponses === 'function') {
@@ -12908,8 +13115,8 @@ const submitGradingSession = async () => {
             };
             __d.setStudentResponses(prev => {
                 const safePrev = (prev && typeof prev === 'object') ? prev : {};
-                const curBucket = (safePrev[resourceId] && typeof safePrev[resourceId] === 'object') ? safePrev[resourceId] : {};
-                return { ...safePrev, [resourceId]: { ...curBucket, __masteryDraft: masteryRecord } };
+                const curBucket = (safePrev[responseId] && typeof safePrev[responseId] === 'object') ? safePrev[responseId] : {};
+                return { ...safePrev, [responseId]: { ...curBucket, __masteryDraft: masteryRecord } };
             });
         }
         __d.setGradingSession(prev => isSameSession(prev) ? {
@@ -12929,6 +13136,7 @@ const submitGradingSession = async () => {
             __d.addToast(__d.t('toasts.feedback_revisions'), "info");
         }
     } catch (e) {
+        if (!stillCurrent()) return;
         __d.warnLog("Unhandled error:", e);
         __d.addToast((e && e.message) || _scaffoldTr('scaffolds.grading_failed', 'Grading failed.'), "error");
         __d.setGradingSession(prev => isSameSession(prev) ? { ...prev, status: resumeStatus } : prev);
@@ -12972,7 +13180,7 @@ const _alloUpdateBrainstormActivity = (index, updater) => {
       const nextActivity = typeof updater === 'function' ? updater(activity, previous) : activity;
       if (!nextActivity || nextActivity === activity) return previous;
       const updatedContent = { ...previous, data: previous.data.map((item, itemIndex) => itemIndex === index ? nextActivity : item) };
-      __d.setHistory(prev => prev.map(item => item.id === previous.id ? updatedContent : item));
+      _writeHistoryCopy(previous, updatedContent);
       return updatedContent;
     });
   };
@@ -13006,11 +13214,17 @@ const _alloCheckpointSupports = () => {
       return Array.from(seen).filter(k => allowed.indexOf(k) >= 0).sort();
   };
 const handleResetScaffolds = () => {
-      if (!__d.generatedContent?.id) return;
+      const resource = __d.generatedContent;
+      const id = __d.getArtifactResponseId?.(resource) ?? resource?.id;
+      if (id == null) return;
+      const stillHere = _sameWorkspace();
       __d.setConfirmDialog({ message: __d.t('scaffolds.reset_confirm') || 'Reset all answers?', onConfirm: () => {
+          if (!stillHere() || !_scaffoldStillPresent(resource)) return;
+          __d.setGradingSession(prev => _scaffoldSessionMatches(prev, resource)
+              ? { isOpen: false, status: 'writing', draftText: '', previousDraft: '', feedback: null, draftCount: 1 } : prev);
           __d.setStudentResponses(prev => {
               const newState = { ...prev };
-              delete newState[__d.generatedContent.id];
+              delete newState[id];
               return newState;
           });
           __d.addToast(__d.t('scaffolds.answers_cleared'), "info");
@@ -13639,11 +13853,11 @@ const loadProjectFromText = async (rawText, name, loadOptions) => {
       return { success: false, error: errMsg };
     }
   };
-const loadProjectFromJson = async (parsed) => {
+const loadProjectFromJson = async (parsed, successMessage) => {
     try {
       const jsonString = JSON.stringify(parsed);
       const fileName = (parsed && parsed.title ? parsed.title : 'community-lesson') + '.json';
-      return await loadProjectFromText(jsonString, fileName);
+      return await loadProjectFromText(jsonString, fileName, typeof successMessage === 'string' ? { successMessage } : undefined);
     } catch (err) {
       __d.addToast && __d.addToast(__d.t('toasts.failed_load_lesson') + (err && err.message), 'error');
       return { success: false };
@@ -13736,7 +13950,7 @@ const handleRemoveFrayerImage = () => {
     const { frayerExampleImage, ...rest } = data;
     const updatedContent = { ...__d.generatedContent, data: rest };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
     __d.addToast(__d.t('toasts.frayer_image_removed'), 'info');
   };
 const handleReflectionChange = (rIndex, value, isEn = false) => {
@@ -13754,7 +13968,7 @@ const handleReflectionChange = (rIndex, value, isEn = false) => {
     newData.reflections = newReflections;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleCopyBlueprintDiagnostics = async () => {
     const diagnostic = __d.buildSanitizedBlueprintDiagnostic();
@@ -13817,7 +14031,7 @@ const handleLockTimelineMode = (nextMode) => {
         if (nextMode === 'auto') {
             const updated = { ...__d.generatedContent, data: { ...data, autoDetected: true } };
             __d.setGeneratedContent(updated);
-            __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updated : item));
+            _writeHistoryCopy(__d.generatedContent, updated);
             __d.setTimelineMode('auto');
             __d.addToast(__d.t('timeline.mode_auto_unlocked') || 'Sequence type set to Auto-detect.', 'info');
             return;
@@ -13831,7 +14045,7 @@ const handleLockTimelineMode = (nextMode) => {
         }
         const updated = { ...__d.generatedContent, data: nextData };
         __d.setGeneratedContent(updated);
-        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updated : item));
+        _writeHistoryCopy(__d.generatedContent, updated);
         __d.setTimelineMode(nextMode);
         const lbl = nextDef?.label || nextMode;
         __d.addToast(__d.t('timeline.mode_updated', { mode: lbl }) || `Sequence type: ${lbl}`, 'success');
@@ -13841,7 +14055,7 @@ const handleLockTimelineMode = (nextMode) => {
     const unlocking = data.autoDetected === false;
     const updated = { ...__d.generatedContent, data: { ...data, autoDetected: unlocking } };
     __d.setGeneratedContent(updated);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updated : item));
+    _writeHistoryCopy(__d.generatedContent, updated);
     __d.setTimelineMode(unlocking ? 'auto' : data.mode);
     const lbl = __d.TIMELINE_MODE_DEFINITIONS[data.mode]?.label || data.mode;
     __d.addToast(unlocking ? (__d.t('timeline.mode_auto_unlocked') || 'Sequence type unlocked (Auto-detect).') : (__d.t('timeline.mode_locked', { mode: lbl }) || `Mode set: ${lbl}`), unlocking ? 'info' : 'success');
@@ -13856,7 +14070,7 @@ const handleDeleteTimelineStep = (index) => {
     const newData = _timelineManualReconcile(isArrayShape ? newItems : { ...data, items: newItems }, {});
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleConceptSpacePersist = (arrangement, key = 'conceptSpace', resourceId) => {
       const active = __d.generatedContent;
@@ -13865,9 +14079,10 @@ const handleConceptSpacePersist = (arrangement, key = 'conceptSpace', resourceId
       const storeKey = (key === 'conceptSpaceLive' || key === 'memoryPalace' || key === 'conceptArt' || key === 'constellation') ? key : 'conceptSpace';
       // Learner work (including a teacher previewing as a student) never edits the teacher's resource.
       if (!__d.isTeacherMode) {
+        const responseId = active && String(active.id) === id ? (__d.getArtifactResponseId?.(active) ?? id) : id;
         __d.setStudentResponses(prev => {
-          const own = (prev && prev[id]) || {};
-          return { ...prev, [id]: { ...own, organizerWork: { ...(own.organizerWork || {}), [storeKey]: arrangement || null } } };
+          const own = (prev && prev[responseId]) || {};
+          return { ...prev, [responseId]: { ...own, organizerWork: { ...(own.organizerWork || {}), [storeKey]: arrangement || null } } };
         });
         return;
       }
@@ -13876,7 +14091,7 @@ const handleConceptSpacePersist = (arrangement, key = 'conceptSpace', resourceId
         const newData = { ...item.data };
         if (arrangement) newData[storeKey] = arrangement; else delete newData[storeKey];
         return { ...item, data: newData };
-      });
+      }, { instanceId: active && String(active.id) === id ? active._artifactInstanceId || '' : '' });
   };
 const launchInteractiveFlashcards = (mode = 'standard') => {
       __d.setFlashcardMode(mode);
@@ -13953,7 +14168,7 @@ const handleGlossaryChange = (index, field, value, lang = null) => {
     newData[index] = updatedItem;
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleGlossarySelectionChange = (index) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'glossary') return;
@@ -13966,7 +14181,7 @@ const handleGlossarySelectionChange = (index) => {
       : { ...newData[index], isSelected: next };
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 const handleGlossarySelectAll = (e) => {
     if (!__d.generatedContent || __d.generatedContent.type !== 'glossary') return;
@@ -13978,7 +14193,7 @@ const handleGlossarySelectAll = (e) => {
     ));
     const updatedContent = { ...__d.generatedContent, data: newData };
     __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+    _writeHistoryCopy(__d.generatedContent, updatedContent);
   };
 // Deletion receipts restore only the removed entry or media fields. Replaying a
 // resource snapshot here would silently discard edits made after the deletion.
@@ -14148,10 +14363,23 @@ const handleContentMouseUp = () => {
       try { sel.removeAllRanges(); } catch (_) {}
       __d.playSound('click');
   };
+// Both requests can finish after an edit, a switch between identical copies,
+// or a new project that reuses the previous resource IDs.
+const _readingRequestGuard = () => {
+    const source = __d.generatedContent;
+    const workspace = __d.workspaceReplacementGenerationRef?.current;
+    const edits = __d.textUndoRef?.current;
+    return () => {
+      const live = _revisionLive();
+      return workspace === __d.workspaceReplacementGenerationRef?.current
+        && edits === __d.textUndoRef?.current && source === (live ? live.generatedContent : __d.generatedContent);
+    };
+};
 const handleCheckAlignment = async () => {
     const api = __d.getSimplifiedRigorApi();
     if (!api) return;
     return api.checkAlignment({
+      isCurrent: _readingRequestGuard(),
       generatedContent: __d.generatedContent, gradeLevel: __d.gradeLevel, leveledTextLanguage: __d.leveledTextLanguage, outputLanguagePreference: __d.outputLanguagePreference, nativeLanguageDefaultsVersion: __d.nativeLanguageDefaultsVersion || 0, appLanguage: __d.appLanguage || __d.currentUiLanguage, activeResolvedStandardsContext: __d.activeResolvedStandardsContext,
       standardsInput: __d.standardsInput, targetStandards: __d.targetStandards, alloBotRef: __d.alloBotRef, t: __d.t, addToast: __d.addToast, setIsCheckingAlignment: __d.setIsCheckingAlignment,
       callGemini: __d.callGemini, cleanJson: __d.cleanJson, setGeneratedContent: __d.setGeneratedContent, setHistory: __d.setHistory, speak: __d.speak, warnLog: __d.warnLog, setError: __d.setError
@@ -14161,6 +14389,7 @@ const handleRegenerateWithRigor = async () => {
     const api = __d.getSimplifiedRigorApi();
     if (!api) return;
     return api.regenerateWithRigor({
+      isCurrent: _readingRequestGuard(),
       generatedContent: __d.generatedContent, setIsProcessing: __d.setIsProcessing, splitReferencesFromBody: __d.splitReferencesFromBody, extractSourceTextForProcessing: __d.extractSourceTextForProcessing,
       activeResolvedStandardsContext: __d.activeResolvedStandardsContext, standardsInput: __d.standardsInput, targetStandards: __d.targetStandards, gradeLevel: __d.gradeLevel,
       leveledTextLanguage: __d.leveledTextLanguage, outputLanguagePreference: __d.outputLanguagePreference, nativeLanguageDefaultsVersion: __d.nativeLanguageDefaultsVersion || 0, appLanguage: __d.appLanguage || __d.currentUiLanguage, translationTargetChoices: __d.translationTargetChoices, currentUiLanguage: __d.currentUiLanguage, selectedLanguages: __d.selectedLanguages,
@@ -14169,40 +14398,62 @@ const handleRegenerateWithRigor = async () => {
       addToast: __d.addToast, t: __d.t, warnLog: __d.warnLog, setError: __d.setError
     });
   };
+const _textEntryMatches = (entry, item) => item && item.id === entry.id && item.type === entry.domain
+    && (!entry.instanceId || item._artifactInstanceId === entry.instanceId);
 const _readTextDomain = (entry) => {
     const live = __d._textUndoLiveRef.current;
     if (entry.domain === 'input') return { ok: true, value: live.inputText || '' };
-    const item = (live.history || []).find(it => it && it.id === entry.id && it.type === entry.domain);
-    if (!item) return { ok: false };
+    const matches = (live.history || []).filter(item => _textEntryMatches(entry, item));
+    if (matches.length !== 1) return { ok: false };
+    const item = matches[0];
     if (entry.domain === 'analysis') return { ok: true, value: (item.data && item.data.originalText) || '' };
     return { ok: true, value: typeof item.data === 'string' ? item.data : '' };
   };
-const handleScaffoldChange = (index, field, value, isEn = false) => {
-    if (!__d.generatedContent || __d.generatedContent.type !== 'sentence-frames') return;
-    const newData = { ...__d.generatedContent?.data };
-    if (newData.mode === 'list') {
-        const newItems = [...newData.items];
-        const updatedItem = { ...newItems[index] };
-        if (isEn) {
-            updatedItem.text_en = value;
-        } else {
-            updatedItem.text = value;
-        }
-        newItems[index] = updatedItem;
-        newData.items = newItems;
-    }
-    const updatedContent = { ...__d.generatedContent, data: newData };
-    __d.setGeneratedContent(updatedContent);
-    __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+const updateScaffoldData = change => {
+    const resource = __d.generatedContent;
+    if (resource?.type !== 'sentence-frames') return;
+    return __d.onUpdateResource(resource.id, previous => {
+        if (previous.type !== 'sentence-frames') return previous;
+        const data = change(previous.data || {});
+        return data === previous.data ? previous : { ...previous, data };
+    }, { instanceId: resource._artifactInstanceId || '' });
   };
-const handleScaffoldTextChange = (field, value) => {
-     if (!__d.generatedContent || __d.generatedContent.type !== 'sentence-frames') return;
-     const newData = { ...__d.generatedContent?.data };
-     newData[field] = value;
-     const updatedContent = { ...__d.generatedContent, data: newData };
-     __d.setGeneratedContent(updatedContent);
-     __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
-  }
+const handleScaffoldChange = (index, field, value, isEn = false) => {
+    updateScaffoldData(data => {
+        if (data.mode !== 'list' || !Array.isArray(data.items) || !data.items[index]) return data;
+        const items = data.items.slice();
+        items[index] = { ...items[index], [isEn || field === 'text_en' ? 'text_en' : 'text']: value };
+        return { ...data, items };
+    });
+  };
+const handleScaffoldTextChange = (field, value, options) => {
+    const removed = field === 'items' ? options?.removedIndex : undefined;
+    const applied = updateScaffoldData(data => {
+        if (removed != null) {
+            if (data.mode !== 'list' || !Array.isArray(data.items) || !Array.isArray(value)
+                || data.items.length !== value.length + 1 || !Number.isInteger(removed) || removed < 0 || removed >= data.items.length) return data;
+            return { ...data, items: data.items.filter((_, i) => i !== removed) };
+        }
+        const next = { ...data, [field]: value };
+        if (field === 'mode' && value === 'paragraph' && typeof next.text !== 'string') next.text = '';
+        if (field === 'mode' && value === 'list' && !Array.isArray(next.items)) next.items = [];
+        return next;
+    });
+    if (!applied || removed == null || typeof __d.setStudentResponses !== 'function') return;
+    // List answers use prompt positions. Shift only those keys, leaving blank
+    // rows blank and preserving paragraph answers and saved draft metadata.
+    const id = __d.getArtifactResponseId?.(__d.generatedContent) ?? __d.generatedContent.id;
+    __d.setStudentResponses(previous => {
+        const answers = previous?.[id];
+        if (!answers || typeof answers !== 'object') return previous;
+        const next = { ...answers };
+        for (let i = removed; i <= value.length; i++) {
+            if (i < value.length && Object.prototype.hasOwnProperty.call(answers, i + 1)) next[i] = answers[i + 1];
+            else delete next[i];
+        }
+        return { ...previous, [id]: next };
+    });
+  };
 const setWordSoundsTtsSpeed = value => {
     const resource = __d.latestWordSoundsResourceRef.current;
     // Decline a control callback from the player that a newer delivery replaced.
@@ -14524,6 +14775,7 @@ const handleLoadProject = (e, loadOptions) => {
     // Each import owns its captured response map until its lifecycle succeeds.
     // Project files must restore work independently of this browser's autosave.
     let importedResponses = null;
+    let importedChecklists = null;
     const captureImportedResponses = (rawData) => {
       const responses = rawData && Object.prototype.hasOwnProperty.call(rawData, 'responses') ? rawData.responses : {};
       const isRecord = value => !!value && typeof value === 'object' && !Array.isArray(value)
@@ -14547,6 +14799,7 @@ const handleLoadProject = (e, loadOptions) => {
     try { return _m.handleLoadProject(e, {
         preserveMode: !!(loadOptions && loadOptions.preserveMode),
         fromHandoff: !!(loadOptions && loadOptions.fromHandoff),
+        successMessage: loadOptions?.successMessage,
         restoreBuilderDraft: __d._restoreBuilderDraftFromProject,
         setStudentProgressLog: __d.setStudentProgressLog,
         setGuidedStep: __d.setGuidedStep,
@@ -14585,6 +14838,11 @@ const handleLoadProject = (e, loadOptions) => {
         setEnableFactionResources: __d.setEnableFactionResources,
         setFactionResourceMode: __d.setFactionResourceMode,
         setStudentNickname: __d.setStudentNickname,
+        initialAdventure: __d.ADVENTURE_INITIAL,
+        importedStudentProjectRef: __d.importedStudentProjectRef,
+        startLearnerWorkspace: __d.startLearnerWorkspace,
+        studentFileView: __d.isTeacherMode === false &&
+            (__d.isStudentLinkMode === true || __d.importedStudentProjectRef?.current === true),
         setAdventureState: __d.setAdventureState,
         setHasSavedAdventure: __d.setHasSavedAdventure,
         setGameCompletions: __d.setGameCompletions,
@@ -14605,6 +14863,15 @@ const handleLoadProject = (e, loadOptions) => {
         setSelectedLanguages: __d.setSelectedLanguages,
         setExportConfig: __d.setExportConfig,
         setPersistedLessonDNA: __d.setPersistedLessonDNA,
+        restoreProjectSource: lessonDNA => {
+            // Replacing the open source does not erase saved teacher preferences.
+            __d.setPersistedLessonDNAState(lessonDNA);
+            __d.setSourceRecord(null);
+            __d.setSourceReplacement(null);
+            __d.setSourceCheckText(null);
+            __d.setSourceViewOpen(false);
+            __d.setSourceProjectRevision?.(revision => revision + 1);
+        },
         setFluencyAssessments: __d.setFluencyAssessments,
         setFlashcardEngagement: __d.setFlashcardEngagement,
         setTimeOnTask: __d.setTimeOnTask,
@@ -14618,7 +14885,39 @@ const handleLoadProject = (e, loadOptions) => {
         setSessionCounter: __d.setSessionCounter,
         setExternalCBMScores: __d.setExternalCBMScores,
         setResearchMode: __d.setResearchMode,
-        setHistory: __d.setHistory,
+        setHistory: rows => {
+            // Only hydrated rows know which copy owns the old id. Resolve that
+            // before the post-import math reset restores this file's work.
+            const migrate = window.AlloArtifactIdentity?.mathWorkForHistory;
+            // A public id with no owner in this file could otherwise be claimed
+            // by an unrelated worksheet imported later.
+            const included = __d.importedStudentProjectRef?.current
+                ? new Set(rows.filter(row => row != null).map(row => String(__d.getArtifactResponseId?.(row) ?? row.id))) : null;
+            const forProject = map => {
+                const migrated = migrate?.(rows, map, __d.getMathResourceStateKey) ?? map;
+                if (!included || !migrated) return migrated;
+                return Object.fromEntries(Object.entries(migrated).filter(([key]) => included.has(key)));
+            };
+            importedResponses = forProject(importedResponses);
+            __d.hydratedAnnoIdsRef?.current.clear();
+            if (__d.stickersMapRef?.current) {
+                const byResource = forProject(__d.stickersMapRef.current);
+                // Some files only stored annotations on the response. An explicit
+                // overlay list (including an empty one) always wins.
+                for (const row of rows) {
+                    const id = __d.getArtifactResponseId?.(row) ?? row?.id;
+                    if (id == null || Object.prototype.hasOwnProperty.call(byResource, id)) continue;
+                    const notes = importedResponses?.[id]?.annotations;
+                    if (Array.isArray(notes)) byResource[id] = notes.filter(a => a?.author === 'student').slice(0, 60);
+                }
+                __d.stickersMapRef.current = byResource;
+            }
+            __d.restoreProjectDirections?.(rows, importedChecklists);
+            // A previous project's unit filter can hide the entire incoming
+            // history. Reset it only when the replacement has been accepted.
+            __d.setActiveUnitId?.('all');
+            __d.setHistory(rows);
+        },
         setSourceTopic: __d.setSourceTopic,
         setGeneratedContent: __d.setGeneratedContent,
         setActiveView: __d.setActiveView,
@@ -14630,7 +14929,8 @@ const handleLoadProject = (e, loadOptions) => {
         addToast: __d.addToast,
         warnLog: __d.warnLog,
         hydrateHistory: __d.hydrateHistory,
-        normalizeArtifactInstanceIds: __d.normalizeArtifactInstanceIds,
+        normalizeArtifactInstanceIds: __d.normalizeImportedHistory || __d.normalizeArtifactInstanceIds,
+        getArtifactResponseId: __d.getArtifactResponseId,
         setStickers: __d.setStickers,
         stickersMapRef: __d.stickersMapRef,
         prevResourceIdRef: __d.prevResourceIdRef,
@@ -14648,6 +14948,7 @@ const handleLoadProject = (e, loadOptions) => {
             }
             // Reject malformed work before replacing any current workspace state.
             importedResponses = captureImportedResponses(rawData);
+            importedChecklists = rawData.mode === 'student' ? rawData.directionChecklists || {} : null;
             __d.setPendingQrAssignmentResource(null);
             __d.invalidateLocalDataHydration();
             __d.canvasRecoveryImportPreviousIdRef.current = __d.canvasRecoveryCurrentIdRef.current;
@@ -14666,6 +14967,11 @@ const handleLoadProject = (e, loadOptions) => {
         onProjectLoadComplete: ({ success }) => {
             if (success) {
                 __d.resetAllMathRuntimeState();
+                // A draft can finish after the workspace generation changed.
+                // Rebase undo on the text actually committed by this import.
+                if (__d.textUndoRef?.current) __d.textUndoRef.current.resetForProject = true;
+                // Imported resources were not generated from the prior source.
+                if (__d.sourceStampSeenRef) __d.sourceStampSeenRef.current = null;
                 if (importedResponses !== null) {
                     // The math reset also clears shared learner work, so restore
                     // only after it. A new lesson replaces rather than merges.
@@ -14830,7 +15136,8 @@ const handleSubmitOrganizerReflection = async (reflection) => {
       revision: Math.max(1, Math.min(10000, Number(reflection.revision) || 1)), submittedAt: Date.now(),
       fields: (Array.isArray(reflection.fields) ? reflection.fields : []).slice(0, 6).map(field => ({ id: String(field.id || '').slice(0, 40), label: String(field.label || '').slice(0, 120), text: String(field.text || '').slice(0, 2000) })) };
     if (!safe.fields.some(field => field.text.trim())) return { ok: false, message: 'Add your own response before submitting.' };
-    __d.setStudentResponses(previous => ({ ...previous, [resource.id]: { ...previous[resource.id], organizerReflection: safe } }));
+    const responseId = __d.getArtifactResponseId?.(resource) ?? resource.id;
+    __d.setStudentResponses(previous => ({ ...previous, [responseId]: { ...previous[responseId], organizerReflection: safe } }));
     if (!__d.activeSessionCode) return { ok: true, message: 'Reflection saved in your work on this device. It has not been sent to a teacher.' };
     const submission = { kind: 'alloflow-student-submission', schemaVersion: 2, studentName: __d.studentNickname || 'Learner', nickname: __d.studentNickname || 'Learner',
       submissionDate: new Date().toISOString(), timestamp: new Date().toISOString(), docTitle: String(resource.title || resource.data?.main || 'Organizer reflection'),
@@ -14932,7 +15239,7 @@ const handleSimplifiedTextChange = (value) => {
     if (__d.supportDraftSessionRef.current?.blocked()) return __d.requestReadingSupportTransition(() => handleSimplifiedTextChange(value));
     if (!__d.generatedContent || __d.generatedContent.type !== 'simplified') return;
     if (__d.generatedContent.instructionalText?.form === 'same-text-supported') { __d.addToast((tr => tr('host.toast.the_original_stays_unchanged_create_an_adapt', 'The original stays unchanged. Create an adapted companion to change its wording.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'info'); return; }
-    __d._recordTextChange('simplified', __d.generatedContent.id, typeof __d.generatedContent.data === 'string' ? __d.generatedContent.data : '', value);
+    __d._recordTextChange('simplified', __d.generatedContent.id, typeof __d.generatedContent.data === 'string' ? __d.generatedContent.data : '', value, __d.generatedContent._artifactInstanceId);
     const changedId = __d.generatedContent.id, changedInstance = __d.getArtifactInstanceId(__d.generatedContent);
     const changeLiveText = item => item && item.id === changedId && (!changedInstance || __d._alloArtifactMatchesInstanceId(item, changedInstance)) ? __d._applySimplifiedTextMutation(item, value) : item;
     __d.setGeneratedContent(current => changeLiveText(current));

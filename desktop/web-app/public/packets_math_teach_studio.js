@@ -6,6 +6,7 @@
 (function (root) {
   'use strict';
   var CORE = (root && root.AlloPacketTeachCore) || (typeof require === 'function' ? require('./packets_teach_studio_core.js') : null);
+  var mathDI = (root && root.AlloPacketMathInstruction) || (typeof require === 'function' ? require('./packets_math_instruction.js') : null);
 
   var FIRMUP_KIND = 'alloflow-math-firmup/1';
   var STORE_KEY = 'alloflow-math-teach-firmup/1';
@@ -63,7 +64,11 @@
         var rem = small - need;
         return 'Make-10 bridge: take ' + need + ' from ' + small + ' to make 10 with ' + hi + ', then add ' + rem + ' to get ' + ans + '.';
       }
-      return 'Add the tens and ones cleanly: ' + expr + ' = ' + ans + '.';
+      if (ans < 10) return 'Count on: hold ' + Math.max(a, b) + ' in mind and count ' + Math.min(a, b) + ' more to reach ' + ans + '.';
+      var ones = a % 10 + b % 10;
+      var tens = a - a % 10 + b - b % 10;
+      return 'Add the ones: ' + a % 10 + ' + ' + b % 10 + ' = ' + ones + '. ' +
+        (ones >= 10 ? 'Trade 10 ones for a ten. ' : '') + 'Combine the parts: ' + tens + ' + ' + ones + ' = ' + ans + '.';
     }
     if (f.op === 'sub') {
       if (b === 0) return 'Taking away 0 leaves ' + a + ' unchanged.';
@@ -97,7 +102,12 @@
         var o4 = a === 4 ? b : a;
         return 'Double, then double again: ' + o4 + ' \u2192 ' + (o4 * 2) + ' \u2192 ' + ans + '.';
       }
-      return 'Break into known groups (like 5s or 2s) and add them up: ' + expr + ' = ' + ans + '.';
+      var parts = splitRows(f);
+      if (parts) return 'Split at 5: 5 × ' + b + ' = ' + parts.top + '. ' + parts.count + ' × ' + b + ' = ' + parts.bottom + '. Add ' + parts.top + ' + ' + parts.bottom + ' = ' + ans + '.';
+      var part = a >= 10 ? Math.floor(a / 10) * 10 : 2;
+      if (a === part) part = 10;
+      return 'Break ' + a + ' rows into two sets: ' + part + ' × ' + b + ' = ' + (part * b) + ' and ' +
+        (a - part) + ' × ' + b + ' = ' + ((a - part) * b) + '. Together they make ' + ans + '.';
     }
     if (f.op === 'div') {
       if (a === 0) return 'Zero shared into ' + b + ' equal groups gives 0 in each group.';
@@ -108,6 +118,30 @@
     return expr + ' = ' + ans + '.';
   }
 
+  function splitRows(f) {
+    if (f.op !== 'mul' || f.a < 6 || f.a > 12 || f.b < 3 || f.b > 12 || f.a === f.b ||
+        f.a === 9 || f.a === 10 || [4, 5, 9, 10].indexOf(f.b) >= 0) return null;
+    return { count: f.a - 5, top: 5 * f.b, bottom: (f.a - 5) * f.b };
+  }
+
+  // Prompts used before Reveal must never reuse the worked example.
+  function strategyHint(f) {
+    var a = f.a, b = f.b;
+    if (f.op === 'mul') {
+      if (a === 0 || b === 0) return 'Draw the groups. Are there any objects to count?';
+      if (a === 9 || b === 9) return 'Think of ten equal groups. Take away one group.';
+      if (a === 1 || b === 1) return 'Picture one group. How many objects are in that group?';
+      if (splitRows(f)) return 'Find five rows of ' + b + ' first. How many more rows are left? Add the two parts.';
+      if (a === b) return 'Picture a square array. How many objects in all?';
+      return 'Draw equal rows. Count the objects in each row, then combine the rows.';
+    }
+    if (f.op === 'div') return 'Use the inverse fact. What number of groups of ' + b + ' would give ' + a + '?';
+    if (f.op === 'sub') return 'What could you add to ' + b + ' to get back to ' + a + '?';
+    if (a === b) return 'Double one addend. Can you picture two matching groups?';
+    if (a % 10 + b % 10 >= 10) return 'Can you make a ten with some of the ones? Then add what is left.';
+    return 'Start with the greater addend. Count on by the smaller addend.';
+  }
+
   function misconceptionFixHint(fact) {
     if (!fact || !OP_SYMBOL[fact.op]) return '';
     var a = Number(fact.a) || 0, b = Number(fact.b) || 0, op = fact.op;
@@ -115,7 +149,10 @@
     if (op === 'mul' && (a === 1 || b === 1)) return 'Watch for adding instead of multiplying: 1 group of a number keeps that same number.';
     if (op === 'add' && (a === 0 || b === 0)) return 'Watch for 0-rule swap: adding 0 leaves the number unchanged.';
     if (op === 'sub' && (b === 0 || a === b)) return 'Watch for 0-rule swap: taking away 0 leaves the same number; taking away all leaves 0.';
-    if (op === 'mul' && (a === 9 || b === 9)) return 'Watch for tens/ones slip: tens digit is 1 less than the other factor, and both digits sum to 9.';
+    if (op === 'mul' && (a === 9 || b === 9)) {
+      var other = a === 9 ? b : a;
+      return 'Check nine equal groups. Ten groups make ' + (other * 10) + '. Remove one group of ' + other + ' to get ' + (other * 9) + '.';
+    }
     if (op === 'mul' && (a > 5 || b > 5)) return 'Watch for skip-count slip: anchor on the \u00d75 landmark first, then add the remaining equal groups.';
     if (op === 'mul') return 'Watch for adding instead of multiplying: picture equal rows of dots and double or skip-count.';
     if (op === 'div') return 'Watch for guessing: flip to multiplication — ask "What times ' + b + ' equals ' + a + '?"';
@@ -917,7 +954,7 @@
 
   function buildMathFormLines(facts) {
     var list = Array.isArray(facts) ? facts.filter(function (f) { return f && OP_SYMBOL[f.op]; }) : [];
-    return list.map(function (f) {
+    var lines = list.map(function (f) {
       var ans = factAnswer(f);
       var cands = [];
       if (f.op === 'add') {
@@ -940,7 +977,8 @@
         step += 1;
       }
       return 'What is ' + factExpr(f) + '? | *' + ans + ' | ' + distractors.join(' | ');
-    }).join('\n');
+    });
+    return mathDI ? mathDI.balanceAnswers(lines) : lines.join('\n');
   }
 
   function buildDriveFormHandoffHref(title, linesText) { return CORE.buildDriveFormHandoffHref(title, linesText, "Math Facts Quick Check"); }
@@ -1106,7 +1144,7 @@
       var sRows = learners.map(function (code) {
         var rows = Array.isArray(summary.outcomesByLearner[code]) ? summary.outcomesByLearner[code] : [];
         var sFt = rows.filter(function (r) { return r.firstTryGotIt === true; }).length;
-        var sRc = rows.filter(function (r) { return r.firstTryGotIt === false && r.finalGotIt === true; }).length;
+        var sRc = rows.filter(function (r) { return r.firstTryGotIt === false && r.rechecked && r.finalGotIt === true && !r.lastPrompted; }).length;
         var sFu = rows.filter(function (r) { return r.firstTryGotIt === false; }).map(function (r) { return r.expr; });
         return '<tr><td><strong>' + escHtml(code) + '</strong></td><td>' + sFt + ' / ' + rows.length + '</td><td>' + sRc + '</td><td>' + escHtml(sFu.length ? sFu.join(', ') : 'None (ready for check)') + '</td></tr>';
       }).join('\n');
@@ -1124,7 +1162,7 @@
       ? ('<p class="di-paper-log" data-mt-summary-insight="1"><strong>' + escHtml(diag.summaryText) + '</strong></p>')
       : '';
     var factRows = summary.outcomes.map(function (item, idx) {
-      var status = item.firstTryGotIt ? 'Got it on first try' : (item.finalGotIt ? 'Fixed on delayed return (firm-up next day)' : 'Needs firm-up');
+      var status = item.lastPrompted && item.finalGotIt ? 'Correct with help' : item.firstTryGotIt ? (item.isTransfer ? 'Transferred' : item.laterReview ? 'Retained' : 'Got it on first try') : (item.finalGotIt ? 'Corrected on return' : 'Needs firm-up');
       return '<tr><td>' + (idx + 1) + '</td><td class="eq">' + escHtml(item.expr + ' = ' + item.answer) + '</td><td>' + escHtml(strategyCue(item.fact)) + '</td><td>' + escHtml(status) + '</td></tr>';
     }).join('\n');
 
@@ -1145,7 +1183,7 @@
       '<p class="meta">Date: ' + escHtml(dateStr) + ' &middot; Code names: ' + escHtml(learners.join(', ')) + ' &middot; ' + total + (total === 1 ? ' fact' : ' facts') + ' &middot; Zero AI, offline</p>',
       '<div class="stats">',
       '<div class="stat"><strong>' + ftN + ' / ' + total + '</strong><span>Got it on first try</span></div>',
-      '<div class="stat"><strong>' + rcN + '</strong><span>Fixed on delayed return</span></div>',
+      '<div class="stat"><strong>' + rcN + '</strong><span>Corrected on return</span></div>',
       '<div class="stat"><strong>' + fuList.length + '</strong><span>Queued for firm-up</span></div>',
       '</div>',
       gradHtml,
@@ -1180,7 +1218,7 @@
     var lines = [
       title + ' (' + dateStr + ')',
       'Code names: ' + learners.join(', '),
-      'First try: ' + ftN + ' / ' + total + ' | Fixed on delayed return: ' + rcN + ' | Queued for firm-up: ' + fuList.length,
+      'First try: ' + ftN + ' / ' + total + ' | Corrected on return: ' + rcN + ' | Queued for firm-up: ' + fuList.length,
     ];
     if (gradList.length) lines.push('Graduated from firm-up today: ' + gradList.join(', '));
     if (fuList.length) lines.push('Firm-up queue: ' + fuList.map(function (item) { return item.expr + ' = ' + item.answer; }).join(', '));
@@ -1215,13 +1253,68 @@
     return out;
   }
 
+  function transferMethod(f) {
+    var a = f.a, b = f.b;
+    if (f.op === 'mul') {
+      var anchors = [0, 1, 2, 10, 5, 9, 4];
+      for (var i = 0; i < anchors.length; i++) {
+        if (a === anchors[i] || b === anchors[i]) return 'times-' + anchors[i];
+      }
+      if (splitRows(f)) return 'split-rows';
+    }
+    if (f.op === 'sub') {
+      if (a === b) return 'take-all';
+      if (a === 10) return 'partner';
+      if (a === b * 2) return 'half';
+      if (a > 20) return a % 10 < b % 10 ? 'trade' : 'no-trade';
+    }
+    if (f.op === 'add' && a + b === 10) return 'partner';
+    if (f.op === 'div') return a === 0 ? 'zero' : (a === b ? 'same' : 'groups');
+    return classifyFactStrategy(f).key;
+  }
+
+  function transferFact(facts, exclude) {
+    var used = Object.create(null);
+    facts.concat(exclude || []).forEach(function (f) {
+      used[factKey(f)] = true;
+      if (f.op === 'add' || f.op === 'mul') used[factKey({ op: f.op, a: f.b, b: f.a })] = true;
+    });
+    for (var i = 0; i < facts.length; i++) {
+      var f = facts[i];
+      var strategy = classifyFactStrategy(f);
+      if (!strategy) continue;
+      var offsets = [-2, 2, -1, 1, -3, 3, -4, 4, 5, -5];
+      for (var j = 0; j < offsets.length; j++) {
+        var offset = offsets[j];
+        var a = f.a, b = f.b, op = f.op;
+        if (op === 'div') a += offset * b;
+        else if (op === 'sub' && a === b) { a += offset; b += offset; }
+        else if (op === 'sub' && a === 10) b += offset;
+        else if (op === 'sub' && a === 2 * b) { a += 2 * offset; b += offset; }
+        else if (op === 'sub') a += offset;
+        else if (op === 'add' && a + b === 10 && a !== b) { a += offset; b -= offset; }
+        else if (a === b || (op === 'add' && Math.abs(a - b) === 1)) { a += offset; b += offset; }
+        else if (op === 'mul' && [0, 1, 2, 4, 5, 9, 10].indexOf(b) >= 0 && a > 1) a += offset;
+        else if (b <= 1 && a > 1) a += offset;
+        else b += offset;
+        var test = { a: a, b: b, op: op };
+        if (a < 0 || b < 0 || a > 999 || b > 999 || (op === 'sub' && a < b) ||
+            (op === 'mul' && (a * b > 9999 || Math.max(a, b) > Math.max(12, f.a, f.b))) ||
+            (op === 'div' && (!b || a / b > Math.max(12, f.a / f.b))) ||
+            (op === 'add' && (a + b > Math.max(20, f.a + f.b) || ((a % 10 + b % 10 >= 10) !== (f.a % 10 + f.b % 10 >= 10))))) continue;
+        if (!used[factKey(test)] && classifyFactStrategy(test).key === strategy.key && transferMethod(test) === transferMethod(f)) return test;
+      }
+    }
+    return null;
+  }
+
   function createTeachingSession(newFacts, opts) {
     var options = opts && typeof opts === 'object' ? opts : {};
     var firmUp = Array.isArray(options.firmUpFacts) ? options.firmUpFacts : [];
     var learners = parseLearnerCodes(Array.isArray(options.learners) ? options.learners.join(', ') : (options.learners || ''));
     var seen = Object.create(null);
     var queue = [];
-    function pushItem(f, isFirmUp) {
+    function pushItem(f, isFirmUp, isTransfer) {
       if (!f || !OP_SYMBOL[f.op] || queue.length >= MAX_TEACH_FACTS + 10) return;
       var k = factKey(f);
       if (seen[k]) return;
@@ -1233,16 +1326,27 @@
         answer: factAnswer(f),
         cue: strategyCue(f),
         isFirmUp: !!isFirmUp,
+        laterReview: !!(isFirmUp && mathDI && mathDI.laterReview(options.firmUpStore, k, options.day)),
+        isTransfer: !!isTransfer,
         isRecheck: false,
         recheckNum: 0
       });
     }
     firmUp.forEach(function (f) { pushItem(f, true); });
     (Array.isArray(newFacts) ? newFacts : []).forEach(function (f) { pushItem(f, false); });
+    if (options.transfer && !options.askOnly) {
+      var fresh = transferFact(queue.filter(function (q) { return !q.isFirmUp; }).map(function (q) { return q.fact; }), firmUp);
+      if (fresh) pushItem(fresh, false, true);
+    }
 
     var idx = 0;
     var askOnly = !!options.askOnly;
-    var phase = askOnly ? 'ask' : 'show'; // 'show' -> 'together' -> 'ask' -> ('fix' on not yet)
+    function openingPhase() {
+      var it = current();
+      return askOnly || (it && (it.isFirmUp || it.isRecheck || it.isTransfer)) ? 'ask' : 'show';
+    }
+    var phase = openingPhase();
+    var assisted = false;
     var revealed = false;
     var startedAt = Date.now();
     var itemStartedAt = startedAt;
@@ -1272,6 +1376,7 @@
         revealed: revealed,
         queue: queue.slice(),
         logLen: log.length,
+        assisted: assisted,
         recheckCount: Object.assign(Object.create(null), recheckCount),
         perFact: cloneRecordMap(perFact),
         perLearner: snapLearners,
@@ -1291,6 +1396,7 @@
       revealed = snap.revealed;
       queue = snap.queue;
       log.length = snap.logLen;
+      assisted = snap.assisted;
       recheckCount = snap.recheckCount;
       perFact = snap.perFact;
       perLearner = snap.perLearner;
@@ -1309,6 +1415,9 @@
           expr: item.expr,
           answer: item.answer,
           isFirmUp: item.isFirmUp,
+          laterReview: item.laterReview,
+          isTransfer: item.isTransfer,
+          modeled: !askOnly && !item.isFirmUp && !item.isTransfer,
           tries: 0,
           firstTryGotIt: null,
           finalGotIt: false,
@@ -1325,7 +1434,8 @@
       if (phase === 'together') { phase = 'ask'; revealed = false; itemStartedAt = Date.now(); return phase; }
       if (phase === 'fix') {
         idx++;
-        phase = (askOnly || (current() && current().isRecheck)) ? 'ask' : 'show';
+        phase = openingPhase();
+        assisted = false;
         revealed = false;
         itemStartedAt = Date.now();
         return phase;
@@ -1345,20 +1455,27 @@
       snapshotState();
       var elapsed = Math.max(0, (nowMs || Date.now()) - itemStartedAt);
       var allRight = true;
+      var anyPrompt = assisted;
       learners.forEach(function (code) {
         var right = !!(gotItMap && gotItMap[code]);
+        var helped = assisted || !!(gotItMap && gotItMap[code] === 'prompted');
+        if (helped) anyPrompt = true;
         if (!right) allRight = false;
         var lRec = ensureRecordIn(perLearner[code], item);
         lRec.tries++;
         lRec.timeMs += elapsed;
-        if (lRec.firstTryGotIt === null) lRec.firstTryGotIt = right;
+        if (lRec.firstTryGotIt === null) lRec.firstTryGotIt = right && !helped;
+        lRec.lastPrompted = helped;
+        lRec.prompted = !!lRec.prompted || helped;
         if (item.isRecheck) lRec.rechecked = true;
         lRec.finalGotIt = right;
       });
       var rec = ensureRecordIn(perFact, item);
       rec.tries++;
       rec.timeMs += elapsed;
-      if (rec.firstTryGotIt === null) rec.firstTryGotIt = allRight;
+      if (rec.firstTryGotIt === null) rec.firstTryGotIt = allRight && !anyPrompt;
+      rec.lastPrompted = anyPrompt;
+      rec.prompted = !!rec.prompted || anyPrompt;
       if (item.isRecheck) rec.rechecked = true;
       rec.finalGotIt = allRight;
       log.push({
@@ -1370,16 +1487,9 @@
         gotIt: allRight,
         timeMs: elapsed
       });
-      if (allRight) {
-        idx++;
-        phase = (askOnly || (current() && current().isRecheck)) ? 'ask' : 'show';
-        revealed = false;
-        itemStartedAt = Date.now();
-        return { action: 'next', done: idx >= queue.length };
-      }
       var prevChecks = recheckCount[item.key] || 0;
       var scheduled = false;
-      if (prevChecks < MAX_RECHECKS_PER_FACT) {
+      if ((!allRight || anyPrompt) && prevChecks < MAX_RECHECKS_PER_FACT) {
         recheckCount[item.key] = prevChecks + 1;
         var recheckItem = {
           key: item.key,
@@ -1388,12 +1498,21 @@
           answer: item.answer,
           cue: item.cue,
           isFirmUp: item.isFirmUp,
+          laterReview: item.laterReview,
+          isTransfer: item.isTransfer,
           isRecheck: true,
           recheckNum: recheckCount[item.key]
         };
         var insertAt = Math.min(queue.length, idx + 3);
         queue.splice(insertAt, 0, recheckItem);
         scheduled = true;
+      }
+      if (allRight) {
+        idx++;
+        phase = openingPhase();
+        assisted = revealed = false;
+        itemStartedAt = Date.now();
+        return { action: 'next', done: idx >= queue.length, scheduledReturn: scheduled };
       }
       phase = 'fix';
       revealed = true;
@@ -1402,19 +1521,19 @@
 
     function mark(gotIt, nowMs) {
       var map = Object.create(null);
-      learners.forEach(function (code) { map[code] = !!gotIt; });
+      learners.forEach(function (code) { map[code] = gotIt === 'prompted' ? gotIt : !!gotIt; });
       return markGroup(map, nowMs);
     }
 
     function summary() {
       var keys = Object.keys(perFact);
-      var outcomes = keys.map(function (k) { return perFact[k]; });
-      var outcomesByLearner = {};
+      var outcomes = keys.map(function (k) { return Object.assign({}, perFact[k]); });
+      var outcomesByLearner = Object.create(null);
       learners.forEach(function (code) {
-        outcomesByLearner[code] = Object.keys(perLearner[code]).map(function (k) { return perLearner[code][k]; });
+        outcomesByLearner[code] = Object.keys(perLearner[code]).map(function (k) { return Object.assign({}, perLearner[code][k]); });
       });
       var firstTryRight = outcomes.filter(function (o) { return o.firstTryGotIt === true; });
-      var recheckRight = outcomes.filter(function (o) { return o.firstTryGotIt === false && o.finalGotIt === true; });
+      var recheckRight = outcomes.filter(function (o) { return !o.firstTryGotIt && o.rechecked && o.finalGotIt && !o.lastPrompted; });
       var stillNotYet = outcomes.filter(function (o) { return o.finalGotIt !== true; });
       var allNotYetFirst = outcomes.filter(function (o) { return o.firstTryGotIt === false; });
       return {
@@ -1438,6 +1557,8 @@
       queue: function () { return queue.slice(); },
       index: function () { return idx; },
       askOnly: function () { return askOnly; },
+      noteHint: function () { if (phase === 'ask' && !revealed) assisted = true; },
+      helped: function () { return assisted; },
       phase: function () { return phase; },
       revealed: function () { return revealed; },
       current: current,
@@ -1503,11 +1624,12 @@
           item.firstTryGotIt ? 'yes' : 'no',
           String(Math.max(1, item.tries || 1)),
           String(Math.max(0, Math.round(item.timeMs || 0))),
-          item.isFirmUp ? 'firm_up;teacher_modeled' : 'teacher_modeled',
+          (item.isFirmUp ? 'firm_up;' : '') + (item.modeled === false ? 'math_retrieval' : 'teacher_modeled') +
+            (mathDI ? ';' + mathDI.supports(item) : ''),
           item.rechecked ? 'delayed_return' : '',
           'teach_studio',
-          'yes',
-          item.isFirmUp ? 'firm_up' : 'teach'
+          item.modeled === false ? 'no' : 'yes',
+          item.isFirmUp ? 'firm_up' : (item.isTransfer ? 'transfer' : 'teach')
         ];
         rows.push(row.map(csvCell).join(','));
       });
@@ -1934,10 +2056,12 @@
     var lastSummary = null;
     var lastGraduated = [];
     var showVisualModel = true;
+    var peekVisualOnAsk = false;
     var visualStyle = 'auto';
     var showStrategyCue = true;
     var peekCueOnAsk = false;
     var lastCueTurnIdx = -1;
+    var lastCueSession = null;
     var lastCuePhase = '';
     var activeWaitMs = WAIT_MS;
     function readConfiguredWaitMs() {
@@ -2057,7 +2181,7 @@
       var f = item.fact;
       var opWord = f.op === 'add' ? ' plus ' : (f.op === 'sub' ? ' minus ' : (f.op === 'mul' ? ' times ' : ' divided by '));
       var exprSpoken = String(f.a) + opWord + String(f.b);
-      if (ph === 'ask' && !rev) return 'What is ' + exprSpoken + '?';
+      if (ph === 'together' || (ph === 'ask' && !rev)) return 'What is ' + exprSpoken + '?';
       return exprSpoken + ' equals ' + String(item.answer) + '. ' + String(item.cue || '');
     }
     function speakCurrentCard() {
@@ -2092,13 +2216,16 @@
         btn.type = 'button';
         btn.className = 'mt-student-chip';
         var ok = pendingGroupMarks[code] !== false;
-        btn.setAttribute('data-learner-chip', code);
-        btn.setAttribute('aria-pressed', String(ok));
-        btn.textContent = code + ': ' + (ok ? 'Got it' : 'Not yet');
-        btn.addEventListener('click', function () {
-          pendingGroupMarks[code] = !(pendingGroupMarks[code] !== false);
-          renderGroupChips(true);
-        });
+        if (mathDI) mathDI.groupButton(btn, code, pendingGroupMarks, session);
+        else {
+          btn.setAttribute('data-learner-chip', code);
+          btn.setAttribute('aria-pressed', String(ok));
+          btn.textContent = code + ': ' + (ok ? 'Got it' : 'Not yet');
+          btn.addEventListener('click', function () {
+            pendingGroupMarks[code] = !(pendingGroupMarks[code] !== false);
+            renderGroupChips(true);
+          });
+        }
         host.appendChild(btn);
       });
     }
@@ -2206,7 +2333,7 @@
             r: r
           }));
         }
-        ariaLabel = 'Visual 5-group dot model showing ' + a + ' filled dots plus ' + b + ' ringed dots making ' + total;
+        ariaLabel = 'Visual 5-group dot model showing ' + a + ' filled dots plus ' + b + ' ringed dots' + (showAnswer ? ' making ' + total : '. How many in all?');
       } else if (fact.op === 'sub' && a >= 1 && a <= 20 && b >= 0 && b <= a) {
         var sCols = Math.min(10, Math.max(5, a));
         var sRows = Math.ceil(a / 10);
@@ -2225,7 +2352,7 @@
             svg.appendChild(mk('line', { class: 'mt-cross', x1: cx - 6, y1: cy - 6, x2: cx + 6, y2: cy + 6 }));
           }
         }
-        ariaLabel = 'Visual 5-group model showing ' + a + ' dots with ' + b + ' crossed out, leaving ' + keepN;
+        ariaLabel = 'Visual 5-group model showing ' + a + ' dots with ' + b + ' crossed out' + (showAnswer ? ', leaving ' + keepN : '. How many remain?');
       } else if (fact.op === 'mul' && a >= 1 && a <= 12 && b >= 1 && b <= 12) {
         var mStep = a > 8 || b > 8 ? 16 : 20;
         var mR = a > 8 || b > 8 ? 5.2 : 6.5;
@@ -2243,12 +2370,15 @@
           var syLine = (my(4) + my(5)) / 2;
           svg.appendChild(mk('line', { class: 'mt-split-line', x1: 6, y1: syLine, x2: mw - 6, y2: syLine }));
         }
+        var rowSplit = splitRows(fact);
         for (var mr = 0; mr < a; mr++) {
           for (var mc = 0; mc < b; mc++) {
-            svg.appendChild(mk('circle', { class: 'mt-dot-a', cx: mx(mc), cy: my(mr), r: mR }));
+            var secondPart = mr >= 5 && rowSplit;
+            svg.appendChild(mk('circle', { class: secondPart ? 'mt-dot-a mt-dot-b' : 'mt-dot-a', cx: mx(mc), cy: my(mr), r: mR }));
           }
         }
-        ariaLabel = 'Visual array model showing ' + a + ' equal rows of ' + b + ' dots making ' + (a * b);
+        ariaLabel = 'Visual array model showing ' + a + ' equal rows of ' + b + ' dots' + (showAnswer ? ' making ' + (a * b) : '. How many in all?');
+        if (rowSplit) ariaLabel += ' Five solid rows and ' + rowSplit.count + ' ringed rows.';
       } else if (fact.op === 'div' && b >= 1 && b <= 12 && a >= 0 && a % b === 0 && (a / b) >= 1 && (a / b) <= 12) {
         var q = a / b;
         var gCols = Math.min(6, b);
@@ -2270,7 +2400,7 @@
             svg.appendChild(mk('circle', { class: 'mt-dot-a', cx: bx + 12 + dc * 14, cy: by + 12 + dr * 14, r: 4.5 }));
           }
         }
-        ariaLabel = 'Visual equal-groups model showing ' + a + ' dots shared into ' + b + ' groups of ' + q;
+        ariaLabel = 'Visual equal-groups model showing ' + a + ' dots shared into ' + b + ' groups' + (showAnswer ? ' of ' + q : '. How many in each group?');
       }
 
       if (!svg) {
@@ -2318,6 +2448,9 @@
       } else if (item.isFirmUp) {
         tag.textContent = '1-minute firm-up';
         tag.hidden = false;
+      } else if (item.isTransfer) {
+        tag.textContent = 'New example';
+        tag.hidden = false;
       } else {
         tag.textContent = '';
         tag.hidden = true;
@@ -2326,7 +2459,7 @@
       var eq = $('mt-equation');
       eq.replaceChildren();
       eq.appendChild(doc.createTextNode(item.expr + ' = '));
-      if (ph === 'ask' && !rev) {
+      if (ph === 'together' || (ph === 'ask' && !rev)) {
         var cov = doc.createElement('span');
         cov.className = 'mt-answer-cover';
         cov.textContent = '?';
@@ -2335,8 +2468,10 @@
         eq.appendChild(doc.createTextNode(String(item.answer)));
       }
 
-      if (session.index() !== lastCueTurnIdx || ph !== lastCuePhase) {
+      if (session !== lastCueSession || session.index() !== lastCueTurnIdx || ph !== lastCuePhase) {
+        lastCueSession = session;
         peekCueOnAsk = false;
+        peekVisualOnAsk = false;
         lastCueTurnIdx = session.index();
         lastCuePhase = ph;
         if (canSpeakLocal && $('mt-auto-speak') && $('mt-auto-speak').checked && (ph === 'show' || (ph === 'ask' && !rev))) {
@@ -2345,11 +2480,17 @@
       }
       var showCue = ph === 'show' || ph === 'together' || ph === 'fix';
       var cueVisible = ph === 'fix' ? true : (ph === 'ask' ? peekCueOnAsk : showStrategyCue);
-      var visualVisible = (visualStyle === 'triangle' || visualStyle === 'number_line')
-        ? (showVisualModel && (showCue || ph === 'ask'))
-        : (showCue && showVisualModel);
-      renderFactVisual(item.fact, visualVisible, ph !== 'ask' || rev);
-      $('mt-cue').textContent = 'Strategy: ' + item.cue;
+      var visualVisible = ph === 'ask' && !rev ? peekVisualOnAsk : (showCue || rev) && showVisualModel;
+      if ($('mt-visual-toggle')) {
+        $('mt-visual-toggle').setAttribute('aria-pressed', String(visualVisible));
+        $('mt-visual-toggle').textContent = ph === 'ask' && !rev
+          ? (visualVisible ? 'Hide visual hint (V)' : 'Show visual hint (V)')
+          : (showVisualModel ? 'Visual model: On (V)' : 'Visual model: Off (V)');
+      }
+      renderFactVisual(item.fact, visualVisible, ph !== 'together' && (ph !== 'ask' || rev));
+      if (ph === 'ask' && !rev && visualVisible && $('mt-visual').hidden) cueVisible = true;
+      $('mt-cue').textContent = ph === 'together' || (ph === 'ask' && !rev)
+        ? (cueVisible ? 'Hint · ' + strategyHint(item.fact) : '') : 'Strategy: ' + item.cue;
       $('mt-cue').hidden = !cueVisible;
       if ($('mt-cue-toggle')) {
         if (ph === 'ask') {
@@ -2371,9 +2512,12 @@
         stopWaitTimer();
         renderGroupChips(false);
         $('mt-step-label').textContent = 'Step 1 · Show (I do)';
-        $('mt-prompt').textContent = 'My turn: "' + item.expr + ' equals ' + item.answer + '." Model the strategy clearly.';
+        var parts = splitRows(item.fact);
+        $('mt-prompt').textContent = parts
+          ? 'I see ' + item.fact.a + ' equal rows of ' + item.fact.b + '. I know the first five rows make ' + parts.top + '. I can work out the remaining ' + parts.count + ' rows separately.'
+          : 'My turn. ' + item.expr + ' equals ' + item.answer + '. Let me show how I know.';
         $('mt-next-phase').hidden = false;
-        $('mt-next-phase').textContent = 'Say together (Space)';
+        $('mt-next-phase').textContent = 'Solve together (Space)';
         $('mt-reveal').hidden = true;
         $('mt-got-it').hidden = true;
         $('mt-not-yet').hidden = true;
@@ -2381,8 +2525,11 @@
       } else if (ph === 'together') {
         stopWaitTimer();
         renderGroupChips(false);
-        $('mt-step-label').textContent = 'Step 2 · Say together (We do)';
-        $('mt-prompt').textContent = 'Together: say "' + item.expr + ' equals ' + item.answer + '" cleanly with me.';
+        $('mt-step-label').textContent = 'Step 2 · Solve together (We do)';
+        var together = splitRows(item.fact);
+        $('mt-prompt').textContent = together
+          ? 'The first five rows make ' + together.top + '. How many are in the last ' + together.count + ' rows of ' + item.fact.b + '? Add the two parts together.'
+          : 'Say the first step. Work out the answer together and explain why it works.';
         $('mt-next-phase').hidden = false;
         $('mt-next-phase').textContent = 'Cover & ask (Space)';
         $('mt-reveal').hidden = true;
@@ -2396,11 +2543,11 @@
           : ('Wait ' + Math.round(activeWaitMs / 1000) + ' seconds before prompting.');
         $('mt-step-label').textContent = item.isRecheck
           ? 'Delayed return · Cover & ask (You do)'
-          : (isFastAsk ? 'Quick retrieval · Cover & ask (You do)' : 'Step 3 · Cover & ask (You do)');
+          : (item.isTransfer ? 'Try the strategy on a new fact (You do)' : (isFastAsk || item.isFirmUp ? 'Quick retrieval · Cover & ask (You do)' : 'Step 3 · Cover & ask (You do)'));
         $('mt-prompt').textContent = rev
           ? (isMulti
             ? ('Answer shown (' + item.answer + '). Tap any student who needs more practice to mark Not yet, then press Record group marks.')
-            : ('Answer shown (' + item.answer + '). Tap Got it if right, or Not yet to fix and return after 2 facts.'))
+            : ('Answer shown (' + item.answer + '). Mark the response given before the reveal.'))
           : ('Your turn: what is ' + item.expr + '? ' + waitCueText);
         $('mt-next-phase').hidden = true;
         $('mt-reveal').hidden = rev;
@@ -2431,6 +2578,7 @@
         $('mt-not-yet').hidden = true;
         if ($('mt-save-group-turn')) $('mt-save-group-turn').hidden = true;
       }
+      if (mathDI) mathDI.renderSupport(doc, 'mt', session, renderLive, resetGroupMarks);
     }
 
     function finishSession() {
@@ -2439,6 +2587,7 @@
       doc.body.classList.remove('mt-board-mode');
       if ($('mt-board-toggle')) $('mt-board-toggle').setAttribute('aria-pressed', 'false');
       lastSummary = session.summary();
+      if (mathDI) mathDI.renderEvidence(doc, 'mt', lastSummary);
       var prevFirmKeys = Object.create(null);
       Object.keys((firmUpStore && firmUpStore.facts) || {}).forEach(function (k) {
         if (firmUpStore.facts[k] && firmUpStore.facts[k].status === 'firm_up') prevFirmKeys[k] = true;
@@ -2464,7 +2613,7 @@
       stats.replaceChildren();
       [
         [String(lastSummary.firstTryRight.length) + ' / ' + total, 'Got it on first try'],
-        [String(lastSummary.recheckRight.length), 'Fixed on delayed return'],
+        [String(lastSummary.recheckRight.length), 'Corrected on return'],
         [String(lastSummary.needFirmUp.length), 'Queued for next firm-up']
       ].forEach(function (pair) {
         var box = doc.createElement('div');
@@ -2500,7 +2649,7 @@
           groupLearners.forEach(function (code) {
             var rows = Array.isArray(lastSummary.outcomesByLearner[code]) ? lastSummary.outcomesByLearner[code] : [];
             var ftRight = rows.filter(function (o) { return o.firstTryGotIt === true; });
-            var rcRight = rows.filter(function (o) { return o.firstTryGotIt === false && o.finalGotIt === true; });
+            var rcRight = rows.filter(function (o) { return o.firstTryGotIt === false && o.rechecked && o.finalGotIt === true && !o.lastPrompted; });
             var needFu = rows.filter(function (o) { return o.firstTryGotIt === false; });
             var tr = doc.createElement('tr');
             tr.setAttribute('data-mt-student-row', code);
@@ -2770,7 +2919,8 @@
       activeTitle = selFam ? ('Teach ' + selFam.title) : 'Teach Math Facts';
       var codes = parseLearnerCodes($('mt-learner') ? $('mt-learner').value : '');
       var wantAskOnly = !!($('mt-ask-only') && $('mt-ask-only').checked);
-      session = createTeachingSession(parsed, { firmUpFacts: useFirmUp, learners: codes, askOnly: wantAskOnly });
+      session = createTeachingSession(parsed, { firmUpFacts: useFirmUp, firmUpStore: firmUpStore, day: todayIso(), learners: codes, askOnly: wantAskOnly,
+        transfer: !!($('mt-include-transfer') && $('mt-include-transfer').checked) });
       mtPaceSec = readConfiguredPaceSec();
       stopMtTimer();
       resetGroupMarks();
@@ -2795,7 +2945,7 @@
         activeTitle = '1-Minute Firm-Up Warm-Up';
         var codes = parseLearnerCodes($('mt-learner') ? $('mt-learner').value : '');
         var wantAskOnly = !!($('mt-ask-only') && $('mt-ask-only').checked);
-        session = createTeachingSession([], { firmUpFacts: fuFacts, learners: codes, askOnly: wantAskOnly });
+        session = createTeachingSession([], { firmUpFacts: fuFacts, firmUpStore: firmUpStore, day: todayIso(), learners: codes, askOnly: wantAskOnly });
         mtPaceSec = 60;
         stopMtTimer();
         resetGroupMarks();
@@ -3072,6 +3222,12 @@
     }
     if ($('mt-visual-toggle')) {
       $('mt-visual-toggle').addEventListener('click', function () {
+        if (session && session.phase() === 'ask' && !session.revealed()) {
+          peekVisualOnAsk = !peekVisualOnAsk;
+          if (peekVisualOnAsk) session.noteHint();
+          renderLive();
+          return;
+        }
         showVisualModel = !showVisualModel;
         $('mt-visual-toggle').setAttribute('aria-pressed', String(showVisualModel));
         $('mt-visual-toggle').textContent = showVisualModel ? 'Visual model: On (V)' : 'Visual model: Off (V)';
@@ -3081,6 +3237,10 @@
     if ($('mt-visual-style')) {
       $('mt-visual-style').addEventListener('click', function () {
         visualStyle = visualStyle === 'auto' ? 'triangle' : (visualStyle === 'triangle' ? 'number_line' : 'auto');
+        if (session && session.phase() === 'ask' && !session.revealed()) {
+          peekVisualOnAsk = true;
+          session.noteHint();
+        }
         var lbl = visualStyle === 'triangle' ? 'Model: Fact triangle (M)'
           : (visualStyle === 'number_line' ? 'Model: Number line (M)' : 'Model: Auto (M)');
         $('mt-visual-style').setAttribute('aria-pressed', String(visualStyle !== 'auto'));
@@ -3092,6 +3252,7 @@
       $('mt-cue-toggle').addEventListener('click', function () {
         if (session && !session.isDone() && session.phase() === 'ask') {
           peekCueOnAsk = !peekCueOnAsk;
+          if (peekCueOnAsk) session.noteHint();
         } else {
           showStrategyCue = !showStrategyCue;
         }
@@ -3488,7 +3649,10 @@
         desc = 'Open number line backward jump: start at ' + a + ', jump -' + b + ' to ' + endDisp;
       }
     } else if (fact.op === 'mul') {
-      if (a > 5 && a <= 12 && b > 0) {
+      if (a === 0 || b === 0) {
+        addDot(170, endDisp);
+        desc = 'The start and end coincide. How far do ' + a + ' jumps of ' + b + ' take you?';
+      } else if (a > 5) {
         var anchor = 5 * b;
         var extra = a - 5;
         addDot(42, 0);
@@ -3590,6 +3754,8 @@
     factExpr: factExpr,
     factKey: factKey,
     strategyCue: strategyCue,
+    strategyHint: strategyHint,
+    transferFact: transferFact,
     misconceptionFixHint: misconceptionFixHint,
     buildFactTriangleSvg: buildFactTriangleSvg,
     buildNumberLineJumpSvg: buildNumberLineJumpSvg,

@@ -115,7 +115,7 @@ describe('Socratic tutor checks for a crisis before its shortcuts', () => {
 });
 
 describe('Conflict Replay tells the truth about the recording', () => {
-  let root, host, toolData, vision;
+  let root, host, toolData, vision, onSafetyFlag;
   beforeAll(() => {
     window.AlloIcons = new Proxy({}, { get: () => () => null });
     window.AlloLanguageContext = React.createContext({ t: (k) => k });
@@ -126,62 +126,267 @@ describe('Conflict Replay tells the truth about the recording', () => {
   afterEach(async () => {
     if (root) await act(async () => root.unmount());
     host?.remove(); root = host = null;
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     delete navigator.mediaDevices;
   });
 
-  function View({ replay }) {
-    const [d, setD] = React.useState({ replay });
+  function View({ replay, studentCodename = 'Robin', aiAvailable = true }) {
+    const [d, setD] = React.useState({ mode: 'replay', replay });
     toolData = d;
-    return window.SelHubConflictReplay.render(
-      { callGeminiVision: vision, updateMulti: () => {} },
-      { h: React.createElement, fg: (c) => c, bg: (c) => c, d, upd: (k, v) => setD((p) => ({ ...p, [k]: v })), announceSR: () => {}, band: 'middle' },
-    );
+    return window.SelHub.renderTool('conflicttheater', {
+      React, studentCodename, aiAvailable, callGeminiVision: vision, onSafetyFlag, toolData: { conflicttheater: d },
+      update: (_, k, v) => setD((p) => ({ ...p, [k]: v })),
+      updateMulti: (_, values) => setD((p) => ({ ...p, ...values })),
+      t: (k) => k, gradeBand: 'middle', theme: { isDark: true },
+    });
   }
   async function mount(replay) {
+    onSafetyFlag = vi.fn();
     vision = vi.fn(async () => JSON.stringify({ crisis: false, arc: [], tags: [] }));
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
     await act(async () => root.render(React.createElement(View, { replay })));
   }
   const button = (text) => [...host.querySelectorAll('button')].find((b) => b.textContent.includes(text));
-  async function recordOneTake() {
-    let rec;
+  const click = async (text) => act(async () => button(text).click());
+  async function enterRecorder() {
+    await mount({});
+    for (const box of host.querySelectorAll('input[type=checkbox]')) await act(async () => box.click());
+    await click('Open the recorder');
+    expect(button('Action')).toBeTruthy();
+  }
+  function fakeCamera() {
+    const track = { stop: vi.fn() };
+    const stream = { getTracks: () => [track] };
+    const getUserMedia = vi.fn(async () => stream);
+    const start = vi.fn(), stop = vi.fn(), revoke = vi.fn();
+    const readers = [];
     vi.stubGlobal('MediaRecorder', class {
-      constructor() { rec = this; this.state = 'inactive'; this.mimeType = 'video/webm'; }
-      start() { this.state = 'recording'; }
-      stop() { this.state = 'inactive'; this.ondataavailable({ data: new Blob(['clip']) }); this.onstop(); }
+      state = 'inactive';
+      mimeType = 'video/webm';
+      start() { start(); this.state = 'recording'; }
+      stop() {
+        stop();
+        this.state = 'inactive';
+        this.ondataavailable?.({ data: new Blob(['clip']) });
+        this.onstop?.();
+      }
     });
-    URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
-    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }) } });
-    Object.defineProperty(HTMLMediaElement.prototype, 'play', { configurable: true, value: () => Promise.resolve() });
-    await act(async () => { button('Action').click(); await new Promise((r) => setTimeout(r, 20)); });
-    await act(async () => { rec.stop(); await new Promise((r) => setTimeout(r, 120)); });
+    vi.stubGlobal('FileReader', class {
+      readAsDataURL() { this.result = 'data:video/webm;base64,Y2xpcA=='; readers.push(this); }
+    });
+    vi.stubGlobal('URL', class extends URL {
+      static createObjectURL() { return 'blob:fictional'; }
+      static revokeObjectURL(url) { revoke(url); }
+    });
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    return { track, stream, getUserMedia, start, stop, revoke, readers };
+  }
+  async function recordOneTake(camera) {
+    await click('Action');
+    await click('Stop & watch back');
+    await act(async () => camera.readers.at(-1).onload());
   }
 
   it('asks for agreement to sending each take to the AI, and opens only after it', async () => {
     await mount({});
-    expect(host.textContent).toContain('is sent to the AI service');
-    expect(host.textContent).not.toMatch(/stays? on this device/);
     const boxes = [...host.querySelectorAll('input[type=checkbox]')];
+    const agreement = boxes[0].closest('label').parentElement.textContent;
+    expect(agreement).toContain('is sent to the AI service');
+    expect(agreement).not.toMatch(/stays? on this device/);
     await act(async () => boxes[0].click());
     await act(async () => host.querySelectorAll('input[type=checkbox]')[2].click());
     expect(button('Open the recorder').disabled).toBe(true);
     await act(async () => host.querySelectorAll('input[type=checkbox]')[1].click());
-    expect(toolData.replay.cSend).toBe(true);
+    expect(host.querySelectorAll('input[type=checkbox]')[1].checked).toBe(true);
     expect(button('Open the recorder').disabled).toBe(false);
+    expect(toolData.replay).not.toHaveProperty('cSend');
   });
 
-  it('sends a take only when the group agreed to that', async () => {
-    // An agreement to the old "stays on this device" wording is not an agreement to upload.
-    await mount({ step: 'record', cActors: true, cDevice: true, cAdult: true });
-    await recordOneTake();
+  it.each(['cDevice', 'cSend'])('a saved %s agreement cannot open a new camera or send a take', async (key) => {
+    const camera = fakeCamera();
+    await mount({ step: 'record', cActors: true, [key]: true, cAdult: true });
+    expect(button('Action')).toBeUndefined();
+    expect(host.querySelectorAll('input[type=checkbox]:not(:checked)')).toHaveLength(3);
+    expect(button('Open the recorder').disabled).toBe(true);
+    expect(camera.getUserMedia).not.toHaveBeenCalled();
     expect(vision).not.toHaveBeenCalled();
-    expect(toolData.replay.step).toBe('replay');
-    await act(async () => root.unmount()); host.remove(); root = null;
+  });
 
-    await mount({ step: 'record', cActors: true, cSend: true, cAdult: true });
-    await recordOneTake();
+  it('sends a take only after fresh agreement and drops removed tags from the adult save', async () => {
+    const camera = fakeCamera();
+    await enterRecorder();
+    const tag = { t: 3, type: 'bid', speaker: 'A', kidLine: 'Keep this moment', evidence: 'Example', received: true };
+    vision.mockResolvedValue(JSON.stringify({ crisis: false, arc: [], repairSuggestion: 'You could try another take',
+      tags: [{ ...tag, kidLine: 'Remove this moment' }, { ...tag, extra: 'discard extra data' }] }));
+    await recordOneTake(camera);
     expect(vision).toHaveBeenCalledTimes(1);
+    expect(camera.track.stop).toHaveBeenCalledTimes(1);
+    await act(async () => host.querySelector('[aria-label="Remove this tag (adult)"]').click());
+    expect(host.textContent).not.toContain('Remove this moment');
+    await click('Re-shoot');
+    expect(JSON.stringify(toolData)).not.toContain('You could try');
+    await recordOneTake(camera);
+    expect(vision).toHaveBeenCalledTimes(2);
+    await click('Debrief');
+    expect(host.textContent.match(/Remove this moment/g)).toHaveLength(1);
+    expect(camera.revoke).toHaveBeenCalledTimes(2);
+    await click('Save tags');
+    expect(toolData.replay.savedTags.takes[0].tags).toEqual([tag]);
+    expect(toolData.replay.savedTags.takes[1].tags).toHaveLength(2);
+    expect(Object.keys(toolData.replay)).toEqual(['savedTags']);
+  });
+
+  it('discards a late camera permission result when the learner leaves', async () => {
+    const camera = fakeCamera();
+    let grant;
+    camera.getUserMedia.mockImplementation(() => new Promise((resolve) => { grant = resolve; }));
+    await enterRecorder();
+    await click('Action');
+    await click('Back to Conflict Theater');
+    await act(async () => grant(camera.stream));
+    expect(camera.track.stop).toHaveBeenCalledTimes(1);
+    expect(camera.start).not.toHaveBeenCalled();
+    expect(toolData.mode).toBe('select');
+    expect(vision).not.toHaveBeenCalled();
+  });
+
+  it('does not start two cameras while waiting for permission', async () => {
+    const camera = fakeCamera();
+    let grant;
+    camera.getUserMedia.mockImplementation(() => new Promise((resolve) => { grant = resolve; }));
+    await enterRecorder();
+    const action = button('Action');
+    await act(async () => { action.click(); action.click(); });
+    expect(camera.getUserMedia).toHaveBeenCalledTimes(1);
+    await act(async () => grant(camera.stream));
+    expect(camera.start).toHaveBeenCalledTimes(1);
+    await click('Back to Conflict Theater');
+    expect(camera.stop).toHaveBeenCalledTimes(1);
+    expect(camera.track.stop).toHaveBeenCalledTimes(1);
+    expect(camera.readers).toHaveLength(0);
+  });
+
+  it.each(['close', 'switch', 'policy', 'pagehide'])('stops capture without uploading on %s', async (reason) => {
+    const camera = fakeCamera();
+    await enterRecorder();
+    await click('Action');
+    await act(async () => {
+      if (reason === 'close') { root.unmount(); root = null; }
+      if (reason === 'switch') root.render(React.createElement(View, { studentCodename: 'Finch' }));
+      if (reason === 'policy') root.render(React.createElement(View, { aiAvailable: false }));
+      if (reason === 'pagehide') window.dispatchEvent(new Event('pagehide'));
+    });
+    expect(camera.track.stop).toHaveBeenCalledTimes(1);
+    expect(camera.stop).toHaveBeenCalledTimes(1);
+    expect(camera.readers).toHaveLength(0);
+    expect(vision).not.toHaveBeenCalled();
+    if (root) expect(host.querySelectorAll('input[type=checkbox]:not(:checked)')).toHaveLength(3);
+  });
+
+  it('ignores an already queued file read after a profile switch', async () => {
+    const camera = fakeCamera();
+    await enterRecorder();
+    await click('Action');
+    await click('Stop & watch back');
+    const ready = camera.readers[0].onload;
+    await act(async () => root.render(React.createElement(View, { studentCodename: 'Finch' })));
+    await act(async () => ready());
+    expect(camera.revoke).toHaveBeenCalledTimes(1);
+    expect(vision).not.toHaveBeenCalled();
+    expect(host.querySelector('video')).toBeNull();
+  });
+
+  it('ignores a late analysis after leaving and allows a new group to start fresh', async () => {
+    const camera = fakeCamera();
+    await enterRecorder();
+    let finish;
+    vision.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    await recordOneTake(camera);
+    expect(vision).toHaveBeenCalledTimes(1);
+    await click('Back to Conflict Theater');
+    await act(async () => finish(JSON.stringify({ crisis: false, tags: [], arc: [] })));
+    expect(toolData.replay).not.toHaveProperty('step');
+    expect(camera.revoke).toHaveBeenCalledTimes(1);
+    await click('Conflict Replay');
+    expect(host.querySelectorAll('input[type=checkbox]:not(:checked)')).toHaveLength(3);
+  });
+
+  it('releases the camera on a recorder error and allows a clean retry after a denied request', async () => {
+    const camera = fakeCamera();
+    camera.getUserMedia.mockRejectedValueOnce(new Error('Denied'));
+    camera.start.mockImplementationOnce(() => { throw new Error('Unsupported recorder'); });
+    await enterRecorder();
+    await click('Action');
+    expect(camera.start).not.toHaveBeenCalled();
+    expect(camera.track.stop).not.toHaveBeenCalled();
+    await click('Action');
+    expect(camera.track.stop).toHaveBeenCalledTimes(1);
+    expect(vision).not.toHaveBeenCalled();
+    await recordOneTake(camera);
+    expect(camera.track.stop).toHaveBeenCalledTimes(2);
+    expect(vision).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the clip if AI becomes disabled while the reader finishes', async () => {
+    const camera = fakeCamera();
+    await enterRecorder();
+    await click('Action');
+    await click('Stop & watch back');
+    vi.stubGlobal('__alloStudentAiDisabled', true);
+    await act(async () => camera.readers[0].onload());
+    expect(vision).not.toHaveBeenCalled();
+    expect(camera.revoke).toHaveBeenCalledTimes(1);
+    expect(host.querySelector('video')).toBeNull();
+    expect(button('AI features are turned off').disabled).toBe(true);
+  });
+
+  it.each(['read', 'analysis'])('a %s failure still lets the group review and discard the local clip', async (failure) => {
+    const camera = fakeCamera();
+    await enterRecorder();
+    await click('Action');
+    await click('Stop & watch back');
+    if (failure === 'analysis') vision.mockRejectedValueOnce(new Error('Unavailable'));
+    await act(async () => {
+      if (failure === 'read') camera.readers[0].onerror();
+      else camera.readers[0].onload();
+    });
+    expect(vision).toHaveBeenCalledTimes(failure === 'analysis' ? 1 : 0);
+    expect(host.textContent).toContain('Analysis unavailable');
+    expect(host.querySelector('#cr-play')).toBeTruthy();
+    await click('Back to Conflict Theater');
+    expect(camera.revoke).toHaveBeenCalledTimes(1);
+    expect(toolData.replay).toEqual({});
+  });
+
+  it('discards a take on a safety signal and routes to the adult once', async () => {
+    const camera = fakeCamera();
+    await enterRecorder();
+    vision.mockResolvedValue(JSON.stringify({ crisis: true, arc: [], tags: [] }));
+    await recordOneTake(camera);
+    expect(onSafetyFlag).toHaveBeenCalledTimes(1);
+    expect(onSafetyFlag).toHaveBeenCalledWith(expect.objectContaining({ kind: 'replay-crisis' }));
+    expect(camera.revoke).toHaveBeenCalledTimes(1);
+    expect(host.textContent).toContain("Let's pause here");
+    expect(host.querySelector('video')).toBeNull();
+    expect(toolData.replay).toEqual({});
+  });
+
+  it('keeps valid timeline entries without saving malformed or additional response fields', async () => {
+    const camera = fakeCamera();
+    await enterRecorder();
+    const arc = { t: 1, phase: 'peak' };
+    vision.mockResolvedValue(JSON.stringify({ crisis: false,
+      arc: [null, { t: 1, phase: {} }, { ...arc, other: 'ignored' }],
+      tags: [null, { t: 1, type: 'constructor', kidLine: 'ignored', speaker: 'A' }],
+      pausePoints: [null, { t: {} }] }));
+    await recordOneTake(camera);
+    expect(host.textContent).not.toContain('ignored');
+    await click('Skip to debrief');
+    expect(camera.revoke).toHaveBeenCalledTimes(1);
+    await click('Save tags');
+    expect(toolData.replay.savedTags.takes).toEqual([{ arc: [arc], tags: [] }, null]);
   });
 
   it('no screen promises that recordings stay on the device', () => {
@@ -196,7 +401,8 @@ describe('no quiz is not a 0% quiz', () => {
     const start = src.indexOf('const buildStudentProgressSummary = ');
     const end = src.indexOf('\nconst ', start + 10);
     expect(start).toBeGreaterThan(0);
-    const build = new Function(src.slice(start, end) + '\nreturn buildStudentProgressSummary;')();
+    const progressHelpers = src.slice(src.indexOf('const _projectResponseId ='), src.indexOf('const syncProgressToFirestore ='));
+    const build = new Function(progressHelpers + src.slice(start, end) + '\nreturn buildStudentProgressSummary;')();
     const q = (id) => ({ id, type: 'quiz', data: { questions: [{ correctAnswer: 'a' }, { correctAnswer: 'b' }] } });
     const base = { history: [q('one'), q('two')] };
     expect(build({ ...base, studentResponses: {} }).academic).toMatchObject({ quizAverage: 0, quizzesAnswered: 0 });

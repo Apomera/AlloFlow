@@ -69,7 +69,15 @@ describe('Student Report for an imported student', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     // Imported students keep Word Sounds under data.wordSoundsState, not at the top level.
     const mastery = { k: { total: 6, correct: 5, independentAttempts: 5, independentAccuracy: 80 }, sh: { total: 3, correct: 1, independentAttempts: 6, independentAccuracy: 50 } };
-    localStorage.setItem(STORE_KEY, JSON.stringify([student('s3', 'Falcon', { data: { wordSoundsState: { phonemeMastery: mastery, history: [{ correct: true, activity: 'isolation' }] } } })]));
+    localStorage.setItem(STORE_KEY, JSON.stringify([student('s3', 'Falcon', {
+      // The durable record keeps a short sample. All 40 recent items were
+      // correct, whereas only 40 of the 80 original items were correct.
+      stats: { ...stats, wsGradedAttempts: 80, wsWordsCompleted: 80, wsAccuracy: 50, totalActivities: 85,
+        adventureXP: 30, globalPoints: 250, quizAvg: 0, quizCount: 1 },
+      data: { wordSoundsState: { phonemeMastery: mastery,
+        history: Array.from({ length: 40 }, () => ({ correct: true, activity: 'isolation' })),
+        badges: [{ name: 'Counting Pro' }, { name: 'Book & Tree' }] } }
+    })]));
     host = document.createElement('div'); document.body.appendChild(host);
     root = client.createRoot(host);
     await React.act(async () => {
@@ -81,6 +89,13 @@ describe('Student Report for an imported student', () => {
     await press(buttonText('Student Report'));
     expect(blobs).toHaveLength(1);
     const html = decode(await read(blobs[0]));
+    const report = new DOMParser().parseFromString(html, 'text/html').body.textContent;
+    expect(report).toContain('250 XP earned');
+    expect(report).toMatch(/85\s*Activities/);
+    expect(report).toMatch(/0%\s*Quiz Avg/);
+    expect(report).toMatch(/50%\s*Word accuracy/);
+    expect(report).toContain('Counting Pro');
+    expect(report).toContain('Book & Tree');
     expect(html.includes('#f0fdf4'), 'the strengths section (only rendered when sounds are mastered)').toBe(true);
     expect(downloads[0]).toBe('my_learning_journey_' + localStamp() + '.html');
     expect(revoked, 'revoked during the click').toEqual([]);

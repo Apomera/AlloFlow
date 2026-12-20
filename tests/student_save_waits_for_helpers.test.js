@@ -91,6 +91,9 @@ beforeAll(() => {
 beforeEach(() => {
   // What the student has at that moment: the save module and nothing from the background queue.
   window.AlloModules = {};
+  const identity = new Function('window', slice('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY')
+    + '\nreturn window.AlloArtifactIdentity;')({});
+  vi.stubGlobal('AlloArtifactIdentity', identity);
   WINDOW_HELPERS.forEach((key) => { delete window[key]; });
   window.__alloflowSelToolData = null;
   loadFile('phase_k_helpers_module.js');
@@ -121,6 +124,259 @@ afterEach(() => {
 });
 
 describe('pressing Save File before the background queue has finished', () => {
+  it.each(['student', 'teacher'])('isolates assessment records on shared devices for a %s save', async saveType => {
+    const studentNickname = 'Green Fox';
+    const other = 'Other-Learner';
+    const shared = {
+      probeHistory: { [studentNickname]: [{ wcpm: 94 }], [other]: [{ wcpm: 33 }] },
+      interventionLogs: { [studentNickname]: [{ activity: 'practice' }], [other]: [{ activity: 'unrelated' }] },
+      externalCBMScores: { [studentNickname]: [{ score: 0 }], [other]: [{ score: 89 }] },
+      surveyResponses: {
+        ['student_' + studentNickname]: [{ type: 'student', respondent: studentNickname, ease: 4 }],
+        ['student_' + other]: [{ type: 'student', respondent: other, ease: 2 }],
+        teacher_Mr: [{ type: 'teacher', respondent: 'Mr', notes: 'Teacher-only' }],
+      },
+      fidelityLog: [{ student: studentNickname, duration: 10 }, { student: other, duration: 8 }],
+      sessionCounter: 41,
+    };
+    const before = JSON.stringify(shared);
+    const result = await hostSave(saveDeps({ saveType, studentNickname, ...shared }));
+    expect(result.ok).toBe(true);
+    const file = await savedFile();
+    expect(JSON.stringify(shared)).toBe(before);
+    if (saveType === 'teacher') {
+      expect(file).toMatchObject(shared);
+      return;
+    }
+    expect.soft(Object.keys(file.probeHistory)).toEqual([studentNickname]);
+    expect.soft(Object.keys(file.interventionLogs)).toEqual([studentNickname]);
+    expect.soft(Object.keys(file.externalCBMScores)).toEqual([studentNickname]);
+    expect.soft(file.fidelityLog).toEqual([shared.fidelityLog[0]]);
+    expect.soft(file.surveyResponses).toEqual({ ['student_' + studentNickname]: shared.surveyResponses['student_' + studentNickname] });
+    expect.soft(file.sessionCounter).not.toBe(shared.sessionCounter);
+    expect(JSON.stringify(file)).not.toContain(other);
+  });
+
+  const mixedWordSounds = {
+    user: { uid: 'learner-3' },
+    wordSoundsHistory: [
+      { learnerId: 'Other', correct: true, word: 'drum' },
+      { learnerId: 'learner-3', isCorrect: true, word: 'clap' },
+      { learnerId: 'Learner', correct: false, word: 'stomp' },
+      { learnerId: 'learner-3', correct: true, practiceOnly: true, word: 'jump' },
+      { learnerId: 'Other', correct: true, word: 'skip' },
+    ],
+    wordSoundsScore: { correct: 17, total: 17, streak: 17 },
+    wordSoundsBadges: ['Other'], wordSoundsDailyProgress: { yesterday: { words: 17 } },
+    wordSoundsConfusionPatterns: { 'Other': 9 },
+  };
+
+  it.each(['student', 'teacher'])('keeps shared Word Sounds totals separate on a %s save', async saveType => {
+    const before = JSON.stringify(mixedWordSounds);
+    expect((await hostSave(saveDeps({ ...mixedWordSounds, saveType }))).ok).toBe(true);
+    const file = await savedFile();
+    expect(JSON.stringify(mixedWordSounds)).toBe(before);
+    if (saveType === 'teacher') {
+      expect(file.wordSoundsState).toMatchObject({ history: mixedWordSounds.wordSoundsHistory,
+        badges: ['Other'], sessionScore: mixedWordSounds.wordSoundsScore });
+      return;
+    }
+    expect(file.wordSoundsState.history.map(row => row.word)).toEqual(['clap', 'stomp', 'jump']);
+    expect.soft(file.studentProgressSummary.academic).toMatchObject({ wordSoundsWords: 3, wordSoundsGradedAttempts: 2,
+      wordSoundsAccuracy: 50, wordSoundsBestStreak: 0, wordSoundsBadges: 0, wordSoundsPracticeDays: 0 });
+    expect.soft(file.wordSoundsState.sessionScore.total).toBe(0);
+    expect(JSON.stringify(file.wordSoundsState)).not.toContain('Other');
+  });
+
+  it('does not promote a different learner’s session score when no rows belong to the saver', async () => {
+    expect((await hostSave(saveDeps({ ...mixedWordSounds, user: null, studentNickname: 'Heron' }))).ok).toBe(true);
+    const file = await savedFile();
+    expect(file.wordSoundsState.history).toEqual([]);
+    expect(file.studentProgressSummary.academic).toMatchObject({ wordSoundsWords: 0, wordSoundsGradedAttempts: 0,
+      wordSoundsAccuracy: null, wordSoundsBestStreak: 0 });
+    expect(file.wordSoundsState.sessionScore.total).toBe(0);
+  });
+
+  it('can reopen both UID and nickname attempts under the same name on a different device', async () => {
+    expect((await hostSave(saveDeps(mixedWordSounds))).ok).toBe(true);
+    const saved = await savedFile();
+    const scoped = { ...saved, ...window.AlloArtifactIdentity.learnerAssessmentRecords(saved, saved.studentNickname) };
+    const history = window.AlloModules.PhaseKHelpers.filterWordSoundsHistoryForLearner(scoped.wordSoundsState.history, ['new-device', saved.studentNickname]);
+    expect(history.map(row => row.word)).toEqual(['clap', 'stomp', 'jump']);
+  });
+
+  it.each(['__alloQrStudentMode', '__alloSharedDevice'])('does not assume anonymous ownership on %s', async flag => {
+    vi.stubGlobal(flag, true);
+    expect((await hostSave(saveDeps({ ...mixedWordSounds, user: null, studentNickname: '' }))).ok).toBe(true);
+    const file = await savedFile();
+    expect(file.wordSoundsState.history).toEqual([]);
+    expect(file.studentProgressSummary.academic.wordSoundsGradedAttempts).toBe(0);
+    expect(JSON.stringify(file.wordSoundsState)).not.toContain('Other');
+  });
+
+  it.each([
+    { name: 'changed order', readings: [{ wcpm: 42, timestamp: '2026-12-12' }, { wcpm: '9', date: '2026-12-04' }],
+      labels: [{ score: 0 }, { score: '100' }], latest: 42, scores: [9, 42], average: 50, attempts: 2 },
+    { name: 'zero and unscored', readings: [{ wcpm: 0 }, { wcpm: 44, noScore: 'untimed' }, null, { wcpm: '' }],
+      labels: [{ score: '0' }, null, { score: 90, noScore: true }, { score: ' ' }, { score: 101 }], latest: 0, scores: [0], average: 0, attempts: 1 },
+    { name: 'no evidence', readings: [{ wcpm: false }, { wcpm: -1 }], labels: [{ score: null }, { score: false }],
+      latest: null, scores: [], average: null, attempts: 0 },
+  ])('saves and syncs measured reading and Label Challenge scores for $name', async ({ readings, labels, latest, scores, average, attempts }) => {
+    const setDoc = vi.fn(), warnLog = vi.fn();
+    const deps = saveDeps({ fluencyAssessments: readings, labelChallengeResults: labels, history: [],
+      activeSessionCode: 'local-test', appId: 'local', db: {}, doc: () => 'local-only', setDoc, debugLog: vi.fn(), warnLog,
+      setIsProgressSyncing: vi.fn(), setLastProgressSync: vi.fn(), getFocusRatio: () => 1, focusData: {}, pasteEvents: [],
+    });
+    const before = JSON.stringify([readings, labels]);
+    expect((await hostSave(deps)).ok).toBe(true);
+    const saved = await savedFile();
+    expect.soft(saved.studentProgressSummary.academic).toMatchObject({ fluencyWCPM: latest, fluencyAssessments: scores.length });
+    expect.soft(saved.studentProgressSummary.gameplay).toMatchObject({ labelChallengeAverage: average, labelChallengeAttempts: attempts });
+    expect(saved.fluencyAssessments).toEqual(readings);
+    expect(saved.labelChallengeResults).toEqual(labels);
+    expect(saved.studentProgressSummary.overview.totalActivities).toBe(scores.length + attempts);
+    warnLog.mockClear(); // The file download logs a successful handoff.
+    await window.AlloModules.PhaseKHelpers.syncProgressToFirestore(deps);
+    expect(warnLog).not.toHaveBeenCalled();
+    expect(setDoc).toHaveBeenCalledTimes(1);
+    const payload = setDoc.mock.calls[0][1];
+    expect(payload.stats).toMatchObject({ fluencyWCPM: latest, fluencyCount: scores.length, labelChallengeAvg: average, labelChallengeAttempts: attempts });
+    expect(payload.stats.totalActivities).toBe(scores.length + attempts);
+    expect(payload.fluencyHistory.map(row => row.wcpm)).toEqual(scores);
+    expect(payload.fluencyHistory.every(row => row.date !== undefined)).toBe(true);
+    expect(JSON.stringify([readings, labels])).toBe(before);
+  });
+
+  it.each(['Learner', 'Heron'])('syncs Word Sounds attempts only for %s', async studentNickname => {
+    const setDoc = vi.fn(), warnLog = vi.fn(), matching = studentNickname === 'Learner';
+    await window.AlloModules.PhaseKHelpers.syncProgressToFirestore(saveDeps({
+      ...mixedWordSounds, studentNickname, user: matching ? mixedWordSounds.user : null, history: [],
+      activeSessionCode: 'offline-test', appId: 'local', db: {}, doc: () => 'local-only', setDoc, debugLog: vi.fn(), warnLog,
+      setIsProgressSyncing: vi.fn(), setLastProgressSync: vi.fn(), getFocusRatio: () => 1, focusData: {}, pasteEvents: [],
+    }));
+    expect(warnLog).not.toHaveBeenCalled();
+    expect(setDoc).toHaveBeenCalledTimes(1);
+    expect(setDoc.mock.calls[0][1].stats).toMatchObject(matching
+      ? { wsAccuracy: 50, wsGradedAttempts: 2, wsWordsCompleted: 3, totalActivities: 1 }
+      : { wsAccuracy: null, wsGradedAttempts: 0, wsWordsCompleted: 0, totalActivities: 0 });
+  });
+
+  it.each(['student', 'teacher'])('saves the active annotations under the correct repeated item in a %s file', async saveType => {
+    const api = new Function('window', slice('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY')
+      + '\nreturn window.AlloArtifactIdentity;')({});
+    vi.stubGlobal('AlloArtifactIdentity', api);
+    const history = api.normalizeArtifactInstanceIds(['One', 'Two'].map(title => ({ id: 'copy', type: 'simplified', title, data: 'Plants' })));
+    const key = api.getArtifactResponseId(history[1]);
+    const first = [{ text: 'First note' }], second = [{ text: 'Updated note' }];
+    const result = await hostSave(saveDeps({ history, saveType, generatedContent: history[1], stickers: second,
+      stickersMapRef: { current: { copy: first, [key]: [{ text: 'Old note' }] } } }));
+    expect(result.ok).toBe(true);
+    expect((await savedFile()).stickersByResource).toEqual({ copy: first, [key]: second });
+  });
+
+  it('exports only the current student resources without erasing other open answers or marks', async () => {
+    const api = new Function('window', slice('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY')
+      + '\nreturn window.AlloArtifactIdentity;')({});
+    vi.stubGlobal('AlloArtifactIdentity', api);
+    const [old, active] = api.normalizeArtifactInstanceIds(['Old', 'Current'].map(title =>
+      ({ id: 'page', type: 'simplified', title, data: 'Plants' })));
+    const key = api.getArtifactResponseId(active);
+    const responses = { [old.id]: { 0: 'old answer' }, [key]: { 0: 'current' }, deleted: { 0: 'deleted answer' } };
+    const current = [{ text: 'current note', author: 'student' }];
+    const map = { page: [{ text: 'old note' }], deleted: [{ text: 'removed note' }] };
+    const result = await hostSave(saveDeps({ history: [active], generatedContent: active, studentResponses: responses,
+      stickers: current, stickersMapRef: { current: map } }));
+    expect(result.ok).toBe(true);
+    const saved = await savedFile();
+    expect(saved.responses).toEqual({ [key]: { 0: 'current' } });
+    expect(saved.stickersByResource).toEqual({ [key]: current });
+    expect(saved.stickers).toEqual(current);
+    expect(responses.page[0]).toBe('old answer');
+    expect(map.deleted[0].text).toBe('removed note');
+  });
+
+  it.each(['legacy', 'assessment'])('counts only the attempted quiz copy in the %s progress summary and log', async kind => {
+    const api = new Function('window', slice('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY')
+      + '\nreturn window.AlloArtifactIdentity;')({});
+    vi.stubGlobal('AlloArtifactIdentity', api);
+    loadFile('quiz_live_aggregators.js');
+    const history = api.normalizeArtifactInstanceIds(['Red', 'Blue'].map(correctAnswer => ({
+      id: 'color', type: 'quiz', data: { questions: [{ type: 'mcq', question: 'Which?', correctAnswer, options: ['Red', 'Blue'] }] },
+    })));
+    const key = api.getArtifactResponseId(history[1]);
+    const work = kind === 'legacy' ? { 0: 1 } : {
+      assessmentDraft: { answered: 1, total: 1, items: [{ number: 1, answered: true, answer: { optionIdx: 1, optionText: 'Blue' }, response: 'Blue' }] }
+    };
+    const result = await hostSave(saveDeps({ history, studentResponses: { [key]: work } }));
+    expect(result.ok).toBe(true);
+    const saved = await savedFile();
+    expect(saved.studentProgressSummary.academic).toMatchObject({ quizCount: 1, quizzesAnswered: 1, quizAverage: 100 });
+    expect(saved.progressLog.at(-1).quizAverage).toBe(100);
+    expect(api.normalizeArtifactInstanceIds(saved.history).map(api.getArtifactResponseId)).toEqual(['color', key]);
+  });
+
+  it('distinguishes polls, submitted blanks and an actual zero in the saved progress log', async () => {
+    loadFile('quiz_live_aggregators.js');
+    const question = { type: 'mcq', options: ['Red', 'Blue'], correctAnswer: 'Red' };
+    const history = [
+      { type: 'quiz', id: 'poll', data: { questions: [{ ...question, type: 'opinion-mcq' }] } },
+      { type: 'quiz', id: 'final', data: { questions: [question, question] } },
+      { type: 'quiz', id: 'zero', data: { questions: [question] } },
+    ];
+    const item = optionIdx => ({ answered: true, answer: { optionIdx } });
+    const studentResponses = {
+      poll: { assessmentSubmitted: { items: [item(1)] } },
+      final: { assessmentSubmitted: { items: [item(0), { answered: false, answer: null }] } },
+      zero: { assessmentSubmitted: { items: [item(1)] } },
+    };
+    expect((await hostSave(saveDeps({ history, studentResponses }))).ok).toBe(true);
+    const saved = await savedFile();
+    expect(saved.studentProgressSummary.academic).toMatchObject({ quizCount: 2, quizzesAnswered: 3, quizAverage: 25 });
+    expect(saved.progressLog.at(-1)).toMatchObject({ quizAverage: 25, quizCount: 2 });
+  });
+
+  it.each([false, true])('builds a progress update for repeated quizzes, DBQs and game records (grouped=%s)', async grouped => {
+    const api = new Function('window', slice('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY')
+      + '\nreturn window.AlloArtifactIdentity;')({});
+    vi.stubGlobal('AlloArtifactIdentity', api);
+    const quiz = { id: 'q', type: 'quiz', data: { questions: [{ options: ['Right', 'Wrong'], correctAnswer: 'Right' }] } };
+    const dbq = { id: 'd', type: 'dbq', data: { title: 'Trees', documents: [] } };
+    const history = api.normalizeArtifactInstanceIds([quiz, { ...quiz }, dbq, { ...dbq }]);
+    const responses = { q: { 0: 0 }, d: { _essayText: 'One' }, [api.getArtifactResponseId(history[3])]: { _essayText: 'Three green leaves' } };
+    const setDoc = vi.fn(), warnLog = vi.fn();
+    const games = [{ score: 70, game: 'match' }, { score: 90, game: 'sort' }];
+    const gameCompletions = grouped ? { match: [{ score: 70 }], sort: [{ score: 90 }], memory: [] } : games;
+    await window.AlloModules.PhaseKHelpers.syncProgressToFirestore(saveDeps({
+      activeSessionCode: 'offline-test', appId: 'local', db: {}, doc: () => 'local-only', setDoc, debugLog: vi.fn(), warnLog,
+      setIsProgressSyncing: vi.fn(), setLastProgressSync: vi.fn(), getFocusRatio: () => 1, focusData: {}, pasteEvents: [],
+      gameCompletions, history, studentResponses: responses,
+    }));
+    expect(warnLog).not.toHaveBeenCalled();
+    expect(setDoc).toHaveBeenCalledTimes(1);
+    const record = setDoc.mock.calls[0][1];
+    expect(record.stats).toMatchObject({ quizAvg: 100, quizCount: 1, gamesPlayed: 2, totalActivities: 6, dbqProgress: { essayWords: 3 } });
+    expect(record.gameScoreHistory).toEqual(games);
+    expect(JSON.stringify(record)).not.toContain('Three green leaves');
+  });
+
+  it.each([
+    ['sentence-frames', { mode: 'list', items: [{ text: 'I found ___.' }] }],
+    ['timeline', { items: [{ date: 'Day 1', event: 'A seed' }] }],
+    ['brainstorm', [{ kind: 'discussion', title: 'Plants', openingQuestion: 'What do plants need?' }]],
+  ])('keeps the correct answers when saving two imported %s activities', async (type, data) => {
+    const api = new Function('window', slice('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY')
+      + '\nreturn window.AlloArtifactIdentity;')({});
+    const history = api.normalizeArtifactInstanceIds(['One', 'Two'].map(title => ({ id: 'shared', type, title, data })));
+    const [a, b] = history.map(api.getArtifactResponseId);
+    expect(a).not.toBe(b);
+    const responses = { [a]: { 0: 'first' }, [b]: { 0: 'other' } };
+    expect((await hostSave(saveDeps({ history: history.reverse(), studentResponses: responses }))).ok).toBe(true);
+    const saved = await savedFile();
+    expect(saved.history.map(item => item.id)).toEqual(['shared', 'shared']);
+    const restored = api.normalizeArtifactInstanceIds(saved.history);
+    expect(restored.map(row => saved.responses[api.getArtifactResponseId(row)]?.[0])).toEqual(['other', 'first']);
+  });
+
   it('waits for the helpers and then saves, instead of refusing', async () => {
     const result = await hostSave(saveDeps());
     expect(result.reason).toBeUndefined();

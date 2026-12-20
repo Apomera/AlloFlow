@@ -20359,8 +20359,10 @@ function _quizAuditResponses(data, responses, extra) {
   var questions = Array.isArray(safeData.questions) ? safeData.questions.filter(Boolean) : [];
   var resp = responses && typeof responses === 'object' ? responses : {};
   var mcqAnswers = cfg.mcqAnswers && typeof cfg.mcqAnswers === 'object' ? cfg.mcqAnswers : {};
-  var snapshot = resp.assessmentSubmitted || resp.assessmentDraft || null;
-  var snapItems = snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
+  var grader = typeof window !== 'undefined' && window.AlloModules?.QuizLiveAggregators;
+  var grade = grader?.evaluateSavedQuiz?.(safeData, resp);
+  var snapshot = grade ? grade.snapshot : resp.assessmentSubmitted || resp.assessmentDraft || null;
+  var snapItems = grade && snapshot ? grade.items : snapshot && Array.isArray(snapshot.items) ? snapshot.items : null;
   var norm = function (v) {
     return String(v == null ? '' : v).trim().toLowerCase();
   };
@@ -20390,11 +20392,11 @@ function _quizAuditResponses(data, responses, extra) {
   var rows = questions.map(function (q, idx) {
     var qType = String(q.type || 'mcq');
     var opts = Array.isArray(q.options) ? q.options : [];
-    var snapRow = snapItems ? snapItems.find(function (it) {
+    var snapRow = grade ? grade.items[idx] : snapItems ? snapItems.find(function (it) {
       return it && (Number(it.questionIndex) === idx || Number(it.number) === idx + 1);
     }) || snapItems[idx] : null;
     var snapHasResp = !!(snapRow && (snapRow.answered || snapRow.hasResponse));
-    var legacyVal = Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx] : Object.prototype.hasOwnProperty.call(mcqAnswers, idx) ? mcqAnswers[idx] : undefined;
+    var legacyVal = snapshot ? undefined : Object.prototype.hasOwnProperty.call(resp, idx) ? resp[idx] : Object.prototype.hasOwnProperty.call(mcqAnswers, idx) ? mcqAnswers[idx] : undefined;
     var studentDisplay = '';
     var answered = false;
     var status = 'unanswered'; // 'correct' | 'incorrect' | 'recorded' | 'unanswered'
@@ -20672,7 +20674,8 @@ function _quizAuditResponses(data, responses, extra) {
   var refList = Array.isArray(safeData.reflections) ? safeData.reflections : safeData.reflection ? [safeData.reflection] : [];
   var refAns = cfg.reflectionAnswers && typeof cfg.reflectionAnswers === 'object' ? cfg.reflectionAnswers : {};
   var snapReflections = snapshot && Array.isArray(snapshot.reflections) ? snapshot.reflections : [];
-  var reflections = refList.filter(Boolean).map(function (r, idx) {
+  var reflections = refList.map(function (r, idx) {
+    if (!r) return null;
     var promptText = typeof r === 'string' ? r : String(r.text || r.prompt || r.question || '');
     var entry = refAns[idx] || {};
     var snapRef = snapReflections[idx] && typeof snapReflections[idx] === 'object' ? snapReflections[idx] : null;
@@ -20681,8 +20684,8 @@ function _quizAuditResponses(data, responses, extra) {
       prompt: _quizPlain(promptText),
       response: responseText
     };
-  });
-  return {
+  }).filter(Boolean);
+  var audit = {
     totalQuestions: rows.length,
     answeredCount: answeredCount,
     autoScoredCount: autoScoredCount,
@@ -20691,6 +20694,8 @@ function _quizAuditResponses(data, responses, extra) {
     rows: rows,
     reflections: reflections
   };
+  if (grade && (snapshot || grade.hasWork || grade.withheld || !grade.aligned)) return grader.applySavedQuizGrade(audit, grade);
+  return audit;
 }
 function _quizBuildPortfolioHtml(opts) {
   var cfg = opts && typeof opts === 'object' ? opts : {};
@@ -20700,8 +20705,8 @@ function _quizBuildPortfolioHtml(opts) {
   });
   var title = String(cfg.title || 'Quiz Study Portfolio');
   var studentName = String(cfg.studentName || '').trim();
-  var includeAnswerKey = cfg.includeAnswerKey === true;
-  var allowStudentFeedback = cfg.allowStudentFeedback === true;
+  var includeAnswerKey = cfg.includeAnswerKey === true && !cfg.data?.answerKeysWithheld;
+  var allowStudentFeedback = cfg.allowStudentFeedback === true && !cfg.data?.answerKeysWithheld;
   var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
   var esc = _quizEscapeHtml;
   var exportedDate = '';
@@ -20718,7 +20723,7 @@ function _quizBuildPortfolioHtml(opts) {
   var itemsHtml = audit.rows.map(function (row) {
     var revealKey = includeAnswerKey || allowStudentFeedback && row.answered;
     var badgeCls = revealKey ? row.status : row.answered ? 'recorded' : 'unanswered';
-    var badgeTxt = revealKey ? row.status === 'correct' ? 'Correct' : row.status === 'incorrect' ? 'Needs Review' : row.status === 'recorded' ? 'Response Recorded' : 'Unanswered' : row.answered ? 'Answered' : 'Unanswered';
+    var badgeTxt = revealKey ? row.status === 'correct' ? 'Correct' : row.status === 'partially-correct' ? 'Partial Credit' : row.status === 'incorrect' ? 'Needs Review' : row.status === 'recorded' ? 'Response Recorded' : 'Unanswered' : row.answered ? 'Answered' : 'Unanswered';
     var keyHtml = revealKey && (row.answerKey || row.explanation) ? '<div class="key">' + (row.answerKey ? '<p><strong>Answer Guide:</strong> ' + esc(row.answerKey) + '</p>' : '') + (row.explanation ? '<p><strong>Explanation:</strong> ' + esc(row.explanation) + '</p>' : '') + '</div>' : !includeAnswerKey ? '<p class="muted">Answer guide withheld until submitted or released by your teacher.</p>' : '';
     return '<section class="card"><div class="row-head"><h2>' + (row.index + 1) + '. ' + esc(row.question) + '</h2><span class="badge ' + esc(badgeCls) + '">' + esc(badgeTxt) + '</span></div>' + '<div class="ans"><strong>Student Response:</strong><div class="ans-body">' + (row.studentAnswer ? esc(row.studentAnswer) : '<em>(No response entered.)</em>') + '</div></div>' + keyHtml + '</section>';
   }).join('');
@@ -20952,7 +20957,7 @@ function _quizBuildPortfolioHtml(opts) {
   };
   var _qLang = _qLangMap[_qLangRaw.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_qLangRaw) ? _qLangRaw : 'en');
   var _qDir = /^(ar|he|iw|fa|ur|yi|ps|dv|ku|ckb|sd|ug)\b/i.test(_qLang) ? 'rtl' : 'ltr';
-  return '<!DOCTYPE html><html lang="' + esc(_qLang) + '" dir="' + _qDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Quiz Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0;color:' + pal.fg + '}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:' + pal.keyBg + ';border:2px solid ' + pal.keyBorder + ';color:' + pal.keyFg + '}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + pal.subBg + ';color:' + pal.fg + ';border:' + bw + ' solid ' + pal.border + ';white-space:nowrap}.badge.correct{background:' + pal.okBg + ';color:' + pal.okFg + ';border-color:' + pal.keyBorder + '}.badge.incorrect{background:' + pal.errBg + ';color:' + pal.errFg + ';border-color:' + pal.errFg + '}.badge.recorded{background:' + pal.recBg + ';color:' + pal.recFg + ';border-color:' + pal.accent + '}.ans{background:' + pal.subBg + ';border-inline-start:3px solid ' + pal.accent + ';padding:9px 12px;border-radius:6px;font-size:13px;color:' + pal.fg + '}.ans-body{white-space:pre-wrap;margin-top:4px}.key{margin-top:8px;padding:8px 10px;border-radius:6px;background:' + pal.keyBg + ';border:' + bw + ' solid ' + pal.keyBorder + ';font-size:12px;color:' + pal.keyFg + '}.key p{margin:2px 0}.ref{border-top:1px solid ' + pal.border + ';padding-top:8px;margin-top:8px}.ref:first-child{border-top:none;padding-top:0;margin-top:0}.muted{color:' + pal.muted + ';font-size:12px;font-style:italic;margin:8px 0 0}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#fff!important;color:#0f172a!important}header{border-bottom-color:#0f766e!important}h1{color:#134e4a!important}h2,.ans{color:#0f172a!important}.card{background:#fff!important;border:1px solid #cbd5e1!important;color:#0f172a!important}.override-card{background:#f0fdf4!important;border:2px solid #059669!important;color:#065f46!important}.badge{background:#f8fafc!important;color:#0f172a!important;border:1px solid #cbd5e1!important}.badge.correct{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important}.badge.incorrect{background:#fee2e2!important;color:#991b1b!important;border-color:#fca5a5!important}.badge.recorded{background:#eef2ff!important;color:#3730a3!important;border-color:#c7d2fe!important}.ans{background:#f8fafc!important;border-inline-start-color:#0f766e!important}.key{background:#f0fdf4!important;color:#065f46!important;border:1px solid #bbf7d0!important}.meta,.muted,footer{color:#475569!important}}</style>' + '</head><body><header><h1>&#128221; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalQuestions + '</span>' + (showScoreSummary ? '<span><strong>Auto-Scored:</strong> ' + audit.correctCount + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)</span>' : '') + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty on constructed responses</span>' + '</div></header><main>' + overrideHtml + (itemsHtml || '<p>No questions included.</p>') + reflectionsHtml + '</main><footer>Generated by AlloFlow Quiz &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
+  return '<!DOCTYPE html><html lang="' + esc(_qLang) + '" dir="' + _qDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>Quiz Portfolio: ' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:' + pal.fg + ';line-height:1.6;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:' + pal.title + '}h2{font-size:15px;margin:0;color:' + pal.fg + '}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:10px;padding:14px 16px;margin-bottom:14px;page-break-inside:avoid}.override-card{background:' + pal.keyBg + ';border:2px solid ' + pal.keyBorder + ';color:' + pal.keyFg + '}.row-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:' + pal.subBg + ';color:' + pal.fg + ';border:' + bw + ' solid ' + pal.border + ';white-space:nowrap}.badge.correct{background:' + pal.okBg + ';color:' + pal.okFg + ';border-color:' + pal.keyBorder + '}.badge.incorrect{background:' + pal.errBg + ';color:' + pal.errFg + ';border-color:' + pal.errFg + '}.badge.recorded{background:' + pal.recBg + ';color:' + pal.recFg + ';border-color:' + pal.accent + '}.ans{background:' + pal.subBg + ';border-inline-start:3px solid ' + pal.accent + ';padding:9px 12px;border-radius:6px;font-size:13px;color:' + pal.fg + '}.ans-body{white-space:pre-wrap;margin-top:4px}.key{margin-top:8px;padding:8px 10px;border-radius:6px;background:' + pal.keyBg + ';border:' + bw + ' solid ' + pal.keyBorder + ';font-size:12px;color:' + pal.keyFg + '}.key p{margin:2px 0}.ref{border-top:1px solid ' + pal.border + ';padding-top:8px;margin-top:8px}.ref:first-child{border-top:none;padding-top:0;margin-top:0}.muted{color:' + pal.muted + ';font-size:12px;font-style:italic;margin:8px 0 0}footer{margin-top:18px;padding-top:8px;border-top:1px solid ' + pal.border + ';font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#fff!important;color:#0f172a!important}header{border-bottom-color:#0f766e!important}h1{color:#134e4a!important}h2,.ans{color:#0f172a!important}.card{background:#fff!important;border:1px solid #cbd5e1!important;color:#0f172a!important}.override-card{background:#f0fdf4!important;border:2px solid #059669!important;color:#065f46!important}.badge{background:#f8fafc!important;color:#0f172a!important;border:1px solid #cbd5e1!important}.badge.correct{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important}.badge.incorrect{background:#fee2e2!important;color:#991b1b!important;border-color:#fca5a5!important}.badge.recorded{background:#eef2ff!important;color:#3730a3!important;border-color:#c7d2fe!important}.ans{background:#f8fafc!important;border-inline-start-color:#0f766e!important}.key{background:#f0fdf4!important;color:#065f46!important;border:1px solid #bbf7d0!important}.meta,.muted,footer{color:#475569!important}}</style>' + '</head><body><header><h1>&#128221; ' + esc(title) + '</h1><div class="meta">' + (studentName ? '<span><strong>Student:</strong> ' + esc(studentName) + '</span>' : '') + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' + '<span><strong>Answered:</strong> ' + audit.answeredCount + '/' + audit.totalQuestions + '</span>' + (showScoreSummary ? '<span><strong>Auto-Scored:</strong> ' + (audit.earnedPoints ?? audit.correctCount) + '/' + audit.autoScoredCount + ' (' + audit.scorePct + '%)</span>' : '') + '<span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty on constructed responses</span>' + '</div></header><main>' + overrideHtml + (itemsHtml || '<p>No questions included.</p>') + reflectionsHtml + '</main><footer>Generated by AlloFlow Quiz &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
 QuizView.helpers = Object.freeze({
   quizAuditResponses: _quizAuditResponses,

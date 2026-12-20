@@ -56,7 +56,7 @@ let Dashboard;
 const roots = [];
 let downloads = [];
 
-function mountDashboard(dashboardData) {
+function mountDashboard(dashboardData, dashboardView = 'list') {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const reactRoot = ReactDOMClient.createRoot(container);
@@ -69,9 +69,9 @@ function mountDashboard(dashboardData) {
       setDashboardData: noop,
       addToast: noop,
       setSelectedStudentId: noop,
-      selectedStudentId: null,
+      selectedStudentId: dashboardView === 'detail' ? dashboardData[0]?.id : null,
       setDashboardView: noop,
-      dashboardView: 'list',
+      dashboardView,
       generateResourceHTML: () => '',
       onOpenBehaviorLens: noop,
       callGemini: async () => '',
@@ -100,6 +100,7 @@ beforeAll(() => {
   window.React = React;
   globalThis.React = React;
   window.AlloModules = window.AlloModules || {};
+  new Function(readFileSync(resolve(root, 'quiz_live_aggregators.js'), 'utf8'))();
   // Captured at module scope (`var LanguageContext = window.AlloLanguageContext`),
   // so it must exist BEFORE the module body runs or every hook throws.
   window.AlloLanguageContext = React.createContext({ t: (key) => key });
@@ -131,7 +132,24 @@ const findExportButton = (container) =>
 
 describe('Export CSV runs against real dashboard data', () => {
   it('does not throw, and writes the probe, WCPM, survey and session columns', () => {
-    const container = mountDashboard([STUDENT]);
+    const blank = { ...STUDENT, id: 'u2', studentNickname: 'Quiet Heron', responses: {} };
+    const mixed = { ...STUDENT, id: 'u3', studentNickname: 'Swift Fox',
+      history: [{ type: 'quiz', id: 'quiz', data: { questions: [
+        { type: 'mcq', options: ['a', 'b'], correctAnswer: 'a' },
+        { type: 'short-answer', question: 'Explain' },
+      ] } }],
+      responses: { quiz: { assessmentSubmitted: { items: [
+        { answered: true, answer: { optionIdx: 0 } }, { answered: true, answer: { text: 'Thinking' } },
+      ] } } },
+      probeHistory: { orf: [{ wcpm: '100' }, { wcpm: 0 }, { wcpm: null }, { wcpm: ' ' }, { wcpm: false }] },
+    };
+    const projects = [
+      { studentNickname: 'Happy Hawk', globalPoints: 275 },
+      { studentNickname: 'Blue Bird', globalPoints: 0, studentProgressSummary: { overview: { globalPoints: 60 } } },
+      { studentNickname: 'Shy Wren', studentProgressSummary: { overview: { globalPoints: 45 } } },
+      { studentNickname: 'Tall Crane', stats: { totalXP: ' ' } },
+    ].map(row => ({ ...row, mode: 'student', id: row.studentNickname, timestamp: STUDENT.timestamp, history: [] }));
+    const container = mountDashboard([STUDENT, blank, mixed, ...projects]);
     const button = findExportButton(container);
     expect(button, 'the Export CSV button must render with data present').toBeTruthy();
 
@@ -156,12 +174,98 @@ describe('Export CSV runs against real dashboard data', () => {
     expect(col('probes'), 'the Probes column must exist').toBeGreaterThan(-1);
     expect(cell('probes')).toBe('2');
     expect(cell('avg wcpm')).toBe('100');
+    const readColumn = (nickname, name) => {
+      const row = csv.split('\n').find(line => line.includes(nickname));
+      return (row.match(/"[^"]*"|[^,]+/g) || [])[col(name)].replace(/"/g, '');
+    };
+    expect(readColumn('Brave Otter', 'dashboard.csv.header_quiz_avg')).toBe('100%');
+    expect(readColumn('Quiet Heron', 'dashboard.csv.header_quiz_avg')).toBe('N/A');
+    expect(readColumn('Swift Fox', 'dashboard.csv.header_quiz_avg')).toBe('100%');
+    expect(readColumn('Swift Fox', 'avg wcpm')).toBe('50');
+    expect.soft(readColumn('Happy Hawk', 'dashboard.csv.header_total_xp')).toBe('275');
+    expect.soft(readColumn('Blue Bird', 'dashboard.csv.header_total_xp')).toBe('0');
+    expect.soft(readColumn('Shy Wren', 'dashboard.csv.header_total_xp')).toBe('45');
+    expect.soft(readColumn('Tall Crane', 'dashboard.csv.header_total_xp')).toBe('N/A');
     expect(cell('surveys')).toBe('2');
     expect(cell('sessions')).toBe('7');
     // Guard the columns that were already correct, so a future "fix" that
     // renames the map parameter cannot quietly break them instead.
     expect(firstRow).toContain('Brave Otter');
     expect(firstRow).toContain('120');
+  });
+
+  it('uses recorded percentages and plots timestamped ORF results with older calendar dates', async () => {
+    const first = new Date(2026, 6, 10, 12).getTime();
+    const probeHistory = { 'Brave Otter': [
+      { activity: 'orf', timestamp: first, accuracy: 96, wcpm: 89 },
+      { activity: 'orf', date: '2026-07-11', accuracy: 80, wcpm: 90 },
+      { activity: 'orf', timestamp: '2026-07-12T12:00:00Z', accuracy: null, wcpm: 0 },
+      { activity: 'orf', timestamp: first, accuracy: 20, wcpm: 12, invalid: true },
+      { activity: 'orf', date: 'not a date', accuracy: 178, wcpm: 65 },
+    ] };
+    const container = mountDashboard([{...STUDENT, probeHistory}]);
+    await act(async () => container.querySelector('#teacher-dashboard-tab-insights').click());
+    const label = [...container.querySelectorAll('div')].find(node => node.textContent === 'dashboard.insights.avg_accuracy');
+    expect.soft(label?.previousElementSibling?.textContent).toBe('88%');
+    expect.soft(container.textContent).toContain('3 probes plotted');
+    expect(container.textContent).not.toContain('Invalid Date');
+  });
+
+  it('keeps legacy ratios, genuine one percent and measured zero on the same scale in detail and research output', async () => {
+    const roster = [{ ...STUDENT, probeHistory: { 'Brave Otter': [
+      {activity: 'orf', accuracy: 0.75}, {activity: 'lnf', accuracy: 1, correct: 1, total: 100}, {activity: 'orf', accuracy: 0}
+    ] } }];
+    const detail = mountDashboard(roster, 'detail');
+    expect.soft(detail.textContent).toContain('75%');
+    const accuracy = [...detail.querySelectorAll('.text-emerald-700.font-mono')].map(el => el.textContent);
+    expect.soft(accuracy).toEqual(['75%', '1%', '0%']);
+    const original = window.jspdf;
+    let doc;
+    window.jspdf = {jsPDF: class {html(node, {callback}) { doc = node.cloneNode(true); callback(this); } save() {}}};
+    try {
+      const container = mountDashboard(roster);
+      await act(async () => container.querySelector('[data-help-key="dashboard_export_research_btn"]').click());
+      const row = [...doc.querySelectorAll('tr')].find(tr => tr.cells[0]?.textContent === 'teacher.research.measure_accuracy_pct');
+      expect([...row.cells].slice(1, 3).map(cell => cell.textContent.trim())).toEqual(['3', '25.33']);
+    } finally {
+      if (original === undefined) delete window.jspdf;
+      else window.jspdf = original;
+    }
+  });
+
+  it.each([
+    [[2, 0, null, undefined], ['2', '0', 'N/A', 'N/A'], '2', '1.0'],
+    [['3', 2, ' ', -3], ['3', '2', 'N/A', 'N/A'], '5', '2.5'],
+    [[undefined, null], ['N/A', 'N/A'], 'N/A', 'N/A'],
+    [[0], ['0'], '0', '0.0'],
+  ])('uses measured session counts and answered quizzes in both printable reports for %j', async (counts, expected, total, avg) => {
+    const roster = counts.map((sessionCounter, i) => ({
+      ...STUDENT, id: 'report-' + i, studentNickname: 'Reader ' + i, sessionCounter, responses: i ? STUDENT.responses : {},
+    }));
+    const docs = [], original = window.jspdf;
+    window.jspdf = { jsPDF: class {
+      html(node, { callback }) { docs.push(node.cloneNode(true)); callback(this); }
+      save() {}
+    } };
+    try {
+      const container = mountDashboard(roster);
+      await act(async () => container.querySelector('[data-help-key="dashboard_export_research_btn"]').click());
+      const cells = key => [...docs[0].querySelectorAll('tr')].filter(row => row.cells[0]?.textContent === key)
+        .map(row => row.cells[1].textContent.trim());
+      expect.soft(cells('class_analytics.total_sessions')).toEqual([total]);
+      expect.soft(cells('research.avg_sessions')).toEqual([avg]);
+      expect.soft(cells('research.sessions_completed')).toEqual(expected);
+      expect.soft(cells('research.quiz_responses')).toEqual(counts.map((_, i) => i ? '1' : '0'));
+      await act(async () => container.querySelector('#teacher-dashboard-tab-insights').click());
+      const avgLabel = [...container.querySelectorAll('div')].find(node => node.textContent === 'dashboard.insights.avg_per_student');
+      if (avg !== 'N/A') expect.soft(avgLabel?.previousElementSibling?.textContent).toBe(avg);
+      await act(async () => container.querySelector('[data-help-key="dashboard_export_pdf_btn"]').click());
+      const totalLabel = [...docs[1].querySelectorAll('div')].find(node => node.textContent === 'class_analytics.total_sessions');
+      expect(totalLabel?.nextElementSibling?.textContent).toBe(total);
+    } finally {
+      if (original === undefined) delete window.jspdf;
+      else window.jspdf = original;
+    }
   });
 
   it('a student missing every optional field exports zeros, not a crash', () => {

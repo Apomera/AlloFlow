@@ -47,8 +47,19 @@ describe('Word Sounds missing evidence propagates through longitudinal outputs',
     expect(result.profile.phonologicalAwareness).toBe(0);expect(result.growth.wsAccuracy).toBe(0);
     expect(result.growthTrajectory.map(item=>item.wsAccuracy)).toEqual([0,null,0]);
     expect(result.correlations.practiceToQuiz.n).toBe(2);
-    const html=insightMarkup([snap('2026-10-20',0,2),snap('2026-10-21',0,3)]);
+    const html=insightMarkup([snap('2026-10-20',0,2),snap('2026-10-21',0,3)].map(row=>({...row,fluencyWCPM:42})));
     expect(html).toContain('0%');expect(html).not.toContain('N/A');
+  });
+
+  it('does not invent fluency growth across missing measurements or drop a measured zero',()=>{
+    const rows=[{...snap('2026-10-20',0,2),fluencyWCPM:0},{...snap('2026-10-21',0,2),fluencyWCPM:43}];
+    const result=insightEngine(rows).get('Learner');
+    expect(result.growth.fluencyWCPM).toBeNull();
+    expect(result.growthTrajectory.map(r=>r.fluencyWCPM)).toEqual([null,43]);
+    expect(insightMarkup(rows)).toContain('N/A');
+    rows[0].fluencyCount=1;
+    expect(insightEngine(rows).get('Learner').growth.fluencyWCPM).toBe(43);
+    expect(insightMarkup(rows)).toContain('+43 WCPM');
   });
 
   it('exports unknown Word Sounds profile/growth as blank CSV cells, retaining measured zero',async()=>{
@@ -75,6 +86,15 @@ describe('learner HTML and live progress use the graded evidence denominator',()
     report(data);return memory.files[0];
   };
 
+  it.each([[{wsFirstTryItems:100,wsFirstTryAccuracy:47},'47%'],[{wsFirstTryItems:0},null],[undefined,'100%']])(
+    'displays the correct first-try card for a stored summary or raw history (%j)',(stats,expected)=>{
+      const html=friendlyReport({wordSoundsHistory:[{activity:'counting',correct:true,firstTry:true}],stats});
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      const label=[...doc.querySelectorAll('*')].find(el=>el.textContent==='First try');
+      if(expected===null) expect(label).toBeUndefined();
+      else expect(label?.parentElement.textContent).toContain(expected);
+    });
+
   it('prints unavailable session history/growth without fabricating a zero baseline',()=>{
     const html=friendlyReport({wordSoundsHistory:[{activity:'letter_tracing',correct:true}],progressSnapshots:[snap('2026-10-20',null,0),snap('2026-10-21',50,2)]});
     const document=new DOMParser().parseFromString(html,'text/html');
@@ -97,7 +117,7 @@ describe('learner HTML and live progress use the graded evidence denominator',()
     {history:[{activity:'counting',correct:false},{activity:'counting',correct:false}],expected:0,count:2},
     {history:[{activity:'counting',isCorrect:true},{activity:'counting',correct:false},{activity:'letter_tracing',correct:true}],expected:50,count:2},
   ])('syncs graded count and nullable accuracy for $history',async({history,expected,count})=>{
-    const sync=new Function(section(phase,'const syncProgressToFirestore =','const buildStudentProgressSummary =')+';return syncProgressToFirestore;')();
+    const sync=new Function(section(phase,'const _projectResponseId =','const buildStudentProgressSummary =')+';return syncProgressToFirestore;')();
     const write=vi.fn(),warn=vi.fn();
     await sync({isCanvas:false,activeSessionCode:'unit-session',studentNickname:'Learner',history:[],wordSoundsHistory:history,wordSoundsScore:{total:0,correct:0},
       studentResponses:{},focusData:{},gameCompletions:[],labelChallengeResults:[],pasteEvents:[],socraticChatHistory:[],aiSafetyFlags:[],getFocusRatio:()=>null,

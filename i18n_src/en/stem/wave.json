@@ -2355,6 +2355,25 @@
     "preset_standing": "3rd Harmonic",
     "preset_beats": "Acoustic Beats",
     "preset_doppler": "Doppler Shift",
-    "preset_ripple": "Ripple Interference"
+    "preset_ripple": "Ripple Interference",
+    "study_mix": "Pink and gold show each input. The cyan trace in front shows their sum.",
+    "study_free": "The gold bead follows one point. Height shows displacement from the horizontal line.",
+    "study_nodes": "Gold rings mark nodes. Pink guides mark antinodes. Step through a cycle to compare them.",
+    "study_ripple": "Height shows signed displacement. Move sources in the diagram, or change the barrier below.",
+    "study_echo": "The incoming and returning traces are at the back. The front trace shows the combined and transmitted waves.",
+    "study_layers": "Each disc follows the medium. Compare the gold disc with its stationary ring to see displacement.",
+    "study_sound": "This view follows the gold source. Compare the front spacing ahead of the source and behind it.",
+    "study_spectrum": "Harmonics 1–12 from left to right. Compare original and filtered heights with the gold output.",
+    "study_cable": "3D wave",
+    "study_string": "3D string",
+    "study_tank": "3D tank",
+    "study_boundary": "3D boundary",
+    "study_medium": "3D medium",
+    "study_fronts": "3D fronts",
+    "study_harmonics": "3D harmonics",
+    "study_compare": "Compare",
+    "study_diagram": "Diagram",
+    "study_views": "Experiment views",
+    "study_setup": "Bench presets and lab guide"
   }
 }

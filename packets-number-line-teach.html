@@ -18,6 +18,7 @@
 <script src="packets_family_note.js" defer></script>
 <script src="packets_teach_studio_core.js" defer></script>
 <script src="packets_di_example_builder.js" defer></script>
+<script src="packets_math_instruction.js" defer></script>
 <script src="packets_number_line_teach_studio.js" defer></script>
 </head>
 <body>
@@ -120,6 +121,7 @@
   <div class="wrap wrap-narrow">
     <h1 class="nl-hide-board">Teach Open Number Lines, Integers &amp; Decimals</h1>
     <p class="lead nl-hide-board">Explicit visual routine spanning Grades 1–7: <strong>Predict direction &amp; friendly landmark (I do)</strong> &rarr; <strong>Trace SVG jump arcs across tens, wholes, or zero (We do)</strong> &rarr; <strong>Land &amp; explain on boards (You do)</strong>.</p>
+    <p class="hint nl-hide-board"><a href="packets-math-routines.html#routine=decimal-to-percent">Connect decimals and percentages on a hundred grid</a></p>
 
     <section class="strand" id="nl-setup" aria-labelledby="nl-setup-title">
       <h2 id="nl-setup-title">1. Choose open number-line problems</h2>
@@ -225,24 +227,27 @@
           <progress id="nl-wait-bar" class="nl-wait-bar" value="0" max="5000"></progress>
         </div>
 
-        <div id="nl-group-marks" class="nl-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+        <p id="nl-help-note" class="small" hidden></p>
+        <div id="nl-group-marks" class="nl-group-grid" role="group" aria-label="Per-student marks for Got it, Not yet or With help" hidden></div>
 
         <div class="nl-controls">
           <button type="button" class="btn" id="nl-toggle-jumps" hidden>Show jump arcs (V)</button>
           <button type="button" class="btn btn-primary" id="nl-next-phase">Model jump arcs on number line (Space)</button>
           <button type="button" class="btn" id="nl-reveal" hidden>Reveal landing point &amp; proof (R)</button>
           <button type="button" class="btn btn-primary" id="nl-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="nl-prompted" hidden>Correct with help</button>
           <button type="button" class="btn" id="nl-not-yet" hidden>Not yet (N)</button>
           <button type="button" class="btn btn-primary" id="nl-save-group-turn" hidden>Record group marks</button>
         </div>
 
         <div id="nl-correction" class="nl-correction" hidden>
+          <div id="nl-coach" class="math-coach"></div>
           <p><strong>Fix a direction or jump error right away (4 steps):</strong></p>
           <ol>
             <li><strong>Check direction first:</strong> Adding moves <strong>right (&rarr;)</strong>; subtracting moves <strong>left (&larr;)</strong>.</li>
             <li><strong>Bridge to the friendly landmark (ten, whole, or 0):</strong> <span id="nl-fix-jumps"></span></li>
             <li><strong>Read the equation together:</strong> <strong id="nl-fix-equation"></strong>.</li>
-            <li><strong>Come back later:</strong> Scheduled automatically after 2 problems.</li>
+            <li id="nl-return-plan">Revisit the problem without help.</li>
           </ol>
           <div class="nl-controls">
             <button type="button" class="btn btn-primary" id="nl-fix-continue">Continue (Space)</button>
@@ -263,8 +268,9 @@
       <h2 id="nl-done-title">Number-line lesson complete</h2>
       <p id="nl-done-lead" class="sheet-intro"></p>
       <div class="nl-summary-grid" id="nl-stats"></div>
+      <p class="hint" id="nl-evidence" role="status"></p>
       <div id="nl-still-box" class="nl-firmup-box" hidden>
-        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p><strong>Revisit without help in the next firm-up:</strong></p>
         <p id="nl-still-list"></p>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="nl-reteach-missed">Re-teach missed problems now</button>
@@ -307,6 +313,7 @@
       <a class="btn" href="packets.html">Packets home</a>
     </p>
   </div>
+<noscript><p class="note">Turn on JavaScript to open this math lesson.</p></noscript>
 </main>
 
 <footer class="foot">

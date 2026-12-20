@@ -150,13 +150,17 @@
     out.push('</svg>');
     return out.join('');
   }
-  function svgArrayGrid(rows, cols) {
+  function svgArrayGrid(rows, cols, splitAfterFive) {
     var rCount = Math.min(rows, 10), cCount = Math.min(cols, 10);
     var step = 11, pad = 10;
     var w = pad * 2 + cCount * step;
     var h = pad * 2 + rCount * step;
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Array dot grid of ' + rows + ' rows by ' + cols + ' columns">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Array dot grid of ' + rows + ' rows by ' + cols + ' columns' + (splitAfterFive ? ' divided after row 5' : '') + '">'];
     out.push('<rect x="' + (pad - 3) + '" y="' + (pad - 3) + '" width="' + (cCount * step + 6) + '" height="' + (rCount * step + 6) + '" fill="#ffffff" stroke="#808080" stroke-width="1" stroke-dasharray="2 2"/>');
+    if (splitAfterFive) {
+      var divider = pad + 5 * step;
+      out.push('<line x1="4" x2="' + (w - 4) + '" y1="' + divider + '" y2="' + divider + '" stroke="#000000" stroke-width="2"/>');
+    }
     for (var r = 0; r < rCount; r++) {
       for (var c = 0; c < cCount; c++) {
         out.push('<circle cx="' + (pad + c * step + step / 2) + '" cy="' + (pad + r * step + step / 2) + '" r="3.2" fill="#000000"/>');
@@ -447,6 +451,11 @@
     };
     var add = function (key, label, text) {
       if (seen[key] || out.length >= 3) return;
+      // A custom set can exhaust the candidates or contain an intermediate step.
+      var expressions = /(\d+)\s*([+\u2212\u00D7\u00F7])\s*(\d+)/g, part;
+      while ((part = expressions.exec(text))) {
+        if (isBlocked(normalizeOp(part[2]), Number(part[1]), Number(part[3]))) return;
+      }
       seen[key] = true;
       out.push({ label: label, text: text });
     };
@@ -1778,7 +1787,7 @@
     }
     rows.push(['Feedback', 'Right or wrong after every answer. After a wrong answer the file shows the answer, the student types it while looking, and then answers again from memory. Up to 3 tries from memory on each card.']);
     rows.push(['After 3 misses', result.lesson.teachFacts ? 'The file shows the fact with its answer and a line that counts it out. Nothing is asked on that card.' : 'No teaching card.']);
-    if (result.lesson.repeatMissed) rows.push(['At the end', 'Any fact missed on all 3 tries comes back once more so you can see if teaching held.']);
+    if (result.lesson.repeatMissed) rows.push(['At the end', 'Each card missed on the first try comes back once with the answer covered.']);
     rows.push(['Clock', 'None.']);
     rows.push(['Title', result.lesson.title]);
     // Keep the set number on downloads without changing the scored lesson ID.
@@ -2252,6 +2261,8 @@
       if (a + b === 10) return 'Make 10 pair: fill a ten-frame.';
       if (Math.abs(a - b) === 1) { var sm = Math.min(a, b); return 'Near double: ' + sm + ' + ' + sm + ' = ' + (sm * 2) + ', plus 1 = ' + n + '.'; }
       if (a + b > 10 && a < 10 && b < 10) { var hi = Math.max(a, b), lo = Math.min(a, b), t10 = 10 - hi; return 'Bridge 10: ' + hi + ' + ' + t10 + ' = 10, then 10 + ' + (lo - t10) + ' = ' + n + '.'; }
+      var ones = a % 10 + b % 10;
+      if (ones >= 10) return 'Trade 10 of the ' + ones + ' ones for one ten. Add ' + (a - a % 10) + ' + ' + (b - b % 10) + ' + 10 + ' + (ones - 10) + ' = ' + n + '.';
       return 'Start at ' + Math.max(a, b) + ' and count up ' + Math.min(a, b) + '.';
     }
     if (op === 'sub') {
@@ -2260,6 +2271,7 @@
       if (a === 10) return 'From 10: ' + b + ' + ' + n + ' = 10.';
       if (a === b * 2) return 'Half a double: ' + b + ' + ' + b + ' = ' + a + '.';
       if (a > 10 && n < 10 && b > 1) { var dn = a - 10; return 'Bridge to 10: ' + a + ' \u2212 ' + dn + ' = 10, then 10 \u2212 ' + (b - dn) + ' = ' + n + '.'; }
+      if (a < 100 && a % 10 < b % 10) return 'Trade 1 ten for 10 ones. ' + (a % 10 + 10) + ' \u2212 ' + (b % 10) + ' = ' + (n % 10) + ' in the ones place. Now subtract the tens.';
       return 'Think addition: ' + b + ' + ' + n + ' = ' + a + '.';
     }
     if (op === 'mul') {
@@ -2270,7 +2282,7 @@
       if (a === 10 || b === 10) return 'Place a 0 in the ones place.';
       if (a === 9 || b === 9) { var d9 = a === 9 ? b : a; return '10 groups minus 1: (10 \u00D7 ' + d9 + ') \u2212 ' + d9 + ' = ' + n + '.'; }
       if (a > 10 || b > 10) { var mHi = a >= b ? a : b, mLo = a >= b ? b : a, tM = Math.floor(mHi / 10) * 10, oM = mHi - tM; return oM > 0 ? 'Tens and ones: (' + tM + ' \u00D7 ' + mLo + ') + (' + oM + ' \u00D7 ' + mLo + ') = ' + n + '.' : 'Tens: ' + mHi + ' \u00D7 ' + mLo + ' = ' + n + '.'; }
-      if (a >= 6 && b >= 6) return 'Split at 5: (5 \u00D7 ' + b + ' = ' + (5 * b) + ') + (' + (a - 5) + ' \u00D7 ' + b + ' = ' + ((a - 5) * b) + ') = ' + n + '.';
+      if (a >= 6 && b >= 6) return 'Split at 5 rows. 5 \u00D7 ' + b + ' = ' + (5 * b) + ' and ' + (a - 5) + ' \u00D7 ' + b + ' = ' + ((a - 5) * b) + '. Add ' + (5 * b) + ' + ' + ((a - 5) * b) + ' = ' + n + '.';
       if (a === b) return 'Square array: ' + a + ' equal rows of ' + a + '.';
       if (a === 4 || b === 4) { var d4 = a === 4 ? b : a; return 'Double twice: ' + d4 + ' -> ' + (d4 * 2) + ' -> ' + n + '.'; }
       if (a === 3 || b === 3) { var d3 = a === 3 ? b : a; return 'Double plus 1 group: ' + (d3 * 2) + ' + ' + d3 + ' = ' + n + '.'; }
@@ -2298,7 +2310,7 @@
       var goesWith = '';
       if (other) { try { goesWith = word(other) + ' = ' + builder.answerOf(other); } catch (_) { goesWith = ''; } }
       var line = String(ROUTINE_LINES[f.op] || '').replace('{a}', String(f.a)).replace('{b}', String(f.b)).replace('{answer}', String(answer));
-      out.push({ word: word(f), answer: String(answer), line: line, strategy: routineStrategyFor(f, answer), goesWith: goesWith, a: f.a, b: f.b, op: f.op });
+      out.push({ word: word(f), answer: String(answer), line: line, strategy: routineStrategyFor(f, answer), goesWith: goesWith, a: f.a, b: f.b, op: f.op, role: card.role });
     });
     return out;
   }
@@ -2310,7 +2322,14 @@
     var first = facts[0] || null;
     var said = first ? escHtml(first.word + ' = ' + first.answer) : '';
     var asked = first ? escHtml(first.word) : '';
-    var many = facts.length > 10;
+    var many = facts.length > 5;
+    var split = first && first.op === 'mul' && first.a >= 6 && first.a <= 8 && first.b >= 6 && first.b <= 8;
+    var picture = split ? '<div class="model">' + svgArrayGrid(first.a, first.b, true) + '</div>' : '';
+    var guide = first && (split ? 'How many dots are below the first five rows? How do we put the two parts together?'
+      : first.op === 'mul' ? 'How many groups do we need? How many go in each group?'
+      : first.op === 'div' ? 'How many rows of ' + first.b + ' can we make with ' + first.a + '?'
+      : first.op === 'add' ? 'What happens to the ones when we combine both groups?'
+      : 'How can we use addition to prove our difference?');
     var plan = o.plan && typeof o.plan === 'object' ? o.plan : null;
     var css = '@page{margin:11mm}*{box-sizing:border-box}' +
       'body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:' + (many ? '11.5px' : '13px') + ';line-height:1.38;color:#000000;background:#ffffff}' +
@@ -2328,15 +2347,16 @@
       '.fact{font-weight:700;font-variant-numeric:tabular-nums}.how{display:block;font-size:.94em}' +
       '.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.9em;padding-top:1px}' +
       '.note{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:8px;break-inside:avoid}' +
+      '.model{float:right;margin:0 0 6px 10px}.model svg{display:block}.box{clear:both}' +
+      '@media screen and (max-width:620px){.facts{columns:1}.model{float:none;margin:0}}' +
       '@media print{.screen{display:none}body{padding:0}}';
     var steps = first ? [
-      '<li><span class="tag">I Do</span><strong>Show it.</strong> Write the fact and its answer where the student can see them. Say: &ldquo;This is ' + said + '.&rdquo;</li>',
-      '<li><span class="tag">We Do</span><strong>Say it together.</strong> Say: &ldquo;Say it with me. ' + said + '.&rdquo;</li>',
-      '<li><span class="tag">We Do</span><strong>Copy it.</strong> The student writes the whole fact while looking at it.</li>',
-      '<li><span class="tag">You Do</span><strong>Cover it and ask.</strong> Cover the answer. Ask: &ldquo;What is ' + asked + '?&rdquo; Wait up to 3 seconds for the answer.</li>',
-      '<li><span class="tag">You Do</span><strong>Confirm or correct.</strong> If the answer is right, say: &ldquo;Yes. ' + said + '.&rdquo; If it is not, uncover the answer, say it together again, then cover it and ask once more.</li>',
-      '<li><span class="tag">I Do / We Do</span><strong>Show why.</strong> Use counters or draw dots in 5-groups, and say that fact&rsquo;s counting line and strategy cue from the list below.</li>',
-      '<li><span class="tag">Delayed return</span><strong>Go back 2 facts.</strong> Ask 2 other facts, then come back and ask ' + asked + ' again from memory, and once more before you stop.</li>'
+      '<li><span class="tag">I Do</span><strong>Show why.</strong> Write ' + asked + '. Model each step with a drawing or counters. &ldquo;' + escHtml(first.strategy || first.line || '') + ' So ' + said + '.&rdquo;</li>',
+      '<li><span class="tag">We Do</span>Rebuild the example together. &ldquo;' + escHtml(guide) + '&rdquo; Have the student point, say or write the steps.</li>',
+      '<li><span class="tag">You Do</span>Cover the answer and model. &ldquo;What is ' + asked + '?&rdquo; Give the student time to respond independently.</li>',
+      '<li><span class="tag">Correction</span>For a miss, model the tricky step, say the fact together, then cover it and ask again.</li>',
+      '<li><span class="tag">Delayed return</span><strong>Go back 2 facts.</strong> After two other facts ask ' + asked + ' again without hints.</li>',
+      '<li><span class="tag">Transfer</span>Give a fresh fact that uses the same strategy. Ask the student to show how it works.</li>'
     ] : [];
     var examples = workedExamplesForMathFacts(facts);
     var strategyBox = examples.length
@@ -2379,14 +2399,14 @@
       '<p class="sub">' + escHtml(title) + '. For the adult. Not for the student to read.</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
       rehearsalBox +
-      (first ? '<h2>What to say and do</h2>\n<p>The words below use the first fact of the file, ' + asked + '. Use the fact the student missed.</p>\n<ol>\n' + steps.join('\n') + '\n</ol>\n' : '') +
+      (first ? '<h2>What to say and do</h2>\n<p>Use the missed fact in place of this example.</p>\n' + picture + '<ol>\n' + steps.join('\n') + '\n</ol>\n' : '') +
       strategyBox +
       fixTable +
       familyCueHtml +
-      '<p class="note">The practice file follows the same steps on screen. After a wrong answer it shows the answer, the student types it while looking, and then answers again from memory, up to 3 tries.' +
-      (o.cardOn ? ' After 3 misses it shows the fact with its answer and the same counting line as in the list below.' : '') + '</p>\n' +
+      '<p class="note">In the file, students copy the correct answer after a miss and try again from memory, up to 3 tries.' +
+      (o.cardOn ? ' Common mistakes get a short explanation. After 3 misses the file models the fact.' : '') + '</p>\n' +
       '<h2>The facts in this file</h2>\n' +
-      '<p class="sub">Clipboard key: circle + if right on the first try; circle \u2212 if missed; put a star beside \u2212 when right after going back 2 facts.</p>\n' +
+      '<p class="sub">Circle + for an independent answer or \u2212 for a miss. Write P for prompted, C for corrected, R for later recall or T for transfer.</p>\n' +
       '<ul class="facts" data-routine-facts>\n' + rows.join('\n') + '\n</ul>\n</body>\n</html>\n';
   }
   window.AlloMathWorksheet.buildMathRoutineHtml = buildMathRoutineHtml;
@@ -2394,10 +2414,12 @@
   function openMathRoutineModal() {
     if (!built || !built.plan) return;
     var rFacts = routineFacts(built.plan.cards);
+    var demo = workedExamplesForMathFacts(rFacts)[0];
     var st = {
       title: built.title || 'Math Fact Practice',
       mode: built.plan.mode || 'ccc',
       facts: rFacts,
+      parallelDemo: demo ? demo.text : '',
       homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
     };
     if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openMathRoutineDiScript === 'function') {

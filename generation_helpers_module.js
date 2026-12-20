@@ -4170,7 +4170,9 @@ const handleComplexityAdjustment = async (deps) => {
     }
     const requestResourceId = generatedContent.id;
     const requestResourceData = generatedContent.data;
+    const requestInstanceId = generatedContent._artifactInstanceId || '';
     const canUpdateResource = item => item?.id === requestResourceId && item.data === requestResourceData
+        && (item._artifactInstanceId || '') === requestInstanceId
         && (item.type !== 'simplified' || !['original', 'same-text-supported'].includes(item.instructionalText?.form || item.config?.instructionalText?.form));
     if (prepared && (prepared.resourceId !== requestResourceId || prepared.baseData !== requestResourceData)) {
         addToast(t('simplified.adapt_preview_stale'), 'warning');
@@ -4181,6 +4183,7 @@ const handleComplexityAdjustment = async (deps) => {
         if (!preparedRequest) return rejectVocabulary({ status: 'unverified', reason: 'preview-validation-unavailable' });
         const currentOptions = plan.options && { shorterSentences: !!plan.options.shorterSentences, explainVocabulary: !!plan.options.explainVocabulary, keepTerms: plan.options.keepTerms === undefined ? [] : plan.options.keepTerms };
         if (preparedRequest.resourceId !== requestResourceId || preparedRequest.baseData !== requestResourceData
+            || preparedRequest.instanceId !== requestInstanceId
             || preparedRequest.policy !== vocabularyPolicy || preparedRequest.complexityLevel !== Number(complexityLevel)
             || (currentOptions && (JSON.stringify(currentOptions) !== JSON.stringify(preparedRequest.options)))) {
             addToast(t('simplified.adapt_preview_stale'), 'warning');
@@ -4576,7 +4579,7 @@ const handleComplexityAdjustment = async (deps) => {
                 // Request identity stays private. Serialized/old previews require a
                 // fresh preview; editing public audit fields cannot weaken Apply.
                 _adaptationPreviewRequests.set(preview, {
-                    resourceId: requestResourceId, baseData: requestResourceData,
+                    resourceId: requestResourceId, baseData: requestResourceData, instanceId: requestInstanceId,
                     requestedTerms: normalizedTerms.requestedTerms.slice(),
                     options: { shorterSentences: !!planOptions.shorterSentences, explainVocabulary: !!planOptions.explainVocabulary, keepTerms: normalizedTerms.requestedTerms.slice() },
                     policy: vocabularyPolicy, complexityLevel: Number(complexityLevel)
@@ -4592,6 +4595,12 @@ const handleComplexityAdjustment = async (deps) => {
                 title: `${generatedContent.title || getDefaultTitle(generatedContent.type)} (${changeLabel})`, timestamp: new Date()
             } : {})
         });
+        if (saveOriginalOnAdjust) {
+            // The host assigns a fresh identity to a new history row. Copying
+            // either key can attach the original's work to its new version.
+            delete updatedContent._artifactInstanceId;
+            delete updatedContent._learnerResponseId;
+        }
         const outcome = { previousId: requestResourceId, newId: updatedContent.id, previousData: requestResourceData, data: updatedData };
         if (typeof plan?.commit === 'function') {
             const accepted = await plan.commit({ item: updatedContent, baseId: requestResourceId, baseData: requestResourceData, keepOriginal: !!saveOriginalOnAdjust });
@@ -4601,9 +4610,15 @@ const handleComplexityAdjustment = async (deps) => {
             // Legacy callers can schedule guarded setters, but cannot acknowledge
             // a React commit. Never describe that scheduling as a confirmed save.
             setGeneratedContent(prev => canUpdateResource(prev) ? updatedContent : prev);
-            setHistory(prev => saveOriginalOnAdjust
-                ? (prev.some(canUpdateResource) ? [...prev, updatedContent] : prev)
-                : prev.map(item => canUpdateResource(item) ? updatedContent : item));
+            setHistory(prev => {
+                const matches = prev.filter(canUpdateResource);
+                const target = matches.includes(generatedContent) ? generatedContent : matches.length === 1 ? matches[0] : null;
+                if (!target) return prev;
+                if (saveOriginalOnAdjust) return [...prev, updatedContent];
+                const next = prev.slice();
+                next[prev.indexOf(target)] = updatedContent;
+                return next;
+            });
             if (generatedContent.type !== 'simplified') {
                 // Unrelated quiz/glossary/scaffold callers retain their existing contract.
                 adjustmentAccepted = true;

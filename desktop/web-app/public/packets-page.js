@@ -45,12 +45,13 @@
       ] },
       'math-together': { parent: 'teach', title: 'What math skill are you teaching?', choices: [
         ['Teach a math fact step by step (on screen)', 'packets-math-teach.html'],
+        ['Teach a short visual math lesson (20 lessons)', 'packets-math-routines.html'],
         ['Model with visual math manipulatives', 'packets-manipulatives.html'],
         ['Open Math Intervention Studio (18 lessons)', 'packets-math-studio.html'],
-        ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
-        ['Teach math facts with a teacher script', 'packets-math-practice.html#script=1']
+        ['Run a timed small-group lesson block', 'packets-lesson-block.html']
       ], shortcut: ['More math studios (Place Value, Area Models, Word Problems, Fractions, Time, Equations, Number Lines, Rotations)', '#math-together-more'] },
       'math-together-more': { parent: 'math-together', title: 'More live math teaching studios', choices: [
+        ['Teach math facts with a teacher script', 'packets-math-practice.html#script=1'],
         ['Teach place value & regrouping (on screen)', 'packets-place-value-teach.html'],
         ['Teach multiplication area models & partial products (on screen)', 'packets-area-model-teach.html'],
         ['Teach word-problem schemas & bar models (on screen)', 'packets-word-problem-teach.html'],
@@ -205,6 +206,7 @@
       links: [
         ['packets-math-practice.html', 'Math Fact Practice'],
         ['packets-math-teach.html', 'Teach Math Facts (On Screen)'],
+        ['packets-math-routines.html', 'Visual Math Lessons'],
         ['packets-place-value-teach.html', 'Teach Place Value & Regrouping'],
         ['packets-area-model-teach.html', 'Teach Multiplication Area Models'],
         ['packets-word-problem-teach.html', 'Teach Word-Problem Schemas'],

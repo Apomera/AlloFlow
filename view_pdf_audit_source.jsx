@@ -1079,6 +1079,52 @@ function _pdfSafeT(tFn, key, english, params) {
   }
   return out;
 }
+// Only render ordinal positions. URLs, cell contents and nearby source text
+// are not needed here, even if an older saved result supplied extra fields.
+function _PdfSourceCheckLocations({ note, t }) {
+  const isLink = note?.kind === 'linkDestination';
+  if ((!isLink && note?.kind !== 'tableAssociation') || !Array.isArray(note.evidence)) return null;
+  const say = (id, text, params) => _pdfSafeT(t, 'pdf_audit.source_check.' + id, text, params);
+  const positive = n => Number.isSafeInteger(n) && n > 0;
+  const locations = note.evidence.slice(0, 8).filter(e => e && (isLink ? positive(e.link)
+    : positive(e.table) && positive(e.row) && positive(e.column)));
+  if (!locations.length) return null;
+  const messages = {
+    'wrong-target': say('wrong_target', 'The name leads to another destination.'),
+    'missing-target': say('missing_target', 'Check for a missing or unnamed link.'),
+    'missing-table': say('missing_table', 'The table is missing from the reading copy.'),
+    'missing-column': say('missing_column', 'Check the column heading.'),
+    'missing-row': say('missing_row', 'Check for a missing row.'),
+    'duplicate-row': say('duplicate_row', 'More than one row has this label.'),
+    'wrong-header': say('wrong_header', 'Check which headings a screen reader announces.'),
+    'changed-cell': say('changed_cell', 'The entry differs or is missing.'),
+  };
+  const total = positive(note.count) ? Math.max(note.count, locations.length) : locations.length;
+  return (
+    <details className="mt-1 rounded border border-sky-200 bg-white px-2 py-1 font-normal text-slate-900" data-source-locations={note.kind}>
+      <summary className="cursor-pointer font-bold text-indigo-900">
+        {say('locations', 'Source locations ({shown} of {total})', { shown: locations.length, total })}
+      </summary>
+      <ul className="my-1 space-y-1 list-none">
+        {locations.map((e, i) => (
+          <li key={i}>
+            <strong>
+              {positive(e.page) ? say('page', 'Page {page}', { page: e.page }) + ' · ' : ''}
+              {isLink ? say('link', 'Link {link}', { link: e.link }) :
+                say('cell', 'Table {table}, row {row}, column {column}', { table: e.table, row: e.row, column: e.column })}
+            </strong>
+            {' — '}{typeof e.reason === 'string' && Object.prototype.hasOwnProperty.call(messages, e.reason)
+              ? messages[e.reason] : say('compare', 'Compare with the original.')}
+          </li>
+        ))}
+      </ul>
+      <p>{isLink
+        ? say('links_help', 'Compare the name and address of each link with the original. Check the destination before opening it.')
+        : say('tables_help', 'Count the heading row as row 1. Read each flagged entry together with its row and column headings.')}</p>
+    </details>
+  );
+}
+
 function _PdfAuditVerificationEngineList({ coverage, engineLabel, reasons, t }) {
   const __t = (key, english, params) => _pdfSafeT(t, key, english, params);
   const value = coverage || {};
@@ -9852,8 +9898,13 @@ function PdfAuditView(props) {
                                 const _notes = Array.isArray(_exportResult.fidelityNotes) ? _exportResult.fidelityNotes : [];
                                 const _refusalSev = _notes.some(n => n && n.kind === 'refusal');
                                 const _valueSev = _notes.some(n => n && n.kind === 'numeric');
-                                if (_covSev || _refusalSev || _valueSev) {
-                                  const _why = _valueSev
+                                const _relationSev = _notes.find(n => n && ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete'].includes(n.kind));
+                                if (_covSev || _refusalSev || _valueSev || _relationSev) {
+                                  const _why = _relationSev
+                                    ? (_relationSev.kind === 'linkDestination' ? 'Compare the link names and destinations with the original'
+                                      : _relationSev.kind === 'tableAssociation' ? 'Compare the flagged table entries with their original row and column headings'
+                                      : 'Reopen the original to verify the links and table entries')
+                                    : _valueSev
                                     ? 'A number, sign or measurement may have changed. Compare the values with the original'
                                     : _refusalSev ? 'AI refusal/meta text was detected in the output'
                                     : ('only ' + _exportResult.integrityCoverage + '% of the source text was preserved');
@@ -9861,7 +9912,7 @@ function PdfAuditView(props) {
                                   _setLastTaggedDelivery({ withheld: true, reason: 'content-fidelity gate (' + _why + ')' }); // M14
                                   _exportDiag('Tagged PDF export withheld: content-fidelity gate — ' + _why);
                                   setFidelityGateIssue(_why);
-                                  addToast(t('toasts.fidelity_gate_pinned') || '⚠ This document may be missing source content — your options are pinned above the download buttons.', 'warning');
+                                  addToast(_relationSev ? _why : t('toasts.fidelity_gate_pinned') || '⚠ This document may be missing source content — your options are pinned above the download buttons.', 'warning');
                                   return;
                                 }
                               }
@@ -13071,6 +13122,8 @@ function PdfAuditView(props) {
           integrityCoverage: project.integrityCoverage != null ? project.integrityCoverage : null,
           integrityWarning: project.integrityWarning || null,
           fidelityNotes: Array.isArray(project.fidelityNotes) ? project.fidelityNotes : [],
+          sourceRelationScope: project.sourceRelationScope || null,
+          sourceCountBaseline: project.sourceCountBaseline || null,
           fidelityLimited: project.fidelityLimited || false,
           sourceText: project.sourceText || '', finalText: project.finalText || '',
           htmlChars: project.htmlChars || project.accessibleHtml.length,
@@ -16385,7 +16438,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               const _srcRaw = _fixRemainingSource.sourceText || '';
                               const _outText = (_docPipeline && typeof _docPipeline.htmlToPlainText === 'function') ? _docPipeline.htmlToPlainText(bestHtml) : '';
                               const _notes = [];
-                              if (_srcRaw && _docPipeline && typeof _docPipeline.computeStructuralFidelityNotes === 'function') {
+                              const _canCheckStructure = !!((_srcRaw || _fixRemainingSource.sourceRelationScope) && _docPipeline && typeof _docPipeline.computeStructuralFidelityNotes === 'function');
+                              if (_canCheckStructure) {
                                 // Deep dive 2026-07-27: pass the M12 measured link baseline. Without it this
                                 // lane counted markdown `[text](url)` in a pdf.js source text that never
                                 // contains any, read 0 source links, produced no links note — and then the
@@ -16398,7 +16452,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 const _srcLinks = (!_sliceRun && typeof _docPipeline.sourceLinkCount === 'function') ? _docPipeline.sourceLinkCount() : null;
                                 // 'tablesFlattened' is recomputed here too: without its baseline, the merge below would delete the note.
                                 const _srcTables = (!_sliceRun && typeof _docPipeline.sourceTableBaseline === 'function') ? _docPipeline.sourceTableBaseline() : null;
-                                const _sf = _docPipeline.computeStructuralFidelityNotes(_srcRaw, bestHtml, (_srcLinks || _srcTables) ? Object.assign({}, _srcLinks ? { links: _srcLinks } : {}, _srcTables ? { tables: _srcTables } : {}) : null);
+                                const _baseline = Object.assign({
+                                  sourceRelationScope: _fixRemainingSource.sourceRelationScope,
+                                  documentDigest: _fixRemainingSource.documentDigest,
+                                }, _fixRemainingSource.sourceCountBaseline ||
+                                  Object.assign({}, _srcLinks ? { links: _srcLinks } : {}, _srcTables ? { tables: _srcTables } : {}));
+                                const _sf = _docPipeline.computeStructuralFidelityNotes(_srcRaw, bestHtml, _baseline);
                                 if (Array.isArray(_sf)) _sf.forEach(n => _notes.push(n));
                               }
                               if (_srcRaw && _outText && _docPipeline && typeof _docPipeline.numericFidelityLosses === 'function') {
@@ -16428,8 +16487,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               // preserved-block orphan scan and never produces a placement note, so it was
                               // filtering that disclosure out and never putting one back. Never filter a kind
                               // you do not recompute. The set is exported so the two lanes cannot drift apart.
-                              const _laneKinds = (_docPipeline && _docPipeline.refixLaneRecomputedFidelityKinds)
-                                || { links: 1, tables: 1, refusal: 1, numeric: 1, 'reading-order': 1 };
+                              const _laneKinds = { ...((_docPipeline && _docPipeline.refixLaneRecomputedFidelityKinds)
+                                || { links: 1, tables: 1, refusal: 1, numeric: 1, 'reading-order': 1 }) };
+                              if (!_canCheckStructure) {
+                                for (const kind of ['links', 'tables', 'tablesFlattened', 'refusal', 'linkDestination', 'tableAssociation', 'sourceCheckIncomplete']) delete _laneKinds[kind];
+                              }
+                              if (!_srcRaw || !_outText || typeof _docPipeline?.numericFidelityLosses !== 'function') delete _laneKinds.numeric;
                               _refixNotes = (_docPipeline && typeof _docPipeline.mergeFidelityNotes === 'function')
                                 ? _docPipeline.mergeFidelityNotes(_fixRemainingSource.fidelityNotes, _notes, _laneKinds)
                                 : (Array.isArray(_fixRemainingSource.fidelityNotes) ? _fixRemainingSource.fidelityNotes : [])
@@ -19919,6 +19982,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   learns to distrust the panel. Quality-class notes now get a quality lead. */}
                               {(() => {
                                 const _notes = Array.isArray(pdfFixResult.fidelityNotes) ? pdfFixResult.fidelityNotes : [];
+                                const _relationships = _notes.some(n => ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete'].includes(n?.kind));
+                                if (_relationships && !pdfFixResult.integrityWarning && (cov == null || cov >= 97)) return (
+                                  <p className="text-xs text-sky-800 leading-relaxed mt-1">
+                                    {__t('pdf_audit.source_check.lead', 'Text coverage alone cannot tell whether a link opens the right form or a table entry belongs to the right row. Compare the flagged items with the original before sharing.')}
+                                  </p>
+                                );
                                 // (2026-12-10) addedLinkText / addedCaptionText are words ADDED to a link's name or a table caption, so they are not text loss either.
                                 const _qualityKinds = { altQuality: 1, activeContent: 1, lowOcrAccuracy: 1, lowOcrConfidence: 1, ocrDupeCollapse: 1, pageEdge: 1, ocrColumnOrder: 1, addedLinkText: 1, addedCaptionText: 1 };
                                 const _textLossConcern = (cov == null || cov < 97) || pdfFixResult.integrityWarning || _notes.some(n => n && !_qualityKinds[n.kind]);
@@ -19938,9 +20007,10 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 <ul className="mt-2 space-y-1">
                                   {pdfFixResult.fidelityNotes.filter(Boolean).map((n, i) => (
                                     <li key={i} className={'text-xs leading-snug flex items-start gap-1.5 ' + (n.kind === 'refusal' ? 'text-red-700 font-semibold' : (n.kind === 'numeric' || n.kind === 'placement') ? 'text-amber-800 font-semibold' : 'text-sky-800')}>
-                                      <span aria-hidden="true">{n.kind === 'refusal' ? '🚫' : n.kind === 'numeric' ? '🔢' : n.kind === 'placement' ? '📑' : n.kind === 'tables' ? '▦' : '🔗'}</span>
+                                      <span aria-hidden="true">{n.kind === 'refusal' ? '🚫' : n.kind === 'numeric' ? '🔢' : n.kind === 'placement' ? '📑' : (n.kind === 'tables' || n.kind === 'tableAssociation') ? '▦' : '🔗'}</span>
                                       <div className="flex-1 min-w-0">
                                       <span>{typeof n === 'string' ? n : n.msg}</span>
+                                      <_PdfSourceCheckLocations note={n} t={t} />
                                       {(() => {
                                         // (2026-10-28, phase 3) How to decide this content check, with the evidence behind it.
                                         const G = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.RemediationDecisionGuides) || null;

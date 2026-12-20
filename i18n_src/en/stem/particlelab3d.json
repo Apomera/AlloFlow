@@ -312,6 +312,20 @@
     "offline_coach_placeholder": "Example: Raising T from 300 K to 600 K increased wall collision rate because particles moved faster...",
     "aria_bench_a": "Phase-transition and latent-heat energy budget simulator",
     "aria_bench_b": "Maxwell-Boltzmann kinetic speed and pressure scaling lab",
-    "crisis_banner_heading": "Support Resources Available"
+    "crisis_banner_heading": "Support Resources Available",
+    "by_topic": "By topic",
+    "jump_to": "Jump to",
+    "back_chamber": "Chamber",
+    "experiment_controls": "Experiment controls",
+    "live_measurements": "Live measurements",
+    "quantitative_workbench": "Quantitative workbench",
+    "scientific_notebook": "Scientific notebook",
+    "guided_investigations": "Guided investigations",
+    "about_this_model": "About this model",
+    "readout_settings": "Readout settings",
+    "scene_key": "Scene key",
+    "slow": "Slow",
+    "speed": "Speed",
+    "fast": "Fast"
   }
 }

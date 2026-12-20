@@ -1376,6 +1376,13 @@
     "gl_box_settled": "Motion is reduced, so this is the count over 2 minutes of model time.",
     "gl_box_off_scale": "This volume is off the picture’s scale, so the box is drawn at its size limit and the hits are not compared with the formula.",
     "gl_box_model_note": "Model: the square is a cube seen from the front; its volume follows V. Each dot stands for",
-    "gl_box_model_note_2": "Dots do not bump into each other. Each has its own speed; their root-mean-square speed is"
+    "gl_box_model_note_2": "Dots do not bump into each other. Each has its own speed; their root-mean-square speed is",
+    "tutorial": "Tutorial",
+    "welcome_lab": "Welcome to Molecule Lab!",
+    "tutorial_view": "Choose a model by name or formula. Compare water and carbon dioxide, then try the other four modes.",
+    "tutorial_creator": "Select elements to make compounds. Discover all {count} recipes to earn the Master Chemist challenge.",
+    "tutorial_build": "Place atoms and connect them. Select a bond to switch between single, double, and triple bonds, or try a random challenge.",
+    "tutorial_table": "Choose any of the 118 elements to see its electrons, configuration, and electronegativity. Try the Element Quiz.",
+    "tutorial_reactions": "Balance each equation by changing the coefficients until both sides have the same atom counts. Earn research points for each of the {count} reactions."
   }
 }

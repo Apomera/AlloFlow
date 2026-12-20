@@ -98,6 +98,38 @@ afterEach(async () => {
 });
 
 describe('Wave 5A: Quiz Spoiler-Free Portfolio HTML', () => {
+  it.each([true, false])('shows fractional scores and the correct saved reflection with the quiz editor loaded=%s', loaded => {
+    const previous = window.AlloModules.QuizLiveAggregators;
+    try {
+      new Function(readFileSync(resolve(process.cwd(), 'quiz_live_aggregators.js'), 'utf8'))();
+      if (!loaded) delete window.AlloModules.QuizView;
+      const item = { type: 'quiz', id: 'numbers', title: 'Even numbers', data: {
+        scoringPolicy: { partialCredit: true },
+        questions: [{ type: 'multi-select', question: 'Even?', options: ['2', '4', '5'], correctIndices: [0, 1], correctAnswers: ['2', '4'] }],
+        reflections: [null, { text: 'What helped?' }]
+      } };
+      const studentResponses = { numbers: { assessmentSubmitted: {
+        items: [{ number: 1, answered: true, answer: { selectedIndices: [0] } }],
+        reflections: [{ response: 'Removed question' }, { response: 'Pairs <and> groups' }]
+      } } };
+      const card = mountEl(React.createElement(QuizReviewCard, { item, studentResponses, studentId: 'u1', studentName: 'Otter' }));
+      expect(card.textContent).toContain('Auto-Scored: 0.5/1 (50%)');
+      expect(card.textContent).toContain('Pairs <and> groups');
+      const { blobs } = captureDownloads();
+      act(() => card.querySelector('[data-testid="teacher-quiz-export-portfolio"]').click());
+      const html = blobs[0].content;
+      expect(html).toContain('0.5/1 (50%)');
+      expect(html).toContain('Partial Credit');
+      expect(html).toContain('What helped?');
+      expect(html).toContain('Pairs &lt;and&gt; groups');
+      expect(html).not.toContain('Removed question');
+    } finally {
+      window.AlloModules.QuizView = QuizView;
+      if (previous) window.AlloModules.QuizLiveAggregators = previous;
+      else delete window.AlloModules.QuizLiveAggregators;
+    }
+  });
+
   const QUIZ_DATA = {
     title: 'Ecosystem Energy Quiz',
     questions: [
@@ -354,6 +386,114 @@ describe('Wave 5C: Teacher Dashboard Review Cards, Cross-Tool Support Triage & C
       'math-1': { p1: { checked: true, verdict: 'incorrect', score: 40 } }, // <70% -> flagged!
     },
   };
+
+  it('shows an old unlinked grade separately on a retake and keeps it on the legacy file', () => {
+    const key = 'allo_teacher_adv_overrides_v1';
+    const original = localStorage.getItem(key);
+    const quiz = STUDENT_NEEDS_SUPPORT.history[0];
+    const student = { ...STUDENT_NEEDS_SUPPORT, studentFileId: 'grade-history-1', history: [quiz] };
+    const grade = ['sf:grade-history-1:q-1', { score: 0, note: 'Earlier private rationale' }];
+    try {
+      localStorage.setItem(key, JSON.stringify([grade]));
+      const mount = responses => mountEl(React.createElement(TeacherDashboard, {
+        dashboardData: [{ ...student, responses }], selectedStudentId: student.id,
+        dashboardView: 'detail', onClose: vi.fn(), addToast: vi.fn(),
+      }));
+      const old = mount(student.responses);
+      expect(old.querySelector('[data-testid="teacher-quiz-override-banner"]').textContent).toContain('Earlier private rationale');
+      const current = mount({ 'q-1': { assessmentSubmitted: {
+        attemptId: 'new', status: 'submitted', items: [{ number: 1 }, { number: 2 }],
+      } } });
+      expect(current.querySelector('[data-testid="teacher-quiz-override-banner"]')).toBeNull();
+      expect(current.querySelector('[data-testid="teacher-quiz-unlinked-grade"]').textContent).toContain('0 Earlier private rationale');
+      const { blobs } = captureDownloads();
+      for (const action of ['quiz-export-portfolio', 'student-export-full-portfolio']) {
+        act(() => current.querySelector('[data-testid="teacher-' + action + '"]').click());
+        expect(blobs.at(-1).content).not.toContain('Earlier private rationale');
+      }
+      expect(JSON.parse(localStorage.getItem(key))).toEqual([grade]);
+    } finally {
+      if (original == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, original);
+    }
+  });
+
+  it('keeps teacher grades with each saved quiz attempt across navigation, reimport, exports and clearing', () => {
+    const key = 'allo_teacher_adv_overrides_v1';
+    const original = localStorage.getItem(key);
+    const previous = window.AlloModules.QuizLiveAggregators;
+    localStorage.removeItem(key);
+    try {
+      new Function(readFileSync('quiz_live_aggregators.js', 'utf8'))();
+      const quiz = STUDENT_NEEDS_SUPPORT.history[0];
+      const upload = (attemptId, id, chosen) => ({
+        id, studentNickname: 'Green Fox', studentFileId: 'file-green-fox', history: [quiz],
+        timestamp: STUDENT_NEEDS_SUPPORT.timestamp,
+        responses: { [quiz.id]: { assessmentSubmitted: {
+          status: 'submitted', attemptId, startedAt: chosen ? 200 : 100,
+          items: quiz.data.questions.map((q, i) => ({
+            number: i + 1, type: q.type, answered: true,
+            answer: { optionIdx: i ? 0 : chosen, optionText: q.options[i ? 0 : chosen] },
+          })),
+        } } },
+      });
+      const roster = [upload('first', 'row-1', 0), upload('second', 'row-2', 1), upload('first', 'row-3', 0)];
+      let setView;
+      function Classroom() {
+        const [selectedStudentId, setSelectedStudentId] = React.useState(roster[0].id);
+        const [dashboardView, setDashboardView] = React.useState('detail');
+        setView = setDashboardView;
+        return React.createElement(TeacherDashboard, {
+          onClose: vi.fn(), dashboardData: roster, setDashboardData: vi.fn(), addToast: vi.fn(),
+          selectedStudentId, setSelectedStudentId, dashboardView, setDashboardView,
+        });
+      }
+      const el = mountEl(React.createElement(Classroom));
+      const { blobs } = captureDownloads();
+      const find = id => el.querySelector('[data-testid="teacher-' + id + '"]');
+      const click = id => act(() => find(id).click());
+      const banner = () => find('quiz-override-banner')?.textContent ?? '';
+      const grade = (score, note) => {
+        click('quiz-override-toggle');
+        const form = find('quiz-override-form');
+        act(() => {
+          [...form.querySelectorAll('input')].forEach((input, i) => {
+            Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, i ? note : score);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          });
+        });
+        act(() => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+      };
+      grade('Grade-A', 'First work only');
+      expect(banner()).toContain('First work only');
+      click('detail-next-student');
+      expect.soft(banner()).toBe('');
+      click('student-export-full-portfolio');
+      expect.soft(blobs.at(-1).content.includes('First work only')).toBe(false);
+      grade('Grade-B', 'Revised work only');
+      click('quiz-export-portfolio');
+      expect(blobs.at(-1).content).toContain('Grade-B');
+      click('detail-next-student');
+      expect.soft(banner()).toContain('First work only');
+      act(() => setView('list'));
+      act(() => el.querySelector('[data-help-key="dashboard_export_csv_btn"]').click());
+      expect.soft(blobs.at(-1).content.match(/Grade-[AB]/g)).toEqual(['Grade-A', 'Grade-B', 'Grade-A']);
+      click('bulk-export-master-portfolios');
+      expect.soft(blobs.at(-1).content.match(/Grade-[AB]/g)).toEqual(['Grade-A', 'Grade-B', 'Grade-A']);
+      act(() => setView('detail'));
+      click('detail-prev-student');
+      click('quiz-override-toggle');
+      act(() => find('quiz-override-form').querySelector('[data-help-key="review_card_clear_override"]').click());
+      expect(banner()).toBe('');
+      click('detail-prev-student');
+      expect(banner()).toContain('First work only');
+    } finally {
+      if (previous) window.AlloModules.QuizLiveAggregators = previous;
+      else delete window.AlloModules.QuizLiveAggregators;
+      if (original == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, original);
+    }
+  });
 
   it('renders QuizReviewCard, OutlineReviewCard, and AppliedChallengeReviewCard in Student Detail with overrides and exports', () => {
     const container = mountEl(

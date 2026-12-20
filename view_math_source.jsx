@@ -150,8 +150,16 @@ function _mathEscapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function _mathUniqueProblemKey(base, index, used) {
+  var key = base;
+  var collision = 0;
+  while (used.has(key)) key = `${base}-duplicate-${index}-${++collision}`;
+  used.add(key);
+  return key;
+}
+
 function mathAuditWork(problems, studentAnswers, checkResults, hintData, resourceId) {
-  var list = Array.isArray(problems) ? problems.filter(Boolean) : [];
+  var list = Array.isArray(problems) ? problems.filter(p => p && typeof p === 'object' && !Array.isArray(p)) : [];
   var ans = studentAnswers && typeof studentAnswers === 'object' ? studentAnswers : {};
   var checks = checkResults && typeof checkResults === 'object' ? checkResults : {};
   var hints = hintData && typeof hintData === 'object' ? hintData : {};
@@ -162,15 +170,20 @@ function mathAuditWork(problems, studentAnswers, checkResults, hintData, resourc
   var scoreSum = 0;
   var totalHintsUsed = 0;
   var solutionsViewedCount = 0;
+  var usedKeys = new Set();
+  var keys = list.map((prob, idx) =>
+    _mathUniqueProblemKey(String(prob.__viewKey || _mathProblemKey(prob, idx, resourceId)), idx, usedKeys));
   var rows = list.map(function (prob, idx) {
-    var key = prob.__viewKey || _mathProblemKey(prob, idx, resourceId);
+    var key = keys[idx];
+    // Row numbers in legacy files must never reuse another problem's explicit id.
+    var allowIndex = !usedKeys.has(String(idx));
     var answerVal = Object.prototype.hasOwnProperty.call(ans, key) ? ans[key]
-      : (Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : '');
+      : (allowIndex && Object.prototype.hasOwnProperty.call(ans, idx) ? ans[idx] : '');
     var studentWork = String(answerVal == null ? '' : answerVal).trim();
     var cr = Object.prototype.hasOwnProperty.call(checks, key) ? checks[key]
-      : (Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null);
+      : (allowIndex && Object.prototype.hasOwnProperty.call(checks, idx) ? checks[idx] : null);
     var hintEntry = Object.prototype.hasOwnProperty.call(hints, key) ? hints[key]
-      : (Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null);
+      : (allowIndex && Object.prototype.hasOwnProperty.call(hints, idx) ? hints[idx] : null);
     var hintsUsed = Math.max(
       Number(cr && cr.hintsUsed) || 0,
       Number(hintEntry && hintEntry.count) || (Array.isArray(hintEntry && hintEntry.hints) ? hintEntry.hints.length : 0)
@@ -862,18 +875,13 @@ function _normalizeMathProblems(generatedContent, resourceId) {
         : [];
     var usedViewKeys = new Set();
     return _mathSafeArraySnapshot(rawProblems, 200)
-      .filter(problem => {
+      .map((problem, sourceIndex) => ({ problem, sourceIndex }))
+      .filter(({ problem }) => {
         try { return problem && typeof problem === 'object' && !Array.isArray(problem); } catch (_) { return false; }
       })
-      .map((problem, index) => {
+      .map(({ problem, sourceIndex }, index) => {
         var safeProblem = _mathSafeShallowCopy(problem);
-        var baseViewKey = _mathProblemKey(safeProblem, index, resourceId);
-        var viewKey = baseViewKey;
-        var collision = 0;
-        while (usedViewKeys.has(viewKey)) {
-          viewKey = `${baseViewKey}-duplicate-${index}-${++collision}`;
-        }
-        usedViewKeys.add(viewKey);
+        var viewKey = _mathUniqueProblemKey(_mathProblemKey(safeProblem, index, resourceId), index, usedViewKeys);
         return {
           ...safeProblem,
           question: _mathScalarText(safeProblem.question),
@@ -888,6 +896,7 @@ function _normalizeMathProblems(generatedContent, resourceId) {
           _verification: safeProblem._verification ? _mathSafeShallowCopy(safeProblem._verification) : null,
           steps: _normalizeMathSteps(safeProblem.steps),
           __viewKey: viewKey,
+          __sourceIndex: sourceIndex,
         };
       })
       .filter(problem => problem.question.trim() || problem.problem.trim());
@@ -930,6 +939,7 @@ function MathView(props) {
   };
   var accessibleInputRegistryRef = React.useRef({ resourceId: null, artifact: null, contexts: new Map() });
   var nextAccessibleInputRegistry = { resourceId: null, artifact: null, contexts: new Map() };
+  var mathWork = [];
   var accessibleInputPendingRef = React.useRef(new Map());
   var accessibleInputSequenceRef = React.useRef(0);
   var activeManipulativeSessionRef = React.useRef(null);
@@ -1128,6 +1138,11 @@ function MathView(props) {
       if (!unchanged) pending.delete(contextKey);
     });
     accessibleInputRegistryRef.current = nextAccessibleInputRegistry;
+    if (props.voiceEditorRef) {
+      var editor = { resource: props.generatedContent, mathWork };
+      props.voiceEditorRef.current = editor;
+      return () => { if (props.voiceEditorRef.current === editor) props.voiceEditorRef.current = null; };
+    }
   });
   React.useEffect(() => () => {
     accessibleInputRegistryRef.current = { resourceId: null, artifact: null, contexts: new Map() };
@@ -1516,6 +1531,18 @@ function MathView(props) {
       value: responseValue,
       problemToken
     });
+    // Dictation uses the same visible rows and lock checks as the accessible math keyboard.
+    var workKind = isTeacherMode ? 'teacher-work' : 'student-work';
+    if (props.voiceEditorRef && accessibleContexts.get(mathAccessibleContextKey(workKind, problem.__viewKey)).enabled) {
+      mathWork.push({
+        index: problemIndex,
+        value: responseValue,
+        setValue: next => {
+          if (props.voiceEditorRef.current?.mathWork !== mathWork) return;
+          handleStudentInput(mathResourceId, problem.__viewKey, next);
+        }
+      });
+    }
   });
   nextAccessibleInputRegistry = { resourceId: mathResourceId, artifact: generatedContentArtifact, contexts: accessibleContexts };
   var mathResponseInputId = problemKey => 'math-response-' + _mathStableHash(mathResourceId + '|' + problemKey);
@@ -2699,6 +2726,11 @@ function MathView(props) {
 MathView.toSpokenText = _mathToSpokenText;
 MathView.helpers = {
   mathProblemKey: _mathProblemKey,
+  // Rows can be hidden or share an id. Only accept the live displayed key at this position.
+  mathSourceIndex: (resource, resourceId, index, key) => {
+    const row = _normalizeMathProblems(resource, resourceId)[index];
+    return row && row.__viewKey === String(key) ? row.__sourceIndex : -1;
+  },
   mathAuditWork: mathAuditWork,
   mathBuildPortfolioHtml: mathBuildPortfolioHtml
 };

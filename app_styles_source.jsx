@@ -1128,6 +1128,29 @@ const AppStylesStatic = React.memo(() => (
         @media screen { .theme-contrast .allo-docsuite button[class]:hover:not(:disabled) * { color: #000000 !important; } }
         /* WCAG 2.4.11/2.4.3: on narrow screens, dock transient toasts at the bottom so they never cover the focused workspace tabs under the header; and while a modal dialog is open, the floating AlloBot stops catching pointer clicks that belong to the dialog (for example its Close button). */
         @media (max-width: 639px) { [data-toast-region] { top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem) !important; } }
+        [data-allo-notices] { display: contents; }
+        /* The workspace switches from tabs to side-by-side panes at 1100px. */
+        @media (max-width: 1099px) {
+            [data-allo-notices] {
+                --notice-inset: .75rem;
+                position: fixed;
+                inset-inline: 1rem;
+                bottom: max(calc(env(safe-area-inset-bottom, 0px) + var(--notice-inset)), var(--alloflow-host-corner-clear, 0px));
+                display: flex;
+                flex-direction: column;
+                gap: .5rem;
+                z-index: 170;
+                pointer-events: none;
+            }
+            body:has(.alloflow-student-tools-launcher) [data-allo-notices] { --notice-inset: max(4.75rem, 74px); }
+            [data-allo-notices] > [data-toast-region] { position: static; align-self: center; transform: none; width: 100%; max-height: 42vh; max-height: 42dvh; overflow-y: auto; }
+            [data-allo-notices] > [data-toast-region]:empty { display: none; }
+            [data-allo-notices] > [data-toast-region] > div { flex-shrink: 0; flex-wrap: wrap; row-gap: .25rem; }
+            [data-allo-notices] > [data-toast-region] > div > span { min-width: min(7rem, 100%); overflow-wrap: anywhere; }
+            [data-allo-notices] [data-toast-action] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+            [data-allo-notices] > [data-save-chip] { position: static; align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; }
+            [data-toast-region]:not(:empty) + [data-save-chip="confirmed"] { display: none; }
+        }
         body:has([role="dialog"][aria-modal="true"]:not([data-stem-tool-surface])) [data-allobot-control-surface="true"] { pointer-events: none !important; }
         @media screen {
             .theme-contrast .allo-docsuite [data-reading-options] button:hover:not(:disabled) {

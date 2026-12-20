@@ -164,10 +164,21 @@ describe('AlloBot dismissal', () => {
       new Function('React', 'document', 'setIsBotVisible', body + '\nreturn handleHideBot;')({ useCallback: (fn) => fn }, document, (value) => visible.push(value))();
       return { focused, visible };
     };
-    const EXPANDED = '[data-help-key="header_bot_toggle"]', COMPACT = '[data-compact-help-toggle]';
+    const EXPANDED = '[data-help-key="header_bot_toggle"]', SETUP = '[data-more-section="setup"]', COMPACT = '[data-compact-help-toggle]';
     expect(hide([EXPANDED, COMPACT])).toEqual({ focused: [EXPANDED], visible: [false] });
     expect(hide([COMPACT])).toEqual({ focused: [COMPACT], visible: [false] });
     expect(hide([])).toEqual({ focused: [], visible: [false] });
+    // Narrow expanded header hides the bot toggle inside Setup & help; focus must land on the visible section button.
+    const hiddenFocused = [], hiddenVisible = [];
+    const hiddenDoc = {
+      querySelector: (selector) => {
+        if (selector === EXPANDED) return { focus: () => hiddenFocused.push(selector), checkVisibility: () => false };
+        if (selector === SETUP) return { focus: () => hiddenFocused.push(selector), checkVisibility: () => true };
+        return null;
+      },
+    };
+    new Function('React', 'document', 'setIsBotVisible', body + '\nreturn handleHideBot;')({ useCallback: (fn) => fn }, hiddenDoc, (value) => hiddenVisible.push(value))();
+    expect({ focused: hiddenFocused, visible: hiddenVisible }).toEqual({ focused: [SETUP], visible: [false] });
     const header = fs.readFileSync('view_header_source.jsx', 'utf8');
     expect(header).toContain('data-compact-help-toggle=""');
     expect(header).toContain("{headerCollapsed && isBotVisible === false && (");
