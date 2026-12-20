@@ -375,7 +375,7 @@ describe("Wave 13 Remote MCP completed_with_review, telemetry, and streaming che
       path.resolve(import.meta.dirname, "..", "runner", "Dockerfile"),
       "utf8",
     );
-    expect(dockerfile).toContain("fonts-crosextra-tinos");
+    expect(dockerfile).toContain("fonts-croscore");
     expect(dockerfile).toContain("tesseract-ocr-spa");
     expect(dockerfile).toContain("tesseract-ocr-ara");
   });
