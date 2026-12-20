@@ -120,7 +120,7 @@ window.StemLab = window.StemLab || {
       '[data-molecule-tool] .mol-scroll-hint{font-size:12px;color:var(--mol-muted);margin:0;line-height:1.35}',
       '[data-molecule-tool] .mol-model-column{display:flex;flex-direction:column;gap:8px;min-width:0}',
       '[data-molecule-tool] .mol-bench .mol-skip{color:var(--mol-accent);min-height:44px;text-decoration:underline}',
-      '[data-molecule-tool] .mol-bench .mol-skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;overflow:hidden}',
+      '[data-molecule-tool] .mol-bench .mol-skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;overflow:hidden;pointer-events:none}',
       '[data-molecule-tool] .mol-bench .mol-library :focus-visible,[data-molecule-tool] .mol-model-column :focus-visible{outline:3px solid var(--mol-accent);outline-offset:1px}',
       '[data-molecule-tool] .mol-bench .mol-toolbar{flex-wrap:wrap;padding:5px;gap:5px;margin:0;align-items:center}',
       '[data-molecule-tool] .mol-bench .mol-toolbar button{min-width:44px;padding:6px 10px;font-size:12px;overflow-wrap:anywhere}',
