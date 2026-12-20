@@ -136,6 +136,7 @@ const PROVENANCE = {
   chin_hakha: 'english-passthrough',
   maay_maay: 'english-passthrough',
   karen: 'partial-draft',
+  lingala: 'partial-draft',
   marshallese: 'partial-draft',
 };
 
