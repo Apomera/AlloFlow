@@ -502,7 +502,7 @@
     };
   }
 
-  var AAC_RTL_LANGS = { ar: 1, fa: 1, he: 1, ur: 1, ps: 1 };
+  var AAC_RTL_LANGS = { ar: 1, fa: 1, prs: 1, he: 1, yi: 1, ur: 1, ps: 1, ku: 1, ckb: 1, sd: 1, ug: 1, dv: 1 };
   function aacTileTranslations(label, glossMap, homeLanguages) {
     if (!label || !glossMap || typeof glossMap !== 'object') return [];
     var target = String(label).replace(/\s+/g, ' ').trim().toLowerCase();
