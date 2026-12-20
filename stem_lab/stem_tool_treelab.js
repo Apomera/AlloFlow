@@ -12931,11 +12931,14 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
             }
             return kids;
           })()),
-          h('div', { key: 'leg', className: 'allo-tree-spread-map-legend', style: { marginTop: 8, textAlign: 'center' } }, [
-            legendItem('a', sw('diverse'), __alloT('stem.treelab.map_leg_seed', 'Grew from seed')),
-            legendItem('b', sw('clonal'), band === 'k2' ? __alloT('stem.treelab.map_leg_clone_k2', 'New shoot') : __alloT('stem.treelab.map_leg_clone', 'Clonal stem')),
-            legendItem('c', sw('dead'), band === 'k2' ? __alloT('stem.treelab.map_leg_failed_k2', 'Did not grow') : __alloT('stem.treelab.map_leg_failed', 'Did not take')),
-            anyWiped ? legendItem('d', sw('wiped'), band === 'k2' ? __alloT('stem.treelab.map_leg_wiped_k2', 'Hurt together') : __alloT('stem.treelab.map_leg_wiped', 'Killed together')) : null
+          h('details', { key: 'leg', 'data-tree-spread-legend-details': 'true', style: { marginTop: 8, textAlign: 'center' } }, [
+            h('summary', { key: 'sum', style: { cursor: 'pointer', fontSize: 11, fontWeight: 700, color: T.dim, listStylePosition: 'outside', display: 'inline-block' } }, 'Map legend'),
+            h('div', { key: 'items', className: 'allo-tree-spread-map-legend', style: { marginTop: 6, textAlign: 'center' } }, [
+              legendItem('a', sw('diverse'), __alloT('stem.treelab.map_leg_seed', 'Grew from seed')),
+              legendItem('b', sw('clonal'), band === 'k2' ? __alloT('stem.treelab.map_leg_clone_k2', 'New shoot') : __alloT('stem.treelab.map_leg_clone', 'Clonal stem')),
+              legendItem('c', sw('dead'), band === 'k2' ? __alloT('stem.treelab.map_leg_failed_k2', 'Did not grow') : __alloT('stem.treelab.map_leg_failed', 'Did not take')),
+              anyWiped ? legendItem('d', sw('wiped'), band === 'k2' ? __alloT('stem.treelab.map_leg_wiped_k2', 'Hurt together') : __alloT('stem.treelab.map_leg_wiped', 'Killed together')) : null
+            ])
           ]),
           dropped > 0 ? h('div', { key: 'cap', style: { fontSize: 11, color: T.dim, marginTop: 6, textAlign: 'center' } },
             band === 'k2'
@@ -13232,27 +13235,30 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
           ]),
           // A legend is always present once there is more than one series: it is the
           // dependable identity channel, and nobody should have to match hues by eye.
-          h('div', {
-            key: 'legend', className: 'allo-tree-compare-legend',
-            style: { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6, justifyContent: 'center' }
-          }, runs.map(function (r, i) {
-            return h('span', {
-              key: r.sp.id,
-              style: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: T.dim }
-            }, [
-              h('svg', {
-                key: 'k', width: 18, height: 8, viewBox: '0 0 18 8', 'aria-hidden': 'true',
-                style: { flex: '0 0 auto' }
-              }, h('line', {
-                x1: 0, y1: 4, x2: 18, y2: 4,
-                stroke: isContrast ? T.accent : hueFor(i), strokeWidth: 2, strokeLinecap: 'round',
-                strokeDasharray: SPECIES_DASH[i % 5] || undefined
-              })),
-              h('span', { key: 'n', style: { color: r.sp.id === sp.id ? T.text : T.dim, fontWeight: r.sp.id === sp.id ? 700 : 400 } },
-                __alloT('stem.treelab.species_' + r.sp.id, r.sp.name)
-                + (r.diedAt != null ? ' ✕' + r.diedAt : ''))
-            ]);
-          })),
+          h('details', { key: 'legend', 'data-tree-compare-legend-details': 'true', style: { marginTop: 6, textAlign: 'center' } }, [
+            h('summary', { key: 'sum', style: { cursor: 'pointer', fontSize: 11, fontWeight: 700, color: T.dim, listStylePosition: 'outside', display: 'inline-block' } }, 'Species legend'),
+            h('div', {
+              key: 'items', className: 'allo-tree-compare-legend',
+              style: { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 6, justifyContent: 'center' }
+            }, runs.map(function (r, i) {
+              return h('span', {
+                key: r.sp.id,
+                style: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11, color: T.dim }
+              }, [
+                h('svg', {
+                  key: 'k', width: 18, height: 8, viewBox: '0 0 18 8', 'aria-hidden': 'true',
+                  style: { flex: '0 0 auto' }
+                }, h('line', {
+                  x1: 0, y1: 4, x2: 18, y2: 4,
+                  stroke: isContrast ? T.accent : hueFor(i), strokeWidth: 2, strokeLinecap: 'round',
+                  strokeDasharray: SPECIES_DASH[i % 5] || undefined
+                })),
+                h('span', { key: 'n', style: { color: r.sp.id === sp.id ? T.text : T.dim, fontWeight: r.sp.id === sp.id ? 700 : 400 } },
+                  __alloT('stem.treelab.species_' + r.sp.id, r.sp.name)
+                  + (r.diedAt != null ? ' ✕' + r.diedAt : ''))
+              ]);
+            }))
+          ]),
           h('div', { key: 'key', className: 'allo-tree-compare-chart-key', style: { fontSize: 11, color: T.dim, marginTop: 4, textAlign: 'center' } },
             __alloT('stem.treelab.compare_key', 'A cross marks when a tree died. Every figure is also written out species by species below.'))
         ]);

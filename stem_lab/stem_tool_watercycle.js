@@ -42075,64 +42075,69 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 background: _w45Theme.cardBg, border: '1px solid ' + _w45Theme.border, color: _w45Theme.text
               }
             },
-              h('h3', { id: 'wc-w45-coach-heading-' + contextSection, style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: _w45Theme.text } },
-                tr('stem.watercycle.w45_coach_title', '\uD83E\uDDED Deterministic Offline Hydrology Coach (0 AI calls)')),
-              h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _w45Theme.muted, lineHeight: 1.5 } },
-                tr('stem.watercycle.w45_coach_desc', 'Ask about watershed mass balance (P = E + Q + I + \u0394S), urban runoff, reservoir residence time (\u03C4 = V / Q), or deep aquifer recharge. Runs 100% locally with zero AI calls.')),
-              h('div', { role: 'group', 'aria-label': tr('stem.watercycle.w45_coach_topics', 'Quick hydrology coach topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
-                [
-                  { id: 'mb', label: 'Mass balance & paving', prompt: 'Why does paving a watershed raise runoff instead of making rainwater disappear?' },
-                  { id: 'rt', label: 'Residence time (\u03C4 = V / Q)', prompt: 'Why do deep aquifers have a ~10,000-year residence time while clouds last ~9 days?' },
-                  { id: 'aq', label: 'Aquifer recharge & pumping', prompt: 'What happens if pumping exceeds natural groundwater recharge flux?' }
-                ].map(function (chip) {
-                  return h('button', {
-                    key: chip.id, type: 'button', 'data-wc-coach-topic': chip.id,
-                    onClick: function () { submitCoach(chip.prompt); },
+              h('details', { 'data-wc-offline-coach-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: _w45Theme.text } },
+                  h('h3', { id: 'wc-w45-coach-heading-' + contextSection, style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 800, color: _w45Theme.text } },
+                    tr('stem.watercycle.w45_coach_title', '\uD83E\uDDED Deterministic Offline Hydrology Coach (0 AI calls)'))),
+                h('div', { style: { marginTop: 8 } },
+                  h('p', { style: { margin: '0 0 10px', fontSize: 12.5, color: _w45Theme.muted, lineHeight: 1.5 } },
+                    tr('stem.watercycle.w45_coach_desc', 'Ask about watershed mass balance (P = E + Q + I + \u0394S), urban runoff, reservoir residence time (\u03C4 = V / Q), or deep aquifer recharge. Runs 100% locally with zero AI calls.')),
+                  h('div', { role: 'group', 'aria-label': tr('stem.watercycle.w45_coach_topics', 'Quick hydrology coach topics'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+                    [
+                      { id: 'mb', label: 'Mass balance & paving', prompt: 'Why does paving a watershed raise runoff instead of making rainwater disappear?' },
+                      { id: 'rt', label: 'Residence time (\u03C4 = V / Q)', prompt: 'Why do deep aquifers have a ~10,000-year residence time while clouds last ~9 days?' },
+                      { id: 'aq', label: 'Aquifer recharge & pumping', prompt: 'What happens if pumping exceeds natural groundwater recharge flux?' }
+                    ].map(function (chip) {
+                      return h('button', {
+                        key: chip.id, type: 'button', 'data-wc-coach-topic': chip.id,
+                        onClick: function () { submitCoach(chip.prompt); },
+                        style: {
+                          padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                          background: _w45Theme.cardAlt, color: _w45Theme.text, border: '1px solid ' + _w45Theme.border
+                        }
+                      }, chip.label);
+                    })
+                  ),
+                  h('form', {
+                    onSubmit: function (e) { e.preventDefault(); submitCoach(q); },
+                    style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }
+                  },
+                    h('label', { htmlFor: inputId, className: 'sr-only', style: _w45SrOnlyStyle },
+                      tr('stem.watercycle.w45_coach_input_lbl', 'Ask the offline hydrology coach')),
+                    h('input', {
+                      id: inputId, type: 'text', maxLength: 300, value: q,
+                      placeholder: tr('stem.watercycle.w45_coach_ph', 'Ask about watershed mass balance, impervious runoff, or \u03C4 = V / Q...'),
+                      'aria-label': tr('stem.watercycle.w45_coach_input_aria', 'Ask the offline hydrology coach'),
+                      onChange: function (e) { upd('wcCoachQuestion', e.target.value); },
+                      onBlur: function (e) { screenWcInput('coachQuestion', e.target.value); },
+                      style: {
+                        flex: '1 1 240px', minHeight: 40, padding: '8px 10px', borderRadius: 8, fontSize: 13,
+                        background: _w45Theme.cardAlt, color: _w45Theme.text, border: '1px solid ' + _w45Theme.border
+                      }
+                    }),
+                    h('button', {
+                      type: 'button', 'data-wc-coach-submit': 'true',
+                      onClick: function () { submitCoach(q); },
+                      style: {
+                        minHeight: 40, padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: 'pointer',
+                        background: _w45Theme.accent, color: _w45Theme.onAccent, border: '1px solid ' + _w45Theme.accent
+                      }
+                    }, tr('stem.watercycle.w45_coach_ask', 'Get hydrology steps'))
+                  ),
+                  ans && Array.isArray(ans.steps) && h('div', {
+                    'data-wc-coach-reply': ans.topic || 'general',
+                    role: 'region',
+                    'aria-label': tr('stem.watercycle.w45_coach_reply_aria', 'Offline hydrology coach guidance'),
                     style: {
-                      padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                      background: _w45Theme.cardAlt, color: _w45Theme.text, border: '1px solid ' + _w45Theme.border
+                      marginTop: 10, padding: 12, borderRadius: 8,
+                      background: _w45Theme.cardAlt, border: '1px solid ' + _w45Theme.borderStrong
                     }
-                  }, chip.label);
-                })
-              ),
-              h('form', {
-                onSubmit: function (e) { e.preventDefault(); submitCoach(q); },
-                style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }
-              },
-                h('label', { htmlFor: inputId, className: 'sr-only', style: _w45SrOnlyStyle },
-                  tr('stem.watercycle.w45_coach_input_lbl', 'Ask the offline hydrology coach')),
-                h('input', {
-                  id: inputId, type: 'text', maxLength: 300, value: q,
-                  placeholder: tr('stem.watercycle.w45_coach_ph', 'Ask about watershed mass balance, impervious runoff, or \u03C4 = V / Q...'),
-                  'aria-label': tr('stem.watercycle.w45_coach_input_aria', 'Ask the offline hydrology coach'),
-                  onChange: function (e) { upd('wcCoachQuestion', e.target.value); },
-                  onBlur: function (e) { screenWcInput('coachQuestion', e.target.value); },
-                  style: {
-                    flex: '1 1 240px', minHeight: 40, padding: '8px 10px', borderRadius: 8, fontSize: 13,
-                    background: _w45Theme.cardAlt, color: _w45Theme.text, border: '1px solid ' + _w45Theme.border
-                  }
-                }),
-                h('button', {
-                  type: 'button', 'data-wc-coach-submit': 'true',
-                  onClick: function () { submitCoach(q); },
-                  style: {
-                    minHeight: 40, padding: '8px 14px', borderRadius: 8, fontSize: 13, fontWeight: 800, cursor: 'pointer',
-                    background: _w45Theme.accent, color: _w45Theme.onAccent, border: '1px solid ' + _w45Theme.accent
-                  }
-                }, tr('stem.watercycle.w45_coach_ask', 'Get hydrology steps'))
-              ),
-              ans && Array.isArray(ans.steps) && h('div', {
-                'data-wc-coach-reply': ans.topic || 'general',
-                role: 'region',
-                'aria-label': tr('stem.watercycle.w45_coach_reply_aria', 'Offline hydrology coach guidance'),
-                style: {
-                  marginTop: 10, padding: 12, borderRadius: 8,
-                  background: _w45Theme.cardAlt, border: '1px solid ' + _w45Theme.borderStrong
-                }
-              },
-                h('h4', { style: { margin: '0 0 6px', fontSize: 13.5, fontWeight: 800, color: _w45Theme.accent } }, ans.title),
-                h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12.5, color: _w45Theme.text, lineHeight: 1.55 } },
-                  ans.steps.map(function (st, idx) { return h('li', { key: idx, style: { marginBottom: 4 } }, st); })
+                  },
+                    h('h4', { style: { margin: '0 0 6px', fontSize: 13.5, fontWeight: 800, color: _w45Theme.accent } }, ans.title),
+                    h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12.5, color: _w45Theme.text, lineHeight: 1.55 } },
+                      ans.steps.map(function (st, idx) { return h('li', { key: idx, style: { marginBottom: 4 } }, st); })
+                    )
+                  )
                 )
               )
             );

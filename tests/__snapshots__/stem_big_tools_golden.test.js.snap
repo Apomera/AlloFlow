@@ -6,7 +6,7 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
   "inputs": 6,
   "lengthBucket": 115,
   "selects": 0,
-  "sha": "456978c9c2e6e05d",
+  "sha": "97ee09dffaebc8c4",
   "svgs": 3,
 }
 `;
@@ -15,9 +15,9 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 {
   "buttons": 15,
   "inputs": 0,
-  "lengthBucket": 48,
+  "lengthBucket": 49,
   "selects": 0,
-  "sha": "d0455e66c302e20a",
+  "sha": "dc5b205664d2c220",
   "svgs": 0,
 }
 `;
@@ -50,7 +50,7 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
   "inputs": 1,
   "lengthBucket": 273,
   "selects": 0,
-  "sha": "09a976661f100801",
+  "sha": "397a68b2b7c55a2d",
   "svgs": 1,
 }
 `;
@@ -59,9 +59,9 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 {
   "buttons": 28,
   "inputs": 0,
-  "lengthBucket": 134,
+  "lengthBucket": 135,
   "selects": 0,
-  "sha": "7e042a85678fd16e",
+  "sha": "dce1192bb88daf31",
   "svgs": 2,
 }
 `;
@@ -70,9 +70,9 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 {
   "buttons": 29,
   "inputs": 0,
-  "lengthBucket": 197,
+  "lengthBucket": 198,
   "selects": 0,
-  "sha": "31f1c32fa1ad79fe",
+  "sha": "8f1dc174cd842ec5",
   "svgs": 2,
 }
 `;
@@ -81,9 +81,9 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 {
   "buttons": 18,
   "inputs": 1,
-  "lengthBucket": 78,
+  "lengthBucket": 79,
   "selects": 0,
-  "sha": "7af315705663696c",
+  "sha": "78c3486c8f191e5f",
   "svgs": 2,
 }
 `;
@@ -92,9 +92,9 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 {
   "buttons": 30,
   "inputs": 1,
-  "lengthBucket": 254,
+  "lengthBucket": 255,
   "selects": 0,
-  "sha": "3bc2250339ee1801",
+  "sha": "1d283db1fcefb662",
   "svgs": 2,
 }
 `;
@@ -114,9 +114,9 @@ exports[`big STEM tool render goldens (default state) > renders + pins a digest 
 {
   "buttons": 90,
   "inputs": 6,
-  "lengthBucket": 440,
+  "lengthBucket": 442,
   "selects": 3,
-  "sha": "2909fe32f1ef2e9e",
+  "sha": "ddcc896d4d91545d",
   "svgs": 3,
 }
 `;

@@ -1679,21 +1679,27 @@
         h('p', { style: { margin: 0, fontSize: '12.5px', color: C.sub, lineHeight: 1.5 } },
           _t('stem.accessLens.translate_intro', 'Photograph text in one language and read it in yours. Great for signs, notes home, and classroom handouts.')),
         h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-          h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: C.sub } }, _t('stem.accessLens.quick_langs', 'Quick pick:')),
-          quickLangs.map(function (ql) {
-            var activeL = !customLang && targetLang === ql;
-            return h('button', {
-              key: ql, type: 'button', className: 'accesslens-chip',
-              'aria-pressed': activeL ? 'true' : 'false',
-              onClick: function () { setCustomLang(false); setTargetLang(ql); },
-              style: {
-                padding: '4px 10px', borderRadius: '999px', cursor: 'pointer', fontSize: '11.5px', fontWeight: 700,
-                border: '1px solid ' + (activeL ? C.btnBorder : C.border),
-                background: activeL ? C.btnBg : C.panel,
-                color: activeL ? C.btnText : C.text
-              }
-            }, _t('stem.accessLens.lang_' + langSlug(ql), ql));
-          })),
+          h('details', { 'data-accesslens-quick-langs': 'true', style: { width: '100%' } },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: C.sub } },
+              h('span', { style: { fontSize: '11.5px', fontWeight: 700, color: C.sub } }, _t('stem.accessLens.quick_langs', 'Quick pick:'))),
+            h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px' } },
+              quickLangs.map(function (ql) {
+                var activeL = !customLang && targetLang === ql;
+                return h('button', {
+                  key: ql, type: 'button', className: 'accesslens-chip',
+                  'aria-pressed': activeL ? 'true' : 'false',
+                  onClick: function () { setCustomLang(false); setTargetLang(ql); },
+                  style: {
+                    padding: '4px 10px', borderRadius: '999px', cursor: 'pointer', fontSize: '11.5px', fontWeight: 700,
+                    border: '1px solid ' + (activeL ? C.btnBorder : C.border),
+                    background: activeL ? C.btnBg : C.panel,
+                    color: activeL ? C.btnText : C.text
+                  }
+                }, _t('stem.accessLens.lang_' + langSlug(ql), ql));
+              })
+            )
+          )
+        ),
         h('label', { style: { fontSize: '12.5px', color: C.text, fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
           _t('stem.accessLens.translate_into', 'Translate into'),
           h('select', {

@@ -169,11 +169,14 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
       if (!loc) throw new Error(`Google export returned redirect (HTTP ${res.status}) with no Location header.`);
       let nextParsed;
       try { nextParsed = new URL(loc, currentUrl); } catch (_) { nextParsed = null; }
-      if (!nextParsed || nextParsed.protocol !== 'https:' || !isTrustedGoogleDownloadHost(nextParsed.hostname)) {
+      if (!nextParsed || nextParsed.protocol !== 'https:' || nextParsed.port || nextParsed.username || nextParsed.password || !isTrustedGoogleDownloadHost(nextParsed.hostname)) {
         throw new Error(`Refusing unexpected redirect outside trusted Google download hosts (${nextParsed ? nextParsed.hostname : 'invalid URL'}).`);
       }
       if (hop === MAX_GOOGLE_REDIRECTS) {
         throw new Error(`Google export exceeded maximum redirect limit (${MAX_GOOGLE_REDIRECTS}).`);
+      }
+      if (res.body && typeof res.body.cancel === 'function') {
+        try { await res.body.cancel(); } catch (_) {}
       }
       currentUrl = nextParsed.href;
       continue;
@@ -187,7 +190,7 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
   if (typeof res.url === 'string' && res.url.trim()) {
     let finalParsed;
     try { finalParsed = new URL(res.url); } catch (_) { finalParsed = null; }
-    if (!finalParsed || finalParsed.protocol !== 'https:' || !isTrustedGoogleDownloadHost(finalParsed.hostname)) {
+    if (!finalParsed || finalParsed.protocol !== 'https:' || finalParsed.port || finalParsed.username || finalParsed.password || !isTrustedGoogleDownloadHost(finalParsed.hostname)) {
       throw new Error(`Refusing unexpected redirect outside trusted Google download hosts (${finalParsed ? finalParsed.hostname : 'invalid URL'}).`);
     }
   }
@@ -218,6 +221,9 @@ async function fetchPublicGoogleDocToFile(rawUrl, destDir, opts = {}) {
   fs.mkdirSync(destDir, { recursive: true });
   const rawStem = path.basename(String(opts.fileStem || `google_${info.kind}_${info.docId.slice(0, 12)}`));
   let baseName = rawStem.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '') || `google_${info.kind}`;
+  if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(baseName)) {
+    baseName = '_' + baseName;
+  }
   if (baseName.toLowerCase().endsWith(finalExt.toLowerCase()) && baseName.length > finalExt.length) {
     baseName = baseName.slice(0, -finalExt.length);
   }

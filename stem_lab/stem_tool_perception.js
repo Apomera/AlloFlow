@@ -3284,10 +3284,16 @@
               var list = PRESETS_BY_EXP[meta.id] || [];
               if (!list.length) return null;
               return h('div', { className: 'perception-preset-bar', role: 'group', 'aria-label': t('quick_presets_label', 'Quick setup presets') },
-                h('span', { className: 'perception-preset-label' }, t('try_setup', 'Quick setup:')),
-                list.map(function (preset) {
-                  return button(preset.label, function () { change(preset.vals); announce(preset.label); }, { key: preset.id, 'data-perception-preset': preset.id });
-                })
+                h('details', { 'data-perception-quick-presets': 'true', style: { width: '100%' } },
+                  h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: 'var(--pl-soft)' } },
+                    h('span', { className: 'perception-preset-label' }, t('try_setup', 'Quick setup:'))
+                  ),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+                    list.map(function (preset) {
+                      return button(preset.label, function () { change(preset.vals); announce(preset.label); }, { key: preset.id, 'data-perception-preset': preset.id });
+                    })
+                  )
+                )
               );
             })()
           ),

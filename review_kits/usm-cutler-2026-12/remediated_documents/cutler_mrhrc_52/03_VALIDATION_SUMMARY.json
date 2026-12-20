@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_52",
+  "folder": "cutler_mrhrc_52",
+  "title": "The Impact of COVID-19 on CAH Financial Indicators",
+  "shortTitle": "Flex Brief: The Impact of COVID-19 on CAH Financial Indicators (5 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 5,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Impact_of_COVID19_on_CAH_financial_indicators_2025.pdf",
+  "sourceLabel": "Flex Monitoring Team: The Impact of COVID-19 on CAH Financial Indicators (PDF, 5 Pages)",
+  "generatedAt": "2026-12-19T16:00:21.230Z",
+  "baseline": {
+    "bytes": 272055,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 932,
+    "passedRules": 1721,
+    "passedChecks": 4426
+  },
+  "remediated": {
+    "htmlBytes": 23627,
+    "pdfBytes": 199591,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 41875,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

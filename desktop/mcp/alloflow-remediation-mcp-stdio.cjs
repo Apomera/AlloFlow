@@ -821,12 +821,14 @@ function atomicWriteJson(finalPath, value, mode = 0o600, documentPath = false) {
 }
 
 function checkpointEngineFiles() {
-  const files = [__filename, path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_acroform_overlay.cjs'), path.join(__dirname, 'remediation_batch_index.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs')];
+  const files = [__filename, path.join(__dirname, 'agent_core_stdio_security.cjs'), path.join(__dirname, 'zip_writer.cjs'), path.join(__dirname, 'connector_version.cjs'), path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_acroform_overlay.cjs'), path.join(__dirname, 'remediation_batch_index.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs')];
   const nodeExportersFile = path.join(__dirname, 'remediation_node_exporters.cjs');
   if (fs.existsSync(nodeExportersFile)) files.push(nodeExportersFile);
   for (const name of Driver.MODULE_FILES) files.push(path.join(Driver.ASSETS_ROOT, name));
-  const exportersModuleFile = path.join(Driver.ASSETS_ROOT, 'document_exporters_module.js');
-  if (fs.existsSync(exportersModuleFile)) files.push(exportersModuleFile);
+  for (const extraAsset of ['document_exporters_module.js', 'view_pdf_audit_module.js']) {
+    const extraPath = path.join(Driver.ASSETS_ROOT, extraAsset);
+    if (fs.existsSync(extraPath)) files.push(extraPath);
+  }
   if (ENGINE_ENV_AT_BOOT.modelBackend !== 'gemini') {
     const aiBackendModuleFile = path.join(Driver.ASSETS_ROOT, 'ai_backend_module.js');
     if (fs.existsSync(aiBackendModuleFile)) files.push(aiBackendModuleFile);
@@ -5438,8 +5440,10 @@ const TOOL_HANDLERS = {
       nonGeminiReady
         ? (modelBackend.backend + ' endpoint (' + (modelBackend.baseUrl || 'provider default API') + '; document or derived content; model-backed tools only)')
         : 'generativelanguage.googleapis.com (document or derived content; Gemini tools only)',
+      'generativelanguage.googleapis.com/v1beta/interactions (opt-in Gemini TTS only when narration_provider="gemini"; sends narration segment text)',
+      'docs.google.com, drive.google.com, and *.googleusercontent.com (public Google Docs/Sheets/Slides/Drive export intake only when google_url is passed; up to 25 MB, sends the file ID)',
       'Playwright browser download service (remediation_setup only; no document)',
-      'unpkg.com, cdn.jsdelivr.net and cdnjs.cloudflare.com (public export/narration libraries and ONNX runtime; no document intentionally included)',
+      'unpkg.com, cdn.jsdelivr.net, fastly.jsdelivr.net, and cdnjs.cloudflare.com (public export/narration libraries, ONNX runtime, and optional NotoSans font fallback for scripts absent from bundled fonts; no document intentionally included)',
       'huggingface.co and its CDN (Kokoro/Piper model/voice downloads; no document intentionally included)',
     ];
     return {
@@ -5475,8 +5479,12 @@ const TOOL_HANDLERS = {
         publicDependencyDownloadToolNames: PUBLIC_DEPENDENCY_DOWNLOAD_TOOL_NAMES,
         credentialCheckToolNames: CREDENTIAL_CHECK_TOOL_NAMES,
         geminiDocumentEgressToolNames: GEMINI_REQUIRED_TOOL_NAMES,
+        conditionalDocumentEgressToolNames: {
+          document_narrate_start: 'When narration_provider="gemini" is explicitly selected, narration segment text is sent to the Google Gemini TTS API.',
+          pdf_remediate_agent_start: 'When google_url is passed, the public Google file ID is fetched from docs.google.com / drive.google.com / *.googleusercontent.com; when narration_provider="gemini" is selected, narration segment text is sent to the Google Gemini TTS API.',
+        },
         dependencyDownloadsSendDocumentContent: false,
-        note: 'Offline tools make no external network request. Dependency-download tools fetch Chromium or pinned public JavaScript libraries; AlloFlow does not intentionally include document content in those requests, though the provider can observe ordinary connection metadata such as IP address and timing. Credential-check tools contact the Gemini API with the configured key only, to test whether it works, and send no document content. Gemini tools send the document or derived content to Gemini under the user-provided key.' + backendEgressNote + ' Agent-bridge model calls use no server-side model API; optional Kokoro/Piper narration downloads public dependencies. These tools surface document-derived prompts to the MCP CLIENT as tool results, so that content reaches whatever model provider the client conversation runs on.',
+        note: 'Offline tools make no external network request. Dependency-download tools fetch Chromium or pinned public JavaScript libraries (and optional NotoSans font fallback if a script is missing locally); AlloFlow does not intentionally include document content in those requests, though the provider can observe ordinary connection metadata such as IP address and timing. Opt-in narration_provider="gemini" sends narration text to Gemini TTS, and google_url fetches public Google Workspace/Drive files. Credential-check tools contact the Gemini API with the configured key only, to test whether it works, and send no document content. Gemini tools send the document or derived content to Gemini under the user-provided key.' + backendEgressNote + ' Agent-bridge model calls use no server-side model API; optional Kokoro/Piper narration downloads public dependencies. These tools surface document-derived prompts to the MCP CLIENT as tool results, so that content reaches whatever model provider the client conversation runs on.',
       },
       onboarding,
       alloflowAccountRequired: false,
@@ -7948,14 +7956,20 @@ const TOOL_HANDLERS = {
         title: doc.title,
         category: doc.isFillable ? 'Fillable Form' : (doc.isSlide16x9 ? '16:9 Slide Deck' : (doc.needsReview ? 'Needs Review' : 'Document')),
         origFailedChecks: doc.beforeFailed,
-        newFailedChecks: doc.afterFailed != null ? doc.afterFailed : 0,
-        newPassedChecks: doc.afterPassed != null ? doc.afterPassed : 0,
+        newFailedChecks: doc.afterFailed != null ? doc.afterFailed : null,
+        newPassedChecks: doc.afterPassed != null ? doc.afterPassed : null,
         localOriginal: mkRel(doc, doc.picked && doc.picked.originalPdf),
         relHtml: mkRel(doc, doc.picked && doc.picked.webHtml),
         relPdf: mkRel(doc, doc.picked && doc.picked.taggedPdf),
+        relLargePrint: mkRel(doc, doc.picked && doc.picked.largePrintHtml),
+        relBrf: mkRel(doc, doc.picked && doc.picked.brfFile),
         relEpub: mkRel(doc, doc.picked && doc.picked.epubFile),
+        relDocx: mkRel(doc, doc.picked && doc.picked.docxFile),
+        relMarkdown: mkRel(doc, doc.picked && doc.picked.markdownFile),
         relAudio: mkRel(doc, doc.picked && doc.picked.audioFile),
+        relBeforeAfter: mkRel(doc, doc.picked && doc.picked.beforeAfterHtml),
         relReport: mkRel(doc, doc.picked && doc.picked.reportHtml),
+        sourceUrl: doc.sourceUrl || '',
       }));
       showcasePortal = ShowcaseBuilder.buildOrganizationShowcasePortal({
         outputDir,
@@ -8941,7 +8955,8 @@ function startHttpTransport(port) {
       return;
     }
     const auth = String(req.headers.authorization || '');
-    const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : null;
+    const bearerMatch = /^Bearer\s+(.+)$/i.exec(auth);
+    const bearer = bearerMatch ? bearerMatch[1].trim() : null;
     let decodedToken = null;
     try { if (pathToken) decodedToken = decodeURIComponent(pathToken[1]); }
     catch (_) { res.writeHead(400, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('invalid token encoding'); return; }
@@ -9015,7 +9030,7 @@ function startHttpTransport(port) {
     if (bodyTimer && typeof bodyTimer.unref === 'function') bodyTimer.unref();
     const clearBodyTimer = () => { if (bodyTimer) { clearTimeout(bodyTimer); bodyTimer = null; } };
     if (typeof req.on === 'function') {
-      req.on('error', clearBodyTimer);
+      req.on('error', () => { clearBodyTimer(); releaseSlot(); });
       req.on('close', clearBodyTimer);
     }
     // A letter whose UTF-8 bytes straddle two packets became two U+FFFD with `body += chunk` (2026-11-07).
@@ -9074,7 +9089,7 @@ function startHttpTransport(port) {
             if (msg.method === 'notifications/cancelled' && msg.params && msg.params.requestId !== undefined) {
               let matchedPrivateId = null;
               for (const [privateId, waiter] of HTTP_PENDING) {
-                if (waiter.sessionId === session.id && String(waiter.origId) === String(msg.params.requestId)) {
+                if (waiter.sessionId === session.id && waiter.origId === msg.params.requestId) {
                   matchedPrivateId = privateId;
                   break;
                 }
@@ -9112,6 +9127,8 @@ function startHttpTransport(port) {
           res.writeHead(500, Object.assign({ 'Content-Type': 'application/json' }, corsHeaders, SEC_HEADERS));
           res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32603, message: 'Internal error' } }));
         }
+      } finally {
+        releaseSlot();
       }
     });
   });

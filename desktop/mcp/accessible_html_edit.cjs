@@ -267,7 +267,7 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
         if (!rows.length) throw new Error('the table has no rows');
         const said = [];
         if (typeof fr === 'boolean') {
-          Array.from(rows[0].cells).forEach((c) => setCell(c, fr ? 'th' : 'td', fr ? 'col' : null));
+          Array.from(rows[0].cells).forEach((c) => setCell(c, fr ? 'th' : 'td', fr ? ((parseInt(c.getAttribute('colspan') || '1', 10) || 1) > 1 ? 'colgroup' : 'col') : null));
           const firstRowEl = rows[0];
           const firstParent = firstRowEl.parentElement;
           const firstParentTag = firstParent ? tag(firstParent) : '';
@@ -301,7 +301,7 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
         if (typeof fc === 'boolean') {
           const head = Array.from(rows[0].cells);
           const headRow = head.length > 0 && head.every((c) => tag(c) === 'TH');
-          rows.forEach((r, ri) => { if (ri === 0 && headRow) return; const c = r.cells[0]; if (c) setCell(c, fc ? 'th' : 'td', fc ? 'row' : null); });
+          rows.forEach((r, ri) => { if (ri === 0 && headRow) return; const c = r.cells[0]; if (c) setCell(c, fc ? 'th' : 'td', fc ? ((parseInt(c.getAttribute('rowspan') || '1', 10) || 1) > 1 ? 'rowgroup' : 'row') : null); });
           said.push(fc ? 'the first column as row headers' : 'the first column as ordinary cells');
         }
         summary = 'Marked ' + said.join(' and ') + ' in the table (' + rows.length + ' rows)';
@@ -475,17 +475,26 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
   };
   const computeTableCols = (tableEl) => {
     let maxCols = 0;
-    const rows = Array.from(tableEl.querySelectorAll('tr'));
+    const occupied = [];
+    const rows = Array.from(tableEl.querySelectorAll('tr')).filter((r) => r.closest('table') === tableEl);
     for (let r = 0; r < rows.length; r += 1) {
-      let cols = 0;
+      if (!occupied[r]) occupied[r] = [];
+      let colCursor = 0;
       const cells = rows[r].children;
       for (let c = 0; c < cells.length; c += 1) {
         const tn = String(cells[c].tagName || '').toUpperCase();
         if (tn !== 'TH' && tn !== 'TD') continue;
-        const span = Math.max(1, Math.min(40, parseInt(cells[c].getAttribute('colspan') || '1', 10) || 1));
-        cols += span;
+        while (occupied[r][colCursor]) colCursor += 1;
+        const cs = Math.max(1, Math.min(40, parseInt(cells[c].getAttribute('colspan') || '1', 10) || 1));
+        const rs = Math.max(1, Math.min(40, parseInt(cells[c].getAttribute('rowspan') || '1', 10) || 1));
+        for (let dr = 0; dr < rs; dr += 1) {
+          const rr = r + dr;
+          if (!occupied[rr]) occupied[rr] = [];
+          for (let dc = 0; dc < cs; dc += 1) occupied[rr][colCursor + dc] = true;
+        }
+        colCursor += cs;
       }
-      if (cols > maxCols) maxCols = cols;
+      if (occupied[r].length > maxCols) maxCols = occupied[r].length;
     }
     return maxCols;
   };
@@ -497,12 +506,15 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
     if (ACTIVE_TAG_RE.test(rawHtml)) throw new Error('stitch_active_html_blocked: part ' + (idx + 1));
     const doc = new Parser().parseFromString(rawHtml, 'text/html');
     if (!doc || !doc.body) throw new Error('stitch_part_unreadable: part ' + (idx + 1));
-    // Fail-closed check for inline event handlers or active URL schemes
+    // Fail-closed check for meta refresh, inline event handlers, srcdoc, or active URL schemes
     for (const el of Array.from(doc.querySelectorAll('*'))) {
+      if (String(el.tagName || '').toUpperCase() === 'META' && /^refresh$/i.test(String(el.getAttribute('http-equiv') || '').trim())) {
+        throw new Error('stitch_active_meta_refresh_blocked: part ' + (idx + 1));
+      }
       for (const attr of Array.from(el.attributes || [])) {
         const an = attr.name.toLowerCase();
-        if (/^on[a-z]+$/.test(an)) throw new Error('stitch_active_handler_blocked: part ' + (idx + 1));
-        if (an === 'href' || an === 'src' || an === 'action' || an === 'formaction' || an === 'xlink:href') {
+        if (/^on[a-z]+$/.test(an) || an === 'srcdoc') throw new Error('stitch_active_handler_blocked: part ' + (idx + 1));
+        if (an === 'href' || an === 'src' || an === 'poster' || an === 'action' || an === 'formaction' || an === 'xlink:href') {
           const v = String(attr.value || '').replace(/[\u0000-\u0020]+/g, '');
           if (ACTIVE_URL_RE.test(v)) throw new Error('stitch_active_url_blocked: part ' + (idx + 1));
         }
@@ -789,12 +801,30 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
   let splitTablesMerged = 0;
   if (o.mergeSplitTables === true) {
     const sections = Array.from(main.children).filter((el) => el && el.classList && el.classList.contains('allo-stitched-section'));
-    const getHeaderSignature = (tbl) => {
-      const firstTr = tbl.querySelector('thead tr') || tbl.querySelector('tr');
-      if (!firstTr) return '';
+    const getHeaderRows = (tbl) => {
+      const directThead = Array.from(tbl.children).find((c) => String(c.tagName).toUpperCase() === 'THEAD');
+      if (directThead) {
+        const theadRows = Array.from(directThead.children).filter((c) => String(c.tagName).toUpperCase() === 'TR');
+        if (theadRows.length && theadRows.every((tr) => {
+          const cells = Array.from(tr.children).filter((c) => /^(?:TH|TD)$/i.test(c.tagName));
+          return cells.length > 0 && cells.every((c) => String(c.tagName).toUpperCase() === 'TH');
+        })) {
+          return theadRows;
+        }
+      }
+      const firstTr = Array.from(tbl.querySelectorAll('tr')).find((r) => r.closest('table') === tbl);
+      if (!firstTr) return [];
       const cells = Array.from(firstTr.children).filter((c) => /^(?:TH|TD)$/i.test(c.tagName));
-      if (!cells.length || !cells.every((c) => String(c.tagName).toUpperCase() === 'TH')) return '';
-      return cells.map((c) => String(c.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase()).join('\u0001');
+      if (cells.length > 0 && cells.every((c) => String(c.tagName).toUpperCase() === 'TH')) return [firstTr];
+      return [];
+    };
+    const getHeaderSignature = (tbl) => {
+      const headerRows = getHeaderRows(tbl);
+      if (!headerRows.length) return '';
+      return headerRows.map((tr) => {
+        const cells = Array.from(tr.children).filter((c) => /^(?:TH|TD)$/i.test(c.tagName));
+        return cells.map((c) => String(c.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase()).join('\u0001');
+      }).join('\u0002');
     };
     const lastMeaningfulElement = (container) => {
       const kids = Array.from(container.children).filter((el) => {
@@ -811,9 +841,12 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
       return kids.length ? kids[0] : null;
     };
     for (let si = 1; si < sections.length; si += 1) {
-      const prevSec = sections[si - 1];
+      let prevLast = null;
+      for (let pj = si - 1; pj >= 0; pj -= 1) {
+        const cand = lastMeaningfulElement(sections[pj]);
+        if (cand) { prevLast = cand; break; }
+      }
       const curSec = sections[si];
-      const prevLast = lastMeaningfulElement(prevSec);
       const curFirst = firstMeaningfulElement(curSec);
       if (!prevLast || !curFirst) continue;
       if (String(prevLast.tagName).toUpperCase() !== 'TABLE' || String(curFirst.tagName).toUpperCase() !== 'TABLE') continue;
@@ -822,22 +855,34 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
       if (!sigPrev || sigPrev !== sigCur) continue;
       if (computeTableCols(prevLast) !== computeTableCols(curFirst)) continue;
       // Ensure target has a <tbody> to receive the continued data rows
-      let targetTbody = prevLast.querySelector('tbody');
+      let targetTbody = Array.from(prevLast.children).find((c) => String(c.tagName).toUpperCase() === 'TBODY');
       if (!targetTbody) {
         targetTbody = outDoc.createElement('tbody');
+        const prevHeaderSet = new Set(getHeaderRows(prevLast));
         const directRows = Array.from(prevLast.children).filter((c) => String(c.tagName).toUpperCase() === 'TR');
         for (const r of directRows) {
-          if (r === prevLast.querySelector('tr') && Array.from(r.children).every((c) => String(c.tagName).toUpperCase() === 'TH')) continue;
+          if (prevHeaderSet.has(r)) continue;
           targetTbody.appendChild(r);
         }
         prevLast.appendChild(targetTbody);
       }
-      const curFirstTr = curFirst.querySelector('thead tr') || curFirst.querySelector('tr');
-      const repeatedHeaderWords = curFirstTr ? countWords(curFirstTr) : 0;
-      const allCurRows = Array.from(curFirst.querySelectorAll('tr'));
+      const curHeaderRows = getHeaderRows(curFirst);
+      const curHeaderSet = new Set(curHeaderRows);
+      const repeatedHeaderWords = curHeaderRows.reduce((sum, r) => sum + countWords(r), 0);
+      const tfootRows = Array.from(curFirst.querySelectorAll('tfoot > tr')).filter((r) => r.closest('table') === curFirst);
+      const tfootRowSet = new Set(tfootRows);
+      const allCurRows = Array.from(curFirst.querySelectorAll('tr')).filter((r) => r.closest('table') === curFirst);
       for (const row of allCurRows) {
-        if (row === curFirstTr) continue;
+        if (curHeaderSet.has(row) || tfootRowSet.has(row)) continue;
         targetTbody.appendChild(row);
+      }
+      if (tfootRows.length) {
+        let targetTfoot = Array.from(prevLast.children).find((c) => String(c.tagName).toUpperCase() === 'TFOOT');
+        if (!targetTfoot) {
+          targetTfoot = outDoc.createElement('tfoot');
+          prevLast.appendChild(targetTfoot);
+        }
+        for (const fr of tfootRows) targetTfoot.appendChild(fr);
       }
       removedChromeWords += repeatedHeaderWords;
       curFirst.parentNode.removeChild(curFirst);
@@ -863,9 +908,12 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
         thead.appendChild(firstTr);
       }
     }
-    const allTrs = Array.from(tbl.querySelectorAll('tr'));
-    for (const tr of allTrs) {
-      const inThead = tr.parentElement && String(tr.parentElement.tagName).toUpperCase() === 'THEAD';
+    const allTrs = Array.from(tbl.querySelectorAll('tr')).filter((tr) => tr.closest('table') === tbl);
+    for (let trIdx = 0; trIdx < allTrs.length; trIdx += 1) {
+      const tr = allTrs[trIdx];
+      const parentTag = tr.parentElement ? String(tr.parentElement.tagName).toUpperCase() : '';
+      const inThead = parentTag === 'THEAD';
+      const inTfoot = parentTag === 'TFOOT';
       const rowCells = Array.from(tr.children).filter((c) => /^(?:TH|TD)$/i.test(c.tagName));
       const hasTd = rowCells.some((c) => String(c.tagName).toUpperCase() === 'TD');
       for (const cell of rowCells) {
@@ -873,7 +921,7 @@ function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
         if (cell.hasAttribute('scope') || cell.hasAttribute('headers')) continue;
         const cs = parseInt(cell.getAttribute('colspan') || '1', 10) || 1;
         const rs = parseInt(cell.getAttribute('rowspan') || '1', 10) || 1;
-        const scope = (inThead || !hasTd) ? (cs > 1 ? 'colgroup' : 'col') : (rs > 1 ? 'rowgroup' : 'row');
+        const scope = (inThead || (!inTfoot && trIdx === 0 && !hasTd)) ? (cs > 1 ? 'colgroup' : 'col') : (rs > 1 ? 'rowgroup' : 'row');
         cell.setAttribute('scope', scope);
         tableHeaderScopesAdded += 1;
       }
@@ -1042,8 +1090,8 @@ function polishAccessibleHtml(html, opts, DOMParserCtor) {
 
   // 3. Auto-link plain-text phone numbers and emails in prose text nodes
   if (o.autoLinkContacts !== false) {
-    const SKIP_ANCESTOR = 'a, code, pre, script, style, textarea, math, svg, title, option';
-    const CONTACT_RE = /\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b|(?<!\d)((?:\+1[-.\s]?)?(?:\(\d{3}\)\s*|\b\d{3}[-.])\d{3}[-.]\d{4})(?!\d)/g;
+    const SKIP_ANCESTOR = 'a, button, summary, label, code, pre, script, style, textarea, math, svg, title, option';
+    const CONTACT_RE = /\b([A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b|(?<!\d)((?:\+1[-.\s]?)?(?:\(\d{3}\)\s*|\b\d{3}[-.])\d{3}[-.]\d{4})(?!\d)/g;
     const textNodes = [];
     const walker = doc.createTreeWalker(body, 4);
     while (walker.nextNode()) textNodes.push(walker.currentNode);

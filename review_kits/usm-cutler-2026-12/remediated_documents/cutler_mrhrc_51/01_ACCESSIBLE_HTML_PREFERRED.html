@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Impact of COVID-19 Funding on Profitability of Critical Access Hospitals</title>
+  <style>
+  :root {
+    --ink: #111827;
+    --muted: #374151;
+    --accent: #003366;
+    --accent-soft: #eff6ff;
+    --border: #cbd5e1;
+    --bg: #ffffff;
+    --row-alt: #f8fafc;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    max-width: 58rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 2.5rem;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  a.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--accent);
+    color: #ffffff;
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; }
+  a { color: #004488; text-decoration: underline; overflow-wrap: anywhere; }
+  a:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  header.doc-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 0.35rem;
+  }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.5rem; color: var(--accent); }
+  h2 { font-size: 1.3rem; line-height: 1.3; margin: 1.75rem 0 0.65rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+  h3 { font-size: 1.08rem; line-height: 1.35; margin: 1.2rem 0 0.45rem; color: #1e3a5f; }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 0.95rem 1.35rem; padding: 0; }
+  li { margin-bottom: 0.35rem; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem 1.1rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.94rem;
+  }
+  .meta-grid p { margin: 0; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 0.85rem 1rem;
+    margin: 1rem 0 1.25rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 0.85rem 0 1.35rem;
+  }
+  .table-wrap:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  footer.doc-footer {
+    margin-top: 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    a.skip-link { display: none; }
+    .table-wrap { overflow: visible; }
+    tr, .callout { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="doc-header">
+    <p class="eyebrow">Flex Monitoring Team | Policy Brief | June 2023</p>
+    <h1>The Impact of COVID-19 Funding on Profitability of Critical Access Hospitals</h1>
+    <p>Compares Critical Access Hospital (CAH) operating and total margins before and during the COVID-19 pandemic and estimates what profitability would have been without federal Public Health Emergency (PHE) funding.</p>
+    
+        <div class="meta-grid">
+          <p><strong>Authors:</strong> Laura B McFadyen, BS; George H Pink, PhD; Susie Gurzenda, MS; Kristie Thompson, MA; Kristin L Reiter, PhD</p>
+          <p><strong>Consortium:</strong> Flex Monitoring Team: University of Minnesota, University of North Carolina at Chapel Hill, and University of Southern Maine</p>
+          <p><strong>Published:</strong> June 2023</p>
+          <p><strong>Funding:</strong> Federal Office of Rural Health Policy (FORHP), HRSA, HHS (PHS Grant No. U27RH01080)</p>
+        </div>
+  </header>
+  <main id="main-content">
+    
+        <section aria-labelledby="key-findings">
+          <h2 id="key-findings">Key Findings</h2>
+          <ul>
+            <li>Between April 2020 and March 2022, Critical Access Hospitals (CAHs) received a median of $1,511,301 per hospital in COVID-19 Public Health Emergency (PHE) Funding to offset lost revenue and increased expenses related to the pandemic. This cash inflow significantly increased operating profitability.</li>
+            <li>If PHE funding had not been provided to CAHs in April 2020 to March 2022, we estimate that the median operating margin would have fallen by 7.6 percentage points and the number of CAHs with negative operating margins would have increased by 16.6 percentage points. From April 2020 to March 2022:
+              <ul>
+                <li>Median operating margin with PHE funding was 7.3%.</li>
+                <li>Median estimated operating margin without PHE funding would have been -0.3%.</li>
+                <li>The percent of CAHs with negative operating margin with PHE funding was 24.8%.</li>
+                <li>The estimated percent of CAHs with negative operating margin without PHE funding would have been 41.4%.</li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="purpose">
+          <h2 id="purpose">Purpose</h2>
+          <p>The purpose of this study is to assess the impact of Public Health Emergency funding (PHE funding) on Critical Access Hospitals (CAHs) by 1) comparing CAH profitability before the COVID-19 pandemic (six years before April 2020) to during the pandemic (April 2020 to March 2022), and; 2) estimating what profitability would have been if PHE funding had not been provided to CAHs. Study findings illustrate the importance of federal funding to CAHs that often are the sole providers of care in their rural communities.</p>
+        </section>
+
+        <section aria-labelledby="background">
+          <h2 id="background">Background</h2>
+          <p>The COVID-19 pandemic impacted hospitals in many ways, most notably through canceled elective procedures, increased patient load, and provider shortages.<sup>1&ndash;3</sup> CAHs were particularly affected because they are small rural hospitals that serve a large proportion of public health insurance beneficiaries,<sup>4</sup> have low financial liquidity, and rely heavily on revenue from outpatient services.<sup>5</sup> The COVID-19 pandemic not only exacerbated these financial challenges, but also increased workforce shortages, diminished access to capital, and shifted hospital focus from high-margin areas of care to more acute COVID-19 cases.<sup>5</sup></p>
+          <p>To offset losses during COVID-19 and keep hospital doors open during the pandemic, the federal government instituted the Coronavirus Aid, Relief, and Economic Security (CARES) Act in March of 2020 and began distributing funds in April.<sup>6</sup> The CARES Act included the Provider Relief Fund (PRF), which distributed a total of $178 billion to rural and urban providers; the American Rescue Plan (ARP), which supplied rural hospitals with an additional $8.5 billion to maintain access to services for rural residents; and the Paycheck Protection Program (PPP), which has allocated $100 billion in PPP loans to health care providers.<sup>7</sup> PRF funding was rolled out in four targeted phases from April 2020 through January 2022 with ARP funds being distributed alongside phase 4 funding from November 2021 through January 2022.<sup>8</sup> In this study, the funds described above are referred to collectively as &ldquo;PHE funding.&rdquo;</p>
+        </section>
+
+        <section aria-labelledby="data-sample">
+          <h2 id="data-sample">Data and Sample</h2>
+          <p>CAH data were obtained from the June 2022 release of the Health Care Cost Reporting Information System (HCRIS) produced by the Centers for Medicare &amp; Medicaid Services, appended with additional hospital-years from the December 2022 release, which occurred during the study period.<sup>9</sup> The initial sample contained 9,179 hospital-years from 1,367 unique non-Indian Health Service CAHs with Medicare cost reports ending between April 2015 and March 2022 and at least 360 days in the reporting period. Each hospital had to submit a cost report for at least two years in pre-pandemic years (April 2015 to March 2020) and two years in post-pandemic years (April 2020 to March 2022) to be included in the sample. Hospitals were excluded if they reported negative values for PHE funding (n = 49) or they reported values of zero for PHE funding in both April 2020 to March 2021 and April 2021 to March 2022 (n = 204). Our final balanced sample included 1,039 unique CAHs and 7,178 hospital years between April 2015 and March 2022.</p>
+          <p>The following HCRIS data were included:</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 1: HCRIS Variable Definitions">
+            <table>
+              <caption>Table 1. HCRIS Variable Definitions</caption>
+              <thead>
+                <tr><th scope="col">Variable</th><th scope="col">Definition</th><th scope="col">Worksheet G-3</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Operating revenue</th><td>Net patient revenue + other revenue</td><td>Lines 3 + (8 to 22) + 24</td></tr>
+                <tr><th scope="row">Operating income</th><td>Net patient revenue + other revenue minus total operating expenses</td><td>Lines 3 + (8 to 22) + 24 minus 4</td></tr>
+                <tr><th scope="row">Total revenue</th><td>Total revenue</td><td>Lines 3 + 25</td></tr>
+                <tr><th scope="row">Net income</th><td>Total revenue minus total expenses</td><td>Line 29</td></tr>
+                <tr><th scope="row">COVID-19 Funding</th><td>COVID-19 Public Health Emergency Funding</td><td>Line 24.5</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Note:</strong> PHE funding included in this study portrays funding reported in HCRIS Line 24.5 from April 2020 until the end of our study, March 2022.<sup>9</sup> Because of this, our sample may not include the entirety of funding distributed to hospitals. In addition, the reporting instructions for Line 24.50, COVID-19 PHE Funding, indicate to &ldquo;aggregate revenue received for COVID-19 public health emergency (PHE) funding including both provider relief fund (PRF) and Small Business Association Loan Forgiveness amounts&rdquo;<sup>9</sup> and may not include additional funds from private payers and/or Medicaid.</p>
+        </section>
+
+        <section aria-labelledby="methods">
+          <h2 id="methods">Methods</h2>
+          <p>Two common measures of profitability were selected: operating margin and total margin. Operating margin measures the control of operating expenses relative to operating revenue (net patient and other revenue). A positive value indicates operating expenses are less than operating revenue (an operating profit) and a negative value indicates operating expenses are greater than operating revenue (an operating loss). Total margin measures the control of total expenses relative to total revenues. A positive value indicates total expenses are less than total revenues (a profit), and a negative value indicates total expenses are greater than total revenues (a loss). Total margin includes contributions, donations, income from investments, government appropriations, and associated expenses, whereas operating margin excludes these sources of income because they are not directly related to hospital operations.</p>
+          <p>We define the start of the COVID-19 years as April 1, 2020, because PHE funding was initially distributed in April 2020. Therefore, we used cost report data from April 1 to March 31 each year. In this way, we were able to separate the beginning of 2020, January to March, before the distribution of any PHE funding, while maintaining 12-month years. This allows for accurate comparison between each year. Table 2 describes the pre-COVID-19 and COVID-19 periods.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 2: Cost reporting periods included">
+            <table>
+              <caption>Table 2. Cost reporting periods included</caption>
+              <thead>
+                <tr><th scope="col">Period</th><th scope="col">Data label</th><th scope="col">Cost reports ending on or after</th><th scope="col">Cost reports ending on or before</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Pre-COVID-19 period</td><th scope="row">2015-16</th><td>Apr 1, 2015</td><td>Mar 31, 2016</td></tr>
+                <tr><td>Pre-COVID-19 period</td><th scope="row">2016-17</th><td>Apr 1, 2016</td><td>Mar 31, 2017</td></tr>
+                <tr><td>Pre-COVID-19 period</td><th scope="row">2017-18</th><td>Apr 1, 2017</td><td>Mar 31, 2018</td></tr>
+                <tr><td>Pre-COVID-19 period</td><th scope="row">2018-19</th><td>Apr 1, 2018</td><td>Mar 31, 2019</td></tr>
+                <tr><td>Pre-COVID-19 period</td><th scope="row">2019-20</th><td>Apr 1, 2019</td><td>Mar 31, 2020</td></tr>
+                <tr><td>COVID-19 period</td><th scope="row">2020-21</th><td>Apr 1, 2020</td><td>Mar 31, 2021</td></tr>
+                <tr><td>COVID-19 period</td><th scope="row">2021-22</th><td>Apr 1, 2021</td><td>Mar 31, 2022</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Descriptive statistics were used to compare CAH profitability in the pre-COVID-19 and COVID-19 periods. To estimate what profitability would have been if PHE funding had not been provided to CAHs, we simulated operating and total margin with the PHE funding removed. We then compared the simulated margin to the actual margin as an estimate of the PHE funding impact on CAH profitability in 2020-2022. This approach assumes that hospitals did not change their costs in response to the PHE funding. The actual and simulated operating and total margins are defined in Table 3.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 3: Definitions for Actual and Simulated Operating and Total Margins">
+            <table>
+              <caption>Table 3. Definitions for Actual and Simulated Operating and Total Margins</caption>
+              <thead>
+                <tr><th scope="col">Measure</th><th scope="col">Operating margin</th><th scope="col">Total margin</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Actual</th><td>Operating income divided by operating revenue</td><td>Net income divided by total revenue</td></tr>
+                <tr><th scope="row">Simulated</th><td>(Operating income minus PHE funding) divided by (operating revenue minus PHE funding)</td><td>(Net income minus PHE funding) divided by (total revenue minus PHE funding)</td></tr>
+                <tr><th scope="row">Difference</th><td>Actual operating margin minus simulated operating margin</td><td>Actual total margin minus simulated total margin</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="results">
+          <h2 id="results">Results</h2>
+          <h3>CAH profitability during the pre-COVID-19 and COVID-19 periods</h3>
+          <p>Figure 1 portrays a decreasing trend in both operating and total margin during the pre-COVID-19 period.<sup>10</sup> However, during the COVID-19 period, both measures of profitability increase well beyond their peak in pre-COVID-19 years likely due to PHE funding.<sup>5</sup></p>
+          <div class="callout">
+            <p><strong>Figure 1: Median actual CAH operating and total margin, 2015-16 to 2021-22.</strong> Line chart with two lines (total margin and operating margin) on a vertical axis from 0% to 15%; the 2020-21 and 2021-22 years are shaded to denote the COVID-19 period, which includes PHE funding. The source chart has no data labels, so the values below are approximate visual readings, except the 2020-21 and 2021-22 values, which match Table 4.</p>
+            <ul>
+              <li>Total margin falls from about 3% in 2015-16 to about 2.5% in 2016-17, about 2% in 2017-18, and about 1.5% in 2018-19, returns to about 2.5% in 2019-20, then rises to 5.6% in 2020-21 and 13.8% in 2021-22.</li>
+              <li>Operating margin falls from about 1.5% in 2015-16 to about 1% in 2016-17, under 0.5% in 2017-18 and 2018-19, returns to about 1% in 2019-20, then rises to 4.0% in 2020-21 and 11.7% in 2021-22.</li>
+              <li>Total margin is above operating margin in every year.</li>
+            </ul>
+          </div>
+          <p>Figure 2 shows the percentage of CAHs with negative total and operating margins in the pre-COVID-19 and COVID-19 periods. The percent reporting negative margins increases during pre-COVID-19 years and then drops during COVID-19 years. This coincides with the increase in both margins during 2020-2022 displayed in Figure 1.</p>
+          <div class="callout">
+            <p><strong>Figure 2: Percentage of CAHs with a negative actual operating and total margin, 2015-16 to 2021-22.</strong> Line chart with two lines on a vertical axis from 0% to 60%; the 2020-21 and 2021-22 years are shaded to denote the COVID-19 period, which includes PHE funding. The source chart has no data labels, so all values below are approximate visual readings.</p>
+            <ul>
+              <li>Negative operating margin: about 32% in 2015-16, about 37% in 2016-17, about 39% in 2017-18, about 40% in 2018-19 (the peak), about 36% in 2019-20, about 24% in 2020-21, and about 6% in 2021-22.</li>
+              <li>Negative total margin: about 22% in 2015-16, about 26% in 2016-17, about 29% in 2017-18 and 2018-19, about 26% in 2019-20, about 14% in 2020-21, and about 1% in 2021-22.</li>
+              <li>The share with a negative operating margin is higher than the share with a negative total margin in every year.</li>
+            </ul>
+            <p>Reader note: as drawn, the 2020-21 and 2021-22 points in Figure 2 sit lower than the actual percentages reported in Table 5 below (34.0% and 15.6% for operating margin; 24.1% and 10.9% for total margin). Both are transcribed as published.</p>
+          </div>
+
+          <h3>Estimated effect of PHE funding on CAH profitability</h3>
+          <p>Table 4 compares CAH profitability with and without PHE funding. If CAHs had not received PHE funding in 2020-21, then we estimate that the median actual operating margin of 4.0% would have dropped to -3.0%, a decline of 7.0 percentage points. In 2021-22, we estimate an even larger decline of 9.6 percentage points in median operating margin without PHE funding.</p>
+          <p>A similar result is found for median total margin. If CAHs had not received PHE funding in 2020-21, then we estimate that the median total margin of 5.6% would have dropped to -1.2%, a decline of 6.8 percentage points. In 2021-22, we estimate a decline of 9.4 percentage points in median total margin without PHE funding. Both operating and total margins simulated without PHE funding in 2021-2022 (the second year of the pandemic) suggest an increase in margins to levels greater than margins observed in the pre-pandemic period; however, it is important to note that accounting for revenues and expenses during the pandemic was complicated, and timing differences in reporting along with other challenges unique to rural providers may affect these values. Caution is warranted in interpretations.<sup>4</sup> More data are required to understand longer-term trends in financial performance.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 4: Median CAH profitability with and without PHE funding">
+            <table>
+              <caption>Table 4. Median CAH profitability with (actual) and without (simulated) PHE funding during 2020-21 and 2021-22</caption>
+              <thead>
+                <tr><th scope="col">Measure</th><th scope="col">April 1, 2020 to March 31, 2021</th><th scope="col">April 1, 2021 to March 31, 2022</th><th scope="col">Full period: April 1, 2020 to March 31, 2022</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Hospital years</th><td>1,039</td><td>1,039</td><td>2,078</td></tr>
+                <tr><th scope="row">Percent of hospitals reporting PHE funding</th><td>74.7%</td><td>88.0%</td><td>81.3%</td></tr>
+                <tr><th scope="row">Median PHE funding (as printed)</th><td>$1,163</td><td>$1,910</td><td>$1,511</td></tr>
+                <tr><th scope="row">Median actual operating margin</th><td>4.0%</td><td>11.7%</td><td>7.3%</td></tr>
+                <tr><th scope="row">Median simulated operating margin</th><td>-3.0%</td><td>2.1%</td><td>-0.3%</td></tr>
+                <tr><th scope="row">Operating margin difference (note a)</th><td>-7.0%</td><td>-9.6%</td><td>-7.6%</td></tr>
+                <tr><th scope="row">Median actual total margin</th><td>5.6%</td><td>13.8%</td><td>9.4%</td></tr>
+                <tr><th scope="row">Median simulated total margin</th><td>-1.2%</td><td>4.4%</td><td>1.9%</td></tr>
+                <tr><th scope="row">Total margin difference (note a)</th><td>-6.8%</td><td>-9.4%</td><td>-7.5%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Note a: Differences presented may be impacted by rounding. The median PHE funding row is printed without units in the source; the Key Findings report the full-period median as $1,511,301 per hospital, so these figures appear to be in thousands of dollars.</p>
+          <p>Table 5 compares the percentage of CAHs with a negative profitability margin with and without PHE funding. If CAHs had not received PHE funding in 2020-21, then we estimate that the percentage with a negative operating margin would have increased from 34.0% to 45.6%, an increase of 11.7 percentage points. In 2021-22, we estimate an even larger increase of 21.6 points in the percentage with a negative operating margin without PHE funding.</p>
+          <p>A similar result is found for median total margin. If CAHs had not received PHE funding in 2020-21, then we estimate that the percentage with a negative total margin would have increased from 24.1% to 40.7%, an increase of 16.7 percentage points. In 2021-22, we estimate a similar increase of 16.7 points in the percentage with a negative total margin without PHE funding. As with the margins reported in Table 4, caution is warranted in interpreting these values as they may have been impacted by timing of reporting and other challenges unique to rural providers.<sup>4</sup></p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table 5: Percentage of CAHs with negative margins with and without PHE funding">
+            <table>
+              <caption>Table 5. Percentage of CAHs with negative operating and total margin with (actual) and without (simulated) PHE funding, 2020-2022</caption>
+              <thead>
+                <tr><th scope="col">Measure</th><th scope="col">April 1, 2020 to March 31, 2021</th><th scope="col">April 1, 2021 to March 31, 2022</th><th scope="col">Full period: April 1, 2020 to March 31, 2022</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Actual percentage of CAHs with a negative operating margin</th><td>34.0%</td><td>15.6%</td><td>24.8%</td></tr>
+                <tr><th scope="row">Simulated percentage of CAHs with a negative operating margin if no PHE funding</th><td>45.6%</td><td>37.2%</td><td>41.4%</td></tr>
+                <tr><th scope="row">Operating margin difference (note a)</th><td>11.7%</td><td>21.6%</td><td>16.6%</td></tr>
+                <tr><th scope="row">Actual percentage of CAHs with a negative total margin</th><td>24.1%</td><td>10.9%</td><td>17.5% (see note b)</td></tr>
+                <tr><th scope="row">Simulated percentage of CAHs with a negative total margin if no PHE funding</th><td>40.7%</td><td>27.5%</td><td>34.1%</td></tr>
+                <tr><th scope="row">Total margin difference (note a)</th><td>16.7%</td><td>16.7%</td><td>Blank in source (see note b)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Note a: Differences presented may be impacted by rounding.</p>
+          <p>Note b: In the published table, the full-period cell for the actual percentage with a negative total margin reads &ldquo;17.5% 16.7%&rdquo; and the full-period total margin difference cell is blank. The second figure appears to be the misplaced full-period difference; it is reported here as printed.</p>
+        </section>
+
+        <section aria-labelledby="discussion">
+          <h2 id="discussion">Discussion</h2>
+          <p>While previous studies indicated the avenues by which hospitals and health care systems were hurt by the pandemic,<sup>1&ndash;3</sup> these results quantify the impact due to PHE funding and simulate financial performance as if government funding was not dispersed. Cost reports for 2020, 2021, and 2022 portray a large increase in profitability. However, as stated previously, these results should not be interpreted in isolation. Government relief funding that came in the form of the PRF, PPP, and ARP mitigated many of the negative effects of COVID-19 and even increased financial performance beyond pre-pandemic levels. While this is good news for hospitals, especially CAHs, trends in the absence of funding paint a different picture. Profitability, as measured by simulated margins in the absence of PHE funding was significantly lower and the percent of hospitals with negative margins was significantly higher in fiscal year 2020-2021 compared to pre-pandemic trends. In 2021-2022, trends without PHE funds show improvements in financial performance above pre-pandemic levels. However, this apparent increase even in the absence of funds should be interpreted cautiously. Financial reporting during COVID-19 was complicated, and differences in the timing of reporting of revenues and expenses may skew results. For example, expenses may have been reported during one accounting period while many revenues were deferred to future periods. In light of potential timing differences in reporting and the continued challenges rural hospitals face such as low patient volume, a large proportion of uninsured or publicly insured, and high patient bypass,<sup>4</sup> financial performance should continue to be monitored as future data become available. Without government funding, financial performance, specifically profitability, may return to pre-pandemic trends of low and decreasing margins as hospitals experience the impacts of inflation and labor shortages. According to study findings, Federal funding proves to be an important source of revenue for CAHs. Administrators should be wary of this fact and pay close attention to CAH financial performance in the months and years to come. Finally, Federal funders could consider mechanisms to improve the financial well-being of CAHs as well as other rural hospitals that face continued financial pressures and serve as the sole source of care in their communities.</p>
+          <p>Future studies should consider more closely the data quality of PHE funding reported on the Medicare cost report. Some hospitals may report funding in different line items of their cost report, for example as government appropriations. Additionally, some hospitals reported negative or zero PHE funding on line 24.5, in both their 2020 and 2021 Medicare cost reports. Finally, supplemental funding received from state governments, private payers and/or Medicaid may be reflected elsewhere in the cost report. More information about how and when hospitals reported all sources of relief funding during the pandemic will be helpful in continuing to parse out the effects of the pandemic and federal PHE funds.</p>
+          <p>For more information on this report, please contact Kristin Reiter, <a href="mailto:reiter@email.unc.edu">reiter@email.unc.edu</a>.</p>
+          <p>This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+        </section>
+
+        <section aria-labelledby="references">
+          <h2 id="references">References</h2>
+          <ol>
+            <li>American Hospital Association. Data Brief: Health Care Workforce Challenges Threaten Hospitals&rsquo; Ability to Care for Patients [Internet]. 2021 [cited 2023 May 24]. Available from: <a href="https://www.aha.org/fact-sheets/2021-11-01-data-brief-health-care-workforce-challenges-threaten-hospitals-ability-care">Reference 1 source at aha.org</a></li>
+            <li>American Hospital Association. Fact Sheet: Hospitals Need Additional COVID-19 Provider Relief Fund Support to Assist with Ongoing Challenges. 2022 Jan.</li>
+            <li>Bose SK, Dasani S, Roberts SE, Wirtalla C, DeMatteo RP, Doherty GM, et al. The Cost of Quarantine: Projecting the Financial Impact of Canceled Elective Surgery on the Nation&rsquo;s Hospitals. Annals of Surgery. 2021 May;273(5):844.</li>
+            <li>Pink G, Gurzenda S, Holmes M. Rural Hospital Profitability during the Global COVID-19 Pandemic Requires Careful Interpretation. NC Rural Health Research Program. Findings Brief [Internet]. 2022 Mar [cited 2022 Nov 16]; Available from: <a href="https://www.shepscenter.unc.edu/download/24314/">Reference 4 source at shepscenter.unc.edu</a></li>
+            <li>Levinson Z, Godwin J, Hulver S. Rural Hospitals Face Renewed Financial Challenges, Especially in States That Have Not Expanded Medicaid [Internet]. KFF. 2023 [cited 2023 May 24]. Available from: <a href="https://www.kff.org/health-costs/issue-brief/rural-hospitals-face-renewed-financial-challenges-especially-in-states-that-have-not-expanded-medicaid/">Reference 5 source at kff.org</a></li>
+            <li>Khullar D, Bond AM, Schpero WL. COVID-19 and the Financial Health of US Hospitals. JAMA. 2020 Jun 2;323(21):2127&ndash;8.</li>
+            <li>KaufmanHall. Financial Effects of COVID-19: Hospital Outlook for the Remainder of 2021 [Internet]. 2021 Sep. Available from: <a href="https://www.aha.org/guidesreports/2021-09-21-financial-effects-covid-19-hospital-outlook-remainder-2021">Reference 7 source at aha.org</a>.</li>
+            <li>Heisler EJ. The Provider Relief Fund: Frequently Asked Questions [Internet]. Congressional Research Service; 2022 Apr. Report No.: R46897. Available from: <a href="https://sgp.fas.org/crs/misc/R46897.pdf">Reference 8 source PDF at sgp.fas.org</a></li>
+            <li>Centers for Medicare &amp; Medicaid Services. FORM CMS-2552-10. 2022.</li>
+            <li>Bai G, Yehia F, Chen W, Anderson G. Varying Trends in the Financial Viability of US Rural Hospitals, 2011-17. Health Affairs. 2020;39(6):942&ndash;8.</li>
+          </ol>
+        </section>
+      
+  </main>
+  <footer class="doc-footer">
+    <p>Accessible HTML edition remediated from the Flex Monitoring Team brief The Impact of COVID-19 Funding on Profitability of Critical Access Hospitals (June 2023, 7 pages). Original PDF preserved as <code>00_ORIGINAL_SOURCE.pdf</code>. This accessible edition is an unsigned working draft held for human assistive-technology review; the original PDF remains the authoritative publication.</p>
+  </footer>
+</body>
+</html>

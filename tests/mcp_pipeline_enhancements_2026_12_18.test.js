@@ -476,10 +476,10 @@ describe('AlloFlow Remediation MCP Enhancements (2026-12-18)', () => {
     const hubHtml = fs.readFileSync(built.startHerePath, 'utf8');
     expect(hubHtml).toContain('<meta name="referrer" content="no-referrer">');
     expect(hubHtml).toContain('id="reset-filters-btn"');
-    expect(hubHtml).toContain('href="notice_large_print.html">Large Print</a>');
-    expect(hubHtml).toContain('href="notice.brf">Braille (.brf)</a>');
-    expect(hubHtml).toContain('href="notice_before_after.html">Screen-Reader Diff</a>');
-    expect(hubHtml).toContain('href="notice.md">Markdown</a>');
+    expect(hubHtml).toContain('href="notice_large_print.html">Large Print<span class="sr-only"> — ');
+    expect(hubHtml).toContain('href="notice.brf">Braille (.brf)<span class="sr-only"> — ');
+    expect(hubHtml).toContain('href="notice_before_after.html">Screen-Reader Diff<span class="sr-only"> — ');
+    expect(hubHtml).toContain('href="notice.md">Markdown<span class="sr-only"> — ');
   });
 
   it('FactReview handles colspan/rowspan budget tables, catches HTTP host mismatches, excludes injected chrome, and Playwright EPUB audit loads local sanitized CSS for contrast checking', async () => {
@@ -743,9 +743,9 @@ describe('AlloFlow Remediation MCP Enhancements (2026-12-18)', () => {
     expect(idxHtml).toContain('Public documents audited (review flagged items)');
     expect(idxHtml).toContain('class="pill pass">0 failed / 1,500 passed');
     expect(idxHtml).toContain('class="pill fail">3 failed / 800 passed');
-    expect(idxHtml).toContain('href="doc1_large_print.html">Large Print</a>');
-    expect(idxHtml).toContain('href="doc1.docx" download>Word (.docx)</a>');
-    expect(idxHtml).toContain('href="doc1.md" download>Markdown</a>');
+    expect(idxHtml).toContain('href="doc1_large_print.html">Large Print<span class="sr-only"> — Clean Handout</span></a>');
+    expect(idxHtml).toContain('href="doc1.docx" download>Word (.docx)<span class="sr-only"> — Clean Handout</span></a>');
+    expect(idxHtml).toContain('href="doc1.md" download>Markdown<span class="sr-only"> — Clean Handout</span></a>');
 
     const baDemo = fs.readFileSync(portal.comparePath, 'utf8');
     expect(baDemo).toContain('<script id="showcase-data" type="application/json">');
@@ -934,5 +934,774 @@ describe('AlloFlow Remediation MCP Enhancements (2026-12-18)', () => {
     expect(plan.chunkCount).toBeLessThanOrEqual(64);
     expect(plan.chunks[0].startPage).toBe(1);
     expect(plan.chunks[plan.chunks.length - 1].endPage).toBe(650);
+  });
+
+  it('Round 14: fillable form sanitizes URLs/accent contrast/duplicate IDs/RTL; node exporters preserve LTR for inline RTL spans & strip comments; Gemini TTS scrubs keys & reads outputs[]; masthead preserves $ tokens', async () => {
+    const fillableForm = require('../desktop/mcp/remediation_fillable_form.cjs');
+    const nodeExporters = require('../desktop/mcp/remediation_node_exporters.cjs');
+    const geminiTts = require('../desktop/mcp/remediation_gemini_tts.cjs');
+    const masthead = require('../desktop/mcp/source_masthead_extractor.cjs');
+
+    // 1. Fillable form hardening (XSS, contrast, duplicate/reserved IDs, RTL, checkbox, optional email/url validation)
+    const formHtml = fillableForm.generateAccessibleFillableFormHtml({
+      title: 'Arabic Intake Form',
+      orgName: 'Portland Schools',
+      lang: 'ar',
+      accentColor: '#ffff00', // fails 4.5:1 vs #fff -> must fall back to #0f2942
+      backHref: 'javascript:alert(1)',
+      sourceUrl: 'javascript:alert(2)',
+      sourceFindingNote: 'Flat PDF replaced by web form.',
+      sections: [
+        {
+          id: 'errorSummary', // reserved DOM id -> must be deduplicated
+          legend: 'Student',
+          fields: [
+            { id: 'date', name: 'date', label: 'Student Date', type: 'date', required: true },
+            { id: 'consent', name: 'consent', label: 'I consent', type: 'checkbox', required: true },
+          ],
+        },
+        {
+          id: 'parent',
+          legend: 'Parent',
+          fields: [
+            { id: 'date', name: 'date', label: 'Parent Date', type: 'date' },
+            { id: 'website', name: 'website', label: 'Website', type: 'url' },
+          ],
+        },
+      ],
+    });
+    expect(formHtml).toContain('<html lang="ar" dir="rtl">');
+    expect(formHtml).toContain('--brand:#0f2942');
+    expect(formHtml).not.toContain('javascript:alert');
+    expect(formHtml).toContain('href="index.html"');
+    expect(formHtml).toContain('id="errorSummary_2"');
+    expect(formHtml).toContain('id="date"');
+    expect(formHtml).toContain('id="date_2"');
+    expect(formHtml).toContain('<label class="field-label" for="date_2">Parent Date</label>');
+    expect(formHtml).toContain('type="checkbox" name="consent"');
+    expect(formHtml).toContain("form.addEventListener('reset'");
+    expect(formHtml).toContain("el.type === 'url'");
+
+    // 2. Node exporters: Windows reserved filename guard + read-along HTML/EPUB security & bilingual RTL accuracy
+    const brfRes = await nodeExporters.exportAltFormatNode({
+      html: '<!doctype html><html lang="en"><body><h1>Notice</h1><p>Hello world.</p></body></html>',
+      format: 'brf',
+      title: 'CON',
+    });
+    expect(brfRes.supported).toBe(true);
+    expect(brfRes.fileName).toBe('_CON.brf');
+
+    expect(() => nodeExporters.assembleReadAlongHtmlNode({
+      html: '<!doctype html><html lang="en"><head></head><body><p>Hi</p></body></html>',
+      audio: 'javascript:alert(1)',
+    })).toThrow(/Unsafe or external audio source/i);
+
+    const raHtml = nodeExporters.assembleReadAlongHtmlNode({
+      html: '<!doctype html><html lang="en"><head><link rel="stylesheet" href="https://evil.example/a.css"><meta http-equiv="Content-Security-Policy" content="default-src *"></head><body><a href="https://ok.example" ping="https://track.example">Link</a><p style="background:url(https://evil.example/x.png)">Text</p></body></html>',
+      audio: 'doc-audio.mp3',
+    });
+    expect(raHtml.supported).toBe(true);
+    expect(raHtml.html).not.toContain('evil.example');
+    expect(raHtml.html).not.toContain('track.example');
+    expect(raHtml.html).not.toContain('default-src *');
+
+    const bilingualHtml = '<!doctype html><html lang="en"><head><title>Flyer</title></head><body><main><h1 id="h1">School Flyer</h1><!-- bad -- comment --><p id="seg-1">Welcome <span lang="ar" dir="rtl">مرحبا</span> families.</p></main></body></html>';
+    const planRes = nodeExporters.planDocumentNode({ html: bilingualHtml, mode: 'accessible', language: 'en' });
+    expect(planRes.supported).toBe(true);
+    const epubFilesRes = nodeExporters.assembleReadAlongEpubFilesNode({
+      plan: planRes.plan,
+      durations: planRes.plan.segments.map(() => 2.5),
+    });
+    expect(epubFilesRes.supported).toBe(true);
+    expect(epubFilesRes.files['OEBPS/content.xhtml']).not.toContain('bad -- comment');
+    expect(epubFilesRes.files['OEBPS/content.opf']).not.toContain('page-progression-direction="rtl"');
+    expect(epubFilesRes.files['OEBPS/nav.xhtml']).not.toMatch(/<html[^>]*\bdir="rtl"/i);
+
+    // 3. Gemini TTS: odd PCM alignment, redirect:'error', outputs[] support, and API key scrubbing
+    const oddWav = geminiTts.wrapPcm16MonoToWav(Buffer.from([1, 2, 3, 4, 5]), 24000);
+    expect(oddWav.length).toBe(44 + 4);
+    expect(oddWav.readUInt32LE(40)).toBe(4);
+
+    let capturedInit = null;
+    const outRes = await geminiTts.synthesizeGeminiTtsWav({
+      text: 'Hello',
+      apiKey: 'AIzaSyFakeSecretKey12345678901234',
+      fetchImpl: async (_url, init) => {
+        capturedInit = init;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            outputs: [{ type: 'audio', data: Buffer.from([0, 0, 1, 0]).toString('base64'), mime_type: 'audio/pcm;rate=24000' }],
+          }),
+        };
+      },
+    });
+    expect(capturedInit.redirect).toBe('error');
+    expect(outRes.bytes.toString('ascii', 0, 4)).toBe('RIFF');
+
+    await expect(geminiTts.synthesizeGeminiTtsWav({
+      text: 'Hello',
+      apiKey: 'AIzaSyFakeSecretKey12345678901234',
+      fetchImpl: async () => ({
+        ok: false,
+        status: 403,
+        text: async () => 'Rejected key AIzaSyFakeSecretKey12345678901234 for project',
+      }),
+    })).rejects.toThrow(/\[REDACTED_KEY\]/);
+
+    // 4. Masthead injector: preserves $& / $1 / $' literally in altText without corrupting HTML
+    const fakePng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    const mastOut = masthead.applySourceMastheadToHtml(
+      '<!doctype html><html lang="en"><head></head><body><header><h1>FY27 Budget</h1></header></body></html>',
+      { found: true, method: 'xobject', dataUrl: fakePng, width: 120, height: 40 },
+      { altText: 'District $100M & $& Budget Seal' }
+    );
+    expect(mastOut.injected).toBe(true);
+    expect(mastOut.html).toContain('alt="District $100M &amp; $&amp; Budget Seal"');
+    expect(mastOut.html).not.toContain('alt="District <header>');
+  });
+
+  it('Round 15: build_mcpb enforces SERVER_FILES require closure; fetch_epubcheck blocks private/loopback hosts; verify_mcpb_artifact rejects Windows reserved & ADS ZIP entries; HTTP transport accepts case-insensitive Bearer', () => {
+    const buildMcpb = require('../desktop/mcp/build_mcpb.cjs');
+    const fetchEpub = require('../desktop/mcp/fetch_epubcheck.cjs');
+    const verifyMcpb = require('../desktop/mcp/verify_mcpb_artifact.cjs');
+    const { zipFileMap } = require('../desktop/mcp/zip_writer.cjs');
+
+    // 1. build_mcpb SERVER_FILES transitive closure check
+    expect(buildMcpb.assertServerFilesClosure().checked).toBe(buildMcpb.SERVER_FILES.length);
+    const incomplete = buildMcpb.SERVER_FILES.filter((f) => f !== 'zip_writer.cjs');
+    expect(() => buildMcpb.assertServerFilesClosure(incomplete)).toThrow(/zip_writer\.cjs/);
+    const manifest = buildMcpb.buildManifest();
+    const altTool = manifest.tools.find((t) => t.name === 'export_alt_format');
+    expect(altTool.description).toContain('Large Print');
+
+    // 2. fetch_epubcheck SSRF host guard
+    for (const blocked of ['localhost', '127.0.0.1', '10.1.2.3', '172.16.0.1', '192.168.1.5', '169.254.169.254', '[::1]', 'svc.internal', 'printer.local']) {
+      expect(fetchEpub.isPrivateOrLoopbackHost(blocked)).toBe(true);
+    }
+    for (const okHost of ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']) {
+      expect(fetchEpub.isPrivateOrLoopbackHost(okHost)).toBe(false);
+    }
+
+    // 3. verify_mcpb_artifact rejects Windows reserved device names & ADS paths before extraction
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-r15-'));
+    try {
+      const patchZipName = (buf, fromAscii, toAscii) => {
+        const s = buf.toString('latin1').split(fromAscii).join(toAscii);
+        return Buffer.from(s, 'latin1');
+      };
+      const badReservedZip = path.join(tmp, 'reserved.mcpb');
+      fs.writeFileSync(badReservedZip, patchZipName(zipFileMap({ 'server/AAA.txt': 'nope' }), 'server/AAA.txt', 'server/CON.txt'));
+      expect(() => verifyMcpb.extractArchive(badReservedZip, path.join(tmp, 'out1'))).toThrow(/unsafe entry path/i);
+
+      const badAdsZip = path.join(tmp, 'ads.mcpb');
+      fs.writeFileSync(badAdsZip, patchZipName(zipFileMap({ 'server/file.txt_stream': 'nope' }), 'server/file.txt_stream', 'server/file.txt:stream'));
+      expect(() => verifyMcpb.extractArchive(badAdsZip, path.join(tmp, 'out2'))).toThrow(/unsafe entry path/i);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+
+    // 4. Streamable HTTP server source accepts RFC 7235 case-insensitive Bearer scheme and strict cancel ID match
+    const stdioSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/alloflow-remediation-mcp-stdio.cjs'), 'utf8');
+    expect(stdioSrc).toContain('/^Bearer\\s+(.+)$/i.exec(auth)');
+    expect(stdioSrc).toContain('waiter.origId === msg.params.requestId');
+  });
+
+  it('Round 16: buildGeminiGenerationConfig ignores null/empty/bool; geminiGenerate enforces redirect:error & redacts keys; Chromium PDF passes offline:true & swallows late abort rejections; veraPDF loopback server & alloflow-mcp-stdio hardened', async () => {
+    const Driver = require('../desktop/mcp/remediation_headless_driver.cjs');
+    const ChromiumPdf = require('../desktop/mcp/remediation_chromium_pdf.cjs');
+
+    // 1. buildGeminiGenerationConfig rejects null / '' / boolean coercion to 0 while keeping real 0
+    const prevSeed = process.env.ALLOFLOW_MCP_GEMINI_SEED;
+    delete process.env.ALLOFLOW_MCP_GEMINI_SEED;
+    try {
+      expect(Driver.buildGeminiGenerationConfig({ temperature: null, seed: '', maxOutputTokens: false })).toBeNull();
+      expect(Driver.buildGeminiGenerationConfig({ temperature: 0, seed: 42, maxOutputTokens: 1024, jsonMode: true })).toEqual({
+        responseMimeType: 'application/json',
+        temperature: 0,
+        maxOutputTokens: 1024,
+        seed: 42,
+      });
+    } finally {
+      if (prevSeed === undefined) delete process.env.ALLOFLOW_MCP_GEMINI_SEED;
+      else process.env.ALLOFLOW_MCP_GEMINI_SEED = prevSeed;
+    }
+
+    // 2. geminiGenerate sets redirect: 'error' and scrubs echoed API keys before classifyHttpFailure
+    const origFetch = globalThis.fetch;
+    const fakeKey = 'AIzaSyFakeSecretKey12345678901234';
+    let capturedInit = null;
+    globalThis.fetch = async (_url, init) => {
+      capturedInit = init;
+      return {
+        ok: false,
+        status: 403,
+        headers: new Headers(),
+        text: async () => `Permission denied for key ${fakeKey}`,
+      };
+    };
+    try {
+      const genRes = await Driver.geminiGenerate({
+        apiKey: fakeKey,
+        model: 'gemini-2.5-flash',
+        parts: [{ text: 'hello' }],
+      });
+      expect(genRes.ok).toBe(false);
+      expect(capturedInit.redirect).toBe('error');
+      const errBlob = JSON.stringify(genRes.error);
+      expect(errBlob).toContain('[REDACTED_KEY]');
+      expect(errBlob).not.toContain(fakeKey);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+
+    // 3. renderHtmlToTaggedPdf passes offline: true and does not emit unhandledRejection on late newContext failure after abort
+    const controller = new AbortController();
+    let seenContextOpts = null;
+    let rejectLateContext;
+    const unhandled = [];
+    const onUnhandled = (reason) => unhandled.push(reason);
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      const mockBrowser = {
+        newContext: (ctxOpts) => {
+          seenContextOpts = ctxOpts;
+          return new Promise((_resolve, reject) => {
+            rejectLateContext = reject;
+            setTimeout(() => controller.abort(new Error('caller cancelled')), 10);
+          });
+        },
+      };
+      await expect(
+        ChromiumPdf.renderHtmlToTaggedPdf(mockBrowser, '<!doctype html><html lang="en"><body><p>Hi</p></body></html>', {
+          signal: controller.signal,
+        }),
+      ).rejects.toThrow(/caller cancelled/i);
+      expect(seenContextOpts).toMatchObject({ javaScriptEnabled: false, offline: true, serviceWorkers: 'block' });
+      rejectLateContext(new Error('late browser context failure'));
+      await new Promise((r) => setTimeout(r, 25));
+      expect(unhandled).toHaveLength(0);
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+    }
+
+    // 4. Loopback veraPDF server enforces Host header, GET/HEAD, and lstatSync containment; alloflow-mcp-stdio has zero bare JSON.parse calls
+    const driverSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8');
+    expect(driverSrc).toContain('const realRootDir = fs.realpathSync(rootDir);');
+    expect(driverSrc).toContain("res.end('forbidden host');");
+    expect(driverSrc).toContain("if (req.method !== 'GET' && req.method !== 'HEAD')");
+    expect(driverSrc).toContain('st = fs.lstatSync(f);');
+    expect(driverSrc).toContain('isPathContainedInRoot(fs.realpathSync(f), realRootDir)');
+
+    const coreStdioSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/alloflow-mcp-stdio.cjs'), 'utf8');
+    const parseLines = coreStdioSrc.split(/\r?\n/).filter((line) => line.includes('JSON.parse('));
+    expect(parseLines.length).toBeGreaterThan(0);
+    for (const line of parseLines) {
+      expect(line).toContain("function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }");
+    }
+  });
+
+  it('Round 17: readKeyFromEnvFile rejects symlinks & oversized files and supports export prefix; createProviderTransport enforces HTTPS for remote hosts & scrubs keys; verifyGeminiApiKey handles transient 503 and scrubs errors', async () => {
+    const Driver = require('../desktop/mcp/remediation_headless_driver.cjs');
+
+    // 1. readKeyFromEnvFile hardening
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-r17-'));
+    try {
+      const envOk = path.join(tmp, 'ok.env');
+      fs.writeFileSync(envOk, 'export GEMINI_API_KEY="AIzaTestKey1234567890123456"\n', 'utf8');
+      expect(Driver.readKeyFromEnvFile(envOk)).toBe('AIzaTestKey1234567890123456');
+
+      const envBig = path.join(tmp, 'big.env');
+      fs.writeFileSync(envBig, 'GEMINI_API_KEY=AIzaTestKey1234567890123456\n' + '#'.repeat(260 * 1024), 'utf8');
+      expect(Driver.readKeyFromEnvFile(envBig)).toBeNull();
+
+      const envLink = path.join(tmp, 'link.env');
+      let symlinkCreated = false;
+      try {
+        fs.symlinkSync(envOk, envLink);
+        symlinkCreated = true;
+      } catch (e) {
+        if (!e || (e.code !== 'EPERM' && e.code !== 'EACCES')) throw e;
+      }
+      if (symlinkCreated) {
+        expect(Driver.readKeyFromEnvFile(envLink)).toBeNull();
+      }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+
+    // 2. createProviderTransport remote HTTP rejection, loopback/keyless-LAN allowance, and secret scrubbing
+    const prevAllowInsecure = process.env.ALLOFLOW_MCP_ALLOW_INSECURE_HTTP;
+    delete process.env.ALLOFLOW_MCP_ALLOW_INSECURE_HTTP;
+    try {
+      expect(() => Driver.createProviderTransport({
+        backend: 'openai',
+        key: 'sk-secret1234567890abcdef',
+        model: 'gpt-model',
+        baseUrl: 'http://api.openai.com/v1',
+      }, { log: () => {} })).toThrow(/https:\/\//i);
+
+      expect(() => Driver.createProviderTransport({
+        backend: 'ollama',
+        key: '',
+        model: 'local-model',
+        baseUrl: 'http://127.0.0.1:11434',
+      }, { log: () => {} })).not.toThrow();
+
+      expect(() => Driver.createProviderTransport({
+        backend: 'ollama',
+        key: '',
+        model: 'local-model',
+        baseUrl: 'http://10.0.0.5:11434',
+      }, { log: () => {} })).not.toThrow();
+
+      const fakeSk = 'sk-secret1234567890abcdef';
+      const scrubbingTransport = Driver.createProviderTransport({
+        backend: 'openai',
+        key: fakeSk,
+        model: 'gpt-model',
+        baseUrl: 'https://api.openai.example/v1',
+      }, {
+        log: () => {},
+        fetch: async () => ({
+          ok: false,
+          status: 401,
+          headers: new Headers(),
+          text: async () => `Invalid API key ${fakeSk} supplied`,
+        }),
+      });
+      const authRes = await scrubbingTransport.call({
+        kind: 'text',
+        prompt: 'hello',
+        parts: [{ text: 'hello' }],
+        signal: null,
+        transportState: { throttled: false, retryBudgetRemaining: 0, retryAfterMs: null, notBeforeAt: 0 },
+      });
+      expect(authRes.ok).toBe(false);
+      const authBlob = JSON.stringify(authRes.error);
+      expect(authBlob).not.toContain(fakeSk);
+      expect(authBlob).toContain('[REDACTED_KEY]');
+    } finally {
+      if (prevAllowInsecure === undefined) delete process.env.ALLOFLOW_MCP_ALLOW_INSECURE_HTTP;
+      else process.env.ALLOFLOW_MCP_ALLOW_INSECURE_HTTP = prevAllowInsecure;
+    }
+
+    // 3. verifyGeminiApiKey sends redirect:'error' + credentials:'omit', treats 503 as unreachable, and scrubs thrown errors
+    const prevKey = process.env.GEMINI_API_KEY;
+    const origFetch = globalThis.fetch;
+    const fakeKey = 'AIzaSyFakeVerifyKey12345678901234';
+    process.env.GEMINI_API_KEY = fakeKey;
+    try {
+      let seenInit = null;
+      globalThis.fetch = async (_url, init) => {
+        seenInit = init;
+        return {
+          ok: false,
+          status: 503,
+          text: async () => `Service Unavailable for ${fakeKey}`,
+        };
+      };
+      const transientRes = await Driver.verifyGeminiApiKey({ timeoutMs: 5000 });
+      expect(seenInit.redirect).toBe('error');
+      expect(seenInit.credentials).toBe('omit');
+      expect(transientRes).toMatchObject({ state: 'unreachable', checked: false });
+      expect(transientRes.detail).not.toContain(fakeKey);
+
+      globalThis.fetch = async () => {
+        throw new Error(`Connection reset while sending ${fakeKey}`);
+      };
+      const errRes = await Driver.verifyGeminiApiKey({ timeoutMs: 5000 });
+      expect(errRes).toMatchObject({ state: 'unreachable', checked: false });
+      expect(errRes.detail).toContain('[REDACTED_KEY]');
+      expect(errRes.detail).not.toContain(fakeKey);
+    } finally {
+      globalThis.fetch = origFetch;
+      if (prevKey === undefined) delete process.env.GEMINI_API_KEY;
+      else process.env.GEMINI_API_KEY = prevKey;
+    }
+  });
+
+  it('Round 18: AcroForm overlay filters comments/templates/non-interactive inputs, validates SFNT fonts, skips fieldset-disabled controls, masks passwords, supports select multiple, and deduplicates radio on-state names', async () => {
+    const AcroFormOverlay = require('../desktop/mcp/remediation_acroform_overlay.cjs');
+    const ChromiumPdf = require('../desktop/mcp/remediation_chromium_pdf.cjs');
+    const PDFLib = require('../desktop/mcp/vendor/pdf-lib.min.js');
+    const playwright = require('playwright');
+
+    // 1. hasInteractiveFormControls ignores comments, templates, hidden, and submit
+    expect(AcroFormOverlay.hasInteractiveFormControls('<!-- <input type="text"> --><template><select></select></template><input type="hidden" name="x"><input type="submit" value="Go">')).toBe(false);
+    expect(AcroFormOverlay.hasInteractiveFormControls('<form><input name="a"></form>')).toBe(true);
+    expect(AcroFormOverlay.hasInteractiveFormControls('<textarea></textarea>')).toBe(true);
+    expect(AcroFormOverlay.hasInteractiveFormControls('<select><option>A</option></select>')).toBe(true);
+
+    // 2. resolveAcroFormDependencies rejects corrupt/non-SFNT fontBytes (never returns raw garbage buffer)
+    const garbageFont = Buffer.alloc(2048, 0x41);
+    const deps = AcroFormOverlay.resolveAcroFormDependencies({ fontBytes: garbageFont });
+    if (deps) {
+      expect(deps.fontBytes.equals(garbageFont)).toBe(false);
+      const sfnt = deps.fontBytes.readUInt32BE(0);
+      expect([0x00010000, 0x74727565, 0x4f54544f]).toContain(sfnt);
+    }
+
+    // 3. Live Chromium PDF render covering disabled fieldset, password, select multiple, and duplicate/Off read-only radio options
+    const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Round 18 Form</title>
+<style>body{font-family:Arial,sans-serif;font-size:11pt} input,select{border:1px solid #334155;padding:3px}</style>
+</head><body><main><h1>Round 18 Controls</h1><form>
+  <fieldset disabled><legend>Disabled Group</legend><input type="text" name="inside_disabled_fs" aria-label="Disabled"></fieldset>
+  <div><label for="pin">PIN</label><input id="pin" name="pin" type="password" value="SuperSecret123"></div>
+  <div><label for="langs">Languages</label><select id="langs" name="langs" multiple><option>English</option><option>Arabic</option></select></div>
+  <fieldset><legend>Choice Group</legend>
+    <label><input type="radio" name="dup_choice" value="Choice" readonly checked> One</label>
+    <label><input type="radio" name="dup_choice" value="Choice" readonly> Two</label>
+    <label><input type="radio" name="dup_choice" value="Off" readonly> Three</label>
+  </fieldset>
+</form></main></body></html>`;
+
+    const browser = await playwright.chromium.launch({ headless: true });
+    try {
+      const res = await ChromiumPdf.renderHtmlToTaggedPdf(browser, html, {
+        title: 'Round 18 Form',
+        lang: 'en',
+        pdfuaId: 2,
+      });
+      const rawLatin1 = res.bytes.toString('latin1');
+      expect(rawLatin1).not.toContain('SuperSecret123');
+      expect(res.acroFormOverlay.widgetCount).toBe(5); // pin + langs + 3 radios (disabled fieldset skipped)
+
+      const doc = await PDFLib.PDFDocument.load(res.bytes.toString('base64'));
+      const form = doc.getForm();
+      expect(() => form.getField('inside_disabled_fs')).toThrow();
+
+      const pinField = form.getField('pin');
+      expect((pinField.acroField.getFlags() & (1 << 13)) !== 0).toBe(true); // Password bit
+      expect(pinField.getText() || '').toBe('');
+
+      const langsField = form.getField('langs');
+      const langsFlags = langsField.acroField.getFlags();
+      expect((langsFlags & (1 << 21)) !== 0).toBe(true); // MultiSelect bit
+      expect((langsFlags & (1 << 17)) !== 0).toBe(false); // NOT Combo bit
+
+      const radioField = form.getField('dup_choice');
+      const radioFlags = radioField.acroField.getFlags();
+      expect((radioFlags & (1 << 0)) !== 0).toBe(true); // ReadOnly bit propagated
+      const kids = radioField.acroField.Kids();
+      expect(kids.size()).toBe(3);
+      const onNames = [];
+      for (let i = 0; i < kids.size(); i += 1) {
+        const kidDict = doc.context.lookup(kids.get(i));
+        const apN = doc.context.lookup(doc.context.lookup(kidDict.get(PDFLib.PDFName.of('AP'))).get(PDFLib.PDFName.of('N')));
+        const keys = apN.keys().map((k) => k.toString().replace(/^\//, ''));
+        const onKeys = keys.filter((k) => k !== 'Off');
+        expect(onKeys).toHaveLength(1);
+        onNames.push(onKeys[0]);
+      }
+      expect(new Set(onNames).size).toBe(3);
+    } finally {
+      await browser.close();
+    }
+  }, 60_000);
+
+  it('Round 19: stitcher merges 3-chunk multi-row-thead split tables preserving tfoot scope="row", counts rowspan in wide tables, and blocks meta refresh/srcdoc; polishAccessibleHtml skips interactive ancestors & Hebrew email hyphen; set_table_header emits colgroup/rowgroup', () => {
+    const { JSDOM } = require('jsdom');
+    const AccessibleHtmlEdit = require('../desktop/mcp/accessible_html_edit.cjs');
+    const DOMParserCtor = new JSDOM('<!doctype html><html><body></body></html>').window.DOMParser;
+
+    // 1. 3-chunk split table merge with 2-row <thead> and trailing <tfoot>
+    const head2 = `<thead><tr><th rowspan="2">Account</th><th colspan="2">Budget</th></tr><tr><th>FY26</th><th>FY27</th></tr></thead>`;
+    const p1 = `<!doctype html><html lang="en"><head><title>FY27 Book</title></head><body><main><h1>FY27 Book</h1><table>${head2}<tbody><tr><td>Row 1</td><td>100</td><td>110</td></tr></tbody></table></main></body></html>`;
+    const p2 = `<!doctype html><html lang="en"><body><main><table>${head2}<tbody><tr><td>Row 2</td><td>150</td><td>160</td></tr></tbody></table></main></body></html>`;
+    const p3 = `<!doctype html><html lang="en"><body><main><table>${head2}<tbody><tr><td>Row 3</td><td>200</td><td>230</td></tr></tbody><tfoot><tr><th>Total</th><th>$450</th><th>$500</th></tr></tfoot></table></main></body></html>`;
+
+    const stitched = AccessibleHtmlEdit.stitchRemediatedHtmlSections([p1, p2, p3], { mergeSplitTables: true }, DOMParserCtor);
+    expect(stitched.ok).toBe(true);
+    expect(stitched.stats.splitTablesMerged).toBe(2);
+
+    const sDoc = new JSDOM(stitched.html).window.document;
+    const tables = sDoc.querySelectorAll('table');
+    expect(tables).toHaveLength(1);
+    const tbodyRows = Array.from(tables[0].querySelectorAll('tbody > tr'));
+    expect(tbodyRows.map((r) => r.children[0].textContent.trim())).toEqual(['Row 1', 'Row 2', 'Row 3']);
+    expect(tables[0].querySelectorAll('thead > tr')).toHaveLength(2);
+    const tfootThs = Array.from(tables[0].querySelectorAll('tfoot th'));
+    expect(tfootThs).toHaveLength(3);
+    for (const th of tfootThs) expect(th.getAttribute('scope')).toBe('row');
+
+    // 2. rowspan-aware wide-table detection (8 cols via rowspan=2 + colspan=7) + meta refresh/srcdoc rejection
+    const wideP1 = `<!doctype html><html lang="en"><body><main><h1>Wide</h1><table><tr><th rowspan="2">Dept</th><th colspan="7">Metrics</th></tr><tr><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr></table></main></body></html>`;
+    const wideP2 = `<!doctype html><html lang="en"><body><main><p>Notes.</p></main></body></html>`;
+    const wideRes = AccessibleHtmlEdit.stitchRemediatedHtmlSections([wideP1, wideP2], {}, DOMParserCtor);
+    expect(wideRes.stats.maxTableCols).toBe(8);
+    expect(wideRes.stats.wideTablesTagged).toBe(1);
+
+    expect(() => AccessibleHtmlEdit.stitchRemediatedHtmlSections([
+      '<!doctype html><html lang="en"><head><meta http-equiv="refresh" content="0;url=https://evil.example"></head><body><p>A</p></body></html>',
+      wideP2,
+    ], {}, DOMParserCtor)).toThrow(/meta_refresh_blocked/i);
+    expect(() => AccessibleHtmlEdit.stitchRemediatedHtmlSections([
+      '<!doctype html><html lang="en"><body><div srcdoc="<p>bad</p>">A</div></body></html>',
+      wideP2,
+    ], {}, DOMParserCtor)).toThrow(/active_handler_blocked/i);
+
+    // 3. polishAccessibleHtml skips interactive ancestors and strips leading Hebrew hyphen before email
+    const polishRes = AccessibleHtmlEdit.polishAccessibleHtml(
+      '<!doctype html><html lang="en"><body><button>Call 207-555-0100</button><summary>Email a@b.org</summary><label>Help desk@b.org</label><p>פנה ל-info@school.org או 207-555-0199</p></body></html>',
+      {},
+      DOMParserCtor,
+    );
+    expect(polishRes.stats.emailLinksAdded).toBe(1);
+    expect(polishRes.stats.phoneLinksAdded).toBe(1);
+    expect(polishRes.html).toContain('href="mailto:info@school.org"');
+    expect(polishRes.html).not.toContain('mailto:-info@school.org');
+    expect(polishRes.html).not.toMatch(/<button[^>]*>[^<]*<a\b/i);
+    expect(polishRes.html).not.toMatch(/<summary[^>]*>[^<]*<a\b/i);
+    expect(polishRes.html).not.toMatch(/<label[^>]*>[^<]*<a\b/i);
+
+    // 4. set_table_header emits colgroup for colspan>1 and rowgroup for rowspan>1
+    const tblHtml = '<!doctype html><html lang="en"><body><main><table><tr><td>Dept</td><td colspan="2">Totals</td></tr><tr><td rowspan="2">Math</td><td>1</td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table></main></body></html>';
+    const outline = AccessibleHtmlEdit.accessibleHtmlTool(tblHtml, 'outline', { kinds: ['table'] }, DOMParserCtor);
+    const tblId = outline.items[0].id;
+    const edited = AccessibleHtmlEdit.accessibleHtmlTool(tblHtml, 'edit', {
+      operations: [{ op: 'set_table_header', id: tblId, first_row: true, first_column: true }],
+    }, DOMParserCtor);
+    expect(edited.ok).toBe(true);
+    expect(edited.html).toContain('scope="colgroup"');
+    expect(edited.html).toContain('scope="rowgroup"');
+  });
+
+  it('Round 20: batch index ignores SVG title hijacks, defends against /ObjStm zip-bombs & __proto__ JSON reports; entire desktop/mcp/*.cjs stack has zero unbounded inflateSync and zero bare JSON.parse', () => {
+    const zlib = require('zlib');
+    const BatchIndex = require('../desktop/mcp/remediation_batch_index.cjs');
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-r20-'));
+    try {
+      // 1. parseWebHtmlMeta ignores inline <svg><title>Logo</title></svg> and uses real <head><title>
+      const webFile = path.join(tmp, 'sample.html');
+      fs.writeFileSync(
+        webFile,
+        '<!doctype html><html lang="prs" dir="rtl"><head><title>Real Budget Title</title></head><body><svg><title>Logo Icon</title></svg><h1>Heading Title</h1></body></html>',
+        'utf8',
+      );
+      const webMeta = BatchIndex.parseWebHtmlMeta(webFile);
+      expect(webMeta.title).toBe('Real Budget Title');
+      expect(webMeta.lang).toBe('prs');
+      expect(webMeta.hasRtl).toBe(true);
+
+      // Even without <head>, SVG <title> must not hijack <h1>
+      const bodyOnlyFile = path.join(tmp, 'body-only.html');
+      fs.writeFileSync(bodyOnlyFile, '<body><svg><title>Decorative SVG</title></svg><h1>Actual H1</h1></body>', 'utf8');
+      expect(BatchIndex.parseWebHtmlMeta(bodyOnlyFile).title).toBe('Actual H1');
+
+      // 2. parseReportJson strips __proto__ while retaining valid fields
+      const repFile = path.join(tmp, 'sample-remediation-report.json');
+      fs.writeFileSync(
+        repFile,
+        '{"__proto__":{"polluted":true},"semanticAuditComplete":true,"aiVerificationIncomplete":false,"pdfUa":{"profile":"ua2","failedChecks":0,"passedChecks":123}}',
+        'utf8',
+      );
+      const repParsed = BatchIndex.parseReportJson(repFile);
+      expect(repParsed).toMatchObject({ aiComplete: true, profile: 'UA-2', afterFailed: 0, afterPassed: 123 });
+      expect(({}).polluted).toBeUndefined();
+
+      // 3. inspectPdfQuick safely skips a FlateDecode /ObjStm zip-bomb (>16 MiB inflated)
+      const bombRaw = Buffer.alloc(18 * 1024 * 1024, 0x20); // compresses to ~18 KB
+      const bombDeflated = zlib.deflateSync(bombRaw);
+      const fakePdf = Buffer.concat([
+        Buffer.from('%PDF-2.0\n1 0 obj\n<</Type /ObjStm /Length ' + bombDeflated.length + ' /Filter /FlateDecode>>\nstream\n', 'latin1'),
+        bombDeflated,
+        Buffer.from('\nendstream\nendobj\n2 0 obj\n<</Type /Page /MediaBox [0 0 612 792]>>\nendobj\n%%EOF\n', 'latin1'),
+      ]);
+      const bombPdf = path.join(tmp, 'bomb.pdf');
+      fs.writeFileSync(bombPdf, fakePdf);
+      const info = BatchIndex.inspectPdfQuick(bombPdf);
+      expect(info.numPages).toBe(1);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+
+    // 4. Repo-wide static invariant across desktop/mcp/*.cjs
+    const mcpDir = path.join(ROOT, 'desktop/mcp');
+    const cjsFiles = fs.readdirSync(mcpDir).filter((f) => f.endsWith('.cjs')).sort();
+    expect(cjsFiles.length).toBeGreaterThan(20);
+    const unboundedInflates = [];
+    const bareJsonParses = [];
+    for (const name of cjsFiles) {
+      const lines = fs.readFileSync(path.join(mcpDir, name), 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        if (/(?:inflateSync|inflateRawSync)\(/.test(line) && !line.includes('maxOutputLength')) {
+          unboundedInflates.push(`${name}:${idx + 1}`);
+        }
+        if (line.includes('JSON.parse(') && !line.includes('__proto__') && !line.includes('safeReviver')) {
+          bareJsonParses.push(`${name}:${idx + 1}: ${line.trim()}`);
+        }
+      });
+    }
+    expect(unboundedInflates).toEqual([]);
+    expect(bareJsonParses).toEqual([]);
+  });
+
+  it('Round 21: hardens active-content sanitizer, showcase builder, bundle/Braille exporter, Before/After, verification cues/Visual QA, and Google intake', async () => {
+    const { PDFDocument, PDFName, PDFString } = PDFLib;
+    const Verification = require('../desktop/mcp/remediation_verification.cjs');
+    const tmp = makeTmp('allo-r21-');
+
+    // 1. ActiveSanitizer: /Names -> /JavaScript with indirect /Kids and inline direct /S /JavaScript dict
+    const nameTreeDoc = await PDFDocument.create();
+    nameTreeDoc.addPage([612, 792]);
+    const ntCtx = nameTreeDoc.context;
+    const inlineJsDict = ntCtx.obj({ S: PDFName.of('JavaScript'), JS: PDFString.of('app.alert(1);') });
+    const leafKid = ntCtx.register(ntCtx.obj({ Names: ntCtx.objArray ? undefined : [PDFString.of('fn'), inlineJsDict] }));
+    const jsRoot = ntCtx.register(ntCtx.obj({ Kids: [leafKid] }));
+    nameTreeDoc.catalog.set(PDFName.of('Names'), ntCtx.register(ntCtx.obj({ JavaScript: jsRoot })));
+    // Chained /Next array with an allowed /GoTo action and a disallowed /JavaScript action
+    const linkAnnot = ntCtx.register(ntCtx.obj({
+      Type: PDFName.of('Annot'),
+      Subtype: PDFName.of('Link'),
+      Rect: [0, 0, 50, 50],
+      A: ntCtx.obj({
+        S: PDFName.of('URI'),
+        URI: PDFString.of('https://www.portlandschools.org/'),
+        Next: [
+          ntCtx.obj({ S: PDFName.of('JavaScript'), JS: PDFString.of('app.alert(2);') }),
+          ntCtx.obj({ S: PDFName.of('URI'), URI: PDFString.of('https://www.maine.gov/') }),
+        ],
+      }),
+    }));
+    nameTreeDoc.getPage(0).node.set(PDFName.of('Annots'), ntCtx.obj([linkAnnot]));
+    const ntBytes = Buffer.from(await nameTreeDoc.save({ useObjectStreams: false }));
+    const ntInspected = await ActiveSanitizer.inspectPdfActiveContent(ntBytes);
+    expect(ntInspected.hasActiveContent).toBe(true);
+    expect(ntInspected.canAutoSanitize).toBe(true);
+    const ntSan = await ActiveSanitizer.sanitizePdfActiveContent(ntBytes);
+    expect(ntSan.ok).toBe(true);
+    expect(ntSan.after.totalFindings).toBe(0);
+    expect(ntSan.bytes.toString('latin1')).toContain('https://www.portlandschools.org/');
+    expect(ntSan.bytes.toString('latin1')).toContain('https://www.maine.gov/');
+
+    // /XFA and javascript: /URI must be flagged as high_risk and blocked by default
+    const xfaDoc = await PDFDocument.create();
+    xfaDoc.addPage([612, 792]);
+    const xCtx = xfaDoc.context;
+    xfaDoc.catalog.set(PDFName.of('AcroForm'), xCtx.obj({ XFA: PDFString.of('<template/>') }));
+    xfaDoc.getPage(0).node.set(PDFName.of('Annots'), xCtx.obj([
+      xCtx.obj({ Type: PDFName.of('Annot'), Subtype: PDFName.of('Link'), Rect: [0, 0, 20, 20], A: xCtx.obj({ S: PDFName.of('URI'), URI: PDFString.of('java\tscript:alert(1)') }) }),
+    ]));
+    const xfaBytes = Buffer.from(await xfaDoc.save({ useObjectStreams: false }));
+    const xfaSan = await ActiveSanitizer.sanitizePdfActiveContent(xfaBytes);
+    expect(xfaSan.ok).toBe(false);
+    expect(xfaSan.blockedByHighRisk).toBe(true);
+    expect(xfaSan.before.highRiskFindings.map((f) => f.type).sort()).toEqual(['UnsafeURI', 'XFA']);
+
+    // sanitizePdfFile refuses case-differing same-path overwrite on win32
+    const origPdf = path.join(tmp, 'CaseTest.pdf');
+    fs.writeFileSync(origPdf, ntBytes);
+    if (process.platform === 'win32') {
+      await expect(ActiveSanitizer.sanitizePdfFile(origPdf, path.join(tmp, 'casetest.pdf'))).rejects.toThrow(/refuses to overwrite/i);
+    }
+
+    // 2. ShowcaseBuilder
+    expect(ShowcaseBuilder.sanitizePortalHref('java\tscript:alert(1)')).toBe('');
+    expect(ShowcaseBuilder.sanitizePortalHref('java\nscript:alert(1)')).toBe('');
+    const portalDir = path.join(tmp, 'portal-r21');
+    const portal = ShowcaseBuilder.buildOrganizationShowcasePortal({
+      outputDir: portalDir,
+      orgName: 'Round 21 School',
+      accentColor: '#fef08a',
+      results: [{ id: 'd1', title: 'Bad Count', origFailedChecks: 'abc', newFailedChecks: 0, newPassedChecks: 100, relHtml: 'd1.html' }],
+    });
+    const idxHtml = fs.readFileSync(portal.indexPath, 'utf8');
+    expect(idxHtml).toContain('--brand:#0f2942;');
+    expect(idxHtml).not.toContain('NaN');
+    expect(idxHtml).toContain('>Original</span>');
+    const portalAlphaDir = path.join(tmp, 'portal-r21-alpha');
+    const portalAlpha = ShowcaseBuilder.buildOrganizationShowcasePortal({
+      outputDir: portalAlphaDir,
+      orgName: 'Alpha School',
+      accentColor: '#0f294200',
+      results: [],
+    });
+    expect(fs.readFileSync(portalAlpha.indexPath, 'utf8')).toContain('--brand:#0f2942;');
+    const reqHtml = fs.readFileSync(portal.requestPath, 'utf8');
+    expect(reqHtml).not.toMatch(/\bonsubmit=/i);
+    expect(reqHtml).toContain('class="skip-link"');
+    expect(reqHtml).toContain('id="main-content"');
+    const baHtml = fs.readFileSync(portal.comparePath, 'utf8');
+    expect(baHtml).toContain("btnHtml.setAttribute('aria-pressed', 'true')");
+    expect(baHtml).toContain('[\\x00-\\x1f\\x7f]');
+
+    // 3. BundleExport
+    const longWord = 'a'.repeat(55);
+    const wrapped = BundleExport.fallbackTextToBrf(longWord, 20);
+    const wrappedLines = wrapped.trim().split(/\r?\n/);
+    expect(wrappedLines.length).toBe(3);
+    expect(wrappedLines.join('')).toBe(longWord);
+    const lvDoc = BundleExport.injectLowVisionToolbar('<html><head></head><body><main><p>Body text &amp;lt;tag&amp;gt;.</p></main></body></html>');
+    expect(lvDoc).toContain('data-allo-low-vision-bar="1"');
+    const plainBrf = BundleExport.htmlToPlainTextForBraille(lvDoc);
+    expect(plainBrf).not.toContain('Low-Vision Controls');
+    expect(plainBrf).toContain('&lt;tag&gt;');
+    const srcHtml = path.join(tmp, 'src.html');
+    fs.writeFileSync(srcHtml, '<html lang="en"><body><h1>Title</h1><p>Hello</p></body></html>', 'utf8');
+    const bundleRes = await BundleExport.exportAccessibleBundle({
+      htmlPath: srcHtml,
+      outputDir: path.join(tmp, 'bundle-out'),
+      stem: 'CON',
+      formats: ['html', 'brf'],
+    });
+    expect(path.basename(bundleRes.manifest.artifacts.html.path)).toBe('_CON.html');
+    expect(path.basename(bundleRes.manifest.artifacts.brf.path)).toBe('_CON.brf');
+
+    // 4. BeforeAfter
+    const srLines = BeforeAfter.buildAfterScreenReaderLines('<p>Literal &amp;lt;script&amp;gt; tag</p>');
+    expect(srLines[0]).toBe('[Paragraph] Literal &lt;script&gt; tag');
+    const unverifiedBa = BeforeAfter.generateBeforeAfterHtml({ title: 'Draft', remediatedHtml: '<p>Hello</p>' });
+    expect(unverifiedBa).not.toContain('PDF/UA-2 & WCAG 2.1 AA Verified');
+    expect(unverifiedBa).toContain('Human Review Required');
+
+    // 5. Verification
+    const escalatedHigh = Verification.normalizeAiVisualQa({
+      status: 'pass',
+      pagesInspected: 10,
+      totalPdfPages: 4,
+      pageNumbersInspected: [1, 2, 3, 4],
+      findings: [{ page: 2, area: 'table', severity: 'serious', finding: 'Table header clipped' }],
+    });
+    expect(escalatedHigh.status).toBe('issues-found');
+    expect(escalatedHigh.pagesInspected).toBe(4);
+    expect(escalatedHigh.totalPdfPages).toBe(4);
+    const escalatedMod = Verification.normalizeAiVisualQa({
+      status: 'pass',
+      pagesInspected: 2,
+      totalPdfPages: 5,
+      findings: [{ page: 1, area: 'margins', severity: 'moderate', finding: 'Tight right margin' }],
+    });
+    expect(escalatedMod.status).toBe('pass-with-notes');
+    const cuesHtml = '<body><div data-allo-review-chrome="1"><div class="inner"><p>Items in red inside chrome.</p></div><p>Also yellow box inside chrome.</p></div><p>Red&ndash;Early release</p></body>';
+    const cues = Verification.colourMeaningCues(cuesHtml);
+    expect(cues.length).toBe(1);
+    expect(cues[0].quote).toContain('Red\u2013Early release');
+    expect(cues[0].quote).not.toContain('inside chrome');
+
+    // 6. GoogleIntake
+    await expect(
+      GoogleIntake.fetchPublicGoogleDocToFile('https://drive.google.com/file/d/1ZyXwVuTsRqPoNmLkJiHgFeDc/view', tmp, {
+        fetchImpl: async () => ({ ok: false, status: 302, headers: new Headers({ location: 'https://drive.usercontent.google.com:8443/download?id=1' }) }),
+      })
+    ).rejects.toThrow(/unexpected redirect outside trusted Google/i);
+    await expect(
+      GoogleIntake.fetchPublicGoogleDocToFile('https://drive.google.com/file/d/1ZyXwVuTsRqPoNmLkJiHgFeDc/view', tmp, {
+        fetchImpl: async () => ({ ok: false, status: 302, headers: new Headers({ location: 'https://user@drive.usercontent.google.com/download?id=1' }) }),
+      })
+    ).rejects.toThrow(/unexpected redirect outside trusted Google/i);
+    const savedNul = await GoogleIntake.fetchPublicGoogleDocToFile('https://drive.google.com/file/d/1ZyXwVuTsRqPoNmLkJiHgFeDc/view', tmp, {
+      fileStem: 'NUL',
+      fetchImpl: async () => ({
+        ok: true,
+        status: 200,
+        url: 'https://drive.usercontent.google.com/download?id=1ZyXwVuTsRqPoNmLkJiHgFeDc',
+        arrayBuffer: async () => Buffer.from('%PDF-1.7\n%%EOF'),
+      }),
+    });
+    expect(path.basename(savedNul.filePath)).toBe('_NUL.pdf');
   });
 });

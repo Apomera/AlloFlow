@@ -1,24 +1,24 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-19T14:31:54.984Z",
+  "generatedAt": "2026-12-19T16:51:24.724Z",
   "verapdfVersion": "1.30.2",
   "verapdfBuildDate": 1780497780000,
   "profile": "ISO 14289-2 (PDF/UA-2) via --flavour ua2",
-  "batchesProcessed": 10,
-  "disclaimer": "Machine-checkable ISO 14289-2 (PDF/UA-2) structural verification only. All 350 PDFs remain intentionally unsigned and held for human assistive-technology review.",
+  "batchesProcessed": 11,
+  "disclaimer": "Machine-checkable ISO 14289-2 (PDF/UA-2) structural verification only. All 358 PDFs remain intentionally unsigned and held for human assistive-technology review.",
   "totals": {
-    "expectedDocuments": 350,
-    "verifiedDocuments": 350,
+    "expectedDocuments": 358,
+    "verifiedDocuments": 358,
     "missingDocuments": 0,
-    "compliantDocuments": 350,
+    "compliantDocuments": 358,
     "nonCompliantDocuments": 0,
     "totalFailedChecks": 0,
     "totalFailedRules": 0,
-    "totalPassedChecks": 17799917,
-    "totalPassedRules": 604450,
-    "manifestDriftedDocuments": 5,
-    "manifestPassedChecksSum": 17798703,
-    "netDeltaVsManifest": 1214
+    "totalPassedChecks": 23071445,
+    "totalPassedRules": 618266,
+    "manifestDriftedDocuments": 0,
+    "manifestPassedChecksSum": 23071445,
+    "netDeltaVsManifest": 0
   },
   "byShowcase": {
     "usm-aiir-2026-12": {
@@ -27,17 +27,17 @@
       "failedChecks": 0,
       "passedChecks": 3822682,
       "passedRules": 101893,
-      "manifestDeltaSum": 1193,
-      "driftedDocs": 2
+      "manifestDeltaSum": 0,
+      "driftedDocs": 0
     },
     "usm-cutler-2026-12": {
-      "documents": 80,
-      "compliant": 80,
+      "documents": 88,
+      "compliant": 88,
       "failedChecks": 0,
-      "passedChecks": 7022316,
-      "passedRules": 138160,
-      "manifestDeltaSum": 5,
-      "driftedDocs": 1
+      "passedChecks": 12293844,
+      "passedRules": 151976,
+      "manifestDeltaSum": 0,
+      "driftedDocs": 0
     },
     "usm-operations-2026-12": {
       "documents": 211,
@@ -45,78 +45,12 @@
       "failedChecks": 0,
       "passedChecks": 6954919,
       "passedRules": 364397,
-      "manifestDeltaSum": 16,
-      "driftedDocs": 2
+      "manifestDeltaSum": 0,
+      "driftedDocs": 0
     }
   },
   "nonCompliant": [],
-  "drifted": [
-    {
-      "showcase": "usm-aiir-2026-12",
-      "id": "mansouri_formula_retrieval",
-      "pdfSha256": "c9be46a3dc1ec4eed1f8186ca3d8c076fb9d1e9bc554b61b8681a05c33b3e168",
-      "compliant": true,
-      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
-      "failedRules": 0,
-      "failedChecks": 0,
-      "passedRules": 1727,
-      "passedChecks": 107201,
-      "manifestPassedChecks": 107161,
-      "deltaPassedChecks": 40
-    },
-    {
-      "showcase": "usm-aiir-2026-12",
-      "id": "mansouri_mir_monograph",
-      "pdfSha256": "bc41a89a22a29d32928b2b16d0d836b5ce02e4b44cc3e5c161a185cc080a2c72",
-      "compliant": true,
-      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
-      "failedRules": 0,
-      "failedChecks": 0,
-      "passedRules": 1727,
-      "passedChecks": 342197,
-      "manifestPassedChecks": 341044,
-      "deltaPassedChecks": 1153
-    },
-    {
-      "showcase": "usm-cutler-2026-12",
-      "id": "cutler_disability_doc1",
-      "pdfSha256": "6e0c16a287cb681a8051e06c8459ab5e350f68d4e8c2c6f76b28e620b533d81b",
-      "compliant": true,
-      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
-      "failedRules": 0,
-      "failedChecks": 0,
-      "passedRules": 1727,
-      "passedChecks": 76748,
-      "manifestPassedChecks": 76743,
-      "deltaPassedChecks": 5
-    },
-    {
-      "showcase": "usm-operations-2026-12",
-      "id": "usm_ops_06",
-      "pdfSha256": "81e4eab9b834eee5b27d6ca64d0f765fdf94bc4d013a5f4433e38457576a6e90",
-      "compliant": true,
-      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
-      "failedRules": 0,
-      "failedChecks": 0,
-      "passedRules": 1727,
-      "passedChecks": 38774,
-      "manifestPassedChecks": 38764,
-      "deltaPassedChecks": 10
-    },
-    {
-      "showcase": "usm-operations-2026-12",
-      "id": "usm_ops_18",
-      "pdfSha256": "19ea25b061c502d8386871e1ff63ad1b4531b8b4c640b961715a43e0142a0000",
-      "compliant": true,
-      "profileName": "PDF/UA-2 + Tagged PDF validation profile",
-      "failedRules": 0,
-      "failedChecks": 0,
-      "passedRules": 1727,
-      "passedChecks": 27024,
-      "manifestPassedChecks": 27018,
-      "deltaPassedChecks": 6
-    }
-  ],
+  "drifted": [],
   "results": [
     {
       "showcase": "usm-aiir-2026-12",
@@ -3267,6 +3201,78 @@
       "passedChecks": 54433,
       "passedRules": 1727,
       "pdfSha256": "3969bc8fbf63755fef639e437435edea22893c303689e7932ad30d30581ebeaf"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_49",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 61405,
+      "passedRules": 1727,
+      "pdfSha256": "6926f7dd9110f6daa17206c1111159aea2a485f32aca0a05d60eaa90b00b8377"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_50",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 61457,
+      "passedRules": 1727,
+      "pdfSha256": "99f8823757eb2ebb0352c535dcd932cfdc19b2a1405a5208b5f71be07a71b3d4"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_51",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 51299,
+      "passedRules": 1727,
+      "pdfSha256": "0bf513e41f3a6626c56ecc7184838a9b664bc01cdb6c9e71e5da77566a64bae8"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_52",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 41875,
+      "passedRules": 1727,
+      "pdfSha256": "98aa23009bfcd83ce3772b2997ea42f988fa6b20762559f415bbf4f00369e17b"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_53",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 36564,
+      "passedRules": 1727,
+      "pdfSha256": "a4fc4964be784467cdaecce540bb42d0d4cdb0caec2f1e63cf8280a51919967b"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_54",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 1672026,
+      "passedRules": 1727,
+      "pdfSha256": "ed6b47bdb72f78372bb11a05d6416ed16d1f5b1794a84c8dc9af7cf1b2dba9e6"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_55",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 1670682,
+      "passedRules": 1727,
+      "pdfSha256": "6b7cda32bc9ea460dfbbc9cc4aed8bbd86593c43edaa4818476b0765dffb033d"
+    },
+    {
+      "showcase": "usm-cutler-2026-12",
+      "id": "cutler_mrhrc_56",
+      "compliant": true,
+      "failedChecks": 0,
+      "passedChecks": 1676220,
+      "passedRules": 1727,
+      "pdfSha256": "2def93dc568774821c1718420a28408db73df5edc8fa604480e57f86fd9e1fb0"
     }
   ]
 }

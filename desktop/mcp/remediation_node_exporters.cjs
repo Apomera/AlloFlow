@@ -179,13 +179,18 @@ function loadExportRuntime(opts) {
   sandbox.globalThis = sandbox;
 
   const ctx = vm.createContext(sandbox);
-  if (resolved.needsReactStub) {
-    vm.runInContext(OFFLINE_REACT_STUB, ctx, { filename: 'alloflow-offline-react-stub.js' });
+  try {
+    if (resolved.needsReactStub) {
+      vm.runInContext(OFFLINE_REACT_STUB, ctx, { filename: 'alloflow-offline-react-stub.js' });
+    }
+    vm.runInContext(OFFLINE_JSZIP_SHIM, ctx, { filename: 'alloflow-offline-jszip-shim.js' });
+    vm.runInContext(OFFLINE_DOCX_SHIM, ctx, { filename: 'alloflow-offline-docx-shim.js' });
+    const moduleSource = fs.readFileSync(modulePath, 'utf8');
+    vm.runInContext(moduleSource, ctx, { filename: resolved.fileName });
+  } catch (err) {
+    try { win.close(); } catch (_) {}
+    throw err;
   }
-  vm.runInContext(OFFLINE_JSZIP_SHIM, ctx, { filename: 'alloflow-offline-jszip-shim.js' });
-  vm.runInContext(OFFLINE_DOCX_SHIM, ctx, { filename: 'alloflow-offline-docx-shim.js' });
-  const moduleSource = fs.readFileSync(modulePath, 'utf8');
-  vm.runInContext(moduleSource, ctx, { filename: resolved.fileName });
 
   const mods = win.AlloModules || {};
   if (!mods.AltFormatExports || typeof mods.AltFormatExports.epub !== 'function') {
@@ -227,7 +232,8 @@ async function exportAltFormatNode(opts) {
   if (!loaded.supported) return loaded;
 
   const title = String(o.title || 'document').replace(/\.\w+$/, '') || 'document';
-  const fileStem = title.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+|\.+$/g, '').slice(0, 120) || 'document';
+  let fileStem = title.replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').replace(/^\.+|\.+$/g, '').slice(0, 120) || 'document';
+  if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(fileStem)) fileStem = '_' + fileStem;
   const A = loaded.runtime.AltFormatExports;
 
   if (format === 'brf') {
@@ -475,22 +481,27 @@ function assembleReadAlongHtmlNode(opts) {
   ctx.__alloBuildReadAlongHtmlFn = ctx.__alloBuildReadAlongHtmlFn || vm.runInContext(
     '(function ({ html, audio, mode, labels }) {' +
     '  const doc = new DOMParser().parseFromString(html, "text/html");' +
-    '  doc.querySelectorAll("script,iframe,object,embed,base,template,meta[http-equiv=\\"refresh\\" i]").forEach(el => el.remove());' +
+    '  doc.querySelectorAll("script,iframe,object,embed,base,template,meta[http-equiv=\\"refresh\\" i],meta[http-equiv=\\"content-security-policy\\" i],link[href^=\\"http\\" i],link[href^=\\"//\\"]").forEach(el => el.remove());' +
     '  doc.querySelectorAll("*").forEach(el => {' +
     '    for (const attr of Array.from(el.attributes)) {' +
     '      const n = attr.name.toLowerCase();' +
     '      const norm = String(attr.value || "").replace(/[\\u0000-\\u0020]+/g, "");' +
-    '      if (n.startsWith("on") || n === "srcdoc") { el.removeAttribute(attr.name); continue; }' +
-    '      if ((n === "href" || n === "src" || n === "xlink:href" || n === "formaction" || n === "action") && (/^(?:javascript|vbscript|file):/i.test(norm) || /^data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm))) el.removeAttribute(attr.name);' +
+    '      if (n.startsWith("on") || n === "srcdoc" || n === "ping") { el.removeAttribute(attr.name); continue; }' +
+    '      if (n === "style" && (/(?:expression\\s*\\(|javascript:|vbscript:|-moz-binding|@import)/i.test(attr.value || "") || /url\\s*\\(\\s*["\']?\\s*(?:https?:|\\/\\/|file:|javascript:|data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);))/i.test(attr.value || ""))) { el.removeAttribute(attr.name); continue; }' +
+    '      if (n === "srcset" && /(?:javascript|vbscript|file):|^\\s*(?:https?:)?\\/\\//i.test(attr.value || "")) { el.removeAttribute(attr.name); continue; }' +
+    '      if ((n === "href" || n === "src" || n === "poster" || n === "xlink:href" || n === "formaction" || n === "action") && (/^(?:javascript|vbscript|file):/i.test(norm) || /^data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm))) el.removeAttribute(attr.name);' +
     '    }' +
     '  });' +
+    '  const rawAudio = String(audio || "").trim();' +
+    '  const audioNorm = rawAudio.replace(/[\\u0000-\\u0020]+/g, "");' +
+    '  if (!rawAudio || /^(?:javascript|vbscript|file|https?):/i.test(audioNorm) || /^\\/\\//.test(audioNorm) || (/^data:/i.test(audioNorm) && !/^data:audio\\//i.test(audioNorm))) throw new Error("Unsafe or external audio source rejected in read-along HTML");' +
     '  const section = doc.createElement("section");' +
     '  const label = doc.createElement("p");' +
     '  label.textContent = (mode === "accessible" ? (labels && labels.playerAccessible || "Accessible narration") : (labels && labels.playerNatural || "Natural narration")) + " — " + (labels && labels.complete || "complete document");' +
     '  section.setAttribute("aria-label", label.textContent);' +
     '  if (!labels) section.lang = "en";' +
     '  const player = doc.createElement("audio");' +
-    '  player.controls = true; player.preload = "none"; player.src = audio; player.setAttribute("aria-label", label.textContent);' +
+    '  player.controls = true; player.preload = "none"; player.src = rawAudio; player.setAttribute("aria-label", label.textContent);' +
     '  section.append(label, player); doc.body.prepend(section);' +
     '  const csp = doc.createElement("meta");' +
     '  csp.httpEquiv = "Content-Security-Policy";' +
@@ -563,8 +574,10 @@ function assembleReadAlongEpubFilesNode(opts) {
     '    for (const attr of Array.from(el.attributes)) {' +
     '      const n = attr.name.toLowerCase();' +
     '      const norm = String(attr.value || "").replace(/[\\u0000-\\u0020]+/g, "");' +
-    '      if (n.startsWith("on") || n === "srcdoc") { el.removeAttribute(attr.name); continue; }' +
-    '      if ((n === "href" || n === "src" || n === "xlink:href" || n === "formaction" || n === "action") && (/^(?:javascript|vbscript|file):/i.test(norm) || /^data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm))) el.removeAttribute(attr.name);' +
+    '      if (n.startsWith("on") || n === "srcdoc" || n === "ping") { el.removeAttribute(attr.name); continue; }' +
+    '      if (n === "style" && (/(?:expression\\s*\\(|javascript:|vbscript:|-moz-binding|@import)/i.test(attr.value || "") || /url\\s*\\(\\s*["\']?\\s*(?:https?:|\\/\\/|file:|javascript:|data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);))/i.test(attr.value || ""))) { el.removeAttribute(attr.name); continue; }' +
+    '      if (n === "srcset" && /(?:javascript|vbscript|file):/i.test(attr.value || "")) { el.removeAttribute(attr.name); continue; }' +
+    '      if ((n === "href" || n === "src" || n === "poster" || n === "xlink:href" || n === "formaction" || n === "action") && (/^(?:javascript|vbscript|file):/i.test(norm) || /^data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm))) el.removeAttribute(attr.name);' +
     '    }' +
     '  });' +
     '  bodyDoc.querySelectorAll("form").forEach(fm => {' +
@@ -602,11 +615,14 @@ function assembleReadAlongEpubFilesNode(opts) {
     '  bodyDoc.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach(h => {' +
     '    if (!h.getAttribute("id")) { let cand; do { cand = "sec-" + (++secSeq); } while (usedIds.has(cand) || pinnedSegIds.has(cand)); h.setAttribute("id", cand); usedIds.add(cand); }' +
     '  });' +
+    '  const cw = bodyDoc.createTreeWalker(bodyDoc.body, NodeFilter.SHOW_COMMENT);' +
+    '  const comments = []; while (cw.nextNode()) comments.push(cw.currentNode);' +
+    '  comments.forEach(c => { if (c.parentNode) c.parentNode.removeChild(c); });' +
     '  const cleanBody = Array.from(bodyDoc.body.childNodes).map(n => new XMLSerializer().serializeToString(n)).join("").replace(/\\sxmlns="([^"]+)"(?=[^<>]*\\sxmlns="\\1")/g, "").replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]/g, "");' +
     '  pkg.files["OEBPS/content.xhtml"] = pkg.files["OEBPS/content.xhtml"].replace(/<body([^>]*)>[\\s\\S]*<\\/body>/i, (_m, attrs) => "<body" + (attrs || "") + ">" + cleanBody + "</body>");' +
     '  const escXml = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\'/g, "&apos;");' +
     '  const heads = Array.from(bodyDoc.querySelectorAll("h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]"));' +
-    '  const isRtl = /\\bdir\\s*=\\s*[\'"]?rtl\\b/i.test(plan.html) || /^(?:ar|fa|he|iw|ps|sd|ug|ur|yi)(?:-|$)/i.test(String(plan.lang || ""));' +
+    '  const isRtl = /<(?:html|body)\\b[^>]*\\bdir\\s*=\\s*[\'"]?rtl\\b/i.test(plan.html) || /^(?:ar|fa|he|iw|ps|sd|ug|ur|yi)(?:-|$)/i.test(String(plan.lang || ""));' +
     '  const navHeadings = heads.map(h => ({ level: parseInt(String(h.tagName || "H1").slice(1), 10) || 1, id: h.getAttribute("id"), text: (h.textContent || "").replace(/\\s+/g, " ").trim() || "Section" }));' +
     '  if (typeof N.nav === "function") {' +
     '    pkg.files["OEBPS/nav.xhtml"] = N.nav(plan.title, plan.lang, isRtl, navHeadings);' +

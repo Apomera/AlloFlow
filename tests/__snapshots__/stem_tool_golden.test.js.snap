@@ -14,8 +14,8 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 {
   "buttons": 190,
   "inputs": 2,
-  "lengthBucket": 743,
-  "sha": "bec3f1adab908597",
+  "lengthBucket": 744,
+  "sha": "a666dd0b389359b5",
   "svgs": 2,
 }
 `;

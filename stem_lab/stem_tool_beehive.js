@@ -16710,11 +16710,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('label', { className: 'block text-[0.6875rem] font-bold ' + (dk ? 'text-slate-200' : 'text-slate-700') }, 'Search the field guide',
               h('input', { type: 'search', value: d.guideQuery || '', 'data-beehive-guide-search': 'true', placeholder: __alloT('stem.beehive.placeholder_e_g_propolis_varroa_waggle', 'e.g. propolis, varroa, waggle'), onChange: function(event) { upd('guideQuery', String(event.target.value || '').slice(0, 60)); }, className: 'mt-1 block w-full min-h-[44px] rounded-lg border px-3 py-2 text-sm font-normal ' + (dk ? 'border-slate-600 bg-slate-800 text-white' : 'border-slate-300 bg-white text-slate-900') })),
             h('div', { 'data-guide-quick-chips': 'true', role: 'group', 'aria-label': __alloT('stem.beehive.aria_suggested_field_guide_searches', 'Suggested field guide searches'), className: 'flex flex-wrap items-center gap-1.5' },
-              ['Varroa', 'Waggle', 'Propolis', 'Pollination', 'Winter'].map(function(term) {
-                var chipActive = guideQuery === term.toLowerCase();
-                return h('button', { key: term, type: 'button', 'data-guide-quick-chip': term.toLowerCase(), 'aria-pressed': chipActive ? 'true' : 'false', onClick: function() { upd('guideQuery', chipActive ? '' : term); }, className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (chipActive ? 'border-amber-800 bg-amber-700 text-white' : (dk ? 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-50')) }, '🔎 ' + term);
-              }),
-              guideQuery.length > 0 && h('button', { type: 'button', 'data-guide-search-clear': 'true', onClick: function() { upd('guideQuery', ''); }, className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (dk ? 'border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800' : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200') }, '✕ Clear search')),
+              h('details', { 'data-beehive-guide-quick-chips-details': 'true', className: 'w-full' },
+                h('summary', { className: 'cursor-pointer text-[0.6875rem] font-bold ' + (dk ? 'text-slate-200' : 'text-slate-700') },
+                  __alloT('stem.beehive.aria_suggested_field_guide_searches', 'Suggested field guide searches')),
+                h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5' },
+                  ['Varroa', 'Waggle', 'Propolis', 'Pollination', 'Winter'].map(function(term) {
+                    var chipActive = guideQuery === term.toLowerCase();
+                    return h('button', { key: term, type: 'button', 'data-guide-quick-chip': term.toLowerCase(), 'aria-pressed': chipActive ? 'true' : 'false', onClick: function() { upd('guideQuery', chipActive ? '' : term); }, className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (chipActive ? 'border-amber-800 bg-amber-700 text-white' : (dk ? 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700' : 'border-amber-300 bg-white text-amber-900 hover:bg-amber-50')) }, '🔎 ' + term);
+                  }),
+                  guideQuery.length > 0 && h('button', { type: 'button', 'data-guide-search-clear': 'true', onClick: function() { upd('guideQuery', ''); }, className: 'min-h-[44px] rounded-lg border px-2.5 py-1.5 text-[0.6875rem] font-bold transition-colors motion-reduce:transition-none ' + (dk ? 'border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800' : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200') }, '✕ Clear search')))),
             h('p', { id: 'beehive-guide-navigation-help', className: 'text-[0.6875rem] leading-relaxed ' + (dk ? 'text-slate-300' : 'text-slate-600') }, 'Choose a topic directly, or use the arrow keys in the scrollable topic tabs below.'),
             h('div', { className: 'flex gap-1.5 overflow-x-auto overscroll-x-contain pb-2', role: 'tablist', 'aria-label': __alloT('stem.beehive.field_guide_topics', 'Field guide topics') },
               visibleSections.map(function(s) {
@@ -40578,8 +40582,12 @@ var i = 0;
               h('p', { className: 'bee-brood-note', 'data-brood-calendar-context': 'true' }, 'Read on Day ' + calendar.startDay + ' · ' + count(calendar.broodTotal) + ' brood in the saved model. Next 7 days: ' + count(calendar.totals.total) + ' scheduled adults; ' + count(calendar.later) + ' remain for later.'),
               h('figure', null,
                 h('div', { className: 'bee-brood-legend', role: 'group', 'aria-label': __alloT('stem.beehive.aria_chart_legend', 'Chart legend') },
-                  h('span', null, h('i', { className: 'bee-brood-swatch bee-brood-worker', 'aria-hidden': 'true' }), 'Workers · solid'),
-                  h('span', null, h('i', { className: 'bee-brood-swatch bee-brood-drone', 'aria-hidden': 'true' }), 'Drones · striped')),
+                  h('details', { 'data-bee-brood-legend-details': 'true', style: { width: '100%' } },
+                    h('summary', { style: { cursor: 'pointer', fontWeight: 700, listStylePosition: 'outside' } },
+                      __alloT('stem.beehive.aria_chart_legend', 'Chart legend')),
+                    h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px 20px', marginTop: 6 } },
+                      h('span', { style: { display: 'flex', alignItems: 'center', gap: 6 } }, h('i', { className: 'bee-brood-swatch bee-brood-worker', 'aria-hidden': 'true' }), 'Workers · solid'),
+                      h('span', { style: { display: 'flex', alignItems: 'center', gap: 6 } }, h('i', { className: 'bee-brood-swatch bee-brood-drone', 'aria-hidden': 'true' }), 'Drones · striped')))),
                 h('ol', { className: 'bee-brood-bars', 'data-large-counts': String(peak >= 10000), 'aria-hidden': 'true' }, calendar.rows.map(function(row) {
                   return h('li', { key: row.offset, 'data-brood-bar-offset': String(row.offset), 'data-selected': String(row.offset === broodCalendarDay), onClick: function() { setBroodCalendarDay(row.offset); }, onKeyDown: function(ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) return; if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setBroodCalendarDay(row.offset); } } },
                     h('span', { className: 'bee-brood-count' }, count(row.total)),

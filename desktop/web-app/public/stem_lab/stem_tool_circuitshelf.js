@@ -602,40 +602,45 @@
 
           // Starter Challenge Chips
           !presetsLocked && h('div', { className: 'flex flex-col gap-2', style: { minWidth: 0 } },
-            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-              h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: pal.accentText } },
-                __alloT('stem.circuitShelf.starters_label', 'Choose a Starter Build Challenge')),
-              h('span', { className: 'text-xs', style: { color: pal.muted } },
-                selectedStarter.topic + ' · ' + selectedStarter.grades)
-            ),
-            h('div', {
-              role: 'group',
-              'aria-label': __alloT('stem.circuitShelf.starters_group_aria', 'Circuit build challenge presets'),
-              className: 'flex flex-wrap gap-2'
-            },
-              circuitStarters.map(function (item) {
-                var active = item.id === selectedId;
-                return h('button', {
-                  key: item.id || 'all',
-                  type: 'button',
-                  'aria-pressed': active ? 'true' : 'false',
-                  onClick: function () { setSelectedId(item.id); },
-                  className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400',
-                  style: {
-                    backgroundColor: active ? pal.chipActiveBg : pal.chipBg,
-                    color: active ? pal.chipActiveText : pal.chipText,
-                    border: (active && isContrast ? '2px solid ' : '1px solid ') + (active ? pal.chipActiveBorder : pal.chipBorder),
-                    textDecoration: active && isContrast ? 'underline' : undefined
-                  }
-                }, item.label);
-              })
-            ),
-            h('p', {
-              className: 'rounded-xl px-3.5 py-2.5 text-xs leading-relaxed',
-              style: { backgroundColor: pal.subBg, color: pal.ink, border: '1px solid ' + pal.subBorder }
-            },
-              h('strong', { style: { color: pal.accentText } }, selectedStarter.label + ': '),
-              selectedStarter.cue
+            h('details', { 'data-circuitshelf-quick-starters': 'true', style: { minWidth: 0 } },
+              h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: pal.accentText } },
+                h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: pal.accentText } },
+                  __alloT('stem.circuitShelf.starters_label', 'Choose a Starter Build Challenge')),
+                ' ',
+                h('span', { className: 'text-xs', style: { color: pal.muted, marginLeft: 6 } },
+                  selectedStarter.topic + ' · ' + selectedStarter.grades)
+              ),
+              h('div', { className: 'flex flex-col gap-2 mt-2', style: { minWidth: 0 } },
+                h('div', {
+                  role: 'group',
+                  'aria-label': __alloT('stem.circuitShelf.starters_group_aria', 'Circuit build challenge presets'),
+                  className: 'flex flex-wrap gap-2'
+                },
+                  circuitStarters.map(function (item) {
+                    var active = item.id === selectedId;
+                    return h('button', {
+                      key: item.id || 'all',
+                      type: 'button',
+                      'aria-pressed': active ? 'true' : 'false',
+                      onClick: function () { setSelectedId(item.id); },
+                      className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400',
+                      style: {
+                        backgroundColor: active ? pal.chipActiveBg : pal.chipBg,
+                        color: active ? pal.chipActiveText : pal.chipText,
+                        border: (active && isContrast ? '2px solid ' : '1px solid ') + (active ? pal.chipActiveBorder : pal.chipBorder),
+                        textDecoration: active && isContrast ? 'underline' : undefined
+                      }
+                    }, item.label);
+                  })
+                ),
+                h('p', {
+                  className: 'rounded-xl px-3.5 py-2.5 text-xs leading-relaxed',
+                  style: { backgroundColor: pal.subBg, color: pal.ink, border: '1px solid ' + pal.subBorder }
+                },
+                  h('strong', { style: { color: pal.accentText } }, selectedStarter.label + ': '),
+                  selectedStarter.cue
+                )
+              )
             )
           ),
 

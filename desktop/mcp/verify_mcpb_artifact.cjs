@@ -30,11 +30,36 @@ function probeHttpTransport(entry, env, manifestVersion) {
     const timer = setTimeout(() => finish(new Error('Extracted artifact did not start its HTTP transport: ' + stderr.slice(-800))), DEFAULT_RPC_TIMEOUT_MS);
     const post = (port, body, auth, extraHeaders = {}) => new Promise((res, rej) => {
       const data = JSON.stringify(body);
+      const MAX_PROBE_BYTES = 4 * 1024 * 1024;
       const req = http.request({ host: '127.0.0.1', port, path: '/mcp', method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(auth ? { Authorization: 'Bearer ' + auth } : {}), ...extraHeaders } }, (r) => {
         let text = '';
-        r.on('data', (chunk) => { text += chunk; });
-        r.on('end', () => res({ status: r.statusCode, headers: r.headers || {}, body: text && /json/.test(String(r.headers['content-type'])) ? JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null }));
+        let bytes = 0;
+        let overflow = false;
+        r.setEncoding('utf8');
+        r.on('data', (chunk) => {
+          if (overflow) return;
+          bytes += Buffer.byteLength(chunk, 'utf8');
+          if (bytes > MAX_PROBE_BYTES) {
+            overflow = true;
+            req.destroy(new Error('HTTP probe response exceeded 4 MiB'));
+            return;
+          }
+          text += chunk;
+        });
+        r.on('end', () => {
+          if (overflow) return;
+          let parsedBody = null;
+          if (text && /json/.test(String(r.headers['content-type']))) {
+            try {
+              parsedBody = JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+            } catch (err) {
+              return rej(new Error('HTTP probe returned invalid JSON: ' + err.message));
+            }
+          }
+          res({ status: r.statusCode, headers: r.headers || {}, body: parsedBody });
+        });
       });
+      req.setTimeout(15000, () => req.destroy(new Error('HTTP probe request timed out')));
       req.on('error', rej);
       req.end(data);
     });
@@ -199,7 +224,9 @@ function assertSafeMcpbEntries(bundle) {
   if (entries.length > 10000) throw new Error('MCPB archive exceeds entry limit.');
   for (const entry of entries) {
     const norm = entry.replace(/\\/g, '/');
-    if (norm.startsWith('/') || /^[A-Za-z]:/.test(norm) || norm.includes('\0') || norm.split('/').some(seg => seg === '..')) {
+    const segments = norm.split('/').filter((seg, idx, arr) => !(idx === arr.length - 1 && seg === ''));
+    if (norm.startsWith('/') || /^[A-Za-z]:/.test(norm) || /[\x00-\x1f\x7f:]/.test(norm)
+      || segments.some(seg => seg === '..' || /[. ]$/.test(seg) || /^(?:con|prn|aux|nul|clock\$|com[0-9¹²³]|lpt[0-9¹²³])(?:\.|$)/i.test(seg))) {
       throw new Error('MCPB archive contains an unsafe entry path: ' + entry);
     }
   }
@@ -215,7 +242,7 @@ function assertSafeMcpbEntries(bundle) {
     throw new Error('Could not inspect MCPB archive entry modes before extraction.');
   }
   for (const line of String(verbose.stdout || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)) {
-    if (/^[lhcbps]/i.test(line) || /\s->\s/.test(line)) {
+    if (/^[lhcbps][rwxst-]{9}\b/.test(line) || (/^[-dlhcbps][rwxst-]{9}\b/.test(line) && /\s->\s/.test(line))) {
       throw new Error('MCPB archive contains a disallowed symlink or special entry.');
     }
   }
@@ -256,7 +283,10 @@ function rpcClient(proc, defaultTimeoutMs = DEFAULT_RPC_TIMEOUT_MS) {
   let stderr = '';
   const pending = new Map();
   proc.stderr.setEncoding('utf8');
-  proc.stderr.on('data', (chunk) => { stderr += chunk; });
+  proc.stderr.on('data', (chunk) => {
+    stderr += chunk;
+    if (stderr.length > 65536) stderr = stderr.slice(-65536);
+  });
   proc.stdout.setEncoding('utf8');
   proc.stdout.on('data', (chunk) => {
     buffer += chunk;

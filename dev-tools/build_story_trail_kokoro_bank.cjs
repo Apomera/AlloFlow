@@ -56,6 +56,62 @@ const DI_DIRECTION_KEYS = [
   'di_math_model',
 ];
 
+const VOCAB_DI_CLIPS = {
+  habitat: { def: 'vocab_def_1_the_natural_home_w', ex: 'vocab_ex_1_a_pond_is_a_habita' },
+  adapt: { def: 'vocab_def_2_to_change_in_a_way', ex: 'vocab_ex_2_desert_plants_adap' },
+  shelter: { def: 'vocab_def_3_a_safe_place_that', ex: 'vocab_ex_3_the_rabbit_ran_int' },
+  observe: { def: 'vocab_def_4_to_watch_and_notic', ex: 'vocab_ex_4_we_observe_how_the' },
+  survive: { def: 'vocab_def_5_to_stay_alive_eve', ex: 'vocab_ex_5_thick_fur_helps_ar' },
+  predict: { def: 'vocab_def_6_to_use_clues_to_sa', ex: 'vocab_ex_6_look_at_the_dark_c' },
+  compare: { def: 'vocab_def_7_to_look_at_two_thi', ex: 'vocab_ex_7_compare_the_two_ma' },
+  evidence: { def: 'vocab_def_8_facts_or_lines_fro', ex: 'vocab_ex_8_point_to_evidence' },
+  cautious: { def: 'vocab_def_9_careful_so_you_avo', ex: 'vocab_ex_9_the_cautious_hiker' },
+  resolve: { def: 'vocab_def_10_to_solve_a_problem', ex: 'vocab_ex_10_the_friends_talked' },
+  analyze: { def: 'vocab_def_11_to_study_the_parts', ex: 'vocab_ex_11_analyze_the_graph' },
+  summarize: { def: 'vocab_def_12_to_tell_the_most_i', ex: 'vocab_ex_12_summarize_the_chap' },
+  justify: { def: 'vocab_def_13_to_give_clear_reas', ex: 'vocab_ex_13_justify_your_math' },
+  contrast: { def: 'vocab_def_14_to_show_clear_diff', ex: 'vocab_ex_14_contrast_how_the_t' },
+  evaluate: { def: 'vocab_def_15_to_judge_how_stron', ex: 'vocab_ex_15_evaluate_whether_t' },
+};
+
+const PHONICS_SENTENCE_CLIPS = {
+  ship: 'spell_sent_1_the_big_ship_saile',
+  chat: 'spell_sent_2_we_had_a_quick_cha',
+  thin: 'spell_sent_3_he_cut_a_thin_slic',
+  when: 'spell_sent_4_tell_me_when_the_b',
+  frog: 'spell_sent_5_a_green_frog_sat_o',
+  shop: 'spell_sent_6_they_stopped_at_th',
+  shine: 'spell_sent_7_the_bright_stars_s',
+  globe: 'spell_sent_8_find_the_ocean_on',
+  slide: 'spell_sent_9_the_kids_waited_in',
+  flute: 'spell_sent_10_maya_practiced_a_s',
+  stepped: 'spell_sent_11_the_brave_puppy_st',
+  crane: 'spell_sent_12_a_tall_crane_lifte',
+  train: 'spell_sent_13_the_morning_train',
+  float: 'spell_sent_14_dry_leaves_float_d',
+  shark: 'spell_sent_15_a_hammerhead_shark',
+  storm: 'spell_sent_16_dark_clouds_warned',
+  cloud: 'spell_sent_17_one_puffy_cloud_dr',
+  soil: 'spell_sent_18_fresh_green_sprout',
+  unlocked: 'spell_sent_19_she_unlocked_the_s',
+  hopping: 'spell_sent_20_the_rabbit_kept_ho',
+  careful: 'spell_sent_21_be_careful_when_me',
+  replaying: 'spell_sent_22_the_coach_kept_rep',
+  happiest: 'spell_sent_23_that_was_the_happi',
+  helpless: 'spell_sent_24_the_tiny_chick_loo',
+};
+
+const MORPH_EXPLAIN_CLIPS = {
+  unhappy: 'morph_ex_1_un_happy',
+  careful: 'morph_ex_3_care_ful',
+  hopeless: 'morph_ex_4_hope_less',
+  preview: 'morph_ex_5_pre_view',
+  disagree: 'morph_ex_6_dis_agree',
+  invisible: 'morph_ex_11_in_vis_ible',
+  renewable: 'morph_ex_12_re_new_able',
+  microscope: 'morph_ex_14_micro_scope',
+};
+
 const AUDIO_URI_RE = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm)(?:;[a-z0-9.=+-]+)?;base64,[A-Za-z0-9+/=]+$/i;
 
 function readJson(filePath) {
@@ -88,6 +144,7 @@ const EXTRA_VOICE_WORDS = [
   'mirror', 'candle', 'blanket', 'feather', 'pebble', 'acorn', 'honey', 'butter', 'berry', 'cherry',
   'copper', 'golden', 'autumn', 'summer', 'winter', 'spring', 'morning', 'evening',
   'shadow', 'spark', 'flame', 'breeze', 'brook', 'stream', 'creek', 'pond', 'shore', 'ocean', 'pearl', 'coral',
+  'unhappy', 'careful', 'hopeless', 'preview', 'disagree', 'invisible', 'renewable', 'microscope',
 ];
 
 function extractStoryTrailWords() {
@@ -179,11 +236,50 @@ function buildPayload() {
     }
   });
 
+  const vocabDefs = {};
+  const vocabExamples = {};
+  const missingVocab = [];
+
+  Object.keys(VOCAB_DI_CLIPS).forEach((word) => {
+    const pair = VOCAB_DI_CLIPS[word];
+    if (isAudioUri(diDirs[pair.def])) vocabDefs[word] = diDirs[pair.def].trim();
+    else missingVocab.push(pair.def);
+    if (isAudioUri(diDirs[pair.ex])) vocabExamples[word] = diDirs[pair.ex].trim();
+    else missingVocab.push(pair.ex);
+  });
+
+  const wordSentences = {};
+  const missingSentences = [];
+
+  Object.keys(PHONICS_SENTENCE_CLIPS).forEach((word) => {
+    const clipKey = PHONICS_SENTENCE_CLIPS[word];
+    if (isAudioUri(diDirs[clipKey])) wordSentences[word] = diDirs[clipKey].trim();
+    else missingSentences.push(clipKey);
+  });
+
+  const morphExplains = {};
+  const missingMorph = [];
+
+  Object.keys(MORPH_EXPLAIN_CLIPS).forEach((word) => {
+    const clipKey = MORPH_EXPLAIN_CLIPS[word];
+    if (isAudioUri(diDirs[clipKey])) morphExplains[word] = diDirs[clipKey].trim();
+    else missingMorph.push(clipKey);
+  });
+
   if (missingWords.length) {
     throw new Error('Missing Kokoro word recordings: ' + missingWords.join(', '));
   }
   if (missingCues.length) {
     throw new Error('Missing pre-recorded cue clips: ' + missingCues.join(', '));
+  }
+  if (missingVocab.length) {
+    throw new Error('Missing pre-recorded vocab clips: ' + missingVocab.join(', '));
+  }
+  if (missingSentences.length) {
+    throw new Error('Missing pre-recorded sentence clips: ' + missingSentences.join(', '));
+  }
+  if (missingMorph.length) {
+    throw new Error('Missing pre-recorded morphology clips: ' + missingMorph.join(', '));
   }
 
   return {
@@ -196,6 +292,10 @@ function buildPayload() {
       words,
       phonemes,
       cues,
+      vocabDefs,
+      vocabExamples,
+      wordSentences,
+      morphExplains,
     },
     stats: {
       words: Object.keys(words).length,
@@ -203,6 +303,10 @@ function buildPayload() {
       fromShards,
       phonemes: Object.keys(phonemes).length,
       cues: Object.keys(cues).length,
+      vocabDefs: Object.keys(vocabDefs).length,
+      vocabExamples: Object.keys(vocabExamples).length,
+      wordSentences: Object.keys(wordSentences).length,
+      morphExplains: Object.keys(morphExplains).length,
     },
   };
 }
@@ -236,11 +340,11 @@ function main() {
       console.error(path.basename(OUT_FILE) + ' is out of date. Run node dev-tools/build_story_trail_kokoro_bank.cjs');
       process.exit(1);
     }
-    console.log('OK ' + path.basename(OUT_FILE) + ': ' + stats.words + ' words (' + stats.fromBank + ' bank, ' + stats.fromShards + ' shards), ' + stats.phonemes + ' phonemes, ' + stats.cues + ' cues, ' + Buffer.byteLength(output, 'utf8') + ' bytes');
+    console.log('OK ' + path.basename(OUT_FILE) + ': ' + stats.words + ' words (' + stats.fromBank + ' bank, ' + stats.fromShards + ' shards), ' + stats.phonemes + ' phonemes, ' + stats.cues + ' cues, ' + stats.vocabDefs + ' vocabDefs, ' + stats.vocabExamples + ' vocabExamples, ' + stats.wordSentences + ' wordSentences, ' + stats.morphExplains + ' morphExplains, ' + Buffer.byteLength(output, 'utf8') + ' bytes');
     return;
   }
   fs.writeFileSync(OUT_FILE, output, 'utf8');
-  console.log('Wrote ' + path.basename(OUT_FILE) + ': ' + stats.words + ' words (' + stats.fromBank + ' bank, ' + stats.fromShards + ' shards), ' + stats.phonemes + ' phonemes, ' + stats.cues + ' cues, ' + Buffer.byteLength(output, 'utf8') + ' bytes');
+  console.log('Wrote ' + path.basename(OUT_FILE) + ': ' + stats.words + ' words (' + stats.fromBank + ' bank, ' + stats.fromShards + ' shards), ' + stats.phonemes + ' phonemes, ' + stats.cues + ' cues, ' + stats.vocabDefs + ' vocabDefs, ' + stats.vocabExamples + ' vocabExamples, ' + stats.wordSentences + ' wordSentences, ' + stats.morphExplains + ' morphExplains, ' + Buffer.byteLength(output, 'utf8') + ' bytes');
 }
 
 main();

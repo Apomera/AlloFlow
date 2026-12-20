@@ -4378,10 +4378,14 @@ window.SelHub = window.SelHub || {
                 color: th.ink
               }
             },
-              h('h4', { id: 'ce-coach-title', style: { margin: '0 0 6px 0', fontSize: 16, fontWeight: 900, color: th.ink } },
-                __alloT('sel.cultureExplorer.coach.title', 'Offline Cultural Reflection & Respectful Inquiry Coach')
-              ),
-              h('p', { style: { margin: '0 0 12px 0', fontSize: 13, lineHeight: 1.5, color: th.muted } },
+              h('details', { 'data-ce-offline-coach-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: th.ink } },
+                  h('h4', { id: 'ce-coach-title', style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 900, color: th.ink } },
+                    __alloT('sel.cultureExplorer.coach.title', 'Offline Cultural Reflection & Respectful Inquiry Coach')
+                  )
+                ),
+                h('div', { style: { marginTop: 8 } },
+                  h('p', { style: { margin: '0 0 12px 0', fontSize: 13, lineHeight: 1.5, color: th.muted } },
                 __alloT('sel.cultureExplorer.coach.subtitle', 'Works 100% offline. Draft a reflection, comparison note, or interview question to check specificity, nuance, curiosity, and voice attribution.')
               ),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 } },
@@ -4481,6 +4485,8 @@ window.SelHub = window.SelHub || {
                 h('p', { style: { margin: 0, fontSize: 13, fontStyle: 'italic', color: th.muted } },
                   h('strong', { style: { fontStyle: 'normal', color: th.ink } }, __alloT('sel.cultureExplorer.coach.prompt_label', 'Respectful inquiry prompt: ')), res.inquiryPrompt
                 )
+              )
+              )
               )
             );
           })()

@@ -36103,16 +36103,18 @@ if (activeTab === 'compass') {
       )
     ),
     h('div', { style: { marginTop: 14, padding: 12, borderRadius: 10, background: _zoBg('#1e293b') } },
-      h('div', { style: { color: _zoFg('#fbbf24'), fontSize: 11, fontWeight: 700, textTransform: 'uppercase', marginBottom: 6 } }, 'Quick jump'),
-      h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-        [{ name: 'Wake', h: 7 }, { name: 'School arrival', h: 8 }, { name: 'Lunch', h: 12 }, { name: 'After school', h: 15 }, { name: 'Dinner', h: 18 }, { name: 'Bedtime', h: 22 }].map(function(p) {
-          return h('button', { type: 'button', key: p.name, onClick: function() { upd({ compassHour: p.h }); if (soundEnabled) sfxClick(); },
-            style: { padding: '5px 12px', borderRadius: 12, border: '1px solid #475569', background: _zoBg('#0f172a'), color: _zoFg('#cbd5e1'), fontSize: 11, cursor: 'pointer' }
-          }, p.name);
-        }),
-        h('button', { type: 'button', onClick: function() { upd({ compassToday: {} }); if (soundEnabled) sfxClick(); },
-          style: { padding: '5px 12px', borderRadius: 12, border: '1px solid #ef4444', background: _zoBg('#7f1d1d'), color: _zoFg('#fecaca'), fontSize: 11, cursor: 'pointer' }
-        }, 'Reset day')
+      h('details', { 'data-zones-compass-quick-jump-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: _zoFg('#fbbf24'), fontSize: 11, fontWeight: 700, textTransform: 'uppercase' } }, 'Quick jump'),
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
+          [{ name: 'Wake', h: 7 }, { name: 'School arrival', h: 8 }, { name: 'Lunch', h: 12 }, { name: 'After school', h: 15 }, { name: 'Dinner', h: 18 }, { name: 'Bedtime', h: 22 }].map(function(p) {
+            return h('button', { type: 'button', key: p.name, onClick: function() { upd({ compassHour: p.h }); if (soundEnabled) sfxClick(); },
+              style: { padding: '5px 12px', borderRadius: 12, border: '1px solid #475569', background: _zoBg('#0f172a'), color: _zoFg('#cbd5e1'), fontSize: 11, cursor: 'pointer' }
+            }, p.name);
+          }),
+          h('button', { type: 'button', onClick: function() { upd({ compassToday: {} }); if (soundEnabled) sfxClick(); },
+            style: { padding: '5px 12px', borderRadius: 12, border: '1px solid #ef4444', background: _zoBg('#7f1d1d'), color: _zoFg('#fecaca'), fontSize: 11, cursor: 'pointer' }
+          }, 'Reset day')
+        )
       )
     )
   );

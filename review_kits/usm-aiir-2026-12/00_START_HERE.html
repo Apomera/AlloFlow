@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; media-src 'self'; object-src 'none';">
 <title>AlloFlow Accessibility Preview: Dr. Behrooz Mansouri, USM AIIR Lab &amp; USM CS / Math (59 Documents)</title>
 <style>
@@ -92,6 +93,14 @@
     header.hero h1, header.hero p, .hero-kicker { color: #0b2545; }
     .doc-card, .notice, .kpi { break-inside: avoid; box-shadow: none; }
   }
+  .exec-audio { background: #eff6ff; border: 1px solid #93c5fd; border-left: 5px solid #005a8d; border-radius: 8px; padding: 14px 18px; margin-bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .exec-audio-copy { flex: 1; min-width: min(100%, 260px); font-size: 0.91rem; color: #0b2545; }
+  .exec-audio audio { width: min(100%, 360px); max-width: 100%; height: 40px; }
+  .exec-transcript { flex-basis: 100%; margin-top: 2px; font-size: 0.86rem; color: #1e293b; border-top: 1px solid #bfdbfe; padding-top: 8px; }
+  .exec-transcript summary { cursor: pointer; font-weight: 700; color: #0b2545; }
+  .exec-transcript p { margin: 8px 0 0; line-height: 1.55; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible { outline: 3px solid Highlight; } }
 </style>
 </head>
 <body>
@@ -99,11 +108,12 @@
 
 <nav class="kit-bar" aria-label="USM Accessibility Showcases">
   <div class="inner">
-      <a href="../usm-portfolio-2026-12/index.html">USM Executive Hub (350 Docs)</a>
+      <a href="../usm-portfolio-2026-12/index.html">USM Executive Hub (358 Docs)</a>
       <a href="../usm-portfolio-2026-12/executive_analytics.html">Verification Brief &amp; Analytics</a>
       <a href="../usm-portfolio-2026-12/stem_math_index.html">Master STEM Catalog (68 Docs)</a>
+    <a href="../usm-portfolio-2026-12/all_documents_index.html">All 358 Docs Directory</a>
       <a href="../usm-aiir-2026-12/index.html" aria-current="page">AIIR Lab &amp; CS/STEM (59 Docs)</a>
-      <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (80 Docs)</a>
+      <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (88 Docs)</a>
       <a href="../usm-operations-2026-12/index.html">Public Operations &amp; Transfer (211 Docs)</a>
   </div>
 </nav>
@@ -112,7 +122,7 @@
   <div class="inner">
     <p class="hero-kicker">Prepared for Dr. Behrooz Mansouri, USM AIIR Lab &amp; USM Computer Science &middot; Open-Source AGPL-3.0 Preview &middot; Dec 2026</p>
     <h1>AlloFlow Accessibility Preview: 59 USM CS, Math, Dubyak Center &amp; AIIR Lab Documents</h1>
-    <p>Local-first PDF/UA-2 and WCAG 2.2 AA remediations of 59 publicly posted open-access documents: 37 of Dr. Behrooz Mansouri's own USM course slide decks (COS 160, COS 285, COS 457, Research Methods, Information Retrieval, and NLP), 13 USM CS/Math/Dubyak Center materials, 4 USM AIIR Lab NLP/SimpleText papers, and 5 Mathematical Information Retrieval / ARQMath benchmarks. Verified independently with local veraPDF 1.30.2 at <strong>124,533 &rarr; 0 failed PDF/UA-2 checks</strong> (<strong>3,821,489 checks passed</strong>), <strong>1,184 embedded MathML <code>/Formula /AF</code> streams</strong> (local Temml 0.14.1 + SRE 4.1.5), <strong>291 spotlight multi-format exports (100% [59/59] of all docs)</strong>, <strong>0 axe-core violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
+    <p>Local-first PDF/UA-2 and WCAG 2.2 AA remediations of 59 publicly posted open-access documents: 37 of Dr. Behrooz Mansouri's own USM course slide decks (COS 160, COS 285, COS 457, Research Methods, Information Retrieval, and NLP), 13 USM CS/Math/Dubyak Center materials, 4 USM AIIR Lab NLP/SimpleText papers, and 5 Mathematical Information Retrieval / ARQMath benchmarks. Verified independently with local veraPDF 1.30.2 at <strong>124,533 &rarr; 0 failed PDF/UA-2 checks</strong> (<strong>3,822,682 checks passed</strong>), <strong>1,184 embedded MathML <code>/Formula /AF</code> streams</strong> (local Temml 0.14.1 + SRE 4.1.5), <strong>291 spotlight multi-format exports (100% [59/59] of all docs)</strong>, <strong>0 axe-core violations</strong>, and <strong>0 fails across the 2-Stage Comprehensive QA &amp; Chromium Accessibility-Tree Speech Dry-Run</strong>.</p>
     <nav class="hero-actions" aria-label="Document category navigation">
       <a class="btn hero-btn" href="#mansouri-courses">1. Dr. Mansouri's USM Courses (37)</a>
       <a class="btn hero-btn-ghost" href="#usm-cs-docs">2. USM CS, Math &amp; Dubyak (13)</a>
@@ -128,10 +138,19 @@
     <strong>Honest Verification Scope &amp; Unsigned Review Policy:</strong> Every package was built from publicly posted open-access PDFs and web pages (arXiv, CEUR-WS, RIT author mirror, and public USM Computer Science / Mathematics / Dubyak Center pages) with zero private or student data. Every deliverable arrives intentionally <strong>unsigned</strong> and held for human assistive-technology review. Automated checks (local veraPDF 1.30.2 PDF/UA-2, axe-core WCAG 2.2 AA, and 2-Stage Comprehensive QA + Chromium AXTree Speech Dry-Run) verify machine-checkable structure only and do not replace human review or constitute formal legal conformance certification. Honest scope notes: Doc 40 (USM CS Prerequisite Flowchart) captures the live USM webpage and raster PNG flowchart as an untagged print-to-PDF baseline because no native PDF exists on the department site; Doc 55 (<code>arXiv:2408.11646</code>) is clearly labeled as a <strong>Selected-Chapters Preview</strong> (Frontmatter + Chapters 1-2 of the 7-chapter monograph) with the complete original PDF preserved alongside.
   </div>
 
+  <section class="exec-audio" aria-label="USM AIIR Lab &amp; CS/STEM Showcase Audio Briefing">
+    <div class="exec-audio-copy"><strong>Listen: AIIR Lab &amp; CS/STEM Audio Briefing (1:45, 0.60 MiB)</strong><br>Narrated overview of all 59 CS, Math, Dubyak Center &amp; AIIR Lab docs (124,533 &rarr; 0 PDF/UA-2 failures, 3,822,682 passed, 1,184 MathML <code>/AF</code>, 100% multi-format). Local Piper TTS <code>en_US-amy-medium</code>.</div>
+    <audio controls preload="none" aria-label="USM AIIR Lab &amp; CS/STEM Showcase Audio Briefing (1:45)" src="./00_SHOWCASE_AUDIO_BRIEF.mp3"></audio>
+    <details class="exec-transcript">
+      <summary>Read verbatim transcript (1:45, WCAG 1.2.1)</summary>
+      <p>Welcome to Showcase 1: University of Southern Maine Computer Science, Mathematics, the Dubyak Center, and Dr. Behrooz Mansouri's AIIR Lab. This collection covers 59 publicly posted documents and 1,887 source pages, including 37 USM course slide decks covering COS 160, COS 285, COS 457, Research Methods, Information Retrieval, and Natural Language Processing, plus 13 department syllabi, forms, and prerequisite materials, and 9 open-access research papers and monographs. Local veraPDF 1.30.2 validation confirms 124,533 baseline PDF/UA-2 failures reduced to zero failed checks, with 3,822,682 passed checks. All 1,184 math equations are embedded as ISO 14289-2 MathML associated files with local Temml 0.14.1 rendering and SRE 4.1.5 ClearSpeak speech. This showcase achieves 100 percent multi-format coverage: all 59 documents include Word OMML, EPUB 3 MathML, Markdown, and Nemeth or Grade-1 Braille BRF drafts, totaling 291 spotlight exports and 14 hours 50 minutes of full-document Piper TTS narration across 55 documents, plus 4 clearly labeled audio summary excerpts for the longest monographs and proceedings. All files are unsigned drafts held for human assistive-technology and TVI Braille review.</p>
+    </details>
+  </section>
+
   <div class="kpi-row" role="region" aria-label="Independent verification highlights">
     <div class="kpi">
       <div class="kpi-val">124,533 &rarr; 0 Failed</div>
-      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across all 59 documents (3,821,489 checks passed; 59/59 compliant)</div>
+      <div class="kpi-lbl">veraPDF PDF/UA-2 failures eliminated across all 59 documents (3,822,682 checks passed; 59/59 compliant)</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">1,184 MathML /AF</div>
@@ -148,7 +167,7 @@
   </div>
 
   <div class="notice">
-    <strong>Spotlight Multi-Format Exports (291 Files Across 100% [59/59] of All Docs):</strong> Every single one of the 59 documents in this showcase (37 Dr. Mansouri USM CS/IR/NLP slide decks, 13 USM CS/Math/Dubyak docs, and 9 AIIR/MathIR/ARQMath research papers) now includes multi-format accessible exports: native <strong>Word (<code>.docx</code>)</strong>, <strong>EPUB 3.0 MathML (<code>.epub</code>)</strong>, <strong>Accessible Markdown (<code>.md</code>)</strong>, <strong>Nemeth / Grade-1 Braille (<code>.brf</code>)</strong> via local SRE 4.1.5 (with 0 SRE fallbacks), and <strong>14h 50m of full-document local Piper TTS MP3 audio (55 docs) plus 4 abstract/overview summary excerpts (59/59 playable audio)</strong> across 54 audio players (<code>en_US-amy-medium</code> speaking ClearSpeak math; 5 book-length/ARQMath papers provide 4-format print/math/Braille suites to stay well under Cloudflare's 25 MiB limit). Download the full 350-doc machine-readable verification dataset from the Executive Hub: <a href="../usm-portfolio-2026-12/usm_portfolio_audit_ledger.csv">Audit Ledger (CSV)</a> and <a href="../usm-portfolio-2026-12/usm_portfolio_manifest.json">Portfolio Manifest (JSON)</a>. See the <a href="#nemeth-review">Nemeth Braille Review Guide</a> below.
+    <strong>Spotlight Multi-Format Exports (291 Files Across 100% [59/59] of All Docs):</strong> Every single one of the 59 documents in this showcase (37 Dr. Mansouri USM CS/IR/NLP slide decks, 13 USM CS/Math/Dubyak docs, and 9 AIIR/MathIR/ARQMath research papers) now includes multi-format accessible exports: native <strong>Word (<code>.docx</code>)</strong>, <strong>EPUB 3.0 MathML (<code>.epub</code>)</strong>, <strong>Accessible Markdown (<code>.md</code>)</strong>, <strong>Nemeth / Grade-1 Braille (<code>.brf</code>)</strong> via local SRE 4.1.5 (with 0 SRE fallbacks), and <strong>14h 50m of full-document local Piper TTS MP3 audio (55 docs) plus 4 abstract/overview summary excerpts (59/59 playable audio)</strong> (<code>en_US-amy-medium</code> speaking ClearSpeak math; 4 book-length/ARQMath papers provide summary-excerpt audio to stay well under Cloudflare's 25 MiB limit). Download the full 358-doc machine-readable verification dataset from the Executive Hub: <a href="../usm-portfolio-2026-12/usm_portfolio_audit_ledger.csv">Audit Ledger (CSV)</a> and <a href="../usm-portfolio-2026-12/usm_portfolio_manifest.json">Portfolio Manifest (JSON)</a>. See the <a href="#nemeth-review">Nemeth Braille Review Guide</a> below.
   </div>
 
   <section id="mansouri-courses" aria-labelledby="mansouri-courses-heading">
@@ -1909,7 +1928,7 @@
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2)</span><strong>21,598 failed (12 rules)</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (341,044 passed)</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (342,197 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible monograph preview covering Frontmatter and Chapters 1-2 (&quot;Sources and Information Tasks&quot; and &quot;Annotating and Indexing Sources&quot;) with 10 captioned figures, 36 footnotes, 74 references, and 128 MathML /AF streams.</p>
         <p class="mode-note preview"><strong>Scope Disclosure:</strong> Selected-Chapters Preview covering Frontmatter + Chapters 1-2 of the 7-chapter monograph. The complete original arXiv PDF is preserved alongside for comparison.</p>
@@ -1942,7 +1961,7 @@
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2)</span><strong>1,257 failed (10 rules)</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (107,161 passed)</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (107,201 passed)</strong></div>
         </div>
         <p class="doc-summary">Accessible rebuild featuring 8 multi-level evaluation tables with explicit header scope attributes, 6 footnotes, and 43 verified ISO 14289-2 PDF/UA-2 /Formula /AF MathML streams.</p>
         <div class="alt-box">

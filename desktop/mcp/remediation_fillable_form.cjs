@@ -12,6 +12,17 @@
  */
 
 const { injectLowVisionToolbar } = require('./remediation_bundle_export.cjs');
+const { isRtlLanguage } = require('./remediation_pdf_core.cjs');
+
+const RESERVED_FORM_IDS = new Set([
+  'main-content',
+  'alloFillableForm',
+  'errorSummary',
+  'errorList',
+  'statusBanner',
+  'downloadTxtBtn',
+  'printFormBtn',
+]);
 
 function escHtml(s) {
   return String(s || '')
@@ -20,6 +31,35 @@ function escHtml(s) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function sanitizeSafeHref(raw, fallback = 'index.html') {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return fallback;
+  const compact = s.replace(/[\u0000-\u0020]+/g, '');
+  if (!compact || /^\/\//.test(compact)) return fallback;
+  if (/^(?:javascript|vbscript|data|file|blob):/i.test(compact)) return fallback;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(compact) && !/^https?:/i.test(compact)) return fallback;
+  return s;
+}
+
+function sanitizeAccentColor(raw) {
+  const DEFAULT = '#0f2942';
+  const s = String(raw || '').trim();
+  if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)) return DEFAULT;
+  const hex = s.length === 4
+    ? s.slice(1).split('').map((c) => c + c).join('')
+    : s.slice(1);
+  const toLin = (byte) => {
+    const v = byte / 255;
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  const lum = 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+  const contrastWhite = 1.05 / (lum + 0.05);
+  return contrastWhite >= 4.5 ? s : DEFAULT;
 }
 
 function safeJsonForScript(val) {
@@ -38,20 +78,38 @@ function safeId(raw, fallback) {
   return cleaned || 'field';
 }
 
-function renderField(field, sectionIdx, fieldIdx) {
-  const fid = safeId(field.id || field.name, `s${sectionIdx}_f${fieldIdx}`);
+function allocUniqueId(usedIds, raw, fallback) {
+  const base = safeId(raw, fallback);
+  let cand = base;
+  let seq = 2;
+  while (usedIds.has(cand)) {
+    cand = `${base}_${seq++}`;
+  }
+  usedIds.add(cand);
+  return cand;
+}
+
+function renderField(field, sectionIdx, fieldIdx, usedIds) {
+  const fid = allocUniqueId(usedIds, field.id || field.name, `s${sectionIdx}_f${fieldIdx}`);
   const name = safeId(field.name || fid, fid);
   const type = String(field.type || 'text').toLowerCase();
   const label = escHtml(field.label || name);
   const required = Boolean(field.required);
   const reqMark = required ? ' <span class="req" aria-hidden="true">*</span><span class="sr-only"> (required)</span>' : '';
   const hintText = field.hint ? String(field.hint) : '';
-  const hintId = hintText ? `${fid}_hint` : '';
+  const hintId = hintText ? allocUniqueId(usedIds, `${fid}_hint`, `hint_${sectionIdx}_${fieldIdx}`) : '';
   const describedBy = hintId ? ` aria-describedby="${hintId}"` : '';
   const reqAttrs = required ? ' required aria-required="true"' : '';
   const autoAttr = field.autocomplete ? ` autocomplete="${escHtml(field.autocomplete)}"` : '';
   const options = Array.isArray(field.options) ? field.options : [];
   const hintHtml = hintText ? `<p class="hint" id="${hintId}">${escHtml(hintText)}</p>` : '';
+
+  if (type === 'checkbox') {
+    return `      <div class="field">
+        ${hintHtml}
+        <label class="choice" for="${fid}"><input id="${fid}" type="checkbox" name="${name}" value="yes" data-label="${escHtml(field.label || name)}"${reqAttrs}${describedBy}> <span>${label}${reqMark}</span></label>
+      </div>`;
+  }
 
   if (type === 'checkbox-group' || type === 'radio-group') {
     const inputType = type === 'radio-group' ? 'radio' : 'checkbox';
@@ -59,7 +117,7 @@ function renderField(field, sectionIdx, fieldIdx) {
       .map((opt, oIdx) => {
         const optVal = typeof opt === 'object' ? String(opt.value ?? opt.label ?? '') : String(opt);
         const optLabel = typeof opt === 'object' ? String(opt.label ?? opt.value ?? '') : String(opt);
-        const oid = `${fid}_opt_${oIdx}`;
+        const oid = allocUniqueId(usedIds, `${fid}_opt_${oIdx}`, `${fid}_o_${oIdx}`);
         const optReq = inputType === 'radio' && required && oIdx === 0 ? reqAttrs : '';
         return `        <label class="choice" for="${oid}"><input id="${oid}" type="${inputType}" name="${name}" value="${escHtml(optVal)}"${optReq}> <span>${escHtml(optLabel)}</span></label>`;
       })
@@ -88,7 +146,10 @@ ${itemsHtml}
     controlHtml = `<select id="${fid}" name="${name}" data-label="${escHtml(field.label || name)}"${reqAttrs}${describedBy}>\n          ${optHtml}\n        </select>`;
   } else {
     const inputType = ['text', 'email', 'tel', 'date', 'number', 'url'].includes(type) ? type : 'text';
-    controlHtml = `<input id="${fid}" name="${name}" type="${inputType}" data-label="${escHtml(field.label || name)}"${reqAttrs}${autoAttr}${describedBy}>`;
+    const minAttr = inputType === 'number' && Number.isFinite(Number(field.min)) ? ` min="${Number(field.min)}"` : '';
+    const maxAttr = inputType === 'number' && Number.isFinite(Number(field.max)) ? ` max="${Number(field.max)}"` : '';
+    const maxLenAttr = Number.isInteger(field.maxlength) && field.maxlength > 0 ? ` maxlength="${field.maxlength}"` : '';
+    controlHtml = `<input id="${fid}" name="${name}" type="${inputType}" data-label="${escHtml(field.label || name)}"${reqAttrs}${autoAttr}${minAttr}${maxAttr}${maxLenAttr}${describedBy}>`;
   }
 
   return `      <div class="field">
@@ -102,31 +163,38 @@ function generateAccessibleFillableFormHtml(opts = {}) {
   const title = String(opts.title || 'Accessible Fillable Form');
   const subtitle = String(opts.subtitle || 'Keyboard-friendly, screen-reader-ready HTML5 web form.');
   const orgName = String(opts.orgName || 'Organization');
-  const accentColor = /^#[0-9a-f]{3,8}$/i.test(String(opts.accentColor || '')) ? opts.accentColor : '#0f2942';
-  const backHref = String(opts.backHref || 'index.html');
+  const rawLang = String(opts.lang || 'en').trim();
+  const lang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(rawLang) ? rawLang : 'en';
+  const dir = opts.dir === 'rtl' || opts.dir === 'ltr' ? opts.dir : (isRtlLanguage(lang) ? 'rtl' : 'ltr');
+  const accentColor = sanitizeAccentColor(opts.accentColor);
+  const backHref = sanitizeSafeHref(opts.backHref, 'index.html');
   const backLabel = String(opts.backLabel || `Back to ${orgName} Pilot Hub`);
-  const sourceUrl = opts.sourceUrl ? String(opts.sourceUrl) : '';
+  const sourceUrl = opts.sourceUrl ? sanitizeSafeHref(opts.sourceUrl, '') : '';
   const sourceFindingNote = opts.sourceFindingNote ? String(opts.sourceFindingNote) : '';
   const privacyNote = String(
     opts.privacyNote ||
       '100% Local & Private: Nothing you type is uploaded to any server. Use Print / Save PDF or Download Summary (.txt) to keep or share your completed form securely.'
   );
   const sections = Array.isArray(opts.sections) ? opts.sections : [];
+  const usedIds = new Set(RESERVED_FORM_IDS);
 
   const sectionsHtml = sections
     .map((sec, sIdx) => {
-      const sid = safeId(sec.id, `section_${sIdx + 1}`);
+      const sid = allocUniqueId(usedIds, sec.id, `section_${sIdx + 1}`);
       const fields = Array.isArray(sec.fields) ? sec.fields : [];
       return `    <fieldset class="form-section" id="${sid}">
       <legend>${escHtml(sec.legend || `Section ${sIdx + 1}`)}</legend>
       ${sec.description ? `<p class="sec-desc">${escHtml(sec.description)}</p>` : ''}
-${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1)).join('\n')}
+${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n')}
     </fieldset>`;
     })
     .join('\n\n');
 
+  const dirAttr = dir === 'rtl' ? ' dir="rtl"' : '';
+  const backArrow = dir === 'rtl' ? '&rarr;' : '&larr;';
+
   let html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escHtml(lang)}"${dirAttr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -144,8 +212,8 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1)).join('\n')}
   header h1{margin:0 0 0.3rem;font-size:1.65rem;line-height:1.25}
   header p{margin:0;color:#e2e8f0;font-size:0.95rem}
   main{max-width:880px;margin:1.5rem auto 3rem;padding:0 1.25rem}
-  .notice{background:var(--ok-bg);border:1px solid #86efac;border-left:5px solid var(--ok);border-radius:8px;padding:0.85rem 1.05rem;margin-bottom:1.15rem;font-size:0.92rem;color:#14532d}
-  .notice.source{background:#eff6ff;border-color:#93c5fd;border-left-color:#1e3a8a;color:#1e3a8a}
+  .notice{background:var(--ok-bg);border:1px solid #86efac;border-inline-start:5px solid var(--ok);border-radius:8px;padding:0.85rem 1.05rem;margin-bottom:1.15rem;font-size:0.92rem;color:#14532d}
+  .notice.source{background:#eff6ff;border-color:#93c5fd;border-inline-start-color:#1e3a8a;color:#1e3a8a}
   .error-summary{background:var(--err-bg);border:2px solid var(--err);border-radius:8px;padding:0.95rem 1.15rem;margin-bottom:1.25rem;color:var(--err)}
   .error-summary h2{margin:0 0 0.45rem;font-size:1.08rem;color:var(--err)}
   .error-summary ul{margin:0;padding-left:1.25rem}
@@ -183,7 +251,7 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1)).join('\n')}
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header>
   <div class="wrap">
-    <a class="back" href="${escHtml(backHref)}">&larr; ${escHtml(backLabel)}</a>
+    <a class="back" href="${escHtml(backHref)}">${backArrow} ${escHtml(backLabel)}</a>
     <h1>${escHtml(title)}</h1>
     <p>${escHtml(subtitle)}</p>
   </div>
@@ -235,21 +303,40 @@ ${sectionsHtml}
   function validateForm() {
     const errors = [];
     form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
-    form.querySelectorAll('input[required], select[required], textarea[required]').forEach(el => {
+    form.querySelectorAll('.field input, .field select, .field textarea').forEach(el => {
       if (el.type === 'radio') return;
-      const val = String(el.value || '').trim();
       const lbl = el.dataset.label || el.name || el.id;
-      if (!val) {
+      if (el.type === 'checkbox') {
+        if (el.required && !el.checked) {
+          el.setAttribute('aria-invalid', 'true');
+          errors.push({ id: el.id, msg: lbl + ' is required.' });
+        }
+        return;
+      }
+      const val = String(el.value || '').trim();
+      if (el.required && !val) {
         el.setAttribute('aria-invalid', 'true');
         errors.push({ id: el.id, msg: lbl + ' is required.' });
-      } else if (el.type === 'email' && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(val)) {
+      } else if (val && el.type === 'email' && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(val)) {
         el.setAttribute('aria-invalid', 'true');
         errors.push({ id: el.id, msg: lbl + ' must be a valid email address.' });
+      } else if (val && el.type === 'url' && !/^https?:\\/\\/[^\\s]+$/i.test(val)) {
+        el.setAttribute('aria-invalid', 'true');
+        errors.push({ id: el.id, msg: lbl + ' must be a valid http(s) URL.' });
+      } else if (val && el.type === 'number') {
+        const num = Number(val);
+        const min = el.getAttribute('min');
+        const max = el.getAttribute('max');
+        if (!Number.isFinite(num) || (min !== null && min !== '' && num < Number(min)) || (max !== null && max !== '' && num > Number(max))) {
+          el.setAttribute('aria-invalid', 'true');
+          errors.push({ id: el.id, msg: lbl + ' must be a valid number within the allowed range.' });
+        }
       }
     });
     form.querySelectorAll('fieldset.choice-group[data-required="true"]').forEach(fs => {
       const checked = fs.querySelectorAll('input:checked');
       if (!checked.length) {
+        fs.setAttribute('aria-invalid', 'true');
         const first = fs.querySelector('input');
         const lbl = fs.dataset.label || 'Selection';
         errors.push({ id: first ? first.id : fs.id, msg: 'Select at least one option for ' + lbl + '.' });
@@ -293,7 +380,10 @@ ${sectionsHtml}
           const ctrl = item.querySelector('input, select, textarea');
           if (!ctrl) return;
           const lbl = ctrl.dataset.label || ctrl.name || ctrl.id;
-          lines.push(lbl + ': ' + (String(ctrl.value || '').trim() || '(blank)'));
+          const valStr = ctrl.type === 'checkbox'
+            ? (ctrl.checked ? 'Yes' : 'No')
+            : (String(ctrl.value || '').trim() || '(blank)');
+          lines.push(lbl + ': ' + valStr);
         }
       });
       lines.push('');
@@ -319,6 +409,13 @@ ${sectionsHtml}
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     statusBanner.textContent = 'Downloaded local summary (.txt). Nothing was transmitted over the network.';
     statusBanner.hidden = false;
+  });
+
+  form.addEventListener('reset', function(){
+    form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+    errList.innerHTML = '';
+    errBox.hidden = true;
+    statusBanner.hidden = true;
   });
 
   document.getElementById('printFormBtn').addEventListener('click', function(){

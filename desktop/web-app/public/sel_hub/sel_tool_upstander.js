@@ -8873,8 +8873,12 @@ var EXTENDED_REFLECTION_PROMPTS = [
           if (typeof announceToSR === 'function') announceToSR(res.crisis ? 'Support resources are shown on this screen.' : (res.empty ? 'Write something first, then check your words.' : 'Your words check is ready.'));
         };
         return h('section', { 'aria-label': __alloT('sel.upstander.coach_aria', 'Offline words and boundary coach'), 'data-up-bench': 'words-coach', style: _upBenchCard },
-          h('h3', { style: { fontSize: 20, margin: '0 0 8px' } }, 'Words and boundary coach (works offline)'),
-          h('p', { style: { margin: '0 0 8px' } }, 'Type what you might say. The coach checks the wording on this device. It does not send your words anywhere and it never replaces a trusted adult.'),
+          h('details', { 'data-up-words-coach-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside' } },
+              h('h3', { style: { display: 'inline', fontSize: 20, margin: 0 } }, 'Words and boundary coach (works offline)')
+            ),
+            h('div', { style: { marginTop: 8 } },
+              h('p', { style: { margin: '0 0 8px' } }, 'Type what you might say. The coach checks the wording on this device. It does not send your words anywhere and it never replaces a trusted adult.'),
           h('label', { htmlFor: 'up-coach-draft', style: _upBenchLabel }, 'What you might say'),
           h('textarea', { id: 'up-coach-draft', rows: 3, maxLength: 600, value: draft, style: Object.assign({}, _upBenchCtl, { resize: 'vertical' }),
             onChange: function(e) { var nv = e.target.value; _upPatchLoc(function(b) { return _upSafeMerge(b, { coachDraft: nv, coachResult: null }); }); _upLive('coachDraft', nv); },
@@ -8894,7 +8898,10 @@ var EXTENDED_REFLECTION_PROMPTS = [
               result.flags.length ? h('div', null, h('p', { style: { fontWeight: 700, margin: '8px 0 2px' } }, 'Worth a second look'), h('ul', { style: { margin: '0 0 8px', paddingLeft: 20 } }, result.flags.map(function(f) { return h('li', { key: f.id }, f.text); }))) : null,
               h('p', { style: { margin: '0 0 4px' } }, h('strong', null, 'Next step: '), result.nextStep),
               result.boundaryLine ? h('p', { style: { margin: '0 0 4px' } }, h('strong', null, 'A short boundary line: '), '\u201C' + result.boundaryLine + '\u201D') : null,
-              result.adultLine ? h('p', { style: { margin: '0 0 4px' } }, result.adultLine) : null) : null) : null);
+              result.adultLine ? h('p', { style: { margin: '0 0 4px' } }, result.adultLine) : null) : null) : null
+            )
+          )
+        );
       };
 
       var _upBannerEl = _upBannerOn ? h('div', { role: 'alert', 'data-up-crisis-banner': 'true', style: { margin: '8px 12px 0', padding: '12px 14px', borderRadius: 10, border: '2px solid ' + (_upCHC ? '#ffff00' : (_upCDark ? '#fca5a5' : '#991b1b')), background: _upC('#fef2f2'), color: _upC('#991b1b'), fontSize: 14, lineHeight: 1.55 } },

@@ -69,12 +69,39 @@ function addFinding(counts, kind, risk) {
   counts.set(key, (counts.get(key) || 0) + 1);
 }
 
+function isUnsafeUriString(val, context) {
+  if (!val) return false;
+  const resolved = context && typeof context.lookup === 'function' ? context.lookup(val) : val;
+  if (!resolved) return false;
+  let raw = '';
+  if (typeof resolved.decodeText === 'function') raw = String(resolved.decodeText());
+  else if (typeof resolved.asString === 'function') raw = String(resolved.asString());
+  else return false;
+  const compact = raw.replace(/[\x00-\x20\x7f]+/g, '');
+  if (!compact) return false;
+  const m = /^([a-z][a-z0-9+.-]*):/i.exec(compact);
+  if (!m) return false;
+  return !/^(?:http|https|mailto|tel)$/i.test(m[1]);
+}
+
 function inspectLoadedPdf(pdfDoc, PDFLib) {
-  const { PDFDict, PDFArray, PDFName, PDFRef } = PDFLib;
+  const { PDFDict, PDFArray, PDFName } = PDFLib;
   const ctx = pdfDoc.context;
   const counts = new Map();
 
   const visited = new WeakSet();
+
+  const inspectValue = (val) => {
+    if (val instanceof PDFDict) {
+      inspectDict(val);
+    } else if (val instanceof PDFArray) {
+      if (visited.has(val)) return;
+      visited.add(val);
+      for (let i = 0; i < val.size(); i++) {
+        inspectValue(val.get(i));
+      }
+    }
+  };
 
   const inspectDict = (dict) => {
     if (!(dict instanceof PDFDict) || visited.has(dict)) return;
@@ -90,8 +117,12 @@ function inspectLoadedPdf(pdfDoc, PDFLib) {
     if (dict.has(PDFName.of('JS'))) addFinding(counts, 'JS', 'benign');
     if (dict.has(PDFName.of('EmbeddedFiles'))) addFinding(counts, 'EmbeddedFiles', 'high_risk');
     if (dict.has(PDFName.of('EF'))) addFinding(counts, 'EmbeddedFiles', 'high_risk');
+    if (dict.has(PDFName.of('XFA'))) addFinding(counts, 'XFA', 'high_risk');
     if (dict.has(PDFName.of('RichMediaContent')) || dict.has(PDFName.of('RichMediaSettings'))) {
       addFinding(counts, 'RichMedia', 'high_risk');
+    }
+    if (dict.has(PDFName.of('URI')) && isUnsafeUriString(dict.get(PDFName.of('URI')), ctx)) {
+      addFinding(counts, 'UnsafeURI', 'high_risk');
     }
 
     if (sName) {
@@ -103,35 +134,10 @@ function inspectLoadedPdf(pdfDoc, PDFLib) {
       else if (SANITIZABLE_ANNOT_SUBTYPES.has(subName)) addFinding(counts, subName, 'benign');
     }
 
-    // Check inline /A, /Next, /OpenAction, and /AA action dictionaries that are direct (not indirect objects).
-    for (const keyName of ['A', 'Next', 'OpenAction']) {
-      const child = dict.get(PDFName.of(keyName));
-      if (child instanceof PDFDict) {
-        inspectDict(child);
-      } else if (child instanceof PDFArray) {
-        for (let i = 0; i < child.size(); i++) {
-          const el = child.get(i);
-          if (el instanceof PDFDict) inspectDict(el);
-        }
-      }
-    }
-    const aaVal = dict.get(PDFName.of('AA'));
-    if (aaVal instanceof PDFDict) {
-      inspectDict(aaVal);
-      for (const [, triggerAct] of aaVal.entries()) {
-        if (triggerAct instanceof PDFDict) inspectDict(triggerAct);
-      }
-    }
-    // Check inline /Names dict on catalog if direct
-    const namesVal = dict.get(PDFName.of('Names'));
-    if (namesVal instanceof PDFDict) inspectDict(namesVal);
-    // Check inline /Annots entries if direct
-    const annotsVal = dict.get(PDFName.of('Annots'));
-    if (annotsVal instanceof PDFArray) {
-      for (let i = 0; i < annotsVal.size(); i++) {
-        const el = annotsVal.get(i);
-        if (el instanceof PDFDict) inspectDict(el);
-      }
+    // Recursively inspect every direct PDFDict/PDFArray child (never dereferencing PDFRef,
+    // so indirect objects enumerated by ctx.enumerateIndirectObjects() are not double-counted).
+    for (const [, v] of dict.entries()) {
+      inspectValue(v);
     }
   };
 
@@ -187,6 +193,7 @@ function isDisallowedActionDict(dict, context, PDFLib, allowHighRisk) {
   const sName = sVal ? pdfNameString(sVal) : '';
   if (SANITIZABLE_ACTION_SUBTYPES.has(sName)) return true;
   if (allowHighRisk && HIGH_RISK_ACTION_SUBTYPES.has(sName)) return true;
+  if (allowHighRisk && isUnsafeUriString(dict.get(PDFName.of('URI')), context)) return true;
   return false;
 }
 
@@ -239,12 +246,67 @@ async function sanitizePdfActiveContent(pdfBytes, opts = {}) {
 
   const strippedVisited = new WeakSet();
 
+  const neutralizeKeys = ['S', 'Subtype', 'JS', 'JavaScript', 'AA', 'OpenAction', 'Next', 'F', 'P', 'R', 'C', 'EF', 'URI', 'XFA'];
+
+  const collectNameTreeSubtree = (nodeVal, outRefs, seen = new WeakSet()) => {
+    if (!nodeVal) return;
+    if (nodeVal instanceof PDFRef) outRefs.add(nodeVal);
+    const nodeDict = lookupDict(ctx, nodeVal, PDFDict, PDFRef);
+    if (!nodeDict || seen.has(nodeDict)) return;
+    seen.add(nodeDict);
+    const kidsVal = nodeDict.get(PDFName.of('Kids'));
+    if (kidsVal instanceof PDFRef) outRefs.add(kidsVal);
+    const kidsArr = lookupArray(ctx, kidsVal, PDFArray, PDFRef);
+    if (kidsArr) {
+      for (let i = 0; i < kidsArr.size(); i++) {
+        collectNameTreeSubtree(kidsArr.get(i), outRefs, seen);
+      }
+    }
+    const namesVal = nodeDict.get(PDFName.of('Names'));
+    if (namesVal instanceof PDFRef) outRefs.add(namesVal);
+    const namesArr = lookupArray(ctx, namesVal, PDFArray, PDFRef);
+    if (namesArr) {
+      for (let i = 0; i < namesArr.size(); i++) {
+        const entry = namesArr.get(i);
+        if (entry instanceof PDFRef) {
+          outRefs.add(entry);
+          const entryDict = lookupDict(ctx, entry, PDFDict, PDFRef);
+          if (entryDict) {
+            for (const k of neutralizeKeys) {
+              if (entryDict.has(PDFName.of(k))) entryDict.delete(PDFName.of(k));
+            }
+          }
+        } else if (entry instanceof PDFDict) {
+          for (const k of neutralizeKeys) {
+            if (entry.has(PDFName.of(k))) entry.delete(PDFName.of(k));
+          }
+        }
+      }
+      while (namesArr.size() > 0) namesArr.remove(namesArr.size() - 1);
+    }
+    for (const k of ['Kids', 'Names', 'Limits']) {
+      if (nodeDict.has(PDFName.of(k))) nodeDict.delete(PDFName.of(k));
+    }
+  };
+
+  const stripDirectValue = (val) => {
+    if (val instanceof PDFDict) {
+      stripDict(val, null);
+    } else if (val instanceof PDFArray) {
+      if (strippedVisited.has(val)) return;
+      strippedVisited.add(val);
+      for (let i = 0; i < val.size(); i++) {
+        stripDirectValue(val.get(i));
+      }
+    }
+  };
+
   const stripDict = (dict, ownRef) => {
     if (!(dict instanceof PDFDict) || strippedVisited.has(dict)) return;
     strippedVisited.add(dict);
     // Remove top-level benign keys
     const directStripKeys = ['OpenAction', 'AA', 'JavaScript', 'JS', 'Rendition', 'Movie', 'Sound'];
-    if (allowHighRisk) directStripKeys.push('EmbeddedFiles', 'EF', 'RichMediaContent', 'RichMediaSettings');
+    if (allowHighRisk) directStripKeys.push('EmbeddedFiles', 'EF', 'RichMediaContent', 'RichMediaSettings', 'XFA');
     for (const k of directStripKeys) {
       const nameObj = PDFName.of(k);
       if (dict.has(nameObj)) {
@@ -261,13 +323,13 @@ async function sanitizePdfActiveContent(pdfBytes, opts = {}) {
     if (namesDict) {
       if (namesDict.has(PDFName.of('JavaScript'))) {
         const jsTree = namesDict.get(PDFName.of('JavaScript'));
-        if (jsTree instanceof PDFRef) refsToDelete.add(jsTree);
+        collectNameTreeSubtree(jsTree, refsToDelete);
         namesDict.delete(PDFName.of('JavaScript'));
         recordStrip('Names.JavaScript');
       }
       if (allowHighRisk && namesDict.has(PDFName.of('EmbeddedFiles'))) {
         const efTree = namesDict.get(PDFName.of('EmbeddedFiles'));
-        if (efTree instanceof PDFRef) refsToDelete.add(efTree);
+        collectNameTreeSubtree(efTree, refsToDelete);
         namesDict.delete(PDFName.of('EmbeddedFiles'));
         recordStrip('Names.EmbeddedFiles');
       }
@@ -297,6 +359,8 @@ async function sanitizePdfActiveContent(pdfBytes, opts = {}) {
               if (el instanceof PDFRef) refsToDelete.add(el);
               actArr.remove(i);
               recordStrip(`Action.${pdfNameString(elDict.get(PDFName.of('S'))) || 'Next'}`);
+            } else if (elDict) {
+              stripDict(elDict, el instanceof PDFRef ? el : null);
             }
           }
           if (actArr.size() === 0) dict.delete(keyObj);
@@ -326,10 +390,15 @@ async function sanitizePdfActiveContent(pdfBytes, opts = {}) {
 
     // If this indirect object itself is a standalone disallowed action or annotation dict, neutralize it
     if (ownRef && (isDisallowedActionDict(dict, ctx, PDFLib, allowHighRisk) || isDisallowedAnnotDict(dict, PDFLib, allowHighRisk))) {
-      for (const k of ['S', 'Subtype', 'JS', 'JavaScript', 'AA', 'OpenAction', 'Next', 'F', 'P', 'R', 'C', 'EF']) {
+      for (const k of neutralizeKeys) {
         if (dict.has(PDFName.of(k))) dict.delete(PDFName.of(k));
       }
       refsToDelete.add(ownRef);
+    }
+
+    // Recurse into remaining direct PDFDict and PDFArray values (skipping PDFRef).
+    for (const [, v] of dict.entries()) {
+      stripDirectValue(v);
     }
   };
 
@@ -364,7 +433,14 @@ async function sanitizePdfFile(inputPath, outputPath, opts = {}) {
   if (!res.ok || !res.bytes) return res;
   const resolvedIn = path.resolve(inputPath);
   const resolvedOut = path.resolve(outputPath);
-  if (resolvedIn === resolvedOut) {
+  const samePath = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+  let isSameFile = samePath(resolvedIn, resolvedOut);
+  if (!isSameFile && fs.existsSync(resolvedOut)) {
+    try {
+      isSameFile = samePath(fs.realpathSync(resolvedIn), fs.realpathSync(resolvedOut));
+    } catch (_) { /* ignore */ }
+  }
+  if (isSameFile) {
     throw new Error('sanitizePdfFile refuses to overwrite the original PDF in place; provide a distinct outputPath.');
   }
   fs.mkdirSync(path.dirname(resolvedOut), { recursive: true });

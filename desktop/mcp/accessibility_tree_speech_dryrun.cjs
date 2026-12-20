@@ -388,10 +388,18 @@ async function _launchChromiumWithFallback(chromium) {
   throw lastErr || new Error('No Chromium/Chrome/Edge browser available');
 }
 
-async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, assetsRoot, maxPdfPages = 30 } = {}) {
-  const { chromium } = require('playwright');
+function _loadPlaywrightChromium() {
+  try {
+    return require('playwright').chromium;
+  } catch (_) {
+    return require('@playwright/test').chromium;
+  }
+}
+
+async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, assetsRoot, maxPdfPages = 30, browser: existingBrowser = null } = {}) {
   const root = assetsRoot || path.resolve(__dirname, '..', '..');
-  const browser = await _launchChromiumWithFallback(chromium);
+  const ownsBrowser = !existingBrowser;
+  const browser = existingBrowser || await _launchChromiumWithFallback(_loadPlaywrightChromium());
   let context = null;
   let pdfContext = null;
   try {
@@ -434,7 +442,7 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
     }
     if (b64) {
       const findAsset = (cands) => cands.map((c) => path.join(root, c)).find((p) => fs.existsSync(p));
-      const pdfjsPath = findAsset(['runtime_assets/document/pdfjs-3.11.174/pdf.min.js', 'vendor/pdf.min.js']);
+      const pdfjsPath = findAsset(['runtime_assets/document/pdfjs-3.11.174/pdf.min.js', 'vendor/pdfjs.min.js', 'vendor/pdf.min.js']);
       const workerPath = findAsset(['runtime_assets/document/pdfjs-3.11.174/pdf.worker.min.js', 'vendor/pdf.worker.min.js']);
       if (pdfjsPath) {
         pdfContext = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true });
@@ -515,6 +523,16 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
           report.failCount++;
           report.status = 'failed';
         }
+        if (pdfStruct.pageCount > pdfStruct.pagesChecked) {
+          report.findings.push({
+            severity: 'warn',
+            category: 'pdf-struct',
+            code: 'pdf-pages-truncated',
+            detail: 'Checked ' + pdfStruct.pagesChecked + ' of ' + pdfStruct.pageCount + ' PDF page(s) (maxPdfPages=' + maxPdfPages + '); remaining pages were not inspected in Stage 2 dry-run.',
+          });
+          report.warnCount++;
+          if (report.status === 'passed') report.status = 'warn';
+        }
         if (pdfStruct.unlabeledWidgets > 0) {
           report.findings.push({
             severity: 'warn',
@@ -533,7 +551,7 @@ async function runAccessibilityTreeSpeechDryRun({ html, pdfPath, pdfBase64, asse
   } finally {
     if (pdfContext) await pdfContext.close().catch(() => {});
     if (context) await context.close().catch(() => {});
-    await browser.close().catch(() => {});
+    if (ownsBrowser) await browser.close().catch(() => {});
   }
 }
 

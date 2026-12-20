@@ -15,7 +15,8 @@ const GEMINI_TTS_VOICES = Object.freeze([
 ]);
 
 function wrapPcm16MonoToWav(pcmBytes, sampleRate = 24000) {
-  const pcm = Buffer.isBuffer(pcmBytes) ? pcmBytes : Buffer.from(pcmBytes || []);
+  let pcm = Buffer.isBuffer(pcmBytes) ? pcmBytes : Buffer.from(pcmBytes || []);
+  if (pcm.length % 2 === 1) pcm = pcm.subarray(0, pcm.length - 1);
   const rate = Number.isFinite(sampleRate) && sampleRate > 0 ? Math.round(sampleRate) : 24000;
   const header = Buffer.alloc(44);
   header.write('RIFF', 0);
@@ -84,17 +85,31 @@ async function synthesizeGeminiTtsWav(opts = {}) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+    redirect: 'error',
     signal: buildRequestSignal(timeoutMs, opts.signal),
   });
 
   if (!res || !res.ok) {
-    const errText = res && typeof res.text === 'function' ? (await res.text()).slice(0, 400) : '';
+    const rawErr = res && typeof res.text === 'function' ? (await res.text()).slice(0, 400) : '';
+    const errText = rawErr
+      .split(apiKey).join('[REDACTED_KEY]')
+      .replace(/\bAIza[A-Za-z0-9_-]{20,}\b/g, '[REDACTED_KEY]');
     throw new Error(`Gemini TTS request failed (HTTP ${res ? res.status : 0}): ${errText}`);
   }
 
   const data = await res.json();
   let b64 = data && data.output_audio && data.output_audio.data ? data.output_audio.data : '';
   let mimeType = (data && data.output_audio && data.output_audio.mime_type) || 'audio/wav';
+  if (!b64 && Array.isArray(data && data.outputs)) {
+    for (let i = data.outputs.length - 1; i >= 0; i -= 1) {
+      const part = data.outputs[i];
+      if (part && part.type === 'audio' && typeof part.data === 'string' && part.data.length > 0) {
+        b64 = part.data;
+        if (part.mime_type) mimeType = part.mime_type;
+        break;
+      }
+    }
+  }
   if (!b64 && Array.isArray(data && data.steps)) {
     for (let i = data.steps.length - 1; i >= 0; i -= 1) {
       const step = data.steps[i];

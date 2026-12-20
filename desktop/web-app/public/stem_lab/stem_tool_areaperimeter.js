@@ -2791,20 +2791,24 @@
               ])
             ]),
             h('div', { key: 'starter-presets', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', marginTop: '10px', padding: '8px 10px', borderRadius: '11px', background: COLORS.panelAlt, border: '1px solid ' + COLORS.border } }, [
-              h('span', { key: 'lbl', style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: COLORS.muted } }, t('stem.areaperimeter.starter_shapes', 'Starter rectangles:'))
-            ].concat([
-              { w: 4, h: 4, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 4, h: 4 }) },
-              { w: 6, h: 4, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 6, h: 4 }) },
-              { w: 8, h: 3, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 8, h: 3 }) },
-              { w: 9, h: 2, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 9, h: 2 }) },
-              { w: 5, h: 5, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 5, h: 5 }) }
-            ].map(function(pr) {
-              var active = width === pr.w && height === pr.h;
-              return actionButton(pr.tag, function() {
-                patch(Object.assign({ width: pr.w, height: pr.h, revealedTiles: {}, boundaryStep: 0, boundaryWalk: null }, PREDICTION_RESET));
-                speak(fill(t('stem.areaperimeter.sr_resized', 'The rectangle is now {w} by {h}.'), { w: pr.w, h: pr.h }));
-              }, { key: 'pre-' + pr.w + 'x' + pr.h, compact: true, primary: active, pressed: active, style: { minHeight: '44px', padding: '6px 12px', borderRadius: '999px', fontSize: '0.82rem', fontVariantNumeric: 'tabular-nums' } });
-            }))),
+              h('details', { key: 'det', 'data-ap-starter-presets-details': 'true', style: { width: '100%' } }, [
+                h('summary', { key: 'sum', style: { cursor: 'pointer', listStylePosition: 'outside', color: COLORS.muted } },
+                  h('span', { key: 'lbl', style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: COLORS.muted } }, t('stem.areaperimeter.starter_shapes', 'Starter rectangles:'))),
+                h('div', { key: 'chips', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', marginTop: '8px' } }, [
+                  { w: 4, h: 4, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 4, h: 4 }) },
+                  { w: 6, h: 4, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 6, h: 4 }) },
+                  { w: 8, h: 3, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 8, h: 3 }) },
+                  { w: 9, h: 2, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 9, h: 2 }) },
+                  { w: 5, h: 5, tag: fill(t('stem.areaperimeter.preset_by', '{w} by {h}'), { w: 5, h: 5 }) }
+                ].map(function(pr) {
+                  var active = width === pr.w && height === pr.h;
+                  return actionButton(pr.tag, function() {
+                    patch(Object.assign({ width: pr.w, height: pr.h, revealedTiles: {}, boundaryStep: 0, boundaryWalk: null }, PREDICTION_RESET));
+                    speak(fill(t('stem.areaperimeter.sr_resized', 'The rectangle is now {w} by {h}.'), { w: pr.w, h: pr.h }));
+                  }, { key: 'pre-' + pr.w + 'x' + pr.h, compact: true, primary: active, pressed: active, style: { minHeight: '44px', padding: '6px 12px', borderRadius: '999px', fontSize: '0.82rem', fontVariantNumeric: 'tabular-nums' } });
+                }))
+              ])
+            ]),
             predicting ? h('p', { key: 'prediction-prompt', id: 'ap-predict-prompt', style: { color: COLORS.text } }, t('stem.areaperimeter.prediction_prompt_entry', 'Predict the area in square units and the perimeter in units. Count tiles and trace edges if it helps, then check.')) : null,
             predicting ? h('form', { key: 'predict-form', onSubmit: checkPrediction, 'data-ap-predict-form': true, style: { display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '12px' } }, [
               textField('ap-predict-area', t('stem.areaperimeter.predict_area_label', 'My area prediction (square units)'), state.predictArea, function(value) { patch({ predictArea: value }); }, { describedBy: 'ap-predict-prompt' }),

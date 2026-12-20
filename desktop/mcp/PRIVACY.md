@@ -1,6 +1,6 @@
 # Privacy — AlloFlow PDF Remediation connector
 
-_Last updated: 2026-12-06._
+_Last updated: 2026-12-20._
 
 This connector runs **entirely on your machine**. There is no AlloFlow server, account,
 telemetry, or analytics of any kind.
@@ -9,7 +9,10 @@ telemetry, or analytics of any kind.
 
 | Data | Destination | Why |
 | --- | --- | --- |
-| Documents processed with Gemini-powered tools (full or derived content) | **Google Gemini API**, under the API key **you** provide | The pipeline's OCR, audits, and fixes are AI calls |
+| Documents processed with Gemini-powered tools (full or derived content) | **Google Gemini API**, under the API key **you** provide (or your configured `ALLOFLOW_MCP_MODEL_BACKEND` provider: `claude`, `openai`, `ollama`, `lmstudio`, `localai`, or `custom`) | The pipeline's OCR, audits, and fixes are AI calls |
+| Narration segment text when `narration_provider: "gemini"` is explicitly selected | **Google Gemini TTS API** (`generativelanguage.googleapis.com/v1beta/interactions`), under **your** Gemini key | Opt-in cloud TTS; default `auto` stays local via Kokoro/Piper |
+| Public Google Docs/Sheets/Slides/Drive file IDs when `google_url` is passed to `pdf_remediate_agent_start` | **`docs.google.com`**, **`drive.google.com`**, and **`*.googleusercontent.com`** (HTTPS only, up to 25 MB) | Optional intake of publicly shared Google Workspace exports |
+| Optional NotoSans font fallback (only when a script is missing from bundled fonts) | **`cdn.jsdelivr.net`** / **`fastly.jsdelivr.net`** | Public font files; no document text is sent |
 | Document-derived prompts and rendered page images processed with `pdf_remediate_agent_start` | **Your MCP client's conversation and its model provider** (for example, Anthropic when Claude is the client) | In agent-bridge mode the client's model answers the pipeline instead of Gemini; no Gemini key is used, but this moves the model-processing boundary rather than removing it |
 | Background-job records (arguments, paths, status, capped logs, result/error metadata) | **Your local disk only**, under `~/.alloflow-mcp/jobs` by default | Lets status and results survive a client/server restart |
 | Nothing | AlloFlow / the connector author | The connector has no backend |

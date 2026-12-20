@@ -3107,9 +3107,13 @@
             h('text', { x: -10, y: 160, fill: '#fff', fontSize: 14, transform: 'rotate(-90 -10 160)' }, t('stem.trajectorycomputing.height_m', 'Height (m)')),
             h('text', { x: zoneX + zoneWidth / 2, y: 36, textAnchor: 'middle', fill: '#fff', fontSize: 14, fontWeight: 900, stroke: '#102d27', strokeWidth: 4, paintOrder: 'stroke' }, t('stem.trajectorycomputing.target_zone', 'TARGET ZONE'))
           )),
-          h('ul', { className: 'tc-chart-legend', 'aria-label': t('stem.trajectorycomputing.trajectory_legend', 'Trajectory legend') },
-            h('li', null, h('span', { className: 'tc-legend-line', 'aria-hidden': 'true' }), t('stem.trajectorycomputing.solid_baseline', 'Solid: 38-degree baseline')),
-            h('li', null, h('span', { className: 'tc-legend-line compare', 'aria-hidden': 'true' }), t('stem.trajectorycomputing.dashed_comparison', 'Dashed: ') + comparison.angle + t('stem.trajectorycomputing.degree_comparison', '-degree comparison'))
+          h('details', { 'data-tc-chart-legend-details': 'true', style: { margin: '9px 0' } },
+            h('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 700, listStylePosition: 'outside' } },
+              t('stem.trajectorycomputing.trajectory_legend', 'Trajectory legend')),
+            h('ul', { className: 'tc-chart-legend', 'aria-label': t('stem.trajectorycomputing.trajectory_legend', 'Trajectory legend') },
+              h('li', null, h('span', { className: 'tc-legend-line', 'aria-hidden': 'true' }), t('stem.trajectorycomputing.solid_baseline', 'Solid: 38-degree baseline')),
+              h('li', null, h('span', { className: 'tc-legend-line compare', 'aria-hidden': 'true' }), t('stem.trajectorycomputing.dashed_comparison', 'Dashed: ') + comparison.angle + t('stem.trajectorycomputing.degree_comparison', '-degree comparison'))
+            )
           ),
           h('figcaption', { className: 'tc-lede' }, t('stem.trajectorycomputing.comparison_text_alternative', 'Text alternative: ') + 'baseline ' + round(EXPECTED.range, 1) + ' m; comparison ' + round(comparison.result.range, 1) + ' m; change ' + (comparison.difference >= 0 ? '+' : '') + round(comparison.difference, 1) + ' m.')
         );

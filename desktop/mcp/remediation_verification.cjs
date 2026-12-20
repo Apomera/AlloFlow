@@ -223,11 +223,34 @@ function normalizeDecisionGuides(value){
 // Picture and AI chart descriptions (<figcaption>, <details>) put colours into words, which is the fix, so they are
 // skipped. Corpus (~60 delivered outputs): only the newsletter's calendar text and key match. Returns [{match, quote}].
 function colourMeaningCues(html,limit){
-  const text=String(html||'').slice(0,2*1024*1024)
-    .replace(/<(script|style|head|template|noscript|details|figcaption)\b[\s\S]*?<\/\1\s*>/gi,' ')
-    .replace(/<(div|nav|section|aside)\b[^>]*\bdata-allo-(?:review-chrome|low-vision-bar|lang-switcher|bilingual-review|bi-en-pane)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ')
+  const stripAlloChrome=(src)=>{
+    const openRe=/<(div|nav|section|aside)\b[^>]*\bdata-allo-(?:review-chrome|low-vision-bar|lang-switcher|bilingual-review|bi-en-pane)\b[^>]*>/gi;
+    let out='',pos=0,m;
+    while((m=openRe.exec(src))!==null){
+      if(m.index<pos)continue;
+      const tag=m[1].toLowerCase();
+      out+=src.slice(pos,m.index)+' ';
+      const tagRe=new RegExp('<(/?)'+tag+'\\b[^>]*>','gi');
+      tagRe.lastIndex=openRe.lastIndex;
+      let depth=1,t;
+      while((t=tagRe.exec(src))!==null){
+        if(t[1]==='/'){depth--;if(depth===0){pos=tagRe.lastIndex;break;}}
+        else if(!/\/\s*>$/.test(t[0]))depth++;
+      }
+      if(depth>0){pos=src.length;break;}
+      openRe.lastIndex=pos;
+    }
+    return out+src.slice(pos);
+  };
+  const text=stripAlloChrome(String(html||'').slice(0,2*1024*1024)
+    .replace(/<(script|style|head|template|noscript|details|figcaption)\b[\s\S]*?<\/\1\s*>/gi,' '))
     .replace(/<br\s*\/?>/gi,' ').replace(/<\/(p|li|dt|dd|td|th|h[1-6]|div|caption|summary)>/gi,' \n ').replace(/<[^>]+>/g,' ')
-    .replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/[ \t]+/g,' ');
+    .replace(/&nbsp;|&#160;|&#x0*a0;/gi,' ')
+    .replace(/&ndash;|&#8211;|&#x0*2013;/gi,'\u2013')
+    .replace(/&mdash;|&#8212;|&#x0*2014;/gi,'\u2014')
+    .replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"')
+    .replace(/&apos;|&#39;|&#x0*27;/gi,"'")
+    .replace(/&amp;/gi,'&').replace(/[ \t]+/g,' ');
   const C='(?:red|green|blue|yellow|orange|purple|pink|gr[ae]y|brown|black|white|gold|teal|maroon|navy|tan)';
   const NOUN='(?:items?|text|words?|dates?|days?|boxes?|cells?|rows?|columns?|squares?|circles?|dots?|lines?|areas?|sections?|entries|entry|highlights?|font|ink|print|type|marks?|tabs?|bars?|labels?|stars?|checks?|ticks?|names?|numbers?|questions?|answers?|events?|periods?|blocks?)';
   const pats=[new RegExp('\\b(?:in|marked(?: in)?|shown in|highlighted(?: in)?|printed in|written in|shaded(?: in)?|colou?red(?: in)?|circled in|underlined in|appears? in|are in|is in)\\s+(?:bold\\s+|light\\s+|dark\\s+)?'+C+'\\b','gi'),
@@ -504,7 +527,7 @@ function coverageReleaseStatus(s){
 }
 // The released report: the hold line leaves the verdict, a caution stays, and the words and the person's name stay on the record.
 function applyCoverageRelease(report,o){
-  const s=JSON.parse(JSON.stringify(report)),held=s.heldTaggedPdf,c=s.contentCoverage;
+  const s=JSON.parse(JSON.stringify(report), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }),held=s.heldTaggedPdf,c=s.contentCoverage;
   const words=(c.missingWords||[]).map(w=>'"'+w.word+'"'+(w.count>1?' (x'+w.count+')':'')).join(', ');
   const corr=correctionNote(s),fixes=corr&&Array.isArray(corr.corrections)?corr.corrections.filter(k=>k&&typeof k.from==='string'&&typeof k.to==='string'):[];
   const said=wordingOf(s).items,n=c.missingTokens,fingerprint=coverageReleaseFingerprint(c,fixes,said);
@@ -816,7 +839,6 @@ function formatVisualQaPageRanges(pageNumbers) {
 function normalizeAiVisualQa(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (!Number.isSafeInteger(raw.pagesInspected) || raw.pagesInspected < 1) return null;
-  const pagesInspected = raw.pagesInspected;
   const cleanStr = (v, maxLen) => (typeof v === 'string'
     ? v.replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen)
     : '');
@@ -828,15 +850,18 @@ function normalizeAiVisualQa(raw) {
   const rawPageNums = Array.isArray(raw.pageNumbersInspected) ? raw.pageNumbersInspected : [];
   const rawTotalPdf = Number.isSafeInteger(raw.totalPdfPages) && raw.totalPdfPages >= 1 ? raw.totalPdfPages : null;
   const rawTotalPgs = Number.isSafeInteger(raw.totalPages) && raw.totalPages >= 1 ? raw.totalPages : null;
-  const knownTotal = rawTotalPdf !== null || rawTotalPgs !== null
-    ? Math.max(pagesInspected, rawTotalPdf || 0, rawTotalPgs || 0)
+  const explicitTotal = rawTotalPdf !== null || rawTotalPgs !== null
+    ? Math.max(rawTotalPdf || 0, rawTotalPgs || 0)
     : null;
+  const pagesInspected = explicitTotal !== null
+    ? Math.min(raw.pagesInspected, explicitTotal)
+    : raw.pagesInspected;
   const pageNumbersInspected = Array.from(new Set(
-    rawPageNums.filter((n) => Number.isSafeInteger(n) && n >= 1 && (knownTotal === null || n <= knownTotal)),
+    rawPageNums.filter((n) => Number.isSafeInteger(n) && n >= 1 && (explicitTotal === null || n <= explicitTotal)),
   )).sort((a, b) => a - b).slice(0, 64);
 
   const maxInspectedPage = pageNumbersInspected.length ? pageNumbersInspected[pageNumbersInspected.length - 1] : 0;
-  const totalPdfPages = knownTotal !== null ? knownTotal : Math.max(pagesInspected, maxInspectedPage);
+  const totalPdfPages = explicitTotal !== null ? explicitTotal : Math.max(pagesInspected, maxInspectedPage);
   const totalPages = totalPdfPages;
 
   const batchesCompleted = Number.isSafeInteger(raw.batchesCompleted) && raw.batchesCompleted >= 0
@@ -887,9 +912,16 @@ function normalizeAiVisualQa(raw) {
   }
 
   const statusRaw = typeof raw.status === 'string' ? raw.status.trim().toLowerCase() : '';
-  const status = validStatus.has(statusRaw)
+  const hasSerious = findings.some((f) => f.severity === 'serious' || f.severity === 'high');
+  const hasNotable = findings.some((f) => f.severity === 'moderate' || f.severity === 'medium' || f.severity === 'minor' || f.severity === 'low');
+  let status = validStatus.has(statusRaw)
     ? statusRaw
-    : (findings.length ? 'pass-with-notes' : 'pass');
+    : (hasSerious ? 'issues-found' : (findings.length ? 'pass-with-notes' : 'pass'));
+  if (hasSerious) {
+    status = 'issues-found';
+  } else if (hasNotable && status === 'pass') {
+    status = 'pass-with-notes';
+  }
 
   return {
     status,

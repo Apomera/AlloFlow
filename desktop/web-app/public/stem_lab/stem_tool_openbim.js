@@ -1450,14 +1450,20 @@
           el('p',{style:{margin:'0 0 6px',fontSize:13,lineHeight:1.5}},'Design challenge: fit a rectangular work area of at least 24 m² inside a floor of at most 60 m². These are classroom design targets.'),
           el('p',{style:{color:colors.soft,fontSize:12,margin:'0 0 10px',lineHeight:1.45}},'This dimensioned study is separate from the building inventory. The rectangle shows an example floor footprint, not positioned IFC walls or a finished floor plan. Study dimensions travel in the JSON recipe; they do not create IFC geometry.'),
           el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 12 }, role: 'group', 'aria-label': __alloT('stem.openbim.floor_study_presets', 'Quick floor study presets') },
-            el('span', { style: { fontSize: 11, fontWeight: 800, color: colors.soft, textTransform: 'uppercase', letterSpacing: '.06em' } }, 'Presets:'),
-            STUDY_PRESETS.map(function (preset) {
-              return button(preset.label, function () {
-                var next = JSON.parse(JSON.stringify(plan));
-                next.designStudy = normalizeDesignStudy(preset.d);
-                update({ proposal: next, approvedRecipe: null, stage: 'review', designDraft: null, designNotice: 'Applied preset: ' + preset.label + '.' });
-              }, { key: preset.label, compact: true });
-            })
+            el('details', { 'data-openbim-study-presets-details': 'true', style: { width: '100%' } },
+              el('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: colors.soft } },
+                el('span', { style: { fontSize: 11, fontWeight: 800, color: colors.soft, textTransform: 'uppercase', letterSpacing: '.06em' } }, 'Presets:')
+              ),
+              el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 8 } },
+                STUDY_PRESETS.map(function (preset) {
+                  return button(preset.label, function () {
+                    var next = JSON.parse(JSON.stringify(plan));
+                    next.designStudy = normalizeDesignStudy(preset.d);
+                    update({ proposal: next, approvedRecipe: null, stage: 'review', designDraft: null, designNotice: 'Applied preset: ' + preset.label + '.' });
+                  }, { key: preset.label, compact: true });
+                })
+              )
+            )
           ),
           el('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:10,marginBottom:10}},fields.map(function(f){
             return el('label',{key:f[0],style:{display:'block',fontSize:12,fontWeight:750,color:colors.ink}},f[1]+' (m)',

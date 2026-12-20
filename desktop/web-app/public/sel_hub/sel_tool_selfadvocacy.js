@@ -3656,9 +3656,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
         border: '1px solid ' + pal.border
       }
     },
-      h('h3', { id: 'sa-offline-coach-title', style: { margin: '0 0 6px', fontSize: 16, fontWeight: 900, color: pal.fg } },
-        'Offline Self-Advocacy Script & Boundary Coach'
-      ),
+      h('details', { 'data-sa-offline-coach-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: pal.fg } },
+          h('h3', { id: 'sa-offline-coach-title', style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 900, color: pal.fg } },
+            'Offline Self-Advocacy Script & Boundary Coach'
+          )
+        ),
+        h('div', { style: { marginTop: 8 } },
       h('p', { style: { margin: '0 0 12px', fontSize: 12, lineHeight: 1.5, color: pal.muted } },
         'Works 100% offline with zero AI calls. Choose your goal, draft what you plan to say or email, and get an instant clarity, tone, and privacy check.'
       ),
@@ -3752,6 +3756,8 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
                 h('strong', null, 'Ready-to-adapt starter: '), st.result.stem
               )
             )
+      )
+      )
       )
     );
   }

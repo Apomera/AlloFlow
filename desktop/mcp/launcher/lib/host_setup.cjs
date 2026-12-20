@@ -281,12 +281,16 @@ function writeFileSafe(filePath, content, { dryRun = false, backup = true } = {}
 
 function copySkillSafe(bundle, destSkillDir, { dryRun = false } = {}) {
   const destSkillFile = path.join(destSkillDir, 'SKILL.md');
+  const srcSkillDir = path.dirname(bundle.skillFile);
   if (dryRun) {
     return { path: destSkillFile, action: fs.existsSync(destSkillFile) ? 'would-update' : 'would-create' };
   }
   fs.mkdirSync(destSkillDir, { recursive: true });
   const existed = fs.existsSync(destSkillFile);
-  fs.copyFileSync(bundle.skillFile, destSkillFile);
+  fs.cpSync(srcSkillDir, destSkillDir, {
+    recursive: true,
+    filter: (src) => !/(?:^|[/\\])(?:__pycache__|\.git)(?:$|[/\\])|\.pyc$/i.test(src),
+  });
   return { path: destSkillFile, action: existed ? 'updated' : 'created' };
 }
 
@@ -296,7 +300,7 @@ function buildAntigravityPluginJson(bundle) {
     name: SERVER_NAME,
     displayName: 'AlloFlow Document Accessibility',
     version: bundle.version,
-    description: 'Local-first WCAG 2.1 AA and PDF/UA-1 document remediation pipeline with axe-core, IBM Equal Access, and bundled veraPDF validation.',
+    description: 'Local-first WCAG 2.2 AA, PDF/UA-1 & PDF/UA-2, EPUB 3/DAISY/BRF, and accessible narration remediation pipeline with axe-core, IBM Equal Access, EPUBCheck, DAISY Ace, and bundled veraPDF validation.',
     author: {
       name: 'Aaron Pomeranz',
       url: 'https://github.com/Apomera',

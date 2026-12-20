@@ -12774,20 +12774,24 @@ var EXPEDITION_CONNECTIONS = [
         var moves = _howBankFor(focusHowl, 'forHowl', COACHING_MOVES).filter(function(m) { return cat === 'all' || m.category === cat; });
         return _howPanel('For the Crew leader: coaching moves',
           'Short things an adult can say that hand the thinking back to the student. Filtered to ' + focusHowl.name + '. Not scripts to read aloud; moves to have ready. They work when they praise the specific action, never the character, and when the student is stuck, drifting, or making a small move toward growth.',
-          h('div', null,
-            h('div', { role: 'group', 'aria-label': 'Coaching move category', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
-              cats.map(function(c) {
-                var on = cat === c;
-                return h('button', { type: 'button', key: c, onClick: function() { setHowl({ coachCategory: c }); }, 'aria-pressed': on ? 'true' : 'false',
-                  style: { minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid ' + (on ? '#5eead4' : _howBd('#475569')), background: on ? 'rgba(20,184,166,0.18)' : _howBg('#1e293b'), color: on ? _howFg('#5eead4') : _howFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, c);
-              })
-            ),
-            moves.length ? moves.slice(0, 24).map(function(m) {
-              return _howDetails(m.move + (m.context ? ' · ' + m.context : ''), h('div', null,
-                h('p', { style: { margin: '0 0 6px', fontStyle: 'italic', color: _howFg('#f1f5f9') } }, '"' + m.exactScript + '"'),
-                _howKV('Why it works', m.whyItWorks), _howKV('When to use', m.whenToUse), _howKV('What to avoid', m.whatToAvoid), _howKV('Research', m.research)
-              ), m.id);
-            }) : h('p', { style: { fontSize: 12, color: _howFg('#94a3b8') } }, 'No moves in this category for ' + focusHowl.name + ' yet.')
+          h('details', { 'data-howl-coaching-moves-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', fontSize: 12, fontWeight: 700, color: _howFg('#5eead4') } },
+              'Coaching moves (' + moves.length + ')'),
+            h('div', { style: { marginTop: 10 } },
+              h('div', { role: 'group', 'aria-label': 'Coaching move category', style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 } },
+                cats.map(function(c) {
+                  var on = cat === c;
+                  return h('button', { type: 'button', key: c, onClick: function() { setHowl({ coachCategory: c }); }, 'aria-pressed': on ? 'true' : 'false',
+                    style: { minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid ' + (on ? '#5eead4' : _howBd('#475569')), background: on ? 'rgba(20,184,166,0.18)' : _howBg('#1e293b'), color: on ? _howFg('#5eead4') : _howFg('#cbd5e1'), cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, c);
+                })
+              ),
+              moves.length ? moves.slice(0, 24).map(function(m) {
+                return _howDetails(m.move + (m.context ? ' · ' + m.context : ''), h('div', null,
+                  h('p', { style: { margin: '0 0 6px', fontStyle: 'italic', color: _howFg('#f1f5f9') } }, '"' + m.exactScript + '"'),
+                  _howKV('Why it works', m.whyItWorks), _howKV('When to use', m.whenToUse), _howKV('What to avoid', m.whatToAvoid), _howKV('Research', m.research)
+                ), m.id);
+              }) : h('p', { style: { fontSize: 12, color: _howFg('#94a3b8') } }, 'No moves in this category for ' + focusHowl.name + ' yet.')
+            )
           ), '#14b8a6');
       }
 

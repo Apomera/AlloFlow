@@ -963,4 +963,128 @@ describe('STEM UI progressive disclosure simplifications (Wave, Life Skills, Opt
     expect(src).toContain('diss-quick-bench');
     expect(src).toContain('diss-quick-chip');
   });
+
+  it('Water Cycle folds offline hydrology coach into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_watercycle.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-wc-offline-coach-details':\s*'true'/);
+    expect(src).toContain('data-wc-offline-coach');
+    expect(src).toContain('wc-w45-coach-heading-');
+  });
+
+  it('Beehive Lab folds field guide search chips and brood chart legend into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_beehive.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-beehive-guide-quick-chips-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-bee-brood-legend-details':\s*'true'/);
+    expect(src).toContain('data-guide-quick-chips');
+    expect(src).toContain('bee-brood-legend');
+  });
+
+  it('Semiconductor Lab folds photonic lab, CMOS power lab, and offline coach into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_semiconductor.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-semi-photonic-lab-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-semi-cmos-lab-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-semi-offline-coach-details':\s*'true'/);
+    expect(src).toContain('data-learn-offline-coach');
+  });
+
+  it('Machine Lab folds offline mechanics coach into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_machinelab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*key:\s*'coach-det',\s*'data-ml-offline-coach-details':\s*'true'/);
+    expect(src).toContain('w45-coach-');
+  });
+
+  it('Moon Mission folds pre-launch flight profile presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_moonmission.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-mm-quick-profiles':\s*'true'/);
+    expect(src).toContain('mm-starter-bar');
+    expect(src).toContain('mm-starter-chip');
+  });
+
+  it('Renewables Lab folds microgrid starter system presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_renewables.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-rn-mg-presets-details':\s*'true'/);
+    expect(src).toContain('rn-mg-presets');
+  });
+
+  it('Aquaculture Lab folds quick launch workflow starters into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_aquaculture.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-aqc-quick-launch':\s*'true'/);
+    expect(src).toContain('aqc-starter-bar');
+    expect(src).toContain('aqc-starter-chip');
+  });
+
+  it('Trajectory Computing folds comparison chart legend into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_trajectorycomputing.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-tc-chart-legend-details':\s*'true'/);
+    expect(src).toContain('tc-chart-legend');
+  });
+
+  it('Tree Lab folds spread map and compare chart legends into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_treelab.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*key:\s*'leg',\s*'data-tree-spread-legend-details':\s*'true'/);
+    expect(src).toMatch(/h\('details',\s*\{\s*key:\s*'legend',\s*'data-tree-compare-legend-details':\s*'true'/);
+    expect(src).toContain('allo-tree-spread-map-legend');
+    expect(src).toContain('allo-tree-compare-legend');
+  });
+
+  it('Perception Lab folds quick setup preset chips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_perception.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-perception-quick-presets':\s*'true'/);
+    expect(src).toContain('perception-preset-bar');
+  });
+
+  it('Butterfly Lab folds quick station jump chips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_butterfly.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-bf-quick-stations':\s*'true'/);
+    expect(src).toContain('bf-quick-nav');
+    expect(src).toContain('bf-quick-chip');
+  });
+
+  it('Area & Perimeter folds starter rectangle presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_areaperimeter.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*key:\s*'det',\s*'data-ap-starter-presets-details':\s*'true'/);
+    expect(src).toContain('starter-presets');
+  });
+
+  it('Organism ID folds hazard tier legend into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_organismid.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-oid-legend-details':\s*'true'/);
+    expect(src).toContain('oid-legend');
+  });
+
+  it('Sim Shelf folds quick-launch starter simulations into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_simshelf.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-simshelf-quick-starters':\s*'true'/);
+    expect(src).toContain('stem.simShelf.starters_label');
+  });
+
+  it('Access Lens folds quick-pick language chips into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_accesslens.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-accesslens-quick-langs':\s*'true'/);
+    expect(src).toContain('accesslens-chip');
+  });
+
+  it('OpenBIM folds quick floor study presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_openbim.js'), 'utf8');
+    expect(src).toMatch(/el\('details',\s*\{\s*'data-openbim-study-presets-details':\s*'true'/);
+    expect(src).toContain('stem.openbim.floor_study_presets');
+  });
+
+  it('Molecule Shelf folds quick-launch PDB specimen presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_moleculeshelf.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-moleculeshelf-quick-starters':\s*'true'/);
+    expect(src).toContain('stem.moleculeShelf.starters_label');
+  });
+
+  it('Circuit Shelf folds starter build challenge presets into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_circuitshelf.js'), 'utf8');
+    expect(src).toMatch(/h\('details',\s*\{\s*'data-circuitshelf-quick-starters':\s*'true'/);
+    expect(src).toContain('stem.circuitShelf.starters_label');
+  });
+
+  it('Field Journeys folds world seed options and empty saved journeys into <details>', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_fieldjourneys.js'), 'utf8');
+    expect(src).toContain('data-fj-world-seed-details');
+    expect(src).toContain('data-fj-saved-journeys-details');
+  });
 });

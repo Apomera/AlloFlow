@@ -24673,22 +24673,24 @@ if (activeTab === 'soundbath') {
       }, sbPlaying ? '⏸  Stop soundbath' : '▶  Play soundbath')
     ),
     h('div', { style: { marginTop: 12, padding: 12, borderRadius: 10, background: _minBg('#1e293b'), border: '1px solid #334155' } },
-      h('div', { style: { color: _minFg('#fbbf24'), fontSize: 11, fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 } }, 'Preset recipes'),
-      h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
-        [
-          { name: 'Forest rain',     mix: { bowl: 0,   drone: 0.2, rain: 0.6, ocean: 0,   wind: 0.3, bell: 0 } },
-          { name: 'Mountain morning',mix: { bowl: 0.3, drone: 0,   rain: 0,   ocean: 0,   wind: 0.4, bell: 0.2 } },
-          { name: 'Ocean cliff',     mix: { bowl: 0,   drone: 0.1, rain: 0,   ocean: 0.6, wind: 0.4, bell: 0 } },
-          { name: 'Tibetan temple',  mix: { bowl: 0.5, drone: 0.4, rain: 0,   ocean: 0,   wind: 0,   bell: 0.3 } },
-          { name: 'Sleep cocoon',    mix: { bowl: 0,   drone: 0.4, rain: 0.4, ocean: 0,   wind: 0,   bell: 0 } },
-          { name: 'Crisis grounding',mix: { bowl: 0,   drone: 0.5, rain: 0,   ocean: 0,   wind: 0,   bell: 0 } },
-          { name: 'Focus / study',   mix: { bowl: 0,   drone: 0,   rain: 0.5, ocean: 0,   wind: 0,   bell: 0.2 } },
-          { name: 'Silence',         mix: { bowl: 0,   drone: 0,   rain: 0,   ocean: 0,   wind: 0,   bell: 0 } }
-        ].map(function(preset) {
-          return h('button', { type: 'button', key: preset.name, onClick: function() { upd({ sbLayers: preset.mix }); if (soundEnabled) sfxClick(); },
-            style: { padding: '6px 12px', borderRadius: 16, border: '1px solid #475569', background: _minBg('#0f172a'), color: _minFg('#cbd5e1'), fontSize: 11, cursor: 'pointer' }
-          }, preset.name);
-        })
+      h('details', { 'data-mind-soundbath-presets-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: _minFg('#fbbf24'), fontSize: 11, fontWeight: 700, textTransform: 'uppercase' } }, 'Preset recipes'),
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
+          [
+            { name: 'Forest rain',     mix: { bowl: 0,   drone: 0.2, rain: 0.6, ocean: 0,   wind: 0.3, bell: 0 } },
+            { name: 'Mountain morning',mix: { bowl: 0.3, drone: 0,   rain: 0,   ocean: 0,   wind: 0.4, bell: 0.2 } },
+            { name: 'Ocean cliff',     mix: { bowl: 0,   drone: 0.1, rain: 0,   ocean: 0.6, wind: 0.4, bell: 0 } },
+            { name: 'Tibetan temple',  mix: { bowl: 0.5, drone: 0.4, rain: 0,   ocean: 0,   wind: 0,   bell: 0.3 } },
+            { name: 'Sleep cocoon',    mix: { bowl: 0,   drone: 0.4, rain: 0.4, ocean: 0,   wind: 0,   bell: 0 } },
+            { name: 'Crisis grounding',mix: { bowl: 0,   drone: 0.5, rain: 0,   ocean: 0,   wind: 0,   bell: 0 } },
+            { name: 'Focus / study',   mix: { bowl: 0,   drone: 0,   rain: 0.5, ocean: 0,   wind: 0,   bell: 0.2 } },
+            { name: 'Silence',         mix: { bowl: 0,   drone: 0,   rain: 0,   ocean: 0,   wind: 0,   bell: 0 } }
+          ].map(function(preset) {
+            return h('button', { type: 'button', key: preset.name, onClick: function() { upd({ sbLayers: preset.mix }); if (soundEnabled) sfxClick(); },
+              style: { padding: '6px 12px', borderRadius: 16, border: '1px solid #475569', background: _minBg('#0f172a'), color: _minFg('#cbd5e1'), fontSize: 11, cursor: 'pointer' }
+            }, preset.name);
+          })
+        )
       )
     )
   );

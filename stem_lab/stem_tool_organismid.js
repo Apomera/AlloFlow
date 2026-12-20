@@ -1198,11 +1198,14 @@
     }
 
     function renderLegend() {
-      return h('ul', { className: 'oid-legend', 'aria-label': __alloT('stem.organismid.aria_legend', 'Hazard tier legend') }, TIER_ORDER.map(function (tier) {
-        return h('li', { key: tier },
-          h('span', { className: 'oid-swatch', style: { background: tierColor(tier) }, 'aria-hidden': 'true' }),
-          h('span', { style: { color: C.muted } }, tier + ' · ' + TIER_LABEL[tier]));
-      }));
+      return h('details', { 'data-oid-legend-details': 'true', style: { margin: '0 0 14px' } },
+        h('summary', { style: { cursor: 'pointer', fontSize: 11, fontWeight: 700, color: C.muted, listStylePosition: 'outside' } },
+          __alloT('stem.organismid.aria_legend', 'Hazard tier legend')),
+        h('ul', { className: 'oid-legend', style: { margin: '6px 0 0' }, 'aria-label': __alloT('stem.organismid.aria_legend', 'Hazard tier legend') }, TIER_ORDER.map(function (tier) {
+          return h('li', { key: tier },
+            h('span', { className: 'oid-swatch', style: { background: tierColor(tier) }, 'aria-hidden': 'true' }),
+            h('span', { style: { color: C.muted } }, tier + ' · ' + TIER_LABEL[tier]));
+        })));
     }
 
     // ── Hazard tiers view ───────────────────────────────────────────────────

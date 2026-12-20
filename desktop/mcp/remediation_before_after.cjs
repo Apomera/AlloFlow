@@ -20,11 +20,11 @@ function decodeBasicEntities(s) {
     .replace(/&nbsp;/gi, ' ')
     .replace(/&mdash;/gi, '—')
     .replace(/&ndash;/gi, '–')
-    .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'");
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&amp;/gi, '&');
 }
 
 function stripTags(s) {
@@ -63,32 +63,95 @@ function extractInlineAnnouncements(innerHtml, lines, maxLines) {
   }
 }
 
+function stripAriaHiddenElements(html) {
+  let out = String(html || '');
+  const openRe = /<([a-z][a-z0-9-]*)\b[^>]*\baria-hidden\s*=\s*(?:"true"|'true'|true)(?=[\s/>])[^>]*>/i;
+  let guard = 0;
+  while (guard++ < 5000) {
+    const m = openRe.exec(out);
+    if (!m) break;
+    const tag = m[1].toLowerCase();
+    const start = m.index;
+    const openEnd = start + m[0].length;
+    // Self-closing tag or void HTML element
+    if (/\/\s*>$/.test(m[0]) || /^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(tag)) {
+      out = out.slice(0, start) + out.slice(openEnd);
+      continue;
+    }
+    const tagRe = new RegExp(`<(\\/?)${tag}\\b([^>]*)>`, 'gi');
+    tagRe.lastIndex = openEnd;
+    let depth = 1;
+    let end = out.length;
+    let tm;
+    while ((tm = tagRe.exec(out)) !== null) {
+      if (tm[1] === '/') {
+        depth -= 1;
+        if (depth === 0) {
+          end = tm.index + tm[0].length;
+          break;
+        }
+      } else if (!/\/\s*>$/.test(tm[0])) {
+        depth += 1;
+      }
+    }
+    out = out.slice(0, start) + ' ' + out.slice(end);
+  }
+  return out;
+}
+
 function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000) {
-  const html = String(remediatedHtml || '')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
-    .replace(/<([a-z0-9]+)\b[^>]*\baria-hidden\s*=\s*(?:"true"|'true'|true)[^>]*>[\s\S]*?<\/\1>/gi, '');
+  const html = stripAriaHiddenElements(
+    String(remediatedHtml || '')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+  );
 
   const lines = [];
-  const tokenRe = /<(h[1-6]|p|li|table|math|label|nav|main|footer|header|aside|figure|figcaption|blockquote)\b([^>]*)>([\s\S]*?)<\/\1>|<(img|input|textarea|select)\b([^>]*?)\/?>/gi;
+  const tokenRe = /<(h[1-6]|p|li|dt|dd|dl|button|details|summary|table|math|label|nav|main|footer|header|aside|figure|figcaption|blockquote|div|span)\b([^>]*)>([\s\S]*?)<\/\1>|<(img|input|textarea|select)\b([^>]*?)\/?>/gi;
   let m;
   while ((m = tokenRe.exec(html)) !== null && lines.length < maxLines) {
     const tag = (m[1] || m[4] || '').toLowerCase();
     const attrs = m[2] || m[5] || '';
     const inner = m[3] || '';
-    if (tag === 'nav' || tag === 'main' || tag === 'footer' || tag === 'header' || tag === 'aside' || tag === 'figure' || tag === 'blockquote') {
+    const roleAttr = getAttr(attrs, 'role').toLowerCase();
+    if (roleAttr === 'heading') {
+      const level = getAttr(attrs, 'aria-level') || '2';
+      const txt = stripTags(inner);
+      if (txt) lines.push(`[Heading Level ${level}] ${txt.slice(0, 140)}`);
+    } else if (tag === 'div' || tag === 'span') {
+      // Only descend into generic containers when they aren't role="heading".
+      const nested = buildAfterScreenReaderLines(inner, Math.max(0, maxLines - lines.length));
+      for (const nLine of nested) {
+        if (lines.length >= maxLines) break;
+        lines.push(nLine);
+      }
+    } else if (tag === 'dl' || tag === 'details' || tag === 'nav' || tag === 'main' || tag === 'footer' || tag === 'header' || tag === 'aside' || tag === 'figure' || tag === 'blockquote') {
       if (tag === 'nav' || tag === 'main' || tag === 'footer' || tag === 'header' || tag === 'aside') {
         const label = getAttr(attrs, 'aria-label');
         const roleNames = { nav: 'Navigation', main: 'Main Content', footer: 'Footer', header: 'Banner', aside: 'Complementary' };
         lines.push(`[Landmark: ${roleNames[tag]}${label ? ` — ${label.slice(0, 80)}` : ''}]`);
       } else if (tag === 'blockquote') {
         lines.push('[Blockquote]');
+      } else if (tag === 'dl') {
+        lines.push('[Definition list]');
       }
       const nested = buildAfterScreenReaderLines(inner, Math.max(0, maxLines - lines.length));
       for (const nLine of nested) {
         if (lines.length >= maxLines) break;
         lines.push(nLine);
       }
+    } else if (tag === 'dt') {
+      const txt = stripTags(inner);
+      if (txt) lines.push(`[Term] ${txt.slice(0, 120)}`);
+    } else if (tag === 'dd') {
+      const txt = stripTags(inner);
+      if (txt) lines.push(`[Definition] ${txt.slice(0, 140)}`);
+    } else if (tag === 'summary') {
+      const txt = stripTags(inner);
+      if (txt) lines.push(`[Disclosure summary] ${txt.slice(0, 140)}`);
+    } else if (tag === 'button') {
+      const label = getAttr(attrs, 'aria-label') || stripTags(inner);
+      if (label) lines.push(`[Button] ${label.slice(0, 100)}`);
     } else if (tag === 'figcaption') {
       const txt = stripTags(inner);
       if (txt) lines.push(`[Figure Caption] ${txt.slice(0, 150)}`);
@@ -149,8 +212,12 @@ function buildBeforeScreenReaderLines(originalText, findings = [], maxLines = 12
     return lines;
   }
   const chunks = raw.split(/\n+/).map((s) => s.trim()).filter(Boolean);
-  for (const ch of chunks.slice(0, maxLines - 1)) {
+  const shownCount = Math.max(0, maxLines - 1);
+  for (const ch of chunks.slice(0, shownCount)) {
     lines.push(`[Unstructured text] ${ch.slice(0, 140)}`);
+  }
+  if (chunks.length > shownCount) {
+    lines.push(`[Preview truncated] ${chunks.length - shownCount} additional unstructured line(s) omitted (showing first ${shownCount} of ${chunks.length}).`);
   }
   return lines;
 }
@@ -177,7 +244,7 @@ function generateBeforeAfterHtml(opts = {}) {
   const stats = summarizeAfterLines(afterLines);
   const ua2Badge = opts.ua2Summary
     ? `PDF/UA-2: ${escHtml(opts.ua2Summary)}`
-    : 'PDF/UA-2 & WCAG 2.1 AA Verified';
+    : 'Accessible Semantic HTML (Unverified — Human Review Required)';
 
   const statPills = [
     `${stats.headings} Headings`,
@@ -196,13 +263,18 @@ function generateBeforeAfterHtml(opts = {}) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Before &amp; After Screen-Reader Comparison — ${escHtml(title)}</title>
 <style>
-  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a}
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
   *{box-sizing:border-box}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
   .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
-  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid #f59e0b}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,ul.transcript li{border:1px solid CanvasText}a:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-link{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
   header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
   main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
   .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}

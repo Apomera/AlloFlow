@@ -10029,7 +10029,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       '.aqc-starter-chip:hover:not(:disabled) { background: rgba(45,212,191,0.26); border-color: #99f6e4; color: #ffffff; }',
       '.theme-contrast [data-stem-tool-shell="aquacultureLab"] .aqc-hero-deck { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
       '.theme-contrast [data-stem-tool-shell="aquacultureLab"] .aqc-emblem-box, .theme-contrast [data-stem-tool-shell="aquacultureLab"] .aqc-subject-badge, .theme-contrast [data-stem-tool-shell="aquacultureLab"] .aqc-telemetry-pill, .theme-contrast [data-stem-tool-shell="aquacultureLab"] .aqc-cycle-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="aquacultureLab"] .aqc-starter-label { color: #ffff00 !important; }',
+      '.theme-contrast [data-stem-tool-shell="aquacultureLab"] .aqc-starter-label, .theme-contrast [data-stem-tool-shell="aquacultureLab"] .aqc-starter-bar summary { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="aquacultureLab"] .aqc-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }'
     ].join('\n');
     document.head.appendChild(st);
@@ -12408,20 +12408,26 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           ),
           // One-click Aquaculture Workflow Starters (44px touch targets, hidden under lock)
           !(ctx && (ctx.teacherLock || ctx.lockMode || ctx.locked)) && h('div', { className: 'aqc-starter-bar', role: 'group', 'aria-label': __alloT('stem.aquaculture.a11y_quick_starters', 'Quick aquaculture lab starters') },
-            h('span', { className: 'aqc-starter-label' }, __alloT('stem.aquaculture.quick_launch', 'Quick launch:')),
-            [
-              { id: 'sim', icon: '⛵', label: __alloT('stem.aquaculture.starter_sim', '3D Farm Sim') },
-              { id: 'ecosystem', icon: '🌿', label: __alloT('stem.aquaculture.starter_ecosystem', 'Ecosystem Builder') },
-              { id: 'chart', icon: '🗺️', label: __alloT('stem.aquaculture.starter_chart', 'River Chart') },
-              { id: 'musseldeep', icon: '🦪', label: __alloT('stem.aquaculture.starter_mussel', 'Mussel Health') },
-              { id: 'species', icon: '🧬', label: __alloT('stem.aquaculture.starter_species', 'Crop Biology') },
-              { id: 'lease', icon: '📋', label: __alloT('stem.aquaculture.starter_lease', 'Lease & Permits') }
-            ].map(function(st) {
-              return h('button', {
-                key: 'aqc-st-' + st.id, type: 'button', className: 'aqc-starter-chip',
-                onClick: function() { navigateToTopic(st.id, st.label); }
-              }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
-            })
+            h('details', { 'data-aqc-quick-launch': 'true', style: { width: '100%' } },
+              h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: '#99f6e4' } },
+                h('span', { className: 'aqc-starter-label' }, __alloT('stem.aquaculture.quick_launch', 'Quick launch:'))
+              ),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8 } },
+                [
+                  { id: 'sim', icon: '⛵', label: __alloT('stem.aquaculture.starter_sim', '3D Farm Sim') },
+                  { id: 'ecosystem', icon: '🌿', label: __alloT('stem.aquaculture.starter_ecosystem', 'Ecosystem Builder') },
+                  { id: 'chart', icon: '🗺️', label: __alloT('stem.aquaculture.starter_chart', 'River Chart') },
+                  { id: 'musseldeep', icon: '🦪', label: __alloT('stem.aquaculture.starter_mussel', 'Mussel Health') },
+                  { id: 'species', icon: '🧬', label: __alloT('stem.aquaculture.starter_species', 'Crop Biology') },
+                  { id: 'lease', icon: '📋', label: __alloT('stem.aquaculture.starter_lease', 'Lease & Permits') }
+                ].map(function(st) {
+                  return h('button', {
+                    key: 'aqc-st-' + st.id, type: 'button', className: 'aqc-starter-chip',
+                    onClick: function() { navigateToTopic(st.id, st.label); }
+                  }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, st.label));
+                })
+              )
+            )
           )
         ),
         lastContentLocation && h('section', { className: 'aq-resume-card', role: 'status', 'aria-label': __alloT('stem.aquaculture.a11y_resume_aquaculture_learning', 'Resume aquaculture learning'),

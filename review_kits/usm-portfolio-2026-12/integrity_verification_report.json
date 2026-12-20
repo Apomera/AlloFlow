@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-19T17:14:41.567Z",
+  "documents": 358,
+  "docx": {
+    "checked": 118,
+    "valid": 118,
+    "failed": 0,
+    "issues": []
+  },
+  "epub": {
+    "checked": 118,
+    "valid": 118,
+    "failed": 0,
+    "issues": []
+  },
+  "mp3": {
+    "checked": 119,
+    "valid": 119,
+    "failed": 0,
+    "breakdown": {
+      "fullDocumentAudio": 111,
+      "summaryExcerpts": 4,
+      "showcaseBriefs": 3,
+      "executiveBrief": 1
+    },
+    "totalDurationSec": 103566.7,
+    "totalDurationHuman": "28h 46m",
+    "totalMiB": 578.4,
+    "maxFileMiB": 20.23,
+    "maxFile": "usm-cutler-2026-12/remediated_documents/cutler_web_01/10_FULL_AUDIO_PIPER_TTS.mp3",
+    "issues": []
+  },
+  "primaryHtmlAudit": {
+    "checked": 358,
+    "clean": 358,
+    "issues": []
+  },
+  "sha256sums": {
+    "checked": 716,
+    "matched": 716,
+    "failed": 0
+  }
+}

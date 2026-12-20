@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; object-src 'none';">
 <title>AlloFlow 11-Document Accessibility Showcase — Prepared for Kyle Paciello, ADS (Deque)</title>
 <style>
@@ -108,6 +109,8 @@
     .category-section { break-inside: auto; }
     .cat-header { break-after: avoid; }
   }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible { outline: 3px solid Highlight; } }
 </style>
 </head>
 <body>

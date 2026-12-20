@@ -258,7 +258,9 @@ function createCompletedJob(blueprintId) {
   return report.value;
 }
 function storeJob(record) { JOBS.prepare(record)(); }
-function copyValue(value) { return JSON.parse(JSON.stringify(value)); }
+function copyValue(value) {
+  return JSON.parse(JSON.stringify(value), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+}
 function pendingWrite(payload, audit, commit, auditOutcome) { return { __pendingWrite: true, payload, audit, commit, auditOutcome: auditOutcome || 'succeeded' }; }
 function notFound(jobId) { return { ok: false, errors: [{ code: 'job-not-found', path: 'jobId', message: 'No job exists for the supplied jobId.' }], jobId }; }
 

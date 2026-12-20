@@ -532,7 +532,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     mount.querySelector('[data-st-udl="readAloud"]').click();
     expect(mount.querySelector('[data-st-udl="readAloud"]').getAttribute('aria-pressed')).toBe('true');
     expect(played).toContain(mockCues.fb_keep_going);
-    const clueBtn = mount.querySelector('[data-st-read-clue="1"]');
+    const clueBtn = mount.querySelector('[data-st-read-clue="1"], [data-st-blend-seq="1"]');
     expect(clueBtn).toBeTruthy();
     clueBtn.click();
     expect(played.length).toBeGreaterThanOrEqual(2);
@@ -1498,5 +1498,1050 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(autoRun.scenes[1].bins.map((b) => b.id)).toEqual(['v-proc', 'v-thing']);
     expect(autoRun.scenes[0].trials[0].vocabDef.length).toBeGreaterThan(15);
     expect(autoRun.scenes[2].trials[0].masked).toContain('___');
+  });
+
+  it('M26: adds 30 Gemini vocab definition/example clips, interactive room companion, interlude scene preview, and reactive pop animations', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const audioRe = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm)(?:;[a-z0-9.=+-]+)?;base64,[A-Za-z0-9+/=]+$/i;
+    expect(Object.keys(kokoroBank.vocabDefs || {})).toHaveLength(15);
+    expect(Object.keys(kokoroBank.vocabExamples || {})).toHaveLength(15);
+    Object.values(kokoroBank.vocabDefs).forEach((u) => expect(u).toMatch(audioRe));
+    Object.values(kokoroBank.vocabExamples).forEach((u) => expect(u).toMatch(audioRe));
+
+    const dom = new JSDOM('<!doctype html><html><body><div id="m26a"></div><div id="m26b"></div></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    const played = [];
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = () => {};
+      this.play = () => { played.push(src); return Promise.resolve(); };
+    };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Clicking interactive companion inside Cottage SVG triggers quip
+    const hostA = window.document.getElementById('m26a');
+    const ctrlA = api.mountStoryTrail(hostA, {
+      initialConfig: { subject: 'vocab', stop1: 'train', stop2: 'garden', words: 'adapt, shelter, observe, evidence', seed: 'm26-acad' }
+    });
+    const roomComp = hostA.querySelector('[data-st-room-companion]');
+    expect(roomComp).toBeTruthy();
+    expect(roomComp.getAttribute('role')).toBe('button');
+    roomComp.dispatchEvent(new window.Event('click'));
+    expect(hostA.querySelector('[data-st-companion-quip="1"]')).toBeTruthy();
+
+    // 2. Vocab train stop: Hear meaning plays vocabDefs[word] (never words[word]) with no spoiler Hear word button
+    ctrlA.startTrail();
+    const tr0 = ctrlA.getCurrentRun().scenes[0].trials[0];
+    expect(hostA.querySelector('[data-st-audio="1"]')).toBeNull();
+    const defPreBtn = hostA.querySelector('[data-st-vocab-def="1"]');
+    expect(defPreBtn).toBeTruthy();
+    expect(defPreBtn.textContent).toBe('Hear meaning');
+    defPreBtn.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.vocabDefs[tr0.word]);
+    expect(played[played.length - 1]).not.toBe(kokoroBank.words[tr0.word]);
+
+    // 3. Solving renders reactive pop animation + post-decode Hear meaning & Hear example
+    [...hostA.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr0.target).click();
+    expect(hostA.querySelector('[data-st-scene-pop="1"]')).toBeTruthy();
+    const defSolvedBtn = hostA.querySelector('[data-st-vocab-def="1"]');
+    const exSolvedBtn = hostA.querySelector('[data-st-vocab-ex="1"]');
+    expect(defSolvedBtn).toBeTruthy();
+    expect(exSolvedBtn).toBeTruthy();
+    defSolvedBtn.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.vocabDefs[tr0.word]);
+    exSolvedBtn.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.vocabExamples[tr0.word]);
+
+    // 4. Advance through stop 1 to reach between-stop interlude with scene backdrop preview & visitor SVG
+    let guard = 0;
+    while (guard < 20 && !hostA.querySelector('[data-st-interlude="1"]')) {
+      guard += 1;
+      const nextBtn = hostA.querySelector('[data-st-action="next-trial"]');
+      if (nextBtn) { nextBtn.click(); continue; }
+      const choices = [...hostA.querySelectorAll('[data-st-choice]')];
+      const promptTxt = hostA.querySelector('.st-prompt').textContent;
+      const maskedEl = hostA.querySelector('.st-masked-word');
+      const tr = ctrlA.getCurrentRun().scenes[0].trials.find((t) => (maskedEl ? t.masked === maskedEl.textContent : promptTxt.includes(t.prompt)));
+      choices.find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+    }
+    const interlude = hostA.querySelector('[data-st-interlude="1"]');
+    expect(interlude).toBeTruthy();
+    expect(hostA.querySelector('[data-st-scene-bg="garden"]')).toBeTruthy();
+    expect(interlude.querySelector('[data-st-visitor-svg]')).toBeTruthy();
+
+    // 5. Words without recorded def/ex clips (e.g. predator) do NOT show Hear meaning / Hear example
+    const noAudioEntries = api.DEFAULT_VOCAB_ENTRIES.filter((e) => e.word !== 'habitat');
+    const hostB = window.document.getElementById('m26b');
+    const ctrlB = api.mountStoryTrail(hostB, {
+      initialConfig: { subject: 'vocab', stop1: 'train', stop2: 'garden', words: noAudioEntries, seed: 'm26-noclip' }
+    });
+    ctrlB.startTrail();
+    const trB = ctrlB.getCurrentRun().scenes[0].trials[0];
+    expect(hostB.querySelector('[data-st-vocab-def="1"]')).toBeNull();
+    [...hostB.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === trB.target).click();
+    expect(hostB.querySelector('[data-st-vocab-def="1"]')).toBeNull();
+    expect(hostB.querySelector('[data-st-vocab-ex="1"]')).toBeNull();
+
+    // 6. Standalone HTML embeds vocabDefs & vocabExamples for the run's words only
+    const standalone = api.buildStandaloneStoryTrailHtml({ subject: 'vocab', words: 'adapt, shelter', seed: 'm26-exp' });
+    const m = standalone.match(/window\.AlloPacketStoryTrailVoices=(\{.*?\});/);
+    expect(m).toBeTruthy();
+    const embedded = JSON.parse(m[1]);
+    expect(Object.keys(embedded.vocabDefs).sort()).toEqual(['adapt', 'shelter']);
+    expect(Object.keys(embedded.vocabExamples).sort()).toEqual(['adapt', 'shelter']);
+  });
+
+  it('M27: adds 24 Gemini phonics sentence clips, smart non-giveaway retry coaching, room unlock celebration, and placed-item pop', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const audioRe = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm)(?:;[a-z0-9.=+-]+)?;base64,[A-Za-z0-9+/=]+$/i;
+    expect(Object.keys(kokoroBank.wordSentences || {})).toHaveLength(24);
+    Object.values(kokoroBank.wordSentences).forEach((u) => expect(u).toMatch(audioRe));
+
+    const dom = new JSDOM('<!doctype html><html><body><div id="m27a"></div><div id="m27b"></div><div id="m27c"></div></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    const played = [];
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = () => {};
+      this.play = () => { played.push(src); return Promise.resolve(); };
+    };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Canonical lookup & aliases
+    expect(api.lookupWordSentence(window, 'ship')).toBe(kokoroBank.wordSentences.ship);
+    expect(api.lookupWordSentence(window, 'log')).toBe(kokoroBank.wordSentences.frog);
+    expect(api.lookupWordSentence(window, 'star')).toBe(kokoroBank.wordSentences.shine);
+
+    // 2. Phonics sentence button on solved card (ship/chat/shop yes, chin no) + crates wrong-bin retry coaching
+    const hostA = window.document.getElementById('m27a');
+    const ctrlA = api.mountStoryTrail(hostA, {
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chat', 'shop', 'chin'], seed: 'm27-ph' }
+    });
+    ctrlA.startTrail();
+    let seenWithSent = 0;
+    let seenWithoutSent = 0;
+    let guard = 0;
+    while (guard < 40 && !hostA.querySelector('[data-st-interlude="1"]')) {
+      guard += 1;
+      const nextBtn = hostA.querySelector('[data-st-action="next-trial"]');
+      if (nextBtn) { nextBtn.click(); continue; }
+      const promptTxt = hostA.querySelector('.st-prompt').textContent;
+      const tr = ctrlA.getCurrentRun().scenes[0].trials.find((t) => promptTxt.includes(t.prompt));
+      [...hostA.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+      const sBtn = hostA.querySelector('[data-st-post-decode="1"] [data-st-word-sent="1"]');
+      if (['ship', 'chat', 'shop'].includes(tr.word)) {
+        expect(sBtn, 'missing sentence btn for ' + tr.word).toBeTruthy();
+        sBtn.click();
+        expect(played[played.length - 1]).toBe(kokoroBank.wordSentences[tr.word]);
+        seenWithSent += 1;
+      } else if (tr.word === 'chin') {
+        expect(sBtn).toBeNull();
+        seenWithoutSent += 1;
+      }
+    }
+    expect(seenWithSent).toBe(3);
+    expect(seenWithoutSent).toBe(1);
+
+    // Enter crates (stop 2) and click a wrong bin
+    hostA.querySelector('[data-st-action="enter-stop"]').click();
+    const cratesScene = ctrlA.getCurrentRun().scenes[1];
+    const crateWord = hostA.querySelector('.st-crate-card').textContent;
+    const cTrial = cratesScene.trials.find((t) => t.word === crateWord);
+    const winBin = cratesScene.bins.find((b) => b.id === cTrial.target);
+    const badBin = cratesScene.bins.find((b) => b.id !== cTrial.target);
+    [...hostA.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === badBin.id).click();
+    const crateFb = hostA.querySelector('.st-feedback').textContent;
+    expect(crateFb).toContain(badBin.label);
+    expect(crateFb).not.toContain(winBin.label);
+
+    // 3. Phonics lantern dictation: Hear sentence pre-solve + non-giveaway missing-letter preview on wrong choice
+    const hostB = window.document.getElementById('m27b');
+    const ctrlB = api.mountStoryTrail(hostB, {
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chat'], seed: 'm27-lan' }
+    });
+    ctrlB.startTrail();
+    guard = 0;
+    while (guard < 40 && !(hostB.querySelector('.st-scene-head h2') && hostB.querySelector('.st-scene-head h2').textContent.includes('Lantern Signpost'))) {
+      guard += 1;
+      const enterStop = hostB.querySelector('[data-st-action="enter-stop"]');
+      if (enterStop) { enterStop.click(); continue; }
+      const nextBtn = hostB.querySelector('[data-st-action="next-trial"]');
+      if (nextBtn) { nextBtn.click(); continue; }
+      const h2 = hostB.querySelector('.st-scene-head h2').textContent;
+      const sIdx = h2.includes('Brook') ? 0 : 1;
+      const crEl = hostB.querySelector('.st-crate-card');
+      const pTxt = hostB.querySelector('.st-prompt').textContent;
+      const tr = ctrlB.getCurrentRun().scenes[sIdx].trials.find((t) => (crEl ? t.word === crEl.textContent : pTxt.includes(t.prompt)));
+      [...hostB.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+    }
+    const lMasked = hostB.querySelector('.st-masked-word').textContent;
+    const lTrial = ctrlB.getCurrentRun().scenes[2].trials.find((t) => t.masked === lMasked);
+    const lSentBtn = hostB.querySelector('[data-st-word-sent="1"]');
+    expect(lSentBtn).toBeTruthy();
+    lSentBtn.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.wordSentences[lTrial.word]);
+    const wrongG = lTrial.choices.find((c) => c !== lTrial.target);
+    [...hostB.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === wrongG).click();
+    const lFb = hostB.querySelector('.st-feedback').textContent;
+    expect(lFb).toContain('Putting "' + wrongG + '" makes "' + lTrial.masked.replace('___', wrongG) + '"');
+    expect(lFb).not.toContain('"' + lTrial.target + '"');
+
+    // 4. Smart non-giveaway math retry coaching (+, -, *, /, train)
+    const addHigh = api.buildMathRetryCoach({ word: '9 + 3', scene: 'brook', hint: 'h' }, '14');
+    const addLow = api.buildMathRetryCoach({ word: '9 + 3', scene: 'brook', hint: 'h' }, '11');
+    expect(addHigh).toContain('a bit high');
+    expect(addHigh).toContain('ten-frame');
+    expect(addHigh).not.toMatch(/\b12\b/);
+    expect(addLow).toContain('a bit low');
+    expect(addLow).not.toMatch(/\b12\b/);
+
+    const subCoach = api.buildMathRetryCoach({ word: '14 - 6', scene: 'garden', hint: 'h' }, '9');
+    expect(subCoach).toContain('a bit high');
+    expect(subCoach).toContain('taking away 6');
+    expect(subCoach).not.toMatch(/\b8\b/);
+
+    const mulCoach = api.buildMathRetryCoach({ word: '4 × 6', scene: 'brook', hint: 'h' }, '20');
+    expect(mulCoach).toContain('a bit low');
+    expect(mulCoach).toContain('4 rows of 6');
+    expect(mulCoach).not.toMatch(/\b24\b/);
+
+    const divCoach = api.buildMathRetryCoach({ word: '18 ÷ 3', scene: 'lantern', hint: 'h' }, '7');
+    expect(divCoach).toContain('a bit high');
+    expect(divCoach).toContain('3 times what number makes 18');
+    expect(divCoach).not.toMatch(/\b6\b/);
+
+    const trainCoach = api.buildMathRetryCoach({ word: '9 + 3', scene: 'train', hint: 'h' }, '7 + 4');
+    expect(trainCoach).toContain('7 + 4');
+    expect(trainCoach).toContain('Engine #12');
+    expect(trainCoach).not.toMatch(/\b11\b/);
+
+    // 5. Room unlock celebration banner + newly placed item pop
+    api.saveCottageState(window, {
+      day: 3,
+      unlockedIds: ['brass-lamp', 'story-shelf'],
+      placed: {
+        workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['ship'], title: 'A', seed: 's1', day: 1 },
+        bookshelf: { itemId: 'story-shelf', zone: 'bookshelf', words: ['chip'], title: 'B', seed: 's2', day: 2 }
+      },
+      companion: 'pip',
+      wallPalette: 'parchment',
+      log: []
+    });
+    const hostC = window.document.getElementById('m27c');
+    const ctrlC = api.mountStoryTrail(hostC, {
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chat'], seed: 'm27-unlock' }
+    });
+    ctrlC.startTrail();
+    playCompleteRun(hostC, ctrlC);
+    hostC.querySelector('[data-st-action="place-pending"]').click();
+    expect(hostC.querySelector('[data-st-placed-pop="1"]')).toBeTruthy();
+    const banner = hostC.querySelector('[data-st-unlock-banner="porch"]');
+    expect(banner).toBeTruthy();
+    expect(banner.textContent).toContain('New Room Unlocked: Front Porch!');
+    banner.querySelector('[data-st-action="visit-unlock"]').click();
+    expect(hostC.querySelector('.st-porch-svg')).toBeTruthy();
+    expect(hostC.querySelector('[data-st-unlock-banner]')).toBeNull();
+
+    // 6. Standalone HTML embeds wordSentences for run words only (including alias resolution log -> frog)
+    const standalone = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: ['ship', 'log'], seed: 'm27-exp' });
+    const match = standalone.match(/window\.AlloPacketStoryTrailVoices=(\{.*?\});/);
+    expect(match).toBeTruthy();
+    const embedded = JSON.parse(match[1]);
+    expect(embedded.wordSentences.ship).toBeTruthy();
+    expect(embedded.wordSentences.frog).toBeTruthy();
+    expect(embedded.wordSentences.cloud).toBeUndefined();
+  });
+
+  it('M28: fixes Make-10 coaching leak, adds Teacher Route Picker, interactive visitor tip, weather clock, and richer furniture art', () => {
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Strict zero-spoiler '+' math coaching for Make-10 facts (6 + 4 = 10)
+    const addCoach = api.buildMathRetryCoach({ word: '6 + 4', scene: 'brook', hint: 'h' }, '13');
+    expect(addCoach).toContain('ten-frame');
+    expect(addCoach).not.toMatch(/\b10\b/);
+
+    // 2. Teacher Route Picker updates preview, privacy-safe station link, and standalone export
+    const routeEl = window.document.getElementById('st-route');
+    expect(routeEl).toBeTruthy();
+    routeEl.value = 'train-garden';
+    routeEl.dispatchEvent(new window.Event('change'));
+    const previewTxt = window.document.getElementById('st-preview-body').textContent;
+    expect(previewTxt).toContain('Stop 1: Meadow Word Express');
+    expect(previewTxt).toContain('Stop 2: Orchard Basket Harvest');
+
+    const copyBtn = window.document.getElementById('st-copy-link');
+    copyBtn.click();
+    const link = copyBtn.getAttribute('data-st-last-link');
+    expect(link).toContain('route=train-garden');
+    expect(link).not.toContain('learner=');
+
+    const standalone = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: ['ship', 'chip'], seed: 'r-1', stop1: 'train', stop2: 'garden' });
+    expect(standalone).toContain('"stop1":"train"');
+    expect(standalone).toContain('"stop2":"garden"');
+
+    // 3. Interactive visitor portrait toggles subject-aware tip on Cottage screen
+    const mount = window.document.getElementById('st-app');
+    const vBtn = mount.querySelector('[data-st-visitor-greet="1"]');
+    expect(vBtn).toBeTruthy();
+    vBtn.click();
+    const vTip = mount.querySelector('[data-st-visitor-tip="1"]');
+    expect(vTip).toBeTruthy();
+    expect(vTip.textContent).toContain("'s tip:");
+    mount.querySelector('[data-st-visitor-greet="1"]').click();
+    expect(mount.querySelector('[data-st-visitor-tip="1"]')).toBeNull();
+
+    // 4. Weather-synced Cottage wall clock shows distinct hand coordinates per mood
+    const doc = window.document;
+    const golden = api.WEATHER_MOODS.find((m) => m.id === 'golden-hour');
+    const misty = api.WEATHER_MOODS.find((m) => m.id === 'misty-morning');
+    const cGold = api.buildCottageSvg(doc, golden, {}, '', {}, 'parchment').querySelector('[data-st-art="wall-clock"]');
+    const cMist = api.buildCottageSvg(doc, misty, {}, '', {}, 'parchment').querySelector('[data-st-art="wall-clock"]');
+    expect(cGold.getAttribute('data-st-clock-mood')).toBe('golden-hour');
+    expect(cMist.getAttribute('data-st-clock-mood')).toBe('misty-morning');
+    expect(cGold.querySelectorAll('line')[0].getAttribute('x2')).not.toBe(cMist.querySelectorAll('line')[0].getAttribute('x2'));
+
+    // 5. Upgraded furniture SVG details across porch, observatory & cottage
+    const porch = api.buildPorchSvg(doc, golden, {
+      'porch-step': { itemId: 'porch-lantern', zone: 'porch-step' },
+      planter: { itemId: 'sunflower-box', zone: 'planter' }
+    }, '', {});
+    expect(porch.querySelector('.st-item-porch-lantern .st-anim-glow')).toBeTruthy();
+    expect(porch.querySelector('.st-item-sunflower-box circle[fill="#5D3E26"]')).toBeTruthy();
+
+    const obs = api.buildObservatorySvg(doc, golden, {
+      telescope: { itemId: 'brass-telescope', zone: 'telescope' },
+      'drafting-table': { itemId: 'drafting-compass', zone: 'drafting-table' }
+    }, '', {}, 'parchment');
+    expect(obs.querySelector('.st-item-brass-telescope .st-anim-twinkle')).toBeTruthy();
+    expect(obs.querySelector('[data-st-item-detail="compass-rose"]')).toBeTruthy();
+  });
+
+  it('M29: adds 8 morphology words + Gemini word-parts clips, prefix sort bins, Express audio dedup, and interactive Cottage clock', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const audioRe = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm)(?:;[a-z0-9.=+-]+)?;base64,[A-Za-z0-9+/=]+$/i;
+    expect(Object.keys(kokoroBank.words).length).toBeGreaterThanOrEqual(367);
+    expect(Object.keys(kokoroBank.morphExplains || {})).toHaveLength(8);
+    ['unhappy', 'careful', 'hopeless', 'preview', 'disagree', 'invisible', 'renewable', 'microscope'].forEach((w) => {
+      expect(kokoroBank.words[w], 'missing Kokoro word for ' + w).toMatch(audioRe);
+      expect(kokoroBank.morphExplains[w], 'missing morphExplain for ' + w).toMatch(audioRe);
+    });
+
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    const played = [];
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = () => {};
+      this.play = () => { played.push(src); return Promise.resolve(); };
+    };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Word Parts preset loads 8/8 Kokoro audio ready
+    window.document.querySelector('[data-st-preset="morphology"]').click();
+    expect(window.document.getElementById('st-words-count').textContent).toContain('Kokoro audio: 8/8 ready');
+
+    // 2. Morphology crate sorting detects prefix vs root/suffix bins
+    const mRun = api.createStoryRun({ subject: 'vocab', route: 'classic', words: api.MORPH_VOCAB_ENTRIES, seed: 'm29-crates' });
+    expect(mRun.scenes[1].bins.map((b) => b.id)).toEqual(['m-pre', 'm-root']);
+
+    // 3. Zero pre-solve morph spoiler; post-decode Word parts tiles + Hear word parts button play morphExplains
+    const mHost = window.document.createElement('div');
+    window.document.body.appendChild(mHost);
+    const mCtrl = api.mountStoryTrail(mHost, {
+      initialConfig: { subject: 'vocab', stop1: 'train', stop2: 'crates', words: api.MORPH_VOCAB_ENTRIES, seed: 'm29-play' }
+    });
+    mCtrl.startTrail();
+    const tr0 = mCtrl.getCurrentRun().scenes[0].trials[0];
+    expect(mHost.querySelector('[data-st-morph-ex="1"]')).toBeNull();
+    [...mHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr0.target).click();
+    expect(mHost.querySelector('[data-st-post-decode="1"] [data-st-morph-parts="1"]')).toBeTruthy();
+    const morphBtn = mHost.querySelector('[data-st-post-decode="1"] [data-st-morph-ex="1"]');
+    expect(morphBtn).toBeTruthy();
+    expect(morphBtn.textContent).toBe('Hear word parts');
+    morphBtn.click();
+    expect(played[played.length - 1]).toBe(kokoroBank.morphExplains[tr0.word]);
+
+    // 4. Standalone HTML embeds morphExplains only for the run's words
+    const standalone = api.buildStandaloneStoryTrailHtml({ subject: 'vocab', words: 'unhappy, careful', seed: 'm29-exp' });
+    const m = standalone.match(/window\.AlloPacketStoryTrailVoices=(\{.*?\});/);
+    expect(m).toBeTruthy();
+    const embedded = JSON.parse(m[1]);
+    expect(Object.keys(embedded.morphExplains).sort()).toEqual(['careful', 'unhappy']);
+
+    // 5. Meadow Word Express deduplicates redundant 'Hear each sound' button while 'h' still plays blend wave
+    const tHost = window.document.createElement('div');
+    window.document.body.appendChild(tHost);
+    const tCtrl = api.mountStoryTrail(tHost, {
+      initialConfig: { subject: 'phonics', stop1: 'train', stop2: 'garden', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm29-train' }
+    });
+    tCtrl.startTrail();
+    expect(tHost.querySelector('[data-st-blend-seq="1"]')).toBeTruthy();
+    expect(tHost.querySelector('[data-st-read-clue="1"]')).toBeNull();
+    const beforeH = played.length;
+    tHost.querySelector('.st-shell').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'h', bubbles: true }));
+    expect(played.length).toBeGreaterThan(beforeH);
+
+    // 6. Interactive Cottage wall clock hotspot reveals weather-synced time note
+    const mount = window.document.getElementById('st-app');
+    const clockBtn = mount.querySelector('[data-st-room-hotspot="clock"]');
+    expect(clockBtn).toBeTruthy();
+    const mood = clockBtn.getAttribute('data-st-clock-mood');
+    expect(mood).toBeTruthy();
+    clockBtn.dispatchEvent(new window.Event('click'));
+    const clkNote = mount.querySelector('[data-st-clock-note="1"]');
+    expect(clkNote).toBeTruthy();
+    expect(clkNote.textContent).toContain('Cottage clock:');
+  });
+
+  it('M30: adds multisyllabic syllable scoops, worksheet scoop/morph prompts, 3-room cozy hotspots, and errand completion ribbon', () => {
+    const dom = new JSDOM('<!doctype html><html><body><div id="m30a"></div><div id="m30b"></div></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Structured-literacy syllable lookup
+    expect(api.getWordSyllables('basket')).toEqual(['bas', 'ket']);
+    expect(api.getWordSyllables('garden')).toEqual(['gar', 'den']);
+    expect(api.getWordSyllables('ship')).toBeNull();
+
+    // 2. Multisyllabic solved card displays curved syllable scoop pills above sound boxes
+    const hostA = window.document.getElementById('m30a');
+    const ctrlA = api.mountStoryTrail(hostA, {
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['basket', 'picnic', 'garden', 'lantern'], seed: 'm30-syl' }
+    });
+    ctrlA.startTrail();
+    const promptTxt = hostA.querySelector('.st-prompt').textContent;
+    const tr0 = ctrlA.getCurrentRun().scenes[0].trials.find((t) => promptTxt.includes(t.prompt));
+    [...hostA.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr0.target).click();
+    const scoops = hostA.querySelector('[data-st-post-decode="1"] [data-st-syllable-scoops="1"]');
+    expect(scoops).toBeTruthy();
+    expect([...scoops.querySelectorAll('.st-syl-scoop')].map((el) => el.textContent)).toEqual(api.getWordSyllables(tr0.word));
+
+    // 3. Printable worksheet adds blank syllable scoop lines for phonics and morpheme parts for vocab
+    const phSheet = api.buildTrailWorksheetHtml(ctrlA.getCurrentRun(), {});
+    expect(phSheet).toContain('Scoop 2 syllables: ____ &middot; ____');
+    const mRun = api.createStoryRun({ subject: 'vocab', words: api.MORPH_VOCAB_ENTRIES, seed: 'm30-v' });
+    const vSheet = api.buildTrailWorksheetHtml(mRun, {});
+    expect(vSheet).toContain('Parts: un- + happy');
+
+    // 4. Interactive cozy hotspots across all 3 rooms
+    const doc = window.document;
+    const noop = { onHotspotClick: () => {} };
+    expect(api.buildCottageSvg(doc, null, {}, '', noop, 'parchment').querySelector('[data-st-room-hotspot="hearth"]')).toBeTruthy();
+    expect(api.buildPorchSvg(doc, null, {}, '', noop).querySelector('[data-st-room-hotspot="porch-light"]')).toBeTruthy();
+    expect(api.buildObservatorySvg(doc, null, {}, '', noop, 'parchment').querySelector('[data-st-room-hotspot="attic-stars"]')).toBeTruthy();
+
+    const hostB = window.document.getElementById('m30b');
+    const ctrlB = api.mountStoryTrail(hostB, {
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chat'], seed: 'm30-done' }
+    });
+    const hBtn = hostB.querySelector('[data-st-room-hotspot="hearth"]');
+    expect(hBtn).toBeTruthy();
+    hBtn.dispatchEvent(new window.Event('click'));
+    const hNote = hostB.querySelector('[data-st-hotspot-id="hearth"]');
+    expect(hNote).toBeTruthy();
+    expect(hNote.textContent).toContain('Cottage hearth:');
+
+    // 5. Errand completion summary renders reward charm + 100% First-Try Star ribbon
+    ctrlB.startTrail();
+    playCompleteRun(hostB, ctrlB);
+    const sum = hostB.querySelector('[data-st-errand-summary="1"]');
+    expect(sum).toBeTruthy();
+    expect(sum.querySelector('.st-charm-svg')).toBeTruthy();
+    expect(sum.querySelector('[data-st-summary-ribbon="1"]').textContent).toBe('100% First-Try Star');
+  });
+
+  it('M31: makes syllable scoops interactive audio buttons, illustrates keepsake postcards & worksheets with inline SVG, and adds N/Esc shortcuts', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const engineSrc = read('packets_story_trail.js');
+    expect(engineSrc).not.toMatch(/\binnerHTML\b|\bouterHTML\b/);
+
+    const dom = new JSDOM('<!doctype html><html><body><div id="m31"></div></body></html>', { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    const played = [];
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = () => {};
+      this.play = () => { played.push(src); return Promise.resolve(); };
+    };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(engineSrc);
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Expanded syllable dictionary covers morphology & academic vocab words
+    expect(api.getWordSyllables('unhappy')).toEqual(['un', 'hap', 'py']);
+    expect(api.getWordSyllables('habitat')).toEqual(['hab', 'i', 'tat']);
+
+    // 2. Escape closes cottage drawers
+    api.saveCottageState(window, {
+      day: 4,
+      unlockedIds: ['brass-lamp', 'porch-lantern'],
+      placed: {
+        workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['ship'], title: 'A', seed: 's1', day: 1 },
+        'porch-step': { itemId: 'porch-lantern', zone: 'porch-step', words: ['chip'], title: 'B', seed: 's2', day: 2 }
+      },
+      companion: 'pip',
+      wallPalette: 'parchment',
+      log: []
+    });
+    const host = window.document.getElementById('m31');
+    const ctrl = api.mountStoryTrail(host, {
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['basket', 'lantern', 'garden', 'picnic'], seed: 'm31-syl' }
+    });
+    host.querySelector('[data-st-action="toggle-journal"]').click();
+    expect(host.querySelector('[data-st-journal="1"]')).toBeTruthy();
+    host.querySelector('.st-shell').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(host.querySelector('[data-st-journal="1"]')).toBeNull();
+
+    // 3. Keepsake postcard & worksheet embed inline SVGs under strict script-src 'none' CSP
+    const postcard = ctrl.getPostcardHtml();
+    expect(postcard).toContain('data-st-postcard-art="1"');
+    expect(postcard).toContain('st-cottage-svg');
+    expect(postcard).toContain('st-porch-svg');
+    expect(postcard).toContain("script-src 'none'; img-src 'none'");
+
+    const worksheet = ctrl.getWorksheetHtml();
+    expect(worksheet).toContain('data-st-ws-companion="1"');
+    expect(worksheet).toContain('<svg');
+
+    // 4. Interactive syllable scoop audio button + 'n' hotkey advances to trial 2
+    ctrl.startTrail();
+    const promptTxt = host.querySelector('.st-prompt').textContent;
+    const tr0 = ctrl.getCurrentRun().scenes[0].trials.find((t) => promptTxt.includes(t.prompt));
+    [...host.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr0.target).click();
+    const sylBtn = host.querySelector('[data-st-syl-btn]');
+    expect(sylBtn).toBeTruthy();
+    const before = played.length;
+    sylBtn.click();
+    expect(played.length).toBeGreaterThan(before);
+
+    host.querySelector('.st-shell').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'n', bubbles: true }));
+    expect(host.querySelector('.st-scene-head h2').textContent).toContain('(2 of 4)');
+  });
+
+  it('M32: preserves bin labels & spoiler-free audio on satchel campfire rematches, adds in-app postcard preview, and shows teacher scaffold diagnostics', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = () => {};
+      this.play = () => Promise.resolve();
+    };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Satchel campfire rematches keep spoiler-free brook clue & human crates bin labels
+    const sHost = window.document.createElement('div');
+    window.document.body.appendChild(sHost);
+    const sCtrl = api.mountStoryTrail(sHost, {
+      initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm32-satchel' }
+    });
+    sCtrl.startTrail();
+    const run = sCtrl.getCurrentRun();
+
+    // Miss trial 1 on brook (record its word so crates misses a DIFFERENT word)
+    const bPrompt0 = sHost.querySelector('.st-prompt').textContent;
+    const bTr0 = run.scenes[0].trials.find((t) => bPrompt0.includes(t.prompt));
+    const missedBrookWord = bTr0.word;
+    [...sHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') !== bTr0.target).click();
+    // Solve Stop 1
+    let guard = 0;
+    while (guard < 25 && !sHost.querySelector('[data-st-interlude="1"]')) {
+      guard += 1;
+      const nb = sHost.querySelector('[data-st-action="next-trial"]');
+      if (nb) { nb.click(); continue; }
+      const pTxt = sHost.querySelector('.st-prompt').textContent;
+      const tr = run.scenes[0].trials.find((t) => pTxt.includes(t.prompt));
+      [...sHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+    }
+    sHost.querySelector('[data-st-action="enter-stop"]').click();
+
+    // Miss a DIFFERENT word on crates, then solve Stop 2
+    let missedCratesWord = '';
+    guard = 0;
+    while (guard < 30 && !sHost.querySelector('[data-st-interlude="1"]')) {
+      guard += 1;
+      const nb = sHost.querySelector('[data-st-action="next-trial"]');
+      if (nb) { nb.click(); continue; }
+      const cw = sHost.querySelector('.st-crate-card').textContent;
+      const tr = run.scenes[1].trials.find((t) => t.word === cw);
+      if (!missedCratesWord && cw !== missedBrookWord) {
+        missedCratesWord = cw;
+        [...sHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') !== tr.target).click();
+      } else {
+        [...sHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+      }
+    }
+    expect(missedCratesWord).toBeTruthy();
+    sHost.querySelector('[data-st-action="enter-stop"]').click();
+
+    // Complete normal lantern trials and inspect both satchel firm-ups
+    let sawBrookFirmUp = false;
+    let sawCratesFirmUp = false;
+    guard = 0;
+    while (guard < 40 && !sHost.querySelector('[data-st-errand-summary="1"]')) {
+      guard += 1;
+      const nb = sHost.querySelector('[data-st-action="next-trial"]');
+      if (nb) { nb.click(); continue; }
+      const badge = sHost.querySelector('.st-badge');
+      const isFirm = !!(badge && badge.textContent === 'Satchel firm-up');
+      const crateEl = sHost.querySelector('.st-crate-card');
+      const maskedEl = sHost.querySelector('.st-masked-word');
+      const pTxt = sHost.querySelector('.st-prompt').textContent;
+      if (isFirm) {
+        if (crateEl && crateEl.textContent === missedCratesWord) {
+          sawCratesFirmUp = true;
+          const labels = [...sHost.querySelectorAll('.st-choice-label')].map((el) => el.textContent);
+          expect(labels.every((lbl) => !/^dg-/.test(lbl))).toBe(true);
+          expect(labels.some((lbl) => /^Has "/.test(lbl))).toBe(true);
+          const tr = run.scenes[1].trials.find((t) => t.word === missedCratesWord);
+          [...sHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+          continue;
+        }
+        sawBrookFirmUp = true;
+        expect(sHost.querySelector('[data-st-audio="1"]')).toBeNull();
+        expect(sHost.querySelector('[data-st-read-clue="1"]')).toBeTruthy();
+        [...sHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === bTr0.target).click();
+        continue;
+      }
+      const tr = run.scenes[2].trials.find((t) => (maskedEl ? t.masked === maskedEl.textContent : pTxt.includes(t.prompt)));
+      [...sHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+    }
+    expect(sawBrookFirmUp).toBe(true);
+    expect(sawCratesFirmUp).toBe(true);
+
+    // 2. In-app Keepsake Postcard preview inside Trail Journal (closes cleanly with Escape)
+    const mount = window.document.getElementById('st-app');
+    mount.querySelector('[data-st-action="toggle-journal"]').click();
+    mount.querySelector('[data-st-action="toggle-postcard-preview"]').click();
+    const pcPrev = mount.querySelector('[data-st-postcard-preview="1"]');
+    expect(pcPrev).toBeTruthy();
+    expect(pcPrev.querySelector('.st-cottage-svg')).toBeTruthy();
+    mount.querySelector('.st-shell').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(mount.querySelector('[data-st-journal="1"]')).toBeNull();
+    expect(mount.querySelector('[data-st-postcard-preview="1"]')).toBeNull();
+
+    // 3. Teacher scaffold diagnostics & accurate non-whole math validation
+    expect(window.document.querySelector('[data-st-diag="1"]').textContent).toContain('syllable scoop');
+    window.document.querySelector('[data-st-preset="morphology"]').click();
+    expect(window.document.querySelector('[data-st-diag="1"]').textContent).toContain('word-parts audio clip');
+    window.document.querySelector('[data-st-preset="make10"]').click();
+    expect(window.document.querySelector('[data-st-diag="1"]').textContent).toContain('ten-frames');
+
+    const wordsEl = window.document.getElementById('st-words');
+    wordsEl.value = '6 + 4, 10 ÷ 3, 12 ÷ 3';
+    wordsEl.dispatchEvent(new window.Event('input'));
+    const cntTxt = window.document.getElementById('st-words-count').textContent;
+    expect(cntTxt).toContain('2 math facts ready');
+    expect(cntTxt).toContain('skipped: 10 ÷ 3');
+  });
+
+  it('M33: fixes H shortcut priority, standalone phoneme fallback & CSS parity, degenerate Make-10 train/crates, and plaque/firm-up subject & custom vocab preservation', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    const played = [];
+    window.Audio = function (src) {
+      this.src = src;
+      this.pause = () => {};
+      this.addEventListener = () => {};
+      this.play = () => { played.push(src); return Promise.resolve(); };
+    };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Standalone HTML embeds fallback phoneme clips (ea -> e/ee, oi -> oy, ou -> ow) and full CSS parity without duplicate blocks
+    const standalone = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: ['weather', 'coin', 'cloud'], seed: 'm33-exp', title: 'M33 Export' });
+    const match = /window\.AlloPacketStoryTrailVoices=(\{[\s\S]*?\});<\/script>/.exec(standalone);
+    expect(match).toBeTruthy();
+    const embedded = JSON.parse(match[1]);
+    expect(embedded.phonemes.e || embedded.phonemes.ee).toBeTruthy();
+    expect(embedded.phonemes.oy).toBeTruthy();
+    expect(embedded.phonemes.ow).toBeTruthy();
+    expect(standalone).toContain('@keyframes st-wobble');
+    expect(standalone).toContain('@media(forced-colors:active)');
+    expect(standalone).toContain('.st-choice[data-st-tried="1"]');
+    expect(standalone).toContain('.st-btn:disabled');
+    expect(standalone).toContain('.st-badge{');
+    expect(standalone).toContain('.st-post-pic{');
+    const styleMatch = /<style>([\s\S]*?)<\/style>/.exec(standalone);
+    expect(styleMatch).toBeTruthy();
+    expect(styleMatch[1].split('.st-postcard-mini svg{').length - 1).toBe(1);
+
+    // 2. Degenerate Make-10 list gives 4 plausible train rail cars (no "+ 0" giveaway) and non-trivial crate bins
+    const sameSumRun = api.createStoryRun({ subject: 'math', words: ['6 + 4', '7 + 3', '8 + 2', '5 + 5'], seed: 'm33-same10', stop1: 'train', stop2: 'crates' });
+    sameSumRun.scenes[0].trials.forEach((tr) => {
+      expect(tr.choices).toHaveLength(4);
+      expect(tr.choices.every((c) => !/\+\s*0$/.test(c))).toBe(true);
+    });
+    const crateTargets = new Set(sameSumRun.scenes[1].trials.map((t) => t.target));
+    expect(crateTargets.size).toBe(2);
+    expect(sameSumRun.scenes[1].bins.map((b) => b.id)).toEqual(['a-le5', 'a-gt5']);
+
+    // 3. Phonics lantern H shortcut plays the dictation word (not generic direction)
+    const lHost = window.document.createElement('div');
+    window.document.body.appendChild(lHost);
+    const lCtrl = api.mountStoryTrail(lHost, { initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm33-lantern' } });
+    lCtrl.startTrail();
+    const lRun = lCtrl.getCurrentRun();
+    let guard = 0;
+    while (guard < 40 && !lHost.querySelector('[data-st-map-state="active"]').textContent.includes('Lantern')) {
+      guard += 1;
+      const enterBtn = lHost.querySelector('[data-st-action="enter-stop"]');
+      if (enterBtn) { enterBtn.click(); continue; }
+      const nb = lHost.querySelector('[data-st-action="next-trial"]');
+      if (nb) { nb.click(); continue; }
+      const pTxt = lHost.querySelector('.st-prompt').textContent;
+      const crateEl = lHost.querySelector('.st-crate-card');
+      const tr = crateEl
+        ? lRun.scenes[1].trials.find((t) => t.word === crateEl.textContent)
+        : lRun.scenes[0].trials.find((t) => pTxt.includes(t.prompt));
+      [...lHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+    }
+    const enterLantern = lHost.querySelector('[data-st-action="enter-stop"]');
+    if (enterLantern) enterLantern.click();
+    const maskedNow = lHost.querySelector('.st-masked-word').textContent;
+    const activeLantern = lRun.scenes[2].trials.find((t) => t.masked === maskedNow);
+    played.length = 0;
+    lHost.querySelector('.st-shell').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'h', bubbles: true }));
+    expect(played[0]).toBe(kokoroBank.words[activeLantern.word]);
+
+    // 4. Memory plaque replay restores saved subject (math plaque replayed after switching config to phonics)
+    const mHost = window.document.createElement('div');
+    window.document.body.appendChild(mHost);
+    const mCtrl = api.mountStoryTrail(mHost, { initialConfig: { subject: 'math', route: 'classic', words: ['6 + 4', '7 + 3', '8 + 2', '5 + 5'], seed: 'm33-plaque' } });
+    mCtrl.startTrail();
+    const mRun = mCtrl.getCurrentRun();
+    guard = 0;
+    while (guard < 60 && !mHost.querySelector('[data-st-action="place-pending"]')) {
+      guard += 1;
+      const enterBtn = mHost.querySelector('[data-st-action="enter-stop"]');
+      if (enterBtn) { enterBtn.click(); continue; }
+      const nb = mHost.querySelector('[data-st-action="next-trial"]');
+      if (nb) { nb.click(); continue; }
+      const crateEl = mHost.querySelector('.st-crate-card');
+      const maskedEl = mHost.querySelector('.st-masked-word');
+      const pTxt = mHost.querySelector('.st-prompt').textContent;
+      const allT = mRun.scenes.flatMap((s) => s.trials);
+      const tr = allT.find((t) => (crateEl ? (t.scene === 'crates' && t.word === crateEl.textContent) : (maskedEl ? t.masked === maskedEl.textContent : pTxt.includes(t.prompt))));
+      [...mHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+    }
+    mHost.querySelector('[data-st-action="place-pending"]').click();
+    const placedRec = Object.values(mCtrl.getCottageState().placed)[0];
+    expect(placedRec.subject).toBe('math');
+    mCtrl.updateConfig({ subject: 'phonics', words: ['cat', 'hat', 'map', 'sun'], seed: 'm33-ph' });
+    // Open the placed math plaque and click Replay this set
+    mHost.querySelector(`[data-st-zone="${placedRec.zone}"]`).dispatchEvent(new window.Event('click'));
+    [...mHost.querySelectorAll('button')].find((b) => b.textContent === 'Replay this set').click();
+    expect(mCtrl.getCurrentRun().subject).toBe('math');
+
+    // 5. Custom vocab definitions are preserved in firm-up loop & non-destructive baseConfig restore works
+    const vHost = window.document.createElement('div');
+    window.document.body.appendChild(vHost);
+    const vCtrl = api.mountStoryTrail(vHost, {
+      initialConfig: {
+        subject: 'vocab',
+        route: 'classic',
+        words: 'quartz | a hard clear crystal rock | We found shiny ___ by the brook.\ngranite | a speckled strong stone | The steps are carved from ___.',
+        seed: 'm33-vocab'
+      }
+    });
+    vCtrl.startTrail();
+    const vRun = vCtrl.getCurrentRun();
+    expect(vRun.vocabEntries[0].def).toContain('hard clear crystal');
+    // Miss first item, then solve run
+    const firstP = vHost.querySelector('.st-prompt').textContent;
+    const firstVt = vRun.scenes[0].trials.find((t) => firstP.includes(t.prompt));
+    [...vHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') !== firstVt.target).click();
+    expect(vHost.querySelector('[data-st-tried="1"]')).toBeTruthy();
+    guard = 0;
+    while (guard < 60 && !vHost.querySelector('[data-st-action="place-pending"]')) {
+      guard += 1;
+      const enterBtn = vHost.querySelector('[data-st-action="enter-stop"]');
+      if (enterBtn) { enterBtn.click(); continue; }
+      const nb = vHost.querySelector('[data-st-action="next-trial"]');
+      if (nb) { nb.click(); continue; }
+      const badge = vHost.querySelector('.st-badge');
+      const isFirm = !!(badge && badge.textContent === 'Satchel firm-up');
+      const crateEl = vHost.querySelector('.st-crate-card');
+      const maskedEl = vHost.querySelector('.st-masked-word');
+      const pTxt = vHost.querySelector('.st-prompt').textContent;
+      if (isFirm) {
+        [...vHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === firstVt.target).click();
+        continue;
+      }
+      const allV = vRun.scenes.flatMap((s) => s.trials);
+      const tr = allV.find((t) => (crateEl ? (t.scene === 'crates' && t.word === crateEl.textContent) : (maskedEl ? t.masked === maskedEl.textContent : pTxt.includes(t.prompt))));
+      [...vHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+    }
+    vHost.querySelector('[data-st-action="place-pending"]').click();
+    vHost.querySelector('[data-st-action="practice-firmup"]').click();
+    const firmRun = vCtrl.getCurrentRun();
+    expect(firmRun.subject).toBe('vocab');
+    const matchedEntry = firmRun.vocabEntries.find((e) => e.word === firstVt.word);
+    expect(matchedEntry.def).toContain(firstVt.word === 'quartz' ? 'crystal' : 'speckled');
+    // Stepping back preserves suspendedTrail ("Resume errand") and exposes Return to lesson set
+    [...vHost.querySelectorAll('button')].find((b) => b.textContent === 'Back to Cottage').click();
+    expect(vHost.querySelector('[data-st-action="resume-trail"]')).toBeTruthy();
+    expect(vHost.querySelector('[data-st-action="restore-base-config"]')).toBeTruthy();
+    vHost.querySelector('[data-st-action="restore-base-config"]').click();
+    expect(vCtrl.getCurrentRun().seedRaw).not.toMatch(/^firmup-/);
+  });
+
+  it('M34/M35: adds non-giveaway swap map & blank Elkonin hint boxes, open number line for 11-30, resume errand, multi-room journal/postcard chronicle, and focus management', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    window.Audio = function () { this.pause = () => {}; this.addEventListener = () => {}; this.play = () => Promise.resolve(); };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Open number line SVG for larger +/- (12 + 7, 25 - 8) never leaks answer on retry
+    const retryLine = api.buildMathVisualSvg(window.document, '12 + 7', 'retry');
+    expect(retryLine).toBeTruthy();
+    expect(retryLine.getAttribute('data-st-math-kind')).toBe('number-line');
+    expect(retryLine.textContent).toContain('?');
+    expect(retryLine.textContent).not.toContain('19');
+    const solvedLine = api.buildMathVisualSvg(window.document, '12 + 7', 'solved');
+    expect(solvedLine.textContent).toContain('19');
+    const subLine = api.buildMathVisualSvg(window.document, '25 - 8', 'retry');
+    expect(subLine.getAttribute('data-st-math-kind')).toBe('number-line');
+    expect(subLine.textContent).not.toContain('17');
+
+    // 2. Non-giveaway swap map + blank Elkonin hint boxes + overall progress bar + Resume errand + focus management
+    const host = window.document.createElement('div');
+    window.document.body.appendChild(host);
+    const ctrl = api.mountStoryTrail(host, { initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm34-swap' } });
+    ctrl.startTrail();
+    const run = ctrl.getCurrentRun();
+    const t0 = run.scenes[0].trials[0];
+    expect(t0.swapFrom && t0.swapTo).toBeTruthy();
+    const swapMap = host.querySelector('[data-st-swap-map="1"]');
+    expect(swapMap).toBeTruthy();
+    expect(swapMap.textContent).not.toContain(t0.target);
+    expect(host.querySelector('[data-st-trail-progress]')).toBeTruthy();
+
+    host.querySelector('[data-st-action="show-hint"]').click();
+    const blankBoxes = host.querySelector('[data-st-blank-boxes]');
+    expect(blankBoxes).toBeTruthy();
+    expect(blankBoxes.textContent).not.toContain(t0.target);
+
+    // Suspend & resume preserves progress and focus lands on heading
+    [...host.querySelectorAll('button')].find((b) => b.textContent === 'Back to Cottage').click();
+    expect(host.querySelector('[data-st-action="resume-trail"]')).toBeTruthy();
+    host.querySelector('[data-st-action="resume-trail"]').click();
+    expect(window.document.activeElement.tagName).toBe('H2');
+
+    // 3. Weather atmosphere accents exist inside cottage window for all moods
+    ['sunny-meadow', 'golden-hour', 'misty-morning', 'autumn-breeze'].forEach((moodId) => {
+      const mood = api.WEATHER_MOODS.find((m) => m.id === moodId);
+      const svg = api.buildCottageSvg(window.document, mood, {}, '', { companionId: 'pip' }, 'parchment');
+      expect(svg.querySelector('[data-st-window-beam], [data-st-window-mist], [data-st-window-leaf]')).toBeTruthy();
+    });
+
+    // 4. Escape restores focus to Journal button; multi-room postcard preview & chronicle metadata render
+    [...host.querySelectorAll('button')].find((b) => b.textContent === 'Back to Cottage').click();
+    const seedState = {
+      day: 5,
+      unlockedIds: ['brass-lamp', 'herb-box', 'patchwork-rug', 'porch-lantern'],
+      placed: {
+        workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['ship'], title: 'T1', seed: 's1', day: 1, subject: 'phonics' },
+        window: { itemId: 'herb-box', zone: 'window', words: ['chip'], title: 'T2', seed: 's2', day: 2, subject: 'phonics' },
+        rug: { itemId: 'patchwork-rug', zone: 'rug', words: ['chin'], title: 'T3', seed: 's3', day: 3, subject: 'phonics' },
+        'porch-step': { itemId: 'porch-lantern', zone: 'porch-step', words: ['shin'], title: 'T4', seed: 's4', day: 4, subject: 'phonics' }
+      },
+      log: [{ day: 4, date: '2026-12-20', title: 'Lantern Trip', subject: 'phonics', firstTryPct: 100, itemName: 'Harbor Porch Lantern', seed: 's4', visitorId: 'mina', route: ['brook', 'crates', 'lantern'], weatherId: 'golden-hour' }]
+    };
+    const res = ctrl.importBackupJson(JSON.stringify({ kind: 'alloflow-story-trail-cottage-save', schemaVersion: 1, cottage: seedState }));
+    expect(res.ok).toBe(true);
+    host.querySelector('[data-st-action="toggle-journal"]').click();
+    expect(host.querySelector('[data-st-journal="1"]').textContent).toContain('Mina the Harbor Master');
+    expect(host.querySelector('[data-st-journal="1"]').textContent).toContain('Golden Hour');
+    host.querySelector('[data-st-action="toggle-postcard-preview"]').click();
+    expect(host.querySelector('[data-st-postcard-preview="1"] .st-porch-svg')).toBeTruthy();
+    host.querySelector('.st-shell').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(window.document.activeElement.getAttribute('data-st-action')).toBe('toggle-journal');
+  });
+
+  it('M36: adds phonics pattern pills & post-decode meanings, math strategy tips & product-25 crates, clean vocab crate hints, wide definition choices, cleared-stop badge, and standalone backup/restore', () => {
+    const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.AlloPacketStoryTrailVoices = kokoroBank;
+    window.Audio = function () { this.pause = () => {}; this.addEventListener = () => {}; this.play = () => Promise.resolve(); };
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Pattern detector & non-giveaway math strategy coaching
+    expect(api.detectPhonicsPattern('ship')).toBe('Digraph sh');
+    expect(api.detectPhonicsPattern('cape')).toBe('Silent-e (VCe)');
+    expect(api.detectPhonicsPattern('boat')).toBe('Vowel team oa');
+    expect(api.detectPhonicsPattern('star')).toBe('R-controlled ar');
+    expect(api.detectPhonicsPattern('coin')).toBe('Diphthong oi');
+    expect(api.detectPhonicsPattern('frog')).toBe('Consonant blend');
+    expect(api.detectPhonicsPattern('cat')).toBe('Short vowel CVC');
+    expect(api.detectPhonicsPattern('lantern')).toBe('Multisyllabic');
+
+    expect(api.buildMathStrategyTip('6 + 4', 'retry')).not.toContain('10');
+    expect(api.buildMathStrategyTip('6 + 4', 'solved')).toContain('Make-10 pair');
+    expect(api.buildMathStrategyTip('9 + 3', 'retry')).not.toContain('12');
+    expect(api.buildMathStrategyTip('9 + 3', 'solved')).toContain('Bridge to 10');
+    expect(api.buildMathStrategyTip('4 × 8', 'solved')).toContain('Double-double');
+    expect(api.buildMathStrategyTip('21 ÷ 7', 'solved')).toContain('Inverse check');
+
+    // 2. Clean vocab crate hints + wide definition cards
+    const sciRun = api.createStoryRun({ subject: 'vocab', words: api.DEFAULT_VOCAB_ENTRIES, seed: 'vocab-1', stop1: 'brook', stop2: 'crates' });
+    sciRun.scenes[1].trials.forEach((tr) => {
+      expect(tr.hint).not.toMatch(/names a (?:7 letters|root or suffix)/i);
+    });
+    const mRun = api.createStoryRun({ subject: 'math', words: ['3 × 4', '4 × 6', '6 × 3', '4 × 4', '6 × 5', '3 × 7', '4 × 8', '6 × 6'], seed: 'times-1', stop1: 'brook', stop2: 'crates' });
+    expect(mRun.scenes[1].bins.map((b) => b.id)).toEqual(['le25', 'gt25']);
+    expect(mRun.scenes[1].trials[0].hint).toContain('25');
+
+    // 3. Phonics post-decode shows pattern pill & meaning; interlude shows cleared-stop badge
+    const host = window.document.createElement('div');
+    window.document.body.appendChild(host);
+    const ctrl = api.mountStoryTrail(host, { initialConfig: { subject: 'phonics', route: 'classic', words: ['ship', 'chip', 'chin', 'shin'], seed: 'm36-ph' } });
+    ctrl.startTrail();
+    const run = ctrl.getCurrentRun();
+    const p0 = host.querySelector('.st-prompt').textContent;
+    const tr0 = run.scenes[0].trials.find((t) => p0.includes(t.prompt));
+    [...host.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr0.target).click();
+    expect(host.querySelector('[data-st-pattern-pill]')).toBeTruthy();
+    expect(host.querySelector('[data-st-word-meaning="1"]')).toBeTruthy();
+    let guard = 0;
+    while (guard < 25 && !host.querySelector('[data-st-interlude="1"]')) {
+      guard += 1;
+      const nb = host.querySelector('[data-st-action="next-trial"]');
+      if (nb) { nb.click(); continue; }
+      const pTxt = host.querySelector('.st-prompt').textContent;
+      const tr = run.scenes[0].trials.find((t) => pTxt.includes(t.prompt));
+      [...host.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === tr.target).click();
+    }
+    expect(host.querySelector('[data-st-cleared-stop="1"]')).toBeTruthy();
+
+    // 4. Vocab brook renders .st-choices-wide for full-sentence definition cards
+    const vHost = window.document.createElement('div');
+    window.document.body.appendChild(vHost);
+    api.mountStoryTrail(vHost, { initialConfig: { subject: 'vocab', words: api.DEFAULT_VOCAB_ENTRIES, seed: 'm36-vw', stop1: 'brook', stop2: 'garden' } }).startTrail();
+    expect(vHost.querySelector('.st-choices-wide')).toBeTruthy();
+
+    // 5. Math solved card renders strategy tip
+    const mathHost = window.document.createElement('div');
+    window.document.body.appendChild(mathHost);
+    const mathCtrl = api.mountStoryTrail(mathHost, { initialConfig: { subject: 'math', words: ['6 + 4', '9 + 3', '4 × 8', '21 ÷ 7'], seed: 'm36-math', stop1: 'brook', stop2: 'garden' } });
+    mathCtrl.startTrail();
+    const mTr = mathCtrl.getCurrentRun().scenes[0].trials[0];
+    [...mathHost.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === mTr.target).click();
+    expect(mathHost.querySelector('[data-st-strategy-tip="1"]')).toBeTruthy();
+
+    // 6. Standalone HTML includes offline backup save & restore controls
+    const standalone = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: ['ship', 'chip'], seed: 'm36-sa', title: 'M36 SA' });
+    expect(standalone).toContain('id="st-dl-backup"');
+    expect(standalone).toContain('id="st-restore-backup"');
+    expect(standalone).toContain('.st-choices-wide{');
+  });
+
+  it('M37: fixes long-ow classification, species-accurate brook companions, Roof Peak label, transparent filled zones, single-pop placement CSS, math scaffold diagnostics, worksheet number-line hint, postcard grid, and live hashchange', () => {
+    const dom = new JSDOM(read('packets-story-trail.html'), { url: 'http://127.0.0.1/', runScripts: 'outside-only' });
+    const { window } = dom;
+    window.eval(read('packets_di_example_builder.js'));
+    window.eval(read('packets_story_trail.js'));
+    window.eval(read('packets-story-trail.js'));
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const api = window.AlloPacketStoryTrail;
+
+    // 1. Long-o ow vs diphthong ow classification
+    expect(api.detectPhonicsPattern('snow')).toBe('Vowel team ow (long o)');
+    expect(api.detectPhonicsPattern('glow')).toBe('Vowel team ow (long o)');
+    expect(api.detectPhonicsPattern('owl')).toBe('Diphthong ow');
+    expect(api.detectPhonicsPattern('town')).toBe('Diphthong ow');
+
+    // 2. Porch roof peak label matches gable position (preserving save id "post")
+    expect(api.PORCH_ZONES.find((z) => z.id === 'post').label).toBe('Roof Peak');
+
+    // 3. Brook backdrop draws species-accurate companion heads
+    ['pip', 'bramble', 'clover', 'barnaby'].forEach((cid) => {
+      const svg = api.buildSceneBackdropSvg(window.document, 'brook', api.WEATHER_MOODS[0], { solved: 1, total: 4 }, cid);
+      expect(svg.querySelector('[data-st-brook-comp="' + cid + '"]')).toBeTruthy();
+      if (cid === 'clover') expect(svg.querySelectorAll('ellipse[ry="7.5"]')).toHaveLength(2);
+      if (cid === 'bramble') expect(svg.querySelector('polygon[fill="#E4A53C"]')).toBeTruthy();
+      if (cid === 'barnaby') expect(svg.querySelectorAll('circle[r="3.2"]')).toHaveLength(2);
+    });
+
+    // 4. Filled cottage zones use transparent backdrop & hearth pill lifts above flame
+    const emptySvg = api.buildCottageSvg(window.document, api.WEATHER_MOODS[0], {}, '', { companionId: 'pip' }, 'parchment');
+    const hearthHalo = emptySvg.querySelector('[data-st-zone="hearth"] [data-st-label-halo="1"]');
+    expect(Number(hearthHalo.getAttribute('y'))).toBeLessThan(230);
+    const filledSvg = api.buildCottageSvg(window.document, api.WEATHER_MOODS[0], { workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['ship'], title: 'T', seed: 's', day: 1 } }, '', { companionId: 'pip' }, 'parchment');
+    expect(filledSvg.querySelector('[data-st-zone="workbench"] rect').getAttribute('fill')).toBe('transparent');
+
+    // 5. Postcard HTML uses responsive grid & worksheet shows open number line hint for 11-30
+    const pcHtml = api.buildCottagePostcardHtml({ day: 2, unlockedIds: ['brass-lamp'], placed: { workbench: { itemId: 'brass-lamp', zone: 'workbench', words: ['ship'], title: 'T', seed: 's', day: 1 } } }, null, window.document);
+    expect(pcHtml).toContain('.postcard-art{display:grid;');
+    const olRun = api.createStoryRun({ subject: 'math', words: ['12 + 7', '24 - 6', '6 + 4', '4 × 8'], seed: 'm37-ol' });
+    const wsHtml = api.buildTrailWorksheetHtml(olRun, { day: 1 }, window.document);
+    expect(wsHtml).toContain('Draw an open number line jump');
+
+    // 6. Math scaffold diagnostics report ten-frame vs open number line vs strategy-only counts
+    const mixedMath = api.createStoryRun({ subject: 'math', words: ['6 + 4', '12 + 7', '12 × 11'], seed: 'm37-diag' });
+    const diag = api.inspectRunScaffolds(mixedMath, window);
+    expect(diag.mathFrameCount).toBe(1);
+    expect(diag.mathLineCount).toBe(1);
+    expect(diag.mathStrategyOnlyCount).toBe(1);
+
+    // 7. Standalone CSS scopes placement settle animation only to newly placed items & bumps word-chip targets
+    const cssText = read('packets-story-trail.css');
+    expect(cssText).toContain('.st-placed-item[data-st-placed-pop="1"]');
+    expect(cssText).toContain('grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))');
+    expect(cssText).toContain('min-height: 2rem;');
+
+    // 8. Live hashchange updates the active trail form & scrubs sensitive hash params
+    window.location.hash = '#subject=math&title=Live%20Math&words=12%20%2B%207,24%20-%206';
+    window.dispatchEvent(new window.Event('hashchange'));
+    expect(window.document.getElementById('st-subject').value).toBe('math');
+    expect(window.document.getElementById('st-title').value).toBe('Live Math');
+    expect(window.document.querySelector('[data-st-diag="1"]').textContent).toContain('open number line');
+    expect(window.location.hash).toBe('');
   });
 });

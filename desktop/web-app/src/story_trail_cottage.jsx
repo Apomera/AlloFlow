@@ -51,6 +51,14 @@ export function ensureStoryTrailAssets(doc) {
     if (targetDoc.head) targetDoc.head.appendChild(link);
   }
 
+  if (targetDoc.head && !targetDoc.querySelector('script[data-story-trail-di="1"]')) {
+    const diScript = targetDoc.createElement('script');
+    diScript.src = './packets_di_example_builder.js';
+    diScript.defer = true;
+    diScript.setAttribute('data-story-trail-di', '1');
+    targetDoc.head.appendChild(diScript);
+  }
+
   return new Promise((resolve) => {
     const existing = targetDoc.querySelector('script[data-story-trail-engine="1"]');
     if (existing) {
@@ -220,6 +228,50 @@ export function WordwrightCottagePanel({
     }
   };
 
+  const handleStandaloneHtml = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildStandaloneStoryTrailHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const vocabWords = (curRun && curRun.subject === 'vocab' && Array.isArray(curRun.vocabEntries) && curRun.vocabEntries.length)
+      ? curRun.vocabEntries.map((e) => `${e.word} | ${e.def}${e.blank ? ` | ${e.blank}` : ''}`).join('\n')
+      : null;
+    const cfg = {
+      ...(initialConfig || {}),
+      subject: (curRun && curRun.subject) || (initialConfig && initialConfig.subject) || 'phonics',
+      words: vocabWords || (curRun && curRun.words) || (initialConfig && initialConfig.words),
+      seed: (curRun && curRun.seedRaw) || (initialConfig && initialConfig.seed) || 'wordwright-1',
+      title: (curRun && curRun.title) || (initialConfig && initialConfig.title) || "Wordwright's Cottage Trail",
+      learner: (curRun && curRun.learner) || (initialConfig && initialConfig.learner) || 'Explorer',
+      homeLang: (curRun && curRun.homeLang) || (initialConfig && initialConfig.homeLang) || '',
+      stop1: (curRun && curRun.route && (curRun.route[0] === 'brook' || curRun.route[0] === 'train')) ? curRun.route[0] : '',
+      stop2: (curRun && curRun.route && (curRun.route[1] === 'crates' || curRun.route[1] === 'garden')) ? curRun.route[1] : '',
+    };
+    const exportNow = () => {
+      try {
+        const html = api.buildStandaloneStoryTrailHtml(cfg);
+        const hasVoices = html.indexOf('window.AlloPacketStoryTrailVoices=') >= 0;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'AlloFlow-story-trail-student.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+        setNotice(hasVoices ? 'Downloaded 1-file Student Story Trail (with embedded Kokoro voices).' : 'Downloaded 1-file Student Story Trail (.html).');
+      } catch (_) {
+        setNotice('Standalone Story Trail export unavailable in this browser.');
+      }
+    };
+    if (cfg.subject !== 'math' && typeof api.ensureKokoroVoices === 'function') {
+      api.ensureKokoroVoices(document, window).then(exportNow, exportNow);
+    } else {
+      exportNow();
+    }
+  };
+
   const handleRestoreBackup = (ev) => {
     const input = ev && ev.target;
     const file = input && input.files && input.files[0];
@@ -259,6 +311,9 @@ export function WordwrightCottagePanel({
           </button>
           <button type="button" className="st-btn" onClick={handleWorksheet}>
             Print Trail Map &amp; Cards (.html)
+          </button>
+          <button type="button" className="st-btn" onClick={handleStandaloneHtml}>
+            Download 1-file Student Story Trail (.html)
           </button>
           <button type="button" className="st-btn" onClick={handleBackup}>
             Save Cottage Backup (.json)

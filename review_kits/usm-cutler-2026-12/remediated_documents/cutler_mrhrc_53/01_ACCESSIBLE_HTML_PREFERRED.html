@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patient Transfers to and from Critical Access Hospitals During the COVID-19 Pandemic</title>
+  <style>
+  :root {
+    --ink: #111827;
+    --muted: #374151;
+    --accent: #003366;
+    --accent-soft: #eff6ff;
+    --border: #cbd5e1;
+    --bg: #ffffff;
+    --row-alt: #f8fafc;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 16px; max-width: 100%; overflow-x: clip; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    max-width: 58rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 2.5rem;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  a.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--accent);
+    color: #ffffff;
+    padding: 0.5rem 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  a.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; }
+  a { color: #004488; text-decoration: underline; overflow-wrap: anywhere; }
+  a:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  header.doc-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 0.35rem;
+  }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.5rem; color: var(--accent); }
+  h2 { font-size: 1.3rem; line-height: 1.3; margin: 1.75rem 0 0.65rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+  h3 { font-size: 1.08rem; line-height: 1.35; margin: 1.2rem 0 0.45rem; color: #1e3a5f; }
+  p { margin: 0 0 0.85rem; }
+  ul, ol { margin: 0 0 0.95rem 1.35rem; padding: 0; }
+  li { margin-bottom: 0.35rem; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem 1.1rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.94rem;
+  }
+  .meta-grid p { margin: 0; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 0.85rem 1rem;
+    margin: 1rem 0 1.25rem;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 0.85rem 0 1.35rem;
+  }
+  .table-wrap:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  footer.doc-footer {
+    margin-top: 2rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  @media print {
+    body { padding: 0; margin: 0; max-width: none; }
+    a.skip-link { display: none; }
+    .table-wrap { overflow: visible; }
+    tr, .callout { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="doc-header">
+    <p class="eyebrow">Flex Monitoring Team | Policy Brief | February 2023</p>
+    <h1>Patient Transfers to and from Critical Access Hospitals During the COVID-19 Pandemic</h1>
+    <p>Survey findings on inbound and outbound patient transfer volumes, barriers, and facilitators among system-owned and independent Critical Access Hospitals (CAHs) during the COVID-19 pandemic.</p>
+    
+        <div class="meta-grid">
+          <p><strong>Authors:</strong> Abigail Wenninger, BA; Madeleine Pick, MPH; Megan Lahr, MPH</p>
+          <p><strong>Consortium:</strong> Flex Monitoring Team: University of Minnesota, University of North Carolina at Chapel Hill, and University of Southern Maine</p>
+          <p><strong>Published:</strong> February 2023</p>
+          <p><strong>Funding:</strong> Federal Office of Rural Health Policy (FORHP), HRSA, HHS (PHS Grant No. U27RH01080)</p>
+        </div>
+  </header>
+  <main id="main-content">
+    
+        <section aria-labelledby="key-findings">
+          <h2 id="key-findings">Key Findings</h2>
+          <ul>
+            <li>Data from a survey of Critical Access Hospital (CAH) CEOs show that respondents from system-owned facilities had a higher volume of both outbound and inbound transfers than did independent hospitals during their peak week of patient transfers from January 2020 to May 2022.</li>
+            <li>Respondents overwhelmingly indicated that the largest barrier for outbound transfers was finding a hospital to take a transfer or general issues with bed availability (92%, n=127).</li>
+            <li>The most common facilitators for transfers among participants were hospital relationships and care coordination.</li>
+            <li>A majority (n=113, 78%) of CAHs reported their furthest outbound transfer traveled more than 100 miles, emphasizing the need for innovative strategies to minimize long transfers and ameliorate the health complications that can arise during long transfers.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="purpose">
+          <h2 id="purpose">Purpose</h2>
+          <p>Rural hospitals, especially Critical Access Hospitals (CAHs), have long relied on transferring patients to other facilities for acute and specialized care. Since the onset of the COVID-19 pandemic, CAHs and non-CAHs alike have struggled to transfer some patients when needed due to limited ICU bed availability amidst case surges. The resulting delayed transfers can lead to increased patient safety risks and the use of valuable hospital resources. The purpose of this brief is to describe both inbound and outbound transfer patient volumes among system-owned and independent CAHs and the barriers and facilitators to transferring patients that these CAHs have experienced during the COVID-19 pandemic.</p>
+        </section>
+
+        <section aria-labelledby="background">
+          <h2 id="background">Background</h2>
+          <p>While rural hospitals were initially less affected than urban facilities during the first waves of the COVID-19 pandemic, increasing caseloads in rural areas later in the pandemic put a particular strain on CAHs.<sup>1,2</sup> Rural health care facilities have had fewer resources for managing the public health emergency when compared to more urban facilities, with reduced access to personal protective equipment, ICU beds, COVID-19 tests, and ventilators to treat those with severe COVID-19 illness.<sup>2</sup> Without these supplies and infrastructure, CAHs may rely on their ability to transfer patients to larger, urban hospitals in cases where intensive or specialty care is required.<sup>3</sup> Historically, CAHs generally transfer out a higher percentage of patients than non-CAHs (including both urban and rural hospitals),<sup>4,5</sup> likely due to limited infrastructure as well as the average length of stay rule for CAHs to maintain their status.<sup>6</sup></p>
+          <p>The demands on health care facilities caused by COVID-19 have resulted in scenarios such as patients waiting for a transfer 24 hours or longer in emergency rooms<sup>3,7</sup> and CAHs searching for hospitals beyond normal transfer areas for availability.<sup>8</sup> However, during surges, non-CAHs have been similarly overwhelmed, and have declined incoming transfers due to their own capacity and staffing limitations.<sup>2,7,8</sup> The resulting increased wait times for transfers can lead to patient safety risks and poorer outcomes.<sup>9</sup> In addition to patient care and safety concerns, finding available beds and coordinating patient transfers often takes up hospital staff time that is already limited due to workforce shortages in many rural hospitals.<sup>10</sup></p>
+          <p>Overall, information specific to the challenges CAHs have faced when transferring patients, particularly during the COVID-19 pandemic, is limited. This project offers specific transfer-related data from CAHs, including differences in transfers by system ownership and insight into the barriers and facilitators for transfers.</p>
+        </section>
+
+        <section aria-labelledby="approach">
+          <h2 id="approach">Approach</h2>
+          <p>This brief uses data from an online survey distributed to a random sample of 404 CAHs (roughly 30% of the CAHs in each of the four U.S. Census Regions) from March to May 2022. A total of 155 responses were collected by the end of the survey period, for a response rate of 38%. The survey was sent electronically to the hospital CEO or administrator, though they were able to delegate another member of their staff to complete the survey and/or elect to provide survey responses via phone.</p>
+          <p>To define system ownership, respondents were asked &ldquo;As of today, is your hospital owned by a central organization, such as another hospital or health system?&rdquo; at the beginning of the survey. Respondents who selected &ldquo;yes&rdquo; were considered system-owned, and those who selected &ldquo;no&rdquo; were considered independent. In this brief, we use this classification to refer to facilities as either system-owned or independent, but it is important to acknowledge that there are other definitions and relationships outside of complete ownership.</p>
+          <p>Independent and system-owned CAHs were asked similar but slightly different multiple choice and open-ended questions. Quantitative data were analyzed using Stata 17; qualitative data were inductively coded by two members of the research team via Dedoose.</p>
+          <p>Many of the survey questions asked about a specific week from January 1, 2020, to the response date that the respondent&rsquo;s hospital had the highest volume of transfers (of any kind, not specific to COVID-19 patients). Transfer-specific questions included the highest number of patient transfers in and out of the hospital in a single week, the furthest distance a patient was transferred to, the biggest facilitators for and barriers to transfers, and the types of support that would be useful for managing patient transfers.</p>
+        </section>
+
+        <section aria-labelledby="results">
+          <h2 id="results">Results</h2>
+          <p>Most respondents (n=111, 72%) were CAH CEOs or administrators. Others included nursing leadership, operations, and quality staff. While the majority (n=116, 75%) of surveyed CAHs were operated independently, a quarter (n=39) were owned by a hospital system. Because some survey questions were not answered by all participants, the figures below include denominator values (N) for the number of participants that responded to a given question.</p>
+
+          <h3>Outbound Transfers</h3>
+          <p>Responding hospitals were asked about their outbound and inbound transfer volume, common reasons for transfers, and facilitators and barriers of transfers. A higher proportion of system-owned hospitals reported 11 or more transfers out of their hospital during their highest volume week during the pandemic when compared to independent CAHs (43% and 23% respectively, as demonstrated in Figure 1). No respondents reported having zero transfers out of their hospital.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 1: Outbound Transfer Volume by System Ownership">
+            <table>
+              <caption>Figure 1. Outbound Transfer Volume by System Ownership (N=143): highest number of transfers out of the CAH in a single week, percentage of respondents</caption>
+              <thead>
+                <tr><th scope="col">Transfers out in a single week</th><th scope="col">Independent (n=106)</th><th scope="col">System-owned (n=37)</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">1 to 2</th><td>4%</td><td>0%</td></tr>
+                <tr><th scope="row">3 to 5</th><td>30%</td><td>24%</td></tr>
+                <tr><th scope="row">6 to 10</th><td>43%</td><td>32%</td></tr>
+                <tr><th scope="row">11 or more</th><td>23%</td><td>43%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The most common reasons patients were transferred out of a CAH were patient acuity (n=126), bed availability (n=23), and lack of staffing (n=9), and many CAHs mentioned more than one of these reasons. More than three-quarters of CAHs (n=113, 78%) reported their furthest outbound transfer traveled more than 100 miles, a figure that was slightly greater for independent CAHs than those that are system-owned. Most CAHs transferred patients out to large urban hospitals (59%), followed by large rural hospitals (31%) and lastly, small local hospitals (7%).</p>
+          <p>When asked to select the single largest barrier for outbound transfers, the vast majority (92%, n=127) of respondents reported issues with finding a hospital to receive a transfer. Eight respondents (6%) selected transportation as the biggest barrier, and others selected distance, patient preference, and difficulty contacting receiving hospital (n=1 for each, &lt;1%). In other parts of the survey, patient transfers were mentioned frequently as an issue for CAHs in different ways, including limited EMS support to help with transfers and holding patients in the emergency department for long periods of time awaiting a transfer bed.</p>
+          <p>As shown in Figure 2, CAHs selected hospital relationships and care coordination as the most common facilitators. However, responses differed based on hospital ownership, with 27% of independent CAHs (n=27) selecting their relationship with other hospitals and 26% of system-owned CAHs (n=9) selecting care coordination. For this question, response options were not identical for system-owned and independent CAH respondents; the option for &ldquo;hospital relationship&rdquo; specified &ldquo;hospitals outside of your system&rdquo; for system-owned respondents, and independent CAHs were not asked about system policies. Other commonly selected facilitators for both independent and system-owned CAHs included having a specific protocol for transferring patients out of their hospital (n=25, 19%) and having established contact with the receiving hospital (n=21, 16%). Figure 2 shows all options respondents were given to choose from. In addition to this specific survey question, respondents mentioned other ways their CAHs have alleviated transfer challenges, including inter-state transfers, developing relationships with organizations outside of their typical transfer networks, and having access to a centralized transfer center to identify available beds and facilitate patient transfers between facilities.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 2: Facilitators for Outbound Transfers by System Ownership">
+            <table>
+              <caption>Figure 2. Facilitators for Outbound Transfers by System Ownership (N=135), percentage of CAHs</caption>
+              <thead>
+                <tr><th scope="col">Facilitator</th><th scope="col">Independent (n=101)</th><th scope="col">System-owned (n=34)</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Hospital relationships (independent)</th><td>27%</td><td>Not an option for this group</td></tr>
+                <tr><th scope="row">Care coordination</th><td>14%</td><td>26%</td></tr>
+                <tr><th scope="row">Hospital relationships (outside of system)</th><td>Not an option for this group</td><td>18%</td></tr>
+                <tr><th scope="row">Specific protocol</th><td>19%</td><td>18%</td></tr>
+                <tr><th scope="row">Contacting receiving hospital</th><td>16%</td><td>15%</td></tr>
+                <tr><th scope="row">System policies</th><td>Not an option for this group</td><td>9%</td></tr>
+                <tr><th scope="row">Other</th><td>13%</td><td>6%</td></tr>
+                <tr><th scope="row">Transportation</th><td>8%</td><td>6%</td></tr>
+                <tr><th scope="row">Proximity</th><td>2%</td><td>3%</td></tr>
+                <tr><th scope="row">Insurance or payment</th><td>2%</td><td>0%</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Inbound Transfers</h3>
+          <p>Similar to outbound transfers, a higher volume of inbound transfers occurred among system-owned hospitals, with 32% of system-owned CAHs (n=12) reporting a peak of 6 or more transfers into their facility in a single week, as seen in Figure 3. The vast majority of independent hospitals (90%, n=96) reported a peak of 5 or fewer transfers into their facility in a single week, with over a quarter (26%, n=28) of independent CAHs reporting that they did not receive any inbound transfers since January 1, 2020 (at the time of completing the survey). The most cited reasons for transfers into a CAH were bed availability (n=70) and patient acuity (n=55), with many CAHs referencing attempts to balance patient loads across multiple hospitals or utilizing a &ldquo;reverse transfer&rdquo; strategy in which CAHs would transfer out higher acuity patients to larger hospitals and receive lower acuity patients in exchange. As described by one CAH, &ldquo;I also made it a priority to work with the larger hospitals in our service area to minimize the difficulties associated with medical transfers. We also reminded them we had skilled nursing beds and we had the capacity to take on some of their lower acuity patients when they reached bed capacity. Kind of a reverse transfer strategy.&rdquo;</p>
+          <p>Though respondents were not asked about barriers and facilitators specific to inbound transfers, some participants mentioned these topics in response to other survey questions. For example, one system-owned CAH noted that a challenge for them was &ldquo;receiving overflow patients from a larger facility, without an additional workforce to use.&rdquo;</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable data table for Figure 3: Inbound Transfer Volume by System Ownership">
+            <table>
+              <caption>Figure 3. Inbound Transfer Volume by System Ownership (N=144): highest number of transfers into the CAH in a single week, percentage of respondents</caption>
+              <thead>
+                <tr><th scope="col">Transfers in during a single week</th><th scope="col">Independent (n=107)</th><th scope="col">System-owned (n=37)</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">0</th><td>26%</td><td>8%</td></tr>
+                <tr><th scope="row">1 to 2</th><td>36%</td><td>14%</td></tr>
+                <tr><th scope="row">3 to 5</th><td>27%</td><td>46%</td></tr>
+                <tr><th scope="row">6 to 10</th><td>8%</td><td>16%</td></tr>
+                <tr><th scope="row">11 or more</th><td>2%</td><td>16%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="discussion">
+          <h2 id="discussion">Discussion</h2>
+          <p>Our data suggest that overall, system-owned CAHs in our study had higher transfer volumes (both outbound and inbound) in their busiest transfer week compared to independent CAHs surveyed. This is likely due to their system&rsquo;s network of other hospitals to transfer patients to and from and may also be related to system-level policies and procedures around transfers, especially during the COVID-19 pandemic.</p>
+          <p>While the majority of CAHs reported that finding a hospital to accept a transfer was the largest barrier to outbound transfers, other barriers mentioned included transportation (including by EMS) and inadequate staffing at other hospitals (i.e., a bed may be available but there are not enough staff to care for an additional patient). These issues are all very closely related and impact each other, particularly for CAHs where there are already fewer beds and staff.<sup>11</sup> Extended wait times can worsen inpatient mortality, increase a patient&rsquo;s length of stay, and contribute to higher hospitalization costs.<sup>9,12</sup> As described by one CAH, &ldquo;Being critical access, we lack advanced services and had to transfer out many patients for higher acuity services. Many other facilities were at capacity so a lot of times we were holding patients in our ED who needed a higher level of care for several days awaiting a transfer bed or transportation to get to another facility. EMS had to travel sometimes states away to transfer patients, so they were not always readily available.&rdquo; In our study, more than three-quarters of CAHs reported their furthest outbound transfer traveled more than 100 miles, emphasizing the need for innovative strategies to ameliorate the health complications that can arise from transferring acutely ill patients long distances.</p>
+          <p>Though inbound transfers were not as common among our CAH respondents, particularly among independent CAHs, the majority of CAHs had received at least one inpatient transfer since January 1, 2020. These CAHs noted that the most common reason for these transfers was bed availability and patient acuity. Some CAHs described &ldquo;reverse transfer&rdquo; strategies, in which they accept lower acuity patients and transfer out higher acuity patients, and some also mentioned using their swing beds for this purpose. Data on the effectiveness of these strategies, however, are limited, and more research may illuminate promising patient transfer strategies for future public health emergencies.</p>
+          <p>Despite the challenges noted above, CAHs also acknowledged many different facilitators that helped ease transfer issues, and some gave additional details on specific transfer strategies. The most commonly selected facilitators included care coordination, hospital relationships, specific protocols, and contact with the receiving hospital. Some CAHs mentioned exploring out-of-state transfers or working with other hospitals outside of their usual transfers to get patients to a higher level of care, which have been strategies found in other work and media about rural hospital transfers during COVID-19.<sup>8</sup> One CAH said &ldquo;There were significant benefits of our hospitals working together to navigate where there were available patient beds. We were transferring within hospitals to help patients/families keep care local.&rdquo;</p>
+          <p>There are many opportunities to improve transfer strategies for CAHs and other hospitals, including several suggestions from the participants in this study. Participants were asked what support would be useful to address the operational challenges presented by COVID-19, and 46 of the 113 participants who answered the question (41%) gave suggestions related to transfers. These responses included help transporting transfer patients and using a centralized transfer center or phone line to identify hospitals with available beds and facilitate transfers. There are several examples of hospital systems that have patient transfer centers and have seen positive outcomes including decreased mortality rates, increased ability to accept transfer patients, and faster ambulance pickup times.<sup>13,14</sup> Statewide coordination centers have also emerged since the onset of the COVID-19 pandemic, using bed availability platforms to assess the balance of beds across the state and coordinate inter-hospital transfers regardless of system affiliation.<sup>15</sup> These statewide efforts may be better equipped to address the needs of rural hospitals and CAHs and could help alleviate the strain on hospital staff by outsourcing the work of finding an available bed.<sup>15</sup></p>
+          <p>One limitation of this study is that although we used a stratified random sample to get CAH representation from different geographic regions, the survey response rate was relatively low and thus, these findings are not generalizable to all CAHs. Independent CAHs were overrepresented in our responses, making up 75% of returned surveys, while independent CAHs make up only about 60% of all CAHs nationally. While independent CAHs were not intentionally oversampled, this is a unique feature of our survey which may be a strength, as system-owned hospitals tend to be more represented in the literature. Recall bias may have played a role in these findings as well, as we asked respondents to select an estimated range of inbound and outbound transfers.</p>
+        </section>
+
+        <section aria-labelledby="conclusion">
+          <h2 id="conclusion">Conclusion</h2>
+          <p>Patient transfers to and from CAHs have played a vital role in many hospitals&rsquo; strategies to care for patients during the COVID-19 pandemic. Further, whether a CAH is owned by a hospital system or operated independently may also impact their ability to smoothly transfer patients. The findings discussed in this brief can help inform State Flex Programs (SFPs) about barriers to patient transfers for CAHs and potential solutions that they can help implement along with EMS and other agencies. These emergency preparedness activities, such as working with states to establish transfer coordination centers, could be integrated into the EMS and Operational Improvement Flex Program Areas. The ongoing efforts from SFPs to encourage collaboration among the CAHs in their states and fostering relationships between states may also help address these widespread transfer challenges. Many CAHs reported that relationships with other hospitals were the biggest facilitator to transferring patients. SFPs can help their CAHs navigate the challenges of patient transfers by encouraging such inter-hospital relationships and creating opportunities for CAHs to collaborate and share best practices.</p>
+        </section>
+
+        <section aria-labelledby="references">
+          <h2 id="references">References</h2>
+          <ol>
+            <li>Ullrich F, Mueller K. COVID-19 Cases and Deaths, Metropolitan and Nonmetropolitan Counties Over Time (update). Accessed October 1, 2021. <a href="https://rupri.public-health.uiowa.edu/publications/policybriefs/2020/COVID%20Longitudinal%20Data.pdf">Reference 1 source PDF at rupri.public-health.uiowa.edu</a></li>
+            <li>Cuadros DF, Branscum AJ, Mukandavire Z, Miller FDW, MacKinnon N. Dynamics of the COVID-19 epidemic in urban and rural areas in the United States. Ann Epidemiol. 2021;59:16-20. doi:10.1016/j.annepidem.2021.04.007</li>
+            <li>Difficulty transferring COVID-19 patients leaves rural hospitals struggling. Fox 23 News. Published 2022. Accessed December 12, 2022. <a href="https://www.fox23.com/news/oklahoma/difficulty-transferring-covid-19-patients-leaves-rural-hospitals-struggling/JWPYOBI5T5HIRH23PLUTXV2OFE/">Reference 3 source at fox23.com</a></li>
+            <li>Falatko M, Gamache E. Critical Access Hospitals: Adding Value to the American Healthcare System. Accessed December 16, 2022. <a href="https://www.hcecm.org/Docs/cahvaluesfinal.pdf">Reference 4 source PDF at hcecm.org</a></li>
+            <li>Gadzinski AJ, Dimick JB, Ye Z, Zeller JL, Miller DC. Transfer Rates and Use of Post-Acute Care After Surgery At Critical Access vs Non-Critical Access Hospitals. JAMA Surg. 2014;149(7):671-677. doi:10.1001/JAMASURG.2013.5694</li>
+            <li>Centers for Medicare &amp; Medicaid Services. Critical Access Hospitals. CMS.gov. Published 2022. Accessed January 13, 2023. <a href="https://www.cms.gov/Medicare/Provider-Enrollment-and-Certification/CertificationandComplianc/CAHs">Reference 6 source at cms.gov</a></li>
+            <li>Reinke K. Rural Colorado hospitals face delays in transferring patients. 9NEWS2. Published 2022. Accessed December 12, 2022. <a href="https://www.9news.com/article/news/health/coronavirus/rural-hospitals-transfer-delays/73-978d6f8f-fd06-4ee2-b931-0dd970c9d839">Reference 7 source at 9news.com</a></li>
+            <li>King R. Rural hospitals struggle to find places to transfer patients amid COVID-19 surges. FierceHealthcare. Published November 16, 2020. <a href="https://www.fiercehealthcare.com/hospitals/rural-hospitals-their-own-as-covid-19-surges-across-country-complicate-care">Reference 8 source at fiercehealthcare.com</a></li>
+            <li>Janke AT, Melnick ER, Venkatesh AK. Hospital Occupancy and Emergency Department Boarding During the COVID-19 Pandemic. JAMA Netw Open. 2022;5(9):e2233964-e2233964. doi:10.1001/JAMANETWORKOPEN.2022.33964</li>
+            <li>Richert C. Minnesota rural hospital workers feel the strain as colleagues leave, COVID stays. MPR News. Published 2022. Accessed December 12, 2022. <a href="https://www.mprnews.org/story/2022/02/17/minnesota-rural-hospital-workers-feel-the-strain-as-colleagues-leave-covid-stays">Reference 10 source at mprnews.org</a></li>
+            <li>Grimm CA. Hospitals Reported That the COVID-19 Pandemic Has Significantly Strained Health Care Delivery: Results of a National Pulse Survey. ; 2021. <a href="https://oig.hhs.gov/oei/reports/OEI-09-21-00140.pdf">Reference 11 source PDF at oig.hhs.gov</a></li>
+            <li>Sun BC, Hsia RY, Weiss RE, et al. Effect of emergency department crowding on outcomes of admitted patients. Ann Emerg Med. 2013;61(6):605-611.e6. doi:10.1016/j.annemergmed.2012.10.026</li>
+            <li>Sims K. Saving Time, Saving Lives with a Centralized Patient Flow Center. EpicShare. Published 2022. Accessed December 15, 2022. <a href="https://www.epicshare.org/share-and-learn/ochsner-patient-flow-center">Reference 13 source at epicshare.org</a></li>
+            <li>Keating M. Capacity Command Center Celebrates 5 Years of Improving Patient Safety, Access. Published 2021. Accessed December 15, 2022. <a href="https://www.hopkinsmedicine.org/news/articles/capacity-command-center-celebrates-5-years-of-improving-patient-safety-access">Reference 14 source at hopkinsmedicine.org</a></li>
+            <li>Mitchell SH, Rigler J, Baum K. Regional Transfer Coordination and Hospital Load Balancing During COVID-19 Surges. JAMA Health Forum. 2022;3(2):e215048-e215048. doi:10.1001/JAMAHEALTHFORUM.2021.5048</li>
+          </ol>
+          <p>For more information on this report, please contact Madeleine Pick, <a href="mailto:pickx016@umn.edu">pickx016@umn.edu</a>.</p>
+          <p>This report was completed by the Flex Monitoring Team with funding from the Federal Office of Rural Health Policy (FORHP), Health Resources and Services Administration (HRSA), U.S. Department of Health and Human Services (HHS), under PHS Grant No. U27RH01080. The information, conclusions, and opinions expressed in this document are those of the authors and no endorsement by FORHP, HRSA, or HHS is intended or should be inferred.</p>
+        </section>
+      
+  </main>
+  <footer class="doc-footer">
+    <p>Accessible HTML edition remediated from the Flex Monitoring Team brief Patient Transfers to and from Critical Access Hospitals During the COVID-19 Pandemic (February 2023, 7 pages). Original PDF preserved as <code>00_ORIGINAL_SOURCE.pdf</code>. This accessible edition is an unsigned working draft held for human assistive-technology review; the original PDF remains the authoritative publication.</p>
+  </footer>
+</body>
+</html>

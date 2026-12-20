@@ -23,8 +23,26 @@ const path = require('path');
 const MAX_ACROFORM_WIDGETS = 400;
 const SENTINEL_HOST = 'https://alloflow-field.invalid';
 
+const NON_INTERACTIVE_INPUT_TYPES = new Set(['hidden', 'submit', 'button', 'reset', 'file', 'image']);
+
 function hasInteractiveFormControls(html) {
-  return /<(?:input|textarea|select)\b/i.test(String(html || ''));
+  const cleaned = String(html || '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(template|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  if (/<(?:textarea|select)\b/i.test(cleaned)) return true;
+  for (const m of cleaned.matchAll(/<input\b([^>]*)>/gi)) {
+    const attrs = m[1] || '';
+    const tm = /\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i.exec(attrs);
+    const type = ((tm && (tm[1] || tm[2] || tm[3])) || 'text').trim().toLowerCase();
+    if (!NON_INTERACTIVE_INPUT_TYPES.has(type)) return true;
+  }
+  return false;
+}
+
+function isValidEmbeddableFontBuffer(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 1000 || buf.length > 32 * 1024 * 1024) return false;
+  const sfnt = buf.readUInt32BE(0);
+  return sfnt === 0x00010000 || sfnt === 0x74727565 || sfnt === 0x4f54544f;
 }
 
 function pdfNum(n) {
@@ -77,8 +95,9 @@ function resolveAcroFormDependencies(opts) {
   if (!fontkit) return null;
 
   let fontBytes = null;
-  if (o.fontBytes && (Buffer.isBuffer(o.fontBytes) || o.fontBytes instanceof Uint8Array) && o.fontBytes.length > 1000) {
-    fontBytes = Buffer.from(o.fontBytes);
+  if (o.fontBytes && (Buffer.isBuffer(o.fontBytes) || o.fontBytes instanceof Uint8Array)) {
+    const candBuf = Buffer.from(o.fontBytes);
+    if (isValidEmbeddableFontBuffer(candBuf)) fontBytes = candBuf;
   }
   if (!fontBytes) {
     const assetsDir = o.assetsRoot || process.env.ALLOFLOW_MCP_ASSETS_DIR || '';
@@ -101,12 +120,13 @@ function resolveAcroFormDependencies(opts) {
     ].filter(Boolean);
     for (const fp of fontCandidates) {
       try {
-        if (fs.existsSync(fp)) {
-          const buf = fs.readFileSync(fp);
-          if (buf && buf.length > 1000) {
-            fontBytes = buf;
-            break;
-          }
+        if (!fs.existsSync(fp)) continue;
+        const st = fs.statSync(fp);
+        if (!st.isFile() || st.size < 1000 || st.size > 32 * 1024 * 1024) continue;
+        const buf = fs.readFileSync(fp);
+        if (isValidEmbeddableFontBuffer(buf)) {
+          fontBytes = buf;
+          break;
         }
       } catch (_) {}
     }
@@ -175,7 +195,7 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       const tag = el.tagName.toLowerCase();
       const type = tag === 'input' ? (el.getAttribute('type') || 'text').toLowerCase() : tag;
       if (tag === 'input' && SKIP_TYPES.has(type)) { skippedCount += 1; continue; }
-      if (el.disabled) { skippedCount += 1; continue; }
+      if (el.disabled || (typeof el.matches === 'function' && el.matches(':disabled'))) { skippedCount += 1; continue; }
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) {
         skippedCount += 1;
@@ -207,9 +227,12 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
         tooltip: tooltip.slice(0, 300),
         required: !!el.required || el.getAttribute('aria-required') === 'true',
         readOnly: !!el.readOnly,
-        value: tag === 'select'
-          ? (el.selectedIndex >= 0 && el.options[el.selectedIndex] ? norm(el.options[el.selectedIndex].textContent) : '')
-          : String(el.value || ''),
+        value: type === 'password'
+          ? ''
+          : (tag === 'select'
+            ? (el.selectedIndex >= 0 && el.options[el.selectedIndex] ? norm(el.options[el.selectedIndex].textContent) : '')
+            : String(el.value || '')),
+        multiple: tag === 'select' ? !!el.multiple : false,
         checked: (type === 'checkbox' || type === 'radio') ? !!el.checked : false,
         optValue: (type === 'checkbox' || type === 'radio') ? (el.getAttribute('value') || baseLabel || ('opt_' + idx)) : '',
         options: tag === 'select'
@@ -496,11 +519,23 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     };
     const resolvedK = context.lookup(kVal);
     if (resolvedK instanceof PDFArray) {
+      let removedDup = false;
       for (let i = resolvedK.size() - 1; i >= 0; i -= 1) {
-        if (inspectK(resolvedK.get(i)) === 'dup') resolvedK.remove(i);
+        if (inspectK(resolvedK.get(i)) === 'dup') {
+          resolvedK.remove(i);
+          removedDup = true;
+        }
+      }
+      if (removedDup && resolvedK.size() === 0) {
+        obj.set(PDFName.of('S'), PDFName.of('NonStruct'));
+        obj.delete(PDFName.of('Alt'));
       }
     } else if (resolvedK) {
-      if (inspectK(resolvedK) === 'dup') obj.delete(PDFName.of('K'));
+      if (inspectK(resolvedK) === 'dup') {
+        obj.delete(PDFName.of('K'));
+        obj.set(PDFName.of('S'), PDFName.of('NonStruct'));
+        obj.delete(PDFName.of('Alt'));
+      }
     }
   }
 
@@ -543,9 +578,11 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       const gKey = field.name || ('radio_group_' + field.index);
       if (!radioGroups.has(gKey)) radioGroups.set(gKey, []);
       const groupList = radioGroups.get(gKey);
-      let onToken = sanitizePdfNameToken(field.optValue, 'Opt' + groupList.length);
-      if (onToken === 'Off' || groupList.some((g) => g.onName === onToken)) {
-        onToken = onToken + '_' + groupList.length;
+      const baseToken = sanitizePdfNameToken(field.optValue, 'Opt' + groupList.length);
+      let onToken = baseToken;
+      let tokSeq = 1;
+      while (onToken === 'Off' || groupList.some((g) => g.onName === onToken)) {
+        onToken = baseToken + '_' + (tokSeq++);
       }
       const { offRef, onRef } = buildRadioAppearances(PDFLib, context, w, h);
       annotDict.set(PDFName.of('AP'), context.obj({
@@ -576,7 +613,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       annotDict.set(PDFName.of('AS'), state);
       annotDict.set(PDFName.of('V'), state);
     } else if (field.tag === 'select') {
-      ff |= (1 << 17);
+      ff |= field.multiple ? (1 << 21) : (1 << 17);
       annotDict.set(PDFName.of('FT'), PDFName.of('Ch'));
       annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
       annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
@@ -589,17 +626,20 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       const apRef = buildTextAppearance(PDFLib, context, w, h, selText, embeddedFont, fontRef, fontSizePt, false);
       annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
     } else {
+      const isPassword = field.type === 'password';
       const isMultiline = field.tag === 'textarea';
+      if (isPassword) ff |= (1 << 13);
       if (isMultiline) ff |= (1 << 12);
       annotDict.set(PDFName.of('FT'), PDFName.of('Tx'));
       if (ff) annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
+      const effectiveVal = isPassword ? '' : field.value;
       if (Number.isInteger(field.maxLength) && field.maxLength > 0 && field.maxLength <= 10000) {
-        const effMaxLen = field.value ? Math.max(field.maxLength, field.value.length) : field.maxLength;
+        const effMaxLen = effectiveVal ? Math.max(field.maxLength, effectiveVal.length) : field.maxLength;
         annotDict.set(PDFName.of('MaxLen'), PDFNumber.of(effMaxLen));
       }
       annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
-      if (field.value) annotDict.set(PDFName.of('V'), PDFHexString.fromText(field.value));
-      const apRef = buildTextAppearance(PDFLib, context, w, h, field.value, embeddedFont, fontRef, fontSizePt, isMultiline);
+      if (effectiveVal) annotDict.set(PDFName.of('V'), PDFHexString.fromText(effectiveVal));
+      const apRef = buildTextAppearance(PDFLib, context, w, h, effectiveVal, embeddedFont, fontRef, fontSizePt, isMultiline);
       annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
     }
 
@@ -614,6 +654,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     const checkedMember = members.find((m) => m.item.field.checked);
     let ff = (1 << 15) | (1 << 14);
     if (members.some((m) => m.item.field.required)) ff |= (1 << 1);
+    if (members.every((m) => m.item.field.readOnly)) ff |= (1 << 0);
     const parentDict = context.obj({
       FT: PDFName.of('Btn'),
       Ff: PDFNumber.of(ff),
@@ -625,6 +666,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     const parentRef = context.register(parentDict);
     for (const m of members) {
       m.item.annotDict.set(PDFName.of('Parent'), parentRef);
+      m.item.annotDict.set(PDFName.of('AS'), PDFName.of(m === checkedMember ? m.onName : 'Off'));
     }
     acroFormFieldRefs.push(parentRef);
   }

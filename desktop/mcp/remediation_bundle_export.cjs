@@ -23,9 +23,15 @@ function sha256File(filePath) {
 }
 
 function htmlToPlainTextForBraille(html) {
+  const safeCodePoint = (cp) => {
+    if (!Number.isFinite(cp) || cp <= 0 || cp > 0x10ffff) return '';
+    if (cp >= 0xd800 && cp <= 0xdfff) return '';
+    if (cp < 0x20 && cp !== 0x09 && cp !== 0x0a) return '';
+    return String.fromCodePoint(cp);
+  };
   return String(html || '')
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+    .replace(/<(script|style|head|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<nav\b[^>]*\b(?:class\s*=\s*(?:"[^"]*\ballo-lv-bar\b[^"]*"|'[^']*\ballo-lv-bar\b[^']*')|data-allo-low-vision-bar\b)[^>]*>[\s\S]*?<\/nav\s*>/gi, '')
     // Preserve spoken math descriptions and informative image alt text before stripping tags
     .replace(/<math\b([^>]*)>[\s\S]*?<\/math>/gi, (_m, attrs) => {
       const spokenM = /\b(?:alttext|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs || '');
@@ -41,19 +47,13 @@ function htmlToPlainTextForBraille(html) {
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&mdash;|&ndash;/gi, '-')
-    .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
     .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
-      const cp = parseInt(hex, 16);
-      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
-    })
-    .replace(/&#(\d+);/g, (_, dec) => {
-      const cp = parseInt(dec, 10);
-      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : '';
-    })
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => safeCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => safeCodePoint(parseInt(dec, 10)))
+    .replace(/&amp;/gi, '&')
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -77,11 +77,14 @@ const NABCC_PUNCT = Object.freeze({
   ')': '">',
 });
 
-function fallbackTextToBrf(text, lineWidth = 40) {
+function fallbackTextToBrfWithStats(text, lineWidth = 40) {
+  const width = Math.max(10, Math.floor(Number(lineWidth) || 40));
   const numSign = '#';
   const capSign = ',';
   const digitMap = { '1': 'a', '2': 'b', '3': 'c', '4': 'd', '5': 'e', '6': 'f', '7': 'g', '8': 'h', '9': 'i', '0': 'j' };
   const lines = [];
+  let droppedCharacters = 0;
+  const droppedCharsSeen = new Set();
   for (const para of String(text || '').split(/\n+/)) {
     const words = para.trim().split(/\s+/).filter(Boolean);
     let cur = '';
@@ -114,13 +117,21 @@ function fallbackTextToBrf(text, lineWidth = 40) {
             quoteOpen = !quoteOpen;
           } else if (Object.prototype.hasOwnProperty.call(NABCC_PUNCT, ch)) {
             encoded += NABCC_PUNCT[ch];
+          } else {
+            droppedCharacters += 1;
+            if (droppedCharsSeen.size < 16) droppedCharsSeen.add(ch);
           }
         }
       }
       if (!encoded) continue;
-      if (cur.length + (cur ? 1 : 0) + encoded.length > lineWidth) {
+      if (cur.length + (cur ? 1 : 0) + encoded.length > width) {
         if (cur) lines.push(cur);
-        cur = encoded.slice(0, lineWidth);
+        let rem = encoded;
+        while (rem.length > width) {
+          lines.push(rem.slice(0, width));
+          rem = rem.slice(width);
+        }
+        cur = rem;
       } else {
         cur = cur ? cur + ' ' + encoded : encoded;
       }
@@ -128,23 +139,36 @@ function fallbackTextToBrf(text, lineWidth = 40) {
     if (cur) lines.push(cur);
     lines.push('');
   }
-  return lines.join('\r\n').trim() + '\r\n';
+  return {
+    brf: lines.join('\r\n').trim() + '\r\n',
+    droppedCharacters,
+    droppedSample: Array.from(droppedCharsSeen),
+  };
+}
+
+function fallbackTextToBrf(text, lineWidth = 40) {
+  return fallbackTextToBrfWithStats(text, lineWidth).brf;
 }
 
 const LOW_VISION_TOOLBAR_CSS = `
   .allo-lv-bar{background:#f1f5f9;border-bottom:2px solid #cbd5e1;padding:0.6rem 1.2rem;display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;font-size:0.84rem;color:#0f172a}
   .allo-lv-btn{padding:0.35rem 0.68rem;min-height:36px;border-radius:6px;border:1px solid #64748b;background:#fff;color:#0f172a;font-weight:700;font-size:0.82rem;cursor:pointer}
-  .allo-lv-btn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+  .allo-lv-btn:focus-visible{outline:3px solid #004488;outline-offset:2px}
   .allo-lv-btn[aria-pressed="true"]{background:#0f2942;color:#fff;border-color:#0f2942}
-  .allo-lv-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-  body.allo-theme-yob,body.allo-theme-yob :is(main,article,section,aside,header,footer,nav:not(.allo-lv-bar),table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,.card,.callout,.page-shell,.doc-wrap,.container){background:#000!important;background-image:none!important;color:#ffea00!important;border-color:#ffea00!important}
-  body.allo-theme-yob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary){color:#ffea00!important}
+  .allo-lv-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);clip:rect(0,0,0,0);white-space:nowrap}
+  body.allo-theme-yob,body.allo-theme-yob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#000!important;background-image:none!important;color:#ffea00!important;border-color:#ffea00!important}
+  body.allo-theme-yob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,svg){color:#ffea00!important}
+  body.allo-theme-yob .allo-lv-btn[aria-pressed="true"]{background:#ffea00!important;color:#000!important;border-color:#ffea00!important}
+  body.allo-theme-yob .allo-lv-btn:focus-visible,body.allo-theme-yob :is(a,button,input,select,textarea):focus-visible{outline:3px solid #ffea00!important;outline-offset:2px!important}
   body.allo-theme-yob a{text-decoration:underline!important}
-  body.allo-theme-wob,body.allo-theme-wob :is(main,article,section,aside,header,footer,nav:not(.allo-lv-bar),table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,.card,.callout,.page-shell,.doc-wrap,.container){background:#0b0f19!important;background-image:none!important;color:#fff!important;border-color:#94a3b8!important}
-  body.allo-theme-wob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary){color:#fff!important}
+  body.allo-theme-wob,body.allo-theme-wob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#0b0f19!important;background-image:none!important;color:#fff!important;border-color:#94a3b8!important}
+  body.allo-theme-wob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,svg){color:#fff!important}
+  body.allo-theme-wob .allo-lv-btn[aria-pressed="true"]{background:#fff!important;color:#0b0f19!important;border-color:#fff!important}
+  body.allo-theme-wob .allo-lv-btn:focus-visible,body.allo-theme-wob :is(a,button,input,select,textarea):focus-visible{outline:3px solid #93c5fd!important;outline-offset:2px!important}
   body.allo-theme-wob a{color:#93c5fd!important;text-decoration:underline!important}
   body.allo-lv-wide{letter-spacing:0.06em;word-spacing:0.14em;line-height:1.95!important}
-  @media (prefers-reduced-motion:reduce){.allo-lv-btn{transition:none!important}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.allo-lv-btn[aria-pressed="true"]{border:2px solid Highlight}.allo-lv-btn:focus-visible{outline:3px solid Highlight}}
   @media print{.allo-lv-bar{display:none!important}}
 `;
 
@@ -152,7 +176,7 @@ function buildLargePrintHtml(html, opts = {}) {
   const fontSizePt = Math.max(16, Math.min(28, Number(opts.fontSizePt) || 18));
   let out = String(html || '');
   const lpCss = `
-  /* APH/ACB Large Print Edition (${fontSizePt}pt sans-serif, high contrast, print-ready) */
+  /* APH/ACB Large Print Edition (${fontSizePt}pt sans-serif, high contrast, print-ready; uses system fallback if Atkinson Hyperlegible is not installed locally) */
   @page{size:letter portrait;margin:0.65in;}
   html,body{font-family:"Atkinson Hyperlegible",Verdana,Arial,Helvetica,sans-serif!important;font-size:${fontSizePt}pt!important;line-height:1.7!important;letter-spacing:0.02em!important;background:#ffffff!important;color:#000000!important;margin:0;padding:0;}
   body{padding:1.25rem!important;max-width:52rem!important;margin:0 auto!important;}
@@ -167,6 +191,8 @@ function buildLargePrintHtml(html, opts = {}) {
   table{width:100%!important;border-collapse:collapse!important;margin:1em 0!important;}
   th,td{border:2px solid #000000!important;padding:0.45em 0.55em!important;text-align:left!important;background:#ffffff!important;}
   th{background:#f1f5f9!important;font-weight:700!important;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
+  @media (forced-colors:active){a:focus-visible,button:focus-visible{outline:3px solid Highlight!important;}}
   @media print{body{padding:0!important;max-width:none!important;}h1,h2,h3,h4,h5,h6,caption{break-after:avoid;page-break-after:avoid;}tr,figure{break-inside:avoid;page-break-inside:avoid;}}
   `;
   if (!out.includes('data-allo-large-print="1"')) {
@@ -180,8 +206,8 @@ function buildLargePrintHtml(html, opts = {}) {
 function injectLowVisionToolbar(html) {
   let out = String(html || '');
   if (out.includes('class="allo-lv-bar"')) return out;
-  const bar = `<nav class="allo-lv-bar" aria-label="Low-vision reading controls"><strong>Low-Vision Controls:</strong><button type="button" class="allo-lv-btn" data-lv-size="1rem" aria-pressed="true">100%</button><button type="button" class="allo-lv-btn" data-lv-size="1.5rem" aria-pressed="false">150%</button><button type="button" class="allo-lv-btn" data-lv-size="2rem" aria-pressed="false">200% XL</button><button type="button" class="allo-lv-btn" data-lv-theme="std" aria-pressed="true">Standard</button><button type="button" class="allo-lv-btn" data-lv-theme="yob" aria-pressed="false">Yellow on Black</button><button type="button" class="allo-lv-btn" data-lv-theme="wob" aria-pressed="false">White on Black</button><button type="button" class="allo-lv-btn" data-lv-wide="1" aria-pressed="false">Wide Spacing</button><span id="allo-lv-status" class="allo-lv-status" role="status" aria-live="polite"></span></nav>`;
-  const script = `<script>(function(){var st=document.getElementById('allo-lv-status');function say(m){if(st)st.textContent=m;}document.querySelectorAll('[data-lv-size]').forEach(function(b){b.addEventListener('click',function(){document.body.style.fontSize=b.dataset.lvSize;document.querySelectorAll('[data-lv-size]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Text size set to '+b.textContent);});});document.querySelectorAll('[data-lv-theme]').forEach(function(b){b.addEventListener('click',function(){document.body.classList.remove('allo-theme-yob','allo-theme-wob');if(b.dataset.lvTheme!=='std')document.body.classList.add('allo-theme-'+b.dataset.lvTheme);document.querySelectorAll('[data-lv-theme]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Color theme set to '+b.textContent);});});document.querySelectorAll('[data-lv-wide]').forEach(function(b){b.addEventListener('click',function(){var on=document.body.classList.toggle('allo-lv-wide');b.setAttribute('aria-pressed',on?'true':'false');say('Wide spacing '+(on?'enabled':'disabled'));});});})();</script>`;
+  const bar = `<nav class="allo-lv-bar" data-allo-low-vision-bar="1" aria-label="Low-vision reading controls"><strong>Low-Vision Controls:</strong><button type="button" class="allo-lv-btn" data-lv-size="1rem" aria-pressed="true">100%</button><button type="button" class="allo-lv-btn" data-lv-size="1.5rem" aria-pressed="false">150%</button><button type="button" class="allo-lv-btn" data-lv-size="2rem" aria-pressed="false">200% XL</button><button type="button" class="allo-lv-btn" data-lv-theme="std" aria-pressed="true">Standard</button><button type="button" class="allo-lv-btn" data-lv-theme="yob" aria-pressed="false">Yellow on Black</button><button type="button" class="allo-lv-btn" data-lv-theme="wob" aria-pressed="false">White on Black</button><button type="button" class="allo-lv-btn" data-lv-wide="1" aria-pressed="false">Wide Spacing</button><span id="allo-lv-status" class="allo-lv-status" role="status" aria-live="polite"></span></nav>`;
+  const script = `<script>(function(){var st=document.getElementById('allo-lv-status');function say(m){if(st)st.textContent=m;}document.querySelectorAll('[data-lv-size]').forEach(function(b){b.addEventListener('click',function(){document.documentElement.style.fontSize=b.dataset.lvSize;document.querySelectorAll('[data-lv-size]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Text size set to '+b.textContent);});});document.querySelectorAll('[data-lv-theme]').forEach(function(b){b.addEventListener('click',function(){document.body.classList.remove('allo-theme-yob','allo-theme-wob');if(b.dataset.lvTheme!=='std')document.body.classList.add('allo-theme-'+b.dataset.lvTheme);document.querySelectorAll('[data-lv-theme]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Color theme set to '+b.textContent);});});document.querySelectorAll('[data-lv-wide]').forEach(function(b){b.addEventListener('click',function(){var on=document.body.classList.toggle('allo-lv-wide');b.setAttribute('aria-pressed',on?'true':'false');say('Wide spacing '+(on?'enabled':'disabled'));});});})();</script>`;
   if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, `<style>${LOW_VISION_TOOLBAR_CSS}</style></head>`);
   if (/<body\b[^>]*>/i.test(out)) out = out.replace(/(<body\b[^>]*>)/i, `$1\n${bar}`);
   if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, `${script}\n</body>`);
@@ -197,7 +223,10 @@ async function exportAccessibleBundle(opts = {}) {
   const outputDir = opts.outputDir || path.dirname(htmlPath);
   fs.mkdirSync(outputDir, { recursive: true });
   const rawStem = path.basename(String(opts.stem || path.basename(htmlPath, path.extname(htmlPath))));
-  const stem = rawStem.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '') || 'accessible_document';
+  let stem = rawStem.replace(/[^a-zA-Z0-9._-]+/g, '_').replace(/^\.+/, '') || 'accessible_document';
+  if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(stem)) {
+    stem = '_' + stem;
+  }
   const requested = Array.isArray(opts.formats) && opts.formats.length
     ? opts.formats.map((f) => String(f).toLowerCase())
     : ['html', 'pdfua2', 'brf', 'epub', 'before_after'];
@@ -216,7 +245,12 @@ async function exportAccessibleBundle(opts = {}) {
   if (requested.includes('html')) {
     const dest = path.join(outputDir, `${stem}.html`);
     const outHtml = opts.includeLowVisionToolbar ? injectLowVisionToolbar(html) : html;
-    if (opts.includeLowVisionToolbar || path.resolve(dest) !== path.resolve(htmlPath)) {
+    const resolvedDest = path.resolve(dest);
+    const resolvedSrc = path.resolve(htmlPath);
+    const isSamePath = process.platform === 'win32'
+      ? resolvedDest.toLowerCase() === resolvedSrc.toLowerCase()
+      : resolvedDest === resolvedSrc;
+    if (opts.includeLowVisionToolbar || !isSamePath) {
       fs.writeFileSync(dest, outHtml, 'utf8');
     }
     artifacts.html = { path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest), lowVisionToolbar: Boolean(opts.includeLowVisionToolbar) };
@@ -255,10 +289,24 @@ async function exportAccessibleBundle(opts = {}) {
           warnings: Array.isArray(fast.warnings) ? fast.warnings : [],
         };
       } else {
-        fs.writeFileSync(dest, fallbackTextToBrf(htmlToPlainTextForBraille(html)), 'utf8');
+        const fb = fallbackTextToBrfWithStats(htmlToPlainTextForBraille(html));
+        fs.writeFileSync(dest, fb.brf, 'utf8');
+        brfMeta.droppedCharacters = fb.droppedCharacters;
+        brfMeta.droppedSample = fb.droppedSample;
+        if (fb.droppedCharacters > 0) {
+          brfMeta.reviewRequired = true;
+          brfMeta.warnings = ['Fallback Grade 1 NABCC Braille dropped ' + fb.droppedCharacters + ' unsupported character(s) (sample: ' + fb.droppedSample.join(' ') + '). Human braille review required.'];
+        }
       }
     } else {
-      fs.writeFileSync(dest, fallbackTextToBrf(htmlToPlainTextForBraille(html)), 'utf8');
+      const fb = fallbackTextToBrfWithStats(htmlToPlainTextForBraille(html));
+      fs.writeFileSync(dest, fb.brf, 'utf8');
+      brfMeta.droppedCharacters = fb.droppedCharacters;
+      brfMeta.droppedSample = fb.droppedSample;
+      if (fb.droppedCharacters > 0) {
+        brfMeta.reviewRequired = true;
+        brfMeta.warnings = ['Fallback Grade 1 NABCC Braille dropped ' + fb.droppedCharacters + ' unsupported character(s) (sample: ' + fb.droppedSample.join(' ') + '). Human braille review required.'];
+      }
     }
     artifacts.brf = Object.assign({ path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest) }, brfMeta);
   }
@@ -340,6 +388,7 @@ async function exportAccessibleBundle(opts = {}) {
 module.exports = {
   htmlToPlainTextForBraille,
   fallbackTextToBrf,
+  fallbackTextToBrfWithStats,
   injectLowVisionToolbar,
   buildLargePrintHtml,
   exportAccessibleBundle,

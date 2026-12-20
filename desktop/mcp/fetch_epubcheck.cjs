@@ -74,6 +74,17 @@ function localInstallRoots(options) {
 const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 60000;
 
+function isPrivateOrLoopbackHost(hostname) {
+  const h = String(hostname || '').toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  if (!h) return true;
+  if (h === 'localhost' || h === '0.0.0.0' || h === '::' || h === '::1' || h.endsWith('.local') || h.endsWith('.localhost') || h.endsWith('.internal')) return true;
+  if (/^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h) || /^0\./.test(h)) return true;
+  const m172 = /^172\.(\d+)\./.exec(h);
+  if (m172 && Number(m172[1]) >= 16 && Number(m172[1]) <= 31) return true;
+  if (/^(?:fc|fd|fe[89ab])[0-9a-f]{0,2}:/i.test(h) || /^::ffff:(?:127\.|10\.|192\.168\.|169\.254\.|0\.)/i.test(h)) return true;
+  return false;
+}
+
 function download(url, dest, redirects = 0) {
   return new Promise((resolve, reject) => {
     if (redirects > 5) return reject(new Error('Too many redirects fetching ' + url));
@@ -85,6 +96,9 @@ function download(url, dest, redirects = 0) {
     }
     if (parsedUrl.protocol !== 'https:') {
       return reject(new Error('Refusing non-HTTPS download URL: ' + parsedUrl.protocol));
+    }
+    if (isPrivateOrLoopbackHost(parsedUrl.hostname)) {
+      return reject(new Error('Refusing private or loopback download host: ' + parsedUrl.hostname));
     }
     let settled = false;
     const fail = (err) => {
@@ -104,6 +118,9 @@ function download(url, dest, redirects = 0) {
         if (nextUrl.protocol !== 'https:') {
           return fail(new Error('Refusing non-HTTPS redirect to ' + nextUrl.protocol));
         }
+        if (isPrivateOrLoopbackHost(nextUrl.hostname)) {
+          return fail(new Error('Refusing redirect to private or loopback host: ' + nextUrl.hostname));
+        }
         settled = true;
         return resolve(download(nextUrl.href, dest, redirects + 1));
       }
@@ -113,11 +130,12 @@ function download(url, dest, redirects = 0) {
         res.resume();
         return fail(new Error('Archive exceeds maximum allowed size (' + MAX_ARCHIVE_BYTES + ' bytes)'));
       }
-      const out = fs.createWriteStream(dest);
+      const out = fs.createWriteStream(dest, { flags: 'wx', mode: 0o600 });
       let received = 0;
       res.on('data', (chunk) => {
         received += chunk.length;
         if (received > MAX_ARCHIVE_BYTES) {
+          res.unpipe(out);
           req.destroy();
           out.destroy();
           try { fs.unlinkSync(dest); } catch (_) {}
@@ -127,9 +145,10 @@ function download(url, dest, redirects = 0) {
       res.pipe(out);
       out.on('finish', () => out.close(() => { if (!settled) { settled = true; resolve(); } }));
       out.on('error', (err) => { try { fs.unlinkSync(dest); } catch (_) {} fail(err); });
-      res.on('error', (err) => { out.destroy(); try { fs.unlinkSync(dest); } catch (_) {} fail(err); });
+      res.on('error', (err) => { res.unpipe(out); out.destroy(); try { fs.unlinkSync(dest); } catch (_) {} fail(err); });
     });
     req.setTimeout(DOWNLOAD_TIMEOUT_MS, () => {
+      try { fs.unlinkSync(dest); } catch (_) {}
       req.destroy(new Error('Timed out fetching ' + parsedUrl.href));
     });
     req.on('error', fail);
@@ -176,7 +195,7 @@ async function ensureEpubcheck(options = {}) {
   return { source: RELEASE_URL, files: entries.length };
 }
 
-module.exports = { ensureEpubcheck, VERSION, RELEASE_URL, RELEASE_SHA256, TARGET };
+module.exports = { ensureEpubcheck, isPrivateOrLoopbackHost, VERSION, RELEASE_URL, RELEASE_SHA256, TARGET };
 
 if (require.main === module) {
   const checkOnly = process.argv.includes('--check');

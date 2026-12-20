@@ -36,6 +36,10 @@ on:
       - 'view_pdf_audit_module.js'
       - 'verapdf/**'
       - 'vendor/fonts/substitutes/**'
+      - 'sre-assets/**'
+      - 'agent_skills/alloflow-pdf-remediation/**'
+      - 'tests/mcp_universal_launcher.test.cjs'
+      - 'tests/launcher_release_fetch_path.test.js'
       - 'dev-tools/mcp_capability_inventory.cjs'
       - 'dev-tools/verify_mcp_security.cjs'
       - 'dev-tools/security/test-mcp-runtime-dependencies.cjs'
@@ -193,8 +197,11 @@ jobs:
           tests/remediation_wave21_complex_pdfua_hardening.test.js
           tests/remediation_wave24_alt_formats_validation.test.js
           tests/mcp_batch_review_hub.test.js
+          tests/launcher_release_fetch_path.test.js
           --maxWorkers=1
           --testTimeout=70000
+      - name: Verify universal MCP launcher
+        run: node --test tests/mcp_universal_launcher.test.cjs
       - name: Run offline real-code remediation golden benchmark
         run: node dev-tools/remediation_golden_benchmark.cjs --mode offline
       - name: Require release tag to match the MCPB manifest version
@@ -290,14 +297,14 @@ jobs:
         with:
           name: alloflow-remediation-mcpb-${{ github.sha }}
           path: release-assets
-      - name: Create tag release or repair its assets
+      - name: Create tag release (fail closed if tag release already exists)
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $env:RELEASE_TAG release-assets/* --clobber --repo $env:GITHUB_REPOSITORY
+            throw "Release $env:RELEASE_TAG already exists. Bump connector_version.cjs and tag a new version rather than overwriting published release assets."
           } else {
             gh release create $env:RELEASE_TAG release-assets/* --verify-tag --repo $env:GITHUB_REPOSITORY --title "AlloFlow Remediation MCP $env:RELEASE_TAG" --notes-file release-assets/MCPB_RELEASE.md
           }

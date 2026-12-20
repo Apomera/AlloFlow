@@ -66,8 +66,10 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
       signal.addEventListener('abort', onAbort, { once: true });
     })
     : null;
+  if (abortPromise) abortPromise.catch(() => {});
 
   const raceBounded = (workPromise, label) => {
+    Promise.resolve(workPromise).catch(() => {});
     let timer = null;
     const timeoutPromise = new Promise((_res, rej) => {
       timer = setTimeout(() => {
@@ -88,6 +90,7 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
   try {
     const contextPromise = browser.newContext({
       javaScriptEnabled: false,
+      offline: true,
       serviceWorkers: 'block',
     }).then((ctx) => {
       if (renderSettled) {

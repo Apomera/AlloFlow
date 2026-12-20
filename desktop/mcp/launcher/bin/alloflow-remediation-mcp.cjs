@@ -301,7 +301,12 @@ async function cmdSetup(opts) {
   }
   const java = checkJava();
   if (!java.available) {
-    process.stdout.write('\nNote: Local Java was not detected on PATH. Install Java 17+ to enable local veraPDF (PDF/UA-1) and EPUBCheck validation.\n');
+    const installHint = process.platform === 'win32'
+      ? 'winget install EclipseAdoptium.Temurin.21.JRE'
+      : (process.platform === 'darwin'
+        ? 'brew install --cask temurin@21'
+        : 'sudo apt install openjdk-21-jre-headless');
+    process.stdout.write(`\nNote: Local Java was not detected on PATH. Install Java 11+ (e.g., ${installHint}) to enable local veraPDF (PDF/UA-1 & PDF/UA-2) and EPUBCheck validation.\n`);
   }
   process.stdout.write('\nNext step in your AI host: ask it to run "remediation_capabilities" (and "remediation_setup" once if Chromium is not installed yet).\n');
 }
@@ -333,6 +338,9 @@ function cmdDoctor(opts) {
   const configured = inspectConfiguredHosts(homeDir, opts.workspace || process.cwd());
 
   let substituteFonts = { present: false, ttfCount: 0 };
+  let sreAssets = { present: false };
+  let verapdfJar = { present: false };
+  let epubcheckJar = { present: false };
   let chromium = { checked: false, installed: null, executablePath: null };
   if (cached && cached.bundleDir) {
     const fontsDir = path.join(cached.bundleDir, 'assets', 'vendor', 'fonts', 'substitutes');
@@ -342,6 +350,9 @@ function cmdDoctor(opts) {
         substituteFonts = { present: ttfCount > 0, ttfCount };
       }
     } catch (_) {}
+    sreAssets = { present: fs.existsSync(path.join(cached.bundleDir, 'assets', 'sre-assets')) };
+    verapdfJar = { present: fs.existsSync(path.join(cached.bundleDir, 'assets', 'verapdf', 'verapdf-cli.jar')) };
+    epubcheckJar = { present: fs.existsSync(path.join(cached.bundleDir, 'server', 'vendor', 'epubcheck', 'epubcheck.jar')) };
     try {
       const driverPath = path.join(cached.bundleDir, 'server', 'remediation_headless_driver.cjs');
       if (fs.existsSync(driverPath)) {
@@ -361,7 +372,7 @@ function cmdDoctor(opts) {
     chromium,
     cacheRoot,
     cachedBundle: cached
-      ? { present: true, version: cached.version, bundleDir: cached.bundleDir, sha256: cached.sha256, substituteFonts }
+      ? { present: true, version: cached.version, bundleDir: cached.bundleDir, sha256: cached.sha256, substituteFonts, sreAssets, verapdfJar, epubcheckJar }
       : { present: false, expectedDir: versionDir },
     pdfUaProfiles: ['ua1', 'ua2'],
     detectedHosts,
@@ -377,7 +388,7 @@ function cmdDoctor(opts) {
   process.stdout.write(`- Node.js: ${report.node.version} (${report.node.supported ? 'OK' : 'UPGRADE REQUIRED: >=22.12.0'})\n`);
   process.stdout.write(`- Java (veraPDF PDF/UA-1 & PDF/UA-2 / EPUBCheck): ${java.available ? 'OK (' + java.detail + ')' : 'NOT FOUND (' + java.detail + ')'}\n`);
   process.stdout.write(`- Chromium: ${chromium.checked ? (chromium.installed ? 'OK (' + (chromium.executablePath || 'installed') + ')' : 'NOT INSTALLED (run remediation_setup)') : 'not checked (bundle not cached yet)'}\n`);
-  process.stdout.write(`- Cached bundle v${opts.version}: ${cached ? 'OK (' + cached.bundleDir + '; offline substitute fonts: ' + substituteFonts.ttfCount + ' TTFs)' : 'not cached yet (will fetch on first run/setup)'}\n`);
+  process.stdout.write(`- Cached bundle v${opts.version}: ${cached ? 'OK (' + cached.bundleDir + '; offline fonts: ' + substituteFonts.ttfCount + ' TTFs; SRE: ' + (sreAssets.present ? 'yes' : 'no') + '; veraPDF: ' + (verapdfJar.present ? 'yes' : 'no') + '; EPUBCheck: ' + (epubcheckJar.present ? 'yes' : 'no') + ')' : 'not cached yet (will fetch on first run/setup)'}\n`);
   process.stdout.write(`- Detected hosts: ${detectedHosts.length ? detectedHosts.join(', ') : 'none auto-detected'}\n`);
   process.stdout.write(`- Configured: ${Object.entries(configured).map(([k, v]) => `${k}=${v}`).join(', ')}\n`);
 }

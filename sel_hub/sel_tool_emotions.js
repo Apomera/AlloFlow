@@ -21586,9 +21586,13 @@ var EMOTION_JOURNAL_TEMPLATES = [
                 color: emoBenchTh.ink
               }
             },
-              h('h4', { id: 'emo-coach-title', style: { margin: '0 0 6px 0', fontSize: 16, fontWeight: 900, color: emoBenchTh.ink } },
-                __alloT('sel.emotions.coach.title', 'Offline Emotion-Naming & Reflection Coach')
-              ),
+              h('details', { 'data-emo-offline-coach-details': 'true' },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: emoBenchTh.ink } },
+                  h('h4', { id: 'emo-coach-title', style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 900, color: emoBenchTh.ink } },
+                    __alloT('sel.emotions.coach.title', 'Offline Emotion-Naming & Reflection Coach')
+                  )
+                ),
+                h('div', { style: { marginTop: 8 } },
               h('p', { style: { margin: '0 0 12px 0', fontSize: 13, lineHeight: 1.5, color: emoBenchTh.muted } },
                 __alloT('sel.emotions.coach.subtitle', 'Draft what you are feeling right now. This offline coach checks feeling precision, body cues, and next steps with zero AI or network required.')
               ),
@@ -21700,6 +21704,8 @@ var EMOTION_JOURNAL_TEMPLATES = [
                     __alloT('sel.emotions.coach.stem_prefix', 'Reflection stem: ') + resC.stem
                   )
                 )
+              )
+              )
               )
             );
           })()
@@ -23008,14 +23014,16 @@ if (activeTab === 'arc') {
         )
       ),
       h('div', { style: { marginTop: 14, padding: 12, borderRadius: 10, background: '#042f2e', border: '1px solid #14b8a655' } },
-        h('div', { style: { color: ST('#5eead4'), fontSize: 11, fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 } }, 'Family legend'),
-        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
-          Object.keys(FAMILY_COLORS).map(function(f) {
-            return h('div', { key: f, style: { display: 'flex', alignItems: 'center', gap: 4 } },
-              h('div', { style: { width: 10, height: 10, borderRadius: '50%', background: FAMILY_COLORS[f] } }),
-              h('span', { style: { color: P.text2, fontSize: 11, textTransform: 'capitalize' } }, f)
-            );
-          })
+        h('details', { 'data-emo-family-legend-details': 'true' },
+          h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: ST('#5eead4'), fontSize: 11, fontWeight: 700, textTransform: 'uppercase' } }, 'Family legend'),
+          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 } },
+            Object.keys(FAMILY_COLORS).map(function(f) {
+              return h('div', { key: f, style: { display: 'flex', alignItems: 'center', gap: 4 } },
+                h('div', { style: { width: 10, height: 10, borderRadius: '50%', background: FAMILY_COLORS[f] } }),
+                h('span', { style: { color: P.text2, fontSize: 11, textTransform: 'capitalize' } }, f)
+              );
+            })
+          )
         )
       )
     );

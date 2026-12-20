@@ -1133,20 +1133,25 @@ function installChromium(onLog, options) {
 // ── Gemini key resolution ───────────────────────────────────────────────────
 // Order: GEMINI_API_KEY env var → the file at ALLOFLOW_MCP_ENV_PATH → the repo's
 // gitignored maintainer env file (desktop/web-app/.env.maintainer-demo), reading
-// GEMINI_API_KEY / REACT_APP_GEMINI_API_KEY / REACT_APP_API_KEY. The key VALUE is
+// GEMINI_API_KEY / REACT_APP_GEMINI_API_KEY only (generic REACT_APP_API_KEY is
+// rejected because CRA uses it for Firebase). The key VALUE is
 // never logged or returned by any tool — only its source label. Set
 // ALLOFLOW_MCP_NO_KEY_FILES=1 to disable the file fallbacks (the smoke test does,
 // so its "no key" contract holds on machines where the maintainer file exists).
 function readKeyFromEnvFile(p) {
   let text;
-  try { text = fs.readFileSync(p, 'utf8'); } catch (_) { return null; }
+  try {
+    const st = fs.lstatSync(p);
+    if (st.isSymbolicLink() || !st.isFile() || st.size > 256 * 1024) return null;
+    text = fs.readFileSync(p, 'utf8');
+  } catch (_) { return null; }
   // Gemini-specific names ONLY. `REACT_APP_API_KEY` was accepted here until
   // 2026-08-04, but in a CRA env file that name holds the FIREBASE web key —
   // a different credential for a different service. Falling back to it silently
   // transmitted a Firebase key to generativelanguage.googleapis.com. Never
   // guess which service a generically-named key belongs to.
   for (const name of ['GEMINI_API_KEY', 'REACT_APP_GEMINI_API_KEY']) {
-    const m = text.match(new RegExp('^\\s*' + name + '\\s*=\\s*(["\']?)([^"\'\\r\\n]+)\\1\\s*$', 'm'));
+    const m = text.match(new RegExp('^\\s*(?:export\\s+)?' + name + '\\s*=\\s*(["\']?)([^"\'\\r\\n]+)\\1\\s*$', 'm'));
     if (m && m[2] && m[2].trim() && !/YOUR|CHANGE|PLACEHOLDER|XXXX/i.test(m[2])) return m[2].trim();
   }
   return null;
@@ -1337,11 +1342,14 @@ function buildGeminiGenerationConfig(genOpts) {
   const opts = genOpts && typeof genOpts === 'object' ? genOpts : {};
   const cfg = {};
   if (opts.jsonMode === true) cfg.responseMimeType = 'application/json';
-  if (Number.isFinite(Number(opts.temperature))) cfg.temperature = Number(opts.temperature);
-  if (Number.isFinite(Number(opts.maxOutputTokens)) && Number(opts.maxOutputTokens) > 0) {
+  if (opts.temperature !== undefined && opts.temperature !== null && opts.temperature !== '' && typeof opts.temperature !== 'boolean' && Number.isFinite(Number(opts.temperature))) {
+    cfg.temperature = Number(opts.temperature);
+  }
+  if (opts.maxOutputTokens !== undefined && opts.maxOutputTokens !== null && opts.maxOutputTokens !== '' && typeof opts.maxOutputTokens !== 'boolean' && Number.isFinite(Number(opts.maxOutputTokens)) && Number(opts.maxOutputTokens) > 0) {
     cfg.maxOutputTokens = Math.min(65536, Math.max(1, Math.trunc(Number(opts.maxOutputTokens))));
   }
-  const explicitSeed = opts.seed !== undefined ? Number(opts.seed)
+  const hasOptSeed = opts.seed !== undefined && opts.seed !== null && opts.seed !== '' && typeof opts.seed !== 'boolean';
+  const explicitSeed = hasOptSeed ? Number(opts.seed)
     : (process.env.ALLOFLOW_MCP_GEMINI_SEED !== undefined && process.env.ALLOFLOW_MCP_GEMINI_SEED !== ''
       ? Number(process.env.ALLOFLOW_MCP_GEMINI_SEED) : NaN);
   if (Number.isSafeInteger(explicitSeed)) cfg.seed = explicitSeed;
@@ -1387,6 +1395,7 @@ async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transpo
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(payload),
+      redirect: 'error',
       signal,
     });
   } catch (e) {
@@ -1396,7 +1405,9 @@ async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transpo
   const bodyText = await res.text().catch(() => '');
   if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
   if (!res.ok) {
-    const error = classifyHttpFailure(res.status, bodyText, res.headers);
+    const safeErrBody = (apiKey ? bodyText.split(apiKey).join('[REDACTED_KEY]') : bodyText)
+      .replace(/\bAIza[A-Za-z0-9_-]{20,}\b/g, '[REDACTED_KEY]');
+    const error = classifyHttpFailure(res.status, safeErrBody, res.headers);
     if (state && error.code === 'model_throttled') {
       const delay = Number.isFinite(error.retryAfterMs) ? error.retryAfterMs : 2500;
       state.throttled = true;
@@ -1597,13 +1608,21 @@ function createProviderTransport(config, options) {
   const log = typeof opts.log === 'function' ? opts.log : defaultLog;
   const fetchImpl = typeof opts.fetch === 'function' ? opts.fetch : fetch;
   const { AIProvider } = loadProviderModule();
+  const scrubSecretText = (text, key) => {
+    let out = String(text == null ? '' : text);
+    if (key) out = out.split(String(key)).join('[REDACTED_KEY]');
+    return out
+      .replace(/\bsk-(?:ant-)?[A-Za-z0-9_-]{16,}\b/g, '[REDACTED_KEY]')
+      .replace(/\bAIza[A-Za-z0-9_-]{20,}\b/g, '[REDACTED_KEY]');
+  };
   // A non-2xx response surfaces as an error carrying status and body, so the classifier
   // the Gemini transport uses decides quota / auth / config / transient for every provider.
   const fetchWithRetry = async (url, init) => {
     const reqInit = Object.assign({}, init || {}, { redirect: 'error', credentials: 'omit' });
     const res = await fetchImpl(url, reqInit);
     if (!res || !res.ok) {
-      const bodyText = res ? await res.text().catch(() => '') : '';
+      const rawBodyText = res ? await res.text().catch(() => '') : '';
+      const bodyText = scrubSecretText(rawBodyText, config.key);
       throw Object.assign(new Error('HTTP ' + (res ? res.status : 0)), { httpStatus: res ? res.status : 0, bodyText, headers: res ? res.headers : null });
     }
     return res;
@@ -1622,8 +1641,22 @@ function createProviderTransport(config, options) {
     if (!parsedBaseUrl || !/^https?:$/i.test(parsedBaseUrl.protocol)) {
       throw new Error('Invalid AI provider baseUrl "' + String(config.baseUrl) + '" — expected an http:// or https:// URL.');
     }
+    if (parsedBaseUrl.protocol === 'http:') {
+      const host = String(parsedBaseUrl.hostname || '').toLowerCase();
+      const isLoopback = host === '127.0.0.1' || host === 'localhost' || host === '::1' || host === '[::1]';
+      const isPrivateLanOrLocal = !config.key && (
+        /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)
+        || /^192\.168\.\d{1,3}\.\d{1,3}$/.test(host)
+        || /^172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(host)
+        || host.endsWith('.local')
+      );
+      const allowInsecure = config.allowInsecureHttp === true || process.env.ALLOFLOW_MCP_ALLOW_INSECURE_HTTP === '1';
+      if (!isLoopback && !isPrivateLanOrLocal && !allowInsecure) {
+        throw new Error('Refusing cleartext http:// AI provider baseUrl for remote host "' + host + '" — use https:// (or set ALLOFLOW_MCP_ALLOW_INSECURE_HTTP=1 explicitly).');
+      }
+      providerConfig.allowHttp = true;
+    }
     providerConfig.baseUrl = parsedBaseUrl.toString();
-    providerConfig.allowHttp = true;
   }
   const ai = new AIProvider(providerConfig);
   const visionModel = config.visionModel || config.model;
@@ -1705,7 +1738,7 @@ function createProviderTransport(config, options) {
         }
         return {
           ok: false,
-          error: { message: 'Network error calling ' + config.backend + ': ' + ((e && e.message) || 'fetch failed'), classification: { kind: 'transient' } },
+          error: { message: 'Network error calling ' + config.backend + ': ' + scrubSecretText((e && e.message) || 'fetch failed', config.key), classification: { kind: 'transient' } },
         };
       }
     });
@@ -2792,7 +2825,7 @@ function createDriver(options) {
           try {
             const remediation = snapshot.remediation && { ...snapshot.remediation,
               _sourceCoverageExtraction: snapshot.remediation._sourceCoverageExtraction || sourceCoverageExtraction() };
-            portable = JSON.parse(JSON.stringify(Object.assign({}, snapshot, { audit: auditView }, remediation ? { remediation } : {})));
+            portable = JSON.parse(JSON.stringify(Object.assign({}, snapshot, { audit: auditView }, remediation ? { remediation } : {})), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           } catch (_) {
             throw new Error('checkpoint_snapshot_invalid');
           }
@@ -3474,14 +3507,31 @@ function createDriver(options) {
       return Promise.reject(new Error('verapdf/verapdf_validator.html not found in the repo — cannot serve the validator locally.'));
     }
     verapdfServerPromise = new Promise((resolve, reject) => {
+      const realRootDir = fs.realpathSync(rootDir);
       const srv = http.createServer((req, res) => {
         try {
+          const hostHdr = String((req && req.headers && req.headers.host) || '');
+          if (hostHdr && !/^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i.test(hostHdr)) {
+            res.writeHead(403, { 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
+            res.end('forbidden host');
+            return;
+          }
+          if (req.method !== 'GET' && req.method !== 'HEAD') {
+            res.writeHead(405, { Allow: 'GET, HEAD', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' });
+            res.end();
+            return;
+          }
           const u = decodeURIComponent((req.url || '/').split('?')[0]);
           const rel = u.replace(/^\/verapdf\//, '').replace(/[\\/]|\.\./g, ''); // flat dir; no traversal
-          const f = path.join(rootDir, rel);
-          if (!u.startsWith('/verapdf/') || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404); res.end(); return; }
-          const size = fs.statSync(f).size;
+          if (!u.startsWith('/verapdf/') || !rel || /[\x00-\x1f\x7f<>:"|?*]/.test(rel)) { res.writeHead(404); res.end(); return; }
+          const f = path.join(realRootDir, rel);
+          let st;
+          try { st = fs.lstatSync(f); } catch (_) { res.writeHead(404); res.end(); return; }
+          if (st.isSymbolicLink() || !st.isFile() || !isPathContainedInRoot(fs.realpathSync(f), realRootDir)) { res.writeHead(404); res.end(); return; }
+          const size = st.size;
           res.setHeader('Accept-Ranges', 'bytes');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.setHeader('Cache-Control', 'no-store');
           res.setHeader('Content-Type', f.endsWith('.html') ? 'text/html; charset=utf-8' : (f.endsWith('.jar') ? 'application/java-archive' : 'application/octet-stream'));
           const m = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
           if (req.method === 'HEAD') { res.writeHead(200, { 'Content-Length': size }); res.end(); return; }
@@ -6434,12 +6484,18 @@ async function verifyGeminiApiKey({ timeoutMs = 15000 } = {}) {
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  timer.unref?.();
+  const scrubKey = (text) => {
+    let out = String(text == null ? '' : text);
+    if (info.key) out = out.split(info.key).join('[REDACTED_KEY]');
+    return out.replace(/\bAIza[A-Za-z0-9_-]{20,}\b/g, '[REDACTED_KEY]');
+  };
   try {
     const response = await fetch(
       'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
-      { headers: { 'x-goog-api-key': info.key }, signal: controller.signal },
+      { headers: { 'x-goog-api-key': info.key }, redirect: 'error', credentials: 'omit', signal: controller.signal },
     );
-    const body = await response.text();
+    const body = scrubKey(await response.text());
     if (response.ok) return { state: 'valid', source: info.source, checked: true };
     const classified = classifyHttpFailure(response.status, body);
     // Quota exhaustion means the key is GOOD but currently rate-limited; that is
@@ -6450,6 +6506,12 @@ async function verifyGeminiApiKey({ timeoutMs = 15000 } = {}) {
         detail: 'The key is accepted but its quota is currently exhausted. Wait for the quota window to reset.',
       };
     }
+    if (response.status >= 500 || (classified && classified.classification && classified.classification.kind === 'transient')) {
+      return {
+        state: 'unreachable', source: info.source, checked: false,
+        detail: 'Gemini API returned a transient server error (HTTP ' + response.status + '); the key was not proven invalid. Retry shortly.',
+      };
+    }
     return {
       state: 'invalid', source: info.source, checked: true,
       detail: 'The API rejected this key (HTTP ' + response.status + '). It is revoked, mistyped, or lacks Generative Language API access.',
@@ -6458,7 +6520,7 @@ async function verifyGeminiApiKey({ timeoutMs = 15000 } = {}) {
     // Offline, DNS failure, proxy, timeout: the key is untested, NOT proven bad.
     return {
       state: 'unreachable', source: info.source, checked: false,
-      detail: 'Could not reach the Gemini API to test the key: ' + String((error && error.message) || error).slice(0, 200),
+      detail: 'Could not reach the Gemini API to test the key: ' + scrubKey((error && error.message) || error).slice(0, 200),
     };
   } finally {
     clearTimeout(timer);
@@ -6492,6 +6554,7 @@ module.exports = {
   checkpointSourceCoverageExtraction,
   classifyHttpFailure,
   providerRetryAfterMs,
+  buildGeminiGenerationConfig,
   geminiGenerate,
   resolveModelTransportConfig,
   createProviderTransport,
@@ -6501,6 +6564,7 @@ module.exports = {
   rangeRunNeedsImageMode,
   oversizedPdfNeedsImageMode,
   loadMathSpeechRuntime,
+  readKeyFromEnvFile,
   resolveGeminiApiKey,
   verifyGeminiApiKey,
   resolveChromium,

@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { CHROMIUM_PRIVACY_ARGS } = require('./remediation_pdf_core.cjs');
 
 /**
  * Runs inside a Chromium page with `window.pdfjsLib` loaded.
@@ -523,20 +524,20 @@ function applySourceMastheadToHtml(html, masthead, opts = {}) {
 
   // Inject CSS cleanly before </head>
   if (/<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, mastheadCss + '\n</head>');
+    out = out.replace(/<\/head>/i, () => mastheadCss + '\n</head>');
   } else {
     out = mastheadCss + '\n' + out;
   }
 
   // Inject masthead div inside <header ...> if present, else immediately before first <h1>
   if (headerMatch) {
-    out = out.replace(/(<header\b[^>]*>)/i, '$1\n' + mastheadDiv);
+    out = out.replace(/(<header\b[^>]*>)/i, (m) => m + '\n' + mastheadDiv);
   } else if (/<h1\b[^>]*>/i.test(out)) {
-    out = out.replace(/(<h1\b[^>]*>)/i, mastheadDiv + '\n$1');
+    out = out.replace(/(<h1\b[^>]*>)/i, (m) => mastheadDiv + '\n' + m);
   } else if (/<main\b[^>]*>/i.test(out)) {
-    out = out.replace(/(<main\b[^>]*>)/i, '$1\n' + mastheadDiv);
+    out = out.replace(/(<main\b[^>]*>)/i, (m) => m + '\n' + mastheadDiv);
   } else if (/<body\b[^>]*>/i.test(out)) {
-    out = out.replace(/(<body\b[^>]*>)/i, '$1\n' + mastheadDiv);
+    out = out.replace(/(<body\b[^>]*>)/i, (m) => m + '\n' + mastheadDiv);
   } else {
     out = mastheadDiv + '\n' + out;
   }
@@ -549,7 +550,7 @@ function applySourceMastheadToHtml(html, masthead, opts = {}) {
  */
 async function extractSourceMasthead(pdfInput, opts = {}) {
   const { chromium } = require('playwright');
-  const assetsRoot = opts.assetsRoot || path.resolve(__dirname, '..', '..');
+  const assetsRoot = opts.assetsRoot || process.env.ALLOFLOW_MCP_ASSETS_DIR || path.resolve(__dirname, '..', '..');
   const b64 = Buffer.isBuffer(pdfInput)
     ? pdfInput.toString('base64')
     : (typeof pdfInput === 'string' && fs.existsSync(pdfInput) ? fs.readFileSync(pdfInput).toString('base64') : String(pdfInput || ''));
@@ -577,12 +578,20 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
   if (!pdfjsPath) throw new Error('Local pdf.min.js asset not found under ' + assetsRoot);
 
   let browser = null;
-  for (const launchOpts of [{ headless: true }, { headless: true, channel: 'chrome' }, { headless: true, channel: 'msedge' }]) {
+  const baseLaunch = { headless: true, args: [...CHROMIUM_PRIVACY_ARGS] };
+  for (const launchOpts of [baseLaunch, { ...baseLaunch, channel: 'chrome' }, { ...baseLaunch, channel: 'msedge' }]) {
     try { browser = await chromium.launch(launchOpts); break; } catch (_) {}
   }
   if (!browser) throw new Error('No Chromium/Chrome/Edge browser available');
+  let context = null;
   try {
-    const page = await browser.newPage();
+    context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
+    await context.route('**/*', (route) => {
+      const u = route.request().url();
+      if (u === 'about:blank' || u.startsWith('data:')) return route.continue();
+      return route.abort('blockedbyclient');
+    });
+    const page = await context.newPage();
     await page.setContent('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body></body></html>');
     await page.addScriptTag({ path: pdfjsPath });
     let workerUrl = '';
@@ -597,6 +606,7 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
       maxHeightPx: opts.maxHeightPx || 150,
     });
   } finally {
+    if (context) { try { await context.close(); } catch (_) {} }
     await browser.close();
   }
 }

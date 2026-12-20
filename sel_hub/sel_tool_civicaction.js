@@ -4691,9 +4691,13 @@ window.SelHub = window.SelHub || {
                   boxSizing: 'border-box'
                 }
               },
-                h('h4', { id: 'civ-offline-coach-heading', style: { margin: '0 0 6px 0', fontSize: 16, fontWeight: 800, color: th.ink } },
-                  __alloT('sel.civicaction.coach_title', 'Offline Civic Pitch & Dialogue Coach')
-                ),
+                h('details', { 'data-civ-offline-coach-details': 'true' },
+                  h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: th.ink } },
+                    h('h4', { id: 'civ-offline-coach-heading', style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 800, color: th.ink } },
+                      __alloT('sel.civicaction.coach_title', 'Offline Civic Pitch & Dialogue Coach')
+                    )
+                  ),
+                  h('div', { style: { marginTop: 8 } },
                 h('p', { style: { margin: '0 0 12px 0', fontSize: 13, lineHeight: 1.5, color: th.muted } },
                   __alloT('sel.civicaction.coach_subtitle', 'Test your civic opening locally without AI. Check whether your message names a concrete ask, local evidence, shared ground, and a clear next step.')
                 ),
@@ -4806,6 +4810,8 @@ window.SelHub = window.SelHub || {
                   h('p', { style: { margin: 0, fontSize: 13, fontStyle: 'italic', color: th.muted } },
                     h('strong', { style: { fontStyle: 'normal', color: th.ink } }, 'Prep reflection question: '), res.dialogueQuestion
                   )
+                )
+                )
                 )
               );
             })()

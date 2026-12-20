@@ -105,13 +105,74 @@ function extractVisibleText(html) {
     .trim();
 }
 
+function normalizeCanonicalNumericToken(rawTok) {
+  let s = String(rawTok || '').replace(/\s+/g, '').replace(/\u2212/g, '-');
+  if (!s) return '';
+  // Normalize sign placement so "-$5" and "$-5" canonicalize identically.
+  let sign = '';
+  let currency = '';
+  let suffix = '';
+  if (s.startsWith('-')) {
+    sign = '-';
+    s = s.slice(1);
+  }
+  const curM = /^([$€£¥])/.exec(s);
+  if (curM) {
+    currency = curM[1];
+    s = s.slice(1);
+    if (!sign && s.startsWith('-')) {
+      sign = '-';
+      s = s.slice(1);
+    }
+  }
+  if (s.endsWith('%')) {
+    suffix = '%';
+    s = s.slice(0, -1);
+  }
+  if (s.includes(',') && s.includes('.')) {
+    const lastComma = s.lastIndexOf(',');
+    const lastDot = s.lastIndexOf('.');
+    if (lastComma > lastDot && /^\d{1,2}$/.test(s.slice(lastComma + 1))) {
+      // European format e.g. 1.234,56 -> 1234.56
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      // US/UK format e.g. 1,234.56 -> 1234.56
+      s = s.replace(/,/g, '');
+    }
+  } else if (s.includes(',')) {
+    const parts = s.split(',');
+    if (parts.length === 2 && /^\d{1,2}$/.test(parts[1])) {
+      // European decimal comma e.g. 3,5 or 12,75 -> 3.5 / 12.75
+      s = parts[0] + '.' + parts[1];
+    } else if (parts.length >= 2 && parts.slice(1).every((p) => /^\d{3}$/.test(p))) {
+      // Thousands grouping e.g. 1,000 or 1,234,567 -> 1000 / 1234567
+      s = parts.join('');
+    } else {
+      // Ambiguous comma placement: keep '.' only if decimal-like, else strip
+      s = s.replace(/,/g, '.');
+    }
+  }
+  if (!/\d/.test(s)) return '';
+  return sign + currency + s + suffix;
+}
+
 function extractCanonicalNumbers(text) {
-  const norm = normalizeLocalizedDigits(text);
-  // Extract numbers with optional decimals/commas/percent/currency (ignore standalone single digits inside prose noise if needed, keep >=2 digits or currency/percent)
-  const raw = norm.match(/(?:\$\s*)?\d[\d,]*(?:\.\d+)?%?/g) || [];
+  const norm = normalizeLocalizedDigits(text).replace(/\u2212/g, '-');
+  // Preserve standalone/leading negative signs (ASCII '-' not preceded by word/digit/slash, or Unicode '−' converted above),
+  // common currency symbols ($, €, £, ¥), thousands/decimal commas, and trailing percent.
+  const re = /(^|[^\w/$€£¥])?(-?\s*(?:[$€£¥]\s*-?\s*)?\d(?:[\d.,]*\d)?%?)/g;
   const counts = new Map();
-  for (const tok of raw) {
-    const clean = tok.replace(/\s+/g, '').replace(/,/g, '');
+  let m;
+  while ((m = re.exec(norm)) !== null) {
+    let tok = m[2];
+    const leadBoundary = m[1];
+    // Do not absorb a hyphen inside a hyphenated identifier/date/range (e.g. "2026-12-20", "5-3", "room-4") as a minus sign.
+    if (tok.startsWith('-') && leadBoundary === undefined && m.index > 0) {
+      tok = tok.slice(1);
+    } else if (tok.startsWith('-') && m.index > 0 && /[\w]/.test(norm[m.index]) && leadBoundary === undefined) {
+      tok = tok.slice(1);
+    }
+    const clean = normalizeCanonicalNumericToken(tok);
     if (!clean) continue;
     counts.set(clean, (counts.get(clean) || 0) + 1);
   }

@@ -124,7 +124,7 @@
 
     <details id="st-teacher-setup" class="st-teacher-fold">
       <summary>Teacher setup, presets &amp; keepsake exports</summary>
-      <p>Choose a starter list or type your own words or math facts. The same seed always builds the same trail, distractors, weather mood, and blueprint reward. Keyboard: <strong>1–4</strong> pick a choice &middot; <strong>H</strong> replay audio &middot; <strong>B</strong> blend sounds.</p>
+      <p>Choose a starter list or type your own words or math facts. The same seed always builds the same trail, distractors, weather mood, and blueprint reward. Keyboard: <strong>1–4</strong> pick &middot; <strong>H</strong> replay audio &middot; <strong>B</strong> blend &middot; <strong>N</strong> next &middot; <strong>Esc</strong> close cottage drawers.</p>
       <div class="st-preset-row" role="group" aria-label="Starter trail presets">
         <button type="button" class="btn btn-small" data-st-preset="digraphs">Digraphs sh / ch</button>
         <button type="button" class="btn btn-small" data-st-preset="cvc">Short Vowels CVC</button>
@@ -140,6 +140,7 @@
         <button type="button" class="btn btn-small" data-st-preset="diphthongs">Diphthongs (oi/ou/ow)</button>
         <button type="button" class="btn btn-small" data-st-preset="sub20">Subtract Within 20</button>
         <button type="button" class="btn btn-small" data-st-preset="division">Division Facts</button>
+        <button type="button" class="btn btn-small" data-st-preset="morphology">Word Parts (Prefixes/Suffixes)</button>
       </div>
       <div class="st-teacher-grid">
         <label for="st-subject">Subject
@@ -170,6 +171,15 @@
             <option value="so">Soomaali (Somali)</option>
             <option value="uk">Українська (Ukrainian)</option>
             <option value="hi">हिन्दी (Hindi)</option>
+          </select>
+        </label>
+        <label for="st-route">Trail route
+          <select id="st-route">
+            <option value="">Auto (alternates by seed)</option>
+            <option value="brook-crates">Brook &rarr; Dock &rarr; Lantern</option>
+            <option value="train-crates">Express (Blend) &rarr; Dock &rarr; Lantern</option>
+            <option value="brook-garden">Brook &rarr; Orchard &rarr; Lantern</option>
+            <option value="train-garden">Express (Blend) &rarr; Orchard &rarr; Lantern</option>
           </select>
         </label>
       </div>

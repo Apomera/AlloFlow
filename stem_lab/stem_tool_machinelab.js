@@ -18592,55 +18592,58 @@ window.StemLab = window.StemLab || {
         }
 
         return card([
-          h('div', { key: 'ch', style: { marginBottom: 8 } }, [
-            h('h3', { key: 't', style: { margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: T.text } },
-              tr('stem.machinelab.w45_coach_title', 'Offline Mechanics Coach (100% Local, Zero AI Calls)')),
-            h('p', { key: 's', style: { margin: 0, fontSize: 12, color: T.muted, lineHeight: 1.5 } },
-              tr('stem.machinelab.w45_coach_sub', 'Ask any question about IMA, AMA, friction heat loss, or compound efficiency — answered deterministically from your live lab numbers even offline.'))
-          ]),
-          h('div', { key: 'chips', role: 'group', 'aria-label': tr('stem.machinelab.w45_coach_topics_aria', 'Quick mechanics coach questions'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
-            quickTopics.map(function (tp) {
-              return h('button', {
-                key: tp.id, type: 'button',
-                onClick: function () { submitCoach(tp.q); },
-                style: {
-                  padding: '5px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 700,
-                  border: '1px solid ' + T.border, background: T.bg, color: T.text
-                }
-              }, tp.label);
-            })),
-          h('div', { key: 'row', style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } }, [
-            h('label', { key: 'lbl', htmlFor: inputId, style: srOnlyStyle },
-              tr('stem.machinelab.w45_coach_input_lbl', 'Ask the offline mechanics coach a question')),
-            h('input', {
-              key: 'inp', id: inputId, type: 'text', maxLength: 300, value: draft,
-              'aria-label': tr('stem.machinelab.w45_coach_input_aria', 'Ask the offline mechanics coach a question'),
-              placeholder: tr('stem.machinelab.w45_coach_input_ph', 'e.g. Why is AMA lower than IMA with friction?'),
-              onChange: function (ev) { updMulti({ w45CoachInput: ev.target.value.slice(0, 300), w45CoachSubmitted: '' }); },
-              onBlur: function (ev) { screenMlInput('w45CoachInput', ev && ev.target ? ev.target.value : draft); },
-              onKeyDown: function (ev) {
-                if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-                if (ev.key === 'Enter') { ev.preventDefault(); submitCoach(ev && ev.target ? ev.target.value : draft); }
-              },
-              style: {
-                flex: '1 1 220px', minWidth: 0, padding: '8px 10px', borderRadius: 8,
-                border: '1px solid ' + T.border, background: T.bg, color: T.text, fontSize: 13
-              }
-            }),
-            h('button', {
-              key: 'ask', type: 'button',
-              onClick: function () { submitCoach(draft); },
-              style: {
-                padding: '8px 14px', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 800,
-                border: '1px solid ' + T.accent, background: T.accent, color: T.accentInk
-              }
-            }, tr('stem.machinelab.w45_coach_btn', 'Ask Offline Coach'))
-          ]),
-          reply ? h('div', { key: 'out', role: 'status', style: { padding: 10, borderRadius: 8, background: T.bg, border: '1px solid ' + T.border } }, [
-            h('div', { key: 'rt', style: { fontSize: 13, fontWeight: 800, color: T.accent, marginBottom: 4 } }, reply.title),
-            h('ul', { key: 'rl', style: { margin: 0, paddingLeft: 18, fontSize: 12, color: T.text, lineHeight: 1.6 } },
-              (reply.steps || []).map(function (st, si) { return h('li', { key: si }, st); }))
-          ]) : null
+          h('details', { key: 'coach-det', 'data-ml-offline-coach-details': 'true' }, [
+            h('summary', { key: 'sum', style: { cursor: 'pointer', listStylePosition: 'outside', color: T.text } },
+              h('h3', { key: 't', style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 800, color: T.text } },
+                tr('stem.machinelab.w45_coach_title', 'Offline Mechanics Coach (100% Local, Zero AI Calls)'))),
+            h('div', { key: 'body', style: { marginTop: 8 } }, [
+              h('p', { key: 's', style: { margin: '0 0 8px', fontSize: 12, color: T.muted, lineHeight: 1.5 } },
+                tr('stem.machinelab.w45_coach_sub', 'Ask any question about IMA, AMA, friction heat loss, or compound efficiency — answered deterministically from your live lab numbers even offline.')),
+              h('div', { key: 'chips', role: 'group', 'aria-label': tr('stem.machinelab.w45_coach_topics_aria', 'Quick mechanics coach questions'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+                quickTopics.map(function (tp) {
+                  return h('button', {
+                    key: tp.id, type: 'button',
+                    onClick: function () { submitCoach(tp.q); },
+                    style: {
+                      padding: '5px 10px', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 700,
+                      border: '1px solid ' + T.border, background: T.bg, color: T.text
+                    }
+                  }, tp.label);
+                })),
+              h('div', { key: 'row', style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } }, [
+                h('label', { key: 'lbl', htmlFor: inputId, style: srOnlyStyle },
+                  tr('stem.machinelab.w45_coach_input_lbl', 'Ask the offline mechanics coach a question')),
+                h('input', {
+                  key: 'inp', id: inputId, type: 'text', maxLength: 300, value: draft,
+                  'aria-label': tr('stem.machinelab.w45_coach_input_aria', 'Ask the offline mechanics coach a question'),
+                  placeholder: tr('stem.machinelab.w45_coach_input_ph', 'e.g. Why is AMA lower than IMA with friction?'),
+                  onChange: function (ev) { updMulti({ w45CoachInput: ev.target.value.slice(0, 300), w45CoachSubmitted: '' }); },
+                  onBlur: function (ev) { screenMlInput('w45CoachInput', ev && ev.target ? ev.target.value : draft); },
+                  onKeyDown: function (ev) {
+                    if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+                    if (ev.key === 'Enter') { ev.preventDefault(); submitCoach(ev && ev.target ? ev.target.value : draft); }
+                  },
+                  style: {
+                    flex: '1 1 220px', minWidth: 0, padding: '8px 10px', borderRadius: 8,
+                    border: '1px solid ' + T.border, background: T.bg, color: T.text, fontSize: 13
+                  }
+                }),
+                h('button', {
+                  key: 'ask', type: 'button',
+                  onClick: function () { submitCoach(draft); },
+                  style: {
+                    padding: '8px 14px', borderRadius: 8, cursor: 'pointer', fontSize: 12, fontWeight: 800,
+                    border: '1px solid ' + T.accent, background: T.accent, color: T.accentInk
+                  }
+                }, tr('stem.machinelab.w45_coach_btn', 'Ask Offline Coach'))
+              ]),
+              reply ? h('div', { key: 'out', role: 'status', style: { padding: 10, borderRadius: 8, background: T.bg, border: '1px solid ' + T.border } }, [
+                h('div', { key: 'rt', style: { fontSize: 13, fontWeight: 800, color: T.accent, marginBottom: 4 } }, reply.title),
+                h('ul', { key: 'rl', style: { margin: 0, paddingLeft: 18, fontSize: 12, color: T.text, lineHeight: 1.6 } },
+                  (reply.steps || []).map(function (st, si) { return h('li', { key: si }, st); }))
+              ]) : null
+            ])
+          ])
         ], 'w45-coach-' + surface);
       }
 

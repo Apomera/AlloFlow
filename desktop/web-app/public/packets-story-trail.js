@@ -42,6 +42,12 @@
       words: 'adapt | to change in a way that helps you live in a new place\nshelter | a safe place that protects you from weather or danger\nobserve | to watch and notice details carefully\nsurvive | to stay alive even when conditions are hard\npredict | to use clues to say what might happen next\ncompare | to look at two things to see how they are alike and different\nevidence | facts or lines from a text that prove an idea\nresolve | to solve a problem or settle a disagreement',
       seed: 'acad-1'
     },
+    morphology: {
+      title: 'Word Parts (Prefixes/Suffixes)',
+      subject: 'vocab',
+      words: 'unhappy | not happy; feeling sad\ncareful | full of care; paying close attention\nhopeless | without hope; feeling like it cannot work\npreview | to look at or see before the main part\ndisagree | to hold a different view; not agree\ninvisible | not able to be seen\nrenewable | able to be made new or replaced naturally\nmicroscope | a tool used to look closely at tiny objects',
+      seed: 'morph-1'
+    },
     multisyllabic: {
       title: 'Gr 3-5 Multisyllabic',
       subject: 'phonics',
@@ -92,6 +98,13 @@
     }
   };
 
+  var ROUTE_CHOICES = {
+    'brook-crates': { stop1: 'brook', stop2: 'crates' },
+    'train-crates': { stop1: 'train', stop2: 'crates' },
+    'brook-garden': { stop1: 'brook', stop2: 'garden' },
+    'train-garden': { stop1: 'train', stop2: 'garden' }
+  };
+
   function todayIso() {
     return new Date().toISOString().slice(0, 10);
   }
@@ -127,7 +140,7 @@
       try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
       out[k] = v;
     });
-    if (!out.words && !out.subject && !out.title && !out.seed && !out.homelang) return null;
+    if (!out.words && !out.subject && !out.title && !out.seed && !out.homelang && !out.route) return null;
     return out;
   }
 
@@ -153,6 +166,7 @@
     var seedEl = document.getElementById('st-seed');
     var learnerEl = document.getElementById('st-learner');
     var homeLangEl = document.getElementById('st-home-lang');
+    var routeEl = document.getElementById('st-route');
     var titleEl = document.getElementById('st-title');
     var exportBtn = document.getElementById('st-export-result');
     var copyLinkBtn = document.getElementById('st-copy-link');
@@ -197,8 +211,16 @@
         items = rows.map(function (r) { return r.split('|')[0].trim(); }).filter(Boolean);
         wordsCountEl.textContent = '(' + Math.min(24, items.length) + ' vocabulary entries ready' + getVoiceCoverageSuffix(items, subj) + ')';
       } else if (subj === 'math') {
-        items = raw.split(/[\r\n,;]+/).map(function (s) { return s.trim(); }).filter(function (s) { return /^\d{1,3}\s*[+\-*/×÷\u2212]\s*\d{1,3}$/.test(s); });
-        wordsCountEl.textContent = '(' + Math.min(24, items.length) + ' math facts ready)';
+        var rawFacts = raw.split(/[\r\n,;]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        var skippedFacts = [];
+        rawFacts.forEach(function (s) {
+          var okFact = (typeof api.parseMathFact === 'function')
+            ? !!api.parseMathFact(s)
+            : /^\d{1,3}\s*[+\-*/×÷\u2212]\s*\d{1,3}$/.test(s);
+          if (okFact) items.push(s);
+          else if (skippedFacts.length < 3) skippedFacts.push(s);
+        });
+        wordsCountEl.textContent = '(' + Math.min(24, items.length) + ' math facts ready' + (skippedFacts.length ? (' \u00b7 skipped: ' + skippedFacts.join(', ')) : '') + ')';
       } else {
         items = raw.split(/[\r\n,;]+/).map(function (s) { return s.trim().replace(/[^a-z'-]/gi, ''); }).filter(function (s) { return s.length >= 2; });
         wordsCountEl.textContent = '(' + Math.min(24, items.length) + ' phonics words ready' + getVoiceCoverageSuffix(items, subj) + ')';
@@ -208,6 +230,24 @@
     function renderPreviewStops(runObj) {
       if (!previewBody || !runObj) return;
       previewBody.textContent = '';
+      if (typeof api.inspectRunScaffolds === 'function') {
+        var d = api.inspectRunScaffolds(runObj, window);
+        var diagEl = document.createElement('p');
+        diagEl.className = 'hint';
+        diagEl.setAttribute('data-st-diag', '1');
+        if (runObj.subject === 'math') {
+          var mParts = [];
+          if (d.mathFrameCount) mParts.push(d.mathFrameCount + ' ten-frame/array/tray');
+          if (d.mathLineCount) mParts.push(d.mathLineCount + ' open number line');
+          if (d.mathStrategyOnlyCount) mParts.push(d.mathStrategyOnlyCount + ' strategy-only');
+          diagEl.textContent = 'Scaffolds: interactive ten-frames, arrays, open number lines & directional coaching for ' + d.totalWords + ' fact(s)' + (mParts.length ? (' (' + mParts.join(' \u00b7 ') + ')') : '') + '.';
+        } else if (runObj.subject === 'vocab') {
+          diagEl.textContent = 'Scaffolds: ' + d.vocabDefCount + ' recorded meaning/example pair(s) \u00b7 ' + d.morphCount + ' word-parts audio clip(s)' + (d.voiceCount >= 0 ? (' \u00b7 ' + d.voiceCount + '/' + d.totalWords + ' Kokoro voices loaded') : '') + '.';
+        } else {
+          diagEl.textContent = 'Scaffolds: ' + d.syllableCount + ' syllable scoop(s) \u00b7 ' + d.sentenceCount + ' recorded context sentence(s)' + (d.voiceCount >= 0 ? (' \u00b7 ' + d.voiceCount + '/' + d.totalWords + ' Kokoro voices loaded') : '') + '.';
+        }
+        previewBody.appendChild(diagEl);
+      }
       if (Array.isArray(runObj.rewardOptions) && runObj.rewardOptions.length) {
         var wishNote = document.createElement('p');
         wishNote.className = 'hint';
@@ -279,6 +319,8 @@
     var startLearner = (hashCfg && hashCfg.learner) ? hashCfg.learner.slice(0, 40) : 'Explorer';
     var homePackMap = api.HOME_ENCOURAGEMENT || Object.create(null);
     var startHomeLang = (hashCfg && hashCfg.homelang && Object.prototype.hasOwnProperty.call(homePackMap, hashCfg.homelang)) ? hashCfg.homelang : '';
+    var startRouteKey = (hashCfg && hashCfg.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, hashCfg.route)) ? hashCfg.route : '';
+    var startRouteSpec = startRouteKey ? ROUTE_CHOICES[startRouteKey] : null;
 
     if (subjectEl) subjectEl.value = startSubject;
     if (wordsEl) wordsEl.value = startWords;
@@ -286,6 +328,7 @@
     if (seedEl) seedEl.value = startSeed;
     if (learnerEl) learnerEl.value = startLearner;
     if (homeLangEl) homeLangEl.value = startHomeLang;
+    if (routeEl) routeEl.value = startRouteKey;
     if (hashCfg && (hashCfg.words || hashCfg.learner)) scrubSensitiveHash();
 
     var trail = api.mountStoryTrail(mount, {
@@ -295,7 +338,9 @@
         seed: startSeed,
         title: startTitle,
         learner: startLearner,
-        homeLang: startHomeLang
+        homeLang: startHomeLang,
+        stop1: startRouteSpec ? startRouteSpec.stop1 : '',
+        stop2: startRouteSpec ? startRouteSpec.stop2 : ''
       },
       onExportResult: exportResult,
       onRunComplete: function () {
@@ -339,13 +384,18 @@
       if (subj !== 'math' && subj !== 'vocab') subj = 'phonics';
       var lang = homeLangEl ? homeLangEl.value : '';
       if (!lang || !Object.prototype.hasOwnProperty.call(homePackMap, lang)) lang = '';
+      var rKey = routeEl ? routeEl.value : '';
+      var rSpec = (rKey && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, rKey)) ? ROUTE_CHOICES[rKey] : null;
       return {
         subject: subj,
         words: wordsEl ? wordsEl.value : PRESETS.digraphs.words,
         seed: seedEl && seedEl.value.trim() ? seedEl.value.trim() : 'wordwright-1',
         learner: learnerEl && learnerEl.value.trim() ? learnerEl.value.trim() : 'Explorer',
         title: titleEl && titleEl.value.trim() ? titleEl.value.trim() : 'Trail Errand',
-        homeLang: lang
+        homeLang: lang,
+        route: '',
+        stop1: rSpec ? rSpec.stop1 : '',
+        stop2: rSpec ? rSpec.stop2 : ''
       };
     }
 
@@ -372,9 +422,34 @@
     var applyBtn = document.getElementById('st-apply-config');
     if (applyBtn) applyBtn.addEventListener('click', applyForm);
     if (homeLangEl) homeLangEl.addEventListener('change', applyForm);
+    if (routeEl) routeEl.addEventListener('change', applyForm);
     if (wordsEl) wordsEl.addEventListener('input', updateWordCount);
     if (subjectEl) subjectEl.addEventListener('change', updateWordCount);
-    if (typeof window.addEventListener === 'function') window.addEventListener('st:voices-loaded', updateWordCount);
+    if (typeof window.addEventListener === 'function') window.addEventListener('st:voices-loaded', function () {
+      updateWordCount();
+      if (trail && typeof trail.getCurrentRun === 'function') renderPreviewStops(trail.getCurrentRun());
+    });
+    if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
+      var hNow = (window.location && window.location.hash) || '';
+      if (!hNow || hNow === '#import-draft') return;
+      var parsed = parseHashParams(hNow);
+      if (!parsed) return;
+      if (parsed.subject === 'math' || parsed.subject === 'vocab' || parsed.subject === 'phonics') {
+        if (subjectEl) subjectEl.value = parsed.subject;
+      }
+      if (parsed.words && wordsEl) wordsEl.value = parsed.words;
+      if (parsed.title && titleEl) titleEl.value = parsed.title.slice(0, 64);
+      if (parsed.seed && seedEl) seedEl.value = parsed.seed.slice(0, 40);
+      if (parsed.learner && learnerEl) learnerEl.value = parsed.learner.slice(0, 40);
+      if (typeof parsed.homelang === 'string' && homeLangEl) {
+        homeLangEl.value = Object.prototype.hasOwnProperty.call(homePackMap, parsed.homelang) ? parsed.homelang : '';
+      }
+      if (typeof parsed.route === 'string' && routeEl) {
+        routeEl.value = Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, parsed.route) ? parsed.route : '';
+      }
+      if (parsed.words || parsed.learner) scrubSensitiveHash();
+      applyForm();
+    });
 
     var newSeedBtn = document.getElementById('st-new-seed');
     if (newSeedBtn) {
@@ -399,6 +474,7 @@
           'words=' + encodeURIComponent(cfg.words)
         ];
         if (cfg.homeLang) parts.push('homelang=' + encodeURIComponent(cfg.homeLang));
+        if (routeEl && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, routeEl.value)) parts.push('route=' + encodeURIComponent(routeEl.value));
         // Explicitly omit learner code name for classroom privacy.
         var url = base + '#' + parts.join('&');
         copyLinkBtn.setAttribute('data-st-last-link', url);

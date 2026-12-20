@@ -556,6 +556,7 @@ async function runFullThreeStageQa(opts) {
         failCount: stage2FailCount,
         warnCount: stage2WarnCount,
         issueCount: rawStage2Issues.length,
+        findingsTruncated: rawStage2Issues.length > 20,
         issues: rawStage2Issues.slice(0, 20),
         findings: rawStage2Issues.slice(0, 20),
         summary: dry && dry.summary
@@ -608,16 +609,31 @@ async function runFullThreeStageQa(opts) {
     pdfMatterhornAudit = { ok: false, error: String((err && err.message) || err).slice(0, 160), failedChecks: 1, passedChecks: 0, totalChecks: 0, checkpoints: [] };
   }
 
+  const stage2Errored = !stage2.ran && typeof stage2.reason === 'string' && stage2.reason.startsWith('speech_dry_run_unavailable');
+  const stage3Errored = !stage3.ran && typeof stage3.reason === 'string' && stage3.reason.startsWith('vision_qa_error');
+  const matterhornErrored = Boolean(pdfMatterhornAudit && pdfMatterhornAudit.ok === false && pdfMatterhornAudit.error);
+  const incompleteStages = [
+    ...(stage2Errored ? ['stage_2_axtree_speech_dry_run'] : []),
+    ...(stage3Errored ? ['stage_3_multimodal_vision_qa'] : []),
+    ...(matterhornErrored ? ['stage_1b_pdf_matterhorn_tag_tree'] : []),
+  ];
+
   const totalFails = stage1.failCount
     + (pdfMatterhornAudit ? Number(pdfMatterhornAudit.failedChecks || 0) : 0)
     + (stage2.ran ? Number(stage2.failCount || 0) : 0)
     + (stage3.ran && Array.isArray(stage3.findings) ? stage3.findings.filter((f) => f.severity === 'error' || f.severity === 'fail' || f.severity === 'high').length : 0);
   const totalWarns = stage1.warnCount
     + (stage2.ran ? Number(stage2.warnCount || 0) : 0)
-    + (stage3.ran && Array.isArray(stage3.findings) ? stage3.findings.filter((f) => f.severity === 'warn' || f.severity === 'medium').length : 0);
+    + (stage3.ran && Array.isArray(stage3.findings) ? stage3.findings.filter((f) => f.severity === 'warn' || f.severity === 'medium').length : 0)
+    + incompleteStages.length;
+
+  const overallStatus = totalFails > 0
+    ? 'needs_fix'
+    : (incompleteStages.length > 0 ? 'incomplete_needs_review' : (totalWarns > 0 ? 'ready_for_human_qa' : 'clean_for_human_qa'));
 
   return {
-    overallStatus: totalFails > 0 ? 'needs_fix' : (totalWarns > 0 ? 'ready_for_human_qa' : 'clean_for_human_qa'),
+    overallStatus,
+    ...(incompleteStages.length > 0 ? { incompleteStages } : {}),
     stagesCompleted: [
       'stage_1_deterministic_4_pillar',
       ...(pdfMatterhornAudit ? ['stage_1b_pdf_matterhorn_tag_tree'] : []),

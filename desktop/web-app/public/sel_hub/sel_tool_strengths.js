@@ -2579,19 +2579,24 @@ window.SelHub = window.SelHub || {
                 h('button', { type: 'button', 'aria-label': aiLoading ? 'Strengths coach is responding' : 'Send question to strengths coach', onClick: askAI, disabled: aiLoading, style: { padding: '10px 16px', borderRadius: 8, background: _strBg('#b45309'), color: _strHC ? _strFg('#0f172a') : '#ffffff', border: 'none', fontWeight: 'bold', fontSize: 12, cursor: aiLoading ? 'wait' : 'pointer' } }, aiLoading ? '\u23F3' : '\u2191')
               ),
               // Quick questions
-              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 } },
-                (band === 'elementary' ? [
-                  'What are my best strengths?',
-                  'How can I use my strengths at school?',
-                  'What should I work on?'
-                ] : [
-                  'How do my strengths complement each other?',
-                  'How can I apply my strengths to my goals?',
-                  'What careers match my strengths?',
-                  'How can I turn a weakness into a strength?'
-                ]).map(function(q) {
-                  return h('button', { type: 'button', 'aria-label': q, key: q, onClick: function() { upd({ aiInput: q }); }, style: { padding: '5px 10px', borderRadius: 20, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.15)', color: _strFg('#fbbf24'), fontSize: 10, cursor: 'pointer' } }, q);
-                })
+              h('div', { style: { marginTop: 12 } },
+                h('details', { 'data-str-coach-quick-questions-details': 'true', style: { width: '100%' } },
+                  h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', fontSize: 11, fontWeight: 700, color: _strFg('#fbbf24') } }, 'Quick questions'),
+                  h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 } },
+                    (band === 'elementary' ? [
+                      'What are my best strengths?',
+                      'How can I use my strengths at school?',
+                      'What should I work on?'
+                    ] : [
+                      'How do my strengths complement each other?',
+                      'How can I apply my strengths to my goals?',
+                      'What careers match my strengths?',
+                      'How can I turn a weakness into a strength?'
+                    ]).map(function(q) {
+                      return h('button', { type: 'button', 'aria-label': q, key: q, onClick: function() { upd({ aiInput: q }); }, style: { padding: '5px 10px', borderRadius: 20, background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.15)', color: _strFg('#fbbf24'), fontSize: 10, cursor: 'pointer' } }, q);
+                    })
+                  )
+                )
               )
             ) : null,
 

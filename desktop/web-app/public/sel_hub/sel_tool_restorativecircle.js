@@ -2705,7 +2705,11 @@ window.SelHub = window.SelHub || {
         var roleLabels = { accountability: 'Taking accountability', listening: 'Reflective listening', facilitator: 'Circle keeper' };
         var res = _rcLoc.coachResult;
         return h('section', { 'data-rc-coach': 'true', 'aria-labelledby': 'rc-coach-title', style: _rcBenchCard },
-          h('h4', { id: 'rc-coach-title', style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: _rcBenchFg } }, 'Offline Restorative Phrasing & Repair Coach'),
+          h('details', { 'data-rc-coach-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: _rcBenchFg } },
+              h('h4', { id: 'rc-coach-title', style: { display: 'inline', margin: 0, fontSize: 16, fontWeight: 800, color: _rcBenchFg } }, 'Offline Restorative Phrasing & Repair Coach')
+            ),
+            h('div', { style: { marginTop: 8 } },
           h('p', { style: { margin: '0 0 12px', fontSize: 13, color: _rcBenchMuted } }, 'Test what you plan to say in a repair conversation. Runs completely offline with built-in restorative phrasing checks and safety screening.'),
           h('div', { role: 'group', 'aria-label': __alloT('sel.restorativecircle.coach_role_group_aria', 'Choose restorative conversation role'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
             _RC_ENGINE.coachRoles.map(function(rk) {
@@ -2780,6 +2784,8 @@ window.SelHub = window.SelHub || {
                   res.adultLine ? h('p', { style: { margin: 0 } }, res.adultLine) : null
                 )
           ) : null
+          )
+          )
         );
       };
 

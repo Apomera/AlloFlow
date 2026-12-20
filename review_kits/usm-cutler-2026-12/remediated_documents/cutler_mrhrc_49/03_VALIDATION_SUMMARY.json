@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_49",
+  "folder": "cutler_mrhrc_49",
+  "title": "Community Impact and Benefit Activities of Critical Access, Other Rural, and Urban Hospitals, 2021",
+  "shortTitle": "Flex Data Report: Community Impact and Benefit Activities of CAHs, Other Rural, and Urban Hospitals, 2021 (6 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 6,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/fmt-community-benefit-national-2021_2025.pdf",
+  "sourceLabel": "Flex Monitoring Team: Community Impact and Benefit Activities of Critical Access, Other Rural, and Urban Hospitals, 2021 (PDF, 6 Pages)",
+  "generatedAt": "2026-12-19T15:59:57.577Z",
+  "baseline": {
+    "bytes": 478903,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 1097,
+    "passedRules": 1721,
+    "passedChecks": 5175
+  },
+  "remediated": {
+    "htmlBytes": 33897,
+    "pdfBytes": 272305,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 61405,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 1,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

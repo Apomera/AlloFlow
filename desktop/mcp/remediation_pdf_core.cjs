@@ -3295,7 +3295,7 @@ function structuralMarkersFromBuffer(pdfBuffer) {
 /**
  * Fast, pure-JS offline PAC 2024 / Matterhorn Structural Tag-Tree Auditor.
  * Resolves the latest revision of every indirect object (handling incremental updates)
- * and evaluates 10 core Matterhorn / PDF/UA checkpoints directly on the PDF tag tree.
+ * and evaluates 11 core Matterhorn / PDF/UA checkpoints directly on the PDF tag tree.
  */
 function inspectPdfTagTreeMatterhorn(pdfBuffer) {
   const buf = Buffer.from(pdfBuffer);

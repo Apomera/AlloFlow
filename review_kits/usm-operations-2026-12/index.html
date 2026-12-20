@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; media-src 'self'; object-src 'none';">
 <title>AlloFlow Accessibility Preview: USM Public Operational, Academic, Accreditation &amp; Maine Transfer PDFs (211 Documents)</title>
 <style>
@@ -105,6 +106,8 @@
   .exec-transcript { flex-basis: 100%; margin-top: 2px; font-size: 0.86rem; color: #1e293b; border-top: 1px solid #bfdbfe; padding-top: 8px; }
   .exec-transcript summary { cursor: pointer; font-weight: 700; color: #0b2545; }
   .exec-transcript p { margin: 8px 0 0; line-height: 1.55; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+  @media (forced-colors: active) { a:focus-visible, button:focus-visible { outline: 3px solid Highlight; } }
 </style>
 </head>
 <body>
@@ -112,12 +115,12 @@
 
 <nav class="kit-bar" aria-label="USM Accessibility Showcases">
   <div class="inner">
-      <a href="../usm-portfolio-2026-12/index.html">USM Executive Hub (350 Docs)</a>
+      <a href="../usm-portfolio-2026-12/index.html">USM Executive Hub (358 Docs)</a>
       <a href="../usm-portfolio-2026-12/executive_analytics.html">Verification Brief &amp; Analytics</a>
       <a href="../usm-portfolio-2026-12/stem_math_index.html">Master STEM Catalog (68 Docs)</a>
-    <a href="../usm-portfolio-2026-12/all_documents_index.html">All 350 Docs Directory</a>
+    <a href="../usm-portfolio-2026-12/all_documents_index.html">All 358 Docs Directory</a>
       <a href="../usm-aiir-2026-12/index.html">AIIR Lab &amp; CS/STEM (59 Docs)</a>
-      <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (80 Docs)</a>
+      <a href="../usm-cutler-2026-12/index.html">Catherine Cutler Institute (88 Docs)</a>
       <a href="../usm-operations-2026-12/index.html" aria-current="page">Public Operations &amp; Transfer (211 Docs)</a>
   </div>
 </nav>
@@ -176,7 +179,7 @@
   </div>
 
   <div id="accessible-audit-callout" class="notice">
-    <strong>Empirical Baseline Audit: <code>-Accessible</code> Filenames vs. Machine-Verified PDF/UA-2 (11/11 Failed &rarr; 0):</strong> Across this 211-document operational corpus, eleven publicly posted source PDFs explicitly carry <code>accessible</code> or <code>Accessible</code> in their filenames. Independent local veraPDF 1.30.2 ISO 14289-2 (PDF/UA-2) validation found <strong>11 of 11 failed baseline checks (416 total failures &rarr; 0 after clean rebuild)</strong>. Older files may have targeted legacy PDF/UA-1 or Acrobat checker heuristics rather than modern ISO 14289-2; this empirical finding illustrates why automated PDF/UA-2 verification plus human assistive-technology review is essential. Download the full 350-doc machine-readable dataset: <a href="../usm-portfolio-2026-12/usm_portfolio_audit_ledger.csv">Audit Ledger (CSV)</a> | <a href="../usm-portfolio-2026-12/usm_portfolio_manifest.json">Portfolio Manifest (JSON)</a>.
+    <strong>Empirical Baseline Audit: <code>-Accessible</code> Filenames vs. Machine-Verified PDF/UA-2 (11/11 Failed &rarr; 0):</strong> Across this 211-document operational corpus, eleven publicly posted source PDFs explicitly carry <code>accessible</code> or <code>Accessible</code> in their filenames. Independent local veraPDF 1.30.2 ISO 14289-2 (PDF/UA-2) validation found <strong>11 of 11 failed baseline checks (416 total failures &rarr; 0 after clean rebuild)</strong>. Older files may have targeted legacy PDF/UA-1 or Acrobat checker heuristics rather than modern ISO 14289-2; this empirical finding illustrates why automated PDF/UA-2 verification plus human assistive-technology review is essential. Download the full 358-doc machine-readable dataset: <a href="../usm-portfolio-2026-12/usm_portfolio_audit_ledger.csv">Audit Ledger (CSV)</a> | <a href="../usm-portfolio-2026-12/usm_portfolio_manifest.json">Portfolio Manifest (JSON)</a>.
     <div class="table-wrap" role="region" tabindex="0" aria-label="Empirical baseline audit of 11 PDFs with Accessible in filename">
       <table class="audit-table">
         <caption>All 11 source PDFs containing "accessible" in their public filename (veraPDF 1.30.2 ISO 14289-2 PDF/UA-2)</caption>

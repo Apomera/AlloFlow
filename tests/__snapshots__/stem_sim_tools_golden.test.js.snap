@@ -265,10 +265,10 @@ exports[`science-sim + studio render goldens > renders + pins a digest for moonM
   "buttons": 19,
   "canvases": 1,
   "inputs": 4,
-  "lengthBucket": 164,
+  "lengthBucket": 165,
   "paths": 3,
   "selects": 0,
-  "sha": "1a4127b22fb3609b",
+  "sha": "586d066ff7b8e384",
   "svgs": 2,
 }
 `;

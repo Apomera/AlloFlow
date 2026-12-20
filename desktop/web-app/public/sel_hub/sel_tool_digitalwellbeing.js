@@ -6583,18 +6583,22 @@ var EDUCATOR_GUIDES_DIGITAL = [
             var items = byCat[g.id] || [];
             if (items.length === 0) return null;
             return h('div', { key: g.id, style: { marginBottom: 18 } },
-              h('h4', { style: { margin: '0 0 8px', color: _dwC('#0f172a'), fontSize: 14, fontWeight: 700 } },
-                h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, g.icon), g.label),
-              h('div', { style: { display: 'grid', gap: 8 } },
-                items.map(function(s, idx) {
-                  return h('div', { key: idx, style: {
-                    padding: 12, border: '1px solid ' + ACCENT_MED, borderRadius: 8, background: _dwC('#f8fafc')
-                  } },
-                    h('div', { style: { fontWeight: 700, fontSize: 14, color: _dwC('#0f172a') } }, s.name),
-                    h('div', { style: { fontSize: 12, color: _dwC('#64748b'), fontStyle: 'italic', marginBottom: 4 } }, s.who),
-                    h('div', { style: { fontSize: 13, color: _dwC('#334155'), lineHeight: 1.5 } }, s.what)
-                  );
-                })
+              h('details', { 'data-dw-ref-source-group': g.id, open: g.id === 'organization' || undefined },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: _dwC('#0f172a') } },
+                  h('h4', { style: { display: 'inline', margin: 0, color: _dwC('#0f172a'), fontSize: 14, fontWeight: 700 } },
+                    h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, g.icon), g.label)
+                ),
+                h('div', { style: { display: 'grid', gap: 8, marginTop: 8 } },
+                  items.map(function(s, idx) {
+                    return h('div', { key: idx, style: {
+                      padding: 12, border: '1px solid ' + ACCENT_MED, borderRadius: 8, background: _dwC('#f8fafc')
+                    } },
+                      h('div', { style: { fontWeight: 700, fontSize: 14, color: _dwC('#0f172a') } }, s.name),
+                      h('div', { style: { fontSize: 12, color: _dwC('#64748b'), fontStyle: 'italic', marginBottom: 4 } }, s.who),
+                      h('div', { style: { fontSize: 13, color: _dwC('#334155'), lineHeight: 1.5 } }, s.what)
+                    );
+                  })
+                )
               )
             );
           })

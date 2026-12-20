@@ -602,47 +602,52 @@
 
           // Starter Preset Chips (hidden when teacher-locked or quiz mode)
           !presetsLocked && h('div', { className: 'flex flex-col gap-2', style: { minWidth: 0 } },
-            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-              h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: pal.accentText } },
-                __alloT('stem.simShelf.starters_label', 'Quick-Launch Starter Simulations')),
-              h('span', { className: 'text-xs', style: { color: pal.muted } },
-                selectedStarter.domain + ' · ' + selectedStarter.grades)
-            ),
-            h('div', {
-              role: 'group',
-              'aria-label': __alloT('stem.simShelf.starters_group_aria', 'Starter simulation presets'),
-              className: 'flex flex-wrap gap-2'
-            },
-              simStarters.map(function (item) {
-                var active = item.slug === selectedSlug;
-                return h('button', {
-                  key: item.slug || 'all',
-                  type: 'button',
-                  'aria-pressed': active ? 'true' : 'false',
-                  onClick: function () { setSelectedSlug(item.slug); },
-                  className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400',
-                  style: {
-                    backgroundColor: active ? pal.chipActiveBg : pal.chipBg,
-                    color: active ? pal.chipActiveText : pal.chipText,
-                    border: '1px solid ' + (active ? pal.chipActiveBorder : pal.chipBorder)
-                  }
-                }, item.label);
-              })
-            ),
-            h('div', {
-              className: 'rounded-xl px-3.5 py-2.5 text-xs leading-relaxed flex flex-wrap items-center justify-between gap-2',
-              style: { backgroundColor: pal.subBg, color: pal.ink, border: '1px solid ' + pal.subBorder }
-            },
-              h('p', { className: 'm-0 flex-1 min-w-[200px]' },
-                h('strong', { style: { color: pal.accentText } }, selectedStarter.label + ': '),
-                selectedStarter.cue
+            h('details', { 'data-simshelf-quick-starters': 'true', style: { minWidth: 0 } },
+              h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: pal.accentText } },
+                h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: pal.accentText } },
+                  __alloT('stem.simShelf.starters_label', 'Quick-Launch Starter Simulations')),
+                ' ',
+                h('span', { className: 'text-xs', style: { color: pal.muted, marginLeft: 6 } },
+                  selectedStarter.domain + ' · ' + selectedStarter.grades)
               ),
-              h('button', {
-                type: 'button',
-                onClick: function () { speakSimText(selectedStarter.label + ', ' + selectedStarter.domain + ', ' + selectedStarter.grades + '. ' + selectedStarter.cue); },
-                className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none shrink-0',
-                style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
-              }, '🔊 ' + __alloT('stem.simShelf.listen_cue', 'Listen'))
+              h('div', { className: 'flex flex-col gap-2 mt-2', style: { minWidth: 0 } },
+                h('div', {
+                  role: 'group',
+                  'aria-label': __alloT('stem.simShelf.starters_group_aria', 'Starter simulation presets'),
+                  className: 'flex flex-wrap gap-2'
+                },
+                  simStarters.map(function (item) {
+                    var active = item.slug === selectedSlug;
+                    return h('button', {
+                      key: item.slug || 'all',
+                      type: 'button',
+                      'aria-pressed': active ? 'true' : 'false',
+                      onClick: function () { setSelectedSlug(item.slug); },
+                      className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400',
+                      style: {
+                        backgroundColor: active ? pal.chipActiveBg : pal.chipBg,
+                        color: active ? pal.chipActiveText : pal.chipText,
+                        border: '1px solid ' + (active ? pal.chipActiveBorder : pal.chipBorder)
+                      }
+                    }, item.label);
+                  })
+                ),
+                h('div', {
+                  className: 'rounded-xl px-3.5 py-2.5 text-xs leading-relaxed flex flex-wrap items-center justify-between gap-2',
+                  style: { backgroundColor: pal.subBg, color: pal.ink, border: '1px solid ' + pal.subBorder }
+                },
+                  h('p', { className: 'm-0 flex-1 min-w-[200px]' },
+                    h('strong', { style: { color: pal.accentText } }, selectedStarter.label + ': '),
+                    selectedStarter.cue
+                  ),
+                  h('button', {
+                    type: 'button',
+                    onClick: function () { speakSimText(selectedStarter.label + ', ' + selectedStarter.domain + ', ' + selectedStarter.grades + '. ' + selectedStarter.cue); },
+                    className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none shrink-0',
+                    style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
+                  }, '🔊 ' + __alloT('stem.simShelf.listen_cue', 'Listen'))
+                )
+              )
             )
           ),
 

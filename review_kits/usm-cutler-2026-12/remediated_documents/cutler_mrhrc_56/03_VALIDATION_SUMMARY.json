@@ -1,0 +1,100 @@
+{
+  "id": "cutler_mrhrc_56",
+  "folder": "cutler_mrhrc_56",
+  "title": "CAH Financial Indicators Report: Summary of Indicator Medians by State (2021 Data, Structured Reference Edition)",
+  "shortTitle": "Flex CAH Financial Indicators Report: 2021 State Medians (120 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 120,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/statemediansreport_2023_natl.pdf",
+  "sourceLabel": "Flex Monitoring Team: CAH Financial Indicators Report, Summary of Indicator Medians by State (April 2023, PDF, 120 Pages)",
+  "generatedAt": "2026-12-19T16:04:34.298Z",
+  "structuredReferenceEdition": true,
+  "unsignedReviewDraft": true,
+  "scopeNote": "Structured Reference Edition of the 120-page report. Transcribed in full as accessible HTML: title page and credits, table of contents, Introduction, Background, Conceptual Framework (as a nested list), Hospital Sample with Table 1 (2021 CAH counts for the US and all 45 states), all eight Part 1 state-by-indicator tables (Tables 2 to 9, 29 indicators for the US and 45 states), all 45 Part 2 state tables (Tables 10 to 54, 29 indicators plus included-CAH counts with state 10th percentile, median, 90th percentile, HRSA region median, and US median, including Maine as Table 27), and the complete Appendix of 29 indicator definitions (formulas, Medicare Cost Report sources, interpretation, data quality issues, data exclusion rules, benchmarks, and ordinality). The 29 bar charts (Figures 1 to 29, source pages 9 to 12, 14 to 17, 19 to 21, 23 to 26, 28 to 30, 32 to 34, 36 to 39, 41 to 44) are represented by text descriptions rather than images because each chart plots the 45 state medians already given in Tables 2 to 9. Page 120 of the source is blank. The complete original PDF is preserved as 00_ORIGINAL_SOURCE.pdf.",
+  "transcription": {
+    "dataYear": "2021",
+    "publicationDate": "April 2023",
+    "includedCahsUS": "1338",
+    "stateTablesIncluded": 45,
+    "stateTableRange": "Tables 10 to 54 (source pages 45 to 89)",
+    "nationalTablesIncluded": 8,
+    "indicatorDefinitionsIncluded": 29,
+    "figuresDescribedNotReproduced": 29,
+    "figurePages": "9 to 44",
+    "figurePagesExact": "9 to 12, 14 to 17, 19 to 21, 23 to 26, 28 to 30, 32 to 34, 36 to 39, 41 to 44",
+    "textPagesExact": "1 to 8, 13, 18, 22, 27, 31, 35, 40, 45 to 119",
+    "crossCheckedValues": 1334,
+    "table1CountsVerified": 45,
+    "sourceAnomalies": [
+      "As printed in the source, Figure 23 (titled \"3-Year Change in Operating Revenue by HRSA Region and State\", page 37) plots values identical to the 3-Year Change in Operating Expenses (%) column of Table 8 (the same values shown in Figure 25), not the 3-Year Change in Operating Revenue (%) column; use Table 8 below for the 3-Year Change in Operating Revenue (%) state medians."
+    ],
+    "maineTable": "Table 27 (source page 62)"
+  },
+  "baseline": {
+    "bytes": 734808,
+    "compliant": false,
+    "failedRules": 9,
+    "failedChecks": 35130,
+    "passedRules": 1718,
+    "passedChecks": 46874
+  },
+  "remediated": {
+    "htmlBytes": 512106,
+    "pdfBytes": 6013608,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 1676220,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 25,
+      "incomplete": 1,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 26,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 2,
+      "findings": [
+        {
+          "pillar": "screen_reader_and_tables",
+          "severity": "warn",
+          "code": "bare-url-link-text",
+          "detail": "1 link(s) use raw URLs as visible link text; replace with descriptive link labels where practical."
+        },
+        {
+          "pillar": "screen_reader_and_tables",
+          "severity": "warn",
+          "code": "unlinked-phone-number",
+          "detail": "3 plain-text phone number(s) not wrapped in tel: links (sample: 612.624.8618, 919.966.5011, 207.780.4435)."
+        }
+      ]
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 1,
+      "findings": [
+        {
+          "severity": "warn",
+          "category": "links",
+          "code": "raw-url-link-name",
+          "detail": "2 link(s) announce raw http(s):// URLs to screen readers.",
+          "sample": [
+            "http://www.ssa.gov/OP_Home/ssact/title18/1800.htm",
+            "http://www.flexmonitoring.org"
+          ]
+        }
+      ]
+    }
+  }
+}

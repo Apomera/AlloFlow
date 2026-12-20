@@ -29449,30 +29449,36 @@ if (typeof window !== 'undefined') {
           if (soundEnabled) sfxClick();
         }
         return h('section', { 'data-cop-coach': 'true', 'aria-label': __alloT('sel.coping.coach_aria', 'Offline reflection coach'), style: copCardSt },
-          h('h3', { style: copHeadSt }, __alloT('sel.coping.coach_title', 'Offline Reflection Coach')),
-          h('p', { style: copMutedSt }, __alloT('sel.coping.coach_intro', 'Works without AI or internet. Write a sentence or two about a hard moment (made-up is fine, and please leave out names). You get ideas to try, not a label for you.')),
           copLiveCrisis ? renderCopBanner() : null,
-          h('label', { htmlFor: 'cop-coach-text', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _copFg('#e2e8f0'), marginBottom: 6 } }, __alloT('sel.coping.coach_label', 'A hard moment and what you tried')),
-          h('textarea', { id: 'cop-coach-text', value: coachText, rows: 3, maxLength: 600,
-            placeholder: __alloT('sel.coping.coach_placeholder', 'Example: Before the quiz my heart was racing, so I tried slow breathing.'),
-            onChange: function (e) { var v = e.target.value; copLiveField('coach', v, { coachText: v }); },
-            onBlur: function (e) { copLiveField('coach', e.target.value); },
-            style: { width: '100%', boxSizing: 'border-box', padding: 10, borderRadius: 10, border: '1px solid ' + _copBd('#475569'), background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical' } }),
-          h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } },
-            h('button', { type: 'button', 'data-cop-coach-check': 'true', onClick: runCoach, style: copBtnOnSt }, __alloT('sel.coping.coach_check', 'Get coach ideas')),
-            coachText ? h('button', { type: 'button', onClick: function () { copLiveField('coach', '', { coachText: '', coachResult: null }); }, style: copBtnSt }, __alloT('sel.coping.coach_clear', 'Clear')) : null
-          ),
-          shownResult ? h('div', { 'data-cop-coach-output': 'true', style: _copSafeMerge(copPanelSt, { marginTop: 10 }) },
-            h('p', { style: { margin: '0 0 6px', fontWeight: 800, color: _copFg('#5eead4') } }, shownResult.zoneLabel),
-            h('p', { style: { margin: '0 0 8px' } }, shownResult.summary),
-            shownResult.suggestions.length ? h('ul', { style: { margin: '0 0 8px', paddingLeft: 18 } },
-              shownResult.suggestions.map(function (sg) {
-                return h('li', { key: sg.id, style: { marginBottom: 6 } }, h('strong', null, sg.label + ': '), sg.how + ' ', h('span', { style: { color: _copFg('#cbd5e1') } }, sg.why));
-              })
-            ) : null,
-            shownResult.adultNote ? h('p', { role: 'note', style: { margin: '0 0 8px', color: _copFg('#fcd34d'), fontWeight: 700 } }, shownResult.adultNote) : null,
-            h('p', { style: { margin: 0, fontStyle: 'italic', color: _copFg('#cbd5e1') } }, shownResult.question)
-          ) : null
+          h('details', { 'data-cop-coach-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: copHeadSt && copHeadSt.color ? copHeadSt.color : undefined } },
+              h('h3', { style: _copSafeMerge(copHeadSt, { display: 'inline', margin: 0 }) }, __alloT('sel.coping.coach_title', 'Offline Reflection Coach'))
+            ),
+            h('div', { style: { marginTop: 8 } },
+              h('p', { style: copMutedSt }, __alloT('sel.coping.coach_intro', 'Works without AI or internet. Write a sentence or two about a hard moment (made-up is fine, and please leave out names). You get ideas to try, not a label for you.')),
+              h('label', { htmlFor: 'cop-coach-text', style: { display: 'block', fontSize: 12, fontWeight: 700, color: _copFg('#e2e8f0'), marginBottom: 6 } }, __alloT('sel.coping.coach_label', 'A hard moment and what you tried')),
+              h('textarea', { id: 'cop-coach-text', value: coachText, rows: 3, maxLength: 600,
+                placeholder: __alloT('sel.coping.coach_placeholder', 'Example: Before the quiz my heart was racing, so I tried slow breathing.'),
+                onChange: function (e) { var v = e.target.value; copLiveField('coach', v, { coachText: v }); },
+                onBlur: function (e) { copLiveField('coach', e.target.value); },
+                style: { width: '100%', boxSizing: 'border-box', padding: 10, borderRadius: 10, border: '1px solid ' + _copBd('#475569'), background: _copBg('#0f172a'), color: _copFg('#f1f5f9'), fontSize: 13, fontFamily: 'inherit', resize: 'vertical' } }),
+              h('div', { style: { display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' } },
+                h('button', { type: 'button', 'data-cop-coach-check': 'true', onClick: runCoach, style: copBtnOnSt }, __alloT('sel.coping.coach_check', 'Get coach ideas')),
+                coachText ? h('button', { type: 'button', onClick: function () { copLiveField('coach', '', { coachText: '', coachResult: null }); }, style: copBtnSt }, __alloT('sel.coping.coach_clear', 'Clear')) : null
+              ),
+              shownResult ? h('div', { 'data-cop-coach-output': 'true', style: _copSafeMerge(copPanelSt, { marginTop: 10 }) },
+                h('p', { style: { margin: '0 0 6px', fontWeight: 800, color: _copFg('#5eead4') } }, shownResult.zoneLabel),
+                h('p', { style: { margin: '0 0 8px' } }, shownResult.summary),
+                shownResult.suggestions.length ? h('ul', { style: { margin: '0 0 8px', paddingLeft: 18 } },
+                  shownResult.suggestions.map(function (sg) {
+                    return h('li', { key: sg.id, style: { marginBottom: 6 } }, h('strong', null, sg.label + ': '), sg.how + ' ', h('span', { style: { color: _copFg('#cbd5e1') } }, sg.why));
+                  })
+                ) : null,
+                shownResult.adultNote ? h('p', { role: 'note', style: { margin: '0 0 8px', color: _copFg('#fcd34d'), fontWeight: 700 } }, shownResult.adultNote) : null,
+                h('p', { style: { margin: 0, fontStyle: 'italic', color: _copFg('#cbd5e1') } }, shownResult.question)
+              ) : null
+            )
+          )
         );
       }
 

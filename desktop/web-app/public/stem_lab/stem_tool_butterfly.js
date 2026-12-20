@@ -5241,6 +5241,7 @@ function buildWorld(T,kit) {
     .bfl[data-contrast="true"] .bf-telemetry-pill,.theme-contrast .bfl .bf-telemetry-pill{background:#000;color:#fff;border-color:#ffff00}
     .bfl[data-contrast="true"] .bf-telemetry-pill strong,.theme-contrast .bfl .bf-telemetry-pill strong{color:#ffff00}
     .bfl[data-contrast="true"] .bf-quick-chip,.theme-contrast .bfl .bf-quick-chip{background:#000;color:#ffff00;border-color:#ffff00}
+    .bfl[data-contrast="true"] .bf-quick-nav summary,.theme-contrast .bfl .bf-quick-nav summary{color:#ffff00}
     .bf-case-whynot{margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--bf-line);border-left:3px solid var(--bf-gold);background:var(--bf-wash);color:var(--bf-ink);font-size:12.5px;line-height:1.55;overflow-wrap:anywhere}
     .bf-case-whynot strong{display:inline;font-size:12.5px}
     .bf-restore-check{margin:14px 0 0;padding:12px 14px;border:1px solid var(--bf-line);border-radius:12px;background:var(--bf-wash);min-width:0}
@@ -6116,10 +6117,15 @@ function buildWorld(T,kit) {
             button(__alloT('stem.butterfly.top_guide_eyebrow','Your field investigation'),function(){jumpTo('guide');},{className:'bf-guide-link'})
           ),
           h('nav',{className:'bf-quick-nav','aria-label':__alloT('stem.butterfly.a11y_quick_stations','Jump to lab stations')},
-            button(__alloT('stem.butterfly.nav_restoration','Restoration plot'),function(){jumpTo('design');},{className:'bf-quick-chip'}),
-            button(__alloT('stem.butterfly.nav_lifecycle','Life cycle'),function(){jumpTo('cycle');},{className:'bf-quick-chip'}),
-            button(__alloT('stem.butterfly.nav_season','Mowing timing'),function(){jumpTo('season');},{className:'bf-quick-chip'}),
-            button(__alloT('stem.butterfly.nav_notebook','Field notebook'),function(){jumpTo('notebook');},{className:'bf-quick-chip'})
+            h('details',{'data-bf-quick-stations':'true',style:{width:'100%'}},
+              h('summary',{style:{cursor:'pointer',fontSize:12,fontWeight:700,listStylePosition:'outside',color:'var(--bf-ink)'}},__alloT('stem.butterfly.a11y_quick_stations','Jump to lab stations')),
+              h('div',{style:{display:'flex',flexWrap:'wrap',gap:6,marginTop:8}},
+                button(__alloT('stem.butterfly.nav_restoration','Restoration plot'),function(){jumpTo('design');},{className:'bf-quick-chip'}),
+                button(__alloT('stem.butterfly.nav_lifecycle','Life cycle'),function(){jumpTo('cycle');},{className:'bf-quick-chip'}),
+                button(__alloT('stem.butterfly.nav_season','Mowing timing'),function(){jumpTo('season');},{className:'bf-quick-chip'}),
+                button(__alloT('stem.butterfly.nav_notebook','Field notebook'),function(){jumpTo('notebook');},{className:'bf-quick-chip'})
+              )
+            )
           )
         ),
         h('div',{className:'bf-header-visual'},

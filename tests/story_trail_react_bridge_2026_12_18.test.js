@@ -13,6 +13,7 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
   it('stays offline, zero-AI, and free of unsafe DOM or network calls', () => {
     const src = fs.readFileSync(SRC_PATH, 'utf8');
     expect(src).toContain('./packets_story_trail.js');
+    expect(src).toContain('./packets_di_example_builder.js');
     expect(src).toContain('./packets-story-trail.css');
     expect(src).toContain('export function WordwrightCottagePanel');
     expect(src).toContain('export function convertHavenRewardToSouvenir');
@@ -21,8 +22,12 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
     expect(src).toContain('Save Cottage Backup (.json)');
     expect(src).toContain('getWorksheetHtml');
     expect(src).toContain('Print Trail Map &amp; Cards (.html)');
+    expect(src).toContain('buildStandaloneStoryTrailHtml');
+    expect(src).toContain('Download 1-file Student Story Trail (.html)');
     expect(src).toContain('importBackupJson');
     expect(src).toContain('__proto__');
+    expect(src).toContain('homeLang:');
+    expect(src).toContain('curRun.vocabEntries');
 
     const codeOnly = src.replace(/^\s*\/\/.*$/gm, '');
     expect(codeOnly).not.toMatch(/\binnerHTML\b|\bouterHTML\b|\beval\s*\(|\bfetch\s*\(|window\.(?:prompt|confirm|alert)\s*\(/);
@@ -75,6 +80,7 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
     expect(modalSrc).toContain('./packets_story_trail.js');
     expect(modalSrc).toContain('./packets-story-trail.css');
     expect(modalSrc).toContain('__proto__');
+    expect(modalSrc).toContain('stopKokoroVoice');
     expect(modalSrc).not.toMatch(/\binnerHTML\b|\bouterHTML\b|\beval\s*\(|\bfetch\s*\(|window\.(?:prompt|confirm|alert)\s*\(/);
   });
 });

@@ -12426,7 +12426,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '[data-moonmission-tool] button:focus-visible,[data-moonmission-tool] input:focus-visible,[data-moonmission-tool] select:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}',
       '.theme-contrast .mm-hero-bar,.theme-contrast [data-moonmission-control],.theme-contrast .mm-trajectory-ribbon,.theme-contrast .mm-starter-bar{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}',
       '.theme-contrast .mm-hero-badge{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
-      '.theme-contrast .mm-starter-label{color:#ffff00!important}',
+      '.theme-contrast .mm-starter-label,.theme-contrast .mm-starter-bar summary{color:#ffff00!important}',
       '.theme-contrast .mm-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .mm-starter-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast [data-moonmission-tool] button:focus-visible,.theme-contrast [data-moonmission-tool] input:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
@@ -13532,21 +13532,27 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           role: 'group',
           'aria-label': t('stem.moonmission.quick_profiles_aria', 'Quick mission difficulty profiles')
         },
-          h('span', { className: 'mm-starter-label' }, t('stem.moonmission.quick_profiles_label', 'Flight Profile:')),
-          ['tourist', 'pilot', 'commander'].map(function(diffKey) {
-            var df = DIFFICULTIES[diffKey];
-            if (!df) return null;
-            return h('button', {
-              key: 'mm-diff-' + diffKey,
-              type: 'button',
-              className: 'mm-starter-chip',
-              'aria-pressed': difficulty === diffKey ? 'true' : 'false',
-              onClick: function() {
-                upd('difficulty', diffKey);
-                if (typeof announceToSR === 'function') announceToSR('Mission difficulty set to ' + df.label);
-              }
-            }, df.icon + ' ' + df.label);
-          })
+          h('details', { 'data-mm-quick-profiles': 'true', style: { width: '100%' } },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: '#bae6fd' } },
+              h('span', { className: 'mm-starter-label' }, t('stem.moonmission.quick_profiles_label', 'Flight Profile:'))
+            ),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8 } },
+              ['tourist', 'pilot', 'commander'].map(function(diffKey) {
+                var df = DIFFICULTIES[diffKey];
+                if (!df) return null;
+                return h('button', {
+                  key: 'mm-diff-' + diffKey,
+                  type: 'button',
+                  className: 'mm-starter-chip',
+                  'aria-pressed': difficulty === diffKey ? 'true' : 'false',
+                  onClick: function() {
+                    upd('difficulty', diffKey);
+                    if (typeof announceToSR === 'function') announceToSR('Mission difficulty set to ' + df.label);
+                  }
+                }, df.icon + ' ' + df.label);
+              })
+            )
+          )
         ),
 
         // ── Mission Event modal (triggered by advancePhase) ──

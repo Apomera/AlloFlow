@@ -625,7 +625,7 @@ async function ensureBundle({
         expectedSha = parseSha256Sums(fs.readFileSync(sumsPath, 'utf8'), BUNDLE_FILENAME);
       }
       const bundleUrl = releaseAssetUrl(version, BUNDLE_FILENAME);
-      log(`Downloading AlloFlow Remediation MCP v${version} (~70 MB, one-time)…`);
+      log(`Downloading AlloFlow Remediation MCP v${version} (~84 MB, one-time)…`);
       await downloadToFile(bundleUrl, downloadedBundlePath, { maxBytes: MAX_BUNDLE_BYTES });
       const actualSha = sha256File(downloadedBundlePath);
       if (actualSha !== expectedSha) {

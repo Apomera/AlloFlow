@@ -1509,17 +1509,37 @@
         seed.maxLength = 32;
         seed.spellcheck = false;
         seedLabel.append(seed);
-        if (a.kind !== "sel") body.append(seedLabel);
+        if (a.kind !== "sel") {
+          const seedDetails = el("details");
+          seedDetails.setAttribute("data-fj-world-seed-details", "true");
+          seedDetails.style.marginTop = "10px";
+          seedDetails.style.marginBottom = "12px";
+          seedDetails.style.borderTop = "none";
+          seedDetails.style.paddingTop = "0";
+          seedDetails.append(el("summary", "", "World seed"), seedLabel);
+          body.append(seedDetails);
+        }
         body.append(button("Begin " + a.label, () => startJourney(a, seed.value), "primary"));
         card.append(art, body);
         cards.append(card);
       });
       main.append(cards);
       const saved = el("section", "saved");
-      saved.append(el("h2", "", options.sessionOnly ? "Journeys in this session" : "Your saved journeys"));
+      const savedDetails = el("details");
+      savedDetails.setAttribute("data-fj-saved-journeys-details", "true");
+      savedDetails.style.marginTop = "0";
+      savedDetails.style.borderTop = "none";
+      savedDetails.style.paddingTop = "0";
+      const savedSummary = el("summary");
+      const savedHeading = el("h2", "", options.sessionOnly ? "Journeys in this session" : "Your saved journeys");
+      savedHeading.style.display = "inline";
+      savedHeading.style.margin = "0";
+      savedSummary.append(savedHeading);
+      savedDetails.append(savedSummary);
       try {
         const records = storage ? listRuns(storage, adapters) : [];
-        if (!records.length) saved.append(el("p", "status-line", "Your journeys will appear here after you begin."));
+        if (records.length) savedDetails.open = true;
+        if (!records.length) savedDetails.append(el("p", "status-line", "Your journeys will appear here after you begin."));
         for (const item of records) {
           const row = el("div", "save-row"), text = el("div");
           if (item.run) {
@@ -1531,11 +1551,12 @@
             text.append(el("h3", "", "Journey needs recovery"), el("p", "", item.error));
             row.append(text);
           }
-          saved.append(row);
+          savedDetails.append(row);
         }
       } catch {
-        saved.append(el("p", "status-line", "Saved journeys cannot be read in this browser."));
+        savedDetails.append(el("p", "status-line", "Saved journeys cannot be read in this browser."));
       }
+      saved.append(savedDetails);
       main.append(saved);
       const file = el("input");
       file.type = "file";

@@ -2061,12 +2061,15 @@ window.StemLab = window.StemLab || {
     var polyPts = model.curve.map(function(pt) { return pxX(pt.tempK).toFixed(1) + ',' + pxY(pt.egEv).toFixed(1); }).join(' ');
     var specX = function(nm) { return 64 + (Math.max(300, Math.min(1800, nm)) - 300) / 1500 * 430; };
     return h('section', { className: 'semi-learn-lab', 'data-learn-photonic-lab': 'true', style: cardStyle, 'aria-labelledby': 'semi-photonic-lab-title' },
-      h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
-        h('h4', { id: 'semi-photonic-lab-title', style: { margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#67e8f9' } },
-          t('stem.semiconductor.photonic_lab_title', 'LED Photonic Band-Gap & Thermal Drift Lab')),
-        h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: isContrast ? '1px solid #ffff00' : '1px solid #475569', color: isContrast ? '#ffff00' : '#fde68a' } },
-          model.material.gapType === 'direct' ? t('stem.semiconductor.direct_gap', 'Direct gap') : t('stem.semiconductor.indirect_gap', 'Indirect gap'))
-      ),
+      h('details', { 'data-semi-photonic-lab-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: isContrast ? '#ffff00' : '#67e8f9' } },
+          h('h4', { id: 'semi-photonic-lab-title', style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#67e8f9' } },
+            t('stem.semiconductor.photonic_lab_title', 'LED Photonic Band-Gap & Thermal Drift Lab')),
+          ' ',
+          h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: isContrast ? '1px solid #ffff00' : '1px solid #475569', color: isContrast ? '#ffff00' : '#fde68a', marginLeft: 6 } },
+            model.material.gapType === 'direct' ? t('stem.semiconductor.direct_gap', 'Direct gap') : t('stem.semiconductor.indirect_gap', 'Indirect gap'))
+        ),
+        h('div', { style: { marginTop: 10 } },
       h('p', { style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.5, color: isContrast ? '#ffffff' : '#cbd5e1' } },
         t('stem.semiconductor.photonic_lab_desc', 'Track Varshni E_g(T) = E_g(0) - αT²/(T+β), emission wavelength λ = 1240/E_g, intrinsic carrier surge n_i(T), and -2 mV/K diode forward-voltage shift across 200 K to 450 K.')),
       h('div', { className: 'flex flex-wrap gap-1.5 mb-2', role: 'group', 'aria-label': t('stem.semiconductor.photonic_material_group', 'Choose photonic semiconductor') },
@@ -2171,6 +2174,8 @@ window.StemLab = window.StemLab || {
         revealed && chosenOpt && h('p', { role: 'status', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: chosenOpt.correct ? (isContrast ? '#ffff00' : '#6ee7b7') : (isContrast ? '#ffffff' : '#fde68a') } },
           chosenOpt.correct ? chosenOpt.why : chosenOpt.whyNot)
       )
+      )
+      )
     );
   }
 
@@ -2229,8 +2234,11 @@ window.StemLab = window.StemLab || {
     }
     var maxBarMw = Math.max(10, model.pTotalMw, Math.max.apply(null, model.sweep.map(function(s) { return s.pTotalMw; })));
     return h('section', { className: 'semi-learn-lab', 'data-learn-cmos-lab': 'true', style: cardStyle, 'aria-labelledby': 'semi-cmos-lab-title' },
-      h('h4', { id: 'semi-cmos-lab-title', style: { margin: '0 0 6px', fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#a78bfa' } },
-        t('stem.semiconductor.cmos_lab_title', 'CMOS Switching Power & Noise-Margin Budget Lab')),
+      h('details', { 'data-semi-cmos-lab-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: isContrast ? '#ffff00' : '#a78bfa' } },
+          h('h4', { id: 'semi-cmos-lab-title', style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#a78bfa' } },
+            t('stem.semiconductor.cmos_lab_title', 'CMOS Switching Power & Noise-Margin Budget Lab'))),
+        h('div', { style: { marginTop: 10 } },
       h('p', { style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.5, color: isContrast ? '#ffffff' : '#cbd5e1' } },
         t('stem.semiconductor.cmos_lab_desc', 'Compare quadratic dynamic switching power P_dyn = α·C_L·V_DD²·f (α = 0.20) against exponential subthreshold leakage P_leak and symmetric CMOS noise margins NM_H / NM_L.')),
       h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10, marginBottom: 10 } },
@@ -2332,6 +2340,8 @@ window.StemLab = window.StemLab || {
         chosenOpt && h('p', { role: 'status', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: chosenOpt.correct ? (isContrast ? '#ffff00' : '#6ee7b7') : (isContrast ? '#ffffff' : '#fde68a') } },
           chosenOpt.correct ? chosenOpt.why : chosenOpt.whyNot)
       )
+      )
+      )
     );
   }
 
@@ -2358,47 +2368,52 @@ window.StemLab = window.StemLab || {
       alertState[1](scr.crisis ? scr.message : '');
     }
     return h('section', { className: 'semi-learn-lab', 'data-learn-offline-coach': 'true', style: cardStyle, 'aria-labelledby': 'semi-offline-coach-title' },
-      h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
-        h('h4', { id: 'semi-offline-coach-title', style: { margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#6ee7b7' } },
-          t('stem.semiconductor.offline_coach_title', 'Deterministic Offline Semiconductor Coach')),
-        h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: isContrast ? '1px solid #ffff00' : '1px solid #34d399', color: isContrast ? '#ffff00' : '#6ee7b7' } },
-          t('stem.semiconductor.offline_ready_badge', 'Works 100% offline · ') + advice.gradeBand)
-      ),
-      h('p', { style: { fontSize: 12, margin: '0 0 6px', lineHeight: 1.5 } },
-        h('strong', null, t('stem.semiconductor.coach_diagnosis_label', 'Live bench diagnosis: ')), advice.diagnosis),
-      h('p', { style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.5, color: isContrast ? '#ffff00' : '#bae6fd' } },
-        h('strong', null, t('stem.semiconductor.coach_socratic_label', 'Socratic hint: ')), advice.socraticHint),
-      h('label', { htmlFor: 'semi-coach-note', style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6 } },
-        t('stem.semiconductor.coach_question_label', 'Optional lab question or reflection'),
-        h('textarea', {
-          id: 'semi-coach-note', rows: 2, maxLength: 500, value: qState[0],
-          'aria-label': t('stem.semiconductor.coach_question_aria', 'Semiconductor coach question'),
-          placeholder: t('stem.semiconductor.coach_question_placeholder', 'Ask what happens if you heat silicon, dope with boron, or reverse-bias a diode...'),
-          onChange: function(e) { handleCoachQuestion(e.target.value); },
-          style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, borderRadius: 8, border: isContrast ? '1px solid #ffff00' : '1px solid #64748b', background: isContrast ? '#000000' : '#020617', color: '#ffffff', fontSize: 12 }
-        })
-      ),
-      alertState[0] && h('p', { role: 'alert', style: { margin: '6px 0 8px', padding: 10, border: '2px solid #f59e0b', borderRadius: 8, background: '#1c1917', color: '#fef3c7', fontSize: 12 } }, alertState[0]),
-      h('div', { className: 'flex flex-wrap gap-2 mt-2' },
-        h('button', {
-          type: 'button',
-          onClick: function() { if (props.onOpenWorkspace) props.onOpenWorkspace(advice.subtool); },
-          style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#ffff00' : '#0e7490', color: isContrast ? '#000000' : '#ffffff', border: isContrast ? '2px solid #ffff00' : '1px solid #67e8f9' }
-        }, t('stem.semiconductor.coach_open_bench', 'Test this in Explore')),
-        h('button', {
-          type: 'button',
-          onClick: function() { if (props.onSpeak) props.onSpeak(advice.summary); },
-          style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#000000' : '#334155', color: isContrast ? '#ffff00' : '#f8fafc', border: isContrast ? '1px solid #ffff00' : '1px solid #64748b' }
-        }, t('stem.semiconductor.coach_read_aloud', '🔊 Read coach hint')),
-        props.onAskAI && h('button', {
-          type: 'button',
-          onClick: function() {
-            var scr = semiScreenSafety(qState[0], props.onSafetyFlag);
-            if (scr.crisis) { alertState[1](scr.message); return; }
-            props.onAskAI('semiconductor lab guidance for ' + advice.subtool, qState[0]);
-          },
-          style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#000000' : '#4f46e5', color: '#ffffff', border: isContrast ? '1px solid #ffff00' : '1px solid #818cf8' }
-        }, t('stem.semiconductor.coach_ask_ai', '🤖 Ask AI Tutor'))
+      h('details', { 'data-semi-offline-coach-details': 'true' },
+        h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: isContrast ? '#ffff00' : '#6ee7b7' } },
+          h('h4', { id: 'semi-offline-coach-title', style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 900, color: isContrast ? '#ffff00' : '#6ee7b7' } },
+            t('stem.semiconductor.offline_coach_title', 'Deterministic Offline Semiconductor Coach')),
+          ' ',
+          h('span', { style: { fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, border: isContrast ? '1px solid #ffff00' : '1px solid #34d399', color: isContrast ? '#ffff00' : '#6ee7b7', marginLeft: 6 } },
+            t('stem.semiconductor.offline_ready_badge', 'Works 100% offline · ') + advice.gradeBand)
+        ),
+        h('div', { style: { marginTop: 10 } },
+          h('p', { style: { fontSize: 12, margin: '0 0 6px', lineHeight: 1.5 } },
+            h('strong', null, t('stem.semiconductor.coach_diagnosis_label', 'Live bench diagnosis: ')), advice.diagnosis),
+          h('p', { style: { fontSize: 12, margin: '0 0 10px', lineHeight: 1.5, color: isContrast ? '#ffff00' : '#bae6fd' } },
+            h('strong', null, t('stem.semiconductor.coach_socratic_label', 'Socratic hint: ')), advice.socraticHint),
+          h('label', { htmlFor: 'semi-coach-note', style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 6 } },
+            t('stem.semiconductor.coach_question_label', 'Optional lab question or reflection'),
+            h('textarea', {
+              id: 'semi-coach-note', rows: 2, maxLength: 500, value: qState[0],
+              'aria-label': t('stem.semiconductor.coach_question_aria', 'Semiconductor coach question'),
+              placeholder: t('stem.semiconductor.coach_question_placeholder', 'Ask what happens if you heat silicon, dope with boron, or reverse-bias a diode...'),
+              onChange: function(e) { handleCoachQuestion(e.target.value); },
+              style: { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, borderRadius: 8, border: isContrast ? '1px solid #ffff00' : '1px solid #64748b', background: isContrast ? '#000000' : '#020617', color: '#ffffff', fontSize: 12 }
+            })
+          ),
+          alertState[0] && h('p', { role: 'alert', style: { margin: '6px 0 8px', padding: 10, border: '2px solid #f59e0b', borderRadius: 8, background: '#1c1917', color: '#fef3c7', fontSize: 12 } }, alertState[0]),
+          h('div', { className: 'flex flex-wrap gap-2 mt-2' },
+            h('button', {
+              type: 'button',
+              onClick: function() { if (props.onOpenWorkspace) props.onOpenWorkspace(advice.subtool); },
+              style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#ffff00' : '#0e7490', color: isContrast ? '#000000' : '#ffffff', border: isContrast ? '2px solid #ffff00' : '1px solid #67e8f9' }
+            }, t('stem.semiconductor.coach_open_bench', 'Test this in Explore')),
+            h('button', {
+              type: 'button',
+              onClick: function() { if (props.onSpeak) props.onSpeak(advice.summary); },
+              style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#000000' : '#334155', color: isContrast ? '#ffff00' : '#f8fafc', border: isContrast ? '1px solid #ffff00' : '1px solid #64748b' }
+            }, t('stem.semiconductor.coach_read_aloud', '🔊 Read coach hint')),
+            props.onAskAI && h('button', {
+              type: 'button',
+              onClick: function() {
+                var scr = semiScreenSafety(qState[0], props.onSafetyFlag);
+                if (scr.crisis) { alertState[1](scr.message); return; }
+                props.onAskAI('semiconductor lab guidance for ' + advice.subtool, qState[0]);
+              },
+              style: { minHeight: 38, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: isContrast ? '#000000' : '#4f46e5', color: '#ffffff', border: isContrast ? '1px solid #ffff00' : '1px solid #818cf8' }
+            }, t('stem.semiconductor.coach_ask_ai', '🤖 Ask AI Tutor'))
+          )
+        )
       )
     );
   }

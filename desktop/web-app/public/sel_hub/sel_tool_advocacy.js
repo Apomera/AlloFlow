@@ -14171,64 +14171,70 @@ var TRAUMA_INFORMED_ADVOCACY = [
           'data-adv-offline-coach': 'true',
           style: { marginTop: 20, padding: 16, borderRadius: 14, background: _advBg('#0f172a'), border: '1px solid ' + _advBd('#334155') }
         },
-          h('h4', { id: 'adv-coach-heading-' + tabTag, style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: _advFg('#f1f5f9') } }, '\uD83E\uDDED Offline Self-Advocacy Coach (No AI Required)'),
-          h('p', { style: { margin: '0 0 10px', fontSize: 12, color: _advFg('#94a3b8'), lineHeight: 1.5 } },
-            'Draft or test your request below. This deterministic coach audits your 4 access parts and builds a copy-ready script in your chosen modality (spoken, written card, AAC, email, or ally-assisted).'
-          ),
-          h('label', { htmlFor: coachId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: _advFg('#cbd5e1'), marginBottom: 6 } }, 'Your draft request or follow-up note'),
-          h('textarea', {
-            id: coachId,
-            rows: 3,
-            value: coachDraft,
-            'aria-label': 'Self-advocacy coach draft',
-            placeholder: 'Example: When the room gets loud during tests, I need quieter space. Could I use headphones or test in the resource room?',
-            onChange: function(e) {
-              var v = e.target.value;
-              setCoachDraft(v);
-              if (!v.trim()) _advEvaluateSafetyText('');
-            },
-            onBlur: function(e) { _advEvaluateSafetyText(e.target.value); },
-            style: { width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 8, border: '1px solid ' + _advBd('#334155'), background: _advBg('#1e293b'), color: _advFg('#f1f5f9'), fontSize: 13, fontFamily: 'inherit', marginBottom: 10 }
-          }),
-          h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
-            h('button', {
-              type: 'button',
-              onClick: function() {
-                var chk = _advEvaluateSafetyText(coachDraft);
-                if (chk.tier >= 3) {
-                  setCoachResult(null);
-                  if (announceToSR) announceToSR('Support resources are shown above.');
-                  return;
-                }
-                var out = ADVOCACY_ENGINE.coachAdvocacy({
-                  draftText: coachDraft,
-                  barrier: coachDraft.trim() ? '' : b1Barrier,
-                  accessNeed: coachDraft.trim() ? '' : b1Need,
-                  accommodation: coachDraft.trim() ? '' : b1Accom,
-                  modality: b1Modality
-                });
-                setCoachResult(out);
-                if (soundEnabled) sfxClick();
-                if (announceToSR) announceToSR('Coach feedback updated. Clarity score ' + out.score + ' out of 100.');
-              },
-              style: { minHeight: 44, padding: '10px 16px', borderRadius: 10, border: 'none', background: _advSolid('#6366f1'), color: _advFg('#fff'), fontWeight: 700, fontSize: 12, cursor: 'pointer' }
-            }, 'Audit & Build Script'),
-            h('button', {
-              type: 'button',
-              onClick: function() {
-                setCoachDraft('');
-                setCoachResult(null);
-                _advEvaluateSafetyText('');
-                if (announceToSR) announceToSR('Coach draft cleared.');
-              },
-              style: { minHeight: 44, padding: '10px 14px', borderRadius: 10, border: '1px solid ' + _advBd('#334155'), background: _advBg('#1e293b'), color: _advFg('#cbd5e1'), fontWeight: 700, fontSize: 12, cursor: 'pointer' }
-            }, 'Clear Draft')
-          ),
-          coachResult && h('div', { style: { padding: 12, borderRadius: 10, background: _advBg('#1e293b'), border: '1px solid ' + _advBd('#334155') } },
-            h('div', { style: { fontSize: 12, fontWeight: 800, color: _advFg('#86efac'), marginBottom: 4 } }, 'Access-Fit Score: ' + coachResult.score + '/100 (' + coachResult.level + ') \u00B7 ' + coachResult.modalityLabel),
-            h('p', { style: { margin: '0 0 8px', fontSize: 12, color: _advFg('#cbd5e1'), lineHeight: 1.5 } }, coachResult.nextMove),
-            h('div', { style: { padding: 10, borderRadius: 8, background: _advBg('#0f172a'), border: '1px solid ' + _advBd('#334155'), fontSize: 13, color: _advFg('#f1f5f9'), lineHeight: 1.6 } }, coachResult.copyReadyScript),
-            h('p', { style: { margin: '6px 0 0', fontSize: 11, color: _advFg('#94a3b8') } }, coachResult.modalityNote)
+          h('details', { 'data-adv-offline-coach-details': 'true' },
+            h('summary', { style: { cursor: 'pointer', listStylePosition: 'outside', color: _advFg('#f1f5f9') } },
+              h('h4', { id: 'adv-coach-heading-' + tabTag, style: { display: 'inline', margin: 0, fontSize: 15, fontWeight: 800, color: _advFg('#f1f5f9') } }, '\uD83E\uDDED Offline Self-Advocacy Coach (No AI Required)')
+            ),
+            h('div', { style: { marginTop: 8 } },
+              h('p', { style: { margin: '0 0 10px', fontSize: 12, color: _advFg('#94a3b8'), lineHeight: 1.5 } },
+                'Draft or test your request below. This deterministic coach audits your 4 access parts and builds a copy-ready script in your chosen modality (spoken, written card, AAC, email, or ally-assisted).'
+              ),
+              h('label', { htmlFor: coachId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: _advFg('#cbd5e1'), marginBottom: 6 } }, 'Your draft request or follow-up note'),
+              h('textarea', {
+                id: coachId,
+                rows: 3,
+                value: coachDraft,
+                'aria-label': 'Self-advocacy coach draft',
+                placeholder: 'Example: When the room gets loud during tests, I need quieter space. Could I use headphones or test in the resource room?',
+                onChange: function(e) {
+                  var v = e.target.value;
+                  setCoachDraft(v);
+                  if (!v.trim()) _advEvaluateSafetyText('');
+                },
+                onBlur: function(e) { _advEvaluateSafetyText(e.target.value); },
+                style: { width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 8, border: '1px solid ' + _advBd('#334155'), background: _advBg('#1e293b'), color: _advFg('#f1f5f9'), fontSize: 13, fontFamily: 'inherit', marginBottom: 10 }
+              }),
+              h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    var chk = _advEvaluateSafetyText(coachDraft);
+                    if (chk.tier >= 3) {
+                      setCoachResult(null);
+                      if (announceToSR) announceToSR('Support resources are shown above.');
+                      return;
+                    }
+                    var out = ADVOCACY_ENGINE.coachAdvocacy({
+                      draftText: coachDraft,
+                      barrier: coachDraft.trim() ? '' : b1Barrier,
+                      accessNeed: coachDraft.trim() ? '' : b1Need,
+                      accommodation: coachDraft.trim() ? '' : b1Accom,
+                      modality: b1Modality
+                    });
+                    setCoachResult(out);
+                    if (soundEnabled) sfxClick();
+                    if (announceToSR) announceToSR('Coach feedback updated. Clarity score ' + out.score + ' out of 100.');
+                  },
+                  style: { minHeight: 44, padding: '10px 16px', borderRadius: 10, border: 'none', background: _advSolid('#6366f1'), color: _advFg('#fff'), fontWeight: 700, fontSize: 12, cursor: 'pointer' }
+                }, 'Audit & Build Script'),
+                h('button', {
+                  type: 'button',
+                  onClick: function() {
+                    setCoachDraft('');
+                    setCoachResult(null);
+                    _advEvaluateSafetyText('');
+                    if (announceToSR) announceToSR('Coach draft cleared.');
+                  },
+                  style: { minHeight: 44, padding: '10px 14px', borderRadius: 10, border: '1px solid ' + _advBd('#334155'), background: _advBg('#1e293b'), color: _advFg('#cbd5e1'), fontWeight: 700, fontSize: 12, cursor: 'pointer' }
+                }, 'Clear Draft')
+              ),
+              coachResult && h('div', { style: { padding: 12, borderRadius: 10, background: _advBg('#1e293b'), border: '1px solid ' + _advBd('#334155') } },
+                h('div', { style: { fontSize: 12, fontWeight: 800, color: _advFg('#86efac'), marginBottom: 4 } }, 'Access-Fit Score: ' + coachResult.score + '/100 (' + coachResult.level + ') \u00B7 ' + coachResult.modalityLabel),
+                h('p', { style: { margin: '0 0 8px', fontSize: 12, color: _advFg('#cbd5e1'), lineHeight: 1.5 } }, coachResult.nextMove),
+                h('div', { style: { padding: 10, borderRadius: 8, background: _advBg('#0f172a'), border: '1px solid ' + _advBd('#334155'), fontSize: 13, color: _advFg('#f1f5f9'), lineHeight: 1.6 } }, coachResult.copyReadyScript),
+                h('p', { style: { margin: '6px 0 0', fontSize: 11, color: _advFg('#94a3b8') } }, coachResult.modalityNote)
+              )
+            )
           )
         );
       }

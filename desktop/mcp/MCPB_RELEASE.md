@@ -129,7 +129,7 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
   verified locally with bundled `veraPDF --flavour ua2` (`pdfua_part: 1` remains the default).
 - **Explicit export modes & offline fonts:** Choose `export_mode: "original_layout"` (in-place
   tagging) or `"clean_rebuild"` (re-rendered accessible layout) on finalize/remediate tools. Stage 7
-  missing-font substitution now bundles 16 verified offline Liberation/DejaVu/Noto fonts.
+  missing-font substitution now bundles 16 verified offline LiberationSans, Tinos, DejaVuSerif, and DejaVuSansMono fonts.
 - **Modern MCP protocol capabilities:** Adds `resources/templates/list`, `resources/read`, and
   `resources/subscribe` (`alloflow://jobs/{job_id}/status|events|result`), `completion/complete`,
   `logging/setLevel` + `notifications/message`, `elicitation/create` confirmation prompts on
@@ -158,7 +158,7 @@ The client conversation must stay active for model requests.
 Both accessible narration (structure announced) and natural narration (continuous reading)
 are available. Automatic selection uses Kokoro for English and Piper for other configured
 languages after public model downloads. Ask for `document_narration_voices` to see language and
-style support; accessible announcements currently cover en/es/fr/de/pt/it, with natural narration
+style support; accessible announcements currently cover 16 languages (`en`, `es`, `fr`, `de`, `pt`, `it`, `ar`, `fa`, `ru`, `uk`, `vi`, `zh`, `nl`, `pl`, `tr`, `sv`), with natural narration
 for other configured languages. `remediation_agent_runs` finds saved work after restart.
 Outputs include MP3, WAV, HTML with audio controls, and an EPUB containing synchronized audio.
 Existing accessible HTML, including a folder of up to 60 documents, can be narrated

@@ -1,0 +1,54 @@
+{
+  "id": "cutler_mrhrc_51",
+  "folder": "cutler_mrhrc_51",
+  "title": "The Impact of COVID-19 Funding on Profitability of Critical Access Hospitals",
+  "shortTitle": "Flex Brief: The Impact of COVID-19 Funding on Profitability of CAHs (7 pp.)",
+  "office": "USM Catherine Cutler Institute (MRHRC & Flex Monitoring Team)",
+  "pages": 7,
+  "sourceUrl": "https://www.flexmonitoring.org/sites/flexmonitoring.umn.edu/files/media/Impact_of_COVID19_funding_on_Profitability_of_CAHs.pdf",
+  "sourceLabel": "Flex Monitoring Team: The Impact of COVID-19 Funding on Profitability of Critical Access Hospitals (PDF, 7 Pages)",
+  "generatedAt": "2026-12-19T16:00:13.666Z",
+  "baseline": {
+    "bytes": 409777,
+    "compliant": false,
+    "failedRules": 6,
+    "failedChecks": 1149,
+    "passedRules": 1721,
+    "passedChecks": 5435
+  },
+  "remediated": {
+    "htmlBytes": 32585,
+    "pdfBytes": 230155,
+    "mathMlAfCount": 0,
+    "verapdf": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1727,
+      "passedChecks": 51299,
+      "ruleSummaries": []
+    },
+    "axe": {
+      "violations": 0,
+      "passes": 23,
+      "incomplete": 0,
+      "violationIds": []
+    },
+    "axe320": {
+      "violations": 0,
+      "passes": 24,
+      "overflowPx": 0,
+      "violationIds": []
+    },
+    "stage1Qa": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    },
+    "stage2Speech": {
+      "failCount": 0,
+      "warnCount": 0,
+      "findings": []
+    }
+  }
+}

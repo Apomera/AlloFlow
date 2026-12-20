@@ -24,7 +24,7 @@
  *   - Node.js 22.12+ on PATH (MCPB node servers use the host node)
  *   - Chromium via `npx playwright install chromium` (a browser download
  *     cannot ride a bundle)
- * --lean also omits node_modules (~50MB): then the host machine must be able
+ * --lean also omits node_modules (~80MB): then the host machine must be able
  * to `require('playwright')` (e.g. the AlloFlow repo checkout) — fine for
  * personal installs, wrong for distribution.
  */
@@ -66,7 +66,7 @@ const SERVER_DIRS = ['vendor'];
 const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js', 'sre_loader.js', 'engine_runtime_integrity.json'];
 const ASSET_DIRS = ['verapdf'];
 // Vendored Stage 7 substitute TTF fonts (LiberationSans, Tinos, DejaVuSerif, DejaVuSansMono)
-// and offline SRE 4.1.4 + locale mathmaps (sre-assets/). Optional so narrow sparse checkouts
+// and offline SRE 4.1.5 + locale mathmaps (sre-assets/). Optional so narrow sparse checkouts
 // still stage cleanly while full checkouts and release builds bundle both directories offline.
 const OPTIONAL_ASSET_DIRS = ['vendor/fonts/substitutes', 'sre-assets'];
 const SKILL_DIRS = ['alloflow-pdf-remediation'];
@@ -131,7 +131,7 @@ function buildManifest() {
     { name: 'pdf_batch_remediate_start', description: 'Background job remediating every PDF in a folder, continuing past per-file failures.' },
     { name: 'pdf_remediate_from_scoreboard_start', description: 'Remediate only the documents a triage scoreboard flagged (default: the needs-work band).' },
     { name: 'export_accessible_office', description: 'Convert accessible HTML into an accessible Word (.docx) or OpenDocument (.odt) file. No API key.' },
-    { name: 'export_alt_format', description: 'Convert accessible HTML into ePub 3, DAISY 3, Grade 1 Braille (.brf), a Before/After screen-reader diff, or a multi-format accessible bundle. No API key, packages offline.' },
+    { name: 'export_alt_format', description: 'Convert accessible HTML into ePub 3, DAISY 3, Grade 1 Braille (.brf), a Before/After screen-reader diff, or a multi-format accessible bundle (including Large Print HTML). No API key, packages offline.' },
     { name: 'fix_contrast', description: 'Deterministic WCAG colour-contrast repair on accessible HTML. No API key.' },
     { name: 'generate_conformance_report', description: "AlloFlow's own Accessibility Conformance Report as HTML, from an axe audit and an optional veraPDF verdict. No API key." },
     { name: 'transcribe_media', description: 'Transcribe local audio/video into an accessible transcript (speech, visual, dual or synthesis). Needs an API key.' },
@@ -226,8 +226,32 @@ function writeSha256Sums(bundlePath) {
   return { path: sums, sha256: digest };
 }
 
+function assertServerFilesClosure(serverFiles = SERVER_FILES, mcpDir = MCP_DIR) {
+  const included = new Set(serverFiles);
+  const missing = [];
+  for (const file of serverFiles) {
+    if (!file.endsWith('.cjs')) continue;
+    const full = path.join(mcpDir, file);
+    if (!fs.existsSync(full)) continue;
+    const src = fs.readFileSync(full, 'utf8');
+    const localDeps = [];
+    for (const m of src.matchAll(/require\(\s*['"]\.\/([^'"]+)['"]\s*\)/g)) localDeps.push(m[1]);
+    for (const m of src.matchAll(/require\(\s*path\.join\(\s*__dirname\s*,\s*['"]([^'"]+)['"]\s*\)\s*\)/g)) localDeps.push(m[1]);
+    for (const rawDep of localDeps) {
+      const dep = (rawDep.endsWith('.cjs') || rawDep.endsWith('.js') || rawDep.endsWith('.json')) ? rawDep : (rawDep + '.cjs');
+      if (dep.startsWith('vendor/') || dep.startsWith('runtime/') || dep.includes('/')) continue;
+      if (!included.has(dep)) missing.push(file + ' -> ' + dep);
+    }
+  }
+  if (missing.length) {
+    throw new Error('SERVER_FILES is missing locally required server module(s): ' + missing.join(', '));
+  }
+  return { checked: serverFiles.length };
+}
+
 function stageBundle(stagingDir) {
   const dest = path.resolve(stagingDir || STAGING);
+  assertServerFilesClosure(SERVER_FILES, MCP_DIR);
   const documentRuntime = require('./remediation_headless_driver.cjs').readDocumentRuntime(REPO_ROOT);
   // Preflight: every input must exist before we stage anything.
   const missing = []
@@ -269,6 +293,9 @@ function stageBundle(stagingDir) {
   for (const d of SKILL_DIRS) copyRecursive(path.join(REPO_ROOT, 'agent_skills', d), path.join(dest, 'skills', d));
   copyRecursive(path.join(MCP_DIR, 'PRIVACY.md'), path.join(dest, 'PRIVACY.md'));
   copyRecursive(path.join(REPO_ROOT, 'LICENSE'), path.join(dest, 'LICENSE'));
+  if (fs.existsSync(path.join(MCP_DIR, 'vendor', 'THIRD_PARTY_NOTICES.md'))) {
+    copyRecursive(path.join(MCP_DIR, 'vendor', 'THIRD_PARTY_NOTICES.md'), path.join(dest, 'THIRD_PARTY_NOTICES.md'));
+  }
   fs.writeFileSync(path.join(dest, 'manifest.json'), JSON.stringify(buildManifest(), null, 2), 'utf8');
   return dest;
 }
@@ -383,5 +410,5 @@ function getBundleSourceFiles({ includeRuntime = true } = {}) {
   }
   return files;
 }
-module.exports = { SERVER_FILES, buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles };
+module.exports = { SERVER_FILES, assertServerFilesClosure, buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles };
 if (require.main === module) main().catch((error) => { console.error('[build-mcpb] ERROR: ' + (error && error.stack || error)); process.exitCode = 1; });
