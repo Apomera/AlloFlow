@@ -97,7 +97,9 @@
     "\\b\\d+(?:\\.\\d+)?(?:MB|KB|GB|cm|mm|km|kg|°C|°F|fps|Hz|ms|hr|min|sec|nm|μm|AU|ly|m|g)\\b",
     "\\bv\\d+(?:\\.\\d+)?\\b",
     "#[A-Fa-f0-9]{3,8}\\b",
-    "https?://[^\\s\\)\\]]+"
+    "https?://[^\\s\\)\\]]+",
+    "\\{\\{[^}]+\\}\\}",
+    "\\$\\{[^}]+\\}"
   ],
 
   "DOMAIN_GLOSSARY": {

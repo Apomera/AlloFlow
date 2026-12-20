@@ -66,10 +66,30 @@ function maskGeographyRows(source, file) {
   return source.slice(0, start) + pieces.join('') + source.slice(start + json.length);
 }
 
+function maskStoryTrailWordAudio(source, file) {
+  if (!/^packets_story_trail_words_\d+\.js$/.test(file)) return source;
+  const definition = /^[ \t]*var clips = ([^\r\n]+);\r?$/m.exec(source);
+  if (!definition) return source;
+  const json = definition[1];
+  let data;
+  try { data = JSON.parse(json); } catch (_) { return source; }
+  // Generated Story Trail word banks store only word -> audio data URI strings;
+  // verify every entry before masking just the base64 payloads.
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return source;
+  const keys = Object.keys(data);
+  if (!keys.length) return source;
+  const audioUriRe = /^data:audio\/(?:webm|ogg|mpeg|mp3|wav);base64,[A-Za-z0-9+/]+={0,2}$/;
+  if (!keys.every(k => typeof data[k] === 'string' && audioUriRe.test(data[k]))) return source;
+  const maskedJson = json.replace(/data:audio\/(?:webm|ogg|mpeg|mp3|wav);base64,[A-Za-z0-9+/]+={0,2}/g,
+    value => value.replace(/[^\r\n]/g, ' '));
+  const start = definition.index + definition[0].indexOf('= ') + 2;
+  return source.slice(0, start) + maskedJson + source.slice(start + json.length);
+}
+
 function scanText(source, file) {
   // Generated Test Prep packs contain compressed Base64 rather than source.
   // Retain this narrow masking and preserve offsets for accurate line numbers.
-  const text = maskGeographyRows(source, file).replace(/TEST_PREP_DECODE_PACK\("[A-Za-z0-9+/=]+"\)/g,
+  const text = maskStoryTrailWordAudio(maskGeographyRows(source, file), file).replace(/TEST_PREP_DECODE_PACK\("[A-Za-z0-9+/=]+"\)/g,
     value => value.replace(/[^\r\n]/g, ' '));
   const findings = [];
   for (const pattern of PATTERNS) {
