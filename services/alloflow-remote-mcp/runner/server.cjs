@@ -73,6 +73,8 @@ const CHECKPOINT_TERMINAL_CAPSULE_KEYS = Object.freeze([
   'integrityCoverage',
   'integrityWarning',
   'fidelityNotes',
+  'sourceRelationScope',
+  'sourceCountBaseline',
   'candidateRejectionCount',
   'candidateRejections',
   'needsExpertReview',
@@ -651,9 +653,15 @@ function checkpointSourceCoverageExtraction(value) {
 
 function checkpointTerminalCapsule(value) {
   const keys = CHECKPOINT_TERMINAL_CAPSULE_KEYS.filter(key =>
-    !['candidateRejectionCount', 'candidateRejections'].includes(key) || Object.hasOwn(value || {}, key));
+    !['candidateRejectionCount', 'candidateRejections', 'sourceRelationScope', 'sourceCountBaseline'].includes(key) || Object.hasOwn(value || {}, key));
   if (
     !hasExactKeys(value, keys) ||
+    !(value.sourceRelationScope === undefined ||
+      value.sourceRelationScope === null ||
+      isPlainObject(value.sourceRelationScope)) ||
+    !(value.sourceCountBaseline === undefined ||
+      value.sourceCountBaseline === null ||
+      isPlainObject(value.sourceCountBaseline)) ||
     value.checkpointCapsuleSchema !== 2 ||
     typeof value.accessibleHtml !== 'string' ||
     value.accessibleHtml.length === 0 ||

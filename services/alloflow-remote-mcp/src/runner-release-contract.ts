@@ -9,7 +9,7 @@ export const RUNNER_RELEASE_CONTRACT = {
     "checkpointEngineAbi": 1
   },
   "build": {
-    "runnerBuildSha256": "e3301e55bd9154a15c34a0b73411e150726efd1c22eed5a5e64c043114280ba8",
+    "runnerBuildSha256": "763b716aca8d7ec0767e977447b46832b37dab1fa0f6394407fe02b59f4a4f65",
     "manifestSha256": "ad1a6cd648c6ad61944b326873842dbcb535c4a0d675382d8729d6e5a4d01b43"
   },
   "modelConfig": {
