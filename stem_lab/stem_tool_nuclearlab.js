@@ -4041,7 +4041,7 @@
           h('span', { className: 'nk-telemetry-pill' }, __alloT('stem.nuclearlab.pill_evidence', 'Evidence'), ' ', h('strong', null, evMasteredCount + '/' + EVIDENCE_CLAIMS.length)),
           h('span', { className: 'nk-telemetry-pill' }, __alloT('stem.nuclearlab.pill_isotope', 'Isotope'), ' ', h('strong', null, activeIsoObj.name))
         ),
-      h('details', { className:'nk-quick-menu' },
+      h('details', { 'data-nk-quick-launch': 'true', className:'nk-quick-menu' },
         h('summary', { className:'nk-quick-label' },
           h('span',{className:'nk-wide-name'}, __alloT('stem.nuclearlab.quick_label', 'Quick launch:')),
           h('span',{className:'nk-compact-name'}, __alloT('stem.nuclearlab.quick_status', 'Quick launch and lab status'))),

@@ -12922,13 +12922,15 @@ return { destroy: __clabDestroy };
                   })
                 )
               ),
-              !isClabLocked && h('div', { className: 'clab-starter-bar', role: 'group', 'aria-label': __alloT('stem.coasterlab.quick_views_aria', 'Quick physics inspection overlays') },
-                h('span', { className: 'clab-starter-label' }, __alloT('stem.coasterlab.quick_views_label', 'Quick Views:')),
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('speed'); } }, __alloT('stem.coasterlab.quick_speed', 'Speed Heatmap')),
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vertical'); } }, __alloT('stem.coasterlab.quick_vg', 'Vertical G Heatmap')),
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vectors'); } }, __alloT('stem.coasterlab.quick_vectors', 'Toggle Physics Vectors')),
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('blueprint'); } }, __alloT('stem.coasterlab.quick_blueprint', 'Blueprint Mode')),
-                h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('fit'); } }, __alloT('stem.coasterlab.quick_fit', 'Fit Track View'))
+              !isClabLocked && h('details', { 'data-coasterlab-quick-views': 'true', className: 'clab-starter-bar' },
+                h('summary', { className: 'clab-starter-label', style: { cursor: 'pointer', listStylePosition: 'inside' } }, __alloT('stem.coasterlab.quick_views_label', 'Quick Views:') + ' (5)'),
+                h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5', role: 'group', 'aria-label': __alloT('stem.coasterlab.quick_views_aria', 'Quick physics inspection overlays') },
+                  h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('speed'); } }, __alloT('stem.coasterlab.quick_speed', 'Speed Heatmap')),
+                  h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vertical'); } }, __alloT('stem.coasterlab.quick_vg', 'Vertical G Heatmap')),
+                  h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('vectors'); } }, __alloT('stem.coasterlab.quick_vectors', 'Toggle Physics Vectors')),
+                  h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('blueprint'); } }, __alloT('stem.coasterlab.quick_blueprint', 'Blueprint Mode')),
+                  h('button', { type: 'button', className: 'clab-starter-chip', onClick: function () { triggerClabControl('fit'); } }, __alloT('stem.coasterlab.quick_fit', 'Fit Track View'))
+                )
               )
             )
           )

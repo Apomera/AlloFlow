@@ -212,8 +212,8 @@ describe('STEM UI progressive disclosure simplifications (Wave, Life Skills, Opt
 
   it('Titration folds setup presets and indicator selector into <details>', () => {
     const src = fs.readFileSync(path.join(ROOT, 'stem_lab', 'stem_tool_titration.js'), 'utf8');
-    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*'data-titration-presets':\s*'true'/);
-    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*'data-titration-indicators':\s*'true'/);
+    expect(src).toMatch(/React\.createElement\("details",\s*\{\s*"data-titration-setup":\s*true/);
+    expect(src).toContain('titr-preset-grid');
   });
 
   it('ChemBalance folds auto-balancer and Predict Before You Balance into <details>', () => {

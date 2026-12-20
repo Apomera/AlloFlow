@@ -5437,11 +5437,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
                 )
               ),
               h('div', { className: 'wb-settings' },
-                h('div', { className: 'wb-presets' },
-                  h('span', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider', style: { color: '#cbd5e1' } }, __alloT('stem.worldbuilder.quick_presets', 'Presets:')),
+                h('details', { 'data-worldbuilder-presets': 'true', className: 'wb-presets' },
+                  h('summary', { className: 'cursor-pointer select-none text-[0.6875rem] font-bold uppercase tracking-wider', style: { color: '#cbd5e1', listStylePosition: 'inside' } }, __alloT('stem.worldbuilder.quick_presets', 'Presets:') + ' (' + iqPresets.length + ')'),
+                  h('div', { className: 'flex flex-wrap items-center gap-1.5 mt-1.5' },
                   iqPresets.map(function(pr) {
                     return h('button', { key: pr.id, type: 'button', onClick: function() { setIQ(pr.patch); }, className: 'px-2 py-1 rounded-lg text-[0.6875rem] font-bold', style: { background: '#0f172a', color: '#e2e8f0', border: '1px solid rgba(148,163,184,0.45)', cursor: 'pointer' } }, pr.label);
                   })
+                  )
                 ),
                 h('div', { className: 'wb-biomes' },
                   Object.keys(biomes).map(function(b) {

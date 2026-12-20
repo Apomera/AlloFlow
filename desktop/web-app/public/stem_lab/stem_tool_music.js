@@ -5682,7 +5682,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             })(),
 
             // ── EDM Preset Bar ──
-            React.createElement("div", { className: "flex gap-1 mb-1.5 overflow-x-auto pb-1 bg-gradient-to-r from-slate-900 to-purple-900 rounded-xl p-1.5 border border-purple-500/30" },
+            React.createElement("details", { 'data-music-preset-bar': 'true', className: "mb-1.5 bg-gradient-to-r from-slate-900 to-purple-900 rounded-xl border border-purple-500/30" },
+              React.createElement("summary", { className: "cursor-pointer select-none px-2.5 py-1.5 text-[0.6875rem] font-bold text-purple-200 uppercase tracking-wider" },
+                __alloT('stem.music.presets_heading', "PRESETS") + ' · ' + (d.activePreset || __alloT('stem.music.custom', 'Custom')) + ' · ' + __alloT('stem.music.engine_heading', "ENGINE:") + ' ' + (['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard')
+              ),
+              React.createElement("div", { className: "flex gap-1 overflow-x-auto pb-1.5 px-1.5" },
               React.createElement("span", { className: "text-[0.6875rem] font-bold text-purple-200 uppercase tracking-wider self-center px-1 shrink-0" }, __alloT('stem.music.presets_heading', "PRESETS")),
               EDM_PRESETS.map(function(preset) {
                 var isActive = d.activePreset === preset.name;
@@ -5702,6 +5706,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     className: "px-1.5 py-0.5 rounded text-[0.6875rem] font-bold transition-all " + ((['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard') === eng.id ? 'bg-purple-600 text-white' : 'text-purple-200 hover:text-white hover:bg-purple-500/30')
                   }, eng.label);
                 })
+              )
               )
             ),
 

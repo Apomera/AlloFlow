@@ -6750,7 +6750,7 @@
               )
             )
           ),
-          h('details', { className: 'wf-presets' },
+          h('details', { 'data-wf-starter-studies': 'true', className: 'wf-presets' },
           h('summary', null, __alloT('stem.wheelandfire.study_presets', 'Starter studies and readings'), ' · ', Math.round(stats.stability), '% ', __alloT('stem.wheelandfire.pill_stability', 'Stability')),
           h('span', { className: 'wf-hero-badge' }, __alloT('stem.wheelandfire.hero_badge', 'Ceramics · Material Science & Cultural Craft')),
           h('p', { className: 'font-bold text-amber-200 text-sm' }, 'Pottery Lab · material science, cultural context, and creative practice'),
@@ -6764,8 +6764,8 @@
               : h('span', { className: 'wf-telemetry-pill' }, __alloT('stem.wheelandfire.pill_coils', 'Seams'), ' ', h('strong', null, coilJointProfile.jointCount + ' tracked'))
           ),
           h('div', { className: 'wf-preset-bar', role: 'group', 'aria-label': __alloT('stem.wheelandfire.a11y_studio_presets', 'Quick studio presets') },
-            h('details', { 'data-wf-starter-studies': 'true', style: { width: '100%' } },
-              h('summary', { className: 'cursor-pointer select-none text-xs font-extrabold uppercase tracking-wider text-amber-200', style: { listStylePosition: 'inside' } }, __alloT('stem.wheelandfire.presets_label', 'Starter studies:') + ' (' + STUDIO_PRESETS.length + ')'),
+            h('div', { style: { width: '100%' } },
+              h('div', { className: 'text-xs font-extrabold uppercase tracking-wider text-amber-200' }, __alloT('stem.wheelandfire.presets_label', 'Starter studies:') + ' (' + STUDIO_PRESETS.length + ')'),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 8 } },
                 STUDIO_PRESETS.map(function (preset) {
                   return h('button', { key: preset.id, type: 'button', onClick: preset.apply, className: 'wf-preset-chip' }, preset.icon + ' ' + preset.label);
